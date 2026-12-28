@@ -74,7 +74,7 @@ void main() {
     // of the two had to move, and the sheet was right: the shared helper turns
     // the engine's area into a bar that never provides less than it.
     final design = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     )!;
     final sheet = CombinedFootingDxf(
       design: design,
@@ -117,7 +117,9 @@ void main() {
     // The sheet prints BARS: 75 20 @ 68 from the cap's design. The table is
     // built from designPileCap, which wraps that same design and adds the crack
     // checks - so the two must carry one bar, and this is where that is held.
-    const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const input = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final design = PileCapDesign.tryFrom(input)!;
     final result = designPileCap(input)!;
 

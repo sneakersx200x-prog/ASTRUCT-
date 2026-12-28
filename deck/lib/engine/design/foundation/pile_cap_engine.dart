@@ -10,6 +10,51 @@ import 'package:astruct/l10n/l10n.dart';
 /// block, against ECP 203-2025. Every figure this engine produces is checked
 /// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
 /// in. Where his sheet leaves a value NOT COMPUTED, this engine does too.
+/// Where the piles stand under a cap of [count] piles, as fractions of the
+/// cap's length and width.
+///
+/// This is practice, not a clause. ECP 203 does not place piles: it fixes the
+/// cover, the cap's thickness and the checks, and it leaves the arrangement to
+/// the designer. The positions below are the ones a designer draws - one under
+/// the column, a pair on the long centre line, three in a triangle, four at the
+/// corners, and rows and columns for the rest - and the sheet prints the word
+/// 'practice' beside them, so a reader never takes them for a clause number.
+/// A count with no standard arrangement takes the nearest grid, which is what
+/// would be drawn by hand.
+List<(double, double)> pileLayout(int count) {
+  if (count <= 0) return const <(double, double)>[];
+  if (count == 1) return const <(double, double)>[(0.5, 0.5)];
+  if (count == 2) return const <(double, double)>[(0.15, 0.5), (0.85, 0.5)];
+  if (count == 3) {
+    return const <(double, double)>[(0.15, 0.15), (0.85, 0.15), (0.5, 0.85)];
+  }
+  if (count == 5) {
+    return const <(double, double)>[
+      (0.15, 0.15),
+      (0.85, 0.15),
+      (0.15, 0.85),
+      (0.85, 0.85),
+      (0.5, 0.5),
+    ];
+  }
+  // A grid: as square as the count allows, filled in rows.
+  final int cols = math.sqrt(count).ceil();
+  final int rows = (count / cols).ceil();
+  final List<double> xs = _spread(cols);
+  final List<double> ys = _spread(rows);
+  return <(double, double)>[
+    for (int k = 0; k < count; k++) (xs[k % cols], ys[k ~/ cols]),
+  ];
+}
+
+/// [n] positions across 0.15 to 0.85 of the dimension, which leaves that much
+/// of the cap outside the outer pile on each side: practice, the same as the
+/// arrangement above, and the same margins his own cap sheet draws.
+List<double> _spread(int n) {
+  if (n <= 1) return const <double>[0.5];
+  return <double>[for (int i = 0; i < n; i++) 0.15 + 0.7 * i / (n - 1)];
+}
+
 class PileCapInput {
   const PileCapInput({
     this.lengthMm = 5200,
@@ -42,19 +87,9 @@ class PileCapInput {
     this.msXKnm,
     this.msYKnm,
     this.pileDiameterMm = 600,
-    this.pileCapacityKn = 1500,
-    this.pileCount = 9,
-    this.pileFractions = const [
-      (0.15, 0.15),
-      (0.5, 0.15),
-      (0.85, 0.15),
-      (0.15, 0.5),
-      (0.5, 0.5),
-      (0.85, 0.5),
-      (0.15, 0.85),
-      (0.5, 0.85),
-      (0.85, 0.85),
-    ],
+    this.pileCapacityKn,
+    this.pileCount,
+    this.pileFractions,
     this.bottomBarMm = 20,
     this.topBarMm,
     this.maxAggregateMm,
@@ -75,6 +110,9 @@ class PileCapInput {
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
     if (maxAggregateMm == null) 'the nominal maximum aggregate size',
+    if (pileCapacityKn == null || pileCapacityKn! <= 0)
+      'the allowable pile capacity in kN, from the soil report',
+    if (pileCount == null || pileCount! < 1) 'the pile count',
   ];
 
   /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
@@ -94,9 +132,22 @@ class PileCapInput {
 
   /// The service axial load and the service moments. Null when not entered.
   final double? psKn, msXKnm, msYKnm;
-  final double pileDiameterMm, pileCapacityKn;
-  final int pileCount;
-  final List<(double, double)> pileFractions;
+  final double pileDiameterMm;
+
+  /// The allowable pile capacity, kN, at service. It comes from the pile test
+  /// in the soil report and from nowhere else. It was 1500 here: a number the
+  /// app chose standing where the site's own capacity belongs, and every cap
+  /// designed on it looked computed. Null until the project states it, and a
+  /// cap is not designed until it does.
+  final double? pileCapacityKn;
+
+  /// How many piles stand under this cap. It was 9, with a fixed 3x3 layout to
+  /// match: a decision about the ground, made by the app, on every cap.
+  final int? pileCount;
+
+  /// The pile positions as fractions of the cap's length and width, when the
+  /// engineer has his own layout. Null takes [pileLayout] of [pileCount].
+  final List<(double, double)>? pileFractions;
   final double bottomBarMm, exposureWmaxMm;
 
   /// The nominal maximum aggregate size, mm. It comes from the project's cover
@@ -123,7 +174,15 @@ class PileCapInput {
   double? get colY => columnCentreYMm;
   double get pileDia => pileDiameterMm;
   double get t => thicknessMm;
-  double get qAll => pileCapacityKn;
+  /// Null until the project states it, and the screen prints the row as not
+  /// computed rather than as a capacity of nothing.
+  double? get qAll => pileCapacityKn;
+
+  /// The layout the cap is designed on: his own when he entered one, and
+  /// otherwise the practice layout for the count. Never a number invented for a
+  /// count nobody chose.
+  List<(double, double)> get layout =>
+      pileFractions ?? pileLayout(pileCount ?? 0);
   double get barDia => bottomBarMm;
 
   /// The same cap with some numbers replaced. The screen edits one field at a
@@ -175,7 +234,7 @@ class PileCapInput {
     msYKnm: msYKnm ?? this.msYKnm,
     pileCapacityKn: pileCapacityKn ?? this.pileCapacityKn,
     pileCount: pileCount ?? this.pileCount,
-    pileFractions: pileFractions,
+    pileFractions: pileFractions ?? this.pileFractions,
     bottomBarMm: bottomBarMm ?? this.bottomBarMm,
     topBarMm: topBarMm ?? this.topBarMm,
     maxAggregateMm: maxAggregateMm ?? this.maxAggregateMm,
@@ -190,11 +249,42 @@ class PileCapInput {
   /// engine will not divide it by a factor to make one.
   PileCapInput withProjectFields(Project? project) =>
       copyWith(psKn: kCapServiceLoadKN.read(project) ?? psKn);
+  /// The least centre distance between two piles, mm. Null with one pile or
+  /// none: a distance needs two.
+  double? get minPileSpacingMm {
+    final List<double> x = pileX;
+    final List<double> y = pileY;
+    if (x.length < 2) return null;
+    var least = double.infinity;
+    for (var a = 0; a < x.length; a++) {
+      for (var b = a + 1; b < x.length; b++) {
+        final double dx = x[a] - x[b];
+        final double dy = y[a] - y[b];
+        final double d = math.sqrt(dx * dx + dy * dy);
+        if (d < least) least = d;
+      }
+    }
+    return least.isFinite ? least : null;
+  }
+
+  /// The numbers on this cap that come from practice and not from a clause, so
+  /// the screen and the sheet can print each one with the word beside it. The
+  /// reader is owed that distinction: a spacing that looks like a clause value
+  /// and is not one is the kind of number that gets quoted back as a rule.
+  List<String> get practiceNotes => <String>[
+    if (minPileSpacingMm != null)
+      'pile spacing ${(minPileSpacingMm! / 1000).toStringAsFixed(2)} m - '
+          'practice, not a clause',
+    if (pileCount == 1 && (mxKnm != 0 || myKnm != 0))
+      'one pile under a column that carries a moment - practice puts at least '
+          'two here, not a clause',
+  ];
+
   List<double> get pileX => [
-    for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
+    for (final f in layout.take(pileCount ?? 0)) f.$1 * lengthMm,
   ];
   List<double> get pileY => [
-    for (final f in pileFractions.take(pileCount)) f.$2 * widthMm,
+    for (final f in layout.take(pileCount ?? 0)) f.$2 * widthMm,
   ];
 
   /// The cap's own minimum thickness: cl. 6-7-1 item 5, p. 6-69, puts it at
@@ -242,10 +332,10 @@ class PileCapDesign {
   PileCapDesign._(this.i) {
     d = i.thicknessMm - i.coverMm - i.bottomBarMm;
     pileX = [
-      for (final f in i.pileFractions.take(i.pileCount)) f.$1 * i.lengthMm,
+      for (final f in i.layout.take(i.pileCount!)) f.$1 * i.lengthMm,
     ];
     pileY = [
-      for (final f in i.pileFractions.take(i.pileCount)) f.$2 * i.widthMm,
+      for (final f in i.layout.take(i.pileCount!)) f.$2 * i.widthMm,
     ];
     centroidX = pileX.reduce((a, b) => a + b) / pileX.length;
     centroidY = pileY.reduce((a, b) => a + b) / pileY.length;
@@ -270,7 +360,7 @@ class PileCapDesign {
     myTotalKnm = i.myKnm + i.puKn * ex / 1000;
     pileQ = [
       for (var k = 0; k < pileX.length; k++)
-        i.puKn / i.pileCount +
+        i.puKn / i.pileCount! +
             mxTotalKnm * 1000 * (pileY[k] - centroidY) / sumDy2 +
             myTotalKnm * 1000 * (pileX[k] - centroidX) / sumDx2,
     ];
@@ -288,7 +378,7 @@ class PileCapDesign {
         ? null
         : [
             for (var k = 0; k < pileX.length; k++)
-              i.psKn! / i.pileCount +
+              i.psKn! / i.pileCount! +
                   smx * 1000 * (pileY[k] - centroidY) / sumDy2 +
                   smy * 1000 * (pileX[k] - centroidX) / sumDx2,
           ];
@@ -297,9 +387,11 @@ class PileCapDesign {
     // The allowable capacity is a service value, so the ratio against it is
     // the service ratio. Null, not a converted ultimate: a converted service
     // load is a guessed service load.
-    pileRatio = (pileLoadMaxServiceKn == null || i.pileCapacityKn == 0)
+    pileRatio = (pileLoadMaxServiceKn == null ||
+            i.pileCapacityKn == null ||
+            i.pileCapacityKn! <= 0)
         ? null
-        : pileLoadMaxServiceKn! / i.pileCapacityKn;
+        : pileLoadMaxServiceKn! / i.pileCapacityKn!;
 
     // Punching at the column: his C77 to C89.
     criticalPerimeter = 2 * (i.columnXMm + i.columnYMm) + 4 * d;
@@ -721,9 +813,10 @@ class PileCapDesign {
 
   /// Null when there is no service pile load to compare, which is a gap and
   /// not a pass: false would have said the cap failed a check it never ran.
-  bool? get pilesWithinCapacity => pileLoadMaxServiceKn == null
+  bool? get pilesWithinCapacity => pileLoadMaxServiceKn == null ||
+          i.pileCapacityKn == null
       ? null
-      : pileLoadMaxServiceKn! <= i.pileCapacityKn;
+      : pileLoadMaxServiceKn! <= i.pileCapacityKn!;
   bool get insideKern =>
       exMm.abs() <= i.lengthMm / 6 && eyMm.abs() <= i.widthMm / 6;
   bool get spacingOk => minSpacing >= i.pileDiameterMm * 3;
@@ -1148,11 +1241,11 @@ PileCapResult? designPileCap(PileCapInput input) {
       // pile load against it. When the service load has not been entered the
       // row is not computed and says which input is missing: the ultimate load
       // is not a service load, and dividing it by a factor is a guess.
-      if (d.pileLoadMaxServiceKn != null)
+      if (d.pileLoadMaxServiceKn != null && input.pileCapacityKn != null)
         check(
           tr('PILE CAPACITY'),
           d.pileLoadMaxServiceKn!,
-          input.pileCapacityKn,
+          input.pileCapacityKn!,
           'kN',
           note: tr(
             'Q max at the service load against Q allowable. The allowable is a '

@@ -19,6 +19,7 @@ FootingInput _interior({double puKN = 1000}) => FootingInput(
   code: 'T1',
   type: FootingType.interior,
   puKN: puKN,
+  deadKN: null,
   columnBMm: 400,
   columnHMm: 400,
   mxKNm: 0,
@@ -26,13 +27,15 @@ FootingInput _interior({double puKN = 1000}) => FootingInput(
 );
 
 FootingsConfig _config({double columnBarMm = 16}) => FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 25,
   fy: 400,
   serviceRatio: 1.4,
   columnBarMm: columnBarMm,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 FootingResult _design({double puKN = 1000, double columnBarMm = 16}) {
   final d = FootingsDesign(
@@ -76,17 +79,20 @@ void main() {
     // 714, and a pad that took the larger of the two would be 164 mm deeper
     // than any check asked for.
     final c = FootingsConfig(
-      qAllow: 250,
+qAllow: 250,
       foundingDepth: 1.5,
       fcu: 30,
       fy: 420,
       serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
     );
     final r = FootingsDesign(c, [
       const FootingInput(
         code: 'C5',
         type: FootingType.interior,
         puKN: 2600,
+        deadKN: null,
         columnBMm: 500,
         columnHMm: 500,
         mxKNm: 0,

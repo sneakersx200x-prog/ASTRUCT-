@@ -65,7 +65,15 @@ void main() {
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
-    expect(open.length, 332);
+    // 332 before this branch's combined-footing and horizontal-load notes; the
+    // four they add are all debt still: the footing's horizontal-load key, the
+    // two sentences the page prints about it, and 6-7-3-3's own sentence.
+    // 337 on this tree: the footing's no-stated-ends refusal adds one note.
+    // 338 on the tree the overturning limit moved into: the sentence that
+    // says the factor is the project's input cites 8-8-2-4, so it is a new
+    // promise; the three notes the unit change orphaned are gone from the
+    // inventory rather than left as debt for text that no longer exists.
+    expect(open.length, 338);
   });
 }
 

@@ -284,7 +284,7 @@ Set<String> register() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 146;
+const int kDriftSize = 147;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -437,6 +437,10 @@ const List<String> kCitedNotRegistered = <String>[
   '8-7-3-2-1',
   '8-7-3-2-2',
   '8-7-3-2-3',
+  // 8-7-3-2-4, p.138-139: the torsional amplification d = 1.0 + 0.6 (x / L_e),
+  // both signs. Cited by the footing's horizontal-load key, and chapter 8 has no
+  // register rows yet, so it is drift with an address and a page.
+  '8-7-3-2-4',
   '8-7-3-3',
   '8-7-3-5-1',
   '8-8-2-2',

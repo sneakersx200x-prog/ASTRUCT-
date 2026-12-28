@@ -71,8 +71,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // dividing the ultimate one by a factor nobody printed.
     'ps': TextEditingController(),
     'pileDia': TextEditingController(text: '600'),
-    'pileCount': TextEditingController(text: '9'),
-    'pileCapacity': TextEditingController(text: '1500'),
+    // Both empty: the count and the allowable capacity are decisions about
+    // this site, and the app used to open on 9 piles at 1500 kN - a number that
+    // ran instead of the analysis, on every cap in the project.
+    'pileCount': TextEditingController(),
+    'pileCapacity': TextEditingController(),
     'bottomBar': TextEditingController(text: '20'),
     'fcu': TextEditingController(text: '30'),
     'fy': TextEditingController(text: '420'),
@@ -83,6 +86,22 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// The app does not choose it: a limit picked for the engineer is a number he
   /// did not set, and the crack row would then read as his.
   double? _exposure;
+
+  /// A cap handed in from outside is shown in the fields, not only designed
+  /// from: the count and the capacity used to sit in these controllers as
+  /// literals, so the form and the design agreed by both holding the app's
+  /// number. They hold nothing now, and a screen that designed on an input the
+  /// engineer cannot see would print a cap whose two governing numbers are
+  /// nowhere on the page.
+  @override
+  void initState() {
+    super.initState();
+    final PileCapInput? i = widget.initial;
+    if (i == null) return;
+    _c['pileCount']!.text = i.pileCount == null ? '' : '${i.pileCount}';
+    _c['pileCapacity']!.text =
+        i.pileCapacityKn == null ? '' : '${i.pileCapacityKn!.round()}';
+  }
 
   @override
   void dispose() {
@@ -110,8 +129,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
       puKn: _v('pu') ?? 0,
       psKn: _v('ps'),
       pileDiameterMm: _v('pileDia') ?? 0,
-      pileCount: (_v('pileCount') ?? 0).round(),
-      pileCapacityKn: _v('pileCapacity') ?? 0,
+      // Null, not zero: an empty field is a number nobody entered, and the
+      // engine names it in `missing` instead of designing on 0.
+      pileCount: _v('pileCount')?.round(),
+      pileCapacityKn: _v('pileCapacity'),
       bottomBarMm: _v('bottomBar') ?? 0,
       fcu: _v('fcu'),
       fy: _v('fy'),
@@ -157,6 +178,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 12),
                             child: TextField(
+                              // A key per field: the count and the capacity
+                              // used to be the app's numbers, and a test that
+                              // has to type them should name them and not
+                              // count empty boxes.
+                              key: ValueKey<String>('pileCap-$k'),
                               controller: _c[k],
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(

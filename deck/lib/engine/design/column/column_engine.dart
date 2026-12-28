@@ -11,7 +11,7 @@
 // Arabic in lib/l10n.dart under the same characters - a constant in this file,
 // its translation keyed by that constant's exact text. Not the Arabic in the
 // engine: an engine that carries the Arabic itself is one the English UI
-// cannot read, and the guard in test/engine_language_guard_test.dart counts
+// cannot read, and the guard in test/l10n/engine_language_guard_test.dart counts
 // those. kSeismicCaseRefusal below is the pattern; copy it rather than write
 // the next refusal another way.
 
@@ -532,6 +532,7 @@ class ColumnLocation {
     required this.type,
     required this.reactionKN,
     required this.deadKN,
+    required this.baseDeadKN,
     required this.mxKNm,
     required this.myKNm,
     this.mxByStoreyKNm = const [],
@@ -557,6 +558,13 @@ class ColumnLocation {
   /// cells do. Null is "not held", and a check that needs it says so; the
   /// sheet's total is not the dead load and is not passed off as one.
   final double? deadKN;
+
+  /// The same dead load before it is divided by the storeys the column stands
+  /// on, kN: the whole column from its base up. [deadKN] is that over
+  /// [ColumnLocation]'s own floors, which is what the column is sized per
+  /// storey; a footing carries the whole of it and would otherwise have to
+  /// multiply back, deriving a number this already holds.
+  final double? baseDeadKN;
   final double mxKNm;
   final double myKNm;
 
@@ -1978,6 +1986,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B51+Calc!B401',
@@ -1987,6 +1996,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!B101+Calc!C401',
@@ -1996,6 +2006,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B151+Calc!D401',
@@ -2005,6 +2016,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C51+Calc!B451',
@@ -2014,6 +2026,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!C101+Calc!C451',
@@ -2023,6 +2036,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C151+Calc!D451',
@@ -2032,6 +2046,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D51+Calc!B501',
@@ -2041,6 +2056,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!D101+Calc!C501',
@@ -2050,6 +2066,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D151+Calc!D501',
@@ -2059,6 +2076,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E51+Calc!B551',
@@ -2068,6 +2086,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!E101+Calc!C551',
@@ -2077,6 +2096,7 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
@@ -2330,6 +2350,7 @@ ColumnsDesign modelColumnDesign(
         // from it with the column's own floor count.
         reactionKN: baseReaction / columnFloors,
         deadKN: baseDead / columnFloors,
+        baseDeadKN: baseDead,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xMoments,

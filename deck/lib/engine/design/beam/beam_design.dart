@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../../input/tools/k_limits.dart';
 
 import '../../input/tools/bar_schedule.dart';
@@ -38,6 +40,8 @@ class BeamDesignInputs {
     this.flangeThicknessMm = 0,
     this.supportWidthMm = 0,
     this.supportWidthAssumed = false,
+    this.cantileverApproximate = false,
+    this.cantileverWidthM = 0,
     this.unbracedLengthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
@@ -104,6 +108,21 @@ class BeamDesignInputs {
   /// REVIEW: an assumption may stand in for a reading, but it may never pass as
   /// one.
   final bool supportWidthAssumed;
+
+  /// True when this line carries a cantilever whose load was built on a
+  /// tributary width over a panel that spans two ways.
+  ///
+  /// A cantilever's load is wu x the line's tributary width, which is the right
+  /// rule for a one-way slab and the common cantilever. A two-way panel over the
+  /// overhang spreads its load along the edge as well as across it, and that
+  /// distribution is not the one this engine uses: the row is held in REVIEW and
+  /// prints the width it used, rather than passing on a number built the other
+  /// way.
+  final bool cantileverApproximate;
+
+  /// The tributary width the cantilever's load was built from, in metres, so a
+  /// row can print it. Zero when the line has no cantilever.
+  final double cantileverWidthM;
 
   /// cl 6-3-1-7: the distance between the points that restrain the compression
   /// zone. 0 means it was not held, and the longest span stands in for it with
@@ -805,7 +824,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       section: inp.exposureSection,
       ecMpa: inp.ecMpa,
     ),
-    review: chosen.review,
+    review: chosen.review ??
+        (inp.cantileverApproximate
+            ? trf('beams.cantilever_two_way', [
+                inp.cantileverWidthM.toStringAsFixed(2),
+              ])
+            : null),
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as

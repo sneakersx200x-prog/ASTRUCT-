@@ -19,6 +19,8 @@ PileCapInput _cap({
   double thicknessMm = 1500,
   double columnMm = 600,
 }) => PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,
   fcu: fcu,
   fy: fy,
   maxAggregateMm: 20,

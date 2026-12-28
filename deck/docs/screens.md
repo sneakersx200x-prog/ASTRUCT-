@@ -29,7 +29,8 @@
 
 ## اللي مش من الـ١٩ وموجود في deck
 
-- `dashboard_screen.dart` + ٦ كروت (`checks_card` · `donut_card` · `elevation_card` · `indicators_card` · `plan_card`) — **أرقامها من `lib/data/mock_data.dart`**، لازم تتشال وتاخد من المشروع المفتوح.
+- `dashboard_screen.dart` — الشاشة الحقيقية، وبتقرا المشروع المفتوح.
+- **الخمس كروت اتشالت** (`checks_card` · `donut_card` · `elevation_card` · `indicators_card` · `plan_card`) مع `lib/data/mock_data.dart` و`painters/plan_painter.dart` و`painters/range_bar_painter.dart`، في `deck/drop-mock-dashboard`. كانت بتقرا `Sample` — مبنى مكتوب بالإيد — ومفيش فيها استيراد محرك واحد. ترجع بلوكات على الداشبورد موصولة بمحركاتها: جدول الفحوصات من صفوف `Check`، والدونات من محرك الكميات، والمسقط من `model.storeyHeights`، والمؤشرات من الكميات مع `project_cost`، والمخطط من geometry الـ`plan_editor`.
 - `placeholder_screen.dart` — شاشة مؤقتة، تتشال لما الشاشات توصل.
 
 ## قاعدة النقل

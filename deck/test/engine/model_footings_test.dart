@@ -16,17 +16,20 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 
 const _config = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 25,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 FootingInput _input(String code) => FootingInput(
   code: code,
   type: FootingType.interior,
   puKN: 1000,
+  deadKN: null,
   columnBMm: 400,
   columnHMm: 400,
   mxKNm: 0,

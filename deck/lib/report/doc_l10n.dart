@@ -221,7 +221,7 @@ const Map<String, String> docAr = {
   'HEIGHT {0} m': 'الارتفاع {0} م',
   'ECP 203-2025 · dimensions in mm': 'ECP 203-2025 · الأبعاد بالمليمتر',
   'bar call from the schedule': 'نداء الحديد من الجدول',
-  'COLUMN {0}   {1} x {2}   (mm)': 'عمود {0}   {1} x {2}   (مم)',
+  'COLUMN {0}   {1} x {2}   (mm)': 'عمود {0}   {1} x {2}   مم',
   'Project: {0}': 'المشروع: {0}',
   'Rev {0}   {1}   plot 1:{2}': 'مراجعة {0}   {1}   مقياس 1:{2}',
   'not an anchorage: distribution bar': 'سيخ توزيع: مش بيتثبت، الغطاء 25 مم',
@@ -231,7 +231,7 @@ const Map<String, String> docAr = {
   'marks': 'علامة',
   'BAR MARK': 'علامة السيخ',
   'SECTION B-B  1:20': 'قطاع B-B 1:20',
-  'SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)': 'قطاع A-A 1:40 (خلال القلبة الأولى، الثانية خلفها)',
+  'SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)': 'قطاع A-A 1:40 — خلال القلبة الأولى، الثانية خلفها',
   'DATA CHECK: OK': 'فحص البيانات: سليم',
   'FLIGHT': 'القلبة',
   'Bars are placed as scheduled; no substitution without the engineer.': 'الأسياخ تركب حسب الجدول ولا تبديل بدون المهندس.',
@@ -539,8 +539,8 @@ const Map<String, String> docAr = {
   'Every line names the clause and the page it came from in ECP {} ({}) chapter {}. A missing input is printed where the number would have been, with the clause that asks for it, and nothing under it was filled in with a plausible number.': 'كل سطر بيسمّي البند والصفحة اللي جاء منها في الكود المصري {} ({}) الباب {}. وأي مدخل ناقص بيتطبع في مكان الرقم مع البند اللي بيطلبه، ومفيش حاجة تحتيه اتملت برقم معقول.',
   'THE CHAIN': 'السلسلة',
   'THE INPUTS': 'المدخلات',
-  'Seismic (storeys and checks)': 'الزلازل (الأدوار والفحوص)',
-  'Seismic (assumptions and limits)': 'الزلازل (الافتراضات والحدود)',
+  'Seismic (storeys and checks)': 'الزلازل — الأدوار والفحوص',
+  'Seismic (assumptions and limits)': 'الزلازل — الافتراضات والحدود',
   'ECP {}{} · chapter {} · what the numbers assume and what is not carried':
       'الكود المصري {}{} · الباب {} · اللي الأرقام بتفترضه واللي مش متحمَّل',
   'Every assumption the calculation made, said out loud, and every part of the chapter this sheet does not carry - each with the clause and page it would have come from.': 'كل افتراض عمله الحساب بيتقال صريح، وكل جزء من الباب الشيت ده مابيشيلهوش، كل واحد ببنده وصفحته اللي كان هيجي منها.',
@@ -699,7 +699,7 @@ const Map<String, String> docAr = {
   'Band L, central strip': 'شريحة L، الشريط الأوسط',
   'Bar length B / L': 'طول السيخ B / L',
   'the cut length the detail needs, before laps (laps are not carried)':
-      'طول القطع اللي التفصيل محتاجه، قبل التراكب (التراكب مش متحمل)',
+      'طول القطع اللي التفصيل محتاجه، قبل التراكب — التراكب مش متحمل',
   'Dowel count': 'عدد الdowels',
   'Dowel anchorage into the footing': 'تثبيت الdowels في القاعدة',
   'Dowel steel / mesh steel': 'حديد الdowels / حديد الشبكة',
@@ -776,7 +776,7 @@ const Map<String, String> docAr = {
 
   'Footings, reinforced': 'قواعد مسلحة',
   'the {} footings on the Footings pages': 'ال{} قاعدة اللي في صفحات القواعد',
-  'Footings, plain (lean)': 'قواعد عادية (نظافة)',
+  'Footings, plain (lean)': 'قواعد عادية، نظافة',
   'the same pages, the blinding under each footing':
       'نفس الصفحات، النظافة تحت كل قاعدة',
   'the {} column groups on the Column pages':
@@ -861,12 +861,12 @@ const Map<String, String> docAr = {
   // The split sheets, in Arabic: the titles and captions the page split added
   // printed English on an Arabic set until these lines existed, and the
   // coverage test that guards them was the one test nobody ran.
-  'Sections and bars (beams)': 'القطاعات والأسياخ (كمرات)',
+  'Sections and bars (beams)': 'القطاعات والأسياخ، كمرات',
   'every beam line the set designs, with the bars it was given':
       'كل خط كمرة المجموعة صممته، بالأسياخ اللي اتاخدت له',
   'on the sheet before this one': 'في الورقة اللي قبل دي',
   'One row per beam line, with its bars. Column groups: the sheet before. Footings: the sheet after.': 'صف لكل خط كمرة، بأسياكه. مجموعات الأعمدة: الورقة اللي قبل. القواعد: الورقة اللي بعد.',
-  'Foundation and piles (soil profile)': 'الأساسات والخوازيق (قطاع التربة)',
+  'Foundation and piles (soil profile)': 'الأساسات والخوازيق، قطاع التربة',
   'Borehole {} · the layers the capacity was taken from':
       'الجسة {} · الطبقات اللي القدرة اتاخدت منها',
   'The log as entered, with the founding level. Sheet one\'s capacity is their sum; nothing here is a design.': 'السجل زي ما اتسجل بمنسوب التأسيس. قدرة الورقة الأولى مجموعهم؛ ومفيش هنا تصميم.',
@@ -879,7 +879,7 @@ const Map<String, String> docAr = {
   'after the {} % redistribution on this line':
       'بعد إعادة التوزيع {}٪ على الخط ده',
   'after the {} % redistribution; {} kN·m before it':
-      'بعد إعادة التوزيع {}٪؛ {} ك.ن.م قبلها',
+      'بعد إعادة التوزيع {}٪؛ {} kN.m قبلها',
   'Hogging moment  M-': 'عزم عند الركيزة  M-',
   'Design shear  V': 'قص التصميم  V',
   'taken at the face of the {} m column': 'مأخوذ عند وش العمود {} م',
@@ -1118,7 +1118,7 @@ const Map<String, String> docAr = {
   'EACH BEAM LINE, WITH THE LOADS IT WAS DESIGNED AGAINST':
       'كل خط كمرة، بالأحمال اللي اتصمم عليها',
   'slab {} (factored) + wall {} x {} = {} + self {} x {} = {}':
-      'بلاطة {} (مصممة) + حيطة {} × {} = {} + ذاتي {} × {} = {}',
+      'بلاطة {} مصممة + حيطة {} × {} = {} + ذاتي {} × {} = {}',
   'THE SHEAR SIDE, A DIFFERENT SLAB LOAD': 'ناحية القص، حمل بلاطة مختلف',
   'his Q: the slab equivalent that reproduces the panel shear, lower than the {} moment equivalent; it sizes the stirrups and the support reaction, not the moment steel': 'Q بتاعه: المكافئ من البلاطة اللي بيطلّع نفس قص البلاطة، وأقل من مكافئ العزم {}؛ بيحجم الكانات ورد الفعل عند الركيزة، مش حديد العزم',
   'These are the loads the beam sheets in this set were designed against, read from the designs themselves and not from the Loads screen, so the number a checker finds here is the number the section was measured with. Each row prints its own arithmetic and the parts add up to the total: the slab figure is already factored, and the wall and the beam self weight are each multiplied by the dead factor on the row itself. The shear side is a different slab load, his Q, which reproduces the panel shear and sizes the stirrups; printing it beside the moment load without saying so is what made the two look like they should agree.': 'دي الأحمال اللي ورقات الكمرات في المجموعة دي اتصممت عليها، مقروءة من التصاميم نفسها مش من شاشة الأحمال، فالرقم اللي المراجع بيلاقيه هنا هو الرقم اللي القطاع اتقاس بيه. وكل صف بيطبع حسابه، والأجزاء بتجمع للإجمالي: رقم البلاطة مصمم أصلاً، والحيطة والوزن الذاتي للكمرة كل واحد مضروب في معامل الدائم على الصف نفسه. وناحية القص حمل بلاطة مختلف، Q بتاعه، بيعيد إنتاج قص البلاطة وبيحجم الكانات؛ وطبعه جنب حمل العزم من غير ما يتقال كده هو اللي خلّى الاتنين يبانوا المفروض يتفقوا.',
@@ -1430,8 +1430,8 @@ const Map<String, String> docAr = {
   'Date': 'التاريخ',
   'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
       'قطاع في البلاطة، مرسوم بالمقياس المكتوب جنبه: السماكة والغطاء اللي اتصممت عليه، والأسياخ اللي مساحة حديدها بتطلع عند القطر المدخل.',
-  'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c (سفلي)',
-  'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c (علوي)',
+  'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c سفلي',
+  'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c علوي',
   'no top steel required': 'مفيش حديد علوي مطلوب',
   'B is the short direction of the pad, L is the long one':
       'B هو اتجاه البحر القصير للقاعدة، وL هو الطويل',
@@ -1572,11 +1572,11 @@ const Map<String, String> docAr = {
   'corner': 'ركنية',
   'edge': 'طرفية',
   'interior': 'داخلية',
-  'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} مم الطلب بيطلب {2} × {3} مم، والقدرة على المقاس المنشور {4} ك.نيوتن مقابل طلب {5} ك.نيوتن على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
+  'The published size does not carry its own demand: at {0} x {1} mm the demand asks for {2} x {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The numbers below belong to the size shown, and the size itself is a decision, not a result.': 'المقاس المنشور مش شايل الطلب بتاعه: على {0} × {1} مم الطلب بيطلب {2} × {3} مم، والقدرة على المقاس المنشور {4} kN مقابل طلب {5} kN على نفس المقاس. الأرقام اللي تحت بتاعة المقاس الظاهر، والمقاس نفسه قرار مش نتيجة.',
   'Open': 'مفتوح',
   'Checks marked CODE-VERIFIED were made against the clause named beside them. ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. REVIEW means a value could not be established and nothing was assumed to fill it.': 'الفحوصات المكتوب عليها «متحقق من الكود» اتعملت على البند المكتوب جنبها. «حساب فقط» معناها إن الحساب اتراجع والبند اللي وراه لأ. «مراجعة» معناها إن قيمة مش اتأسست ومفيش حاجة افترضت تملاها.',
 
-  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 ك.نيوتن/م² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
+  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 في الكود المصري 203/2025، بند 6-3-1-2 (ص 6-8)، والمقسومات من معادلات 6-7أ/ب/ج، والصيغ المقفولة من معادلة 6-8؛ وأزواج ألفا وبيتا بتاعته مطابقة للجدول. البند بيحدد الحمل الحي ب5 kN/m² والموديل ده على 2. مسار الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. التصميم بياخد الأكبر، فحديد العزم الموجب {4} و{5} مم²/م، وحديد العزم السالب جاي من مسار الجدول لوحده، لأن مسار الكود مش بيدي عزم عند الركيزة من عنده.',
 
   'Dimension lines print the section in millimetres. The link is the dashed line, hooked at {} degrees; the bars are the filled circles, each at the cover, the link and half a bar from the face, and the four ringed circles are the corner bars.': 'خطوط الأبعاد بترسم القطاع بالمليمتر. الكانة هي الخط المتقطع، وليتها على {} درجة؛ والأسياخ هي الدواير المليانة، كل واحد على الغطاء والكانة ونص سيخ من السطح، والدواير الأربعة المحلوقة هي أسياخ الأركان.',
   'To scale: the bars as placed, the link hooked at {} degrees, the corner bars ringed. HIS SHEET = his own cell, reproduced · ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value not established, nothing assumed. The bars are drawn where the layout puts them, not to their own scale. {}': 'بمقياس الرسم: الأسياخ زي ما اتحطت، والكانة ليتها على {} درجة، وأسياخ الأركان محلوقة. «ورقته» = خليته منقولة زي ما هي · «حساب فقط» = الحساب اتراجع والبند لأ · «مراجعة» = قيمة مش اتأسست ومفيش حاجة افترضت. الأسياخ مرسومة في مكانها اللي التوزيع بيحطه، مش بمقياسها. {}',

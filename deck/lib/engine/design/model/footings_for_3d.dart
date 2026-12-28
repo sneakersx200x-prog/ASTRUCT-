@@ -9,7 +9,10 @@
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
 import '../../input/project/project.dart';
+import '../column/column_engine.dart';
+import '../column/columns_config_of.dart';
 import '../foundation/footing_engine.dart';
+import '../../results/footing_seismic.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
 
@@ -89,9 +92,39 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     fcu: p.maybeNumber(kFootingsModule, 'fcu'),
     fy: p.maybeNumber(kFootingsModule, 'fy'),
     serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
+    // The two densities are project inputs: no typical value is filled
+    // in for them, and a project that has not entered them gets no design
+    // rather than a pad weighed on someone else's concrete.
+    soilDensity: p.maybeNumber(kFootingsModule, 'soilDensity'),
+    concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
   );
 
-  final FootingsDesign design = footingsForModel(model, config: config);
+  // The config the columns screen designs with, handed over whole: the ends,
+  // the cover, the storey heights and the deepest beam all reach the column's
+  // size, and a pad drawn on a config without them stands under a column
+  // nobody designed. Without the ends at all the design inside has no base
+  // numbers to take and every column comes back with no footing.
+  // The building's grades, and the footings module's own when the building
+  // states none: the footings page asks for f_cu and f_y itself, and a pad
+  // designed on a grade the page shows as entered is a pad on that grade.
+  final ({double? fcu, double? fy}) grades = gradesOf(model: model, project: p);
+  final ColumnsConfig columnsConfig = columnsConfigOf(
+    model: model,
+    project: p,
+    fcu: grades.fcu ?? config.fcu,
+    fy: grades.fy ?? config.fy,
+  );
+  // The project's own seismic run goes with it, the same one the footings
+  // screen and the concrete board pass. Without it a pad drawn in the 3D was
+  // sized on gravity while the pad on the sheet beside it took 0.90 D -/+ E,
+  // and the engineer saw two pads for one column with nothing to say which was
+  // designed.
+  final FootingsDesign design = footingsForModel(
+    model,
+    config: config,
+    columnsConfig: columnsConfig,
+    seismic: footingSeismicOf(p),
+  );
   final String? refusal = design.refusal;
   if (refusal != null) {
     return PadsFor3D(

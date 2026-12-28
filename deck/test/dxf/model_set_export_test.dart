@@ -108,7 +108,9 @@ void main() {
     );
 
     // 3. The pile cap: a corner column's load from the building's own chain.
-    const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final cap = PileCapDesign.tryFrom(capInput);
     expect(cap, isNotNull, reason: 'the cap has grades and an aggregate');
     File('${out.path}/pilecap-PC1.dxf').writeAsStringSync(
@@ -122,7 +124,7 @@ void main() {
 
     // 4. The combined footing: two columns on one base.
     final cf = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     );
     expect(cf, isNotNull);
     File('${out.path}/combined-footing-CF1.dxf').writeAsStringSync(

@@ -321,6 +321,19 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     _row(context, t, tr('Design load'), design.designLoadKNm, 'kN/m'),
+                    // A cantilever's load is wu x this width and not a panel
+                    // share, so the width is on the row in both cases: a load
+                    // built on a width is a different statement from a load read
+                    // off a panel edge, and the reader is entitled to the width
+                    // whether the panel over it spans one way or two.
+                    if (design.cantileverWidthM > 0)
+                      _row(
+                        context,
+                        t,
+                        tr('beams.cantilever_width'),
+                        design.cantileverWidthM,
+                        'm',
+                      ),
                     _row(context, t, tr('Depth'), design.design.depthMm, 'mm'),
                     _row(context, t, tr('Bottom steel'), design.design.asPosMm2, 'mm²'),
                     _row(context, t, tr('Top steel'), design.design.asNegMm2, 'mm²'),

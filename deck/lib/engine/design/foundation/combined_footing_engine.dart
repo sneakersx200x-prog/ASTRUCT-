@@ -11,6 +11,8 @@
 // not a second method.
 
 import '../../input/project/combined_footing_input.dart';
+import '../../results/footing_seismic.dart';
+import '../seismic/seismic_engine.dart';
 import '../../input/project/combined_footing_project.dart';
 
 export '../../input/project/combined_footing_input.dart';
@@ -22,7 +24,11 @@ class CombinedFootingDesign {
   /// Private on purpose: this object runs the whole design in its constructor,
   /// so a footing without the soil report's pressure or without its grades
   /// cannot be a design. Every caller goes through [tryFrom], which refuses.
-  CombinedFootingDesign._(CombinedFootingInput input)
+  CombinedFootingDesign._(
+    CombinedFootingInput input,
+    this.seismic,
+    this.deadTotalKN,
+  )
     // The haunch the project holds is a minimum on the depth, and the engine
     // read it nowhere: `minThicknessMm` was a field with a default of 300 that
     // no expression touched, so the screen refused until the project set it and
@@ -37,10 +43,36 @@ class CombinedFootingDesign {
   }
 
   /// The design, or null when the input is missing a value the project holds.
-  static CombinedFootingDesign? tryFrom(CombinedFootingInput input) =>
-      input.missing.isEmpty ? CombinedFootingDesign._(input) : null;
+  static CombinedFootingDesign? tryFrom(
+    CombinedFootingInput input, {
+    FootingSeismic? seismic,
+    double? deadTotalKN,
+  }) => input.missing.isEmpty
+      ? CombinedFootingDesign._(input, seismic, deadTotalKN)
+      : null;
 
   final CombinedFootingInput i;
+
+  /// The vertical seismic action, when the project has one. Null is "the
+  /// project never entered the seismic page", and the two columns' axials are
+  /// then not computed and say which input is missing.
+  final FootingSeismic? seismic;
+
+  /// D_total: the dead over every column of the building, kN. The vertical
+  /// action is shared by it, so a column that brings less carries less.
+  final double? deadTotalKN;
+
+  /// Each column's axial under 0.90 D - Ev, and their sum, which is what the
+  /// combined footing itself stands on. The two are kept apart because they are
+  /// not the same number: a footing under a corner column and an interior one
+  /// carries two different shares, and the sum is only the total.
+  late final double? seismicAxial1KN;
+  late final double? seismicAxial2KN;
+  late final double? seismicAxialKN;
+
+  /// Why the two axials are not computed, in the run's own words, or the names
+  /// of the inputs that are missing.
+  late final String? seismicReason;
 
   // Geometry and centroid.
   late final double sumServiceKn;
@@ -159,7 +191,59 @@ class CombinedFootingDesign {
   double get widthM => i.widthMm / 1000;
   double get lengthM => lengthMm / 1000;
 
+  /// The two columns' axials under 0.90 D - Ev, and their sum.
+  ///
+  /// The same combination the single footing takes, applied twice: each column
+  /// carries Ev x (its own dead / D_total) off 0.90 x its own dead. Nothing here
+  /// is averaged between the two columns, because a footing under two different
+  /// columns stands on two different numbers and the sum is what it is designed
+  /// for.
+  void _runSeismic() {
+    final double? ev = seismic?.evKN;
+    final double? d1 = i.dead1Kn;
+    final double? d2 = i.dead2Kn;
+    final double? total = deadTotalKN;
+    double? a1;
+    double? a2;
+    double? sum;
+    String? reason;
+
+    if (seismic == null) {
+      reason = 'no seismic case: the project has no seismic input';
+    } else if (ev == null) {
+      reason = seismic?.reason ?? 'the seismic run produced no E_v';
+    } else if (d1 == null || d2 == null) {
+      reason = d1 == null
+          ? (d2 == null
+                ? 'not computed: the dead of both columns is not entered'
+                : 'not computed: the dead of the first column is not entered')
+          : 'not computed: the dead of the second column is not entered';
+    } else if (total == null || total <= 0) {
+      reason =
+          'not computed: D_total, the dead over every column, is not entered';
+    } else {
+      double? combination(double dead) => SeismicElements.combination(
+        deadKN: dead,
+        liveKN: 0,
+        seismicKN: -ev * dead / total,
+        use: seismic?.use,
+      )?.stabilisingCombination;
+      a1 = combination(d1);
+      a2 = combination(d2);
+      sum = a1 == null || a2 == null ? null : a1 + a2;
+      if (sum == null) {
+        reason = 'not computed: the building use the combination needs';
+      }
+    }
+
+    seismicAxial1KN = a1;
+    seismicAxial2KN = a2;
+    seismicAxialKN = sum;
+    seismicReason = reason;
+  }
+
   void _run() {
+    _runSeismic();
     sumServiceKn = i.p1Kn + i.p2Kn;
     // The resultant sits where the two loads put it, measured from column 1.
     resultantFromC1Mm = sumServiceKn == 0
@@ -195,11 +279,23 @@ class CombinedFootingDesign {
     final tM = i.thicknessMm / 1000;
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
+    // E_c in kN/m2: the input carries 24100 kN/m2 for a 30 MPa concrete, and the
+    // clause's equations are in N and m, so the factor of 1000 is the unit and
+    // not a coefficient.
+    final ecNPerM2 = i.ecKnm2 * 1000;
     relativeStiffnessKr =
-        (i.ecKnm2 * 1000) * inertiaPerM / (i.eSoilKnm2 * bM * bM * bM);
-    betaPerM = math
-        .pow(i.kSoilKnm3 * bM / (4 * i.ecKnm2 * 1000 * inertiaPerM), 0.25)
-        .toDouble();
+        ecNPerM2 * inertiaPerM / (i.eSoilKnm2! * bM * bM * bM);
+    // beta of [6-60b], p.6-74: (K_r b / (4 E_c I))^(1/4), with I the strip's own
+    // inertia. It was computed from k_s, the subgrade modulus of a spring model,
+    // a number the clause does not print, and the two betas are not close: on
+    // this engine's own numbers - E_c 24100 kN/m2, a 0.80 m strip 2 m wide,
+    // E_soil 20 MN/m2 and k_s 20000 kN/m3 - the clause's beta is 0.0075 1/m and
+    // its spacing limit 234 m, where the k_s beta is 0.314 1/m and its limit
+    // 5.57 m. The spacing condition is written on the clause's beta.
+    betaPerM = math.pow(
+      relativeStiffnessKr * bM / (4 * ecNPerM2 * inertiaPerM),
+      0.25,
+    ).toDouble();
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
     adjacentSpacingMm = i.spacingMm;
     // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
@@ -475,5 +571,12 @@ class CombinedFootingDesign {
 /// know the engine. The design knows its input; that is the direction the
 /// layers run.
 extension CombinedFootingProjectDesign on CombinedFootingProject {
-  CombinedFootingDesign? design() => CombinedFootingDesign.tryFrom(input);
+  CombinedFootingDesign? design({
+    FootingSeismic? seismic,
+    double? deadTotalKN,
+  }) => CombinedFootingDesign.tryFrom(
+    input,
+    seismic: seismic,
+    deadTotalKN: deadTotalKN,
+  );
 }

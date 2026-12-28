@@ -40,6 +40,9 @@ class Nav {
       // page computed and printed and no id reached it.
       NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
+      // The workbook's Water tab: the section check of 4-3-2-7, which the
+      // engine worked and no id reached until now.
+      NavItem('tank', Icons.water_drop_outlined, 'Water tank', _ar('Water tank')),
       // The seismic page and the portal frame, with the ids routes.dart opens.
       // A screen with no row is a screen nobody presses, and the counter would
       // count a page no reader can reach.
@@ -49,6 +52,9 @@ class Nav {
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),
+      // The plate sheets, beside the results board: the drawings the numbers on
+      // that page are built from.
+      NavItem('plates', Icons.architecture, 'Plate sheets', _ar('Plate sheets')),
       NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
       NavItem('reports', Icons.description_outlined, 'Reports', _ar('Reports')),
       NavItem('tables', Icons.table_chart_outlined, 'Code tables', _ar('Code tables')),

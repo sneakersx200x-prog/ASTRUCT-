@@ -97,6 +97,7 @@ class BeamNode {
     this.slabMomentKNm,
     this.slabShearKNm,
     this.fromPanels = false,
+    this.endIsFree = false,
   });
   final String id;
   final String axis;
@@ -130,6 +131,15 @@ class BeamNode {
   /// False when no panel touches the span: the shares are then absent rather
   /// than zero, and a caller can say the line carries no slab.
   final bool fromPanels;
+
+  /// True when this span's far end is free: the beam hangs off the column at
+  /// [startM] and nothing stands under its other end.
+  ///
+  /// A cantilever solved as a span between two supports takes wL^2/8 at
+  /// mid-span instead of wL^2/2 at the root, and the quantity measure deducts a
+  /// column that is not there. The line's spans are built between the columns,
+  /// so this is true only for a span the model added on purpose.
+  final bool endIsFree;
 
   /// Where the span ends on its line, in metres from the grid origin: the
   /// position of the column at its second end.
@@ -346,6 +356,7 @@ class BuildingModel {
     this.walls,
     this.columnSectionsMm = const {},
     this.beamWidthMmPerLine = const {},
+    this.beamOverhangsM = const {},
     this.footings,
     this.site,
     this.openings = const [],
@@ -393,6 +404,7 @@ class BuildingModel {
         walls: walls,
         columnSectionsMm: columnSectionsMm,
         beamWidthMmPerLine: beamWidthMmPerLine,
+        beamOverhangsM: beamOverhangsM,
         footings: footings,
         site: site,
         openings: openings,
@@ -458,6 +470,16 @@ class BuildingModel {
   /// The width each beam line is designed to, by line name. [beamDepthPerLine]
   /// already carries the depths; this is the other half of the section.
   final Map<String, double> beamWidthMmPerLine;
+
+  /// The overhang each line carries past its last column, in metres, by plain
+  /// line name ('X2', 'Y1'). Empty when every line stops at a column, which is
+  /// every model whose grid reaches its site boundary.
+  ///
+  /// It is a field and not a reading of the slab panels: the panel rule says
+  /// where the slab ends, not where a beam was carried past its last support,
+  /// and a line that grew an overhang by itself would change a design that
+  /// nobody asked it to change.
+  final Map<String, double> beamOverhangsM;
 
   /// The walls and the footings the project holds, when it holds any. Null, not
   /// empty, when the project has none: a screen draws what is here and says so
@@ -1034,6 +1056,7 @@ class BuildingModel {
           tributaryWidthM: down + up,
           firstId: k,
           floorPanels: floorPanels,
+          overhangM: beamOverhangsM['X${j + 1}'] ?? 0,
         ),
       );
       k += out.last.beams.length;
@@ -1056,6 +1079,7 @@ class BuildingModel {
           tributaryWidthM: left + right,
           firstId: k,
           floorPanels: floorPanels,
+          overhangM: beamOverhangsM['Y${i + 1}'] ?? 0,
         ),
       );
       k += out.last.beams.length;
@@ -1066,6 +1090,7 @@ class BuildingModel {
   /// One line's spans, from the columns standing on it.
   BeamLine _beamLine({
     required String name,
+    double overhangM = 0,
     required String axis,
     required bool alongX,
     required int gridIndex,
@@ -1080,6 +1105,15 @@ class BuildingModel {
             ? (supports[s].xM, supports[s + 1].xM)
             : (supports[s].yM, supports[s + 1].yM),
     ];
+    // A free end: the line runs on past its last column by [overhangM] and
+    // nothing stands under it. Added here rather than inferred from a panel
+    // edge, because a beam carried past a column is a decision and a bay is
+    // not: a model with no overhang on its line keeps the spans it had.
+    final freeEnd = overhangM > 0.05 && supports.isNotEmpty;
+    if (freeEnd) {
+      final last = alongX ? supports.last.xM : supports.last.yM;
+      spans.add((last, last + overhangM));
+    }
     final shares = beamLineShares(
       xLines: xLines,
       yLines: yLines,
@@ -1101,6 +1135,7 @@ class BuildingModel {
           slabMomentKNm: s < shares.length ? shares[s].momentKnm : null,
           slabShearKNm: s < shares.length ? shares[s].shearKnm : null,
           fromPanels: s < shares.length && shares[s].fromPanels,
+          endIsFree: freeEnd && s == spans.length - 1,
         ),
     ];
     return BeamLine(

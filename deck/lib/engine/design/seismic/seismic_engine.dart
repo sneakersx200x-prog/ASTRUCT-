@@ -33,7 +33,6 @@ const String _stabilityFallbackEn =
     '8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than '
     'that one.';
 
-
 class SeismicGate {
   const SeismicGate({
     required this.key,
@@ -537,8 +536,7 @@ class SeismicActions {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.longSpan,
-        reason:
-            'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
+        reason: 'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
             'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
       );
     }
@@ -546,8 +544,7 @@ class SeismicActions {
       return VerticalGate(
         applies: true,
         caseName: VerticalCase.cantilever,
-        reason:
-            'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
+        reason: 'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
             'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
             'راجعه.',
         reviewNumber: true,
@@ -668,33 +665,33 @@ class SeismicActions {
 
   /// Table (8-9) p.149.
   static double importanceFactor(ImportanceGroup g) => switch (g) {
-    ImportanceGroup.i => 1.40,
-    ImportanceGroup.ii => 1.20,
-    ImportanceGroup.iii => 1.00,
-    ImportanceGroup.iv => 0.80,
-  };
+        ImportanceGroup.i => 1.40,
+        ImportanceGroup.ii => 1.20,
+        ImportanceGroup.iii => 1.00,
+        ImportanceGroup.iv => 0.80,
+      };
 
   /// Table (8-10) p.154 - the same group, a second number.
   static double driftMultiplier(ImportanceGroup g) => switch (g) {
-    ImportanceGroup.i => 0.4,
-    ImportanceGroup.ii => 0.4,
-    ImportanceGroup.iii => 0.5,
-    ImportanceGroup.iv => 0.5,
-  };
+        ImportanceGroup.i => 0.4,
+        ImportanceGroup.ii => 0.4,
+        ImportanceGroup.iii => 0.5,
+        ImportanceGroup.iv => 0.5,
+      };
 
   /// Table (8-7) p.134: the seismic mass takes D in full plus psi_EI of L.
   static double massFactor(BuildingUse use) => switch (use) {
-    BuildingUse.residential => 0.25,
-    BuildingUse.general => 0.50,
-    BuildingUse.longTerm => 1.00,
-  };
+        BuildingUse.residential => 0.25,
+        BuildingUse.general => 0.50,
+        BuildingUse.longTerm => 1.00,
+      };
 
   /// 203 (3-5) p.3-3: the live-load factor of the seismic combination.
   static double alphaFactor(BuildingUse use) => switch (use) {
-    BuildingUse.residential => 0.25,
-    BuildingUse.general => 0.50,
-    BuildingUse.longTerm => 1.00,
-  };
+        BuildingUse.residential => 0.25,
+        BuildingUse.general => 0.50,
+        BuildingUse.longTerm => 1.00,
+      };
 
   static SoilFactors soilFactors(SpectralType type, SoilClass soil) =>
       (type == SpectralType.type1 ? kType1 : kType2)[soil]!;
@@ -715,14 +712,12 @@ class SeismicActions {
     if (!system.hasDuctilityLevels) return system.r;
     if (d == null) return null;
     return switch (d) {
-      DuctilityLevel.adequate =>
-        detailingMet(DuctilityLevel.adequate)
-            ? kAdequateResponseFactor
-            : kUngradedResponseFactor,
-      DuctilityLevel.limited =>
-        detailingMet(DuctilityLevel.limited)
-            ? kLimitedResponseFactor
-            : kUngradedResponseFactor,
+      DuctilityLevel.adequate => detailingMet(DuctilityLevel.adequate)
+          ? kAdequateResponseFactor
+          : kUngradedResponseFactor,
+      DuctilityLevel.limited => detailingMet(DuctilityLevel.limited)
+          ? kLimitedResponseFactor
+          : kUngradedResponseFactor,
       DuctilityLevel.belowLimited => kUngradedResponseFactor,
     };
   }
@@ -748,10 +743,10 @@ class SeismicActions {
   /// systems, not materials: 0.085 for steel space frames resisting moments,
   /// 0.075 for concrete space frames, 0.050 for everything else.
   static double periodCoefficient(StructuralSystem system) => switch (system) {
-    StructuralSystem.momentFrames => 0.075,
-    StructuralSystem.latticeTowers => 0.085,
-    _ => 0.050,
-  };
+        StructuralSystem.momentFrames => 0.075,
+        StructuralSystem.latticeTowers => 0.085,
+        _ => 0.050,
+      };
 
   /// Annex (8-b) p.156, eq (B-1): T1 = C_t H^0.75, H in metres from the top of
   /// the foundations, and the formula is printed for buildings up to 60 m.
@@ -798,31 +793,38 @@ class SeismicActions {
     required double liveKN,
     required double seismicKN,
     required BuildingUse? use,
-  }) => SeismicElements.combination(
-    deadKN: deadKN,
-    liveKN: liveKN,
-    seismicKN: seismicKN,
-    use: use,
-  );
+  }) =>
+      SeismicElements.combination(
+        deadKN: deadKN,
+        liveKN: liveKN,
+        seismicKN: seismicKN,
+        use: use,
+      );
 
   static double governingLateral({
     required double seismicKN,
     required double windKN,
-  }) => SeismicElements.governingLateral(seismicKN: seismicKN, windKN: windKN);
+  }) =>
+      SeismicElements.governingLateral(seismicKN: seismicKN, windKN: windKN);
 
-  static ({double combined, double srss, double thirtyPercent, String governs})
-  combineDirections({required double xKN, required double yKN}) =>
+  static ({
+    double combined,
+    double srss,
+    double thirtyPercent,
+    String governs
+  }) combineDirections({required double xKN, required double yKN}) =>
       SeismicElements.combineDirections(xKN: xKN, yKN: yKN);
 
   static double torsionalAmplification({
     required double xM,
     required double leM,
     bool separateModels = false,
-  }) => SeismicElements.torsionalAmplification(
-    xM: xM,
-    leM: leM,
-    separateModels: separateModels,
-  );
+  }) =>
+      SeismicElements.torsionalAmplification(
+        xM: xM,
+        leM: leM,
+        separateModels: separateModels,
+      );
 
   static double foundationResponseFactor({
     required double structureR,
@@ -832,18 +834,20 @@ class SeismicActions {
     // The value comes from the tie beams themselves - `foundationsTied` in
     // design/foundation/tie_beam_engine.dart - at the check that reads it.
     required bool tiedByTieBeams,
-  }) => SeismicElements.foundationResponseFactor(
-    structureR: structureR,
-    tiedByTieBeams: tiedByTieBeams,
-  );
+  }) =>
+      SeismicElements.foundationResponseFactor(
+        structureR: structureR,
+        tiedByTieBeams: tiedByTieBeams,
+      );
 
   static double pileResponseFactor({
     bool plasticHingesAtCaps = false,
     bool inclined = false,
-  }) => SeismicElements.pileResponseFactor(
-    plasticHingesAtCaps: plasticHingesAtCaps,
-    inclined: inclined,
-  );
+  }) =>
+      SeismicElements.pileResponseFactor(
+        plasticHingesAtCaps: plasticHingesAtCaps,
+        inclined: inclined,
+      );
 
   static JointCapacity? jointCapacity({
     required List<double>? beamCapacitiesKNm,
@@ -851,13 +855,14 @@ class SeismicActions {
     required double? axialKN,
     required double? grossAreaMm2,
     required double? fcu,
-  }) => SeismicElements.jointCapacity(
-    beamCapacitiesKNm: beamCapacitiesKNm,
-    sumColumnCapacitiesKNm: sumColumnCapacitiesKNm,
-    axialKN: axialKN,
-    grossAreaMm2: grossAreaMm2,
-    fcu: fcu,
-  );
+  }) =>
+      SeismicElements.jointCapacity(
+        beamCapacitiesKNm: beamCapacitiesKNm,
+        sumColumnCapacitiesKNm: sumColumnCapacitiesKNm,
+        axialKN: axialKN,
+        grossAreaMm2: grossAreaMm2,
+        fcu: fcu,
+      );
 }
 
 /// A computed check against a limit the code states. A check that fails is not
@@ -879,8 +884,7 @@ class SeismicCheck {
   /// the two numbers were the only thing he could read.
   final String? textEn;
 
-  String textIn({required bool arabic}) =>
-      arabic ? text : (textEn ?? text);
+  String textIn({required bool arabic}) => arabic ? text : (textEn ?? text);
 
   final String key;
   final String text;
@@ -917,10 +921,10 @@ class SeismicColumnActions {
       axialKN != null && momentXKNm != null && momentYKNm != null;
 
   List<String> get missing => [
-    if (axialKN == null) 'القوة المحورية من الزلزال',
-    if (momentXKNm == null) 'عزم الزلزال حول المحور x',
-    if (momentYKNm == null) 'عزم الزلزال حول المحور y',
-  ];
+        if (axialKN == null) 'القوة المحورية من الزلزال',
+        if (momentXKNm == null) 'عزم الزلزال حول المحور x',
+        if (momentYKNm == null) 'عزم الزلزال حول المحور y',
+      ];
 
   /// The reason this module produces no element action, ready for a screen to
   /// print instead of a blank or a zero.
@@ -937,14 +941,12 @@ class SeismicColumnActions {
     // including Eq 8-18, run on to 138. The distribution this gap names is the
     // clause's own subject, so the page is the page the clause opens on.
     page: 'p.137',
-    printed:
-        'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
+    printed: 'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
         'مع الحوائط الصلبة',
     printedEn:
         'The distribution of the storey forces to the resisting elements by '
         'their actual stiffness, with the solid walls',
-    message:
-        'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
+    message: 'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
         'بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.',
     codeRefusal: false,
@@ -1031,12 +1033,12 @@ extension SeismicRun on SeismicActions {
     void note(String ar, {String? en}) => notes.add(SeismicNote(ar, en: en));
 
     SeismicReport stop(SeismicStatus status) => SeismicReport(
-      status: status,
-      gates: gates,
-      steps: steps,
-      notes: notes,
-      checks: checks,
-    );
+          status: status,
+          gates: gates,
+          steps: steps,
+          notes: notes,
+          checks: checks,
+        );
 
     // 8-4-2-5 item 3 p.126: the spectrum is not sufficient for a base-isolated
     // or damped structure. It stops before any number.
@@ -1087,7 +1089,8 @@ extension SeismicRun on SeismicActions {
     // so it is the printed line here and not the register's.
     // One line on purpose: the register test reads `need('<key>'` off the
     // source, and a key split across lines is a gate it cannot see.
-    need('storeyRowsGap', i.storeyRowsGap == null, printed: i.storeyRowsGap, printedEn: i.storeyRowsGapEn);
+    need('storeyRowsGap', i.storeyRowsGap == null,
+        printed: i.storeyRowsGap, printedEn: i.storeyRowsGapEn);
     need('regularInPlan', i.regularInPlan != null);
     need('regularInElevation', i.regularInElevation != null);
     if (i.periodSource == PeriodSource.analysis) {
@@ -1102,8 +1105,10 @@ extension SeismicRun on SeismicActions {
     final massRatio = i.participatingMassRatio;
     if (massRatio != null && massRatio <= 0.90) {
       gates.add(
-        seismicGate('massRatioFloor', message: 'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
-              'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.'),
+        seismicGate('massRatioFloor',
+            message:
+                'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
+                'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1114,9 +1119,10 @@ extension SeismicRun on SeismicActions {
     // seismic numbers here, and the screen says why.
     if (i.regularInPlan == false || i.regularInElevation == false) {
       gates.add(
-        seismicGate('regularityMethod', message: 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
-              'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
-              'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.'),
+        seismicGate('regularityMethod',
+            message: 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
+                'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
+                'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1150,8 +1156,7 @@ extension SeismicRun on SeismicActions {
         note(
           'جدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواه '
           'حق الموقع. الحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
-          en:
-              'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+          en: 'Table (8-2-b) p.119 prints more than one zone for this governorate, '
               'and the choice inside it is the site\'s. The calculation here is on '
               'the a_g typed from the map (figure 8-1 p.118).',
         );
@@ -1164,8 +1169,7 @@ extension SeismicRun on SeismicActions {
           'a_g المكتوبة هي الحاكمة، وجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة '
           'دي. الاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراية الموقع، '
           'والجدول قيمة المحافظة.',
-          en:
-              'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
+          en: 'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
               'value for this governorate. Both are shown because the difference is '
               'the engineer\'s decision: the typed number is the site reading, the '
               'table is the governorate value.',
@@ -1189,8 +1193,7 @@ extension SeismicRun on SeismicActions {
           'الحاكمة (الأعلى) من المناطق المذكورة، وده اللي 8-4-1-4 ص.117 بيطلبه: '
           'التصميم على أقصى عجلة أرضية تصميمية. ولو الموقع في المنطقة الأقل، '
           'اكتب a_g بتاعته من الخريطة وهي اللي بتحكم.',
-          en:
-              'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+          en: 'Table (8-2-b) p.119 prints more than one zone for this governorate, '
               'and the engine takes the governing (higher) of the named zones, '
               'which is what clause 8-4-1-4 p.117 asks: design on the maximum '
               'design ground acceleration. If the site is in the lower zone, type '
@@ -1204,9 +1207,10 @@ extension SeismicRun on SeismicActions {
     }
     if (ag == null) {
       gates.add(
-        seismicGate('zone', message: 'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
-              'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
-              'فالمطلوب a_g من الخريطة أو مدينة من الجدول.'),
+        seismicGate('zone',
+            message: 'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
+                'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
+                'فالمطلوب a_g من الخريطة أو مدينة من الجدول.'),
       );
       return stop(SeismicStatus.incomplete);
     }
@@ -1261,8 +1265,10 @@ extension SeismicRun on SeismicActions {
     if (i.periodSource == PeriodSource.codeFormula) {
       if (heightM > 60.0) {
         gates.add(
-          seismicGate('periodHeight', message: 'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
-                'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.'),
+          seismicGate('periodHeight',
+              message:
+                  'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
+                  'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.'),
         );
         return stop(SeismicStatus.incomplete);
       }
@@ -1271,8 +1277,9 @@ extension SeismicRun on SeismicActions {
       final ta = i.analysisPeriodS!;
       if (ta > 1.2 * codeT) {
         gates.add(
-          seismicGate('analysisPeriodCap', message: 'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
-                '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.'),
+          seismicGate('analysisPeriodCap',
+              message: 'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
+                  '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.'),
         );
         return stop(SeismicStatus.refused);
       }
@@ -1282,8 +1289,9 @@ extension SeismicRun on SeismicActions {
     // No equation past 4 s (8-5 p.122, 8-14 p.125).
     if (t1 > 4.0) {
       gates.add(
-        seismicGate('periodLimit', message: 'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
-              'محتاج تحليل ديناميكي زمني (8-4-3 p.126).'),
+        seismicGate('periodLimit',
+            message: 'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
+                'محتاج تحليل ديناميكي زمني (8-4-3 p.126).'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1300,9 +1308,8 @@ extension SeismicRun on SeismicActions {
     );
     double? altSd;
     if (i.nearMediterraneanCoast) {
-      final other = type == SpectralType.type1
-          ? SpectralType.type2
-          : SpectralType.type1;
+      final other =
+          type == SpectralType.type1 ? SpectralType.type2 : SpectralType.type1;
       final otherFactors = SeismicActions.soilFactors(other, soil);
       final otherPoint = SeismicActions.designSd(
         t: t1,
@@ -1313,15 +1320,14 @@ extension SeismicRun on SeismicActions {
       );
       altSd = otherPoint.sd;
       note(
-        'الموقع ساحلي (البحر المتوسط داخل 40 كم) — الكود بيطلب النوع (1) '
-        'والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: '
-        'النوع (1) ${_g(sd.sd)} والنوع (2) ${_g(otherPoint.sd)}، '
-        'والمستخدم هو الأعلى (${type == SpectralType.type1 ? "النوع (1)" : "النوع (2)"}).',
-          en:
-              'A coastal site (the Mediterranean within 40 km) — the code asks for type (1) '
-        'and type (2) together (8-4-2-1-3 p.120). Both are computed: type (1) '
-        '${_g(sd.sd)} and type (2) ${_g(otherPoint.sd)}, and the higher governs '
-        '(${type == SpectralType.type1 ? 'type (1)' : 'type (2)'}).');
+          'الموقع ساحلي (البحر المتوسط داخل 40 كم) — الكود بيطلب النوع (1) '
+          'والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: '
+          'النوع (1) ${_g(sd.sd)} والنوع (2) ${_g(otherPoint.sd)}، '
+          'والمستخدم هو الأعلى (${type == SpectralType.type1 ? "النوع (1)" : "النوع (2)"}).',
+          en: 'A coastal site (the Mediterranean within 40 km) — the code asks for type (1) '
+              'and type (2) together (8-4-2-1-3 p.120). Both are computed: type (1) '
+              '${_g(sd.sd)} and type (2) ${_g(otherPoint.sd)}, and the higher governs '
+              '(${type == SpectralType.type1 ? 'type (1)' : 'type (2)'}).');
       if (otherPoint.sd > sd.sd) {
         type = other;
         factors = otherFactors;
@@ -1335,9 +1341,10 @@ extension SeismicRun on SeismicActions {
     final simplifiedByTime = t1 <= 2.0;
     if (!simplifiedByTc && !simplifiedByTime) {
       gates.add(
-        seismicGate('simplifiedMethod', message: 'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
-              'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
-              '(8-7-3-3 p.139) مش منفّذ هنا.'),
+        seismicGate('simplifiedMethod',
+            message: 'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
+                'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
+                '(8-7-3-3 p.139) مش منفّذ هنا.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1361,15 +1368,14 @@ extension SeismicRun on SeismicActions {
     final psi = SeismicActions.massFactor(i.use ?? BuildingUse.general);
     if (i.use == null) {
       note(
-        'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
-        'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
-        'المهندس: لازم يتأكد. وتركيبة (3-5) مابتدخلش الحساب لحد ما نوع المنشأ يتحدد.',
-          en:
-              'The building\'s use is not entered, so ψ_EI and α are not known. The mass '
-        'here was computed with ψ_EI = ${_n(psi, 2)} (general buildings, table '
-        '8-7 p.134), and that is **not** the engineer\'s choice: it has to be '
-        'confirmed. Combination (3-5) does not enter the calculation until the '
-        'use is chosen.');
+          'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
+          'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
+          'المهندس: لازم يتأكد. وتركيبة (3-5) مابتدخلش الحساب لحد ما نوع المنشأ يتحدد.',
+          en: 'The building\'s use is not entered, so ψ_EI and α are not known. The mass '
+              'here was computed with ψ_EI = ${_n(psi, 2)} (general buildings, table '
+              '8-7 p.134), and that is **not** the engineer\'s choice: it has to be '
+              'confirmed. Combination (3-5) does not enter the calculation until the '
+              'use is chosen.');
     }
     final weight = i.storeys.fold<double>(
       0,
@@ -1378,7 +1384,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'weight',
-        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} ك.ن — ψ_EI = ${_n(psi, 2)} '
+        'W = Σ(D + ψ_EI L) = ${_n(weight, 1)} kN — ψ_EI = ${_n(psi, 2)} '
             '(جدول 8-7 p.134)',
         clause: '8-7-1',
         page: 'p.134',
@@ -1487,39 +1493,40 @@ extension SeismicRun on SeismicActions {
     final band = thetaBand(thetaMax);
     if (band == ThetaBand.notPermitted) {
       gates.add(
-        seismicGate('thetaNotPermitted', message: 'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
-              'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.'),
+        seismicGate('thetaNotPermitted',
+            message: 'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
+                'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.'),
       );
       return stop(SeismicStatus.refused);
     }
     if (band == ThetaBand.pDeltaAnalysis) {
       gates.add(
-        seismicGate('thetaPDelta', message: 'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
-              'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
-              '0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
-              'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
-              'كمرات 0.50 · بلاطات 0.25 من العطالة الكلية، ومن غير تخفيض في مساحة '
-              'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر '
-              'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
-              'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
-              'الدرجة التانية — مش المعامل.'),
+        seismicGate('thetaPDelta',
+            message:
+                'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
+                'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
+                '0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
+                'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
+                'كمرات 0.50 · بلاطات 0.25 من العطالة الكلية، ومن غير تخفيض في مساحة '
+                'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر '
+                'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
+                'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
+                'الدرجة التانية — مش المعامل.'),
       );
       return stop(SeismicStatus.refused);
     }
 
-    final amplification = band == ThetaBand.amplify
-        ? 1.0 / (1.0 - thetaMax)
-        : 1.0;
+    final amplification =
+        band == ThetaBand.amplify ? 1.0 / (1.0 - thetaMax) : 1.0;
     if (band == ThetaBand.amplify) {
       note(
-        'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
-        '1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
-        'المعامل نفسه مدى من 1.11 لـ1.25 حسب θ، فبيتحسب بالـθ الفعلي مش برقم ثابت.',
-          en:
-              'θ = ${_n(thetaMax, 3)} is in the 0.10–0.20 band, so every seismic force is '
-        'multiplied by 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 item 3 p.151). '
-        'The factor itself runs from 1.11 to 1.25 with θ, so it is computed from '
-        'the actual θ and not a fixed number.');
+          'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
+          '1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
+          'المعامل نفسه مدى من 1.11 لـ1.25 حسب θ، فبيتحسب بالـθ الفعلي مش برقم ثابت.',
+          en: 'θ = ${_n(thetaMax, 3)} is in the 0.10–0.20 band, so every seismic force is '
+              'multiplied by 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 item 3 p.151). '
+              'The factor itself runs from 1.11 to 1.25 with θ, so it is computed from '
+              'the actual θ and not a fixed number.');
     }
 
     final designBase = baseShear * amplification;
@@ -1534,9 +1541,8 @@ extension SeismicRun on SeismicActions {
           shearKN: f.shearKN * amplification,
           overturningKNm: f.overturningKNm * amplification,
           eccentricityM: f.eccentricityM,
-          torsionKNm: f.torsionKNm == null
-              ? null
-              : f.torsionKNm! * amplification,
+          torsionKNm:
+              f.torsionKNm == null ? null : f.torsionKNm! * amplification,
           theta: f.theta,
         ),
     ];
@@ -1560,8 +1566,7 @@ extension SeismicRun on SeismicActions {
       checks.add(
         SeismicCheck(
           key: 'drift',
-          text:
-              'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
+          text: 'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
               '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
@@ -1591,13 +1596,12 @@ extension SeismicRun on SeismicActions {
     final b = i.planWidthM;
     if (b == null) {
       note(
-        'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
-        'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
-          en:
-              'Overturning and sliding are not computed: the plan dimension in the direction '
-        'of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for both '
-        'checks under the combinations of 8-5, so this is a gap in the output and '
-        'not a pass.');
+          'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
+          'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
+          en: 'Overturning and sliding are not computed: the plan dimension in the direction '
+              'of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for both '
+              'checks under the combinations of 8-5, so this is a gap in the output and '
+              'not a pass.');
     } else {
       final deadTotal = i.storeys.fold<double>(0, (s, e) => s + e.deadKN);
       final nStab = 0.90 * deadTotal;
@@ -1628,9 +1632,8 @@ extension SeismicRun on SeismicActions {
       final otm = designForces.fold<double>(0, (s, f) => s + f.overturningKNm);
       final rm = nMin * b / 2.0;
       final sliding = designBase;
-      final friction = i.frictionCoefficient == null
-          ? 0.0
-          : i.frictionCoefficient! * nMin;
+      final friction =
+          i.frictionCoefficient == null ? 0.0 : i.frictionCoefficient! * nMin;
       stability = StabilityCheck(
         axialGravityKN: nStab,
         verticalForceKN: eV,
@@ -1646,12 +1649,11 @@ extension SeismicRun on SeismicActions {
       );
       if (i.frictionCoefficient == null) {
         note(
-          'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
-          'البند بيطلب الفحص ومابيديش معامل، فالمعامل مدخل المستخدم مش افتراض.',
-          en:
-              'Sliding is computed with zero friction force: the friction coefficient is not '
-          'entered. The clause asks for the check and gives no coefficient, so '
-          'the coefficient is the user\'s input and not an assumption.');
+            'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
+            'البند بيطلب الفحص ومابيديش معامل، فالمعامل مدخل المستخدم مش افتراض.',
+            en: 'Sliding is computed with zero friction force: the friction coefficient is not '
+                'entered. The clause asks for the check and gives no coefficient, so '
+                'the coefficient is the user\'s input and not an assumption.');
       }
       final ro = stability.requiredOverturning;
       if (ro != null) {
@@ -1659,14 +1661,16 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'overturning',
             text:
-                'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
-                '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
-                'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
+                'الانقلاب: عزم القلب ${_n(otm, 1)} kN.m مقابل مقاومة '
+                '${_n(rm, 1)} kN.m (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} والحد '
+                '${_n(ro, 2)} — المعامل ده مدخل المشروع، والبند 8-8-2-4 '
+                'ص.151 بيطلب الفحص ومابيديش معامل.',
             textEn:
                 'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
                 'of ${_n(rm, 1)} kN·m (0.90D + S) = a factor of '
-                '${_n(stability.overturningFactor, 2)} against the limit '
-                '${_n(ro, 2)} (8-8-2-4 p.151)',
+                '${_n(stability.overturningFactor, 2)} against the limit ${_n(ro, 2)}. '
+                'The factor is the project\'s input: 8-8-2-4 p.151 asks for the '
+                'check and prints no factor.',
             clause: '8-8-2-4',
             page: 'p.151',
             value: ro == 0 ? 0 : stability.overturningFactor,
@@ -1681,8 +1685,8 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'sliding',
             text:
-                'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
-                '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
+                'الانزلاق: قوة أفقية ${_n(sliding, 1)} kN مقابل احتكاك '
+                '${_n(friction, 1)} kN (μ = ${_n(i.frictionCoefficient!, 2)}) '
                 '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
                 '(8-8-2-4 p.151)',
             textEn:
@@ -1734,7 +1738,7 @@ extension SeismicRun on SeismicActions {
       SeismicStep(
         'fb',
         'F_b = S_d λ W = ${_g(sd.sd)} × ${_n(lambda, 2)} × ${_n(weight, 1)} = '
-            '${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
+            '${_n(baseShear, 2)} kN — من غير قسمة تانية على g (S_d بg) '
             '(8-16 p.136)',
         clause: '8-7-3',
         page: 'p.136',
@@ -1744,7 +1748,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'distribution',
-        'ΣF_i = ${_n(sumForces, 2)} ك.ن وF_b = ${_n(baseShear, 2)} ك.ن — '
+        'ΣF_i = ${_n(sumForces, 2)} kN وF_b = ${_n(baseShear, 2)} kN — '
             '${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
             '(8-18 p.138)',
         // Eq (8-18) belongs to the distribution clause 8-7-3-2-3, not the
@@ -1760,7 +1764,8 @@ extension SeismicRun on SeismicActions {
         'theta',
         'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
           ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
-          ThetaBand.amplify => "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
+          ThetaBand.amplify =>
+            "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
           ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
           ThetaBand.notPermitted => "غير مسموح",
         }} (8-8-2-2 p.150–151)',
@@ -1900,7 +1905,8 @@ extension SeismicElements on SeismicActions {
   static double governingLateral({
     required double seismicKN,
     required double windKN,
-  }) => math.max(seismicKN, windKN);
+  }) =>
+      math.max(seismicKN, windKN);
 
   /// ECP 201 8-7-3-5-1 p.143 against figure 8-4 p.144. A different subject from
   /// the wind-versus-seismic rule above, and the two are easy to confuse: this
@@ -1911,7 +1917,7 @@ extension SeismicElements on SeismicActions {
   /// carried and the larger governs, so the choice between two prints cannot
   /// quietly lower a force.
   static ({double combined, double srss, double thirtyPercent, String governs})
-  combineDirections({required double xKN, required double yKN}) {
+      combineDirections({required double xKN, required double yKN}) {
     final srss = math.sqrt(xKN * xKN + yKN * yKN);
     final thirty = math.max(xKN + 0.30 * yKN, 0.30 * xKN + yKN);
     return (

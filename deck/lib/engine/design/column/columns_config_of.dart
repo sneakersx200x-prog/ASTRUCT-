@@ -1,0 +1,79 @@
+// The building's column config, in one place.
+//
+// A column is one column. The columns screen designs it, the footings stand on
+// it, the 3D draws what the footings stand on - and each of those paths used to
+// assemble its own `ColumnsConfig`, or let the footing engine assemble a
+// partial one from the grades and the ends alone. The numbers that were not in
+// that partial config are not decoration: the clear height is the height less
+// the beam, and the effective length comes from it, so a footing set designed
+// on the defaults sized its columns on storeys nobody measured.
+//
+// Measured on four buildings against five configs (180 columns): 27 of them
+// came out at a different section inside the footing engine than on the
+// column's own screen, up to 100 mm apart - 450 x 450 on the screen and
+// 400 x 400 under the footing on the same column.
+//
+// So the config is built here, once, from the model and the project, and every
+// path that designs a column takes this one.
+
+import '../../input/project/project.dart';
+import '../../input/project/project_inputs.dart';
+import '../model/building_model.dart';
+import 'column_engine.dart';
+import 'effective_length.dart';
+
+/// The building's own column config: one set of grades, one cover, one floor
+/// count, one pair of heights, one pair of ends.
+///
+/// [fcu] and [fy] are the caller's, and null is a value: the check mode of the
+/// columns screen passes the grades it was given and nothing else, and a config
+/// with no grade refuses rather than designing on a default.
+ColumnsConfig columnsConfigOf({
+  BuildingModel? model,
+  Project? project,
+  required double? fcu,
+  required double? fy,
+}) {
+  final ProjectInputs inputs = ProjectInputs(
+    project: project,
+    beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
+    columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
+  );
+  final List<double>? heights = model?.storeyHeights;
+  final ColumnEndCase? endCase = columnEndCaseOf(project);
+  return ColumnsConfig(
+    fcu: fcu,
+    fy: fy,
+    keManual: columnKeManual(inputs),
+    coverMm: coverInputs(inputs).columnMm,
+    nFloors: model?.floors ?? 5,
+    hGroundM: heights != null && heights.isNotEmpty ? heights.first : 3.5,
+    hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,
+    // The depths are the model's own, already in mm - the field is named in mm
+    // and the column engine divides by 1000 itself. Multiplying here fed the
+    // engine 700 000 mm, the clear height came out negative, and every column
+    // was designed as short because a negative slenderness ratio is under every
+    // cap. Passed as it is.
+    beamMaxDepthMm: model == null || model.beamDepthPerLine.isEmpty
+        ? 0
+        : model.beamDepthPerLine.values.reduce(
+            (double a, double b) => a > b ? a : b,
+          ),
+    // The ends are the project's, and only the project's: a column whose ends
+    // nobody stated is refused, not designed on a guessed slenderness.
+    topEndCase: endCase,
+    bottomEndCase: endCase,
+  );
+}
+
+/// The grades the project's materials give, for the paths that have no grade of
+/// their own to pass.
+({double? fcu, double? fy}) gradesOf({BuildingModel? model, Project? project}) {
+  final ProjectInputs inputs = ProjectInputs(
+    project: project,
+    beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
+    columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
+  );
+  final MaterialsReadiness g = materialsReadiness(inputs);
+  return (fcu: g.fcu, fy: g.fy);
+}

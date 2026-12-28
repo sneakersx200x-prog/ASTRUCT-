@@ -17,7 +17,9 @@ void main() {
     // The grades are the test's own: this tree's engine refuses to design a cap
     // with no f_cu and no f_y, where the old one stood 30/400 in for them.
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final doc = PileCapDxf(
       design: design,
@@ -39,7 +41,7 @@ void main() {
 
     // One circle per pile, plus the piles in the section.
     final circles = text.split('\n').where((l) => l == 'CIRCLE').length;
-    expect(circles, greaterThanOrEqualTo(design.i.pileCount));
+    expect(circles, greaterThanOrEqualTo(design.i.pileCount!));
   });
 
   test('the drawing measures itself with its labels in, not its lines only', () {
@@ -47,7 +49,9 @@ void main() {
     // titles sit beside it, so a reader that measures the geometry alone cuts
     // them off. Every text box has to fall inside what the geometry measures.
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final text = PileCapDxf(
       design: design,
@@ -113,7 +117,9 @@ void main() {
     // still has to be the mat the call states: the same count, the same pitch,
     // and both ends half a diameter inside their cover.
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -150,7 +156,9 @@ void main() {
 
   test('the column stands beside the plan, not hung from its foot', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     // The drawing as a view: the plate draws the border and the block itself.
     final dxf = PileCapDxf(
@@ -207,7 +215,9 @@ void main() {
 
   test('the pile is a rectangle down from the soffit, not a half circle', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -303,7 +313,9 @@ void main() {
 
   test('a bar mark points at its bar, from outside the plan', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -359,7 +371,9 @@ void main() {
 
   test('the pile is drawn broken in the plan: it is under the mat', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -385,7 +399,9 @@ void main() {
 
   test('the bottom mat sits inside the cover, not on the soffit', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -430,7 +446,9 @@ void main() {
 
   test('a dimension line stands off the member it measures', () {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final dxf = PileCapDxf(
       design: design,
@@ -462,7 +480,9 @@ void main() {
   test('S-03b prints on the register\'s sheet at the register\'s scale', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final entry = SheetRegister.byNumber('S-03b')!;
     final paper = SheetRegister.sheetPaperOf('S-03b')!;

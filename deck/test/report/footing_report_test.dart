@@ -22,17 +22,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final FootingsConfig config = FootingsConfig(
-    qAllow: 200,
+qAllow: 200,
     foundingDepth: 1.5,
     fcu: 30,
     fy: 400,
     serviceRatio: 1.45,
-  );
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
   final FootingsDesign design = FootingsDesign(config, [
     const FootingInput(
       code: 'F1',
       type: FootingType.interior,
       puKN: 1500,
+      deadKN: null,
       columnBMm: 400,
       columnHMm: 400,
       mxKNm: 40,

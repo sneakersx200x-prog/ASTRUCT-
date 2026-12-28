@@ -14,6 +14,8 @@ import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
 PileCapInput _cap({double lengthMm = 5200, double widthMm = 5200}) =>
     PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,
       fcu: 30,
       fy: 420,
       maxAggregateMm: 20,

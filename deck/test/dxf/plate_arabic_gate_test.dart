@@ -262,7 +262,7 @@ void main() {
   /// The Arabic combined footing plate.
   List<DxfText> arabicFootingPlate() {
     final cf = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     )!;
     final view = CombinedFootingDxf(
       design: cf,
@@ -314,7 +314,9 @@ void main() {
   /// until its top mesh has bars) but is printed on the sheet it is called onto.
   List<DxfText> arabicPileCapDrawing() {
     final design = PileCapDesign.tryFrom(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     return readDxf(
       PileCapDxf(
@@ -362,7 +364,9 @@ void main() {
   /// The Arabic pile cap plate, which is published with its gaps stated rather
   /// than withheld.
   List<DxfText> arabicPileCapPlate() {
-    const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final cap = PileCapDesign.tryFrom(capInput)!;
     final capResult = designPileCap(capInput)!;
     final view = PileCapDxf(

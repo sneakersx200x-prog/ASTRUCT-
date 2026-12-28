@@ -39,7 +39,9 @@ void main() {
     rows = _jsonList('specs/verification-rows.json');
     coverage = _jsonMap('specs/check-coverage.json');
     cap = designPileCap(
-      const PileCapInput(fcu: 30, fy: 420, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 420, maxAggregateMm: 20),
     )!;
     capPaired = ((coverage['pile_caps'] as Map<String, dynamic>)['paired']
             as Map<String, dynamic>)

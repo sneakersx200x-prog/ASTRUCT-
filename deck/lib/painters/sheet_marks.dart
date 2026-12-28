@@ -10,6 +10,8 @@
 // backend maps the meaning to its own colours.
 import 'dart:math' as math;
 
+import 'sheet_text_widths.dart';
+
 /// What a mark is made of.
 enum SheetInk {
   /// Concrete: the thing being built.
@@ -32,7 +34,13 @@ enum SheetInk {
 }
 
 /// Where a label sits relative to the point it is given.
-enum SheetLabelAlign { bottomCentre, topCentre, centreLeft, centre }
+/// Where a label sits relative to the point it is given.
+///
+/// [centreRight] is the anchor an Arabic label needs: the word starts at its
+/// right edge and runs left, so a box anchored on the left drags every word
+/// right by its own width. The list is the anchors the sheet actually sets,
+/// not a set of alignments for its own sake.
+enum SheetLabelAlign { bottomCentre, topCentre, centreLeft, centreRight, centre }
 
 /// One mark on a drawing.
 sealed class SheetMark {
@@ -97,6 +105,8 @@ class SheetLabel {
     SheetLabelAlign.bottomCentre || SheetLabelAlign.topCentre =>
       l.x - width / 2,
     SheetLabelAlign.centreLeft => l.x,
+    // Right edge on the point: the label ends where it is anchored.
+    SheetLabelAlign.centreRight => l.x - width,
     SheetLabelAlign.centre => l.x - width / 2,
   };
   final double top = switch (l.align) {
@@ -105,7 +115,10 @@ class SheetLabel {
     // Below it.
     SheetLabelAlign.topCentre => l.y,
     // Centred on it.
-    SheetLabelAlign.centreLeft || SheetLabelAlign.centre => l.y - l.sizeMm / 2,
+    SheetLabelAlign.centreLeft ||
+    SheetLabelAlign.centreRight ||
+    SheetLabelAlign.centre =>
+      l.y - l.sizeMm / 2,
   };
   return (left: left, top: top, width: width, height: l.sizeMm);
 }
@@ -201,10 +214,12 @@ void addDimH(
   double x2,
   double atY,
   String text, {
+  required double paperW,
+  required double paperH,
   double textSizeMm = 2.6,
   double arrow = 1.6,
 }) {
-  const double gap = 1.2, ext = 2.0;
+  const double gap = 1.2, ext = 2.0, edge = 3.0;
   final double y = atY + gap;
   for (final double x in <double>[x1, x2]) {
     marks.add(SheetLine(x, atY + 0.4, x, y + ext, ink: SheetInk.outline));
@@ -213,13 +228,23 @@ void addDimH(
   for (final double x in <double>[x1, x2]) {
     marks.addAll(arrowHead(x, y, x == x1 ? 1 : -1, true));
   }
+  // Measured like the vertical one, and kept inside the paper on both axes: a
+  // number that hangs off the right edge is the same defect as one that hangs
+  // off the bottom.
+  final double width = labelTextWidthMm(text, textSizeMm);
+  final double mid = (x1 + x2) / 2;
+  final double labelX = width / 2 + edge <= paperW
+      ? mid.clamp(width / 2 + edge, paperW - edge - width / 2)
+      : mid;
+  final double below = y + 0.8;
+  final bool fitsBelow = below + textSizeMm <= paperH - edge;
   labels.add(SheetLabel(
     text,
-    x: (x1 + x2) / 2,
-    y: y + 0.8,
+    x: labelX,
+    y: fitsBelow ? below : atY - gap - textSizeMm,
     sizeMm: textSizeMm,
     align: SheetLabelAlign.topCentre,
-    maxWidthMm: math.max(x2 - x1, 10),
+    maxWidthMm: width,
   ));
 }
 
@@ -231,9 +256,10 @@ void addDimV(
   double y2,
   double atX,
   String text, {
+  required double paperW,
   double textSizeMm = 2.6,
 }) {
-  const double gap = 1.2, ext = 2.0;
+  const double gap = 1.2, ext = 2.0, edge = 3.0;
   final double x = atX + gap;
   for (final double y in <double>[y1, y2]) {
     marks.add(SheetLine(atX + 0.4, y, x + ext, y, ink: SheetInk.outline));
@@ -242,12 +268,31 @@ void addDimV(
   for (final double y in <double>[y1, y2]) {
     marks.addAll(arrowHead(x, y, y == y1 ? 1 : -1, false));
   }
+  // The words are measured, not given a width to hope with: a dimension whose
+  // number prints past the paper edge prints no number at all. Right of the
+  // line when it fits, left of it when that is the side with room, and on the
+  // line when the drawing fills the sheet.
+  final double width = labelTextWidthMm(text, textSizeMm);
+  final double right = x + 0.8 + width;
+  final double left = atX - gap - width;
+  final SheetLabelAlign align;
+  final double labelX;
+  if (right <= paperW - edge) {
+    align = SheetLabelAlign.centreLeft;
+    labelX = x + 0.8;
+  } else if (left >= edge) {
+    align = SheetLabelAlign.centreLeft;
+    labelX = left;
+  } else {
+    align = SheetLabelAlign.centre;
+    labelX = atX;
+  }
   labels.add(SheetLabel(
     text,
-    x: x + 0.8,
+    x: labelX,
     y: (y1 + y2) / 2,
     sizeMm: textSizeMm,
-    align: SheetLabelAlign.centreLeft,
-    maxWidthMm: 30,
+    align: align,
+    maxWidthMm: width,
   ));
 }

@@ -14,9 +14,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/design/foundation/footing_seismic.dart';
+import '../../engine/results/check.dart';
+import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -47,6 +52,11 @@ const List<FootingField> kFootingFields = <FootingField>[
   FootingField('fcu', 'Concrete fcu', 'MPa', 30),
   FootingField('fy', 'Steel fy', 'MPa', 400),
   FootingField('serviceRatio', 'Service / factored', '', null),
+  // The two densities are the project's, and they open empty: the net
+  // pressure and the two weights the equilibrium checks resist with both
+  // come from them, and 18 / 25 were standing in for a soil report.
+  FootingField('soilDensity', 'Soil density', 'kN/m3', null),
+  FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
 ];
 
 class FootingsScreen extends StatefulWidget {
@@ -110,6 +120,17 @@ class _FootingsScreenState extends State<FootingsScreen> {
     }
   }
 
+  /// The column end case the project states, from the same key the quantities
+  /// board reads: one project, one end condition, one column design behind both.
+  static ColumnEndCase? _endCase(Project? project) {
+    final int? n = project?.maybeNumber('model', 'columnEndCase')?.round();
+    if (n == null) return null;
+    for (final ColumnEndCase c in ColumnEndCase.values) {
+      if (c.number == n) return c;
+    }
+    return null;
+  }
+
   double? _value(int i) =>
       double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
@@ -133,24 +154,73 @@ class _FootingsScreenState extends State<FootingsScreen> {
       fcu: _value(3),
       fy: _value(4),
       serviceRatio: _value(5),
+      soilDensity: _value(6),
+      concreteDensity: _value(7),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final Project? project = app.project;
+    final BuildingModel? model = app.model;
     final ColumnsDesign? design = widget.design;
-    final FootingsFromColumns out = design == null
-        ? const FootingsFromColumns(
-            inputs: <FootingInput>[],
-            refused: <(String, String)>[],
-            notComputed: 'the column design did not run',
-          )
-        : footingsFromColumns(design);
+    // Why there is no model, when the project has one that cannot be built: a
+    // missing span or floor count is the reason the page has nothing to show,
+    // and "the column design did not run" would send the reader to the wrong
+    // page.
+    final List<String> modelGaps = app.modelGaps;
     final FootingsConfig? config = _config;
-    final FootingsDesign? pads = config == null || out.inputs.isEmpty
+    // One design for the page and for the quantities board. The page used to
+    // take a column design that nobody passed it - the route opens it with none
+    // - so a project with columns printed "the column design did not run"; and
+    // when a caller did pass one, the numbers were gravity only while the page
+    // looked finished. It now designs from the open project's own model, with
+    // the project's own end cases and its own seismic run: the same chain the
+    // board reads, so the two cannot show different pads for one building.
+    final ColumnEndCase? endCase = _endCase(project);
+    final FootingsDesign? modelPads = config == null || model == null
         ? null
-        : FootingsDesign(config, out.inputs);
+        : footingsForModel(
+            model,
+            config: config,
+            topEndCase: endCase,
+            bottomEndCase: endCase,
+            seismic: project == null ? null : footingSeismicOf(project),
+          );
+    // The design a caller hands in is the fallback for a page with no model
+    // behind it: a render test, or a file that holds no building.
+    final FootingsFromColumns? out = modelPads != null
+        ? null
+        : (design == null
+              ? const FootingsFromColumns(
+                  inputs: <FootingInput>[],
+                  refused: <(String, String)>[],
+                  notComputed: 'the column design did not run',
+                )
+              : footingsFromColumns(design));
+    final FootingsDesign? pads =
+        modelPads ??
+        (config == null || out == null || out.inputs.isEmpty
+            ? null
+            : FootingsDesign(config, out.inputs));
+    // The seismic page and this page must describe one building. The counts are
+    // compared here with the engine's own sentence, so what the page says and
+    // what the engine refuses on are the same words.
+    final String? storeyMismatch = footingStoreyMismatch(
+      project == null ? null : footingSeismicOf(project)?.storeyCount,
+      model?.floors ?? design?.config.nFloors,
+    );
+    // One sentence for the whole table when every row is short of the same
+    // number, and one per row when they differ.
+    final bool allShareTheReason =
+        pads != null &&
+        pads.results.isNotEmpty &&
+        pads.results.every(
+          (FootingResult r) =>
+              r.equilibrium != null && !r.equilibrium!.computed,
+        );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -166,19 +236,48 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        if (out.notComputed != null)
+        SectionCard(
+          title: tr('Sliding and overturning'),
+          subtitle: tr('ECP 201-2012 8-8-2-4, p.151'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                tr(
+                  footingEquilibriumLine(
+                    pads?.results.map((FootingResult r) => r.equilibrium) ??
+                        const <FootingEquilibrium?>[],
+                  ),
+                ),
+                style: ts(context, size: 12.5, color: t.amber),
+              ),
+              if (storeyMismatch != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  tr(storeyMismatch),
+                  style: ts(context, size: 12.5, color: t.rose),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (out?.notComputed != null && config != null)
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('The footings are not measured from the columns'),
             child: Text(
-              out.missing.isEmpty
+              model == null && modelGaps.isNotEmpty
+                  ? '${tr('The building model is not entered')}: '
+                        '${modelGaps.map(tr).join(' · ')}'
+                  : out!.missing.isEmpty
                   ? tr('The column design did not run')
                   : '${tr('The column design did not run')}: '
                         '${out.missing.map(tr).join(' · ')}',
               style: ts(context, size: 13, color: t.amber),
             ),
           ),
-        if (out.refused.isNotEmpty)
+        if (out != null && out.refused.isNotEmpty)
           SectionCard(
             title: tr('No footing for these columns'),
             subtitle: '${out.refused.length}',
@@ -214,11 +313,56 @@ class _FootingsScreenState extends State<FootingsScreen> {
               children: <Widget>[
                 _header(context, t),
                 for (int i = 0; i < pads.results.length; i++)
-                  _row(context, t, pads.results[i], out.inputs[i]),
+                  _row(
+                    context,
+                    t,
+                    pads.results[i],
+                    pads.inputs[i],
+                    shareTheReason: allShareTheReason,
+                  ),
+                if (allShareTheReason)
+                  for (final Check c in <Check>[
+                    pads.results.first.equilibrium!.sliding,
+                    pads.results.first.equilibrium!.overturning,
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        trf(
+                          'every footing: {0}: {1}',
+                          <String>[tr(c.nameKey), c.note()],
+                        ),
+                        style: ts(context, size: 10.5, color: t.rose),
+                      ),
+                    ),
+                if (allShareTheReason)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      tr(
+                        'both checks run as soon as the horizontal load and the '
+                        'overturning moment reach the model',
+                      ),
+                      style: ts(context, size: 10.5, color: t.faint),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                Text(
+                  tr('Ns is the seismic axial in kN; Uti is q max over q allow'),
+                  style: ts(context, size: 10.5, color: t.faint),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  tr(
+                    'no pile is in the model, so the bearing at the pile head '
+                    'is not computed: 4-2-4-1',
+                  ),
+                  style: ts(context, size: 10.5, color: t.faint),
+                ),
               ],
             ),
           )
-        else if (config == null && out.inputs.isNotEmpty)
+        else if (config == null)
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('A field the design needs is empty'),
@@ -286,9 +430,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('Pu', 3),
               ('Mx', 3),
               ('My', 3),
-              ('Size', 4),
+              ('Size', 5),
               ('q max', 3),
-              ('Uti', 2),
+              ('Uti', 3),
+              ('Ns', 2),
+              ('Eq', 1),
+              ('B', 1),
             ])
               Expanded(
                 flex: flex,
@@ -310,9 +457,21 @@ class _FootingsScreenState extends State<FootingsScreen> {
     BuildContext context,
     AppTokens t,
     FootingResult r,
-    FootingInput f,
-  ) {
+    FootingInput f, {
+    bool shareTheReason = false,
+  }) {
     String n(double v) => v.toStringAsFixed(v.abs() >= 100 ? 0 : 2);
+    // A row that says "not computed" may not print a number beside it. The
+    // moments were never entered, so the two moments are not zeros and the
+    // pressure that would follow from them does not exist.
+    final FootingEquilibrium? eq = r.equilibrium;
+    final bool eqComputed = eq != null && eq.computed;
+    final String eqCell = !eqComputed
+        ? '—'
+        : (eq.sliding.verdict == CheckVerdict.fail ||
+                  eq.overturning.verdict == CheckVerdict.fail
+              ? '✗'
+              : '✓');
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
@@ -326,23 +485,36 @@ class _FootingsScreenState extends State<FootingsScreen> {
               for (final (String text, int flex) in <(String, int)>[
                 (r.code, 2),
                 (n(r.puKN), 3),
-                (n(f.mxKNm), 3),
-                (n(f.myKNm), 3),
+                (f.momentsEntered ? n(f.mxKNm) : '—', 3),
+                (f.momentsEntered ? n(f.myKNm) : '—', 3),
                 (
                   '${r.sizeBM.toStringAsFixed(2)}×${r.sizeLM.toStringAsFixed(2)}',
-                  4,
+                  5,
                 ),
-                (r.maxGrossPressure == null ? '—' : n(r.maxGrossPressure!), 3),
+                (
+                  r.momentsNotComputed != null || r.maxGrossPressure == null
+                      ? '—'
+                      : n(r.maxGrossPressure!),
+                  3,
+                ),
                 (
                   r.momentsNotComputed == null && r.utilisation != null
                       ? r.utilisation!.toStringAsFixed(2)
                       : '—',
-                  2,
+                  3,
                 ),
+                (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 2),
+                (eqCell, 2),
+                (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
               ])
                 Expanded(
                   flex: flex,
-                  child: Text(text, style: ts(context, size: 12)),
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(context, size: 11),
+                  ),
                 ),
             ],
           ),
@@ -352,6 +524,65 @@ class _FootingsScreenState extends State<FootingsScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(tr(r.kernRefusal!), style: ts(context, size: 11)),
+            ),
+          // The equilibrium the row is judged by, in the engine's own words: a
+          // dash in the Eq column with nothing under it leaves the reader to
+          // guess whether the footing passed.
+          // The reason is printed once under the table when every row shares
+          // it: the same sentence seven times is one sentence the reader stops
+          // reading, and the one row that differs is the one he then misses.
+          if (eq != null && !eq.computed && !shareTheReason)
+            for (final Check c in <Check>[eq.sliding, eq.overturning])
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  // The check carries its sentence in both languages and picks
+                  // by the page's language: an English note on the Arabic page
+                  // is the same defect as an Arabic note on the English sheet.
+                  '${tr(c.nameKey)}: ${c.note()}',
+                  style: ts(context, size: 10.5, color: t.rose),
+                ),
+              ),
+          if (eqComputed)
+            for (final Check c in <Check>[eq.sliding, eq.overturning])
+              if (c.verdict == CheckVerdict.fail)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '${tr(c.nameKey)}: '
+                    '${c.value?.toStringAsFixed(1)} < '
+                    '${c.limit?.toStringAsFixed(1)} ${c.unit}',
+                    style: ts(context, size: 10.5, color: t.rose),
+                  ),
+                ),
+          // The bearing under the column, 4-2-4-1 p.4-49, with its own numbers:
+          // a tick in the B column and nothing else leaves the reader to trust
+          // a verdict instead of reading the division.
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              '${tr(r.bearing.nameKey)} 4-2-4-1: '
+              '${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
+              '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
+              '${(r.bearing.limit ?? 0).toStringAsFixed(0)} kN',
+              style: ts(
+                context,
+                size: 10.5,
+                color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
+              ),
+            ),
+          ),
+          // Which combination the size came from. A footing the earthquake is
+          // holding up is a different footing from one the gravity load holds,
+          // and the row does not leave the reader to guess which it is.
+          if (r.governingCombination.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${tr('the governing combination')}: '
+                '${tr(r.governingCombination)}',
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
             ),
           if (r.momentsNotComputed != null)
             Padding(

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -13,6 +15,7 @@ import '../beam/deep_beam_engine.dart';
 import '../../input/tools/development_length.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
+import 'combination_engine.dart';
 
 // The slab load a beam carries: his Beams sheet's P and Q, which live in one
 // place, slab_load_distribution.dart, because the beams and the columns both
@@ -24,10 +27,52 @@ class BeamLineLoads {
     required this.momentKNm,
     required this.shearKNm,
     required this.fromPanels,
+    this.cantileverWidthM = const <double>[],
+    this.cantileverApproximate = false,
   });
   final List<double> momentKNm;
   final List<double> shearKNm;
   final bool fromPanels;
+
+  /// The tributary width each span's cantilever load was built from, in metres,
+  /// one entry per span and zero for a span supported at both ends.
+  ///
+  /// A cantilever's slab sits over the beam and not beside it, so the panel
+  /// share has nothing to give it: the load is wu x this width. The row prints
+  /// the width, because a load built on a width is a different statement from a
+  /// load read off a panel edge.
+  final List<double> cantileverWidthM;
+
+  /// True when a panel over a cantilever spans two ways, which makes the
+  /// tributary-width load an approximation rather than the rule.
+  final bool cantileverApproximate;
+}
+
+/// True when a panel lying over [beam] spans two ways.
+///
+/// The panel rule treats a panel twice as long as it is wide as spanning one
+/// way; the same boundary decides whether the cantilever's tributary-width load
+/// is the rule or an approximation of it.
+bool _panelOverIsTwoWay(
+  List<SlabPanelGeometry> panels,
+  BeamLine line,
+  BeamNode beam,
+) {
+  if (line.supports.isEmpty) return false;
+  final alongX = line.alongX;
+  final at = alongX ? line.supports.last.yM : line.supports.last.xM;
+  for (final p in panels) {
+    final inside = alongX
+        ? (at >= p.y0 - 1e-9 && at <= p.y1 + 1e-9)
+        : (at >= p.x0 - 1e-9 && at <= p.x1 + 1e-9);
+    if (!inside) continue;
+    final lo = alongX ? p.x0 : p.y0;
+    final hi = alongX ? p.x1 : p.y1;
+    if (hi <= beam.startM + 1e-9 || lo >= beam.endM - 1e-9) continue;
+    final s = p.shortM;
+    if (s > 1e-9 && p.longM / s < 2) return true;
+  }
+  return false;
 }
 
 /// The equivalent loads on every span of one beam line, in kN/m.
@@ -59,19 +104,42 @@ BeamLineLoads? computeBeamLineLoads(
     spans: [for (final b in line.beams) (b.startM, b.endM)],
   );
   if (shares.length != line.beams.length) return null;
+  final panels = model.slabPanelsOn(line.fromFloor);
   final moment = <double>[];
   final shear = <double>[];
+  final widths = <double>[];
   var usedPanels = false;
+  var approximate = false;
   for (var k = 0; k < line.beams.length; k++) {
     final share = shares[k];
     if (share.fromPanels) usedPanels = true;
-    moment.add(share.momentKnm ?? 0.0);
-    shear.add(share.shearKnm ?? 0.0);
+    final beam = line.beams[k];
+    // A cantilever: the panel sits over the beam, not beside it, so the share
+    // is absent by construction. Its load is wu x the line's tributary width.
+    if (beam.endIsFree) {
+      final w = wu * beam.tributaryWidthM;
+      moment.add(w);
+      shear.add(w);
+      widths.add(beam.tributaryWidthM);
+      if (_panelOverIsTwoWay(panels, line, beam)) approximate = true;
+      continue;
+    }
+    // A span with no panel beside it has no share, and a zero in its place is a
+    // beam designed on its own weight and reported like any other: 0 against a
+    // panel share of 21.422 is 46 per cent of the line's design load. The line
+    // refuses instead of inventing the zero. [fromPanels] answers for the whole
+    // line, so it cannot stand in for the span.
+    if (share.momentKnm == null || share.shearKnm == null) return null;
+    widths.add(0);
+    moment.add(share.momentKnm!);
+    shear.add(share.shearKnm!);
   }
   return BeamLineLoads(
     momentKNm: moment,
     shearKNm: shear,
     fromPanels: usedPanels,
+    cantileverWidthM: widths,
+    cantileverApproximate: approximate,
   );
 }
 
@@ -165,7 +233,19 @@ class BeamLineDesign {
     this.redistributionNote,
     this.redistributionFraction = 0,
     this.redistributionCappedBySection = false,
+    this.combinationId,
+    this.cantileverWidthM = 0,
+    this.cantileverApproximate = false,
   });
+
+  /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
+  /// or null when the design was made on the one factored load and no
+  /// combination was asked.
+  ///
+  /// A design that does not say which equation governed it is a number with no
+  /// paper behind it: the reader cannot tell 1.40 D + 1.60 L from 1.50 (D + L),
+  /// and the two are not the same steel.
+  final String? combinationId;
 
   /// The moment the section is designed for, after redistribution.
   final double redistributedMomentKNm;
@@ -187,6 +267,15 @@ class BeamLineDesign {
   final String? redistributionNote;
   final double redistributionFraction;
   final bool redistributionCappedBySection;
+
+  /// The tributary width the cantilever's load was built from, metres, zero when
+  /// the line has no cantilever. Printed on the row: a load built on a width is
+  /// not a load read off a panel edge.
+  final double cantileverWidthM;
+
+  /// True when the panel over the cantilever spans two ways, which holds the
+  /// row in REVIEW: the one-way distribution is what this line carries.
+  final bool cantileverApproximate;
 
   /// True when the section's ratio, not the default, set the fraction.
   bool get redistributionApplied => redistributionNote != null;
@@ -279,6 +368,16 @@ String? beamLineRefusal(
   double? fcu,
   double? fy,
 }) {
+  // A line with fewer than two columns has no span at all, and a design that
+  // reads the first of an empty list is a crash and not a refusal. Named by the
+  // line: a site boundary or a hole can leave a grid line standing on one
+  // column, and the reader needs to know which line to look at.
+  if (line.beams.isEmpty) {
+    return trf('beams.no_span', [
+      line.plainName,
+      line.supports.length.toString(),
+    ]);
+  }
   // The model carries the inputs it was built with; there is no default to
   // forget, because a model cannot be built without one.
   final inputs = model.inputs;
@@ -293,6 +392,11 @@ String? beamLineRefusal(
   }
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
+  }
+  // A span with no panel beside it carries no share, and the design used to
+  // read that as a zero load. The line refuses and names itself instead.
+  if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
+    return trf('beams.no_panel', [line.plainName]);
   }
   return null;
 }
@@ -311,6 +415,9 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
+    return 'beams.no_panel';
+  }
   return null;
 }
 
@@ -348,6 +455,14 @@ BeamLineDesign? designBeamLineWithLoads(
   /// an unnamed type comes back as a refusal, never as compatibility.
   double torsionKnm = 0,
   TorsionType? torsionType,
+
+  /// The factored load to design against, kN/m2, when the caller is running the
+  /// clause's combinations one at a time. Null means the model's own
+  /// (1.40 D + 1.60 L), which is what every caller before the combinations did.
+  double? designLoadOverride,
+
+  /// The equation the design is being made for, carried into the result.
+  String? combinationId,
 }) {
   final inputs = model.inputs;
   // A caller that does not name the grades means the project's. There is no
@@ -372,9 +487,12 @@ BeamLineDesign? designBeamLineWithLoads(
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
   final wall = exterior ? model.wallLoadKNm : 0.0;
-  final designLoad = model.designLoadKnm2;
+  final designLoad = designLoadOverride ?? model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;
+  // No span, no design. The caller's refusal names it already; this is the
+  // second gate for a caller that reached the design without asking.
+  if (line.beams.isEmpty) return null;
 
   // His Loads C37: the live fraction of the factored slab load, 0.2490. It
   // splits the panel reduction into the dead part and the live part so the
@@ -412,7 +530,11 @@ BeamLineDesign? designBeamLineWithLoads(
     }
     r = ContinuousBeam([
       for (var i = 0; i < line.beams.length; i++)
-        BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
+        BeamSpan(
+          lengthM: line.beams[i].spanM,
+          wKnm: w[i],
+          freeEnd: line.beams[i].endIsFree,
+        ),
     ]).solve();
     // The live load is patterned: every span loaded, alternate spans, and each
     // span on its own, with the dead load on all of them. The section is
@@ -437,6 +559,7 @@ BeamLineDesign? designBeamLineWithLoads(
       wDeadKnm: deadW,
       wLiveKnm: liveW,
       columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     final shearEnvelope = envelopeBeam(
       lengthsM: [for (final b in line.beams) b.spanM],
@@ -448,6 +571,7 @@ BeamLineDesign? designBeamLineWithLoads(
         for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL,
       ],
       columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     usedInputs = BeamDesignInputs(
       // The grades the project holds, passed in rather than taken from the
@@ -476,6 +600,12 @@ BeamLineDesign? designBeamLineWithLoads(
       // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
       // does not hold.
       coverMm: coverInputs(inputs).beamMm,
+      // The cantilever's load was built on a width, and a two-way panel over it
+      // is the case that width is an approximation for. Carried into the design
+      // so the row holds REVIEW and prints the width.
+      cantileverApproximate: slab.cantileverApproximate,
+      cantileverWidthM:
+          slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
       widthMm: model.beamWidthM * 1000,
       flangeWidthMm: flangeWidthMmFor(model, line),
       // The clause's own b_e, so the design can bound the AQ8 width with it.
@@ -539,6 +669,19 @@ BeamLineDesign? designBeamLineWithLoads(
         (model.beamWidthM) *
         ((depthMm - model.slabThicknessM * 1000) / 1000);
   }
+  // One load is reported for the line and one is handed to the column engine,
+  // so it has to be the span that governs it. `.first` gave the first span's
+  // share: a line whose first span carries 18.58 and whose third carries 40.005
+  // was printed, and carried into the columns, at 18.58. The shear is read at
+  // the same span, because the reaction factor is a ratio of one span's two
+  // loads and mixing two spans would make it a ratio of nothing.
+  var governing = 0;
+  for (var i = 1; i < slab.momentKNm.length; i++) {
+    if (slab.momentKNm[i] > slab.momentKNm[governing]) governing = i;
+  }
+  final governingMoment = slab.momentKNm[governing];
+  final governingShear = slab.shearKNm[governing];
+
   return BeamLineDesign(
     design: d,
     result: r,
@@ -552,16 +695,20 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributionNote: envelope.redistributionNote,
     redistributionFraction: envelope.redistributionFraction,
     redistributionCappedBySection: envelope.redistributionCappedBySection,
-    designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
+    cantileverWidthM:
+        slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
+    cantileverApproximate: slab.cantileverApproximate,
+    designLoadKNm: governingMoment + model.deadFactor * (wall + self),
+    frameLoadKNm: governingShear + model.deadFactor * (wall + self),
+    slabLoadKNm: governingMoment,
     serviceDeadKNm: deadW.isEmpty ? 0 : deadW[_longestIndex(line)] / model.deadFactor,
     serviceLiveKNm: liveW.isEmpty ? 0 : liveW[_longestIndex(line)] / model.loads.liveFactor,
     serviceSpanM: line.beams.isEmpty ? 0 : line.beams[_longestIndex(line)].spanM,
     deepBeam: _deepBeam(line, d, deadW, liveW, gradeFcu),
-    frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
-    slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,
     selfWeightKNm: self,
-    shearLoadKNm: slab.shearKNm.first,
+    shearLoadKNm: governingShear,
+    combinationId: combinationId,
   );
 }
 
@@ -693,4 +840,127 @@ flangeWidthsFor(BuildingModel model, BeamLine line) {
     // that governs it: 6-27-a for a T, 6-27-b for an L or a sloped flange.
     section: exterior ? FlangeSection.l : FlangeSection.t,
   );
+}
+
+/// The line designed on the clause's combinations, and which one governed.
+///
+/// The design used to be made on one number, 1.40 D + 1.60 L - equation (3-1) -
+/// whatever else the building carried. This runs the equations whose cases the
+/// building actually has, designs the line at each, and keeps the worst: the
+/// largest sagging moment, the largest hogging moment and the largest shear,
+/// each with the equation that produced it. They need not be the same equation,
+/// and a report that names one for all three is a report that guessed.
+///
+/// The dead and the live are the only cases a line carries today: wind and
+/// earthquake reach the frame as storey forces, not as a line load, so a
+/// combination naming them is not run here rather than run on a zero.
+///
+/// Returns null when the building holds no dead or no live load: a combination
+/// of two cases with one of them missing is a design on half a building.
+BeamLineCombinations? designBeamLineOnCombinations(
+  BuildingModel model,
+  BeamLine line, {
+  double? firePeriodHours = CoverInputs.firePeriodHours,
+  double? frameBeamMomentKNm,
+  double columnWidthM = 0.5,
+  double? fcu,
+  double? fy,
+  bool? seismicBeam,
+  DuctilityLevel? ductility,
+  double torsionKnm = 0,
+  TorsionType? torsionType,
+}) {
+  final lm = model.loads;
+  final double? dead = lm.totalDeadKnm2;
+  final double? live = lm.liveKnm2;
+  if (dead == null || live == null) return null;
+
+  BeamLineDesign? designFor(String id, double wu) => designBeamLineWithLoads(
+    model,
+    line,
+    firePeriodHours: firePeriodHours,
+    frameBeamMomentKNm: frameBeamMomentKNm,
+    columnWidthM: columnWidthM,
+    fcu: fcu,
+    fy: fy,
+    seismicBeam: seismicBeam,
+    ductility: ductility,
+    torsionKnm: torsionKnm,
+    torsionType: torsionType,
+    designLoadOverride: wu,
+    combinationId: id,
+  );
+
+  // (3-2) applies only where the live is at most three quarters of the dead,
+  // and the gate is on the two totals, which are these two numbers.
+  final double liveToDead = dead <= 0 ? double.infinity : live / dead;
+  final List<(String, double)> runs = <(String, double)>[];
+  for (final DesignCombination c in LoadCombinations.ultimate(alpha: null)) {
+    final Set<LoadCaseType> types = c.types;
+    if (!types.contains(LoadCaseType.dead)) continue;
+    if (types.any((t) => t != LoadCaseType.dead && t != LoadCaseType.live)) {
+      continue;
+    }
+    if (c.needsLiveBelowThreeQuartersOfDead && liveToDead > 0.75 + 1e-12) {
+      continue;
+    }
+    final double? fd = c.factors[LoadCaseType.dead];
+    final double fl = c.factors[LoadCaseType.live] ?? 0;
+    if (fd == null) continue;
+    runs.add((c.id, fd * dead + fl * live));
+  }
+  if (runs.isEmpty) return null;
+
+  BeamLineDesign? sagging;
+  BeamLineDesign? hogging;
+  BeamLineDesign? shear;
+  final List<String> run = <String>[];
+  for (final (String id, double wu) in runs) {
+    final BeamLineDesign? d = designFor(id, wu);
+    if (d == null) continue;
+    run.add('$id ${wu.toStringAsFixed(3)} kN/m2');
+    if (sagging == null ||
+        d.redistributedSaggingKNm > sagging.redistributedSaggingKNm) {
+      sagging = d;
+    }
+    if (hogging == null ||
+        d.redistributedHoggingKNm > hogging.redistributedHoggingKNm) {
+      hogging = d;
+    }
+    if (shear == null ||
+        d.design.shearKN > shear.design.shearKN) {
+      shear = d;
+    }
+  }
+  if (sagging == null || hogging == null || shear == null) return null;
+  return BeamLineCombinations(
+    sagging: sagging,
+    hogging: hogging,
+    shear: shear,
+    run: run,
+  );
+}
+
+/// The line under the clause: one design per equation, and the three that
+/// govern the sagging moment, the hogging moment and the shear.
+class BeamLineCombinations {
+  const BeamLineCombinations({
+    required this.sagging,
+    required this.hogging,
+    required this.shear,
+    required this.run,
+  });
+
+  final BeamLineDesign sagging;
+  final BeamLineDesign hogging;
+  final BeamLineDesign shear;
+
+  /// Every equation that was run, with the load it was run at, so the report
+  /// can print what was tried and not only what won.
+  final List<String> run;
+
+  /// The design the section comes from: the sagging one, because the bottom
+  /// steel is the one a reader looks for first. The hogging and the shear are
+  /// printed beside it with their own equations.
+  BeamLineDesign get governing => sagging;
 }

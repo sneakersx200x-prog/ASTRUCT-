@@ -87,8 +87,14 @@ FootingsFromColumns footingsFromColumns(
   final refused = <(String, String)>[];
 
   final unanalysed = design.unanalysed.toSet();
-  for (final rows in design.byLocation) {
+  for (var k = 0; k < design.byLocation.length; k++) {
+    final rows = design.byLocation[k];
     if (rows.isEmpty) continue;
+    // The dead the column brings at its base, from the same location the rows
+    // were designed from: the frame holds it before it is divided per storey,
+    // so it is taken and not derived back.
+    final double? deadKN =
+        k < design.locations.length ? design.locations[k].baseDeadKN : null;
     // Bottom group first: the design appends the rows from the ground up.
     final base = rows.first;
     final code = base.code.split('-').first;
@@ -121,6 +127,7 @@ FootingsFromColumns footingsFromColumns(
         code: code,
         type: FootingType.of(base.type.code),
         puKN: base.puKN,
+        deadKN: deadKN,
         columnBMm: base.bMm,
         columnHMm: base.hMm,
         mxKNm: mx,

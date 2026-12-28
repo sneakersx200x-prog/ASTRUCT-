@@ -58,7 +58,7 @@ env:
   # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
   # the two disagree. Changing it is not a version bump: every existing install
   # would have to be removed and installed again by hand.
-  RELEASE_CERT_SHA256: 'AC:FA:E4:8B:34:39:AF:6A:19:5A:55:29:48:54:45:01:DB:4D:36:98:95:CD:B1:39:ED:A6:67:23:EE:B9:A7:11'
+  RELEASE_CERT_SHA256: '7E:F6:F8:5B:32:52:B6:F3:8F:71:DD:71:D7:20:D2:4D:3B:83:7E:94:47:88:73:87:2D:3D:D8:57:6B:39:11:3E'
 
   # The keystore is never a file in this repository. It arrives base64 in the
   # RELEASE_KEYSTORE secret, is decoded into the runner's temporary directory for
@@ -79,6 +79,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: the index and the disk agree, or nothing is built
+        # A tree whose index holds a different blob from the disk ships a file
+        # nobody wrote, and says nothing about it. Cheap enough to run always.
+        run: bash tool/index_guard.sh
+
       - name: the version this run builds, from the pubspec
         id: version
         run: |
@@ -91,11 +96,15 @@ jobs:
           esac
           NAME=${V%%+*}
           NUM=${V##*+}
-          # One above the pubspec's, deliberately. This file is not in the
-          # release feed, so an equal versionCode would have the app offer this
-          # same unverified file as an update, and a lower one would have it
-          # offer to go back to the build already installed.
-          NUM=$((NUM + 1))
+          # The pubspec's own number, not one above it. The +1 was here because
+          # this file was not in the release feed, so an equal versionCode would
+          # have the app offer this same unverified file as an update. That
+          # reason is gone: this build is now the release that goes on his
+          # phone, and a versionCode one above kAppBuild made the app report a
+          # build older than itself - it would offer the update it was already
+          # running, every time it opened. The number here and the number in
+          # app_version.dart are the same number now, which is what the update
+          # check compares.
           case "$NAME" in ''|*[!0-9.]*) echo "::error::version name '$NAME' is not dotted numbers"; exit 1 ;; esac
           case "$NUM" in ''|*[!0-9]*) echo "::error::build number '$NUM' is not a number"; exit 1 ;; esac
           echo "name=$NAME" >> "$GITHUB_OUTPUT"

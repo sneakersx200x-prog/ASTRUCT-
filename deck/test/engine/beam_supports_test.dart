@@ -50,12 +50,14 @@ const _columns = ColumnsConfig(
 );
 
 const _footings = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
 BuildingModel _model({List<BuildingOpening> openings = const []}) {

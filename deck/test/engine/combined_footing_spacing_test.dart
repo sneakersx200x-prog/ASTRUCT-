@@ -13,9 +13,13 @@ import 'package:astruct/engine/input/project/combined_footing_input.dart';
 
 void main() {
   const CombinedFootingInput input = CombinedFootingInput(
+    dead1Kn: null,
+    dead2Kn: null,
     qAllKnm2: 250,
     fcu: 30,
     fy: 400,
+    // E_soil is measured or the design refuses; the app no longer supplies it.
+    eSoilKnm2: 20000,
     widthMm: 2000,
     coverMm: 75,
     bottomBarMm: 16,

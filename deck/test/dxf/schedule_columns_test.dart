@@ -18,7 +18,9 @@ import 'dxf_guard.dart';
 // The test reads the written plate, not the layout function: what matters is
 // where the words land on the paper.
 void main() {
-  const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+  const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
 
   List<DxfText> plate(SheetLanguage language) {
     final cap = PileCapDesign.tryFrom(capInput)!;

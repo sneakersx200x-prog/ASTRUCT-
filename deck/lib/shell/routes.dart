@@ -13,12 +13,14 @@ import '../screens/mix/mix_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
+import '../screens/plates/plate_sheets_screen.dart';
 import '../screens/project_data/project_data_screen.dart';
 import '../screens/results/quantities_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../splash/splash_screen.dart';
 
@@ -56,6 +58,11 @@ Widget? screenFor(String navId) => switch (navId) {
   // member by member and the plan. The row used to open the placeholder, which
   // is the defect this map exists to stop: a nav row that opens nothing.
   'boq' => const QuantitiesScreen(),
+  // The plate sheets: the open project's beams drawn as a plate set, with
+  // its own row beside the results board. It was written and left in the
+  // tree with nothing importing it; the guard on this branch is what said
+  // so, and a row is the fix.
+  'plates' => const PlateSheetsScreen(),
   // The areal load chain: the numbers every element below it designs on.
   'loads' => const LoadsScreen(),
   // The site layout: the plot the project holds in, the column grid the engine
@@ -75,6 +82,8 @@ Widget? screenFor(String navId) => switch (navId) {
   'model3d' => const Model3DScreen(),
   'flat_slab' => const FlatSlabScreen(),
   'pile_cap' => const PileCapScreen(),
+  // The water section's card: the engine worked it and nothing showed it.
+  'tank' => const TankScreen(),
   'tie_beams' => const TieBeamsScreen(),
   // Two ids for one screen: the old tree's list calls it 'column' and the
   // sidebar calls it 'columns'. Both open it, because a reader arriving from

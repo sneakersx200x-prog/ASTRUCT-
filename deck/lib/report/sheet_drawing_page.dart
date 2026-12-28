@@ -120,6 +120,7 @@ pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double widthMm) {
           SheetLabelAlign.bottomCentre => pw.TextAlign.center,
           SheetLabelAlign.topCentre => pw.TextAlign.center,
           SheetLabelAlign.centreLeft => pw.TextAlign.left,
+          SheetLabelAlign.centreRight => pw.TextAlign.right,
           SheetLabelAlign.centre => pw.TextAlign.center,
         },
         style: pw.TextStyle(

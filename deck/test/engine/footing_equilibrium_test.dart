@@ -26,9 +26,12 @@ const SeismicInput _stated = SeismicInput(
   system: StructuralSystem.momentFrames,
   ductility: DuctilityLevel.limited,
   storeys: <SeismicStorey>[
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
-    SeismicStorey(heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
   ],
   planLengthM: 24,
   planWidthM: 14,
@@ -41,11 +44,11 @@ const SeismicInput _stated = SeismicInput(
 
 void main() {
   GridLines grid({int xLines = 4, int yLines = 3}) => GridLines(
-    framesAlongX: yLines,
-    columnsPerFrameAlongX: xLines,
-    framesAlongY: xLines,
-    columnsPerFrameAlongY: yLines,
-  );
+        framesAlongX: yLines,
+        columnsPerFrameAlongX: xLines,
+        framesAlongY: xLines,
+        columnsPerFrameAlongY: yLines,
+      );
 
   Project projectWith({int? frames}) {
     final Project p = Project(name: 'Path')
@@ -110,23 +113,27 @@ void main() {
 
   test('a link that is not stated is null and not a share of one', () {
     expect(
-      lateralPathOf(projectWith(), footingsInFrame: 2, grid: grid(), alongX: true),
+      lateralPathOf(projectWith(),
+          footingsInFrame: 2, grid: grid(), alongX: true),
       isNull,
       reason: 'no frame count stated',
     );
     expect(
-      lateralPathOf(projectWith(frames: 2), footingsInFrame: null, grid: grid(), alongX: true),
+      lateralPathOf(projectWith(frames: 2),
+          footingsInFrame: null, grid: grid(), alongX: true),
       isNull,
     );
     expect(
-      lateralPathOf(projectWith(frames: 2), footingsInFrame: 2, grid: null, alongX: true),
+      lateralPathOf(projectWith(frames: 2),
+          footingsInFrame: 2, grid: null, alongX: true),
       isNull,
       reason: 'no grid: nothing to check the count against',
     );
   });
 
   test('sliding passes, fails, and refuses to answer without its numbers', () {
-    // N = 1000, H = 100, mu = 0.55, factor 1.5: capacity 550 against 150.
+    // N = 1000 + pad 200 + soil 100 = 1300, H = 100, mu = 0.55, factor 1.5:
+    // capacity 715 against 150.
     final FootingEquilibrium pass = footingEquilibrium(
       axialKN: 1000,
       horizontalKN: 100,
@@ -135,25 +142,33 @@ void main() {
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 200,
+      soilWeightKN: 100,
     );
     expect(pass.sliding.verdict, CheckVerdict.pass);
-    expect(pass.sliding.value, closeTo(550, 1e-9));
+    expect(pass.sliding.value, closeTo(715, 1e-9));
     expect(pass.sliding.limit, closeTo(150, 1e-9));
 
-    // The same footing under a horizontal load it cannot hold: 550 against 600.
+    // The same footing under a horizontal load it cannot hold: 715 against
+    // 1.5 x 550 = 825.
     final FootingEquilibrium fail = footingEquilibrium(
       axialKN: 1000,
-      horizontalKN: 400,
+      horizontalKN: 550,
       overturningMomentKNm: 200,
       footingBM: 2.4,
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 200,
+      soilWeightKN: 100,
     );
     expect(fail.sliding.verdict, CheckVerdict.fail);
     // And the footing is not enlarged until it passes: the fail is the answer.
     expect(fail.overturning.verdict, CheckVerdict.pass);
 
+    // No horizontal load and no weights: the row is not computed and it names
+    // what it is missing. It must not throw on the way there - a user who
+    // leaves a field empty reads a sentence, not a crash.
     final FootingEquilibrium unknown = footingEquilibrium(
       axialKN: 1000,
       horizontalKN: null,
@@ -164,27 +179,33 @@ void main() {
       requiredOverturningFactor: 1.5,
     );
     expect(unknown.sliding.verdict, CheckVerdict.notComputed);
+    expect(unknown.overturning.verdict, CheckVerdict.notComputed);
     expect(unknown.sliding.value, isNull,
         reason: 'a missing input is not a zero');
     expect(unknown.computed, isFalse);
+    expect(unknown.sliding.noteEn, contains('the footing self weight'));
+    expect(unknown.sliding.noteEn, contains('the soil weight on the footing'));
     // The Arabic note names what is missing and is built from keys, not typed
     // into the engine.
     expect(unknown.sliding.noteAr, contains('مش مدخل'));
   });
 
   test('overturning is N B / 2 against the factor times the moment', () {
-    // N = 800, B = 2.0: resisting 800 against 1.5 * 600 = 900: fails.
+    // N = 800 + pad 100 + soil 100 = 1000 on B = 2.0: the resistance is
+    // N B / 2 = 1000 against 1.5 x 800 = 1200: fails.
     final FootingEquilibrium eq = footingEquilibrium(
       axialKN: 800,
       horizontalKN: 50,
-      overturningMomentKNm: 600,
+      overturningMomentKNm: 800,
       footingBM: 2.0,
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 100,
+      soilWeightKN: 100,
     );
-    expect(eq.overturning.value, closeTo(800, 1e-9));
-    expect(eq.overturning.limit, closeTo(900, 1e-9));
+    expect(eq.overturning.value, closeTo(1000, 1e-9));
+    expect(eq.overturning.limit, closeTo(1200, 1e-9));
     expect(eq.overturning.verdict, CheckVerdict.fail);
     // A stated factor of zero is not a check: nothing is being asked.
     final FootingEquilibrium zero = footingEquilibrium(
@@ -195,35 +216,41 @@ void main() {
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 0,
+      soilWeightKN: 0,
     );
     expect(zero.overturning.verdict, CheckVerdict.notApplicable);
     expect(zero.sliding.verdict, CheckVerdict.notApplicable);
   });
 
-  test('the footing carries the two checks, and no lateral case means none', () {
+  test('the footing carries the two checks, and no lateral case means none',
+      () {
     FootingsConfig config() => FootingsConfig(
-      qAllow: 250,
-      foundingDepth: 1.5,
-      fcu: 25,
-      fy: 400,
-      serviceRatio: 1.4,
-      columnBarMm: 16,
+qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 25,
+          fy: 400,
+          serviceRatio: 1.4,
+          columnBarMm: 16,
+      soilDensity: 18,
+      concreteDensity: 25,
     );
     FootingInput input({double? hKN}) => FootingInput(
-      code: 'T1',
-      type: FootingType.interior,
-      puKN: 1000,
-      columnBMm: 400,
-      columnHMm: 400,
-      mxKNm: 0,
-      myKNm: 0,
-      seismicAxialKN: 900,
-      horizontalKN: hKN,
-      overturningMomentKNm: 60,
-      frictionCoefficient: 0.55,
-      requiredSlidingFactor: 1.5,
-      requiredOverturningFactor: 1.5,
-    );
+          code: 'T1',
+          type: FootingType.interior,
+          puKN: 1000,
+          deadKN: null,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 0,
+          myKNm: 0,
+          seismicAxialKN: 900,
+          horizontalKN: hKN,
+          overturningMomentKNm: 60,
+          frictionCoefficient: 0.55,
+          requiredSlidingFactor: 1.5,
+          requiredOverturningFactor: 1.5,
+        );
 
     // A small horizontal load: the footing holds it.
     final FootingResult held =
@@ -274,6 +301,8 @@ void main() {
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 0,
+      soilWeightKN: 0,
     );
     expect(up.sliding.verdict, CheckVerdict.fail);
     expect(up.overturning.verdict, CheckVerdict.fail);

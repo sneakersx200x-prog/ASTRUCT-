@@ -215,7 +215,9 @@ void main() {
   });
 
   test('S-05 the pile cap plate', () {
-    const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final cap = PileCapDesign.tryFrom(capInput);
     expect(cap, isNotNull, reason: 'the cap has grades and an aggregate');
     final capResult = designPileCap(capInput);
@@ -259,7 +261,7 @@ void main() {
 
   test('S-06 the combined footing plate', () {
     final cf = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     );
     expect(cf, isNotNull);
     plate(

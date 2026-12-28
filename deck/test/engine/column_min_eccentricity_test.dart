@@ -33,6 +33,7 @@ ColumnsDesign _design({double reactionKN = 300, double mxKNm = 40}) =>
           type: ColumnType.interior,
           reactionKN: reactionKN,
         deadKN: null,
+        baseDeadKN: null,
           mxKNm: mxKNm,
           myKNm: 0,
         ),

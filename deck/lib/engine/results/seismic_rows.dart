@@ -4,6 +4,8 @@
 // them from here. A row carries the clause and the page it came from, and says
 // which of five things it is - a number, a question still open, a refusal,
 // something the build does not carry, or a requirement it carries only part of.
+import 'package:astruct/l10n/l10n.dart';
+
 import '../design/seismic/seismic_engine.dart';
 import '../design/seismic/seismic_gates.dart';
 
@@ -48,7 +50,8 @@ class SeismicRow {
     required this.value,
     required this.source,
     required this.kind,
-    this.note,
+    this.noteAr,
+    this.noteEn,
     this.args = const <String>[],
   });
 
@@ -65,11 +68,23 @@ class SeismicRow {
 
   final SeismicRowKind kind;
 
-  /// The sentence under the row, when there is one.
-  final String? note;
+  /// The sentence under the row, in each language, when there is one.
+  ///
+  /// Two fields and not one: the row used to carry the gate's Arabic sentence
+  /// alone, and the English sheet printed it through docTrf, which had nothing
+  /// to translate it with - so the English page carried Arabic. A row whose
+  /// sentence exists in one language only is a row the other page cannot print,
+  /// and the test walks every row in both.
+  final String? noteAr;
+  final String? noteEn;
 
-  /// The numbers [note]'s template fills.
+  /// The numbers the sentence's template fills.
   final List<String> args;
+
+  /// The sentence in the language the page is drawn in, or null when the row
+  /// has none. A row that has one language and not the other is caught by the
+  /// test rather than papered over here.
+  String? noteIn(String lang) => lang == 'ar' ? noteAr : noteEn;
 
   bool get isNumber => kind == SeismicRowKind.value;
 }
@@ -101,7 +116,14 @@ List<SeismicRow> seismicRows(SeismicReport report) {
       value: _num(v?.r, '', decimals: 2),
       source: '6-8-2-1 · p.6-81',
       kind: v == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
-      note: 'R is the grade\'s own value only when every item here is applied.',
+      noteAr: arf(
+        'R is the grade\'s own value only when every item here is applied.',
+        const <String>[],
+      ),
+      noteEn: enf(
+        'R is the grade\'s own value only when every item here is applied.',
+        const <String>[],
+      ),
     ),
   );
   out.add(
@@ -159,10 +181,21 @@ List<SeismicRow> seismicRows(SeismicReport report) {
       kind: st?.verticalForceKN == null
           ? SeismicRowKind.notBuilt
           : SeismicRowKind.value,
-      note: st?.verticalForceKN == null
-          ? 'The vertical component was not formed, so the two equilibrium '
-                'checks run on 0.90D alone and their factor is higher than the '
-                'clause asks for.'
+      noteAr: st?.verticalForceKN == null
+          ? arf(
+              'The vertical component was not formed, so the two equilibrium '
+              'checks run on 0.90D alone and their factor is higher than the '
+              'clause asks for.',
+              const <String>[],
+            )
+          : null,
+      noteEn: st?.verticalForceKN == null
+          ? enf(
+              'The vertical component was not formed, so the two equilibrium '
+              'checks run on 0.90D alone and their factor is higher than the '
+              'clause asks for.',
+              const <String>[],
+            )
           : null,
     ),
   );
@@ -172,12 +205,24 @@ List<SeismicRow> seismicRows(SeismicReport report) {
       value: st == null ? '—' : _num(st.axialMinKN, 'kN'),
       source: '8-8-2-4 · p.151',
       kind: st == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
-      note: st == null
+      noteAr: st == null
           ? null
-          : 'E_v = S_ve(T1) x W with no R - a judgement, table 8-5 p.124: the '
-                'page prints the ratio and the spectrum and stops before the '
-                'force. On 0.90D alone the axial was {0} kN; the vertical '
-                'component makes it {1} kN.',
+          : arf(
+              'E_v = S_ve(T1) x W with no R - a judgement, table 8-5 p.124: the '
+              'page prints the ratio and the spectrum and stops before the '
+              'force. On 0.90D alone the axial was {0} kN; the vertical '
+              'component makes it {1} kN.',
+              const <String>[],
+            ),
+      noteEn: st == null
+          ? null
+          : enf(
+              'E_v = S_ve(T1) x W with no R - a judgement, table 8-5 p.124: the '
+              'page prints the ratio and the spectrum and stops before the '
+              'force. On 0.90D alone the axial was {0} kN; the vertical '
+              'component makes it {1} kN.',
+              const <String>[],
+            ),
       args: st == null
           ? const <String>[]
           : <String>[
@@ -204,9 +249,44 @@ List<SeismicRow> seismicRows(SeismicReport report) {
             : (spec.codeRefusal
                   ? SeismicRowKind.refused
                   : SeismicRowKind.unset),
-        note: fired?.message,
+        // The gate's own sentence where it has one in that language, and
+        // otherwise the register's line, which every gate has. A gate that
+        // fired with an Arabic sentence and no English one would otherwise put
+        // Arabic on the English page - the defect this row was rebuilt for - and
+        // a gate that fired with no sentence at all would print nothing in
+        // either language.
+        noteAr: fired == null
+            ? null
+            : (_hasArabic(fired.message)
+                  ? fired.message
+                  : arf(_gateLineKey(spec), <String>[
+                      arf(spec.printed, const <String>[]),
+                    ])),
+        noteEn: fired == null
+            ? null
+            : (fired.messageEn != null &&
+                      fired.messageEn!.isNotEmpty &&
+                      !_hasArabic(fired.messageEn!)
+                  ? fired.messageEn
+                  : enf(_gateLineKey(spec), <String>[
+                      enf(spec.printed, const <String>[]),
+                    ])),
       ),
     );
   }
   return out;
 }
+
+/// Whether a sentence is written in Arabic. A gate's `message` is the Arabic
+/// field and `messageEn` the English one, but a gate that only ever had one
+/// sentence carries the same text in both, and the sheet has to know which
+/// language that text is in before it prints it.
+bool _hasArabic(String s) => s.runes.any(
+  (int c) => (c >= 0x0600 && c <= 0x06FF) || (c >= 0xFE70 && c <= 0xFEFF),
+);
+
+/// The sentence a gate row prints when the gate itself carries none in the
+/// page's language: a refusal and an input that was not entered are two
+/// different states, and the row says which.
+String _gateLineKey(SeismicGateSpec spec) =>
+    spec.codeRefusal ? 'refused: {0}' : 'not entered: {0}';

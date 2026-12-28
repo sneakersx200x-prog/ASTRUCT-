@@ -596,134 +596,15 @@ Frame3Envelope frame3Envelope(
   // One storey's force, on the columns of the level above it. Equal shares:
   // the floor slab is the diaphragm, and a plan nobody has entered has no
   // better distribution to claim.
-  List<Frame3Load> loadsForLateral(LateralCase c) {
-    final out = <Frame3Load>[];
-    for (var s = 0; s < c.storeyForcesKN.length; s++) {
-      final level = s + 1;
-      if (level >= probe.nodeOf.length) break;
-      // The columns that exist at this level: a level with a hole in it has
-      // fewer nodes, and a force shared over a column that is not there is a
-      // force that reaches nothing.
-      final present = <int>[
-        for (var k = 0; k < probe.nodeOf[level].length; k++)
-          if (probe.nodeOf[level][k] >= 0) k,
-      ];
-      if (present.isEmpty) continue;
-      final share = c.storeyForcesKN[s] / present.length;
-      // The torsion turns the floor about its own centre of stiffness, which
-      // for a plan of equal columns is the centroid of the columns. The force
-      // on each column is the rotation's share: M times its lever arm over the
-      // sum of the squares of the arms, which is what makes the pair's moment
-      // come back to M and its net force come back to zero.
-      // Null, not zero: a storey the case does not list is a storey nobody
-      // gave a torque, and a torque of zero is a stated symmetric floor.
-      final torsion = s < c.storeyTorsionKNm.length
-          ? c.storeyTorsionKNm[s]
-          : null;
-      final arms = <double>[];
-      if (torsion != null && torsion != 0) {
-        // The lever of a rotation about the vertical: a turn displaces a point
-        // along Z in proportion to how far it is along X, and along X in
-        // proportion to how far it is along Z. The arm is therefore the
-        // coordinate along the wind, not across it - the other one gives a pair
-        // of forces that lean on each other instead of turning the floor.
-        //
-        // It is measured from the centre of rigidity, not from the geometric
-        // centre: a floor turns about the point its stiff elements hold, and a
-        // plan with unequal columns has that point away from the middle. Using
-        // the middle understates the torsion on the stiff side and overstates
-        // it on the flexible one.
-        final columns = model.columns;
-        final heights = model.storeyHeights;
-        final h = heights != null && heights.length >= level
-            ? heights[level - 1]
-            : model.storeyHeightM;
-        // Every element that resists a push in this direction, with the point
-        // it holds: the columns, then the walls that run along the push.
-        final holds = <(double position, double stiffness)>[];
-        for (final k in present) {
-          final col = columns[k];
-          final sideMm =
-              columnSideMmByCode?[columnSectionKey(
-                col.id,
-                s,
-                floorsPerGroup,
-              )] ??
-              model.columnSideM * 1000;
-          final sideM = sideMm / 1000;
-          // A column's lateral stiffness in one direction, fixed at both ends:
-          // 12 E I / h^3. The modulus cancels in the centre of rigidity, so
-          // only I/h^3 is needed.
-          holds.add((
-            c.axis == 'x' ? col.xM : col.yM,
-            (sideM * sideM * sideM * sideM) / (12.0 * h * h * h),
-          ));
-        }
-        for (final wall in model.walls ?? const <WallNode>[]) {
-          final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
-          // A wall resists only the push in its own plane: one running along X
-          // does nothing for a wind along Y, and counting it would put a stiff
-          // element where the building has none.
-          if (alongX != (c.axis == 'x')) continue;
-          final length = alongX
-              ? (wall.x1 - wall.x0).abs()
-              : (wall.y1 - wall.y0).abs();
-          if (length <= 0 || wall.thicknessM <= 0) continue;
-          final wallH = wall.heightM > 0 ? wall.heightM : h;
-          // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3 - on
-          // the cracked section, because a wall that has cracked is not the
-          // uncracked rectangle the drawing shows, and a torsion computed on
-          // the uncracked one is slightly on the wrong side: it hands the stiff
-          // side more of the push than it will take.
-          holds.add((
-            alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
-            wallStiffnessFactor *
-                wall.thicknessM *
-                length *
-                length *
-                length /
-                (wallH * wallH * wallH),
-          ));
-        }
-        final total = holds.fold(0.0, (a, e) => a + e.$2);
-        if (total <= 0) {
-          // Nothing resists this direction: there is no point the floor turns
-          // about, and a centre of zero would put the torsion somewhere real.
-          throw StateError(
-            '${c.name}: no element resists a push along ${c.axis} at storey '
-            '$level, so the floor has no centre of rigidity',
-          );
-        }
-        var centre = 0.0;
-        for (final e in holds) {
-          centre += e.$2 * e.$1;
-        }
-        centre = centre / total;
-        for (final k in present) {
-          final col = columns[k];
-          arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
-        }
-      }
-      final sumSq = arms.fold(0.0, (a, r) => a + r * r);
-      for (var pos = 0; pos < present.length; pos++) {
-        final n = probe.nodeOf[level][present[pos]];
-        var fx = c.axis == 'x' ? share : 0.0;
-        var fz = c.axis == 'y' ? share : 0.0;
-        if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
-          // A push along x turned about the vertical gives a force along z, and
-          // the other way round. The sign is the arm's own.
-          final f = torsion * arms[pos] / sumSq;
-          if (c.axis == 'x') {
-            fz += f;
-          } else {
-            fx += f;
-          }
-        }
-        out.add(Frame3Load(n, fx: fx, fz: fz));
-      }
-    }
-    return out;
-  }
+  List<Frame3Load> loadsForLateral(LateralCase c) =>
+      lateralLoads(
+        model,
+        probe,
+        c,
+        wallStiffnessFactor,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: floorsPerGroup,
+      );
 
   final cases =
       <
@@ -864,5 +745,526 @@ Frame3Envelope frame3Envelope(
             'so instead of leaving this empty',
       ...extraMissingCases,
     },
+  );
+}
+
+/// One storey's force, on the columns of the level above it, for one lateral
+/// case. Equal shares across the columns present: the floor slab is the
+/// diaphragm, and a plan nobody has entered has no better distribution to
+/// claim. The torsion is applied as a force pair about the centre of
+/// rigidity, not as a nodal moment - see the notes in the body.
+///
+/// A function and not a closure because two callers need it: the envelope
+/// that sizes the columns, and the base actions that size the footings. Two
+/// copies of this distribution would be two buildings.
+List<Frame3Load> lateralLoads(
+  BuildingModel model,
+  ModelFrame3 probe,
+  LateralCase c,
+  double wallStiffnessFactor, {
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+}) {
+  final out = <Frame3Load>[];
+  for (var s = 0; s < c.storeyForcesKN.length; s++) {
+    final level = s + 1;
+    if (level >= probe.nodeOf.length) break;
+    // The columns that exist at this level: a level with a hole in it has
+    // fewer nodes, and a force shared over a column that is not there is a
+    // force that reaches nothing.
+    final present = <int>[
+      for (var k = 0; k < probe.nodeOf[level].length; k++)
+        if (probe.nodeOf[level][k] >= 0) k,
+    ];
+    if (present.isEmpty) continue;
+    final share = c.storeyForcesKN[s] / present.length;
+    // The torsion turns the floor about its own centre of stiffness, which
+    // for a plan of equal columns is the centroid of the columns. The force
+    // on each column is the rotation's share: M times its lever arm over the
+    // sum of the squares of the arms, which is what makes the pair's moment
+    // come back to M and its net force come back to zero.
+    // Null, not zero: a storey the case does not list is a storey nobody
+    // gave a torque, and a torque of zero is a stated symmetric floor.
+    final torsion = s < c.storeyTorsionKNm.length
+        ? c.storeyTorsionKNm[s]
+        : null;
+    final arms = <double>[];
+    if (torsion != null && torsion != 0) {
+      // The lever of a rotation about the vertical: a turn displaces a point
+      // along Z in proportion to how far it is along X, and along X in
+      // proportion to how far it is along Z. The arm is therefore the
+      // coordinate along the wind, not across it - the other one gives a pair
+      // of forces that lean on each other instead of turning the floor.
+      //
+      // It is measured from the centre of rigidity, not from the geometric
+      // centre: a floor turns about the point its stiff elements hold, and a
+      // plan with unequal columns has that point away from the middle. Using
+      // the middle understates the torsion on the stiff side and overstates
+      // it on the flexible one.
+      final columns = model.columns;
+      final heights = model.storeyHeights;
+      final h = heights != null && heights.length >= level
+          ? heights[level - 1]
+          : model.storeyHeightM;
+      // Every element that resists a push in this direction, with the point
+      // it holds: the columns, then the walls that run along the push.
+      final holds = <(double position, double stiffness)>[];
+      for (final k in present) {
+        final col = columns[k];
+        final sideMm =
+            columnSideMmByCode?[columnSectionKey(
+              col.id,
+              s,
+              floorsPerGroup,
+            )] ??
+            model.columnSideM * 1000;
+        final sideM = sideMm / 1000;
+        // A column's lateral stiffness in one direction, fixed at both ends:
+        // 12 E I / h^3. The modulus cancels in the centre of rigidity, so
+        // only I/h^3 is needed.
+        holds.add((
+          c.axis == 'x' ? col.xM : col.yM,
+          (sideM * sideM * sideM * sideM) / (12.0 * h * h * h),
+        ));
+      }
+      for (final wall in model.walls ?? const <WallNode>[]) {
+        final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+        // A wall resists only the push in its own plane: one running along X
+        // does nothing for a wind along Y, and counting it would put a stiff
+        // element where the building has none.
+        if (alongX != (c.axis == 'x')) continue;
+        final length = alongX
+            ? (wall.x1 - wall.x0).abs()
+            : (wall.y1 - wall.y0).abs();
+        if (length <= 0 || wall.thicknessM <= 0) continue;
+        final wallH = wall.heightM > 0 ? wall.heightM : h;
+        // In-plane bending of a wall: I = t L^3 / 12, and 12 E I / h^3 - on
+        // the cracked section, because a wall that has cracked is not the
+        // uncracked rectangle the drawing shows, and a torsion computed on
+        // the uncracked one is slightly on the wrong side: it hands the stiff
+        // side more of the push than it will take.
+        holds.add((
+          alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
+          wallStiffnessFactor *
+              wall.thicknessM *
+              length *
+              length *
+              length /
+              (wallH * wallH * wallH),
+        ));
+      }
+      final total = holds.fold(0.0, (a, e) => a + e.$2);
+      if (total <= 0) {
+        // Nothing resists this direction: there is no point the floor turns
+        // about, and a centre of zero would put the torsion somewhere real.
+        throw StateError(
+          '${c.name}: no element resists a push along ${c.axis} at storey '
+          '$level, so the floor has no centre of rigidity',
+        );
+      }
+      var centre = 0.0;
+      for (final e in holds) {
+        centre += e.$2 * e.$1;
+      }
+      centre = centre / total;
+      for (final k in present) {
+        final col = columns[k];
+        arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
+      }
+    }
+    final sumSq = arms.fold(0.0, (a, r) => a + r * r);
+    for (var pos = 0; pos < present.length; pos++) {
+      final n = probe.nodeOf[level][present[pos]];
+      var fx = c.axis == 'x' ? share : 0.0;
+      var fz = c.axis == 'y' ? share : 0.0;
+      if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
+        // A push along x turned about the vertical gives a force along z, and
+        // the other way round. The sign is the arm's own.
+        final f = torsion * arms[pos] / sumSq;
+        if (c.axis == 'x') {
+          fz += f;
+        } else {
+          fx += f;
+        }
+      }
+      out.add(Frame3Load(n, fx: fx, fz: fz));
+    }
+  }
+  return out;
+}
+
+/// What one column's base takes under one lateral case, from the frame's own
+/// support reactions.
+///
+/// A footing is designed on the force and the moment that arrive at the bottom
+/// of its column. Neither is V_b divided by anything: the storey force is put
+/// on the floor, the space frame solves, and each column takes what its own
+/// stiffness takes. That is 8-7-3-2-3 item 5 p.138 (the forces distribute over
+/// the lateral elements by their actual stiffness), and it is why an equal
+/// share is offered nowhere in this file.
+class ColumnBaseAction {
+  const ColumnBaseAction({
+    required this.columnId,
+    required this.shearKN,
+    required this.overturningKNm,
+  });
+
+  /// The model's own column id, so the footing that stands on it can find it.
+  final String columnId;
+
+  /// The horizontal force at the base, kN, along the case's axis.
+  final double shearKN;
+
+  /// The moment at the base about the horizontal axis across the push, kNm.
+  final double overturningKNm;
+}
+
+/// The base actions of every column under one case, with the sum checked
+/// against the force the case put on the building.
+class LateralBaseActions {
+  const LateralBaseActions({
+    required this.caseName,
+    required this.axis,
+    required this.columns,
+    required this.sumShearKN,
+    required this.caseForceKN,
+    this.reason,
+  });
+
+  final String caseName;
+  final String axis;
+  final List<ColumnBaseAction> columns;
+
+  /// Sum of the columns' base shears, kN.
+  final double sumShearKN;
+
+  /// The force the case itself carries: the sum of its storey forces, which is
+  /// the run's own base shear. Null when the case carries no forces at all.
+  final double? caseForceKN;
+
+  /// Why there are no actions. Null when there are.
+  final String? reason;
+
+  /// What the columns took, minus what the case delivered.
+  double? get differenceKN =>
+      caseForceKN == null ? null : sumShearKN - caseForceKN!;
+
+  /// True when the distribution adds back to its source.
+  ///
+  /// A distribution whose sum does not return the original is a wrong
+  /// distribution however reasonable each number in it looks, so the caller
+  /// refuses on this instead of designing a footing on a share that came from
+  /// nowhere.
+  bool get addsUp {
+    if (reason != null) return false;
+    final double? c = caseForceKN;
+    if (c == null) return false;
+    final double scale = c.abs() > 1 ? c.abs() : 1.0;
+    return differenceKN!.abs() <= 1e-6 * scale;
+  }
+}
+
+/// The base actions of every column under [c], from one solve of the same space
+/// frame the column design uses.
+///
+/// The reactions are read, not the member shears: a reaction is the force the
+/// column delivers to the ground in the global axes, which is what a footing
+/// stands under, and it carries its own sign so the columns add back to the
+/// force that was applied.
+LateralBaseActions columnBaseActionsForCase(
+  BuildingModel model,
+  LateralCase c, {
+  required double fcuMpa,
+  double gRatio = 2.4,
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  double wallStiffnessFactor = kWallCrackedStiffness,
+  // The beams' grades, required and not defaulted. Without them a beam line
+  // has no design, a beam with no design gives the frame no load, and the frame
+  // comes back weightless - measured: a 20 kN push on a weightless frame came
+  // back as 3.375 kN of reaction, which is not a small error, it is a solve on a
+  // structure with no weight in it. The reactions of a weightless frame do not
+  // add back to the load applied, so a caller without the grades has no
+  // distribution to offer and is made to say so here rather than at the footing.
+  required double fcuForBeams,
+  required double fyForBeams,
+}) {
+  final ModelFrame3 probe = frame3ForModel(
+    model,
+    fcuMpa: fcuMpa,
+    gRatio: gRatio,
+    columnSideMmByCode: columnSideMmByCode,
+    floorsPerGroup: floorsPerGroup,
+    fcuForBeams: fcuForBeams,
+    fyForBeams: fyForBeams,
+  );
+  final List<Frame3Load> loads = lateralLoads(
+    model,
+    probe,
+    c,
+    wallStiffnessFactor,
+    columnSideMmByCode: columnSideMmByCode,
+    floorsPerGroup: floorsPerGroup,
+  );
+  if (loads.isEmpty) {
+    return LateralBaseActions(
+      caseName: c.name,
+      axis: c.axis,
+      columns: const <ColumnBaseAction>[],
+      sumShearKN: 0,
+      caseForceKN: null,
+      reason: 'the case reaches no column of this model',
+    );
+  }
+  final ModelFrame3 mf = frame3ForModel(
+    model,
+    fcuMpa: fcuMpa,
+    gRatio: gRatio,
+    columnSideMmByCode: columnSideMmByCode,
+    floorsPerGroup: floorsPerGroup,
+    fcuForBeams: fcuForBeams,
+    fyForBeams: fyForBeams,
+    // Gravity in full under the lateral case, the same way the column envelope
+    // puts it there: a lateral case is a combination, not a load by itself.
+    spanLiveFactor: (String _, int __) => 1.0,
+    loads: loads,
+  );
+  final Frame3Result r = mf.frame.solve();
+
+  final List<ColumnBaseAction> out = <ColumnBaseAction>[];
+  var sum = 0.0;
+  for (var k = 0; k < model.columns.length; k++) {
+    final int node = mf.nodeOf[0][k];
+    if (node < 0) continue;
+    final List<double>? reaction = r.reactions[node];
+    if (reaction == null) continue;
+    // The sign is the engine's own: with the loads put on the floors the
+    // reactions sum to the force that was applied - measured, 1477.39 on both
+    // sides of a 1477.39 kN case - so nothing is flipped here. A flip would
+    // make the sum return the negative of its source and the check would
+    // refuse a distribution that is right.
+    final double shear = c.axis == 'x' ? reaction[0] : reaction[2];
+    final double moment = c.axis == 'x' ? reaction[5].abs() : reaction[3].abs();
+    out.add(
+      ColumnBaseAction(
+        columnId: model.columns[k].id,
+        shearKN: shear,
+        overturningKNm: moment,
+      ),
+    );
+    sum += shear;
+  }
+  if (out.isEmpty) {
+    return LateralBaseActions(
+      caseName: c.name,
+      axis: c.axis,
+      columns: const <ColumnBaseAction>[],
+      sumShearKN: 0,
+      caseForceKN: null,
+      reason: 'the frame has no reaction at the base of any column',
+    );
+  }
+  return LateralBaseActions(
+    caseName: c.name,
+    axis: c.axis,
+    columns: out,
+    sumShearKN: sum,
+    caseForceKN: c.storeyForcesKN.fold<double>(
+      0,
+      (double a, double b) => a + b,
+    ),
+  );
+}
+
+/// One column's lateral actions, built storey by storey.
+///
+/// The base reaction alone gives the total shear at a column but not the height
+/// it acts at, and the column base in this model is pinned: the reaction moment
+/// is zero there by the model, not because the footing does not overturn. So the
+/// moment is built from the force - sum H_i z_i over the storeys - and H_i comes
+/// from a solve with that storey's force alone.
+class ColumnLateralAction {
+  const ColumnLateralAction({
+    required this.columnId,
+    required this.shearKN,
+    required this.overturningKNm,
+  });
+
+  final String columnId;
+
+  /// The horizontal force at the base of this column, kN: the sum of its shares
+  /// of every storey's force.
+  final double shearKN;
+
+  /// The overturning moment at the base of this column, kNm: sum H_i z_i, with
+  /// z_i the height of storey i above the base.
+  final double overturningKNm;
+}
+
+/// Every column's lateral actions under one case, with both sums checked.
+class StoreywiseLateral {
+  const StoreywiseLateral({
+    required this.caseName,
+    required this.axis,
+    required this.columns,
+    required this.sumShearKN,
+    required this.caseForceKN,
+    required this.sumOverturningKNm,
+    required this.caseOverturningKNm,
+    this.reason,
+  });
+
+  final String caseName;
+  final String axis;
+  final List<ColumnLateralAction> columns;
+  final double sumShearKN;
+  final double caseForceKN;
+  final double sumOverturningKNm;
+  final double caseOverturningKNm;
+
+  /// Why there are no actions. Null when there are.
+  final String? reason;
+
+  /// Both sums return their source: the shears add to the case's own force, and
+  /// the moments add to the case's own base moment. A distribution that fails
+  /// either is refused whole - a moment repaired from a distribution that does
+  /// not close is a number nobody can trace.
+  bool get addsUp {
+    if (reason != null) return false;
+    if (columns.isEmpty) return false;
+    final double fs = caseForceKN.abs() > 1 ? caseForceKN.abs() : 1.0;
+    final double fm =
+        caseOverturningKNm.abs() > 1 ? caseOverturningKNm.abs() : 1.0;
+    return (sumShearKN - caseForceKN).abs() <= 1e-6 * fs &&
+        (sumOverturningKNm - caseOverturningKNm).abs() <= 1e-6 * fm;
+  }
+}
+
+/// The lateral actions of every column under [c], one solve per storey.
+///
+/// Each storey's solve is checked on its own before its share is used: the
+/// columns' shears at the base must add to that storey's force. A storey that
+/// does not close refuses the whole case, because a moment built from a
+/// distribution that does not close is a moment with no source.
+StoreywiseLateral storeywiseLateralActions(
+  BuildingModel model,
+  LateralCase c, {
+  required double fcuMpa,
+  required double fcuForBeams,
+  required double fyForBeams,
+  double gRatio = 2.4,
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  double wallStiffnessFactor = kWallCrackedStiffness,
+}) {
+  final List<double> heights = model.heightsM;
+  final int n = c.storeyForcesKN.length;
+  if (n == 0) {
+    return StoreywiseLateral(
+      caseName: c.name,
+      axis: c.axis,
+      columns: const <ColumnLateralAction>[],
+      sumShearKN: 0,
+      caseForceKN: 0,
+      sumOverturningKNm: 0,
+      caseOverturningKNm: 0,
+      reason: 'the case carries no storey force',
+    );
+  }
+  if (n > heights.length) {
+    return StoreywiseLateral(
+      caseName: c.name,
+      axis: c.axis,
+      columns: const <ColumnLateralAction>[],
+      sumShearKN: 0,
+      caseForceKN: 0,
+      sumOverturningKNm: 0,
+      caseOverturningKNm: 0,
+      reason: 'the case has $n storeys and the building has ${heights.length}',
+    );
+  }
+
+  final Map<String, double> shears = <String, double>{};
+  final Map<String, double> moments = <String, double>{};
+  final List<String> refusals = <String>[];
+  var caseMoment = 0.0;
+  var z = 0.0;
+  for (var s = 0; s < n; s++) {
+    z += heights[s];
+    final double f = c.storeyForcesKN[s];
+    caseMoment += f * z;
+    if (f.abs() < 1e-12) continue;
+    final double? torsion = s < c.storeyTorsionKNm.length
+        ? c.storeyTorsionKNm[s]
+        : null;
+    final LateralCase only = LateralCase(
+      name: '${c.name}, storey ${s + 1}',
+      axis: c.axis,
+      storeyForcesKN: <double>[for (var k = 0; k < n; k++) k == s ? f : 0.0],
+      storeyTorsionKNm: <double>[
+        for (var k = 0; k < n; k++)
+          k == s && torsion != null ? torsion : 0.0,
+      ],
+    );
+    final LateralBaseActions a = columnBaseActionsForCase(
+      model,
+      only,
+      fcuMpa: fcuMpa,
+      gRatio: gRatio,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: floorsPerGroup,
+      wallStiffnessFactor: wallStiffnessFactor,
+      fcuForBeams: fcuForBeams,
+      fyForBeams: fyForBeams,
+    );
+    if (a.reason != null) {
+      refusals.add('storey ${s + 1}: ${a.reason}');
+      continue;
+    }
+    if (!a.addsUp) {
+      refusals.add(
+        'storey ${s + 1}: the columns took ${a.sumShearKN.toStringAsFixed(2)} '
+        'of ${a.caseForceKN?.toStringAsFixed(2)} kN',
+      );
+      continue;
+    }
+    for (final ColumnBaseAction col in a.columns) {
+      shears[col.columnId] = (shears[col.columnId] ?? 0) + col.shearKN;
+      moments[col.columnId] =
+          (moments[col.columnId] ?? 0) + col.shearKN * z;
+    }
+  }
+  if (refusals.isNotEmpty) {
+    return StoreywiseLateral(
+      caseName: c.name,
+      axis: c.axis,
+      columns: const <ColumnLateralAction>[],
+      sumShearKN: 0,
+      caseForceKN: 0,
+      sumOverturningKNm: 0,
+      caseOverturningKNm: 0,
+      reason: refusals.join('; '),
+    );
+  }
+
+  final List<ColumnLateralAction> out = <ColumnLateralAction>[
+    for (final String id in shears.keys)
+      ColumnLateralAction(
+        columnId: id,
+        shearKN: shears[id]!,
+        overturningKNm: moments[id] ?? 0,
+      ),
+  ];
+  return StoreywiseLateral(
+    caseName: c.name,
+    axis: c.axis,
+    columns: out,
+    sumShearKN: out.fold<double>(0, (double a, ColumnLateralAction x) => a + x.shearKN),
+    caseForceKN: c.storeyForcesKN.fold<double>(0, (double a, double b) => a + b),
+    sumOverturningKNm: out.fold<double>(
+      0,
+      (double a, ColumnLateralAction x) => a + x.overturningKNm,
+    ),
+    caseOverturningKNm: caseMoment,
   );
 }

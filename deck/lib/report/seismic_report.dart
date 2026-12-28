@@ -88,11 +88,11 @@ class SeismicSheet {
       pw.SizedBox(height: 2),
       for (final SeismicRow r in rows) ...<pw.Widget>[
         ReportShell.row(f, lang, r.label, r.value, '', r.source, ''),
-        if (r.note != null)
+        if (r.noteIn(lang) != null)
           pw.Padding(
             padding: const pw.EdgeInsets.only(top: 1, bottom: 4),
             child: pw.Text(
-              docTrf(lang, r.note!, r.args),
+              docTrf(lang, r.noteIn(lang)!, r.args),
               style: f.t(7, color: ReportShell.muted),
             ),
           ),

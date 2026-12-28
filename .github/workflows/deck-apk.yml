@@ -45,7 +45,7 @@ env:
   # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
   # the two disagree. Changing it is not a version bump: every existing install
   # would have to be removed and installed again by hand.
-  RELEASE_CERT_SHA256: 'AC:FA:E4:8B:34:39:AF:6A:19:5A:55:29:48:54:45:01:DB:4D:36:98:95:CD:B1:39:ED:A6:67:23:EE:B9:A7:11'
+  RELEASE_CERT_SHA256: '7E:F6:F8:5B:32:52:B6:F3:8F:71:DD:71:D7:20:D2:4D:3B:83:7E:94:47:88:73:87:2D:3D:D8:57:6B:39:11:3E'
 
   # The keystore is never a file in this repository. It arrives base64 in the
   # RELEASE_KEYSTORE secret, is decoded into the runner's temporary directory for
@@ -65,6 +65,11 @@ jobs:
         working-directory: deck
     steps:
       - uses: actions/checkout@v4
+
+      - name: the index and the disk agree, or nothing is built
+        # A tree whose index holds a different blob from the disk ships a file
+        # nobody wrote, and says nothing about it. Cheap enough to run always.
+        run: bash tool/index_guard.sh
 
       - name: the version this run builds, from the pubspec
         id: version
@@ -151,6 +156,19 @@ jobs:
           if [ "$E" -ne 0 ]; then
             echo "::error::$E analyzer errors, and the analyzer exited 0"
             grep 'error •' analyze.txt | head -20 || true
+            exit 1
+          fi
+      - name: the repository's storage is not corrupt
+        # A pack written a minute earlier was reported "is not a GIT packfile".
+        # The remote was clean; the corruption was local, and the local tree is
+        # what builds the APK. This fails before the tests, with a message that
+        # says so: a reader who sees red should not go looking for a failing
+        # test that does not exist.
+        run: |
+          git fsck --full > fsck.txt 2>&1 || true
+          if grep -qE '^(error|fatal|missing|broken)' fsck.txt; then
+            echo "::error::repo storage corruption, not a test failure"
+            head -20 fsck.txt
             exit 1
           fi
       - name: the deck's own tests

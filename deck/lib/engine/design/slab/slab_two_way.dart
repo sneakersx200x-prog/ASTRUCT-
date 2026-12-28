@@ -554,7 +554,13 @@ TwoWayDesign? designTwoWaySolid({
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
 
   final asPosShort = steel(mPosShort, dShort);
-  final asNegShort = steel(mNegShort, dShort);
+  // Eq 6-5's minimum is a hogging moment over the middle of the span, and it
+  // lands on the same top bar line the support's moment does: the schedule
+  // carries one area per direction, so it has to cover the larger of the two.
+  // The value was computed and stored since the clause was written and nothing
+  // read it, so a panel with a live load above twice the dead carried the
+  // support's top steel over the middle of its span and no more.
+  final asNegShort = steel(math.max(mNegShort, mMinTop.abs()), dShort);
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 

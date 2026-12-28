@@ -138,12 +138,14 @@ void main() {
     final footings = footingsForModel(
       model,
       config: const FootingsConfig(
-        qAllow: 250,
+qAllow: 250,
         foundingDepth: 1.5,
         fcu: 30,
         fy: 400,
         serviceRatio: 1.44496908375492,
-      ),
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
     );
@@ -238,7 +240,10 @@ void main() {
           const ColumnsConfig(),
           const <ColumnLocation>[],
         ),
-        footings: FootingsDesign(const FootingsConfig(), const <FootingInput>[]),
+        footings: FootingsDesign(const FootingsConfig(
+      soilDensity: 18,
+      concreteDensity: 25,
+    ), const <FootingInput>[]),
         schedule: const BarSchedule(rows: <ScheduleRow>[], note: ''),
       );
       expect(empty.concreteM3, closeTo(6.0, 1e-12), reason: 'the slab still is');

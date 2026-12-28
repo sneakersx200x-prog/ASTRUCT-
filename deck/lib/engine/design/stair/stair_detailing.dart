@@ -540,7 +540,12 @@ class StairDetailer {
     final available = supportMm ?? 0.0;
 
     var asMain = _areaFor(base.barMm, d.spacingMm);
-    final mainCount = (width / d.spacingMm).ceil() + 1;
+    // The bars stand at 0, s, 2s ... k s with k = floor(width/s): the last bar
+    // is at k s and the gap from it to the edge is width - k s < s, so the
+    // spacing limit holds over the whole width. ceil + 1 added a bar in a place
+    // that did not need one, and it was the only ceil count in the app: the
+    // slab schedule, the bar schedule, the walls and the footings all floor.
+    final mainCount = (width / d.spacingMm).floor() + 1;
     final marks = <StairBarMark>[];
     marks.add(
       StairBarMark(
@@ -592,7 +597,11 @@ class StairDetailer {
         role: 'nominal bottom mesh, no sagging moment in a cantilever',
         diameterMm: distDia,
         spacingMm: 200,
-        count: (width / 200).ceil() + 1,
+        // The same rule as the main bars above: bars at 0, 200, 400 ... with the
+        // last one inside the width and the gap to the edge under 200. A fixed
+        // 200 here, so the two counts differ only where the width is not a
+        // multiple of 200 - a 1150 mm flight gets 6 rather than 7.
+        count: (width / 200).floor() + 1,
         cutLengthMm: inclined,
         shape: 'straight',
         position: 'bottom',

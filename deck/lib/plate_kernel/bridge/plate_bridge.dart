@@ -1,0 +1,540 @@
+/// The bridge between the app's model and the plate kernel.
+///
+/// The app hands over rows it already holds, the bridge returns sheets or
+/// refuses and names the row that could not be drawn. A row with a number
+/// missing draws a sheet that lies, so the refusal is the result.
+///
+/// Nothing here imports Flutter: the screens call it, it does not call them.
+library;
+
+import 'dart:typed_data';
+
+import '../plate_kernel.dart';
+
+/// One beam as the app's model states it. Millimetres throughout.
+class BeamRow {
+  const BeamRow({
+    required this.mark,
+    required this.spanMm,
+    required this.widthMm,
+    required this.depthMm,
+    required this.coverMm,
+    required this.stirrupDiameterMm,
+    required this.stirrupSpacingMm,
+    required this.stirrupLegs,
+    required this.bottomBars,
+    this.topBarsSupport = const <BeamBarSet>[],
+    this.topBarsMidspan = const <BeamBarSet>[],
+    this.topBarLengthMm = 0,
+  });
+
+  final String mark;
+  final double spanMm, widthMm, depthMm, coverMm;
+  final double stirrupDiameterMm, stirrupSpacingMm;
+  final int stirrupLegs;
+  final List<BeamBarSet> bottomBars, topBarsSupport, topBarsMidspan;
+  final double topBarLengthMm;
+
+  /// What this row cannot draw, named. Empty means it can be drawn.
+  List<String> get missing => <String>[
+        if (spanMm <= 0) 'span',
+        if (widthMm <= 0) 'width',
+        if (depthMm <= 0) 'depth',
+        if (coverMm <= 0) 'cover',
+        if (stirrupDiameterMm <= 0) 'stirrup diameter',
+        if (stirrupSpacingMm <= 0) 'stirrup spacing',
+        if (stirrupLegs <= 0) 'stirrup legs',
+        if (bottomBars.isEmpty) 'bottom bars',
+      ];
+}
+
+/// One column as the app's model states it.
+class ColumnRow {
+  const ColumnRow({
+    required this.mark,
+    required this.widthMm,
+    required this.depthMm,
+    required this.coverMm,
+    required this.bars,
+    required this.tieDiameterMm,
+    required this.tieSpacingMm,
+    required this.tieLegs,
+    this.storeyHeightMm = 0,
+  });
+
+  final String mark;
+  final double widthMm, depthMm, coverMm;
+  final List<ColumnBarSet> bars;
+  final double tieDiameterMm, tieSpacingMm;
+  final int tieLegs;
+  final double storeyHeightMm;
+
+  List<String> get missing => <String>[
+        if (widthMm <= 0) 'width',
+        if (depthMm <= 0) 'depth',
+        if (coverMm <= 0) 'cover',
+        if (bars.isEmpty) 'main bars',
+        if (tieDiameterMm <= 0) 'tie diameter',
+        if (tieSpacingMm <= 0) 'tie spacing',
+        if (tieLegs <= 0) 'tie legs',
+      ];
+}
+
+/// One slab panel as the app's model states it.
+class SlabRow {
+  const SlabRow({
+    required this.mark,
+    required this.shortSpanMm,
+    required this.longSpanMm,
+    required this.thicknessMm,
+    required this.coverMm,
+    required this.bars,
+    this.openings = const <SlabOpening>[],
+    this.supports = const <SlabSupport>[],
+  });
+
+  final String mark;
+  final double shortSpanMm, longSpanMm, thicknessMm, coverMm;
+  final List<SlabBarLine> bars;
+  final List<SlabOpening> openings;
+  final List<SlabSupport> supports;
+
+  List<String> get missing => <String>[
+        if (shortSpanMm <= 0) 'short span',
+        if (longSpanMm <= 0) 'long span',
+        if (thicknessMm <= 0) 'thickness',
+        if (coverMm <= 0) 'cover',
+        if (bars.isEmpty) 'bar rows',
+      ];
+}
+
+/// What the bridge gives back: the plates, or why it gave none.
+class BridgeResult {
+  const BridgeResult({
+    this.plates = const <BridgePlate>[],
+    this.refusals = const <String>[],
+  });
+
+  final List<BridgePlate> plates;
+
+  /// One line per thing that could not be drawn, naming the element.
+  final List<String> refusals;
+
+  bool get ok => refusals.isEmpty && plates.isNotEmpty;
+
+  /// Every refusal as the user reads it: one line, one element.
+  String get message => refusals.join('\n');
+}
+
+/// The headings a beam schedule prints, in printed millimetres.
+const beamScheduleColumns = <ScheduleColumn>[
+  ScheduleColumn('MARK', 20),
+  ScheduleColumn('SIZE', 24),
+  ScheduleColumn('TOP', 40),
+  ScheduleColumn('BOTTOM', 40),
+  ScheduleColumn('STIRRUPS', 34),
+];
+
+const columnScheduleColumns = <ScheduleColumn>[
+  ScheduleColumn('MARK', 20),
+  ScheduleColumn('SIZE', 24),
+  ScheduleColumn('MAIN BARS', 40),
+  ScheduleColumn('TIES', 34),
+  ScheduleColumn('COVER', 20),
+];
+
+/// Builds the plates the app asks for, refusing by name.
+class PlateBridge {
+  const PlateBridge();
+
+  /// Beam schedule with one typical beam drawn. A sheet per set, not per beam.
+  BridgeResult beamSheet({
+    required List<BeamRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    String? typicalMark,
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final refusals = <String>[
+      for (final r in rows)
+        if (r.missing.isNotEmpty)
+          'Beam ${r.mark}: no ${r.missing.join(', no ')} in the model',
+    ];
+    if (refusals.isNotEmpty) return BridgeResult(refusals: refusals);
+
+    final typical = typicalMark == null
+        ? rows.first
+        : rows.firstWhere((r) => r.mark == typicalMark,
+            orElse: () => rows.first);
+
+    final table = <List<String>>[
+      for (final r in rows)
+        <String>[
+          r.mark,
+          '${r.widthMm.round()}x${r.depthMm.round()}',
+          _calls(r.topBarsSupport),
+          _calls(r.bottomBars),
+          '${r.stirrupLegs}\u00D8${r.stirrupDiameterMm.round()}'
+              '@${r.stirrupSpacingMm.round()}',
+        ],
+    ];
+
+    final input = BeamPlateInput(
+      mark: typical.mark,
+      spanMm: typical.spanMm,
+      widthMm: typical.widthMm,
+      depthMm: typical.depthMm,
+      coverMm: typical.coverMm,
+      stirrupDiameterMm: typical.stirrupDiameterMm,
+      stirrupSpacingMm: typical.stirrupSpacingMm,
+      stirrupLegs: typical.stirrupLegs,
+      bottomBars: typical.bottomBars,
+      topBarsSupport: <BeamBarSet>[
+        for (final b in typical.topBarsSupport)
+          BeamBarSet(
+            mark: b.mark,
+            diameterMm: b.diameterMm,
+            count: b.count,
+            role: b.role,
+            lengthMm: typical.topBarLengthMm,
+          ),
+      ],
+      topBarsMidspan: typical.topBarsMidspan,
+    );
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            ScheduleTable(
+              title: 'BEAM SCHEDULE',
+              columns: beamScheduleColumns,
+              rows: table,
+              scaleDenominator: d,
+            ).view(),
+            ...BeamPlate(input: input, scaleDenominator: d).views(),
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'BEAMS - SCHEDULE AND TYPICAL DETAIL',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'الكمرة النموذجية ${typical.mark}؛ وكل صف تاني بيتقري من الجدول.'
+                : 'The typical beam is ${typical.mark}; every other row is '
+                    'read from the table.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Column schedule with the sections the app asks to see drawn.
+  BridgeResult columnSheet({
+    required List<ColumnRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    List<String> drawMarks = const <String>[],
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final refusals = <String>[
+      for (final r in rows)
+        if (r.missing.isNotEmpty)
+          'Column ${r.mark}: no ${r.missing.join(', no ')} in the model',
+    ];
+    if (refusals.isNotEmpty) return BridgeResult(refusals: refusals);
+
+    final draw = drawMarks.isEmpty
+        ? <ColumnRow>[rows.first]
+        : rows.where((r) => drawMarks.contains(r.mark)).toList();
+    if (draw.isEmpty) {
+      return BridgeResult(
+        refusals: <String>[
+          'None of the columns asked for (${drawMarks.join(", ")}) is in the '
+              'schedule',
+        ],
+      );
+    }
+
+    final table = <List<String>>[
+      for (final r in rows)
+        <String>[
+          r.mark,
+          '${r.widthMm.round()}x${r.depthMm.round()}',
+          _calls(<BeamBarSet>[
+            for (final b in r.bars)
+              BeamBarSet(
+                mark: b.mark,
+                diameterMm: b.diameterMm,
+                count: b.count,
+                role: 'main',
+              ),
+          ]),
+          '${r.tieLegs}\u00D8${r.tieDiameterMm.round()}'
+              '@${r.tieSpacingMm.round()}',
+          r.coverMm.round().toString(),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            ScheduleTable(
+              title: 'COLUMN SCHEDULE',
+              columns: columnScheduleColumns,
+              rows: table,
+              scaleDenominator: d,
+            ).view(),
+            for (final c in draw)
+              ...ColumnPlate(
+                input: ColumnPlateInput(
+                  mark: c.mark,
+                  widthMm: c.widthMm,
+                  depthMm: c.depthMm,
+                  coverMm: c.coverMm,
+                  bars: c.bars,
+                  tieDiameterMm: c.tieDiameterMm,
+                  tieSpacingMm: c.tieSpacingMm,
+                  tieLegs: c.tieLegs,
+                  storeyHeightMm: c.storeyHeightMm,
+                ),
+                scaleDenominator: d,
+              ).views(),
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'COLUMNS - SCHEDULE AND TYPICAL SECTIONS',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'القطاعات المرسومة ${draw.map((c) => c.mark).join(", ")}؛ '
+                    'وكل صف تاني بيتقري من الجدول.'
+                : 'The sections drawn are ${draw.map((c) => c.mark).join(", ")}; '
+                    'every other row is read from the table.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// One slab plate, from the panel the app is showing.
+  BridgeResult slabPlate({
+    required SlabRow row,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    if (row.missing.isNotEmpty) {
+      return BridgeResult(
+        refusals: <String>[
+          'Slab ${row.mark}: no ${row.missing.join(', no ')} in the model',
+        ],
+      );
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => SlabPlate(
+            input: SlabPlateInput(
+              mark: row.mark,
+              shortSpanMm: row.shortSpanMm,
+              longSpanMm: row.longSpanMm,
+              thicknessMm: row.thicknessMm,
+              coverMm: row.coverMm,
+              bars: row.bars,
+              openings: row.openings,
+              supports: row.supports,
+            ),
+            scaleDenominator: d,
+          ).views(),
+          block: TitleBlock(
+            project: '',
+            title: 'SLAB ${row.mark} - SHOP DRAWING',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            if (row.supports.isEmpty)
+              language == PlateLanguage.arabic
+                  ? 'الرتكازات مش في الموديل: البلاطة مرسومة من غيرها.'
+                  : 'Supports are not in the model: the slab is drawn '
+                      'without them.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The general arrangement, from the model's own grid and members.
+  BridgeResult generalPlanSheet({
+    required GeneralPlanInput plan,
+    required String sheetNo,
+    required String title,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    if (plan.columns.isEmpty) {
+      return BridgeResult(
+        refusals: <String>[
+          language == PlateLanguage.arabic
+              ? 'المسقط مافيهوش عمود، فمفيش لوحة'
+              : 'The plan carries no column, so there is no plate',
+        ],
+      );
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          block: TitleBlock(
+            project: '',
+            title: title,
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[_allDimensions(language)],
+          viewsAt: (d) => GeneralPlan(input: plan, scaleDenominator: d).views(),
+        ),
+      ],
+    );
+  }
+
+  String _calls(List<BeamBarSet> bars) => bars.map((b) => b.call).join(' + ');
+
+  String _allDimensions(PlateLanguage language) =>
+      language == PlateLanguage.arabic
+          ? 'كل الأبعاد بالملليمتر.'
+          : 'All dimensions in millimetres.';
+}
+
+/// One plate the bridge can build at any scale the layout tries.
+class BridgePlate {
+  const BridgePlate({
+    required this.viewsAt,
+    required this.block,
+    this.notes = const <String>[],
+  });
+
+  /// The views built at a scale denominator, so a generator can size its text
+  /// in printed millimetres instead of guessing the scale it will be drawn at.
+  final List<PlateView> Function(double denominator) viewsAt;
+  final TitleBlock block;
+  final List<String> notes;
+
+  PlateRequest at(double denominator) => PlateRequest(
+        views: viewsAt(denominator),
+        viewsAt: viewsAt,
+        block: block,
+        notes: notes,
+      );
+}
+
+/// What a composed set hands back to the screen: files, or refusals.
+class ExportResult {
+  const ExportResult({
+    this.pdfs = const <Uint8List>[],
+    this.dxfs = const <String>[],
+    this.refusals = const <String>[],
+    this.lines = const <String>[],
+  });
+
+  final List<Uint8List> pdfs;
+  final List<String> dxfs;
+  final List<String> refusals;
+
+  /// One line per sheet: paper, scale, fill, smallest printed text.
+  final List<String> lines;
+
+  bool get ok => refusals.isEmpty && pdfs.isNotEmpty;
+}
+
+/// Lays the plates out on one paper size and writes PDF and DXF for each sheet.
+class PlateExporter {
+  const PlateExporter();
+
+  ExportResult write(List<BridgePlate> plates, {PaperSize size = PaperSize.a1}) {
+    if (plates.isEmpty) {
+      return const ExportResult(refusals: <String>['There is no plate to draw']);
+    }
+    // The scale is not chosen for looks: the sheet must print its smallest word
+    // at 2.5 mm, so the layout is tried at each scale until the words are big
+    // enough to read, and refused when no scale gets there.
+    final refusals = <String>[];
+    for (final d in const <double>[20, 25, 30, 40, 50]) {
+      final result = const LayoutEngine().composeSet(
+        plates: <PlateRequest>[for (final p in plates) p.at(d)],
+        paper: Paper(size: size),
+      );
+      if (result.sheets.isEmpty) {
+        refusals
+          ..clear()
+          ..addAll(<String>[
+            for (final r in result.refusals) 'The set does not fit: $r',
+          ]);
+        continue;
+      }
+      final smallest = result.sheets
+          .map((s) => s.smallestPrintedTextMm)
+          .reduce((a, b) => a < b ? a : b);
+      if (smallest < 2.5) {
+        refusals
+          ..clear()
+          ..add('At 1:$d the smallest word prints at '
+              '${smallest.toStringAsFixed(2)} mm, under the 2.5 mm a plate '
+              'must print');
+        continue;
+      }
+      final pdfs = <Uint8List>[];
+      final dxfs = <String>[];
+      final lines = <String>[];
+      var bad = <String>[];
+      for (final sheet in result.sheets) {
+        final tally = <String, int>{};
+        final prims = const Emitter().sheet(sheet, tally: tally);
+        final check = const SelfCheck().run(sheet, prims, tally: tally);
+        bad = <String>[
+          for (final f in check)
+            if (!f.pass) 'Sheet ${sheet.sheetNumber} failed: ${f.check} - ${f.detail}',
+        ];
+        if (bad.isNotEmpty) break;
+        final Uint8List pdf;
+        try {
+          pdf = const PdfWriter()
+              .write(prims, sheet.paper, title: sheet.block.title);
+        } on UnsupportedError catch (e) {
+          // The sheet is drawn but cannot be printed: the writer has no glyph
+          // for one of its words. Say which sheet and why, rather than hand
+          // over a PDF of empty boxes.
+          return ExportResult(
+            refusals: <String>['Sheet ${sheet.sheetNumber}: ${e.message}'],
+          );
+        }
+        pdfs.add(pdf);
+        dxfs.add(const DxfWriter().write(prims));
+        lines.add('${sheet.block.title}: ${sheet.paper.size.code} '
+            '${sheet.scaleLabel}, fill '
+            '${(sheet.fillRatio * 100).toStringAsFixed(0)}%, smallest '
+            '${sheet.smallestPrintedTextMm.toStringAsFixed(2)} mm');
+      }
+      if (bad.isNotEmpty) {
+        refusals
+          ..clear()
+          ..addAll(bad);
+        continue;
+      }
+      return ExportResult(pdfs: pdfs, dxfs: dxfs, lines: lines);
+    }
+    return ExportResult(refusals: refusals);
+  }
+}

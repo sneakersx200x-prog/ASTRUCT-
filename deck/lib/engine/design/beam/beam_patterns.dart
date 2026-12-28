@@ -102,10 +102,17 @@ BeamPatternEnvelope envelopeBeam({
   required double columnWidthM,
   double requestedRedistribution = 0.10,
   double permittedRedistribution = 0.10,
+  bool freeEnd = false,
 }) {
   ContinuousBeamResult solve(List<double> w) => ContinuousBeam([
     for (var i = 0; i < lengthsM.length; i++)
-      BeamSpan(lengthM: lengthsM[i], wKnm: w[i]),
+      BeamSpan(
+        lengthM: lengthsM[i],
+        wKnm: w[i],
+        // The member's last span hangs free: its root moment is known and the
+        // three-moment chain ends one support earlier.
+        freeEnd: freeEnd && i == lengthsM.length - 1,
+      ),
   ]).solve();
 
   final dead = solve(wDeadKnm);
@@ -173,6 +180,7 @@ BeamPatternEnvelope envelopeBeam({
           BeamSpan(
             lengthM: lengthsM[i],
             wKnm: wDeadKnm[i] + (p[i] ? wLiveKnm[i] : 0.0),
+            freeEnd: freeEnd && i == lengthsM.length - 1,
           ),
       ],
       [

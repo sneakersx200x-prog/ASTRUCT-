@@ -11,6 +11,9 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_from_columns.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 
 void main() {
   test('a designed column gives a footing on its own base load', () {
@@ -64,6 +67,7 @@ void main() {
           code: f.code,
           type: f.type,
           puKN: f.puKN,
+          deadKN: null,
           columnBMm: f.columnBMm,
           columnHMm: f.columnHMm,
           mxKNm: 0,
@@ -111,6 +115,7 @@ void main() {
           code: f.code,
           type: f.type,
           puKN: f.puKN,
+          deadKN: null,
           columnBMm: f.columnBMm,
           columnHMm: f.columnHMm,
           mxKNm: 0,
@@ -148,5 +153,66 @@ void main() {
     expect(out.refused.length, 1);
     expect(out.refused.first.$1, 'C8');
     expect(out.refused.first.$2, 'no frame analysis');
+  });
+
+  test('the model path and the columns path take the same moment', () {
+    // The footing stands under the bottom group and takes that group's own
+    // moment. The model path took the column's envelope over every storey
+    // instead - a moment the ground never sees - and every pad on a
+    // multi-storey building came out one size larger: C1 was 2.25 m on the
+    // envelope (61.3 / 95.3 kN m) where its base moment is 28.7 / 45.1 and its
+    // pad is 2.00 m. One rule, and both paths now take the same number.
+    const ColumnsConfig config = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      nFloors: 5,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+    final Project project = Project(name: 'one building');
+    project.setValue('slab', 'fcu', 30);
+    project.setValue('slab', 'fy', 400);
+    final BuildingModel model = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 5,
+      inputs: ProjectInputs(
+        project: project,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+    );
+    const FootingsConfig footing = FootingsConfig(
+qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
+    final fromColumns = FootingsDesign(
+      footing,
+      footingsFromColumns(modelColumnDesign(model, config)).inputs,
+    );
+    final fromModel = footingsForModel(
+      model,
+      config: footing,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+    expect(fromModel.inputs.length, fromColumns.inputs.length);
+    for (var i = 0; i < fromColumns.inputs.length; i++) {
+      // C1 here and C1-G1 there: the same column, named by its group on the
+      // model path because the model's footings carry the group they stand on.
+      expect(
+        fromModel.inputs[i].code.split('-').first,
+        fromColumns.inputs[i].code.split('-').first,
+      );
+      expect(fromModel.inputs[i].mxKNm, fromColumns.inputs[i].mxKNm);
+      expect(fromModel.inputs[i].myKNm, fromColumns.inputs[i].myKNm);
+      expect(fromModel.results[i].sizeBM, fromColumns.results[i].sizeBM);
+      expect(fromModel.results[i].sizeLM, fromColumns.results[i].sizeLM);
+    }
   });
 }
