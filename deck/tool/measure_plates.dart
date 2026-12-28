@@ -107,8 +107,33 @@ void report(String plate, List<PlateView> views, {String? note}) {
       continue;
     }
     final s = r.sheets.first;
+    // A size is only an answer if the drawing is inside the frame. The composer
+    // reports a sheet for a view larger than its paper, and a scale off a sheet
+    // the drawing hangs off is the number this tool exists to not record.
+    final BBox frame = s.paper.drawingBox;
+    final List<String> outside = <String>[
+      for (final PlacedView v in s.views)
+        if (v.box.minX < frame.minX - 0.5 ||
+            v.box.minY < frame.minY - 0.5 ||
+            v.box.maxX > frame.maxX + 0.5 ||
+            v.box.maxY > frame.maxY + 0.5)
+          '${v.view.label} (${v.box.w.toStringAsFixed(0)}x'
+              '${v.box.h.toStringAsFixed(0)})',
+    ];
+    if (outside.isNotEmpty) {
+      results.add('${size.code}: refused - ${outside.join(', ')} does not fit '
+          'the ${frame.w.toStringAsFixed(0)}x${frame.h.toStringAsFixed(0)} frame');
+      continue;
+    }
+    double widest = 0, tallest = 0;
+    for (final PlacedView v in s.views) {
+      if (v.box.w > widest) widest = v.box.w;
+      if (v.box.h > tallest) tallest = v.box.h;
+    }
     results.add('${size.code}: ${s.scaleLabel} fill ${(s.fillRatio * 100).toStringAsFixed(0)}% '
         'word ${s.smallestPrintedTextMm.toStringAsFixed(2)} mm '
+        'drawing ${widest.toStringAsFixed(0)}x${tallest.toStringAsFixed(0)} mm '
+        'of ${frame.w.toStringAsFixed(0)}x${frame.h.toStringAsFixed(0)} '
         '${r.sheets.length > 1 ? '(${r.sheets.length} sheets)' : ''}');
   }
   print('$plate (${views.length} views${note == null ? '' : ', $note'})');
@@ -291,12 +316,35 @@ void main() {
         'thickness ${p.design.thickness.toStringAsFixed(0)} mm, '
         'bottom ${p.design.asPosShort.toStringAsFixed(0)} mm2/m');
   }
-  if (panels.panels.length > 1) {
-    // The plate draws one panel. A building's slab plan is six panels on one
-    // plan, so measuring one of them here would put a sample's paper in the
-    // register under the building's number.
-    print('   S-09 not measured: the slab plate draws one panel, and this '
-        'building has ${panels.panels.length}');
+  // The slab plan: every panel on one plan, and its schedule.
+  final List<String> slabRefusals = <String>[];
+  final List<SlabRow> slabRows = slabRowsFromModel(building, refusals: slabRefusals);
+  for (final String r in slabRefusals) {
+    print('   refused: $r');
+  }
+  final List<String> slabPlanRefusals = <String>[];
+  final GeneralPlanInput? slabPlan = generalPlanFromModel(
+    planned,
+    title: 'SLAB PLAN',
+    refusals: slabPlanRefusals,
+  );
+  if (slabPlan == null || slabRows.isEmpty) {
+    print('S-09 SLAB PLAN: not measurable on this building');
+    for (final String r in slabPlanRefusals) {
+      print('   refused: $r');
+    }
+  } else {
+    final BridgeResult built = bridge.slabPlanSheet(
+      plan: slabPlan,
+      rows: slabRows,
+      sheetNo: 'S-09',
+    );
+    if (!built.ok) {
+      print('S-09 SLAB PLAN: the bridge refused: ${built.message}');
+    } else {
+      report('S-09 SLAB PLAN', built.plates.first.viewsAt(20),
+          note: '${slabRows.length} panels, the building');
+    }
   }
 
   // Samples: one element each. These are what the register holds today, printed

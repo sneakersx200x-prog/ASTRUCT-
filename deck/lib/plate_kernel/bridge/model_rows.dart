@@ -11,6 +11,8 @@
 library;
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_schedule.dart';
 import '../plate_kernel.dart';
 
 /// What a plate needs to know about one beam line's design, and nothing else.
@@ -212,4 +214,48 @@ GeneralPlanInput? generalPlanFromModel(
     beams: beams,
     panels: panels,
   );
+}
+
+/// Every panel of the building as a slab row: its spans from the grid, its
+/// thickness and its bars from the panel's own design.
+///
+/// The design is the engine's ([slabPanelsForModel]), panel by panel, with the
+/// continuity read from whether an edge is shared. A panel the engine refused
+/// is named in [refusals] and left out, never drawn at a stand-in thickness.
+List<SlabRow> slabRowsFromModel(
+  BuildingModel model, {
+  List<String>? refusals,
+}) {
+  final SlabPanels panels = slabPanelsForModel(model);
+  for (final String m in panels.missing) {
+    refusals?.add('The slab design is missing $m');
+  }
+  for (final String r in panels.refused) {
+    refusals?.add(r);
+  }
+  final rows = <SlabRow>[];
+  for (final SlabPanel p in panels.panels) {
+    final List<SlabBarLine> bars = <SlabBarLine>[
+      // A panel the app could not reinforce has a row that is not a bar row;
+      // it is named by the panel's refusal above, not drawn as a bar.
+      for (final SlabScheduleRow b in slabBarSchedule(p.design))
+        if (b is SlabBarRow)
+          SlabBarLine(
+            mark: b.mark,
+            diameterMm: b.bar.diameter,
+            spacingMm: b.bar.spacingMm,
+            direction: b.role.contains('long') ? 'y' : 'x',
+            role: b.role,
+          ),
+    ];
+    rows.add(SlabRow(
+      mark: p.id,
+      shortSpanMm: p.shortSpanM * 1000,
+      longSpanMm: p.longSpanM * 1000,
+      thicknessMm: p.design.thickness,
+      coverMm: slabCoverMm(model.inputs) ?? 0,
+      bars: bars,
+    ));
+  }
+  return rows;
 }
