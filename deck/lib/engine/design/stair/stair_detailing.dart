@@ -581,8 +581,8 @@ class StairDetailer {
             'distribution steel: ${d.distributionGoverns} governs at '
             '${(1000 / spacingDist).toStringAsFixed(1)} phi '
             '${distDia.toStringAsFixed(0)} bars a metre; the terms are 0.2 As '
-            '(item 7 of 6-2-1-2-3, printed 6-7), the module floor of five bars '
-            'a metre (the page prints four), the slab minimum of 6-2-1-2-3 '
+            '(item 7 of 6-2-1-2-3, printed 6-7), the clause floor of four bars '
+            'a metre (this module used to floor at five), the slab minimum of 6-2-1-2-3 '
             'item 1 and 4 x the main bar area (practice)',
       ),
     );
@@ -1086,8 +1086,8 @@ class StairDetailer {
             'distribution steel: ${d.distributionGoverns} governs at '
             '${(1000 / spacingDist).toStringAsFixed(1)} phi '
             '${distDia.toStringAsFixed(0)} bars a metre; the terms are 0.2 As '
-            '(item 7 of 6-2-1-2-3, printed 6-7), the module floor of five bars '
-            'a metre (the page prints four), the slab minimum of 6-2-1-2-3 '
+            '(item 7 of 6-2-1-2-3, printed 6-7), the clause floor of four bars '
+            'a metre (this module used to floor at five), the slab minimum of 6-2-1-2-3 '
             'item 1 and 4 x the main bar area (practice)',
       ),
     );
@@ -1653,7 +1653,7 @@ class StairDetailer {
           source:
               '6-2-1-2-3 item 7 on printed 6-7 (PDF 198): not less than a fifth '
               'of the main steel, and not fewer than four bars a metre - this '
-              'app floors the count at five and says so',
+              'app floors the count at four, which is what the page prints',
           tag: StairTag.codeVerified,
         ),
       );
@@ -2413,16 +2413,22 @@ class StairDetailer {
     );
 
     // ---- T3: distribution, across the flight ------------------------------
-    // 5 phi 8 a metre is the reference's rule and it is a practice number: the
-    // code's minimum for the section is the percentage item 1 of 6-2-1-2-3
-    // prints at this f_cu and f_y, on t_av, and it passes five bars once t_av is
-    // over 168 mm at f_cu = 30. Both are printed and the greater is used. The
+    // Item 7 of 6-2-1-2-3 (printed 6-7) gives two floors: the distribution
+    // steel is not less than a fifth of the main steel, and the fewest bars a
+    // metre is four. This module used to floor the area at five phi 8 a metre,
+    // a practice number from the reference (p.184) that is one bar a metre
+    // above what the page prints - a floor that disagrees with the clause is
+    // still a floor that disagrees with it. It is four now.
+    //
+    // The code's own minimum for the section is the percentage item 1 prints at
+    // this f_cu and f_y, on t_av, and it passes four bars once t_av is over
+    // 134 mm at f_cu = 30. Both are printed and the greater is used. The
     // percentage comes from slabMinPct, not from a copy of it here: the copy
     // this line used to hold said 0.0015 at every grade.
-    final fivePhiEight = 5 * math.pi * 8 * 8 / 4;
+    final fourPhiEight = 4 * math.pi * 8 * 8 / 4;
     final minPct = slabMinPct(base.fcu ?? 25, base.fy ?? 400);
     final codeMin = minPct * 1000 * designT;
-    final asDist = math.max(fivePhiEight, codeMin);
+    final asDist = math.max(fourPhiEight, codeMin);
     // 8 mm distribution bars: the guide's distribution step (STAIR-13) names
     // them and cites items 4 and 7 of 6-2-1-3, so this is a named number and
     // not one this module chose. The area above it is the greater of five such
@@ -2518,8 +2524,8 @@ class StairDetailer {
         detail:
             '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
             'provided against the greater of '
-            '${fivePhiEight.toStringAsFixed(0)} mm2/m (5 phi 8/m, reference '
-            'p.184) and ${codeMin.toStringAsFixed(0)} mm2/m '
+            '${fourPhiEight.toStringAsFixed(0)} mm2/m (4 phi 8/m, item 7 of '
+            '6-2-1-2-3) and ${codeMin.toStringAsFixed(0)} mm2/m '
             '(${(minPct * 100).toStringAsFixed(3)}% b t_av at t_av '
             '${designT.toStringAsFixed(0)} mm)',
         source:

@@ -115,7 +115,7 @@ development length promoted to a thickness floor.
 | 8 | Main steel provided against required | PASS | 6-2-1-1-1 to 6-2-1-3 | _not read_ | CALCULATION | — |
 | 9 | Main bar spacing | PASS | 6-2-1-3 item 4 | _not read_ | CALCULATION | — |
 | 10 | Hogging steel provided against required | PASS | 6-2-1-3 item 5, placed at the top face | _not read_ | CALCULATION | — |
-| 11 | Distribution steel | PASS | 6-2-1-3 item 7 | _not read_ | CALCULATION | — |
+| 11 | Distribution steel | PASS | 6-2-1-2-3 item 7 | 6-7 | CALCULATION | — |
 | 12 | Clear height between stacked flights | PASS | Egyptian Building Code 119/2008, art. 100 | _not read_ | CALCULATION | — |
 | 13 | Landing top steel over the flight edge | PASS | engineering judgement: the landing edge is a support, so the moment there is negative | _not read_ | CALCULATION | — |
 | 14 | Landing bars anchored into their support | NOT COMPUTED | Eq 4-66 (4-50): Ld is developed from the support face. gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15 | _not read_ | CODE | To compute it: fill the support width at the landing in the stair screen, in its inputs. |

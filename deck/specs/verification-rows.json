@@ -513,8 +513,8 @@
     "nameAr": "تسليح التوزيع",
     "verdict": "PASS",
     "sourceKind": "method",
-    "clause": "6-2-1-3 item 7",
-    "page": "",
+    "clause": "6-2-1-2-3 item 7",
+    "page": "6-7",
     "evidence": "CALCULATION",
     "noteEn": "457 mm2/m provided, 452 mm2/m required",
     "fillInEn": null
