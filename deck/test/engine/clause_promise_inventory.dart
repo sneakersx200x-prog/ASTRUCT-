@@ -5,8 +5,6 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
-  '03a0e7a4d771', // slab_top_mesh.dart - the top mesh verdict's shortfall line
-  '85434592cf12', // slab_top_mesh.dart - the top mesh requirement line
   '009248a3b0c6', // stair_detailing.dart
   '91e31da0c9be', // bar_schedules.dart
   '0b654cdea59e', // bar_schedules.dart
@@ -161,7 +159,6 @@ const Set<String> kClauseNoteHashes = {
   '78e10061b8f1', // ribbed_slab.dart
   '78fc585e9112', // beam_engine.dart
   '79a83fad315d', // deep_beam_engine.dart
-  '7a6286e1e77f', // stair_detailing.dart
   '7db4dd4ad120', // circular_column.dart
   '7f8ed32bdde7', // seismic_engine.dart
   '81357647ffb4', // layout_engine.dart
@@ -269,7 +266,6 @@ const Set<String> kClauseNoteHashes = {
   'e25337b58fa2', // wind_special.dart
   'e274f6977654', // stair_detailing.dart
   'e27bbc433559', // wind_special.dart
-  'e444920c22a5', // stair_detailing.dart
   'e5268f4d6ee4', // stair_detailing.dart
   'e7f390630ff9', // column_seismic_detail.dart
   'e8e2b1721665', // seismic_engine.dart
