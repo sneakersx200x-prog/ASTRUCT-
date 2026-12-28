@@ -1872,6 +1872,14 @@ const Map<String, String> docAr = {
   'BEAM': 'كمرة',
   'DETAIL': 'تفصيلة',
 
+  // --- the seismic sheet ----------------------------------------------
+  'Seismic design sheet': 'ورقة تصميم الزلازل',
+  'The answer, the chain, and every gate':
+      'النتيجة، والسلسلة اللي أنتجتها، وكل بوابة',
+  'ECP 203-2025 · chapter 8 · the seismic action and the ductility the frame is designed to':
+      'الكود المصري 203-2025 · الباب الثامن · الزلازل والمطاولة اللي الإطار مصمم عليها',
+  'Every row carries the clause and the printed page it came from. A row with no number says which of the reasons it is: a question nobody has answered, a run that stopped above it, a refusal by the chapter, or a part of the chapter this build does not carry.':
+      'كل سطر معاه البند والصفحة المطبوعة اللي جه منها. والسطر اللي مفيش فيه رقم بيقول أي سبب من الأسباب: سؤال محدش جاوبه، ولا رن وقف فوقه، ولا رفض من الباب، ولا جزء من الباب التطبيق ده مش شايله.',
   // --- the circular column and the notes under a label -------------------
   // A note is read under the row it explains, so it says what the number is
   // measured against, not what it is called.

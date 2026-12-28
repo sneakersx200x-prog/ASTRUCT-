@@ -2,10 +2,13 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/seismic/seismic_engine.dart';
 import 'identity.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
+import 'doc_l10n.dart';
 import 'report_fonts.dart';
+import 'seismic_report.dart';
 import 'slab_report.dart';
 
 /// Turning a writer's page into a file.
@@ -30,6 +33,9 @@ class ReportBuild {
     bool compress = true,
   }) async {
     final f = await ReportFonts.load();
+    // The sheet's own name is a key in the dictionary, not a literal that
+    // happens to be English: the guard on sheet labels counts a bare string.
+    final String name = member ?? docTr(lang, 'Seismic design sheet');
     final doc = pw.Document(
       compress: compress,
       title: '$member — ${project.name}',
@@ -49,6 +55,43 @@ class ReportBuild {
         date: date,
       ).page(f),
     );
+    return doc.save();
+  }
+
+  /// The seismic sheet, from the engine's own report.
+  static Future<Uint8List> seismicSheet({
+    required String lang,
+    required Project project,
+    required SeismicReport report,
+    String? member,
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+    bool compress = true,
+  }) async {
+    final f = await ReportFonts.load();
+    // The sheet's own name is a key in the dictionary, not a literal that
+    // happens to be English: the guard on sheet labels counts a bare string.
+    final String name = member ?? docTr(lang, 'Seismic design sheet');
+    final doc = pw.Document(
+      compress: compress,
+      title: '$name — ${project.name}',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
+    );
+    final sheet = SeismicSheet(
+      lang: lang,
+      project: project,
+      report: report,
+      member: name,
+      revision: revision,
+      isDemo: isDemo,
+      date: date,
+    );
+    for (final pw.Page p in sheet.pages(f)) {
+      doc.addPage(p);
+    }
     return doc.save();
   }
 }

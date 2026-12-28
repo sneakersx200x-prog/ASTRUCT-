@@ -2638,7 +2638,7 @@ const Map<String, String> _ar = {
   'Beam b': 'عرض الكمرة b',
   'Beam h': 'عمق الكمرة h',
   'Column b': 'عرض العمود b',
-  'Column c2': 'عمق العمود c2',
+  'Column c2': 'عمق العمود \u2066(c2)\u2069',
   'THE JOINT, 6-6': 'الوصلة، بند 6-6',
   'Confined faces': 'الأوجه المحيطة',
   'Four': 'أربعة',
@@ -4860,6 +4860,111 @@ const Map<String, String> _ar = {
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
       'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
+  'Plan length': 'طول المسقط',
+  'Plan width': 'عرض المسقط',
+  'THE GATES': 'البوابات',
+  'asked, and it did not stop the run': 'عدّت',
+  'the run stopped above it, so it was not asked': 'مش متسألة',
+  'height': 'ارتفاع',
+  'drift': 'إزاحة',
+  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
+      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
+      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
+  'Beam axis to the column centre': 'محور الكمرة لمركز العمود',
+  'CODE, p.4-50': 'الكود، ص. \u20664-50\u2069',
+  'Column width': 'عرض العمود',
+  'Dead load': 'الحمل الدائم',
+  'Frame height': 'ارتفاع الإطار',
+  'f_y': 'رتبة الحديد f_y',
+  'A flat slab is not permitted inside a frame of adequate ductility':
+      'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
+  'Equation (B-1) for structures up to 60 m high':
+      'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
+  'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis':
+      'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+  'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
+      'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
+  'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
+  'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118':
+      'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+  'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
+  'The beam axis to the centre of the column section ≤ a quarter of the column dimension, measured perpendicular to the beam axis':
+      'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
+  'The beam axis to the column centre ≤ a quarter of the column dimension':
+      'المسافة بين محور الكمرة ومنتصف العمود ≤ ربع بُعد العمود',
+  'The beam capacities, the axial load, the gross area or f_cu is missing, and equation [6-62] needs all four.':
+      'مقاومة الكمرات أو الحمل المحوري أو مساحة المقطع الإجمالية أو f_cu ناقصة، والمعادلة [6-62] محتاجة الأربعة.',
+  'The beam width ≤ the smaller of (column width + beam depth) and twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The beam width ≤ the smaller of column width + beam depth, or twice the column width':
+      'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
+  'The column depth along the beam is not less than twenty times the largest bar':
+      'بعد العمود في اتجاه الكمرة لا يقل عن 20 مثل قطر أكبر سيخ',
+  'The design spectrum is not sufficient for a base-isolated or damped structure':
+      'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+  'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not apply to it: without a ductility grade there is no verdict on its geometry, and no passing by silence.':
+      'الإطار مش معلن إنه مقاوم للزلازل، فالبند \u20666-8-2-1\u2069 مش موجّه له. من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.',
+  'The least side of the column section is not less than 300 mm':
+      'أصغر بعد في قطاع العمود لا يقل عن 300 مم',
+  'The period from an analysis may not exceed 1.2 × the (B-1) value':
+      'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+  'The period must come with a participating mass above 90 %':
+      'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+  'The ratio of the least side to the greatest is preferably not less than 0.40':
+      'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0٫40',
+  'The simplified method is permitted only for a building regular in both plans':
+      'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+  "The spectrum's last equation ends at T ≤ 4 s":
+      'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
+  'T₁ ≤ 4T_C, or T₁ ≤ 2.0 s':
+      'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+  'a storey row with a number missing':
+      'صف دور فيه رقم ناقص',
+  'cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to the beam axis. It was not held, so no limit is printed.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: محتاج بُعد العمود العمودي على محور الكمرة. مش متاح، فمفيش حد مطبوع.',
+  'cl 6-8-2-1(a) p.6-81: the distance between the beam axis and the centre of the column section may not exceed a quarter of the column dimension perpendicular to the beam axis. **The model cannot hold a column offset from the beam axis** — beams sit on grid lines and columns on their intersections, so the distance is zero by construction and not by check. The condition is not met, and it is not checkable until the offset has an input.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع العمود ما تزيدش على ربع بُعد العمود في الاتجاه العمودي على المحور. **الموديل مابيمثّلش إزاحة عمود عن محور الكمرة** — الكمرات على خطوط الشبكة والأعمدة على تقاطعاتها، فالمسافة صفر بالبناء ومش بالفحص. الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.',
+  'cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of the column dimension {2} measured perpendicular to the beam axis — figure {3} p.6-82.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: المسافة {0} مقابل {1} = ربع بُعد العمود {2} في الاتجاه العمودي على محور الكمرة — شكل {3} ص.⁦6-82⁩.',
+  'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the column dimension perpendicular to the beam axis. One of them was not held, so no limit is printed rather than a limit with a guessed term in it.':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: محتاج عرض الكمرة وعمقها وبُعد العمود العمودي على محور الكمرة. واحد منهم مش متاح، فمفيش حد مطبوع بدل حد فيه رقم متخمّن.',
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}»':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}»',
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}» · this frame is outside 6-8-2, so its ductility level and its R are not established, and the app must not design it silently':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}» · الإطار ده بره ⁦6-8-2⁩، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت',
+  'column end zone: 15 phi capped at 200 mm, 100 mm at the end':
+      'منطقة نهاية العمود: 15 قطر سيخ بحد أقصى 200 مم، و100 مم عند الطرف',
+  'regularity in elevation':
+      'انتظام المسقط الرأسي',
+  'regularity in plan':
+      'انتظام المسقط الأفقي',
+  "the building's use (residential / general / long-term loads) — it sets ψ_EI, α and γ_I":
+      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+  'the ductility level (adequate / limited / less than limited)':
+      'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+  'the importance group':
+      'مجموعة الأهمية',
+  'the participating mass ratio':
+      'نسبة الكتلة المشاركة',
+  'the period from the analysis':
+      'الزمن الدوري من التحليل',
+  'the soil class':
+      'فئة التربة',
+  'the spectrum type, (1) or (2)':
+      'نوع الطيف (1) أو (2)',
+  'the storeys with their loads':
+      'أدوار المبنى بأحمالها',
+  'the structural system':
+      'النظام الإنشائي',
+  'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds 0.04 A_g f_cu':
+      'ΣM_c لا تقل عن 1٫2 ΣM_g حيث الضغط المحوري > 0٫04 A_g f_cu',
+  'θ = P_tot d_r / (V_tot h) at every storey':
+      'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+  'θ is not permitted to exceed 0.30':
+      'غير مسموح أن يزيد المعامل θ عن 0.30',
+  'Frames resisting in this direction': 'عدد الإطارات المقاومة في الاتجاه ده',
   'column groups': 'مجموعة أعمدة',
   'Column groups': 'مجموعات الأعمدة',
   'groups': 'مجموعات',
@@ -4929,7 +5034,6 @@ const Map<String, String> _ar = {
   'seismic.need.coast': 'القرب من ساحل البحر المتوسط — بيضيف طيف النوع التاني للمقارنة',
   'seismic.need.flatSlab': 'وجود بلاطة مسطحة في النظام — بتفعّل رفض 6-8-2-3 مع المطاولية الكافية',
   'seismic.need.driftFixed': 'العناصر المثبتة اللي مش بتتفاعل — بتغيّر حد الترخيم بين ٠٫٠٠٧٥ و٠٫٠١٠',
-  'f_y': 'رتبة الحديد',
   'bar_db': 'قطر حديد التسليح',
   'columns.missing.fcu': 'رتبة الخرسانة f_cu',
   'columns.missing.fy': 'رتبة الحديد f_y',
@@ -4965,6 +5069,13 @@ const Map<String, String> _ar = {
   'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
   'making the reports folder': 'إنشاء مجلد التقارير',
   'writing the PDF': 'كتابة ملف PDF',
+  'The seismic storey table has an incomplete row ({0}). A missing number is not zero: zero reduces the weight and the base shear without showing it, so the run stops until it is written — and if zero is meant, write it.':
+      'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
+  'storey {0}: incomplete': 'صف {0}: ناقص',
+  'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  'the storey level': 'المنسوب',
+  'dead load': 'الحمل الميت',
+  'live load': 'الحمل الحي',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4989,6 +5100,14 @@ String statusText(String s) {
 
 /// The status words on their own. 'OPEN' is a button word in the projects list
 /// and a status word on a row, and one key cannot carry both meanings.
+///
+/// Three of these are dead: `'Group'`, `'this project carries no {0}, so no bar
+/// of this element can be designed from it and none is printed…'`, and `'This
+/// number is what 6-8-2-2-3 (a) compares, and what the schedule counts the
+/// column stirrups from: leave it empty and that row has no number.'`. They are
+/// in this map and not in `_ar`, so [tr] never reaches them. They are not this
+/// branch's debt and they are left where they are, recorded here so the next
+/// reader does not think they were moved by accident.
 const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
@@ -5028,6 +5147,13 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 
+/// The units, keyed by the Latin symbol the engine prints.
+///
+/// Eighteen of these keys are not in `_ar`, and the absence is deliberate, not
+/// a miss: a unit is read by [unitOf] and never by [tr], so the map that holds
+/// the dictionary has no business holding `kN·m` as if it were a sentence. A
+/// key here that also sat in `_ar` would be a word the translator could change
+/// without the sheet changing, which is the drift this file exists to stop.
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
@@ -5196,6 +5322,27 @@ final RegExp _ltrRun =
 /// sign sit either side of a neutral, and a right-to-left paragraph prints the
 /// sides the other way round. A line with no Arabic in it has one direction, so
 /// it gets one isolate.
+/// A whole sentence the engine wrote in Arabic, marked as a right-to-left
+/// paragraph, so a page whose own direction is left to right cannot reorder it.
+String rtlSentence(String s) {
+  if (s.isEmpty) return s;
+  if (!RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return s;
+  if (s.startsWith('\u2067')) return s;
+  return '\u2067${ltrRefs(s)}\u2069';
+}
+
+/// A clause's item letter, in the Latin alphabet: the printed page numbers its
+/// items أ، ب، ج, and an English line that carried those letters was an Arabic
+/// letter inside an English sentence.
+String latinItem(String item) => switch (item) {
+  'أ' => 'a',
+  'ب' => 'b',
+  'ج' => 'c',
+  'د' => 'd',
+  'هـ' || 'ه' => 'e',
+  _ => item,
+};
+
 String ltrLine(String s) {
   if (!isArabic || s.isEmpty) return s;
   if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
@@ -5304,6 +5451,20 @@ String tpl(String en, String ar, List<String> args) {
   return s;
 }
 
+/// The template with its slots filled, and nothing translated.
+///
+/// [trf] is this plus the lookup. A row that carries both languages needs the
+/// English side filled without being translated: trf answers in the page's
+/// language whatever it is handed, so an English field built with it came back
+/// Arabic and the row printed one sentence twice.
+String fillSlots(String template, List<String> args) {
+  var s = template;
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
+
 String trf(String en, List<String> args) {
   var s = tr(en);
   for (var i = 0; i < args.length; i++) {
@@ -5314,6 +5475,17 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
+/// The rule this function exists for: **a sentence composed once, stored, and
+/// printed later must not be built in the page's language.**
+///
+/// A gate that stops a run builds its line when the run stops, and the plate
+/// prints it minutes or days later, in a language chosen when the sheet is
+/// made. A line built with [trf] is frozen in whatever language the page was in
+/// at that moment, so an English plate prints an Arabic refusal - and the
+/// reader sees a sentence he cannot read beside a number he must trust. Every
+/// engine that stores text for a plate to print afterwards builds both sides
+/// here: [arf] for the Arabic, [enf] for the English, and the plate picks.
+///
 /// The Arabic twin of a key, with its slots filled, whatever the page's
 /// language is now.
 ///
