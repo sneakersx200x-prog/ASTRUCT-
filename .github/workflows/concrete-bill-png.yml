@@ -1,0 +1,63 @@
+name: Concrete bill PNG
+
+# The bill's table as a picture, taken from the widget the screen mounts.
+#
+# On demand only. It used to run on every push to one branch, which made it a
+# check that failed whenever the table changed - and a check that has to be
+# updated with every row is a check nobody reads. `workflow_dispatch` gives the
+# picture when somebody asks for it and touches nothing otherwise. The gate is
+# Analyze, in its own file, with its own triggers; this one gates nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  picture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: deck
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: dependencies
+        run: flutter pub get
+      # The test font draws boxes: Arabic needs a face that has the letters. A
+      # host that answers 429 today answers 200 in a minute, so try again, and
+      # try a second host, before calling the picture impossible.
+      - name: the Arabic face
+        run: |
+          set -euo pipefail
+          for url in \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri-Regular.ttf \
+            https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/amiri/Amiri-Regular.ttf; do
+            for try in 1 2 3; do
+              curl -fsSL --retry 2 -o test/widgets/Amiri-Regular.ttf "$url" || continue
+              size=$(stat -c%s test/widgets/Amiri-Regular.ttf)
+              echo "$url -> $size bytes"
+              if [ "$size" -gt 50000 ]; then exit 0; fi
+            done
+          done
+          echo "::error::no Arabic face could be fetched"
+          exit 1
+      - name: the picture
+        env:
+          BILL_PNG: '1'
+        run: |
+          set -euo pipefail
+          flutter test test/widgets/concrete_bill_table_png_test.dart --reporter expanded | tee picture.txt
+          grep 'picture hash' picture.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: concrete-bill-png
+          path: deck/build/concrete-bill.png
+          if-no-files-found: error
