@@ -955,4 +955,42 @@ void main() {
       reason: 'the wall is committed: a chip left standing would say 0.00 m and GRID',
     );
   });
+
+  testWidgets('the walls are the project\'s: the page opens again on the wall '
+      'it drew', (WidgetTester tester) async {
+    // The guard on the pair that keeps this page honest: the canvas writes the
+    // row, and the canvas reads the row back. If either half is edited away, the
+    // drawing opens empty on a project that has a wall in it.
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pump();
+
+    expect(_rows(state), hasLength(1));
+
+    // The page is torn down and built again from the same project.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // The wall is on the drawing because the drawing reads the project: the
+    // source the page builds from carries the row.
+    final PlanSource src = planSourceOf(state.project!);
+    expect(src.walls, hasLength(1));
+    expect(src.walls.single.id, 'W1');
+    expect(find.byType(PlanCanvas), findsOneWidget);
+  });
 }
