@@ -20,6 +20,7 @@ export 'src/export/dxf.dart';
 export 'src/export/pdf.dart';
 export 'src/export/svg.dart';
 export 'src/generators/beam_plate.dart';
+export 'src/generators/column_plan_plate.dart';
 export 'src/generators/column_plate.dart';
 export 'src/generators/footing_plate.dart';
 export 'claude/bar_schedule_table.dart';

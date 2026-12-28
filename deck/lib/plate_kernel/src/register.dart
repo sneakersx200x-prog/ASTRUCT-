@@ -124,7 +124,11 @@ class PlateRegister {
       title: 'Column plan',
       titleAr: 'بلان الأعمدة',
       state: PlateState.built,
-      measuredPaper: 'A1',
+      // Measured on the reference building: 12 columns on the grid, with the
+      // 24 design groups in the schedule. At 1:50 - the scale a plan is read at
+      // on site - A2 holds it with a 49 per cent fill, so A1 was one size more
+      // paper than the plate needs.
+      measuredPaper: 'A2',
       measuredScale: '1:50',
     ),
     PlateEntry(

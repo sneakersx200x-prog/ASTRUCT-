@@ -215,6 +215,50 @@ void main() {
     }
   }
 
+  // The columns the design reached, on the building's own model.
+  final List<String> columnRefusals = <String>[];
+  final List<ColumnRow> columnRows =
+      columnRowsForModel(building, project, refusals: columnRefusals);
+  for (final String r in columnRefusals) {
+    print('   refused: $r');
+  }
+  if (columnRows.isNotEmpty) {
+    final BridgeResult built =
+        bridge.columnSheet(rows: columnRows, sheetNo: 'S-06');
+    if (!built.ok) {
+      print('S-06: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-06 COLUMN DETAILS', built.plates.first.viewsAt,
+          note: '${columnRows.length} column groups, the building');
+    }
+  }
+
+  // The column plan: the grid with the columns on it, and their schedule.
+  final List<String> columnPlanRefusals = <String>[];
+  final GeneralPlanInput? columnPlan = generalPlanFromModel(
+    plannedReferenceBuilding(project),
+    title: 'COLUMN PLAN',
+    refusals: columnPlanRefusals,
+  );
+  if (columnPlan == null) {
+    print('S-05 COLUMN PLAN: not measurable on this building');
+    for (final String r in columnPlanRefusals) {
+      print('   refused: $r');
+    }
+  } else {
+    final BridgeResult built = bridge.columnPlanSheet(
+      plan: columnPlan,
+      rows: columnRows,
+      sheetNo: 'S-05',
+    );
+    if (!built.ok) {
+      print('S-05 COLUMN PLAN: the bridge refused: ${built.message}');
+    } else {
+      report('S-05 COLUMN PLAN', built.plates.first.viewsAt,
+          note: '${columnRows.length} column groups, the building');
+    }
+  }
+
   // The general arrangement, from the model's grid and members.
   final List<String> planRefusals = <String>[];
   final GeneralPlanInput? plan = generalPlanFromModel(
