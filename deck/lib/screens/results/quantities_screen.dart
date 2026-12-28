@@ -744,7 +744,7 @@ class _ChartSection extends StatelessWidget {
           const SizedBox(height: 8),
           if (measured.isEmpty)
             Text(
-              tr('the bill has no member: nothing in the model is designed yet'),
+              tr('no quantity'),
               style: ts(context, size: 11.5, color: t.warn, height: 1.4),
             )
           else
