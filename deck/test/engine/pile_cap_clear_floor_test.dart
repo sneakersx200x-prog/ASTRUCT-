@@ -47,8 +47,19 @@ void main() {
     expect(clearMm >= 25, isFalse,
         reason: 'the band the old floor refused, so the case is the one that '
             'changed');
-    // The cap designs, and the row that would have refused it is not failing
-    // for a floor the clause does not print.
+    // The engine's own number, not the arithmetic above: the result carries
+    // the floor it designed against, so the test reads what the cap used.
+    // The engine's own number. It is not the 15 above: the cap widens the bar
+    // until the mat places, so the floor it reports is the one for the bar it
+    // ended on (16 mm here) - and 16 is still under the 25 the clause never
+    // printed. The assertion is the band, not a single figure, because the
+    // figure belongs to the bar the design chose.
+    expect(r.clearFloorMm, greaterThanOrEqualTo(floorMm),
+        reason: 'the clause floor is 1.5 D; the cap cannot ask for less');
+    expect(r.clearFloorMm, lessThan(25.0),
+        reason: 'the 25 mm floor the clause never printed came back');
+    expect(r.clearFloorMm, closeTo(16.0, 1e-9 * 16.0 + 1e-12),
+        reason: 'the cap widened the bar to 16 and the floor followed it');
     expect(r.checks, isNotEmpty);
   });
 }
