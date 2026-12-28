@@ -634,7 +634,7 @@
     "page": "",
     "evidence": "CODE",
     "noteEn": "No service load: the allowable capacity is a service value and the ultimate load is not one. Q max is 666.7 kN at the ultimate load. Enter P_s (and M_s when there is a moment); converting P_u is a guessed service load.",
-    "fillInEn": "No field in ar6: the pile cap screen holds Pu only and no service load, so this check waits on it. The deck has one - pileCap/serviceLoadKN, in kN - and the row computes the moment it is entered."
+    "fillInEn": "To compute it, enter P_s on the pile cap screen (lib/screens/pile_cap_screen.dart:73 the field, :249 its label; the engine reads pileCap/serviceLoadKN, element_fields.dart:166). Measured on the engine: a 5200x4200x1500 cap at Pu 20000 kN goes from notComputed to withinLimit the moment P_s is entered."
   },
   {
     "element": "pile_caps",
@@ -647,7 +647,7 @@
     "page": "",
     "evidence": "CODE",
     "noteEn": "No service pile load, so uplift cannot be read. The ultimate load does not settle it either: uplift is a service phenomenon.",
-    "fillInEn": "No field in ar6: the pile cap screen holds no service load, and uplift is a service phenomenon, so this check waits on it. The deck has one - pileCap/serviceLoadKN, in kN - and the row computes the moment it is entered."
+    "fillInEn": "To compute it, enter the same P_s field. Measured: at P_s 1500 kN the row answers notApplicable - no pile in uplift - which is a computed answer, not a waiting row."
   },
   {
     "element": "pile_caps",
@@ -1037,7 +1037,7 @@
     "page": "2-1 to 2-5",
     "evidence": "CODE",
     "noteEn": "the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire",
-    "fillInEn": "To compute it: choose the exposure class on the cover screen; the durability cover follows from it."
+    "fillInEn": "To compute it, set the exposure class on the cover card of the inputs screen (lib/screens/inputs_screen.dart:111-140); the slab page then passes covers.slab.durabilityMinimumMm as durabilityCoverMm (lib/screens/slab/slab_screen.dart:88-95). With no class the card says which leg is unset - it is a project setting, not a field missing from the code."
   },
   {
     "element": "slabs",
@@ -1050,7 +1050,7 @@
     "page": "2-38, 2-39",
     "evidence": "CODE",
     "noteEn": "The governing cover is the greater of the durability value and the fire value, as the workbook's cov_s = MAX(durability, fire) takes it. With one of the two unset, the greater is not a number, and the row says not computed rather than assuming the lighter limit.",
-    "fillInEn": "To compute it: choose the exposure class on the cover screen; the verdict compares the greater of durability and fire."
+    "fillInEn": "To compute it, set the exposure class on the cover card: the governing cover is max(durability, fire) in lib/engine/input/covers/cover_inputs.dart:156, and until both legs are numbers the greater is not one."
   },
   {
     "element": "slabs",

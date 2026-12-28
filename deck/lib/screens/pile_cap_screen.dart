@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/foundation/pile_cap_engine.dart';
 import '../engine/input/project/element_fields.dart';
 import '../engine/input/project/project.dart';
+import '../engine/results/check_pair.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
@@ -341,11 +342,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // print are the ones it could not compare, and a number beside "not
     // computed" is read as the result: the note names the missing field, and
     // that is the only thing the row has to say.
-    final value = c.verdict == CapVerdict.notComputed || demand == null
+    // Required first, then available, and the sign the comparison gives: one
+    // place for both, shared with every other table of checks.
+    // value is the demand and limit is the capacity, and a row passes when the
+    // demand is at most the capacity: that is the atMost side of the same rule
+    // the column's ceiling rows use.
+    final CheckPair? pair = CheckPair.of(
+      value: demand,
+      limit: capacity,
+      atMost: true,
+    );
+    final value = c.verdict == CapVerdict.notComputed || pair == null
         ? ''
-        : '${demand.toStringAsFixed(1)}'
-              '${capacity == null ? '' : ' / ${capacity.toStringAsFixed(1)}'}'
-              ' ${c.unit}';
+        : '${pair.cell(c.unit, decimals: 1)}';
     return CheckRow(
       name: c.name,
       value: value,

@@ -211,7 +211,7 @@ const Map<String, String> _ar = {
       'معامل الطول الفعال المكتوب للأعمدة مش رقم موجب، فمفيش H0 بيتأخد منه ومفيش عمود بيتصمم.',
   'ke = {0} is stated by hand. The lowest cell of {1} is {2}: the value is below the table for this building, so the column is designed on the stated factor and the basis of that number is to be reviewed.':
       'ke = {0} مدخل يدوي. أقل خلية في {1} هي {2}: القيمة أقل من الجدول للمبنى ده، فالعمود بيتصمم على المعامل المدخل وأساس الرقم ده محتاج مراجعة.',
-  'The sheet holds these five': 'الشيت بيحتفظ بالخمسة دول',
+  'The sheet holds these five': 'خمس مدخلات، وهي اللي الشيت بيشتغل بيها',
   'Results': 'النتائج',
   'Not computed': 'مش محسوب',
   'Each row with its own cell': 'كل صف بخانته',
@@ -1741,7 +1741,8 @@ const Map<String, String> _ar = {
   '6-2-5-6, p.6-24: an edge bay may be shorter than an interior one and may not be longer, so a longer edge bay is outside the method': '٦-٢-٥-٦، ص.٦-٢٤: البحر الطرفي ممكن يبقى أقصر من الداخلي ومينفعش يبقى أطول، فبحر طرفي أطول بيخرج برة الطريقة',
   '6-2-5-6, p.6-24: the live load not over twice the dead load': '٦-٢-٥-٦، ص.٦-٢٤: الحمل الحي مش أكتر من ضعف الميت',
   '6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a slab reaching a quarter of the panel past the columns': '٦-٢-٥-٥-٦، ص.٦-٣١: كمرة طرفية بعمق تلات سماكات بلاطة، أو بلاطة بتعدّي ربع البحر بعد الأعمدة',
-  'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} kN/m2. D is the column\'s dimension along L1: the page defines L1, L2 and W and leaves D, so that is the app\'s reading of an undefined symbol, not a printed definition. It is a computed value, not a check: the check on it is the steel below': 'معادلة ٦-١٨، ص.٦-٢٤: W L2/8 في [L1 - 2D/3] تربيع، على W = ‎{0}‎ كN/م². وD هو بعد العمود في اتجاه L1: الصفحة بتعرّف L1 وL2 وW وبتسيب D، فده قراية التطبيق لرمز غير معرّف، مش تعريف مطبوع. وهو رقم محسوب مش فحص: الفحص عليه هو الحديد اللي تحت',
+    'The moment comes from eq 6-18 on p.6-24: the load W, at {0} kN/m2, times L2 over eight, times the square of L1 less two thirds of the column\'s dimension along L1. The page defines L1, L2 and W and leaves that dimension unnamed, so it is the app\'s reading of an undefined symbol and not a printed definition. It is a computed value, not a check: the check on it is the steel below':
+      'العزم من المعادلة ٦-١٨ ص.٦-٢٤: الحمل W وقيمته ‎{0}‎ ك.نيوتن/م²، مضروبًا في L2 على ٨، مضروبًا في مربع (L1 ناقص ثلثي بعد العمود في اتجاه L1). الصفحة بتعرّف L1 وL2 وW وبتسيب البعد ده من غير اسم، فده قراية التطبيق لرمز غير معرّف مش تعريف مطبوع. وهو رقم محسوب مش فحص: الفحص عليه هو الحديد اللي تحته',
   'table 6-5, p.6-24: {0} moments from the static moment, for a {1} with edge support type {2}. The type is read off the page\'s own definition on p.6-25: a is no edge beams, b is edge beams at least three slab thicknesses deep': 'جدول ٦-٥، ص.٦-٢٤: {0} عزوم من العزم الساكن، لـ{1} بنوع سند طرفي {2}. والنوع مقروء من تعريف الصفحة نفسها على ص.٦-٢٥: أ يعني مفيش كمرات طرفية، وب يعني كمرات طرفية بعمق تلات سماكات على الأقل',
   '6-19, p.6-25 gives the moment at the middle of the span and not the length of the bar: no length is entered, so the drawing shows none rather than a number the app made up': '٦-١٩، ص.٦-٢٥ بيدّي العزم عند منتصف البحر ومش طول السيخ: ومفيش طول مدخّل، فالرسمة بتبيّن من غير طول بدل رقم التطبيق يختلقه',
   'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm gives {6} mm2/m against {7} asked for': 'أضيق صف: {0}، {1} في {2} (‎{3}‎ كN.م/م)، φ‎{4}‎ @ ‎{5}‎ مم بيدّي ‎{6}‎ مم²/م مقابل ‎{7}‎ مطلوبة',
@@ -1884,7 +1885,7 @@ const Map<String, String> _ar = {
   'Q max against Q allowable. The allowable is a geotechnical input.':
       'أقصى حمل على الخازوق مقابل الحمل المسموح. المسموح مدخل جيوتقني.',
   'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.': 'القطاع على {0} مم من حرف الهامة؛ الهامة مربعة فال اتجاهين بيدوا نفس الرقم.',
-  'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ⁦7-3-3-1⁩ للتباعد الصافي، والتباعد عداه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
+  'cl 7-3-3-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ⁦7-3-3-1⁩ للتباعد الصافي، والتباعد مستوفيه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
   'The tightest number on this cap, and what decides the bar size. The margin to the limit is what is left above it.': 'أضيق رقم في الهامة، وهو اللي بيحدد قطر السيخ. الهامش فوق الحد هو اللي فاضل.',
   'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.': 'أطوال الأسياخ تتوقف عند الركيزة: التثبيت والتراكب غير مضافين، لأن جدول Ld لم ينقل بعد. وليست مخمنة.',
   'Bar lengths stop at the support. The anchorage the code asks is checked on every row against 4-2-5-3 item a on printed 4-54, and a row that falls short says how far the bar must run past the face. The cut length itself is not lengthened here.': 'أطوال الأسياخ تتوقف عند الركيزة. والتثبيت الذي يطلبه الكود متحقق منه في كل سطر أمام البند \u20684-2-5-3\u2069 فقرة أ في الصفحة المطبوعة \u20684-54\u2069، والسطر الذي يقصر يقول كم يجب أن يمتد السيخ بعد الوجه. أما طول القص نفسه فلا يطول هنا.',
@@ -5610,6 +5611,12 @@ String ltrRefs(String s) {
   out.write(s.substring(last));
   return out.toString();
 }
+
+/// True when the line carries Arabic letters, which is what makes a line a line
+/// of the page's own language rather than a Latin one left as it was.
+bool _hasArabic(String s) => _arabicLetter.hasMatch(s);
+
+final RegExp _arabicLetter = RegExp(r'[\u0600-\u06FF]');
 
 /// A run that must keep its own direction inside an Arabic line: digits with
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...

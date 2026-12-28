@@ -463,6 +463,7 @@ lib/engine/design/loads/combination_engine.dart	message: 'مفيش حالة أح
 lib/engine/design/loads/loads_engine.dart	const inputs = 'المدخلات Inputs';
 lib/engine/design/loads/loads_engine.dart	const loads = 'الأحمال Loads';
 lib/engine/design/loads/loads_engine.dart	const slabs = 'البلاطات Slabs';
+lib/engine/design/schedule/bar_schedules.dart	'4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
 lib/engine/design/seismic/seismic_detailing.dart	'${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
 lib/engine/design/seismic/seismic_detailing.dart	'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
 lib/engine/design/seismic/seismic_detailing.dart	'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
@@ -869,33 +870,78 @@ lib/engine/design/stair/stair_shear.dart	'نتحقق منه.',
 lib/engine/design/stair/stair_shear.dart	: tpl('FAIL', 'فشل', const []);
 lib/engine/design/stair/stair_shear.dart	? tpl('PASS', 'عدّى', const [])
 lib/engine/design/torsion/torsion_engine.dart	'only, and the item ٤ on p.4-2 is 4-2-1-1-4 - design steel stresses '
+lib/engine/design/walls/wall_clauses.dart	'أ. حد أدنى من المطاولة في العناصر المعرضة لنفس تشكيلات النظام',
+lib/engine/design/walls/wall_clauses.dart	'ب. تصميم على العزوم وقوى القص الناتجة من الإزاحة الجانبية، أو تفاصيل تسمح بتكوين مفصل لدن',
+lib/engine/design/walls/wall_clauses.dart	'ج. كانات عرضية طبقًا للبند 6-8-2-2-2 أو البند 6-8-2-2-2-1 حتى يتكوّن مفصل لدن',
+lib/engine/design/walls/wall_clauses.dart	ClauseState.met => 'محقق',
+lib/engine/design/walls/wall_clauses.dart	ClauseState.notApplicable => 'مش منطبق',
+lib/engine/design/walls/wall_clauses.dart	ClauseState.notMet => 'غير محقق',
+lib/engine/design/walls/wall_clauses.dart	ClauseState.undetermined => 'مش محدد',
+lib/engine/design/walls/wall_clauses.dart	if (angleDeg == null) 'زاوية الأسياخ القطرية α (درجة)',
+lib/engine/design/walls/wall_clauses.dart	if (beamWidthMm == null) 'عرض الكمرة الرابطة b (مم)',
+lib/engine/design/walls/wall_clauses.dart	if (clearSpanMm == null) missing.add('البحر الخالص للكمرة الرابطة (مم)');
+lib/engine/design/walls/wall_clauses.dart	if (diagonalSetAreaMm2 == null) 'مساحة القطرية في المجموعة الواحدة A_sd (مم²)',
+lib/engine/design/walls/wall_clauses.dart	if (effectiveDepthMm == null) 'العمق الفعال للكمرة الرابطة d (مم)',
+lib/engine/design/walls/wall_clauses.dart	if (totalDepthMm == null) missing.add('السمك الكلي للكمرة الرابطة (مم)');
+lib/engine/design/walls/wall_engine.dart	' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
+lib/engine/design/walls/wall_engine.dart	'${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judged on '
+lib/engine/design/walls/wall_engine.dart	'${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
+lib/engine/design/walls/wall_engine.dart	'${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
+lib/engine/design/walls/wall_engine.dart	'6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)',
+lib/engine/design/walls/wall_engine.dart	'6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، '
 lib/engine/design/walls/wall_engine.dart	'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
+lib/engine/design/walls/wall_engine.dart	'may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)',
+lib/engine/design/walls/wall_engine.dart	'أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة الجانبية أو تفاصيل '
+lib/engine/design/walls/wall_engine.dart	'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
+lib/engine/design/walls/wall_engine.dart	'التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
+lib/engine/design/walls/wall_engine.dart	'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
+lib/engine/design/walls/wall_engine.dart	'الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو '
+lib/engine/design/walls/wall_engine.dart	'الحالة: غير محقق — الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، '
+lib/engine/design/walls/wall_engine.dart	'الحالة: محقق.',
+lib/engine/design/walls/wall_engine.dart	'الحالة: مش محدد — محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل، '
+lib/engine/design/walls/wall_engine.dart	'الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-8-3-6 '
+lib/engine/design/walls/wall_engine.dart	'المجموعتين القطريتين (بند ج، ص.6-94)',
+lib/engine/design/walls/wall_engine.dart	'باشتراطات البند 6-8-3-1',
+lib/engine/design/walls/wall_engine.dart	'بيتكلم عن العناصر اللي ما اتحسبتش كجزء من النظام. شرط، مش حساب.',
+lib/engine/design/walls/wall_engine.dart	'تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. '
+lib/engine/design/walls/wall_engine.dart	'شرط، مش حساب.',
+lib/engine/design/walls/wall_engine.dart	'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. شرط، مش حساب.',
+lib/engine/design/walls/wall_engine.dart	'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: '
+lib/engine/design/walls/wall_engine.dart	'نسبة البحر الخالص للسمك = $couplingRatio بين ٢ و٤ → يجوز 6-8-3-1 أو '
+lib/engine/design/walls/wall_engine.dart	'نسبة البحر الخالص للسمك = $couplingRatio ≤ ٢ → مجموعتين متقاطعتين من '
+lib/engine/design/walls/wall_engine.dart	'نسبة البحر الخالص للسمك = $couplingRatio ≥ ٤ → الكمرة الرابطة تفي '
+lib/engine/design/walls/wall_engine.dart	'والبند بيطلب عليه: أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة '
+lib/engine/design/walls/wall_engine.dart	: 'ادخل ${coupling.missing.join(' · ')}',
 lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
+lib/engine/design/walls/wall_engine.dart	: 'وكل مجموعة ≥ ٤ أسياخ (د)'
 lib/engine/design/walls/wall_engine.dart	? 'حائط قصير'
+lib/engine/design/walls/wall_engine.dart	? 'قول إذا كان الحائط جزء من النظام المقاوم للزلازل'
+lib/engine/design/walls/wall_engine.dart	? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
 lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
+lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-2 (أ) and 6-5-2-2-2', page: '6-91'),
+lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-3-3 (ب) and (ج)', page: '6-91'),
+lib/engine/design/walls/wall_engine.dart	source: const SourceRef.code('6-8-3-7', page: '6-93 و 6-94'),
 lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	' · $bars · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3، والأسياخ تمتد جوه '
 lib/engine/design/walls/walls_engine.dart	' · 6-5-2-1-2-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
 lib/engine/design/walls/walls_engine.dart	' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = 0.9 αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
 lib/engine/design/walls/walls_engine.dart	' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
 lib/engine/design/walls/walls_engine.dart	' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
-lib/engine/design/walls/walls_engine.dart	' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMinTotalMm2, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
 lib/engine/design/walls/walls_engine.dart	' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
-lib/engine/design/walls/walls_engine.dart	' · الحاكم: ${m.verticalFromSeismic ? "الحد الزلزالي 6-8-3-3-1" : "بند 6-5"}'
 lib/engine/design/walls/walls_engine.dart	' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند 6-8-3-5 بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
 lib/engine/design/walls/walls_engine.dart	' · المسار: ${simplifiedOk ? "الطريقة المبسطة 6-5-2-1-2" : "المسار العام 6-5-2-1-1 كقطاع عمود (6-4-4 إلى 6-4-6)"}',
 lib/engine/design/walls/walls_engine.dart	' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (p.6-80 وp.6-93)'
 lib/engine/design/walls/walls_engine.dart	' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (p.6-91)'
 lib/engine/design/walls/walls_engine.dart	' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
+lib/engine/design/walls/walls_engine.dart	' · ده الصف بحد الموزّع لوحده؛ حد ٦-٥ (${fmt(m.vertical65Mm2, 0)} مم²) '
 lib/engine/design/walls/walls_engine.dart	' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
 lib/engine/design/walls/walls_engine.dart	' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 (p.2-41)',
 lib/engine/design/walls/walls_engine.dart	' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم ($which)'
 lib/engine/design/walls/walls_engine.dart	' · مخترق لسمك الحائط بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
 lib/engine/design/walls/walls_engine.dart	' · معامل تضخيم القص للحائط المطيل = '
 lib/engine/design/walls/walls_engine.dart	' · مفيش بند تفصيلي للحوائط القصيرة بعد p.6-80'
-lib/engine/design/walls/walls_engine.dart	' · و6-5 طالب ${fmt(m.vertical65Mm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	' · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizontal65Mm2, 0)} مم²'
-lib/engine/design/walls/walls_engine.dart	' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى 6-5-2-2 على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
 lib/engine/design/walls/walls_engine.dart	' · والشيت مفيهوش خانة للتسليح الأفقي المُدخل، فالسطر بيقول المطلوب ومش بيقارنه بمُدخل'
 lib/engine/design/walls/walls_engine.dart	' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
@@ -903,15 +949,18 @@ lib/engine/design/walls/walls_engine.dart	' · والمُدخل ${fmt(rhoPct, 2)
 lib/engine/design/walls/walls_engine.dart	' · ولو زاد: كانتون مغلق ≥ ٨ مم أو ٠٫٢٥ من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
 lib/engine/design/walls/walls_engine.dart	' · و٢٥ مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList',
 lib/engine/design/walls/walls_engine.dart	' — ${ok ? "مقبول" : "مرفوض"}',
+lib/engine/design/walls/walls_engine.dart	'$demands · والتلاتة دول مش حسابات، والمحرك ده مابيتحققش منهم، '
+lib/engine/design/walls/walls_engine.dart	'${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.6-62): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
+lib/engine/design/walls/walls_engine.dart	'${coupling.qOk! ? "مقبول" : "مرفوض"}';
 lib/engine/design/walls/walls_engine.dart	'${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} ك.ن أقل من 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} ك.ن ≥ 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} ك.ن، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
 lib/engine/design/walls/walls_engine.dart	'${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
 lib/engine/design/walls/walls_engine.dart	'${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	'${fmt(m.tieTriggerMm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	'${fmt(thickness.governing, 0)} مم — '
-lib/engine/design/walls/walls_engine.dart	'${m.verticalOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
 lib/engine/design/walls/walls_engine.dart	'${thickness.floorMm == null ? "" : " · 6-8-3-2: 0.1 × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
 lib/engine/design/walls/walls_engine.dart	'${thickness.governingClause}: t = ${fmt(i.t, 0)} مم مقابل '
 lib/engine/design/walls/walls_engine.dart	'${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
+lib/engine/design/walls/walls_engine.dart	'${vOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
 lib/engine/design/walls/walls_engine.dart	'(${ar(gate.toStringAsFixed(0))} مم).';
 lib/engine/design/walls/walls_engine.dart	'(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
 lib/engine/design/walls/walls_engine.dart	'6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.';
@@ -921,12 +970,16 @@ lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (أ) p.6-91: الأفقي �
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
 lib/engine/design/walls/walls_engine.dart	'6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
+lib/engine/design/walls/walls_engine.dart	'6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
 lib/engine/design/walls/walls_engine.dart	'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
-lib/engine/design/walls/walls_engine.dart	'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول 6-14، p.6-62) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر)، والحاكم من التلاتة اللي تحت.'
 lib/engine/design/walls/walls_engine.dart	'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
 lib/engine/design/walls/walls_engine.dart	'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
 lib/engine/design/walls/walls_engine.dart	'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) 6-5-3، '
 lib/engine/design/walls/walls_engine.dart	'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
+lib/engine/design/walls/walls_engine.dart	'\n• الأرضية العامة (6-5-2-2-1، ص.6-61): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	'\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
+lib/engine/design/walls/walls_engine.dart	'\n• نسبة الحالة — $caseName (جدول 6-14، ص.6-62): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (5٪ × ${fmt(i.lw, 0)}) — '
 lib/engine/design/walls/walls_engine.dart	'e_min في اتجاه السمك = ${fmt(emin)} مم (5٪ × ${fmt(i.t, 0)}) · '
 lib/engine/design/walls/walls_engine.dart	'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
@@ -937,14 +990,22 @@ lib/engine/design/walls/walls_engine.dart	'δ = ${fmt(delta)} مم من 6-37-أ 
 lib/engine/design/walls/walls_engine.dart	'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
 lib/engine/design/walls/walls_engine.dart	'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
 lib/engine/design/walls/walls_engine.dart	'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
+lib/engine/design/walls/walls_engine.dart	'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.6-94). الاختيار هندسي، '
+lib/engine/design/walls/walls_engine.dart	'البند 6-8-3-1 (بند الكمرات). والمحرك ده بيصمم الحائط، فالكمرة نفسها '
 lib/engine/design/walls/walls_engine.dart	'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج '
+lib/engine/design/walls/walls_engine.dart	'الحائط بطول التماسك في الشد (د) — الشرطين دول تفصيل ومش حساب، فبيتسمّوا '
+lib/engine/design/walls/walls_engine.dart	'الحائط متقال إنه جزء من النظام المقاوم للزلازل، والبند بيتكلم عن '
+lib/engine/design/walls/walls_engine.dart	'الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، والبند بيطلب عليه: '
 lib/engine/design/walls/walls_engine.dart	'الحدود والتسليح الأدنى وتخفيض القدرة بيرجعوا للبند 6-5-3 نفسه، '
 lib/engine/design/walls/walls_engine.dart	'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
 lib/engine/design/walls/walls_engine.dart	'الحوائط 6-5-3-3 مقيد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
 lib/engine/design/walls/walls_engine.dart	'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
+lib/engine/design/walls/walls_engine.dart	'الرابطة بنسبة البحر الخالص للسمك: 4 فأكثر → 6-8-3-1، و2 فأقل → مجموعتين '
 lib/engine/design/walls/walls_engine.dart	'الصافي ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) بيتطبّق بدل '
 lib/engine/design/walls/walls_engine.dart	'الطريقة التامة ولسه مش مبني.';
+lib/engine/design/walls/walls_engine.dart	'العناصر اللي ما اتحسبتش كجزء من النظام — فمش على الحائط ده.'
 lib/engine/design/walls/walls_engine.dart	'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
+lib/engine/design/walls/walls_engine.dart	'القطري المتماثل حول منتصف البحر (شكل 6-44).',
 lib/engine/design/walls/walls_engine.dart	'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
 lib/engine/design/walls/walls_engine.dart	'المدة ${durAr[fm]}: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} ${tOk ? "✓" : "✗"}'
 lib/engine/design/walls/walls_engine.dart	'المدة لازم واحدة من أعمدة جدول 2-29: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
@@ -956,9 +1017,15 @@ lib/engine/design/walls/walls_engine.dart	'بند 6-8-3-2 مش محسوب: مح�
 lib/engine/design/walls/walls_engine.dart	'بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي المقاوم '
 lib/engine/design/walls/walls_engine.dart	'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
 lib/engine/design/walls/walls_engine.dart	'بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
+lib/engine/design/walls/walls_engine.dart	'بيتسمّى ومش بيتفحص.',
 lib/engine/design/walls/walls_engine.dart	'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+lib/engine/design/walls/walls_engine.dart	'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
+lib/engine/design/walls/walls_engine.dart	'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
 lib/engine/design/walls/walls_engine.dart	'على جانبي الحائط · 6-8-3-3-2-ج p.6-91 · '
 lib/engine/design/walls/walls_engine.dart	'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول 4-13 p.4-72',
+lib/engine/design/walls/walls_engine.dart	'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. '
+lib/engine/design/walls/walls_engine.dart	'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: $demands',
+lib/engine/design/walls/walls_engine.dart	'قطريتين متقاطعتين (شكل 6-44)، واللي بينهم يجوز له الاتنين (بند ج، ص.6-94). '
 lib/engine/design/walls/walls_engine.dart	'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
 lib/engine/design/walls/walls_engine.dart	'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
 lib/engine/design/walls/walls_engine.dart	'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
@@ -969,25 +1036,36 @@ lib/engine/design/walls/walls_engine.dart	'للامركزية لحائط مسل�
 lib/engine/design/walls/walls_engine.dart	'للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة '
 lib/engine/design/walls/walls_engine.dart	'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
 lib/engine/design/walls/walls_engine.dart	'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
+lib/engine/design/walls/walls_engine.dart	'محتاج: ${coupling.missing.join(' · ')} — 6-8-3-7 p.6-93 بيقسم الكمرات '
 lib/engine/design/walls/walls_engine.dart	'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل',
 lib/engine/design/walls/walls_engine.dart	'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList لفئات ١-٤',
 lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
 lib/engine/design/walls/walls_engine.dart	'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
 lib/engine/design/walls/walls_engine.dart	'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
+lib/engine/design/walls/walls_engine.dart	'محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل ولا لأ، '
 lib/engine/design/walls/walls_engine.dart	'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
+lib/engine/design/walls/walls_engine.dart	'مش مصممة هنا — الفرع هو اللي محسوب.',
 lib/engine/design/walls/walls_engine.dart	'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
 lib/engine/design/walls/walls_engine.dart	'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
 lib/engine/design/walls/walls_engine.dart	'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45) فـ Madd = صفر',
+lib/engine/design/walls/walls_engine.dart	'مقابل الحد 0.7√(f_cu/γ_c) = ${fmt(coupling.qCap!, 2)} ن/مم² — '
 lib/engine/design/walls/walls_engine.dart	'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
 lib/engine/design/walls/walls_engine.dart	'من المحرك',
+lib/engine/design/walls/walls_engine.dart	'نسبة البحر الخالص للسمك = $ratio بين ٢ و٤ → يجوز إنها تفي بـ6-8-3-1 '
+lib/engine/design/walls/walls_engine.dart	'نسبة البحر الخالص للسمك = $ratio ≤ ٢ → مجموعتين متقاطعتين من التسليح '
+lib/engine/design/walls/walls_engine.dart	'نسبة البحر الخالص للسمك = $ratio ≥ ٤ → الكمرة الرابطة تفي باشتراطات '
 lib/engine/design/walls/walls_engine.dart	'والاتنين بحد أدنى 20 مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
 lib/engine/design/walls/walls_engine.dart	'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.';
 lib/engine/design/walls/walls_engine.dart	'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
 lib/engine/design/walls/walls_engine.dart	'والتباعد ≤ ٢٠٠ مم.',
+lib/engine/design/walls/walls_engine.dart	'والحائط بيتصمم لوحده، فبيانات الكمرة الرابطة مش داخلة معاه.',
+lib/engine/design/walls/walls_engine.dart	'والسطر بيقول الفرعين ومش بيختار.',
 lib/engine/design/walls/walls_engine.dart	'والمحرك ده بيصمم الحائط المسلح بالبندين 6-5-2-1-1 و6-5-2-1-2 بس. '
 lib/engine/design/walls/walls_engine.dart	'والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² مقابل ١٪ = '
+lib/engine/design/walls/walls_engine.dart	'وكانات 6-8-2-2-2 و6-8-2-2-2-1 نفسهم لسه ما اتقروش، فحتى شرط الكانة '
 lib/engine/design/walls/walls_engine.dart	'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43)، و(د) بيربط أسياخ التركيز '
 lib/engine/design/walls/walls_engine.dart	'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمي الشرط ومش بيحسب أسياخ.',
+lib/engine/design/walls/walls_engine.dart	'ومش بيتفحصوا · $q';
 lib/engine/design/walls/walls_engine.dart	'ومفيش رقم هنا محسوب بالمسار المسلح، فالمراجعة هندسية.',
 lib/engine/design/walls/walls_engine.dart	'١٫٢٥ f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
 lib/engine/design/walls/walls_engine.dart	'٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
@@ -1000,15 +1078,21 @@ lib/engine/design/walls/walls_engine.dart	30: '٣٠ دقيقة',
 lib/engine/design/walls/walls_engine.dart	60: 'ساعة',
 lib/engine/design/walls/walls_engine.dart	90: 'ساعة ونصف',
 lib/engine/design/walls/walls_engine.dart	: "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام 6-5-2-1-1 (p.6-58) طبقا للبنود 6-4-4 إلى 6-4-6، وسعة 6-56 مش منطبقة"}',
+lib/engine/design/walls/walls_engine.dart	: '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
 lib/engine/design/walls/walls_engine.dart	: 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
 lib/engine/design/walls/walls_engine.dart	: 'الحد ٨ مم، و٠٫٢٥ × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
 lib/engine/design/walls/walls_engine.dart	: 'حائط قصير (خطوة ٢): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
+lib/engine/design/walls/walls_engine.dart	: 'وq_u = (2A_sd / (b·d)) f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
+lib/engine/design/walls/walls_engine.dart	: 'وكل مجموعة ≥ ٤ أسياخ (د): ${fmt(coupling.barsPerSet!.toDouble(), 0)} '
 lib/engine/design/walls/walls_engine.dart	? "أ (المحصلة برّه القلب)"
 lib/engine/design/walls/walls_engine.dart	? "ج (السمك)"
 lib/engine/design/walls/walls_engine.dart	? ' · والحائط متقال إنه مش جزء من النظام المقاوم للزلازل (6-8-1)، فالبند مش واجب عليه والأرقام دي اللي كان هيطلبها'
+lib/engine/design/walls/walls_engine.dart	? '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
 lib/engine/design/walls/walls_engine.dart	? 'Md = ${fmt(md, 1)} ك.ن.م — أكبر أربع حالات في 6-38 (M2، M1+Madd، M2+Madd/٢، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من 6-39 (p.6-46) — الحائط نحيف'
 lib/engine/design/walls/walls_engine.dart	? 'الحد ٨ مم؛ و٠٫٢٥ × قطر السيخ مش معروف لأن القطر مش مُدخل'
 lib/engine/design/walls/walls_engine.dart	? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
+lib/engine/design/walls/walls_engine.dart	? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
+lib/engine/design/walls/walls_engine.dart	? 'وكل مجموعة ≥ ٤ أسياخ (د): محتاج عدد الأسياخ في المجموعة'
 lib/engine/design/walls/walls_engine.dart	? '٠٫٢٥ × قطر السيخ ${fmt(m.verticalBarMm!, 0)} = ${fmt(m.tieMinMm, 0)} مم، أكبر من ٨ مم'
 lib/engine/design/walls/walls_engine.dart	ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
 lib/engine/design/walls/walls_engine.dart	final double? horizontalBarMm; // 6-8-3-3-2 (ب)
@@ -1036,6 +1120,45 @@ lib/engine/input/covers/cover_inputs.dart	AggregateType.siliceous => 'سيليس
 lib/engine/input/covers/cover_inputs.dart	String get _beamTableName => '\u2068جدول 2-26\u2069';
 lib/engine/input/covers/cover_inputs.dart	String get _columnTableName => '\u2068جدول 2-28\u2069';
 lib/engine/input/covers/cover_inputs.dart	String get _slabTableName => '\u2068جدول 2-25\u2069';
+lib/engine/input/loads/live_load_table.dart	'العناصر الإنشائية.';
+lib/engine/input/loads/live_load_table.dart	'المنتظمة والمركزة الناتجة عن الأحمال الفعلية بحيث تعطى أقصى تأثير على '
+lib/engine/input/loads/live_load_table.dart	'عند حساب الأحمال على الأسقف، يتم أخذ حالات التحميل لكل من الأحمال '
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح أفقي لا يمكن الوصول إليه: جاسئ',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح أفقي لا يمكن الوصول إليه: مرن',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح أفقي يمكن الوصول إليه (مستخدم)',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل أكبر من ظا أ = 0.60 وغير مستخدم: جاسئ',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل أكبر من ظا أ = 0.60 وغير مستخدم: مرن',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل أكبر من ظا أ = 0.60 ويمكن الوصول إليه',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل حتى ظا أ = 0.60 وغير مستخدم: جاسئ',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل حتى ظا أ = 0.60 وغير مستخدم: مرن',
+lib/engine/input/loads/live_load_table.dart	ar: 'سطح ميل حتى ظا أ = 0.60 ويمكن الوصول إليه (مستخدم)',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني إدارية: أرشيف',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني إدارية: بلكونات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني إدارية: سلالم',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني إدارية: غرف حفظ الملفات في المكاتب',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني إدارية: غرف مكاتب',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني سكنية: بلكونات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني سكنية: سلالم، مطابخ، حمامات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مباني سكنية: غرف سكنية',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: سلالم وطرقات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: صالات رياضية',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: غرف تخزين الكتب',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: غرف حفظ الكتب ذات أرفف وممرات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: فصول',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: مدرجات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مدارس وجامعات: معامل',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: بلكونات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: سلالم وطرقات',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: عنابر علاج المرضى',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: غرف الأشعة',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: غرف الجراحة',
+lib/engine/input/loads/live_load_table.dart	ar: 'مستشفيات: غرف علاج المرضى',
+lib/engine/input/loads/live_load_table.dart	noteAr: 'الجدول بيدي المدى ويسيب القيمة للمهندس.',
+lib/engine/input/loads/live_load_table.dart	noteAr: 'الجدول بيسمح بحمل الدور المتكرر الغالب بدلها لو كان أكبر.',
+lib/engine/input/loads/live_load_table.dart	noteAr: 'تحدد تبعًا للميل، حسب الجدول.',
+lib/engine/input/loads/live_load_table.dart	noteAr: '٢ كن/م² لكل متر ارتفاع تخزين: مش حمل قبل ما الارتفاع يتحدد.',
+lib/engine/input/loads/live_load_table.dart	noteAr: '٤ كن/م² لكل متر ارتفاع: مش حمل قبل ما الارتفاع يتحدد.',
+lib/engine/input/loads/live_load_table.dart	static const String sourceAr = 'الكود المصري 201/2011، جدول (4-1)، ص.31-32';
 lib/engine/input/project/case_contract.dart	out.add('الحالة «${c.name}» فيها تأثير من غير اسم.');
 lib/engine/input/project/case_contract.dart	out.add('الحالة «${c.name}» مكتملة وفيها سبب نقص — الاتنين مش مع بعض.');
 lib/engine/input/project/case_contract.dart	out.add('الحالة «${c.name}» من غير أي تأثير — مفيش قيمة تتدخل تركيبة.');

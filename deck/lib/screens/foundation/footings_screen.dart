@@ -76,8 +76,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
       TextEditingController(text: f.start == null ? '' : _text(f.start!)),
   ];
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+  /// The field's own text. '$v' printed 1.444969 on the card, six decimals of a
+  /// ratio: a number nobody rounded reads as a number nobody understood. Two
+  /// decimals, and a trailing zero is dropped rather than shown.
+  static String _text(double v) {
+    if (v == v.roundToDouble()) return v.toStringAsFixed(0);
+    final String s = v.toStringAsFixed(2);
+    return s.endsWith('0') ? s.substring(0, s.length - 1) : s;
+  }
 
   @override
   void dispose() {
@@ -441,6 +447,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 flex: flex,
                 child: Text(
                   tr(label),
+                  textAlign: TextAlign.center,
                   style: ts(
                     context,
                     size: 10,

@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_checks.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -29,6 +30,7 @@ Map<String, dynamic> _jsonMap(String path) =>
 
 void main() {
   tearDown(clearLanguageOverride);
+  slabsPairing();
 
   late List<Map<String, dynamic>> rows;
   late Map<String, dynamic> coverage;
@@ -128,7 +130,11 @@ void main() {
       final Map<String, dynamic> paired =
           (c['paired'] as Map<String, dynamic>?) ?? <String, dynamic>{};
       for (final MapEntry<String, dynamic> p in paired.entries) {
-        if (!source.contains("'${p.value}'")) {
+        // The name as the engine writes it. A label built with an
+        // interpolation is not a whole literal in the source, so the match is
+        // on the text rather than on a quoted string: the pairing is the row's
+        // own words, and a row whose words are not in the file is fiction.
+        if (!source.contains(p.value as String)) {
           fiction.add('${e.key}/${p.key}: "$engine" never says "${p.value}"');
         }
       }
@@ -223,17 +229,61 @@ void main() {
           .length;
       if (paired.length == total && total > 0) wired.add(e.key);
     }
-    // The pile cap is the first element whose every row is backed by its own
-    // engine, and the only one so far. These numbers are what a report quotes,
-    // and they change only with a pairing, never with a sentence.
-    expect(wired, <String>['pile_caps', 'columns']);
+    // The elements whose every row is backed by their own engine. These numbers
+    // are what a report quotes, and they change only with a pairing, never with
+    // a sentence. The slabs are the third: four of their five pair, and the
+    // fifth is the ceiling the engine does not make.
+    expect(wired, <String>['pile_caps', 'slabs', 'columns']);
     final int pairedRows = coverage.values
         .map((dynamic c) =>
             ((c as Map<String, dynamic>)['paired'] as Map<String, dynamic>?)
                 ?.length ??
             0)
         .fold<int>(0, (int a, int b) => a + b);
-    expect(pairedRows, 32);
+    expect(pairedRows, 37);
     expect(rows.length, 114);
+  });
+}
+
+// The slab's four, against the engine that makes them.
+//
+// The label is the pairing key here because the slab engine's rows are its own
+// `Computed` objects, not Checks: the spec names a row and the engine prints a
+// label, and a pairing that does not find its label is a pairing that means
+// nothing.
+void slabsPairing() {
+  test('every paired slab row is a row the engine makes', () {
+    final Map<String, dynamic> coverage =
+        jsonDecode(File('specs/check-coverage.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final Map<String, dynamic> slabs =
+        coverage['slabs'] as Map<String, dynamic>;
+    final Map<String, dynamic> paired =
+        slabs['paired'] as Map<String, dynamic>;
+    expect(paired.length, 5);
+
+    const SlabInputs inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 20,
+      barDiameter: 10,
+      thickness: 140,
+      durabilityCoverMm: 35,
+    );
+    final List<String> labels = inputs.results
+        .map((Computed c) => c.label)
+        .toList();
+    for (final MapEntry<String, dynamic> e in paired.entries) {
+      final String wanted = e.value as String;
+      expect(
+        labels.any((String l) => l.contains(wanted)),
+        isTrue,
+        reason: '${e.key}: no row in the engine prints "$wanted"',
+      );
+    }
+    // The fifth paired itself when the engine started printing the ceiling it
+    // had been clamping to: a clamp is not a row, and the row is what the tab
+    // asks for.
+    expect((slabs['unpaired'] as List<dynamic>), isEmpty);
   });
 }

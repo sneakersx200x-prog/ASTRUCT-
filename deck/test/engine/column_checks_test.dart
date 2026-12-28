@@ -118,9 +118,9 @@ void main() {
     expect(g.asMinMm2, greaterThanOrEqualTo(g.asMinFloorMm2 - 1e-9));
     expect(g.asMinMm2, greaterThanOrEqualTo(g.asMinStrengthMm2 - 1e-9));
     final String note = row.note();
-    expect(note, contains(g.asMinFloorMm2.toStringAsFixed(0)));
-    expect(note, contains(g.asMinStrengthMm2.toStringAsFixed(0)));
-    expect(note, anyOf(contains('0.60 % floor'), contains('strength limb')));
+    expect(note, contains(g.asMinFloorMm2.toStringAsFixed(1)));
+    expect(note, contains(g.asMinStrengthMm2.toStringAsFixed(1)));
+    expect(note, contains('0.60 %'));
   });
 
   test('the rows print as Checks with their Arabic names and their state', () {

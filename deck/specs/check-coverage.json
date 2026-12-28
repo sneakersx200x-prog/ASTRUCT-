@@ -151,14 +151,15 @@
   },
   "slabs": {
     "engine": "lib/engine/design/slab/slab_engine.dart",
-    "paired": {},
-    "unpaired": [
-      "min_steel",
-      "fire_cover",
-      "durability_cover",
-      "cover_verdict",
-      "spacing_ceiling"
-    ]
+    "paired": {
+      "min_steel": "الحد الأدنى للتسليح | Minimum steel As,min",
+      "fire_cover": "الغطاء المطلوب لفترة الحريق | Required cover,",
+      "durability_cover": "الغطاء المطلوب للدوام | Required cover, durability",
+      "cover_verdict": "حكم الغطاء | Cover verdict",
+      "spacing_ceiling": "Slab bar spacing ceiling"
+    },
+    "unpaired": [],
+    "note": "all five pair. spacing_ceiling was unpaired while the engine clamped the spacing without printing a row; the clamp is kSlabMaxSpacingMm = 200, the same constant chooseBar uses, and the row now shows the spacing it called against it. The clause also prints a quarter of the main span and five bars a metre; neither is applied, and the row says so."
   },
   "columns": {
     "engine": "lib/engine/design/column/column_checks.dart",

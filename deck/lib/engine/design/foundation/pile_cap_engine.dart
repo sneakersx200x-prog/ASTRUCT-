@@ -1318,7 +1318,9 @@ PileCapResult? designPileCap(PileCapInput input) {
         'N/mm²',
         note: trf('b_o {0} mm, {1} piles deducted; demand against capacity.', [
           d.criticalPerimeter.toStringAsFixed(0),
-          d.pilesDeducted.toStringAsFixed(4),
+          // A pile is counted: '1.0000 piles' is a measurement wearing a
+          // count's sentence.
+          d.pilesDeducted.toStringAsFixed(0),
         ]),
       ),
       check(
