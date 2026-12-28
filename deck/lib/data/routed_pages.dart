@@ -12,6 +12,7 @@
 // without being told.
 import 'package:flutter/widgets.dart';
 
+import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
@@ -28,6 +29,7 @@ const Map<String, Widget> kRoutedPages = <String, Widget>{
   'slabs': SlabScreen(),
   'flat_slab': FlatSlabScreen(),
   'footings': FootingsScreen(),
+  'columns': ColumnsScreen(),
   'pile_cap': PileCapScreen(),
   'plan': PlanEditorScreen(),
 };
