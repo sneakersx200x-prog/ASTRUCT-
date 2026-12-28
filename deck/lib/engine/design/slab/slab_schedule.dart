@@ -28,6 +28,7 @@ import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
 import './slab_bond_extension.dart';
+import './slab_curtailment.dart';
 import './slab_two_way.dart';
 
 /// The steel's density, 7850 kg/m3, and his own 0.00785 on an area in mm2.
@@ -194,15 +195,55 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
   // The top strips are one at each of the two supports the bars serve.
   const topStrips = 2;
 
+  // بند ٣: where the clause permits it, half the main steel is bent up at a
+  // fifth of the clear span and runs a quarter of the larger of the two spans
+  // into the next one. The bent bars arrive at the support as top steel, so they
+  // count towards what the support needs - and only up to what they actually
+  // provide: the top bars come down by that share, never below the area the
+  // support still lacks. Where the support needs no top steel the bent bars
+  // replace nothing and the top bars stay as his sheet draws them.
+  final SlabCurtailmentRule? curt = d.curtailment;
+  final bool bentUp = curt != null && curt.permitted;
+  final int bottomCount = count(longMm, b[0].spacingMm);
+  final int bentCount = bentUp ? bottomCount ~/ 2 : 0;
+  final double bentAreaMm2PerM = bentCount == 0 ? 0 : b[0].providedMm2 * bentCount / bottomCount;
+  final double topRequiredMm2PerM = d.asNegShort;
+  // Only where the support actually needs top steel: a requirement of zero from
+  // this engine means it computed no top moment for the panel, not that the
+  // support needs no steel - the top bars his sheet draws are there for the
+  // moment the coefficient table does not give this case. Dropping them on a
+  // zero would be a saving on a number nobody computed.
+  final bool bentCoversTop =
+      bentUp && topRequiredMm2PerM > 0 && bentAreaMm2PerM + 1e-9 >= topRequiredMm2PerM;
+  final int topCountFull = count(longMm, b[1].spacingMm) * topStrips;
+  final int topCount = bentCoversTop ? 0 : topCountFull;
+  final double bentLengthMm = bentUp
+      ? (shortMm - 2 * curt.cutPointMm) + 2 * curt.extensionMm
+      : 0;
+
   final rows = <SlabScheduleRow>[
+    if (bentCount > 0)
+      SlabBarRow(
+        mark: 'B1',
+        role: 'bottom, short, bent up over the support (item 3)',
+        bar: b[0],
+        shape: BarShape.hookedBoth,
+        perStrip: bentCount,
+        strips: 1,
+        number: bentCount,
+        cutMm: bentLengthMm,
+        rule: 'clear span - 2 x span/5 + 2 x (larger of the two spans)/4 '
+            '(item 3, p.6-7, read at 400 dpi: bent up, not cut)',
+        ruleSource: 'cl 6-2-1-2-3 item 3, printed 6-7',
+      ),
     SlabBarRow(
       mark: 'B1',
       role: 'bottom, short',
       bar: b[0],
       shape: BarShape.hookedBoth,
-      perStrip: count(longMm, b[0].spacingMm),
+      perStrip: bottomCount - bentCount,
       strips: 1,
-      number: count(longMm, b[0].spacingMm),
+      number: bottomCount - bentCount,
       cutMm: bottomCut(shortMm),
       rule: 'span + 2 x ${hookCredit.toStringAsFixed(2)} Ld (alpha, table 4-7 p.4-52)',
       ruleSource: 'Bars!I46, L39',
@@ -218,12 +259,17 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       role: 'top, short',
       bar: b[1],
       shape: BarShape.hookedOne,
-      perStrip: count(longMm, b[1].spacingMm),
+      perStrip: topCount == 0 ? 0 : count(longMm, b[1].spacingMm),
       strips: topStrips,
-      number: count(longMm, b[1].spacingMm) * topStrips,
+      number: topCount,
       cutMm: topCut(shortMm),
-      rule: 'span/4 + 0.15 m past the support axis',
-      ruleSource: 'Bars!I42, L40',
+      rule: bentCoversTop
+          ? 'covered by the bent-up bars of item 3 (${bentAreaMm2PerM.toStringAsFixed(0)} '
+              'mm2/m at the support against ${topRequiredMm2PerM.toStringAsFixed(0)} required)'
+          : 'span/4 + 0.15 m past the support axis',
+      ruleSource: bentCoversTop
+          ? 'cl 6-2-1-2-3 item 3, printed 6-7'
+          : 'Bars!I42, L40',
     ),
     SlabBarRow(
       mark: 'B3',

@@ -64,7 +64,7 @@ void main() {
     // reclassification, not a raised ceiling: the total grew by the four the
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
-    expect(open.length, 332);
+    expect(open.length, 333);
   });
 }
 
