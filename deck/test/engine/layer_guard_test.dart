@@ -50,7 +50,11 @@ const _knownInversions = <String, Set<String>>{
 
 /// The design files that write the project today, and what they write.
 ///
-/// Debt, not a target, and it may only shrink. [writeBeamTorsion] is a writer
+/// Debt, not a target: **this map only ever shrinks.** A line added here is a
+/// write nobody fixed, and a map that can grow is a place to hide one. Removing
+/// a line is part of fixing it, and the removal is the receipt.
+///
+/// [writeBeamTorsion] is a writer
 /// that lives in `design/torsion/torsion_input.dart`: it reads and writes the
 /// line's torque in the project's own module map. It belongs in `input/` or
 /// behind a writer the screens hold; it is not this branch's file, so it is
