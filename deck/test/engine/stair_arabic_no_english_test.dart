@@ -62,7 +62,7 @@ void main() {
   });
 
   test('the flight the engine designs says it in Arabic, all of it', () {
-    final r = StairEngine.run(const StairInput(fcu: 25, fy: 400, coverMm: 20));
+    final r = StairEngine.run(const StairInput(landingSupport: LandingSupport.beam, fcu: 25, fy: 400, coverMm: 20));
     final leaks = _englishIn(r.thicknessVerdict).toList();
     expect(leaks, isEmpty, reason: 'English inside an Arabic sentence: $leaks');
   });

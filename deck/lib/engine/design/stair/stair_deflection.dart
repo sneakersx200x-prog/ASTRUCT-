@@ -43,6 +43,22 @@ import './stair_engine.dart';
 /// A number and its unit kept left to right inside an Arabic sentence.
 String _iso(String v) => '\u2066$v\u2069';
 
+/// The limit cl. 4-3-1-3-2 item (ب) sets on the instantaneous deflection under
+/// the live load alone: L/360, on printed 4-63. Eq [4-77] defines the quantity
+/// it governs as the deflection under dead plus live minus the deflection under
+/// dead alone - which is not the immediate deflection under all loads, and not
+/// the same check as L/250.
+///
+/// The slab's own [kLimitLiveInstant] is L/360 too, cited to Eq [4-76] for the
+/// case where the non-structural elements do not tolerate deflection. The stair
+/// row cites item (ب) and [4-77] because that is the clause it is read from; the
+/// number is the same and the source is not.
+const DeflectionLimit kLimitStairLiveInstant = DeflectionLimit(
+  'live, instantaneous',
+  360,
+  '4-77',
+);
+
 /// Table 4-10's span/depth ratio for the flight's support condition, before the
 /// steel grade is allowed for. Clause د's span limit is checked by the caller
 /// through [appliesTo].
@@ -150,9 +166,13 @@ class StairDeflectionCalculation {
     required this.elasticFactor,
     required this.deltaTotalImmediateMm,
     required this.deltaSustainedImmediateMm,
+    required this.deltaDeadImmediateMm,
     required this.alpha,
     required this.deltaTotalMm,
     required this.limit,
+    required this.liveLimit,
+    required this.muDash,
+    required this.asPrimeMm2PerM,
     required this.cantilever,
   });
 
@@ -161,12 +181,48 @@ class StairDeflectionCalculation {
   final double igMm4, icrMm4, mCrNmm, maNmm, ieMm4, ecNmm2;
   final double elasticFactor;
   final double deltaTotalImmediateMm, deltaSustainedImmediateMm;
+
+  /// The immediate deflection under the dead load alone. It is what makes
+  /// Eq [4-77]'s difference a number rather than an assertion: the live-load
+  /// part is this quantity subtracted from the total immediate deflection, not
+  /// a separate analysis with its own assumptions.
+  final double deltaDeadImmediateMm;
+
   final double alpha, deltaTotalMm;
+
+  /// L/250, Eq [4-74], or L/450, Eq [4-75], for a cantilever.
   final DeflectionLimit limit;
+
+  /// L/360, cl. 4-3-1-3-2 item (ب), on printed 4-63.
+  final DeflectionLimit liveLimit;
+
+  /// mu-prime = A_s' / (b d), the compression steel ratio Eq [4-73] asks for.
+  final double muDash;
+
+  /// The compression steel the ratio came from, or null when it was not given
+  /// and the ratio is the stated assumption 0.
+  final double? asPrimeMm2PerM;
+
   final bool cantilever;
 
+  /// False when no compression steel was stated: mu-prime is then 0 by
+  /// assumption, and every sentence this object prints says so.
+  bool get muDashStated => asPrimeMm2PerM != null;
+
   double get allowedMm => limit.of(spanMm);
-  bool get ok => deltaTotalMm <= allowedMm;
+
+  /// The instantaneous deflection under the live load alone, Eq [4-77]:
+  /// delta under dead plus live, minus delta under dead.
+  double get deltaLiveMm => deltaTotalImmediateMm - deltaDeadImmediateMm;
+
+  double get liveAllowedMm => liveLimit.of(spanMm);
+
+  bool get liveOk => deltaLiveMm <= liveAllowedMm;
+
+  /// Both limits have to hold. The heavier check passing on its own used to be
+  /// the whole verdict, and a flight that passed L/250 while failing L/360 read
+  /// green.
+  bool get ok => deltaTotalMm <= allowedMm && liveOk;
 
   /// The sustained live load, kN/m2.
   double get wSustainedKnm2 => sustainedShare * wLiveKnm2;
@@ -184,12 +240,20 @@ class StairDeflectionCalculation {
       '${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4; immediate under all loads '
       '${deltaTotalImmediateMm.toStringAsFixed(1)} mm, immediate under the '
       'sustained part ${deltaSustainedImmediateMm.toStringAsFixed(1)} mm, '
-      'alpha = ${alpha.toStringAsFixed(2)} (Eq [4-73], xi = 2.00, mu-prime = 0 '
-      'because no compression steel is designed at mid-span), so '
+      'alpha = ${alpha.toStringAsFixed(2)} (Eq [4-73], xi = 2.00, mu-prime = '
+      '${muDash.toStringAsFixed(4)} '
+      '${muDashStated ? 'from A_s-prime = ${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m' : 'as a stated assumption: no compression steel is given at mid-span, and at mu-prime = 0.01 alpha would be 1.33'}), so '
       '${deltaTotalImmediateMm.toStringAsFixed(1)} + '
       '(${alpha.toStringAsFixed(2)} - 1) x '
       '${deltaSustainedImmediateMm.toStringAsFixed(1)} = '
-      '${deltaTotalMm.toStringAsFixed(1)} mm';
+      '${deltaTotalMm.toStringAsFixed(1)} mm. '
+      'The live-load part of Eq [4-77] is the total immediate less the dead-only '
+      'immediate: ${deltaTotalImmediateMm.toStringAsFixed(1)} - '
+      '${deltaDeadImmediateMm.toStringAsFixed(1)} = '
+      '${deltaLiveMm.toStringAsFixed(1)} mm against '
+      '${liveAllowedMm.toStringAsFixed(1)} mm (L/360, cl. 4-3-1-3-2 item (ب) on '
+      'printed 4-63), and it ${liveOk ? 'holds' : 'fails'}. Both limits are '
+      'checks: the heavier one passing alone does not carry the lighter.';
 
   /// The same calculation in Arabic: the numbers are the same ones, and the
   /// sentence is written as the Arabic sentence, not translated word by word.
@@ -209,11 +273,20 @@ class StairDeflectionCalculation {
       '${_iso('${deltaTotalImmediateMm.toStringAsFixed(1)} mm')}، والفوري تحت '
       'الجزء المستمر ${_iso('${deltaSustainedImmediateMm.toStringAsFixed(1)} mm')}، '
       'و alpha = ${_iso(alpha.toStringAsFixed(2))} (المعادلة [4-73]، '
-      'xi = 2.00، و mu-prime = 0 لأن مفيش حديد ضغط مصمم في منتصف البحر)، يعني '
+      'xi = 2.00، و mu-prime = ${_iso(muDash.toStringAsFixed(4))} '
+      '${muDashStated ? 'من A_s-prime = ${_iso('${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m')}' : 'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33'})، يعني '
       '${_iso(deltaTotalImmediateMm.toStringAsFixed(1))} + '
       '(${_iso(alpha.toStringAsFixed(2))} - 1) × '
       '${_iso(deltaSustainedImmediateMm.toStringAsFixed(1))} = '
-      '${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')}';
+      '${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')}. '
+      'والجزء بتاع الحمل الحي من المعادلة [4-77] هو الفوري الكلي ناقص الفوري '
+      'تحت الحمل الميت لوحده: ${_iso(deltaTotalImmediateMm.toStringAsFixed(1))} - '
+      '${_iso(deltaDeadImmediateMm.toStringAsFixed(1))} = '
+      '${_iso('${deltaLiveMm.toStringAsFixed(1)} mm')} مقابل '
+      '${_iso('${liveAllowedMm.toStringAsFixed(1)} mm')} '
+      '(L/360، البند 4-3-1-3-2 فقرة (ب) على ص.4-63)، و'
+      '${liveOk ? 'بيمسك' : 'بيفشل'}. الاتنين فحصين: عدّي الأشد لوحده مش بيغطي '
+      'على الأقل.';
 }
 
 /// The cl. 4-3-1-3-1 calculation for a flight, or null when an input it needs is
@@ -236,6 +309,10 @@ StairDeflectionCalculation? stairDeflectionCalculation({
   required double fcu,
   required double fy,
   required StairRestraint restraint,
+  /// A_s-prime, the compression steel at the section, mm2 per metre. Left out,
+  /// mu-prime is 0 by stated assumption and the row says so; given, alpha is
+  /// read from the steel the section actually has.
+  double? asPrimeMm2PerM,
 }) {
   if (sustainedShare == null) return null;
   if (sustainedShare < 0 || sustainedShare > 1) return null;
@@ -286,7 +363,22 @@ StairDeflectionCalculation? stairDeflectionCalculation({
     factor: factor,
   );
   if (dTotal.isNaN || dSustained.isNaN) return null;
-  final alpha = creepFactor(zeta: 2.00, muDash: 0);
+  // The dead-load deflection on its own, so Eq [4-77]'s difference is measured
+  // and not asserted. Same section, same I_e: the difference is the load's, not
+  // the analysis's.
+  final dDead = elasticDeflectionMm(
+    wKnm2: deadKnm2,
+    spanMm: spanMm,
+    eNmm2: ec,
+    inertiaMm4: ie,
+    factor: factor,
+  );
+  if (dDead.isNaN) return null;
+  // mu-prime is a ratio of the section, not a constant of the code: 0 was
+  // printed as though the clause said it, and it does not. Given the steel, it
+  // is read; not given, it is 0 and every sentence says it was assumed.
+  final muDash = asPrimeMm2PerM == null ? 0.0 : asPrimeMm2PerM / (b * effectiveDepthMm);
+  final alpha = creepFactor(zeta: 2.00, muDash: muDash);
   return StairDeflectionCalculation(
     wDeadKnm2: deadKnm2,
     wLiveKnm2: liveKnm2,
@@ -303,9 +395,13 @@ StairDeflectionCalculation? stairDeflectionCalculation({
     elasticFactor: factor,
     deltaTotalImmediateMm: dTotal,
     deltaSustainedImmediateMm: dSustained,
+    deltaDeadImmediateMm: dDead,
     alpha: alpha,
     deltaTotalMm: dTotal + (alpha - 1) * dSustained,
     limit: cantilever ? kLimitCantilever : kLimitTotal,
+    liveLimit: kLimitStairLiveInstant,
+    muDash: muDash,
+    asPrimeMm2PerM: asPrimeMm2PerM,
     cantilever: cantilever,
   );
 }

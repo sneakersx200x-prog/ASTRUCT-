@@ -16,7 +16,7 @@ void main() {
   // His sheet's own case: 300 going, 175 riser, 10 goings, 1.2 m wide,
   // 150 mm waist, 200 mm bearing, 3500 mm centres, simply supported, static,
   // 1.5 finishes, 3.0 live, fcu 25, fy 400, 12 mm bars, 20 mm cover.
-  const sheet = StairInput(fy: 400, fcu: 25, coverMm: 20);
+  const sheet = StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20);
 
   test('the sheet case: every cell the engine answers', () {
     final r = StairEngine.run(sheet);
@@ -145,10 +145,10 @@ void main() {
 // The saw-tooth stair: a different section, so a different weight.
 void typesAndLd() {
   test('a saw-tooth weighs the steps, not the slope plus fill', () {
-    const waist = StairInput(fy: 400, fcu: 25, coverMm: 20);
+    const waist = StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20);
     // t1 = t2 = 150, so t_av = 150 and the comparison is with the same 150 mm
     // the waist slab has: only the weight rule differs.
-    final saw = StairInput(
+    final saw = StairInput(landingSupport: LandingSupport.beam, 
       fy: 400,
       fcu: 25,
       coverMm: 20,
@@ -177,7 +177,7 @@ void typesAndLd() {
     final perStep = (t / 1000) * (sl / 1000) * gamma;
     final perM2 = perStep / (go / 1000);
     final engine = StairEngine.run(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 25,
         coverMm: 20,

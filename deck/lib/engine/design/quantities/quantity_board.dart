@@ -19,6 +19,7 @@ import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
 import 'concrete_quantities.dart';
+import '../stair/stair_takeoff.dart';
 import 'member_inventory.dart';
 
 /// One line of the bill.
@@ -120,6 +121,8 @@ class QuantityBoard {
     required this.concrete,
     required this.sections,
     required this.storeys,
+    this.stair,
+    this.uncounted = const <String>[],
   });
 
   final ConcreteQuantities concrete;
@@ -127,6 +130,42 @@ class QuantityBoard {
 
   /// How many storeys the one-storey figures were multiplied by.
   final int storeys;
+
+  /// The stair's takeoff, or null when the project has no stair detail. Held on
+  /// the board so a guard can ask whether every member the model has is counted.
+  final StairTakeoff? stair;
+
+  /// The members the model has and this bill does not count.
+  ///
+  /// A member with no line is a bill that is short by a member, and the total
+  /// looks like a total: the stair was in the model and absent from the board
+  /// for a whole round, and nothing on the page said so. A member is counted
+  /// when some line for it carries an amount; a line with no amount and a
+  /// reason is a stated gap, not a count.
+  final List<String> uncounted;
+
+  /// The same question, asked of any set of lines. Public so a test can plant a
+  /// member with no line without building a whole building around it.
+  static List<String> uncountedAmong({
+    required Set<String> families,
+    required List<QuantityLine> lines,
+  }) => <String>[
+    for (final f in families)
+      // The id is read anywhere in the name, not at its front: the board's own
+      // ids are 'concrete_stair' and 'columns', so a prefix rule misses both
+      // and reports a member as uncounted while its line is on the page.
+      if (!lines.any((l) => l.id.contains(f) && l.amount != null)) f,
+  ];
+
+  /// The lines that are on the page with no amount and a stated reason.
+  ///
+  /// A stated gap is not a count and it is not a silence either: the member is
+  /// not counted, and the board says which line is waiting and why.
+  List<QuantityLine> get pendingWithReason => <QuantityLine>[
+    for (final s in sections)
+      for (final l in s.lines)
+        if (l.amount == null && l.missing != null) l,
+  ];
 
   /// What the building has, and what the model has of it: the members that are
   /// counted, the ones that are short, and the ones the model cannot represent.
@@ -180,6 +219,11 @@ class QuantityBoard {
     required BarSchedule schedule,
     PileCapDesign? pileCap,
     TieBeamDesign? tieBeams,
+    // The stair's own quantities, taken from its detail rather than from a
+    // plate. The bill of the building did not see the stairs, because the only
+    // place a stair's concrete was computed was inside the drawing that
+    // printed it.
+    StairTakeoff? stair,
   }) {
     final storeys = model.floors;
     final concrete = ConcreteQuantities.of(
@@ -216,10 +260,21 @@ class QuantityBoard {
             missing: p.missing,
           ),
         QuantityLine(
+          id: 'concrete_stair',
+          label: tr('Concrete, stair'),
+          unit: 'm3',
+          amount: stair?.concreteM3,
+          source: stair == null
+              ? 'no stair detail has been made'
+              : 'the waist on the slope, the steps and the half landing, from '
+                    'the stair detail',
+          missing: stair == null ? 'no stair is detailed for this project' : null,
+        ),
+        QuantityLine(
           id: 'concrete_total',
           label: tr('Concrete, total'),
           unit: 'm3',
-          amount: concrete.totalM3,
+          amount: concrete.totalM3 + (stair?.concreteM3 ?? 0),
           source: _sumNote(concrete.parts),
           isTotal: true,
         ),
@@ -311,6 +366,17 @@ class QuantityBoard {
                     '${[...tieBeams.missing, ...tieBeams.refused.map((r) => r.$2)].join(', ')}',
         ),
         QuantityLine(
+          id: 'steel_stair',
+          label: tr('Steel, stair'),
+          unit: 'kg',
+          amount: stair?.steelKg,
+          source: stair == null
+              ? 'no stair detail has been made'
+              : 'the ${stair.marks} marks of the stair, each cut length times '
+                    'its count at d2/162.2',
+          missing: stair == null ? 'no stair is detailed for this project' : null,
+        ),
+        QuantityLine(
           id: 'steel_total',
           label: tr('Steel, total'),
           unit: 'kg',
@@ -321,6 +387,7 @@ class QuantityBoard {
             schedule.rows.isEmpty ? null : beamSteel,
             schedule.slabMarks.isEmpty ? null : slabSteel,
             tieBeams?.designed == true ? tieBeams!.steelKg : null,
+            stair?.steelKg,
           ]),
           source:
               'the lines above, added; laps are in no page of this set, and a '
@@ -375,6 +442,14 @@ class QuantityBoard {
               : 'the tie-beam design is refused, so it has no sides to form',
         ),
         QuantityLine(
+          id: 'formwork_stair',
+          label: tr('Formwork, stair'),
+          unit: 'm2',
+          amount: stair?.formworkM2,
+          source: stair?.formworkBasis ?? 'no stair detail has been made',
+          missing: stair == null ? 'no stair is detailed for this project' : null,
+        ),
+        QuantityLine(
           id: 'formwork_total',
           label: tr('Formwork, total'),
           unit: 'm2',
@@ -387,6 +462,7 @@ class QuantityBoard {
                   ),
             pileCap?.formworkM2,
             tieBeams?.designed == true ? tieBeams!.formworkM2 : null,
+            stair?.formworkM2,
           ]),
           source: 'the three lines above, added',
           isTotal: true,
@@ -452,6 +528,29 @@ class QuantityBoard {
     );
 
     return QuantityBoard(
+      stair: stair,
+      uncounted: QuantityBoard.uncountedAmong(
+        families: <String>{
+          if (stair != null) 'stair',
+          if (columns.groups.isNotEmpty) 'columns',
+          // The beam and slab lines live in the same schedule, so the family
+          // token has to be the one the line carries: 'beams', not 'beam'.
+
+          if (footings.results.isNotEmpty) 'footings',
+          if (pileCap != null) 'pilecap',
+          if (tieBeams != null) 'tiebeams',
+          if (schedule.rows.isNotEmpty) 'beams',
+          if (schedule.slabMarks.isNotEmpty) 'slabs',
+        },
+        lines: <QuantityLine>[
+          for (final s in <QuantitySection>[
+            concreteSection,
+            steelSection,
+            formworkSection,
+          ])
+            ...s.lines,
+        ],
+      ),
       concrete: concrete,
       storeys: storeys,
       sections: List<QuantitySection>.unmodifiable(<QuantitySection>[

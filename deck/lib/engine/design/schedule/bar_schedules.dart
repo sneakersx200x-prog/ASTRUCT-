@@ -1616,6 +1616,21 @@ ElementSchedule notDesignedElementSchedule(
 /// flight's materials, solves the space, designs each flight and details the
 /// worst one. This is that one call, so the schedule reads the same numbers the
 /// stair's own screens and drawings read.
+/// What the project says the stair's landing sits on.
+///
+/// The project holds it, the screen writes it, and there is no default: a
+/// project that has not answered comes back as [LandingSupport.notStated] and
+/// the stair is refused by name. The reading lives here once so the schedule
+/// and the single-stair call cannot disagree about the same project.
+LandingSupport landingSupportOf(Project project) {
+  final Object? v = project.modules['stair']?['landingSupport'];
+  if (v is! String) return LandingSupport.notStated;
+  for (final LandingSupport s in LandingSupport.values) {
+    if (s.name == v) return s;
+  }
+  return LandingSupport.notStated;
+}
+
 StairDetail stairDetailForSchedule({
   required Project project,
   required double fcu,
@@ -1629,7 +1644,12 @@ StairDetail stairDetailForSchedule({
   // The cover is the cover module's, not the stair's own default: the stair is
   // a slab-shaped member inside the building, and the module's slab field is
   // the one that governs it (fire first, durability when it is set).
-  final base = StairInput(fcu: fcu, fy: fy, coverMm: slabCoverMm());
+  final base = StairInput(
+    fcu: fcu,
+    fy: fy,
+    coverMm: slabCoverMm(),
+    landingSupport: landingSupportOf(project),
+  );
   return StairDetailer.detail(
     spaceInput: space,
     base: base,
@@ -1653,7 +1673,12 @@ ElementSchedule stairScheduleForBuilding({
   required double fy,
 }) {
   final space = StairSpaceInput();
-  final base = StairInput(fcu: fcu, fy: fy, coverMm: slabCoverMm());
+  final base = StairInput(
+    fcu: fcu,
+    fy: fy,
+    coverMm: slabCoverMm(),
+    landingSupport: landingSupportOf(project),
+  );
   final solved = StairSpaceSolver.solve(space, project: project);
   // The stair is the one element whose design starts with whether it fits the
   // room it has. When the space refuses it there are no flights to design, and
@@ -1699,6 +1724,31 @@ ElementSchedule stairScheduleForBuilding({
     );
   }
   final d = StairDetailer.detail(spaceInput: space, base: base, space: solved);
+  // A stair the space fits but the inputs refuse is the same kind of answer as
+  // one the space refuses: no bars, and the reason said in the schedule rather
+  // than an empty list of rows that reads as "no steel in this stair". The
+  // landing's support is the first thing that arrives this way, and a bill that
+  // counted a stair designed on a support nobody declared would be counting
+  // another building.
+  if (d.refused) {
+    return ElementSchedule(
+      code: 'ST1',
+      kind: 'Stair',
+      gap: GapKind.notBuiltYet,
+      basis: trf('per stair, {0} m floor to floor', [
+        sym(((solved.storeyHeightMm ?? 0) / 1000).toStringAsFixed(2)),
+      ]),
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: 'ST1-1',
+          role: 'all bars',
+          gap: GapKind.notBuiltYet,
+          cannotCount: sym(d.refusal!),
+        ),
+      ],
+      notes: const [],
+    );
+  }
   return stairElementSchedule(d, space: space, base: base);
 }
 

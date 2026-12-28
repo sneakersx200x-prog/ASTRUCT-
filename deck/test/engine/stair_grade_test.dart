@@ -3,13 +3,13 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 
 void main() {
   StairInput base({double? fcu, double? fy}) =>
-      StairInput(fcu: fcu, fy: fy, coverMm: 20);
+      StairInput(landingSupport: LandingSupport.beam, fcu: fcu, fy: fy, coverMm: 20);
 
   test('a stair built without a steel grade gets none, not 400', () {
     // fy is not passed at all: a constructor default would fill it in here,
     // and that is exactly the defect - a stair designed on another building's
     // steel.
-    const i = StairInput(fcu: 30, coverMm: 20);
+    const i = StairInput(landingSupport: LandingSupport.beam, fcu: 30, coverMm: 20);
     expect(i.fy, isNull);
     expect(i.missing, contains('the steel grade f_y'));
   });

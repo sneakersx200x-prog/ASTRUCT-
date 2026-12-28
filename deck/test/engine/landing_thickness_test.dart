@@ -26,7 +26,7 @@ StairView _side(double landingThicknessMm) {
   final StairSpaceResult r = StairSpaceSolver.solve(space, project: _project());
   final StairDetail d = StairDetailer.detail(
     spaceInput: space,
-    base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+    base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
     space: r,
   );
   return StairDrawing.sheets(d).side;
@@ -66,7 +66,7 @@ void main() {
     final double fr = r.flightRunMm;
     final StairDetail d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
-      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
       space: r,
     );
     final double landing = d.landingMm;
@@ -107,7 +107,7 @@ void main() {
     expect(r.flightGapMm, StairRules.flightGap.value);
     final StairDetail d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
-      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
       space: r,
     );
     final StairView plan = StairDrawing.sheets(d).plan;

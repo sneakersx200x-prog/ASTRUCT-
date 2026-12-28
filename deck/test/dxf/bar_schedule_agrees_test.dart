@@ -20,7 +20,7 @@ import '../engine/stair_project_test_support.dart';
 // This is the first element of that check: the stair's main bar, on the sheet
 // and in the schedule, from one design.
 void main() {
-  const base = StairInput(fcu: 30, fy: 400, coverMm: 20);
+  const base = StairInput(landingSupport: LandingSupport.beam, fcu: 30, fy: 400, coverMm: 20);
   const space = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
   final project = stairProjectAtStoreyHeightMm(3200);
   final solved = StairSpaceSolver.solve(space, project: project);

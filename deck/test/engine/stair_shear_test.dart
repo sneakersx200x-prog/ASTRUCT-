@@ -46,7 +46,7 @@ void main() {
   });
 
   test('the flight passes, and the row prints both stresses', () {
-    final d = _detail(const StairInput(fy: 400, fcu: 30, coverMm: 20));
+    final d = _detail(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20));
     final row = d.checks.firstWhere((c) => c.name == 'Shear in the flight');
     expect(row.passes, isTrue);
     expect(row.tag, StairTag.codeVerified);
@@ -181,7 +181,7 @@ void main() {
     // beams, columns, frames and shear walls. A stair is none of them, and no
     // clause in 6-8 gives a stair a design force. The note says so in words: a
     // silent sheet reads as a checked one.
-    final d = _detail(const StairInput(fy: 400, fcu: 30, coverMm: 20));
+    final d = _detail(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20));
     final note = d.notes.firstWhere((n) => n.startsWith('SEISMIC'));
     expect(note, contains('not checked for seismic action'));
     expect(note, contains('6-8-1-1'));

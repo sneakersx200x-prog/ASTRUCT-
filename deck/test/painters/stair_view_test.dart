@@ -60,7 +60,7 @@ Future<void> _loadFonts() async {
 final StairCover _cover = StairCover.forStair(const CoverInputs());
 
 StairInput get _base =>
-    StairInput(fy: 400, fcu: 25, coverMm: _cover.mm);
+    StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: _cover.mm);
 
 StairSheets _sheets([StairSpaceInput space = const StairSpaceInput()]) {
   final StairDetail detail = StairDetailer.detail(

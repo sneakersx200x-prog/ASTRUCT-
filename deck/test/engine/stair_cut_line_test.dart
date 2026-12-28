@@ -55,7 +55,7 @@ StairDetail detailFor({
   );
   return StairDetailer.detail(
     spaceInput: input,
-    base: StairInput(
+    base: StairInput(landingSupport: LandingSupport.beam, 
       fy: fy,
       fcu: 30,
       coverMm: 25,

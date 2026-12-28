@@ -15,7 +15,7 @@ void main() {
   test('the flight weighs t/cos + R/2, and that is heavier than t + 70', () {
     for (final step in const [(300.0, 175.0), (292.0, 169.0), (270.0, 170.0)]) {
       final r = StairEngine.run(
-        StairInput(
+        StairInput(landingSupport: LandingSupport.beam, 
           fy: 400,
           fcu: 25,
           coverMm: 20,

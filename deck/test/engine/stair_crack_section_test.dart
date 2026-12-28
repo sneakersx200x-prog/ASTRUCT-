@@ -30,7 +30,7 @@ StairDetail _detail(StairInput base) => StairDetailer.detail(
 
 void main() {
   test('no section: the row names the section, not a width', () {
-    final d = _detail(const StairInput(fy: 400, fcu: 30, coverMm: 20));
+    final d = _detail(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20));
     final row = d.checks.firstWhere((c) => c.name == 'Crack width');
     expect(row.passes, isFalse);
     expect(row.detail, contains('NOT CALCULATED'));
@@ -46,7 +46,7 @@ void main() {
     // the row now prints the width on it. The old expectation is recorded here
     // so nobody restores a check that refuses a number the code gives.
     final d = _detail(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 30,
         coverMm: 20,
@@ -63,7 +63,7 @@ void main() {
   });
 
   test('the section survives the project file', () {
-    const input = StairInput(
+    const input = StairInput(landingSupport: LandingSupport.beam, 
       fy: 400,
       fcu: 30,
       coverMm: 20,
@@ -74,7 +74,7 @@ void main() {
     // And a project saved without one comes back without one, not with a
     // default section.
     final none = StairInput.fromJson(
-      const StairInput(fy: 400, fcu: 30, coverMm: 20).toJson(),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20).toJson(),
     );
     expect(none.exposureSection, isNull);
   });

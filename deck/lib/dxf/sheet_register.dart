@@ -233,7 +233,7 @@ class SheetRegister {
   /// numbers a note carries, so a test can hold each of them to the register.
   static List<String> referencesIn(String text) {
     final out = <String>[];
-    for (final m in RegExp(r'\bS-\d{2}[a-z]?\b').allMatches(text)) {
+    for (final m in RegExp(r'\b(?:ST|S)-\d{2}[a-z]?\b').allMatches(text)) {
       final n = m.group(0)!;
       if (!out.contains(n)) out.add(n);
     }

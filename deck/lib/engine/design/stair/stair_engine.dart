@@ -158,6 +158,16 @@ class StairInput {
   /// given it, and then there is no design - the same rule as the concrete.
   final double? fy;
 
+  /// The support at the landing level, as the detailing reads it.
+  ///
+  /// One rule, in one place: a project that ticks the beam flag has stated a
+  /// support even when it never named the kind. Two readers deciding this
+  /// separately is how a check passes while the refusal list says otherwise.
+  LandingSupport get landingSupportStated =>
+      landingSupport == LandingSupport.notStated && landingBeam
+      ? LandingSupport.beam
+      : landingSupport;
+
   /// What this input is missing, named. Empty means it can be designed.
   List<String> get missing => [
     if (fcu == null) 'the concrete grade f_cu',
@@ -175,6 +185,13 @@ class StairInput {
     if (!(flightWidthM > 0)) 'the flight width',
     if (!(barMm > 0)) 'the bar diameter',
     if (bearingMm < 0) 'the bearing length',
+    // The landing has to land on something. Every stair the reference details
+    // carries a beam at the landing level, whether or not the flat slab there
+    // takes stair load, and a landing edge carried by nothing is not a design
+    // with one failing row - it is a stair that cannot be detailed. Not stated
+    // is not a value; it is a missing input, and it is refused by name.
+    if (landingSupportStated == LandingSupport.notStated)
+      'the support at the landing level, a beam or a wall',
   ];
 
   /// Whether a beam sits at the landing level under the landing edge. The

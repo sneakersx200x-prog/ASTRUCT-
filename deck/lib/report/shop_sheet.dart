@@ -73,6 +73,26 @@ class ShopTitleBlock {
   final String checked;
   final String approved;
 
+  /// The same block with the number the register gives it.
+  ///
+  /// A plate is numbered in one place. The builder is handed the block and
+  /// prints what it says; this is how the register's number reaches it without
+  /// the builder ever naming itself.
+  ShopTitleBlock withSheetNo(String number) => ShopTitleBlock(
+    project: project,
+    client: client,
+    consultant: consultant,
+    title: title,
+    subtitle: subtitle,
+    scale: scale,
+    sheetNo: number,
+    revision: revision,
+    date: date,
+    drawn: drawn,
+    checked: checked,
+    approved: approved,
+  );
+
   /// The fields a title block cannot be filed without. A blank here is a sheet
   /// that gets lost, so it is an error and not a default.
   List<String> get missing => [
@@ -310,7 +330,19 @@ class ShopLayers {
       }
       return (x0, y0, x1 - x0, y1 - y0);
     case ShopText():
-      return (e.x, e.y, e.text.length * e.heightMm * 0.5, e.heightMm);
+      // A word is measured from the corner it is anchored at, not from its
+      // left edge: a right-aligned line grows to the left of its x and a
+      // centred one either side. Measured as if every word were left-aligned,
+      // a right-aligned note registers a box that runs past the frame it is
+      // drawn inside - the box then lies about the paper, and every check
+      // taken from it is taken from a box that is not there.
+      final width = e.text.length * e.heightMm * 0.5;
+      final x0 = switch (e.align) {
+        ShopAlign.right => e.x - width,
+        ShopAlign.centre => e.x - width / 2,
+        ShopAlign.left => e.x,
+      };
+      return (x0, e.y, width, e.heightMm);
     case ShopCircle():
       return (e.cx - e.r, e.cy - e.r, 2 * e.r, 2 * e.r);
     case ShopArc():
@@ -346,6 +378,11 @@ class ShopView {
 }
 
 /// One sheet: paper, frame, title block, notes column and the marks on it.
+/// A hole in the plate smaller than this is paper a drawing may leave: a 1:10
+/// detail is about 40 x 25 mm, and a 160 x 20 strip between two drawings is a
+/// margin.
+const double emptyFieldMin = 4000;
+
 class ShopSheet {
   ShopSheet({
     required this.paper,
@@ -376,12 +413,34 @@ class ShopSheet {
   final String lang;
 
   /// One label in the sheet's language.
-  String say(String english) => docTr(lang, english);
+  String say(String english) {
+    if (DocLang.isArabic(lang) && docArabicOf(english) == null) {
+      // Loud, not silent: a key the dictionary does not carry used to come
+      // back as its English, so an English sentence sat on an Arabic plate and
+      // the page looked finished. It is a fault on the plate now.
+      if (!untranslated.contains(english)) untranslated.add(english);
+    }
+    return docTr(lang, english);
+  }
+
+  /// Keys this plate reached that the dictionary has no Arabic for. Empty on a
+  /// plate that says everything it draws.
+  final List<String> untranslated = [];
 
   bool get isArabicSheet => DocLang.isArabic(lang);
 
   final List<ShopEntity> entities = [];
   final List<ShopView> views = [];
+
+  /// The boxes drawn round the details, kept apart from [views] on purpose.
+  ///
+  /// A frame is not a drawing: it is the box a drawing lives in, so it is
+  /// supposed to contain that drawing, and a check that treated the two alike
+  /// would report every detail on every plate as a fault. Apart, the same check
+  /// can ask the two questions a frame really raises: does one frame sit on
+  /// another, and does a drawing cross a frame line. The frames used to be
+  /// outside every registered box, which meant no check could see them at all.
+  final List<ShopView> frames = [];
   final List<ShopDim> dims = [];
 
   /// The scale of the view being drawn right now. Every mark made while a view
@@ -461,6 +520,15 @@ class ShopSheet {
     return v;
   }
 
+  /// Register the frame drawn round a detail, at the box it drew.
+  ShopView? addFrame(String name) {
+    final v = addView(name);
+    if (v == null) return null;
+    views.remove(v);
+    frames.add(v);
+    return v;
+  }
+
   // ---- paper geometry -----------------------------------------------------
   double get w => paper.widthMm;
   double get h => paper.heightMm;
@@ -527,6 +595,19 @@ class ShopSheet {
     return (area / (f.width * f.height)).clamp(0.0, 1.0);
   }
 
+  /// The rows on this plate that are a state rather than a number: an input the
+  /// project does not carry, or a clause nobody has read yet.
+  ///
+  /// Counted apart from [faults] on purpose. A fault is a drawing that is wrong
+  /// and has to be fixed; an unverified row is a drawing that is right about a
+  /// missing input and has to be filled. Mixed into one list, `faults.isEmpty`
+  /// would mean "nothing is missing" and the drawing would stop being checked.
+  final List<({String item, String reason})> unverified =
+      <({String item, String reason})>[];
+
+  void markUnverified(String item, String reason) =>
+      unverified.add((item: item, reason: reason));
+
   /// What is wrong with the plate before anyone looks at it.
   ///
   /// Every one of these is arithmetic, and every one of them is a sheet the
@@ -535,6 +616,87 @@ class ShopSheet {
   /// nothing drawn in it. The last one is the one that hides: a box moved by
   /// eleven millimetres still looks like a box, and the drawing it was meant to
   /// hold is now outside it.
+  /// The largest rectangle of the field with nothing drawn in it, when it is big
+  /// enough to be a hole in the plate rather than the gap between two lines.
+  ///
+  /// Every overlap check can pass on a plate that still reads as half finished:
+  /// the boxes are right, and a third of the paper between them is empty. The
+  /// grid is 10 mm, the title block and the notes column are not free paper, and
+  /// the threshold is [emptyFieldMin].
+  ({double area, double x, double y, double w, double h})? emptyField(
+    ({double x, double y, double width, double height}) f,
+  ) {
+    const cell = 10.0;
+    final nx = (f.width / cell).floor(), ny = (f.height / cell).floor();
+    if (nx <= 0 || ny <= 0) return null;
+    final grid = List.generate(nx, (_) => List.filled(ny, false));
+    final t = titleRect;
+    final n = notesWidthMm > 0 ? notesRect : null;
+    for (var i = 0; i < nx; i++) {
+      for (var j = 0; j < ny; j++) {
+        final x = f.x + i * cell + cell / 2;
+        final y = f.y + j * cell + cell / 2;
+        if (x > t.x && x < t.x + t.width && y > t.y && y < t.y + t.height) {
+          grid[i][j] = true;
+        }
+        if (n != null &&
+            x > n.x && x < n.x + n.width && y > n.y && y < n.y + n.height) {
+          grid[i][j] = true;
+        }
+      }
+    }
+    for (final e in entities) {
+      final b = boundsOf(e);
+      if (b == null) continue;
+      if (b.$3 * b.$4 > 0.5 * f.width * f.height) continue;
+      final i0 = ((b.$1 - f.x) / cell).floor();
+      final i1 = ((b.$1 + b.$3 - f.x) / cell).floor();
+      final j0 = ((b.$2 - f.y) / cell).floor();
+      final j1 = ((b.$2 + b.$4 - f.y) / cell).floor();
+      for (var i = i0; i <= i1; i++) {
+        for (var j = j0; j <= j1; j++) {
+          if (i >= 0 && i < nx && j >= 0 && j < ny) grid[i][j] = true;
+        }
+      }
+    }
+    var best = 0.0, bx = 0, by = 0, bw = 0, bh = 0;
+    for (var i = 0; i < nx; i++) {
+      for (var j = 0; j < ny; j++) {
+        if (grid[i][j]) continue;
+        for (var w = 1; i + w <= nx; w++) {
+          if (grid[i + w - 1][j]) break;
+          var h = 0;
+          outer:
+          for (; j + h < ny; h++) {
+            for (var k = 0; k < w; k++) {
+              if (grid[i + k][j + h]) break outer;
+            }
+          }
+          // A hole is a place a detail could have gone. A strip 20 mm tall is
+          // the space between the last drawing and the border, not a hole: it
+          // could hold nothing, so it is not counted.
+          if (w * cell < 25 || h * cell < 25) continue;
+          final area = w * cell * h * cell;
+          if (area > best) {
+            best = area;
+            bx = i;
+            by = j;
+            bw = w;
+            bh = h;
+          }
+        }
+      }
+    }
+    if (best < emptyFieldMin) return null;
+    return (
+      area: best,
+      x: f.x + bx * cell,
+      y: f.y + by * cell,
+      w: bw * cell,
+      h: bh * cell,
+    );
+  }
+
   List<String> get faults {
     const eps = 0.01;
     final out = <String>[];
@@ -580,6 +742,45 @@ class ShopSheet {
         }
       }
     }
+    // The frames, which are on the plate and used to be invisible to every
+    // check here: a frame off the field, on the title block, under the notes
+    // column, on another frame, or with a drawing hanging over its edge.
+    for (var i = 0; i < frames.length; i++) {
+      final fr = frames[i];
+      if (fr.x < f.x - eps ||
+          fr.y < f.y - eps ||
+          fr.right > f.x + f.width + eps ||
+          fr.top > f.y + f.height + eps) {
+        out.add('${fr.name}: the frame runs outside the field');
+      }
+      if (hits(t.x, t.y, t.width, t.height, fr)) {
+        out.add('${fr.name}: the frame sits on the title block');
+      }
+      if (n != null && hits(n.x, n.y, n.width, n.height, fr)) {
+        out.add('${fr.name}: the frame sits under the notes column');
+      }
+      for (var j = i + 1; j < frames.length; j++) {
+        if (fr.overlaps(frames[j])) {
+          out.add('${fr.name} overlaps ${frames[j].name}');
+        }
+      }
+      for (final v in views) {
+        if (!v.overlaps(fr)) continue;
+        final inside = v.x >= fr.x - eps &&
+            v.y >= fr.y - eps &&
+            v.right <= fr.right + eps &&
+            v.top <= fr.top + eps;
+        if (!inside) {
+          out.add('${v.name} crosses the frame of ${fr.name}');
+        }
+      }
+    }
+    for (final u in untranslated) {
+      out.add('no Arabic for "$u"');
+    }
+    // The empty paper is measured, not judged: [emptyField] is there for a plate
+    // that declares how much of it it may leave. A global threshold would call a
+    // notes plate half finished for being notes.
     return out;
   }
 
@@ -939,15 +1140,20 @@ class ShopSheet {
         // The anchor is pulled 4 mm in from the column's right edge: a shaped
         // Arabic line measures wider than the writer estimates, and right
         // aligned it then printed over the inner frame line.
-        text(l, arabic ? r.x + r.width - 4.0 : r.x + 4.0, y,
+        // 8 mm in, not 4: the note's number sits at the column's right edge on
+        // an Arabic sheet, and a sentence that ran to the edge printed over it.
+        text(l, arabic ? r.x + r.width - 8.0 : r.x + 4.0, y,
             heightMm: 2.0, arabic: arabic,
             align: arabic ? ShopAlign.right : ShopAlign.left);
         y -= 2.9;
       }
-      // The number sits at the outside edge of the column, where a reader
-      // counting the notes looks for it.
-      text('$n.', arabic ? r.x : r.x, y + 2.9,
-          heightMm: 2.0, layer: ShopLayers.text);
+      // The number sits on the side a reader of that language starts from: the
+      // right on an Arabic sheet, where the sentence begins, and the left on an
+      // English one. In the gutter at the far side it was a column of numbers
+      // 150 mm from the notes they numbered.
+      text('$n.', arabic ? r.x + r.width - 1.0 : r.x, y + 2.9,
+          heightMm: 2.0, layer: ShopLayers.text, arabic: arabic,
+          align: arabic ? ShopAlign.right : ShopAlign.left);
       y -= 0.7;
     }
     addView('notes');

@@ -36,7 +36,7 @@ void main() {
   test('the distribution mark gives at least five bars a metre', () {
     for (final t in [120.0, 150.0, 200.0]) {
       final d = _detail(
-        StairInput(
+        StairInput(landingSupport: LandingSupport.beam, 
           fy: 400,
           fcu: 30,
           coverMm: 20,
@@ -66,7 +66,7 @@ void main() {
     // Five phi 8 is 251 mm2/m; four phi 12 is 452. On a normal waist the
     // practice term still governs, and the clause's own floor is in the formula
     // either way - that is the point of writing it down.
-    final d = _detail(const StairInput(fy: 400, fcu: 30, coverMm: 20));
+    final d = _detail(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20));
     final mark = d.marks.firstWhere((m) => m.role.contains('distribution'));
     expect(mark.areaPerMetre, greaterThanOrEqualTo(251));
   });

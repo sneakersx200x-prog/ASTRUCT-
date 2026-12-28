@@ -452,9 +452,9 @@ class StairDetailer {
         space: space,
         restraint: base.restraint,
         why: trf(
-          'This stair is not detailed: {0} is not entered. The grade is the '
-          'project\'s and the cover is the cover module\'s, so the stair waits '
-          'for them rather than designing on a number of its own.',
+          'This stair is not detailed: {0} is not entered. Every one of those '
+          'is the project\'s to state, so the stair waits for them rather than '
+          'designing on a number this app picked.',
           // The names come from the engines that hold them, in English: a
           // slot is not translated after the fact, so each name goes through
           // the dictionary before it is joined, and the join is the reader's.
@@ -1940,13 +1940,11 @@ class StairDetailer {
         ),
       );
     }
-    // The landing's support is a question, not a fact the app can derive. Until
-    // it is answered the check asks it; once it is answered the check judges
-    // the answer.
-    final support =
-        base.landingSupport == LandingSupport.notStated && base.landingBeam
-        ? LandingSupport.beam
-        : base.landingSupport;
+    // The landing's support is a question, not a fact the app can derive, and
+    // it is asked earlier than this: an unstated support is in [StairInput
+    // .missing], so the stair is refused by name before any mark is made. What
+    // is left here is judging the answer a project gave.
+    final support = base.landingSupportStated;
     // The beam at the landing level is not optional and it is not this app's
     // judgement: the reference lists it first among the four things a stair's
     // beam system carries, and says why - it must carry the stair's load even
@@ -2902,14 +2900,17 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
             'cl. 4-3-1-3-1 requires the calculation: total deflection under all '
             'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
             '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
-            '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
+            '(Eq [4-73], xi = 2.00 at five years), and the instantaneous part '
+            'under the live load alone not more than L/360 (cl. 4-3-1-3-2 item '
+            '(ب) on printed 4-63, Eq [4-77]). {1}, and it is not assumed: '
             'enter it in "Sustained share of the live load" on the stair and '
             'the row calculates.',
         'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣-١ بيطلب '
             'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
             'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
-            'خمس سنين). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
+            'خمس سنين)، والفوري تحت الحمل الحي لوحده ما يزيدش عن L/360 (البند '
+            '4-3-1-3-2 فقرة (ب) على ص.4-63، والمعادلة [4-77]). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
             'على السلم والسطر يحسب.',
         [
           tpl(
@@ -2929,7 +2930,9 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         ],
       ),
       source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
-          'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]',
+          'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-3-2 '
+          'item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load '
+          'deflection',
       tag: StairTag.codeVerified,
     );
   }
@@ -2955,6 +2958,8 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     ),
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
         'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
+        'cl. 4-3-1-3-2 item (ب) on printed 4-63 for L/360 under the live load, '
+        'Eq [4-77] for the definition delta_s = delta_D+L - delta_D; '
         'Ec from Eq [2-1] on printed 2-23',
     tag: StairTag.codeVerified,
   );

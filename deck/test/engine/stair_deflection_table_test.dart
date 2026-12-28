@@ -18,7 +18,7 @@ import 'stair_project_test_support.dart';
 StairDetail detail({double thicknessMm = 150, double fy = 400}) =>
     StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
-      base: StairInput(
+      base: StairInput(landingSupport: LandingSupport.beam, 
         fy: fy,
         fcu: 25,
         coverMm: 20,
@@ -36,7 +36,7 @@ void main() {
     StairRestraint restraint = StairRestraint.simplySupported,
     double fy = 400,
   }) => StairEngine.run(
-    StairInput(
+    StairInput(landingSupport: LandingSupport.beam, 
       fy: fy,
       fcu: 25,
       coverMm: 20,

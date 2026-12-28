@@ -21,7 +21,7 @@ StairCheck _anchorageCheck(double fcu) {
   );
   final d = StairDetailer.detail(
     spaceInput: input,
-    base: StairInput(fy: 420, fcu: fcu, coverMm: 25, supportWidthMm: 250),
+    base: StairInput(landingSupport: LandingSupport.beam, fy: 420, fcu: fcu, coverMm: 25, supportWidthMm: 250),
     space: space,
   );
   return d.checks.firstWhere((c) => c.name.contains('Landing bars anchored'));

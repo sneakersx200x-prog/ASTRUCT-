@@ -225,7 +225,7 @@ void threeFlights() {
     const room = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
     final d = StairDetailer.detail(
       spaceInput: room,
-      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
       space: StairSpaceSolver.solve(
         room,
         project: stairProjectAtStoreyHeightMm(4900),

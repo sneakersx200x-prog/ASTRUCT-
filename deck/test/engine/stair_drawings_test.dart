@@ -25,7 +25,7 @@ StairSheets _sheets([StairSpaceInput? space, StairInput? base,
   final s = space ?? const StairSpaceInput();
   final d = StairDetailer.detail(
     spaceInput: s,
-    base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
+    base: base ?? const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
     space: StairSpaceSolver.solve(s, project: _project(storeyM: storeyM)),
   );
   return StairDrawing.sheets(d);
@@ -210,7 +210,7 @@ void layers() {
     final StairSpaceResult r = StairSpaceSolver.solve(space, project: _project());
     final StairDetail d = StairDetailer.detail(
       spaceInput: space,
-      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
       space: r,
     );
     final StairView v = StairDrawing.sheets(d).side;

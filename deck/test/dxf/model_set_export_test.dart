@@ -57,7 +57,7 @@ void main() {
     const space = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
     final solved = StairSpaceSolver.solve(space, project: project);
     expect(solved.fits, isTrue, reason: 'the stair has to fit the building');
-    const stairBase = StairInput(fcu: 30, fy: 400, coverMm: 20);
+    const stairBase = StairInput(landingSupport: LandingSupport.beam, fcu: 30, fy: 400, coverMm: 20);
     final detail = StairDetailer.detail(
       spaceInput: space,
       base: stairBase,

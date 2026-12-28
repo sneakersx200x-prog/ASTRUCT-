@@ -33,7 +33,7 @@ StairDetail _detail(StairInput base) => StairDetailer.detail(
 void main() {
   test('a waist at the minimum is EXEMPT, and the row says why', () {
     final d = _detail(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 30,
         coverMm: 20,
@@ -53,7 +53,7 @@ void main() {
 
   test('a waist under the minimum is NOT CALCULATED, with both numbers', () {
     final d = _detail(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 30,
         coverMm: 20,
@@ -78,7 +78,7 @@ void main() {
     // does not: 29.7 is above 25.7, so the member needs the calculation and the
     // row says so. Meeting one rule is not meeting the other.
     final d = _detail(
-      const StairInput(fy: 400, fcu: 30, coverMm: 20, thicknessMm: 60),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20, thicknessMm: 60),
     );
     final row = d.checks.firstWhere((c) => c.name == 'Deflection');
     expect(row.detail, contains('span/h = 29.7'));

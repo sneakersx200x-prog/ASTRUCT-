@@ -619,6 +619,13 @@ const Map<String, String> docAr = {
   "Nothing on this sheet is a capacity: the block divides by sqrt(fcu / gamma_c), so without the project's grade there is no capacity to print.": 'مفيش حاجة على الورقة دي مقاومة: البلوك بيقسم على جذر (fcu / gamma_c)، فمن غير رتبة المشروع مفيش مقاومة تتطبع.',
   'This sheet': 'الورقة دي',
   'the concrete grade f_cu is not entered': 'رتبة الخرسانة f_cu مش مُدخلة',
+  'This stair is not detailed: {0} is not entered.':
+      'السلم ده مش مفصّل: {0} مش مُدخلة.',
+  'This stair is not detailed: {0} is not entered. Every one of those is the '
+          "project's to state, so the stair waits for them rather than "
+          'designing on a number this app picked.':
+      'السلم ده مش مفصّل: {0} مش مُدخلة. كل واحدة من دول المشروع هو اللي '
+          'بيقولها، فالسلم بيستنى بدل ما يتصمّم على رقم التطبيق اختاره.',
   'CRITICAL PERIMETER AND CAPACITY, EQ {}{}':
       'المحيط الحرج والمقاومة، معادلة {}{}',
   'Fig {}{}: {}(a+b+{}d) interior, {}a+b+{}d edge, a+b+d corner':
@@ -789,6 +796,7 @@ const Map<String, String> docAr = {
   'from its self weight {} kN over {} kN/m³, on the Combined footing pages':
       'من وزنها الذاتي {} kN على {} kN/m³، في صفحات القاعدة المشتركة',
   'Concrete, total': 'الخرسانة، الإجمالي',
+  'Concrete, stair': 'الخرسانة، السلم',
   'the five lines above, added': 'الخمس سطور اللي فوق، مجموعة',
   'REINFORCEMENT, kg': 'التسليح، كجم',
   'bars, dowels and mesh, summed from the Footings pages':
@@ -802,6 +810,7 @@ const Map<String, String> docAr = {
   'the slab marks are one floor: {} x \$storeys floors':
       'علامات البلاطات لدور واحد: {} × \$storeys دور',
   'Steel, total': 'الحديد، الإجمالي',
+  'Steel, stair': 'الحديد، السلم',
   'the five lines above, added; laps and beam stirrups are in no page of this set': 'الخمس سطور اللي فوق، مجموعة؛ والتراكب وكانات الكمرات مش في أي صفحة في المجموعة دي',
   'from the Footings pages': 'من صفحات القواعد',
   'Formwork, footings': 'الشدات، القواعد',
@@ -809,6 +818,7 @@ const Map<String, String> docAr = {
   'Formwork, pile cap': 'الشدات، قاعدة الخازوق',
   'the four sides of the cap': 'الأربع جوانب للقاعدة',
   'Formwork, total': 'الشدات، الإجمالي',
+  'Formwork, stair': 'الشدات، السلم',
   'the two lines above, added': 'السطرين اللي فوق، مجموعين',
   'SETTING OUT, m²': 'التوقيع، م²',
   'Footing plan area': 'مساحة مسقط القواعد',

@@ -36,7 +36,7 @@ void main() {
   });
 
   test('no splices: the row says NOT APPLICABLE, not PASS', () {
-    final d = _detail(const StairInput(fy: 400, fcu: 30, coverMm: 20));
+    final d = _detail(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20));
     final row = d.checks.firstWhere((c) => c.name == 'Lap splices staggered');
     expect(row.passes, isFalse);
     expect(row.detail, contains('NOT APPLICABLE'));
@@ -47,7 +47,7 @@ void main() {
 
   test('a lap that is staggered passes with both numbers', () {
     final d = _detail(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 30,
         coverMm: 20,
@@ -64,7 +64,7 @@ void main() {
 
   test('a lap too close fails, and says by how much', () {
     final d = _detail(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 30,
         coverMm: 20,
@@ -80,7 +80,7 @@ void main() {
   });
 
   test('the lap inputs survive the project file', () {
-    const input = StairInput(
+    const input = StairInput(landingSupport: LandingSupport.beam, 
       fy: 400,
       fcu: 30,
       coverMm: 20,
@@ -91,7 +91,7 @@ void main() {
     expect(back.lapLengthMm, 600);
     expect(back.lapCentresMm, 800);
     final none = StairInput.fromJson(
-      const StairInput(fy: 400, fcu: 30, coverMm: 20).toJson(),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 30, coverMm: 20).toJson(),
     );
     expect(none.lapLengthMm, isNull);
   });

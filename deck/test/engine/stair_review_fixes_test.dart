@@ -14,7 +14,7 @@ StairInput _input({
   double goingMm = 300,
   double riserMm = 175,
   double liveKnm2 = 3,
-}) => StairInput(
+}) => StairInput(landingSupport: LandingSupport.beam, 
   fy: 400,
   fcu: 25,
   coverMm: 20,

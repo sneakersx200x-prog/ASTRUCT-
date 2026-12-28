@@ -21,7 +21,7 @@ StairDetail _detailAtHeight(
   StairInput? base,
 ]) => StairDetailer.detail(
   spaceInput: space,
-  base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
+  base: base ?? const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
   space: StairSpaceSolver.solve(
     space,
     project: stairProjectAtStoreyHeightMm(storeyHeightMm),
@@ -75,7 +75,7 @@ void main() {
     // 60 mm of waist cannot hold 20 mm of cover, a 12 mm bar and a 4 phi bend.
     final d = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, thicknessMm: 60),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20, thicknessMm: 60),
     );
     final check = d.checks.firstWhere((c) => c.name.contains('Crank'));
     expect(check.passes, isFalse);
@@ -106,7 +106,7 @@ void main() {
     // phi 25 at fcu 25 needs more than the four-going landing offers.
     final d = _detail(
       null,
-      const StairInput(fy: 400, coverMm: 20, barMm: 25, fcu: 25),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, coverMm: 20, barMm: 25, fcu: 25),
     );
     expect(d.ldMm, greaterThan(d.landingMm));
     final check = d.checks.firstWhere((c) => c.name.contains('Anchorage'));
@@ -182,7 +182,7 @@ void stacked() {
     // support, 200 + 250 = 450 mm, so the hooked bar is 45 mm short.
     final beam250 = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 250),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 250),
     );
     final fail = beam250.checks.firstWhere(
       (c) => c.name.contains('their support'),
@@ -204,7 +204,7 @@ void stacked() {
     // the row are the ones the check used.
     final wide = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 300),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20, supportWidthMm: 300),
     );
     final pass = wide.checks.firstWhere(
       (c) => c.name.contains('their support'),
@@ -218,15 +218,18 @@ void stacked() {
   test('the beam at the landing level is required, not asked about', () {
     // The reference lists it first among the four things a stair's beam system
     // carries, and says why: it carries the stair even where the flat slab
-    // beside it needs no beam (pp.200, 202). An unstated support is therefore a
-    // failure with a name, not an amber "cannot tell".
-    final unstated = _detail();
-    final c = unstated.checks.firstWhere(
-      (x) => x.name.contains('landing level'),
+    // beside it needs no beam (pp.200, 202). An unstated support is therefore
+    // not a stair with one failing row: it is a stair that is not detailed, and
+    // it is refused by name. The row below used to read as a failed check; the
+    // reference settled the question, so it moved one step earlier.
+    final unstated = _detail(
+      null,
+      const StairInput(fy: 400, fcu: 25, coverMm: 20),
     );
-    expect(c.passes, isFalse);
-    expect(c.unverified, isFalse);
-    expect(c.detail, contains('no support at the landing level is stated'));
+    expect(unstated.refused, isTrue);
+    expect(unstated.marks, isEmpty);
+    expect(unstated.refusal, contains('the support at the landing level'));
+    expect(unstated.refusal, contains('not entered'));
 
     final slabOnly = _detail(
       null,
@@ -288,7 +291,7 @@ void stacked() {
     // anchorage: short, and the row says by how much and what passes.
     final short = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 25, dropMm: 300),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 25, dropMm: 300),
     );
     final fail = short.checks.firstWhere((c) => c.name.contains('in the drop'));
     expect(fail.passes, isFalse);
@@ -301,7 +304,7 @@ void stacked() {
     // Deep enough and it passes, with the same two numbers on the row.
     final deep = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 25, dropMm: 520),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 25, dropMm: 520),
     );
     final pass = deep.checks.firstWhere((c) => c.name.contains('in the drop'));
     expect(pass.passes, isTrue);
@@ -316,11 +319,11 @@ void stacked() {
     // schedule for a different stair.
     final waist = _detail(
       null,
-      const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
     );
     final saw = _detail(
       null,
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 25,
         coverMm: 20,
@@ -335,9 +338,9 @@ void stacked() {
     expect(saw.marks.map((m) => m.mark), ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']);
     // Same geometry, different weight: the saw-tooth has no fill over the
     // waist, so its own weight is the step volume, and the factored load moves.
-    final a = StairEngine.run(const StairInput(fy: 400, fcu: 25, coverMm: 20));
+    final a = StairEngine.run(const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20));
     final b = StairEngine.run(
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 25,
         coverMm: 20,
@@ -358,9 +361,9 @@ void stacked() {
 // basis is unconfirmed.
 void ld() {
   test('L_d moves with fcu and with fy', () {
-    final a = _detail(null, const StairInput(coverMm: 20, fcu: 25, fy: 400));
-    final b = _detail(null, const StairInput(coverMm: 20, fcu: 35, fy: 400));
-    final c = _detail(null, const StairInput(coverMm: 20, fcu: 25, fy: 500));
+    final a = _detail(null, const StairInput(landingSupport: LandingSupport.beam, coverMm: 20, fcu: 25, fy: 400));
+    final b = _detail(null, const StairInput(landingSupport: LandingSupport.beam, coverMm: 20, fcu: 35, fy: 400));
+    final c = _detail(null, const StairInput(landingSupport: LandingSupport.beam, coverMm: 20, fcu: 25, fy: 500));
     expect(b.ldMm, lessThan(a.ldMm), reason: 'stronger concrete bonds better');
     expect(c.ldMm, greaterThan(a.ldMm), reason: 'stronger steel needs more');
   });

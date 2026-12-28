@@ -202,7 +202,7 @@ void main() {
 
   /// The Arabic stair plate, composed as the export composes it.
   List<DxfText> arabicStairPlate() {
-    const base = StairInput(fcu: 30, fy: 400, coverMm: 20);
+    const base = StairInput(landingSupport: LandingSupport.beam, fcu: 30, fy: 400, coverMm: 20);
     const space = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
     final project = stairProjectAtStoreyHeightMm(3200);
     final solved = StairSpaceSolver.solve(space, project: project);

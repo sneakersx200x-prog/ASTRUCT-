@@ -13,7 +13,7 @@ import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'stair_project_test_support.dart';
 
 void main() {
-  const base = StairInput(fcu: 25, fy: 400, coverMm: 20);
+  const base = StairInput(landingSupport: LandingSupport.beam, fcu: 25, fy: 400, coverMm: 20);
 
   test('no sustained share: the calculation is refused by name', () {
     final r = stairDeflectionCalculation(
@@ -135,5 +135,81 @@ void main() {
     expect(rowB.detail, contains('delta '));
     expect(rowB.detail, contains('L/250'));
     expect(rowB.detail, isNot(contains('NOT CALCULATED')));
+  });
+
+  test('the live-load part is the difference Eq [4-77] defines', () {
+    final r = stairDeflectionCalculation(
+      deadKnm2: 4,
+      liveKnm2: 3,
+      sustainedShare: 0.3,
+      spanMm: 3150,
+      thicknessMm: 150,
+      effectiveDepthMm: 126,
+      asMm2PerM: 800,
+      cosTheta: 1,
+      fcu: 25,
+      fy: 400,
+      restraint: StairRestraint.simplySupported,
+    )!;
+    // delta_s = delta_D+L - delta_D, measured, not a second analysis.
+    expect(
+      r.deltaLiveMm,
+      closeTo(r.deltaTotalImmediateMm - r.deltaDeadImmediateMm, 1e-12),
+    );
+    expect(r.deltaDeadImmediateMm, greaterThan(0));
+    expect(r.deltaLiveMm, greaterThan(0));
+    expect(r.liveLimit.divisor, 360);
+  });
+
+  test('a flight that passes L/250 and fails L/360 is not a pass', () {
+    // Measured: span 5000, dead 0.2, live 3.0, t 120. The total is 15.87 against
+    // 20.00 and holds; the live part is 14.01 against 13.89 and does not. The
+    // old verdict read the first number only and called this green.
+    final r = stairDeflectionCalculation(
+      deadKnm2: 0.2,
+      liveKnm2: 3,
+      sustainedShare: 0,
+      spanMm: 5000,
+      thicknessMm: 120,
+      effectiveDepthMm: 96,
+      asMm2PerM: 800,
+      cosTheta: 1,
+      fcu: 25,
+      fy: 400,
+      restraint: StairRestraint.simplySupported,
+    )!;
+    expect(r.deltaTotalMm, lessThanOrEqualTo(r.allowedMm));
+    expect(r.liveOk, isFalse);
+    expect(r.ok, isFalse);
+  });
+
+  test('mu-prime is read from the steel when it is given', () {
+    StairDeflectionCalculation at({double? asPrime}) =>
+        stairDeflectionCalculation(
+          deadKnm2: 4,
+          liveKnm2: 3,
+          sustainedShare: 0.3,
+          spanMm: 3150,
+          thicknessMm: 150,
+          effectiveDepthMm: 126,
+          asMm2PerM: 800,
+          cosTheta: 1,
+          fcu: 25,
+          fy: 400,
+          restraint: StairRestraint.simplySupported,
+          asPrimeMm2PerM: asPrime,
+        )!;
+    final assumed = at();
+    final read = at(asPrime: 226);
+    expect(assumed.muDashStated, isFalse);
+    expect(assumed.muDash, 0);
+    expect(assumed.alpha, closeTo(2.00, 1e-12));
+    expect(assumed.line, contains('as a stated assumption'));
+    expect(read.muDashStated, isTrue);
+    expect(read.muDash, closeTo(226 / (1000 * 126), 1e-12));
+    // More compression steel means less creep, so a smaller alpha and a smaller
+    // total: the assumption was not conservative in the direction it looked.
+    expect(read.alpha, lessThan(assumed.alpha));
+    expect(read.deltaTotalMm, lessThan(assumed.deltaTotalMm));
   });
 }

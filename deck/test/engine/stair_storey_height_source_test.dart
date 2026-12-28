@@ -28,7 +28,7 @@ void main() {
 
     final detail = StairDetailer.detail(
       spaceInput: input,
-      base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+      base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
       space: space,
     );
     final riseCheck = detail.checks.firstWhere(

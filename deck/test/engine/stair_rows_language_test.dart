@@ -45,7 +45,7 @@ StairDetail _detail({StairInput? base}) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
   base:
       base ??
-      const StairInput(
+      const StairInput(landingSupport: LandingSupport.beam, 
         fy: 400,
         fcu: 25,
         coverMm: 20,
@@ -63,7 +63,7 @@ StairDetail _detail({StairInput? base}) => StairDetailer.detail(
 /// is only half a language is a defect whether or not today's stair reaches it.
 final _stairs = <String, StairInput?>{
   'the opening stair': null,
-  'a stair with a drop and a support': const StairInput(
+  'a stair with a drop and a support': const StairInput(landingSupport: LandingSupport.beam, 
     fy: 400,
     fcu: 30,
     coverMm: 20,
@@ -72,14 +72,14 @@ final _stairs = <String, StairInput?>{
     dropMm: 450,
     liveSustainedShare: 0.3,
   ),
-  'a stair whose drop is too short': const StairInput(
+  'a stair whose drop is too short': const StairInput(landingSupport: LandingSupport.beam, 
     fy: 400,
     fcu: 25,
     coverMm: 25,
     exposureSection: ExposureSection.first,
     dropMm: 300,
   ),
-  'a stair whose lap passes': const StairInput(
+  'a stair whose lap passes': const StairInput(landingSupport: LandingSupport.beam, 
     fy: 400,
     fcu: 25,
     coverMm: 20,
@@ -87,7 +87,7 @@ final _stairs = <String, StairInput?>{
     lapLengthMm: 600,
     lapCentresMm: 800,
   ),
-  'a stair whose lap is too close': const StairInput(
+  'a stair whose lap is too close': const StairInput(landingSupport: LandingSupport.beam, 
     fy: 400,
     fcu: 25,
     coverMm: 20,

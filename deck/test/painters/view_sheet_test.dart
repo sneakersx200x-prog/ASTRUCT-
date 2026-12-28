@@ -25,7 +25,7 @@ StairSheets _sheets() {
   const StairSpaceInput space = StairSpaceInput();
   final StairDetail d = StairDetailer.detail(
     spaceInput: space,
-    base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
+    base: const StairInput(landingSupport: LandingSupport.beam, fy: 400, fcu: 25, coverMm: 20),
     space: StairSpaceSolver.solve(space, project: _project()),
   );
   return StairDrawing.sheets(d);
