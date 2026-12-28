@@ -98,7 +98,7 @@ enum CheckEvidence {
 class Check {
   const Check({
     required this.nameKey,
-    required this.verdict,
+    required CheckVerdict verdict,
     required this.source,
     this.value,
     this.limit,
@@ -114,7 +114,12 @@ class Check {
     this.fillInAr = '',
     this.valueText = '',
     this.limitText = '',
-  });
+  }) : _verdict = verdict;
+
+  /// What the family said, kept as it was built. [verdict] is what a screen
+  /// reads, because a NaN makes the comparison meaningless and this type is
+  /// where that is decided once instead of in every screen.
+  final CheckVerdict _verdict;
 
   /// The English text is the key: one string, looked up in the dictionary when a
   /// screen draws it. An engine does not hold a language.
@@ -155,7 +160,19 @@ class Check {
   /// than as a number, such as the item of a table.
   final String limitText;
 
-  final CheckVerdict verdict;
+  /// The verdict this row can honestly carry.
+  ///
+  /// A NaN on either side of the comparison is not a pass and not a failure:
+  /// every `<=` and `>=` against NaN is false, so a row built the usual way,
+  /// `v <= l ? pass : fail`, reads as a failure - a decision on a number that
+  /// was never computed - and the opposite order of the same two cells reads
+  /// as a pass. An engine that hands a NaN because an input is missing would
+  /// therefore print a verdict, and a verdict is what a man acts on. So the
+  /// row becomes [CheckVerdict.notComputed] and says so.
+  CheckVerdict get verdict =>
+      (value?.isNaN ?? false) || (limit?.isNaN ?? false)
+      ? CheckVerdict.notComputed
+      : _verdict;
 
   /// The clause and the printed page, or the word that says there is none.
   final SourceRef source;
@@ -206,6 +223,7 @@ class Check {
     if (qualitative) return null;
     final v = value, l = limit;
     if (v == null || l == null || v == 0 || l == 0) return null;
+    if (v.isNaN || l.isNaN) return null;
     return atMost ? v / l : l / v;
   }
 

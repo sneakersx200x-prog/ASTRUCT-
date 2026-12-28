@@ -319,6 +319,28 @@ class _FootingsScreenState extends State<FootingsScreen> {
       ),
       demandN: r.puKN * 1000,
     );
+    // The row prints what the check says and nothing it does not: a check
+    // that came back not computed carries no number and no verdict, and the
+    // cell says so rather than reading "over" on a NaN.
+    final bool comparable =
+        c.value != null &&
+        c.limit != null &&
+        !c.value!.isNaN &&
+        !c.limit!.isNaN;
+    final String verdictText = !comparable
+        ? '${c.verdict.mark} ${tr('not computed')}'
+        : c.verdict == CheckVerdict.pass
+        ? tr('within')
+        : c.verdict == CheckVerdict.fail
+        ? tr('over')
+        : c.verdict.label();
+    final Color verdictColour = !comparable
+        ? t.amber
+        : c.verdict == CheckVerdict.pass
+        ? t.green
+        : c.verdict == CheckVerdict.fail
+        ? t.rose
+        : t.amber;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -330,19 +352,18 @@ class _FootingsScreenState extends State<FootingsScreen> {
           Expanded(
             flex: 6,
             child: Text(
-              '${c.value.toStringAsFixed(0)} / ${c.limit.toStringAsFixed(0)} ${c.unit}',
+              comparable
+                  ? '${c.value!.toStringAsFixed(0)} / '
+                        '${c.limit!.toStringAsFixed(0)} ${c.unit}'
+                  : tr('not computed'),
               style: ts(context, size: 12, weight: FontWeight.w600),
             ),
           ),
           Expanded(
             flex: 4,
             child: Text(
-              c.verdict == CheckVerdict.pass ? tr('within') : tr('over'),
-              style: ts(
-                context,
-                size: 11,
-                color: c.verdict == CheckVerdict.pass ? t.green : t.rose,
-              ),
+              verdictText,
+              style: ts(context, size: 11, color: verdictColour),
             ),
           ),
         ],
