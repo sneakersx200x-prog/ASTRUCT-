@@ -25,7 +25,7 @@ import 'sheet_frame.dart' show SheetLanguage;
 const String _layerOutline = 'outline';
 const String _layerMainSteel = 'mainSteel';
 const String _layerMesh = 'mesh';
-const String _layerDims = 'dims';
+const String _layerDims = kDimsLayer;
 const String _layerText = 'text';
 const String _layerTitle = 'title';
 

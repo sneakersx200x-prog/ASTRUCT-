@@ -1973,7 +1973,7 @@ const Map<String, String> _ar = {
   'DIST: {0}': 'توزيع: {0}',
   'TOP MESH {0}': 'شبكة علوية {0}',
   'TOP MESH: {0}': 'شبكة علوية: {0}',
-  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (السمك {0} ≤ 160)',
+  'TOP MESH: none (waist {0} <= {1})': 'شبكة علوية: لا يوجد (السمك \u2066{0}\u2069 ≤ \u2066{1}\u2069)',
   'Required: DIST {0} mm2/m, over supports {1} mm2/m':
       'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
   'ELEVATION AND PLAN': 'واجهة ومسقط',

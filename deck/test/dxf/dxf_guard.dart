@@ -219,7 +219,7 @@ List<String> sheetProblems(
       // A dimension's own lines are the block the number belongs to: the
       // guard is here to catch a figure crossed by the drawing, and the
       // writers name this layer in lower case.
-      if (ln.layer.toUpperCase() == 'DIMS') continue;
+      if (ln.layer.toUpperCase() == kDimsLayer.toUpperCase()) continue;
       if (crossesLine(ln, box)) {
         problems.add(
           '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '
@@ -312,7 +312,9 @@ List<DxfEntityRecord> dxfEntities(String dxf) {
   for (var i = 0; i < p.length; i++) {
     if (p[i].$1 != 0) continue;
     final type = p[i].$2.trim();
-    if (type.isEmpty || _notAnEntity.contains(type)) continue;
+    // The type is read whatever case the writer used: a set of upper-case
+    // keywords meets a lower-case entity and skips the check in silence.
+    if (type.isEmpty || _notAnEntity.contains(type.toUpperCase())) continue;
     var layer = '';
     int? color;
     for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {

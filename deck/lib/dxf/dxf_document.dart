@@ -23,6 +23,13 @@ import 'dart:math' as math;
 
 import '../engine/input/tools/drawing_units.dart';
 
+/// The layer a dimension is drawn on.
+///
+/// One name, in one place: the writers each carried their own copy of it, and
+/// the guard that skips a dimension's own lines looked for a different spelling
+/// of the same word, so it exempted nothing and reported nothing.
+const String kDimsLayer = 'dims';
+
 /// The drawing's units, in the DXF $INSUNITS code. 4 is millimetres, and it is
 /// the only value this module is allowed to write: a drawing in any other unit
 /// would print a 400 mm column as 400 inches on a site copy.
