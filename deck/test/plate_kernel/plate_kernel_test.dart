@@ -186,19 +186,29 @@ void main() {
       expect(strict.sheets, isEmpty);
     });
 
-    test('a set that does not fit one sheet is split, and every sheet keeps '
-        'its words legible', () {
-      final split = const LayoutEngine()
+    test('a sheet too small for the plate is refused, not split below the '
+        'floor', () {
+      // The readability floor is the same for a split sheet as for a whole one.
+      // It was not: A3 came back as two sheets whose smallest word printed at
+      // 2.0 mm while the composer claimed 2.5, because the split path never
+      // read the rule.
+      final tooSmall = const LayoutEngine()
           .compose(views: views, paper: const Paper(size: PaperSize.a4), block: block);
-      expect(split.ok, isTrue);
-      expect(split.sheets.length, greaterThan(1));
-      for (final s in split.sheets) {
-        expect(s.smallestPrintedTextMm, greaterThanOrEqualTo(2.0));
-        expect(s.views, isNotEmpty);
-      }
-      // Every view is placed exactly once across the set.
+      expect(tooSmall.ok, isFalse);
+      expect(tooSmall.sheets, isEmpty);
+      expect(tooSmall.refusals.first, contains('2.5 mm'),
+          reason: 'the refusal names the floor it could not hold');
+
+      // And the plate does fit, whole, on the sheet that holds it at that
+      // floor: A2 at 1:20, every word at 2.5 mm, nothing split.
+      final fits = const LayoutEngine()
+          .compose(views: views, paper: const Paper(size: PaperSize.a2), block: block);
+      expect(fits.ok, isTrue);
+      expect(fits.sheets.length, 1);
+      expect(fits.sheets.first.smallestPrintedTextMm,
+          greaterThanOrEqualTo(2.5));
       final placed = <String>[
-        for (final s in split.sheets)
+        for (final s in fits.sheets)
           for (final v in s.views) v.view.name,
       ];
       expect(placed.toSet().length, views.length);
