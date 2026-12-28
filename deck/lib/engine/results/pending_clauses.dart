@@ -8,8 +8,6 @@
 /// print. A screen marks one with an asterisk and says under the block what
 /// the asterisk means, because a citation nobody read is not a source.
 const Set<String> kPendingClauses = {
-  '3-2-1-1-3',
-  '3-2-2-6',
   '4-2-2-1-4',
   '4-2-2-1-5',
   '4-2-2-1-6',
@@ -53,3 +51,46 @@ const Set<String> kPendingClauses = {
   '8-4-8',
   '8-6-2-2-2',
 };
+
+/// The print carries these addresses, but under another printed number.
+///
+/// `printed-other` in docs/references/clause-state.tsv. Not the drift list and
+/// not the not-printed list: a reader sent to 3-2-2-6 has to be told the page
+/// prints it for clause 6-2-2-3, or the number looks invented when it is the
+/// print's own reversed setting.
+const Set<String> kPrintedOther = {
+  '3-2-2-6',
+};
+
+/// Addresses the app cites that the printed code does not carry.
+///
+/// Not the drift list. The drift list is "we have not looked yet"; this list is
+/// "we looked, and the clause is not in the print". Mixing the two hides a real
+/// defect inside a number that reads like work remaining, so they are counted
+/// apart and the guard says different things about each.
+///
+/// The citation half of the claim lives in tool/citations.txt, which is where
+/// the app's addresses are inventoried; the register half is docs/clause-readings.md's page
+/// rows. Ten addresses that the inventory's substring scan had put in this
+/// bucket are deliberately NOT here: they are the same digits inside a longer
+/// address (`2-1-1-1` inside `6-2-1-1-1`) or not there at all, so the app never
+/// cites them as its own. They are named in
+/// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
+/// counting them here would build a defect list that is not real, the same
+/// mistake the shape-based 74 made.
+const int kCitedNotPrintedSize = 9;
+
+const List<String> kCitedNotPrinted = <String>[
+  // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
+  '2-4-4-3-2-1',
+  '2-4-4-3-2-2',
+  '2-4-4-3-2-3',
+  '2-4-4-3-2-4',
+  '2-4-4-3-2-5',
+  // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
+  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦.
+  '3-2-1-1-3',
+  '3-3-4-3-ب',
+  '3-5-3',
+  '3-5-3-10',
+];

@@ -57,7 +57,6 @@ const Set<String> kClauseNoteHashes = {
   '1d7d6a4753ee', // slab_thickness_path.dart
   '1db20fdd8993', // layout_engine.dart
   '1f3b77b4aa49', // pile_cap_engine.dart
-  '2060180dc8d5', // stair_detailing.dart
   '20f40a72e8f5', // seismic_detailing.dart
   '22fdc4ff97d3', // slab_top_mesh.dart
   '24668d539aa6', // beam_engine.dart
@@ -90,7 +89,6 @@ const Set<String> kClauseNoteHashes = {
   '377e8faed1de', // stair_detailing.dart
   '3a152b9df621', // flat_slab.dart
   '3aa137323a91', // wall_engine.dart
-  '3bb5fa87ac25', // stair_detailing.dart
   '3c21a16049d9', // combination_engine.dart
   '3d96abeb4207', // slab_thickness_path.dart
   '3d9ba1064646', // wall_engine.dart
@@ -130,7 +128,6 @@ const Set<String> kClauseNoteHashes = {
   '595944acc488', // deep_beam_engine.dart
   '5bd6dfb52eb3', // joint_shear.dart
   '5be470007056', // beam_engine.dart
-  '5be9072c0cf3', // stair_detailing.dart
   '5c7869dfd8ad', // seismic_engine.dart
   '5dc381842b82', // walls_engine.dart
   '63a8125994d6', // seismic_engine.dart
@@ -150,7 +147,6 @@ const Set<String> kClauseNoteHashes = {
   '6de8433cd8bf', // walls_engine.dart
   '6f1eb3751369', // stair_detailing.dart
   '6f57bcaaed8b', // strut_and_tie_engine.dart
-  '6fa96261ae07', // stair_detailing.dart
   '6fc7b6fd1b56', // torsion_engine.dart
   '6ffed3bb83fb', // wind_engine.dart
   '71f10924cd53', // panelled_beams.dart
@@ -160,7 +156,6 @@ const Set<String> kClauseNoteHashes = {
   '75ac15659306', // stair_deflection.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
-  '780aa66ca94b', // stair_detailing.dart
   '782d8395a1bc', // panelled_beams.dart
   '785382a7348d', // slab_engine.dart
   '78e10061b8f1', // ribbed_slab.dart
@@ -225,7 +220,6 @@ const Set<String> kClauseNoteHashes = {
   'b523e85c2c43', // stair_detailing.dart
   'b68fbfe11139', // portal_frame_engine.dart
   'b6b9ed2f6d32', // column_seismic_detail.dart
-  'b6dfa47cb774', // stair_detailing.dart
   'b8481b5d8772', // footing_engine.dart
   'b85b5a049005', // panelled_beams.dart
   'b87b58e93115', // stair_shear.dart
@@ -361,6 +355,15 @@ const Set<String> kClauseNoteHashes = {
   // now, so the sentence the scanner sees is the English half, which is the
   // one tracked here: the note is still a promise and still counted.
   'd22b10b22910', // seismic_engine.dart
+  // The stair's 3-4-1 became 4-3-1-3-1 in the 2025 print: six notes were
+  // renumbered, nothing else changed. Each replaces its own predecessor.
+  '1c8735a19bad', // stair_detailing.dart
+  '5c0222f1f6c6', // stair_detailing.dart
+  '86ecc8862b97', // stair_detailing.dart
+  '8cc988b9c09a', // stair_detailing.dart
+  '9018b93ffab7', // stair_detailing.dart
+  '9a6935e7c6ac', // stair_detailing.dart
+
 };
 
 /// Notes whose effect a test asserts today.

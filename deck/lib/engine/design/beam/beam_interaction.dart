@@ -15,7 +15,7 @@
 // q_umax = min(0.70 sqrt(fcu/1.5), 4.4).
 //
 // Where those constants were read: the two reduction factors 1.50 and 1.15 are
-// Eq [3-15-a] and [3-15-b] on p.3-5 (cl. 3-2-1-2-3); the block 0.67 f_cu/gamma_c
+// Eq [3-15-a] and [3-15-b] on p.3-5 (cl. 3-2-1-2); the block 0.67 f_cu/gamma_c
 // and the steel f_y/gamma_s are Eq [4-1] on p.4-4 (cl. 4-2-1-2-أ); the shear
 // ceiling is Eq [4-27] on p.4-18, with the 4.4 N/mm2 cap printed beside it.
 //

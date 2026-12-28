@@ -1,10 +1,11 @@
+# حالة كل عنوان بقت في docs/references/clause-state.tsv — أي صف هنا يخالفها قديم.
 file	line	number	class_in_file	evidence	status
 beam_engine.dart	615	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
 beam_engine.dart	646	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
 beam_engine.dart	728	٤-٢-١-٢-٤-ج	other	class from contents-list index only	needs page read
 beam_engine.dart	802	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
 beam_engine.dart	846	4-2-1-2-4-ج	other	p.4-10 read 26 Dec 2026: heading prints ج-٢-١-٢-٤-٤, Eq [4-9]	not-a-defect
-beam_interaction.dart	18	3-2-1-2-3	page	class from contents-list index only	needs page read
+beam_interaction.dart	18	3-2-1-2	clause	read on PDF ٧٩ (ص.٣-٥) at 1200 dpi: four groups; the code comment was corrected to 3-2-1-2 on 2026-12-28	fixed
 climate_screen.dart	379	8-4-1-4	other	class from contents-list index only	needs page read
 column_engine.dart	47	6-31	figure	p.6-42 read 27 Dec 2026: prints Eq [6-31-a] and Eq [6-31-b]; 6-31 is an equation, not a clause	defect-confirmed
 column_seismic_detail.dart	182	6-1-7	other	p.6-80 read 27 Dec 2026: item ط prints the reference as (٦-١-ي) - item ي of clause 6-1, not 6-1-7. The letter ي was read as the digit 7	defect-confirmed
@@ -13,8 +14,8 @@ cover_inputs.dart	366	2-4-4-3-2-1	other	class from contents-list index only	need
 cover_inputs.dart	374	2-4-4-3-2-2	other	class from contents-list index only	needs page read
 cover_inputs.dart	376	2-4-4-3-2-2	other	class from contents-list index only	needs page read
 cover_inputs.dart	383	2-4-4-3-2-4	other	class from contents-list index only	needs page read
-development_length.dart	78	3-2-1-2-3	page	class from contents-list index only	needs page read
-equation_rows.dart	52	3-2-1-2-3	page	class from contents-list index only	needs page read
+development_length.dart	15,82	3-2-1-2	clause	read on PDF ٧٩ (ص.٣-٥) at 1200 dpi: four groups; both comments corrected on 2026-12-28	fixed
+equation_rows.dart	—	—	—	no occurrence of 3-2-1-2-3 anywhere in lib today; the row is stale	stale
 footing_engine.dart	87	4-2-5-1-ج	other	class from contents-list index only	needs page read
 footing_engine.dart	990	4-2-5-1-ج	other	class from contents-list index only	needs page read
 footing_engine.dart	1016	4-2-5-1-ج	other	class from contents-list index only	needs page read
