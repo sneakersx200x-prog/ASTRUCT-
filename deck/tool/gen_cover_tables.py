@@ -56,9 +56,11 @@ def main():
     out.append("const List<FireCell> kFireCells = <FireCell>[")
     for r in fire:
         out.append(
-            "  FireCell(member: %s, condition: %s, hours: %s, mm: %s, table: %s, printedPage: %s)," % (
+            "  FireCell(member: %s, condition: %s, hours: %s, mm: %s, table: %s, printedPage: %s, "
+            "memberCase: %s, widthMm: %s)," % (
                 q(get(r, 'member')), q(get(r, 'condition')), get(r, 'fire_hours'),
-                mm(get(r, 'value')), q(get(r, 'table')), q(get(r, 'printed_page'))))
+                mm(get(r, 'value')), q(get(r, 'table')), q(get(r, 'printed_page')),
+                q(get(r, 'member_case')), mm(get(r, 'width_mm'), 'null')))
     out.append('];')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out) + '\n')
@@ -124,14 +126,29 @@ class FireCell {
     required this.mm,
     required this.table,
     required this.printedPage,
+    this.memberCase = '',
+    this.widthMm,
   });
 
   final String member;
+
+  /// The row's own condition text, as the page prints it.
   final String condition;
   final double hours;
+
+  /// The cover in mm. Null is the printed dash: the section is not permitted at
+  /// this rating, and the width does not reach it. A refusal, not a number.
   final double? mm;
   final String table;
   final String printedPage;
+
+  /// The beam rows split on two more axes than the slab: the end case
+  /// (continuous / simply supported) and the width band. Empty and null on the
+  /// rows that do not carry them.
+  final String memberCase;
+  final double? widthMm;
+
+  bool get isBeam => member == 'beam' && memberCase.isNotEmpty && widthMm != null;
 }
 '''
 

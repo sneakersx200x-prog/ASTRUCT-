@@ -186,3 +186,72 @@ List<FireCell> fireRowsFor({required String member, required double hours}) =>
         .where((FireCell c) =>
             c.member == member.trim() && (c.hours - hours).abs() < 1e-9)
         .toList();
+
+/// The beam's fire cover, from table (2-26) - the reinforced table, on p.2-39.
+///
+/// Three axes, and the page prints all three: the end case (continuous or
+/// simply supported), the period, and the beam's width band (120, 180, 250 and
+/// up). The width is the section's own, not a choice.
+///
+/// [continuous] is null when the project has not said how the beam is supported,
+/// and that is a refusal: assuming "continuous" gives a simply supported beam a
+/// thinner cover than the page allows, which is the direction that fails unsafe.
+///
+/// A printed dash is a refusal too. At 120 mm a beam reaches one hour and no
+/// more; the answer is that the section is too narrow for the rating, not a
+/// cover borrowed from the row above.
+CoverFromTable beamFireCover({
+  required double hours,
+  required double widthMm,
+  required bool? continuous,
+}) {
+  if (hours <= 0) {
+    return const CoverFromTable(
+      refusal: 'the fire period is not entered, so no fire cover is read',
+    );
+  }
+  if (continuous == null) {
+    return const CoverFromTable(
+      refusal: 'the beam end case is not entered (continuous or simply '
+          'supported), so the (2-26) row is not chosen',
+    );
+  }
+  if (widthMm <= 0) {
+    return const CoverFromTable(
+      refusal: 'the beam width is not entered, so the (2-26) width band is not chosen',
+    );
+  }
+  final double band = widthMm < 180 ? 120 : (widthMm < 250 ? 180 : 250);
+  final String case_ = continuous ? 'continuous' : 'simple';
+  final List<FireCell> rows = kFireCells
+      .where((FireCell c) =>
+          c.table == '2-26' &&
+          c.memberCase == case_ &&
+          c.widthMm == band &&
+          (c.hours - hours).abs() < 1e-9)
+      .toList();
+  if (rows.isEmpty) {
+    return CoverFromTable(
+      refusal: 'table 2-26 prints no row for a ${continuous ? 'continuous' : 'simply supported'} '
+          '${band.toStringAsFixed(0)} mm beam at $hours h',
+    );
+  }
+  final FireCell c = rows.first;
+  final double? mm = c.mm;
+  if (mm == null) {
+    return CoverFromTable(
+      table: c.table,
+      printedPage: c.printedPage,
+      condition: c.condition,
+      refusal: 'a ${band.toStringAsFixed(0)} mm ${continuous ? 'continuous' : 'simply supported'} '
+          'beam does not reach $hours h: the table prints a dash, so the section '
+          'has to be widened rather than given a cover',
+    );
+  }
+  return CoverFromTable(
+    mm: mm,
+    table: c.table,
+    printedPage: c.printedPage,
+    condition: c.condition,
+  );
+}

@@ -16,6 +16,42 @@ List<List<String>> _tsv(String path) {
       .where((String l) => l.trim().isNotEmpty && !l.startsWith('#'))
       .toList();
   return lines.map((String l) => l.split('\t')).toList();
+
+  test('a simply supported 250 beam at four hours is 60 mm, from (2-26)', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 4, widthMm: 250, continuous: false);
+    expect(a.mm, 60);
+    expect(a.table, '2-26');
+    expect(a.printedPage, '2-39');
+  });
+
+  test('a continuous 120 beam at two hours is a refusal, not a number', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 2, widthMm: 120, continuous: true);
+    expect(a.mm, isNull);
+    expect(a.refusal, contains('does not reach 2'));
+    expect(a.refusal, contains('widened'));
+  });
+
+  test('a beam whose end case is not entered is refused by name, not assumed', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 2, widthMm: 300, continuous: null);
+    expect(a.mm, isNull);
+    expect(a.refusal, contains('end case is not entered'));
+  });
+
+  test('the prestressed rows are kept, named (2-27), and not read as (2-26)', () {
+    final List<FireCell> prestressed =
+        kFireCells.where((FireCell c) => c.table == '2-27').toList();
+    expect(prestressed, isNotEmpty,
+        reason: 'the transcription of (2-27) is kept, not deleted');
+    expect(prestressed.every((FireCell c) => c.memberCase.isEmpty), isTrue,
+        reason: 'they are not beam end-case rows and are not read as such');
+    // And no (2-26) row carries the prestressed grid's numbers at four hours.
+    final List<double?> four =
+        kFireCells.where((FireCell c) => c.table == '2-26' && c.hours == 4).map((FireCell c) => c.mm).toList();
+    expect(four, contains(50));
+  });
 }
 
 void main() {
@@ -168,5 +204,41 @@ void main() {
     final CoverFromTable a = fireCoverFor(member: 'beam', hours: 2);
     expect(a.answered, isFalse);
     expect(a.refusal, contains('the condition is not chosen'));
+  });
+
+  test('a simply supported 250 beam at four hours is 60 mm, from (2-26)', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 4, widthMm: 250, continuous: false);
+    expect(a.mm, 60);
+    expect(a.table, '2-26');
+    expect(a.printedPage, '2-39');
+  });
+
+  test('a continuous 120 beam at two hours is a refusal, not a number', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 2, widthMm: 120, continuous: true);
+    expect(a.mm, isNull);
+    expect(a.refusal, contains('does not reach 2'));
+    expect(a.refusal, contains('widened'));
+  });
+
+  test('a beam whose end case is not entered is refused by name, not assumed', () {
+    final CoverFromTable a =
+        beamFireCover(hours: 2, widthMm: 300, continuous: null);
+    expect(a.mm, isNull);
+    expect(a.refusal, contains('end case is not entered'));
+  });
+
+  test('the prestressed rows are kept, named (2-27), and not read as (2-26)', () {
+    final List<FireCell> prestressed =
+        kFireCells.where((FireCell c) => c.table == '2-27').toList();
+    expect(prestressed, isNotEmpty,
+        reason: 'the transcription of (2-27) is kept, not deleted');
+    expect(prestressed.every((FireCell c) => c.memberCase.isEmpty), isTrue,
+        reason: 'they are not beam end-case rows and are not read as such');
+    // And no (2-26) row carries the prestressed grid's numbers at four hours.
+    final List<double?> four =
+        kFireCells.where((FireCell c) => c.table == '2-26' && c.hours == 4).map((FireCell c) => c.mm).toList();
+    expect(four, contains(50));
   });
 }
