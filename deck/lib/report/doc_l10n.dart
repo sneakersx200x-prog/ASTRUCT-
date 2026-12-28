@@ -209,6 +209,16 @@ String docTrSentence(String lang, String en) {
 const Map<String, String> docAr = {
   'Global stability': 'الاستقرار العام',
   'Clause': 'البند',
+  'the slab screen has saved no panel the engine designed':
+      'شاشة البلاطة ماحفظتش لوح هيئة التصميم صمّمها',
+  'the seismic screen has saved no input the engine ran':
+      'شاشة الزلازل ماحفظتش المدخل اللي المحرك اشتغل عليه',
+  'the composer has not laid out the plates':
+      'مكوّن اللوحات مارجّعش لوحات',
+  'the set has no sheet for this module yet':
+      'مفيش ورقة للوحدة دي في الطقم لسه',
+  'no project is open': 'مفيش مشروع مفتوح',
+  'shop drawings': 'اللوحات التنفيذية',
   'Overturning factor': 'معامل الانقلاب',
   'Sliding factor': 'معامل الانزلاق',
   // Seismic sheet: where the two factors come from and what they are

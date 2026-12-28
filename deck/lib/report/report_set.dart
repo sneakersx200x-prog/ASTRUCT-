@@ -116,6 +116,79 @@ class ReportSet {
     return Uint8List.fromList(await set.build());
   }
 
+  /// The members this project can export, and the reason for each one it
+  /// cannot - in one call.
+  ///
+  /// A screen that asks "is this ready" in its own words drifts from the set
+  /// the first time either side changes: the button says ready and the set
+  /// refuses, or the reverse. The question is answered here, from the same
+  /// [ReportInputs] the set is built from, so the list a screen draws and the
+  /// document it makes cannot disagree.
+  ///
+  /// Every member the set knows about comes back, ready or not: a screen that
+  /// shows only the ready ones hides the modules the project cannot export,
+  /// which is the state the engineer needs to see.
+  static List<MemberReadiness> readiness(
+    Project? project, {
+    String lang = 'en',
+    bool plates = false,
+  }) {
+    if (project == null) {
+      return <MemberReadiness>[
+        for (final String m in memberOrder)
+            MemberReadiness(
+            m,
+            title: docTr(lang, _memberTitle(m)),
+            reason: docTr(lang, 'no project is open'),
+          ),
+      ];
+    }
+    final ReportInputs read = ReportInputs.of(project);
+    final bool slabReady = read.slab != null && read.panel != null;
+    return <MemberReadiness>[
+      for (final String m in memberOrder)
+        MemberReadiness(
+          m,
+          title: docTr(lang, _memberTitle(m)),
+          reason: switch (m) {
+            'slab' => slabReady
+                ? ''
+                : (read.absent['slab'] ??
+                    docTr(lang, 'the slab screen has saved no panel the engine designed')),
+            'seismic' => read.seismic != null
+                ? ''
+                : (read.absent['seismic'] ??
+                    docTr(lang, 'the seismic screen has saved no input the engine ran')),
+            shopDrawingsModule => plates
+                ? ''
+                : docTr(lang, 'the composer has not laid out the plates'),
+            // A module with no sheet builder in the set is not ready, however
+            // full the project is: a button over a sheet that does not exist is
+            // the same lie as a button over one the set will drop.
+            _ => read.absent[m] ??
+                docTr(lang, 'the set has no sheet for this module yet'),
+          },
+        ),
+    ];
+  }
+
+  /// The module key the composer writes its plates under. A key, not a label:
+  /// the name the engineer reads comes from [_memberTitle] and the dictionary.
+  // sheet: deliberately English - a module key, and the label is looked up by it.
+  static const String shopDrawingsModule = 'shop drawings';
+
+  /// The members the set can carry, in the order the engineer reads them.
+  static const List<String> memberOrder = <String>[
+    'slab',
+    'seismic',
+    'columns',
+    'beams',
+    'footings',
+    'walls',
+    'plan',
+    shopDrawingsModule,
+  ];
+
   /// The member's name on the index, from the module key.
   static String _memberTitle(String module) => switch (module) {
         'slab' => 'Slab',
@@ -132,4 +205,21 @@ class ReportSet {
   /// parameter. A plate set is part of the project's report and not a second
   /// button with its own idea of what the project holds.
   static List<pw.Page> platePages() => <pw.Page>[];
+}
+
+/// One member of the set, and whether the project can export it.
+class MemberReadiness {
+  const MemberReadiness(this.module, {this.title = '', this.reason = ''});
+
+  /// The module key the set knows this member by.
+  final String module;
+
+  /// The member's name in the reader's language: what the screen puts on the
+  /// row. The key is for the caller to switch on, the title is for the man.
+  final String title;
+
+  /// Why it cannot be exported, in the sheet's words. Empty when it can.
+  final String reason;
+
+  bool get ready => reason.isEmpty;
 }
