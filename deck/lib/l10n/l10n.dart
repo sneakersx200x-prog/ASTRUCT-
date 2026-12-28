@@ -112,6 +112,7 @@ const Map<String, String> _ar = {
       'مرفوض مع صف X: نفس المجموعة اللي بتقلع.',
   'Not in this build': 'مش في النسخة دي',
   'Open or create one': 'افتح مشروع أو اعمل واحد',
+  'Choose a project': 'اختر مشروع',
   'Model 3D': 'المجسم ثلاثي الأبعاد',
   'the building needs its geometry before it can be drawn':
       'المبنى محتاج هندسته قبل ما يترسم',
