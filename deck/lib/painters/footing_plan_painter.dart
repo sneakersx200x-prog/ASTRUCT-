@@ -132,28 +132,38 @@ class FootingPlanPainter extends CustomPainter {
     final FootingPlanGeometry g = geometry(size.width / ppm, size.height / ppm);
     if (g.scale <= 0) return;
 
-    for (final PlanMark m in g.marks) {
+    for (final SheetMark m in g.marks) {
       final Paint p = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = planWeightMm(m.ink) * ppm
+        ..strokeWidth = sheetWeightMm(m.ink) * ppm
         ..color = _ink(m.ink)
         ..strokeCap = StrokeCap.butt;
       switch (m) {
-        case PlanLine():
+        case SheetLine():
           canvas.drawLine(
             Offset(m.x1 * ppm, m.y1 * ppm),
             Offset(m.x2 * ppm, m.y2 * ppm),
             p,
           );
-        case PlanRect():
+        case SheetRect():
           canvas.drawRect(
             Rect.fromLTWH(m.x * ppm, m.y * ppm, m.w * ppm, m.h * ppm),
             p,
           );
+        case SheetCircle():
+          canvas.drawCircle(
+            Offset(m.cx * ppm, m.cy * ppm),
+            m.r * ppm,
+            m.filled
+                ? (Paint()
+                  ..style = PaintingStyle.fill
+                  ..color = _ink(m.ink))
+                : p,
+          );
       }
     }
 
-    for (final PlanLabel l in g.labels) {
+    for (final SheetLabel l in g.labels) {
       final TextStyle style = TextStyle(
         fontFamily: fontFamily,
         fontSize: l.sizeMm * ppm,
@@ -166,9 +176,10 @@ class FootingPlanPainter extends CustomPainter {
         Offset(l.x * ppm, l.y * ppm),
         style,
         align: switch (l.align) {
-          PlanLabelAlign.bottomCentre => Alignment.bottomCenter,
-          PlanLabelAlign.topCentre => Alignment.topCenter,
-          PlanLabelAlign.centreLeft => Alignment.centerLeft,
+          SheetLabelAlign.bottomCentre => Alignment.bottomCenter,
+          SheetLabelAlign.topCentre => Alignment.topCenter,
+          SheetLabelAlign.centreLeft => Alignment.centerLeft,
+          SheetLabelAlign.centre => Alignment.center,
         },
         maxWidth: l.maxWidthMm * ppm,
         background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
@@ -178,11 +189,13 @@ class FootingPlanPainter extends CustomPainter {
 
   /// The colour of an ink. Meaning, not taste: steel is green, a spacing rule is
   /// grey, the hatch is lighter than the outline it sits in.
-  static Color _ink(PlanInk ink) => switch (ink) {
-        PlanInk.outline => const Color(0xFF11161C),
-        PlanInk.mesh => const Color(0xFF2E7D32),
-        PlanInk.band => const Color(0xFF666666),
-        PlanInk.hatch => const Color(0xFF999999),
+  static Color _ink(SheetInk ink) => switch (ink) {
+        SheetInk.outline => const Color(0xFF11161C),
+        SheetInk.mesh => const Color(0xFF2E7D32),
+        SheetInk.band => const Color(0xFF666666),
+        SheetInk.hatch => const Color(0xFF999999),
+        SheetInk.thin => const Color(0xFF666666),
+        SheetInk.bar => const Color(0xFFC62828),
       };
 
   @override

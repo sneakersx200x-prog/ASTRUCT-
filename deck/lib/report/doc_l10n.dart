@@ -36,6 +36,28 @@ class DocLang {
 /// are two translations that drift.
 String? docArabicOf(String en) => docAr[en] ?? translations[en];
 
+/// The Arabic of a sentence the writer assembled at runtime, with the numbers in
+/// it cut to `{}` before the lookup. A citation is such a sentence - "punching
+/// 357, shear 281, flexure 226" is the engine's numbers inside the sheet's own
+/// words - and a direct lookup would miss every one of them.
+String? docSentenceArabic(String en) {
+  final direct = docArabicOf(en);
+  if (direct != null) return direct;
+  final ar = _canon[_canonSlots(_canonNumbers(en))];
+  if (ar == null) return null;
+  // The dictionary holds the sentence with its numbers cut to `{}`, and the
+  // sentence in hand has the numbers: they go back in, in the order they were
+  // cut. Without this the sheet prints the braces - "الإجمالي {} kg" - which
+  // is worse than the English it replaced.
+  final List<String> numbers =
+      _numberRun.allMatches(en).map((m) => m.group(0)!).toList();
+  var i = 0;
+  return ar.replaceAllMapped(
+    RegExp(r'\{\}'),
+    (m) => i < numbers.length ? numbers[i++] : '{}',
+  );
+}
+
 /// One phrase in the document's language.
 /// Every sentence an Arabic sheet was asked for and the dictionary did not
 /// have. A miss is silent in production - the sheet prints English rather than
@@ -110,7 +132,10 @@ final Map<String, String> _canon = () {
   for (final e in docAr.entries) {
     m.putIfAbsent(
       _canonSlots(_canonNumbers(e.key)),
-      () => _canonSlots(e.value),
+      // The value is kept as it was written: canonising it collapsed the spaces
+      // around each `{}`, and the numbers then landed glued to the words -
+      // "الثقب357" instead of "الثقب 357".
+      () => e.value,
     );
   }
   return m;
@@ -247,6 +272,65 @@ const Map<String, String> docAr = {
   'MAIN BARS': 'الحديد الرئيسي',
   // The rows a bar is drawn beside. A row label that stayed English on an
   // Arabic sheet was a bar with no name in the reader's language.
+  // The footing sheet's rows: the label and the sentence beside it, both of
+  // which were English under an Arabic heading.
+  // A bar call is a code, not a sentence: the numbers are the count, the
+  // diameter and the spacing, and the form stays the same in both languages.
+  '{} Ø{} @{}': '{} Ø{} @{}',
+  'Pad': 'القاعدة',
+  'Code': 'كود',
+  'QUANTITY': 'كميات',
+  'CODE': 'كود',
+  'Footing  B × L': 'القاعدة  B × L',
+  'from the allowable bearing pressure': 'من جهد التربة المسموح',
+  'Thickness  h': 'السماكة  h',
+  'the deepest of punching, one-way shear and flexure':
+      'الأعمق من الثقب والقص باتجاه واحد والانحناء',
+  'Net allowable pressure': 'جهد التربة الصافي المسموح',
+  'from the soil report': 'من تقرير التربة',
+  'Max pressure under the pad': 'أقصى جهد تحت القاعدة',
+  'against the net allowable': 'مقابل الصافي المسموح',
+  'Bearing utilisation': 'نسبة استغلال التحمل',
+  'max pressure / net allowable': 'أقصى جهد / الصافي المسموح',
+  'Moment  B direction': 'العزم  اتجاه B',
+  'Moment  L direction': 'العزم  اتجاه L',
+  'at the column face, per metre': 'عند وش العمود، لكل متر',
+  'punching {}, shear {}, flexure {}': 'الثقب {}، القص {}، الانحناء {}',
+  'Depth required': 'العمق المطلوب',
+  'the band the short-direction steel is densified in':
+      'الباند اللي بيتكثف فيه حديد الاتجاه القصير',
+  'Central band  cl 6-59': 'الباند المركزي  بند 6-59',
+  'from the column into the pad': 'من العمود للقاعدة',
+  'Dowels': 'أشاير الربط',
+  'total {} kg': 'الإجمالي {} kg',
+  'Steel  mesh / dowels': 'الحديد  الشبكة / الأشاير',
+  'the pad only': 'القاعدة بس',
+  'Concrete': 'الخرسانة',
+  // The column sheet's.
+  'Axial load  Pu': 'الحمل المحوري  Pu',
+  'on the group, from the frame': 'على المجموعة، من الإطار',
+  'Magnified axial  Pd': 'المحوري المكبّر  Pd',
+  'raised for slenderness and eccentricity': 'مكبّر بسبب النحافة واللامركزية',
+  'at the section designed': 'عند القطاع المصمم',
+  'Pd / P cap': 'Pd / قدرة القطاع',
+  'Axial utilisation': 'نسبة استغلال المحوري',
+  'Design moment  Mx': 'عزم التصميم  Mx',
+  'about the strong axis': 'حول المحور القوي',
+  'Design moment  My': 'عزم التصميم  My',
+  'about the weak axis': 'حول المحور الضعيف',
+  'biaxial, from the section designed': 'ثنائي المحور، من القطاع المصمم',
+  'Slenderness  λ': 'النحافة  λ',
+  'minimum {} mm²': 'الحد الأدنى {} mm²',
+  "ECP 203-2025 cl. 6-4-7-b, by the column's position":
+      'ECP 203-2025 بند 6-4-7-b، حسب موقع العمود',
+  'Steel ratio  μ': 'نسبة الحديد  μ',
+  '{} on the b face, {} on the h face': '{} على وش b، و{} على وش h',
+  'the tight spacing runs from the joint face for {} mm; the rest of the column is at the wider one':
+      'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
+  'Steel provided  As': 'الحديد الموضوع  As',
+  'Bending and slenderness': 'العزم والنحافة',
+  'Axial': 'المحوري',
+  'Steel': 'الحديد',
   'Bars': 'الحديد الطولي',
   'Ties': 'الكانات',
   'Steel  B direction': 'الحديد اتجاه B',
@@ -779,7 +863,6 @@ const Map<String, String> docAr = {
   'Steel required  As, axial route': 'الحديد المطلوب  As، مسار المحوري',
   'from the axial demand': 'من الحمل المحوري',
   'Steel minimum  As,min': 'الحد الأدنى للحديد  As,min',
-  'Steel provided  As': 'الحديد الموضوع  As',
   '{}, ratio {} %; {} bars on b, {} on h':
       '{}، بنسبة {} %؛ و{} سيخ على b و{} على h',
   'CAPACITIES AND UTILISATIONS': 'المقاومات والاستغلال',

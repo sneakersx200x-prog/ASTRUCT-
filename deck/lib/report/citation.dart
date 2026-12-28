@@ -93,7 +93,8 @@ class Citation {
     // does not have is printed as the sheet wrote it, and label_scan.py lists
     // it. The guard's throw is for a sentence a writer hands in, not for a
     // fragment of a citation, so the lookup here is direct.
-    final String d = detail.isEmpty ? '' : (docArabicOf(detail) ?? detail);
+    final String d =
+        detail.isEmpty ? '' : (docSentenceArabic(detail) ?? detail);
     return switch (kind) {
         SourceKind.code => printedPage == null
             ? docTrf(lang, 'ECP · cl. {0}', [clause])

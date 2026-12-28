@@ -47,17 +47,27 @@ pw.Widget footingPlanWidget({
           child: pw.CustomPaint(
             size: PdfPoint(wPt, hPt),
             painter: (PdfGraphics canvas, PdfPoint size) {
-              for (final PlanMark m in g.marks) {
+              for (final SheetMark m in g.marks) {
                 canvas
                   ..setColor(_ink(m.ink))
-                  ..setLineWidth(planWeightMm(m.ink) * _ptPerMm);
+                  ..setLineWidth(sheetWeightMm(m.ink) * _ptPerMm);
                 switch (m) {
-                  case PlanLine():
+                  case SheetLine():
                     canvas
                       ..moveTo(m.x1 * _ptPerMm, hPt - m.y1 * _ptPerMm)
                       ..lineTo(m.x2 * _ptPerMm, hPt - m.y2 * _ptPerMm)
                       ..strokePath();
-                  case PlanRect():
+                  case SheetCircle():
+                    canvas
+                      ..setFillColor(_ink(m.ink))
+                      ..drawEllipse(m.cx * _ptPerMm, hPt - m.cy * _ptPerMm,
+                          m.r * _ptPerMm, m.r * _ptPerMm);
+                    if (m.filled) {
+                      canvas.fillPath();
+                    } else {
+                      canvas.strokePath();
+                    }
+                  case SheetRect():
                     final double x = m.x * _ptPerMm;
                     final double y = hPt - m.y * _ptPerMm;
                     final double w = m.w * _ptPerMm;
@@ -74,7 +84,7 @@ pw.Widget footingPlanWidget({
             },
           ),
         ),
-        for (final PlanLabel l in g.labels) _label(l, fonts, hPt, wPt),
+        for (final SheetLabel l in g.labels) _label(l, fonts, hPt, wPt),
       ],
     ),
   );
@@ -84,26 +94,15 @@ pw.Widget footingPlanWidget({
 ///
 /// The label's own box is the width it may take: a number that wraps is a
 /// number read wrong, so the box is the room the drawing gives it.
-pw.Widget _label(PlanLabel l, ReportFonts fonts, double hPt, double wPt) {
+pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double wPt) {
   final double size = l.sizeMm * _ptPerMm;
-  final double width = l.maxWidthMm * _ptPerMm;
-  final double x = switch (l.align) {
-    PlanLabelAlign.bottomCentre || PlanLabelAlign.topCentre => l.x * _ptPerMm - width / 2,
-    PlanLabelAlign.centreLeft => l.x * _ptPerMm,
-  };
-  // The geometry's y is where the number's baseline sits relative to the mark;
-  // the widget is placed by its box, and the two alignments the plan uses put
-  // the box above or below that point.
-  // The geometry measures y downwards from the top of the paper, and a
-  // Positioned's top is measured the same way: no flip here. (The marks do
-  // flip, because the page's own canvas has its origin at the bottom left.)
-  final double y = switch (l.align) {
-    // The number sits above the mark it names.
-    PlanLabelAlign.bottomCentre => l.y * _ptPerMm - size,
-    // The number sits below the mark.
-    PlanLabelAlign.topCentre => l.y * _ptPerMm,
-    PlanLabelAlign.centreLeft => l.y * _ptPerMm - size / 2,
-  };
+  // The box comes from the one conversion every backend uses; this file only
+  // turns millimetres into points.
+  final ({double left, double top, double width, double height}) box =
+      labelBoxMm(l, paperW: wPt / _ptPerMm);
+  final double width = box.width * _ptPerMm;
+  final double x = box.left * _ptPerMm;
+  final double y = box.top * _ptPerMm;
   return pw.Positioned(
     left: x.clamp(0, wPt),
     top: y.clamp(0, hPt),
@@ -112,9 +111,10 @@ pw.Widget _label(PlanLabel l, ReportFonts fonts, double hPt, double wPt) {
       child: pw.Text(
         l.text,
         textAlign: switch (l.align) {
-          PlanLabelAlign.bottomCentre => pw.TextAlign.center,
-          PlanLabelAlign.topCentre => pw.TextAlign.center,
-          PlanLabelAlign.centreLeft => pw.TextAlign.left,
+          SheetLabelAlign.bottomCentre => pw.TextAlign.center,
+          SheetLabelAlign.topCentre => pw.TextAlign.center,
+          SheetLabelAlign.centreLeft => pw.TextAlign.left,
+          SheetLabelAlign.centre => pw.TextAlign.center,
         },
         style: pw.TextStyle(
           font: fonts.latin,
@@ -127,9 +127,11 @@ pw.Widget _label(PlanLabel l, ReportFonts fonts, double hPt, double wPt) {
   );
 }
 
-PdfColor _ink(PlanInk ink) => switch (ink) {
-      PlanInk.outline => PdfColors.black,
-      PlanInk.mesh => const PdfColor.fromInt(0xFF2E7D32),
-      PlanInk.band => const PdfColor.fromInt(0xFF666666),
-      PlanInk.hatch => const PdfColor.fromInt(0xFF999999),
+PdfColor _ink(SheetInk ink) => switch (ink) {
+      SheetInk.outline => PdfColors.black,
+      SheetInk.mesh => const PdfColor.fromInt(0xFF2E7D32),
+      SheetInk.band => const PdfColor.fromInt(0xFF666666),
+      SheetInk.hatch => const PdfColor.fromInt(0xFF999999),
+      SheetInk.thin => const PdfColor.fromInt(0xFF666666),
+      SheetInk.bar => const PdfColor.fromInt(0xFFC62828),
     };
