@@ -8,7 +8,9 @@ import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
+import '../engine/results/project_reading.dart';
 import 'plan_page.dart';
+import 'quantities_page.dart';
 import 'readiness.dart';
 import 'report_inputs.dart';
 import 'scope_page.dart';
@@ -58,6 +60,19 @@ class ReportSet {
     final Uint8List? plan = model == null || model.panels.isEmpty
         ? null
         : await PlanPage.png(model);
+    // The bill and the checks, from the one reading the results screen reads.
+    // A chain that throws is named in the index rather than taking the whole
+    // report down: a set with a slab sheet and a named gap is a set an engineer
+    // can still use, and one that fails to build is not.
+    ProjectReading? reading;
+    String? readingWhy;
+    if (model != null && model.panels.isNotEmpty) {
+      try {
+        reading = ProjectReading.read(project: project, model: model);
+      } catch (e) {
+        readingWhy = '$e';
+      }
+    }
     if (read.slab != null && read.panel != null) {
       members.add(
         SetMember(
@@ -85,6 +100,39 @@ class ReportSet {
           subtitle: '',
           absent: true,
           reason: e.value,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
+    if (reading != null && model != null) {
+      final ProjectReading r = reading;
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Quantities and checks'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            QuantityPage.page(
+              f: fonts,
+              lang: lang,
+              project: project,
+              reading: r,
+              model: model,
+              member: 'Quantities and checks',
+              revision: revision,
+              date: date ?? DateTime.now(),
+              sheetNumber: firstPage,
+              sheetCount: sheetCount,
+            ),
+          ],
+        ),
+      );
+    } else if (readingWhy != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Quantities and checks'),
+          subtitle: '',
+          absent: true,
+          reason: readingWhy,
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
         ),
       );
