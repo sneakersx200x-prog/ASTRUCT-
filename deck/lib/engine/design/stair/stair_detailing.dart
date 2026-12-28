@@ -2771,7 +2771,7 @@ class StairDetailer {
 /// The deflection row: table 4-10's ratio, and what happens when it is over.
 ///
 /// Above the ratio the member is exempt and the row says so with the ratio and
-/// the table number. Below it the calculation of cl. 3-4-1 is required, and this
+/// the table number. Below it the calculation of cl. 4-3-1-3-1 is required, and this
 /// app does not make it yet: the sustained share of the live load is not an input
 /// on the stair, and the long-term term of Eq [4-73] cannot be formed without it.
 /// The row says that by name rather than printing a verdict, and it names the
@@ -2821,7 +2821,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       tag: StairTag.codeVerified,
     );
   }
-  // The table does not exempt the member, so cl. 3-4-1 asks for the
+  // The table does not exempt the member, so cl. 4-3-1-3-1 asks for the
   // calculation. It needs the sustained share of the live load, which is a
   // field on the stair and not a number this row may choose.
   final share = base.liveSustainedShare;
@@ -2863,13 +2863,13 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       passes: false,
       detail: tpl(
         'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and '
-            'cl. 3-4-1 requires the calculation: total deflection under all '
+            'cl. 4-3-1-3-1 requires the calculation: total deflection under all '
             'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
             '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
             '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
             'enter it in "Sustained share of the live load" on the stair and '
             'the row calculates.',
-        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
+        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣-١ بيطلب '
             'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
             'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
@@ -2892,8 +2892,8 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           why,
         ],
       ),
-      source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
-          'and 4-63, Eq [4-73] to [4-76]',
+      source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
+          'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]',
       tag: StairTag.codeVerified,
     );
   }
@@ -2901,12 +2901,12 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     name: tpl('Deflection', 'الترخيم', const []),
     passes: calc.ok,
     detail: tpl(
-      '{0}  {1}, so table 4-10 does not exempt this member and cl. 3-4-1 is '
+      '{0}  {1}, so table 4-10 does not exempt this member and cl. 4-3-1-3-1 is '
           'calculated. {2}. The coefficient {3} and the cracked inertia are '
           'structural analysis, not code values; the flight is treated as a '
           'one-way member on its horizontal span at its waist section, which is '
           'this app\'s reading and not a clause.',
-      '{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 3-4-1 بيتحسب. {2}. '
+      '{0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 4-3-1-3-1 بيتحسب. {2}. '
           'المعامل {3} وعزم القصور المتشقق تحليل إنشائي مش قيم كود؛ والرحلة '
           'بتتعامل كعنصر في اتجاه واحد على بحرها الأفقي عند قطاع السماكة، وده '
           'قراءة التطبيق مش بند.',
@@ -2917,8 +2917,8 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         calc.elasticFactor == 5 / 384 ? '5/384' : '1/8',
       ],
     ),
-    source: 'table 4-10 on printed 4-65 (PDF 145); cl. 3-4-1 on printed 4-62 '
-        'and 4-63, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
+    source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
+        'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
         'Ec from Eq [2-1] on printed 2-23',
     tag: StairTag.codeVerified,
   );
