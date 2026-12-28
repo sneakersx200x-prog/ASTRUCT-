@@ -123,4 +123,60 @@ void main() {
     expect(rows, isNotEmpty);
     expect(rows.first.status, isNot(contains('the exposure class is not set')));
   });
+
+  BuildingModel modelFor(Project p) => BuildingModel(
+        inputs: ProjectInputs(
+          project: p,
+          beamWidthMm: 250,
+          columnLeastDimensionMm: 500,
+        ),
+        xSpans: const <double>[4],
+        ySpans: const <double>[5],
+        floors: 2,
+        slabThicknessM: 0.15,
+        columnSideM: 0.4,
+        beamWidthM: 0.25,
+      );
+
+  test('no exposure class and no drawn cover: the row is not computed, and says why',
+      () {
+    final Project p = Project(name: 'nothing');
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    final List<ScheduleRow> rows = scheduleForModel(modelFor(p)).rows;
+    expect(rows, isNotEmpty);
+    for (final ScheduleRow r in rows) {
+      expect(r.verdict, ScheduleVerdict.notComputed,
+          reason: 'a layer count on a cover nobody entered is not a count');
+      expect(r.verdictReason, contains('the exposure class is not set'));
+      expect(r.topLayers, 0);
+    }
+  });
+
+  test('the cover comes from the durability table when the class is set', () {
+    final Project p = Project(name: 'class only');
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    p.setValue('cover', 'exposure', 'carbonation');
+    p.setValue('cover', 'durabilityCondition', 'carbonation_wet_dry_cycles');
+    final List<ScheduleRow> rows = scheduleForModel(modelFor(p)).rows;
+    expect(rows, isNotEmpty);
+    for (final ScheduleRow r in rows) {
+      expect(r.verdict, ScheduleVerdict.computed,
+          reason: 'table 2-21 answers for this class and condition');
+      expect(r.verdictReason, isEmpty);
+    }
+  });
+
+  test('a drawn cover is used as it is, and the class is still named as missing',
+      () {
+    final Project p = Project(name: 'drawn');
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    p.setValue('cover', 'beam', 40);
+    final List<ScheduleRow> rows = scheduleForModel(modelFor(p)).rows;
+    expect(rows, isNotEmpty);
+    expect(rows.first.verdict, ScheduleVerdict.computed);
+    expect(rows.first.status, contains('40 mm cover'));
+  });
 }

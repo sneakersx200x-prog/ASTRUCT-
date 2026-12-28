@@ -15,12 +15,22 @@ import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
 import '../loads/beam_loads.dart';
 import '../../input/project/project_inputs.dart';
+import '../../input/covers/cover_tables.dart';
+import '../../input/project/project.dart';
 import '../model/building_model.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 import 'dart:math' as math;
 
 /// One line of the schedule.
+/// What the row's own numbers are worth.
+///
+/// `computed` means every number on the row was worked out from inputs the
+/// project holds. `notComputed` means one of them was not, and the row says
+/// which: a row that carries a number it could not have known is worse than a
+/// row that carries none, because the man building reads the row and trusts it.
+enum ScheduleVerdict { computed, notComputed }
+
 class ScheduleRow {
   const ScheduleRow({
     required this.mark,
@@ -39,7 +49,16 @@ class ScheduleRow {
     required this.ldRequiredMm,
     required this.ldLeftMm,
     required this.anchorage,
+    this.verdict = ScheduleVerdict.computed,
+    this.verdictReason = '',
   });
+
+  /// The row's state as a value the code can read, not a sentence a man has to
+  /// interpret: the status text is for the reader, this is for the caller.
+  final ScheduleVerdict verdict;
+
+  /// Why the row is not computed, in words, when it is not. Empty otherwise.
+  final String verdictReason;
 
   /// His mark: the line's name, as his sheet's ID column carries it.
   final String mark;
@@ -195,6 +214,17 @@ BarSchedule scheduleForModel(
   // on the section.
   final CoverReadiness coverState = coverReadiness(model.inputs);
   final bool exposureUnset = coverState.unset.contains('exposure class');
+  // The cover the layer count is taken at, and whether it is known at all.
+  //
+  // It is the drawn cover when the project holds one. When it does not, it is
+  // the durability cover for the exposure class - the requirement, read from
+  // table 2-21 to 2-23 - and when that cannot be read either, it is NOT KNOWN:
+  // the row is not computed, because counting layers on a 25 mm cover nobody
+  // entered is how a schedule says a section holds steel that does not fit in
+  // it. The old default of 25 mm is the same defect as a reference load model.
+  final (double?, String) coverForLayers = _coverForLayers(model.inputs);
+  final double? layerCoverMm = coverForLayers.$1;
+  final String coverGap = coverForLayers.$2;
 
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(
@@ -265,12 +295,16 @@ BarSchedule scheduleForModel(
     // A 40 mm cover (exposure class 3) takes 30 mm of clear width off the
     // section, and with 25 in this line the row said a group fitted one layer
     // in a web where it did not.
-    final topLayers = layersInWeb(
-      widthMm: r.widthMm,
-      coverMm: r.coverMm,
-      stirrupMm: hisBeamStirrupMm,
-      groups: topGroups,
-    );
+    // No cover, no layer count: a count taken at a cover nobody entered is the
+    // number the man building trusts and the section does not hold.
+    final int topLayers = layerCoverMm == null
+        ? 0
+        : layersInWeb(
+            widthMm: r.widthMm,
+            coverMm: layerCoverMm,
+            stirrupMm: hisBeamStirrupMm,
+            groups: topGroups,
+          );
     final topCount = topGroups.fold<int>(0, (a, g) => a + g.$1);
     final topLabels = extra == null
         ? continuous.label
@@ -292,7 +326,8 @@ BarSchedule scheduleForModel(
     // bars are spaced at least one diameter plus 25 mm apart.
     String layerNote(BarChoice c) {
       if (c.count == 0) return '';
-      final clear = r.widthMm - 2 * r.coverMm - 2 * hisBeamStirrupMm;
+      if (layerCoverMm == null) return '';
+      final clear = r.widthMm - 2 * layerCoverMm - 2 * hisBeamStirrupMm;
       // The code's minimum clear spacing is the larger of the bar diameter and
       // 25 mm, so that is what decides how many sit in one layer. Using
       // diameter plus 25 was stricter than the code and invented a second layer
@@ -304,7 +339,7 @@ BarSchedule scheduleForModel(
       if (perLayer <= 0) {
         return '${c.count} T${c.diameterMm.toStringAsFixed(0)} do not fit a '
             'single bar in a ${r.widthMm.toStringAsFixed(0)} mm web at a '
-            '${r.coverMm.toStringAsFixed(0)} mm cover '
+            '${layerCoverMm.toStringAsFixed(0)} mm cover '
             '(clear ${clear.toStringAsFixed(0)} mm); ';
       }
       final layers = (c.count / perLayer).ceil();
@@ -372,9 +407,14 @@ BarSchedule scheduleForModel(
             '${r.stirrupSpacingMm.toStringAsFixed(0)} / '
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
+        verdict: layerCoverMm == null
+            ? ScheduleVerdict.notComputed
+            : ScheduleVerdict.computed,
+        verdictReason: coverGap,
         status:
-            '${exposureUnset ? 'the exposure class is not set, so the '
-                      '${r.coverMm.toStringAsFixed(0)} mm cover the layers are '
+            '${coverGap.isEmpty ? '' : '$coverGap; '}'
+            '${exposureUnset && layerCoverMm != null ? 'the exposure class is not set, so the '
+                      '${layerCoverMm.toStringAsFixed(0)} mm cover the layers are '
                       'counted at is the typed one, with no table behind it; ' : ''}'
             '${layerNote(bottom)}$topZoneNote${layerNote(continuous)}'
             '${extra == null ? '' : layerNote(extra)}${r.shearLine}',
@@ -402,4 +442,36 @@ BarSchedule scheduleForModel(
     );
   }
   return BarSchedule(rows: rows, note: scheduleNote, slabMarks: slabMarks);
+}
+
+/// The cover the layer count is taken at, and the reason when there is none.
+///
+/// One rule, two sources: the drawn cover the project holds, or the durability
+/// cover read off tables 2-21 to 2-23 for the exposure class. Neither means the
+/// layers are not counted - the row carries `notComputed` and says why, rather
+/// than counting on a number nobody entered.
+(double?, String) _coverForLayers(ProjectInputs inputs) {
+  final Project? p = inputs.project;
+  final double? drawn = p?.value<num>('cover', 'beam')?.toDouble();
+  if (drawn != null && drawn > 0) return (drawn, '');
+  final String exposure = (p?.value<String>('cover', 'exposure') ?? '').trim();
+  if (exposure.isEmpty) {
+    return (
+      null,
+      'the exposure class is not set, so the cover is not known and the layers '
+          'are not counted'
+    );
+  }
+  final String condition = (p?.value<String>('cover', 'durabilityCondition') ?? '').trim();
+  final CoverFromTable cover = durabilityCoverFor(
+    exposure: exposure,
+    conditionId: condition,
+  );
+  if (cover.mm == null) {
+    return (
+      null,
+      'the cover is not known: the exposure class "$exposure" is set but ${cover.refusal}'
+    );
+  }
+  return (cover.mm, '');
 }
