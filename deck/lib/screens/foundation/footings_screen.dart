@@ -17,6 +17,7 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -139,7 +140,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final ColumnsDesign? design = widget.design;
+    // The design the pads stand under: what a test gave, else the open
+    // project's own columns. It used to be the parameter only, so the routed
+    // page opened on "the column design did not run" on a project whose columns
+    // page was designing them two taps away.
+    final ColumnsDesign? design = widget.design ??
+        columnsDesignFromProject(context.app.project, model: context.app.model);
     final FootingsFromColumns out = design == null
         ? const FootingsFromColumns(
             inputs: <FootingInput>[],

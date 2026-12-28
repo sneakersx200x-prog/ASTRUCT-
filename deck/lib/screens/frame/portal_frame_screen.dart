@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../engine/design/frame/frame_joint_checks.dart';
 import '../../engine/design/frame/portal_frame_engine.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
+import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 
@@ -48,8 +50,33 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     _fill();
   }
 
+  /// The project module the frame's numbers live in.
+  static const String _module = 'portalFrame';
+
+  /// True once the numbers have been read back from the project.
+  bool _loaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The frame is not the building, so its section and its loads are not the
+    // building's - but they are this project's, and a page that opened on the
+    // app's own 30 MPa every time designed a frame nobody entered. What is read
+    // here is what the fields last wrote, and a key the project has not got
+    // keeps the field's own start.
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (final MapEntry<String, TextEditingController> e in _fields.entries) {
+      final double? v = p.maybeNumber(_module, e.key);
+      if (v != null) e.value.text = _num(v);
+    }
+  }
+
   /// The numbers the page opens on. Every one of them is an input on this page:
-  /// the frame is not the building, so nothing here is read from the project.
+  /// the frame is not the building, so nothing here is read from the building's
+  /// own grid.
   PortalFrameInput _defaults() => const PortalFrameInput(
     fcu: 30,
     fy: 420,
@@ -451,7 +478,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   Widget _f(String key, String label) => TextField(
     controller: _c(key, ''),
     decoration: InputDecoration(labelText: label),
-    onChanged: (_) => setState(() {}),
+    onChanged: (_) {
+      // The field writes the project as it is typed, so the frame the page
+      // designs is the frame that is saved: a number held in a controller alone
+      // is gone when the page closes and the sheet prints the start value.
+      final double? v = parseNumber(_fields[key]?.text);
+      final Project? p = context.app.project;
+      if (p != null && v != null) context.app.writeValue(_module, key, v);
+      setState(() {});
+    },
   );
 
   Widget _row(BuildContext context, String name, String value) => Padding(

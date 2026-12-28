@@ -26,8 +26,8 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
-import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/check.dart';
@@ -128,47 +128,23 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final BuildingModel? model = app.model;
     final List<String> missing = widget.gaps ?? app.modelGaps;
 
-    final ProjectInputs inputs = ProjectInputs(
-      project: project,
-      beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-      columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
-    );
+    // The config is the project's, built by the one reader the footings and tie
+    // beam pages call too: three pages that each built their own copy of this
+    // disagreed about the cover and the floor count.
+    ColumnsConfig building({double? fcu, double? fy, bool ends = false}) =>
+        columnsConfigFromProject(
+          project,
+          model: model,
+          fcu: fcu,
+          fy: fy,
+          ends: ends,
+        );
+
+    final ProjectInputs inputs = columnsInputsFrom(project, model);
     final MaterialsReadiness grades = materialsReadiness(inputs);
-    final double? ke = columnKeManual(inputs);
 
-    // The building's own config, in both modes: one set of grades, one cover,
-    // one floor count, one pair of heights. The two modes differ in where the
-    // section comes from, not in which building it is for.
-    ColumnsConfig building({double? fcu, double? fy, bool ends = false}) {
-      final List<double>? heights = model?.storeyHeights;
-      return ColumnsConfig(
-        fcu: fcu,
-        fy: fy,
-        keManual: ke,
-        coverMm: coverInputs(inputs).columnMm,
-        nFloors: model?.floors ?? 5,
-        hGroundM: heights != null && heights.isNotEmpty
-            ? heights.first
-            : 3.5,
-        hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,
-        beamMaxDepthMm: model == null || model.beamDepthPerLine.isEmpty
-            ? 0
-            : model.beamDepthPerLine.values
-                    .reduce((double a, double b) => a > b ? a : b) *
-                1000,
-        // The ends are the workbook's own case (table 6-1, case 1 at each end)
-        // only for the check: the engine's design leaves them to the project,
-        // and a column whose ends nobody stated is refused rather than designed
-        // on the loosest cell of the wrong table.
-        topEndCase: ends ? ColumnEndCase.one : null,
-        bottomEndCase: ends ? ColumnEndCase.one : null,
-      );
-    }
-
-    final ColumnsConfig engineConfig = widget.config ?? building(
-      fcu: grades.fcu,
-      fy: grades.fy,
-    );
+    final ColumnsConfig engineConfig = widget.config ??
+        building(fcu: grades.fcu, fy: grades.fy);
 
     // The design the engine mode shows: what a test gave, else the project's
     // model, else - with a config but no project - the sheet's own building.
