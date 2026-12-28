@@ -89,13 +89,14 @@ void main() {
     expect(created.ok, isFalse);
     expect(created.failure!.step, contains('Villa'));
     expect(created.failure!.cause, contains('no space'));
-    // The screen's sentence names the cause in the reader's language; the
-    // platform's words are kept for the details line.
+    // The screen's sentence names the cause in the reader's language, and it
+    // does not carry the platform's words: those go to the fault record.
     useLanguageForSession('ar');
     expect(created.sentence(), contains('مساحة'));
     clearLanguageOverride();
     expect(created.sentence(), contains('space'));
-    expect(created.failure!.details(), contains('no space left on device'));
+    expect(created.sentence(), isNot(contains('no space left on device')));
+    expect(created.failure!.forLog(), contains('no space left on device'));
     expect(created.failure!.kind, StorageCause.noSpace);
     expect(store.lastFailure, isNotNull);
 
