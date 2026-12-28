@@ -90,12 +90,12 @@ void main() {
 
   test('how many joints are unbalanced, and where', () {
     final BuildingModel m = _model();
-    final ColumnsDesign d = modelColumnDesign(m, _config);
+    final ColumnsDesign d = modelColumnDesign(m, const [], _config);
     // ignore: avoid_print
     print('locations ${d.locations.length} groups ${d.groups.length} '
         'refusal ${d.refusal}');
     // The frame's own axial, which the column design does not read today.
-    final Frame3Envelope e = frame3Envelope(m, fcuMpa: 30);
+    final Frame3Envelope e = frame3Envelope(lateralCases: const [], m, fcuMpa: 30);
     // ignore: avoid_print
     print('frame axials: ${e.columnAxialsKN.length} columns, '
         'sample ${e.columnAxialsKN.entries.take(3).map((x) => "${x.key}=${x.value.toStringAsFixed(1)}").join(", ")}');

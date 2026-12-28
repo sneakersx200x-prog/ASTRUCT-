@@ -84,7 +84,7 @@ void main() {
     await tester.pump();
 
     final BuildingModel model = s.model!;
-    final ColumnsDesign expected = modelColumnDesign(model, _config(model));
+    final ColumnsDesign expected = modelColumnDesign(model, const [], _config(model));
     expect(expected.groups, isNotEmpty,
         reason: 'the engine must design this building; an empty table proves nothing');
 

@@ -26,6 +26,8 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
@@ -156,8 +158,12 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // No project, no design. The screen used to fall back to the workbook's
     // frozen cells here, which is a design of another building shown as this
     // one's. Null reaches the "No project open" card below, which names it.
+    // The project's own lateral cases, from the one place that builds them.
+    final List<LateralCase> lateralCases = lateralCasesOf(project).cases;
     final ColumnsDesign? design = widget.design ??
-        (model != null ? modelColumnDesign(model, engineConfig) : null);
+        (model != null
+            ? modelColumnDesign(model, lateralCases, engineConfig)
+            : null);
 
     final bool section = _mode == _Mode.section;
     // A config given by a test is the whole config, grades and ends included:
@@ -177,7 +183,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       designWith: model == null
           ? null
           : (Map<String, double> overrides) =>
-              modelColumnDesign(model, sectionConfig, overrides),
+              modelColumnDesign(model, lateralCases, sectionConfig, overrides),
     );
 
     final List<Widget> body = <Widget>[];

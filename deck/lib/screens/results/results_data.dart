@@ -16,6 +16,8 @@ import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/footings_for_3d.dart' show kFootingsModule;
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
@@ -275,7 +277,11 @@ class ResultsData {
         fcu: grades.fcu,
         fy: grades.fy,
       );
-      columns = modelColumnDesign(model, columnsConfig);
+      // The lateral cases the project's own run produces, built once and
+      // handed to both designs: a column designed on gravity and a footing
+      // beside it designed on the earthquake are two buildings.
+      final List<LateralCase> lateralCases = lateralCasesOf(project).cases;
+      columns = modelColumnDesign(model, lateralCases, columnsConfig);
       // The footings take the project's own seismic run: Ev and the use the
       // combination needs, from the same run the seismic page prints. A project
       // that never entered that page has no case, and its footings carry no
@@ -291,6 +297,7 @@ class ResultsData {
             FootingsConfig(fcu: grades.fcu, fy: grades.fy),
         seismic: footingSeismicOf(project),
         columnsConfig: columnsConfig,
+        lateralCases: lateralCases,
       );
       // One schedule for the building, from deck-main's own engine: its slab
       // steel is the panels' (`schedule.slabSteelKg`), so the board is given the

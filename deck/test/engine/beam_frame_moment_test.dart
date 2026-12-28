@@ -31,7 +31,7 @@ BuildingModel _model() {
 
 void main() {
   test('every beam is named, and the frame reports its moment', () {
-    final Frame3Envelope e = frame3Envelope(_model(), fcuMpa: 30);
+    final Frame3Envelope e = frame3Envelope(lateralCases: const [], _model(), fcuMpa: 30);
     expect(e.beamMoments, isNotEmpty,
         reason: 'no beam reached the envelope: the labels are not being read');
     for (final BeamEnvelopeMoment b in e.beamMoments) {
@@ -47,7 +47,7 @@ void main() {
   test('a lateral case puts a moment on the beams the gravity case did not',
       () {
     final BuildingModel m = _model();
-    final Frame3Envelope gravity = frame3Envelope(m, fcuMpa: 30);
+    final Frame3Envelope gravity = frame3Envelope(lateralCases: const [], m, fcuMpa: 30);
     final Frame3Envelope lateral = frame3Envelope(
       m,
       fcuMpa: 30,

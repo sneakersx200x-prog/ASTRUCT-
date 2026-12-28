@@ -545,10 +545,9 @@ Frame3Envelope frame3Envelope(
   double? fyForBeams,
 
   /// The lateral cases: wind in each direction, and seismic where the project
-  /// is seismic. Empty is not "no lateral load" - it is "nobody has applied
-  /// them", and the envelope then names them missing rather than designing a
-  /// column on gravity alone.
-  List<LateralCase> lateralCases = const [],
+  /// is seismic. Required: a frame built without them is a frame the design
+  /// then reads as gravity-only, and nothing on the sheet says so.
+  required List<LateralCase> lateralCases,
 
   /// How much of a wall's uncracked lateral stiffness it keeps when the centre
   /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller

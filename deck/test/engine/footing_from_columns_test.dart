@@ -193,9 +193,9 @@ qAllow: 250,
     );
     final fromColumns = FootingsDesign(
       footing,
-      footingsFromColumns(modelColumnDesign(model, config)).inputs,
+      footingsFromColumns(modelColumnDesign(model, const [], config)).inputs,
     );
-    final fromModel = footingsForModel(
+    final fromModel = footingsForModel(lateralCases: const [], 
       model,
       config: footing,
       topEndCase: ColumnEndCase.one,

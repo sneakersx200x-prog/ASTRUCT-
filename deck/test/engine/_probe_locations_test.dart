@@ -33,7 +33,7 @@ void main() {
       },
     ));
     final m = s.model!;
-    final d = modelColumnDesign(m, const ColumnsConfig(fcu: 30, fy: 420));
+    final d = modelColumnDesign(m, const [], const ColumnsConfig(fcu: 30, fy: 420));
     final l = d.locations.first;
     // ignore: avoid_print
     print('locations ${d.locations.length} groups ${d.groups.length} | '

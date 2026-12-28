@@ -82,7 +82,7 @@ BuildingModel _model({Project? project, int floors = 5}) {
 }
 
 FootingsDesign _footings(BuildingModel model, FootingSeismic? seismic) =>
-    footingsForModel(
+    footingsForModel(lateralCases: const [], 
       model,
       config: _config,
       topEndCase: ColumnEndCase.one,
