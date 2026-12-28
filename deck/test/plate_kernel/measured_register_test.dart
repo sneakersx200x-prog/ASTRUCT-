@@ -98,14 +98,17 @@ List<ColumnRow> _columnRows(
 /// The smallest standard sheet that holds [views] as one sheet with no word
 /// under 2.5 mm, and the scale it drew them at.
 ({PaperSize paper, String scale, double fill})? _smallestSheet(
-    List<PlateView> views, String sheetNo) {
+    List<PlateView> Function(double) build, String sheetNo) {
   for (final PaperSize size in _sizes) {
     final LayoutResult r = const LayoutEngine().compose(
-      views: views,
+      views: build(20),
+      viewsAt: build,
       paper: Paper(size: size),
       block: TitleBlock(project: 'REFERENCE', title: 'MEASURED', sheetNo: sheetNo),
     );
-    if (r.sheets.length != 1) continue;
+    // One sheet, and nothing left over: a partial set carries a sheet that is
+    // missing a view, and its paper is the paper of a plate nobody drew.
+    if (r.sheets.length != 1 || r.refusals.isNotEmpty) continue;
     final SheetLayout s = r.sheets.first;
     if (s.smallestPrintedTextMm < 2.5) continue;
     return (paper: size, scale: s.scaleLabel, fill: s.fillRatio);
@@ -149,9 +152,8 @@ void main() {
     expect(numbers, <String>['S-08', 'S-08b', 'S-08c', 'S-08d']);
 
     for (final BridgePlate plate in built.plates) {
-      final List<PlateView> views = plate.viewsAt(20);
       final ({PaperSize paper, String scale, double fill})? fit =
-          _smallestSheet(views, plate.block.sheetNo);
+          _smallestSheet(plate.viewsAt, plate.block.sheetNo);
       expect(fit, isNotNull,
           reason: 'no standard sheet holds ${plate.block.sheetNo} as one sheet');
       final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;
@@ -167,10 +169,8 @@ void main() {
     final BridgeResult built =
         const PlateBridge().columnSheet(rows: rows, sheetNo: 'S-06');
     expect(built.ok, isTrue, reason: built.message);
-    final List<PlateView> views = built.plates.first.viewsAt(5);
-
     final ({PaperSize paper, String scale, double fill})? fit =
-        _smallestSheet(views, 'S-06');
+        _smallestSheet(built.plates.first.viewsAt, 'S-06');
     expect(fit, isNotNull, reason: 'no standard sheet holds S-06 as one sheet');
     final PlateEntry entry = PlateRegister.byNumber('S-06')!;
     expect(entry.measuredPaper, fit!.paper.code);

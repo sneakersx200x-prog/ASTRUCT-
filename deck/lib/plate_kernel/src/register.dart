@@ -133,12 +133,13 @@ class PlateRegister {
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.built,
       // Measured on the reference building, not on one column: the design
-      // reaches 24 groups on 12 columns, and they fit on A4 at 1:5 with a 19
-      // per cent fill and a 2.50 mm smallest word. The register held A2, which
-      // no measurement ever supported - it was the paper of a plate holding one
-      // column, and a column details sheet is never one column.
-      measuredPaper: 'A4',
-      measuredScale: '1:5',
+      // reaches 24 groups on 12 columns, and A3 at 1:5 holds all of them as one
+      // sheet with a 34 per cent fill and a 2.50 mm smallest word. A4 was
+      // measured first and was wrong: the composer had placed the views that
+      // fitted and named the rest, and the tool read the sheet it got without
+      // reading the refusal beside it. A4 is refused at every scale.
+      measuredPaper: 'A3',
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-07',
