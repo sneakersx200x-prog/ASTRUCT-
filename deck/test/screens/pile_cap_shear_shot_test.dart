@@ -89,6 +89,16 @@ PileCapInput _cap({double puKn = 20000}) => PileCapInput(
   myKnm: 0,
 );
 
+/// The verdict printed under a row, found by looking for it rather than by
+/// counting lines: a row that moves keeps its verdict, and a test that counts
+/// breaks on the move instead of on the defect.
+String _verdictAfter(List<String> lines, int row) {
+  for (var i = row + 1; i < lines.length && i <= row + 4; i++) {
+    if (lines[i] == 'تجاوز الحد' || lines[i] == 'داخل الحد') return lines[i];
+  }
+  return '(no verdict under the row)';
+}
+
 void main() {
   setUpAll(_fonts);
 
@@ -126,11 +136,16 @@ void main() {
     expect(ix, isNonNegative, reason: 'the X row is on the page');
     expect(iy, isNonNegative, reason: 'the Y row is on the page');
 
-    // A row prints its name, its demand over its capacity, then its verdict.
+    // A row prints its name, its demand over its capacity, then its verdict -
+    // but the test reads the verdict by looking for it after the row's name,
+    // not by counting to a fixed offset: the offset was the thing that broke
+    // when the rows were reordered, and an index is a number no one maintains.
     expect(lines[ix + 1], '0.8 / 0.7 N/mm²');
-    expect(lines[ix + 2], 'تجاوز الحد');
+    expect(_verdictAfter(lines, ix), 'تجاوز الحد',
+        reason: 'the X row is over the limit, and the page says so');
     expect(lines[iy + 1], '0.1 / 0.7 N/mm²');
-    expect(lines[iy + 2], 'داخل الحد');
+    expect(_verdictAfter(lines, iy), 'داخل الحد',
+        reason: 'the Y row is inside the limit, and the page says so');
 
     // Nothing on an Arabic page may print an English sentence. A sentence that
     // needs a key gets one; this catches the one nobody gave a key to.
