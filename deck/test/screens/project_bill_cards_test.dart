@@ -19,7 +19,7 @@ Widget _host(AppState s, Widget card) => AppScope(
   ),
 );
 
-const WallInputs _wallInputs = WallInputs(
+final WallInputs _wallInputs = WallInputs(
   perimeterM: 60,
   wallHeightM: 3,
   floors: 5,
@@ -76,7 +76,7 @@ void main() {
     final AppState s = AppState(webFonts: false);
     addTearDown(s.dispose);
     await tester.pumpWidget(
-      _host(s, const WallQuantitiesCard(inputs: _wallInputs)),
+      _host(s, WallQuantitiesCard(inputs: _wallInputs)),
     );
     await tester.pump();
 
