@@ -700,7 +700,7 @@ class StairPlate {
     }
     for (var r = 0; r < marks.length; r++) {
       final m = marks[r];
-      final y = -rowH * (r + 1) - rowH * 0.65;
+      final y = -rowH * r - rowH * 0.65;
       final cells = <String>[
         '${numbers[m.mark] ?? '-'}',
         '\u00D8${m.diameterMm.toStringAsFixed(0)}',
