@@ -315,6 +315,7 @@ const Map<String, String> docAr = {
   'Moment capacity  Mu': 'مقاومة العزم  Mu',
   'Design moment after redistribution  Mu':
       'عزم التصميم بعد إعادة التوزيع  Mu',
+  'Concrete alone carries  q cu': 'اللي الخرسانة لوحدها شايلاه  q cu',
   'Design shear  Q': 'قوة القص  Q',
   'Concrete stress  q': 'إجهاد الخرسانة  q',
   'Stirrups': 'الكانات',

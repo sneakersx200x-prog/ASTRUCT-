@@ -262,15 +262,32 @@ class BeamSheet {
             'at the face of the support',
             'ARITHMETIC ONLY',
           ),
+          // The stress and the two numbers it was read against used to share
+          // one row, and the row read `0.89` beside `q cu 0.54 and q u,max
+          // 3.13` tagged PASS. q cu is not a limit: it is what the concrete
+          // carries alone, and 0.89 over it is why the beam has stirrups. The
+          // limit is q u,max, and it is now the only number beside the tag.
           ReportShell.row(
             f,
             lang,
-            'Concrete stress  q',
+            'Shear stress  q',
             docNumber(lang, design.qMPa.toStringAsFixed(2)),
             'N/mm²',
-            'against q cu ${docNumber(lang, design.qcuMPa.toStringAsFixed(2))} '
-                'and q u,max ${docNumber(lang, design.qUmaxMPa.toStringAsFixed(2))}',
+            'against q u,max '
+                '${docNumber(lang, design.qUmaxMPa.toStringAsFixed(2))} '
+                '(Eq 4-27), the section\'s own limit',
             design.qMPa <= design.qUmaxMPa ? 'PASS' : 'FAIL',
+          ),
+          ReportShell.row(
+            f,
+            lang,
+            'Concrete alone carries  q cu',
+            docNumber(lang, design.qcuMPa.toStringAsFixed(2)),
+            'N/mm²',
+            design.qMPa <= design.qcuMPa
+                ? 'the stress is inside it: the concrete carries the shear alone'
+                : 'the stress is over it: the stirrups below carry the excess',
+            'CODE',
           ),
           ReportShell.row(
             f,

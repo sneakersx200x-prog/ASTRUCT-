@@ -115,3 +115,17 @@ element cannot carry different counts because there is only one count.
 A title block filled with a plausible project name prints, is sent, and is read
 as fact. The plate prints a ruled line for every field the model did not give,
 so a missing field looks missing instead of looking right.
+
+## A verdict names the comparison behind it
+
+The beam sheet printed `Design moment 94.4` over `Moment capacity 85.0`, both
+tagged PASS. The second number was not a capacity: it was the moment the section
+is designed for after redistribution, and the PASS came from `muLimKNm >=
+muKNm`, a check against the section's limit and not against the demand. The row
+below it printed `q 0.89` beside `q cu 0.54 and q u,max 3.13`, tagged PASS: q cu
+is what the concrete carries alone, not a limit, and the reader was left to work
+out which of the two numbers the verdict belonged to. A tag is a claim about one
+comparison. Put the limit in the row the tag sits on, name the clause, and move
+every other number to a row of its own with a tag that says what it is (CODE,
+DESIGN, ARITHMETIC ONLY). Two numbers in one row and one tag is a third meaning
+nobody chose.
