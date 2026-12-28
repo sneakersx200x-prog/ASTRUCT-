@@ -417,7 +417,7 @@ SlabBarChoice chooseBar(double requiredMm2) {
   );
   if (bars.isEmpty) {
     throw StateError(
-      'no bar in kSlabBars clears the بند ٨ floor for a deformed bar',
+      'no bar in kSlabBars clears the item 8 floor for a deformed bar',
     );
   }
   final largest = bars.last;

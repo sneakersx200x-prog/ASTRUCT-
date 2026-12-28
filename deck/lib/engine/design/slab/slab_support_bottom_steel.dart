@@ -44,17 +44,9 @@ class SlabSupportBottomSteel {
   double get shortfallMm2PerM =>
       meets ? 0.0 : requiredMm2PerM - providedAtSupportMm2PerM;
 
-  /// The line the screen prints, with the substitution written out.
-  String get lineAr {
-    final String state = meets
-        ? 'مطابق: ${_f(providedAtSupportMm2PerM)} ≥ ثلث الموجب ${_f(requiredMm2PerM)}'
-        : 'ناقص: ${_f(providedAtSupportMm2PerM)} أقل من ثلث الموجب '
-            '${_f(requiredMm2PerM)} بفرق ${_f(shortfallMm2PerM)}';
-    return 'حديد سفلي عند الركيزة بند ٥ (ص.٦-٧): $state '
-        '(الموجب في منتصف البحر ${_f(midSpanPositiveMm2PerM)} مم²/م)';
-  }
-
-  /// The same line in English, for the report.
+  /// The line the report prints, with the substitution written out. English,
+  /// because an engine that prints a sentence in one language is an engine no
+  /// other language can use; the screen translates its own labels.
   String get lineEn {
     final String state = meets
         ? 'meets: ${_f(providedAtSupportMm2PerM)} is at least a third of the '

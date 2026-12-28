@@ -52,16 +52,14 @@ void main() {
     expect(under.shortfallMm2PerM, closeTo(0.01, 1e-9));
   });
 
-  test('a short support line says how much it is short, in both languages', () {
+  test('a short support line says how much it is short', () {
     final SlabSupportBottomSteel c = slabSupportBottomSteel(
       midSpanPositiveMm2PerM: 900,
       providedAtSupportMm2PerM: 200,
     );
-    expect(c.lineAr, contains('100.0'));
-    expect(c.lineAr, contains('ناقص'));
     expect(c.lineEn, contains('short'));
-    // The English line carries no Arabic letter: the report lays the two out
-    // side by side and a mixed line reads as a sentence cut in two.
+    // The line carries no Arabic letter: an engine prints one language and the
+    // screen translates its own labels.
     expect(RegExp(r'[\u0600-\u06FF]').hasMatch(c.lineEn), isFalse);
   });
 

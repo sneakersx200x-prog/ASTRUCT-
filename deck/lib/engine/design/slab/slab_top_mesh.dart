@@ -56,23 +56,6 @@ class SlabTopMeshRequirement {
   /// True where the 20 % share, not the 5 φ8 floor, set the number.
   bool get fractionGoverns => applies && fractionMm2PerM > floorMm2PerM;
 
-  /// The line the screen prints, with the substitution written out: Arabic
-  /// first and its English twin beside it, because the screen is one language at
-  /// a time and this sentence carries numbers in both.
-  String get lineAr {
-    if (!applies) {
-      return 'مفيش شبكة علوية من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم';
-    }
-    // Every number carries its own unit and its own equals sign: a bare figure
-    // after a unit label reads as part of that label, and «٥ أسياخ ٨ مم/م 251.3»
-    // is two numbers with one unit between them.
-    final String which = fractionGoverns ? 'النسبة' : 'الأرضية';
-    return 'شبكة علوية بند ٩ (ص.٦-٧): مطلوب ${_f(requiredMm2PerM)} مم²/م. '
-        'الشرطان: ٢٠٪ من الرئيسي = ${_f(fractionMm2PerM)} مم²/م، '
-        'وأرضية ٥ أسياخ ٨ مم/م = ${_f(floorMm2PerM)} مم²/م، والحاكم $which. '
-        '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > ١٦٠ مم. '
-        'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق)';
-  }
 
   String get lineEn {
     if (!applies) {
@@ -164,21 +147,6 @@ class SlabTopMeshVerdict {
   final double shortfallMm2PerM;
   final SlabTopMeshMissing? missing;
 
-  /// The verdict as the screen prints it: Arabic, and its English twin beside
-  /// it, so a page set to English never draws an Arabic judgement.
-  String get lineAr => switch (state) {
-    SlabTopMeshState.notRequired =>
-      'مفيش حكم من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم',
-    SlabTopMeshState.cannotBeChecked =>
-      'مفيش حكم: الشبكة العلوية مش مدخلة، والبند بيطلب ${_f(requiredMm2PerM)} مم²/م '
-          '(بند ٩، ص.٦-٧)',
-    SlabTopMeshState.meets =>
-      'الشبكة العلوية ${_f(providedMm2PerM!)} مم²/م ≥ المطلوب ${_f(requiredMm2PerM)} مم²/م '
-          '— مطابق لبند ٩ (ص.٦-٧)',
-    SlabTopMeshState.fails =>
-      'الشبكة العلوية ${_f(providedMm2PerM!)} مم²/م أقل من المطلوب ${_f(requiredMm2PerM)} مم²/م '
-          '— ناقص ${_f(shortfallMm2PerM)} مم²/م (بند ٩، ص.٦-٧)',
-  };
 
   String get lineEn => switch (state) {
     SlabTopMeshState.notRequired =>

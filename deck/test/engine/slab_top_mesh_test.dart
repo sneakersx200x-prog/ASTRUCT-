@@ -28,11 +28,6 @@ void main() {
     // The line carries both legs with their own units, says which one governs,
     // and says the word "قراية" for the meaning of the main steel. Its English
     // twin is one sentence too, so a page set to English never draws the Arabic.
-    expect(thin.lineAr, contains('251.3 مم²/م'));
-    expect(thin.lineAr, contains('80.0 مم²/م'));
-    expect(thin.lineAr, contains('الحاكم الأرضية'));
-    expect(thick.lineAr, contains('قراية'));
-    expect(thick.lineAr, contains('الحاكم النسبة'));
     expect(thin.lineEn, contains('251.3 mm²/m'));
     expect(thin.lineEn, contains('the floor governs'));
     expect(thick.lineEn, contains('the share governs'));
