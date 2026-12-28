@@ -29,7 +29,12 @@ class SeismicGate {
     required this.printed,
     required this.message,
     this.codeRefusal = true,
+    this.code = 'ECP 203',
   });
+
+  /// The code this gate belongs to, as on [CombinationGate]: a field so a
+  /// second code is a value and not a rewrite.
+  final String code;
 
   /// The clause as the print numbers it.
   final String clause;
@@ -40,11 +45,14 @@ class SeismicGate {
   /// is worse than none - and a bare ' · ' is not a source.
   String get source {
     final parts = clause.split(' ');
-    final hasCode = parts.length > 1 && int.tryParse(parts.first) != null;
-    final code = hasCode ? 'ECP ${parts.first}' : '';
-    final number = hasCode ? parts.sublist(1).join(' ') : clause;
+    // A clause written as '203 3-2-1-1' carries its code in the text; one
+    // written as '8-1-2' does not, and the code comes from the field. The old
+    // line read the code out of the clause and so printed 'cl. 2-1-1' for
+    // '3-2-1-1' - the code's own digit eaten by the parse.
+    final codeInText = parts.length > 1 && int.tryParse(parts.first) != null;
+    final number = codeInText ? parts.sublist(1).join(' ') : clause;
     return [
-      if (code.isNotEmpty) code,
+      code,
       if (number.isNotEmpty) 'cl. $number',
       if (page.isNotEmpty) page,
     ].join(' · ');
@@ -766,7 +774,11 @@ class SeismicCheck {
     required this.value,
     required this.limit,
     this.atLeast = false,
+    this.code = 'ECP 203',
   });
+
+  /// The code this check belongs to.
+  final String code;
 
   final String key;
   final String text;

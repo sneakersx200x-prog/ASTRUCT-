@@ -124,12 +124,20 @@ class CombinationGate {
     required this.page,
     required this.message,
     this.codeRefusal = false,
+    this.code = 'ECP 203',
   });
 
   final String clause;
   final String page;
   final String message;
   final bool codeRefusal;
+
+  /// The code this gate belongs to. One value today - the app is built on the
+  /// Egyptian code - and a field rather than a constant so that a second code
+  /// is a value on the gate and not a rewrite of every gate. A gate that does
+  /// not say which code it refuses under cannot be told apart from another
+  /// code's gate saying something else.
+  final String code;
 
   @override
   String toString() => '[$clause $page] $message';

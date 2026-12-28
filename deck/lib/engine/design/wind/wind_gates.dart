@@ -30,7 +30,13 @@ class WindGate {
     this.page = '',
     this.effect = '',
     this.blocks = true,
+    this.standard = 'ECP 203',
   });
+
+  /// The code the gate belongs to. [code] is the gate's own stable name - the
+  /// thing a test asserts - and this is the standard it refuses under, so the
+  /// two are not confused when a second code arrives.
+  final String standard;
 
   /// A stable name, so a test can assert which gate fired.
   final String code;
