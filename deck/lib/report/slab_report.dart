@@ -25,7 +25,7 @@ class SlabReport {
     required this.project,
     required this.inputs,
     required this.panel,
-    this.member = 'Solid slab panel',
+    this.member,
     this.revision = 'A',
     this.isDemo = false,
     this.date,
@@ -43,7 +43,9 @@ class SlabReport {
   String get projectName => project.name;
   final SlabInputs inputs;
   final PanelResult panel;
-  final String member;
+  /// Null means the sheet's own name for itself: the dictionary holds it, and
+  /// a default string is a string the sheet prints as given.
+  final String? member;
   final String revision;
   final bool isDemo;
   final DateTime? date;
@@ -69,15 +71,22 @@ class SlabReport {
 
   String get verdictNote {
     if (!panel.applicable) {
-      return 'This panel is outside the one-way engine: its thickness is checked '
-          'and its moments are not designed here.';
+      return docTr(lang, 'This panel is outside the one-way engine: its '
+          'thickness is checked and its moments are not designed here.');
     }
+    // Each phrase is a whole sentence on the sheet, so each is a key: joined
+    // English and then translated whole is a sentence the dictionary never
+    // holds, because the join is decided by the engine's own checks.
     final parts = <String>[
       panel.thicknessOk
-          ? 'thickness meets the minimum'
-          : 'thickness is under the minimum',
-      panel.flexureOk ? 'flexure within the limit' : 'flexure over the limit',
-      panel.shearOk ? 'shear within the limit' : 'shear over the limit',
+          ? docTr(lang, 'thickness meets the minimum')
+          : docTr(lang, 'thickness is under the minimum'),
+      panel.flexureOk
+          ? docTr(lang, 'flexure within the limit')
+          : docTr(lang, 'flexure over the limit'),
+      panel.shearOk
+          ? docTr(lang, 'shear within the limit')
+          : docTr(lang, 'shear over the limit'),
     ];
     return parts.join(', ');
   }
@@ -151,7 +160,10 @@ class SlabReport {
         label: docTr(lang, label),
         value: value,
         unit: unit,
-        source: source,
+        // The source cell is read by the man checking the number, so it is the
+        // sheet's language too: 'at d from the face' under an Arabic label was
+        // the last English line in the slab's table.
+        source: docTr(lang, source),
         tag: tag,
       );
 
@@ -210,7 +222,7 @@ class SlabReport {
   ReportDoc get doc => ReportDoc(
     projectName: projectName,
     title: 'SLAB DESIGN SHEET',
-    subtitle: member,
+    subtitle: docTr(lang, member ?? 'Solid slab panel'),
     meta: [
       ReportRow(label: 'Revision', value: revision),
       ReportRow(label: 'Sheets', value: '$sheetNumber / $sheetCount'),
@@ -220,7 +232,7 @@ class SlabReport {
       ),
     ],
     sections: sections,
-    source: 'engine · slab',
+    source: docTr(lang, 'engine · slab'),
     verdictWord: verdictWord,
     verdictNote: verdictNote,
     drawingNote: docTr(
@@ -258,7 +270,7 @@ class SlabReport {
     return ReportShell.page(
       f: f,
       lang: lang,
-      member: docTrf(lang, member, const []),
+      member: docTr(lang, member ?? 'Solid slab panel'),
       // The basis first, then the two numbers a reader checks the rest
       // against: the sheet says what code it was designed to, and on what.
       subtitle: docTrf(

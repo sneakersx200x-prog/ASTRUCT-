@@ -41,13 +41,13 @@ class SlabDxf {
     required Project project,
     required SlabInputs inputs,
     required PanelResult panel,
-    String member = 'Solid slab panel',
+    String? member,
     String revision = 'A',
     double plotScale = 10,
     String lang = 'en',
   }) {
     final doc = DxfDocument(
-      title: '$member — ${project.name}',
+      title: '${docTr(lang, member ?? 'Solid slab panel')} — ${project.name}',
       paperWidthMm: 420,
       paperHeightMm: 297,
       plotScale: plotScale,
@@ -140,7 +140,7 @@ class SlabDxf {
     final t3 = inputs.fy.toStringAsFixed(0);
     doc
       ..text(
-        '$member — ${project.name}',
+        '${docTr(lang, member ?? 'Solid slab panel')} — ${project.name}',
         x: x0,
         y: y1 + 460,
         heightMm: 90,

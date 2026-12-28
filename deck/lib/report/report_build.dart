@@ -44,6 +44,38 @@ class ReportBuild {
       producer: kAppName,
     );
     doc.addPage(
+      slabSheetPage(
+        lang: lang,
+        project: project,
+        inputs: inputs,
+        panel: panel,
+        member: member,
+        revision: revision,
+        isDemo: isDemo,
+        date: date,
+        f: f,
+      ),
+    );
+    return doc.save();
+  }
+
+  /// The same sheet as a page, for a set that is already holding a document.
+  ///
+  /// A set cannot add another document's bytes to its own: the pages are what
+  /// it takes. The builder and the set therefore share this one function, so a
+  /// sheet in a set is the sheet the button makes and not a second version of
+  /// it.
+  static pw.Page slabSheetPage({
+    required String lang,
+    required Project project,
+    required SlabInputs inputs,
+    required PanelResult panel,
+    required ReportFonts f,
+    required String member,
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+  }) =>
       SlabReport(
         lang: lang,
         project: project,
@@ -53,10 +85,7 @@ class ReportBuild {
         revision: revision,
         isDemo: isDemo,
         date: date,
-      ).page(f),
-    );
-    return doc.save();
-  }
+      ).page(f);
 
   /// The seismic sheet, from the engine's own report.
   static Future<Uint8List> seismicSheet({

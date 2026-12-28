@@ -328,6 +328,8 @@ class SheetComposer {
       if (availH <= 0) {
         _problems.add(
           '${v.label}: the sheet is too short for ${_views.length} view(s) and '
+          // sheet: deliberately English - a composer's diagnostic: returned to the
+          // caller and never drawn on a plate.
           'their labels',
         );
         top -= slotH + gap;
@@ -378,6 +380,8 @@ class SheetComposer {
           _notes.add(
             '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm at '
             '${scale.label}, below the plate\'s ${textMm.toStringAsFixed(1)} mm. '
+            // sheet: deliberately English - a composer's diagnostic: returned to the
+            // caller and never drawn on a plate.
             'They are not enlarged - that runs each line into the one under it - '
             'so the drawing\'s own text size is what has to change, or the view '
             'drawn at a finer scale.',
@@ -390,6 +394,8 @@ class SheetComposer {
             _notes.add(
               '${v.label}: the smallest word prints at ${printed.toStringAsFixed(1)} '
               'mm at ${scale.label}, under the ${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
+              // sheet: deliberately English - a composer's diagnostic: returned to the
+              // caller and never drawn on a plate.
               'mm floor this set is printed at. The scale is already the finest '
               'this sheet carries, so the sheet has to be larger.',
             );
@@ -518,6 +524,8 @@ class SheetComposer {
     final placedH = h * f;
     final bottom = a.bottom + frame.u(4);
     if (placedH > a.top - a.bottom) {
+      // sheet: deliberately English - a composer's diagnostic: returned to the
+      // caller and never drawn on a plate.
       _problems.add('the element block is taller than the schedule column');
       return;
     }
@@ -541,6 +549,8 @@ class SheetComposer {
       if (y - frame.u(20) < bottomLimit) {
         _problems.add(
           '${s.code}: the schedule column has no room left for it; the sheet '
+          // sheet: deliberately English - a composer's diagnostic: returned to the
+          // caller and never drawn on a plate.
           'needs another column or a second sheet',
         );
         return;
@@ -572,6 +582,8 @@ class SheetComposer {
         _problems.add(
           '${s.code}: the schedule columns need ${(cols.last + 12).toStringAsFixed(0)} '
           'mm and the column gives ${widthMm.toStringAsFixed(0)} mm; the widest '
+          // sheet: deliberately English - a composer's diagnostic: returned to the
+          // caller and never drawn on a plate.
           'word in a header sets the pitch',
         );
       }
@@ -610,6 +622,8 @@ class SheetComposer {
         if (y - frame.u(14) < bottomLimit) {
           _problems.add(
             '${s.code}: ${s.rows.length} rows do not fit the schedule column; '
+            // sheet: deliberately English - a composer's diagnostic: returned to the
+            // caller and never drawn on a plate.
             'the sheet would print a table short of its own steel',
           );
           return;
@@ -727,9 +741,13 @@ class SheetComposer {
   void _checkStatedScale() {
     final stated = frame.scale.trim();
     if (stated.isEmpty) {
+      // sheet: deliberately English - a composer's diagnostic: returned to the
+      // caller and never drawn on a plate.
       _problems.add('the title block states no scale');
       return;
     }
+    // sheet: deliberately English - a composer's diagnostic: returned to the
+    // caller and never drawn on a plate.
     if (stated.toLowerCase() == 'as noted') return;
     // A plate that states no scale is not a drawing at a ratio: the cover is an
     // index laid out on a sheet, and there is nothing on it to measure off.
@@ -755,6 +773,8 @@ class SheetComposer {
       if (short.isEmpty) continue;
       final message =
           '${s.code}: ${short.length} row(s) carry no number '
+          // sheet: deliberately English - a composer's diagnostic: returned to the
+          // caller and never drawn on a plate.
           '(${short.join(', ')}); a plate is not published with steel nobody '
           'can cut';
       if (publishWithGaps) {
@@ -775,6 +795,8 @@ class SheetComposer {
     _notes.add(
       'the drawing fills ${(fillLong * 100).round()}% of the cell across and '
       '${(fillShort * 100).round()}% down; the next standard scale does not fit, '
+      // sheet: deliberately English - a composer's diagnostic: returned to the
+      // caller and never drawn on a plate.
       'so the sheet is what has to change (a smaller paper, or a drawing laid '
       'out tighter)',
     );

@@ -41,23 +41,12 @@ const Set<String> _symbols = <String>{
 /// The numbers are what the tree held when the guard was written; the shop
 /// drawing and the report agents convert them label by label.
 const Map<String, int> _debt = <String, int>{
-  'lib/dxf/bar_schedule_dxf.dart': 2,
-  'lib/dxf/column_plan_dxf.dart': 1,
-  'lib/dxf/combined_footing_dxf.dart': 8,
-  'lib/dxf/dxf_document.dart': 1,
-  'lib/dxf/foundation_plan_dxf.dart': 2,
-  'lib/dxf/pile_cap_dxf.dart': 4,
-  'lib/dxf/sheet_compose.dart': 19,
-  'lib/dxf/sheet_frame.dart': 1,
-  'lib/dxf/slab_dxf.dart': 1,
-  'lib/dxf/stair_dxf.dart': 7,
-  'lib/dxf/wall_dxf.dart': 20,
-  'lib/report/drawing_palette.dart': 3,
+  'lib/report/drawing_palette.dart': 1,
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
-  'lib/report/report_shell.dart': 8,
-  'lib/report/slab_report.dart': 25,
-  'lib/report/stair_sheet.dart': 43,
+  'lib/report/report_inputs.dart': 1,
+  'lib/report/report_shell.dart': 6,
+  'lib/report/stair_sheet.dart': 34,
 };
 
 /// One string literal with the line it starts on.
@@ -83,10 +72,39 @@ List<_Literal> _untranslated(String path) {
   final spans = _translationSpans(code);
   final out = <_Literal>[];
   final literal = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
+  int? lastEnd;
   for (final m in literal.allMatches(code)) {
-    if (spans.any((s) => m.start >= s.$1 && m.start < s.$2)) continue;
+    if (spans.any((s) => m.start >= s.$1 && m.start < s.$2)) {
+      lastEnd = null;
+      continue;
+    }
     final text = m.group(1)!;
-    if (text.contains(r'$')) continue; // built at the call site
+    if (text.contains(r'$')) {
+      lastEnd = null; // built at the call site
+      continue;
+    }
+    // Two literals with nothing but whitespace between them are one string to
+    // Dart - `'a '` `'b'` is `ab` - so they are one string to the dictionary
+    // too. Read apart, every sentence written over two lines is two halves the
+    // dictionary does not hold, and the guard reports sentences it can answer.
+    //
+    // Only a piece with letters in it is joined: a scanner reading source sees
+    // the `}` of an interpolation as a quoted literal of its own, and joined to
+    // the sentence before it that brace is a sentence with a brace in it, which
+    // the dictionary does not answer. Two lines were counted that way.
+    if (lastEnd != null &&
+        code.substring(lastEnd, m.start).trim().isEmpty &&
+        RegExp(r'[A-Za-z]{2,}').hasMatch(text) &&
+        out.isNotEmpty) {
+      final _Literal prev = out.removeLast();
+      final String joined = prev.text + text;
+      if (_hasEnglishWord(joined)) {
+        out.add(_Literal(joined, prev.line, prev.offset));
+      }
+      lastEnd = m.end;
+      continue;
+    }
+    lastEnd = m.end;
     if (!_hasEnglishWord(text)) continue;
     final line = '\n'.allMatches(code.substring(0, m.start)).length + 1;
     out.add(_Literal(text, line, m.start));
@@ -183,9 +201,53 @@ List<(int, int)> _translationSpans(String code) {
 /// still debt, which is the thing this guard counts.
 List<(int, int)> _rowWriterSpans(String code) {
   final out = <(int, int)>[];
+  // `_row` and `_barRow` are the slab report's own row builders: they put the
+  // label and the source through `docTr` before the shell sees them.
   final call = RegExp(
-      r'\b(row|steelRow|section|heading|say|sayf|cell|cells)\s*\(');
+      r'\b(_?row|_?barRow|steelRow|section|heading|say|sayf|cell|cells)\s*\(');
   for (final m in call.allMatches(code)) {
+    var i = m.end - 1;
+    var depth = 0;
+    String? inString;
+    while (i < code.length) {
+      final c = code[i];
+      if (inString != null) {
+        if (c == r'\\') {
+          i += 2;
+          continue;
+        }
+        if (c == inString) inString = null;
+        i++;
+        continue;
+      }
+      if (c == "'" || c == '"') {
+        inString = c;
+        i++;
+        continue;
+      }
+      if (c == '(') depth++;
+      if (c == ')') {
+        depth--;
+        if (depth == 0) break;
+      }
+      i++;
+    }
+    out.add((m.start, i));
+  }
+  return out;
+}
+
+/// The literals a plate's language writer is handed: `SheetLanguage.say`.
+///
+/// The shop drawings translate at the point they print, through the language
+/// object the drawing carries, and the file that writes the label has no
+/// `tr()` call to show it - the same shape the report's row writers have. What
+/// is not the same shape is `row(String s)` in these files: it writes the
+/// string it is handed, so a label written there is English on an Arabic plate
+/// and belongs in the debt.
+List<(int, int)> _languageSpans(String code) {
+  final out = <(int, int)>[];
+  for (final m in RegExp(r'\b(say|sayf)\s*\(').allMatches(code)) {
     var i = m.end - 1;
     var depth = 0;
     String? inString;
@@ -280,8 +342,25 @@ bool _marked(String path, int line) {
 Set<String> _pairedLabels(String path) {
   final lines = File(path).readAsLinesSync();
   final out = <String>{};
+  // Two shapes carry a pair: a `title`/`name` field with a `titleAr`/`nameAr`
+  // twin in the same record, and a role map written as English keys beside
+  // Arabic values (`roleAr`), which is how a bar schedule's role is named.
   final label = RegExp(r"\b(title|name):\s*'([^'\\\n]+)'");
   final twin = RegExp(r'[\u0600-\u06FF]');
+  // A role map: English keys beside Arabic values, in a map whose name ends in
+  // `Ar` - `roleAr = {'column splice': 'وصلة', ...}`. The bar schedule names a
+  // bar's role this way, and the sheet reads the value, so the key is a pair
+  // and not a label left in English.
+  final mapName = RegExp(r"\b\w+Ar\s*=\s*\{");
+  final entry = RegExp(r"^\s*'([^'\\\n]+)':\s*'([^'\\\n]+)'");
+  for (var i = 0; i < lines.length; i++) {
+    if (!mapName.hasMatch(lines[i])) continue;
+    for (var j = i + 1; j < lines.length; j++) {
+      if (lines[j].trimRight().endsWith('};')) break;
+      final e = entry.firstMatch(lines[j]);
+      if (e != null && twin.hasMatch(e.group(2)!)) out.add(e.group(1)!);
+    }
+  }
   for (var i = 0; i < lines.length; i++) {
     final m = label.firstMatch(lines[i]);
     if (m == null) continue;
@@ -320,7 +399,10 @@ void main() {
         // so the same shape in lib/dxf would excuse an English line the DXF
         // prints as it stands.
         final writers = <(int, int)>[
-          if (path.startsWith('lib/report/')) ..._rowWriterSpans(code),
+          if (path.startsWith('lib/report/'))
+            ..._rowWriterSpans(code)
+          else
+            ..._languageSpans(code),
           ..._rowsListSpans(code),
         ];
         for (final lit in _untranslated(path)) {
@@ -360,13 +442,13 @@ void main() {
     // A ceiling, not an empty list: the debt is counted and pinned, the way
     // clause_promises pins its inventory. A red guard on the main branch reads
     // as "the build is broken" and after a day nobody reads it; a pinned number
-    // reads as "the debt is 148 and nobody has added to it", which is the thing
+    // reads as "the debt is 45 and nobody has added to it", which is the thing
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
     // Per file as well as in total: the total catches a line added, the per-file
     // numbers catch a line moved. Nine labels taken out of one file and put in
-    // another keep the total at 148 while the debt has only been hidden, and
+    // another keep the total at 45 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
     for (final e in perFile.entries) {
       expect(
@@ -380,8 +462,8 @@ void main() {
     }
     expect(
       debt,
-      148,
-      reason: 'the English on the sheets is no longer 148 lines. If it grew, a '
+      45,
+      reason: 'the English on the sheets is no longer 45 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'

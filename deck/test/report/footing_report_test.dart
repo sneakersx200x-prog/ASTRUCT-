@@ -134,8 +134,8 @@ void main() {
     expect(byLabel['Thickness  h'], result.thicknessMm.toStringAsFixed(0));
     expect(byLabel['Bearing utilisation'],
         result.utilisation.toStringAsFixed(3));
-    expect(byLabel['Steel  B direction'], result.asB.toStringAsFixed(0));
-    expect(byLabel['Steel  L direction'], result.asL.toStringAsFixed(0));
+    expect(byLabel['Steel required  B direction'], result.asB.toStringAsFixed(0));
+    expect(byLabel['Steel required  L direction'], result.asL.toStringAsFixed(0));
     expect(byLabel['Concrete'], result.concreteM3.toStringAsFixed(2));
   });
 

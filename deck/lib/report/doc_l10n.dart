@@ -394,6 +394,15 @@ const Map<String, String> docAr = {
   'short': 'قصير',
   'slender': 'نحيف',
   'refused': 'مرفوض',
+  // What a wall drawing is waiting for, named one by one.
+  '{0} footing(s) are designed and not on this plan: their code names no '
+          'column in the model. They are in the schedule with the reason.':
+      '{0} قاعدة مصممة ومش على المسقط ده: كودها مش مسمّي عمود في الموديل. '
+          'وهي في الجدول مع السبب.',
+  'the wall thickness t': 'سُمك الحائط t',
+  'the wall length': 'طول الحائط',
+  'the wall height': 'ارتفاع الحائط',
+  'Date not stated': 'التاريخ مش مذكور',
   'one spacing over the whole column': 'تقسيط واحد على طول العمود',
   'the tight spacing runs from the joint face for {} mm; the rest of the column is at the wider one':
       'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
@@ -403,8 +412,10 @@ const Map<String, String> docAr = {
   'Steel': 'الحديد',
   'Bars': 'الحديد الطولي',
   'Ties': 'الكانات',
-  'Steel  B direction': 'الحديد اتجاه B',
-  'Steel  L direction': 'الحديد اتجاه L',
+  // The number is the area the section needs, and the call beside it is the
+  // bars that give it: the label says which of the two it is.
+  'Steel required  B direction': 'الحديد المطلوب اتجاه B',
+  'Steel required  L direction': 'الحديد المطلوب اتجاه L',
   '{} mm to the links': '{} مم للكانات',
   'ECP {}{} · depth {}{}{} and {}{}{}, dowel anchorage {}{}{}{}-c':
       'ECP {}{} · عمق {}{}{} و{}{}{}، تثبيت الوتد {}{}{}{}-c',

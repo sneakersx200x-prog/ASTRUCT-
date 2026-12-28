@@ -86,9 +86,9 @@ class WallDxf {
     final l = wall.input.length;
     final h = wall.input.height;
     final missing = <String>[
-      if (t == null) 'the wall thickness t',
-      if (l == null) 'the wall length',
-      if (h == null) 'the wall height',
+      if (t == null) language.say('the wall thickness t'),
+      if (l == null) language.say('the wall length'),
+      if (h == null) language.say('the wall height'),
     ];
     if (missing.isNotEmpty) {
       _missing(doc, missing);
@@ -278,7 +278,7 @@ class WallDxf {
     // printed beside the total, and each line names where its number came from.
     final lengthM = l / 1000;
     String perMetre(double? total) => total == null || lengthM <= 0
-        ? 'not computed'
+        ? language.say('not computed')
         : '${_whole(total / lengthM)} mm2/m';
     if (wall.asPerFace != null) {
       row(language.say(
