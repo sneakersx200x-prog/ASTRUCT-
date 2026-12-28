@@ -13,6 +13,7 @@ import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
 
 import 'dxf_guard.dart';
+import '../support/cover_fixture.dart';
 
 // The general bar schedule is the sheet the whole set is cut from: every mark on
 // every plate is a row here, and every row is a bar somebody bends. A mark on a
@@ -21,6 +22,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const config = ColumnsConfig(
+    coverMm: testCoverMm,
     fcu: 30,
     fy: 400,
     nFloors: 5,

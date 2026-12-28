@@ -33,6 +33,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import '../support/cover_fixture.dart';
 
 const TieBeamConfig _sheetConfig = TieBeamConfig(fcu: 30, fy: 400);
 
@@ -324,6 +325,7 @@ void main() {
       final columns = modelColumnDesign(
         model,
         const ColumnsConfig(
+          coverMm: testCoverMm,
           fcu: 30,
           fy: 400,
           nFloors: 5,

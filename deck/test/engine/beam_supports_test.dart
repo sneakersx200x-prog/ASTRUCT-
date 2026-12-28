@@ -40,8 +40,10 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/site_geometry.dart';
+import '../support/cover_fixture.dart';
 
 const _columns = ColumnsConfig(
+  coverMm: testCoverMm,
   fcu: 30,
   fy: 400,
   nFloors: 5,

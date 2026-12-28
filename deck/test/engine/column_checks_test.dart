@@ -23,6 +23,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/check_text.dart';
+import '../support/cover_fixture.dart';
 
 List<Map<String, dynamic>> _spec() =>
     (jsonDecode(File('specs/verification-rows.json').readAsStringSync())
@@ -37,6 +38,7 @@ void main() {
   // column whose ends nobody named rather than assume a ratio.
   final ColumnsDesign design = workbookDesign(
     const ColumnsConfig(
+      coverMm: testCoverMm,
       fcu: 30,
       fy: 420,
       topEndCase: ColumnEndCase.one,

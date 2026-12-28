@@ -13,10 +13,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../support/cover_fixture.dart';
 
 ColumnsDesign _design({double reactionKN = 300, double mxKNm = 40}) =>
     ColumnsDesign(
       ColumnsConfig(
+        coverMm: testCoverMm,
         fcu: 30,
         fy: 400,
         nFloors: 5,
