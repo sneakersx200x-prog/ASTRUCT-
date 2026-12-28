@@ -315,7 +315,12 @@ class WallBars {
 /// The bar floors, mm: 10 mm on the vertical from 6-5-2-2-1 (p.6-61) and from
 /// 6-8-3-3-1-ب; on the horizontal, 8 mm from 6-5-2-2 (p.6-62) raised to 10 mm by
 /// 6-8-3-3-2-ب, and never under a quarter of the vertical bar (6-5-2-2).
-double wallVerticalMinBar(bool? seismicWall) => 10.0;
+/// 6-5-2-2-1 (printed p.6-61) prints one floor for the vertical bar, 10 mm, and
+/// 6-8-3-3-1-ب prints the same 10 mm, so the floor does not vary with anything
+/// the engine knows. It used to take the seismic flag and ignore it; a function
+/// with an input it does not read invites the next reader to change the input
+/// and expect a change.
+double wallVerticalMinBar() => 10.0;
 
 double wallHorizontalMinBar(bool? seismicWall, double verticalBarMm) {
   final floor = seismicWall == false ? 8.0 : 10.0;
@@ -348,7 +353,7 @@ WallBars wallBarsFor({
     requiredTotalMm2PerM: verticalRequiredTotalMm2PerM,
     maxSpacingMm: vCeiling.mm,
     maxSpacingClause: vCeiling.clause,
-    minBarMm: wallVerticalMinBar(seismicWall),
+    minBarMm: wallVerticalMinBar(),
     areaBasis: verticalAreaBasis,
   );
   final hCeiling = wallHorizontalMaxSpacing(seismicWall);

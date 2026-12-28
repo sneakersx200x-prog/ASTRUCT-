@@ -136,8 +136,10 @@ void main() {
     });
 
     test('the bar floors are the clause floors, and the horizontal follows the vertical', () {
-      expect(wallVerticalMinBar(false), 10);
-      expect(wallVerticalMinBar(true), 10);
+      // One floor for the vertical bar, printed the same in 6-5-2-2-1 and in
+      // 6-8-3-3-1-ب: the function takes no input because the number does not
+      // vary with the wall.
+      expect(wallVerticalMinBar(), 10);
       expect(wallHorizontalMinBar(false, 10), 8);
       expect(wallHorizontalMinBar(true, 10), 10);
       // 6-5-2-2 p.6-62: the horizontal bar is not under a quarter of the
