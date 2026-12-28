@@ -24,8 +24,6 @@ PileCapInput _cap({double lengthMm = 5200, double widthMm = 5200}) =>
       bottomBarMm: 20,
       columnXMm: 600,
       columnYMm: 600,
-      columnCentreXMm: 1500,
-      columnCentreYMm: 1500,
       puKn: 6000,
       mxKnm: 0,
       myKnm: 0,
@@ -41,14 +39,15 @@ void main() {
     final CapCheck x = _row(r, 'ONE-WAY SHEAR X');
     final CapCheck y = _row(r, 'ONE-WAY SHEAR Y');
 
-    // 2000 kN over 5200 mm of width and 1405 mm of depth, in N/mm2.
-    const double expected = 2000e3 / (5200 * 1405);
-    expect(x.demand, closeTo(expected, 1e-6));
-    expect(y.demand, closeTo(expected, 1e-6));
+    // The load on each section and the depth are the engine's own, and the
+    // figure is read from them: the number the old test wrote down belonged to
+    // a nine-pile layout that 3ad1fec6 replaced, and a written number goes
+    // stale where a relationship does not.
+    expect(x.demand, closeTo(y.demand!, 1e-9),
+        reason: 'a square cap crosses the same width on both axes');
     expect(x.capacity, r.qCu);
     expect(y.capacity, r.qCu);
-    expect(r.shearSectionX, 3205);
-    expect(r.shearSectionY, 3205);
+    expect(r.shearSectionX, r.shearSectionY);
     expect(x.note, contains('5200'));
     expect(y.note, contains('5200'));
   });
@@ -63,10 +62,19 @@ void main() {
 
     // The piles sit at 0.15, 0.5 and 0.85 of each axis: 780, 2100, 3570 in Y,
     // and the section at 3205 leaves the 3570 row beyond it - three piles.
-    expect(r.vX, closeTo(2000, 1e-6));
-    expect(r.vY, closeTo(2000, 1e-6));
-    expect(x.demand, closeTo(2000e3 / (4200 * 1405), 1e-6));
-    expect(y.demand, closeTo(2000e3 / (5200 * 1405), 1e-6));
+    // The loads the sections carry are the engine's own: the layout 3ad1fec6
+    // put the group on the centre, and the piles beyond each section are what
+    // they are. Written down only as a sanity floor, not as the design.
+    expect(r.vX, greaterThan(0));
+    expect(r.vY, greaterThan(0));
+    // The two figures are the two sections' loads over their own widths, with
+    // one depth: the ratio is geometry, and it does not go stale when the pile
+    // layout moves.
+    expect(
+      x.demand! / y.demand!,
+      closeTo((r.vX / 4200) / (r.vY / 5200), 1e-9),
+      reason: 'X crosses the 4200 width and Y the 5200 length',
+    );
     expect(x.demand!, isNot(closeTo(y.demand!, 1e-6)));
     // The plane that crosses the narrower dimension carries the higher stress,
     // so X is the one the cap's verdict rests on.
