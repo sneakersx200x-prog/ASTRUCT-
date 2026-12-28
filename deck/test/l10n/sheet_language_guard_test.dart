@@ -41,10 +41,8 @@ const Set<String> _symbols = <String>{
 /// The numbers are what the tree held when the guard was written; the shop
 /// drawing and the report agents convert them label by label.
 const Map<String, int> _debt = <String, int>{
-  'lib/report/column_report.dart': 1,
   'lib/report/drawing_palette.dart': 1,
   'lib/report/identity.dart': 2,
-  'lib/report/influence_report.dart': 1,
   'lib/report/report_build.dart': 1,
   'lib/report/report_shell.dart': 6,
   'lib/report/slab_report.dart': 24,
@@ -89,8 +87,14 @@ List<_Literal> _untranslated(String path) {
     // Dart - `'a '` `'b'` is `ab` - so they are one string to the dictionary
     // too. Read apart, every sentence written over two lines is two halves the
     // dictionary does not hold, and the guard reports sentences it can answer.
+    //
+    // Only a piece with letters in it is joined: a scanner reading source sees
+    // the `}` of an interpolation as a quoted literal of its own, and joined to
+    // the sentence before it that brace is a sentence with a brace in it, which
+    // the dictionary does not answer. Two lines were counted that way.
     if (lastEnd != null &&
         code.substring(lastEnd, m.start).trim().isEmpty &&
+        RegExp(r'[A-Za-z]{2,}').hasMatch(text) &&
         out.isNotEmpty) {
       final _Literal prev = out.removeLast();
       final String joined = prev.text + text;
@@ -436,13 +440,13 @@ void main() {
     // A ceiling, not an empty list: the debt is counted and pinned, the way
     // clause_promises pins its inventory. A red guard on the main branch reads
     // as "the build is broken" and after a day nobody reads it; a pinned number
-    // reads as "the debt is 70 and nobody has added to it", which is the thing
+    // reads as "the debt is 68 and nobody has added to it", which is the thing
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
     // Per file as well as in total: the total catches a line added, the per-file
     // numbers catch a line moved. Nine labels taken out of one file and put in
-    // another keep the total at 70 while the debt has only been hidden, and
+    // another keep the total at 68 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
     for (final e in perFile.entries) {
       expect(
@@ -456,8 +460,8 @@ void main() {
     }
     expect(
       debt,
-      70,
-      reason: 'the English on the sheets is no longer 70 lines. If it grew, a '
+      68,
+      reason: 'the English on the sheets is no longer 68 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'
