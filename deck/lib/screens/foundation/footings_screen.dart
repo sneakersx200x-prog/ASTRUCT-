@@ -335,7 +335,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // "over" the way a `pass ? within : over` ternary does.
     final (String verdictText, Color verdictColour) = switch (c.verdict) {
       CheckVerdict.pass => (tr('within'), t.green),
-      CheckVerdict.fail => (tr('over'), t.rose),
+      CheckVerdict.fail => (tr('over the limit'), t.rose),
       final CheckVerdict other => (
         '${other.mark} ${other.label()}',
         t.amber,

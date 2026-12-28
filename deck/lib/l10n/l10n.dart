@@ -358,7 +358,7 @@ const Map<String, String> _ar = {
   'the allowable bearing pressure from the soil report': 'جهد التربة المسموح من تقرير التربة',
   'q = N/(B L) + 6 M/(B L^2) on service loads; the allowable pressure is the report\'s, not the code\'s': 'q = N/(B L) + 6 M/(B L^2) على أحمال الخدمة؛ والضغط المسموح من التقرير لا من الكود',
   'q = N/(B L) + 6 M/(B L^2) on service loads; the allowable pressure is the one the geotechnical report gives, not a code value': 'q = N/(B L) + 6 M/(B L^2) على أحمال الخدمة؛ والضغط المسموح هو الذي يعطيه تقرير التربة لا قيمة من الكود',
-  'over': 'خارج الحد',
+  'over the limit': 'خارج الحد',
   'floors': 'أدوار',
   'The design': 'التصميم',
   'Effective length factor ke': 'معامل الطول الفعال ke',
