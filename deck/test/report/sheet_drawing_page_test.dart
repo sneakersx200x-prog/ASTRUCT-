@@ -15,7 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:astruct/engine/design/slab/slab_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/slab_section_geometry.dart';
+import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/sheet_drawing_page.dart';
 import '../support/out.dart';
@@ -110,6 +113,57 @@ void main() {
         expect(overlapX > 0.4 && overlapY > 0.4, isFalse,
             reason: '"$ta" and "$tb" are printed over each other');
       }
+    }
+  });
+
+  test('every word of the slab sheet is inside the page, by its full box',
+      () async {
+    // The drawing's own labels are checked above. This is the sheet: the
+    // captions under the drawing are page text, and a line that starts on the
+    // paper's edge reads as a cut word even when its centre is inside.
+    const SlabInputs inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      barDiameter: 12,
+      thickness: 180,
+    );
+    final PanelResult panel = designOneWayPanel(
+      spanM: 4.0,
+      otherSpanM: 8.0,
+      wu: 12.5,
+      fcu: inputs.fcu,
+      fy: inputs.fy,
+      thickness: inputs.thickness,
+      cover: inputs.cover,
+      barDiameter: inputs.barDiameter,
+      continuity: 1,
+    );
+    final Uint8List bytes = await ReportBuild.slabSheet(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      inputs: inputs,
+      panel: panel,
+      date: DateTime(2026, 12, 27),
+    );
+    final List<(String, double, double, double, double)>? w = words(bytes);
+    if (w == null) {
+      markTestSkipped('pdftotext is not installed');
+      return;
+    }
+    expect(w, isNotEmpty);
+    // A3, from the sheet's own kind.
+    const double pageW = 841.89;
+    const double pageH = 1190.55;
+    for (final (String text, double x0, double y0, double x1, double y1) in w) {
+      expect(x0, greaterThanOrEqualTo(0),
+          reason: '"$text" starts off the left edge of the sheet');
+      expect(x1, lessThanOrEqualTo(pageW),
+          reason: '"$text" runs off the right edge of the sheet');
+      expect(y0, greaterThanOrEqualTo(0),
+          reason: '"$text" starts above the top edge of the sheet');
+      expect(y1, lessThanOrEqualTo(pageH),
+          reason: '"$text" runs off the bottom edge of the sheet');
     }
   });
 }

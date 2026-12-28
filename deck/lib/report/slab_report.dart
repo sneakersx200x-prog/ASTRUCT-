@@ -390,19 +390,30 @@ class _SlabSection {
           heightMm: heightMm,
         ),
         pw.SizedBox(height: 4),
-        pw.Text(
+        // The two lines are set inside the drawing's own width, with a small
+        // inset: set flush to the margin the first word of the scale line sat
+        // on the edge of the paper and read as a cut word.
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(left: 6),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: <pw.Widget>[
+              pw.Text(
           ReportShell.sayf(lang, 'detail · {0} mm of {1} mm shown', [
             _shownMm.toStringAsFixed(0),
             (panel.spanM * 1000).toStringAsFixed(0),
           ]),
-          style: f.t(7),
-        ),
-        pw.SizedBox(height: 2),
-        pw.Text(
-          ReportShell.sayf(lang, 'Scale 1:{0} on A4 · dimensions in mm', [
-            _scaleDenominator.toStringAsFixed(0),
-          ]),
-          style: f.t(6, color: ReportShell.muted),
+                style: f.t(7),
+              ),
+              pw.SizedBox(height: 2),
+              pw.Text(
+                ReportShell.sayf(lang, 'Scale 1:{0} on A4 · dimensions in mm', [
+                  _scaleDenominator.toStringAsFixed(0),
+                ]),
+                style: f.t(6, color: ReportShell.muted),
+              ),
+            ],
+          ),
         ),
       ],
     );
