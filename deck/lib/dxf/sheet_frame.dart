@@ -143,6 +143,10 @@ class SheetFrame {
   /// The column the bar schedule is laid into, mm, along the right edge. The
   /// caller fills it; this file only reserves it, because a schedule laid over a
   /// drawing is two documents on one page.
+  ///
+  /// Zero on a plate that carries no schedule, which is the cover: a column
+  /// headed BAR SCHEDULE standing over nothing reads as a schedule that did not
+  /// arrive, and the sheet is asked to say what it has.
   final double scheduleColumnMm;
 
   /// Model units in one paper millimetre: the plate's plot scale. 1 draws the
@@ -412,10 +416,14 @@ class SheetFrame {
     } else {
       value('Sheet $number', left + u(3), rowsTop - rowH * 2);
     }
+    // The label alone, and the value on the English line under it, like the
+    // project and the level: a Latin value set inside the Arabic run prints
+    // before its own label - 'as noted المقياس' - which reads as a scale of
+    // 'as noted' rather than as a scale not yet fixed.
     value('Scale $scale', mid + u(3), rowsTop - rowH * 2,
-        ar: '${arabicOf('Scale') ?? 'Scale'} $scale');
+        ar: arabicOf('Scale'));
     value('Rev $revision', left + u(3), rowsTop - rowH * 3,
-        ar: '${arabicOf('Rev') ?? 'Rev'} $revision');
+        ar: arabicOf('Rev'));
     // The date is its own entity: inside an Arabic line a run of digits joined
     // by hyphens takes the paragraph's direction and 2026-12-27 prints
     // 27-12-2026. Two entities, and the layout carries the order.
@@ -513,6 +521,7 @@ class SheetFrame {
   }
 
   void _scheduleColumn(DxfDocument doc) {
+    if (scheduleColumnMm <= 0) return;
     final a = scheduleArea;
     doc.line(a.left, a.bottom, a.left, a.top, layer: frameLayer);
     final schedAr = _bothLanguages ? arabicOf('BAR SCHEDULE') : null;

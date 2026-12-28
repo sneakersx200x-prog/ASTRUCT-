@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/dxf/sheet_compose.dart';
+import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/report/plate_page.dart';
 
 import 'dxf_guard.dart';
 
@@ -9,6 +14,9 @@ import 'dxf_guard.dart';
 // pointed at an S-04 that did not exist. A register read by the plates, by the
 // cover and by the tests cannot drift from any of them.
 void main() {
+  // The cover prints a page, so the fonts the page needs have to be there.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('no plate number is used twice', () {
     final seen = <String, int>{};
     for (final p in SheetRegister.plates) {
@@ -71,5 +79,72 @@ void main() {
               'sheet that reads as finished when it is not is worse than a '
               'missing one');
     }
+  });
+
+  // The cover is a plate of the set and prints like one: same frame, same title
+  // block, same scale in it. What it does not have is a schedule, and it does
+  // not pretend to: an empty column headed BAR SCHEDULE reads as a schedule
+  // that never arrived.
+  test('the cover prints its own page, and carries no schedule it has not got',
+      () async {
+    final view = SheetRegister.coverSheet(
+      project: 'Building A',
+      date: DateTime(2026, 12, 27),
+    );
+    const paper = SheetPaper.a1;
+    const title = 'COVER AND INDEX';
+    final arTitle = SheetFrame.arabicOf(title) ?? title;
+    SheetFrame frameFor(String scale) => SheetFrame(
+          paper: paper,
+          title: arTitle,
+          number: 'S-00',
+          scale: scale,
+          project: 'Building A',
+          date: DateTime(2026, 12, 27),
+          language: SheetLanguage.arabic,
+          scheduleColumnMm: 0,
+        );
+    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    expect(chosen, isNotNull);
+    final composer = SheetComposer(frame: frameFor(chosen!.label))
+      ..place(view, label: arTitle, scale: chosen);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final read = readDxf(doc.toDxf());
+
+    // The scale in the block is the one the view is drawn at, not 'as noted'.
+    expect(read.texts.any((t) => t.text.contains('Scale ${chosen.label}')), isTrue,
+        reason: 'the block states a scale the plate was not drawn at');
+
+    // No schedule heading, because the cover carries no bars.
+    for (final heading in ['BAR SCHEDULE', SheetFrame.arabicOf('BAR SCHEDULE')]) {
+      expect(read.texts.any((t) => t.text.trim() == heading), isFalse,
+          reason: 'the cover is headed $heading over an empty column');
+    }
+
+    // A label and a Latin word never share one run: inside an Arabic line a
+    // Latin phrase prints before its own label - 'as noted المقياس' - while a
+    // bare ratio keeps its place, so the defect is the word and not the digit.
+    for (final label in [
+      SheetFrame.arabicOf('Scale'),
+      SheetFrame.arabicOf('Rev'),
+    ]) {
+      expect(
+          read.texts.where((t) =>
+              t.text.contains(label!) && RegExp(r'[A-Za-z]{2,}').hasMatch(t.text)),
+          isEmpty,
+          reason: '$label is set in one run with a Latin value');
+    }
+
+    // Every plate in the register is a row on the printed sheet.
+    for (final p in SheetRegister.plates) {
+      expect(read.texts.any((t) => t.text.trimLeft().startsWith(p.number)), isTrue,
+          reason: '${p.number} is in the register and not on the printed cover');
+    }
+
+    final bytes = await PlatePage.pdf(doc);
+    expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-00.pdf').writeAsBytesSync(bytes);
   });
 }
