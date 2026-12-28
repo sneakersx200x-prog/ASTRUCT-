@@ -771,11 +771,11 @@ class LayoutEngine {
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
     // the section cut through it - carry the same group key and are laid out
-    // side by side as one unit, and the units flow left to right and wrap to a
-    // new row underneath. A plain shelf put the section of one footing beside
-    // the plan of the next and left the space under both empty; a column of
-    // plan-over-section wastes the sheet's height. The unit is the element, and
-    // the element is what a reader is looking for.
+    // side by side as one unit, and the units are spread across the sheet with
+    // equal gaps between them, the whole block centred with a margin at the
+    // frame. A row of four small details pushed into the top left corner of an
+    // A1 is a sheet that looks like it ran out of work, however right the
+    // drawings are.
     final List<List<PlateView>> groups = <List<PlateView>>[];
     for (final PlateView v in views) {
       if (groups.isNotEmpty &&
@@ -786,54 +786,95 @@ class LayoutEngine {
         groups.add(<PlateView>[v]);
       }
     }
-    var rowX = area.minX;
-    var rowTop = area.maxY;
-    var rowHeight = 0.0;
+
+    // Each group's printed size, measured once.
+    final List<double> groupW = <double>[];
+    final List<double> groupH = <double>[];
     for (final List<PlateView> group in groups) {
-      var groupW = 0.0;
-      var groupH = 0.0;
+      var w = 0.0;
+      var h = 0.0;
       for (final PlateView v in group) {
         if (v.smallestTextMm.isFinite &&
             v.smallestTextMm / d < minTextMm - 1e-6) {
           return null;
         }
-        final w = v.extentW / d;
-        final totalH = v.extentH / d + titleGapMm + titleHeightMm;
-        if (w > area.w + 1e-9 || totalH > area.h + 1e-9) return null;
-        groupW += w + (groupW == 0 ? 0 : gutterMm);
-        if (totalH > groupH) groupH = totalH;
+        final vw = v.extentW / d;
+        final vh = v.extentH / d + titleGapMm + titleHeightMm;
+        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
+        w += vw + (w == 0 ? 0 : gutterMm);
+        if (vh > h) h = vh;
       }
-      if (groupW > area.w + 1e-9) return null;
-      if (rowX + groupW > area.maxX + 1e-9) {
-        rowTop -= rowHeight + gutterMm;
-        rowX = area.minX;
-        rowHeight = 0;
+      if (w > area.w + 1e-9) return null;
+      groupW.add(w);
+      groupH.add(h);
+    }
+
+    // Rows: as many groups as fit side by side, in the order they were given.
+    final List<List<int>> rows = <List<int>>[];
+    final List<double> rowW = <double>[];
+    final List<double> rowH = <double>[];
+    for (var i = 0; i < groups.length; i++) {
+      final double withIt = rows.isEmpty
+          ? groupW[i]
+          : rowW.last + gutterMm + groupW[i];
+      if (rows.isEmpty || withIt > area.w + 1e-9) {
+        rows.add(<int>[i]);
+        rowW.add(groupW[i]);
+        rowH.add(groupH[i]);
+      } else {
+        rows.last.add(i);
+        rowW.last = withIt;
+        if (groupH[i] > rowH.last) rowH.last = groupH[i];
       }
-      if (rowTop - groupH < area.minY - 1e-9) return null;
-      var x = rowX;
-      for (final PlateView v in group) {
-        final w = v.extentW / d;
-        final h = v.extentH / d;
-        final box = BBox(x, rowTop - h, x + w, rowTop);
-        final titleBox = BBox(x, rowTop - h - titleGapMm - titleHeightMm,
-            x + w, rowTop - h - titleGapMm);
-        placed.add(
-          PlacedView(
-            view: v,
-            scaleDenominator: d,
-            box: box,
-            map: PaperMap(
-              origin: box.lowerLeft,
-              modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
-              scale: d,
+    }
+    var totalH = 0.0;
+    for (final double h in rowH) {
+      totalH += h + (totalH == 0 ? 0 : gutterMm);
+    }
+    // The field is not a rectangle: the title block takes a bite out of it, and
+    // a block centred in the full height can be walked down into the block by a
+    // fraction of a millimetre and be refused for it. The floor is the top of
+    // the title block, and the block is centred in what is left.
+    final double floorY =
+        math.max(area.minY, math.min(paper.titleBlockBox.maxY + 1, area.maxY));
+    final double availH = area.maxY - floorY;
+    if (totalH > availH + 1e-9) return null;
+
+    var rowTop = area.maxY - (availH - totalH) / 2;
+    for (var r = 0; r < rows.length; r++) {
+      // Equal gaps: between the groups, and between the outermost group and
+      // the edge of the field, so the block sits in the sheet rather than
+      // against a corner.
+      final int n = rows[r].length;
+      final double spare = area.w - rowW[r];
+      final double gap = n > 0 ? spare / (n + 1) : 0;
+      var x = area.minX + gap;
+      for (final int i in rows[r]) {
+        var innerX = x;
+        for (final PlateView v in groups[i]) {
+          final w = v.extentW / d;
+          final h = v.extentH / d;
+          final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
+          final titleBox = BBox(innerX, rowTop - h - titleGapMm - titleHeightMm,
+              innerX + w, rowTop - h - titleGapMm);
+          placed.add(
+            PlacedView(
+              view: v,
+              scaleDenominator: d,
+              box: box,
+              map: PaperMap(
+                origin: box.lowerLeft,
+                modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
+                scale: d,
+              ),
+              titleBox: titleBox,
             ),
-            titleBox: titleBox,
-          ),
-        );
-        x += w + gutterMm;
+          );
+          innerX += w + gutterMm;
+        }
+        x += groupW[i] + gap;
       }
-      rowX += groupW + gutterMm;
-      if (groupH > rowHeight) rowHeight = groupH;
+      rowTop -= rowH[r] + gutterMm;
     }
 
     // The title block may not be covered by a view.
