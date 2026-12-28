@@ -8,6 +8,7 @@ import '../engine/results/check.dart';
 import '../painters/flat_slab_section_painter.dart';
 import '../engine/input/project/project.dart';
 import '../state/app_state.dart';
+import '../theme/field_text.dart';
 import '../widgets/section_card.dart';
 
 /// The flat slab, on one page, in the shape the slab screen already has.
@@ -75,7 +76,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     for (final String key in _c.keys) {
       final double? v = p.maybeNumber(_module, key);
       if (v != null) {
-        _c[key]!.text = '$v';
+        _c[key]!.text = fieldText(v);
         _touched.add(key);
       }
     }

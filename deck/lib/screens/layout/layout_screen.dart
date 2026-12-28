@@ -31,6 +31,7 @@ import '../../engine/input/project/site_geometry.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -90,12 +91,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
     if (p == null) return;
     for (final _OwnField f in _rows) {
       final double? v = p.maybeNumber(_module, f.key);
-      if (v != null) f.controller.text = _text(v);
+      if (v != null) f.controller.text = fieldText(v);
     }
   }
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
   String _raw(String key) {
     for (final _OwnField f in _rows) {

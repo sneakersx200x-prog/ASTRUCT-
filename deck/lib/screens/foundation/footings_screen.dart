@@ -28,6 +28,7 @@ import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -76,11 +77,9 @@ class FootingsScreen extends StatefulWidget {
 class _FootingsScreenState extends State<FootingsScreen> {
   late final List<TextEditingController> _c = <TextEditingController>[
     for (final FootingField f in kFootingFields)
-      TextEditingController(text: f.start == null ? '' : _text(f.start!)),
+      TextEditingController(text: f.start == null ? '' : fieldText(f.start!)),
   ];
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   @override
   void dispose() {
@@ -125,7 +124,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       final FootingField f = kFootingFields[i];
       final double? v = p.maybeNumber(kFootingsModule, f.key);
       if (v != null) {
-        _c[i].text = _text(v);
+        _c[i].text = fieldText(v);
       } else if (f.start != null) {
         // A field that opens on a number the app chose has to put that number
         // in the project, or the page shows 30 MPa while the design that reads

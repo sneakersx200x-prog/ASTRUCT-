@@ -9,6 +9,7 @@ import '../../engine/results/seismic_base_shear.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 
@@ -122,7 +123,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
           row.dead,
           row.live,
           row.drift,
-        ][k].text = '$v';
+        ][k].text = fieldText(v);
       }
       _storeys.add(row);
     }
@@ -725,10 +726,10 @@ class _StoreyRow {
 
   factory _StoreyRow.fromStorey(SeismicStorey s) {
     final _StoreyRow r = _StoreyRow();
-    r.height.text = '${s.heightM}';
-    r.dead.text = '${s.deadKN}';
-    r.live.text = '${s.liveKN}';
-    if (s.elasticDriftM != null) r.drift.text = '${s.elasticDriftM}';
+    r.height.text = fieldText(s.heightM);
+    r.dead.text = fieldText(s.deadKN);
+    r.live.text = fieldText(s.liveKN);
+    if (s.elasticDriftM != null) r.drift.text = fieldText(s.elasticDriftM);
     return r;
   }
 
