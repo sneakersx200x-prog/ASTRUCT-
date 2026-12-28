@@ -1,0 +1,17 @@
+# Chapter 6 pages opened while checking chapter-4 citations, at 400 dpi.
+# printed | app | page | title | source | dpi
+# STATUS: supplemental only - docs/clause-index-ch6.tsv stays the chapter-6 index.
+٣-٣-١-٢-٦	6-2-1-3-3	6-8	طريقة مبسطة لحساب عزوم الانحناء في البلاطات المصمتة ذات الاتجاهين	p. read	400
+-	-	6-8	جدول (6-1) alpha/beta مقابل r، وEq.[6-7a/b/c]، وEq.[6-8]، وحد الحمل الحي 5 kN/m2	p. read	400
+٦-٣-٥-٦	6-5-3-6	6-64	مقاومة للقص (الحوائط في حكم غير المسلحة)	p. read	400
+# --- 27 Dec, 900 dpi line-crop pass (the 400 dpi rows above are not evidence for a number) ---
+٢-١-٢-٦	6-2-1-2	6-4	البلاطات المصمتة ذات الاتجاه الواحد - تعريف (فوتر الصفحة: صفحة رقم ٤-٦)	900 line-crop	900
+١-٢-١-٢-٦	6-2-1-2-1	6-4	السمك الأدنى	900 line-crop	900
+٢-٢-١-٢-٦	6-2-1-2-2	6-4	عزوم الانحناء	900 line-crop	900
+٣-٢-١-٢-٦	6-2-1-2-3	6-6	التسليح	900 line-crop	900
+٣-١-٢-٦	6-2-1-3	6-7	البلاطات المصمتة ذات الاتجاهين	900 line-crop	900
+١-٣-١-٢-٦	6-2-1-3-1	6-7	عام	900 line-crop	900
+٣-٣-١-٢-٦	6-2-1-3-3	6-8	طريقة مبسطة لحساب عزوم الانحناء في البلاطات المصمتة ذات الاتجاهين المعرضة لأحمال منتظمة التوزيع	900 line-crop	900
+# NOTE: p.6-4 does NOT print 6-2-1-3. It prints 6-2-1-2 and its children. A reading of
+# 6-2-1-3 from p.6-4 at 400 dpi was wrong by three pages. docs/clause-index-ch6.tsv
+# already says p.6-7 and is correct; the error was in the working note, not the index.
