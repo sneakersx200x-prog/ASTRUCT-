@@ -25,6 +25,17 @@ echo "engine suite, batch 2 of 2: ${#second[@]} files"
 flutter test "${second[@]}"
 echo
 echo "engine suite: both batches green."
+
+# test/screens is 35 files and dies in the tool the same way. Split it too.
+mapfile -t screen_files < <(ls test/screens/*_test.dart | sort)
+shalf=$(( (${#screen_files[@]} + 1) / 2 ))
+sfirst=("${screen_files[@]:0:$shalf}")
+ssecond=("${screen_files[@]:$shalf}")
+echo "screens, batch 1 of 2: ${#sfirst[@]} files"
+flutter test "${sfirst[@]}"
+echo "screens, batch 2 of 2: ${#ssecond[@]} files"
+flutter test "${ssecond[@]}"
+echo "screens: both batches green."
 echo "A crash in this log is not a result: if the run dies before this line,"
 echo "whatever ran after the crash was never reported - rerun it, do not read"
 echo "the silence as green."

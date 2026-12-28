@@ -99,3 +99,15 @@ With the cases: 6242 kg (+41.9%).
 Sections bigger in 12 of 12 groups.
 
 <!-- /column-lateral-cases -->
+
+<!-- beam-lateral-cases -->
+### Beam steel on gravity alone against the frame moments
+
+Measured 2026-12-28 by `test/engine/*_test.dart`.
+
+The same building as the column measurement: 3 storeys, 3x5 m by 2x6 m, Cairo seismic, four cases.
+Required steel area, gravity solve only: 10639 mm2.
+With the frame's own beam end moments handed in: 20114 mm2 (+89.1%).
+Lines that grew: 7 of 7.
+
+<!-- /beam-lateral-cases -->
