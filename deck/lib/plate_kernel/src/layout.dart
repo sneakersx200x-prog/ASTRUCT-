@@ -76,6 +76,7 @@ class SheetLayout {
     required this.views,
     required this.sheetNumber,
     required this.sheetCount,
+    this.sheetLabel = '',
     this.notes = const <String>[],
     this.refusals = const <String>[],
     this.reason = '',
@@ -88,6 +89,11 @@ class SheetLayout {
   /// This sheet's place in the set: 1 of 3.
   final int sheetNumber;
   final int sheetCount;
+
+  /// The number printed on the sheet: S-03a, S-10. It comes from the register,
+  /// through the plate's own title block, and never from this sheet's position
+  /// in the list - a plate regenerated in a different order keeps its number.
+  final String sheetLabel;
 
   final List<String> notes;
 
@@ -278,11 +284,43 @@ class LayoutEngine {
             views: sheets[i].views,
             sheetNumber: i + 1,
             sheetCount: sheets.length,
+            sheetLabel: sheets[i].block.sheetNo,
             notes: sheets[i].notes,
             refusals: sheets[i].refusals,
             reason: sheets[i].reason,
           ),
       ];
+
+  /// The sheet with its register number on it, in the layout and in the block.
+  static SheetLayout _labelled(
+    SheetLayout sheet,
+    String label,
+    int number,
+    int count,
+  ) =>
+      SheetLayout(
+        paper: sheet.paper,
+        block: sheet.block.withSheetNo(label),
+        views: sheet.views,
+        sheetNumber: number,
+        sheetCount: count,
+        sheetLabel: label,
+        notes: sheet.notes,
+        refusals: sheet.refusals,
+        reason: sheet.reason,
+      );
+
+  /// The number a plate's k-th sheet carries.
+  ///
+  /// A plate that needs more than one sheet keeps its own number and takes a
+  /// letter: S-03a and S-03b are one plate in two parts, not the third and the
+  /// fourth plate of the set. A number that already ends in a letter is left
+  /// alone - it was split before it reached here.
+  static String sheetLabelFor(String number, int index, int count) {
+    if (count <= 1 || number.isEmpty) return number;
+    if (RegExp(r'[a-z]$').hasMatch(number)) return number;
+    return '$number${String.fromCharCode(97 + index)}';
+  }
 
   /// The plate on exactly this paper, at the scale that fills it best.
   SheetLayout? _onSize(PlateRequest plate, Paper p) {
@@ -386,6 +424,7 @@ class LayoutEngine {
         views: best.views,
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
+        sheetLabel: best.sheetLabel,
         notes: <String>[...best.notes, why],
         refusals: best.refusals,
         reason: why,
@@ -501,13 +540,11 @@ class LayoutEngine {
     return LayoutResult(
       sheets: <SheetLayout>[
         for (var i = 0; i < sheets.length; i++)
-          SheetLayout(
-            paper: sheets[i].paper,
-            block: sheets[i].block,
-            views: sheets[i].views,
-            sheetNumber: i + 1,
-            sheetCount: sheets.length,
-            notes: sheets[i].notes,
+          _labelled(
+            sheets[i],
+            sheetLabelFor(sheets[i].block.sheetNo, i, sheets.length),
+            i + 1,
+            sheets.length,
           ),
       ],
       refusals: const <String>[],
@@ -632,6 +669,7 @@ class LayoutEngine {
       views: placed,
       sheetNumber: 1,
       sheetCount: 1,
+      sheetLabel: block.sheetNo,
       notes: notes,
     );
     // The layout is measured before it is offered: a placement that prints a
