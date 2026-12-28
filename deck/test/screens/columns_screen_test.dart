@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/column/columns_screen.dart';
@@ -54,10 +55,13 @@ Project _project({double ke = 1.0}) => Project(
 /// The config the screen builds, from the same model, so the test can name the
 /// number it expects to see.
 ColumnsConfig _config(BuildingModel model) {
+  // The model carries the deepest beam in millimetres; the config wants
+  // millimetres. This multiplied by 1000, so the expected design was made with a
+  // 450-metre beam: a clear height below zero, and sections the page never had.
   final double deepest = model.beamDepthPerLine.isEmpty
       ? 0
       : model.beamDepthPerLine.values
-          .reduce((double a, double b) => a > b ? a : b) * 1000;
+          .reduce((double a, double b) => a > b ? a : b);
   return ColumnsConfig(
     fcu: 30,
     fy: 400,
@@ -84,7 +88,15 @@ void main() {
     await tester.pump();
 
     final BuildingModel model = s.model!;
-    final ColumnsDesign expected = modelColumnDesign(model, const [], _config(model));
+    // The page designs with the project's own lateral cases, so the test reads
+    // the expected design the same way: what this asks is whether the page
+    // prints what the engine designed, and a section pinned here would answer a
+    // different question.
+    final ColumnsDesign expected = modelColumnDesign(
+      model,
+      lateralCasesOf(s.project!).cases,
+      _config(model),
+    );
     expect(expected.groups, isNotEmpty,
         reason: 'the engine must design this building; an empty table proves nothing');
 
