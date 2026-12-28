@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/loads/load_model.dart';
@@ -25,6 +27,11 @@ class AppState extends ChangeNotifier {
     // this object: every tr() in the app would answer in English while the
     // screen was Arabic, which is what the first render of this page showed.
     currentLanguage = isAr ? 'ar' : 'en';
+    // The engine's sentences come from the dictionary through two hooks: the
+    // engine does not import it, because the dictionary imports Flutter and an
+    // engine that imports Flutter cannot be run or measured on its own.
+    translateKey = tr;
+    arabicOf = arOf;
   }
 
   /// The app as the phone left it, read once at launch.
