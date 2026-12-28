@@ -122,6 +122,17 @@ class ProjectReading {
         ...beamRows(model, model.beamDepthPerLine),
         ...columnRows(columns),
         ...footingRows(footings),
+        // A footing set that came back empty says why, on the bill, in the
+        // same shape as the parts below: an empty list of pads reads as a
+        // building with no footings.
+        if (footings != null && footings.results.isEmpty)
+          ConcreteRow(
+            id: 'footings',
+            partId: 'footings',
+            member: 'Footings',
+            section: '',
+            missing: footings.refusal ?? 'no footing has been designed',
+          ),
         ...pileCapRows(null),
         // The two parts this path does not count are rows that say so, not rows
         // that are absent: a page that does not name a part reads as a building
