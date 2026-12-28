@@ -47,65 +47,42 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     return n < 1 ? 1 : n;
   }
 
-  /// Every span of every line as a row, or the reason the line could not be
-  /// drawn.
+  /// Every span of every line as a row, from the model the project holds.
+  ///
+  /// The rows are built by the kernel's own mapper, not here: one row per span,
+  /// its length from the span, its section from the design the beams page
+  /// shows. A line the engine refused keeps the engine's reason.
   List<BeamRow> _rows(AppState app, List<String> refusals) {
     final BuildingModel? model = app.model;
     if (model == null) {
       refusals.add(tr('No project is open'));
       return const <BeamRow>[];
     }
-    final List<BeamRow> rows = <BeamRow>[];
-    final List<BeamLine> lines = model.beamLines;
-    _lines = lines.length;
-    for (final BeamLine line in lines) {
-      final BeamLineDesign? design = designBeamLineWithLoads(model, line);
-      if (design == null) {
+    _lines = model.beamLines.length;
+    final List<BeamRow> rows = beamRowsFromModel(
+      model,
+      refusals: refusals,
+      reason: (BeamLine line) {
         final String? key = beamLineRefusalKey(model, line);
-        refusals.add(
-          '${line.name}: ${key == null ? tr('Not computed') : tr(key)}',
+        return key == null ? tr('Not computed') : tr(key);
+      },
+      section: (BeamLine line) {
+        final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+        if (design == null) return null;
+        return BeamSection(
+          widthMm: design.design.widthMm,
+          depthMm: design.design.depthMm,
+          coverMm: design.inputs.coverMm,
+          bottomBarMm: design.inputs.bottomBarMm,
+          bottomCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+          topBarMm: design.inputs.topBarMm,
+          topCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+          stirrupMm: design.design.stirrupBarMm,
+          stirrupSpacingMm: design.design.stirrupSpacingMm,
+          stirrupLegs: design.design.stirrupLegs.toInt(),
         );
-        continue;
-      }
-      final int bottom = _barCount(
-        design.design.asPosMm2,
-        design.inputs.bottomBarMm,
-      );
-      final int top = _barCount(design.design.asNegMm2, design.inputs.topBarMm);
-      for (int i = 0; i < line.beams.length; i++) {
-        final BeamNode span = line.beams[i];
-        rows.add(
-          BeamRow(
-            mark: line.beams.length == 1 ? line.name : '${line.name}-${i + 1}',
-            spanMm: span.spanM * 1000,
-            widthMm: design.design.widthMm,
-            depthMm: design.design.depthMm,
-            coverMm: design.inputs.coverMm,
-            stirrupDiameterMm: design.design.stirrupBarMm,
-            stirrupSpacingMm: design.design.stirrupSpacingMm,
-            stirrupLegs: design.design.stirrupLegs.toInt(),
-            bottomBars: <BeamBarSet>[
-              BeamBarSet(
-                mark: '1',
-                diameterMm: design.inputs.bottomBarMm,
-                count: bottom,
-                role: 'bottom',
-              ),
-            ],
-            topBarsSupport: <BeamBarSet>[
-              BeamBarSet(
-                mark: '2',
-                diameterMm: design.inputs.topBarMm,
-                count: top,
-                role: 'top',
-                lengthMm: span.spanM * 1000 * 0.30,
-              ),
-            ],
-            topBarLengthMm: span.spanM * 1000 * 0.30,
-          ),
-        );
-      }
-    }
+      },
+    );
     _spans = rows.length;
     return rows;
   }

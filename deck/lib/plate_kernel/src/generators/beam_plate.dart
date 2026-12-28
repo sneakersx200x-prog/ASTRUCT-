@@ -297,13 +297,16 @@ class BeamPlate {
       count: input.stirrupLegs,
       role: 'stirrup',
     );
-    final stirrupAt = Pt(_l * 0.3, _d + small * 4);
+    // Below the beam, clear of the span dimension and of the curtailed top
+    // bar's dimension above it: the call is a wide word, and above the beam it
+    // printed across the dimension line that says how far the top steel runs.
+    final stirrupAt = Pt(_l * 0.3, -small * 16);
     ents.addAll(_mark(stirrup, stirrupAt, t, label: _stirrupCall()));
     ents.add(Txt(
       id: Ids.next('beam'),
       layer: LayerCatalog.text,
       text: 'STIRRUP',
-      at: Pt(stirrupAt.x, stirrupAt.y + _markRadius(stirrup, t) + t * 0.8),
+      at: Pt(stirrupAt.x, stirrupAt.y - _markRadius(stirrup, t) - t * 0.8),
       heightMm: t,
       align: HAlign.center,
     ));
