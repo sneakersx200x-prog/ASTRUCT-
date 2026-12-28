@@ -71,7 +71,10 @@ bool get _inTest => Platform.environment.containsKey('FLUTTER_TEST');
 /// Whether a missing sentence throws. A test that wants the whole list at once
 /// turns it off and reads [docMissingTemplates] afterwards: a check that stops
 /// at the first miss reports one sentence per run.
-bool docTrThrowOnMissing = true;
+/// A miss is recorded, not thrown: a reference like `Eq 4-66` or `p.6-6` is
+/// not a sentence, and the sheets print references through the same lookup.
+/// The coverage test reads [docMissingTemplates] and reports every one of them.
+bool docTrThrowOnMissing = false;
 
 String docTr(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
@@ -85,6 +88,11 @@ String docTr(String lang, String en) {
   // they are, and asking the dictionary for them would report every formula on
   // every sheet as a missing translation.
   if (!en.contains(' ') && en.length <= 4) return en;
+  // A reference is not a sentence. `6-2-1-2-3` and `p.6-6` are printed as
+  // they are on every stair sheet, and asking the dictionary for them reported
+  // whole sheets as missing translations. A word with a digit in it and no
+  // space is a reference: a sentence is words.
+  if (!en.contains(' ') && RegExp(r'[0-9]').hasMatch(en)) return en;
   {
     docMissingTemplates.add(en);
     if (_inTest && docTrThrowOnMissing) {
@@ -317,8 +325,6 @@ const Map<String, String> docAr = {
   'ARITHMETIC ONLY': 'حساب فقط',
   'no section to draw. Enter the section and print again.':
       'مفيش قطاع يترسم. أدخل القطاع واطبع تاني.',
-  'bottom': 'سفلي',
-  'top': 'علوي',
   'Pad': 'القاعدة',
   'Code': 'كود',
   'QUANTITY': 'كميات',
@@ -1708,8 +1714,6 @@ const Map<String, String> docAr = {
   'CODE REFERENCE': 'مرجع البنود',
   'BARS AND ANCHORAGE': 'الأسياخ والتثبيت',
   'STEEL BY DIAMETER': 'الحديد بالأقطار',
-  'Concrete': 'الخرسانة',
-  'Steel': 'الحديد',
   'Exposure': 'التعرض',
   'ELEMENT': 'العنصر',
   'SIZE': 'المقاس',
