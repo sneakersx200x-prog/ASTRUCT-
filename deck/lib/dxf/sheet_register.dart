@@ -150,10 +150,14 @@ class SheetRegister {
       state: PlateState.partial,
       drawnBy: 'lib/dxf/pile_layout_dxf.dart',
       paper: 'A1',
-      scale: '1:50',
+      scale: '1:25',
       paperActual: 'A1',
-      scaleActual: '1:50',
+      scaleActual: '1:25',
       composed: true,
+      decision: 'Drawn at 1:50 first, which is a sheet scale and not a drawing '
+          'one: a 2400 mm pad prints 48 mm and a 600 mm pile 12 mm, and no man '
+          'sets a pile out from that. Changed to 1:25 on 28 December 2026 (the smallest scale at which a 600 mm pile is 24 mm on paper and the plan still fits the A1 drawing area with its grid bubbles) - the '
+          'scale follows the subject, not the paper.',
     ),
     PlateEntry(
       number: 'S-05',

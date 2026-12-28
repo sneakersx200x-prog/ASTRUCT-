@@ -120,7 +120,7 @@ void main() {
     // The register decides the scale; the composer is not asked to choose one.
     // A pile layout on A1 at 1:50 is the drawing the set is set out from, and a
     // composer free to enlarge picks 1:25 to fill the paper.
-    const chosen = SheetScale.s1to50;
+    const chosen = SheetScale.s1to25;
     expect(chosen.label, entry.scale);
     final composer = SheetComposer(frame: frameFor(chosen.label))
       ..place(view, label: arTitle, scale: chosen);

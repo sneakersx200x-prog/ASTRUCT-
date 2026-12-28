@@ -75,7 +75,19 @@ class PileLayoutDxf {
     for (final pad in pads) {
       _pad(doc, pad);
     }
-    _notes(doc, width: width, height: height);
+    // The plate's own frame carries the title, the project and the date; a
+    // second title under the drawing doubled the view's height and pushed the
+    // plan off an A1 at the scale the piles need. Only what the frame cannot
+    // know is written here.
+    if (unverified.isNotEmpty) {
+      doc.text(
+        '${language.say('not stated')}: ${unverified.join(', ')}',
+        x: 0,
+        y: -2400,
+        heightMm: 200,
+        layer: _layerText,
+      );
+    }
     return doc;
   }
 
@@ -86,13 +98,36 @@ class PileLayoutDxf {
     double width,
     double height,
   ) {
-    for (final x in xs) {
+    // A grid line with an empty bubble is a line: a man setting out reads the
+    // number in the bubble against the one on the setting-out drawing. The two
+    // directions are numbered and lettered, as every plan in the set is.
+    for (var k = 0; k < xs.length; k++) {
+      final x = xs[k];
       doc.line(x, -1200, x, height + 1200, layer: _layerDims);
-      doc.circle(x, -1500, 220, layer: _layerDims);
+      for (final at in [-1500.0, height + 1500]) {
+        doc.circle(x, at, 220, layer: _layerDims);
+        doc.text(
+          '${k + 1}',
+          x: x - 80,
+          y: at - 80,
+          heightMm: 180,
+          layer: _layerText,
+        );
+      }
     }
-    for (final y in ys) {
+    for (var k = 0; k < ys.length; k++) {
+      final y = ys[k];
       doc.line(-1200, y, width + 1200, y, layer: _layerDims);
-      doc.circle(-1500, y, 220, layer: _layerDims);
+      for (final at in [-1500.0, width + 1500]) {
+        doc.circle(at, y, 220, layer: _layerDims);
+        doc.text(
+          String.fromCharCode(65 + k),
+          x: at - 80,
+          y: y - 80,
+          heightMm: 180,
+          layer: _layerText,
+        );
+      }
     }
   }
 
@@ -108,11 +143,14 @@ class PileLayoutDxf {
       // No pile count in the project: the pad is drawn and the line says what
       // is missing. A number here would be one nobody entered.
       unverified.add(pad.id);
+      // The mark and the line are two runs: a Latin tag and an Arabic word in
+      // one string are glued by the bidi pass and print in the wrong order.
+      doc.text(pad.id, x: x0, y: y0 - 260, heightMm: 200, layer: _layerText);
       doc.text(
-        '${pad.id}  ${language.say('not stated')}',
+        language.say('not stated'),
         x: x0,
-        y: y0 - 300,
-        heightMm: 160,
+        y: y0 - 520,
+        heightMm: 200,
         layer: _layerText,
       );
       return;
@@ -135,60 +173,17 @@ class PileLayoutDxf {
     }
     // The tag: the pad's mark, the count and the diameter. It sits under the
     // pad, where a man setting out reads it against the grid line beside it.
+    doc.text(pad.id, x: x0, y: y0 - 260, heightMm: 200, layer: _layerText);
     doc.text(
-      '${pad.id}  ${language.say('PILES: {0} Ø{1}', [
+      language.say('PILES: {0} Ø{1}', [
         '${i.pileCount}',
         i.pileDiameterMm.toStringAsFixed(0),
-      ])}',
+      ]),
       x: x0,
-      y: y0 - 300,
-      heightMm: 160,
+      y: y0 - 520,
+      heightMm: 200,
       layer: _layerText,
     );
   }
 
-  void _notes(DxfDocument doc, {required double width, required double height}) {
-    var y = -2600.0;
-    doc.line(0, y + 400, width, y + 400, layer: _layerTitle);
-    doc.text(
-      language.say('PILE LAYOUT'),
-      x: 0,
-      y: y,
-      heightMm: 260,
-      layer: _layerTitle,
-    );
-    y -= 420;
-    doc.text(
-      language.say('Project: {0}', [projectName]),
-      x: 0,
-      y: y,
-      heightMm: 150,
-      layer: _layerTitle,
-    );
-    final d = date;
-    if (d != null) {
-      y -= 240;
-      doc.text(
-        '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-        '${d.day.toString().padLeft(2, '0')}',
-        x: 0,
-        y: y,
-        heightMm: 130,
-        layer: _layerTitle,
-      );
-    }
-    if (unverified.isNotEmpty) {
-      y -= 300;
-      // The plate names what it could not state, on its own face: a layout with
-      // three pads and no pile count is a layout a man has to be told about
-      // before he sets out, not after.
-      doc.text(
-        '${language.say('not stated')}: ${unverified.join(', ')}',
-        x: 0,
-        y: y,
-        heightMm: 130,
-        layer: _layerText,
-      );
-    }
-  }
 }
