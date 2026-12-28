@@ -20,6 +20,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
 import '../../widgets/section_card.dart';
+import '../../state/app_state.dart';
 
 /// The walls the project holds, as the drawing will need them.
 class WallsOnModelCard extends StatelessWidget {
@@ -167,13 +168,13 @@ class MaterialsOnBoardCard extends StatelessWidget {
               context,
               t,
               'Sand',
-              '${materials.takeoff!.sandM3.toStringAsFixed(2)} m³',
+              '${materials.takeoff!.sandTotalM3.toStringAsFixed(2)} m³',
             ),
             engineLine(
               context,
               t,
               'Aggregate',
-              '${materials.takeoff!.aggregateM3.toStringAsFixed(2)} m³',
+              '${materials.takeoff!.gravelM3.toStringAsFixed(2)} m³',
             ),
           ],
         ],

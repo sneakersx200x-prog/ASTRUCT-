@@ -21,6 +21,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../state/app_state.dart';
 
 /// One element's rows, printed as the schedule built them.
 Widget _scheduleBlock(BuildContext context, AppTokens t, ElementSchedule s) {

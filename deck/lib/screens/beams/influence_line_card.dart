@@ -26,6 +26,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
 import '../../widgets/section_card.dart';
+import '../../state/app_state.dart';
 
 class InfluenceLineCard extends StatefulWidget {
   const InfluenceLineCard({super.key});

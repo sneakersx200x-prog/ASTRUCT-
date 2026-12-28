@@ -115,7 +115,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
               const SizedBox(height: 8),
               if (r == null)
                 Text(
-                  '${tr('not computed')}: ${missing.map(tr).join(' · ')}',
+                  '${tr('not computed')}: ${missing.map((String m) => tr(m)).join(' · ')}',
                   style: ts(context, size: 12, color: t.amber),
                 )
               else ...<Widget>[

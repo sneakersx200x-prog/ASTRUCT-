@@ -422,11 +422,24 @@ class CombinedFootingDxf {
               _whole(top.required),
             ]),
     );
+    // A local, so the two branches of the third argument read a value the
+    // compiler knows is not null: a footing whose rigidity was never classified
+    // is not a footing that is not rigid, and `!` would say it is.
+    final bool? rigid = design.rigid;
     row(
       language.say('Punching ratio {0}   shear {1}   rigid: {2}', [
-        design.punchingRatio.toStringAsFixed(3),
-        design.shearRatioLongitudinal.toStringAsFixed(3),
-        language.say(design.rigid ? 'yes' : 'no'),
+        // Both ratios are nullable on the design: a footing with no punching
+        // check has no ratio, and a dash would read as a value. The sheet says
+        // "not computed" in the reader's own words instead.
+        design.punchingRatio?.toStringAsFixed(3) ??
+            language.say('not computed'),
+        design.shearRatioLongitudinal?.toStringAsFixed(3) ??
+            language.say('not computed'),
+        // `rigid` is nullable: a footing whose rigidity was never classified
+        // is not a footing that is not rigid.
+        rigid == null
+            ? language.say('not computed')
+            : language.say(rigid ? 'yes' : 'no'),
       ]),
     );
     row(

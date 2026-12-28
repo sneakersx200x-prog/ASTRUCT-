@@ -22,6 +22,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
 import '../../widgets/section_card.dart';
+import '../../state/app_state.dart';
 
 class SlabWeightAndMeshCard extends StatefulWidget {
   const SlabWeightAndMeshCard({super.key, this.thicknessMm, this.concreteKnm3});
@@ -292,7 +293,7 @@ class _SlabDeflectionCardState extends State<SlabDeflectionCard> {
               context,
               t,
               'The part added after the finishes',
-              '${r.deltaIncrementalMm.toStringAsFixed(1)} mm',
+              '${r.deltaIncrementalMm?.toStringAsFixed(1) ?? tr('not computed')} mm',
             ),
             engineLine(
               context,
@@ -439,7 +440,9 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
     // total that is not the sum of the rows above it is a wrong number, not a
     // rounding difference.
     final List<SlabScheduleRow> schedule =
-        d == null ? const <SlabScheduleRow>[] : slabBarSchedule(d, fcu: fcu);
+        (d == null || fcu == null)
+        ? const <SlabScheduleRow>[]
+        : slabBarSchedule(d, fcu: fcu);
     final double scheduleKg = schedule.fold<double>(
       0,
       (double a, SlabScheduleRow r) => a + r.weightKg,
