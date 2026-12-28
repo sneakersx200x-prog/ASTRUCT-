@@ -99,7 +99,12 @@ pw.Widget _label(SheetLabel l, ReportFonts fonts, double hPt, double widthMm) {
   // joins letters nor orders them; a label that mixes the two arrives already
   // composed by its writer (a Latin bar call with the face word shaped into
   // it), and shaping it again would reorder the Latin run.
-  final bool arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(l.text);
+  // The shaped forms are what the sheet actually sets, and they live in the
+  // presentation blocks, not in U+0600-06FF: a test for the base block alone
+  // sent a shaped word to the Latin face and the page printed boxes.
+  final bool arabic = RegExp(
+    r'[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]',
+  ).hasMatch(l.text);
   final bool mixed = RegExp(r'[A-Za-z]').hasMatch(l.text);
   final String text = arabic && !mixed ? shapeArabic(l.text) : l.text;
   final ({double left, double top, double width, double height}) box =

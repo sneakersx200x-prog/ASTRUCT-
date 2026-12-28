@@ -48,8 +48,10 @@ class SlabSectionGeometry {
     required bool hasTopSteel,
     required double shownMm,
     required double scaleDenominator,
-    required String barMarkBottom,
-    required String barMarkTop,
+    required String barCallBottom,
+    required String barCallTop,
+    required String barFaceBottom,
+    required String barFaceTop,
   }) {
     final List<SheetMark> marks = <SheetMark>[];
     final List<SheetLabel> labels = <SheetLabel>[];
@@ -138,22 +140,30 @@ class SlabSectionGeometry {
     ));
 
     // The bar marks, inside the section, on the side of the bars they name.
-    labels.add(SheetLabel(
-      barMarkBottom,
-      x: x0 + 2,
-      y: yBottomBars - 3.4,
-      sizeMm: 2.5,
-      align: SheetLabelAlign.centreLeft,
-      maxWidthMm: x1 - x0 - 4,
-    ));
-    labels.add(SheetLabel(
-      barMarkTop,
-      x: x0 + 2,
-      y: hasTopSteel ? yTopBars + 2.6 : yTopBars + 2.6,
-      sizeMm: 2.5,
-      align: SheetLabelAlign.centreLeft,
-      maxWidthMm: x1 - x0 - 4,
-    ));
+    // The call and the word that says which face are two labels, not one: the
+    // call is Latin and the face word is Arabic, and a label is set in one
+    // face. Put together they print the Arabic as boxes.
+    void mark(double y, String call, String face) {
+      labels.add(SheetLabel(
+        call,
+        x: x0 + 2,
+        y: y,
+        sizeMm: 2.5,
+        align: SheetLabelAlign.centreLeft,
+        maxWidthMm: x1 - x0 - 4,
+      ));
+      labels.add(SheetLabel(
+        face,
+        x: x0 + 2,
+        y: y + 3,
+        sizeMm: 2.5,
+        align: SheetLabelAlign.centreLeft,
+        maxWidthMm: x1 - x0 - 4,
+      ));
+    }
+
+    mark(yBottomBars - 4.6, barCallBottom, barFaceBottom);
+    mark(yTopBars + 1.4, barCallTop, barFaceTop);
 
     return SlabSectionGeometry._(marks, labels, 1 / den, soffit);
   }

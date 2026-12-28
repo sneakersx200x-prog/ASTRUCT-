@@ -356,12 +356,12 @@ class _SlabSection {
     // The brackets stay Latin and outside the shaped word: shaped as one run,
     // "(" and ")" come out mirrored and a bar mark that reads ")top(" is a mark
     // a fixer can misread.
-    final String markBottom =
-        '$call (${ReportShell.say(lang, docTr(lang, 'bottom'))})';
+    final String faceBottom =
+        ReportShell.say(lang, docTr(lang, 'bottom'));
     final String callTop = 'Ø${inputs.barDiameter.toStringAsFixed(0)} @ '
         '${spacingNeg.toStringAsFixed(0)} c/c';
-    final String markTop = panel.asNeg > 0
-        ? '$callTop (${ReportShell.say(lang, docTr(lang, 'top'))})'
+    final String faceTop = panel.asNeg > 0
+        ? ReportShell.say(lang, docTr(lang, 'top'))
         : ReportShell.say(lang, docTr(lang, 'no top steel required'));
     final SlabSectionGeometry g = SlabSectionGeometry.build(
       paperW: paperW,
@@ -374,8 +374,10 @@ class _SlabSection {
       hasTopSteel: panel.asNeg > 0,
       shownMm: _shownMm,
       scaleDenominator: _scaleDenominator,
-      barMarkBottom: markBottom,
-      barMarkTop: markTop,
+      barCallBottom: call,
+      barCallTop: panel.asNeg > 0 ? callTop : call,
+      barFaceBottom: faceBottom,
+      barFaceTop: faceTop,
     );
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
