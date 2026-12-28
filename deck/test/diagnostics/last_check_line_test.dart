@@ -99,7 +99,7 @@ void main() {
       ),
     );
     expect(stateOf(tester), 'norelease');
-    expect(find.textContaining('مفيش release منشور'), findsOneWidget);
+    expect(find.textContaining('مفيش إصدار منشور'), findsOneWidget);
   });
 
   testWidgets('anything else the check broke on is a failure with a reason',
