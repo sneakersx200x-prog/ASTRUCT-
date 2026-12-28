@@ -8,6 +8,7 @@ import 'identity.dart';
 import '../engine/design/column/circular_column.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/design/column/effective_length.dart';
+import '../engine/results/pending_clauses.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/column_section_geometry.dart';
@@ -113,14 +114,16 @@ String effectiveLengthLine(String lang, ColumnGroupResult group) {
     return docTr(
       lang,
       'alpha = 10 at both ends: neither end is designed for moment, so the '
-      'buckling length takes the pinned limit of p.6-45, ب',
+      // The printed sub-item letter is transliterated: Arabic in a writer is
+      // the dictionary's job, and a clause address is a reference, not prose.
+      'buckling length takes the pinned limit of p.6-45(b)',
     ) + used;
   }
   if (bottom == pinned) {
     return docTr(
       lang,
       'alpha ${top.toStringAsFixed(2)} at the top, 10 at the base: the '
-      'foundation is not designed for moment (p.6-45, ب)',
+      'foundation is not designed for moment (p.6-45(b))',
     ) + used;
   }
   if (top == pinned) {
@@ -371,6 +374,19 @@ class ColumnSheet {
         // alpha 10 is p.6-45, ب read the safe way, and the engineer comparing
         // this sheet with a hand calculation has to see it.
         ('Effective length', effectiveLengthLine(lang, group)),
+        // The debt, where a reader of the sheet can see it. A clause the code
+        // cites and nobody has verified against the 2025 print is a number this
+        // sheet carries on trust, and the count is the only thing that makes a
+        // reader ask which ones.
+        (
+          'Clauses not verified',
+          docTr(
+            lang,
+            '${kPendingClauses.length} clauses this app cites are not yet '
+            'verified against the 2025 print; each carries an asterisk where '
+            'it appears',
+          ),
+        ),
       ],
       drawing: (double height) => pw.Center(
         child: pw.Column(

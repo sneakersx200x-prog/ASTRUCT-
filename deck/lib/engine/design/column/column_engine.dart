@@ -578,6 +578,8 @@ class ColumnLocation {
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.baseShearXKN,
+    this.baseShearYKN,
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
@@ -626,6 +628,15 @@ class ColumnLocation {
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The horizontal shear the column's lowest member carries, in each plane,
+  /// from the space frame's own member forces.
+  ///
+  /// Null when no space frame was solved: the plane frames give a moment and no
+  /// shear, and a footing that reads a zero there would be a footing designed
+  /// as if the building had no lateral load at all.
+  final double? baseShearXKN;
+  final double? baseShearYKN;
   final String sourceCells;
 
   /// The factored axial the governing combination puts on this column at each
@@ -868,6 +879,8 @@ class ColumnGroupResult {
     this.lengthSource,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.baseShearXKN,
+    this.baseShearYKN,
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -1005,6 +1018,19 @@ class ColumnGroupResult {
   /// group covering several floors shows what each floor gives.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The horizontal shear the column delivers to its footing, in each plane.
+  ///
+  /// It belongs to the group that stands at the base and is null on the groups
+  /// above it: a shear read off the second group's storey is the force that
+  /// group passes down, not the force the footing holds. Null on every group
+  /// when no space frame was solved.
+  ///
+  /// It is the member's own shear, never the moment divided by the height: the
+  /// frame shares that shear with the beams at both ends, and the division
+  /// would hand the footing a force the analysis never produced.
+  final double? baseShearXKN;
+  final double? baseShearYKN;
 
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
@@ -1898,6 +1924,9 @@ class ColumnsDesign {
           lengthSource: ho.source,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
+          // Group 1 is the one at the base; the footing is under it.
+          baseShearXKN: i == 0 ? loc.baseShearXKN : null,
+          baseShearYKN: i == 0 ? loc.baseShearYKN : null,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
@@ -2503,6 +2532,11 @@ ColumnsDesign modelColumnDesign(
     var yMoments = yByStorey;
     double? mx;
     double? my;
+    // The base shear of this column: the shear of the lowest member it stands
+    // on, from the same space-frame envelope the moments come from. It stays
+    // null on the plane-frame path, which solves no shear at all.
+    double? baseShearX;
+    double? baseShearY;
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the column stands on, or the column is refused: a storey
@@ -2521,6 +2555,12 @@ ColumnsDesign modelColumnDesign(
         }
         xs.add(m.momentXKNm.abs());
         ys.add(m.momentYKNm.abs());
+        // s == 1 is the lowest storey this column stands on: its member's shear
+        // is what the column hands its footing.
+        if (s == 1) {
+          baseShearX = m.shearXKN.abs();
+          baseShearY = m.shearYKN.abs();
+        }
       }
       if (!reached) {
         unanalysed.add('C${c.id}');
@@ -2607,6 +2647,8 @@ ColumnsDesign modelColumnDesign(
         myKNm: my,
         mxByStoreyKNm: xMoments,
         myByStoreyKNm: yMoments,
+        baseShearXKN: baseShearX,
+        baseShearYKN: baseShearY,
         floors: columnFloors,
         fromFloor: c.fromFloor,
         combinationAxialKN: comboAxials,

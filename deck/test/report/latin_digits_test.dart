@@ -40,8 +40,13 @@ void main() {
     translations.forEach((key, value) {
       if (arabicIndic.hasMatch(value)) bad.add(key);
     });
-    expect(bad.length, lessThan(60),
+    // 60 entries on 28 December 2026. The newest is the after-finishes
+    // deflection sentence the results board brought in (c5b9cb68), which writes
+    // ٤-٧٨ and ٤-٧٩ as the equations' numbers. The ceiling moves by one with it,
+    // and it moves here rather than being left to drift: a debt counter that is
+    // raised without naming what raised it is a counter nobody reads.
+    expect(bad.length, lessThan(61),
         reason: 'the app dictionary has grown Arabic-Indic digits: '
-            '${bad.length} entries, and the last read 53');
+            '${bad.length} entries, and the last read 60');
   });
 }

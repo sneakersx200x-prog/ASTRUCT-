@@ -330,6 +330,8 @@ class SpaceColumnMoment {
     required this.storey,
     required this.momentXKNm,
     required this.momentYKNm,
+    required this.shearXKN,
+    required this.shearYKN,
   });
 
   final String columnId;
@@ -345,6 +347,14 @@ class SpaceColumnMoment {
 
   /// The moment in the Y plane at the top of this column, |M_y|.
   final double momentYKNm;
+
+  /// The horizontal shear the member carries, |V| of its two ends, in each
+  /// plane. It was computed in `MemberForces` and thrown away here: a footing
+  /// needs the horizontal force its column delivers, and the sliding check had
+  /// nothing to read. Not the moment over the height - that is a cantilever's
+  /// relation, not a frame's.
+  final double shearXKN;
+  final double shearYKN;
 }
 
 /// Every column's joint moment per storey, from the one space-frame solve.
@@ -386,6 +396,8 @@ List<SpaceColumnMoment> spaceColumnMoments(
           storey: level + 1,
           momentXKNm: _worse(m.momentZI.abs(), m.momentZJ.abs()),
           momentYKNm: _worse(m.momentYI.abs(), m.momentYJ.abs()),
+          shearXKN: _worse(m.shearZI.abs(), m.shearZJ.abs()),
+          shearYKN: _worse(m.shearYI.abs(), m.shearYJ.abs()),
         ),
       );
     }
@@ -441,10 +453,21 @@ class ColumnEnvelopeMoment {
     required this.momentYKNm,
     required this.governingCaseX,
     required this.governingCaseY,
+    required this.shearXKN,
+    required this.shearYKN,
   });
 
   final String columnId;
   final int storey;
+
+  /// The shear the same member carries at the same storey, in each plane.
+  ///
+  /// It comes from the frame's own member forces, not from the moment over the
+  /// height: that division is the relation for a cantilever fixed at its base,
+  /// and a frame column's shear is shared with the beams at both ends. The
+  /// storey-1 entry is the base shear the column delivers to its footing.
+  final double shearXKN;
+  final double shearYKN;
 
   /// The pair of moments one case puts on this column at this storey - the
   /// same case on both axes - and the name of that case, so a card can say
@@ -978,6 +1001,8 @@ Frame3Envelope frame3Envelope(
           momentYKNm: m.momentYKNm,
           governingCaseX: entry.name,
           governingCaseY: entry.name,
+          shearXKN: m.shearXKN,
+          shearYKN: m.shearYKN,
         );
       }
     }
