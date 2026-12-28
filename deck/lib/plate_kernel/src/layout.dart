@@ -119,6 +119,19 @@ class LayoutResult {
   bool get ok => sheets.isNotEmpty && refusals.isEmpty;
 }
 
+/// One plate of a set: its views, its block and its own notes.
+class PlateRequest {
+  const PlateRequest({
+    required this.views,
+    required this.block,
+    this.notes = const <String>[],
+  });
+
+  final List<PlateView> views;
+  final TitleBlock block;
+  final List<String> notes;
+}
+
 /// Packs views onto paper at standard scales.
 class LayoutEngine {
   const LayoutEngine({
@@ -147,6 +160,87 @@ class LayoutEngine {
   /// The smallest printed word a plate is allowed to end up with. A sheet that
   /// cannot reach it is not the sheet for this set, however full it looks.
   final double readableTextMm;
+
+  /// A set of plates on one paper size.
+  ///
+  /// A set of A1, A2 and A3 sheets is a set nobody prints. The size is chosen
+  /// for the set: the smallest one every plate can be drawn on with its words
+  /// at the readable size. Each plate then takes the scale that fills its own
+  /// sheet at that size.
+  LayoutResult composeSet({
+    required List<PlateRequest> plates,
+    required Paper paper,
+    PaperSize smallest = PaperSize.a4,
+  }) {
+    if (plates.isEmpty) {
+      return const LayoutResult(
+        sheets: <SheetLayout>[],
+        refusals: <String>['The set has no plates'],
+        minTextMm: 2.0,
+      );
+    }
+    // PaperSize runs a0 to a4, so the sheet sizes are walked from the smallest
+    // asked for to the largest allowed.
+    for (final size in PaperSize.values.reversed) {
+      if (size.index > smallest.index) continue;
+      if (size.index < paper.size.index) break;
+      final p = Paper(
+        size: size,
+        landscape: paper.landscape,
+        titleBlockWidthMm: paper.titleBlockWidthMm,
+        titleBlockHeightMm: paper.titleBlockHeightMm,
+      );
+      final sheets = <SheetLayout>[];
+      var allFit = true;
+      for (final plate in plates) {
+        final s = _onSize(plate, p);
+        if (s == null) {
+          allFit = false;
+          break;
+        }
+        sheets.add(s);
+      }
+      if (!allFit) continue;
+      return LayoutResult(
+        sheets: <SheetLayout>[
+          for (var i = 0; i < sheets.length; i++)
+            SheetLayout(
+              paper: sheets[i].paper,
+              block: sheets[i].block,
+              views: sheets[i].views,
+              sheetNumber: i + 1,
+              sheetCount: sheets.length,
+              notes: sheets[i].notes,
+              refusals: sheets[i].refusals,
+              reason: sheets[i].reason,
+            ),
+        ],
+        refusals: const <String>[],
+        minTextMm: minTextMm,
+      );
+    }
+    return LayoutResult(
+      sheets: const <SheetLayout>[],
+      refusals: <String>[
+        'No single sheet size holds every plate of the set with its words at '
+            '${readableTextMm.toStringAsFixed(1)} mm',
+      ],
+      minTextMm: minTextMm,
+    );
+  }
+
+  /// The plate on exactly this paper, at the scale that fills it best.
+  SheetLayout? _onSize(PlateRequest plate, Paper p) {
+    SheetLayout? best;
+    for (final d in SheetScale.denominators) {
+      final sheet =
+          _tryPlace(plate.views, p.drawingBox, d, p, plate.block, plate.notes);
+      if (sheet == null) continue;
+      if (sheet.smallestPrintedTextMm < readableTextMm - 1e-9) continue;
+      if (best == null || sheet.fillRatio > best.fillRatio) best = sheet;
+    }
+    return best;
+  }
 
   LayoutResult compose({
     required List<PlateView> views,
