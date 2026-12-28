@@ -16,6 +16,13 @@ import '../widgets/section_card.dart';
 
 /// What a screen can do, in the words the counter is allowed to print.
 ///
+/// The rule this list exists to hold, in one line: **a screen that designs on
+/// its own numbers is a screen printing an invented number. If it does not read
+/// the open project, its state is not `connected` however finished it looks.**
+/// Slab, inputs, footings, tie beams and the portal frame were each "connected"
+/// by the older flag - they opened, they were routed, they had an engine - and
+/// each of them designed on defaults or on a project nobody had opened.
+///
 /// Two states were not enough. "Connected" has carried three different claims
 /// under one word: the id opens a page at all (a route), the page reads the
 /// project the reader has open, and the page prints a number an engine
@@ -92,7 +99,7 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('footings', 'Footings', readsOpenProject: true, computes: true),
   ScreenEntry('combined_footing', 'Combined footing'),
   ScreenEntry('pile_cap', 'Pile cap', readsOpenProject: true, computes: true),
-  ScreenEntry('tie_beams', 'Tie beams', computes: true),
+  ScreenEntry('tie_beams', 'Tie beams', readsOpenProject: true, computes: true),
   ScreenEntry('plan', 'Plan', readsOpenProject: true),
   ScreenEntry('panel', 'Panels'),
   ScreenEntry('loads', 'Loads'),
@@ -110,7 +117,12 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('walls_guide', 'Wall guide'),
   ScreenEntry('flat_slab', 'Flat slabs', readsOpenProject: true, computes: true),
   ScreenEntry('seismic', 'Seismic', readsOpenProject: true, computes: true),
-  ScreenEntry('portal_frame', 'Portal frame', computes: true),
+  ScreenEntry(
+    'portal_frame',
+    'Portal frame',
+    readsOpenProject: true,
+    computes: true,
+  ),
 ];
 
 class DashboardScreen extends StatelessWidget {

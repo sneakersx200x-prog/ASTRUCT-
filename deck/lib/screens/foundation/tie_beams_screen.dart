@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/tie_beam_engine.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/columns_from_project.dart' show footingsDesignFromProject;
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 // context.tokens is AppContext in state/app_state.dart; theme/tokens.dart holds
@@ -143,8 +144,13 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final FootingsDesign? footings = widget.footings;
-    final BuildingModel? model = widget.model;
+    // The building is the open project's when nobody handed one in, and the
+    // pads are the ones the footings page sizes from the same columns: the ties
+    // run between real footings, and the routed page used to say it had none
+    // while the project held every number they are measured from.
+    final BuildingModel? model = widget.model ?? context.app.model;
+    final FootingsDesign? footings = widget.footings ??
+        footingsDesignFromProject(context.app.project, model: model);
     final TieBeamConfig? config = _config;
 
     // The footings come from the design when the caller has one, and from the
