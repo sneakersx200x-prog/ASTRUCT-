@@ -71,7 +71,7 @@ def main(argv):
     except Exception as exc:  # a generator that cannot run must say so loudly
         print(f"gen_pending_clauses: FAILED: {exc}", file=sys.stderr)
         return 2
-    target = root / "lib" / "pending_clauses.dart"
+    target = root / "lib" / "engine" / "results" / "pending_clauses.dart"
     if "--check" in argv:
         have = target.read_text() if target.exists() else ""
         if have != text:
@@ -95,7 +95,7 @@ def main(argv):
     # the diff before anything compiles the output, so a list that would not
     # build looked like a chore to regenerate rather than a broken generator.
     print(
-        f"lib/pending_clauses.dart: {len(set(pending))} pending clause numbers "
+        f"lib/engine/results/pending_clauses.dart: {len(set(pending))} pending clause numbers "
         f"({len(pending)} listed)"
     )
     return 0
