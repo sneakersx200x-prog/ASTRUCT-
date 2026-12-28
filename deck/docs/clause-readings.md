@@ -39,7 +39,7 @@ them as if it did. Chapter by chapter, each settled by the page named:
 | chapter | count | addresses | pages read |
 |---|---|---|---|
 | chapter 2 | 5 | 2-4-4-3-2-1 · 2-4-4-3-2-2 · 2-4-4-3-2-3 · 2-4-4-3-2-4 · 2-4-4-3-2-5 | ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤) |
-| chapter 3 | 4 | 3-2-1-1-3 · 3-3-4-3-ب · 3-5-3 · 3-5-3-10 | ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب (PDF ٩–١٠، صفحة ج و د) |
+| chapter 3 | 3 | 3-3-4-3-ب · 3-5-3 · 3-5-3-10 | ص.٣-١ … ٣-٦ (PDF ٧٥–٨٠) · فهرس الباب (PDF ٩–١٠، صفحة ج و د) |
 
 Ten more addresses of chapter 2 were read and are not in the print either, and
 they are deliberately NOT on this list and not in this count: 2-1-1-1, 2-1-2,

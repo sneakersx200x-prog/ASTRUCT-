@@ -28,6 +28,7 @@
 // Pure Dart: no Flutter import, so it runs and is tested on its own.
 
 import '../../input/project/case_contract.dart';
+import '../../references/clause_addresses.g.dart';
 import '../seismic/seismic_engine.dart' show BuildingUse, SeismicActions;
 
 // The case shape lives in case_contract.dart. It is re-exported so a caller
@@ -165,7 +166,7 @@ class CombinationReport {
 class LoadCombinations {
   const LoadCombinations._();
 
-  static const String clause = '3-2-1-1';
+  static const String clause = kClauses.c3_2_1_1;
   static const String page = 'pp.3-2 to 3-4';
 
   /// (3-1) to (3-12), ultimate limit state. alpha is the live-load factor of
@@ -405,7 +406,7 @@ CombinationReport runCombinations({
   if (use == null && byType.containsKey(LoadCaseType.seismic)) {
     gates.add(
       const CombinationGate(
-        clause: '3-2-1-1',
+        clause: kClauses.c3_2_1_1,
         page: 'pp.3-2 to 3-4',
         message:
             'في حالة زلزالية بس نوع المنشأ مش مدخل، فـα مش معروف. '
