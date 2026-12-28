@@ -537,9 +537,12 @@ class Emitter {
           layer: LayerCatalog.title,
           weightMm: LineWeight.w013,
           lineType: LineType.continuous,
+          // The rule sits under this row's own text, not on the next row's:
+          // at y - 1.6 it touched the top of the value below it, and a scale
+          // of 1:20 printed as -1:20 with the rule running through the one.
           pts: <Pt>[
-            Pt(tb.minX + 32, y - 1.6),
-            Pt(tb.maxX - 3, y - 1.6),
+            Pt(tb.minX + 32, math.max(tb.minY + 1, y - 2.2)),
+            Pt(tb.maxX - 3, math.max(tb.minY + 1, y - 2.2)),
           ],
         ));
       } else {

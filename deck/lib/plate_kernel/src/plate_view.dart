@@ -53,6 +53,7 @@ class PlateView {
     this.minScaleDenominator = 5,
     this.maxScaleDenominator = 5,
     this.notToScale = false,
+    this.groupKey,
   });
 
   /// What the plate prints under the view, e.g. `STAIR ST1 - PLAN`.
@@ -66,6 +67,12 @@ class PlateView {
   /// holding one drawing to scale would print a scale for the whole sheet and
   /// be wrong about the drawing. The composer refuses that mix by name.
   final bool notToScale;
+
+  /// What this view belongs with, when it is one drawing of a set that reads
+  /// together: a footing's plan and the section cut through it are one thing to
+  /// a reader, and the composer keeps a group in one column, the plan over its
+  /// own section, so the pair is never split across a sheet.
+  final String? groupKey;
 
   final View view;
 
@@ -100,6 +107,8 @@ class PlateView {
         layerSet: layerSet,
         minScaleDenominator: min ?? minScaleDenominator,
         maxScaleDenominator: max ?? maxScaleDenominator,
+        notToScale: notToScale,
+        groupKey: groupKey,
       );
 
   String get name => view.name;

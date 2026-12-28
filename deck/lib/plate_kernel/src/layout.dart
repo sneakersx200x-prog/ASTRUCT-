@@ -498,21 +498,30 @@ class LayoutEngine {
           titleBlockHeightMm:
               math.max(paper.titleBlockHeightMm, block.requiredHeightMm),
         );
-        for (final d in SheetScale.denominators) {
-          if (d > floor) break;
-          if (d < ceiling) continue;
-          // A view is drawn in model millimetres at the scale it was built for,
-          // and placing it at another denominator does not redraw it: it
-          // measures a 1:20 pad as if it were 1:5 - a 28 mm drawing read as
-          // 111 mm - and refuses it for room it does not need. Without a
-          // builder the views' own scale is the only one they can be placed at,
-          // and it is tried first because it is the scale the plate was drawn
-          // at. With a builder the composer redraws the views at each scale and
-          // the whole range is open.
-          if (viewsAt == null &&
-              (d - measured.first.scaleDenominator).abs() > 1e-9) {
-            continue;
+        // The order the parent asked for: the drawing's own scale first, then
+        // the scales the plate allows, then a refusal with the reason. A view
+        // is drawn in model millimetres at the scale it was built for, and
+        // placing it at another denominator does not redraw it: it measures a
+        // 1:20 pad as if it were 1:5 - a 28 mm drawing read as 111 mm - and
+        // refuses it for room it did not need. So without a builder the own
+        // scale is the only scale there is, and it is tried first. With a
+        // builder the composer redraws the views at each scale, and the range
+        // the plate allows is the range that is open.
+        final List<double> attempts = <double>[];
+        if (viewsAt == null) {
+          for (final PlateView v in measured) {
+            if (!attempts.any((double a) => (a - v.scaleDenominator).abs() <= 1e-9)) {
+              attempts.add(v.scaleDenominator);
+            }
           }
+        } else {
+          for (final double d in SheetScale.denominators) {
+            if (d > floor) break;
+            if (d < ceiling) continue;
+            attempts.add(d);
+          }
+        }
+        for (final d in attempts) {
           final sheet = _tryPlace(
             viewsAt == null ? views : viewsAt(d),
             p.drawingBox,
@@ -544,7 +553,13 @@ class LayoutEngine {
               '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.';
       final chosen = SheetLayout(
         paper: best.paper,
-        block: best.block,
+        // The block prints the scale that was drawn. A whole-plate sheet never
+        // went through the set's numbering, so it kept the block it was given
+        // and printed an empty SCALE row under a 1:20 drawing.
+        block: best.block.withSheetNo(
+          best.block.sheetNo,
+          scaleLabel: best.scaleLabel,
+        ),
         views: best.views,
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
@@ -739,44 +754,83 @@ class LayoutEngine {
     List<String> notes,
   ) {
     final placed = <PlacedView>[];
-    var x = area.minX;
-    var y = area.maxY;
-    var shelfHeight = 0.0;
-
-    for (final v in views) {
-      if (v.smallestTextMm.isFinite &&
-          v.smallestTextMm / d < minTextMm - 1e-6) {
-        return null;
+    // Columns, filled downwards before the next one starts. A shelf that only
+    // ever runs left to right leaves the space under a short drawing empty: a
+    // 2 m pad's plan is 140 mm tall and its section 60, so the row is as tall
+    // as the plan and the section beside it leaves 80 mm of air, twice over,
+    // on a sheet that reads as 16 per cent used. A column takes the plan and
+    // then its own section under it, which is also the order a reader wants
+    // them in: the pair is one footing, not two drawings.
+    //
+    // The column is the unit, and a group is the column: views that belong
+    // together carry the same group key and are laid out as one, so a pair is
+    // never split across two columns or two sheets.
+    final List<List<PlateView>> columns = <List<PlateView>>[];
+    for (final PlateView v in views) {
+      if (columns.isNotEmpty &&
+          v.groupKey != null &&
+          columns.last.first.groupKey == v.groupKey) {
+        columns.last.add(v);
+      } else {
+        columns.add(<PlateView>[v]);
       }
-      final w = v.extentW / d;
-      final h = v.extentH / d;
-      final totalH = h + titleGapMm + titleHeightMm;
-      if (w > area.w + 1e-9 || totalH > area.h + 1e-9) return null;
-      if (x + w > area.maxX + 1e-9) {
-        x = area.minX;
-        y -= shelfHeight + gutterMm;
-        shelfHeight = 0;
+    }
+    var colX = area.minX;
+    var rowTop = area.maxY;
+    var rowBottom = area.maxY;
+    var cursorY = area.maxY;
+    var prevColW = 0.0;
+    for (final List<PlateView> column in columns) {
+      var colW = 0.0;
+      var colH = 0.0;
+      for (final PlateView v in column) {
+        if (v.smallestTextMm.isFinite &&
+            v.smallestTextMm / d < minTextMm - 1e-6) {
+          return null;
+        }
+        final w = v.extentW / d;
+        final totalH = v.extentH / d + titleGapMm + titleHeightMm;
+        if (w > area.w + 1e-9 || totalH > area.h + 1e-9) return null;
+        if (w > colW) colW = w;
+        colH += totalH + (colH == 0 ? 0 : gutterMm);
       }
-      if (y - totalH < area.minY - 1e-9) return null;
-
-      final box = BBox(x, y - h, x + w, y);
-      final titleBox =
-          BBox(x, y - h - titleGapMm - titleHeightMm, x + w, y - h - titleGapMm);
-      placed.add(
-        PlacedView(
-          view: v,
-          scaleDenominator: d,
-          box: box,
-          map: PaperMap(
-            origin: box.lowerLeft,
-            modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
-            scale: d,
+      if (colW > area.w + 1e-9) return null;
+      if (prevColW > 0) {
+        final double nextX = colX + prevColW + gutterMm;
+        if (nextX + colW > area.maxX + 1e-9) {
+          // a new row of columns, below the deepest column of the row above
+          rowTop = rowBottom - gutterMm;
+          colX = area.minX;
+        } else {
+          colX = nextX;
+        }
+      }
+      cursorY = rowTop;
+      if (cursorY - colH < area.minY - 1e-9) return null;
+      for (final PlateView v in column) {
+        final w = v.extentW / d;
+        final h = v.extentH / d;
+        final totalH = h + titleGapMm + titleHeightMm;
+        final box = BBox(colX, cursorY - h, colX + w, cursorY);
+        final titleBox = BBox(colX, cursorY - h - titleGapMm - titleHeightMm,
+            colX + w, cursorY - h - titleGapMm);
+        placed.add(
+          PlacedView(
+            view: v,
+            scaleDenominator: d,
+            box: box,
+            map: PaperMap(
+              origin: box.lowerLeft,
+              modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
+              scale: d,
+            ),
+            titleBox: titleBox,
           ),
-          titleBox: titleBox,
-        ),
-      );
-      x += w + gutterMm;
-      if (totalH > shelfHeight) shelfHeight = totalH;
+        );
+        cursorY -= totalH + gutterMm;
+      }
+      if (cursorY + gutterMm < rowBottom) rowBottom = cursorY + gutterMm;
+      prevColW = colW;
     }
 
     // The title block may not be covered by a view.
