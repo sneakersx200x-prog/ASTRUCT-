@@ -32,7 +32,7 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('slabs', 'Panel table', false),
   ScreenEntry('beams', 'Beams', false),
   ScreenEntry('beam_line', 'Beam line', false),
-  ScreenEntry('column', 'Columns', false),
+  ScreenEntry('column', 'Columns', true),
   ScreenEntry('footing', 'Footings', false),
   ScreenEntry('combined_footing', 'Combined footing', false),
   ScreenEntry('pile_cap', 'Pile cap', true),

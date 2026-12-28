@@ -3767,6 +3767,12 @@ const Map<String, String> _ar = {
   'Review': 'مراجعة',
   'failures': 'راسب',
   'CHECK': 'البند',
+  'CHECK A SECTION': 'افحص مقطعًا',
+  'Depth H (mm)': 'العمق H (مم)',
+  'The engine sizes the section, or you do and the rows judge it':
+      'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
+  'No design: the grades are not stated':
+      'مفيش تصميم: الرتب مش معلنة',
   'STATUS': 'الحالة',
   'up to': 'حتى',
   'at least': 'على الأقل',

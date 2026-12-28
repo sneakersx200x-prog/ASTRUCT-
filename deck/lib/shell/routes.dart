@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/inputs_screen.dart';
@@ -23,6 +24,10 @@ Widget? screenFor(String navId) => switch (navId) {
   'slab' => const SlabScreen(),
   'flat_slab' => const FlatSlabScreen(),
   'pile_cap' => const PileCapScreen(),
+  // Two ids for one screen: the old tree's list calls it 'column' and the
+  // sidebar calls it 'columns'. Both open it, because a reader arriving from
+  // either one is asking the same question.
+  'column' || 'columns' => const ColumnsScreen(),
   // The cold-start gate is a screen like any other, and the counter lists it as
   // one: an id that opens it keeps the counter's answer true instead of
   // teaching the test an exception.
