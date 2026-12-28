@@ -234,6 +234,24 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
               ],
             ),
           ),
+        // cl 6-7-5-2-1, p.6-77: a tie is a seismic tie. Its tension comes from
+        // an analysis (6-11-3-3, p.6-108, Eq 6-72), and nothing here produces
+        // one - so the steel below is the minimum the clause requires, not a
+        // number from a run. A minimum printed without that sentence is a
+        // number whose origin nobody knows.
+        SectionCard(
+          title: tr('The tension is not computed'),
+          subtitle: tr('the steel below is the clause\'s minimum'),
+          child: Text(
+            tr('A tie beam is a seismic tie (cl 6-7-5-2-1, p.6-77) and its '
+                'tension comes from the design forces of 6-11-3-3, Eq 6-72 - '
+                'T_ult. This app does not yet produce that force, so the steel '
+                'on this page is the minimum and continuity the clause asks '
+                'for, not a design from an analysis.'),
+            style: ts(context, size: 12, color: t.amber),
+          ),
+        ),
+        const SizedBox(height: 14),
         if (design != null && design.designed) ...<Widget>[
           SectionCard(
             title: tr('The estimate and the design'),
