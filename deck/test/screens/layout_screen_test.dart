@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/site_geometry.dart';
 import 'package:astruct/screens/layout/layout_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 Project _project({bool withLoadsAndGrades = true}) => Project(
   name: 'L',
@@ -93,11 +94,11 @@ void main() {
     // The reasons are below the grid and the panels, so the list has to be
     // scrolled to them: a row that was never built is not a row that is absent.
     await tester.scrollUntilVisible(
-      find.text('WHY'),
+      find.text(tr('WHY')),
       400,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('WHY'), findsOneWidget,
+    expect(find.text(tr('WHY')), findsOneWidget,
         reason: 'the reasons are not printed: the grid is shown without its rule');
   });
 
@@ -111,15 +112,15 @@ void main() {
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
-    expect(find.textContaining('not computed'), findsWidgets);
+    expect(find.textContaining(tr('not computed')), findsWidgets);
     // The engine names what it is waiting for, and the page prints its list.
-    expect(find.textContaining('Live load is missing'), findsOneWidget);
-    expect(find.textContaining('Concrete grade fcu is missing'), findsOneWidget);
+    expect(find.textContaining(tr('Live load is missing.')), findsOneWidget);
+    expect(find.textContaining(tr('Concrete grade fcu is missing.')), findsOneWidget);
     // The thickness the model holds is not one of them: the page is not printing
     // a blanket refusal over every row.
-    expect(find.textContaining('Slab thickness is missing'), findsNothing);
+    expect(find.textContaining(tr('Slab thickness is missing.')), findsNothing);
     // No grid, so no bay row and no column count.
-    expect(find.text('Bays across x'), findsNothing);
-    expect(find.text('Longest bay'), findsNothing);
+    expect(find.text(tr('Bays across x')), findsNothing);
+    expect(find.text(tr('Longest bay')), findsNothing);
   });
 }
