@@ -98,6 +98,7 @@ class WaterSectionPainter extends CustomPainter {
           SheetLabelAlign.bottomCentre || SheetLabelAlign.topCentre =>
             TextAlign.center,
           SheetLabelAlign.centreLeft => TextAlign.left,
+          SheetLabelAlign.centreRight => TextAlign.right,
           SheetLabelAlign.centre => TextAlign.center,
         },
       )..layout(maxWidth: l.maxWidthMm);
