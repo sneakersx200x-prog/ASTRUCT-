@@ -22,6 +22,8 @@ class CoverFromTable {
     this.printedPage = '',
     this.condition = '',
     this.refusal = '',
+    this.clauseGoverning = '',
+    this.governingPage = '',
   });
 
   /// The cover the table prints, in mm. Null when the table does not answer.
@@ -31,15 +33,30 @@ class CoverFromTable {
   final String printedPage;
   final String condition;
 
+  /// The clause that governs the requirement and the page it is printed on,
+  /// when the reference carries them. Kept apart from [clause]/[printedPage],
+  /// which are the table's own page: a citation that points at the table when
+  /// the requirement is stated two pages earlier sends the reader elsewhere.
+  final String clauseGoverning;
+  final String governingPage;
+
   /// Why there is no number. Empty when [mm] is a number.
   final String refusal;
 
   bool get answered => mm != null;
 
+  /// The clause that governs, and its page, when the reference carries them.
+  /// The number printed on the table's own page is the fallback, and the two are
+  /// kept apart: a citation that points at the table's page when the requirement
+  /// is stated two pages earlier sends the reader to the wrong place.
   /// The line a sheet prints under the value: the number and where it was read.
-  String get source => table.isEmpty
-      ? refusal
-      : 'table $table${clause.isEmpty ? '' : ', cl $clause'}, printed p.$printedPage';
+  String get source {
+    if (table.isEmpty) return refusal;
+    final String governing = clauseGoverning.isEmpty
+        ? (clause.isEmpty ? '' : ', cl $clause on p.$printedPage')
+        : ', cl $clauseGoverning on p.$governingPage';
+    return 'table $table$governing';
+  }
 }
 
 /// The durability cover for an exposure class and a condition.
@@ -83,6 +100,8 @@ CoverFromTable durabilityCoverFor({
         table: c.table,
         clause: c.clause,
         printedPage: c.printedPage,
+        clauseGoverning: c.clauseGoverning,
+        governingPage: c.governingPage,
         condition: c.conditionAr,
       );
     }

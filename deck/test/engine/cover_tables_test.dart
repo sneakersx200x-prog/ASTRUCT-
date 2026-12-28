@@ -37,7 +37,44 @@ void main() {
       expect(cell.prestressedMm, double.parse(r[col('cover_prestressed_mm')]));
       expect(cell.table, r[col('table')]);
       expect(cell.printedPage, r[col('printed_page')]);
+      // The governing clause and its page, when the reference carries them.
+      // Read by column name: the file gained these two after the first
+      // transcription, and a positional reader would have shifted every
+      // citation beside them.
+      if (header.contains('clause_governing')) {
+        expect(cell.clauseGoverning, r[col('clause_governing')]);
+      }
+      if (header.contains('governing_page')) {
+        expect(cell.governingPage, r[col('governing_page')]);
+      }
+      expect(cell.clause, r[col('clause_printed')],
+          reason: 'the printed clause stays as printed, ? and all');
     }
+  });
+
+  test('the citation uses the governing clause when there is one', () {
+    const CoverFromTable withGoverning = CoverFromTable(
+      mm: 40,
+      table: '2-21',
+      clause: '؟',
+      printedPage: '2-32',
+      clauseGoverning: '2-4-4-3-2-10',
+      governingPage: '2-31',
+    );
+    expect(withGoverning.source, contains('2-4-4-3-2-10'));
+    expect(withGoverning.source, contains('2-31'));
+    expect(withGoverning.source, isNot(contains('2-32')),
+        reason: 'the table page is not the page the requirement is stated on');
+
+    // And the fallback when the reference carries no governing clause yet.
+    const CoverFromTable without = CoverFromTable(
+      mm: 40,
+      table: '2-21',
+      clause: '2-4-4-3-2-10',
+      printedPage: '2-32',
+    );
+    expect(without.source, contains('2-4-4-3-2-10'));
+    expect(without.source, contains('2-32'));
   });
 
   test('every fire row in the reference is in the table', () {
