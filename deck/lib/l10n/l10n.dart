@@ -1978,6 +1978,7 @@ const Map<String, String> _ar = {
       'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
   'ELEVATION AND PLAN': 'واجهة ومسقط',
   'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
+  'PILE LAYOUT': 'توزيع الخوازيق',
   'Project: {0}': 'المشروع: {0}',
   'Rev {0}   {1}': 'الإصدار {0}   {1}',
   'LAP {0} - {1} item c - joint level set on site':

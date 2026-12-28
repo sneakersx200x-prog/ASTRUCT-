@@ -24,6 +24,7 @@ class PlateEntry {
     this.paperActual = '',
     this.scaleActual = '',
     this.composed = false,
+    this.decision = '',
   });
 
   /// S-00, S-03a, S-11: the number on the sheet.
@@ -65,6 +66,14 @@ class PlateEntry {
   /// reads.
   final String paperActual;
   final String scaleActual;
+
+  /// The decision behind a number in this register, when the number was changed
+  /// and a reader would otherwise see only the result.
+  ///
+  /// A register edited to match what happened records the outcome, not the
+  /// intention, and then nobody knows the plate was meant to be something else.
+  /// The line is read on review, so it names what was wrong with the old value.
+  final String decision;
 
   /// Whether the plate is composed through the sheet composer - frame, title
   /// block, notes, one stated scale - rather than printed by a writer that lays
@@ -135,7 +144,16 @@ class SheetRegister {
       number: 'S-04',
       title: 'Pile layout',
       titleAr: 'توزيع الخوازيق',
-      state: PlateState.todo,
+      // Partial, and it says so on its face: a pad whose cap design is not in
+      // the project prints "not stated" and is named in the writer's
+      // `unverified`. The plate draws the decision; it does not make one.
+      state: PlateState.partial,
+      drawnBy: 'lib/dxf/pile_layout_dxf.dart',
+      paper: 'A1',
+      scale: '1:50',
+      paperActual: 'A1',
+      scaleActual: '1:50',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-05',
@@ -177,14 +195,16 @@ class SheetRegister {
       titleAr: 'بلان البلاطات',
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
-      // The 1:50 was the writer's own page: on A3 it prints the strip 30 mm
-      // long, a detail nobody can read a bar spacing from. The plate states the
-      // scale its drawing needs, and the composer holds the plate to it.
       paper: 'A3',
       scale: '1:10',
       paperActual: 'A3',
       scaleActual: '1:10',
       composed: true,
+      decision: 'The scale was 1:50, which is what the writer printed on its own '
+          '420x297 page: on A3 that prints the 1500 mm strip 30 mm long, and no '
+          'bar spacing can be read from it. Changed to 1:10 on 28 December 2026 '
+          'when the plate was composed - the drawing needed it, the sheet did '
+          'not change.',
     ),
     PlateEntry(
       number: 'S-10',
