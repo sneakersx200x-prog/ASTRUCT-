@@ -254,21 +254,41 @@ class LoadModel {
     final dead = totalDeadKnm2;
     final live = liveKnm2;
     if (dead == null || live == null) return null;
+    return gravityFor(
+      deadKnm2: dead,
+      liveKnm2: live,
+      deadFactor: deadFactor,
+      liveFactor: liveFactor,
+    );
+  }
+
+  /// The same two equations on any pair of dead and live areal loads.
+  ///
+  /// The slab's loads come from [gravityCombinations]; a stair's dead load is
+  /// its own waist, treads and finishes, and it is not the slab's. One rule in
+  /// one place, so the flight and the floor it hangs off cannot answer the 75 %
+  /// question differently.
+  static GravityCombinations gravityFor({
+    required double deadKnm2,
+    required double liveKnm2,
+    double deadFactor = 1.40,
+    double liveFactor = 1.60,
+  }) {
     final List<GravityCombination> all = <GravityCombination>[
       GravityCombination(
         id: '3-1',
         label: '1.40 D + 1.60 L',
         deadFactor: deadFactor,
         liveFactor: liveFactor,
-        knm2: deadFactor * dead + liveFactor * live,
+        knm2: deadFactor * deadKnm2 + liveFactor * liveKnm2,
       ),
-      if (live <= 0.75 * dead)
+      if (liveKnm2 <= 0.75 * deadKnm2)
         GravityCombination(
           id: '3-2',
           label: '1.50 (D + L)',
           deadFactor: 1.50,
           liveFactor: 1.50,
-          knm2: 1.50 * (dead + live),
+          knm2: 1.50 * (deadKnm2 + liveKnm2),
         ),
     ];
     GravityCombination governing = all.first;
