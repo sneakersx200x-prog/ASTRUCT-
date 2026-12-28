@@ -189,7 +189,7 @@ void main() {
         date: DateTime(2026, 12, 28),
       );
       final file = File('${dir.path}/gap-$lang.pdf')..writeAsBytesSync(bytes);
-      File('/downloads/seismic-gap-$lang.pdf').writeAsBytesSync(bytes);
+      outputFile('seismic-gap-$lang.pdf').writeAsBytesSync(bytes);
       if (tool.isEmpty) return '';
       return Process.runSync(tool, <String>[file.path, '-']).stdout as String;
     }
