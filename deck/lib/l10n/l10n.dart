@@ -5425,6 +5425,23 @@ const Map<String, String> _ar = {
   'the section cannot carry the moment at this depth: the concrete is exhausted before the steel yields': 'القطاع مش شايل العزم على العمق ده: الخرسانة بتخلص قبل ما الحديد يخضع',
 
   'the stirrup spacing Eq 4-34 asks for': 'تباعد الكانات اللي المعادلة ٤-٣٤ بتطلبه',
+  'Beam interaction': 'الكمرة ومنحنييها',
+  'the moment the steel in it carries, and the shear at the spacing it is detailed with': 'العزم اللي حديدها شايله، والقص على التباعد اللي اتفصّلت بيه',
+  'the most moment this section can take': 'أكبر عزم القطاع ده يقدر يشيله',
+  'the moment at the minimum steel': 'العزم عند الحد الأدنى للحديد',
+  'the bottom steel': 'الحديد السفلي',
+  'the top steel': 'الحديد العلوي',
+  'the shear the concrete carries on its own': 'القص اللي الخرسانة شايلاه لوحدها',
+  'the ceiling Eq 4-27 puts on the section': 'الحد اللي المعادلة ٤-٢٧ بتحطه على القطاع',
+  'the shear the section carries at the spacing the design details': 'القص اللي القطاع شايله على التباعد اللي التصميم فصّله',
+  'the shear the beam is asked to carry': 'القص المطلوب من الكمرة',
+  'the section carries the shear': 'القطاع شايل القص',
+  'the section does not carry the shear': 'القطاع مش شايل القص',
+  'the steel in it': 'الحديد اللي فيها',
+  'the moment that steel carries': 'العزم اللي الحديد ده شايله',
+  'the moment it is asked to carry': 'العزم المطلوب منها',
+  'the steel carries the moment': 'الحديد شايل العزم',
+  'the steel does not carry the moment': 'الحديد مش شايل العزم',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

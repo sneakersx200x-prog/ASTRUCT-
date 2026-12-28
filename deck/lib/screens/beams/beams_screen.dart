@@ -14,6 +14,7 @@ import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/results/check.dart';
 import '../../widgets/check_row.dart';
 import '../../engine/design/beam/beam_design.dart';
+import '../../engine/design/beam/beam_interaction.dart';
 import '../../engine/design/slab/slab_deflection.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/loads/loads_engine.dart';
@@ -355,6 +356,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
           title: tr('Deep beam'),
           subtitle: tr('clause 4-2-2-7-1, checked at the section it names'),
           child: _deepBeam(context, t, design),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Beam interaction'),
+          subtitle: tr('the moment the steel in it carries, and the shear at the spacing it is detailed with'),
+          child: _interaction(context, t, design),
         ),
         const SizedBox(height: 18),
         SectionCard(
@@ -757,6 +764,99 @@ class _BeamsScreenState extends State<BeamsScreen> {
     );
   }
 
+
+
+  /// The beam against its own section's two curves.
+  ///
+  /// Every number is a method on the engine's curve: the moment the steel
+  /// carries is [BeamFlexureCurve.momentKNm] of the steel the design put there,
+  /// and the shear at the design's own spacing is [BeamShearCurve.capacityKN].
+  /// The page decides nothing, and it prints the ceiling beside the number so a
+  /// section that is at its limit reads as one.
+  Widget _interaction(BuildContext context, AppTokens t, BeamLineDesign? line) {
+    if (line == null) {
+      return Text(tr('Not computed'), style: ts(context, size: 12.5, color: t.amber));
+    }
+    final BeamFlexureCurve bottom = BeamFlexureCurve.of(line.design, line.inputs);
+    final BeamFlexureCurve top =
+        BeamFlexureCurve.of(line.design, line.inputs, top: true);
+    final BeamShearCurve shear = BeamShearCurve.of(line.design, line.inputs);
+    final double atSpacing = shear.capacityKN(line.design.stirrupSpacingMm);
+    final bool shearCarried = atSpacing + 1e-9 >= line.design.shearKN;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _row(context, t, tr('the most moment this section can take'),
+            bottom.maxMomentKNm, 'kN·m'),
+        _row(context, t, tr('the moment at the minimum steel'),
+            bottom.momentAtMinSteelKNm, 'kN·m'),
+        _flexureFace(context, t, tr('the bottom steel'),
+            bottom.pointFor(line.design)),
+        _flexureFace(context, t, tr('the top steel'),
+            top.pointFor(line.design, top: true)),
+        const SizedBox(height: 8),
+        _row(context, t, tr('the shear the concrete carries on its own'),
+            shear.concreteKN, 'kN'),
+        _row(context, t, tr('the ceiling Eq 4-27 puts on the section'),
+            shear.ceilingKN, 'kN'),
+        _row(context, t, tr('the shear the section carries at the spacing the design details'),
+            atSpacing, 'kN'),
+        _row(context, t, tr('the shear the beam is asked to carry'),
+            line.design.shearKN, 'kN'),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            shearCarried
+                ? tr('the section carries the shear')
+                : tr('the section does not carry the shear'),
+            style: ts(context, size: 12.5,
+                weight: FontWeight.w600, color: shearCarried ? t.green : t.fail),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One face of the section: the steel there, what it carries, what it is
+  /// asked to carry, and the ratio between the two.
+  Widget _flexureFace(
+      BuildContext context, AppTokens t, String face, BeamPoint p) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border, width: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(face, style: ts(context, size: 12.5, weight: FontWeight.w700)),
+          _row(context, t, tr('the steel in it'), p.asMm2, 'mm²'),
+          _row(context, t, tr('the moment that steel carries'), p.momentKNm, 'kN·m'),
+          _row(context, t, tr('the moment it is asked to carry'), p.demandKNm, 'kN·m'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              trf('utilisation {0}', <String>[
+                p.utilisation.isNaN
+                    ? tr('not computed')
+                    : p.utilisation.toStringAsFixed(3),
+              ]),
+              style: ts(context, size: 12, color: t.muted),
+            ),
+          ),
+          Text(
+            p.carries
+                ? tr('the steel carries the moment')
+                : tr('the steel does not carry the moment'),
+            style: ts(context, size: 12.5,
+                weight: FontWeight.w600, color: p.carries ? t.green : t.fail),
+          ),
+        ],
+      ),
+    );
+  }
 
   /// The panelled method: the share of a bay each direction carries, and the
   /// beam of each direction on that share.
