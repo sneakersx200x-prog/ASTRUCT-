@@ -138,14 +138,14 @@ const DetailingClause limitedBeamClause = DetailingClause(
       item: 'د',
       text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:507 seismicStirrupLimits',
+      where: 'beam_engine.dart#seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
     ),
     DetailingItem(
       item: 'ه',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:507 seismicStirrupLimits',
+      where: 'beam_engine.dart#seismicStirrupLimits',
     ),
   ],
 );
@@ -210,7 +210,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'ه',
       text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
-      where: 'beam_engine.dart:507 seismicStirrupLimits',
+      where: 'beam_engine.dart#seismicStirrupLimits',
       note:
           'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
@@ -219,7 +219,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       item: 'و',
       text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
-      where: 'beam_engine.dart:507 seismicStirrupLimits',
+      where: 'beam_engine.dart#seismicStirrupLimits',
     ),
   ],
 );
@@ -242,7 +242,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'أ',
       text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
-      where: 'column/column_seismic_detail.dart:206 columnSeismicDetail',
+      where: 'column/column_seismic_detail.dart#columnSeismicDetail',
       note:
           'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
           'واحد منهم بيرفض القطاع.',
@@ -251,7 +251,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'ب',
       text: 'بعد العمود في اتجاه الكمرة ≥ 20 مثل قطر أكبر سيخ ممتد عبر الوصلة',
       state: DetailingState.partial,
-      where: 'portal_frame_engine.dart:822 _jointChecks',
+      where: 'portal_frame_engine.dart#_jointChecks',
       note:
           'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
           'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
@@ -260,7 +260,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       item: 'ج',
       text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
       state: DetailingState.partial,
-      where: 'portal_frame_engine.dart:822 _jointChecks',
+      where: 'portal_frame_engine.dart#_jointChecks',
       note:
           'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
           'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '
