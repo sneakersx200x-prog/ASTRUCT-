@@ -1,4 +1,9 @@
 # ECP 203/2025 chapter 4 - clauses read on the page (not from the contents list).
+# LETTER-BEFORE-NUMBER (parent, 28 Dec 16:20, approved): in chapter 4 the printed heading puts the ITEM LETTER
+#   at the head, and the digits after it run deepest-first. «د-٢-١-٢-٤» on ص.٤-٨ = item د of 4-2-1-2, NOT a fifth level.
+#   So the letter is the item of the parent clause, and an app address that puts a digit where the letter belongs
+#   (4-2-1-2-4-د) has one phantom level. Established on ONE page for the letter position (ص.٤-٨) and on five pages
+#   for the digit reversal (ص.٤-١ · ٤-٧ · ٤-٨ · ٤-٦٢ · ٤-٦٣). It is not yet established for every family in chapter 4.
 # PROVENANCE COLUMN (parent, 28 Dec 03:06): col5 now says HOW the number was established.
 #   مقروء-بالمعنى      = the clause text was read on the page and it matches the number.
 #   مقروء-بالرقم       = only the number was read (legacy linestack 900 line-crops); the text was NOT read.
