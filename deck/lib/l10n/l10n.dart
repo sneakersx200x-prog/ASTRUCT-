@@ -4991,6 +4991,7 @@ const Map<String, String> _statusAr = {
       'θ = P_tot d_r / (V_tot h) لكل الأدوار',
   'θ is not permitted to exceed 0.30':
       'غير مسموح أن يزيد المعامل θ عن 0.30',
+
 };
 
 bool get isArabic => currentLanguage == 'ar';
@@ -5177,6 +5178,27 @@ final RegExp _ltrRun =
 /// sign sit either side of a neutral, and a right-to-left paragraph prints the
 /// sides the other way round. A line with no Arabic in it has one direction, so
 /// it gets one isolate.
+/// A whole sentence the engine wrote in Arabic, marked as a right-to-left
+/// paragraph, so a page whose own direction is left to right cannot reorder it.
+String rtlSentence(String s) {
+  if (s.isEmpty) return s;
+  if (!RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return s;
+  if (s.startsWith('\u2067')) return s;
+  return '\u2067${ltrRefs(s)}\u2069';
+}
+
+/// A clause's item letter, in the Latin alphabet: the printed page numbers its
+/// items أ، ب، ج, and an English line that carried those letters was an Arabic
+/// letter inside an English sentence.
+String latinItem(String item) => switch (item) {
+  'أ' => 'a',
+  'ب' => 'b',
+  'ج' => 'c',
+  'د' => 'd',
+  'هـ' || 'ه' => 'e',
+  _ => item,
+};
+
 String ltrLine(String s) {
   if (!isArabic || s.isEmpty) return s;
   if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
