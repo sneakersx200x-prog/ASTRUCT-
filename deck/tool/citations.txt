@@ -1677,25 +1677,3 @@
 8-3-4
 8-4-7
 8-4-8
-
-# pending - cited in lib/ and carried by lib/engine/results/pending_clauses.dart,
-# but missing from this list: the generated file had drifted ahead of its own
-# input. Added 2026-12-28 so that running the generator no longer deletes them.
-# Each of these is still a number nobody has read on the page, which is what the
-# pending group means.
-4-2-2-1-4
-4-2-2-1-5
-4-2-2-1-6
-4-2-3-1
-4-2-4-1
-4-2-5
-4-2-5-2
-4-2-5-3-2
-6-7-2-2-2
-6-7-2-3-2
-6-7-2-3-3
-6-7-2-3-4
-6-7-2-4-1
-6-7-2-4-2
-6-7-5-1-3
-8-6-2-2-2
