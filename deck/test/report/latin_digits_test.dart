@@ -40,8 +40,11 @@ void main() {
     translations.forEach((key, value) {
       if (arabicIndic.hasMatch(value)) bad.add(key);
     });
-    expect(bad.length, lessThan(60),
-        reason: 'the app dictionary has grown Arabic-Indic digits: '
-            '${bad.length} entries, and the last read 53');
+    // Zero, not a ceiling: the sixty-two entries that carried Arabic-Indic
+    // digits were converted to Latin in one commit, so any new one is a
+    // regression the day it lands. A ceiling that stays put is a hidden permit.
+    expect(bad.length, 0,
+        reason: 'the app dictionary has Arabic-Indic digits again: '
+            '${bad.length} entries');
   });
 }
