@@ -4842,7 +4842,24 @@ const Map<String, String> _ar = {
   'not permitted':
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
-      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',};
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
+  'Plan length': 'طول المسقط',
+  'Plan width': 'عرض المسقط',
+  'THE GATES': 'البوابات',
+  'asked, and it did not stop the run': 'عدّت',
+  'the run stopped above it, so it was not asked': 'مش متسألة',
+  'height': 'ارتفاع',
+  'drift': 'إزاحة',
+  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
+      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
+      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
+  'Beam axis to the column centre': 'محور الكمرة لمركز العمود',
+  'CODE, p.4-50': 'الكود، ص. \u20664-50\u2069',
+  'Column width': 'عرض العمود',
+  'Dead load': 'الحمل الدائم',
+  'Frame height': 'ارتفاع الإطار',
+  'f_y': 'رتبة الحديد f_y',
+};
 
 /// A verdict sentence whose first word is the app's own status and whose rest
 /// is the sheet's sentence verbatim: the status word is translated, the sheet's
@@ -4889,15 +4906,10 @@ const Map<String, String> _statusAr = {
 
   'A flat slab is not permitted inside a frame of adequate ductility':
       'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
-  'Beam axis to the column centre': 'محور الكمرة لمركز العمود',
-  'CODE, p.4-50': 'الكود، ص. \u20664-50\u2069',
-  'Column width': 'عرض العمود',
-  'Dead load': 'الحمل الدائم',
   'Equation (B-1) for structures up to 60 m high':
       'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
   'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis':
       'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
-  'Frame height': 'ارتفاع الإطار',
   'Plan length': 'طول المسقط',
   'Plan width': 'عرض المسقط',
   'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
@@ -4960,7 +4972,6 @@ const Map<String, String> _statusAr = {
   'column end zone: 15 phi capped at 200 mm, 100 mm at the end':
       'منطقة نهاية العمود: 15 قطر سيخ بحد أقصى 200 مم، و100 مم عند الطرف',
   'drift': 'إزاحة',
-  'f_y': 'رتبة الحديد f_y',
   'height': 'ارتفاع',
   'regularity in elevation':
       'انتظام المسقط الرأسي',
