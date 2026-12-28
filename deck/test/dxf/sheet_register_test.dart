@@ -130,6 +130,35 @@ void main() {
     }
   });
 
+  // The state is a column of its own, and the rule between it and the names
+  // must not be drawn through the marks: right-aligned marks ran back across
+  // the rule, and a mark with a line through it is a mark nobody reads.
+  test('every state stands clear of the column rule', () {
+    final doc = SheetRegister.coverSheet(
+      project: 'Building A',
+      date: DateTime(2026, 1, 1),
+    );
+    final read = readDxf(doc.toDxf());
+    final verticals = read.lines
+        .where((l) =>
+            (l.x1 - l.x2).abs() < 1e-6 && (l.y2 - l.y1).abs() > 1000)
+        .toList();
+    expect(verticals, isNotEmpty,
+        reason: 'the index has no column rule to measure against');
+    final ruleX = verticals.map((l) => l.x1).reduce((a, b) => a > b ? a : b);
+
+    final marks =
+        SheetRegister.plates.map(SheetRegister.stateMark).toSet()..remove('');
+    final drawn =
+        read.texts.where((t) => marks.contains(t.text.trim())).toList();
+    expect(drawn.length, SheetRegister.plates.length,
+        reason: 'a plate with no mark is a row the reader has to look up');
+    for (final t in drawn) {
+      expect(t.x, greaterThan(ruleX),
+          reason: '${t.text.trim()} starts on or left of the column rule');
+    }
+  });
+
   // The cover is a plate of the set and prints like one: same frame, same title
   // block, same scale in it. What it does not have is a schedule, and it does
   // not pretend to: an empty column headed BAR SCHEDULE reads as a schedule

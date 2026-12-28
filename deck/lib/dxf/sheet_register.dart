@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dxf_document.dart';
 import 'sheet_frame.dart' show SheetFrame, SheetPaper;
 
@@ -332,14 +334,24 @@ class SheetRegister {
       paperWidthMm: 841,
       paperHeightMm: 594,
     );
-    // The columns: the number at the left edge, the two names after it, and the
-    // state at the right edge in a column of its own.
-    const titleX = 1700.0;
-    // The table is as wide as its widest row and a column's air after it: a rule
-    // run to 12000 left half the sheet white between a name and its mark, and a
-    // column a man has to travel to is not a column he reads across.
-    const ruleRight = 11000.0;
-    const markX = 10600.0;
+    // The columns are as wide as what stands in them, not as wide as the paper:
+    // a state printed at the far edge of A1 sat 30 cm from the name it belongs
+    // to, and a mark a man has to travel to is a mark he matches to the wrong
+    // row. Number, then the two names, then the state, each one air behind the
+    // widest word it holds.
+    double widthOf(String s, double h) => s.length * h * 0.62;
+    final titleX = plates
+            .map((p) => widthOf(p.number, textHeightMm))
+            .reduce(math.max) +
+        textHeightMm * 1.4;
+    final nameW = plates
+        .map((p) => widthOf(rowName(p), textHeightMm))
+        .reduce(math.max);
+    final markX = titleX + nameW + textHeightMm * 2.2;
+    final markW = plates
+        .map((p) => widthOf(stateMark(p), textHeightMm * 0.85))
+        .reduce(math.max);
+    final ruleRight = markX + markW + textHeightMm * 0.6;
 
     var y = 7000.0;
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
@@ -371,8 +383,7 @@ class SheetRegister {
             x: markX,
             y: y,
             heightMm: textHeightMm * 0.85,
-            layer: 'text',
-            align: DxfAlign.right);
+            layer: 'text');
       }
       y -= rowMm;
     }
@@ -380,7 +391,8 @@ class SheetRegister {
     // The state column is ruled off from the names. A mark standing at the end
     // of a row with nothing between it and the names reads as belonging to the
     // row above it, and a man counting rows matches it to the wrong plate.
-    doc.line(markX - 500, tableTop, markX - 500, y, layer: 'title');
+    doc.line(markX - textHeightMm * 0.9, tableTop, markX - textHeightMm * 0.9, y,
+        layer: 'title');
     return doc;
   }
 
