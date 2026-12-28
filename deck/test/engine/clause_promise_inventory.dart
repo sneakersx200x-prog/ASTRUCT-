@@ -378,6 +378,16 @@ const Set<String> kClauseNoteHashes = {
   '7e957b453d01', // slab_engine.dart
 
   '723556e7163a', // clause_promise_inventory.dart
+
+  // The deep beam's web steel, 4-2-2-7-1-ك: the grade row that says which of
+  // the two ratios it took and on which grade list, the floor written on
+  // A/(b s), and the 200 mm ceiling that sets a spacing the steel would allow
+  // wider. All four are debt still: the numbers they print are asserted in
+  // test/engine/deep_beam_engine_test.dart, the sentences are not.
+  'd1bd93fad942',
+  '5d11a381ccf1',
+  'f84fc62cf3bf',
+  '1d5f70185f1f',
 };
 
 /// Notes whose effect a test asserts today.
