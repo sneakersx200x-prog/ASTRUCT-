@@ -224,7 +224,7 @@ List<ElementSchedule> beamElementSchedules(
       final hookedNeed = 0.75 * ld + 0.3 * dEff;
       final hookedShort = hookedNeed - have;
       final rule =
-          '4-2-5-3-أ, printed 4-54: L_d + 0.30d = '
+          '4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
           '${need.toStringAsFixed(0)} mm past the critical section at the support face';
       return (
         cut: spanMm,

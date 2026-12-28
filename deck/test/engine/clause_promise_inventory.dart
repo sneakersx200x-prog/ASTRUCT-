@@ -8,7 +8,7 @@ const Set<String> kClauseNoteHashes = {
   '009248a3b0c6', // stair_detailing.dart
   '91e31da0c9be', // bar_schedules.dart
   '0b654cdea59e', // bar_schedules.dart
-  '19ee4051e1c9', // bar_schedules.dart
+  '890303b9a2b4', // bar_schedules.dart
   '21ab97733368', // bar_schedules.dart
   '5134b99d4327', // bar_schedules.dart
   '5544164f46aa', // bar_schedules.dart

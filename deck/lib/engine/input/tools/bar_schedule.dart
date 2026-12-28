@@ -17,14 +17,14 @@ import 'spacing_requirement.dart' show spacingRequirement;
 // Transcribed from ECP 203-2025:
 //   Ld itself comes from lib/influence/development_length.dart, which carries
 //   the transcribed Table 4-9 row and eqs [4-66]/[4-67] behind it.
-//   cl. 4-2-5-3-a p.4-54: a stopped bar extends Ld + 0.30 d
+//   cl. 4-2-5-3 item a, p.4-54: a stopped bar extends Ld + 0.30 d
 //   cl. 4-2-5-4-1 p.4-57, p.4-58: tension lap = Ld, and 1.3 Ld when the section
 //     holds under twice what is required or more than half is spliced;
 //     compression lap = Ld in compression, and above fy 420 the larger of that
 //     and max(24 phi, 0.13 fy phi). p.4-58 item e forbids a lap in a member in
 //     axial tension; p.4-58 item h forbids a lap above 32 mm.
 
-/// Ld + 0.30 d, the extension a stopped bar carries, cl. 4-2-5-3-a p.4-54.
+/// Ld + 0.30 d, the extension a stopped bar carries, cl. 4-2-5-3 item a, p.4-54.
 double stoppedBarExtensionM({required double ldM, required double dMm}) =>
     ldM + 0.30 * dMm / 1000;
 
