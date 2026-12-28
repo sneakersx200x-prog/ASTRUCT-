@@ -81,7 +81,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     // The page the picture claims to be, before the picture is taken: a golden
     // of some other screen is worse than a blank one, because it looks right.
-    expect(find.text('FRAME'), findsWidgets,
+    // The tab is checked by the key the shell carries, which is the nav id and
+    // is never translated: an assertion on a translated title protects the
+    // translation, not the screen.
+    expect(find.byKey(const ValueKey<String>('portal_frame')), findsOneWidget,
         reason: 'the app is not on the portal frame tab, so this is not its golden');
     final Finder page = find.byType(Scrollable).first;
     for (int i = 0; i < 10; i++) {
