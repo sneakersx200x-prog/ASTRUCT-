@@ -69,6 +69,24 @@ class SlabSupportBottomSteel {
   static String _f(double v) => v.toStringAsFixed(1);
 }
 
+/// بند ٦، ص.٦-٧، من 6-2-1-2-3:
+///
+///   «في حالة استعمال شبك التسليح فإنه يجب الالتزام بالشرط الوارد في الفقرة
+///    السابقة.»
+///
+/// Item 6 adds no arithmetic: it says a welded mesh is not exempt from item 5.
+/// The function is named anyway, because the way this clause goes wrong is a
+/// mesh path that computes its own area and never asks the third - and a second
+/// path is what a named entry point prevents. It delegates rather than copying,
+/// so the two can never drift apart.
+SlabSupportBottomSteel slabWeldedMeshSupportBottomSteel({
+  required double midSpanPositiveMm2PerM,
+  required double meshAtSupportMm2PerM,
+}) => slabSupportBottomSteel(
+  midSpanPositiveMm2PerM: midSpanPositiveMm2PerM,
+  providedAtSupportMm2PerM: meshAtSupportMm2PerM,
+);
+
 /// بند ٥ for one direction. A negative area is a caller's mistake, not a
 /// design: it throws rather than returning a requirement built on nonsense.
 SlabSupportBottomSteel slabSupportBottomSteel({

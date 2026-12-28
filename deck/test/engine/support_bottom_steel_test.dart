@@ -92,6 +92,21 @@ void main() {
     expect(p.supportBottom!.meets, isTrue);
   });
 
+  test('a welded mesh at the support is judged by the same third', () {
+    // بند ٦: no separate rule for mesh, and no exemption.
+    final SlabSupportBottomSteel mesh = slabWeldedMeshSupportBottomSteel(
+      midSpanPositiveMm2PerM: 900,
+      meshAtSupportMm2PerM: 250,
+    );
+    final SlabSupportBottomSteel bars = slabSupportBottomSteel(
+      midSpanPositiveMm2PerM: 900,
+      providedAtSupportMm2PerM: 250,
+    );
+    expect(mesh.requiredMm2PerM, bars.requiredMm2PerM);
+    expect(mesh.meets, isFalse);
+    expect(mesh.shortfallMm2PerM, closeTo(50, 1e-9));
+  });
+
   test('the two-way design carries it in both directions', () {
     final TwoWayDesign? d = designTwoWaySolid(
       shortSpan: 4.0,

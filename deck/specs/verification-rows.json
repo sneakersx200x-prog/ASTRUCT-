@@ -1131,6 +1131,19 @@
     "fillInEn": null
   },
   {
+    "element": "slabs",
+    "id": "mesh_not_exempt",
+    "nameEn": "Welded mesh at the support is judged by the same third",
+    "nameAr": "شبك التسليح عند الركيزة يخضع لنفس الثلث",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 6",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The clause adds no arithmetic: it says a welded mesh is not exempt from the third of the mid-span positive that has to reach the support. The mesh is judged by the same function the bars are, and a mesh under the third fails with the same shortfall.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",
