@@ -18,6 +18,7 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/results/lateral_cases.dart';
+import '../../engine/results/checks_for_model.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
@@ -241,6 +242,10 @@ class ResultsData {
       project: project,
       model: model,
     );
+    // Every check the designs made, and a named row for the elements that made
+    // none: a card that showed only the checks that exist would reassure the
+    // reader about the elements nobody checked.
+    final List<ElementCheck> elementChecks = checksForModel(reading);
     final MaterialsReadiness grades = reading.grades;
     final String? noGrades = grades.complete
         ? null
@@ -265,6 +270,7 @@ class ResultsData {
         why: noGrades,
         lateral: reading.lateralCases,
         footingSeismic: reading.footingSeismic,
+        elementChecks: elementChecks,
       ),
       measuredLines: board == null
           ? 0
@@ -493,6 +499,7 @@ class ResultsData {
     String? why,
     LateralCases? lateral,
     FootingSeismic? footingSeismic,
+    List<ElementCheck>? elementChecks,
   }) {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
@@ -546,6 +553,37 @@ class ResultsData {
               ? (lateral?.reason ??
                   tr('the seismic page: no zone, soil or ductility level is entered'))
               : null,
+        ),
+        // The element checks, counted: how many of the building's elements
+        // have a check the engine actually made, out of how many there are.
+        // Zero computed is the state this row exists for - the card used to be
+        // silent about it, and silence reads as a pass.
+        FamilyRow(
+          id: 'element_checks',
+          kind: FamilyKind.check,
+          label: tr('Element checks'),
+          unit: '',
+          decimals: 0,
+          state: (elementChecks == null || elementChecks.isEmpty)
+              ? FamilyState.noInput
+              : (elementChecks.any((ElementCheck c) => !c.notComputed)
+                  ? FamilyState.none
+                  : FamilyState.unwired),
+          value: elementChecks == null
+              ? null
+              : elementChecks.where((ElementCheck c) => !c.notComputed).length
+                  .toDouble(),
+          note: elementChecks == null || elementChecks.isEmpty
+              ? null
+              : trf('{0} of {1} elements', <String>[
+                  '${elementChecks.where((ElementCheck c) => !c.notComputed).length}',
+                  '${elementChecks.length}',
+                ]),
+          missing: elementChecks == null || elementChecks.isEmpty
+              ? tr('no element design has run')
+              : (elementChecks.any((ElementCheck c) => !c.notComputed)
+                  ? null
+                  : tr('the element designs do not return their checks yet')),
         ),
         FamilyRow(
           id: 'frame_joints',

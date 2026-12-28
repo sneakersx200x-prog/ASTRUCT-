@@ -44,6 +44,7 @@ class ProjectReading {
     required this.lateralCases,
     required this.footingSeismic,
     required this.billEmpty,
+    this.assumedFootingInputs = const <String>[],
   });
 
   /// The grades the project states, and the ones it does not. Empty [unset]
@@ -61,6 +62,11 @@ class ProjectReading {
   /// reader does not pay for the seismic run a second time.
   final LateralCases lateralCases;
   final FootingSeismic? footingSeismic;
+
+  /// The inputs the footing design was given a declared default for, because
+  /// the project states none. Empty when every one of them came from the
+  /// project.
+  final List<String> assumedFootingInputs;
 
   /// True when the bill came back with no member at all: the reader says so in
   /// its own words instead of drawing an empty table.
@@ -86,6 +92,7 @@ class ProjectReading {
     BarSchedule? schedule;
     List<ConcreteRow> rows = const <ConcreteRow>[];
     bool billEmpty = false;
+    List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project);
     final FootingSeismic? footingSeismic = footingSeismicOf(project);
     if (grades.complete) {
@@ -96,10 +103,12 @@ class ProjectReading {
         fy: grades.fy,
       );
       columns = modelColumnDesign(model, lateralCases.cases, columnsConfig);
+      final ({FootingsConfig config, List<String> assumed}) footingsInputs =
+          footingsConfigOf(project, grades);
+      assumedFootingInputs = footingsInputs.assumed;
       footings = footingsForModel(
         model,
-        config: footingsConfigOf(project, grades) ??
-            FootingsConfig(fcu: grades.fcu, fy: grades.fy),
+        config: footingsInputs.config,
         seismic: footingSeismic,
         columnsConfig: columnsConfig,
         lateralCases: lateralCases.cases,
@@ -121,7 +130,20 @@ class ProjectReading {
         ...slabRows(model),
         ...beamRows(model, model.beamDepthPerLine),
         ...columnRows(columns),
-        ...footingRows(footings),
+        // A pad weighed on an assumed density says so on its own row: a number
+        // with a source is a number the reader can accept or replace.
+        for (final ConcreteRow r in footingRows(footings))
+          footingsInputs.assumed.isEmpty
+              ? r
+              : ConcreteRow(
+                  id: r.id,
+                  partId: r.partId,
+                  member: r.member,
+                  section: r.section,
+                  volumeM3: r.volumeM3,
+                  missing: r.missing,
+                  note: 'the densities are assumed, not from a soil report',
+                ),
         // A footing set that came back empty says why, on the bill, in the
         // same shape as the parts below: an empty list of pads reads as a
         // building with no footings.
@@ -170,16 +192,29 @@ class ProjectReading {
       lateralCases: lateralCases,
       footingSeismic: footingSeismic,
       billEmpty: billEmpty,
+      assumedFootingInputs: assumedFootingInputs,
     );
   }
 }
+
+/// The two densities a footing is weighed with when the project states none.
+///
+/// Declared, not silent: a project with no soil report still needs a weight to
+/// stand on, and a footing set that came back empty was read as a building with
+/// no footings. The reader is told which numbers were assumed, so a pad sized on
+/// 18 and 25 is a pad with a stated source and not a number from nowhere.
+const double kAssumedSoilDensityKNm3 = 18;
+const double kAssumedConcreteDensityKNm3 = 25;
 
 /// The column end case the project holds, or null when it holds none: a column
 /// whose ends nobody stated is refused, not designed on a guessed slenderness.
 ColumnEndCase? columnEndCaseOfProject(Project project) => columnEndCaseOf(project);
 
 /// The footings config the project states, or null when it is short a number.
-FootingsConfig? footingsConfigOf(Project project, MaterialsReadiness grades) {
+({FootingsConfig config, List<String> assumed}) footingsConfigOf(
+  Project project,
+  MaterialsReadiness grades,
+) {
   final double? qAllow = project.maybeNumber(kFootingsModule, 'qAllow');
   final double? foundingDepth = project.maybeNumber(kFootingsModule, 'foundingDepth');
   final double? cover = project.maybeNumber(kFootingsModule, 'cover');
@@ -194,17 +229,27 @@ FootingsConfig? footingsConfigOf(Project project, MaterialsReadiness grades) {
       fcu == null ||
       fy == null ||
       serviceRatio == null) {
-    return null;
+    return (
+      config: FootingsConfig(fcu: fcu, fy: fy),
+      assumed: const <String>[],
+    );
   }
-  return FootingsConfig(
-    qAllow: qAllow,
-    foundingDepth: foundingDepth,
-    coverOverrideMm: cover,
-    correctedCover: true,
-    fcu: fcu,
-    fy: fy,
-    serviceRatio: serviceRatio,
-    soilDensity: soilDensity,
-    concreteDensity: concreteDensity,
+  final List<String> assumed = <String>[
+    if (soilDensity == null) 'the soil density',
+    if (concreteDensity == null) 'the concrete density',
+  ];
+  return (
+    config: FootingsConfig(
+      qAllow: qAllow,
+      foundingDepth: foundingDepth,
+      coverOverrideMm: cover,
+      correctedCover: true,
+      fcu: fcu,
+      fy: fy,
+      serviceRatio: serviceRatio,
+      soilDensity: soilDensity ?? kAssumedSoilDensityKNm3,
+      concreteDensity: concreteDensity ?? kAssumedConcreteDensityKNm3,
+    ),
+    assumed: assumed,
   );
 }

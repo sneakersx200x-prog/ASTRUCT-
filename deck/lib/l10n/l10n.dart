@@ -5373,6 +5373,11 @@ const Map<String, String> _ar = {
   'no stair cell is marked, so no stair is counted':
       'مفيش خلية سلم متعلمة، فمفيش سلم معدود',
   'nothing was counted for this member': 'العنصر ده مفيش حاجة اتعدّت ليه',
+  'Element checks': 'فحوصات العناصر',
+  '{0} of {1} elements': '{0} من {1} عنصر',
+  'the element designs do not return their checks yet':
+      'تصميمات العناصر لسه مابترجّعش فحوصاتها',
+  'no element design has run': 'مفيش تصميم عناصر اتعمل',
   'the factors are entered, and the footing has no horizontal load or '
       'overturning moment to check: nothing on the path writes them':
       'المعاملات مدخلة، والقاعدة ملهاش حمل أفقي ولا عزم انقلاب تتفحص بيه: '
