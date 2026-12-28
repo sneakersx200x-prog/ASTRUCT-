@@ -17,6 +17,7 @@ library;
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/loads/loads_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/loads/load_model.dart';
 import '../../engine/input/loads/loads_inputs.dart';
@@ -48,7 +49,35 @@ Project referenceProject() {
   p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
+  // The footings inputs, by name: the eight numbers the footings screen writes
+  // as they are typed, and the design refuses by name without them.
   p.setValue('footings', 'qAllow', 250);
+  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('footings', 'cover', 50);
+  p.setValue('footings', 'fcu', 30);
+  p.setValue('footings', 'fy', 400);
+  // The soil the fixture stands on. The engine fills in no typical value for
+  // this one, so a fixture has to state it: 18 kN/m3 is the sand the reference
+  // site is described as, not a default anybody gets.
+  p.setValue('footings', 'soilDensity', 18.0);
+  // The concrete's own weight is the project's own unit weight, not a second
+  // number: the loads and the pad are the same concrete.
+  p.setValue('footings', 'concreteDensity', 25.0);
+  // The dead-to-live split the service load is taken with, from the loads
+  // themselves rather than from a number copied off a sheet.
+  final LoadsResult? loads = computeLoads(LoadsInputs(
+    gConc: 25.0,
+    tSlab: 140,
+    finishes: 1.995,
+    plaster: 0.4,
+    partitions: 1.0,
+    extra: 0.0,
+    roofFinishes: 2.0,
+    live: 2.0,
+    roofLive: 2.0,
+  ));
+  final ServiceRatio? ratio = loads == null ? null : serviceRatioOf(loads);
+  if (ratio != null) p.setValue('footings', 'serviceRatio', ratio.ratio);
   return p;
 }
 

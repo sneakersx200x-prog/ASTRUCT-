@@ -143,6 +143,15 @@ const columnScheduleColumns = <ScheduleColumn>[
   ScheduleColumn('COVER', 20),
 ];
 
+/// The headings a footing schedule prints.
+const List<ScheduleColumn> footingScheduleColumns = <ScheduleColumn>[
+  ScheduleColumn('MARK', 18),
+  ScheduleColumn('SIZE mm', 26),
+  ScheduleColumn('THICK', 16),
+  ScheduleColumn('BARS X', 34),
+  ScheduleColumn('BARS Y', 34),
+];
+
 /// Builds the plates the app asks for, refusing by name.
 class PlateBridge {
   const PlateBridge();
@@ -601,6 +610,100 @@ class PlateBridge {
           '${b.mark} ${b.diameterMm.round()}\u00D8${b.spacingMm.round()}',
     ];
     return out.isEmpty ? '-' : out.join(' + ');
+  }
+
+  /// Footing details: one sheet per pad size, with the schedule of every pad.
+  ///
+  /// A building's pads are not one pad: this reference building designs at
+  /// 2.00 x 2.00, 2.45 x 2.40 and 2.50 x 2.50, and a sheet that draws one of
+  /// them under a schedule listing all three is a sheet a fixer sets out the
+  /// wrong pad from. So the pads are grouped by the size the design gave them
+  /// and each group is drawn on its own sheet, numbered the way a plate in parts
+  /// is numbered (S-03a, S-03a-b, S-03a-c).
+  BridgeResult footingSheet({
+    required List<FootingPlateInput> footings,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    if (footings.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش قاعدة متصممة، فمفيش لوحة'
+            : 'No footing was designed, so there is no plate',
+      ]);
+    }
+    final Map<String, List<FootingPlateInput>> bySize =
+        <String, List<FootingPlateInput>>{};
+    for (final FootingPlateInput f in footings) {
+      final String key = '${f.lengthMm.round()}x${f.widthMm.round()}';
+      (bySize[key] ??= <FootingPlateInput>[]).add(f);
+    }
+    final List<String> sizes = bySize.keys.toList();
+    if (sizes.length > 26) {
+      return BridgeResult(refusals: <String>[
+        'The pads come in ${sizes.length} sizes: the register numbers one sheet '
+            'per size with a letter, and there are 26 of them',
+      ]);
+    }
+    final List<String> numbers = <String>[
+      for (int i = 0; i < sizes.length; i++)
+        i == 0 ? sheetNo : '$sheetNo-${String.fromCharCode(0x61 + i)}',
+    ];
+    for (final String number in numbers) {
+      final String? refusal = PlateRegister.refusalFor(number);
+      if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    }
+
+    final List<List<String>> table = <List<String>>[
+      for (final FootingPlateInput f in footings)
+        <String>[
+          f.mark,
+          '${f.lengthMm.round()}x${f.widthMm.round()}',
+          f.thicknessMm.round().toString(),
+          f.bars
+              .where((FootingBarLine b) => b.direction == 'x')
+              .map((FootingBarLine b) =>
+                  '${b.diameterMm.round()}\u00D8@${b.spacingMm.round()}')
+              .join(' '),
+          f.bars
+              .where((FootingBarLine b) => b.direction == 'y')
+              .map((FootingBarLine b) =>
+                  '${b.diameterMm.round()}\u00D8@${b.spacingMm.round()}')
+              .join(' '),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        for (int i = 0; i < sizes.length; i++)
+          BridgePlate(
+            viewsAt: (d) => <PlateView>[
+              ScheduleTable(
+                title: 'FOOTING SCHEDULE',
+                columns: footingScheduleColumns,
+                rows: table,
+                scaleDenominator: d,
+              ).view(),
+              ...FootingPlate(input: bySize[sizes[i]]!.first, scaleDenominator: d)
+                  .views(),
+            ],
+            block: TitleBlock(
+              project: '',
+              title: 'FOOTINGS ${sizes[i]} - SCHEDULE AND DETAIL',
+              sheetNo: numbers[i],
+              revision: revision,
+              language: language,
+            ),
+            notes: <String>[
+              _allDimensions(language),
+              language == PlateLanguage.arabic
+                  ? 'الجدول: كل قاعدة. الرسم: قاعدة من مقاس ${sizes[i]}.'
+                  : 'Schedule: every pad. Drawing: a pad of the ${sizes[i]} size.',
+            ],
+          ),
+      ],
+    );
   }
 
   /// The general bar schedule: every bar in the building, one plate.

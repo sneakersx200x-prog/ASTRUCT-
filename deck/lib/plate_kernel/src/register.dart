@@ -101,11 +101,11 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      // The generator exists and nothing produces the plate: no file in lib or
-      // tool names S-03a, so no path draws it and the set does not contain it.
-      // It was marked built, which is the register claiming a plate the reader
-      // will not find. It goes back to todo until a footing sheet is wired, and
-      // then it is measured like the others.
+      // The pads design (12 on the reference building, at three sizes) and the
+      // footing sheet draws them, but the sheets do not compose yet: the
+      // schedule beside the detail is refused at every scale, so the plate is
+      // not in the set until that is settled. A register that says built while
+      // the sheet refuses is the lie this entry was already corrected for once.
       state: PlateState.todo,
       measuredPaper: 'A3',
       measuredScale: '1:50',
