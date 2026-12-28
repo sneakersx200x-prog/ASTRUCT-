@@ -245,7 +245,10 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
             // The member's own figure, so a reader finds the one he is looking
             // for without opening all of them.
             Text(
-              '${r.volumeM3.toStringAsFixed(3)} m³',
+              // A member nothing was counted for prints a dash, not a zero:
+              // the row is here to say what is missing, and 0.000 m3 says the
+              // member was measured and came to nothing.
+              r.volumeM3 == null ? '—' : '${r.volumeM3!.toStringAsFixed(3)} m³',
               textDirection: TextDirection.ltr,
               style: ts(context, size: 11.5, color: t.muted, tnum: true),
             ),
@@ -366,14 +369,18 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
           '${fmtNum(r.measuredDepthM! * 1000)} mm',
           note: tr('the slab thickness is counted with the slab, not with the beam'),
         ),
-      MemberField(tr('Volume m3'), '${r.volumeM3.toStringAsFixed(3)} m³'),
+      if (r.volumeM3 == null)
+        MemberField(tr('Volume m3'), '—',
+            note: r.missing ?? tr('nothing was counted for this member'))
+      else
+        MemberField(tr('Volume m3'), '${r.volumeM3!.toStringAsFixed(3)} m³'),
       // The row's own volume per floor, so the multiplication can be followed:
       // the volume is this number times the count, exactly as the engine
       // measured it.
-      if (r.count > 1)
+      if (r.count > 1 && r.volumeM3 != null)
         MemberField(
           tr('Volume per floor'),
-          '${(r.volumeM3 / r.count).toStringAsFixed(3)} m³',
+          '${(r.volumeM3! / r.count).toStringAsFixed(3)} m³',
         ),
       if ((r.note ?? '').isNotEmpty) MemberField(tr('Note'), r.note!),
     ];

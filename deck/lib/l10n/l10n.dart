@@ -5370,6 +5370,9 @@ const Map<String, String> _ar = {
   'Bending utilisation (of 1.00)': 'استغلال العزم — من 1.00',
   'the cap for this case is {0}': 'الحد المسموح للحالة دي {0} — جدول 6-8، ص. 6-43',
   '{0} cases, both directions': '{0} حالة، في الاتجاهين',
+  'no stair cell is marked, so no stair is counted':
+      'مفيش خلية سلم متعلمة، فمفيش سلم معدود',
+  'nothing was counted for this member': 'العنصر ده مفيش حاجة اتعدّت ليه',
   'the factors are entered, and the footing has no horizontal load or '
       'overturning moment to check: nothing on the path writes them':
       'المعاملات مدخلة، والقاعدة ملهاش حمل أفقي ولا عزم انقلاب تتفحص بيه: '

@@ -25,7 +25,8 @@ class ConcreteRow {
     required this.partId,
     required this.member,
     required this.section,
-    required this.volumeM3,
+    this.volumeM3,
+    this.missing,
     this.lengthM,
     this.areaM2,
     this.count = 1,
@@ -48,6 +49,21 @@ class ConcreteRow {
   /// `2100 × 2100 × 400 mm`.
   final String section;
 
+  /// The volume, or null when nothing was counted for this member.
+  ///
+  /// Null is not zero: a member that was not counted prints a dash and the
+  /// sentence in [missing], and a member that was counted prints its number.
+  /// The two used to be one: a part with no design was dropped from the list,
+  /// and a page that does not name a part reads as a building without one.
+  final double? volumeM3;
+
+  /// Why this member has no number, when it has none.
+  final String? missing;
+
+  /// True when the row is here to say what is missing rather than to carry a
+  /// quantity.
+  bool get notComputed => volumeM3 == null;
+
   /// The length the volume is measured over, where the member has one: a beam's
   /// clear length, a column's height. Null for a panel.
   final double? lengthM;
@@ -62,8 +78,6 @@ class ConcreteRow {
 
   /// Anything the row has to say about itself, such as an opening taken out.
   final String? note;
-
-  final double volumeM3;
 
   /// The section the volume was actually measured on, where it differs from the
   /// section on the drawing: a beam is counted at its depth below the slab,
@@ -212,7 +226,15 @@ List<ConcreteRow> footingRows(FootingsDesign footings) => [
 
 /// The cap, when the project has set one.
 List<ConcreteRow> pileCapRows(PileCapDesign? cap) => cap == null
-    ? const []
+    ? <ConcreteRow>[
+        ConcreteRow(
+          id: 'pile_cap',
+          partId: 'pile_cap',
+          member: tr('Pile cap'),
+          section: '',
+          missing: tr('the project has set no cap, so no concrete is counted for one'),
+        ),
+      ]
     : [
         ConcreteRow(
           id: 'pile_cap',
@@ -228,6 +250,6 @@ List<ConcreteRow> pileCapRows(PileCapDesign? cap) => cap == null
 
 /// The rows of one part, and their sum: the number the part prints.
 double rowsSum(Iterable<ConcreteRow> rows) =>
-    rows.fold(0.0, (a, r) => a + r.volumeM3);
+    rows.fold(0.0, (a, r) => a + (r.volumeM3 ?? 0));
 
 String _m(double v) => v.toStringAsFixed(2);

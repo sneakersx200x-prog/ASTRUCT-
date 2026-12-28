@@ -325,6 +325,23 @@ class ResultsData {
         ...columnRows(columns),
         ...footingRows(footings),
         ...pileCapRows(null),
+        // The two parts this path does not count are rows that say so, not
+        // rows that are absent: a page that does not name a part reads as a
+        // building without one.
+        ConcreteRow(
+          id: 'stair',
+          partId: 'stair',
+          member: tr('Stair'),
+          section: '',
+          missing: tr('no stair cell is marked, so no stair is counted'),
+        ),
+        ConcreteRow(
+          id: 'tie_beams',
+          partId: 'tie_beams',
+          member: tr('Tie beams'),
+          section: '',
+          missing: tr('no tie-beam design has run for this project'),
+        ),
       ];
       if (rows.isEmpty) {
         billReason = tr('the bill has no member: nothing in the model is designed yet');

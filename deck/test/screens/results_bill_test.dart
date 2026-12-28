@@ -167,7 +167,9 @@ void main() {
     expect(widget.rows, isNotEmpty);
     double sum = 0;
     for (final ConcreteRow r in widget.rows) {
-      sum += r.volumeM3;
+      // A row that says what is missing adds nothing: it is not a member
+      // counted at zero.
+      sum += r.volumeM3 ?? 0;
     }
     expect(sum, closeTo(board.concreteM3, 1e-6));
 
@@ -187,8 +189,23 @@ void main() {
     final Set<String> partIds =
         board.concrete.parts.map((ConcretePart p) => p.id).toSet();
     for (final ConcreteRow r in widget.rows) {
+      // A row that carries a number belongs to a part on the board. A row that
+      // says what is missing belongs to no part - that is the whole reason it
+      // is here - and it must carry its reason instead.
+      if (r.volumeM3 == null) {
+        expect((r.missing ?? ''), isNotEmpty, reason: r.id);
+        continue;
+      }
       expect(partIds.contains(r.partId), isTrue, reason: r.id);
     }
+    // The three parts this path does not count are named, not absent: a page
+    // that does not name a part reads as a building without one.
+    final Set<String> said = <String>{
+      for (final ConcreteRow r in widget.rows)
+        if (r.volumeM3 == null) r.id,
+    };
+    expect(said.containsAll(<String>{'pile_cap', 'stair', 'tie_beams'}), isTrue,
+        reason: 'missing from the table: ${said.length} named');
   });
 
   testWidgets('no board: the page says so instead of drawing a table of zeroes',
