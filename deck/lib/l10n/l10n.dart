@@ -4971,6 +4971,14 @@ String statusText(String s) {
 
 /// The status words on their own. 'OPEN' is a button word in the projects list
 /// and a status word on a row, and one key cannot carry both meanings.
+///
+/// Three of these are dead: `'Group'`, `'this project carries no {0}, so no bar
+/// of this element can be designed from it and none is printed…'`, and `'This
+/// number is what 6-8-2-2-3 (a) compares, and what the schedule counts the
+/// column stirrups from: leave it empty and that row has no number.'`. They are
+/// in this map and not in `_ar`, so [tr] never reaches them. They are not this
+/// branch's debt and they are left where they are, recorded here so the next
+/// reader does not think they were moved by accident.
 const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
@@ -5010,6 +5018,13 @@ String punchStateWord(PunchState state) => switch (state) {
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
 
+/// The units, keyed by the Latin symbol the engine prints.
+///
+/// Eighteen of these keys are not in `_ar`, and the absence is deliberate, not
+/// a miss: a unit is read by [unitOf] and never by [tr], so the map that holds
+/// the dictionary has no business holding `kN·m` as if it were a sentence. A
+/// key here that also sat in `_ar` would be a word the translator could change
+/// without the sheet changing, which is the drift this file exists to stop.
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',
   'kN': 'ك.ن',
