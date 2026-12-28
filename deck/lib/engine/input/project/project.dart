@@ -119,6 +119,31 @@ class Project {
 
   /// Takes a key out of the project, so [has] answers false for it again.
   /// An emptied field is an input he withdrew, not an input of zero.
+  /// A yes/no the project holds, or null when it holds none. Null is not
+  /// false: a flag nobody answered is a question, and `?? false` answers it.
+  bool? maybeBool(String module, String key) {
+    final v = modules[module]?[key];
+    if (v is bool) return v;
+    if (v is String) {
+      if (v == 'true') return true;
+      if (v == 'false') return false;
+    }
+    return null;
+  }
+
+  /// The project's own list of words, or [fallback] when it holds none.
+  ///
+  /// The sibling of [numbers], for a list that is not arithmetic: the columns
+  /// taken off the grid are 'i,j' grid keys, and a grid key is a name.
+  List<String> strings(String module, String key, List<String> fallback) {
+    final v = modules[module]?[key];
+    if (v is List) {
+      final out = v.whereType<String>().toList();
+      if (out.isNotEmpty) return out;
+    }
+    return fallback;
+  }
+
   void clear(String module, String key) {
     modules[module]?.remove(key);
     modified = DateTime.now();

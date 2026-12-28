@@ -4859,50 +4859,7 @@ const Map<String, String> _ar = {
   'not permitted':
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
-      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',};
-
-/// A verdict sentence whose first word is the app's own status and whose rest
-/// is the sheet's sentence verbatim: the status word is translated, the sheet's
-/// words are not touched.
-String statusText(String s) {
-  // The chip is a word on screen, so it follows the reader's language in both
-  // directions. It used to return the Arabic for every status word whatever the
-  // language, which is how an all-English screen came to carry «راسب» in its
-  // corner, the mirror of the English blocks that stayed in his Arabic Settings.
-  if (!isArabic) return tr(s);
-  for (final w in const ['FAIL', 'REVIEW', 'PASS', 'OPEN', 'CLEAN', 'EMPTY']) {
-    if (s == w) return _statusAr[w] ?? w;
-    if (s.startsWith('$w ')) {
-      return '${_statusAr[w] ?? w}${s.substring(w.length)}';
-    }
-  }
-  // A state word that is not a verdict ('AS HIS FILE', 'LOCAL') still goes
-  // through the dictionary, so a chip is never the one English word on screen.
-  return tr(s);
-}
-
-/// The status words on their own. 'OPEN' is a button word in the projects list
-/// and a status word on a row, and one key cannot carry both meanings.
-const Map<String, String> _statusAr = {
-  // The column card's two lines: the reason a column needs review, and the
-  // building the design is for. Both are read by the engineer before he trusts
-  // a size, so both are translated.
-
-  // Added by this branch: the keys train does not carry. Everything else
-  // in this file is train's wording, because a merge that keeps the older
-  // entry looks successful and silently reverts a correction.
-  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
-  'Group': 'المجموعة',
-  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
-  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
-  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
-  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
-  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
-  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
-  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
-  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
-  'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
-  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',
   'column groups': 'مجموعة أعمدة',
   'Column groups': 'مجموعات الأعمدة',
   'groups': 'مجموعات',
@@ -4914,7 +4871,6 @@ const Map<String, String> _statusAr = {
   'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0} (مم)',
   '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
   'THETA {0} deg RISE {1} RUN {2} GOING {3} RISER {4}': 'θ = {0} درجة القائمة {1} النائمة {2} النائمة {3} القائمة {4}',
-  'Required: DIST {0} mm2/m, over supports {1} mm2/m': 'المطلوب: توزيع {0} مم²/م، وفوق الركائز {1} مم²/م',
   'BOTTOM {0} COVER {1}': 'السفلي {0} الغطا {1}',
   'The 2025 print has no design clause for stairs: the flight is a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.': 'طبعة 2025 مفيهاش بند تصميم للسلالم: الشاحط بلاطة مصمتة باتجاه واحد تحت \u20666-2-1-1-1\u2069 و\u20666-2-1-2\u2069 و\u20666-6-2-1-3\u2069.',
   'from the grid': 'من الشبكة',
@@ -4960,7 +4916,6 @@ const Map<String, String> _statusAr = {
   'put back': 'رجّعه',
   'taken off the model': 'مشيل من الموديل',
   'per storey': 'للدور',
-  'refused': 'مرفوض',
   'Stirrup spacing': 'تباعد الكانة',
   'The sheet holds these eight': 'الشيت فيه تمن مدخلات',
   'not said': 'مش مذكورة في الشيت',
@@ -4997,6 +4952,52 @@ const Map<String, String> _statusAr = {
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
   'columns.missing.beamDepth': 'أعمق كمرة',
   'footings.skipped.noColumns': 'تصميم الأعمدة لم ينتج أعمدة لهذا المبنى',
+
+  "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
+};
+
+/// A verdict sentence whose first word is the app's own status and whose rest
+/// is the sheet's sentence verbatim: the status word is translated, the sheet's
+/// words are not touched.
+String statusText(String s) {
+  // The chip is a word on screen, so it follows the reader's language in both
+  // directions. It used to return the Arabic for every status word whatever the
+  // language, which is how an all-English screen came to carry «راسب» in its
+  // corner, the mirror of the English blocks that stayed in his Arabic Settings.
+  if (!isArabic) return tr(s);
+  for (final w in const ['FAIL', 'REVIEW', 'PASS', 'OPEN', 'CLEAN', 'EMPTY']) {
+    if (s == w) return _statusAr[w] ?? w;
+    if (s.startsWith('$w ')) {
+      return '${_statusAr[w] ?? w}${s.substring(w.length)}';
+    }
+  }
+  // A state word that is not a verdict ('AS HIS FILE', 'LOCAL') still goes
+  // through the dictionary, so a chip is never the one English word on screen.
+  return tr(s);
+}
+
+/// The status words on their own. 'OPEN' is a button word in the projects list
+/// and a status word on a row, and one key cannot carry both meanings.
+const Map<String, String> _statusAr = {
+  // The column card's two lines: the reason a column needs review, and the
+  // building the design is for. Both are read by the engineer before he trusts
+  // a size, so both are translated.
+
+  // Added by this branch: the keys train does not carry. Everything else
+  // in this file is train's wording, because a merge that keeps the older
+  // entry looks successful and silently reverts a correction.
+  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
+  'Group': 'المجموعة',
+  'No prices are entered, so the card has no money to show. The quantities are the design\'s own; enter a price for each material and the cost follows.': 'مفيش أسعار مدخلة، فالكارت مالوش فلوس يعرضها. الكميات هي كميات التصميم نفسه؛ دخّل سعر لكل مادة والتكلفة تتبع.',
+  'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'قطاع خلال الوصلة بمقياس واحد: أسياخ العمود ماشية جوه الكمرة، وأسياخ الكمرة العلوية بتقطعها، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم محافظ عليه. والأطوال اللي عليها هي أطوال المحرك.',
+  'One row per call the engine made. The cut lengths are written out term by term under the table: a length a man cannot check is a length he cuts wrong forty times.': 'سطر لكل نداء عمله المحرك. وأطوال القص مكتوبة بند بند تحت الجدول: الطول اللي الواحد مش قادر يراجعه هو الطول اللي هيقصه غلط أربعين مرة.',
+  'The frame is drawn from the bay, the height and the two sections. The moment and the axial on it are em dashes until the grades and the loads above are numbers.': 'الإطار مرسوم من البحر والارتفاع والقطاعين. والعزم والقوة المحورية عليه شرطات لحد ما الرتب والحمولات اللي فوق تبقى أرقام.',
+  'The joint is the part of the column inside the beam\'s depth, 6-6 on printed 6-64.': 'الوصلة هي الجزء من العمود اللي جوه عمق الكمرة، البند 6-6 المطبوع في ص.6-64.',
+  'The ordinate is per kN of unit load, not scaled to 1.00: at midspan this line reads {0} kN·m/kN, against 0.75 for a beam fixed at both ends and 1.50 for a simple beam. The frame sits between the two because its joints rotate.': 'الإحداثي على kN من حمل الوحدة، مش متدرّج لـ 1.00: في منتصف البحر الخط ده بيقرا {0} kN·m/kN، مقابل 0.75 لكمرة مثبتة في الطرفين و1.50 لكمرة بسيطة. والإطار واقع بين الاتنين لأن عُقده بتدور.',
+  'The same frame with the dead load on the whole bay and the live load on the whole bay, on the left half, and on the right half. The full-span case splits the load in half and hides the case that does not.': 'نفس الإطار، والحمل الميت على البحر كله والحمل الحي على البحر كله، وعلى النص الشمال، وعلى النص اليمين. وحالة البحر الكامل بتقسم الحمل نصين وبتخفي الحالة اللي مش بتقسمه.',
+  'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
+  'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
+  '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
 
 };
 
