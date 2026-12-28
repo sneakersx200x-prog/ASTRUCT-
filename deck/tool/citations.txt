@@ -310,6 +310,11 @@
 #   التشخير / Limit States of Cracking» = 4-3-2, with 4-3-2-1 «العوامل التي
 #   تؤثر على عرض الشروخ» under it.
 4-3-1-3-2
+# CORRECTION 2026-12-28: the LEVEL NOTE above reads the heading as «٢-٣-١-٣-٤»
+#   = 4-3-1-5-2 and calls the app's number a skipped level. It is the note that
+#   is wrong: the heading prints five groups and the third is ٣, not ٥, so the
+#   address is 4-3-1-3-2. The code keeps 4-3-1-3-2 in every place it cites this
+#   clause, and the entry below is the misreading, kept as a record.
 # verified - 4-3-1-5-2, read at 900 dpi on printed p.4-66 (PDF 146, footer
 #   «صفحة رقم: ٦٦-٤») on 2026-12-27: the heading prints «٢-٣-١-٣-٤ حالة
 #   البلاطات ذات الاتجاهين المرتكزة على كمرات جاسئة» = 4-3-1-5-2, and Eq
@@ -318,6 +323,8 @@
 #   group until 2026-12-27 on the strength of the note «4-3-1 has three
 #   sub-clauses» - a level was skipped, and a printed clause was recorded as
 #   missing. Same family as the 4-3-1-3 note corrected the same day.
+#   CORRECTED 2026-12-28: this entry is the misreading recorded above - the
+#   heading's third group is ٣, so the clause is 4-3-1-3-2 and not 4-3-1-5-2.
 4-3-1-5-2
 # verified - read on printed p.4-4 (PDF 84) at 600 dpi, 2026-12-24: 4-2-1-2 is
 #   «القطاعات المعرضة لعزوم انحناء / Sections Subjected to Flexure». It carries
