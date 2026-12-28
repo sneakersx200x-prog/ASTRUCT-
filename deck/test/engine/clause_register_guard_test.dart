@@ -54,16 +54,40 @@ void main() {
     return kPendingClauses.map((e) => e.split('|').first.trim()).toSet();
   }
 
-  Set<String> readClauses() {
-    final row = RegExp(r'^\|\s*([0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?)\s*\|');
-    final out = <String>{};
+  /// The register's two address columns, as the guard reads them.
+  ///
+  /// `address` is digits and dashes; `item` is the Arabic letter the print sets
+  /// before an item of that clause, or `—` for the clause itself. The letter is
+  /// NOT part of the number: two rounds on 2026-12-28 were spent arguing whether
+  /// it belongs at the front or the back, and the page says neither - it is an
+  /// item marker inside the clause. Reading the two fields separately is what
+  /// stops the next reader having to re-derive that.
+  final row = RegExp(
+    r'^\|\s*([0-9]+(?:-[0-9]+)*)\s*\|\s*([^|]*?)\s*\|',
+  );
+
+  /// `6-4-7` + `أ` -> `6-4-7-أ`, which is how the code writes the same pair.
+  String key(String address, String item) {
+    final i = item.trim();
+    if (i.isEmpty || i == '—') return address;
+    return '$address-$i';
+  }
+
+  List<RegExpMatch> registerRows() {
     final doc = File('docs/clause-readings.md');
-    if (!doc.existsSync()) return out;
+    if (!doc.existsSync()) return const [];
+    final out = <RegExpMatch>[];
     for (final line in doc.readAsLinesSync()) {
       final m = row.firstMatch(line);
-      if (m != null) out.add(m.group(1)!);
+      if (m != null) out.add(m);
     }
     return out;
+  }
+
+  Set<String> readClauses() {
+    return registerRows()
+        .map((m) => key(m.group(1)!, m.group(2)!))
+        .toSet();
   }
 
   test('every clause the code cites is registered, read, or on the drift list', () {
@@ -87,12 +111,12 @@ void main() {
   /// be somewhere - but the count is printed on every run, so an unread page
   /// cannot become an ordinary state by being invisible.
   int unreadPages() {
-    final row = RegExp(r'^\|\s*[0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?\s*\|\s*([^|]*)\|');
+    final cell = RegExp(r'^\|\s*[0-9]+(?:-[0-9]+)*\s*\|\s*[^|]*\|\s*([^|]*)\|');
     final doc = File('docs/clause-readings.md');
     if (!doc.existsSync()) return 0;
     var n = 0;
     for (final line in doc.readAsLinesSync()) {
-      final m = row.firstMatch(line);
+      final m = cell.firstMatch(line);
       if (m != null && m.group(1)!.trim() == '؟') n++;
     }
     return n;
@@ -121,15 +145,10 @@ void main() {
   /// already had: the rollback cleaned up what was missing and duplicated what
   /// was present.
   test('no address appears twice in the register', () {
-    final doc = File('docs/clause-readings.md');
-    if (!doc.existsSync()) return;
-    final row = RegExp(r'^\|\s*([0-9]+(?:-[0-9]+)*(?:-[\u0621-\u064A])?)\s*\|');
     final seen = <String, int>{};
     final dup = <String>{};
-    for (final line in doc.readAsLinesSync()) {
-      final m = row.firstMatch(line);
-      if (m == null) continue;
-      final a = m.group(1)!;
+    for (final m in registerRows()) {
+      final a = key(m.group(1)!, m.group(2)!);
       final n = (seen[a] ?? 0) + 1;
       seen[a] = n;
       if (n > 1) dup.add(a);
@@ -137,6 +156,35 @@ void main() {
     expect(dup, isEmpty,
         reason: 'these addresses appear more than once in the register, so two '
             'rows can disagree about the same page:\n${dup.join('\n')}');
+  });
+
+  /// The address column holds digits and dashes. The letter is the item column.
+  ///
+  /// This is the schema, not a style rule: with the letter glued onto the
+  /// address, `6-4-7` and `6-4-7-أ` are two different keys for one clause and
+  /// the duplicate check above cannot see that they are the same address.
+  test('no address carries a letter; the letter is the item field', () {
+    final bad = <String>[];
+    for (final m in registerRows()) {
+      if (RegExp(r'[\u0621-\u064A]').hasMatch(m.group(1)!)) bad.add(m.group(0)!.trim());
+    }
+    expect(bad, isEmpty,
+        reason: 'the address column carries an Arabic letter; the letter is an '
+            'item marker and belongs in the item column:\n${bad.take(20).join('\n')}');
+  });
+
+  /// An item is one character or the em dash: a letter, or an Arabic-Indic item
+  /// number where the print numbers the items of a clause instead of lettering
+  /// them. Anything else is a row that was assembled rather than read.
+  test('every item field is a single marker or —', () {
+    final bad = <String>[];
+    for (final m in registerRows()) {
+      final i = m.group(2)!.trim();
+      final ok = i == '—' || RegExp(r'^[\u0621-\u064A]$').hasMatch(i) || RegExp(r'^[\u0660-\u0669]$').hasMatch(i);
+      if (!ok) bad.add('${m.group(1)} -> «$i»');
+    }
+    expect(bad, isEmpty,
+        reason: 'an item field holds more than one marker:\n${bad.take(20).join('\n')}');
   });
 
   test('the guard prints its own counts', () {
