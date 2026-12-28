@@ -1,4 +1,6 @@
 # One state per address. Four values, mutually exclusive, nothing else:
+# طريقة العدّ المتّفق عليها في الملف ده: «صف بيانات» = سطر لا يبدأ بـ# وليس سطر أسماء الأعمدة. السطور اللي تبدأ بـ# تعليقات، مش صفوف.
+# العدّ في ٢٨ ديسمبر ٢٠٢٦: ٥٩ صف بيانات + ١٤ سطر تعليق (يبدأ بـ#) = ٧٣ سطر غير فاضي. مفيش سطر أسماء أعمدة — الأعمدة موصوفة في التعليقات. أي عدّ بيحسب سطور التعليقات كصفوف هيطلع ٧٠-٧١، وده مش عدد الصفوف.
 #   confirmed      the print carries it, the page is recorded, the number matches
 #   printed-other  the print carries it under a different printed number; the printed number is written here verbatim
 #   not-printed    the print does not carry it, and the pages that were read are named
@@ -9,10 +11,11 @@
 # have a register row carrying the same page.
 # columns: address\tstate\tpage\tprinted\tpages_read\tnote
 # chapter 3 was read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦.
+# قاعدة: رقم مطبوع غلط بيتصلح بتعيين (mapping) في الكود، وميتصلحش بنسخ الرقم الصح مكانه. الملف ده بيوصف الطبعة، والكود بيوصف الحقيقة. مثال: 3-2-2-6 المطبوع = 6-2-2-3 الحقيقي (ص.٦-١٥).
 3-2-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
 3-2-1-1	confirmed	ص.٣-٢ (PDF ٧٦)	١-١-٢-٣	ص.٣-٢ (PDF ٧٦)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
 3-2-1-2	confirmed	ص.٣-٥ (PDF ٧٩)	٢-١-٢-٣	ص.٣-٥ (PDF ٧٩)	heading read at 1200 dpi; the chapter index (PDF ٩–١٠) prints the same number and page
-3-2-2-6	printed-other	؟	3-2-2-6	—	the print sets 6-2-2-3 with its groups reversed, so the page reads 3-2-2-6 (ribbed_slab.dart:203). Not a missing clause and not a sixth level
+3-2-2-6	printed-other	ص.٦-١٥ (PDF ٢٠٦)	3-2-2-6	ص.٦-١٥ (PDF ٢٠٦)	the print sets 6-2-2-3 with its groups reversed, so the page reads 3-2-2-6 (ribbed_slab.dart:203). Not a missing clause and not a sixth level. Page read ٢٨ ديسمبر ٢٠٢٦ at 900 dpi: footer «صفحة رقم: ١٥-٦»، العنوان المطبوع «٣-٢-٢-٦ البلاطات ذات الأعصاب في الاتجاهين». ونفس الصفحة تطبع «٣-٢-٦» لعنوان «البلاطات ذات الأعصاب والفراغات» (Waffle Slabs) — يعني القلب في ترتيب المجموعات مطّرد على الصفحة دي، مش زلّة في سطر واحد.
 2-4-4-3-2-1	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
 2-4-4-3-2-2	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
 2-4-4-3-2-3	not-printed	—	—	ص.٢-٢٣ (PDF ٥١) · ص.٢-٤٦ (PDF ٧٤)	read on both pages; the chapter-2 sections it hangs under carry no sub-clauses
@@ -64,3 +67,8 @@
 8-4-7	unread	—	—	—	cited in lib; no page opened yet
 8-4-8	unread	—	—	—	cited in lib; no page opened yet
 8-6-2-2-2	unread	—	—	—	cited in lib; no page opened yet
+4-3-1-2	confirmed	ص.٤-٦٢ (PDF 142)	٢-١-٣-٤	ص.٤-٦٢ (PDF 142)	«زيادة مقدار الترخيم مع الزمن», Eq [4-73]; register row read at 600 dpi. The code cites it from l10n.dart:4570 as «on p.4-63» - the clause runs over 4-62 and 4-63, and the heading is on 4-62
+7-4-6-أ	printed-other	—	٧-٤-٦-أ	—	the print sets 6-4-7 with its groups reversed, so the page reads ٧-٤-٦ with item أ. The code cited this spelling until 2026-12-28 and now cites 6-4-7-أ; the row is here so the next reader who meets the old spelling finds it
+7-4-6-ب	printed-other	—	٧-٤-٦-ب	—	same clause, item ب: printed ٧-٤-٦-ب, read as 6-4-7-ب on ص.6-55
+
+6-4-7	confirmed	ص.6-55	—	ص.6-55	«٦-٤-٧» تفاصيل الكانات والمسافات في الأعمدة، مطبوع على ص.٦-٥٥ (PDF ٢٤٦) ومقروء ٦٠٠ dpi. وبداخله عنصر أ «الحد الأدنى للتسليح الطولي في الأعمدة» وعنصر ب «الحد الأقصى للتسليح الطولي في الأعمدة» على نفس الصفحة. الحرف علامة عنصر مش جزء من الرقم، فالحالة واحدة للبند 6-4-7. الصفحة تطبع الرقم مقلوب «٧-٤-٦»، والصفوف المقلوبة مسجّلة في printed-other.
