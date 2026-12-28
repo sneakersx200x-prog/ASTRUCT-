@@ -55,6 +55,7 @@ const Map<String, String> _ar = {
   // The two inputs an element adds for a check that cannot run without them,
   // and the words a field uses to say what is wrong with what was typed.
   'Service axial load on the cap': 'حمل الخدمة الرأسي على الكاب',
+  'REQUIRED / AVAILABLE': 'المطلوب / المتاح',
   'Bearing width of the support': 'عرض ركيزة الارتكاز',
   'No {0}: the check that needs it is not computed.': 'مفيش {0}: الفحص اللي محتاجه مش محسوب.',
   '{0} is not a number.': '{0} مش رقم.',

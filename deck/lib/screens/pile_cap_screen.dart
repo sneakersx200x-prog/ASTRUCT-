@@ -191,6 +191,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
             subtitle: result.overall,
             child: Column(
               children: [
+                // The order is the reader's and it is stated, not remembered:
+                // every row prints what is asked for, then what is available.
+                _header(),
                 for (final c in result.checks) _row(c),
               ],
             ),
@@ -219,13 +222,52 @@ class _PileCapScreenState extends State<PileCapScreen> {
     _ => 'Aggregate (mm)',
   };
 
+  /// The three columns' names, so the pair of numbers in a row is read in the
+  /// order it is printed and not the order the reader assumes.
+  Widget _header() {
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        children: <Widget>[
+          Expanded(flex: 6, child: Text(_ar('CHECK'), style: style)),
+          const SizedBox(width: 16),
+          Expanded(
+            flex: 4,
+            child: Text(
+              _ar('REQUIRED / AVAILABLE'),
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 104,
+            child: Text(
+              _ar('VERDICT'),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// The page's row is [CheckRow], shared with every other screen that prints a
   /// check: the shape is the reader's, not this page's.
   Widget _row(CapCheck c) {
     final demand = c.demand;
     final capacity = c.capacity;
-    final value = demand == null
-        ? '\u2014'
+    // A row that did not compute prints no number. The two figures it would
+    // print are the ones it could not compare, and a number beside "not
+    // computed" is read as the result: the note names the missing field, and
+    // that is the only thing the row has to say.
+    final value = c.verdict == CapVerdict.notComputed || demand == null
+        ? ''
         : '${demand.toStringAsFixed(1)}'
               '${capacity == null ? '' : ' / ${capacity.toStringAsFixed(1)}'}'
               ' ${c.unit}';
