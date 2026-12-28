@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../engine/design/beam/beam_deflection.dart';
 import '../../engine/design/beam/corbel_engine.dart';
 import '../../engine/design/beam/deep_beam_engine.dart';
+import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/results/check.dart';
 import '../../widgets/check_row.dart';
 import '../../engine/design/beam/beam_design.dart';
@@ -328,6 +329,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
           title: tr('Deep beam'),
           subtitle: tr('clause 4-2-2-7-1, checked at the section it names'),
           child: _deepBeam(context, t, design),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Panelled beams'),
+          subtitle: tr('the share each direction takes, and the method the live load picks'),
+          child: _panelled(context, t, model),
         ),
         const SizedBox(height: 18),
         SectionCard(
@@ -721,6 +728,68 @@ class _BeamsScreenState extends State<BeamsScreen> {
             note: c.note(),
           ),
       ],
+    );
+  }
+
+
+  /// The panelled method: the share of a bay each direction carries, and which
+  /// method the live load sends the bay to. Both are the engine's, from the
+  /// model's own panels and the project's live load; the page prints them.
+  Widget _panelled(BuildContext context, AppTokens t, BuildingModel model) {
+    final List<PanelNode> panels = model.panels;
+    if (panels.isEmpty) {
+      return Text(tr('the model has no panels to share'), style: ts(context, size: 12, color: t.amber));
+    }
+    final double? live = context.app.project?.maybeNumber('loads', 'live');
+    final ({String method, double liveKnm2, double thresholdKnm2, String reason})? method =
+        live == null ? null : panelledMethodFor(liveKnm2: live);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (method == null)
+          Text(tr('no live load is entered, so no method is chosen'),
+              style: ts(context, size: 12, color: t.amber))
+        else
+          Text(
+            trf('{0}: the live load is {1} kN/m2 against the lecture threshold {2}',
+                <String>[
+                  method.method,
+                  method.liveKnm2.toStringAsFixed(1),
+                  method.thresholdKnm2.toStringAsFixed(1),
+                ]),
+            style: ts(context, size: 12, color: t.muted),
+          ),
+        const SizedBox(height: 8),
+        for (final PanelNode p in panels)
+          _panelRow(context, t, p),
+      ],
+    );
+  }
+
+  Widget _panelRow(BuildContext context, AppTokens t, PanelNode p) {
+    final double spanX = p.x1 - p.x0;
+    final double spanY = p.y1 - p.y0;
+    final double shortM = spanX < spanY ? spanX : spanY;
+    final double longM = spanX < spanY ? spanY : spanX;
+    final PanelledShares? shares =
+        panelledShares(longSpanM: longM, shortSpanM: shortM);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text('${p.i}-${p.j} · ${shortM.toStringAsFixed(2)} × ${longM.toStringAsFixed(2)}',
+                style: ts(context, size: 12.5)),
+          ),
+          Text(
+            shares == null
+                ? tr('not computed')
+                : '\u2066alpha ${shares.alpha.toStringAsFixed(3)} · beta ${shares.beta.toStringAsFixed(3)}\u2069',
+            style: ts(context, size: 12, color: shares == null ? t.amber : t.muted),
+          ),
+        ],
+      ),
     );
   }
 
