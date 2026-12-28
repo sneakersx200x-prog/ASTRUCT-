@@ -97,6 +97,42 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/inputs_slab.png'));
   });
 
+  testWidgets('slab screen, the rows under the fields', (WidgetTester tester) async {
+    // The six rows the engine produced, in a picture of their own. A golden of
+    // the fields alone holds the shape of the page and not one number on it:
+    // the row that reads 115.0 mm today could read anything tomorrow and the
+    // picture would still match. The viewport is tall enough to hold the whole
+    // page, so no number is checked only because it exists off the bottom edge.
+    await tester.binding.setSurfaceSize(const Size(390, 1500));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    useLanguageForSession('ar');
+    await tester.pumpWidget(_app(SizedBox(
+      height: 1480,
+      child: SlabScreen(
+        project: Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
+          'slab': <String, dynamic>{
+            'fcu': 30.0,
+            'fy': 400.0,
+            'cover': 20.0,
+            'barDia': 10.0,
+            'thickness': 140.0,
+          },
+        }),
+      ),
+    )));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // The numbers the engine computed are on the page the picture is of.
+    for (final String s in <String>['115.0', '105.0', '210.0', '25']) {
+      expect(find.textContaining(s), findsWidgets,
+          reason: '$s is not on the page the golden is of');
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/inputs_slab_results.png'),
+    );
+  });
+
   testWidgets('beams screen, a line from the grid', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));
     useLanguageForSession('ar');
