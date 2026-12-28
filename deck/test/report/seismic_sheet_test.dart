@@ -7,6 +7,7 @@
 // whose Arabic page prints English is the other one.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,6 +17,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/seismic_rows.dart';
 import 'package:astruct/report/arabic_shape.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:pdf/widgets.dart' as pw;
