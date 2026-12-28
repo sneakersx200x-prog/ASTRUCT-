@@ -80,8 +80,15 @@ class SlabCurtailmentRule {
       ordinaryLoading &&
       !barsFollowMomentCurve;
 
-  /// Where half the main steel may stop, measured from the face of the support
-  /// the slab runs over: a fifth of the clear span.
+  /// Where half the main steel is bent up, measured from the face of the
+  /// support the slab runs over: a fifth of the clear span.
+  ///
+  /// Read at 400 dpi from PDF 198 (printed 6-7), item 3: «يمكن أن يكسب نصف
+  /// التسليح الرئيسي عند خمس البحر الخالص من وجه الركائز» - «يكسب» is bent up,
+  /// not cut off. The bar carries on over the support and into the adjacent
+  /// span, which is why the length it takes is longer than a straight bar and
+  /// the economy it buys is in the top steel it replaces, not in its own
+  /// length.
   double get cutPointMm => clearSpanMm / 5;
 
   /// How far the cut bars run on into the adjacent span: a quarter of the
@@ -92,7 +99,7 @@ class SlabCurtailmentRule {
   /// bare "permitted" hides the one that usually decides it.
   String get lineEn {
     if (permitted) {
-      return 'item 3 (p.6-7): permitted - half the main steel may stop at '
+      return 'item 3 (p.6-7): permitted - half the main steel may be bent up at '
           '${_f(cutPointMm)} mm from the support face and run '
           '${_f(extensionMm)} mm into the adjacent span';
     }
@@ -103,7 +110,7 @@ class SlabCurtailmentRule {
             : !ordinaryLoading
             ? 'the loading is not ordinary'
             : 'the bars are arranged on the moment curve';
-    return 'item 3 (p.6-7): not permitted - $why, so no bar is cut short';
+    return 'item 3 (p.6-7): not permitted - $why, so no bar is bent up';
   }
 
   static String _f(double v) => v.toStringAsFixed(0);

@@ -630,7 +630,13 @@ TwoWayDesign? designTwoWaySolid({
   // للبند (6-2-1-2-3)».
   final curtailment = slabCurtailmentRule(
     clearSpanMm: s * 1000,
-    largerSpanMm: (s > l ? s : l) * 1000,
+    // «ربع أكبر البحرين» - a quarter of the larger of the two spans, the
+    // panel's own and the one it runs into. With no neighbour stated the
+    // panel's own larger span stands in, and the row says the neighbour is not
+    // known.
+    largerSpanMm: adjacentSpanMm != null && adjacentSpanMm > s * 1000
+        ? adjacentSpanMm
+        : (s > l ? s : l) * 1000,
     // The span the panel runs into, when the caller knows it: a panel in a line
     // has its neighbour's span from the plan, and the clause's first condition
     // is a comparison between them. Null only when the caller cannot say, and
