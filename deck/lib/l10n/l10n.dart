@@ -38,6 +38,29 @@ const Map<String, String> _ar = {
   'Exposure section of table (4-11)': 'قسم التعرض من جدول (4-11)',
   'A tank as a structure': 'الخزان كمنشأ',
   'Not in the code, office practice': 'مش في الكود، عُرف تنفيذي',
+
+  // The wall clause guide. The screen carried its own `ar ? x : y` pairs beside
+  // this table - a second dictionary in a file that draws the page - so the
+  // Arabic lived in two places and only one of them could be checked. These are
+  // the four column names of a clause and the two chips that say where a clause
+  // came from and whether the engine computes it.
+  'No clause recorded for this step': 'مفيش بند مسجّل على الخطوة دي',
+  'Printed text': 'النص المطبوع',
+  'not written down yet': 'مش مكتوب لسه',
+  'Engine number': 'رقم المحرك',
+  'not recorded on the clause': 'مش مسجّل على البند',
+  'read on the page': 'مقروء من الورق',
+  'transcribed — unconfirmed': 'منقول — محتاج تأكيد',
+  'recorded judgment': 'حكم مسجّل',
+  'in the engine': 'في المحرك',
+  'partial': 'جزئي',
+  'assumption': 'افتراض',
+  'sheet only': 'في الشيت بس',
+  // The splash screen's two lines. It read its Arabic from the Directionality
+  // its parent gave it, which is a second source for a fact the dictionary
+  // already owns.
+  'Start': 'ابدأ',
+  'Start designing': 'ابدأ التصميم',
   'Not computed: a field above is empty': 'مش محسوب: فيه خانة فوق فاضية',
   'Table (4-11) sorts elements by the exposure of their tension faces, '
       'and its third section names water tanks':

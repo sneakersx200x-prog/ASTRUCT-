@@ -60,8 +60,6 @@ class _TankScreenState extends State<TankScreen> {
     return double.tryParse(t.replaceAll(',', '.'));
   }
 
-  String _ar(String en) => translations[en] ?? en;
-
   @override
   Widget build(BuildContext context) {
     final double b = _v('b') ?? 0;
@@ -95,8 +93,8 @@ class _TankScreenState extends State<TankScreen> {
         padding: const EdgeInsets.all(16),
         children: <Widget>[
           SectionCard(
-            title: _ar('THE SECTION'),
-            subtitle: _ar('A 1 m strip: b is the strip, t the wall'),
+            title: tr('THE SECTION'),
+            subtitle: tr('A 1 m strip: b is the strip, t the wall'),
             child: Column(
               children: <Widget>[
                 for (final List<String> row in <List<String>>[
@@ -119,7 +117,7 @@ class _TankScreenState extends State<TankScreen> {
                                   decimal: true,
                                 ),
                                 decoration: InputDecoration(
-                                  labelText: _ar(_label(k)),
+                                  labelText: tr(_label(k)),
                                   isDense: true,
                                 ),
                                 onChanged: (_) => setState(() {}),
@@ -135,9 +133,9 @@ class _TankScreenState extends State<TankScreen> {
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: _ar('CHECKS'),
+            title: tr('CHECKS'),
             subtitle: checks == null
-                ? _ar('Not computed: a field above is empty')
+                ? tr('Not computed: a field above is empty')
                 : null,
             child: checks == null
                 ? const SizedBox.shrink()
@@ -150,8 +148,8 @@ class _TankScreenState extends State<TankScreen> {
           const SizedBox(height: 16),
           if (checks != null && fctr != null && s != null)
             SectionCard(
-              title: _ar('DRAWING'),
-              subtitle: _ar('A section, not an elevation: the strip b x t'),
+              title: tr('DRAWING'),
+              subtitle: tr('A section, not an elevation: the strip b x t'),
               child: SizedBox(
                 height: 240,
                 child: CustomPaint(
@@ -173,7 +171,7 @@ class _TankScreenState extends State<TankScreen> {
             ),
           const SizedBox(height: 16),
           SectionCard(
-            title: _ar('CLASSIFICATION'),
+            title: tr('CLASSIFICATION'),
             child: Column(
               children: <Widget>[
                 for (final WaterCardRow r in waterTankClassificationRows())
@@ -195,10 +193,10 @@ class _TankScreenState extends State<TankScreen> {
               ? n.toStringAsFixed(0)
               : '${n.toStringAsFixed(2)} ${r.unit}');
     return CheckRow(
-      name: _ar(r.labelKey),
+      name: tr(r.labelKey),
       value: r.verdict == null ? value : '',
       verdict: r.verdict?.label() ?? '',
-      note: r.noteKey == null ? r.source.label : '${_ar(r.noteKey!)} - ${r.source.label}',
+      note: r.noteKey == null ? r.source.label : '${tr(r.noteKey!)} - ${r.source.label}',
     );
   }
 
@@ -210,10 +208,10 @@ class _TankScreenState extends State<TankScreen> {
         ? ''
         : '${v.toStringAsFixed(2)} / ${lim.toStringAsFixed(2)} ${c.unit}';
     return CheckRow(
-      name: _ar(c.nameKey),
+      name: tr(c.nameKey),
       value: value,
       verdict: c.verdict.label(),
-      note: c.noteEn,
+      note: trKey(c.noteEn),
     );
   }
 
