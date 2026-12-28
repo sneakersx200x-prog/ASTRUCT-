@@ -1,9 +1,19 @@
+import '../engine/design/column/column_engine.dart';
+import '../engine/design/foundation/footing_engine.dart';
+import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_from_project.dart';
+import '../engine/design/schedule/bar_schedules.dart';
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/results/project_reading.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import '../report/doc_l10n.dart';
 import '../report/readiness.dart';
 import '../report/report_action.dart' show ReportAction;
 import '../report/report_inputs.dart';
+import 'bar_schedule_dxf.dart';
+import 'column_details_dxf.dart';
+import 'column_plan_dxf.dart';
 import 'dxf_document.dart';
 import 'sheet_compose.dart';
 import 'sheet_frame.dart';
@@ -157,6 +167,19 @@ class DxfSet {
     String member = 'Solid slab panel',
   }) {
     final ReportInputs read = inputs ?? ReportInputs.of(project);
+    // The model and the one reading of the project: the column plan and the
+    // bar schedule are drawn from the designs, not from the project's keys, so
+    // the set reads the project once - the same reading the PDF set reads - and
+    // every plate that needs a design gets the same one.
+    final BuildingModel? model = modelFor3D(project);
+    ProjectReading? reading;
+    if (model != null && model.panels.isNotEmpty) {
+      try {
+        reading = ProjectReading.read(project: project, model: model);
+      } catch (_) {
+        reading = null;
+      }
+    }
     final List<DxfSheet> sheets = <DxfSheet>[];
     final List<ClosedPlate> closed = <ClosedPlate>[];
     for (final PlateEntry entry in SheetRegister.plates) {
@@ -164,6 +187,8 @@ class DxfSet {
         entry,
         project: project,
         read: read,
+        model: model,
+        reading: reading,
         lang: lang,
         revision: revision,
         member: member,
@@ -175,7 +200,7 @@ class DxfSet {
           ClosedPlate(
             number: entry.number,
             title: docTr(lang, entry.title),
-            why: plateWhyClosed(entry, read, lang: lang),
+            why: plateWhyClosed(entry, read, reading: reading, lang: lang),
           ),
         );
       }
@@ -192,8 +217,35 @@ class DxfSet {
   static String plateWhyClosed(
     PlateEntry entry,
     ReportInputs read, {
+    ProjectReading? reading,
     String lang = 'en',
   }) {
+    if (entry.number == 'S-10') {
+      return docTr(
+        lang,
+        'no stair is designed in this set: the reading of the project holds '
+        'no stair, so this plate has nothing to draw',
+      );
+    }
+    if (entry.number == 'S-11') {
+      return docTr(
+        lang,
+        'no wall is designed in this set: the reading of the project holds no '
+        'wall, so this plate has nothing to draw',
+      );
+    }
+    if (entry.number == 'S-05' || entry.number == 'S-06') {
+      return docTr(
+        lang,
+        'no column has been designed, so this plate has nothing to draw',
+      );
+    }
+    if (entry.number == 'S-12') {
+      return docTr(
+        lang,
+        'no column or footing has been designed, so the bar schedule has no row',
+      );
+    }
     if (entry.state == PlateState.todo) {
       return docTr(
         lang,
@@ -214,14 +266,77 @@ class DxfSet {
   }
 
   /// One plate, or null when the set has no drawing for it.
+  ///
+  /// The plates that are composed on the register's own sheet go through
+  /// [SheetComposer], and the ones the register still marks `composed: false`
+  /// print the sheet their writer draws - which is what the register says they
+  /// do, and is not a claim that they are composed.
   static DxfSheet? composePlate(
     PlateEntry entry, {
     required Project project,
     required ReportInputs read,
+    BuildingModel? model,
+    ProjectReading? reading,
     required String lang,
     required String revision,
     required String member,
   }) {
+    if (entry.number == 'S-05') {
+      final ColumnsDesign? columns = reading?.columns;
+      if (model == null || columns == null || columns.groups.isEmpty) {
+        return null;
+      }
+      return DxfSheet(
+        member: 'columns',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: ColumnPlanDxf(
+          model: model,
+          groups: columns.groups,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+          projectName: project.name,
+        ).build(sheet: true),
+      );
+    }
+    if (entry.number == 'S-06') {
+      final ColumnsDesign? columns = reading?.columns;
+      if (columns == null || columns.groups.isEmpty) return null;
+      return DxfSheet(
+        member: 'columns',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: ColumnDetailsDxf(
+          groups: columns.groups,
+          coverMm: columns.config.coverMm,
+        ).build(),
+      );
+    }
+    if (entry.number == 'S-12') {
+      final ColumnsDesign? columns = reading?.columns;
+      final FootingsDesign? footings = reading?.footings;
+      final List<ElementSchedule> schedules = <ElementSchedule>[
+        if (columns != null)
+          for (final ColumnGroupResult g in columns.groups)
+            columnElementSchedule(g),
+        if (footings != null)
+          for (final FootingResult f in footings.results)
+            footingElementSchedule(footings.config, f),
+      ];
+      if (schedules.isEmpty) return null;
+      return DxfSheet(
+        member: 'schedule',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: BarScheduleDxf(
+          schedules: schedules,
+          language: DocLang.isArabic(lang)
+              ? SheetLanguage.arabic
+              : SheetLanguage.english,
+        ).build(),
+      );
+    }
     if (entry.number != 'S-09') return null;
     if (read.slab == null || read.panel == null) return null;
     // The paper and the scale are read from the register, not chosen here: a

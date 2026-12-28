@@ -87,6 +87,34 @@ void main() {
     }
   });
 
+  test('the plates that are built today are the four with a design behind them',
+      () {
+    final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
+    // Measured, not hoped for: the column plan and the column details from the
+    // column design, the slab plan from the slab panel, the bar schedule from
+    // the columns and the footings. A plate that starts being built without
+    // this list changing is a plate nobody decided to add.
+    expect(
+      <String>[for (final DxfSheet s in set.sheets) s.member],
+      <String>['columns', 'columns', 'slab', 'schedule'],
+    );
+    final List<String> closedNumbers = <String>[
+      for (final ClosedPlate c in set.closed) c.number,
+    ];
+    expect(
+      closedNumbers,
+      <String>['S-00', 'S-01', 'S-02', 'S-03a', 'S-03b', 'S-04', 'S-07', 'S-08',
+        'S-10', 'S-11'],
+    );
+    // The two that close because the project holds no such design say so: a
+    // stair and a wall are not "not built yet", they are not in the reading.
+    for (final ClosedPlate c in set.closed) {
+      if (c.number != 'S-10' && c.number != 'S-11') continue;
+      expect(c.why, contains('no '), reason: c.why);
+      expect(c.why, contains('is designed in this set'), reason: c.why);
+    }
+  });
+
   test('a built plate is a plate the export writes: nothing on it is refused',
       () {
     final PlateSetResult set = DxfSet.plateSet(project: _project(), lang: 'en');
