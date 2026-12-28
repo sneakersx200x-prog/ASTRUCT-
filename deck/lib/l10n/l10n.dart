@@ -5383,6 +5383,18 @@ const Map<String, String> _ar = {
   'Steel ratio mu': 'نسبة التسليح mu',
   'Horizontal closed stirrups A_h': 'الكانات الأفقية المقفولة A_h',
   'Side steel': 'حديد الوش',
+  // The deep beam card and the four checks the deep beam engine returns.
+  'Deep beam': 'كمرة عميقة',
+  'clause 4-2-2-7-1, checked at the section it names': 'البند 4-2-2-7-1، بيتفحص عند القطاع اللي بيسميه',
+  'this span is not deep: its span to depth is over the clause\'s limit, so the ordinary beam rules apply': 'البحر ده مش عميق: نسبة البحر للعمق فوق حد البند، فقواعد الكمرة العادية هي اللي بتنطبق',
+  'The section the clause names': 'القطاع اللي البند بيسميه',
+  'q_u at that section': 'q_u عند القطاع ده',
+  'The shear the concrete carries': 'القص اللي الخرسانة شايلاه',
+  'The shear the steel carries': 'القص اللي الحديد شايله',
+  'The beam is deep': 'الكمرة عميقة',
+  'Shear stress against the raised ceiling': 'إجهاد القص بالنسبة للسقف المرفوع',
+  'Concrete shear capacity in a deep beam': 'مقاومة القص للخرسانة في كمرة عميقة',
+  'Shear the steel has to carry': 'القص اللي الحديد لازم يشيله',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
