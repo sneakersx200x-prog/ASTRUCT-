@@ -2215,17 +2215,20 @@ ColumnsDesign modelColumnDesign(
         complete = false;
         break;
       }
-      final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
-      final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+      // The frame's load, his Q, and no reactionFactor: the factor is the
+      // ratio that turns a design-load reaction into a frame-load one, so
+      // applying it here would convert the load twice. The two expressions are
+      // the same number - pinned on this repo's own building by
+      // test/engine/reaction_basis_test.dart - and this one says which load it
+      // is on.
+      final ex = reactionEnvelope(xDesign.$1, xDesign.$2.frameLoadKNm);
+      final ey = reactionEnvelope(yDesign.$1, yDesign.$2.frameLoadKNm);
       if (xSupport >= ex.length || ySupport >= ey.length) {
         complete = false;
         break;
       }
       final bandFloors = b.$2 - b.$1 + 1;
-      baseReaction +=
-          (ex[xSupport] * xDesign.$2.reactionFactor +
-              ey[ySupport] * yDesign.$2.reactionFactor) *
-          bandFloors;
+      baseReaction += (ex[xSupport] + ey[ySupport]) * bandFloors;
       for (var f = b.$1; f <= b.$2; f++) {
         final level = f - b.$1;
         final xRow = level < xFrame.momentByStoreyKNm.length
