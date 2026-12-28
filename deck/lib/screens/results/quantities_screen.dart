@@ -8,11 +8,14 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/concrete_quantities.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
-import '../../widgets/concrete_bill_table.dart';
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/design/schedule/schedule_engine.dart';
+import '../../widgets/concrete_members_list.dart';
+import '../../widgets/steel_members_list.dart';
 import '../../painters/donut_painter.dart';
 import '../../painters/elevation_painter.dart';
 import '../../widgets/plan_drawing.dart';
-import 'bill_lines.dart';
 import 'results_data.dart';
 
 /// The results board: the six quantity cards, then the ten families, then the
@@ -93,6 +96,9 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                   _BillSection(
                     board: data.board,
                     rows: data.rows,
+                    columns: data.columns,
+                    footings: data.footings,
+                    schedule: data.schedule,
                     reason: data.billReason,
                     inner: inner,
                   ),
@@ -347,12 +353,18 @@ class _BillSection extends StatelessWidget {
     Key? key,
     required this.board,
     required this.rows,
+    required this.columns,
+    required this.footings,
+    required this.schedule,
     required this.reason,
     required this.inner,
   }) : super(key: key);
 
   final QuantityBoard? board;
   final List<ConcreteRow> rows;
+  final ColumnsDesign? columns;
+  final FootingsDesign? footings;
+  final BarSchedule? schedule;
   final String? reason;
   final double inner;
 
@@ -371,7 +383,7 @@ class _BillSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              tr('Concrete, member by member'),
+              tr('Concrete sections'),
               style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
             ),
             const SizedBox(height: 6),
@@ -384,18 +396,35 @@ class _BillSection extends StatelessWidget {
       );
     }
 
-    // A phone gets the same rows in four columns that fit. The sheet is 880
-    // wide and belongs on a tablet: on a 390 screen it was cut at the first
-    // column, and a table dragged sideways is a table read one column at a time.
-    if (inner < 620) {
-      return BillLines(board: board!, rows: rows);
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConcreteBillTable(board: board!, rows: rows, width: inner),
-      ),
+    // The long table is gone: a kind at a time, its members under it, and a
+    // member's own page. The same list at every width - a table that had to be
+    // dragged sideways was read one column at a time, and a reader looking for
+    // C7 scrolled a screen and a half to find a row that said 450 x 450.
+    //
+    // The steel sits under the concrete in the same shape: the weights the
+    // engine keeps per member open onto those members, and a kind it weighs
+    // once says so on its page.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ConcreteMembersList(
+          board: board!,
+          rows: rows,
+          columns: columns,
+          footings: footings,
+          schedule: schedule,
+        ),
+        const SizedBox(height: 18),
+        SteelMembersList(
+          board: board!,
+          columns: columns,
+          footings: footings,
+          reasonShownAbove: <String>{
+            for (final ConcretePart p in board!.concrete.parts)
+              if (p.volumeM3 == null) p.id,
+          },
+        ),
+      ],
     );
   }
 }
@@ -829,6 +858,23 @@ class _ChartSection extends StatelessWidget {
                 ),
               ],
             ),
+          // The ring draws the parts that have a volume, and its centre is
+          // their sum. A reader takes that number for the building's concrete,
+          // so the parts it left out are named under it: a share of a total
+          // that is not the total is a share of the wrong thing.
+          if (measured.length < parts.length) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(
+              trf('{0} not in the ring: {1}', <String>[
+                '${parts.length - measured.length}',
+                parts
+                    .where((ConcretePart p) => p.volumeM3 == null)
+                    .map((ConcretePart p) => p.label)
+                    .join(' · '),
+              ]),
+              style: ts(context, size: 11, color: t.warn, height: 1.4),
+            ),
+          ],
         ],
       ),
     );

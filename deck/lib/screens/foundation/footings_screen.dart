@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/foundation/footing_seismic.dart';
 import '../../engine/results/check.dart';
@@ -188,6 +189,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
             topEndCase: endCase,
             bottomEndCase: endCase,
             seismic: project == null ? null : footingSeismicOf(project),
+            lateralCases: lateralCasesOf(project).cases,
           );
     // The design a caller hands in is the fallback for a page with no model
     // behind it: a render test, or a file that holds no building.

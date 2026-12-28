@@ -133,7 +133,7 @@ void main() {
       // times the panel on the panels that are not square, and with that gone
       // the sum is 3752.04, 6.2 per cent lighter. The change is the panel's
       // load, not the grid.
-      final design = modelColumnDesign(model, _columns);
+      final design = modelColumnDesign(model, const [], _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
       expect(sum, closeTo(3752.04, 0.05));
@@ -157,7 +157,7 @@ void main() {
 
     test('the footings are one per column, and the sections are the ones it had',
         () {
-      final design = footingsForModel(
+      final design = footingsForModel(lateralCases: const [], 
         model,
         config: _footings,
         topEndCase: ColumnEndCase.one,
@@ -276,7 +276,7 @@ void main() {
     });
 
     test('every column that exists has a footing, and no other', () {
-      final design = footingsForModel(
+      final design = footingsForModel(lateralCases: const [], 
         cut,
         config: _footings,
         topEndCase: ColumnEndCase.one,
@@ -293,7 +293,7 @@ void main() {
       // load they carried while the column was still in the grid.
       final fullPads = footingsOnModel(
         full,
-        footingsForModel(
+        footingsForModel(lateralCases: const [], 
           full,
           config: _footings,
           topEndCase: ColumnEndCase.one,

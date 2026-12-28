@@ -2115,19 +2115,18 @@ ColumnsDesign workbookReferenceDesign([
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
 ColumnsDesign modelColumnDesign(
-  BuildingModel model, [
+  BuildingModel model,
+  // The lateral cases the space frame is to be solved with: wind in each
+  // direction, and seismic where the project is seismic. Required, not an
+  // empty default: a caller that forgets them designs every column on gravity
+  // and the design looks complete, so the compiler asks instead of the reader.
+  List<LateralCase> lateralCases, [
   ColumnsConfig config = const ColumnsConfig(),
   Map<String, double> overrides = const {},
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
-  // The lateral cases the space frame is to be solved with: wind in each
-  // direction, and seismic where the project is seismic. Passed in, the
-  // column's design moment is the space frame's envelope over gravity, the
-  // live patterns and these cases, storey by storey, instead of the plane
-  // frame's gravity moment. Empty leaves the design exactly as it was.
-  List<LateralCase> lateralCases = const [],
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller

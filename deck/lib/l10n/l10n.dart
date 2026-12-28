@@ -5266,6 +5266,9 @@ const Map<String, String> _ar = {
   '{0} lines not measured': 'خطوط مش متقاسة: {0}',
   '{0} line not counted': 'خطوط مش متقاسة: {0}',
   'no footing has been designed; the columns it stands on have no design yet, and the bearing pressure is not entered': 'مفيش قاعدة متصممة: الأعمدة اللي هي واقفة عليها لسه من غير تصميم، وضغط التربة مش مدخل',
+  'no footing has been designed: the columns it stands on have no design yet, or the bearing pressure is not entered': 'مفيش قاعدة متصممة: الأعمدة اللي هي واقفة عليها لسه من غير تصميم، أو ضغط التربة مش مدخل',
+  'no footing has been designed, so there is no blinding under one': 'مفيش قاعدة متصممة، فمفيش نظافة تحتها',
+  'no column has been designed: the project has no grades, or the frame did not reach a column': 'مفيش عمود متصمم: المشروع مالوش رتب، أو الإطار موصلش لعمود',
   'no footing has been designed, so it has no sides to form': 'مفيش قاعدة متصممة، فمفيش جوانب تتشدد',
   'no footing has been designed, so no footing steel is counted': 'مفيش قاعدة متصممة، فمفيش حديد قواعد محسوب',
   'no footing has been designed, so nothing is excavated for one': 'مفيش قاعدة متصممة، فمفيش حفر محسوب',
@@ -5370,6 +5373,86 @@ const Map<String, String> _ar = {
   'Drawn': 'اترسم',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
+  "the schedule weighs its rows, not each member: this member's steel is inside the line for its kind":
+      'جدول التسليح بيوزن صفوفه، مش كل عضو لوحده: حديد العضو ده داخل في سطر نوعه',
+  // --- carried by the results port: the member lists, their pages and the
+  // sentences the engine's own rows print under them.
+  'Aggregate grading': 'تدرج الركام',
+  'the grading check is in the engine and its inputs are in the project; its verdict does not reach this page yet. The quantity in the card above is the takeoff\'s own': 'فحص التدرج موجود في المحرك ومدخلاته في المشروع، وحكمه لسه مابيوصلش للصفحة دي. أما الكمية في الكارت فوق فهي كمية الحصر نفسها',
+  'Steel, member by member': 'الحديد، عضواً عضوًا',
+  'Concrete sections': 'القطاعات الخرسانية',
+  'Steel sections': 'الحديد',
+  'the same reason as under the concrete sections: {0}':
+      'نفس السبب المكتوب تحت القطاعات الخرسانية: {0}',
+  'Measured section': 'القطاع المقاس',
+  'the slab thickness is counted with the slab, not with the beam':
+      'سمك البلاطة محسوب مع البلاطة، مش مع الكمرة',
+  'Volume per floor': 'الحجم لكل دور',
+  'Top bars': 'الأسياخ العلوية',
+  'Required anchorage': 'طول التثبيت المطلوب',
+  'Maximum pressure': 'أقصى ضغط',
+  'Steel percentage': 'نسبة الحديد',
+  'Axial utilisation (of 1.00)': 'الاستغلال المحوري — من 1.00',
+  'Bending utilisation (of 1.00)': 'استغلال العزم — من 1.00',
+  'the cap for this case is {0}': 'الحد المسموح للحالة دي {0} — جدول 6-8، ص. 6-43',
+  '{0} cases, both directions': '{0} حالة، في الاتجاهين',
+  'no stair cell is marked, so no stair is counted':
+      'مفيش خلية سلم متعلمة، فمفيش سلم معدود',
+  'nothing was counted for this member': 'العنصر ده مفيش حاجة اتعدّت ليه',
+  'Element checks': 'فحوصات العناصر',
+  '{0} of {1} elements': '{0} من {1} عنصر',
+  'the element designs do not return their checks yet':
+      'تصميمات العناصر لسه مابترجّعش فحوصاتها',
+  'no element design has run': 'مفيش تصميم عناصر اتعمل',
+  '{0} not in the ring: {1}': '{0} مش في الدونات: {1}',
+  'the factors are entered, and the footing has no horizontal load or '
+      'overturning moment to check: nothing on the path writes them':
+      'المعاملات مدخلة، والقاعدة ملهاش حمل أفقي ولا عزم انقلاب تتفحص بيه: '
+      'مفيش حاجة في المسار بتكتبهم',
+  'the code allows up to {0} %': 'الكود بيسمح لحد {0}٪',
+  'the demand is {0} kN': 'الطلب {0} kN',
+  'the net allowable is {0} kPa': 'المسموح الصافي {0} ك.باسكال',
+  'above the net allowable of {0} kPa': 'أعلى من المسموح الصافي {0} ك.باسكال',
+  'Punching depth': 'عمق البنش',
+  'Shear depth': 'عمق القص',
+  'Flexure depth': 'عمق الانحناء',
+  'the depth the check needs is {0} mm': 'العمق اللي الفحص بيطلبه {0} مم',
+  'the bar schedule weighs the beam line for one storey':
+      'جدول التسليح بيوزن خط الكمرة لدور واحد',
+  'the slab marks are one floor': 'ماركات البلاطة محسوبة لدور واحد',
+  '{0} bars, {1} mm cut, {2} kg': '{0} سيخ، طول القص {1} مم، {2} كجم',
+  'needs {0} mm²/m and the schedule gives {1} mm²/m':
+      'محتاجة {0} مم²/م والجدول بيدي {1} مم²/م',
+  'no check is stored for a blinding footing: it is plain concrete under the pad, and its thickness comes from the Footings page':
+      'مفيش فحص متخزن لقاعدة النظافة: دي خرسانة عادية تحت القاعدة، وسمكها من صفحة القواعد',
+  '{0} kg of it is the main bars and {1} kg the stirrups':
+      'منها {0} كجم أسياخ رئيسية و{1} كجم كانات',
+  'the first along B, the second along L': 'الأول في اتجاه B، والتاني في اتجاه L',
+  'Source': 'المصدر',
+  'Footing size': 'مقاس القاعدة',
+  'the Footings page: bars, dowels and mesh': 'صفحة القواعد: الأسياخ والاشاير والشبكة',
+  'the Column page: main steel and stirrups': 'صفحة الأعمدة: الحديد الأساسي والكانات',
+  'this kind is weighed once: the design keeps no split per member':
+      'النوع ده بيتوزن مرة واحدة: التصميم مش محتفظ بتقسيم لكل عضو',
+  'the seismic page: no seismic input is saved for this project':
+      'صفحة الزلازل: مفيش مدخلات زلازل محفوظة للمشروع ده',
+  'design base shear, {0} storeys': 'قوة القص الأساسية، {0} أدوار',
+  'overturning factor, limit {0}': 'معامل الانقلاب، الحد {0}',
+  'the overturning and sliding factors are not computed':
+      'معاملا الانقلاب والانزلاق مش محسوبين',
+  'the seismic run stopped before a number':
+      'حساب الزلازل وقف قبل ما يوصل لرقم',
+  'the slab cover': 'غطاء البلاطة',
+  'open a kind to see its members, then a member to see its page':
+      'افتح نوع تشوف أعضاؤه، وبعدين افتح العضو تشوف صفحته',
+  'Formwork': 'الشدة الخشبية',
+  'no slab panel reached the schedule, so no slab steel is counted':
+      'مفيش بلاطة وصلت لجدول التسليح، فمفيش حديد بلاطات محسوب',
+  'Parapet': 'سور السطح',
+  'Lift shaft': 'بئر الأسانسير',
+  'Retaining walls': 'الحوائط الساندة',
+  'the slab design is waiting for {0}': 'تصميم البلاطة مستني {0}',
+  '{0} of {1} beam lines have no designed depth, so no beam is measured: {2}': 'من {1} خط كمرة، {0} من غير عمق متصمم، فمفيش كمرة بتتقاس: {2}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

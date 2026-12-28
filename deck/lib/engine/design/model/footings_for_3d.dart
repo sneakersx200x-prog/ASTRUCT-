@@ -12,6 +12,7 @@ import '../../input/project/project.dart';
 import '../column/column_engine.dart';
 import '../column/columns_config_of.dart';
 import '../foundation/footing_engine.dart';
+import '../../results/lateral_cases.dart';
 import '../../results/footing_seismic.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
@@ -124,6 +125,7 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     config: config,
     columnsConfig: columnsConfig,
     seismic: footingSeismicOf(p),
+    lateralCases: lateralCasesOf(p).cases,
   );
   final String? refusal = design.refusal;
   if (refusal != null) {

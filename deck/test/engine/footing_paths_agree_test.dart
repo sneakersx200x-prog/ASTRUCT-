@@ -44,7 +44,7 @@ BuildingModel _model() {
 }
 
 FootingsDesign _design(BuildingModel model, {FootingSeismic? seismic}) =>
-    footingsForModel(
+    footingsForModel(lateralCases: const [], 
       model,
       config: _config,
       topEndCase: ColumnEndCase.one,

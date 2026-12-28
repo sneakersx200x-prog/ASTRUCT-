@@ -28,7 +28,7 @@ qAllow: 250,
 
 void main() {
   test('a refused column design is recorded, not returned as an empty set', () {
-    final d = footingsForModel(BuildingModel());
+    final d = footingsForModel(lateralCases: const [], BuildingModel());
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('a project with grades gets a footing under every column', () {
-    final d = footingsForModel(
+    final d = footingsForModel(lateralCases: const [], 
       BuildingModel(),
       config: _config,
       topEndCase: ColumnEndCase.one,
@@ -57,7 +57,7 @@ void main() {
 
   test('every column in the model is either designed or named', () {
     final model = BuildingModel();
-    final d = footingsForModel(
+    final d = footingsForModel(lateralCases: const [], 
       model,
       config: _config,
       topEndCase: ColumnEndCase.one,

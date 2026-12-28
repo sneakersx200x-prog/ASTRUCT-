@@ -21,9 +21,7 @@ BuildingModel model() {
     columnSectionsMm: <String, (double, double)>{
       for (final ColumnNode c in bare.columns) c.id: (400, 600),
     },
-    beamWidthMmPerLine: <String, double>{
-      for (final BeamLine l in bare.beamLines) l.name: 300,
-    },
+    beamWidthM: 0.3,
   );
 }
 

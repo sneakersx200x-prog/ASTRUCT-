@@ -38,33 +38,6 @@ class NavGroup {
   String label(bool isAr) => isAr ? ar : en;
 }
 
-/// One row of the "Design checks" table.
-class CheckRow {
-  const CheckRow({
-    required this.en,
-    required this.ar,
-    required this.value,
-    required this.limit,
-    required this.status,
-    this.ratio,
-    this.noteEn = '',
-    this.noteAr = '',
-  });
-
-  final String en;
-  final String ar;
-  final String value;
-  final String limit;
-
-  /// demand / capacity in 0..1 (null = no bar).
-  final double? ratio;
-  final CheckStatus status;
-  final String noteEn;
-  final String noteAr;
-
-  String label(bool isAr) => isAr ? ar : en;
-  String note(bool isAr) => isAr ? noteAr : noteEn;
-}
 
 /// One range-bar indicator (value against the usual range).
 class Indicator {

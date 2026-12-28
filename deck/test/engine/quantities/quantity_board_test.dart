@@ -27,6 +27,8 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 const MixInputs hisBlock = MixInputs(
   fcuMpa: 30,
@@ -135,7 +137,7 @@ void main() {
         columnLeastDimensionMm: 500,
       ),
     );
-    final footings = footingsForModel(
+    final footings = footingsForModel(lateralCases: const [], 
       model,
       config: const FootingsConfig(
 qAllow: 250,
@@ -151,7 +153,7 @@ qAllow: 250,
     );
     final columns = modelColumnDesign(
       model,
-      ColumnsConfig(
+      const [], ColumnsConfig(
         fcu: 30,
         fy: 400,
         nFloors: model.floors,
@@ -309,5 +311,29 @@ qAllow: 250,
       expect(priced.unpricedCount, 5);
       expect(priced.noQuantityCount, 0);
     });
+
+  test('every reason the bill gives has an Arabic entry', () {
+    final QuantityBoard empty = QuantityBoard.of(
+      model: smallModel(),
+      columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+      footings: FootingsDesign(
+        const FootingsConfig(soilDensity: 18, concreteDensity: 25),
+        const <FootingInput>[],
+      ),
+      schedule: const BarSchedule(rows: <ScheduleRow>[], note: ''),
+    );
+    final List<String> reasons = <String>[
+      for (final ConcretePart p in empty.concrete.parts)
+        if (p.missing != null) p.missing!,
+      for (final QuantityLine l in empty.notMeasured)
+        if (l.missing != null) l.missing!,
+    ];
+    expect(reasons.length, greaterThan(2), reason: 'the fixture must give reasons');
+    currentLanguage = 'ar';
+    addTearDown(() => currentLanguage = 'en');
+    for (final String r in reasons) {
+      expect(tr(r), isNot(r), reason: 'no Arabic in the dictionary for: $r');
+    }
+  });
   });
 }

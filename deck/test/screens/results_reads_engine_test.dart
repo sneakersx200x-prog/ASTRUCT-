@@ -147,12 +147,14 @@ void main() {
       expect((c.missing ?? '').isNotEmpty, isTrue, reason: c.id);
     }
     expect(data.emptyReason, isNotEmpty);
-    // The ten families are all there, and none of them carries a number. They
-    // are printed as two tables - the quantities and the checks - and both are
-    // populated with reasons, not with zeroes.
-    expect(data.families.length, 10);
+    // The eleven families are all there, and none of them carries a number.
+    // They are printed as two tables - the quantities and the checks - and both
+    // are populated with reasons, not with zeroes. The eleventh is the element
+    // checks, which names the elements that have no check rather than leaving
+    // them out of the count.
+    expect(data.families.length, 11);
     expect(data.quantityFamilies.length, 4);
-    expect(data.checkFamilies.length, 6);
+    expect(data.checkFamilies.length, 7);
     for (final FamilyRow r in data.families) {
       expect(r.computed, isFalse, reason: r.id);
       expect((r.missing ?? '').isNotEmpty, isTrue, reason: r.id);
@@ -267,6 +269,26 @@ void main() {
       expect(row.valueText, expected, reason: id);
       expect((row.missing ?? '').length, greaterThan(12), reason: id);
     }
+  });
+
+
+  test('a bill with a part not measured is marked, and names the part', () {
+    // The footings refuse without the allowable bearing pressure, so the bill
+    // has a part that is not measured. The card must say which part instead of
+    // printing a figure that reads as the whole building.
+    final Project project = _project();
+    project.setValue('footings', 'qAllow', null);
+    final ResultsData data = ResultsData.read(_state(project));
+    final ResultCard concrete = data.cards.firstWhere(
+      (ResultCard c) => c.id == 'concrete',
+    );
+    expect(concrete.computed, isTrue,
+        reason: 'the columns, beams and slabs are still measured');
+    expect(concrete.incomplete, isTrue,
+        reason: 'a part of the bill is not measured, and the card says so');
+    expect((concrete.missing ?? '').isNotEmpty, isTrue);
+    expect(concrete.valueText, isNot('0.000'),
+        reason: 'a part that is missing is not a building of zero concrete');
   });
 
   test('the page prints nothing the demo printed', () {

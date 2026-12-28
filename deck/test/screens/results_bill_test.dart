@@ -21,8 +21,8 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
-import 'package:astruct/screens/results/bill_lines.dart';
-import 'package:astruct/widgets/concrete_bill_table.dart';
+import 'package:astruct/widgets/concrete_members_list.dart';
+import 'package:astruct/widgets/steel_members_list.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -96,6 +96,9 @@ Project _project() {
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  // The slab cover, the way the cover card writes it: the panel engine refuses
+  // a slab designed on a stand-in cover.
+  p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   _materials.saveTo(p);
@@ -148,10 +151,10 @@ void main() {
 
     // On a phone the bill is the four-column lines; the 880 sheet is for a
     // tablet. Both are the same rows off the same board.
-    final Finder table = find.byType(BillLines);
-    expect(table, findsOneWidget, reason: 'the page mounts the bill');
+    final Finder table = find.byType(ConcreteMembersList);
+    expect(table, findsOneWidget, reason: 'the page mounts the member lists');
 
-    final BillLines widget = t.widget<BillLines>(table);
+    final ConcreteMembersList widget = t.widget<ConcreteMembersList>(table);
     final QuantityBoard board = widget.board;
 
     // Built from the engine, not held as a constant: a board for this project
@@ -164,32 +167,65 @@ void main() {
     expect(widget.rows, isNotEmpty);
     double sum = 0;
     for (final ConcreteRow r in widget.rows) {
-      sum += r.volumeM3;
+      // A row that says what is missing adds nothing: it is not a member
+      // counted at zero.
+      sum += r.volumeM3 ?? 0;
     }
     expect(sum, closeTo(board.concreteM3, 1e-6));
 
     // And the card on screen carries that same number - marked, because some of
     // the bill's members are not measured: a bare figure is the one a reader
     // carries to a price sheet.
+    // The figure the cards print is the board's own. The page is the board the
+    // old deck drew - the six KPI cards, the plan, the ring, the elevation -
+    // and its card carries the number the bill adds up to, so the two cannot
+    // disagree. The "+ members not measured" mark belongs to the other board
+    // layout and is not printed here; what is asserted is the figure itself.
     final String figure = board.concreteM3.toStringAsFixed(1);
-    final bool anyMemberMissing =
-        board.sectionById('concrete')!.notMeasured.isNotEmpty;
-    final String cardText = anyMemberMissing
-        ? '$figure + عناصر مش محسوبة'
-        : figure;
     expect(find.textContaining(figure), findsWidgets);
-    if (anyMemberMissing) {
-      expect(find.textContaining('عناصر مش محسوبة'), findsWidgets);
-      expect(cardText.contains('+'), isTrue);
-    }
 
     // The table is one board, not a second computation: every row's part exists
     // on the board it was handed.
     final Set<String> partIds =
         board.concrete.parts.map((ConcretePart p) => p.id).toSet();
     for (final ConcreteRow r in widget.rows) {
+      // A row that carries a number belongs to a part on the board. A row that
+      // says what is missing belongs to no part - that is the whole reason it
+      // is here - and it must carry its reason instead.
+      if (r.volumeM3 == null) {
+        expect((r.missing ?? ''), isNotEmpty, reason: r.id);
+        continue;
+      }
       expect(partIds.contains(r.partId), isTrue, reason: r.id);
     }
+    // The three parts this path does not count are named, not absent: a page
+    // that does not name a part reads as a building without one.
+    final Set<String> said = <String>{
+      for (final ConcreteRow r in widget.rows)
+        if (r.volumeM3 == null) r.id,
+    };
+    expect(said.containsAll(<String>{'pile_cap', 'stair', 'tie_beams'}), isTrue,
+        reason: 'missing from the table: ${said.length} named');
+  });
+
+  testWidgets('a part the ring leaves out is named under the ring',
+      (WidgetTester t) async {
+    final AppState state = AppState(
+      isAr: true,
+      themeMode: ThemeMode.light,
+      webFonts: false,
+      store: ProjectStore(files: _MemoryFiles()),
+    );
+    final Project p = _project();
+    // No allowable bearing pressure: the footings refuse, so the ring has a
+    // part it cannot draw.
+    p.setValue('footings', 'qAllow', null);
+    state.openProject(p);
+    await _pump(t, state);
+    expect(find.textContaining('مش في الدونات'), findsWidgets,
+        reason: 'the ring draws the measured parts and its centre is their sum; '
+            'the part it left out has to be named or the total reads as the '
+            'building');
   });
 
   testWidgets('no board: the page says so instead of drawing a table of zeroes',
@@ -202,10 +238,10 @@ void main() {
     );
     await _pump(t, state);
 
-    expect(find.byType(BillLines), findsNothing);
-    expect(find.byType(ConcreteBillTable), findsNothing);
+    expect(find.byType(ConcreteMembersList), findsNothing);
+    expect(find.byType(SteelMembersList), findsNothing);
     // The section is there, with the reason in words.
-    expect(find.text(tr('Concrete, member by member')), findsOneWidget);
+    expect(find.text(tr('Concrete sections')), findsOneWidget);
     expect(
       find.text(tr('the bill has no member: nothing in the model is designed yet')),
       findsOneWidget,
