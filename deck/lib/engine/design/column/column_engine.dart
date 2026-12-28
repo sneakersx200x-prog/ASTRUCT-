@@ -1145,6 +1145,16 @@ class ColumnsDesign {
   final List<ColumnGroupResult> groups = [];
   final List<List<ColumnGroupResult>> byLocation = [];
 
+  /// Why this design has no rows, when it has locations and still produced
+  /// none. A design that returns an empty list and says nothing is the screen
+  /// showing nothing for a reason nobody can read: the engineer sees an empty
+  /// page and cannot tell a refusal from a building with no columns.
+  String? get refusal {
+    if (groups.isNotEmpty || locations.isEmpty) return null;
+    if (!config.effectiveLength.ok) return kNoEffectiveLength;
+    return null;
+  }
+
   double get concreteM3 => groups.fold(0.0, (s, g) => s + g.concreteM3);
   double get steelT => groups.fold(0.0, (s, g) => s + g.steelKg) / 1000.0;
   double get maxDimMm => groups.isEmpty
@@ -1870,6 +1880,13 @@ double leastBuildableSectionMm(ColumnsConfig c) =>
 /// it is not zero: a 0 by 0 section reads as a section the engineer entered and
 /// the page then blames him for, when the truth is that the field is empty and
 /// the answer is to fill it.
+/// The design has locations and no rows because the column ends are not
+/// stated: without them table 6-1 or 6-2 has no ratio, and every number below
+/// the ratio would be sized on a slenderness nobody computed.
+const String kNoEffectiveLength =
+    'the column ends are not stated, so there is no effective length and no '
+    'column is designed';
+
 const String kSectionNoProject =
     'the section is checked against the project, and no project is open';
 const String kSectionNoWidth = 'the section width is not written';

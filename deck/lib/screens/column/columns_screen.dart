@@ -211,6 +211,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 tr('Not computed'),
                 '${tr('the project has no grid yet')}: ${missing.map(tr).join(' · ')}',
               ));
+      } else if (design.groups.isEmpty && design.refusal != null) {
+        // An empty page with no reason reads as "the building has no columns".
+        // The design knows why it produced nothing; the card says it.
+        body.add(_card(context, t, tr('Not computed'), tr(design.refusal!)));
       } else {
         body.addAll(_engineBody(context, t, design));
       }
