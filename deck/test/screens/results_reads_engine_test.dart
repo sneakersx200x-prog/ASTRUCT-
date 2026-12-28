@@ -92,6 +92,18 @@ Project _project({bool grid = true, bool grades = true}) {
     p.setValue('model', 'columnSideM', 0.5);
     p.setValue('model', 'beamWidthM', 0.25);
     p.setValue('model', 'slabThicknessM', 0.14);
+  // The loads the sheet's reference building carries, entered as the project's
+  // own: the model reads the project now, and a building with no loads has no
+  // design load - which is a refusal, not a page of numbers.
+  p.setValue('loads', 'gConc', 25.0);
+  p.setValue('loads', 'finishes', 1.995);
+  p.setValue('loads', 'plaster', 0.4);
+  p.setValue('loads', 'partitions', 1.0);
+  p.setValue('loads', 'extra', 0.0);
+  p.setValue('loads', 'roofFinishes', 2.0);
+  p.setValue('loads', 'live', 2.0);
+  p.setValue('loads', 'roofLive', 2.0);
+
   }
   if (grades) {
     // deck-main's column engine designs nothing without the building's own
