@@ -4964,6 +4964,7 @@ const Map<String, String> _ar = {
   'the required overturning factor': 'معامل الأمان المطلوب للإقلاب',
   'Sliding at the footing, 8-8-2-4': 'الانزلاق عند القاعدة، \u20668-8-2-4\u2069',
   'Overturning at the footing, 8-8-2-4': 'الإقلاب عند القاعدة، \u20668-8-2-4\u2069',
+  'uplift: the axial under the seismic combination is {0} kN, so there is no friction to resist sliding and no weight to resist overturning': 'القاعدة بتقلع: القوة المحورية تحت تركيبة الزلازل {0} kN، فمفيش احتكاك يقاوم الانزلاق ومفيش وزن يقاوم الإقلاب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

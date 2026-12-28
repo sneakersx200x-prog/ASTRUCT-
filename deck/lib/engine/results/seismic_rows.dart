@@ -145,6 +145,48 @@ List<SeismicRow> seismicRows(SeismicReport report) {
     ),
   );
 
+  // The vertical component and the axial the equilibrium checks use. Two rows
+  // and not one: the factor changed when E_v was formed, and a safety factor
+  // that moved silently is the thing a checker cannot forgive.
+  final StabilityCheck? st = v?.stability;
+  out.add(
+    SeismicRow(
+      label: 'The vertical seismic force E_v, table 8-5',
+      value: st?.verticalForceKN == null
+          ? '—'
+          : _num(st!.verticalForceKN, 'kN'),
+      source: 'table 8-5 · p.124',
+      kind: st?.verticalForceKN == null
+          ? SeismicRowKind.notBuilt
+          : SeismicRowKind.value,
+      note: st?.verticalForceKN == null
+          ? 'The vertical component was not formed, so the two equilibrium '
+                'checks run on 0.90D alone and their factor is higher than the '
+                'clause asks for.'
+          : null,
+    ),
+  );
+  out.add(
+    SeismicRow(
+      label: 'The axial for equilibrium, 0.90D - E_v',
+      value: st == null ? '—' : _num(st.axialMinKN, 'kN'),
+      source: '8-8-2-4 · p.151',
+      kind: st == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
+      note: st == null
+          ? null
+          : 'E_v = S_ve(T1) x W with no R - a judgement, table 8-5 p.124: the '
+                'page prints the ratio and the spectrum and stops before the '
+                'force. On 0.90D alone the axial was {0} kN; the vertical '
+                'component makes it {1} kN.',
+      args: st == null
+          ? const <String>[]
+          : <String>[
+              st.axialGravityKN.toStringAsFixed(1),
+              st.axialMinKN.toStringAsFixed(1),
+            ],
+    ),
+  );
+
   // Every gate, with the state this run gave it: refused the run, asked and
   // went past, or not reached because the run stopped above it. A gate that is
   // missing from the card is a question the reader cannot see was asked.

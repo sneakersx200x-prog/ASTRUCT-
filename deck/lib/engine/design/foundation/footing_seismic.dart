@@ -88,6 +88,27 @@ FootingEquilibrium footingEquilibrium({
     if (requiredOverturningFactor == null) 'the required overturning factor',
   ];
 
+  // Uplift is its own fact and it gets its own sentence. A footing that lifts
+  // off under 0.90D - E_v has no friction to slide on and no weight to resist
+  // overturning, and "the check failed" leaves the reader guessing which.
+  final bool uplift = axialKN != null && axialKN <= 0;
+  String upliftNote(bool arabic) {
+    final String ax = axialKN!.toStringAsFixed(1);
+    return arabic
+        ? arf(
+            'uplift: the axial under the seismic combination is {0} kN, so there '
+            'is no friction to resist sliding and no weight to resist '
+            'overturning',
+            <String>[ax],
+          )
+        : enf(
+            'uplift: the axial under the seismic combination is {0} kN, so there '
+            'is no friction to resist sliding and no weight to resist '
+            'overturning',
+            <String>[ax],
+          );
+  }
+
   final Check sliding = slidingMissing.isNotEmpty
       ? notComputed('Sliding at the footing, 8-8-2-4', slidingMissing)
       : _check(
@@ -104,6 +125,28 @@ FootingEquilibrium footingEquilibrium({
           demand: requiredOverturningFactor! * overturningMomentKNm!,
           unit: 'kN·m',
         );
+
+  if (uplift) {
+    return FootingEquilibrium(
+      sliding: Check(
+        nameKey: 'Sliding at the footing, 8-8-2-4',
+        verdict: CheckVerdict.fail,
+        source: kEquilibriumSource,
+        noteEn: upliftNote(false),
+        noteAr: upliftNote(true),
+      ),
+      overturning: Check(
+        nameKey: 'Overturning at the footing, 8-8-2-4',
+        verdict: CheckVerdict.fail,
+        source: kEquilibriumSource,
+        noteEn: upliftNote(false),
+        noteAr: upliftNote(true),
+      ),
+      horizontalKN: horizontalKN,
+      axialKN: axialKN,
+      momentKNm: overturningMomentKNm,
+    );
+  }
 
   return FootingEquilibrium(
     sliding: sliding,

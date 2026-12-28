@@ -9,6 +9,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_seismic.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -243,5 +244,40 @@ void main() {
         FootingsDesign(config(), [input()]).results.first;
     expect(none.equilibrium!.sliding.verdict, CheckVerdict.notComputed);
     expect(none.sizeBM, held.sizeBM);
+  });
+
+  test('the stability factor on 0.90D is higher than on 0.90D - E_v', () {
+    // The number the app used to print, against the number 8-8-2-4 asks for.
+    // If the two are the same, the vertical component was not formed and the
+    // change is a rename.
+    final SeismicReport report = SeismicActions.run(_stated);
+    final StabilityCheck? st = report.values?.stability;
+    expect(st, isNotNull);
+    expect(st!.verticalForceKN, isNotNull,
+        reason: 'the vertical force must be formed for a stated type');
+    expect(st.verticalForceKN, greaterThan(0));
+    expect(st.axialMinKN, lessThan(st.axialGravityKN),
+        reason: '0.90D - E_v is below 0.90D');
+    final double oldFactor = st.axialGravityKN * 14 / 2 / st.overturningKNm;
+    expect(st.overturningFactor, lessThan(oldFactor),
+        reason: 'the check got harder, and the two numbers differ');
+    final double oldSliding = 0.55 * st.axialGravityKN / st.slidingKN;
+    expect(st.slidingFactor, lessThan(oldSliding));
+  });
+
+  test('uplift is named, not a bare failure', () {
+    final FootingEquilibrium up = footingEquilibrium(
+      axialKN: -40,
+      horizontalKN: 30,
+      overturningMomentKNm: 80,
+      footingBM: 2.0,
+      frictionCoefficient: 0.55,
+      requiredSlidingFactor: 1.5,
+      requiredOverturningFactor: 1.5,
+    );
+    expect(up.sliding.verdict, CheckVerdict.fail);
+    expect(up.overturning.verdict, CheckVerdict.fail);
+    expect(up.sliding.noteEn, contains('uplift'));
+    expect(up.sliding.noteAr, contains('بتقلع'));
   });
 }

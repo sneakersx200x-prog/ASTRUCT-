@@ -355,6 +355,10 @@ const Set<String> kClauseNoteHashes = {
   // The footing equilibrium checks: 8-8-2-4 p.151.
   '29225ee32d8e', // footing_seismic.dart
   '0d7b37ee32e8', // footing_seismic.dart
+
+  // The 0.90D fallback note: 8-8-2-4 p.151.
+  '6d514248b46f', // seismic_engine.dart
+  'd43599f51fd2', // seismic_engine.dart
 };
 
 /// Notes whose effect a test asserts today.
