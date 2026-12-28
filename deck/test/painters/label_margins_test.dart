@@ -56,6 +56,18 @@ FootingPlanGeometry footing({required double paperW}) => FootingPlanGeometry.bui
     );
 
 void main() {
+  test('a mixed word is measured in each script\'s own face', () {
+    // The decision comes from the characters: an Arabic label and a number
+    // beside it are printed in two faces, and the width is the sum of the runs.
+    const double size = 2.5;
+    final double arabic = labelTextWidthMm('قطاع', size);
+    final double latin = labelTextWidthMm(' 450 mm', size);
+    final double mixed = labelTextWidthMm('قطاع 450 mm', size);
+    expect(mixed, closeTo(arabic + latin, 1e-9));
+    expect(arabic, closeTo(4.89, 0.01));
+    expect(mixed, closeTo(14.61, 0.02));
+  });
+
   test('an Arabic word anchored on the right ends where it was placed', () {
     // The report layer has no right-anchored alignment: a word placed by its
     // right edge is handed over as a box that starts a measured width to the
@@ -88,8 +100,11 @@ void main() {
     expect(boxShort.left + boxShort.width, closeTo(anchorX, 1e-9));
     expect(boxLong.left, lessThan(boxShort.left),
         reason: 'the longer word starts further left on the same anchor');
-    // And the box is the word: no reserved width beyond what it prints.
-    expect(widthOf(long), closeTo(20.34, 0.01));
+    // And the box is the word: no reserved width beyond what it prints. The
+    // long label is two Arabic words, and each is shaped on its own - letters
+    // do not join across the space - so it measures 19.48 mm, not the 24.33 mm
+    // a Helvetica default gave it.
+    expect(widthOf(long), closeTo(19.48, 0.02));
     expect(widthOf(short), closeTo(4.89, 0.01));
   });
 
