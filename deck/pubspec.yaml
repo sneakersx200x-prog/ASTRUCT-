@@ -1,7 +1,7 @@
 name: astruct
 description: ASTRUCT - integrated reinforced-concrete design and quantity takeoff. Dashboard UI.
 publish_to: "none"
-version: 1.0.0+44
+version: 1.0.0+46
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
