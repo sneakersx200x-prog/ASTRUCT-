@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/design_the_model.dart';
+import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
@@ -223,7 +225,30 @@ class AppState extends ChangeNotifier {
       // stored, read by nobody, and the wind refused every project. Null when
       // the project holds no slope - a roof nobody stated is not a flat roof.
       roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
+      // The project's inputs travel with the building. This constructor left
+      // them at `ProjectInputs.empty()`, which names every value as missing -
+      // so the slab designer, which reads the cover and the grades from here,
+      // refused every project even when the project held them.
+      inputs: ProjectInputs(
+        project: p,
+        beamWidthMm: p.maybeNumber('model', 'beamWidthM')! * 1000,
+        columnLeastDimensionMm: p.maybeNumber('model', 'columnSideM')! * 1000,
+      ),
     );
+  }
+
+  /// One design pass over the open project, or null when there is no building.
+  ///
+  /// Null for the same reason [model] is null: the project holds no geometry,
+  /// and [modelGaps] names it. This getter does not repeat that check - it asks
+  /// the model, and the model asks the gaps. What the design itself still needs
+  /// - a grade, the cover, a load, a panel the engine refused - is a different
+  /// list, on [ModelDesign.gaps], and it is only reachable once a building
+  /// exists.
+  ModelDesign? get design {
+    final BuildingModel? m = model;
+    if (m == null) return null;
+    return designTheModel(m, m.inputs);
   }
 
   /// Every input the open project is missing before a model exists, named. A
