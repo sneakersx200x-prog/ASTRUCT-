@@ -45,7 +45,9 @@ class ProjectStore {
   }) : _files = files,
        _open = opener;
 
-  final ProjectFiles? _files;
+  /// The folder, once it has opened. Not final: a failed open is cleared so the
+  /// next call can try again.
+  ProjectFiles? _files;
 
   /// How the folder is opened when no [ProjectFiles] was handed in. A test
   /// hands one in to fail the open once and see the retry.
