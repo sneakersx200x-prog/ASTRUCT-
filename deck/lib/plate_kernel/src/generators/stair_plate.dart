@@ -309,7 +309,7 @@ class StairPlate {
       dimKind: DimKind.aligned,
       p1: Pt(-landing, 0),
       p2: Pt(-landing, totalW),
-      offsetMm: -small * 3,
+      offsetMm: -small * 2.5,
       decimals: 0,
       arrowMm: _model(2.5),
     ));
@@ -319,7 +319,7 @@ class StairPlate {
       dimKind: DimKind.aligned,
       p1: Pt(run1 + landing, 0),
       p2: Pt(run1 + landing, totalW),
-      offsetMm: -small * 3,
+      offsetMm: -small * 2.5,
       decimals: 0,
       arrowMm: _model(2.5),
     ));
@@ -373,6 +373,8 @@ class StairPlate {
       points: concrete,
       closed: true,
     ));
+    // One region, one hatch: the concrete is the whole section, the steps and
+    // the waist together, and it is hatched once on its own outline.
     ents.add(HatchE(
       id: Ids.next('secA'),
       layer: LayerCatalog.hatch,
@@ -380,15 +382,13 @@ class StairPlate {
       pattern: HatchPattern.concrete45,
       spacingMm: 1.2,
     ));
-    // The waist on its own as well: the band between the nosing line and the
-    // soffit is the member, and a section that leaves it white reads as two
-    // elements rather than one.
-    ents.add(HatchE(
+    // The nosing line is a reference for the waist, not an edge: thin, dashed,
+    // and drawn over the hatch rather than under it.
+    ents.add(Seg(
       id: Ids.next('secA'),
-      layer: LayerCatalog.hatch,
-      boundary: <Pt>[axis0, axis1, soffitTop, soffitBottom],
-      pattern: HatchPattern.concrete45,
-      spacingMm: 1.2,
+      layer: LayerCatalog.center,
+      a: axis0,
+      b: axis1,
     ));
 
     // The landings, at the foot and at the head of the flight.
@@ -471,9 +471,9 @@ class StairPlate {
       heightMm: t,
     ));
 
-    ents.addAll(_barMark('S1', Pt(f.runMm * 0.4, -thickness - small * 2), t));
-    ents.addAll(_barMark('S2', Pt(f.runMm * 0.75, f.riseMm * 0.75 + small * 2), t));
-    ents.addAll(_barMark('N1', Pt(f.goingMm * 1.0, f.riserMm * 2.2), t));
+    ents.addAll(_barMark('S1', Pt(f.runMm * 0.30, -thickness - small * 3), t));
+    ents.addAll(_barMark('S2', Pt(f.runMm * 0.62, f.riseMm * 0.62 + small * 9), t));
+    ents.addAll(_barMark('N1', Pt(f.goingMm * 0.4, f.riserMm * 3.4), t));
 
     return PlateView(
       label: 'STAIR $mark - SECTION $letter-$letter  (FLIGHT ${f.index}: '
@@ -621,7 +621,15 @@ class StairPlate {
         id: Ids.next('mark'),
         layer: LayerCatalog.rebar,
         center: at,
-        radiusMm: textMm * 0.9,
+        // The circle has to hold its own call: a mark whose text is wider than
+        // the circle is a call with a piece missing.
+        radiusMm: math.max(
+          textMm * 0.9,
+          TextMetrics.widthMm('${n}\u00D8${mark.diameterMm.toStringAsFixed(0)}',
+                  textMm * 0.95) /
+              2 +
+              textMm * 0.5,
+        ),
         number: n,
         diameterMm: mark.diameterMm,
         barTag: tag,

@@ -75,7 +75,7 @@ class PlateView {
   /// The margin a view needs around its geometry: arrows, the number on a
   /// dimension, and the ticks on a cut line all sit outside the box the entities
   /// report, and a view placed on its bare bounds loses them off the edge.
-  double get padMm => 4 * scaleDenominator;
+  double get padMm => 8 * scaleDenominator;
 
   /// The size of the drawing, in real millimetres, measured from its entities
   /// and the margin they need.

@@ -339,7 +339,10 @@ class Emitter {
     // An angle is read across the arc, not along the chord: the number on a
     // 30 degree corner turned 30 degrees is a number nobody can read.
     final isAngular = d.dimKind == DimKind.angular;
-    final off = isAngular ? Pt(mid.x, mid.y + 1.2) : Pt.polar(mid, angle + 90, 1.2);
+    // A vertical dimension's number is set beside the line, not across it, and
+    // the gap has to clear the text's own half height.
+    final gap = isAngular ? 1.6 : (angle.abs() > 45 ? 2.4 : 2.0);
+    final off = isAngular ? Pt(mid.x, mid.y + gap) : Pt.polar(mid, angle + 90, gap);
     out.add(Prim.text(
       layer: layer,
       text: isAngular ? '${d.label} SLOPE' : d.label,

@@ -53,6 +53,7 @@ class SelfCheck {
     out.add(_smallestText(layout, prims));
     out.addAll(_textOverlaps(prims));
     out.addAll(_dimsMatch(layout));
+    out.addAll(_textOnLines(prims));
     out.add(_countsMatch(layout, prims, tally));
     return out;
   }
@@ -133,6 +134,78 @@ class SelfCheck {
         limit: 0,
       ),
     ];
+  }
+
+  /// No word sits on a line.
+  ///
+  /// A word with a line through it is unreadable on paper and invisible to a
+  /// check that only compares words with words. Hatch lines are exempt: a hatch
+  /// is a texture under the drawing, not a line the drawing is made of.
+  List<Finding> _textOnLines(List<Prim> prims) {
+    final lines = <(Pt, Pt, String)>[
+      for (final p in prims)
+        if (p.kind == PrimKind.line && p.layer != 'hatch')
+          for (var i = 0; i + 1 < p.pts.length; i++)
+            (p.pts[i], p.pts[i + 1], p.layer),
+    ];
+    final words = prims.where((p) => p.kind == PrimKind.text).toList();
+    var hits = 0;
+    var worst = '';
+    for (final w in words) {
+      final box = w.bounds;
+      final inner = BBox(
+        box.minX + 0.25,
+        box.minY + 0.25,
+        box.maxX - 0.25,
+        box.maxY - 0.25,
+      );
+      if (inner.isEmpty) continue;
+      for (final l in lines) {
+        if (_segmentHitsBox(l.$1, l.$2, inner)) {
+          hits++;
+          if (worst.isEmpty) {
+            worst = '"${w.text}" at ${w.at!.x.toStringAsFixed(0)},'
+                '${w.at!.y.toStringAsFixed(0)} on a line of ${l.$3}';
+          }
+          break;
+        }
+      }
+    }
+    return <Finding>[
+      Finding(
+        check: 'no word sits on a line',
+        pass: hits == 0,
+        detail: hits == 0
+            ? '${words.length} words, none crossed by a line'
+            : '$hits words crossed by a line, first: $worst',
+        value: hits.toDouble(),
+        limit: 0,
+      ),
+    ];
+  }
+
+  static bool _segmentHitsBox(Pt a, Pt b, BBox box) {
+    // Liang-Barsky: the segment is clipped against the box, and it hits when
+    // any part of it survives.
+    var t0 = 0.0, t1 = 1.0;
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final p = <double>[-dx, dx, -dy, dy];
+    final q = <double>[a.x - box.minX, box.maxX - a.x, a.y - box.minY, box.maxY - a.y];
+    for (var i = 0; i < 4; i++) {
+      if (p[i] == 0) {
+        if (q[i] < 0) return false;
+        continue;
+      }
+      final r = q[i] / p[i];
+      if (p[i] < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+    return t0 <= t1;
   }
 
   /// Every dimension prints the distance between the points it was drawn from.
