@@ -14,7 +14,9 @@ import 'dxf_guard.dart';
 // sentence: the drawing raises the flag where it writes the note, and the plate
 // that places the drawing draws the bar. One condition, so the two cannot part.
 void main() {
-  const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+  const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
   final cap = PileCapDesign.tryFrom(capInput)!;
 
   List<DxfText> plate({

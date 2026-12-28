@@ -80,7 +80,9 @@ void main() {
     // PileCap!C144 is (width - 2 cover)/(count - 1). The cap used to round that
     // to 25 mm, which is a number the sheet never shows.
     final cap = designPileCap(
-      const PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20),
+      const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     );
     expect(cap, isNotNull);
     final s = cap!.topSpacingMm;

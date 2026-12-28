@@ -117,7 +117,9 @@ void main() {
     // The sheet prints BARS: 75 20 @ 68 from the cap's design. The table is
     // built from designPileCap, which wraps that same design and adds the crack
     // checks - so the two must carry one bar, and this is where that is held.
-    const input = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const input = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final design = PileCapDesign.tryFrom(input)!;
     final result = designPileCap(input)!;
 

@@ -74,6 +74,8 @@ Widget _host(Widget child) {
 /// The load is what moved, and it is stated here so the next reader does not
 /// take 20000 for the load the cap was designed for.
 PileCapInput _cap({double puKn = 20000}) => PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,
   fcu: 30,
   fy: 420,
   maxAggregateMm: 20,

@@ -13,6 +13,7 @@ import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 void main() {
   // A 5.2 m square cap, nine piles at 0.15 / 0.5 / 0.85 of the side.
   const cap = PileCapInput(
+        pileCount: 9,
     fcu: 30,
     fy: 400,
     maxAggregateMm: 20,

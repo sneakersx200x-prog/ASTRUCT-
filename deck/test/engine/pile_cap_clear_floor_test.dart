@@ -26,6 +26,13 @@ PileCapInput _cap({required double bottomBarMm, required double maxAggMm}) =>
       columnCentreYMm: 1500,
       puKn: 14000,
       psKn: 9000,
+      // The piles the cap stands on, stated: the engine no longer holds a
+      // default capacity or count, and a cap without them is not designed -
+      // it refuses and names what it is short of. The numbers are the ones the
+      // defaults used to stand in for, written here so the fixture designs the
+      // case it asserts instead of measuring a refusal.
+      pileCapacityKn: 1500,
+      pileCount: 9,
     );
 
 void main() {

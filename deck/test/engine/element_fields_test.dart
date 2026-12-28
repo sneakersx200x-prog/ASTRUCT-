@@ -18,7 +18,9 @@ import 'package:astruct/engine/results/check.dart';
 
 Project _project() => Project(name: 'a building');
 
-PileCapInput _cap() => const PileCapInput(fcu: 30, fy: 420, maxAggregateMm: 20);
+PileCapInput _cap() => const PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 420, maxAggregateMm: 20);
 
 CapCheck _row(PileCapResult result, String name) =>
     result.checks.firstWhere((CapCheck c) => c.name == name);

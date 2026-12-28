@@ -45,6 +45,23 @@ PileCapInput _input({double puKn = 6000}) => PileCapInput(
   exposureWmaxMm: PileCapInput().exposureWmaxMm,
 );
 
+/// The count and the allowable capacity used to open on 9 and 1500 kN: a
+/// number the app chose standing where this site's own pile capacity belongs,
+/// and a cap designed on it looked computed. Both fields are empty now, so a
+/// test that wants a designed page types them, the way the engineer does.
+Future<void> _fillPileNumbers(WidgetTester tester) async {
+  await tester.enterText(
+    find.byKey(const ValueKey<String>('pileCap-pileCount')),
+    '9',
+  );
+  await tester.pump();
+  await tester.enterText(
+    find.byKey(const ValueKey<String>('pileCap-pileCapacity')),
+    '1500',
+  );
+  await tester.pump();
+}
+
 void main() {
   setUpAll(() => useLanguageForSession('en'));
 
@@ -53,6 +70,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(_host(const PileCapScreen()));
     await tester.pump();
+    await _fillPileNumbers(tester);
 
     final PileCapResult? result = designPileCap(_input());
     expect(result, isNotNull, reason: 'the engine must design the page\'s own defaults');
@@ -77,6 +95,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(_host(const PileCapScreen()));
     await tester.pump();
+    await _fillPileNumbers(tester);
 
     final PileCapResult before = designPileCap(_input(puKn: 6000))!;
     final PileCapResult after = designPileCap(_input(puKn: 9000))!;

@@ -20,7 +20,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the pile cap plate prints its own page', () async {
-    const capInput = PileCapInput(fcu: 30, fy: 400, maxAggregateMm: 20);
+    const capInput = PileCapInput(
+        pileCapacityKn: 1500,
+        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final cap = PileCapDesign.tryFrom(capInput)!;
     final capResult = designPileCap(capInput)!;
     final view = PileCapDxf(
