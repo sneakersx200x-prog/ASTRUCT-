@@ -143,13 +143,9 @@ List<ConcreteRow> beamRows(
   for (final line in model.beamLines) {
     final depthMm = depthMmPerLine[line.name];
     if (depthMm == null) continue;
-    // The line's own designed width, and the project's width when the design
-    // did not give one - the same two numbers the bill's beam part measures
-    // with (concrete_quantities.dart) and the 3D draws with. Nothing in the
-    // app fills `beamWidthMmPerLine`, so requiring it dropped every beam from
-    // the bill while the part above it went on measuring them.
-    final widthMm =
-        model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000;
+    // The width the bill's beam part measures with, from the one place the
+    // model keeps it.
+    final widthMm = model.beamWidthMm;
     if (widthMm <= 0) continue;
     final belowSlab = fullSection ? depthMm / 1000 : depthMm / 1000 - t;
     if (belowSlab <= 0 || widthMm <= 0) continue;
