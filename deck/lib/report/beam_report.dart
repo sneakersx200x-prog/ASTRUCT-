@@ -35,13 +35,22 @@ const double _sectionPaperHeight = 46 / 25.4 * 72;
 /// pad on both sides. A drawing sized to a round 60 mm left the section a
 /// narrow strip in the middle of a wide white box; this is the section's own
 /// shape, so the pen is the drawing's and not the paper's.
-double _sectionPaperWidthMm(BeamDesign design, BeamDesignInputs inputs) {
+double _sectionPaperWidthMm(
+  BeamDesign design,
+  BeamDesignInputs inputs,
+  double heightMm,
+) {
   final double w = inputs.widthMm <= 0 ? 1 : inputs.widthMm;
   final double d = design.depthMm <= 0 ? w : design.depthMm;
-  final double heightMm = _sectionPaperHeight / ptPerMm;
   final double sectionH = heightMm - 15 - 3;
   return sectionH * w / d + 12 + 2 * 3;
 }
+
+/// The tallest the section is drawn: past this the drawing stops being a
+/// section on a sheet and starts being a poster. The numbers keep their 2.6 mm
+/// at any size, because the page places them in millimetres and does not scale
+/// them with the drawing.
+const double _sectionMaxHeightMm = 150;
 
 /// Why the beam has no section to draw, or null when it has one. A sheet that
 /// prints "250 × 0 mm" and a blank box is a sheet that pretends to know a
@@ -57,14 +66,27 @@ class BeamSheet {
 
   /// The page, from the shell every sheet shares: the same margins, the same
   /// title block, the same footer, in the sheet's own language.
+  /// How tall the section is drawn, in millimetres: the room the sheet gives
+  /// it in points, capped, and never smaller than the old fixed size.
+  static double _sectionDrawnHeightMm(double heightPt) {
+    final double roomMm = heightPt / ptPerMm;
+    final double want = roomMm > _sectionMaxHeightMm
+        ? _sectionMaxHeightMm
+        : roomMm;
+    return want < _sectionPaperHeight / ptPerMm
+        ? _sectionPaperHeight / ptPerMm
+        : want;
+  }
+
   /// The section, as the marks it is made of.
   static BeamSectionGeometry _sectionGeometry(
     BeamDesign design,
     BeamDesignInputs inputs,
+    double heightMm,
   ) =>
       BeamSectionGeometry.build(
-        paperW: _sectionPaperWidthMm(design, inputs),
-        paperH: _sectionPaperHeight / ptPerMm,
+        paperW: _sectionPaperWidthMm(design, inputs, heightMm),
+        paperH: heightMm,
         design: design,
         inputs: inputs,
         barCall: BeamSectionPainter.barCallFor(design, inputs),
@@ -124,16 +146,21 @@ class BeamSheet {
                 color: PdfColors.black,
               ),
             )
-          else ...[
-            // The section is the page's own lines and dots, not a picture of
-            // them: a beam sheet is read at the size it prints.
+          else ...<pw.Widget>[
+            // The drawing takes the room the sheet gives it, up to a cap. A
+            // fixed 46 mm left two thirds of an A3 empty; and the numbers do
+            // not grow with it, because the page places them in millimetres.
             sheetDrawing(
-              marks: _sectionGeometry(design, inputs).marks,
-              labels: _sectionGeometry(design, inputs).labels,
+              marks: _sectionGeometry(
+                      design, inputs, _sectionDrawnHeightMm(height))
+                  .marks,
+              labels: _sectionGeometry(
+                      design, inputs, _sectionDrawnHeightMm(height))
+                  .labels,
               fonts: f,
-              widthMm: _sectionPaperWidthMm(design, inputs),
-              heightMm: _sectionPaperHeight / ptPerMm,
-              ink: const <SheetInk, PdfColor>{},
+              widthMm: _sectionPaperWidthMm(
+                  design, inputs, _sectionDrawnHeightMm(height)),
+              heightMm: _sectionDrawnHeightMm(height),
             ),
             pw.SizedBox(height: 6),
             // The bar call under the section, in the sheet's own text: the same
