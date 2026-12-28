@@ -209,6 +209,25 @@ void main() {
     _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-06')!);
   });
 
+  test('S-05: the column plan is registered at a sheet it composes on', () {
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan = generalPlanFromModel(
+      plannedReferenceBuilding(project),
+      title: 'COLUMN PLAN',
+      refusals: refusals,
+    );
+    final List<ColumnRow> rows =
+        columnRowsForModel(model, project, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, greaterThanOrEqualTo(12));
+    expect(plan, isNotNull);
+
+    final BridgeResult built = const PlateBridge()
+        .columnPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-05');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-05')!);
+  });
+
   test('S-09: the slab plan is registered at a sheet it composes on', () {
     final List<String> refusals = <String>[];
     final GeneralPlanInput? plan = generalPlanFromModel(

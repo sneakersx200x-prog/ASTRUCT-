@@ -22,6 +22,7 @@ import '../../engine/input/loads/load_model.dart';
 import '../../engine/input/loads/loads_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../plate_kernel.dart';
 
 /// The project: grid, storeys, loads, grades, the column's ends.
 Project referenceProject() {
@@ -144,4 +145,63 @@ BuildingModel plannedReferenceBuilding(Project p) {
     columnSectionsMm: sections,
     beamWidthMmPerLine: widths,
   );
+}
+
+/// The bars as the section allows: the area the design chose over the area of
+/// one bar of the diameter the inputs name. The same count the columns page
+/// prints, and the same arithmetic the beams page uses.
+int barCountFor(double areaMm2, double barMm) {
+  final double one = 3.141592653589793 * barMm * barMm / 4;
+  if (one <= 0) return 1;
+  final int n = (areaMm2 / one).round();
+  return n < 1 ? 1 : n;
+}
+
+/// The columns the design reached, one row per column per storey group.
+///
+/// The section on a row is the one the design settled on and the count is its
+/// steel percentage over one bar's area - nothing is chosen here. A design that
+/// refused names its reason in [refusals] and returns no rows, because a column
+/// sized on a stand-in section is a column nobody checked.
+List<ColumnRow> columnRowsForModel(
+  BuildingModel model,
+  Project p, {
+  List<String>? refusals,
+}) {
+  final ColumnsConfig config = columnsConfigOf(
+    model: model,
+    project: p,
+    fcu: p.value<num>('slab', 'fcu')?.toDouble(),
+    fy: p.value<num>('slab', 'fy')?.toDouble(),
+  );
+  final ColumnsDesign design = modelColumnDesign(model, config);
+  if (design.refusal != null) {
+    refusals?.add(design.refusal!);
+    return const <ColumnRow>[];
+  }
+  if (design.convergenceRefusal != null) {
+    refusals?.add(design.convergenceRefusal!);
+  }
+  return <ColumnRow>[
+    for (final ColumnGroupResult g in design.groups)
+      if (g.active && g.bMm > 0 && g.hMm > 0)
+        ColumnRow(
+          mark: g.code,
+          widthMm: g.bMm,
+          depthMm: g.hMm,
+          coverMm: config.coverMm,
+          bars: <ColumnBarSet>[
+            ColumnBarSet(
+              mark: '1',
+              diameterMm: g.barDiaMm,
+              count:
+                  barCountFor(g.steelPct / 100 * g.bMm * g.hMm, g.barDiaMm),
+              role: 'main',
+            ),
+          ],
+          tieDiameterMm: g.stirrupDiaMm,
+          tieSpacingMm: g.stirrupMidMm,
+          tieLegs: 3,
+        ),
+  ];
 }

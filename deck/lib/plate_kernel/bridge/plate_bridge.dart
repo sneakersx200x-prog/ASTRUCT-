@@ -443,6 +443,88 @@ class PlateBridge {
     );
   }
 
+  /// The column plan: the building's grid and columns, and the schedule of
+  /// what each column was designed at.
+  ///
+  /// The plan's marks are the model's column ids and the table's marks are the
+  /// design's rows ('C8-G1' is column C8, group 1), so a reader can find the
+  /// column on the plan and its section in the table. A column the design did
+  /// not reach is a row that is not there; the plan still draws it, because a
+  /// column that exists on site and is missing from the drawing is worse than a
+  /// column with no section written beside it.
+  BridgeResult columnPlanSheet({
+    required GeneralPlanInput plan,
+    required List<ColumnRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (plan.columns.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'المسقط مافيهوش عمود، فمفيش بلان'
+            : 'The plan carries no column, so there is no column plan',
+      ]);
+    }
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش عمود متصمم، فمفيش جدول'
+            : 'No column was designed, so there is no schedule',
+      ]);
+    }
+    final List<String> missing = <String>[
+      for (final ColumnRow r in rows)
+        if (r.missing.isNotEmpty)
+          'Column ${r.mark}: no ${r.missing.join(', no ')} in the design',
+    ];
+    if (missing.isNotEmpty) return BridgeResult(refusals: missing);
+
+    final table = <List<String>>[
+      for (final ColumnRow r in rows)
+        <String>[
+          r.mark,
+          '${r.widthMm.round()}x${r.depthMm.round()}',
+          r.bars
+              .map((ColumnBarSet b) => '${b.count}${b.mark}\u00D8'
+                  '${b.diameterMm.round()}')
+              .join(' + '),
+          '${r.tieLegs}\u00D8${r.tieDiameterMm.round()}'
+              '@${r.tieSpacingMm.round()}',
+          r.coverMm.round().toString(),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => ColumnPlanPlate(
+            plan: plan,
+            rows: table,
+            scaleDenominator: d,
+          ).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'COLUMN PLAN AND SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'علامة العمود على المسقط هي رقمه في الموديل، والصفوف في '
+                    'الجدول لكل مجموعة أدوار.'
+                : 'The mark on the plan is the model\'s column id; the rows are '
+                    'one per column per storey group.',
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The slab plan: every panel on one plan, and the schedule of them.
   ///
   /// The plate draws one panel, and a building is not one panel: the plan of
