@@ -78,6 +78,23 @@ class SeismicGate {
   String toString() => '[$clause $page] $message';
 }
 
+/// One note of the run, in the two languages it is printed in.
+///
+/// The notes were plain strings, and half of them were written in Arabic and
+/// half in English, so neither reader got a page in his own language. The twin
+/// is written beside the sentence, never translated at render time.
+class SeismicNote {
+  const SeismicNote(this.ar, {this.en});
+
+  final String ar;
+  final String? en;
+
+  String textIn({required bool arabic}) => arabic ? ar : (en ?? ar);
+
+  @override
+  String toString() => ar;
+}
+
 /// One step of the trace, so a report can show how a number was made.
 class SeismicStep {
   const SeismicStep(
@@ -297,7 +314,7 @@ class SeismicReport {
   final SeismicStatus status;
   final List<SeismicGate> gates;
   final List<SeismicStep> steps;
-  final List<String> notes;
+  final List<SeismicNote> notes;
 
   /// The checks whose limit the code states: drift, overturning, sliding. A
   /// failed check is why [status] is [SeismicStatus.failed].
@@ -784,8 +801,17 @@ class SeismicCheck {
     required this.page,
     required this.value,
     required this.limit,
+    this.textEn,
     this.atLeast = false,
   });
+
+  /// The same sentence in English, written beside the Arabic: the check is
+  /// printed on the page, and an English reader got an Arabic paragraph where
+  /// the two numbers were the only thing he could read.
+  final String? textEn;
+
+  String textIn({required bool arabic}) =>
+      arabic ? text : (textEn ?? text);
 
   final String key;
   final String text;
@@ -844,6 +870,9 @@ class SeismicColumnActions {
     printed:
         'توزيع قوى الأدوار على العناصر المقاومة حسب جساءتها الفعلية '
         'مع الحوائط الصلبة',
+    printedEn:
+        'The distribution of the storey forces to the resisting elements by '
+        'their actual stiffness, with the solid walls',
     message:
         'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '(F_i وV_i) وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
@@ -926,8 +955,10 @@ extension SeismicRun on SeismicActions {
   static SeismicReport run(SeismicInput i) {
     final gates = <SeismicGate>[];
     final steps = <SeismicStep>[];
-    final notes = <String>[];
+    final notes = <SeismicNote>[];
     final checks = <SeismicCheck>[];
+
+    void note(String ar, {String? en}) => notes.add(SeismicNote(ar, en: en));
 
     SeismicReport stop(SeismicStatus status) => SeismicReport(
       status: status,
@@ -1010,6 +1041,7 @@ extension SeismicRun on SeismicActions {
         'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
         '6-8-2-1',
         'p.6-81',
+        whatEn: 'the ductility level (adequate / limited / less than limited)',
       );
     }
     need(
@@ -1017,6 +1049,9 @@ extension SeismicRun on SeismicActions {
       'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
       'table 8-7',
       'p.134',
+      whatEn:
+          "the building's use (residential / general / long-term loads) — it "
+          'sets ψ_EI, α and γ_I',
     );
     need(
       i.storeys.isNotEmpty,
@@ -1030,6 +1065,7 @@ extension SeismicRun on SeismicActions {
       i.storeyRowsGap ?? '',
       '8-7-1',
       'p.134',
+      whatEn: 'the storeys and their loads (a row is missing a number)',
     );
     need(
       i.regularInPlan != null,
@@ -1043,6 +1079,7 @@ extension SeismicRun on SeismicActions {
       'انتظام المسقط الرأسي',
       '8-6-3-3',
       'p.130',
+      whatEn: 'regularity in elevation',
     );
     if (i.periodSource == PeriodSource.analysis) {
       need(
@@ -1050,12 +1087,14 @@ extension SeismicRun on SeismicActions {
         'الزمن الدوري من التحليل',
         '8-7-3-2-2',
         'p.137',
+        whatEn: 'the period from the analysis',
       );
       need(
         i.participatingMassRatio != null,
         'نسبة الكتلة المشاركة',
         '8-4-2-6',
         'p.126',
+        whatEn: 'the participating mass ratio',
       );
     }
     if (gates.isNotEmpty) return stop(SeismicStatus.incomplete);
@@ -1128,44 +1167,57 @@ extension SeismicRun on SeismicActions {
         // (lib/l10n.dart), because an engine file carries no Arabic sentence:
         // the screen translates the sentence and the numbers ride on their own
         // line, left to right, so a bidi run cannot reorder them.
-        notes.add(
-          'Table (8-2-b) p.119 prints more than one zone for this governorate, '
-          'and the choice inside it is the site\'s. The calculation here is on '
-          'the a_g typed from the map (figure 8-1 p.118).',
+        note(
+          'جدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواه '
+          'حق الموقع. الحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
+          en:
+              'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+              'and the choice inside it is the site\'s. The calculation here is on '
+              'the a_g typed from the map (figure 8-1 p.118).',
         );
-        notes.add(
-          'a_g = ${_g(ag!)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+        note(
+          'a_g = ${_g(ag!)} · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
           '· \u2066${entry.governorate}\u2069',
         );
       } else if (table != null && (table - ag!).abs() > 0.000001) {
-        notes.add(
-          'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
-          'value for this governorate. Both are shown because the difference is '
-          'the engineer\'s decision: the typed number is the site reading, the '
-          'table is the governorate value.',
+        note(
+          'a_g المكتوبة هي الحاكمة، وجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة '
+          'دي. الاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراية الموقع، '
+          'والجدول قيمة المحافظة.',
+          en:
+              'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
+              'value for this governorate. Both are shown because the difference is '
+              'the engineer\'s decision: the typed number is the site reading, the '
+              'table is the governorate value.',
         );
-        notes.add(
-          'a_g typed = ${_g(ag)} g · table (8-2-a) p.116 = ${_g(table)} g · '
+        note(
+          'a_g typed = ${_g(ag)} · table (8-2-a) p.116 = ${_g(table)} · '
           '\u2066${entry.governorate}\u2069',
         );
       } else {
-        notes.add(
-          'The a_g typed matches table (8-2-a) p.116 for this governorate.',
+        note(
+          'a_g المكتوبة مطابقة لجدول (8-2-a) ص.116 للمحافظة دي.',
+          en: 'The a_g typed matches table (8-2-a) p.116 for this governorate.',
         );
-        notes.add('a_g = ${_g(ag!)} g · \u2066${entry.governorate}\u2069');
+        note('a_g = ${_g(ag!)} · \u2066${entry.governorate}\u2069');
       }
     } else {
       ag = entry.agG;
       if (entry.multiZone && ag != null) {
-        notes.add(
-          'Table (8-2-b) p.119 prints more than one zone for this governorate, '
-          'and the engine takes the governing (higher) of the named zones, '
-          'which is what clause 8-4-1-4 p.117 asks: design on the maximum '
-          'design ground acceleration. If the site is in the lower zone, type '
-          'its a_g from the map and it governs.',
+        note(
+          'جدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد '
+          'الحاكمة (الأعلى) من المناطق المذكورة، وده اللي 8-4-1-4 ص.117 بيطلبه: '
+          'التصميم على أقصى عجلة أرضية تصميمية. ولو الموقع في المنطقة الأقل، '
+          'اكتب a_g بتاعته من الخريطة وهي اللي بتحكم.',
+          en:
+              'Table (8-2-b) p.119 prints more than one zone for this governorate, '
+              'and the engine takes the governing (higher) of the named zones, '
+              'which is what clause 8-4-1-4 p.117 asks: design on the maximum '
+              'design ground acceleration. If the site is in the lower zone, type '
+              'its a_g from the map and it governs.',
         );
-        notes.add(
-          'a_g = ${_g(ag)} g · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
+        note(
+          'a_g = ${_g(ag)} · table (8-2-b) p.119 «${_zoneCell(entry.zone)}» '
           '· \u2066${entry.governorate}\u2069',
         );
       }
@@ -1240,6 +1292,8 @@ extension SeismicRun on SeismicActions {
           clause: '6-8-2-3',
           page: 'p.6-86',
           printed: 'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
+          printedEn:
+              'A flat slab is not permitted inside a frame of adequate ductility',
           message:
               'بلاطة مسطحة داخل إطار بمطاولية كافية — ممنوع بالنص (6-8-2-3 p.6-86). '
               'يا إما مطاولية محدودة، يا إما بلاطة مش مسطحة.',
@@ -1329,12 +1383,16 @@ extension SeismicRun on SeismicActions {
         r: r,
       );
       altSd = otherPoint.sd;
-      notes.add(
+      note(
         'الموقع ساحلي (البحر المتوسط داخل 40 كم) — الكود بيطلب النوع (1) '
         'والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: '
         'النوع (1) ${_g(sd.sd)} والنوع (2) ${_g(otherPoint.sd)}، '
         'والمستخدم هو الأعلى (${type == SpectralType.type1 ? "النوع (1)" : "النوع (2)"}).',
-      );
+          en:
+              'A coastal site (the Mediterranean within 40 km) — the code asks for type (1) '
+        'and type (2) together (8-4-2-1-3 p.120). Both are computed: type (1) '
+        '${_g(sd.sd)} and type (2) ${_g(otherPoint.sd)}, and the higher governs '
+        '(${type == SpectralType.type1 ? 'type (1)' : 'type (2)'}).');
       if (otherPoint.sd > sd.sd) {
         type = other;
         factors = otherFactors;
@@ -1380,11 +1438,16 @@ extension SeismicRun on SeismicActions {
     // 6 — the seismic mass, table (8-7) p.134: D in full plus psi_EI of L.
     final psi = SeismicActions.massFactor(i.use ?? BuildingUse.general);
     if (i.use == null) {
-      notes.add(
+      note(
         'نوع المنشأ مش مدخل، فψ_EI وα مش معروفين. الكتلة هنا اتحسبت ب'
         'ψ_EI = ${_n(psi, 2)} (منشآت عامة، جدول 8-7 p.134) وده **مش** اختيار '
         'المهندس: لازم يتأكد. وتركيبة (3-5) مابتدخلش الحساب لحد ما نوع المنشأ يتحدد.',
-      );
+          en:
+              'The building\'s use is not entered, so ψ_EI and α are not known. The mass '
+        'here was computed with ψ_EI = ${_n(psi, 2)} (general buildings, table '
+        '8-7 p.134), and that is **not** the engineer\'s choice: it has to be '
+        'confirmed. Combination (3-5) does not enter the calculation until the '
+        'use is chosen.');
     }
     final weight = i.storeys.fold<double>(
       0,
@@ -1552,11 +1615,15 @@ extension SeismicRun on SeismicActions {
         ? 1.0 / (1.0 - thetaMax)
         : 1.0;
     if (band == ThetaBand.amplify) {
-      notes.add(
+      note(
         'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
         '1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
         'المعامل نفسه مدى من 1.11 لـ1.25 حسب θ، فبيتحسب بالـθ الفعلي مش برقم ثابت.',
-      );
+          en:
+              'θ = ${_n(thetaMax, 3)} is in the 0.10–0.20 band, so every seismic force is '
+        'multiplied by 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 item 3 p.151). '
+        'The factor itself runs from 1.11 to 1.25 with θ, so it is computed from '
+        'the actual θ and not a fixed number.');
     }
 
     final designBase = baseShear * amplification;
@@ -1602,6 +1669,11 @@ extension SeismicRun on SeismicActions {
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
               '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
+          textEn:
+              'The relative drift d_r ν = ${_n(worstDrift * 1000, 2)} mm at a '
+              'storey ${_n(worstHeight, 2)} m high — the limit is '
+              '${_n(driftLimitRatio * worstHeight * 1000, 2)} mm '
+              '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} from table 8-10)',
           clause: '8-8-3-2',
           page: 'p.154',
           value: worstDrift,
@@ -1622,10 +1694,14 @@ extension SeismicRun on SeismicActions {
     StabilityCheck? stability;
     final b = i.planWidthM;
     if (b == null) {
-      notes.add(
+      note(
         'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
         'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
-      );
+          en:
+              'Overturning and sliding are not computed: the plan dimension in the direction '
+        'of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for both '
+        'checks under the combinations of 8-5, so this is a gap in the output and '
+        'not a pass.');
     } else {
       final deadTotal = i.storeys.fold<double>(0, (s, e) => s + e.deadKN);
       final nStab = 0.90 * deadTotal;
@@ -1646,10 +1722,13 @@ extension SeismicRun on SeismicActions {
         requiredSliding: i.requiredSlidingFactor,
       );
       if (i.frictionCoefficient == null) {
-        notes.add(
+        note(
           'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
           'البند بيطلب الفحص ومابيديش معامل، فالمعامل مدخل المستخدم مش افتراض.',
-        );
+          en:
+              'Sliding is computed with zero friction force: the friction coefficient is not '
+          'entered. The clause asks for the check and gives no coefficient, so '
+          'the coefficient is the user\'s input and not an assumption.');
       }
       final ro = stability.requiredOverturning;
       if (ro != null) {
@@ -1660,6 +1739,11 @@ extension SeismicRun on SeismicActions {
                 'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
                 '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
                 'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
+            textEn:
+                'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
+                'of ${_n(rm, 1)} kN·m (0.90D + S) = a factor of '
+                '${_n(stability.overturningFactor, 2)} against the limit '
+                '${_n(ro, 2)} (8-8-2-4 p.151)',
             clause: '8-8-2-4',
             page: 'p.151',
             value: ro == 0 ? 0 : stability.overturningFactor,
@@ -1678,6 +1762,12 @@ extension SeismicRun on SeismicActions {
                 '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
                 '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
                 '(8-8-2-4 p.151)',
+            textEn:
+                'Sliding: the horizontal force ${_n(sliding, 1)} kN against a '
+                'friction of ${_n(friction, 1)} kN '
+                '(μ = ${_n(i.frictionCoefficient!, 2)}) = a factor of '
+                '${_n(stability.slidingFactor, 2)} against the limit '
+                '${_n(rs, 2)} (8-8-2-4 p.151)',
             clause: '8-8-2-4',
             page: 'p.151',
             value: rs == 0 ? 0 : stability.slidingFactor,
