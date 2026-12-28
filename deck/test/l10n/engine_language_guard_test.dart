@@ -62,6 +62,10 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/geotech/geotech_engine.dart': 172,
   'lib/engine/design/loads/combination_engine.dart': 23,
   'lib/engine/design/loads/loads_engine.dart': 3,
+  // The member inventory: the list of what the building has and what the model
+  // has of it, whose three sentences are printed as they are. It came in with
+  // the results board and adds ten Arabic lines, no more.
+  'lib/engine/design/quantities/member_inventory.dart': 10,
   'lib/engine/design/seismic/seismic_detailing.dart': 65,
   'lib/engine/design/seismic/seismic_engine.dart': 123,
   'lib/engine/design/slab/slab_engine.dart': 12,
