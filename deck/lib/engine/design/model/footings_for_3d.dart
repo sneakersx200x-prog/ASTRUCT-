@@ -9,6 +9,7 @@
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
 import '../../input/project/project.dart';
+import '../column/effective_length.dart';
 import '../foundation/footing_engine.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
@@ -91,7 +92,16 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
   );
 
-  final FootingsDesign design = footingsForModel(model, config: config);
+  // The ends the column design reads, so the 3D stands on the same pads the
+  // footings screen prints. Without them the design inside here has no base
+  // numbers to take and every column comes back with no footing.
+  final ColumnEndCase? endCase = columnEndCaseOf(p);
+  final FootingsDesign design = footingsForModel(
+    model,
+    config: config,
+    topEndCase: endCase,
+    bottomEndCase: endCase,
+  );
   final String? refusal = design.refusal;
   if (refusal != null) {
     return PadsFor3D(

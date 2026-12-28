@@ -272,11 +272,18 @@ class ResultsData {
       // combination needs, from the same run the seismic page prints. A project
       // that never entered that page has no case, and its footings carry no
       // seismic axial rather than a number nobody stated.
+      // The ends the columns were designed on, passed on: the footing design
+      // runs the column design again inside itself, and a footing set that
+      // asks for the columns' base numbers with no ends stated gets none - it
+      // came back empty here, with every column blamed on a design that "was
+      // refused or never ran". Same ends, same columns, one design.
       footings = footingsForModel(
         model,
         config: _footingsConfig(project, grades) ??
             FootingsConfig(fcu: grades.fcu, fy: grades.fy),
         seismic: footingSeismicOf(project),
+        topEndCase: endCase,
+        bottomEndCase: endCase,
       );
       // One schedule for the building, from deck-main's own engine: its slab
       // steel is the panels' (`schedule.slabSteelKg`), so the board is given the
@@ -326,14 +333,7 @@ class ResultsData {
   /// The column end case the project holds, or null when it holds none: a
   /// column whose ends nobody stated is refused, not designed on a guessed
   /// slenderness.
-  static ColumnEndCase? _endCase(Project project) {
-    final int? n = project.maybeNumber('model', 'columnEndCase')?.round();
-    if (n == null) return null;
-    for (final ColumnEndCase c in ColumnEndCase.values) {
-      if (c.number == n) return c;
-    }
-    return null;
-  }
+  static ColumnEndCase? _endCase(Project project) => columnEndCaseOf(project);
 
   /// The soil the footings are designed on, from the project's own fields.
   ///
