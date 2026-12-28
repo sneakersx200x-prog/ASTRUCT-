@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_build.dart';
+import 'report_fonts.dart';
 import 'report_inputs.dart';
 import 'set_report.dart';
 
@@ -28,6 +29,11 @@ class ReportSet {
     required String lang,
     DateTime? date,
     ReportInputs? inputs,
+    /// The plates, from the composer. A caller that has laid out a plate set
+    /// hands its pages here and they join this document; the seam is a
+    /// parameter rather than a second entry point, so there is one place that
+    /// decides what the project's report contains.
+    List<pw.Page> Function(ReportFonts fonts)? plates,
   }) async {
     final ReportInputs read = inputs ?? ReportInputs.of(project);
     final List<SetMember> members = <SetMember>[];
@@ -59,6 +65,15 @@ class ReportSet {
           absent: true,
           reason: e.value,
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
+    if (plates != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Shop drawings'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => plates(fonts),
         ),
       );
     }
@@ -94,8 +109,9 @@ class ReportSet {
 
   /// The plates the composer lays out, one page each.
   ///
-  /// Empty until the composer has a register to lay out: the call site is here
-  /// so that the plate set joins the same document, and the shop drawings agent
-  /// has one place to hang it.
+  /// Empty here on purpose: the composer and the register belong to the shop
+  /// drawings, and this is the one place they hang off - [build]'s `plates`
+  /// parameter. A plate set is part of the project's report and not a second
+  /// button with its own idea of what the project holds.
   static List<pw.Page> platePages() => <pw.Page>[];
 }

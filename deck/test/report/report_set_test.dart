@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_inputs.dart';
@@ -78,6 +80,52 @@ void main() {
         reason: 'the five keys the screen writes must be the five the reader '
             'asks for');
     expect(read.slab!.barDiameter, 12);
+  });
+
+  test('a plate set handed in joins the same document', () async {
+    // The composer lays out plates and has no caller; this is the seam it hangs
+    // off. A plate that arrives as a page ends up in the project's report, not
+    // in a second file with its own idea of what the project holds.
+    final Project p = projectWith(<String, Map<String, dynamic>>{
+      'slab': <String, dynamic>{
+        'fcu': 30,
+        'fy': 400,
+        'cover': 25,
+        'barDia': 12,
+        'thickness': 180,
+        'spanM': 4.0,
+        'otherSpanM': 8.0,
+        'wu': 12.5,
+        'continuity': 1,
+      },
+    });
+    final List<int> bytes = await ReportSet.build(
+      project: p,
+      lang: 'en',
+      plates: (fonts) => <pw.Page>[
+        pw.Page(
+          pageFormat: PdfPageFormat.a4.landscape,
+          build: (pw.Context ctx) => pw.Center(
+            child: pw.Text('PLATE S-03B', style: pw.TextStyle(font: fonts.latin)),
+          ),
+        ),
+      ],
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final File tmp = File('${Directory.systemTemp.path}/set-plates.pdf')
+      ..writeAsBytesSync(bytes);
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>[tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) return;
+    final String said = r.stdout as String;
+    expect(said.contains('Shop drawings'), isTrue,
+        reason: 'the plate set is a member of the report, with its own line in '
+            'the index');
+    expect(said.contains('PLATE S-03B'), isTrue,
+        reason: 'the plate the caller laid out is in the file');
   });
 
   test('a project the reader can supply makes a set with the sheet in it',
