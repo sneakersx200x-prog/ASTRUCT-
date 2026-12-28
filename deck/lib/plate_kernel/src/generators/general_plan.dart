@@ -274,7 +274,10 @@ class GeneralPlan {
         : input.footings
             .map((PlanFooting f) => f.hMm)
             .reduce((double a, double b) => a > b ? a : b);
-    final double callOutY = gridTop + tallestPad / 2 + _model(10);
+    // Clear of the north arrow, which sits above the grid's right-hand corner:
+    // a call-out written through the arrow is a word on a line and a reader who
+    // cannot tell the arrow from a call.
+    final double callOutY = gridTop + tallestPad / 2 + _model(26);
     for (final f in input.footings) {
       final double x0 = f.xMm - f.wMm / 2 - _x0;
       final double y0 = f.yMm - f.hMm / 2 - _y0;
@@ -305,30 +308,77 @@ class GeneralPlan {
         ],
         closed: true,
       ));
-      final double midX = x0 + f.wMm / 2;
-      final double yText = callOutY + _model(4.5) * (rowOf[f.yMm] ?? 0);
+      // The leader is an elbow, not a straight drop: it leaves the pad's own
+      // left edge, runs out into the gap between two columns of pads, and turns
+      // up to the call. Four pads stacked on one grid line share a centre, so
+      // four straight leaders from that centre are one stem with four names
+      // hanging off it, and a leader drawn down the middle crosses the column
+      // mark of every pad under it. Each pad gets its own channel in the gap,
+      // and the channels are one per row, so no two leaders cross.
+      final int row = rowOf[f.yMm] ?? 0;
+      // On the right of the pad: the Y grid bubbles and the level dimensions
+      // are down the left edge, and a channel there puts its line through them.
+      final double channelX = x0 + f.wMm + _model(6.0) * (row + 1);
+      final double padMidY = y0 + f.hMm / 2;
+      final double yText = callOutY + _model(4.5) * row;
       ents.add(Seg(
         id: Ids.next('ga'),
         layer: LayerCatalog.dims,
-        a: Pt(midX, y0 + f.hMm),
-        b: Pt(midX, yText),
+        a: Pt(x0 + f.wMm, padMidY),
+        b: Pt(channelX, padMidY),
       ));
       ents.add(Seg(
         id: Ids.next('ga'),
         layer: LayerCatalog.dims,
-        a: Pt(midX, yText),
-        b: Pt(midX + _model(3.0), yText),
+        a: Pt(channelX, padMidY),
+        b: Pt(channelX, yText),
       ));
+      // Every call starts at the same x, past the last channel, and the rows
+      // differ only in height: a call that starts at its own channel runs over
+      // the channels of the rows below it, and a word on a leader is a word on
+      // a line.
+      final double textX = x0 + f.wMm + _model(30);
+      ents.add(Seg(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.dims,
+        a: Pt(channelX, yText),
+        b: Pt(textX - _model(1.0), yText),
+      ));
+      final double midX = textX;
       if (f.mark.isNotEmpty) {
         ents.add(Txt(
           id: Ids.next('ga'),
           layer: LayerCatalog.text,
-          text: f.note.isEmpty ? f.mark : '${f.mark} ${f.note}',
-          at: Pt(midX + _model(4.0), yText),
+          // The mark only: the pad's size is on the footing schedule, which is
+          // where a reader looks it up, and a call-out long enough to carry both
+          // runs into the next column's leader.
+          text: f.mark,
+          // The call sits above its own leader line, not across it: a word on
+          // the line it hangs from is a word on a line.
+          at: Pt(midX, yText + _model(0.8)),
           heightMm: t,
-          valign: VAlign.middle,
+          valign: VAlign.bottom,
+          align: HAlign.left,
         ));
       }
+    }
+
+    // G1 is not a grid line and a reader is owed the word: the pad marks carry
+    // the pad's type after the column it sits under, and the type is the
+    // schedule's, printed where the plan can say so.
+    if (input.footings.isNotEmpty) {
+      ents.add(Txt(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.text,
+        text: 'PAD MARK = COLUMN-GROUP: THE GROUP IS THE PAD TYPE, '
+            'SEE THE FOOTING SCHEDULE',
+        at: Pt(
+          (input.xLines.isEmpty ? 0 : input.xLines.first.atMm - _x0),
+          (input.yLines.isEmpty ? 0 : input.yLines.first.atMm - _y0) -
+              _model(40),
+        ),
+        heightMm: t,
+      ));
     }
 
     for (final p in input.panels) {
