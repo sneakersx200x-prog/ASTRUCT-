@@ -10,6 +10,7 @@
 /// line with no section is refused by name.
 library;
 
+import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/slab/slab_schedule.dart';
@@ -168,20 +169,34 @@ GeneralPlanInput? generalPlanFromModel(
   }
 
   final beams = <PlanBeam>[];
+  // One mark per beam, not one per grid line. A beam plan names the member the
+  // schedule and the detail sheet name: every line of the same section carries
+  // the same B number and the same size, and two lines of different sections
+  // carry two. The size is the design's own - the same width and depth the
+  // rebar in that beam was computed from - and never the model's single default
+  // width, which would print one section over four different beams.
+  final Map<String, String> markOfSection = <String, String>{};
   for (final BeamLine line in model.beamLines) {
-    // One width for the building, from the model's own field. The per-line map
-    // this read had no writer anywhere in the app, so every line fell through
-    // to the refusal below and no plan was ever drawn.
-    final double widthMm = model.beamWidthM * 1000;
+    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final double widthMm = design?.design.widthMm ?? model.beamWidthM * 1000;
+    final double depthMm = design?.design.depthMm ?? 0;
     if (widthMm <= 0) {
       refusals?.add('${line.name}: the model states no width for this line');
       continue;
     }
+    final String section = depthMm > 0
+        ? '${widthMm.round()}x${depthMm.round()}'
+        : '${widthMm.round()}';
+    final String mark = markOfSection.putIfAbsent(
+      section,
+      () => 'B${markOfSection.length + 1}',
+    );
     final double atM = line.alongX ? ys[line.gridIndex] : xs[line.gridIndex];
     for (final BeamNode b in line.beams) {
       if (b.spanM <= 0) continue;
       beams.add(PlanBeam(
-        mark: line.name,
+        mark: mark,
+        note: section,
         x0Mm: (line.alongX ? b.startM : atM) * 1000,
         y0Mm: (line.alongX ? atM : b.startM) * 1000,
         x1Mm: (line.alongX ? b.startM + b.spanM : atM) * 1000,

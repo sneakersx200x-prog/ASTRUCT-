@@ -41,11 +41,17 @@ class PlanBeam {
     required this.x1Mm,
     required this.y1Mm,
     this.widthMm = 250,
+    this.note = '',
   });
 
   final String mark;
   final double x0Mm, y0Mm, x1Mm, y1Mm;
   final double widthMm;
+
+  /// What the beam is, printed beside its mark: the section the design gave it,
+  /// such as `250x600`. Empty when the model holds no size, and then the plate
+  /// prints the mark alone rather than a size nobody chose.
+  final String note;
 }
 
 /// A slab panel: its bay and the mark the slab schedule gives it.
@@ -177,7 +183,7 @@ class GeneralPlan {
         ents.add(Txt(
           id: Ids.next('ga'),
           layer: LayerCatalog.text,
-          text: b.mark,
+          text: b.note.isEmpty ? b.mark : '${b.mark} ${b.note}',
           at: horizontal
               ? Pt(mid, a.y + half + _model(2.0))
               : Pt(a.x + half + _model(2.0), mid),
