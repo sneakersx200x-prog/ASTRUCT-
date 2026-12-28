@@ -94,6 +94,15 @@ class BarScheduleTable {
   /// with the row when the table grows and when it is split over two sheets.
   /// A caller with no shape returns nothing, and the cell stays empty rather
   /// than printing a shape nobody drew.
+  ///
+  /// This is the property the column exists for, and it is the one a later
+  /// change is most likely to break while every test still passes: a shape
+  /// placed at a fixed point on the paper looks right on the sheet it was
+  /// tuned on, and is wrong on every other. Any change here that leaves the
+  /// shape in one place while the rows move is not a fix. The test that
+  /// holds it is `test/plate_kernel/claude_schedule_test.dart`: it adds a row
+  /// below the first and asserts the first row's shape has not moved and the
+  /// second row's shape is exactly one row band lower.
   final List<Ent> Function(BarRow row)? drawingOf;
 
   /// Minimum clearance between a text box and a rule.
