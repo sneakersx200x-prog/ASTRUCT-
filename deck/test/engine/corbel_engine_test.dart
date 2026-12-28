@@ -36,7 +36,7 @@ const _geometry = CorbelGeometry(
   aMm: 150,
   dMm: 400,
   heightAtFaceMm: 500,
-  heightAtMidMm: 300,
+  heightAtEndMm: 300,
 );
 
 CorbelInput _input({
@@ -63,7 +63,7 @@ CorbelInput _input({
 
 void main() {
   group('the geometry of item 1', () {
-    test('a <= d and a taper no steeper than half', () {
+    test('a <= d and the end height no less than half the face height', () {
       expect(_geometry.isCorbel, isTrue);
       expect(_geometry.withinTwoDepths, isTrue);
     });
@@ -73,19 +73,41 @@ void main() {
         aMm: 450,
         dMm: 400,
         heightAtFaceMm: 500,
-        heightAtMidMm: 300,
+        heightAtEndMm: 300,
       );
       expect(g.isCorbel, isFalse);
     });
 
-    test('a mid-length height under half the face is not a corbel', () {
+    test('an end height under half the face is not a corbel', () {
       const g = CorbelGeometry(
         aMm: 150,
         dMm: 400,
         heightAtFaceMm: 500,
-        heightAtMidMm: 200,
+        heightAtEndMm: 200,
       );
       expect(g.isCorbel, isFalse);
+    });
+
+    // ص.4-33 item 1 puts the second height at the corbel's END
+    // («عند نهايتها»), not at its mid-length. This case is the one that tells
+    // the two stations apart: the end is short, and if the code were still
+    // reading a mid-length it would have nothing to reject with.
+    test('the station is the end, and the end alone decides', () {
+      const endShort = CorbelGeometry(
+        aMm: 150,
+        dMm: 400,
+        heightAtFaceMm: 500,
+        heightAtEndMm: 240, // under half of 500
+      );
+      expect(endShort.isCorbel, isFalse);
+
+      const endClear = CorbelGeometry(
+        aMm: 150,
+        dMm: 400,
+        heightAtFaceMm: 500,
+        heightAtEndMm: 260, // over half of 500
+      );
+      expect(endClear.isCorbel, isTrue);
     });
   });
 
@@ -159,7 +181,7 @@ void main() {
             aMm: 450,
             dMm: 400,
             heightAtFaceMm: 500,
-            heightAtMidMm: 300,
+            heightAtEndMm: 300,
           ),
         ),
       );

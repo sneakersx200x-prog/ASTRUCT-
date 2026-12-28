@@ -64,7 +64,7 @@ class CorbelGeometry {
     required this.aMm,
     required this.dMm,
     required this.heightAtFaceMm,
-    required this.heightAtMidMm,
+    required this.heightAtEndMm,
   });
 
   /// The load's distance from the face of the support.
@@ -73,12 +73,21 @@ class CorbelGeometry {
   /// The effective depth at the face.
   final double dMm;
 
-  final double heightAtFaceMm, heightAtMidMm;
+  /// The overall height at the face of the support.
+  final double heightAtFaceMm;
 
-  /// Item 1 of the clause: a <= d, and the mid-length height is not under half
-  /// the height at the face.
+  /// The overall height at the corbel's free end - the station item 1 names.
+  final double heightAtEndMm;
+
+  /// Item 1 of the clause: a <= d, and the height at the corbel's free end is
+  /// not under half the height at the face of the support.
+  ///
+  /// The print (ص.4-34, item 1): «وعلى ألا يقل الارتفاع الكلي عند نهايتها عن
+  /// نصف نظيره عند وجه الركيزة». The station is the **end**, not the mid-length:
+  /// a corbel can carry a mid-length height that clears the half while its end
+  /// does not, and that shape is not the clause's corbel.
   bool get isCorbel =>
-      aMm <= dMm && heightAtMidMm >= heightAtFaceMm / 2;
+      aMm <= dMm && heightAtEndMm >= heightAtFaceMm / 2;
 
   /// Item 2's second route reaches to a <= 2d.
   bool get withinTwoDepths => aMm <= 2 * dMm;
@@ -213,14 +222,14 @@ CorbelDesign designCorbel(CorbelInput i) {
       verdict: i.geometry.isCorbel ? CheckVerdict.pass : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn: i.geometry.isCorbel
-          ? 'a <= d and the mid-length height is at least half the face height'
+          ? 'a <= d and the height at the corbel end is at least half the face height'
           : 'outside the clause: a > d or the taper is steeper than the clause '
                 'allows, so this is an ordinary cantilever',
       // A note with numbers inside it cannot be a dictionary key until the
       // dictionary takes slots; until then the Arabic side carries the same
       // Latin line rather than a sentence nobody translated.
       noteAr: i.geometry.isCorbel
-          ? 'a <= d and the mid-length height is at least half the face height'
+          ? 'a <= d and the height at the corbel end is at least half the face height'
           : 'outside the clause: a > d or a taper steeper than the clause allows',
     ),
     Check(
