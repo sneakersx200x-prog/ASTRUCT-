@@ -69,14 +69,33 @@ class BarScheduleDxf {
 
   /// The same six labels in the plate's language. Ø and No. are symbols and
   /// stay as they are: a diameter is a diameter in both languages.
+  ///
+  /// The second column is the bar's role, not the storey: 'الدور' on a plan is a
+  /// level, and a man reading it in a bar schedule looks for a floor that is not
+  /// there. The storey is already in the mark - C4-G1 carries it.
   List<String> get _labels => language == SheetLanguage.arabic
-      ? const ['العلامة', 'الدور', 'Ø', 'الطول', 'العدد', 'الشكل']
+      ? const ['العلامة', 'البند', 'Ø', 'الطول', 'العدد', 'الشكل']
       : headers;
 
+  /// What a bar's role is called on the plate. The engine's word is the row's
+  /// data, and a role is a description of a bar - a label - so it prints in the
+  /// plate's language. A role this table has no word for is printed as the
+  /// engine wrote it rather than guessed at.
+  static const Map<String, String> roleAr = {
+    'main': 'رئيسي',
+    'links': 'كانات',
+    'column splice': 'وصلة',
+    'link bend': 'كانة ربط',
+    'crossties': 'رباطات',
+  };
+
+  String _role(String role) =>
+      language == SheetLanguage.arabic ? (roleAr[role] ?? role) : role;
+
   /// A row's cells, in the order of [headers].
-  static List<String> cellsOf(BarScheduleRow r) => [
+  List<String> cellsOf(BarScheduleRow r) => [
         r.mark,
-        r.role,
+        _role(r.role),
         r.diameterMm.toStringAsFixed(0),
         r.cutMm.toStringAsFixed(0),
         '${r.count}',
