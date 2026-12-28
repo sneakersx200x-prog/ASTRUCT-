@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'slab_sheet_bytes.dart';
+
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/arabic_shape.dart';
@@ -72,7 +74,7 @@ void main() {
 
   test('the slab sheet is a real one-page PDF at the size its kind takes',
       () async {
-    final bytes = await ReportBuild.slabSheet(
+    final bytes = await slabSheetBytes(
       lang: 'en',
       project: project,
       inputs: inputs,
@@ -150,7 +152,7 @@ void main() {
   });
 
   test('the words come back out of the file', () async {
-    final bytes = await ReportBuild.slabSheet(
+    final bytes = await slabSheetBytes(
       lang: 'en',
       project: project,
       inputs: inputs,

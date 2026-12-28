@@ -12,6 +12,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'slab_sheet_bytes.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -150,7 +152,7 @@ void main() {
       barDiameter: inputs.barDiameter,
       continuity: 1,
     );
-    final Uint8List bytes = await ReportBuild.slabSheet(
+    final Uint8List bytes = await slabSheetBytes(
       lang: 'ar',
       project: Project(name: 'Nile building'),
       inputs: inputs,

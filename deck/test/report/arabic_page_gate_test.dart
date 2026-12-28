@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'slab_sheet_bytes.dart';
+
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/report_build.dart';
@@ -46,7 +48,7 @@ void main() {
   };
 
   test('an Arabic page carries no English words', () async {
-    final bytes = await ReportBuild.slabSheet(
+    final bytes = await slabSheetBytes(
       lang: 'ar',
       project: Project(name: 'Nile building'),
       inputs: inputs,

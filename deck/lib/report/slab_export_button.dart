@@ -7,15 +7,16 @@ import 'report_action.dart';
 
 /// One button that makes the report and hands it to the phone.
 ///
-/// The deck's report had a builder and no button: `ReportBuild.slabSheet` could
-/// make a PDF in a test, and nothing in the running app called it. A screen that
-/// wants its report adds one line:
+/// The deck's report had a builder and no button: the sheet builders could make
+/// a PDF in a test, and nothing in the running app called them. The document is
+/// made by `ReportSet.build` - one entry point for the whole report - and a
+/// screen that wants it adds one line:
 ///
 /// ```dart
 /// SlabExportButton(
 ///   member: 'Slab',
 ///   projectName: project.name,
-///   build: () => ReportBuild.slabSheet(...),
+///   build: () => ReportSet.build(project: project, lang: lang),
 /// )
 /// ```
 ///

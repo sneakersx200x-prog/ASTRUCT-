@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/seismic/seismic_engine.dart';
@@ -19,45 +17,6 @@ import 'slab_report.dart';
 /// which app made it.
 class ReportBuild {
   const ReportBuild._();
-
-  /// The slab sheet, from the engine's own inputs and result.
-  static Future<Uint8List> slabSheet({
-    required String lang,
-    required Project project,
-    required SlabInputs inputs,
-    required PanelResult panel,
-    String member = 'Solid slab panel',
-    String revision = 'A',
-    bool isDemo = false,
-    DateTime? date,
-    bool compress = true,
-  }) async {
-    final f = await ReportFonts.load();
-    // The sheet's own name is a key in the dictionary, not a literal that
-    // happens to be English: the guard on sheet labels counts a bare string.
-    final String name = member ?? docTr(lang, 'Seismic design sheet');
-    final doc = pw.Document(
-      compress: compress,
-      title: '$member — ${project.name}',
-      author: kAppName,
-      creator: kAppName,
-      producer: kAppName,
-    );
-    doc.addPage(
-      slabSheetPage(
-        lang: lang,
-        project: project,
-        inputs: inputs,
-        panel: panel,
-        member: member,
-        revision: revision,
-        isDemo: isDemo,
-        date: date,
-        f: f,
-      ),
-    );
-    return doc.save();
-  }
 
   /// The same sheet as a page, for a set that is already holding a document.
   ///
