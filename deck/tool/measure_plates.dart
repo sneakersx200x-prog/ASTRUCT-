@@ -236,6 +236,31 @@ void main() {
     }
   }
 
+  // The foundation plan: the grid, the columns and the pad under each one.
+  final List<String> foundRefusals = <String>[];
+  final GeneralPlanInput? found = foundationPlanFromModel(
+    plannedReferenceBuilding(project),
+    project,
+    title: 'FOUNDATION PLAN',
+    refusals: foundRefusals,
+  );
+  for (final String r in foundRefusals) {
+    print('   refused: $r');
+  }
+  if (found != null) {
+    final BridgeResult built = bridge.generalPlanSheet(
+      plan: found,
+      sheetNo: 'S-02',
+      title: 'FOUNDATION PLAN',
+    );
+    if (!built.ok) {
+      print('S-02: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-02 FOUNDATION PLAN', built.plates.first.viewsAt,
+          note: '${found.footings.length} pads, the building');
+    }
+  }
+
   // The beam plan: the grid, the columns and every beam line with its mark.
   final List<String> beamPlanRefusals = <String>[];
   final GeneralPlanInput? beamPlan = generalPlanFromModel(
