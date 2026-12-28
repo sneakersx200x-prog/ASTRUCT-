@@ -95,7 +95,6 @@ const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('slabs', 'Panel table', readsOpenProject: true, computes: true),
   ScreenEntry('beams', 'Beams', readsOpenProject: true, computes: true),
   ScreenEntry('beam_line', 'Beam line'),
-  ScreenEntry('column', 'Columns (the old id)', readsOpenProject: true, computes: true),
   ScreenEntry('columns', 'Columns', readsOpenProject: true, computes: true),
   ScreenEntry('footings', 'Footings', readsOpenProject: true, computes: true),
   ScreenEntry('combined_footing', 'Combined footing'),
