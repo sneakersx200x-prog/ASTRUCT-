@@ -117,6 +117,7 @@ void main() {
       bMm: 300,
       hMm: 300,
       config: _config,
+      designWith: (Map<String, double> ov) => workbookReferenceDesign(_config, ov),
     );
     expect(check.buildable, isTrue);
 

@@ -1870,6 +1870,8 @@ double leastBuildableSectionMm(ColumnsConfig c) =>
 /// it is not zero: a 0 by 0 section reads as a section the engineer entered and
 /// the page then blames him for, when the truth is that the field is empty and
 /// the answer is to fill it.
+const String kSectionNoProject =
+    'the section is checked against the project, and no project is open';
 const String kSectionNoWidth = 'the section width is not written';
 const String kSectionNoDepth = 'the section depth is not written';
 const String kSectionTooSmall =
@@ -1879,6 +1881,11 @@ const String kSectionTooSmall =
 SectionCheck checkSection({
   required double? bMm,
   required double? hMm,
+  // The design the section is checked against: the project's, solved from its
+  // own frame. Null when no project is open, and then this mode refuses by
+  // name - a section checked against the workbook's frozen reactions is a
+  // section checked against another building, which is what it used to do.
+  ColumnsDesign Function(Map<String, double> overrides)? designWith,
   ColumnsConfig config = const ColumnsConfig(),
 }) {
   if (bMm == null) {
@@ -1906,14 +1913,20 @@ SectionCheck checkSection({
       ],
     );
   }
-  final ColumnsDesign plain = workbookReferenceDesign(config);
+  if (designWith == null) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal: kSectionNoProject,
+    );
+  }
+  final ColumnsDesign plain = designWith(const <String, double>{});
   final Map<String, double> overrides = <String, double>{};
   for (final ColumnGroupResult g in plain.groups) {
     if (!g.active) continue;
     overrides['${g.code}:b'] = bMm;
     overrides['${g.code}:h'] = hMm;
   }
-  return SectionCheck(design: workbookReferenceDesign(config, overrides));
+  return SectionCheck(design: designWith(overrides));
 }
 
 /// The columns of his workbook, copied cell by cell - a **reference for

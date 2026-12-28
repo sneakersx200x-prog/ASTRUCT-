@@ -172,10 +172,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
 
     // The design the engine mode shows: what a test gave, else the project's
     // model, else - with a config but no project - the sheet's own building.
+    // No project, no design. The screen used to fall back to the workbook's
+    // frozen cells here, which is a design of another building shown as this
+    // one's. Null reaches the "No project open" card below, which names it.
     final ColumnsDesign? design = widget.design ??
-        (model != null
-            ? modelColumnDesign(model, engineConfig)
-            : (widget.config == null ? null : workbookReferenceDesign(widget.config!)));
+        (model != null ? modelColumnDesign(model, engineConfig) : null);
 
     final bool section = _mode == _Mode.section;
     // A config given by a test is the whole config, grades and ends included:
@@ -185,10 +186,17 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // Null is a field nobody wrote, and it is handed on as null: a 0 by 0
     // section is a section somebody entered, and the refusal must not blame
     // the engineer for a number he never typed.
+    // The section is checked against the project's own design: the reactions
+    // and moments come from its frame, not from the workbook's frozen cells.
+    // No project, no check - the refusal names it.
     final SectionCheck check = checkSection(
       bMm: _v(_b),
       hMm: _v(_h),
       config: sectionConfig,
+      designWith: model == null
+          ? null
+          : (Map<String, double> overrides) =>
+              modelColumnDesign(model, sectionConfig, overrides),
     );
 
     final List<Widget> body = <Widget>[];
