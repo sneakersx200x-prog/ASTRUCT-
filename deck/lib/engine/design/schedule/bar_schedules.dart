@@ -50,10 +50,31 @@ final double columnTensionSpliceMm =
       surface: BarSurface.deformed,
     );
 
+/// The largest bar a lap splice is allowed on at all: cl. 4-2-5-4-1 item ح on
+/// printed 4-59 (read at 600 dpi), "لا يسمح بعمل وصلات بالتراكب في الأسياح التي
+/// يزيد قطرها على ٣٦ مم وتوصل هذه الأقطار بواسطة اللحام أو الوصلات الميكانيكية".
+/// Above this a bar has no lap, so a lap length for it is a number the code
+/// refuses, not a longer one.
+const double maxLapBarMm = 36;
+
+/// Whether a bar of this size may be lap spliced at all (item ح, printed 4-59).
+bool lapPermittedAtMm(double barMm) => barMm <= maxLapBarMm;
+
+/// The bundle premium on a lap: cl. 4-2-5-4-1 item ز on printed 4-59, the lap
+/// taken on the single bar's diameter (item ج) with this much added to it.
+const double bundleLapFactor = 1.20;
+
 /// The same splice at any diameter. L_d moves with the bar, so the splice does:
 /// a column's bars are not all φ16, and a fixed 1040 mm would be the sheet's
 /// defect carried over rather than the code's answer.
-double columnSpliceMm(double barMm) =>
+///
+/// [inBundle] adds item ز's 20 per cent for a bar spliced inside a bundle. No
+/// caller passes it today: a column group carries a bar count and a diameter,
+/// not a bundle, so the engine has no bundle to charge the premium to - the
+/// argument exists so that the day it does, the rule is here and not rewritten
+/// at the call site.
+double columnSpliceMm(double barMm, {bool inBundle = false}) =>
+    (inBundle ? bundleLapFactor : 1.0) *
     1.3 *
     developmentLengthMm(
       phiMm: barMm,
@@ -515,26 +536,40 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     // item ج on printed 4-58. The sheet carries one 1040 mm for every diameter,
     // which is the code's answer at φ16 and wrong at every other size, so the
     // row computes it per group instead of copying the cell.
-    BarScheduleRow(
-      mark: '${g.code}-LP',
-      role: 'column splice',
-      diameterMm: g.barDiaMm,
-      cutMm: 2 * columnSpliceMm(g.barDiaMm),
-      count: g.barCount,
-      shape: ScheduleShape.straight,
-      rule: trf(
-        'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
-        'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
-        '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
-        'one 1040 mm for every diameter, which is this same rule at φ16 only',
-        [
-          sym(g.barDiaMm.toStringAsFixed(0)),
-          sym((columnSpliceMm(g.barDiaMm) / 1.3).toStringAsFixed(0)),
-          sym(columnSpliceMm(g.barDiaMm).toStringAsFixed(0)),
-          sym((2 * columnSpliceMm(g.barDiaMm)).toStringAsFixed(0)),
-        ],
-      ),
-    ),
+    lapPermittedAtMm(g.barDiaMm)
+        ? BarScheduleRow(
+            mark: '${g.code}-LP',
+            role: 'column splice',
+            diameterMm: g.barDiaMm,
+            cutMm: 2 * columnSpliceMm(g.barDiaMm),
+            count: g.barCount,
+            shape: ScheduleShape.straight,
+            rule: trf(
+              'a LAP splice at each casting joint, in the middle half of the column height - '
+              'cl. 6-8-2-3-3 item هـ, printed 6-89 - two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on '
+              'printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is '
+              '{1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries '
+              'one 1040 mm for every diameter, which is this same rule at φ16 only',
+              [
+                sym(g.barDiaMm.toStringAsFixed(0)),
+                sym((columnSpliceMm(g.barDiaMm) / 1.3).toStringAsFixed(0)),
+                sym(columnSpliceMm(g.barDiaMm).toStringAsFixed(0)),
+                sym((2 * columnSpliceMm(g.barDiaMm)).toStringAsFixed(0)),
+              ],
+            ),
+          )
+        // Above 36 mm the code has no lap to compute at all (item ح, printed
+        // 4-59), so the row states the refusal rather than carrying a length the
+        // code forbids. A silent zero would read as a bar with no splice.
+        : BarScheduleRow.uncounted(
+            mark: '${g.code}-LP',
+            role: 'column splice',
+            cannotCount:
+                'no lap: a ${g.barDiaMm.toStringAsFixed(0)} mm bar is above the 36 mm that '
+                'item ح of cl. 4-2-5-4-1 (printed 4-59) allows a lap splice on, so this bar '
+                'is welded or mechanically spliced under cl. 4-2-5-4-2 and no lap length is '
+                'carried for it',
+          ),
     // A closed link turns a quarter at each hook, and the engine's stirrup
     // length has no bend in it. The bend is real steel, so it is carried as its
     // own row rather than folded into a cut length the engine owns: the

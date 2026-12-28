@@ -1,7 +1,7 @@
 // Rigid or flexible: the test of 6-7-3-2, read off ص.6-74.
 //
 // 6-7-3-1 (ص.6-73) forbids analysing a combined footing or a raft as a slab of
-// 6-2, a flat slab of 6-5-2 or a beam of 6-3, and sends the design to the
+// 6-2, a flat slab of 6-2-5 or a beam of 6-3, and sends the design to the
 // relative stiffness between the footings and the soil. 6-7-3-2 then says when
 // the footing may be treated as rigid, with the soil pressure linear:
 //
@@ -72,6 +72,22 @@ bool isRigid({required double kr, required double spacingM, required double beta
   final limit = rigidSpacingLimit(beta);
   return limit > 0 && spacingM < limit;
 }
+
+/// What the verdict row says on top of the model it names, because both
+/// conditions are computed from E_soil and from I_b, and neither is the
+/// engine's to assume. 6-7-3-3 (printed 6-74) requires the soil properties
+/// «بعد تعيينها معمولياً أو حقلياً» - determined in the lab or in the field -
+/// so a default modulus is a missing input, not a value. And 6-7-3-2 defines
+/// I_b as the moment of inertia of the foundation «أو الأساس والإطارات وحوائط
+/// القص» for the unit of strip length, while this file runs the spacing test
+/// with I_b = I, the strip section alone: a project with shear walls makes I_b
+/// larger and the footing more rigid than the row reports.
+const String _measuredSoilAndIb =
+    ' E_soil is a measured value, not a default: 6-7-3-3, printed 6-74, requires '
+    'the soil properties determined in the lab or in the field. The spacing test '
+    'runs with I_b = I, the strip section alone; 6-7-3-2 takes I_b to include the '
+    'frames and shear walls of the unit length, so a project with shear walls is '
+    'stiffer than this row reports.';
 
 /// The rows a combined-footing screen shows: the stiffness ratio against its
 /// floor, the spacing against its limit, and the verdict the two produce.
@@ -145,18 +161,19 @@ List<Check> combinedFootingRigidityChecks({
       // check that passed.
       verdict: CheckVerdict.review,
       source: const SourceRef.code('6-7-3-3', page: '6-74'),
-      noteEn: rigid
-          ? 'rigid: the soil pressure is linear'
-          : 'flexible: 6-7-3-3 sends the footing to a stiffness model and names '
-                'none. A plate on springs (called Winkler in this engine, not in '
-                'the clause) or an elastic half-space, with equilibrium and '
-                'compatibility met, and the model is the engineer\'s choice',
-      noteAr: rigid
-          ? 'rigid: the soil pressure is linear'
-          : 'flexible: 6-7-3-3 sends the footing to a stiffness model and names '
-                'none. A plate on springs (called Winkler in this engine, not in '
-                'the clause) or an elastic half-space, with equilibrium and '
-                'compatibility met, and the model is the engineer\'s choice',
+      noteEn: (rigid
+              ? 'rigid: the soil pressure is linear'
+              : 'flexible: 6-7-3-3 sends the footing to a stiffness model and '
+                  'names none. A plate on springs (called Winkler in this '
+                  'engine, not in the clause) or an elastic half-space, with '
+                  'equilibrium and compatibility met, and the model is the '
+                  'engineer\'s choice') +
+          _measuredSoilAndIb,
+      noteAr: (rigid
+              ? 'جاسئة: توزيع الإجهادات أسفلها خطي'
+              : 'مرنة: بلاطة على أساس وتكرر أو على أساس وسط مرن نصف لا نهائي، '
+                  'ولازم اختيار موديل جساءة - البند مش بيحدده') +
+          _measuredSoilAndIb,
     ),
   ];
 }
