@@ -330,6 +330,10 @@ class BuildingModel {
     // a day: every model built with `designLoadKnm2: 35` refused, passes 0,
     // cycles empty, and the loop was fine all along. Pass a LoadModel.
     double? designLoadKnm2,
+    /// The roof's slope as tan(alpha), from the project's geometry. One stored
+    /// value; [roofSlopeDegrees] is the one place it is turned into degrees, so
+    /// no engine converts it again.
+    this.roofTanSlope,
     LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
@@ -401,6 +405,22 @@ class BuildingModel {
   /// The project's one load model. A typed areal figure does not stand on its
   /// own any more: the design load is this model's own factored result.
   final LoadModel loads;
+
+  /// The roof's slope as tan(alpha), or null when the project does not hold it.
+  ///
+  /// Stored as the ratio because the code's own break is `tan a = 0.60` and
+  /// because the live-load table's roof row is stated in the same terms. Null is
+  /// not a flat roof: the slope changes the row, and the wind coefficient, in
+  /// both directions.
+  final double? roofTanSlope;
+
+  /// The same slope in degrees, or null.
+  ///
+  /// The one conversion. A second `atan` in an engine, or a `* pi / 180` written
+  /// beside it, is how a degrees/radians mix-up starts: the stored value and its
+  /// derived form each exist once, and readers take the derived one.
+  double? get roofSlopeDegrees =>
+      roofTanSlope == null ? null : math.atan(roofTanSlope!) * 180 / math.pi;
 
   /// Set when a design load was handed in that its loads do not produce. The
   /// design refuses on it, with this sentence, rather than choosing between the

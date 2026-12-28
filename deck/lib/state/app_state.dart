@@ -186,6 +186,20 @@ class AppState extends ChangeNotifier {
     return gaps;
   }
 
+  /// The roof's slope, as tan(alpha), from the project's geometry.
+  ///
+  /// One input with more than one reader: the wind module's roof coefficient
+  /// reads it for C_e, and table (4-1)'s roof row reads it to know which row
+  /// applies. It lives in `model` because a slope is geometry, not a load: the
+  /// load reads it to choose a row, it does not read it to compute a load, and a
+  /// load module that owned it would have the wind reading geometry out of the
+  /// loads.
+  ///
+  /// Null when the project does not hold it. Null is not a flat roof: the slope
+  /// changes the row in both directions, so a roof nobody stated is refused by
+  /// name rather than designed as horizontal.
+  double? get roofTanSlope => _project?.maybeNumber('model', 'roofTanSlope');
+
   /// True when the project holds its own loads. The model's load model is the
   /// engine's reference one until the loads screen writes the project's own,
   /// and a design run on reference loads is a design of a building he did not

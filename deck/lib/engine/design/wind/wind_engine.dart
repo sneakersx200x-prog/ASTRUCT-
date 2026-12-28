@@ -806,7 +806,20 @@ List<SurfacePressure> _surfacesFor({
     case WindBuildingKind.multiBayRoof:
       final first = switch (roofBays!) {
         WindRoofBays.bothSlopes ||
-        WindRoofBays.up => pitchedRoofCe(slopeDeg: slopeDeg ?? 0),
+        // No `?? 0`: a roof whose slope nobody stated is not a flat roof. The
+        // slope moves C_e in both directions on figure (7-3b), so zero is wrong
+        // in a direction nobody chose. Refused by name, like the two slopes
+        // above, which already read the value without a fallback.
+        WindRoofBays.up => pitchedRoofCe(
+          slopeDeg:
+              slopeDeg ??
+              (throw StateError(
+                'the multi-bay roof\'s first bay rises with the wind, and its '
+                'C_e is read off figure (7-3b) against the slope: '
+                'model.roofTanSlope is not stated. A roof with no slope is not '
+                'a flat roof - the coefficient moves both ways with it.',
+              )),
+        ),
         WindRoofBays.down => ceReading(
           'first bay, roof falling',
           -0.80,
