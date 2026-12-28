@@ -12,6 +12,7 @@ import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/report/plate_page.dart';
+import 'package:astruct/report/report_fonts.dart';
 
 // The plates that were drawings and are sheets now.
 //
@@ -22,6 +23,14 @@ import 'package:astruct/report/plate_page.dart';
 // the test fails when the composer cannot draw it there.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // The fonts first: a plate composed before the measure is installed is laid
+  // out on an estimate, and the same plate composed after it is laid out on the
+  // font - S-10 printed 1:20 for the first tests in this file and 1:25 for the
+  // ones that ran after PlatePage.pdf had loaded the faces.
+  setUpAll(() async {
+    await ReportFonts.load();
+  });
 
   Future<({String number, double fillLong, double fillShort, String scale})>
       compose(String number, String title, dxfView) async {

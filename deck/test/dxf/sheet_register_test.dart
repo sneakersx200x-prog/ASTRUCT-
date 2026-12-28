@@ -7,14 +7,24 @@ import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/report/plate_page.dart';
+import 'package:astruct/report/report_fonts.dart';
 
 import 'dxf_guard.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // The cover is laid out from measured widths: a plate measured by an
+  // estimate is a plate whose columns are a guess, and the index's state
+  // column stood 90 mm from the names because of one.
+  setUpAll(() async {
+    await ReportFonts.load();
+  });
+
 
 // The numbering is one list. It grew out of the order the work was done in, and
 // S-05 came to name both a pile cap detail and a column plan, while a note
 // pointed at an S-04 that did not exist. A register read by the plates, by the
 // cover and by the tests cannot drift from any of them.
-void main() {
   // The cover prints a page, so the fonts the page needs have to be there.
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -169,7 +179,7 @@ void main() {
       project: 'Building A',
       date: DateTime.now(),
     );
-    const paper = SheetPaper.a1;
+    final paper = SheetRegister.coverPaper;
     const title = 'COVER AND INDEX';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     SheetFrame frameFor(String scale) => SheetFrame(

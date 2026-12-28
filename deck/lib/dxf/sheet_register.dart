@@ -87,6 +87,11 @@ class PlateEntry {
 class SheetRegister {
   const SheetRegister._();
 
+  /// The paper the cover prints on, read from the register like every other
+  /// plate's: a writer that prints its own sheet is a second place.
+  static SheetPaper get coverPaper =>
+      sheetPaperOf('S-00') ?? SheetPaper.a3;
+
   static const List<PlateEntry> plates = [
     PlateEntry(
       number: 'S-00',
@@ -94,13 +99,21 @@ class SheetRegister {
       titleAr: 'الغلاف والفهرس',
       state: PlateState.done,
       drawnBy: 'lib/dxf/sheet_register.dart',
-      paper: 'A1',
+      // A3, not A1. The index is a table of fourteen rows and it printed 43%
+      // of an A1 across and 81% down once its columns were measured instead of
+      // guessed: half the sheet was white, and a sheet half white reads as work
+      // that stopped. On A3 the same table fills the paper it is printed on.
+      paper: 'A3 portrait',
       // An index is not a drawing at a ratio: the block says so and the label
       // carries no scale.
       scale: SheetFrame.noScale,
-      paperActual: 'A1',
+      paperActual: 'A3 portrait',
       scaleActual: 'N/A',
       composed: true,
+      decision: 'S-00 moved from A1 to A3 portrait when the index\'s columns '
+          'were measured: fourteen rows filled 43% of an A1 across and the '
+          'paper was half white. A3 portrait is the paper the table fills - '
+          '93% across, 96% down.',
     ),
     PlateEntry(
       number: 'S-01',
@@ -213,9 +226,9 @@ class SheetRegister {
       titleAr: 'مسقط البلاطات',
       state: PlateState.partial,
       drawnBy: 'lib/dxf/slab_dxf.dart',
-      paper: 'A3',
+      paper: 'A3 portrait',
       scale: '1:10',
-      paperActual: 'A3',
+      paperActual: 'A3 portrait',
       scaleActual: '1:10',
       composed: true,
       decision: 'The scale was 1:50, which is what the writer printed on its own '
@@ -231,10 +244,17 @@ class SheetRegister {
       state: PlateState.done,
       drawnBy: 'lib/dxf/stair_dxf.dart',
       paper: 'A2',
-      scale: '1:20',
+      // 1:25, not 1:20: at 1:20 the stair's own words no longer fit the cell
+      // once the words are measured instead of estimated, and 1:25 is the
+      // ladder step that does. The scale follows the subject, and the subject
+      // on this sheet is a stair of two flights.
+      scale: '1:25',
       paperActual: 'A2',
-      scaleActual: '1:20',
+      scaleActual: '1:25',
       composed: true,
+      decision: 'S-10 moved from 1:20 to 1:25 when the text measure replaced '
+          'the 0.7 em estimate: the measured words made the view wider and '
+          '1:20 no longer fitted the A2 the register names.',
     ),
     PlateEntry(
       number: 'S-11',
@@ -331,8 +351,8 @@ class SheetRegister {
   }) {
     final doc = DxfDocument(
       title: 'COVER AND INDEX',
-      paperWidthMm: 841,
-      paperHeightMm: 594,
+      paperWidthMm: coverPaper.widthMm,
+      paperHeightMm: coverPaper.heightMm,
     );
     // The columns are as wide as what stands in them, not as wide as the paper:
     // a state printed at the far edge of A1 sat 30 cm from the name it belongs

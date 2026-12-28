@@ -86,7 +86,7 @@ class PlatePage {
       final arabic = _isArabic(e.text);
       final size = ink.pt(e.heightMm) * 1.32;
       final text = arabic ? shapeArabic(e.text) : e.text;
-      final width = _width(text, size, arabic);
+      final width = _width(text, size);
       var left = ink.x(e.at.x);
       switch (e.align) {
         case DxfAlign.right:
@@ -125,8 +125,14 @@ class PlatePage {
   /// A rough width: the faces are proportional, and a word's box only has to be
   /// close enough that a centred number sits on its line. The Latin face is
   /// narrower than the Arabic one, which is why the factor is not one.
-  static double _width(String s, double size, bool arabic) =>
-      s.length * size * (arabic ? 0.52 : 0.55);
+  /// The width of a word, from the one measure the plate is laid out on.
+  ///
+  /// It stood here as a coefficient - 0.52 em for Arabic and 0.55 for Latin -
+  /// and the index guessed 1.0 for the same Arabic word: the same string was
+  /// half as wide in one file as in the other, and neither number was the
+  /// font's. See TextMeasure.
+  static double _width(String s, double size) =>
+      DxfDocument.widthOfText(s, size);
 
   static bool _isArabic(String s) {
     for (final r in s.runes) {

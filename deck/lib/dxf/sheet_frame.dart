@@ -277,7 +277,7 @@ class SheetFrame {
     // The heading is two lines on a plate that carries both languages, and the
     // band it needs grows with it: a heading counted as one line put NOTES on
     // top of note 1.
-    final heading = _bothLanguages ? 6.0 : 0.0;
+    final heading = _bothLanguages ? 7.6 : 0.0;
     return u(10 + heading + lines.length * _noteLineMm + 4);
   }
 
@@ -528,9 +528,12 @@ class SheetFrame {
           heightMm: u(4),
           layer: textLayer,
           align: DxfAlign.right);
+      // Below the Arabic's descenders, not below its insertion point: the
+      // tails of ملاحظات hang further down than the line's box, and the English
+      // heading set 4.4 mm under the anchor printed through them.
       doc.text('NOTES',
           x: left,
-          y: top - u(9.4),
+          y: top - u(11.6),
           heightMm: u(2.4),
           layer: textLayer,
           align: DxfAlign.right);

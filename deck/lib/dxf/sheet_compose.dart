@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/drawing_scale.dart';
 import 'dxf_document.dart';
@@ -359,7 +361,15 @@ class SheetComposer {
 
       // Model units in one millimetre of the drawing: the sheet's own units per
       // paper millimetre, over the view's scale.
-      final f = _u / scale.denominator;
+      //
+      // A plate with no scale is not a drawing at a ratio - the cover is a
+      // table - so the ladder has nothing to snap it to, and a step of the
+      // ladder left the index filling 43% of the paper across. It is fitted to
+      // the cell instead: the largest drawing the cell holds, exactly.
+      final exact = frame.scale == SheetFrame.noScale;
+      final f = exact
+          ? math.min(availW / w, availH / h)
+          : _u / scale.denominator;
       final placedW = w * f;
       final placedH = h * f;
       final left = a.left + (availW - placedW) / 2;
