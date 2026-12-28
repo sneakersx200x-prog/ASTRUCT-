@@ -14,15 +14,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/foundation/bearing_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'footing_placement_card.dart';
+import 'foundation_extras.dart';
+import 'element_bars_cards.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
@@ -217,8 +222,24 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   _row(context, t, pads.results[i], out.inputs[i]),
               ],
             ),
-          )
-        else if (config == null && out.inputs.isNotEmpty)
+          ),
+        if (pads != null && pads.results.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 18),
+          SectionCard(
+            title: tr('Bearing under the loaded area'),
+            subtitle: '${pads.results.length}',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < pads.results.length; i++)
+                  _bearingRow(context, t, pads.results[i], out.inputs[i]),
+              ],
+            ),
+          ),
+        ],
+        // Not `else`: the collection literal above is an if-element, and an
+        // else after it would bind to the wrong if.
+        if (pads == null && config == null && out.inputs.isNotEmpty)
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('A field the design needs is empty'),
@@ -228,6 +249,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
               style: ts(context, size: 12.5, color: t.amber),
             ),
           ),
+        // Two foundations that are not a pad under one column of this building,
+        // each a calculation of its own with its own inputs.
+        const SizedBox(height: 18),
+        const CombinedFootingCard(),
+        const SizedBox(height: 18),
+        const FencePadCard(),
+        const SizedBox(height: 18),
+        FootingPlacementCard(model: context.app.model, design: pads),
+        const SizedBox(height: 18),
+        FootingBarsCard(config: config, design: pads),
       ],
     );
   }
@@ -305,6 +336,86 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ],
         ),
       );
+
+  /// The bearing of the column on its pad, from the clause's own numbers: the
+  /// loaded area is the column's, the spread is the pad's depth at 1:2, and the
+  /// surface that resists is the pad's own top.
+  Widget _bearingRow(
+    BuildContext context,
+    AppTokens t,
+    FootingResult r,
+    FootingInput f,
+  ) {
+    final double? fcu = _value(3);
+    if (fcu == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          '${r.code}: ${tr('not computed')}',
+          style: ts(context, size: 12, color: t.amber),
+        ),
+      );
+    }
+    final Check c = bearingCheck(
+      fcuNPerMm2: fcu,
+      gammaC: 1.5,
+      a1Mm2: f.columnBMm * f.columnHMm,
+      a2Mm2: bearingA2FromSpread(
+        widthMm: f.columnBMm,
+        lengthMm: f.columnHMm,
+        depthMm: r.thicknessMm,
+        resistingSurfaceMm2: r.sizeBM * r.sizeLM,
+      ),
+      demandN: r.puKN * 1000,
+    );
+    // The row prints what the check says and nothing it does not: a check
+    // that came back not computed carries no number and no verdict, and the
+    // cell says so rather than reading "over" on a NaN.
+    final bool comparable =
+        c.value != null &&
+        c.limit != null &&
+        !c.value!.isNaN &&
+        !c.limit!.isNaN;
+    // A switch, not a comparison: every state is named, and a state this page
+    // has no word for prints the engine's own word rather than falling into
+    // "over" the way a `pass ? within : over` ternary does.
+    final (String verdictText, Color verdictColour) = switch (c.verdict) {
+      CheckVerdict.pass => (tr('within'), t.green),
+      CheckVerdict.fail => (tr('over the limit'), t.rose),
+      final CheckVerdict other => (
+        '${other.mark} ${other.label()}',
+        t.amber,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            flex: 3,
+            child: Text(r.code, style: ts(context, size: 12)),
+          ),
+          Expanded(
+            flex: 6,
+            child: Text(
+              comparable
+                  ? '${c.value!.toStringAsFixed(0)} / '
+                        '${c.limit!.toStringAsFixed(0)} ${c.unit}'
+                  : tr('not computed'),
+              style: ts(context, size: 12, weight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Text(
+              verdictText,
+              style: ts(context, size: 11, color: verdictColour),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _row(
     BuildContext context,

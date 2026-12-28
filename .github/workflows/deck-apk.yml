@@ -339,3 +339,19 @@ jobs:
               --title "ASTRUCT $TAG" \
               --notes "Built from deck/pubspec.yaml version $TAG. Signed with the release key. The app's update check reads this release."
           fi
+
+      # A build with no release key produces a file somebody has to sign by
+      # hand, and the run must not wear a green badge while it does. The step
+      # above this one already uploads the artifact on purpose - a file that
+      # only exists when the key is present is missing exactly when someone
+      # needs to sign one - so the artifact stays and the job goes red.
+      #
+      # This is the shape the file's own header warns about: "a run that built
+      # an unsigned file and stopped would look like a green build to anyone
+      # reading the badge". Warning and exiting 0 is that shape. A red here says
+      # what happened, and the message says what to do about it.
+      - name: the build is not signed, so it is not green
+        if: steps.key.outputs.present != 'true'
+        run: |
+          echo "::error::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD are not in this repository, so the APK above is unsigned and was not published. Download the artifact, sign it where the key lives, and install it by hand. This job is red on purpose: a green over an unsigned file is a green nobody can trust."
+          exit 1

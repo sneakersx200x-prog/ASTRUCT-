@@ -31,13 +31,24 @@
 //      fig (4-9) are not reached here. A point load added to the stair later
 //      has to bring its own case with it.
 //
-// Table (4-4) on printed 4-19 prints q_umax, the crushing limit, and its own
-// numbers do not agree with its own units: 0.27 at f_cu 30 as printed is below
-// the 0.715 N/mm2 that Eq [4-29] gives the same concrete, and a maximum below
-// the concrete's own capacity is not a maximum. This module does not use that
-// table - the slab clause does not ask for it, because a slab has no shear
-// reinforcement to crush the concrete under - and the disagreement is reported
-// rather than resolved by picking one of the two readings.
+// Table (4-4) on printed 4-19 heads its column q_umax, the crushing limit, and
+// its numbers do not agree with its own units: 0.27 at f_cu 30 as printed is
+// below the 0.715 N/mm2 that Eq [4-29] gives the same concrete, and a maximum
+// below the concrete's own capacity is not a maximum.
+//
+// The reading that explains it: the column is not q_umax at all. 0.22 to 0.38
+// over f_cu 20 to 60 is 0.06 sqrt(f_cu/gamma_c) to the digit - 0.219 at 20,
+// 0.379 at 60 - which is the torsion-neglect threshold table (4-5) switches on,
+// printed here under a heading that belongs to another quantity. Read as q_umax
+// it is eleven times short of the 2.56 that 0.70 sqrt gives the same concrete,
+// and a reader who believes it refuses sections that are sound.
+//
+// So the anomaly this note used to record and leave open now has its reason,
+// and the reason is not a second reading of the same numbers: it is that the
+// column is mislabelled. This module still does not use the table - the slab
+// clause does not ask for it, because a slab has no shear reinforcement to
+// crush the concrete under - and q_umax stays 0.70 sqrt capped at 4.4 wherever
+// it is needed.
 
 import 'dart:math' as math;
 

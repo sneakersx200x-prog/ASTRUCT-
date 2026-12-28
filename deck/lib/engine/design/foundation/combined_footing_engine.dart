@@ -2,7 +2,7 @@
 //
 // The chain is his Combined Footing sheet's: geometry and centroid (cl 6-7-1),
 // the bearing pressure (6-7-2), the rigidity gate that decides whether a linear
-// pressure may be used at all (6-7-2-3, Eq [6-60a] and [6-60b]), then the
+// pressure may be used at all (6-7-3-2, ص.6-74, Eq [6-60a] and [6-60b]), then the
 // ultimate pressure and the section table. This file carries the first three
 // blocks; the section table, shear, punching and flexure follow.
 //
@@ -11,6 +11,7 @@
 // not a second method.
 
 import '../../input/project/combined_footing_input.dart';
+import 'combined_footing_rigidity.dart';
 import '../../input/project/combined_footing_project.dart';
 
 export '../../input/project/combined_footing_input.dart';
@@ -61,13 +62,23 @@ class CombinedFootingDesign {
   late final double utilisation;
   late final double effectiveDepthMm;
 
-  // Rigidity gate, cl 6-7-2-3.
+  // Rigidity gate, 6-7-3-2, ص.6-74.
   late final double inertiaPerM;
   late final double relativeStiffnessKr;
   late final double betaPerM;
   late final double spanLimitMm;
-  late final double adjacentSpacingMm;
-  late final bool rigid;
+
+  /// The average spacing from a column to its neighbours in both directions,
+  /// which is what 6-7-3-2-ب compares with 1.75/beta. Null when the project
+  /// does not hold it.
+  late final double? adjacentSpacingMm;
+
+  /// True when the clause calls the footing rigid, false when it calls it
+  /// flexible, and null when condition (أ) failed and condition (ب) cannot be
+  /// decided for want of its input. Null is not "flexible": 6-7-3-3 sends a
+  /// footing that fails both conditions to a plate on Winkler springs, and
+  /// saying that about an undecided gate would be a verdict on the soil.
+  late final bool? rigid;
 
   // Ultimate pressure.
   late final double totalUltimateKn;
@@ -192,23 +203,39 @@ class CombinedFootingDesign {
     effectiveDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm;
 
     // Rigidity: a strip one metre long, its own I per metre, against the soil.
+    //
+    // The gate is 6-7-3-2's, and it is worked out once, in the file that reads
+    // the clause. This engine holds the numbers so a caller can print them; the
+    // arithmetic is not repeated here, so the clause has one source.
+    //
+    // The input's concrete modulus holds megapascals and its soil numbers hold
+    // kilonewtons, so both are converted to the page's newtons and metres at
+    // this one boundary.
     final tM = i.thicknessMm / 1000;
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
-    relativeStiffnessKr =
-        (i.ecKnm2 * 1000) * inertiaPerM / (i.eSoilKnm2 * bM * bM * bM);
-    betaPerM = math
-        .pow(i.kSoilKnm3 * bM / (4 * i.ecKnm2 * 1000 * inertiaPerM), 0.25)
-        .toDouble();
+    final double ecNPerM2 = i.ecKnm2 * 1e6;
+    final double esoilNPerM2 = i.eSoilKnm2! * 1000;
+    final double kWinklerNPerM3 = i.kSoilKnm3! * 1000;
+    relativeStiffnessKr = relativeStiffness(
+      ecNPerM2: ecNPerM2,
+      ibM4: inertiaPerM,
+      esoilNPerM2: esoilNPerM2,
+      bM: bM,
+    );
+    betaPerM = stiffnessBeta(
+      kWinklerNPerM3: kWinklerNPerM3,
+      bM: bM,
+      ecNPerM2: ecNPerM2,
+      ibM4: inertiaPerM,
+    );
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
-    adjacentSpacingMm = i.spacingMm;
-    // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under
-    // the span limit - the page says either condition. The engine had 0.050, a
-    // factor of ten the unsafe way: a strip that is not stiff was declared
-    // stiff, and a stiff strip is designed on a linear pressure distribution the
-    // clause only allows for one. It also required both conditions, which is a
-    // gate stricter than the clause bolted onto a distribution looser than it.
-    rigid = relativeStiffnessKr >= 0.50 || adjacentSpacingMm < spanLimitMm;
+    adjacentSpacingMm = i.adjacentSpacingMm;
+    rigid = isRigid(
+      kr: relativeStiffnessKr,
+      spacingM: adjacentSpacingMm == null ? null : adjacentSpacingMm! / 1000,
+      beta: betaPerM,
+    );
 
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;
