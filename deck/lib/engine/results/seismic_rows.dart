@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+// The seismic result as rows: the data, with no widget in it.
+//
+// The screen, the sheet and the PDF all print the same numbers, and they print
+// them from here. A row carries the clause and the page it came from, and says
+// which of five things it is - a number, a question still open, a refusal,
+// something the build does not carry, or a requirement it carries only part of.
+import '../design/seismic/seismic_engine.dart';
+import '../design/seismic/seismic_gates.dart';
 
-import '../../engine/design/seismic/seismic_engine.dart';
-import '../../engine/design/seismic/seismic_gates.dart';
-import '../../l10n/l10n.dart';
-import '../../widgets/section_card.dart';
 
 /// The seismic result as rows, in one place, so the screen and the sheet print
 /// the same thing.
@@ -164,52 +167,4 @@ List<SeismicRow> seismicRows(SeismicReport report) {
     );
   }
   return out;
-}
-
-/// The card: the answer, the chain, and the gates, at a glance.
-class SeismicCard extends StatelessWidget {
-  const SeismicCard({super.key, required this.report});
-
-  final SeismicReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<SeismicRow> rows = seismicRows(report);
-    final int open = rows
-        .where((SeismicRow r) => r.kind == SeismicRowKind.unset)
-        .length;
-    return SectionCard(
-      title: tr('SEISMIC'),
-      subtitle: tr('Every number below names its clause and its page'),
-      trailing: open == 0 ? null : Text('$open'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          for (final SeismicRow r in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                children: <Widget>[
-                  Expanded(child: Text(rtlSentence(tr(r.label)))),
-                  const SizedBox(width: 8),
-                  Text(
-                    r.value,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: r.kind == SeismicRowKind.refused
-                          ? Theme.of(context).colorScheme.error
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    r.source,
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

@@ -12,7 +12,8 @@ import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_gates.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
-import 'package:astruct/screens/seismic/seismic_card.dart';
+import 'package:astruct/engine/results/seismic_rows.dart';
+import 'package:astruct/widgets/seismic_card.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
