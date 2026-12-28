@@ -237,6 +237,27 @@ class QuantityPage {
             '',
             latinAfter: '· ${(u.share * 100).toStringAsFixed(0)}%',
           ),
+      ] else if (reading.materials != null) ...<pw.Widget>[
+        // The section stays when it has no numbers, and says what it is waiting
+        // for. A block that vanishes reads as a page that never carried it, and
+        // the reader cannot tell "this building uses no cement" from "nobody
+        // entered the wall thickness" - the two are different answers and only
+        // one of them is his to fix.
+        pw.SizedBox(height: 6),
+        ReportShell.heading(f, lang, docTr(lang, 'The cement, by use')),
+        pw.SizedBox(height: 2),
+        // One row, not one per input: the list is long and the sheet has one
+        // page. It is the whole list, so the reader can enter all of it in one
+        // sitting instead of coming back for the next missing key.
+        ReportShell.row(
+          f,
+          lang,
+          docTr(lang, 'Not computed'),
+          '',
+          '',
+          reading.materials!.missing.join(' · '),
+          'NOT ENTERED',
+        ),
       ],
       if (bill(reading).isNotEmpty) ...<pw.Widget>[
         pw.SizedBox(height: 6),

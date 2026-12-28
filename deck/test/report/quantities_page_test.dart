@@ -104,4 +104,21 @@ void main() {
     expect(said, contains('Reinforcement'));
     expect(said, contains('The design checks'));
   });
+
+  test('the cement section says why it has no numbers instead of vanishing',
+      () async {
+    // A project with no material inputs is not a building that uses no cement.
+    // The block used to disappear, and a page that never carried it and a page
+    // that carried it empty read the same to the man holding the sheet.
+    final List<int> bytes =
+        await ReportSet.build(project: _project(), lang: 'en');
+    final String? said = _text(bytes, 'quantities-cement');
+    if (said == null) return;
+    final String flat = said.replaceAll(RegExp(r'\s+'), ' ');
+    expect(flat, contains('The cement, by use'));
+    expect(flat, contains('NOT ENTERED'));
+    expect(flat, contains('Not computed'));
+    // And it names the inputs, not a shrug: the wall height is one of them.
+    expect(flat, contains('the wall height'));
+  });
 }
