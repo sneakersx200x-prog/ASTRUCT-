@@ -40,13 +40,24 @@ const Set<String> _symbols = <String>{
 /// The numbers are what the tree held when the guard was written; the shop
 /// drawing and the report agents convert them label by label.
 const Map<String, int> _debt = <String, int>{
+  'lib/dxf/bar_schedule_dxf.dart': 2,
+  'lib/dxf/column_plan_dxf.dart': 1,
+  'lib/dxf/combined_footing_dxf.dart': 8,
   'lib/dxf/dxf_document.dart': 1,
-  'lib/dxf/slab_dxf.dart': 2,
+  'lib/dxf/foundation_plan_dxf.dart': 2,
+  'lib/dxf/pile_cap_dxf.dart': 4,
+  'lib/dxf/sheet_compose.dart': 19,
+  'lib/dxf/sheet_frame.dart': 1,
+  'lib/dxf/slab_dxf.dart': 1,
+  'lib/dxf/stair_dxf.dart': 7,
+  'lib/dxf/wall_dxf.dart': 20,
   'lib/report/drawing_palette.dart': 3,
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
   'lib/report/report_shell.dart': 8,
+  'lib/report/shop_sheet.dart': 1,
   'lib/report/slab_report.dart': 31,
+  'lib/report/stair_sheet.dart': 97,
 };
 
 /// One string literal with the line it starts on.
@@ -249,6 +260,20 @@ void main() {
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
+    // Per file as well as in total: the total catches a line added, the per-file
+    // numbers catch a line moved. Nine labels taken out of one file and put in
+    // another keep the total at 209 while the debt has only been hidden, and
+    // only the per-file ceiling sees that.
+    for (final e in perFile.entries) {
+      expect(
+        e.value,
+        _debt[e.key] ?? 0,
+        reason: '${e.key} holds ${e.value} English labels and its ceiling is '
+            '${_debt[e.key] ?? 0}. If it grew, translate the new label or mark '
+            'it deliberately English. If it shrank, lower the ceiling in the '
+            'same commit - a ceiling that stays put is a number, not a ceiling.',
+      );
+    }
     expect(
       debt,
       209,
