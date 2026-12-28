@@ -23,6 +23,7 @@ class BeamBarSet {
     required this.diameterMm,
     required this.count,
     required this.role,
+    this.lengthMm = 0,
   });
 
   final String mark;
@@ -31,6 +32,11 @@ class BeamBarSet {
 
   /// `top`, `bottom` or `side`.
   final String role;
+
+  /// How far this set runs from the support face. Zero means the model does
+  /// not hold the curtailment, and then the plate draws it over the span and
+  /// says so.
+  final double lengthMm;
 
   String get call => '$count\u00D8${diameterMm.toStringAsFixed(0)}';
 }
@@ -134,7 +140,7 @@ class BeamPlate {
     for (var x = first; x <= last + 0.01; x += input.stirrupSpacingMm) {
       ents.add(Seg(
         id: Ids.next('beam'),
-        layer: LayerCatalog.mainSteel,
+        layer: LayerCatalog.mesh,
         a: Pt(x, cover + stirrupR),
         b: Pt(x, _d - cover - stirrupR),
       ));
@@ -145,7 +151,7 @@ class BeamPlate {
     if (last - lastDrawn > 1) {
       ents.add(Seg(
         id: Ids.next('beam'),
-        layer: LayerCatalog.mainSteel,
+        layer: LayerCatalog.mesh,
         a: Pt(last, cover + stirrupR),
         b: Pt(last, _d - cover - stirrupR),
       ));
@@ -170,7 +176,53 @@ class BeamPlate {
     }
 
     barLines(input.bottomBars, top: false);
-    barLines(input.topBarsSupport, top: true);
+
+    // The top steel over each support runs the length the schedule gives it and
+    // stops; the rest of the span carries the mid-span steel.
+    var topY = _d - cover - stirrupR;
+    for (final s in input.topBarsSupport) {
+      final y = topY - s.diameterMm / 2;
+      topY -= s.diameterMm * 1.2;
+      if (s.lengthMm > 0 && s.lengthMm < _l) {
+        for (final x0 in <double>[0, _l - s.lengthMm]) {
+          ents.add(Seg(
+            id: Ids.next('beam'),
+            layer: LayerCatalog.topSteel,
+            a: Pt(x0 + cover, y),
+            b: Pt(x0 + s.lengthMm - cover, y),
+          ));
+          ents.add(Seg(
+            id: Ids.next('beam'),
+            layer: LayerCatalog.section,
+            a: Pt(x0 + s.lengthMm - cover, y - s.diameterMm),
+            b: Pt(x0 + s.lengthMm - cover, y + s.diameterMm),
+          ));
+        }
+      } else {
+        ents.add(Seg(
+          id: Ids.next('beam'),
+          layer: LayerCatalog.topSteel,
+          a: Pt(cover, y),
+          b: Pt(_l - cover, y),
+        ));
+      }
+    }
+    var midY = _d - cover - stirrupR;
+    for (final s in input.topBarsMidspan) {
+      midY -= s.diameterMm * 1.2;
+      final y = midY - s.diameterMm / 2;
+      final curtailed = input.topBarsSupport.any((b) => b.lengthMm > 0);
+      final from = curtailed ? input.topBarsSupport.first.lengthMm : cover;
+      final to = curtailed ? _l - input.topBarsSupport.first.lengthMm : _l - cover;
+      if (to - from > 1) {
+        ents.add(Seg(
+          id: Ids.next('beam'),
+          layer: LayerCatalog.topSteel,
+          a: Pt(from, y),
+          b: Pt(to, y),
+        ));
+      }
+    }
 
     // The cuts: A-A at the support, B-B at mid-span, each across the depth.
     ents.add(SectionCutE(
@@ -193,6 +245,24 @@ class BeamPlate {
       lookRight: true,
       lettersBeyondEnds: true,
     ));
+
+    // How far the support steel runs, dimensioned where it runs.
+    final curtailedTop =
+        input.topBarsSupport.where((b) => b.lengthMm > 0).toList();
+    if (curtailedTop.isNotEmpty) {
+      ents.add(DimE(
+        id: Ids.next('beam'),
+        layer: LayerCatalog.dims,
+        dimKind: DimKind.aligned,
+        p1: const Pt(0, 0),
+        p2: Pt(curtailedTop.first.lengthMm, 0),
+        offsetMm: _d + small * 7,
+        decimals: 0,
+        arrowMm: _model(2.5),
+        labelOutside: true,
+        labelAtFraction: 0.5,
+      ));
+    }
 
     // The span, under the beam, and the depth beside it.
     ents.add(DimE(
@@ -283,6 +353,9 @@ class BeamPlate {
           'Support width is not in the model: no bearing is drawn.',
         'Stirrups at ${input.stirrupSpacingMm.toStringAsFixed(0)} mm centres, '
             '${input.stirrupLegs} legs.',
+        if (input.topBarsSupport.any((b) => b.lengthMm <= 0))
+          'Top bar curtailment is not in the model: the support steel is drawn '
+              'over the full span.',
       ],
       layerSet: LayerCatalog.standard,
     );
