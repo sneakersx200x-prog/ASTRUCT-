@@ -47,8 +47,9 @@ List<FootingPlateInput> footingInputsForModel(
       if (f.sizeBM > 0 && f.sizeLM > 0 && f.thicknessMm > 0)
         FootingPlateInput(
           mark: f.code,
-          lengthMm: f.sizeLM,
-          widthMm: f.sizeBM,
+          // The design states the pad in metres; the plate draws millimetres.
+          lengthMm: f.sizeLM * 1000,
+          widthMm: f.sizeBM * 1000,
           thicknessMm: f.thicknessMm,
           coverMm: config.coverOverrideMm ?? 50,
           bars: <FootingBarLine>[

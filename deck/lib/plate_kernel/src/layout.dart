@@ -501,6 +501,18 @@ class LayoutEngine {
         for (final d in SheetScale.denominators) {
           if (d > floor) break;
           if (d < ceiling) continue;
+          // A view is drawn in model millimetres at the scale it was built for,
+          // and placing it at another denominator does not redraw it: it
+          // measures a 1:20 pad as if it were 1:5 - a 28 mm drawing read as
+          // 111 mm - and refuses it for room it does not need. Without a
+          // builder the views' own scale is the only one they can be placed at,
+          // and it is tried first because it is the scale the plate was drawn
+          // at. With a builder the composer redraws the views at each scale and
+          // the whole range is open.
+          if (viewsAt == null &&
+              (d - measured.first.scaleDenominator).abs() > 1e-9) {
+            continue;
+          }
           final sheet = _tryPlace(
             viewsAt == null ? views : viewsAt(d),
             p.drawingBox,
@@ -570,6 +582,10 @@ class LayoutEngine {
       }
     }
 
+    // A plate with no builder cannot be repacked at another scale, so it is not
+    // split: the composer would be dividing drawings it did not redraw, and a
+    // sheet of a plate drawn for another scale is a sheet nobody can measure
+    // off. It is refused, and the refusal names the paper that would hold it.
     if (!allowSplit) {
       return LayoutResult(
         sheets: const <SheetLayout>[],
@@ -596,8 +612,13 @@ class LayoutEngine {
         final group = <PlateView>[];
         // With a builder, the group is measured on the views drawn at this
         // scale, not on the ones drawn for another.
+        // A view without a builder was drawn at one scale: asking the same
+        // geometry for another is the defect this file was fixed for, so the
+        // split only ever places a view at the scale it was built at.
         final atScale = viewsAt == null
             ? pending
+                .where((v) => (v.scaleDenominator - d).abs() <= 1e-9)
+                .toList()
             : viewsAt(d).where((v) => pending.any((p) => p.label == v.label));
         for (final v in atScale) {
           if (v.smallestTextMm.isFinite &&
@@ -620,12 +641,15 @@ class LayoutEngine {
         }
       }
       if (chosen == null || bestGroup.isEmpty) {
+        // A plate is all of its views or none of them: sheets already placed
+        // are not a plate with a piece missing, and returning them would let a
+        // composer that could not draw one view report a set that looks drawn.
         return LayoutResult(
-          sheets: sheets,
+          sheets: const <SheetLayout>[],
           refusals: <String>[
             '${pending.first.label} cannot be placed on ${paper.size.code} at '
             'any standard scale with words at '
-            '${minTextMm.toStringAsFixed(1)} mm or more',
+            '${readableTextMm.toStringAsFixed(1)} mm or more',
             ...reasons,
           ],
           minTextMm: minTextMm,
