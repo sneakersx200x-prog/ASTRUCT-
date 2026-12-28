@@ -5369,6 +5369,11 @@ const Map<String, String> _ar = {
   'Axial utilisation (of 1.00)': 'الاستغلال المحوري — من 1.00',
   'Bending utilisation (of 1.00)': 'استغلال العزم — من 1.00',
   'the cap for this case is {0}': 'الحد المسموح للحالة دي {0} — جدول 6-8، ص. 6-43',
+  '{0} cases, both directions': '{0} حالة، في الاتجاهين',
+  'the factors are entered, and the footing has no horizontal load or '
+      'overturning moment to check: nothing on the path writes them':
+      'المعاملات مدخلة، والقاعدة ملهاش حمل أفقي ولا عزم انقلاب تتفحص بيه: '
+      'مفيش حاجة في المسار بتكتبهم',
   'the code allows up to {0} %': 'الكود بيسمح لحد {0}٪',
   'the demand is {0} kN': 'الطلب {0} kN',
   'the net allowable is {0} kPa': 'المسموح الصافي {0} ك.باسكال',

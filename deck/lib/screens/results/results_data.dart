@@ -340,7 +340,12 @@ class ResultsData {
       projectName: name,
       subtitle: _subtitle(project, model),
       cards: _cards(board, materials, builtArea: model.planAreaM2 * model.floors, why: noGrades),
-      families: _families(columns, why: noGrades),
+      families: _families(
+        columns,
+        why: noGrades,
+        lateral: lateralCasesOf(project),
+        footingSeismic: footingSeismicOf(project),
+      ),
       measuredLines: board == null
           ? 0
           : board.sections.fold<int>(0, (int a, QuantitySection s) => a + s.parts.where((QuantityLine l) => l.measured).length),
@@ -563,7 +568,12 @@ class ResultsData {
 
   /// The ten families the board does not reach yet, each with the input or the
   /// engine it is waiting for.
-  static List<FamilyRow> _families(ColumnsDesign? columns, {String? why}) {
+  static List<FamilyRow> _families(
+    ColumnsDesign? columns, {
+    String? why,
+    LateralCases? lateral,
+    FootingSeismic? footingSeismic,
+  }) {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
     String? columnNote;
@@ -594,14 +604,28 @@ class ResultsData {
             'the project; its result does not reach the bill yet',
           ),
         ),
+        // The run's own base shear, or the run's own reason. This row used to
+        // print one sentence about a page nobody had opened, on every project,
+        // whether or not the page had been filled in.
         FamilyRow(
           id: 'seismic',
           kind: FamilyKind.check,
           label: tr('Seismic'),
-          unit: '',
-          missing: tr(
-            'the seismic page: no zone, soil or ductility level is entered',
-          ),
+          unit: 'kN',
+          decimals: 0,
+          state: lateral == null || lateral.cases.isEmpty
+              ? FamilyState.noInput
+              : FamilyState.none,
+          value: lateral?.baseShearKN,
+          note: lateral == null || lateral.cases.isEmpty
+              ? null
+              : trf('{0} cases, both directions', <String>[
+                  '${lateral.cases.length}',
+                ]),
+          missing: lateral == null || lateral.cases.isEmpty
+              ? (lateral?.reason ??
+                  tr('the seismic page: no zone, soil or ductility level is entered'))
+              : null,
         ),
         FamilyRow(
           id: 'frame_joints',
@@ -668,15 +692,29 @@ class ResultsData {
             'the bill yet',
           ),
         ),
+        // Two different states, and they used to be one sentence: the factors
+        // not entered, and the factors entered with nothing to check against.
+        // The second is where a project with a full seismic run stands today -
+        // the footing's horizontal load and overturning moment are read by the
+        // equilibrium and written by nothing on the path that builds it.
         FamilyRow(
           id: 'stability',
           kind: FamilyKind.check,
           label: tr('Stability'),
           unit: '',
-          missing: tr(
-            'the seismic page: the overturning and sliding factors are not '
-            'entered',
-          ),
+          state: footingSeismic?.requiredSlidingFactor == null
+              ? FamilyState.noInput
+              : FamilyState.unwired,
+          missing: footingSeismic?.requiredSlidingFactor == null
+              ? tr(
+                  'the seismic page: the overturning and sliding factors are '
+                  'not entered',
+                )
+              : tr(
+                  'the factors are entered, and the footing has no horizontal '
+                  'load or overturning moment to check: nothing on the path '
+                  'writes them',
+                ),
         ),
       ];
   }
