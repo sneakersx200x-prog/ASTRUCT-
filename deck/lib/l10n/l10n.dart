@@ -5446,6 +5446,10 @@ const Map<String, String> _ar = {
   'Mu, kN.m': 'Mu، ك.ن.م',
   'stirrup spacing, mm': 'تباعد الكانات، مم',
   'V, kN': 'V، ك.ن',
+  'x = d, the steel the section is full at': 'x = d، الحديد اللي القطاع بيتملى عنده',
+  'the spacing the design details': 'التباعد اللي التصميم فصّله',
+  'the concrete alone': 'الخرسانة لوحدها',
+  'the ceiling of Eq 4-27': 'حد المعادلة ٤-٢٧',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
