@@ -261,11 +261,15 @@ class Emitter {
             center: c,
             radiusMm: r,
           ));
+          // The call has to fit inside its own circle: the height that does is
+          // the height whose width leaves a margin on both sides.
+          final perUnit = TextMetrics.widthMm(b.call, 1.0);
+          final fits = perUnit <= 0 ? r * 0.85 : (r * 2 - 0.6) / perUnit;
           out.add(Prim.text(
             layer: b.layer,
             text: b.call,
             at: c,
-            heightMm: r * 0.95,
+            heightMm: math.min(r * 0.85, fits),
             align: HAlign.center,
             valign: VAlign.middle,
           ));
@@ -343,7 +347,13 @@ class Emitter {
       out.addAll(_arrow(dl[1], p2.angleDegTo(p1) + 180, arrow, layer));
     }
 
-    final mid = dl[0].mid(dl[1]);
+    final frac = d.labelAtFraction.clamp(0.0, 1.0);
+    final mid = frac == 0.5
+        ? dl[0].mid(dl[1])
+        : Pt(
+            dl[0].x + (dl[1].x - dl[0].x) * frac,
+            dl[0].y + (dl[1].y - dl[0].y) * frac,
+          );
     var angle = dl[0].angleDegTo(dl[1]);
     if (angle > 90 && angle <= 270) angle -= 180;
     if (angle < -90 || angle > 90) angle += 180;
@@ -390,7 +400,9 @@ class Emitter {
         pts: <Pt>[p, p + look * arrow * 1.4],
       ));
       out.addAll(_arrow(p + look * arrow * 1.4, look.angleDegTo(p), arrow * 0.7, s.layer));
-      final labelAt = p + look * arrow * 1.4 + (look * (arrow * 0.5));
+      final labelAt = s.lettersBeyondEnds
+          ? p + (p == a ? dir * -1 : dir) * arrow * 1.2
+          : p + look * arrow * 1.4 + (look * (arrow * 0.5));
       out.add(Prim.text(
         layer: s.layer,
         text: s.letter,

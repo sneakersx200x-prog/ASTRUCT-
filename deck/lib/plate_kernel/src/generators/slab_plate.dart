@@ -1,0 +1,414 @@
+/// A slab plate: the panel in plan, a section through it, and the corner where
+/// the cover and the bar are read.
+///
+/// Nothing here decides a dimension: the spans, the thickness, the cover and
+/// every bar come from the slab engine's own rows. The plate places them.
+library;
+
+import 'dart:math' as math;
+
+import '../../../engine/design/slab/slab_schedule.dart';
+import '../entity.dart';
+import '../geom.dart';
+import '../layer.dart';
+import '../plate_view.dart';
+
+/// One bar line as the plate draws it: a mark, a diameter, a spacing and the
+/// direction it runs.
+class SlabBarLine {
+  const SlabBarLine({
+    required this.mark,
+    required this.diameterMm,
+    required this.spacingMm,
+    required this.direction,
+    required this.role,
+  });
+
+  final String mark;
+  final double diameterMm;
+  final double spacingMm;
+
+  /// `x` for bars running across the short span, `y` along it.
+  final String direction;
+  final String role;
+}
+
+/// What the plate needs, taken from the engine.
+class SlabPlateInput {
+  const SlabPlateInput({
+    required this.mark,
+    required this.shortSpanMm,
+    required this.longSpanMm,
+    required this.thicknessMm,
+    required this.coverMm,
+    required this.bars,
+    this.openings = const <SlabOpening>[],
+    this.fcu,
+    this.fy,
+  });
+
+  /// The bars of one panel, from the schedule the engine writes.
+  factory SlabPlateInput.fromSchedule({
+    required String mark,
+    required double shortSpanMm,
+    required double longSpanMm,
+    required double thicknessMm,
+    required double coverMm,
+    required List<SlabBarRow> rows,
+    List<SlabOpening> openings = const <SlabOpening>[],
+    double? fcu,
+    double? fy,
+  }) {
+    final bars = <SlabBarLine>[];
+    for (final r in rows) {
+      final b = r.bar;
+      final role = r.role.toLowerCase();
+      bars.add(
+        SlabBarLine(
+          mark: r.mark,
+          diameterMm: b.diameter,
+          spacingMm: b.spacingMm,
+          direction: role.contains('distrib') || role.contains('secondary')
+              ? 'y'
+              : 'x',
+          role: r.role,
+        ),
+      );
+    }
+    return SlabPlateInput(
+      mark: mark,
+      shortSpanMm: shortSpanMm,
+      longSpanMm: longSpanMm,
+      thicknessMm: thicknessMm,
+      coverMm: coverMm,
+      bars: bars,
+      openings: openings,
+      fcu: fcu,
+      fy: fy,
+    );
+  }
+
+  final String mark;
+  final double shortSpanMm, longSpanMm, thicknessMm, coverMm;
+  final List<SlabBarLine> bars;
+  final List<SlabOpening> openings;
+  final double? fcu, fy;
+}
+
+/// An opening in the slab: where it starts and how big it is.
+class SlabOpening {
+  const SlabOpening({
+    required this.xMm,
+    required this.yMm,
+    required this.wMm,
+    required this.hMm,
+  });
+
+  final double xMm, yMm, wMm, hMm;
+}
+
+/// Builds the views of one slab.
+class SlabPlate {
+  const SlabPlate({
+    required this.input,
+    this.scaleDenominator = 20,
+    this.printedTextMm = 2.5,
+    this.sectionScaleDenominator = 20,
+    this.detailScaleDenominator = 20,
+  });
+
+  final SlabPlateInput input;
+  final double scaleDenominator;
+  final double printedTextMm;
+
+  /// The section and the detail may be drawn at their own scale, but the sheet
+  /// packs every view at one scale, so a plate that mixes them needs one sheet
+  /// per scale. Until the layout engine places views at different scales, these
+  /// stay equal to the plan's.
+  final double sectionScaleDenominator;
+  final double detailScaleDenominator;
+
+  double get _t => input.thicknessMm;
+  double get _s => input.shortSpanMm;
+  double get _l => input.longSpanMm;
+  double _model(double printedMm) => printedMm * scaleDenominator;
+
+  List<PlateView> views() => <PlateView>[
+    plan(),
+    section(),
+    detail(),
+  ];
+
+  // ------------------------------------------------------------------- plan
+
+  PlateView plan() {
+    final ents = <Ent>[];
+    final t = _model(printedTextMm);
+    final small = _model(2.0);
+
+    // The panel: one rectangle, its openings, and nothing else is concrete.
+    ents.add(Poly(
+      id: Ids.next('slab'),
+      layer: LayerCatalog.outline,
+      points: <Pt>[const Pt(0, 0), Pt(_s, 0), Pt(_s, _l), Pt(0, _l)],
+      closed: true,
+    ));
+    for (final o in input.openings) {
+      ents.add(Poly(
+        id: Ids.next('slab'),
+        layer: LayerCatalog.outline,
+        points: <Pt>[
+          Pt(o.xMm, o.yMm),
+          Pt(o.xMm + o.wMm, o.yMm),
+          Pt(o.xMm + o.wMm, o.yMm + o.hMm),
+          Pt(o.xMm, o.yMm + o.hMm),
+        ],
+        closed: true,
+      ));
+    }
+
+    // The bars, at the spacing the schedule gives, clear of the cover.
+    final from = input.coverMm;
+    for (final b in input.bars) {
+      final gap = b.spacingMm;
+      if (gap <= 0) continue;
+      final layer = b.role.toLowerCase().contains('top')
+          ? LayerCatalog.mesh
+          : LayerCatalog.mainSteel;
+      final along = b.direction == 'x';
+      final far = along ? _s - from : _l - from;
+      final across = along ? _l : _s;
+      for (var p = from; p <= across - from; p += gap) {
+        // A bar stops at an opening: steel does not run through a hole.
+        for (final run in _runs(from, far, p, along)) {
+          ents.add(Seg(
+            id: Ids.next('slab'),
+            layer: layer,
+            a: along ? Pt(run.$1, p) : Pt(p, run.$1),
+            b: along ? Pt(run.$2, p) : Pt(p, run.$2),
+          ));
+        }
+      }
+    }
+
+    // The cut, along the short span, where the section is taken.
+    ents.add(SectionCutE(
+      id: Ids.next('slab'),
+      layer: LayerCatalog.section,
+      a: Pt(-small * 2.2, _l / 2),
+      b: Pt(_s + small * 2.2, _l / 2),
+      letter: 'A',
+      lettersBeyondEnds: true,
+      arrowMm: _model(6),
+      lookRight: false,
+    ));
+
+    // The marks, in the middle of each bar field and off the bars themselves.
+    final xBars = input.bars.where((b) => b.direction == 'x').toList();
+    final yBars = input.bars.where((b) => b.direction == 'y').toList();
+    // One mark per field, each in the margin its field runs to, so the mark
+    // names the bars it sits beside and no field goes unnamed.
+    for (final b in xBars) {
+      final top = b.role.toLowerCase().contains('top');
+      ents.addAll(_mark(b, Pt(_s * (top ? 0.72 : 0.3), _l + small * 3), t));
+    }
+    for (final b in yBars) {
+      ents.addAll(_mark(b, Pt(_s + small * 3, _l * 0.78), t));
+    }
+
+    // The dimensions: both spans, outside, their numbers outside those.
+    ents.add(DimE(
+      id: Ids.next('slab'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: const Pt(0, 0),
+      p2: Pt(_s, 0),
+      offsetMm: -small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+      labelOutside: true,
+    ));
+    ents.add(DimE(
+      id: Ids.next('slab'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: const Pt(0, 0),
+      p2: Pt(0, _l),
+      offsetMm: small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+      labelOutside: true,
+      labelAtFraction: 0.3,
+    ));
+
+    return PlateView(
+      label: 'SLAB ${input.mark} - PLAN',
+      view: View(
+        name: 'PLAN',
+        title: 'PLAN',
+        scaleDenominator: scaleDenominator,
+        entities: ents,
+      ),
+      elementRef: input.mark,
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  // ---------------------------------------------------------------- section
+
+  PlateView section() {
+    final ents = <Ent>[];
+    final small = 2.0 * sectionScaleDenominator;
+    final band = <Pt>[const Pt(0, 0), Pt(_s, 0), Pt(_s, _t), Pt(0, _t)];
+
+    ents.add(Poly(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.outline,
+      points: band,
+      closed: true,
+    ));
+    ents.add(HatchE(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.hatch,
+      boundary: band,
+      pattern: HatchPattern.concrete45,
+      spacingMm: 1.2,
+    ));
+
+    // The bars in section: a dot per bar at its own spacing, bottom and top.
+    for (final b in input.bars.where((b) => b.direction == 'x')) {
+      final y = b.role.toLowerCase().contains('top')
+          ? _t - input.coverMm - b.diameterMm / 2
+          : input.coverMm + b.diameterMm / 2;
+      for (var x = input.coverMm + b.diameterMm / 2;
+          x <= _s - input.coverMm;
+          x += b.spacingMm) {
+        ents.add(CircleE(
+          id: Ids.next('sec'),
+          layer: b.role.toLowerCase().contains('top')
+              ? LayerCatalog.mesh
+              : LayerCatalog.mainSteel,
+          center: Pt(x, y),
+          radiusMm: b.diameterMm / 2,
+        ));
+      }
+    }
+
+    ents.add(DimE(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: const Pt(0, 0),
+      p2: Pt(_s, 0),
+      offsetMm: -small * 3,
+      decimals: 0,
+      arrowMm: 2.5 * sectionScaleDenominator,
+      labelOutside: true,
+    ));
+
+    return PlateView(
+      label: 'SLAB ${input.mark} - SECTION A-A',
+      view: View(
+        name: 'SECTION A-A',
+        title: 'SECTION A-A',
+        scaleDenominator: sectionScaleDenominator,
+        entities: ents,
+      ),
+      elementRef: input.mark,
+      detailOf: 'A-A',
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  // ----------------------------------------------------------------- detail
+
+  /// The corner: the cover, the bar it holds, and the thickness they sit in.
+  PlateView detail() {
+    final ents = <Ent>[];
+    final t = printedTextMm * detailScaleDenominator;
+    final size = math.max(_t * 2.2, input.coverMm * 6);
+
+    ents.add(Poly(
+      id: Ids.next('det'),
+      layer: LayerCatalog.outline,
+      points: <Pt>[const Pt(0, 0), Pt(size, 0), Pt(size, size), Pt(0, size)],
+      closed: true,
+    ));
+    final bar = input.bars.isEmpty ? null : input.bars.first;
+    final d = bar?.diameterMm ?? 12;
+    // The bar sits a cover from both faces, and the cover is what the detail is
+    // for: it is dimensioned, not described.
+    final c = input.coverMm;
+    ents.add(CircleE(
+      id: Ids.next('det'),
+      layer: LayerCatalog.mainSteel,
+      center: Pt(c + d / 2, c + d / 2),
+      radiusMm: d / 2,
+    ));
+    ents.add(Txt(
+      id: Ids.next('det'),
+      layer: LayerCatalog.text,
+      text: 'COVER ${c.toStringAsFixed(0)}',
+      at: Pt(0, size + t * 1.8),
+      heightMm: t,
+    ));
+    if (bar != null) {
+      ents.addAll(_mark(bar, Pt(size * 0.62, size * 0.72), t));
+    }
+
+    return PlateView(
+      label: 'SLAB ${input.mark} - DETAIL',
+      view: View(
+        name: 'DETAIL',
+        title: 'DETAIL',
+        scaleDenominator: detailScaleDenominator,
+        entities: ents,
+      ),
+      elementRef: input.mark,
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  /// The lengths of a bar that survive the openings, given the bar's fixed
+  /// coordinate across the panel.
+  List<(double, double)> _runs(double a0, double a1, double at, bool along) {
+    var runs = <(double, double)>[(a0, a1)];
+    for (final o in input.openings) {
+      final lo = along ? o.yMm : o.xMm;
+      final hi = along ? o.yMm + o.hMm : o.xMm + o.wMm;
+      if (at <= lo || at >= hi) continue;
+      final cutLo = along ? o.xMm : o.yMm;
+      final cutHi = along ? o.xMm + o.wMm : o.yMm + o.hMm;
+      final next = <(double, double)>[];
+      for (final r in runs) {
+        if (cutHi <= r.$1 || cutLo >= r.$2) {
+          next.add(r);
+          continue;
+        }
+        if (cutLo > r.$1) next.add((r.$1, cutLo));
+        if (cutHi < r.$2) next.add((cutHi, r.$2));
+      }
+      runs = next;
+    }
+    return runs.where((r) => r.$2 - r.$1 > 1).toList();
+  }
+
+  List<Ent> _mark(SlabBarLine bar, Pt at, double textMm) {
+    final number = int.tryParse(bar.mark.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
+    final call = '$number\u00D8${bar.diameterMm.toStringAsFixed(0)}';
+    return <Ent>[
+      BarMarkE(
+        id: Ids.next('mark'),
+        layer: LayerCatalog.rebar,
+        center: at,
+        radiusMm: math.max(
+          textMm * 0.9,
+          TextMetrics.widthMm(call, textMm * 0.95) / 2 + textMm * 0.5,
+        ),
+        number: number,
+        diameterMm: bar.diameterMm,
+        barTag: bar.mark,
+      ),
+    ];
+  }
+}

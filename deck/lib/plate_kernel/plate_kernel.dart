@@ -15,6 +15,7 @@ export 'src/entity.dart';
 export 'src/export/dxf.dart';
 export 'src/export/pdf.dart';
 export 'src/export/svg.dart';
+export 'src/generators/slab_plate.dart';
 export 'src/generators/stair_plate.dart';
 export 'src/geom.dart';
 export 'src/layer.dart';

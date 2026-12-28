@@ -201,8 +201,14 @@ class LayoutEngine {
         minTextMm: minTextMm,
       );
     }
-    final area = paper.drawingBox;
     final reasons = <String>[];
+    final area = BBox(
+      paper.drawingBox.minX,
+      paper.drawingBox.minY +
+          (notes.isEmpty ? 0.0 : notes.length * 4.0 + 8),
+      paper.drawingBox.maxX,
+      paper.drawingBox.maxY,
+    );
     for (final v in views) {
       if (!v.smallestTextMm.isFinite) continue;
       final printed = v.smallestTextMm / SheetScale.denominators.last;

@@ -327,6 +327,7 @@ class DimE extends Ent {
     this.arrowMm = 2.5,
     this.dimLinePoint,
     this.labelOutside = false,
+    this.labelAtFraction = 0.5,
   });
 
   @override
@@ -351,6 +352,11 @@ class DimE extends Ent {
   /// Whether the number is set on the far side of the dimension line, away
   /// from the drawing.
   final bool labelOutside;
+
+  /// Where the number sits along the dimension line, 0 at p1 and 1 at p2.
+  /// The middle is the default; a long dimension whose middle is busy sets its
+  /// number off-centre rather than moving the line.
+  final double labelAtFraction;
 
   /// The number the drawing is of.
   double get measuredMm => switch (dimKind) {
@@ -484,6 +490,7 @@ class SectionCutE extends Ent {
     required this.letter,
     this.arrowMm = 6,
     this.lookRight = true,
+    this.lettersBeyondEnds = false,
   });
 
   @override
@@ -498,6 +505,11 @@ class SectionCutE extends Ent {
 
   /// Whether the section looks towards the right-hand side of a->b.
   final bool lookRight;
+
+  /// Put the letters past the ends of the cut, in the margin, instead of
+  /// beside the arrows. A cut that crosses a bar field has no clear space
+  /// inside it for a letter.
+  final bool lettersBeyondEnds;
 
   Pt get lookDir {
     final d = a.unitTo(b);
