@@ -21,6 +21,7 @@ export 'src/export/svg.dart';
 export 'src/generators/beam_plate.dart';
 export 'src/generators/column_plate.dart';
 export 'src/generators/footing_plate.dart';
+export 'claude/bar_schedule_table.dart' show BarRow;
 export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
 export 'src/generators/formwork_quantities.dart';
