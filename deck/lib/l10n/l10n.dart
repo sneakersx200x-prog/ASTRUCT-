@@ -1870,8 +1870,8 @@ const Map<String, String> _ar = {
   'Piles are not drawn on this sheet: the pile layout is {0}.':
       'الخوازيق مش مرسومة على اللوحة دي: تخطيط الخوازيق في اللوحة {0}.',
   // The slab's drawing.
-  'BOTTOM Ø{0} @ {1} c/c': 'سفلي Ø{0} كل {1}',
-  'TOP Ø{0} @ {1} c/c': 'علوي Ø{0} كل {1}',
+  'BOTTOM Ø{0} @ {1} c/c': 'Ø{0} كل {1} سفلي',
+  'TOP Ø{0} @ {1} c/c': 'Ø{0} كل {1} علوي',
   'TOP: none required': 'علوي: مفيش مطلوب',
   'COVER': 'الغطاء',
   'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m':
@@ -3238,6 +3238,7 @@ const Map<String, String> _ar = {
   'Msx kNm': 'Msx ك.ن.م',
   'Msy kNm': 'Msy ك.ن.م',
   'PILES': 'الخوازيق',
+  'PILE': 'خازوق',
   'pile φ mm': 'قطر الخازوق φ مم',
   'capacity kN': 'القدرة ك.ن',
   'count': 'العدد',

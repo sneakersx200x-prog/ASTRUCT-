@@ -347,3 +347,22 @@ a sentence exists proves the sentence was typed, not that a clause was read.
 - `5134b99d4327` — *"stairs on tab 29 \"Stairs\", a real design sheet that cites
   6-2-1-1-1, …"*. **Procedural, not a number.** It names the sheet the figures
   were transcribed from, which is provenance, not a clause the app applies.
+
+## Direction isolates in a generated PDF
+
+A run that holds an Arabic word and a Latin value is reordered by the bidi pass
+and prints in the wrong order: `الخوازيق: 9 Ø600` came out `600Ø 9 :الخوازيق`,
+and `سفلي Ø12 كل 280` came out `12Ø كل 280`.
+
+The fix is never to reorder by hand and never to wrap the run in the direction
+isolates `U+2066`/`U+2069`. Those isolates are honoured by a text shaper, and the
+plate's PDF is written by a path that draws each string as it stands: the
+isolates printed as empty boxes with the numbers stacked over the words. They
+are correct in a shaped text field and wrong here.
+
+What works is one segment per direction: the Arabic word in its own `DxfText`,
+the Latin value in another, and the plate's layout places them. `F1` /
+`الخوازيق` / `9 Ø600` are three runs on S-04 for this reason. Where the order
+inside one phrase matters - a diameter before its spacing - the Arabic template
+puts the Latin block first (`Ø{0} كل {1} سفلي`), so the shaper keeps it together
+instead of moving the symbol to the other side of the number.

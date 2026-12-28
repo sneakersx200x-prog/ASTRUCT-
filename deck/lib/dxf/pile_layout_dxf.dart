@@ -46,6 +46,7 @@ class PileLayoutDxf {
 
   static const String _layerOutline = 'outline';
   static const String _layerPile = 'pile';
+  static const String _layerKey = 'key';
   static const String _layerDims = 'dims';
   static const String _layerText = 'text';
   static const String _layerTitle = 'title';
@@ -63,6 +64,7 @@ class PileLayoutDxf {
     doc
       ..layer(_layerOutline, 7, lineWeightMm: 0.35)
       ..layer(_layerPile, 8, lineWeightMm: 0.25, lineType: 'DASHED')
+      ..layer(_layerKey, 7, lineWeightMm: 0.25)
       ..layer(_layerDims, 7, lineWeightMm: 0.18)
       ..layer(_layerText, 30, lineWeightMm: 0.18)
       ..layer(_layerTitle, 7, lineWeightMm: 0.25);
@@ -75,6 +77,7 @@ class PileLayoutDxf {
     for (final pad in pads) {
       _pad(doc, pad);
     }
+    _legend(doc, width: width, height: height);
     // The plate's own frame carries the title, the project and the date; a
     // second title under the drawing doubled the view's height and pushed the
     // plan off an A1 at the scale the piles need. Only what the frame cannot
@@ -202,4 +205,29 @@ class PileLayoutDxf {
     );
   }
 
+
+  /// The key: what the two shapes on this plan are. A dashed circle is a pile
+  /// under the cap, and a solid rectangle is the cap itself - a plan that draws
+  /// both without saying which is which is read by whoever drew it.
+  void _legend(DxfDocument doc, {required double width, required double height}) {
+    final x = width + 2200;
+    var y = height;
+    doc.circle(x + 400, y, 300, layer: _layerKey, lineType: 'DASHED');
+    doc.text(
+      language.say('PILE'),
+      x: x + 900,
+      y: y - 120,
+      heightMm: 220,
+      layer: _layerText,
+    );
+    y -= 900;
+    doc.rect(x, y - 300, 800, 600, layer: _layerOutline);
+    doc.text(
+      language.say('PILE CAP'),
+      x: x + 900,
+      y: y - 120,
+      heightMm: 220,
+      layer: _layerText,
+    );
+  }
 }
