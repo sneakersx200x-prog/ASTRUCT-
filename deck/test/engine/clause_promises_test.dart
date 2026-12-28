@@ -59,7 +59,7 @@ void main() {
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
     expect(kTestedClauseNoteHashes.length, 12);
-    expect(open.length, 298);
+    expect(open.length, 300);
   });
 }
 

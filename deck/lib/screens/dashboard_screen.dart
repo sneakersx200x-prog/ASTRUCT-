@@ -6,9 +6,6 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
-import '../data/models.dart';
-import '../data/nav_items.dart';
-import '../data/routed_pages.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../state/app_state.dart';
@@ -16,71 +13,44 @@ import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 
-/// One screen of the old application, and the page that replaces it here.
-///
-/// The list is the old tree's own files - every `*_screen.dart` under
-/// `apps/mobile_app/lib`, twenty-seven of them at branch `apps/mobile_app`,
-/// commit 098b2317a8, read on 27 Dec 2026 - and not `docs/screens.md`, which
-/// lists nineteen and whose line counts are older than the tree it describes.
-///
-/// [deckPage] is a nav id the shell opens through [kRoutedPages], `splash` for
-/// the page the app opens by itself, or null when this screen has no page here.
-class OldScreen {
-  const OldScreen(this.file, this.lines, this.deckPage);
+/// A screen and whether it is wired to an engine yet.
+class ScreenEntry {
+  const ScreenEntry(this.id, this.labelEn);
+  final String id;
+  final String labelEn;
 
-  /// The file name, printed as it is: a file is not a word to translate.
-  final String file;
-
-  /// The file's length when it was read, so a port can be checked against what
-  /// it replaced.
-  final int lines;
-
-  final String? deckPage;
-
-  bool get ported => deckPage != null;
-
-  /// Ported and reachable: the splash is opened by the app, every other page by
-  /// the shell. A page that is ported but not in [kRoutedPages] is not
-  /// connected, whatever its file says.
-  bool get connected =>
-      deckPage == 'splash' || kRoutedPages.containsKey(deckPage ?? '');
+  /// What the shell does with this id, asked of the one place that answers it.
+  /// The list used to carry its own bool, and the two disagreed: the counter
+  /// printed a number the app did not match.
+  bool get connected => screenFor(id) != null;
 }
 
-const List<OldScreen> kOldScreens = <OldScreen>[
-  OldScreen('column_screen.dart', 1523, null),
-  OldScreen('inputs_screen.dart', 794, 'inputs'),
-  OldScreen('plan_screen.dart', 753, 'plan'),
-  OldScreen('walls_screen.dart', 741, null),
-  OldScreen('frame_loads_screen.dart', 607, null),
-  OldScreen('slabs_screen.dart', 585, null),
-  OldScreen('building_screen.dart', 584, null),
-  OldScreen('punching_screen.dart', 529, null),
-  OldScreen('loads_screen.dart', 476, null),
-  OldScreen('beam_line_screen.dart', 473, null),
-  OldScreen('projects_screen.dart', 471, 'projects'),
-  OldScreen('frame_actions_screen.dart', 419, null),
-  OldScreen('footing_screen.dart', 414, 'footings'),
-  OldScreen('pile_cap_screen.dart', 386, 'pile_cap'),
-  OldScreen('bar_schedules_screen.dart', 369, null),
-  OldScreen('slab_screen.dart', 361, 'slabs'),
-  OldScreen('wall_guide_screen.dart', 322, null),
-  OldScreen('combined_footing_screen.dart', 303, null),
-  OldScreen('panel_screen.dart', 298, null),
-  OldScreen('schedule_screen.dart', 268, null),
-  OldScreen('settings_screen.dart', 233, null),
-  OldScreen('reports_screen.dart', 233, null),
-  OldScreen('beams_screen.dart', 226, null),
-  OldScreen('new_project_screen.dart', 213, null),
-  OldScreen('design_system_screen.dart', 186, null),
-  OldScreen('analysis_screen.dart', 145, null),
-  OldScreen('splash_screen.dart', 93, 'splash'),
+/// The nineteen screens of the old tree, in the workbook's order - the same
+/// nineteen docs/screens.md lists, so the counter's denominator is the list and
+/// not a number typed beside it. Connected means the screen exists here and
+/// calls an engine that returns what it prints.
+const List<ScreenEntry> kScreens = <ScreenEntry>[
+  ScreenEntry('projects', 'Projects'),
+  ScreenEntry('inputs', 'Inputs'),
+  ScreenEntry('slab', 'Slabs'),
+  ScreenEntry('slabs', 'Panel table'),
+  ScreenEntry('beams', 'Beams'),
+  ScreenEntry('beam_line', 'Beam line'),
+  ScreenEntry('column', 'Columns'),
+  ScreenEntry('footing', 'Footings'),
+  ScreenEntry('combined_footing', 'Combined footing'),
+  ScreenEntry('pile_cap', 'Pile cap'),
+  ScreenEntry('tie_beams', 'Tie beams'),
+  ScreenEntry('plan', 'Plan'),
+  ScreenEntry('panel', 'Panels'),
+  ScreenEntry('loads', 'Loads'),
+  ScreenEntry('new_project', 'New project'),
+  ScreenEntry('settings', 'Settings'),
+  ScreenEntry('frame_loads', 'Frame loads'),
+  ScreenEntry('frame_actions', 'Frame actions'),
+  ScreenEntry('design_system', 'Design system'),
+  ScreenEntry('splash', 'Splash'),
 ];
-
-/// The nav ids the shell opens, counted the way the card prints them.
-int get routedPageCount => Nav.all.where((NavItem i) => kRoutedPages.containsKey(i.id)).length;
-
-/// The old screens that have a page here and reach it.
-int get oldScreensConnected => kOldScreens.where((OldScreen s) => s.connected).length;
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -90,8 +60,7 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
-    final int routed = routedPageCount;
-    final int oldConnected = oldScreensConnected;
+    final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -114,76 +83,22 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 14),
         SectionCard(
           title: tr('Screens'),
-          subtitle: '\u2066$routed / ${Nav.all.length}\u2069 ${tr('connected')}',
+          subtitle: '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (final NavItem item in Nav.all)
+              for (final ScreenEntry e in kScreens)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          item.label(context.isAr),
-                          style: ts(context, size: 13),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          kRoutedPages.containsKey(item.id)
-                              ? tr('Connected')
-                              : tr('Not connected'),
-                          style: ts(
-                            context,
-                            size: 11,
-                            color: kRoutedPages.containsKey(item.id)
-                                ? t.green
-                                : t.muted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        // The old application's own screens, counted against this tree: the
-        // number is [oldScreensConnected] out of the list's own length, and the
-        // list is the old tree's files rather than a document about them.
-        SectionCard(
-          title: tr('The old application'),
-          subtitle:
-              '\u2066$oldConnected / ${kOldScreens.length}\u2069 ${tr('ported')}',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (final OldScreen s in kOldScreens)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(s.file, style: ts(context, size: 12)),
-                      ),
-                      Flexible(
-                        child: Text(
-                          s.connected
-                              ? tr('Connected')
-                              : s.ported
-                              ? tr('Ported, not connected')
-                              : tr('Not in this app'),
-                          style: ts(
-                            context,
-                            size: 10.5,
-                            color: s.connected
-                                ? t.green
-                                : s.ported
-                                ? t.amber
-                                : t.muted,
-                          ),
+                      Expanded(child: Text(tr(e.labelEn), style: ts(context, size: 13))),
+                      Text(
+                        e.connected ? tr('Connected') : tr('Not connected'),
+                        style: ts(
+                          context,
+                          size: 11,
+                          color: e.connected ? t.green : t.muted,
                         ),
                       ),
                     ],

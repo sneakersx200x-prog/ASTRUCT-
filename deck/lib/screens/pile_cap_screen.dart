@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../engine/design/foundation/pile_cap_engine.dart';
+import '../engine/input/project/element_fields.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
+import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
@@ -38,6 +40,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'cover': TextEditingController(text: '75'),
     'column': TextEditingController(text: '600'),
     'pu': TextEditingController(text: '6000'),
+    // The service load, empty until the engineer enters it: the allowable pile
+    // capacity is a service value, so the row waits for his number instead of
+    // dividing the ultimate one by a factor nobody printed.
+    'ps': TextEditingController(),
     'pileDia': TextEditingController(text: '600'),
     'pileCount': TextEditingController(text: '9'),
     'pileCapacity': TextEditingController(text: '1500'),
@@ -76,6 +82,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       columnXMm: _v('column') ?? 0,
       columnYMm: _v('column') ?? 0,
       puKn: _v('pu') ?? 0,
+      psKn: _v('ps'),
       pileDiameterMm: _v('pileDia') ?? 0,
       pileCount: (_v('pileCount') ?? 0).round(),
       pileCapacityKn: _v('pileCapacity') ?? 0,
@@ -109,6 +116,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                 ['length', 'width'],
                 ['thickness', 'cover'],
                 ['column', 'pu'],
+                ['ps'],
                 ['pileDia', 'pileCount'],
                 ['pileCapacity', 'bottomBar'],
                 ['fcu', 'fy'],
@@ -142,14 +150,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   Expanded(
                     child: DropdownButtonFormField<double?>(
                       initialValue: _exposure,
-                      // The field is inside an Expanded, but the dropdown lays
-                      // its own row out at intrinsic width: the selected label
-                      // plus the arrow. On a 360 wide phone the Arabic label
-                      // 'مقطع التعرض · 1.00 mm' is wider than the slot and the
-                      // inner row overflows by 32 px - content the user cannot
-                      // see. isExpanded makes that row take the width it is
-                      // given instead of the width it wants.
-                      isExpanded: true,
                       isDense: true,
                       decoration: InputDecoration(
                         labelText: _ar('Exposure section'),
@@ -163,8 +163,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
                         for (final s in ExposureSection.values)
                           DropdownMenuItem<double?>(
                             value: s.wMaxMm,
+                            // The field above says what these are, so the
+                            // item is the number and the width: the word
+                            // "section" on every line is what overflowed the
+                            // dropdown on a 360 phone.
                             child: Text(
-                              '${_ar('Section')} ${s.number} \u00b7 '
+                              '${s.number} \u00b7 '
                               '${s.wMaxMm.toStringAsFixed(2)} mm',
                             ),
                           ),
@@ -191,6 +195,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
             subtitle: result.overall,
             child: Column(
               children: [
+                // The order is the reader's and it is stated, not remembered:
+                // every row prints what is asked for, then what is available.
+                _header(),
                 for (final c in result.checks) _row(c),
               ],
             ),
@@ -201,6 +208,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   String _label(String k) => switch (k) {
+    // Read from the field's own declaration: the label, the unit and the guard
+    // live there, and a second copy here would drift from it.
+    'ps' => kCapServiceLoadKN.labelEn,
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
@@ -216,60 +226,70 @@ class _PileCapScreenState extends State<PileCapScreen> {
     _ => 'Aggregate (mm)',
   };
 
+  /// The three columns' names, so the pair of numbers in a row is read in the
+  /// order it is printed and not the order the reader assumes.
+  Widget _header() {
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        // The header sits on the same three columns as the rows, so it takes the
+        // same widths: a header that does not shrink overflows the phone before
+        // the rows do.
+        final bool narrow = c.maxWidth < 420;
+        final double gap = narrow ? 8 : 16;
+        final double verdictWidth = narrow ? 76 : 104;
+        return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        children: <Widget>[
+          Expanded(flex: 6, child: Text(_ar('CHECK'), style: style)),
+          SizedBox(width: gap),
+          Expanded(
+            flex: 4,
+            child: Text(
+              _ar('REQUIRED / AVAILABLE'),
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          SizedBox(width: gap),
+          SizedBox(
+            width: verdictWidth,
+            child: Text(
+              _ar('VERDICT'),
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+        ],
+      ),
+        );
+      },
+    );
+  }
+
+  /// The page's row is [CheckRow], shared with every other screen that prints a
+  /// check: the shape is the reader's, not this page's.
   Widget _row(CapCheck c) {
     final demand = c.demand;
     final capacity = c.capacity;
-    final value = demand == null
-        ? '\u2014'
+    // A row that did not compute prints no number. The two figures it would
+    // print are the ones it could not compare, and a number beside "not
+    // computed" is read as the result: the note names the missing field, and
+    // that is the only thing the row has to say.
+    final value = c.verdict == CapVerdict.notComputed || demand == null
+        ? ''
         : '${demand.toStringAsFixed(1)}'
               '${capacity == null ? '' : ' / ${capacity.toStringAsFixed(1)}'}'
               ' ${c.unit}';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Three pieces on one line: the name, the number, the verdict. The
-          // name was flexible and the other two were not, so on a 360 wide
-          // phone the fixed pair asked for more than the row had and the row
-          // overflowed by 94 px - the verdict was off the screen. Each piece
-          // now takes a share and wraps inside it. No ellipsis: a verdict cut
-          // to 'OVER...' is the same failure in a tidier shape, and the point
-          // of the fix is that nothing is hidden.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // The engine's own word: it went through tr() already, so a
-              // second lookup would be the screen translating a translation.
-              Expanded(flex: 3, child: Text(c.name)),
-              const SizedBox(width: 8),
-              Flexible(
-                flex: 2,
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(fontFeatures: [
-                    FontFeature.tabularFigures(),
-                  ]),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                flex: 2,
-                child: Text(_verdict(c.verdict), textAlign: TextAlign.end),
-              ),
-            ],
-          ),
-          if (c.note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                c.note!,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-        ],
-      ),
+    return CheckRow(
+      name: c.name,
+      value: value,
+      verdict: _verdict(c.verdict),
+      note: c.note,
     );
   }
 

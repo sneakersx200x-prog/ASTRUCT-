@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../data/nav_items.dart';
-import '../data/routed_pages.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/inputs_screen.dart';
 import '../screens/placeholder_screen.dart';
+import '../screens/projects_screen.dart';
+import '../screens/flat_slab_screen.dart';
+import '../screens/slab/slab_screen.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/save_banner.dart';
 import 'bottom_nav.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
+import 'routes.dart';
 
 /// Responsive frame: sidebar (280) / rail (76) / bottom bar, top bar, page.
 class AppShell extends StatelessWidget {
@@ -30,10 +35,8 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        // One map, not a chain of ternaries: the dashboard counts the pages the
-        // shell opens by reading the same map, so a page cannot be counted as
-        // connected while the shell falls through to the placeholder.
-        child: kRoutedPages[app.navId] ??
+        child:
+            screenFor(app.navId) ??
             PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );

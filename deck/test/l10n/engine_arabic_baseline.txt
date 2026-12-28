@@ -103,6 +103,8 @@ lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
 lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (أ)', page: '6-55'),
+lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (ب)', page: '6-55'),
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
 lib/engine/design/column/column_engine.dart	'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
 lib/engine/design/column/column_engine.dart	(150.0, '150 مم'),
@@ -132,9 +134,6 @@ lib/engine/design/column/column_seismic_detail.dart	source: 'cl 6-8-2-3-2 (ج), 
 lib/engine/design/foundation/footing_engine.dart	FootingType.corner => 'ركني',
 lib/engine/design/foundation/footing_engine.dart	FootingType.edge => 'طرفي',
 lib/engine/design/foundation/footing_engine.dart	FootingType.interior => 'داخلي',
-lib/engine/design/foundation/pile_cap_engine.dart	'الربط ANCHORAGE',
-lib/engine/design/foundation/pile_cap_engine.dart	'تباعد الخوازيق PILE SPACING',
-lib/engine/design/foundation/pile_cap_engine.dart	name: 'الشديلة STRUT AND TIE',
 lib/engine/design/frame/beam_model.dart	if (!(s > 0)) return 'طول البحر لازم يكون أكبر من صفر.';
 lib/engine/design/frame/beam_model.dart	if (spans.isEmpty) return 'مفيش بحر. ارسم بحر واحد على الأقل.';
 lib/engine/design/frame/beam_model.dart	if (supportCount == 0) return 'مفيش ركيزة. الكمرة مش ثابتة.';

@@ -133,6 +133,7 @@ const Map<String, String> _ar = {
   // The two inputs an element adds for a check that cannot run without them,
   // and the words a field uses to say what is wrong with what was typed.
   'Service axial load on the cap': 'حمل الخدمة الرأسي على الكاب',
+  'REQUIRED / AVAILABLE': 'المطلوب / المتاح',
   'Bearing width of the support': 'عرض ركيزة الارتكاز',
   'No {0}: the check that needs it is not computed.': 'مفيش {0}: الفحص اللي محتاجه مش محسوب.',
   '{0} is not a number.': '{0} مش رقم.',
@@ -1612,6 +1613,31 @@ const Map<String, String> _ar = {
   'L_d against the length from the column face to the cap edge less the cover.': 'L_d مقابل الطول من وش العمود لحرف الكاب ناقص الغطاء.',
   'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند ٦-٧-٢-٤ (البند الفرعي ٣، مطبوع ص.٦-٧٣) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
   '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '٣ φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني ١٨٢٠ على ١٨٠٠.',
+  '3 φ = {0} mm between pile centres; {1} mm available.':
+      '٣ φ = {0} مم بين مراكز الخوازيق؛ والمتاح {1} مم.',
+  // The cap page's own lines. Each one was printing English on the Arabic
+  // page because no key existed: a sentence the app generates needs a key
+  // whether or not anyone has written it down yet.
+  'Every field is the engineer\'s: the app suggests none':
+      'كل خانة من المهندس: التطبيق مش بيقترح حاجة',
+  'FAIL: a check is over its limit': 'فشل: فيه فحص فوق حده',
+  'REVIEW: {0} check(s) not computed, so the cap is not closed':
+      'مراجعة: {0} فحص غير محسوب، فالكاب مش مقفول',
+  'PASS: every check computed and within limit':
+      'سليم: كل الفحوص محسوبة وداخل الحد',
+  'Length L (mm)': 'الطول L (مم)',
+  'Width B (mm)': 'العرض B (مم)',
+  'Thickness (mm)': 'السمك (مم)',
+  'Cover (mm)': 'الغطاء (مم)',
+  'Column (mm)': 'مقاس العمود (مم)',
+  'Axial load Pu (kN)': 'الحمل الرأسي Pu (ك.ن)',
+  'Bottom bar (mm)': 'السيخ السفلي (مم)',
+  'Pile capacity (kN)': 'قدرة الخازوق (ك.ن)',
+  'fcu (MPa)': 'fcu (ميجا باسكال)',
+  'fy (MPa)': 'fy (ميجا باسكال)',
+  'Aggregate (mm)': 'أقصى مقاس ركام (مم)',
+  'Exposure section': 'قسم التعرض',
+  'Not set': 'مش محدد',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
   '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '٦-٢-٥-٢-ب، ص.٦-١٨: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و٢٠٠ مم',
   '6-2-5-6, p.6-24: three rows of panels at least in both directions': '٦-٢-٥-٦، ص.٦-٢٤: تلات صفوف بلاطات على الأقل في الاتجاهين',
@@ -1634,6 +1660,25 @@ const Map<String, String> _ar = {
   'The cap screen, its card and its checks': 'شاشة القاعدة، كرتها وفحوصاتها',
   'Pile caps designed': 'قواعد خازوقية مصممة',
   'STRUT AND TIE': 'الشديلة',
+  'PILE SPACING': 'تباعد الخوازيق',
+  'MINIMUM TENSILE STEEL': 'الحد الأدنى لتسليح الشد',
+  'MINIMUM THICKNESS': 'الحد الأدنى للسماكة',
+  'Axial capacity': 'مقاومة الحمل المحوري',
+  'Moment in X after the biaxial factor': 'العزم في الاتجاه X بعد معامل β',
+  'Moment in Y after the biaxial factor': 'العزم في الاتجاه Y بعد معامل β',
+  'Longitudinal steel, minimum': 'الحد الأدنى للتسليح الطولي',
+  'Longitudinal steel ratio, ceiling': 'الحد الأقصى لنسبة التسليح الطولي',
+  'Slenderness': 'النحافة',
+  'P_u against the section capacity, at {0} % utilisation.': 'P_u مقابل مقاومة القطاع، بنسبة استغلال {0}٪.',
+  "The equivalent moment after beta against that direction's capacity.": 'العزم المكافئ بعد β مقابل قدرة الاتجاه.',
+  'The same comparison in the other direction.': 'نفس المقارنة في الاتجاه التاني.',
+  'Provided {0} mm2 against a minimum of {1} mm2, which is the greater of the floor on the actual section, {2} mm2, and the strength limb at mu = {3} % on P_d = {4} kN, {5} mm2. Governing: {6}.': 'المُسلَّح {0} مم² مقابل حد أدنى {1} مم²، وهو الأعلى من أرضية على القطاع الفعلي {2} مم²، وحد المقاومة عند μ = {3}٪ على P_d = {4} ك.نيوتن = {5} مم². الحاكم: {6}.',
+  "The ceiling by the column's position, with the ratio taken on the actual section. This is the ceiling; the row above is the floor, and they are not the same check.": 'الحد الأقصى حسب موضع العمود، والنسبة محسوبة على القطاع الفعلي. ده السقف، والصف اللي فوقه هو الأرضية، والاتنين مش نفس الفحص.',
+  'Past the table the code raises the minimum steel by Eq 6-48 or 6-49, and the column then takes an additional moment, so the state is a review.': 'لو النحافة عدّت الجدول، الكود بيرفع الحد الأدنى للتسليح بمعادلة 6-48 أو 6-49، والعمود بياخد عزم إضافي بعد كده، فالحالة مراجعة.',
+  'the 0.60 % floor on the actual section': 'أرضية 0.60٪ على القطاع الفعلي',
+  'the strength limb': 'حد المقاومة',
+  'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against the bottom steel this cap carries: {0} percent of Ac governs here, and the five 12 mm bars per metre floor {1}.': 'أقل تسليح شد في البند 6-7-1 بند 2 (ص.6-69) مقابل حديد القاع اللي الكاب شايله: نسبة {0} في المية من Ac هي الحاكمة هنا، وحد الخمس أسياخ 12 مم في المتر {1}.',
+  'cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column dimension, whichever is larger, against the thickness designed.': 'البند 6-7-1 بند 5 (ص.6-69): 400 مم أو أصغر بعد للعمود، أيهما أكبر، مقابل السماكة المصممة.',
   'ANCHORAGE': 'الربط',
   'the cap is not designed: f_cu and f_y are the project\'s grades and neither is entered':
       'القاعدة مش متصممة: f_cu وf_y هما درجات المشروع ومفيش ولا واحد منهم مدخل',
@@ -2120,6 +2165,8 @@ const Map<String, String> _ar = {
       'مفيش أسعار مدخلة، فالكارت مفيهوش فلوس يعرضها. الكميات من التصميم نفسه؛ تدخل سعر لكل مادة والتكلفة تتبعها.',
   'ONE-WAY SHEAR X': 'قص باتجاه واحد X',
   'ONE-WAY SHEAR Y': 'قص باتجاه واحد Y',
+  'Section at {0} mm from the column face in X, carrying {1} kN of pile on a width of {2} mm; the capacity is the concrete shear of cl 4-2-2-2.': 'مقطع على {0} مم من وش العمود في الاتجاه X، شايل {1} ك.نيوتن من الخوازيق على عرض {2} مم؛ والمقاومة هي قص الخرسانة في البند 4-2-2-2.',
+  'Section at {0} mm from the column face in Y, carrying {1} kN of pile on a length of {2} mm; the same clause, the other direction.': 'مقطع على {0} مم من وش العمود في الاتجاه Y، شايل {1} ك.نيوتن من الخوازيق على طول {2} مم؛ نفس البند في الاتجاه التاني.',
   'Section at {0} mm from the cap edge.': 'المقطع على {0} مم من حرف الكاب.',
   'Section at {0} mm from the cap edge, the other direction.':
       'المقطع على {0} مم من حرف الكاب، الاتجاه التاني.',
@@ -4748,7 +4795,13 @@ const Map<String, String> _ar = {
   'Bar marks refer to the schedule on the right of this sheet.':
       'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
 
-};
+
+  'the wall table prints three rows by reinforcement ratio and one cover row, 30 minutes to 4 hours, p.2-41':
+      'جدول الحوائط يطبع ثلاثة صفوف بنسبة التسليح وصفًّا للغطاء، من ٣٠ دقيقة إلى ٤ ساعات؛ ص.٢-٤١',
+  'not permitted':
+      'غير مسموح',
+  'the fire table prints a dash: this section is not permitted at this rating':
+      'جدول ٢-٢٦: شرطة — القطاع مش مسموح بالتصنيف ده',};
 
 /// A verdict sentence whose first word is the app's own status and whose rest
 /// is the sheet's sentence verbatim: the status word is translated, the sheet's

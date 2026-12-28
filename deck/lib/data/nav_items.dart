@@ -25,12 +25,14 @@ class Nav {
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
-      NavItem('slabs', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
+      NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
       NavItem('tie_beams', Icons.link, 'Tie beams', _ar('Tie beams')),
-      NavItem('pile_cap', Icons.apps, 'Pile cap', _ar('Pile cap')),
+      // A written screen with no way in is a screen nobody opens: the cap
+      // page computed and printed and no id reached it.
+      NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
