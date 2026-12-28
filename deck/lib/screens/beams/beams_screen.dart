@@ -351,9 +351,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
         effectiveDepthMm: design.design.dBottomMm,
         spanMm: design.serviceSpanM * 1000,
         asMm2: design.design.asPosMm2,
-        // The compression steel at mid-span is the top steel the section
-        // carries there, which the design sized as its minimum.
-        asDashMm2: design.design.asMinMm2,
+        // A_s' at the sagging face, from the section that designed it: the
+        // compression steel the design asks for there, and zero when that face
+        // is singly reinforced. The minimum steel is not this number.
+        asDashMm2: design.design.asPrimePosMm2,
         fcu: fcu,
         fy: fy,
         wDeadKnm: design.serviceDeadKNm,
@@ -375,6 +376,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
           d.passes ? tr('both limits hold') : tr('one of the two limits does not hold'),
           style: ts(context, size: 12, color: d.passes ? t.muted : t.amber),
         ),
+        if (design.design.asPrimePosMm2 <= 0)
+          Text(
+            tr('no compression steel at mid-span: the sagging face is singly reinforced, so A_s-prime is zero'),
+            style: ts(context, size: 11, color: t.faint),
+          ),
         const SizedBox(height: 10),
         _deflectionFields(context, t),
       ],
