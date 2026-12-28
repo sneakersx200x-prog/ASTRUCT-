@@ -157,7 +157,6 @@ const Set<String> kClauseNoteHashes = {
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
   '782d8395a1bc', // panelled_beams.dart
-  '785382a7348d', // slab_engine.dart
   '78e10061b8f1', // ribbed_slab.dart
   '78fc585e9112', // beam_engine.dart
   '79a83fad315d', // deep_beam_engine.dart
@@ -363,6 +362,11 @@ const Set<String> kClauseNoteHashes = {
   '8cc988b9c09a', // stair_detailing.dart
   '9018b93ffab7', // stair_detailing.dart
   '9a6935e7c6ac', // stair_detailing.dart
+
+  // The cover verdict's note was rewritten once more: the comparison is cover
+  // against the greater of the durability table and Table 2-x, and the row says
+  // which of the two governs. Same promise, new words.
+  '7e957b453d01', // slab_engine.dart
 
 };
 

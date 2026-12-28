@@ -52,11 +52,19 @@ enum AggregateType {
   };
 }
 
-/// The exposure classes of Tables 2-1 to 2-3, with the cover range each one
-/// prints. The ranges are the note's own, in mm, with the bracket for the more
-/// severe condition of the pair. The class does not pick a number here: the
-/// tables print a range per class and condition, so the value the check uses is
-/// the one the user reads off the table for this member.
+/// The exposure classes, with the cover range each one prints. The ranges are
+/// the note's own, in mm, with the bracket for the more severe condition of the
+/// pair. The class does not pick a number here: the table prints a range per
+/// class, member and condition, so the value the check uses is the one read off
+/// the table for this member.
+///
+/// **The table's number is not established in this tree.** The old citation was
+/// "Tables 2-1 to 2-3", and printed pages 2-1 to 2-5 are concrete, cement and
+/// aggregate: there is no cover table on them. The fire rows in this same file
+/// cite جدول 2-25, 2-26 and 2-28 on pp. 2-39 to 2-41, and `durabilityLine` below
+/// prints 2-21 to 2-23 - two different answers, neither verified. A citation
+/// that is wrong is worse than one that is missing: this one has a verdict
+/// standing on it.
 enum ExposureClass {
   carbonation('carbonation', '20 to 40 (50) mm'),
   chlorides('chlorides', '45 (55) to 60 (70) mm'),
@@ -118,9 +126,10 @@ class CoverField {
   /// The exposure class the durability value was read for, when one has been.
   final ExposureClass? exposure;
 
-  /// The durability cover from Tables 2-1 to 2-3 for this member's exposure
-  /// class. Zero means the user has not read one off the table yet, and then no
-  /// durability verdict is claimed rather than a guessed one.
+  /// The durability cover for this member's exposure class. Zero means the value
+  /// has not been read off the table yet, and then no durability verdict is
+  /// claimed rather than a guessed one. The table's number is not established in
+  /// this tree - see [ExposureClass].
   final double durabilityMinimumMm;
 
   /// False where the fire row for this element at this period is not
@@ -223,7 +232,7 @@ class CoverInputs {
   final double columnLeastDimensionMm;
   final double slabThicknessMm;
 
-  /// Tables 2-1 to 2-3: the class selects which range applies, and
+  /// The durability table: the class selects which range applies, and
   /// [durabilityCoverMm] is the value read off that table for this member.
   /// Zero means it has not been read yet.
   final ExposureClass exposure;
@@ -369,7 +378,7 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-1, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _slabTableName => '\u2068جدول 2-25\u2069';
+  String get _slabTableName => '\u2068جدول 2-25\u2069 · \u2066p. 2-39\u2069';
 
   String get _beamTableText => beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
@@ -377,14 +386,14 @@ class CoverInputs {
       ? 'cl 2-4-4-3-2-2, $periodText h'
       : 'no cover row is transcribed for $periodText h';
 
-  String get _beamTableName => '\u2068جدول 2-26\u2069';
+  String get _beamTableName => '\u2068جدول 2-26\u2069 · \u2066p. 2-39\u2069';
 
   String get _columnTableText => switch (fireHours) {
     2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
     _ => 'no cover row is transcribed for $periodText h',
   };
 
-  String get _columnTableName => '\u2068جدول 2-28\u2069';
+  String get _columnTableName => '\u2068جدول 2-28\u2069 · \u2066p. 2-41\u2069';
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
@@ -632,18 +641,18 @@ class CoverInputs {
   /// governs.
   String durabilityLine(CoverField f) {
     if (!f.durabilitySet) {
-      return '${f.label} durability: not set. ${_tableRef('2-21')} to '
-          '${_tableRef('2-23')} print '
-          '${exposure.label} ${exposure.printedRange}. Until the value is read off the table '
-          'no durability verdict is claimed';
+      return '${f.label} durability: not set. The durability table prints '
+          '${exposure.label} ${exposure.printedRange}, and its own number is not '
+          'established in this tree yet, so the value is read off the printed copy '
+          'and no durability verdict is claimed until it is';
     }
     final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
     final governing = f.durabilityGoverns ? 'durability' : 'fire';
     return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
-        '(${exposure.label}, ${_tableRef('2-21')} to ${_tableRef('2-23')}: '
-        '${exposure.printedRange}) '
-        'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
-        '${f.governingCoverMm.toStringAsFixed(0)} mm';
+        '(${exposure.label}, ${exposure.printedRange}) '
+        'against fire ${fire.toStringAsFixed(0)} mm '
+        '(${f.fireApplies ? f.tableName : 'no fire table applies to this member'}), '
+        'so $governing governs at ${f.governingCoverMm.toStringAsFixed(0)} mm';
   }
 
   /// The measurement point, from the code's own sentence rather than the table,

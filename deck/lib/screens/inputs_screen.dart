@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
-import '../engine/input/project/project_store.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -34,16 +34,18 @@ class InputsScreen extends StatefulWidget {
 
 class _InputsScreenState extends State<InputsScreen> {
   ProjectInputs? _inputs;
-  String? _error;
+
+  /// The project the page was filled from, and whether it has been filled at
+  /// all. The page used to load the first project in the store, which is a
+  /// different building as soon as there are two: every number on it then came
+  /// from a project the reader was not looking at, and looked right.
+  Project? _openProject;
+  bool _filled = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.inputs != null) {
-      _inputs = widget.inputs;
-    } else {
-      _load();
-    }
+    if (widget.inputs != null) _inputs = widget.inputs;
   }
 
   @override
@@ -54,25 +56,24 @@ class _InputsScreenState extends State<InputsScreen> {
     }
   }
 
-  Future<void> _load() async {
-    try {
-      final store = ProjectStore();
-      final projects = await store.list();
-      if (projects.isEmpty) {
-        setState(() => _inputs = const ProjectInputs.empty());
-        return;
-      }
-      final p = projects.first;
-      setState(() {
-        _inputs = ProjectInputs(
-          project: p,
-          beamWidthMm: p.number('beam', 'width', 250),
-          columnLeastDimensionMm: p.number('column', 'least', 300),
-        );
-      });
-    } catch (e) {
-      setState(() => _error = '$e');
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.inputs != null) return;
+    final Project? p = context.app.project;
+    if (_filled && identical(p, _openProject)) return;
+    _filled = true;
+    _openProject = p;
+    // No project open is the page's own answer, not a reason to read someone
+    // else's: the empty inputs say so, and every card under them says which
+    // value it is missing.
+    _inputs = p == null
+        ? const ProjectInputs.empty()
+        : ProjectInputs(
+            project: p,
+            beamWidthMm: p.number('beam', 'width', 250),
+            columnLeastDimensionMm: p.number('column', 'least', 300),
+          );
   }
 
   @override
@@ -89,8 +90,8 @@ class _InputsScreenState extends State<InputsScreen> {
         if (inputs == null) {
           return Center(
             child: Text(
-              _error == null ? '...' : 'المشروع مقروءش: $_error',
-              style: ts(context, size: 13, color: _error == null ? t.muted : t.fail),
+              '...',
+              style: ts(context, size: 13, color: t.muted),
             ),
           );
         }
@@ -172,7 +173,16 @@ class _InputsScreenState extends State<InputsScreen> {
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
-            Text(name, style: ts(context, size: 13, color: t.muted)),
+            // The project's name comes from the project now, so it is as long
+            // as the reader made it: it takes the room it needs and gives the
+            // rest back, instead of pushing the tag off the row at 360.
+            Flexible(
+              child: Text(
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: ts(context, size: 13, color: t.muted),
+              ),
+            ),
             const SizedBox(width: 8),
             Tag(inputs.supplied ? 'من المشروع' : 'مفيش مدخلات'),
           ],

@@ -45,7 +45,7 @@ void main() {
   setUpAll(() => useLanguageForSession('ar'));
 
   testWidgets('changing a field changes a number on the screen', (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    await tester.binding.setSurfaceSize(const Size(390, 2000));
     final SlabInputs thin = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
     final SlabInputs thick = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 200);
     final String before = thin.results.firstWhere((Computed r) => r.label.toLowerCase().contains('depth')).value;
@@ -66,7 +66,7 @@ void main() {
   });
 
   testWidgets('a missing input is named, and nothing is computed', (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    await tester.binding.setSurfaceSize(const Size(390, 2000));
     await tester.pumpWidget(_host(SlabScreen(project: _p(thickness: null))));
     await tester.pump();
     expect(find.textContaining('مش محسوب'), findsWidgets);
