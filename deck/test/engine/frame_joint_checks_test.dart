@@ -8,11 +8,17 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/text/language.dart';
+
 import 'package:astruct/engine/design/frame/frame_joint_checks.dart';
 import 'package:astruct/engine/design/frame/portal_frame_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 
 void main() {
+  // The rows hold the dictionary's key; the Arabic is what the page reads, so
+  // the language is set before any row is asked for its sentence.
+  setUp(() => useLanguageForSession('ar'));
+
   /// One set of numbers a 500 x 500 column with 400 kN of compression gives:
   /// the clause asks for the strong-column sum, and the column carries more
   /// than 1.2 times the beam's.
@@ -116,7 +122,7 @@ void main() {
       expect(c.state, FrameJointCheckState.passed);
       expect(c.valueLine, '400.0 kN.m ≥ 216.0 kN.m');
       expect(c.note, contains('ΣM_c'));
-      expect(c.note, contains('١٫٢'));
+      expect(c.noteIn(arabic: true), contains('١٫٢'));
       // 200 against 1.2 x 180 = 216 is short, and the two numbers are printed.
       final short = byKey(base(below: 200), 'c');
       expect(short.state, FrameJointCheckState.failed);
@@ -217,8 +223,8 @@ void main() {
     final c = byKey(rows, 'c');
     expect(c.state, anyOf(FrameJointCheckState.passed, FrameJointCheckState.failed));
     expect(c.value, 260.0);
-    expect(c.note, contains('وصلة سطح'));
-    expect(c.note, contains('260.0'));
+    expect(c.noteIn(arabic: true), contains('وصلة سطح'));
+    expect(c.noteIn(arabic: true), contains('260.0'));
   });
 
 

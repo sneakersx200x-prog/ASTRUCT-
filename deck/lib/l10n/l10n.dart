@@ -577,6 +577,27 @@ const Map<String, String> _ar = {
       'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل ١٫٢ × ΣM_g = {3} كN.م.',
+  'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
+      'الضغط المحوري {1} من A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل ١٫٢ × ΣM_g = {3} كN.م.',
+  // The frame's geometry rows: the sentence is a template and the numbers are
+  // the row's arguments, so the engine holds no Arabic and the page fills the
+  // sentence in the language it is drawn in. The passing and the failing row are
+  // two keys, because a branch that picks between them is where a row can take
+  // the passing sentence for ever.
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}»':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}»',
+  'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of {2} and {3} — governing: {5} · the column dimension used is the one perpendicular to the beam axis «the beam on axis {6}» · this frame is outside 6-8-2, so its ductility level and its R are not established, and the app must not design it silently':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: عرض الكمرة {0} مقابل {1} = الأقل من {2} و{3} — الحاكم: {4} · بُعد العمود المستخدم هو العمودي على محور الكمرة «الكمرة على محور {6}» · الإطار ده بره ⁦6-8-2⁩، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت',
+  'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the column dimension perpendicular to the beam axis. One of them was not held, so no limit is printed rather than a limit with a guessed term in it.':
+      'cl ⁦6-8-2-1⁩(ب) ص.⁦6-81⁩: محتاج عرض الكمرة وعمقها وبُعد العمود العمودي على محور الكمرة. واحد منهم مش متاح، فمفيش حد مطبوع بدل حد فيه رقم متخمّن.',
+  'cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to the beam axis. It was not held, so no limit is printed.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: محتاج بُعد العمود العمودي على محور الكمرة. مش متاح، فمفيش حد مطبوع.',
+  'cl 6-8-2-1(a) p.6-81: the distance between the beam axis and the centre of the column section may not exceed a quarter of the column dimension perpendicular to the beam axis. **The model cannot hold a column offset from the beam axis** — beams sit on grid lines and columns on their intersections, so the distance is zero by construction and not by check. The condition is not met, and it is not checkable until the offset has an input.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع العمود ما تزيدش على ربع بُعد العمود في الاتجاه العمودي على المحور. **الموديل مابيمثّلش إزاحة عمود عن محور الكمرة** — الكمرات على خطوط الشبكة والأعمدة على تقاطعاتها، فالمسافة صفر بالبناء ومش بالفحص. الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.',
+  'cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of the column dimension {2} measured perpendicular to the beam axis — figure {3} p.6-82.':
+      'cl ⁦6-8-2-1⁩(أ) ص.⁦6-81⁩: المسافة {0} مقابل {1} = ربع بُعد العمود {2} في الاتجاه العمودي على محور الكمرة — شكل {3} ص.⁦6-82⁩.',
   // The frame joint's rows: the sentence each row asks, keyed by its English.
   // FrameJointCheck holds the key and the page reads tr() of it, so the engine
   // carries no Arabic and the class keeps its shape.
@@ -5324,14 +5345,26 @@ String tpl(String en, String ar, List<String> args) {
 }
 
 String trf(String en, List<String> args) {
-  var s = tr(en);
+  final String s = fillSlots(tr(en), args);
+  // The slots are filled after the lookup, so the numbers a caller passes in are
+  // covered here rather than at every call site.
+  return isArabic ? ltrRefs(s) : s;
+}
+
+/// The template with its slots filled, and nothing translated.
+///
+/// [trf] is this plus the lookup. A row that carries both languages needs the
+/// English side filled without being translated: `trf` answers in the page's
+/// language whatever it is handed, so an English field built with it came back
+/// Arabic, and the row printed the same sentence twice.
+String fillSlots(String template, List<String> args) {
+  var s = template;
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', args[i]);
   }
-  // The slots are filled after the lookup, so the numbers a caller passes in
-  // are covered here rather than at every call site.
-  return isArabic ? ltrRefs(s) : s;
+  return s;
 }
+
 
 /// The Arabic twin of a key, with its slots filled, whatever the page's
 /// language is now.

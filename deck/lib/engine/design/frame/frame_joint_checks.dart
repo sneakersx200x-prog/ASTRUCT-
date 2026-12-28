@@ -84,7 +84,7 @@ class FrameJointCheck {
 
   String noteIn({required bool arabic}) => arabic
       ? trf(note, noteArgs)
-      : trf(noteEn ?? note, noteArgs);
+      : fillSlots(noteEn ?? note, noteArgs);
 
   /// Stable key, so a test and a screen can name the same row.
   final String key;
@@ -355,6 +355,7 @@ List<FrameJointCheck> frameJointChecks({
 
   FrameJointCheckState state;
   String note;
+  List<String> noteArgs = const <String>[];
   if (j == null) {
     state = FrameJointCheckState.notComputed;
     note =
@@ -369,21 +370,34 @@ List<FrameJointCheck> frameJointChecks({
         'ومش طلب مش تمرير.';
   } else {
     state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;
-    note =
-        '${roofJoint ? "وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = ${below!.toStringAsFixed(1)} كN.م. " : ""}'
-        'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
-        'A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = '
-        '${j.sumColumnKNm.toStringAsFixed(1)} كN.م مقابل ١٫٢ × ΣM_g = '
-        '${j.requiredColumnKNm.toStringAsFixed(1)} كN.م.';
+    // The roof joint's prefix is a second key, not an empty slot: an empty
+    // argument leaves the Arabic sentence with a stray space and a dash, and a
+    // reader cannot tell whether the sentence lost a clause or the frame has
+    // no column above it.
+    note = roofJoint
+        ? 'Roof joint: one column below the joint, so ΣM_c = the column '
+              'capacity = {0} kN·m. The axial compression {1} of A_g f_cu is '
+              'above 0.04, so the condition is required: ΣM_c = {2} kN·m '
+              'against 1.2 × ΣM_g = {3} kN·m.'
+        : 'The axial compression {1} of A_g f_cu is above 0.04, so the '
+              'condition is required: ΣM_c = {2} kN·m against '
+              '1.2 × ΣM_g = {3} kN·m.';
+    // The slots the sentence uses are {1}, {2} and {3} - and {0} only on a roof
+    // joint - so the ratio sits at index 1 and a joint with a column above it
+    // passes an empty first slot rather than shifting every number by one.
+    noteArgs = <String>[
+      roofJoint ? below!.toStringAsFixed(1) : '',
+      j.compressionRatio.toStringAsFixed(3),
+      j.sumColumnKNm.toStringAsFixed(1),
+      j.requiredColumnKNm.toStringAsFixed(1),
+    ];
   }
   out.add(
     FrameJointCheck(
       key: 'c',
       item: 'ج',
-      text: 'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
-      textEn:
-          'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds '
-          '0.04 A_g f_cu',
+      text: 'ΣM_c is not less than 1.2 ΣM_g where the axial compression '
+          'exceeds 0.04 A_g f_cu',
       value: j?.sumColumnKNm ?? sumColumn,
       limit: j?.requiredColumnKNm,
       atMost: false,
@@ -391,6 +405,7 @@ List<FrameJointCheck> frameJointChecks({
       decimals: 1,
       state: state,
       note: note,
+      noteArgs: noteArgs,
       noteEn: j == null
           ? (below == null
                 ? 'The capacity of the column below the joint is not computed.'

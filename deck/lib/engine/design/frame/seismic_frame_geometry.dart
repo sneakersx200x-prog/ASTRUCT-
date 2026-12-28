@@ -29,7 +29,7 @@ class FrameGeometry {
     required this.limitMm,
     required this.governingTerm,
     required this.note,
-    required this.noteEn,
+    this.noteEn,
     this.noteArgs = const <String>[],
   });
 
@@ -44,16 +44,14 @@ class FrameGeometry {
   /// What the row says, never empty.
   final String note;
 
-  /// The same sentence in English, written beside it rather than translated
-  /// when the row is drawn: the Arabic is the clause's own wording and the
-  /// English is a twin, so a screen set to English never prints an Arabic
-  /// judgement inside an English line.
-  ///
-  /// Both are the dictionary's keys, not sentences: the row's own numbers go in
-  /// [noteArgs], in the order the sentence's slots want them. A note that
+  /// Both fields are the dictionary's keys, not sentences: the row's own numbers
+  /// go in [noteArgs], in the order the sentence's slots want them. A note that
   /// carried its Arabic here would be an Arabic sentence in an engine file, and
   /// a note that built its numbers in here could not be translated at all.
-  final String noteEn;
+  /// The English of the note, when it differs from [note]. [note] is the key
+  /// the dictionary answers in both languages, so this is only for a sentence
+  /// that has no Arabic entry.
+  final String? noteEn;
 
   /// The numbers the note's template fills, in order.
   final List<String> noteArgs;
@@ -77,12 +75,7 @@ FrameGeometry seismicFrameWidth({
       ok: false,
       limitMm: 0,
       governingTerm: 'not computed',
-      note:
-          'cl 6-8-2-1(ب) p.6-81: محتاج عرض الكمرة وعمقها وبُعد العمود العمودي '
-          'على محور الكمرة. واحد منهم مش متاح، فمفيش حد مطبوع بدل حد فيه رقم '
-          'متخمّن.',
-      noteEn:
-          'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the '
+      note: 'cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the '
           'column dimension perpendicular to the beam axis. One of them was not '
           'held, so no limit is printed rather than a limit with a guessed term '
           'in it.',
@@ -108,28 +101,37 @@ FrameGeometry seismicFrameWidth({
     // The numbers inside the Arabic sentence go in an isolate: without it
     // "2 × 300 = 600" is printed "عرض 2 × = (600)", a sentence that does not
     // add up, and the reader cannot tell whether the app or the page is wrong.
-    note:
-        'cl 6-8-2-1(ب) p.6-81: عرض الكمرة '
-        '${_run('${beamWidthMm.toStringAsFixed(0)} مم')} مقابل '
-        '${_run('${limit.toStringAsFixed(0)} مم')} = الأقل من '
-        '${_run('(${columnWidthMm.toStringAsFixed(0)} + ${beamDepthMm.toStringAsFixed(0)} = ${sum.toStringAsFixed(0)})')} '
-        'و${_run('(2 × ${columnWidthMm.toStringAsFixed(0)} = ${twice.toStringAsFixed(0)})')}'
-        ' — الحاكم: $term · بُعد العمود المستخدم هو العمودي على محور الكمرة '
-        // Guillemets, not parentheses: an ASCII bracket in a right-to-left
-        // sentence is mirrored by the paragraph direction, and the line printed
-        // «على محور) العمود … على محور الكمرة)» - two closing brackets and no
-        // opening one, which reads as a typo in the app.
-        '«الكمرة على محور $axis»'
-        '${ok ? "" : " · الإطار ده بره 6-8-2، فمستوى المطاولة وقيمة R مش مثبتين له، والتطبيق مش المفروض يصممه في صمت"}',
-    noteEn:
-        'cl 6-8-2-1(b) p.6-81: the beam width '
-        '${_run('${beamWidthMm.toStringAsFixed(0)} mm')} against '
-        '${_run('${limit.toStringAsFixed(0)} mm')}, the lesser of '
-        '${_run('(${columnWidthMm.toStringAsFixed(0)} + ${beamDepthMm.toStringAsFixed(0)} = ${sum.toStringAsFixed(0)})')} '
-        'and ${_run('(2 × ${columnWidthMm.toStringAsFixed(0)} = ${twice.toStringAsFixed(0)})')}'
-        ' — governing: $termEn · the column dimension used is the one '
-        'perpendicular to the beam axis «the beam on axis $axis»'
-        '${ok ? "" : " · this frame is outside 6-8-2, so its ductility level and its R are not established, and the app must not design it silently"}',
+    // Two keys, one for a row that passes and one for a row that does not: the
+    // failing row carries the sentence that says the frame is outside 6-8-2.
+    // The choice is a branch, and a branch is where a row can take the passing
+    // key for ever - so the test prints both and asserts they differ.
+    note: ok
+        ? 'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of '
+              '{2} and {3} — governing: {5} · the column dimension used is the '
+              'one perpendicular to the beam axis «the beam on axis {6}»'
+        : 'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of '
+              '{2} and {3} — governing: {5} · the column dimension used is the '
+              'one perpendicular to the beam axis «the beam on axis {6}» · this '
+              'frame is outside 6-8-2, so its ductility level and its R are not '
+              'established, and the app must not design it silently',
+    noteEn: ok
+        ? 'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of '
+              '{2} and {3} — governing: {5} · the column dimension used is the '
+              'one perpendicular to the beam axis «the beam on axis {6}»'
+        : 'cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser of '
+              '{2} and {3} — governing: {5} · the column dimension used is the '
+              'one perpendicular to the beam axis «the beam on axis {6}» · this '
+              'frame is outside 6-8-2, so its ductility level and its R are not '
+              'established, and the app must not design it silently',
+    noteArgs: <String>[
+      _run('${beamWidthMm.toStringAsFixed(0)} mm'),
+      _run('${limit.toStringAsFixed(0)} mm'),
+      _run('(${columnWidthMm.toStringAsFixed(0)} + ${beamDepthMm.toStringAsFixed(0)} = ${sum.toStringAsFixed(0)})'),
+      _run('(2 × ${columnWidthMm.toStringAsFixed(0)} = ${twice.toStringAsFixed(0)})'),
+      term,
+      termEn,
+      axis,
+    ],
   );
 }
 
@@ -140,14 +142,10 @@ FrameGeometry seismicFrameWidth({
 /// frame it can hold. That satisfies the condition **by construction and not by
 /// check**, and a row that printed "accepted" for it would be a pass nobody
 /// tested - which is the failure this file exists to avoid.
+/// The sentence the row carries when no offset is entered: the condition is not
+/// checkable, and a zero would pass it. The text is the dictionary's English
+/// key; the Arabic is beside every other word the page prints.
 const String seismicFrameOffsetNotRepresented =
-    'cl 6-8-2-1(أ) p.6-81: الشرط إن المسافة بين محور الكمرة ومنتصف قطاع '
-    'العمود ما تزيدش على ربع بُعد العمود في الاتجاه العمودي على المحور. '
-    '**الموديل مابيمثّلش إزاحة عمود عن محور الكمرة** — الكمرات على خطوط '
-    'الشبكة والأعمدة على تقاطعاتها، فالمسافة صفر بالبناء ومش بالفحص. '
-    'الشرط مش متحقق، هو مش قابل للفحص لحد ما يبقى فيه مدخل للإزاحة.';
-
-const String seismicFrameOffsetNotRepresentedEn =
     'cl 6-8-2-1(a) p.6-81: the distance between the beam axis and the centre of '
     'the column section may not exceed a quarter of the column dimension '
     'perpendicular to the beam axis. **The model cannot hold a column offset '
@@ -172,11 +170,7 @@ FrameGeometry seismicFrameOffset({
       ok: false,
       limitMm: 0,
       governingTerm: 'not computed',
-      note:
-          'cl 6-8-2-1(أ) p.6-81: محتاج بُعد العمود العمودي على محور الكمرة. '
-          'مش متاح، فمفيش حد مطبوع.',
-      noteEn:
-          'cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to '
+      note: 'cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to '
           'the beam axis. It was not held, so no limit is printed.',
     );
   }
@@ -187,7 +181,6 @@ FrameGeometry seismicFrameOffset({
       limitMm: limit,
       governingTerm: 'not entered',
       note: seismicFrameOffsetNotRepresented,
-      noteEn: seismicFrameOffsetNotRepresentedEn,
     );
   }
   final d = offsetMm.abs();
@@ -196,16 +189,17 @@ FrameGeometry seismicFrameOffset({
     ok: ok,
     limitMm: limit,
     governingTerm: 'quarter of the column dimension',
-    note:
-        'cl 6-8-2-1(أ) p.6-81: المسافة ${_run('${d.toStringAsFixed(1)} مم')} مقابل '
-        '${_run('${limit.toStringAsFixed(1)} مم')} = ربع بُعد العمود '
-        '${_run('(${columnWidthMm.toStringAsFixed(0)} مم)')} في الاتجاه العمودي '
-        'على محور الكمرة — شكل ${_run('٣٦-٦')} ص.${_run('٦-٨٢')}.',
-    noteEn:
-        'cl 6-8-2-1(a) p.6-81: the distance ${_run('${d.toStringAsFixed(1)} mm')} '
-        'against ${_run('${limit.toStringAsFixed(1)} mm')} = a quarter of the '
-        'column dimension ${_run('(${columnWidthMm.toStringAsFixed(0)} mm)')} '
-        'measured perpendicular to the beam axis — figure ${_run('6-36')} '
-        'p.6-82.',
+    note: 'cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of '
+        'the column dimension {2} measured perpendicular to the beam axis — '
+        'figure {3} p.6-82.',
+    noteEn: 'cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of '
+        'the column dimension {2} measured perpendicular to the beam axis — '
+        'figure {3} p.6-82.',
+    noteArgs: <String>[
+      _run('${d.toStringAsFixed(1)} mm'),
+      _run('${limit.toStringAsFixed(1)} mm'),
+      _run('(${columnWidthMm.toStringAsFixed(0)} mm)'),
+      _run('6-36'),
+    ],
   );
 }
