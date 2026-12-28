@@ -433,6 +433,8 @@ class StairResult {
     required this.selfWeightKnm2,
     required this.deadKnm2,
     required this.factoredKnm2,
+    required this.governingCombination,
+    required this.governingEquation,
     required this.coefficientRouteAllowed,
     required this.momentKnmPerM,
     required this.momentDesignKnmPerM,
@@ -492,6 +494,12 @@ class StairResult {
   /// Zero for a waist slab, whose weight is per square metre of slope instead.
   final double selfWeightPerStepKnm;
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
+
+  /// Which gravity equation of Table 3-1 produced [factoredKnm2], and the
+  /// equation itself: '3-2' and '1.50 (D + L)' on a flight whose live load is
+  /// 75 % of its dead or less. The sheet prints it beside the load, because a
+  /// design load with no equation named is a number nobody can check.
+  final String governingCombination, governingEquation;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
   final double asRequired, asMinPerMetreMm2, asProvided;
@@ -753,6 +761,8 @@ class StairEngine {
       selfWeightKnm2: selfWeight,
       deadKnm2: dead,
       factoredKnm2: wu,
+      governingCombination: gravity.governing.id,
+      governingEquation: gravity.governing.label,
       coefficientRouteAllowed: coeffAllowed,
       momentKnmPerM: m,
       momentDesignKnmPerM: mDesign,

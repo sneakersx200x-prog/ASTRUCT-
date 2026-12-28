@@ -31,6 +31,12 @@ void main() {
     expect(text, contains(design.spanM.toStringAsFixed(3)));
     expect(text, contains(design.factoredKnm2.toStringAsFixed(3)));
     expect(text, contains(design.momentKnmPerM.toStringAsFixed(3)));
+    // The equation that produced wu is on the sheet beside it: a design load
+    // with no combination named is a number nobody can check.
+    expect(text, contains(design.governingCombination));
+    expect(text, contains(design.governingEquation));
+    expect(design.governingCombination, '3-2',
+        reason: 'this flight\'s live load is under 75 % of its dead');
     for (final v in [
       design.minThicknessMm,
       design.effectiveDepthMm,

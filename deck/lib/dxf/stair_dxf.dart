@@ -479,7 +479,11 @@ class StairDxf {
     );
     row(
       'tmin = ${_whole(design.minThicknessMm)} mm   '
-      'wu = ${design.factoredKnm2.toStringAsFixed(3)} kN/m2   '
+      'wu = ${design.factoredKnm2.toStringAsFixed(3)} kN/m2 '
+      // The equation that produced it, beside it: (3-2) governs most flights
+      // and (3-1) the rest, and a design load with no combination named is a
+      // number nobody can check.
+      '(${design.governingCombination} · ${design.governingEquation})   '
       'M = ${design.momentKnmPerM.toStringAsFixed(3)} kN.m/m',
     );
     row(
