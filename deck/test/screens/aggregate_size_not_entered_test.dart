@@ -40,6 +40,14 @@ void main() {
   testWidgets('a project with no aggregate size prints no size', (t) async {
     await _pumpInputs(t);
     expect(find.textContaining('فحوص الركام'), findsWidgets);
+    // The aggregate card says the size is not entered, and prints no size.
+    expect(find.textContaining('الركام الاسمي'), findsNothing);
+    expect(
+      find.textContaining('المقاس الاسمي للركام مش مُدخل'),
+      findsWidgets,
+    );
+    // The cover table prints no cover for a project whose cover inputs are
+    // incomplete: the app's opening numbers are not the engineer's.
     expect(find.textContaining('20 مم'), findsNothing);
   });
 

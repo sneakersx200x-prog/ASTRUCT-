@@ -143,7 +143,8 @@ class _InputsScreenState extends State<InputsScreen> {
                 subtitle: covers.complete
                     ? 'كل قيم الغطاء موجودة في المشروع'
                     : 'ناقص: ${covers.unset.join(' · ')}',
-                child: _coverTable(context, t, covers.covers, governing),
+                child: _coverTable(context, t, covers.covers, governing,
+                    complete: covers.complete),
               ),
               const SizedBox(height: 18),
               SoilSection(
@@ -344,8 +345,9 @@ class _InputsScreenState extends State<InputsScreen> {
     BuildContext context,
     AppTokens t,
     CoverInputs c,
-    GoverningCover g,
-  ) {
+    GoverningCover g, {
+    bool complete = true,
+  }) {
     Widget row(String what, String value, {bool governs = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -359,11 +361,18 @@ class _InputsScreenState extends State<InputsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('بلاطة', '${_num(c.slabMm)} مم'),
-        row('كمرة', '${_num(c.beamMm)} مم', governs: g.governing == 'الحريق'),
-        row('عمود', '${_num(c.columnMm)} مم'),
-        row('قاعدة', '${_num(c.footingMm)} مم'),
-        row('مدة الحريق', '${_num(c.fireHours)} ساعة'),
+        // A cover the project has not set is not a cover. The card's subtitle
+        // names what is missing; the rows print a dash, not the app's opening
+        // numbers dressed as the engineer's.
+        row('بلاطة', complete ? '${_num(c.slabMm)} مم' : '—'),
+        row(
+          'كمرة',
+          complete ? '${_num(c.beamMm)} مم' : '—',
+          governs: complete && g.governing == 'الحريق',
+        ),
+        row('عمود', complete ? '${_num(c.columnMm)} مم' : '—'),
+        row('قاعدة', complete ? '${_num(c.footingMm)} مم' : '—'),
+        row('مدة الحريق', complete ? '${_num(c.fireHours)} ساعة' : '—'),
       ],
     );
   }
