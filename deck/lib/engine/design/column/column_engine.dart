@@ -1169,7 +1169,8 @@ class ColumnsDesign {
     final double? cover = config.coverMm;
     // No cover is not a pass: a fire check that cannot be made is not a row
     // that passed.
-    return cover != null && cover >= config.fireCoverRequired;
+    if (cover == null) return false;
+    return cover >= config.fireCoverRequired;
   }
 
   void _run() {
@@ -1181,13 +1182,16 @@ class ColumnsDesign {
   }
 
   List<ColumnGroupResult> _designLocation(ColumnLocation loc) {
-    final double? cover = config.coverMm;
-    if (cover == null) {
+    final double? coverOrNull = config.coverMm;
+    if (coverOrNull == null) {
       // No cover, no design. [ColumnsConfig.missing] names it and the screen
       // prints that sentence; a section sized on a cover nobody computed is a
       // section for another building.
       return const <ColumnGroupResult>[];
     }
+    // A plain double from here down: the design's own arithmetic reads this,
+    // not a nullable it has to re-check at every line.
+    final double cover = coverOrNull;
     if (!loc.active) return const [];
     final c = config;
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
@@ -1882,11 +1886,11 @@ class SectionCheck {
 
 /// The least a section can be and still hold one bar behind its cover, mm.
 double leastBuildableSectionMm(ColumnsConfig c) {
-  final double? cover = c.coverMm;
+  final double? coverOrNull = c.coverMm;
   // No cover, nothing is buildable: infinity refuses every section rather than
   // passing them all against a cover of zero.
-  if (cover == null) return double.infinity;
-  return 2 * (cover + c.stirrupDiaMm) + c.barDiaMm;
+  if (coverOrNull == null) return double.infinity;
+  return 2 * (coverOrNull + c.stirrupDiaMm) + c.barDiaMm;
 }
 
 /// Judges [bMm] by [hMm] against the workbook's loads.

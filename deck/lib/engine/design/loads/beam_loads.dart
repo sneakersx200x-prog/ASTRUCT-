@@ -263,8 +263,9 @@ BeamLineDesign? designBeamLineWithLoads(
   // designed on the engine's own 25 mm is a beam for another building that
   // prints a plausible section, so a line with no cover gets no design - the
   // same answer as a line with no grade.
-  final double? coverMm = durabilityCoverFrom(inputs);
-  if (coverMm == null) return null;
+  final double? coverOrNull = durabilityCoverFrom(inputs);
+  if (coverOrNull == null) return null;
+  final double coverMm = coverOrNull;
   // The line's own name, not the band's: `X2@1-2` is the second X line, and
   // reading its index off the band key made it index 1 - the exterior line -
   // and put a wall on an interior beam.
