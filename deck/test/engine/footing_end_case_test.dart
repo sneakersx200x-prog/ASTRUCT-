@@ -36,12 +36,14 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 
 const FootingsConfig _footings = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 /// His 15 x 12 m plan, five floors, with the column end case in the project's
 /// own cell, which is where the screens read it.
@@ -191,7 +193,11 @@ void main() {
       footings = footingsForModel(
         model,
         config: _footingsConfig(project, grades) ??
-            FootingsConfig(fcu: grades.fcu, fy: grades.fy),
+            FootingsConfig(
+fcu: grades.fcu, fy: grades.fy,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
         topEndCase: endCase,
         bottomEndCase: endCase,
       );''';

@@ -10,7 +10,11 @@ void main() {
     print('no config: inputs=${a.inputs.length} skipped=${a.skipped.map((s) => "${s.column}:${s.reason}").toList()} missing=${a.missing}');
     final b = footingsForModel(
       m,
-      config: const FootingsConfig(qAllow: 250, foundingDepth: 1.5, fcu: 25, fy: 400, serviceRatio: 1.4),
+      config: const FootingsConfig(
+qAllow: 250, foundingDepth: 1.5, fcu: 25, fy: 400, serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
     );

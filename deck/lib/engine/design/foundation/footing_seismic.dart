@@ -16,7 +16,8 @@ import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
 /// The clause these two checks come from, as the print numbers it.
-const SourceRef kEquilibriumSource = SourceRef.code201('8-8-2-4', page: 'p.151');
+const SourceRef kEquilibriumSource =
+    SourceRef.code201('8-8-2-4', page: 'p.151');
 
 /// The footing's own equilibrium, from numbers that are stated or absent.
 class FootingEquilibrium {
@@ -26,6 +27,9 @@ class FootingEquilibrium {
     required this.horizontalKN,
     required this.axialKN,
     required this.momentKNm,
+    this.lateralCaseName,
+    this.padWeightKN,
+    this.soilWeightKN,
   });
 
   final Check sliding;
@@ -36,6 +40,41 @@ class FootingEquilibrium {
   final double? horizontalKN;
   final double? axialKN;
   final double? momentKNm;
+
+  /// The case the horizontal load and the moment came from, by name, so a row
+  /// can say which case governed. A sliding check is a check of one case, and a
+  /// check that does not name it is a number without a load path.
+  final String? lateralCaseName;
+
+  /// The two weights the resisting side was built from, kN, kept so a row can
+  /// print the sum and not only its total: the axial, the pad and the soil on
+  /// it, and the reader can see which of the three made the difference.
+  final double? padWeightKN;
+  final double? soilWeightKN;
+
+  /// The axial plus the two weights: what both checks resist with. Null when
+  /// any of the three is missing, because a weight that is not recorded is not
+  /// a weight of zero: leaving the pad or the soil out reads as a footing
+  /// lighter than it is, which is short on both checks, not conservative.
+  double? get resistingKN =>
+      (axialKN == null || padWeightKN == null || soilWeightKN == null)
+      ? null
+      : axialKN! + padWeightKN! + soilWeightKN!;
+
+  /// e = M / N, the eccentricity of the resultant, m, and e/B across the
+  /// footing. A PASS on the factor alone hides how close the footing is to
+  /// lifting off one edge: at e = B/6 the pressure reaches zero at the toe, and
+  /// past it the base is in partial contact. Both are printed beside the verdict
+  /// for that reason - the factor says the footing holds, e/B says by how much.
+  double? get eccentricityM =>
+      (momentKNm == null || resistingKN == null || resistingKN! == 0)
+          ? null
+          : momentKNm! / resistingKN!;
+
+  double? eccentricityOverB(double? footingBM) =>
+      (eccentricityM == null || footingBM == null || footingBM == 0)
+          ? null
+          : eccentricityM! / footingBM;
 
   bool get computed => sliding.verdict != CheckVerdict.notComputed;
 }
@@ -56,6 +95,9 @@ FootingEquilibrium footingEquilibrium({
   required double? horizontalKN,
   required double? overturningMomentKNm,
   required double? footingBM,
+  double? padWeightKN,
+  double? soilWeightKN,
+  String? lateralCaseName,
   required double? frictionCoefficient,
   required double? requiredSlidingFactor,
   required double? requiredOverturningFactor,
@@ -64,16 +106,17 @@ FootingEquilibrium footingEquilibrium({
   // carries its own Arabic cannot be counted or corrected from one place, and
   // the guard on lib/engine refuses a new Arabic line for that reason.
   Check notComputed(String key, List<String> missing) => Check(
-    nameKey: key,
-    verdict: CheckVerdict.notComputed,
-    source: kEquilibriumSource,
-    noteEn: enf('not computed: {0} not stated', <String>[missing.join(', ')]),
-    noteAr: arf('not computed: {0} not stated', <String>[
-      missing.map((String k) => arf(k, const <String>[])).join(
-        arf(' and ', const <String>[]),
-      ),
-    ]),
-  );
+        nameKey: key,
+        verdict: CheckVerdict.notComputed,
+        source: kEquilibriumSource,
+        noteEn:
+            enf('not computed: {0} not stated', <String>[missing.join(', ')]),
+        noteAr: arf('not computed: {0} not stated', <String>[
+          missing.map((String k) => arf(k, const <String>[])).join(
+                arf(' and ', const <String>[]),
+              ),
+        ]),
+      );
 
   // The horizontal load is named with the two clauses that decide how it is
   // distributed, because it is not a number the footing can form for itself:
@@ -90,12 +133,16 @@ FootingEquilibrium footingEquilibrium({
     if (horizontalKN == null) horizontalKey,
     if (frictionCoefficient == null) 'the friction coefficient',
     if (requiredSlidingFactor == null) 'the required sliding factor',
+    if (padWeightKN == null) 'the footing self weight',
+    if (soilWeightKN == null) 'the soil weight on the footing',
   ];
   final List<String> overturningMissing = <String>[
     if (axialKN == null) 'the axial',
     if (overturningMomentKNm == null) 'the overturning moment',
     if (footingBM == null) 'the footing dimension',
     if (requiredOverturningFactor == null) 'the required overturning factor',
+    if (padWeightKN == null) 'the footing self weight',
+    if (soilWeightKN == null) 'the soil weight on the footing',
   ];
 
   // Uplift is its own fact and it gets its own sentence. A footing that lifts
@@ -119,19 +166,29 @@ FootingEquilibrium footingEquilibrium({
           );
   }
 
-  final Check sliding = slidingMissing.isNotEmpty
+  // What the two checks resist with, as a value that is either a number or
+  // absent. Both checks are built from this and from the missing lists, so an
+  // input the caller did not have comes back as a named row and never as a
+  // null assertion: the row is what the engineer reads, and a crash is what he
+  // cannot read.
+  final double? resisting =
+      (axialKN == null || padWeightKN == null || soilWeightKN == null)
+      ? null
+      : axialKN + padWeightKN + soilWeightKN;
+
+  final Check sliding = (slidingMissing.isNotEmpty || resisting == null)
       ? notComputed('Sliding at the footing, 8-8-2-4', slidingMissing)
       : _check(
           key: 'Sliding at the footing, 8-8-2-4',
-          capacity: frictionCoefficient! * axialKN!,
+          capacity: frictionCoefficient! * resisting,
           demand: requiredSlidingFactor! * horizontalKN!,
           unit: 'kN',
         );
-  final Check overturning = overturningMissing.isNotEmpty
+  final Check overturning = (overturningMissing.isNotEmpty || resisting == null)
       ? notComputed('Overturning at the footing, 8-8-2-4', overturningMissing)
       : _check(
           key: 'Overturning at the footing, 8-8-2-4',
-          capacity: axialKN! * footingBM! / 2,
+          capacity: resisting * footingBM! / 2,
           demand: requiredOverturningFactor! * overturningMomentKNm!,
           unit: 'kN·m',
         );
@@ -155,6 +212,9 @@ FootingEquilibrium footingEquilibrium({
       horizontalKN: horizontalKN,
       axialKN: axialKN,
       momentKNm: overturningMomentKNm,
+      lateralCaseName: lateralCaseName,
+      padWeightKN: padWeightKN,
+      soilWeightKN: soilWeightKN,
     );
   }
 
@@ -164,6 +224,9 @@ FootingEquilibrium footingEquilibrium({
     horizontalKN: horizontalKN,
     axialKN: axialKN,
     momentKNm: overturningMomentKNm,
+    lateralCaseName: lateralCaseName,
+    padWeightKN: padWeightKN,
+    soilWeightKN: soilWeightKN,
   );
 }
 

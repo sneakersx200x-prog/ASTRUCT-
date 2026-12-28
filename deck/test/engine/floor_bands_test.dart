@@ -49,12 +49,14 @@ const _columns = ColumnsConfig(
 );
 
 const _footings = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 /// The opening on the intersection at (5, 6): 2 m x 2 m, so 4 m2 of floor.
 const List<(double, double)> _holeOnC5 = <(double, double)>[

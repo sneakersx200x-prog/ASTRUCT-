@@ -69,7 +69,11 @@ void main() {
     // four they add are all debt still: the footing's horizontal-load key, the
     // two sentences the page prints about it, and 6-7-3-3's own sentence.
     // 337 on this tree: the footing's no-stated-ends refusal adds one note.
-    expect(open.length, 337);
+    // 338 on the tree the overturning limit moved into: the sentence that
+    // says the factor is the project's input cites 8-8-2-4, so it is a new
+    // promise; the three notes the unit change orphaned are gone from the
+    // inventory rather than left as debt for text that no longer exists.
+    expect(open.length, 338);
   });
 }
 

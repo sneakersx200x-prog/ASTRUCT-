@@ -21,12 +21,14 @@ import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
 
 const _config = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
@@ -40,11 +42,16 @@ const SeismicInput _stated = SeismicInput(
   // describe one building, and a seismic table one storey shorter is the
   // mismatch [footingStoreyMismatch] refuses.
   storeys: <SeismicStorey>[
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
-    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
-    SeismicStorey(heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(
+        heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
   ],
   planLengthM: 24,
   planWidthM: 14,
@@ -231,7 +238,8 @@ void main() {
       system: StructuralSystem.momentFrames,
       ductility: DuctilityLevel.limited,
       storeys: <SeismicStorey>[
-        SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+        SeismicStorey(
+            heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
       ],
       planLengthM: 24,
       planWidthM: 14,
@@ -259,7 +267,8 @@ void main() {
       ..modules[kSeismicModule] = <String, dynamic>{
         kSeismicInputKey: encodeSeismicInput(_stated),
       };
-    final design = _footings(_model(project: p, floors: 6), footingSeismicOf(p));
+    final design =
+        _footings(_model(project: p, floors: 6), footingSeismicOf(p));
     expect(design.inputs, isEmpty);
     expect(design.results, isEmpty);
     expect(design.skipped, isNotEmpty);
@@ -290,7 +299,8 @@ void main() {
   });
 
   test('the page line says not computed, and names the clauses', () {
-    final String line = footingEquilibriumLine(const <FootingEquilibrium?>[null]);
+    final String line =
+        footingEquilibriumLine(const <FootingEquilibrium?>[null]);
     expect(line, contains('not computed yet'));
     expect(line, contains('8-7-3-2-3'));
     expect(line, contains('8-7-3-2-4'));
@@ -305,6 +315,8 @@ void main() {
       frictionCoefficient: 0.55,
       requiredSlidingFactor: 1.5,
       requiredOverturningFactor: 1.5,
+      padWeightKN: 100,
+      soilWeightKN: 50,
     );
     expect(eq.computed, isTrue);
     expect(

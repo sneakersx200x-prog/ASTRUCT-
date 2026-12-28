@@ -693,6 +693,54 @@ class Frame3 {
       reactions[ni] = r;
     }
 
+    // The frame balances or it does not answer.
+    //
+    // A solve whose reactions do not add back to the load put on it is not a
+    // solve with a small error: it is a solve of a structure that is not
+    // carrying that load, and its numbers look exactly like an answer. Measured
+    // on this engine, the convention is:
+    //
+    //   * a nodal load comes back with its own sign - a +100 kN push in x
+    //     returns +100 kN of reaction in x, and the same in z;
+    //   * a member own weight comes back positive in y, the vertical, which is
+    //     the upward reaction to a downward load;
+    //   * the moment components are not checked: a pin carries no moment, and
+    //     a zero there is the model, not the frame.
+    //
+    // Only the directions that carry a load are checked. A direction with
+    // nothing on it says nothing, and comparing zero with zero passes always.
+    final List<double> applied = List<double>.filled(3, 0);
+    for (final Frame3Load load in loads) {
+      applied[0] += load.fx;
+      applied[1] += load.fy;
+      applied[2] += load.fz;
+    }
+    for (var mi = 0; mi < members.length; mi++) {
+      final double w = members[mi].wDownKNm;
+      if (w == 0) continue;
+      applied[1] += w * _lengths[mi];
+    }
+    final List<double> total = List<double>.filled(3, 0);
+    for (final List<double> r in reactions.values) {
+      for (var d = 0; d < 3; d++) {
+        total[d] += r[d];
+      }
+    }
+    for (var d = 0; d < 3; d++) {
+      if (applied[d].abs() <= 1e-9) continue;
+      final double scale = applied[d].abs();
+      if ((total[d] - applied[d]).abs() > 1e-6 * scale) {
+        throw StateError(
+          'the frame does not balance in ${<String>['x', 'y', 'z'][d]}: the '
+          'loads put on it add to ${applied[d].toStringAsFixed(3)} and the '
+          'reactions come back as ${total[d].toStringAsFixed(3)}. A frame that '
+          'does not return its load is not a frame with a rounding error: it '
+          'is a structure that is not carrying it, and its numbers would read '
+          'like an answer.',
+        );
+      }
+    }
+
     return Frame3Result(
       displacements: displacement,
       memberForces: forces,

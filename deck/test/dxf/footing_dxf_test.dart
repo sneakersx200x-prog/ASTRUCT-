@@ -13,12 +13,14 @@ import 'package:astruct/engine/input/project/project.dart';
 /// against those fields, so a number the engine did not produce fails the build.
 void main() {
   const config = FootingsConfig(
-    qAllow: 250,
+qAllow: 250,
     foundingDepth: 1.5,
     fcu: 25,
     fy: 400,
     serviceRatio: 1.4,
-  );
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
   final design = FootingsDesign(config, [
     const FootingInput(
       code: 'F1',

@@ -52,6 +52,11 @@ const List<FootingField> kFootingFields = <FootingField>[
   FootingField('fcu', 'Concrete fcu', 'MPa', 30),
   FootingField('fy', 'Steel fy', 'MPa', 400),
   FootingField('serviceRatio', 'Service / factored', '', null),
+  // The two densities are the project's, and they open empty: the net
+  // pressure and the two weights the equilibrium checks resist with both
+  // come from them, and 18 / 25 were standing in for a soil report.
+  FootingField('soilDensity', 'Soil density', 'kN/m3', null),
+  FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
 ];
 
 class FootingsScreen extends StatefulWidget {
@@ -149,6 +154,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
       fcu: _value(3),
       fy: _value(4),
       serviceRatio: _value(5),
+      soilDensity: _value(6),
+      concreteDensity: _value(7),
     );
   }
 

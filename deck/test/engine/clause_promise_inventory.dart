@@ -6,6 +6,13 @@
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
   '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends
+  // The overturning limit is the project's input, not a number the clause
+  // prints: the check cites the clause for the check, and the factor is
+  // entered. Registered with the sentence that says so.
+  'c5e4dc7308b0', // seismic_engine.dart
+  '314e4e245ab7', // seismic_engine.dart
+  '3994f382387b', // seismic_engine.dart
+  'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
   '136d9e9c2424', // footing_seismic.dart
   '5b26f7bf0790', // footing_seismic.dart
   'fe8749502d28', // footing_seismic.dart
@@ -32,7 +39,6 @@ const Set<String> kClauseNoteHashes = {
   '049ab41ff457', // stair_shear.dart
   '073bc5525345', // wall_engine.dart
   '0791d8e443c6', // flat_slab.dart
-  '08764d5b935c', // seismic_engine.dart
   '0896d0eb3c82', // flat_slab.dart
   '09137e9a0941', // column_engine.dart
   '0aa98267db3f', // beam_engine.dart
@@ -292,7 +298,6 @@ const Set<String> kClauseNoteHashes = {
   'f490547a17d1', // panelled_beams.dart
   'f4c471c46a77', // deep_beam_engine.dart
   'f4f60b0fa18f', // ribbed_slab.dart
-  'f513bef395d2', // seismic_engine.dart
   'f5cf25d59958', // layout_engine.dart
   'f84eb9eed6f8', // column_seismic_detail.dart
   'f9581b650d20', // walls_engine.dart
@@ -345,7 +350,6 @@ const Set<String> kClauseNoteHashes = {
   'a0aa9af38a5e', // seismic_engine.dart
   'af5e8e98debf', // seismic_frame_geometry.dart
   'b94917526e6d', // seismic_engine.dart
-  'ca64758697f5', // seismic_engine.dart
   'd5ded4ae0a74', // seismic_frame_geometry.dart
   'efa3b5342888', // seismic_engine.dart
   'f589f2f6f9fa', // seismic_engine.dart

@@ -27,12 +27,14 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 
 const FootingsConfig _soil = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 BuildingModel _model({
   int floors = 5,

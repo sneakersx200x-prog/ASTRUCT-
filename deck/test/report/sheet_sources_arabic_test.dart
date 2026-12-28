@@ -34,7 +34,10 @@ void main() {
 
   final FootingsDesign footings = FootingsDesign(
     FootingsConfig(
-        qAllow: 200, foundingDepth: 1.5, fcu: 30, fy: 400, serviceRatio: 1.45),
+qAllow: 200, foundingDepth: 1.5, fcu: 30, fy: 400, serviceRatio: 1.45,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
     <FootingInput>[
       const FootingInput(
         code: 'F1',

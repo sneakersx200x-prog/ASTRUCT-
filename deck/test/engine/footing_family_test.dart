@@ -33,7 +33,10 @@ FootingInput _interior() => const FootingInput(
 
 void main() {
   test('a footing with no project entered refuses by name, not on zeros', () {
-    final d = FootingsDesign(const FootingsConfig(), [_interior()]);
+    final d = FootingsDesign(const FootingsConfig(
+      soilDensity: 18,
+      concreteDensity: 25,
+    ), [_interior()]);
     expect(d.results, isEmpty);
     expect(d.missing, hasLength(5));
     expect(
@@ -49,12 +52,14 @@ void main() {
   test('one interior footing computes from its own inputs alone', () {
     final d = FootingsDesign(
       const FootingsConfig(
-        qAllow: 250,
+qAllow: 250,
         foundingDepth: 1.5,
         fcu: 25,
         fy: 400,
         serviceRatio: 1.4,
-      ),
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
       [_interior()],
     );
     expect(d.missing, isEmpty);
@@ -89,12 +94,14 @@ void main() {
   test('the family totals are the sum of its footings', () {
     final d = FootingsDesign(
       const FootingsConfig(
-        qAllow: 250,
+qAllow: 250,
         foundingDepth: 1.5,
         fcu: 25,
         fy: 400,
         serviceRatio: 1.4,
-      ),
+      soilDensity: 18,
+      concreteDensity: 25,
+    ),
       [
         _interior(),
         const FootingInput(

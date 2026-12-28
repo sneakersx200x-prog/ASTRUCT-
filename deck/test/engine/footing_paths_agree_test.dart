@@ -18,12 +18,14 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 
 const FootingsConfig _config = FootingsConfig(
-  qAllow: 250,
+qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
-);
+      soilDensity: 18,
+      concreteDensity: 25,
+    );
 
 BuildingModel _model() {
   final Project p = Project(name: 'two paths');

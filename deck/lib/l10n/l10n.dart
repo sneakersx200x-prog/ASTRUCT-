@@ -90,6 +90,12 @@ const Map<String, String> _ar = {
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
   'Allowable bearing': 'قدرة تحمل التربة المسموحة',
+  'Soil density': 'كثافة التربة',
+  'Concrete density': 'كثافة الخرسانة',
+  'the soil density': 'كثافة التربة',
+  'the concrete density': 'كثافة الخرسانة',
+  'the footing self weight': 'وزن القاعدة الذاتي',
+  'the soil weight on the footing': 'وزن التراب فوق القاعدة',
   'Soil unit weight': 'وزن التربة فوق القاعدة',
   'Storey heights': 'المناسيب',
   'Ground storey height': 'ارتفاع الدور الأرضي',

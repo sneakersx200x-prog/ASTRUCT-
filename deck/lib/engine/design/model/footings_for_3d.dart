@@ -92,6 +92,11 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     fcu: p.maybeNumber(kFootingsModule, 'fcu'),
     fy: p.maybeNumber(kFootingsModule, 'fy'),
     serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
+    // The two densities are project inputs: no typical value is filled
+    // in for them, and a project that has not entered them gets no design
+    // rather than a pad weighed on someone else's concrete.
+    soilDensity: p.maybeNumber(kFootingsModule, 'soilDensity'),
+    concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
   );
 
   // The config the columns screen designs with, handed over whole: the ends,

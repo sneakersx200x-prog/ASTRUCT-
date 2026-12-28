@@ -338,12 +338,18 @@ class ResultsData {
     final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;
     final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
     final double? serviceRatio = project.maybeNumber(kFootingsModule, 'serviceRatio');
+    final double? soilDensity =
+        project.maybeNumber(kFootingsModule, 'soilDensity');
+    final double? concreteDensity =
+        project.maybeNumber(kFootingsModule, 'concreteDensity');
     if (qAllow == null ||
         foundingDepth == null ||
         cover == null ||
         fcu == null ||
         fy == null ||
-        serviceRatio == null) {
+        serviceRatio == null ||
+        soilDensity == null ||
+        concreteDensity == null) {
       return null;
     }
     return FootingsConfig(
@@ -354,6 +360,8 @@ class ResultsData {
       fcu: fcu,
       fy: fy,
       serviceRatio: serviceRatio,
+      soilDensity: soilDensity,
+      concreteDensity: concreteDensity,
     );
   }
 

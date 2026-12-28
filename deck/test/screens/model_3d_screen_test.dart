@@ -179,7 +179,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(390, 844);
 
-    // The same building with the six numbers the footings screen asks for. They
+    // The same building with the eight numbers the footings screen asks for. They
     // are the project's, so the 3D reads them: without them there is no design,
     // and with them the pads reach the model and the picture.
     final Project p = _project();
@@ -190,6 +190,8 @@ void main() {
       'fcu': 30,
       'fy': 400,
       'serviceRatio': 1.4,
+      'soilDensity': 18,
+      'concreteDensity': 25,
     }.entries) {
       p.setValue('footings', e.key, e.value);
     }

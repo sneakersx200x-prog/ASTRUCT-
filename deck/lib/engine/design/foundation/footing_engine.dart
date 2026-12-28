@@ -71,7 +71,11 @@ class FootingsConfig {
     // such a table. Null until the project enters the value; the screen
     // refuses without it.
     this.qAllow,
-    this.soilDensity = 18,
+    // No default. The soil density is the weight of the material standing on
+    // the pad and, with the founding depth, the overburden the net pressure is
+    // taken with; 18 kN/m3 stood in for it and made both look like this
+    // project's numbers. Null until the project enters it from its soil report.
+    this.soilDensity,
     // No default. The founding depth sets the overburden the net pressure is
     // taken with and the excavation the quantities are counted on; 1.5 m stood
     // in for it and made both look like this project's numbers.
@@ -80,7 +84,10 @@ class FootingsConfig {
     this.minThicknessMm = 400,
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
-    this.concreteDensity = 25,
+    // No default, for the same reason: 25 kN/m3 is a typical reinforced
+    // concrete, not this project's, and it decides both the net pressure and
+    // the pad weight the two equilibrium checks resist with.
+    this.concreteDensity,
     this.exposureClass = 2,
     this.coverOverrideMm,
     this.correctedCover = false,
@@ -128,7 +135,10 @@ class FootingsConfig {
   /// entered one: there is no default, because the only default available is a
   /// table the register refuses.
   final double? qAllow;
-  final double soilDensity;
+
+  /// The soil density, kN/m3, from the soil report. Null when it is not
+  /// entered: the net pressure and the soil weight both come from it.
+  final double? soilDensity;
 
   /// The founding depth below ground, m. Null until the project enters it from
   /// its own drawings or its engineer's decision: there is no default, because
@@ -138,7 +148,10 @@ class FootingsConfig {
   final double minThicknessMm;
   final double leanThicknessMm;
   final double workingSpaceM;
-  final double concreteDensity;
+
+  /// The reinforced concrete density, kN/m3. Null when it is not entered:
+  /// the net pressure and the pad weight both come from it.
+  final double? concreteDensity;
 
   /// The exposure class he picks from the geotechnical report: Table 4-11,
   /// p 4-68 (PDF 148). It is an input and it stays visible on the screen,
@@ -323,6 +336,7 @@ class FootingInput {
     this.momentsEntered = true,
     this.seismicAxialKN,
     this.horizontalKN,
+    this.lateralCaseName,
     this.overturningMomentKNm,
     this.frictionCoefficient,
     this.requiredSlidingFactor,
@@ -366,6 +380,11 @@ class FootingInput {
   ///    base ([deadKN]). If either the leg or the eccentricity is not in the
   ///    model, the row stays NOT COMPUTED and names which one is missing.
   final double? horizontalKN;
+
+  /// The case the two numbers above came from, by name, so the row can print
+  /// where it got them: 'sliding: computed from seismic x'. Null when no case
+  /// reached this footing.
+  final String? lateralCaseName;
 
   /// The overturning moment at the footing, from the same lateral analysis.
   final double? overturningMomentKNm;
@@ -911,6 +930,8 @@ class FootingsDesign {
     if (config.fy == null) 'the steel grade f_y',
     if (config.serviceRatio == null)
       'the dead-to-live split the service load is taken with',
+    if (config.soilDensity == null) 'the soil density',
+    if (config.concreteDensity == null) 'the concrete density',
   ];
 
   /// Why the columns under these footings have no design, when the reason is
@@ -939,6 +960,13 @@ class FootingsDesign {
       if (config.serviceRatio == null)
         'the dead-to-live split is not entered: it comes from the loads, and '
             'this project has not got them',
+      if (config.soilDensity == null)
+        'the soil density is not entered: it is the weight standing on the '
+            'pad and the overburden the net pressure is taken with, and no '
+            'typical value is filled in for it',
+      if (config.concreteDensity == null)
+        'the concrete density is not entered: the pad weight the two '
+            'equilibrium checks resist with comes from it',
     ];
     if (reasons.isEmpty) return null;
     return reasons.join('; ');
@@ -1084,13 +1112,13 @@ class FootingsDesign {
 
     final netAllowable =
         c.qAllow! -
-        c.soilDensity * c.foundingDepth! -
-        (c.concreteDensity - c.soilDensity) * thicknessM;
+        c.soilDensity! * c.foundingDepth! -
+        (c.concreteDensity! - c.soilDensity!) * thicknessM;
 
     final netAllowableSheet =
         c.qAllow! -
-        c.soilDensity * c.foundingDepth! -
-        (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
+        c.soilDensity! * c.foundingDepth! -
+        (c.concreteDensity! - c.soilDensity!) * c.assumedThicknessM;
 
     final ratio = hM == 0 ? 1.0 : hM / bM;
     // A footing is never smaller than the column standing on it, and with no
@@ -1423,8 +1451,21 @@ class FootingsDesign {
     );
 
     final selfWeight =
-        c.concreteDensity * thickness / 1000 +
-        c.soilDensity * (c.foundingDepth! - thickness / 1000);
+        c.concreteDensity! * thickness / 1000 +
+        c.soilDensity! * (c.foundingDepth! - thickness / 1000);
+    // The same two weights, in kN rather than per m2, for the two equilibrium
+    // checks: a pad and the soil on it hold the footing down, and a check that
+    // leaves them out says the footing is lighter than it is - not
+    // conservative, short. The soil depth is the founding depth less the pad and
+    // the lean, the same depth the pressure above already uses.
+    final double padWeightKN =
+        c.concreteDensity! * (thickness / 1000) * sizeB * sizeL;
+    final double soilDepthM = math.max(
+      0,
+      c.foundingDepth! - thickness / 1000 - c.leanThicknessM,
+    );
+    final double soilWeightKN =
+        c.soilDensity! * soilDepthM * sizeB * sizeL;
     final pressureFactor = 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL;
     // 6 ex/B + 6 ey/L > 1 is the kern passed: the whole-base compression the
     // clause assumes has ended, and neither end of the line is a pressure.
@@ -1437,7 +1478,10 @@ class FootingsDesign {
     return FootingResult(
       equilibrium: footingEquilibrium(
         axialKN: f.seismicAxialKN,
+        padWeightKN: padWeightKN,
+        soilWeightKN: soilWeightKN,
         horizontalKN: f.horizontalKN,
+        lateralCaseName: f.lateralCaseName,
         overturningMomentKNm: f.overturningMomentKNm,
         footingBM: sizeB,
         frictionCoefficient: f.frictionCoefficient,
@@ -1611,6 +1655,10 @@ const FootingsConfig sampleFootingsConfig = FootingsConfig(
   fcu: 30,
   fy: 400,
   serviceRatio: sampleServiceRatio,
+  // The sample fixtures state their own densities: the
+  // engine has no default for them.
+  soilDensity: 18,
+  concreteDensity: 25,
 );
 
 FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
@@ -1776,6 +1824,10 @@ const FootingsConfig bandFootingsConfig = FootingsConfig(
   fcu: 30,
   fy: 400,
   serviceRatio: sampleServiceRatio,
+  // The sample fixtures state their own densities: the
+  // engine has no default for them.
+  soilDensity: 18,
+  concreteDensity: 25,
 );
 
 FootingsDesign bandFootings([
@@ -2007,6 +2059,13 @@ FootingsDesign footingsForModel(
   // project that has one gets the same sections here as on the column screen,
   // because the two are one design and not two.
   List<LateralCase> lateralCases = const [],
+  // The beams' grades, for the frame the lateral cases are solved on. A beam
+  // with no grade has no design, and a frame with no beam design carries no
+  // load: its reactions do not add back to the push, and the distribution is
+  // refused before it reaches a footing. Defaulted to the footings' own grades,
+  // because they are the same project.
+  double? fcuForBeams,
+  double? fyForBeams,
   // The config the columns are designed with, when the caller has one: the
   // columns screen's own, so the footing stands on the column that screen
   // designed. The ends and the grades above are what a caller without a config
@@ -2163,6 +2222,73 @@ FootingsDesign footingsForModel(
     (a, r) => a + (r.deadKN ?? 0.0),
   );
 
+  // The join between a footing and its column's lateral actions.
+  //
+  // ColumnLocation.id is assigned as `k + 1` over the model's columns
+  // (column_engine.dart:2343), so the inverse is `model.columns[loc.id - 1]`,
+  // and the lateral actions are keyed by that column's own id. That is the same
+  // code that assigned the number, not a second convention - and it is checked
+  // here rather than assumed: every location must point at a column, no two at
+  // the same one, and the counts must agree. Anything else refuses by name
+  // rather than pair a footing with another column's force, which is a design
+  // for a different building and would not look wrong on the page.
+  final Map<int, ColumnLateralAction> lateralByLoc =
+      <int, ColumnLateralAction>{};
+  final Map<int, String> lateralCaseByLoc = <int, String>{};
+  String? lateralRefusal;
+  final double? gradeForFrame = config.fcu;
+  if (lateralCases.isNotEmpty && gradeForFrame != null) {
+    if (design.locations.length != model.columns.length) {
+      lateralRefusal =
+          'the lateral cases are not wired: the column design has '
+          '${design.locations.length} locations and the model has '
+          '${model.columns.length} columns, so a footing cannot be matched to '
+          'its own column';
+    } else {
+      final Set<int> seen = <int>{};
+      for (final ColumnLocation loc in design.locations) {
+        final int k = loc.id - 1;
+        if (k < 0 || k >= model.columns.length || !seen.add(k)) {
+          lateralRefusal =
+              'the lateral cases are not wired: column ${loc.id} does not '
+              'point at one model column';
+          break;
+        }
+      }
+    }
+    if (lateralRefusal == null) {
+      final Map<int, double> bestShear = <int, double>{};
+      for (final LateralCase c in lateralCases) {
+        final StoreywiseLateral a = storeywiseLateralActions(
+          model,
+          c,
+          fcuMpa: gradeForFrame,
+          fcuForBeams: fcuForBeams ?? gradeForFrame,
+          fyForBeams: fyForBeams ?? config.fy ?? gradeForFrame,
+        );
+        if (!a.addsUp) {
+          lateralRefusal =
+              'the lateral case ${c.name} does not close: '
+              '${a.reason ?? 'its sums do not return the case'}';
+          break;
+        }
+        for (final ColumnLateralAction x in a.columns) {
+          final int k = model.columns.indexWhere(
+            (ColumnNode n) => n.id == x.columnId,
+          );
+          if (k < 0) continue;
+          final int locId = k + 1;
+          final double? prev = bestShear[locId];
+          if (prev == null || x.shearKN.abs() > prev) {
+            bestShear[locId] = x.shearKN.abs();
+            lateralByLoc[locId] = x;
+            lateralCaseByLoc[locId] = c.name;
+          }
+        }
+      }
+    }
+  }
+
   for (final r in pending) {
     final double? dead = r.deadKN;
     final double? evKN = seismic?.evKN;
@@ -2187,6 +2313,13 @@ FootingsDesign footingsForModel(
         puKN: r.group.puKN,
         deadKN: dead,
         seismicAxialKN: axial,
+        // The horizontal force and the overturning moment at this footing, from
+        // the case that puts the most horizontal force on its own column. Both
+        // are null when no case reached this column, and then the sliding and
+        // overturning rows stay NOT COMPUTED with the reason - never zero.
+        horizontalKN: lateralByLoc[r.loc.id]?.shearKN,
+        overturningMomentKNm: lateralByLoc[r.loc.id]?.overturningKNm,
+        lateralCaseName: lateralCaseByLoc[r.loc.id],
         frictionCoefficient: seismic?.frictionCoefficient,
         requiredSlidingFactor: seismic?.requiredSlidingFactor,
         requiredOverturningFactor: seismic?.requiredOverturningFactor,
