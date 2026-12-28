@@ -5099,6 +5099,15 @@ const Map<String, String> _ar = {
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
   'Cover to durability': 'الغطاء للدوام',
+  // Punching shear reinforcement: the engine returns the English key, the
+  // dictionary holds the Arabic. 4-2-2-3-1, pp.4-26 to 4-29.
+  'the slab is thinner than 250 mm, which 4-2-2-3-1 item (د), p.4-26, puts on stirrups': 'البلاطة أسمك من ٢٥٠ مم شرط لاستخدام الكانات',
+  'q_up exceeds q_upmax of Eq [4-47-ج], p.4-29': 'q_up تعدّى q_upmax',
+  'the spacing exceeds d/2 of Fig (4-14), p.4-30': 'المسافة بين الكانات أكبر من d/2',
+  'fewer than two rows of stirrups, 4-2-2-3 item 6, p.4-29': 'أقل من صفّين من الكانات',
+  'the two extension rules collide: 2d from the face is longer than a quarter of the smaller span (Fig 4-14 p.4-30 against 4-2-2-3 item 6 p.4-29)': 'قاعدتا الامتداد متصادمتان: 2d من وش العمود أطول من ربع البحر الأصغر',
+  'q_up is inside 0.12 lambda_s sqrt(f_cu/gamma_c), so Eq [4-47-أ] needs no stirrups': 'التسليح غير مطلوب: q_up جوّه 0.12 lambda_s sqrt(f_cu/gamma_c)',
+  'deeper than 1000 mm: lambda_s is below one in Eq [4-46], so a capacity computed with lambda_s = 1 is above the limit': 'العنصر أعمق من متر: الحد بيتخفف بالعمق، lambda_s أقل من ١',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
