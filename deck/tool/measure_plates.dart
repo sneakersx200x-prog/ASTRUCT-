@@ -94,16 +94,28 @@ int barCount(double areaMm2, double barMm) {
 /// A size that cannot hold the plate is printed as refused rather than skipped:
 /// the gap between "A2 is too small" and "nobody measured A2" is the difference
 /// between a record and a guess.
-void report(String plate, List<PlateView> views, {String? note}) {
+void report(String plate, List<PlateView> Function(double) build, {String? note}) {
   final results = <String>[];
+  final views = build(20);
   for (final size in <PaperSize>[PaperSize.a4, PaperSize.a3, PaperSize.a2, PaperSize.a1, PaperSize.a0]) {
+    // The plate is offered every standard scale, rebuilt at each: a generator
+    // sizes its words in printed millimetres, so a plate measured only at the
+    // scale its views happened to be built at is measured at one scale and
+    // reported as if it had no others.
     final r = const LayoutEngine().compose(
       views: views,
+      viewsAt: build,
       paper: Paper(size: size),
       block: TitleBlock(project: 'P', title: plate, sheetNo: 'S-XX'),
     );
-    if (r.sheets.isEmpty) {
-      results.add('${size.code}: refused');
+    // A partial set is not a sheet: the composer places what fits and names
+    // what it could not, so a result with refusals has a sheet on it that is
+    // missing a view - and a paper measured off that sheet is the paper of a
+    // plate nobody drew. The first version of this tool read only `sheets`, and
+    // measured the schedule of the slab plan while the plan itself was refused.
+    if (r.sheets.isEmpty || r.refusals.isNotEmpty) {
+      results.add('${size.code}: refused'
+          '${r.refusals.isEmpty ? '' : ' (${r.refusals.first})'}');
       continue;
     }
     final s = r.sheets.first;
@@ -197,7 +209,7 @@ void main() {
       // printed and sent to site on its own.
       for (final BridgePlate plate in built.plates) {
         report('${plate.block.sheetNo} BEAM DETAILS',
-            plate.viewsAt(20),
+            plate.viewsAt,
             note: '${beamRows.length} rows in the schedule, the building');
       }
     }
@@ -247,7 +259,7 @@ void main() {
     if (!built.ok) {
       print('S-06: the bridge refused the building: ${built.message}');
     } else {
-      report('S-06 COLUMN DETAILS', built.plates.first.viewsAt(5),
+      report('S-06 COLUMN DETAILS', built.plates.first.viewsAt,
           note: '${columnRows.length} columns, the building');
     }
   }
@@ -296,7 +308,7 @@ void main() {
     if (!ga.ok) {
       print('S-07 BEAM PLAN: the bridge refused: ${ga.message}');
     } else {
-      report('S-07 BEAM PLAN', ga.plates.first.viewsAt(20),
+      report('S-07 BEAM PLAN', ga.plates.first.viewsAt,
           note: '${plan.columns.length} columns, ${plan.beams.length} beams, '
               '${plan.panels.length} panels, the building');
     }
@@ -342,7 +354,7 @@ void main() {
     if (!built.ok) {
       print('S-09 SLAB PLAN: the bridge refused: ${built.message}');
     } else {
-      report('S-09 SLAB PLAN', built.plates.first.viewsAt(20),
+      report('S-09 SLAB PLAN', built.plates.first.viewsAt,
           note: '${slabRows.length} panels, the building');
     }
   }
@@ -352,12 +364,17 @@ void main() {
   // memory of an earlier run.
   print('--- samples: one element each, not the building ---');
   final s = stair();
-  report('S-08 BEAM DETAILS', bridge.beamSheet(rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt(20),
+  report('S-08 BEAM DETAILS',
+      bridge.beamSheet(rows: <BeamRow>[beam()], sheetNo: 'S-08').plates.first.viewsAt,
       note: '1 row, a sample');
-  report('S-06 COLUMN DETAILS', bridge.columnSheet(rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt(5),
+  report('S-06 COLUMN DETAILS',
+      bridge.columnSheet(rows: const <ColumnRow>[column], sheetNo: 'S-06').plates.first.viewsAt,
       note: '1 column, a sample');
-  report('S-09 SLAB PLAN', bridge.slabPlate(row: slab, sheetNo: 'S-09').plates.first.viewsAt(20),
+  report('S-09 SLAB PLATE',
+      bridge.slabPlate(row: slab, sheetNo: 'S-09').plates.first.viewsAt,
       note: '1 panel, a sample');
-  report('S-10 STAIR', StairPlate(mark: 'ST1', input: s.input, detail: s.detail, space: s.space, projectName: 'ST1').views(),
+  report('S-10 STAIR',
+      (_) => StairPlate(mark: 'ST1', input: s.input, detail: s.detail,
+          space: s.space, projectName: 'ST1').views(),
       note: '1 stair, a sample');
 }
