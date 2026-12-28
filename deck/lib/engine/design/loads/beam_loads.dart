@@ -9,6 +9,8 @@ import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import '../../input/tools/flange_width.dart';
 import '../beam/continuous_beam.dart';
+import '../beam/deep_beam_engine.dart';
+import '../../input/tools/development_length.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
 
@@ -97,6 +99,48 @@ int _longestIndex(BeamLine line) {
   return at;
 }
 
+
+/// The longest span, checked as a deep beam. The actions come from the design's
+/// own values at the face, moved to the section the clause names by
+/// [deepBeamCriticalActions]; nothing here is a second statement of the clause.
+DeepBeamDesign? _deepBeam(
+  BeamLine line,
+  BeamDesign d,
+  List<double> deadW,
+  List<double> liveW,
+  double fcu,
+) {
+  if (line.beams.isEmpty || deadW.isEmpty || liveW.isEmpty) return null;
+  if (d.dBottomMm <= 0 || d.widthMm <= 0) return null;
+  final int at = _longestIndex(line);
+  final double spanMm = line.beams[at].spanM * 1000;
+  final ({double quN, double muNmm}) a = deepBeamCriticalActions(
+    shearAtFaceKN: d.shearKN,
+    momentAtFaceKNm: d.saggingKNm,
+    wKNm: deadW[at] + liveW[at],
+    clearSpanMm: spanMm,
+    effectiveDepthMm: d.dBottomMm,
+  );
+  return designDeepBeam(
+    DeepBeamInput(
+      quN: a.quN,
+      muNmm: a.muNmm,
+      widthMm: d.widthMm,
+      effectiveDepthMm: d.dBottomMm,
+      clearSpanMm: spanMm,
+      fcuNPerMm2: fcu,
+      // The clause prints gamma_c and not its value; 1.50 is the one the rest of
+      // chapter 4 uses, and it is named here rather than typed into a page.
+      gammaC: kGammaC,
+      qcuOrdinaryNPerMm2: d.qcuMPa,
+      quMaxOrdinaryNPerMm2: d.qUmaxMPa,
+      // A line of more than one span is continuous over its interior supports.
+      // A single span is not: nothing in the model restrains its ends.
+      continuous: line.beams.length > 1,
+    ),
+  );
+}
+
 class BeamLineDesign {
   const BeamLineDesign({
     required this.design,
@@ -106,6 +150,7 @@ class BeamLineDesign {
     required this.serviceDeadKNm,
     required this.serviceLiveKNm,
     required this.serviceSpanM,
+    this.deepBeam,
     required this.frameLoadKNm,
     required this.slabLoadKNm,
     required this.wallKNm,
@@ -172,6 +217,12 @@ class BeamLineDesign {
   /// the service load, so this is read off the design and not off a second
   /// reading of the loads.
   final double serviceDeadKNm, serviceLiveKNm, serviceSpanM;
+
+  /// The same longest span checked as a deep beam by 4-2-2-7-1, with the shear
+  /// and moment taken at the section the clause names rather than at the face.
+  /// Whether the clause applies is the engine's answer ([DeepBeamDesign.isDeep]),
+  /// not a question the page asks.
+  final DeepBeamDesign? deepBeam;
   final double frameLoadKNm;
   final double slabLoadKNm;
   final double wallKNm;
@@ -490,6 +541,7 @@ BeamLineDesign? designBeamLineWithLoads(
     serviceDeadKNm: deadW.isEmpty ? 0 : deadW[_longestIndex(line)] / model.deadFactor,
     serviceLiveKNm: liveW.isEmpty ? 0 : liveW[_longestIndex(line)] / model.loads.liveFactor,
     serviceSpanM: line.beams.isEmpty ? 0 : line.beams[_longestIndex(line)].spanM,
+    deepBeam: _deepBeam(line, d, deadW, liveW, gradeFcu),
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,

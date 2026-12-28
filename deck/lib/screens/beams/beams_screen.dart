@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/beam/beam_deflection.dart';
 import '../../engine/design/beam/corbel_engine.dart';
+import '../../engine/design/beam/deep_beam_engine.dart';
 import '../../engine/results/check.dart';
 import '../../widgets/check_row.dart';
 import '../../engine/design/beam/beam_design.dart';
@@ -321,6 +322,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
           child: design == null
               ? Text(tr('Not computed'), style: ts(context, size: 12.5, color: t.amber))
               : _deflection(context, t, design),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Deep beam'),
+          subtitle: tr('clause 4-2-2-7-1, checked at the section it names'),
+          child: _deepBeam(context, t, design),
         ),
         const SizedBox(height: 18),
         SectionCard(
@@ -679,6 +686,41 @@ class _BeamsScreenState extends State<BeamsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+
+  /// The longest span as a deep beam, by 4-2-2-7-1. Whether the clause applies
+  /// is the engine's answer and the page prints it; nothing here decides it.
+  Widget _deepBeam(BuildContext context, AppTokens t, BeamLineDesign? line) {
+    final DeepBeamDesign? d = line?.deepBeam;
+    if (d == null) {
+      return Text(tr('Not computed'), style: ts(context, size: 12.5, color: t.amber));
+    }
+    if (!d.isDeep) {
+      return Text(
+        tr('this span is not deep: its span to depth is over the clause\'s limit, '
+            'so the ordinary beam rules apply'),
+        style: ts(context, size: 12, color: t.muted),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _row(context, t, tr('The section the clause names'), d.criticalSectionMm, 'mm'),
+        _row(context, t, tr('q_u at that section'), d.quNPerMm2, 'N/mm²'),
+        _row(context, t, tr('The shear the concrete carries'), d.qcuCappedNPerMm2, 'N/mm²'),
+        _row(context, t, tr('The shear the steel carries'), d.qsuNPerMm2, 'N/mm²'),
+        const SizedBox(height: 8),
+        for (final Check c in d.checks)
+          CheckRow(
+            name: tr(c.nameKey),
+            value: _checkValue(c),
+            verdict: c.verdict.label(),
+            verdictColor: c.verdict == CheckVerdict.fail ? t.amber : null,
+            note: c.note(),
+          ),
+      ],
     );
   }
 
