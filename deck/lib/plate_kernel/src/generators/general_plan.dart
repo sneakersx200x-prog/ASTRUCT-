@@ -375,7 +375,7 @@ class GeneralPlan {
         at: Pt(
           (input.xLines.isEmpty ? 0 : input.xLines.first.atMm - _x0),
           (input.yLines.isEmpty ? 0 : input.yLines.first.atMm - _y0) -
-              _model(40),
+              _model(62),
         ),
         heightMm: t,
       ));

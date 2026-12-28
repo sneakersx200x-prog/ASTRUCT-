@@ -130,9 +130,11 @@ class PlateRegister {
       number: 'S-03b',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
-      state: PlateState.todo,
-      measuredPaper: 'A1',
-      measuredScale: '1:20',
+      // The building has no pile-classified footing, so there is no pile cap
+      // to detail - the same answer as S-04, and the two must not disagree: a
+      // reader who sees the layout marked N/A and its detail marked TO COME
+      // waits for a sheet that is never coming.
+      state: PlateState.notApplicable,
     ),
     PlateEntry(
       number: 'S-04',
