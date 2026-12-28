@@ -1383,7 +1383,7 @@ const Map<String, String> docAr = {
   'Slope': 'الميل',
   'Waist': 'سماكة القلبة',
   'Levels': 'المناسيب',
-  'Clear headroom': 'صافي الارتفاع',
+  'Clear headroom': 'صافي الارتفاع تحت القلبة',
   '2R + T (practice)': '2R + T (عادة صناعة)',
   'Cover, flight': 'الغطاء في القلبة',
   'Cover, landing': 'الغطاء في البسطة',

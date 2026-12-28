@@ -515,7 +515,12 @@ class ShopSheet {
     if (f.width <= 0 || f.height <= 0) return 0;
     var area = 0.0;
     for (final v in views) {
-      area += v.widthMm * v.heightMm;
+      // The part of the block that is on the field. The notes column sits
+      // outside it by design, and counting its area would report a sheet as
+      // covered when the paper it covers is the margin.
+      final w = math.min(v.right, f.x + f.width) - math.max(v.x, f.x);
+      final h = math.min(v.top, f.y + f.height) - math.max(v.y, f.y);
+      if (w > 0 && h > 0) area += w * h;
     }
     return (area / (f.width * f.height)).clamp(0.0, 1.0);
   }
@@ -539,16 +544,20 @@ class ShopSheet {
         v.x < x + w && x < v.right && v.y < y + h && y < v.top;
 
     for (final v in views) {
-      if (v.x < f.x - eps ||
+      // The notes column is outside the field and is the notes column: it is
+      // registered so a table can be caught running under it, not so it can be
+      // reported as sitting under itself.
+      final isNotes = v.name == 'notes';
+      if (!isNotes && (v.x < f.x - eps ||
           v.y < f.y - eps ||
           v.right > f.x + f.width + eps ||
-          v.top > f.y + f.height + eps) {
+          v.top > f.y + f.height + eps)) {
         out.add('${v.name}: the box runs outside the field');
       }
       if (hits(t.x, t.y, t.width, t.height, v)) {
         out.add('${v.name}: the box sits on the title block');
       }
-      if (n != null && hits(n.x, n.y, n.width, n.height, v)) {
+      if (!isNotes && n != null && hits(n.x, n.y, n.width, n.height, v)) {
         out.add('${v.name}: the box sits under the notes column');
       }
       var drawn = 0;
@@ -791,73 +800,79 @@ class ShopSheet {
     final r = titleRect;
     rect(r.x, r.y, r.width, r.height,
         layer: ShopLayers.frame, weightMm: 0.50);
-    final rowProject = r.y + r.height * 0.62;
-    final rowTitle = r.y + r.height * 0.34;
-    line(r.x, rowProject, r.x + r.width, rowProject,
+
+    // The block is read first, so nothing in it is smaller than the smallest
+    // word the drawing is allowed: the labels are 2.5 mm, and the two numbers
+    // the office looks for - the sheet number and the title - are the largest
+    // type on the plate. A block set at 1.6 mm is a plate nobody can file.
+    const label = 2.5;
+    final rowOne = r.y + r.height * 0.72; // 30.2 mm on A3
+    final rowTwo = r.y + r.height * 0.38; // 16.0 mm
+    line(r.x, rowOne, r.x + r.width, rowOne,
         layer: ShopLayers.frame, weightMm: 0.13);
-    line(r.x, rowTitle, r.x + r.width, rowTitle,
+    line(r.x, rowTwo, r.x + r.width, rowTwo,
         layer: ShopLayers.frame, weightMm: 0.13);
-    // The right-hand column carries three values side by side - the revision,
-    // the sheet number and the paper - and at 0.62 of the block they sat 4 mm
-    // apart, which is one long revision away from printing on top of each
-    // other. 0.58 gives the column 70 mm on A3.
-    final rcSplit = r.width * 0.58;
-    line(r.x + rcSplit, r.y, r.x + rcSplit, rowTitle,
-        layer: ShopLayers.frame, weightMm: 0.13);
-    line(r.x, rowTitle, r.x + r.width, rowTitle,
-        layer: ShopLayers.frame, weightMm: 0.13);
-    line(r.x, r.y + r.height * 0.16, r.x + r.width, r.y + r.height * 0.16,
+    final rcSplit = r.x + r.width * 0.58;
+    line(rcSplit, rowTwo, rcSplit, r.y + r.height,
         layer: ShopLayers.frame, weightMm: 0.13);
 
     final left = r.x + 2;
-    text(say('PROJECT'), left, r.y + r.height - 3.2, heightMm: 1.8,
+    // Row one: the project and the client.
+    // Three lines in 11.8 mm: the label, the project and the client, each
+    // 2.5 mm or more, with the rule under them at 0.72 of the block.
+    text(say('PROJECT'), left, r.y + r.height - 3.5, heightMm: label,
         layer: ShopLayers.title);
-    text(block.project, left, r.y + r.height - 7.2, heightMm: 2.4,
+    text(block.project, left, r.y + r.height - 7.8, heightMm: 3.0,
         layer: ShopLayers.title, bold: true);
-    text(block.client, left, r.y + r.height - 11.0, heightMm: 1.8,
+    text(block.client, left, r.y + r.height - 11.1, heightMm: label,
         layer: ShopLayers.title);
 
-    text(say('DRAWING TITLE'), left, rowProject - 3.4, heightMm: 1.8,
+    // Row two: what the sheet is.
+    text(say('DRAWING TITLE'), left, rowOne - 4.2, heightMm: label,
         layer: ShopLayers.title);
-    text(block.title, left, rowProject - 8.4, heightMm: 3.4,
+    text(block.title, left, rowOne - 9.6, heightMm: 3.6,
         layer: ShopLayers.title, bold: true);
     if (block.subtitle.isNotEmpty) {
-      text(block.subtitle, left, rowProject - 12.2, heightMm: 2.1,
+      text(block.subtitle, left, rowOne - 14.0, heightMm: label,
           layer: ShopLayers.title);
     }
 
-    text(say('SCALE'), left, rowTitle - 4.0, heightMm: 1.8, layer: ShopLayers.title);
-    text(block.scale, left, rowTitle - 9.0, heightMm: 2.8,
-        layer: ShopLayers.title, bold: true);
-    text(say('DATE'), left + 26, rowTitle - 4.0, heightMm: 1.8,
+    // Row three, left: the scale and the date, side by side.
+    text(say('SCALE'), left, rowTwo - 4.4, heightMm: label,
         layer: ShopLayers.title);
-    text(block.date, left + 26, rowTitle - 9.0, heightMm: 2.3,
+    text(block.scale, left, rowTwo - 9.4, heightMm: 3.0,
+        layer: ShopLayers.title, bold: true);
+    text(say('DATE'), left + 40, rowTwo - 4.4, heightMm: label,
+        layer: ShopLayers.title);
+    text(block.date, left + 40, rowTwo - 9.4, heightMm: 2.6,
         layer: ShopLayers.title);
 
-    // Right column: drawn / checked / approved over the sheet number.
-    final rc = r.x + rcSplit + 2;
-    final split = r.y + r.height * 0.34;
-    text(say('DRAWN'), rc, split + r.height * 0.34 - 4.0, heightMm: 1.7,
+    // Right column, top: the sheet number, its revision and the paper.
+    final rc = rcSplit + 2;
+    text(say('SHEET No.'), rc, r.y + r.height - 4.0, heightMm: label,
         layer: ShopLayers.title);
-    text(say('CHECKED'), rc + 26, split + r.height * 0.34 - 4.0, heightMm: 1.7,
-        layer: ShopLayers.title);
-    text(say('APPROVED'), rc + 52, split + r.height * 0.34 - 4.0, heightMm: 1.7,
-        layer: ShopLayers.title);
-    text(block.drawn, rc, split + r.height * 0.34 - 8.4, heightMm: 1.9,
-        layer: ShopLayers.title);
-    text(block.checked, rc + 26, split + r.height * 0.34 - 8.4, heightMm: 1.9,
-        layer: ShopLayers.title);
-    text(block.approved, rc + 52, split + r.height * 0.34 - 8.4, heightMm: 1.9,
-        layer: ShopLayers.title);
-
-    text(say('SHEET No.'), rc, r.y + 12.0, heightMm: 1.7, layer: ShopLayers.title);
-    text(block.sheetNo, rc, r.y + 3.6, heightMm: 4.6,
+    text(block.sheetNo, rc, r.y + r.height - 14.0, heightMm: 6.0,
         layer: ShopLayers.title, bold: true);
-    text(block.revision, rc + 30, r.y + 3.6, heightMm: 3.2,
+    text(say('REV'), rc + 34, r.y + r.height - 4.0, heightMm: label,
         layer: ShopLayers.title);
-    text(say('REV'), rc + 30, r.y + 12.0, heightMm: 1.7, layer: ShopLayers.title);
-    text('${paper.label}  -  ALL DIMENSIONS IN MILLIMETRES', rc + 46,
-        r.y + 2.4, heightMm: 1.6, layer: ShopLayers.title);
+    text(block.revision, rc + 34, r.y + r.height - 12.0, heightMm: 3.6,
+        layer: ShopLayers.title, bold: true);
+    text('${paper.label} - ALL DIMENSIONS IN MILLIMETRES', rc,
+        rowOne - 6.0, heightMm: label, layer: ShopLayers.title);
+
+    // Right column, bottom: who drew it, who checked it, who approved it.
+    text(say('DRAWN'), rc, rowTwo - 4.4, heightMm: label,
+        layer: ShopLayers.title);
+    text(say('CHECKED'), rc + 23, rowTwo - 4.4, heightMm: label,
+        layer: ShopLayers.title);
+    text(say('APPROVED'), rc + 46, rowTwo - 4.4, heightMm: label,
+        layer: ShopLayers.title);
+    text(block.drawn, rc, rowTwo - 9.4, heightMm: 2.6,
+        layer: ShopLayers.title);
+    text(block.checked, rc + 23, rowTwo - 9.4, heightMm: 2.6,
+        layer: ShopLayers.title);
+    text(block.approved, rc + 46, rowTwo - 9.4, heightMm: 2.6,
+        layer: ShopLayers.title);
   }
 
   /// The notes column: numbered notes down the right-hand side, wrapped to the
@@ -885,6 +900,10 @@ class ShopSheet {
     line(r.x, y, r.x + r.width, y,
         layer: ShopLayers.title, weightMm: 0.35);
     y -= 4.0;
+    // The column is a block on the plate like any view: it is registered so a
+    // table that runs under it, or a heading printed over one, is caught by the
+    // box check instead of by an eye looking at a plot.
+    beginView(scaleDenominator);
     var n = 0;
     for (final key in notes) {
       if (key.isEmpty) {
@@ -895,7 +914,10 @@ class ShopSheet {
       // so an English sheet prints English notes and an Arabic sheet Arabic.
       final note = say(key);
       n++;
-      if (y < r.y + 2) return y; // ran off the column
+      if (y < r.y + 2) {
+        addView('notes');
+        return y; // ran off the column
+      }
       final lines = arabic
           ? wrapArabic(
               note,
@@ -904,7 +926,10 @@ class ShopSheet {
             )
           : wrap(note, r.width - 4.0, 2.0);
       for (final l in lines) {
-        if (y < r.y + 2) return y;
+        if (y < r.y + 2) {
+          addView('notes');
+          return y;
+        }
         text(l, arabic ? r.x + r.width : r.x + 4.0, y,
             heightMm: 2.0, arabic: arabic,
             align: arabic ? ShopAlign.right : ShopAlign.left);
@@ -916,6 +941,7 @@ class ShopSheet {
           heightMm: 2.0, layer: ShopLayers.text);
       y -= 0.7;
     }
+    addView('notes');
     return y;
   }
 
@@ -1094,7 +1120,7 @@ class ShopSheet {
         layer: ShopLayers.table, weightMm: 0.35);
     var cx = x;
     for (final c in cols) {
-      text(c.$1, cx + c.$2 / 2, y - headHeight + 2.6, heightMm: cellHeight,
+      text(c.$1, cx + c.$2 / 2, y - headHeight + 2.6, heightMm: 2.5,
           align: ShopAlign.centre, layer: ShopLayers.table, bold: true);
       cx += c.$2;
       if (cx < x + width - 0.01) {
@@ -1114,7 +1140,7 @@ class ShopSheet {
         } else {
           final value = c < rows[r].length ? rows[r][c] : '';
           text(value, cx + cols[c].$2 / 2, y - rowHeight + 2.4,
-              heightMm: cellHeight, align: ShopAlign.centre,
+              heightMm: math.max(cellHeight, 2.0), align: ShopAlign.centre,
               layer: ShopLayers.table);
         }
         cx += cols[c].$2;
@@ -1139,6 +1165,10 @@ class ShopSheet {
       heightMm: yTop - y + footerMm,
       scaleDenominator: 1,
     ));
+    // The table is its own block: the next view measures from after it, not
+    // from before it. Without this the shape key under a table carried the
+    // table's rows in its box and reported an overlap that was not there.
+    _viewMark = entities.length;
     return y;
   }
 

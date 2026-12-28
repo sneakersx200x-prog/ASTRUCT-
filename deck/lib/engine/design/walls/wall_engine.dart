@@ -721,7 +721,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     seismicVerticalCheck =
         '${seismic.verticalOk ? 'OK' : 'FAIL'} ${_n(asProvided!)} vs '
         '${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judged on '
-        'its own floor; the wall needs ${_n(seismic.verticalRequiredMm2)} mm2 in '
+        'its own floor; the wall needs ${_n(seismic.verticalTotalRequiredMm2)} mm2 in '
         'total and $governs governs; 6-5 asks '
         '${_n(seismic.vertical65Mm2)} mm2 ('
         '${sixFive!.floorGoverns ? 'the 0.5 % floor on A_creq' : 'the Table 6-14 row'}), '

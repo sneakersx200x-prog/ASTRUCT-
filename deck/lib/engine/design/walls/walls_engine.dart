@@ -182,7 +182,7 @@ class WallSeismicMinimums {
     required this.acMm2,
     required this.verticalSeismicMm2,
     required this.vertical65Mm2,
-    required this.verticalRequiredMm2,
+    required this.verticalTotalRequiredMm2,
     required this.verticalFromSeismic,
     required this.verticalProvidedMm2,
     required this.verticalOk,
@@ -217,7 +217,12 @@ class WallSeismicMinimums {
   final double vertical65Mm2;
 
   /// The larger of the two, which is the number the wall has to meet.
-  final double verticalRequiredMm2;
+  /// The TOTAL vertical steel the wall needs: the larger of the seismic floor
+  /// and the 6-5 minimum, both of which are totals on Ac. The name says
+  /// "total" because the number is not comparable with the distributed steel:
+  /// reading a "required" of 2400 beside a distributed 1800 is a comparison of
+  /// two different quantities, and it reads as a shortfall that is not there.
+  final double verticalTotalRequiredMm2;
 
   /// True when the seismic floor is the one that governs, false when 6-5 is.
   final bool verticalFromSeismic;
@@ -299,11 +304,11 @@ WallSeismicMinimums wallSeismicMinimums({
     acMm2: acMm2,
     verticalSeismicMm2: verticalSeismic,
     vertical65Mm2: vertical65Mm2,
-    verticalRequiredMm2: verticalRequired,
+    verticalTotalRequiredMm2: verticalRequired,
     verticalFromSeismic: verticalSeismic > vertical65Mm2,
     verticalProvidedMm2: verticalProvidedMm2,
     // The row this flag belongs to is 6-8-3-3-1 (أ), so it judges the wall
-    // against that floor and not against the larger total. [verticalRequiredMm2]
+    // against that floor and not against the larger total. [verticalTotalRequiredMm2]
     // is the wall's requirement, and the total row carries it.
     verticalOk: verticalProvidedMm2 >= verticalSeismic,
     verticalBarMm: verticalBarMm,
@@ -507,7 +512,7 @@ List<StepValue> seismicMinimumSteps(
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
           ' · ده الصف بحد الموزّع لوحده؛ حد ٦-٥ (${fmt(m.vertical65Mm2, 0)} مم²) '
           'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
-          ' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
+          ' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
           '${vOk ? "مقبول" : "مرفوض: ناقص ${fmt(vShort, 0)} مم²"}'
           '$scope',

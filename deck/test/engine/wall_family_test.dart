@@ -129,7 +129,7 @@ void main() {
     expect(s.verticalSeismicMm2, closeTo(1500, 1e-9)); // 0.25 % of Ac
     // table 6-14 p.6-62, the 0.40 % total on the bending row: the row's own
     // 0.25 is the tension face, and the printed condition is the total.
-    expect(s.verticalRequiredMm2, closeTo(2400, 1e-9));
+    expect(s.verticalTotalRequiredMm2, closeTo(2400, 1e-9));
     // The wall is not under the limit, and the old expectation measured the
     // wrong quantity: it compared the DISTRIBUTED 1800 mm2 against the 2400 mm2
     // total. The total is 1800 plus the concentrated 4 x 16 mm at both ends =

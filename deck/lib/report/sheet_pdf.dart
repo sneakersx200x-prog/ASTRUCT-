@@ -140,6 +140,29 @@ double _sin(double a) => math.sin(a);
 /// widget font, and a canvas needs a font bound to the document. Placing the
 /// text as a widget keeps one font path for the whole report.
 
+/// How wide a line is, per character class rather than one number for every
+/// letter: 0.55 of the height is short for capitals, and "AS SHOWN" wrapped in
+/// a box 1.4 mm too narrow.
+double _advance(String s, double size) {
+  var w = 0.0;
+  for (final r in s.runes) {
+    if (r == 0x20) {
+      w += 0.28;
+    } else if (r >= 0x30 && r <= 0x39) {
+      w += 0.56;
+    } else if (r >= 0x41 && r <= 0x5A) {
+      w += 0.68;
+    } else if (r >= 0x61 && r <= 0x7A) {
+      w += 0.53;
+    } else if (r >= 0xFE70 && r <= 0xFEFF) {
+      w += 0.40;
+    } else {
+      w += 0.50;
+    }
+  }
+  return w * size;
+}
+
 /// True when the string carries an Arabic letter, in either its base block or
 /// its presentation forms.
 bool _hasArabic(String s) => s.runes.any(
@@ -167,7 +190,7 @@ List<pw.Widget> _labels(ShopSheet sheet, ReportFonts fonts, PdfColor ink) {
     // The width a face will take is not measured here: an estimate of 0.55 of
     // the height per character is what the sheet's own wrapping uses, and the
     // two agreeing matters more than either being exact.
-    final width = body.length * e.heightMm * 0.55 * mm;
+    final width = _advance(body, e.heightMm) * mm;
     final left = switch (e.align) {
       ShopAlign.left => e.x * mm,
       ShopAlign.centre => e.x * mm - width / 2,
@@ -179,29 +202,23 @@ List<pw.Widget> _labels(ShopSheet sheet, ReportFonts fonts, PdfColor ink) {
       pw.Positioned(
         left: left < 0 ? 0 : left,
         top: top < 0 ? 0 : top,
-        child: pw.SizedBox(
-          width: width + 1,
-          child: pw.Text(
-            body,
-            textAlign: switch (e.align) {
-              ShopAlign.left => pw.TextAlign.left,
-              ShopAlign.centre => pw.TextAlign.center,
-              ShopAlign.right => pw.TextAlign.right,
-            },
-            style: pw.TextStyle(
-              // An Arabic note prints in the Arabic face, and the string is
-              // already shaped and in visual order: shaping it again here would
-              // join letters that a line break already separated.
-              font: arabic
-                  ? fonts.arabic
-                  : (e.bold ? fonts.bold : fonts.latin),
-              fontSize: size,
-              color: ink,
-              // One string can hold both scripts: a Latin value beside an
-              // Arabic label. The face above draws its own script and prints
-              // the other as a solid box unless the other faces sit behind it.
-              fontFallback: [fonts.latin, fonts.arabic, fonts.bold],
-            ),
+        // No box around the word: a box is a width, a width is an estimate,
+        // and an estimate that comes up short breaks the word in half. The
+        // word is placed by the estimate and drawn at its own width.
+        child: pw.Text(
+          body,
+          textAlign: switch (e.align) {
+            ShopAlign.left => pw.TextAlign.left,
+            ShopAlign.centre => pw.TextAlign.center,
+            ShopAlign.right => pw.TextAlign.right,
+          },
+          style: pw.TextStyle(
+            font: arabic
+                ? fonts.arabic
+                : (e.bold ? fonts.bold : fonts.latin),
+            fontSize: size,
+            color: ink,
+            fontFallback: [fonts.latin, fonts.arabic, fonts.bold],
           ),
         ),
       ),

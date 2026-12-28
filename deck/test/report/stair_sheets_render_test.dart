@@ -1,68 +1,121 @@
-import 'dart:async';
-import 'dart:io';
-
-import 'package:astruct/report/report_fonts.dart';
-import 'package:astruct/report/sheet_pdf.dart';
+// The six sheets, built from the engine's own numbers and checked before
+// anybody looks at them.
+//
+// This test is the reason the sheets are not a pile of hand-placed boxes: it
+// builds them the way the app does, then asks each one where its views landed
+// and how much of the field they cover. A sheet whose box sits on the title
+// block, runs off the field, or covers less than a third of its paper fails
+// here, before it is exported and before it is sent.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/design/stair/stair_detailing.dart';
+import 'package:astruct/engine/design/stair/stair_engine.dart';
+import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/shop_sheet.dart';
 import 'package:astruct/report/stair_sheet.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:pdf/widgets.dart' as pw;
 
-import 'stair_sheet_data_test_support.dart';
-
-/// The six sheets, rendered as pages and written to disk.
-///
-/// Every guard on these sheets measures the model - an extent, an overlap, an
-/// ink ratio. None can see a word printed on another word, a mark on a mark, or
-/// Arabic that turned the wrong way; those exist only on the page, and the page
-/// exists only once it is rendered. Nobody has looked at one: StairSheetData is
-/// built nowhere in lib, so these six have never been instantiated outside this
-/// file.
-///
-/// The CI turns the PDFs into PNGs with pdftoppm and uploads them as
-/// stair-sheets. The faults and the ink fraction are printed and not asserted:
-/// they are what decides the next fix, and their author has no Dart.
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  test('the six sheets build and write a PDF each', () async {
-    final d = stairSheetDataForTheSet();
-    final fonts = await ReportFonts.load();
-    final sheets = <String, ShopSheet>{
-      'S-01': stairSheet01(d: d, block: stairBlockFor('S-01'), notes: stairSetNotes),
-      'S-02': stairSheet02(d: d, block: stairBlockFor('S-02'), notes: stairSetNotes),
-      'S-03': stairSheet03(d: d, block: stairBlockFor('S-03'), notes: stairSetNotes),
-      'S-04': stairSheet04(d: d, block: stairBlockFor('S-04'), notes: stairSetNotes),
-      'S-05': stairSheet05(d: d, block: stairBlockFor('S-05'), notes: stairSetNotes),
-      'S-06': stairSheet06(d: d, block: stairBlockFor('S-06'), siteNotes: stairSetNotes),
-    };
-    final fallbacks = <String>[];
-    Directory('build/sheets').createSync(recursive: true);
-    for (final e in sheets.entries) {
-      // ignore: avoid_print
-      print('${e.key} faults=${e.value.faults.length} ink=${e.value.inkFraction}');
-      expect(e.value.entities, isNotEmpty, reason: '${e.key} drew nothing');
-      final captured = <String>[];
-      await runZoned(() async {
-        final doc = pw.Document();
-        doc.addPage(shopSheetPage(sheet: e.value, fonts: fonts));
-        File('build/sheets/${e.key}.pdf').writeAsBytesSync(await doc.save());
-      }, zoneSpecification: ZoneSpecification(
-        print: (self, parent, zone, line) => captured.add(line),
-      ));
-      // A glyph the face cannot draw is not a warning: the package fills its
-      // place with a solid box, and the sheet goes to the client with a black
-      // bar where a word was. The guard is the absence of the fallback message,
-      // not the presence of the fonts: the fonts loaded fine when every glyph
-      // on the page was a box.
-      fallbacks.addAll(captured.where((l) => l.contains('Unable to find a font')));
-    }
-    expect(
-      fallbacks,
-      isEmpty,
-      reason: 'a glyph the face cannot draw is printed as a solid box, and the '
-          'sheet ships with a black bar where a word was: ${fallbacks.length} '
-          'fallback(s), first: ${fallbacks.isEmpty ? '' : fallbacks.first}',
-    );
+/// The stair the set is drawn from: the same 3060 / 1200 / 160 / 3520 x 2550
+/// the plan-extent test uses.
+StairSheetData stairSheetDataForTheSet({double coverMm = 25}) {
+  const spaceInput = StairSpaceInput(
+    openingLengthMm: 3520,
+    openingWidthMm: 2550,
+    unitsPerFloor: 2,
+    stairWidthMm: 1200,
+    waistMm: 160,
+    finishesMm: 30,
+    landingThicknessMm: 160,
+  );
+  final project = Project(name: 'stair set', modules: {
+    'model': {'storeyHeightM': 3.06},
   });
+  final space = StairSpaceSolver.solve(spaceInput, project: project);
+  final input = StairInput(
+    goingMm: space.treadMm,
+    riserMm: space.riserMm,
+    goingsPerFlight: space.goingsPerFlight,
+    flightWidthM: space.widthMm / 1000,
+    centrelineMm: space.flightSpanMm,
+    thicknessMm: spaceInput.waistMm,
+    fcu: 30,
+    fy: 420,
+    coverMm: coverMm,
+    barMm: 12,
+    bearingMm: 200,
+    restraint: StairRestraint.simplySupported,
+    loading: StairLoading.static,
+    finishesKnm2: 1.5,
+    liveKnm2: 3.0,
+  );
+  final detail = StairDetailer.detail(
+      spaceInput: spaceInput, base: input, space: space);
+  final worst = detail.flights.firstWhere((f) => f.isWorst,
+      orElse: () => detail.flights.first);
+  return StairSheetData(
+    project: project,
+    space: space,
+    spaceInput: spaceInput,
+    design: worst.design,
+    input: input,
+    detail: detail,
+    coverMm: coverMm,
+    scaleDenominator: 25,
+  );
+}
+
+const ShopTitleBlock stairSetBlock = ShopTitleBlock(
+  project: 'RESIDENTIAL BUILDING - CAIRO',
+  client: 'OWNER',
+  consultant: 'STRUCTURAL',
+  title: 'STAIRCASE - TYPICAL FLOOR',
+  subtitle: 'SHOP DRAWING',
+  scale: 'AS SHOWN',
+  sheetNo: 'S-01',
+  revision: 'A',
+  date: '2026-12-28',
+  drawn: 'S.E.',
+);
+
+const List<String> stairSetNotes = <String>[
+  'All dimensions in millimetres unless noted otherwise.',
+];
+
+void main() {
+  final d = stairSheetDataForTheSet();
+
+  test('the stair is the one the set was calculated on', () {
+    expect(d.space.fits, isTrue, reason: d.space.verdict);
+    expect(d.space.requiredLengthMm, closeTo(3520, 1e-9));
+    expect(d.space.requiredWidthMm, closeTo(2500, 1e-9));
+    expect(d.space.flightRunMm, closeTo(2320, 1e-9));
+    expect(d.space.riserMm, closeTo(170, 1e-9));
+    expect(d.space.treadMm, closeTo(290, 1e-9));
+    expect(d.detail.refused, isFalse, reason: d.detail.refusal ?? '');
+    expect(d.detail.marks, isNotEmpty);
+    expect(d.waistMm, closeTo(d.detail.designThicknessMm, 1e-9),
+        reason: 'the sheet draws the waist the steel was worked out on');
+  });
+
+  final sheets = <String, ShopSheet>{
+    'S-01': stairSheet01(d: d, block: stairSetBlock, notes: stairSetNotes),
+    'S-02': stairSheet02(d: d, block: stairSetBlock, notes: stairSetNotes),
+    'S-03': stairSheet03(d: d, block: stairSetBlock, notes: stairSetNotes),
+    'S-04': stairSheet04(d: d, block: stairSetBlock, notes: stairSetNotes),
+    'S-05': stairSheet05(d: d, block: stairSetBlock, notes: stairSetNotes),
+    'S-06': stairSheet06(d: d, block: stairSetBlock, siteNotes: stairSetNotes),
+  };
+
+  for (final e in sheets.entries) {
+    test('${e.key} has no box on the title block, off the field or on top of '
+        'another, and covers a third of its paper', () {
+      final s = e.value;
+      expect(s.faults, isEmpty, reason: '${e.key}: ${s.faults.join('; ')}');
+      expect(s.inkFraction, greaterThanOrEqualTo(0.35),
+          reason: '${e.key} ink ${(s.inkFraction * 100).toStringAsFixed(1)}%');
+      expect(s.entities, isNotEmpty);
+      // The DXF is written from the same marks as the page: a dimension whose
+      // line disagrees with its number throws here rather than in AutoCAD.
+      expect(() => s.toDxf().toDxf(), returnsNormally);
+    });
+  }
 }

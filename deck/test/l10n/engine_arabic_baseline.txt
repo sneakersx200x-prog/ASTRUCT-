@@ -874,7 +874,7 @@ lib/engine/design/walls/wall_engine.dart	: 'حائط نحيف');
 lib/engine/design/walls/wall_engine.dart	? 'حائط قصير'
 lib/engine/design/walls/wall_engine.dart	slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
 lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
-lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.verticalRequiredMm2, 0)} مم²'
+lib/engine/design/walls/walls_engine.dart	' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
 lib/engine/design/walls/walls_engine.dart	' · 6-5-2-1-2-ج (بوابة الطريقة المبسطة): ${fmt(thickness.gateMm, 0)} مم'
 lib/engine/design/walls/walls_engine.dart	' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = 0.9 αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
 lib/engine/design/walls/walls_engine.dart	' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'

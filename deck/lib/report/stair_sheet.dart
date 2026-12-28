@@ -23,6 +23,41 @@ import '../dxf/dxf_document.dart';
 import 'arabic_shape.dart';
 import 'shop_sheet.dart';
 
+/// The set's own numbers. A building's shop drawings already own S-00..S-12,
+/// and two sheets numbered S-01 in one project is a sheet that gets filed in
+/// the wrong folder: the stair set is ST-.
+const List<String> stairSheetNumbers = <String>[
+  'ST-01',
+  'ST-02',
+  'ST-03',
+  'ST-04',
+  'ST-05',
+  'ST-06',
+];
+
+/// The block one stair sheet carries: the caller's block with the set's own
+/// number and that sheet's title.
+ShopTitleBlock stairSheetBlock({
+  required int sheet,
+  required ShopTitleBlock base,
+  required String title,
+  String? subtitle,
+  String? scale,
+}) => ShopTitleBlock(
+  project: base.project,
+  client: base.client,
+  consultant: base.consultant,
+  title: title,
+  subtitle: subtitle ?? base.subtitle,
+  scale: scale ?? base.scale,
+  sheetNo: stairSheetNumbers[sheet - 1],
+  revision: base.revision,
+  date: base.date,
+  drawn: base.drawn,
+  checked: base.checked,
+  approved: base.approved,
+);
+
 /// Everything one sheet needs, taken once so the six sheets cannot disagree.
 class StairSheetData {
   StairSheetData({
@@ -602,9 +637,12 @@ double drawStairDataTable(
     cols: cols,
     rows: rows,
     title: sheet.say('STAIR DATA'),
-    rowHeight: 5.2,
+    // 4.8 mm rows, not 5.2: the table has to give back the 8 mm that lets B-B
+    // sit at 1:20 between its foot and the title block, and 4.8 mm still holds
+    // a 2 mm word with 2.8 mm of air.
+    rowHeight: 4.8,
     headHeight: 7.0,
-    cellHeight: 1.85,
+    cellHeight: 2.0,
     footerMm: 5.6,
   );
   // The verdict, under the table: the numbers above either close or they do
@@ -613,7 +651,7 @@ double drawStairDataTable(
   final w = cols.fold<double>(0, (a, c) => a + c.$2);
   sheet.rect(x, y - 5.6, w, 5.6,
       layer: ShopLayers.table, weightMm: 0.35);
-  sheet.text(check.verdict, x + 1.5, y - 4.0, heightMm: 1.9,
+  sheet.text(check.verdict, x + 1.5, y - 4.0, heightMm: 2.0,
       layer: ShopLayers.table, bold: !check.ok);
   return y - 5.6;
 }
@@ -641,22 +679,30 @@ ShopSheet stairSheet01({
   // stair in its space, not to set steel, so they print at 1:40 where they fit
   // beside the plan. Each view carries its own scale, so both measure their own
   // members in the DXF.
-  drawStairPlan(sheet, d, ox: f.x + 22, oy: f.y + f.height - 150);
+  drawStairPlan(sheet, d, ox: f.x + 53.6, oy: f.y + 17.7);
   sheet.addView('plan');
-  drawSectionAA(sheet, d, ox: f.x + 62, oy: f.y + 20, scale: 40);
+  drawSectionAA(sheet, d, ox: f.x + 40, oy: f.y + 149.2, scale: 40);
   sheet.addView('section A-A');
-  drawSectionBB(sheet, d, ox: f.x + 190, oy: f.y + 58, scale: 40);
+  // B-B at 1:20, not 1:40: a flight is 1200 wide and 160 thick, which at 1:40
+  // is a 30 x 4 mm bar with its steel 5 mm apart - a section with no room in it
+  // for a bar or a cover. It sits in the empty half of the sheet, under the
+  // table, where it also fills the hole the reader sees.
+  drawSectionBB(sheet, d, ox: f.x + 204, oy: f.y + 62, scale: 20);
   sheet.addView('section B-B');
-  drawStairDataTable(sheet, d, x: f.x + f.width - 160, yTop: f.y + f.height - 6);
+  drawStairDataTable(sheet, d,
+      x: f.x + f.width - 120, yTop: f.y + f.height - 6, widthMm: 120);
 
   sheet.endView();
-  sheet.text('${sheet.say('PLAN')}  1:${d.scaleDenominator.toInt()}', f.x + 20,
-      f.y + f.height - 6, heightMm: 2.6, bold: true);
+  // Each caption sits under the view it names. A caption at the foot of the
+  // sheet, a hundred millimetres from its drawing, sends the reader looking for
+  // a view that is not there.
+  sheet.text('${sheet.say('PLAN')}  1:${d.scaleDenominator.toInt()}', f.x + 2,
+      f.y + 127, heightMm: 2.6, bold: true);
   // The cut names the flight it passes through: "A-A" alone does not say
   // whether it cut the near flight or the one behind it.
   sheet.text('SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)',
-      f.x + 20, f.y + 2, heightMm: 2.4, bold: true);
-  sheet.text('SECTION B-B  1:40', f.x + 196, f.y + 40, heightMm: 2.6,
+      f.x + 2, f.y + 133, heightMm: 2.4, bold: true);
+  sheet.text('SECTION B-B  1:20', f.x + 166, f.y + 143.6, heightMm: 2.0,
       bold: true);
 
   sheet.drawNotes(notes);
@@ -854,15 +900,15 @@ ShopSheet stairSheet02({
   // The plan at 1:25 in the upper left, its callouts inside the field, and the
   // legend down the right where nothing is drawn. Measured against the field,
   // not placed by eye.
-  drawReinforcementPlan(sheet, d, ox: f.x + 6, oy: f.y + 156);
+  drawReinforcementPlan(sheet, d, ox: f.x + 13, oy: f.y + 134);
   sheet.addView('reinforcement plan');
   drawBarLegendTable(sheet, d,
-      x: f.x + f.width - 174, yTop: f.y + f.height - 6);
+      x: f.x + f.width - 166, yTop: f.y + f.height - 6, widthMm: 166);
   // The detail a fixer reads first, and the marks it carries, at 1:10.
-  drawTypicalFlightDetail(sheet, d, ox: f.x + 226, oy: f.y + 46);
+  drawTypicalFlightDetail(sheet, d, ox: f.x + 226, oy: f.y + 76);
   sheet.addView('typical flight');
   drawMarkTable(sheet, d,
-      x: f.x + f.width - 174, yTop: f.y + f.height - 70);
+      x: f.x + f.width - 166, yTop: f.y + f.height - 70, widthMm: 166);
   sheet.endView();
   sheet.text('${sheet.say('REINFORCEMENT PLAN')}  1:${d.scaleDenominator.toInt()}',
       f.x + 26, f.y + f.height - 6, heightMm: 2.6, bold: true);
@@ -872,9 +918,9 @@ ShopSheet stairSheet02({
   // A support detail hangs below its own origin: the flight's end, the landing
   // and the bar turning down into it are all at negative y, 66 mm of them at
   // 1:10. So the origin sits at the top of the box, not the bottom.
-  drawSupportDetail(sheet, d, ox: f.x + 10, oy: f.y + 146, onBeam: false);
+  drawSupportDetail(sheet, d, ox: f.x + 10, oy: f.y + 107.1, onBeam: false);
   sheet.addView('detail into landing');
-  drawSupportDetail(sheet, d, ox: f.x + 10, oy: f.y + 74, onBeam: true);
+  drawSupportDetail(sheet, d, ox: f.x + 10, oy: f.y + 66, onBeam: true);
   sheet.addView('detail on beam');
   sheet.text('DETAIL 1:10', f.x + 16, f.y + 150, heightMm: 2.2, bold: true);
   sheet.text('DETAIL 1:10', f.x + 16, f.y + 78, heightMm: 2.2, bold: true);
@@ -1030,7 +1076,7 @@ ShopSheet stairSheet03({
   final f = sheet.field;
   // 1:30, so the section and the anchorage table both live on the sheet without
   // touching: at 1:25 the section ran 60 mm past the left border.
-  drawSectionFull(sheet, d, ox: f.x + 52, oy: f.y + 70, scale: 30);
+  drawSectionFull(sheet, d, ox: f.x + 64, oy: f.y + 45.4, scale: 25);
   sheet.addView('section');
   sheet.text('${sheet.say('SECTION THROUGH BOTH FLIGHTS')}  1:30',
       f.x + 26, f.y + f.height - 6, heightMm: 2.6, bold: true);
@@ -1338,7 +1384,7 @@ ShopSheet stairSheet05({
     cellHeight: 2.0,
   );
 
-  drawBarShapeKey(sheet, x: f.x + 4, yTop: y - 20, widthMm: 150);
+  drawBarShapeKey(sheet, x: f.x + 4, yTop: y - 78, widthMm: 190);
   sheet.addView('shape key');
   drawConcreteTable(sheet, d, x: f.x + 170, yTop: y - 20, widthMm: 156);
   sheet.text('BAR BENDING SCHEDULE', f.x + f.width - 150,
@@ -1396,7 +1442,7 @@ ShopSheet stairSheet06({
     x: f.x + 4,
     yTop: f.y + f.height - 8,
     title: sheet.say('ELEMENT SCHEDULE'),
-    cols: const [('ELEMENT', 58.0), ('SIZE', 52.0), ('LEVEL', 40.0),
+    cols: const [('ELEMENT', 64.0), ('SIZE', 56.0), ('LEVEL', 42.0),
       ('MARK', 28.0)],
     rows: [
       ['Flight 1', 'waist ${fmt(d.waistMm)}', '0.000 to '
@@ -1419,7 +1465,7 @@ ShopSheet stairSheet06({
     x: f.x + 4,
     yTop: f.y + f.height - 84,
     title: sheet.say('MATERIALS AND COVER'),
-    cols: const [('ITEM', 58.0), ('VALUE', 52.0), ('REF', 40.0)],
+    cols: const [('ITEM', 74.0), ('VALUE', 66.0), ('REF', 50.0)],
     rows: [
       ['Concrete', 'C${fmt(d.input.fcu ?? 30)}', clauses['concrete'] ?? '--'],
       ['Steel', 'B${fmt(d.input.fy ?? 420)}', clauses['steel'] ?? '--'],
@@ -1439,8 +1485,8 @@ ShopSheet stairSheet06({
     x: f.x + 200,
     yTop: f.y + f.height - 8,
     title: sheet.say('REINFORCEMENT SCHEDULE'),
-    cols: const [('MARK', 22.0), ('BAR', 40.0), ('POSITION', 40.0),
-      ('REF', 44.0)],
+    cols: const [('MARK', 29.0), ('BAR', 52.0), ('POSITION', 52.0),
+      ('REF', 57.0)],
     rows: [
       for (final m in marks)
         [
@@ -1454,15 +1500,15 @@ ShopSheet stairSheet06({
     ],
     rowHeight: 6.2,
     headHeight: 8.0,
-    cellHeight: 1.9,
+    cellHeight: 2.0,
   );
 
   // 4. Where every number on the sheet comes from, with its page.
   sheet.table(
     x: f.x + 4,
-    yTop: f.y + f.height - 160,
+    yTop: f.y + f.height - 150,
     title: sheet.say('CODE REFERENCE'),
-    cols: const [('ITEM', 58.0), ('CLAUSE', 52.0), ('PAGE', 40.0)],
+    cols: const [('ITEM', 74.0), ('CLAUSE', 66.0), ('PAGE', 50.0)],
     rows: [
       ['Minimum thickness', '6-2-1-3-2', 'p.6-7'],
       ['Section design', '6-2-1-3', 'p.6-7'],
@@ -1480,11 +1526,19 @@ ShopSheet stairSheet06({
     cellHeight: 2.0,
   );
 
-  // 5. The notes, in Arabic, down the left half of the sheet.
-  var y = f.y + f.height - 8;
-  sheet.text('GENERAL NOTES', f.x + 4, y, heightMm: 3.0, bold: true);
+  // 5. The notes, in Arabic, in the right-hand column under the reinforcement
+  // schedule. They used to start at the sheet's top-left corner, which is where
+  // the element schedule is: the heading printed on top of the table, and the
+  // box check could not see it because a block of text drawn straight onto the
+  // sheet is not a view. It is one now, so the next one is caught.
+  const notesLeft = 220.0;
+  const notesRight = 390.0;
+  sheet.beginView(1);
+  var y = f.y + 180;
+  sheet.text('GENERAL NOTES', f.x + notesLeft, y, heightMm: 3.0, bold: true);
   y -= 4.0;
-  sheet.line(f.x + 4, y, f.x + 190, y, layer: ShopLayers.title, weightMm: 0.35);
+  sheet.line(f.x + notesLeft, y, f.x + notesRight, y,
+      layer: ShopLayers.title, weightMm: 0.35);
   y -= 5.0;
   var n = 0;
   for (final note in siteNotes) {
@@ -1494,15 +1548,17 @@ ShopSheet stairSheet06({
     }
     n++;
     final lines = wrapArabic(note,
-        maxWidth: 176.0, widthOf: (line) => line.length * 2.0 * 0.55);
+        maxWidth: notesRight - notesLeft - 6,
+        widthOf: (line) => line.length * 2.0 * 0.55);
     for (final l in lines) {
-      sheet.text(l, f.x + 190, y, heightMm: 2.0, align: ShopAlign.right,
-          arabic: true);
+      sheet.text(l, f.x + notesRight, y, heightMm: 2.0,
+          align: ShopAlign.right, arabic: true);
       y -= 2.9;
     }
-    sheet.text('$n.', f.x + 4, y + 2.9, heightMm: 2.0);
+    sheet.text('$n.', f.x + notesLeft, y + 2.9, heightMm: 2.0);
     y -= 0.8;
   }
+  sheet.addView('notes');
 
   sheet.text('STRUCTURAL NOTES AND SCHEDULES', f.x + f.width - 4,
       f.y + f.height - 6, heightMm: 2.6, bold: true, align: ShopAlign.right);
@@ -1594,7 +1650,7 @@ double drawMarkTable(
     title: sheet.say('BAR BENDING SCHEDULE'),
     rowHeight: 5.6,
     headHeight: 7.5,
-    cellHeight: 1.9,
+    cellHeight: 2.0,
   );
 }
 
@@ -1671,7 +1727,7 @@ void drawBarShapeKey(
           DxfPoint(cx + w / 2, cy - 2)],
           layer: ShopLayers.rebar, weightMm: 0.35);
     }
-    sheet.text(sh, x + widthMm - 20, cy - 1.0, heightMm: 1.9);
+    sheet.text(sh, x + widthMm - 20, cy - 1.0, heightMm: 2.0);
     y -= h;
   }
 }
@@ -1714,7 +1770,7 @@ double drawConcreteTable(
     title: sheet.say('ELEMENT SCHEDULE'),
     rowHeight: 5.6,
     headHeight: 7.5,
-    cellHeight: 1.9,
+    cellHeight: 2.0,
   );
 }
 
