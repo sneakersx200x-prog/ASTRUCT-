@@ -65,6 +65,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.123',
     printed:
         'the soil class',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -73,6 +74,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.120',
     printed:
         'the spectrum type, (1) or (2)',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -81,6 +83,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.149',
     printed:
         'the importance group',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -89,6 +92,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.155',
     printed:
         'the structural system',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -97,6 +101,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.6-81',
     printed:
         'the ductility level (adequate / limited / less than limited)',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -105,6 +110,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.134',
     printed:
         "the building's use (residential / general / long-term loads) — it sets ψ_EI, α and γ_I",
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -113,6 +119,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.134',
     printed:
         'the storeys with their loads',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -121,6 +128,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.134',
     printed:
         'a storey row with a number missing',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -129,6 +137,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.129',
     printed:
         'regularity in plan',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -137,6 +146,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.130',
     printed:
         'regularity in elevation',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -145,6 +155,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.137',
     printed:
         'the period from the analysis',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
@@ -153,6 +164,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     page: 'p.126',
     printed:
         'the participating mass ratio',
+    codeRefusal: false,
     inputGate: true,
   ),
   SeismicGateSpec(
