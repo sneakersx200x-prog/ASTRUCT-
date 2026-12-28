@@ -2185,6 +2185,9 @@ ColumnsDesign modelColumnDesign(
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
   var combos = const <String, ColumnCombinations>{};
+  // The frame's own moment on each beam line, the worst over the cases solved.
+  // Empty means no frame was solved and the beams keep their gravity design.
+  final Map<String, double> beamFrameMomentKNm = <String, double>{};
   final fcuForFrame = config.fcu;
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
@@ -2201,6 +2204,17 @@ ColumnsDesign modelColumnDesign(
     );
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
+    }
+    for (final BeamEnvelopeMoment b in e.beamMoments) {
+      // `B:X2@1s0`: the line's name is between `B:` and the last `@`.
+      final String body = b.label.substring(2);
+      final int at = body.lastIndexOf('@');
+      if (at <= 0) continue;
+      final String lineName = body.substring(0, at);
+      final double? prev = beamFrameMomentKNm[lineName];
+      if (prev == null || b.maxMomentKNm > prev) {
+        beamFrameMomentKNm[lineName] = b.maxMomentKNm;
+      }
     }
     // The clause's combinations, from the same frame: each column's axial per
     // storey as (3-1) to (3-12) produce it, with the equation and the page.
@@ -2226,6 +2240,11 @@ ColumnsDesign modelColumnDesign(
       line,
       fcu: config.fcu,
       fy: config.fy,
+      // The frame's moment on this line, when a frame was solved. The beam
+      // design takes the larger of it and its own gravity envelope; the two are
+      // never added, because a beam sized on both is sized on the same load
+      // twice.
+      frameBeamMomentKNm: beamFrameMomentKNm[line.name],
     );
     return d == null ? null : (line, d);
   }
