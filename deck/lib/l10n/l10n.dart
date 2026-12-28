@@ -4885,11 +4885,11 @@ const Map<String, String> _ar = {
   'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
       'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
   'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
-      'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل ١٫٢ × ΣM_g = {3} كN.م.',
+      'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
   'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118':
       'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
   'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
-      'الضغط المحوري {1} من A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل ١٫٢ × ΣM_g = {3} كN.م.',
+      'الضغط المحوري {1} من A_g f_cu فوق 0٫04، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل 1٫2 × ΣM_g = {3} كN.م.',
   'The beam axis to the centre of the column section ≤ a quarter of the column dimension, measured perpendicular to the beam axis':
       'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
   'The beam axis to the column centre ≤ a quarter of the column dimension':
@@ -4901,19 +4901,19 @@ const Map<String, String> _ar = {
   'The beam width ≤ the smaller of column width + beam depth, or twice the column width':
       'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
   'The column depth along the beam is not less than twenty times the largest bar':
-      'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ',
+      'بعد العمود في اتجاه الكمرة لا يقل عن 20 مثل قطر أكبر سيخ',
   'The design spectrum is not sufficient for a base-isolated or damped structure':
       'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
   'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not apply to it: without a ductility grade there is no verdict on its geometry, and no passing by silence.':
       'الإطار مش معلن إنه مقاوم للزلازل، فالبند \u20666-8-2-1\u2069 مش موجّه له. من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.',
   'The least side of the column section is not less than 300 mm':
-      'أصغر بعد في قطاع العمود لا يقل عن ٣٠٠ مم',
+      'أصغر بعد في قطاع العمود لا يقل عن 300 مم',
   'The period from an analysis may not exceed 1.2 × the (B-1) value':
       'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
   'The period must come with a participating mass above 90 %':
       'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
   'The ratio of the least side to the greatest is preferably not less than 0.40':
-      'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
+      'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0٫40',
   'The simplified method is permitted only for a building regular in both plans':
       'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
   "The spectrum's last equation ends at T ≤ 4 s":
@@ -4959,7 +4959,7 @@ const Map<String, String> _ar = {
   'the structural system':
       'النظام الإنشائي',
   'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds 0.04 A_g f_cu':
-      'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
+      'ΣM_c لا تقل عن 1٫2 ΣM_g حيث الضغط المحوري > 0٫04 A_g f_cu',
   'θ = P_tot d_r / (V_tot h) at every storey':
       'θ = P_tot d_r / (V_tot h) لكل الأدوار',
   'θ is not permitted to exceed 0.30':

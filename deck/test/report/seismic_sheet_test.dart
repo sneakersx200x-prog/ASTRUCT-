@@ -16,6 +16,8 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/results/seismic_rows.dart';
 import 'package:astruct/report/report_build.dart';
 
+import '../support/out.dart';
+
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
   spectralType: SpectralType.type1,
@@ -52,7 +54,7 @@ void main() {
       compress: false,
       date: DateTime(2026, 12, 28),
     );
-    File('/downloads/seismic-sheet-en.pdf').writeAsBytesSync(bytes);
+    outputFile('seismic-sheet-en.pdf').writeAsBytesSync(bytes);
     final text = latin1.decode(bytes);
 
     expect(text.startsWith('%PDF-'), isTrue);
@@ -130,7 +132,7 @@ void main() {
       report: report,
       date: DateTime(2026, 12, 28),
     );
-    File('/downloads/seismic-sheet-ar.pdf').writeAsBytesSync(bytes);
+    outputFile('seismic-sheet-ar.pdf').writeAsBytesSync(bytes);
 
     final dir = Directory.systemTemp.createTempSync('astruct-seismic-ar');
     addTearDown(() => dir.deleteSync(recursive: true));
