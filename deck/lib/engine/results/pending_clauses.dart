@@ -83,7 +83,7 @@ const Set<String> kPrintedOther = {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 8;
+const int kCitedNotPrintedSize = 9;
 
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
@@ -98,5 +98,11 @@ const List<String> kCitedNotPrinted = <String>[
   // printed on ص.٣-٣ (PDF ٧٧) as Eq.[3-3]. The list was wrong, not the page.
   '3-3-4-3-ب',
   '3-5-3',
+  // Chapter 7, read on ٢٨ ديسمبر ٢٠٢٦: ص.٧-٦ = PDF ٣١١ (footer ٦-٧) carries
+  // «١-٣-٣-٧ الحد الأدنى للمسافات بين الأسياخ» and its items, ص.٧-٧ = PDF ٣١٢
+  // (footer ٧-٧) carries «٢-٣-٣-٧ الحد الأقصى» and «٣-٤-٣-٧ الأسياخ المجمعة».
+  // 7-3-7 is not a branch: ص.٧-٥ carries «٣-٢-٣-٧ الوصلات باللحام». The workbook
+  // writes 7-3-7-1 in Combined Footing!B244, which is where the app met it.
+  '7-3-7-1',
   '3-5-3-10',
 ];
