@@ -7,11 +7,21 @@
 // measured here on the reference building (15 x 12 m, five storeys, 900 m2) and
 // the register is held to the result.
 //
-// The rule being held is the print rule, not a preference: the smallest
-// standard sheet on which the whole plate is one sheet and its smallest printed
-// word is at least 2.5 mm. A plate that needs two sheets has not been measured
-// at that size - it has been split, and the register would be recording a paper
-// the drawing does not fit on.
+// The rule being held is the print rule, not a preference: the register's paper
+// and scale must be a size and a scale the plate actually composes at - one
+// sheet, nothing refused, no word under 2.5 mm. The smallest such sheet is the
+// tool's answer, printed for whoever chooses; the register may take a larger
+// one, because a plate at a scale nobody reads on site is a plate that is not
+// used, and 40 per cent of a large sheet costs less than a drawing that cannot
+// be measured off.
+//
+// Two rules for the measuring itself, learned the hard way and written here so
+// the next reader meets them before measuring: read every sheet the composer
+// returns AND every refusal beside it, because a partial set comes back as a
+// sheet carrying only the views that fitted; and offer the plate every standard
+// scale, rebuilding its views at each, because a plate measured only at the
+// scale its views were built at is measured at one scale and reported as if it
+// had no others.
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
@@ -116,6 +126,37 @@ List<ColumnRow> _columnRows(
   return null;
 }
 
+/// The register's own paper and scale, held to a composition of the plate at
+/// that scale.
+///
+/// The views are built at the registered denominator, so the composer cannot
+/// quietly draw the plate at a different scale and still pass: the sheet it
+/// returns must carry the registered scale, be one sheet, and have nothing
+/// refused beside it.
+void _holdsRegister(List<PlateView> Function(double) build, PlateEntry entry) {
+  final PaperSize? size = PaperSize.values
+      .where((PaperSize s) => s.code == entry.measuredPaper)
+      .firstOrNull;
+  expect(size, isNotNull,
+      reason: '${entry.number} is registered on ${entry.measuredPaper}, which '
+          'is not a standard size');
+  final double d = double.parse(entry.measuredScale!.split(':').last);
+  final LayoutResult r = const LayoutEngine().compose(
+    views: build(d),
+    paper: Paper(size: size!),
+    block: TitleBlock(
+        project: 'REFERENCE', title: 'MEASURED', sheetNo: entry.number),
+  );
+  expect(r.refusals, isEmpty,
+      reason: '${entry.number} does not compose on ${entry.measuredPaper} at '
+          '${entry.measuredScale}: ${r.refusals.join('; ')}');
+  expect(r.sheets.length, 1,
+      reason: '${entry.number} takes ${r.sheets.length} sheets on '
+          '${entry.measuredPaper} at ${entry.measuredScale}');
+  expect(r.sheets.first.scaleLabel, entry.measuredScale);
+  expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
+}
+
 void main() {
   final Project project = referenceProject();
   final BuildingModel model = referenceBuilding(project);
@@ -152,15 +193,11 @@ void main() {
     expect(numbers, <String>['S-08', 'S-08b', 'S-08c', 'S-08d']);
 
     for (final BridgePlate plate in built.plates) {
-      final ({PaperSize paper, String scale, double fill})? fit =
-          _smallestSheet(plate.viewsAt, plate.block.sheetNo);
-      expect(fit, isNotNull,
-          reason: 'no standard sheet holds ${plate.block.sheetNo} as one sheet');
       final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;
-      expect(entry.measuredPaper, fit!.paper.code,
-          reason: '${plate.block.sheetNo} is registered at '
-              '${entry.measuredPaper} and measures ${fit.paper.code}');
-      expect(entry.measuredScale, fit.scale);
+      _holdsRegister(plate.viewsAt, entry);
+      // And the smallest sheet it would take is printed beside the answer, so
+      // the record can be read as a choice rather than as a measurement.
+      expect(_smallestSheet(plate.viewsAt, plate.block.sheetNo), isNotNull);
     }
   });
 
@@ -169,11 +206,24 @@ void main() {
     final BridgeResult built =
         const PlateBridge().columnSheet(rows: rows, sheetNo: 'S-06');
     expect(built.ok, isTrue, reason: built.message);
-    final ({PaperSize paper, String scale, double fill})? fit =
-        _smallestSheet(built.plates.first.viewsAt, 'S-06');
-    expect(fit, isNotNull, reason: 'no standard sheet holds S-06 as one sheet');
-    final PlateEntry entry = PlateRegister.byNumber('S-06')!;
-    expect(entry.measuredPaper, fit!.paper.code);
-    expect(entry.measuredScale, fit.scale);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-06')!);
+  });
+
+  test('S-09: the slab plan is registered at a sheet it composes on', () {
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan = generalPlanFromModel(
+      plannedReferenceBuilding(project),
+      title: 'SLAB PLAN',
+      refusals: refusals,
+    );
+    final List<SlabRow> rows = slabRowsFromModel(model, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, 6);
+    expect(plan, isNotNull);
+
+    final BridgeResult built = const PlateBridge()
+        .slabPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-09');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-09')!);
   });
 }

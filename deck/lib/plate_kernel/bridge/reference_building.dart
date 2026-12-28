@@ -14,6 +14,9 @@
 /// default the app fills in for a project that holds none.
 library;
 
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/loads/load_model.dart';
 import '../../engine/input/loads/loads_inputs.dart';
@@ -94,5 +97,51 @@ BuildingModel referenceBuilding(
     columnSectionsMm: columnSectionsMm,
     beamWidthMmPerLine: beamWidthMmPerLine,
     inputs: ProjectInputs(project: p),
+  );
+}
+
+/// The same building with the sections its designs reached, which is what a
+/// plan is drawn from: a column on a plan needs the size the design gave it,
+/// and a beam needs the width the design chose. Without them the plan refuses
+/// each member by name - which is the right answer for a building nobody
+/// designed, and the wrong one for a building that has been.
+///
+/// The numbers are the engines' own: [modelColumnDesign] for the columns, and
+/// [designBeamLineWithLoads] for each line's width. Nothing is chosen here.
+BuildingModel plannedReferenceBuilding(Project p) {
+  final BuildingModel model = referenceBuilding(p);
+  final ColumnsConfig config = columnsConfigOf(
+    model: model,
+    project: p,
+    fcu: p.value<num>('slab', 'fcu')?.toDouble(),
+    fy: p.value<num>('slab', 'fy')?.toDouble(),
+  );
+  final ColumnsDesign columns = modelColumnDesign(model, config);
+
+  // The section of each column, matched to the model's node by the design's own
+  // row code ('C8-G1'), never by position: a plan whose columns took their
+  // sizes from the row above them would draw the right number on the wrong
+  // column.
+  final Map<String, (double, double)> sections = <String, (double, double)>{};
+  for (final ColumnNode c in model.columns) {
+    for (final ColumnGroupResult g in columns.groups) {
+      if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
+      if (!g.code.startsWith('${c.id}-')) continue;
+      sections[c.id] = (g.bMm, g.hMm);
+      break;
+    }
+  }
+
+  final Map<String, double> widths = <String, double>{};
+  for (final BeamLine line in model.beamLines) {
+    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    if (design == null) continue;
+    widths[line.name] = design.design.widthMm;
+  }
+
+  return referenceBuilding(
+    p,
+    columnSectionsMm: sections,
+    beamWidthMmPerLine: widths,
   );
 }
