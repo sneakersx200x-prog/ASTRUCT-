@@ -77,6 +77,16 @@ void main() {
         reason: 'the table declares ${two.heightMm} mm for a drawing ${a.h} mm tall');
     expect(five.heightMm, greaterThanOrEqualTo(b.h - 0.01),
         reason: 'the table declares ${five.heightMm} mm for a drawing ${b.h} mm tall');
+    // And the difference is not slack: it is one number, and it has a reason.
+    // The title is centred in its band - the band is headerHeightMm, 7 mm, and
+    // the title text is textHeightMm x _titleScale, 2.0 x 1.25 = 2.5 mm - so
+    // the top 2.25 mm of the reserved height is air above the ink. Pinned,
+    // because a `>=` that allows any difference would allow 22.5 as easily as
+    // 2.25, and a table that grew a wider band would pass it in silence.
+    expect(two.heightMm - a.h, closeTo(2.25, 0.01),
+        reason: 'the title sits centred in its band: half the band less half '
+            'the title');
+    expect(five.heightMm - b.h, closeTo(2.25, 0.01));
     // And the last row is inside the frame, not below it.
     final bottom = frameBox(two.entities(at: const Pt(0, 0))).minY;
     final texts = two.entities(at: const Pt(0, 0)).whereType<Txt>();
