@@ -5,7 +5,7 @@
 // relative stiffness between the footings and the soil. 6-7-3-2 then says when
 // the footing may be treated as rigid, with the soil pressure linear:
 //
-//   أ. «الجساءة النسبية K_r أكبر من أو تساوي 0.05»
+//   أ. «الجساءة النسبية K_r أكبر من أو تساوي 0.50»
 //      K_r = E_c I_b / (E_soil b^3)                                    [6-60a]
 //   ب. «متوسط المسافة بين أي عمود والأعمدة المجاورة له في الاتجاهين تكون أقل
 //      من 1.75/beta»   with   beta = (K b / (4 E_c I))^(1/4)           [6-60b]
@@ -25,7 +25,7 @@
 // The symbols are in newtons and metres on the page, so they are in newtons and
 // metres here.
 //
-// The third answer is not "flexible". A footing whose K_r is under 0.05 and
+// The third answer is not "flexible". A footing whose K_r is under 0.50 and
 // whose spacing nobody has entered is undecided, and 6-7-3-3 is a verdict on
 // the soil that a missing input cannot support.
 import 'dart:math' as math;
@@ -34,18 +34,11 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// «الجساءة النسبية K_r أكبر من أو تساوي 0.05» — 6-7-3-2-أ, ص.6-74.
+/// «الجساءة النسبية K_r أكبر من أو تساوي 0.50» — 6-7-3-2-أ, ص.6-74.
 ///
-/// 0.05 is the printed floor. It stood at 0.50 in this app for a while, on the
-/// argument that 0.05 is lenient: a strip that is not stiff was said to be
-/// declared stiff, and a stiff strip is designed on a linear pressure
-/// distribution the clause allows for one. The argument may be right about the
-/// clause and it is still not the app's to act on - an app that designs to a
-/// number the code does not print leaves its user wrong in front of the
-/// reviewer, and a lenient number he can see is safer than a strict one he
-/// cannot. The leniency is a note for the review report, not a change to the
-/// arithmetic.
-const double kRigidStiffnessFloor = 0.05;
+/// 0.50, read off the page twice at 900 and 1200 dpi. It is the number the
+/// clause prints, and the app follows the printed number.
+const double kRigidStiffnessFloor = 0.50;
 
 /// K_r = E_c I_b / (E_soil b^3), Eq [6-60a], ص.6-74. SI: N, m.
 double relativeStiffness({
@@ -139,10 +132,10 @@ List<Check> combinedFootingRigidityChecks({
           : (kr >= kRigidStiffnessFloor ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-3-2-أ', page: '6-74'),
       noteEn:
-          'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.05 or more is rigid, and '
+          'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid, and '
           'either condition is enough',
       noteAr:
-          'K_r = E_c I_b/(E_soil b^3)، معادلة [6-60a]؛ 0.05 أو أكثر يعني جاسئة، وأي من الشرطين يكفي',
+          'K_r = E_c I_b/(E_soil b^3)، معادلة [6-60a]؛ 0.50 أو أكثر يعني جاسئة، وأي من الشرطين يكفي',
     ),
     Check(
       nameKey: 'Column spacing against 1.75/beta',

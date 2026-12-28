@@ -206,9 +206,7 @@ class CombinedFootingDesign {
     //
     // The gate is 6-7-3-2's, and it is worked out once, in the file that reads
     // the clause. This engine holds the numbers so a caller can print them; the
-    // arithmetic is not repeated here. The two files carried 0.50 and 0.05 of
-    // the same printed floor for a while, which is one clause with two answers,
-    // and the second one is how a number becomes folklore.
+    // arithmetic is not repeated here, so the clause has one source.
     //
     // The input's concrete modulus holds megapascals and its soil numbers hold
     // kilonewtons, so both are converted to the page's newtons and metres at

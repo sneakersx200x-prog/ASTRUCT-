@@ -89,22 +89,22 @@ void main() {
   });
 
   group('the two conditions of 6-7-3-2', () {
-    test('K_r at or above 0.05 is rigid on its own', () {
-      expect(isRigid(kr: 0.05, spacingM: 100, beta: 1), isTrue);
-      expect(isRigid(kr: 0.06, spacingM: 100, beta: 1), isTrue);
+    test('K_r at or above 0.50 is rigid on its own', () {
+      expect(isRigid(kr: 0.50, spacingM: 100, beta: 1), isTrue);
+      expect(isRigid(kr: 0.51, spacingM: 100, beta: 1), isTrue);
     });
 
-    test('below 0.05, a spacing under 1.75/beta is rigid', () {
+    test('below 0.50, a spacing under 1.75/beta is rigid', () {
       // beta 0.05 gives a 35 m limit; 6.69 m is inside it
       expect(isRigid(kr: 0.04, spacingM: 6.69, beta: 0.05), isTrue);
     });
 
-    test('below 0.05 and outside the spacing, it is not rigid', () {
+    test('below 0.50 and outside the spacing, it is not rigid', () {
       // beta 1 gives a 1.75 m limit; 6.69 m is outside it
       expect(isRigid(kr: 0.04, spacingM: 6.69, beta: 1.0), isFalse);
     });
 
-    test('below 0.05 with no spacing entered, it is undecided', () {
+    test('below 0.50 with no spacing entered, it is undecided', () {
       // Not flexible: 6-7-3-3 sends a footing that fails BOTH conditions to a
       // stiffness model, and this one may not fail the second at all.
       expect(isRigid(kr: 0.04, spacingM: null, beta: 1.0), isNull);
@@ -145,7 +145,7 @@ void main() {
     });
 
     test('a footing that fails both conditions is sent to a stiffness model', () {
-      // K_r 0.00278 is far under 0.05. beta is 0.3162, so the limit is 5.53 m
+      // K_r 0.00278 is far under 0.50. beta is 0.3162, so the limit is 5.53 m
       // and the 6.69 m spacing is outside it.
       final r = rows(
         ec: 30e9,

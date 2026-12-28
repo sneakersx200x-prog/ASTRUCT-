@@ -149,7 +149,7 @@ class _CombinedFootingCardState extends State<CombinedFootingCard> {
                   ? tr('rigid, linear pressure')
                   : tr('flexible'),
             ),
-            // The clause the verdict comes from, printed beside it: 0.05 is the
+            // The clause the verdict comes from, printed beside it: 0.50 is the
             // printed floor and either condition is enough, and the second one
             // needs an input the project does not hold.
             Padding(
@@ -157,8 +157,8 @@ class _CombinedFootingCardState extends State<CombinedFootingCard> {
               child: Text(
                 tr(
                   d.rigid == null
-                      ? 'cl 6-7-3-2-a: K_r 0.05 or more, or the spacing under 1.75/beta. The second condition needs the average spacing to the neighbouring columns in both directions, and the project does not hold it'
-                      : 'cl 6-7-3-2-a: K_r 0.05 or more, or the spacing under 1.75/beta. Either condition is enough',
+                      ? 'cl 6-7-3-2-a: K_r 0.50 or more, or the spacing under 1.75/beta. The second condition needs the average spacing to the neighbouring columns in both directions, and the project does not hold it'
+                      : 'cl 6-7-3-2-a: K_r 0.50 or more, or the spacing under 1.75/beta. Either condition is enough',
                 ),
                 style: ts(context, size: 10.5, color: t.faint),
               ),
