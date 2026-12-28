@@ -73,10 +73,10 @@ void main() {
       date: DateTime.now(),
     );
     final read = readDxf(doc.toDxf());
-    for (final p in SheetRegister.plates.where((p) => p.state != PlateState.done)) {
+    for (final p in SheetRegister.plates.where((p) => !p.composed)) {
       // The state is its own text in its own column, not a word inside the
       // plate's name: a mark set inside the name reads as part of the name.
-      final mark = SheetRegister.stateMark(p.state);
+      final mark = SheetRegister.stateMark(p);
       expect(mark, isNotEmpty, reason: '${p.number} is ${p.state} and has no mark');
       expect(read.texts.any((t) => t.text.trim() == mark), isTrue,
           reason: '${p.number} is not done and the index does not say so: a '
@@ -87,9 +87,13 @@ void main() {
       expect(row.text.contains(mark), isFalse,
           reason: 'the mark is set inside the name of ${p.number}');
     }
-    // A finished plate carries no mark at all.
-    for (final p in SheetRegister.plates.where((p) => p.state == PlateState.done)) {
-      expect(SheetRegister.stateMark(p.state), isEmpty);
+    // A composed plate that carries what it promises is marked done, and says
+    // so in a word: the old index printed nothing for it, and a blank column
+    // reads as "not started" to one man and "finished" to the next.
+    for (final p in SheetRegister.plates.where((p) => p.composed)) {
+      expect(SheetRegister.stateMark(p), anyOf('تم', 'ناقصة'),
+          reason: 'a composed plate says it is composed, and says so when it is '
+              'short of what it promises');
     }
   });
 

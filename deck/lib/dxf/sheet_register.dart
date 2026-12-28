@@ -294,11 +294,23 @@ class SheetRegister {
   /// nobody has started, and a plate that has been started and does not carry
   /// what it promises. One word for both would leave a reader looking for a
   /// difference that is not there - and the index line says what each means.
-  static String stateMark(PlateState s) => switch (s) {
-        PlateState.done => '',
-        PlateState.partial => 'ناقصة',
-        PlateState.todo => 'لسه',
-      };
+  /// What the cover says about a plate.
+  ///
+  /// The state comes from whether the plate is **composed**, not from whether a
+  /// file draws it: a drawer is not a plate. S-02 and S-05 had a writer and no
+  /// composed sheet, and the cover marked them done - a customer reading the
+  /// index counted twelve plates and was handed eight. A count that counts what
+  /// exists instead of what is missing is the fault this whole register exists
+  /// to stop.
+  static String stateMark(PlateEntry p) {
+    if (p.drawnBy == null) return 'لسه';
+    if (!p.composed) return 'مرسومة مش متكوّمة';
+    if (p.state == PlateState.partial) return 'ناقصة';
+    return 'تم';
+  }
+
+  /// How many of the set are composed, and the sentence the cover prints.
+  static int get composedCount => plates.where((p) => p.composed).length;
 
   /// The index as it prints on the cover: one row per plate, from this list and
   /// nothing typed by hand. A hand-kept index is wrong from the first plate that
@@ -348,7 +360,7 @@ class SheetRegister {
       doc.text(p.number, x: 0, y: y, heightMm: textHeightMm, layer: 'text');
       doc.text(rowName(p),
           x: titleX, y: y, heightMm: textHeightMm, layer: 'text');
-      final mark = stateMark(p.state);
+      final mark = stateMark(p);
       if (mark.isNotEmpty) {
         doc.text(mark,
             x: markX,
