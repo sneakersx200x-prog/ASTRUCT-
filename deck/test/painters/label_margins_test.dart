@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/painters/footing_plan_geometry.dart';
 import 'package:astruct/painters/slab_section_geometry.dart';
 import 'package:astruct/painters/sheet_marks.dart';
+import 'package:astruct/painters/sheet_text_widths.dart';
 
 const double kEdgeMm = 3;
 
@@ -55,6 +56,43 @@ FootingPlanGeometry footing({required double paperW}) => FootingPlanGeometry.bui
     );
 
 void main() {
+  test('an Arabic word anchored on the right ends where it was placed', () {
+    // The report layer has no right-anchored alignment: a word placed by its
+    // right edge is handed over as a box that starts a measured width to the
+    // left of the anchor. Two words of different lengths on one anchor must
+    // end on the same line - that is what tells the two apart, and it is what
+    // breaks the moment a box is sized by anything but the word itself.
+    const double anchorX = 100, size = 2.5;
+    double widthOf(String w) => labelTextWidthMm(w, size);
+    final String long = 'القطاعات الخرسانية';
+    final String short = 'قطاع';
+    final boxLong = labelBoxMm(
+      SheetLabel(long,
+          x: anchorX - widthOf(long),
+          y: 50,
+          sizeMm: size,
+          align: SheetLabelAlign.centreLeft,
+          maxWidthMm: widthOf(long)),
+      paperW: 200,
+    );
+    final boxShort = labelBoxMm(
+      SheetLabel(short,
+          x: anchorX - widthOf(short),
+          y: 50,
+          sizeMm: size,
+          align: SheetLabelAlign.centreLeft,
+          maxWidthMm: widthOf(short)),
+      paperW: 200,
+    );
+    expect(boxLong.left + boxLong.width, closeTo(anchorX, 1e-9));
+    expect(boxShort.left + boxShort.width, closeTo(anchorX, 1e-9));
+    expect(boxLong.left, lessThan(boxShort.left),
+        reason: 'the longer word starts further left on the same anchor');
+    // And the box is the word: no reserved width beyond what it prints.
+    expect(widthOf(long), closeTo(20.34, 0.01));
+    expect(widthOf(short), closeTo(4.89, 0.01));
+  });
+
   test('the footing plan keeps its numbers on the paper', () {
     expectInside('footing plan', 120, 150, footing(paperW: 120).labels);
   });
