@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/slab/slab_schedule.dart';
 import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/slab/slab_extras.dart';
@@ -74,6 +75,16 @@ void main() {
       ),
       findsOneWidget,
       reason: 'the short direction steel is not the engine\'s',
+    );
+
+    // The schedule is the same design counted mark by mark, and its total is
+    // the sum of its own rows.
+    final double total = slabBarSchedule(d, fcu: 30)
+        .fold<double>(0, (double a, SlabScheduleRow r) => a + r.weightKg);
+    expect(
+      find.text('${total.toStringAsFixed(1)} kg'),
+      findsOneWidget,
+      reason: 'the steel total the schedule counts is not on the card',
     );
   });
 }

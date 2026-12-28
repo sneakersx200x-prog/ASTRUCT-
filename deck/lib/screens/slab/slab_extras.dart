@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/slab/slab_deflection.dart';
+import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/slab/slab_top_mesh.dart';
@@ -510,6 +511,26 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
               t,
               'The minimum steel',
               '${d.asMinPerMetreMm2.toStringAsFixed(0)} mm2/m',
+            ),
+            // The schedule is the drawing counted mark by mark, from the same
+            // design: the bars of this panel, their cut lengths and their
+            // weight, and the total is the sum of these rows and nothing else.
+            for (final SlabScheduleRow row in slabBarSchedule(d, fcu: fcu))
+              engineLine(
+                context,
+                t,
+                'Bar ${row.mark}',
+                row is SlabBarRow
+                    ? '${row.number} × ${row.cutMm.toStringAsFixed(0)} mm · '
+                          '${row.weightKg.toStringAsFixed(1)} kg'
+                    : '${tr('not designed')} · '
+                          '${(row as SlabNotDesignedRow).requiredMm2.toStringAsFixed(0)} mm2',
+              ),
+            engineLine(
+              context,
+              t,
+              'The steel of the panel',
+              '${slabBarSchedule(d, fcu: fcu).fold<double>(0, (double a, SlabScheduleRow r) => a + r.weightKg).toStringAsFixed(1)} kg',
             ),
           ],
         ],
