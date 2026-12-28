@@ -126,6 +126,8 @@ const Map<String, String> _ar = {
   'No design for these columns': 'مفيش تصميم للأعمدة دي',
   'the frame analysis did not reach them': 'تحليل الإطار ماوصلهمش',
   'the project has no grid yet': 'المشروع لسه ملهوش شبكة',
+  'the design did not run': 'التصميم مجريش',
+  'the concrete cover is not computed: the exposure class and the fire period are entered, and the cover tables are not connected to them yet': 'الغطا مش محسوب: فئة التعرض ومدة الحريق مدخلين، وجداول الغطا لسه مش موصولة بيهم',
   'Open a project to see its columns': 'افتح مشروع عشان تشوف أعمدته',
   'Column group': 'مجموعة أعمدة',
   'Panel': 'بلاطة',
