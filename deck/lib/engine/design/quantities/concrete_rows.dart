@@ -88,7 +88,9 @@ List<ConcreteRow> slabRows(BuildingModel model) {
   }
   if (panelArea <= 0) return const [];
   var openingArea = 0.0;
-  for (final o in model.openings) {
+  // The hole as geometry, not as its raw points: openingPolygons is the model's
+  // own answer to what shape the hole is, and polygonArea reads that.
+  for (final o in model.openingPolygons) {
     openingArea += polygonArea(o);
   }
   if (openingArea > 0) {
