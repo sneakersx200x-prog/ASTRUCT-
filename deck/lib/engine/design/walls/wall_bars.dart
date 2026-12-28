@@ -165,13 +165,19 @@ class WallBarCall {
           '${shortfallPerFaceMm2PerM.toStringAsFixed(0)} mm2/m. The wall needs a '
           'thicker section or a smaller area';
     }
+    // A bar that lands exactly on the printed ceiling has no margin: the next
+    // millimetre of load moves it. That belongs in the row's own text, not in a
+    // chip: this sentence is what reaches the report, the DXF and the check
+    // screen, and a note that lives in one of them is missing from the other two.
+    final atCeiling = (spacingMm - maxSpacingMm).abs() < 0.5;
     return '${satisfiesDesign ? 'OK' : 'FAIL'} $call each face - '
         '${providedPerFaceMm2PerM.toStringAsFixed(0)} mm2/m a face '
         '(${providedTotalMm2PerM.toStringAsFixed(0)} both faces) against '
         '${requiredPerFaceMm2PerM.toStringAsFixed(0)} required a face; '
         'bar ${diameterMm.toStringAsFixed(0)} >= ${minBarMm.toStringAsFixed(0)} mm, '
         'spacing ${spacingMm.toStringAsFixed(0)} <= ${maxSpacingMm.toStringAsFixed(0)} mm '
-        '($maxSpacingClause) - $areaBasis';
+        '($maxSpacingClause)${atCeiling ? ' - the spacing is ON the ceiling, no margin' : ''} '
+        '- $areaBasis';
   }
 }
 

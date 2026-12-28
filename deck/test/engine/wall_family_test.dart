@@ -130,8 +130,14 @@ void main() {
     // table 6-14 p.6-62, the 0.40 % total on the bending row: the row's own
     // 0.25 is the tension face, and the printed condition is the total.
     expect(s.verticalRequiredMm2, closeTo(2400, 1e-9));
-    expect(s.verticalOk, isFalse);
-    expect(d.seismicVerticalCheck, startsWith('FAIL'));
+    // The wall is not under the limit, and the old expectation measured the
+    // wrong quantity: it compared the DISTRIBUTED 1800 mm2 against the 2400 mm2
+    // total. The total is 1800 plus the concentrated 4 x 16 mm at both ends =
+    // 3408.5 mm2, over 2400, so the wall is adequate. The 0.25 per cent row is
+    // the one that measures the distributed steel, and it passes on 1800
+    // against its own 1500.
+    expect(s.verticalOk, isTrue);
+    expect(d.seismicVerticalCheck, startsWith('OK'));
     expect(d.seismicVerticalCheck, contains('6-5 governs'));
     // 12 mm at 200 mm is inside the 6-8-3-3-1 limits.
     expect(d.seismicVerticalBarCheck, startsWith('OK'));
