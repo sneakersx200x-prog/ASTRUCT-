@@ -178,6 +178,11 @@ void main() {
       baseline.writeAsStringSync(now.toString());
       fail(
         'The seismic baseline was written to ${baseline.path}.\n'
+        'Its content, so a run whose filesystem does not survive can paste it '
+        'back as the file:\n'
+        '-----\n'
+        '$now'
+        '-----\n'
         'Review the numbers in it - the two factors among them - and commit the '
         'file. This test is what fails when the engine changes a number the '
         'sheet prints.',
