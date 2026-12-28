@@ -66,6 +66,7 @@ class CoverReadiness {
     required this.covers,
     required this.unset,
     required this.demo,
+    this.drawnMissing = const <String>[],
   });
 
   final CoverInputs covers;
@@ -75,6 +76,11 @@ class CoverReadiness {
 
   /// True when no project is open, so the values are the app's own.
   final bool demo;
+
+  /// The drawn covers the project does not hold, named. A warning, not a stop:
+  /// the requirement is computed from the tables either way, and the comparison
+  /// against the drawn cover waits until there is one to compare.
+  final List<String> drawnMissing;
 
   bool get complete => unset.isEmpty;
 }
@@ -120,14 +126,37 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v;
   }
 
+  final drawnMissing = <String>[];
+
   final exposureName = choice('exposure', 'carbonation', 'exposure class');
   final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
 
+  // The drawn covers are inputs, and they stay inputs: a design's depth is taken
+  // from the cover in the drawing, and nine engine tests move the moment that
+  // number becomes zero. What changed is that they are no longer QUESTIONS on
+  // this page. The requirement is computed from tables 2-21..2-23, 2-25, 2-26 and
+  // 2-28, so the page asks two things - the exposure class and the fire period -
+  // and a drawn cover the project does not hold is named in [drawnMissing] as a
+  // warning, without stopping the requirement being worked out.
+  double drawn(String key, double placeholder, String label) {
+    if (!i.supplied) {
+      drawnMissing.add(label);
+      return placeholder;
+    }
+    if (p == null) return placeholder;
+    final v = p.value<num>('cover', key)?.toDouble();
+    if (v == null || v <= 0) {
+      drawnMissing.add(label);
+      return placeholder;
+    }
+    return v;
+  }
+
   final covers = CoverInputs(
-    slabMm: read('slab', 20, 'slab cover'),
-    beamMm: read('beam', 25, 'beam cover'),
-    columnMm: read('column', 25, 'column cover'),
-    footingMm: read('footing', 50, 'footing cover'),
+    slabMm: drawn('slab', 20, 'the drawn slab cover'),
+    beamMm: drawn('beam', 25, 'the drawn beam cover'),
+    columnMm: drawn('column', 25, 'the drawn column cover'),
+    footingMm: drawn('footing', 50, 'the drawn footing cover'),
     fireHours: read('fireHours', 2, 'fire period'),
     slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
@@ -159,7 +188,12 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     ),
     beamContinuous: true,
   );
-  return CoverReadiness(covers: covers, unset: unset, demo: p == null && i.supplied);
+  return CoverReadiness(
+    covers: covers,
+    unset: unset,
+    demo: p == null && i.supplied,
+    drawnMissing: drawnMissing,
+  );
 }
 
 class MaterialsReadiness {
