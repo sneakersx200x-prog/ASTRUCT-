@@ -13,6 +13,7 @@
 // the ordinary beam's.
 import 'package:flutter/material.dart';
 
+import '../../engine/design/beam/beam_deflection.dart';
 import '../../engine/design/beam/corbel_engine.dart';
 import '../../engine/design/beam/deep_beam_engine.dart';
 import '../../engine/design/beam/doubly_reinforced.dart';
@@ -515,6 +516,241 @@ class _SectionPropertiesCardState extends State<SectionPropertiesCard> {
               t,
               'Tension fibre below the centroid',
               '${p.tensionFibreFromBottom(h!).toStringAsFixed(1)} mm',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The deflection of one span: Eq 4-70 for the effective inertia, Eq 4-74 for
+/// the total limit and Eq 4-78 for the part added after the finishes.
+///
+/// The section, the steel and the span come from the beam the page designed.
+/// Nine numbers do not: the compression steel at the section, E_c, the modular
+/// ratio, the sustained share of the live load, the two duration factors of Eq
+/// 4-73 and the support factor. None of them is held by the project, and a
+/// deflection computed on an invented E_c is a number about another building -
+/// so the card prints what it has and stops until they are typed.
+class BeamDeflectionCard extends StatefulWidget {
+  const BeamDeflectionCard({
+    super.key,
+    this.widthMm,
+    this.depthMm,
+    this.effectiveDepthMm,
+    this.asMm2,
+    this.spanMm,
+    this.fcu,
+    this.fy,
+  });
+
+  /// From the design on this page, when there is one: the section, the bottom
+  /// steel and the span are the engine's, not the card's.
+  final double? widthMm, depthMm, effectiveDepthMm, asMm2, spanMm, fcu, fy;
+
+  @override
+  State<BeamDeflectionCard> createState() => _BeamDeflectionCardState();
+}
+
+class _BeamDeflectionCardState extends State<BeamDeflectionCard> {
+  late final List<EngineField> _fields = <EngineField>[
+    EngineField(
+      'df_b',
+      'Width of the section',
+      'mm',
+      (widget.widthMm ?? 250).toStringAsFixed(0),
+    ),
+    EngineField(
+      'df_h',
+      'Overall depth',
+      'mm',
+      (widget.depthMm ?? 0).toStringAsFixed(0),
+    ),
+    EngineField(
+      'df_d',
+      'Effective depth',
+      'mm',
+      (widget.effectiveDepthMm ?? 0).toStringAsFixed(0),
+    ),
+    EngineField(
+      'df_as',
+      'Tension steel at the section',
+      'mm2',
+      (widget.asMm2 ?? 0).toStringAsFixed(0),
+    ),
+    EngineField('df_asd', 'Compression steel at the section', 'mm2'),
+    EngineField(
+      'df_l',
+      'Span',
+      'mm',
+      (widget.spanMm ?? 0).toStringAsFixed(0),
+    ),
+    EngineField(
+      'df_fcu',
+      'Concrete grade f_cu',
+      'N/mm2',
+      widget.fcu == null ? '' : widget.fcu!.toStringAsFixed(0),
+    ),
+    EngineField(
+      'df_fy',
+      'Steel grade f_y',
+      'N/mm2',
+      widget.fy == null ? '' : widget.fy!.toStringAsFixed(0),
+    ),
+    EngineField('df_ec', 'Modulus of the concrete E_c', 'N/mm2'),
+    EngineField('df_n', 'Modular ratio n', ''),
+    EngineField('df_wd', 'Dead load on the span, unfactored', 'kN/m'),
+    EngineField('df_wl', 'Live load on the span, unfactored', 'kN/m'),
+    EngineField('df_sus', 'Share of the live load that is sustained', ''),
+    EngineField('df_z1', 'Duration factor at the later time', ''),
+    EngineField('df_z2', 'Duration factor at the earlier time', ''),
+    EngineField('df_sf', 'Support factor of w L^4/E I', ''),
+  ];
+
+  @override
+  void dispose() {
+    for (final EngineField f in _fields) {
+      f.c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _at(String key) =>
+      _fields.firstWhere((EngineField f) => f.key == key).value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final double? b = _at('df_b');
+    final double? h = _at('df_h');
+    final double? d = _at('df_d');
+    final double? as = _at('df_as');
+    final double? asd = _at('df_asd');
+    final double? l = _at('df_l');
+    final double? fcu = _at('df_fcu');
+    final double? fy = _at('df_fy');
+    final double? ec = _at('df_ec');
+    final double? n = _at('df_n');
+    final double? wd = _at('df_wd');
+    final double? wl = _at('df_wl');
+    final double? sus = _at('df_sus');
+    final double? z1 = _at('df_z1');
+    final double? z2 = _at('df_z2');
+    final double? sf = _at('df_sf');
+
+    final List<String> missing = <String>[
+      if (asd == null) 'Compression steel at the section',
+      if (ec == null) 'Modulus of the concrete E_c',
+      if (n == null) 'Modular ratio n',
+      if (wd == null) 'Dead load on the span, unfactored',
+      if (wl == null) 'Live load on the span, unfactored',
+      if (sus == null) 'Share of the live load that is sustained',
+      if (z1 == null) 'Duration factor at the later time',
+      if (z2 == null) 'Duration factor at the earlier time',
+      if (sf == null) 'Support factor of w L^4/E I',
+    ];
+    final bool ready =
+        missing.isEmpty &&
+        b != null &&
+        h != null &&
+        d != null &&
+        as != null &&
+        l != null &&
+        fcu != null &&
+        fy != null &&
+        b > 0 &&
+        d > 0 &&
+        l > 0;
+
+    final BeamDeflection? r = ready
+        ? beamDeflection(
+            BeamDeflectionInputs(
+              widthMm: b!,
+              depthMm: h!,
+              effectiveDepthMm: d!,
+              spanMm: l!,
+              asMm2: as!,
+              asDashMm2: asd!,
+              fcu: fcu!,
+              fy: fy!,
+              eNmm2: ec!,
+              modularRatio: n!,
+              wDeadKnm: wd!,
+              wLiveKnm: wl!,
+              sustainedLiveFraction: sus!,
+              zeta1: z1!,
+              zeta2: z2!,
+              supportFactor: sf!,
+            ),
+          )
+        : null;
+
+    return SectionCard(
+      title: tr('Deflection of one span'),
+      subtitle: tr('a calculation of its own, cl 4-3-2'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final EngineField f in _fields)
+            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+          const SizedBox(height: 8),
+          if (r == null)
+            Text(
+              '${tr('not computed')}: '
+              '${missing.isEmpty ? tr('a field the calculation needs is empty') : missing.map(tr).join(' · ')}',
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            engineLine(
+              context,
+              t,
+              'Cracking moment',
+              '${r.mCrKNm.toStringAsFixed(1)} kNm',
+            ),
+            engineLine(
+              context,
+              t,
+              'Cracked second moment',
+              '${r.icrMm4.toStringAsExponential(3)} mm4',
+            ),
+            engineLine(
+              context,
+              t,
+              'Effective second moment, dead only',
+              '${r.ieDeadMm4.toStringAsExponential(3)} mm4',
+            ),
+            engineLine(
+              context,
+              t,
+              'Dead load deflection',
+              '${r.deltaDeadMm.toStringAsFixed(1)} mm',
+            ),
+            engineLine(
+              context,
+              t,
+              'Live load deflection',
+              '${r.deltaLiveMm.toStringAsFixed(1)} mm',
+            ),
+            engineLine(
+              context,
+              t,
+              'The part added after the finishes',
+              '${r.deltaIncrementalMm.toStringAsFixed(1)} mm',
+            ),
+            engineLine(
+              context,
+              t,
+              'Total deflection against its limit',
+              '${r.totalCheck.deltaMm.toStringAsFixed(1)} / '
+                  '${r.totalCheck.allowedMm.toStringAsFixed(1)} mm',
+            ),
+            engineLine(
+              context,
+              t,
+              'Incremental deflection against its limit',
+              '${r.incrementalCheck.deltaMm.toStringAsFixed(1)} / '
+                  '${r.incrementalCheck.allowedMm.toStringAsFixed(1)} mm',
             ),
           ],
         ],

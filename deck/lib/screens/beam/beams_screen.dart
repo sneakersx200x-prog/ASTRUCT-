@@ -155,6 +155,20 @@ class BeamsScreen extends StatelessWidget {
         const DeepBeamCard(),
         const SizedBox(height: 18),
         const SectionPropertiesCard(),
+        const SizedBox(height: 18),
+        // The section, the steel and the span are the first line's design; the
+        // nine numbers the project does not hold are the engineer's to type.
+        BeamDeflectionCard(
+          widthMm: designed.isEmpty ? null : designed.first.$2.design.widthMm,
+          depthMm: designed.isEmpty ? null : designed.first.$2.design.depthMm,
+          effectiveDepthMm: designed.isEmpty
+              ? null
+              : designed.first.$2.design.dBottomMm,
+          asMm2: designed.isEmpty ? null : designed.first.$2.design.asPosMm2,
+          spanMm: designed.isEmpty ? null : designed.first.$1.beams.first.spanM * 1000,
+          fcu: grades.fcu,
+          fy: grades.fy,
+        ),
       ],
     );
   }
