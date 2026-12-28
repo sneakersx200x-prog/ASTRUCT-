@@ -515,7 +515,8 @@ class Emitter {
     if (layout.sheetCount > 1) {
       out.add(Prim.text(
         layer: LayerCatalog.title,
-        text: 'SHEET ${layout.sheetNumber} OF ${layout.sheetCount}',
+        text: 'SHEET ${layout.sheetLabel.isEmpty ? '${layout.sheetNumber}' : layout.sheetLabel}'
+            ' OF ${layout.sheetCount}',
         at: Pt(tb.maxX - 3, tb.minY + 3),
         heightMm: 2.5,
         align: HAlign.right,

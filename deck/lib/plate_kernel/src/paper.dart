@@ -57,6 +57,25 @@ class TitleBlock {
   final String project;
   final String title;
   final String sheetNo;
+
+  /// The same block under a different sheet number: the number a plate carries
+  /// comes from the register, and a plate split over two sheets takes the
+  /// letter with it into its own title block.
+  TitleBlock withSheetNo(String number) => TitleBlock(
+        project: project,
+        title: title,
+        sheetNo: number,
+        client: client,
+        consultant: consultant,
+        subtitle: subtitle,
+        scale: scale,
+        revision: revision,
+        date: date,
+        drawn: drawn,
+        checked: checked,
+        notes: notes,
+        language: language,
+      );
   final String? client;
   final String? consultant;
   final String? subtitle;
