@@ -21,7 +21,7 @@ class GeneralSchedulePlate {
     required this.rows,
     this.title = 'GENERAL BAR SCHEDULE',
     this.scaleDenominator = 100,
-    this.printedTextMm = 2.0,
+    this.printedTextMm = 2.5,
     this.rowsPerPage = 40,
   });
 
@@ -86,6 +86,7 @@ class GeneralSchedulePlate {
             if (e is Ent) e,
         ],
       ),
+      notToScale: true,
       minScaleDenominator: 1,
       layerSet: LayerCatalog.standard,
     );

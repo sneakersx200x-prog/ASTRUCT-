@@ -52,10 +52,20 @@ class PlateView {
     this.layerSet,
     this.minScaleDenominator = 5,
     this.maxScaleDenominator = 5,
+    this.notToScale = false,
   });
 
   /// What the plate prints under the view, e.g. `STAIR ST1 - PLAN`.
   final String label;
+
+  /// True for a view that is not drawn to a scale: a schedule, a notes page, a
+  /// key plan. Its geometry is printed millimetres, and the block says so
+  /// instead of printing a scale the drawing does not have.
+  ///
+  /// A sheet either carries scaled drawings or does not: a not-to-scale sheet
+  /// holding one drawing to scale would print a scale for the whole sheet and
+  /// be wrong about the drawing. The composer refuses that mix by name.
+  final bool notToScale;
 
   final View view;
 

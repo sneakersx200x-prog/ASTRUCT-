@@ -259,6 +259,23 @@ void main() {
     }
   }
 
+  // The general bar schedule: every bar in the building, not to scale.
+  final List<String> barRefusals = <String>[];
+  final List<BarRow> barRows = barRowsForModel(building, project, refusals: barRefusals);
+  for (final String r in barRefusals) {
+    print('   refused: $r');
+  }
+  if (barRows.isNotEmpty) {
+    final BridgeResult built =
+        bridge.generalScheduleSheet(rows: barRows, sheetNo: 'S-12');
+    if (!built.ok) {
+      print('S-12: the bridge refused the building: ${built.message}');
+    } else {
+      report('S-12 GENERAL BAR SCHEDULE', built.plates.first.viewsAt,
+          note: '${barRows.length} bars, not to scale');
+    }
+  }
+
   // The general arrangement, from the model's grid and members.
   final List<String> planRefusals = <String>[];
   final GeneralPlanInput? plan = generalPlanFromModel(

@@ -603,6 +603,47 @@ class PlateBridge {
     return out.isEmpty ? '-' : out.join(' + ');
   }
 
+  /// The general bar schedule: every bar in the building, one plate.
+  ///
+  /// Not to scale, and the block says so. The rows are the engine's own, from
+  /// [barRowsForModel], so a bar here and a bar on its element plate carry the
+  /// same mark.
+  BridgeResult generalScheduleSheet({
+    required List<BarRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش سيخ محسوب في المبنى، فمفيش جدول'
+            : 'No bar in the building has a count, so there is no schedule',
+      ]);
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => GeneralSchedulePlate(rows: rows).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'GENERAL BAR SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الجدول مش على مقياس. العلامات هي علامات المحرّك.'
+                : 'Not to scale. The marks are the engine\'s own.',
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The general arrangement, from the model's own grid and members.
   BridgeResult generalPlanSheet({
     required GeneralPlanInput plan,
