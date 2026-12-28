@@ -771,6 +771,7 @@ BeamResult _designBeam(PortalFrameInput input, PortalAnalysis a) => designBeam(
   width: input.beamWidthMm,
   depth: input.beamDepthMm,
   fcu: input.fcu,
+  fys: input.fy,
   fy: input.fy,
   cover: input.coverMm,
   bottomBar: input.bottomBarMm,

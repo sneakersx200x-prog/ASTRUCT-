@@ -845,7 +845,11 @@ BeamResult designBeam({
   double hollowWallMm = 0,
   double stirrupLegs = 2,
   double stirrupBar = 8,
-  double fys = 240,
+  // Required, not defaulted: the stirrup steel's yield strength is a material
+  // property of the project's. A 240 here is a grade nobody stated, and it
+  // reaches fyds = fys/1.15 and MIN(fys, 420) - so a beam on a 400 grade would
+  // have been detailed with stirrups 40 per cent weaker than its steel.
+  required double fys,
   double clearSpanM = 0,
   // cl 6-3-1-7: the lateral distance between the points that restrain the
   // compression zone. 0 means the caller did not hold it, and the verdict says

@@ -25,7 +25,8 @@ BeamResult _beam({
     designBeam(
       width: width,
       depth: depth,
-      fcu: 30,
+      fys: 240,
+          fcu: 30,
       fy: 400,
       cover: 25,
       bottomBar: 16,
