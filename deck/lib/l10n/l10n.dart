@@ -78,6 +78,7 @@ const Map<String, String> _ar = {
   'default': 'افتراضي',
   'No footing for these columns': 'مفيش قاعدة للأعمدة دي',
   'Sliding and overturning': 'الانزلاق والانقلاب',
+  'The building model is not entered': 'بيانات المبنى مش مدخلة',
   'ECP 201-2012 8-8-2-4, p.151': 'كود 201-2012، 8-8-2-4، ص151',
   'Sliding and overturning at the footing are computed on the horizontal load distributed over the lateral elements by their stiffness, with the torsional amplification of 8-7-3-2-4, p.138-139.': 'الانزلاق والانقلاب عند القاعدة محسوبين على الحمل الأفقي الموزّع على العناصر الجانبية بجساءتها، مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
   'Sliding and overturning at the footing are not computed yet: they need the horizontal load, distributed over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-3-2-4, p.138-139, and that load is not wired to the footing.': 'الانزلاق والانقلاب عند القاعدة مش محسوبين لسه: محتاجين الحمل الأفقي موزّع على العناصر الجانبية بجساءتها (8-7-3-2-3 بند 5، ص138) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139، والحمل ده مش موصّل بالقاعدة.',

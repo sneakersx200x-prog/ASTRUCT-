@@ -2002,8 +2002,19 @@ FootingsDesign footingsForModel(
         requiredOverturningFactor: seismic?.requiredOverturningFactor,
         columnBMm: r.group.bMm,
         columnHMm: r.group.hMm,
-        mxKNm: r.group.mxKNm,
-        myKNm: r.group.myKNm,
+        // The moment at the base, not the column's envelope. The footing stands
+        // under the bottom group and takes that group's own moment: the
+        // envelope over every storey is a moment the ground never sees, and
+        // sizing on it grew every pad on a multi-storey building - C1 came out
+        // 2.25 m on an envelope of 61.3/95.3 kN m where its base moment is
+        // 28.7/45.1 and its pad is 2.00 m. `footingsFromColumns` states the
+        // rule; this is the same rule, so the page and the columns agree.
+        mxKNm: r.group.mxByStoreyKNm.isNotEmpty
+            ? r.group.mxByStoreyKNm.first
+            : r.group.mxKNm,
+        myKNm: r.group.myByStoreyKNm.isNotEmpty
+            ? r.group.myByStoreyKNm.first
+            : r.group.myKNm,
         dowelCount: r.group.barCount,
       ),
     );
