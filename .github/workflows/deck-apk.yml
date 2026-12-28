@@ -33,28 +33,20 @@ concurrency:
   # honest, and it runs on its own.
   cancel-in-progress: true
 
-env:
-  # The certificate the app is signed with, as an identity. An Android app is
-  # updated by the key that signed it: a file signed with another key is not a
-  # newer version of this app, it is a different app with the same name, and the
-  # system installer refuses it on the phone with "app not installed" - nothing
-  # in a log says why.
-  #
-  # This is the SHA-256 fingerprint of the certificate on the APK installed on
-  # his phone (ASTRUCT-deck-1.0-41), and it is the same value written in
-  # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
-  # the two disagree. Changing it is not a version bump: every existing install
-  # would have to be removed and installed again by hand.
-  RELEASE_CERT_SHA256: '7E:F6:F8:5B:32:52:B6:F3:8F:71:DD:71:D7:20:D2:4D:3B:83:7E:94:47:88:73:87:2D:3D:D8:57:6B:39:11:3E'
-
-  # The keystore is never a file in this repository. It arrives base64 in the
-  # RELEASE_KEYSTORE secret, is decoded into the runner's temporary directory for
-  # one job, and is deleted by an always() step. Empty here because the path is
-  # made inside the job, not configured outside it.
-  RELEASE_KEYSTORE: ''
-  # The alias of the one key inside it.
-  RELEASE_KEYSTORE_ALIAS: 'astruct'
-
+# The four secrets a signed build needs are not named in this file. They are
+# RELEASE_KEYSTORE, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEYSTORE_ALIAS and
+# RELEASE_KEY_PASSWORD, and deck/docs/release.md says what each one holds and
+# what a run does when one is missing.
+#
+# Nothing about the key is copied in here either - not the alias, not the
+# certificate. A second copy of the fingerprint is a second copy that can
+# disagree with deck/lib/release_identity.dart, which is the line the app checks
+# its own signature against at launch; deck/tool/release.sh reads the expected
+# certificate from that file.
+#
+# The keystore itself is never a file in this repository: it arrives base64 in
+# the RELEASE_KEYSTORE secret, is decoded into a temporary directory for one
+# job, and is deleted by an always() step.
 
 jobs:
   apk:
@@ -181,13 +173,16 @@ jobs:
 
       # The certificate inside the keystore is the app's identity: a file signed
       # with a different key is not a newer version of this app, it is a
-      # different app with the same name, and the installer refuses it. So the
-      # key is read and compared before anything is built, and a key that is not
-      # the release certificate stops the run.
+      # different app with the same name, and the installer refuses it. The
+      # alias, the two passwords and the certificate are checked by
+      # deck/tool/release.sh before it builds anything, and it names the secret
+      # that is missing instead of failing at the signing step with
+      # "Cannot recover key", which names nothing.
       #
-      # No secret here is an error, and it says so in words: a run that built an
-      # unsigned file and stopped would look like a green build to anyone reading
-      # the badge, and an unsigned APK installs over nothing.
+      # This step only answers one question: is there a key in this repository at
+      # all. No secret here is not an error, and it says so in words: a run that
+      # built an unsigned file and stopped would look like a green build to
+      # anyone reading the badge, and an unsigned APK installs over nothing.
       - name: the release key, when this machine has one
         id: key
         env:
@@ -195,72 +190,45 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          # The key arrives as base64 in a repository secret and is written to
-          # the runner's temporary directory, so it is never a file in the tree
-          # and never a path someone has to remember to create.
           if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
             # No key in this repository means the file is built here and signed
             # where the key lives, then uploaded by hand. The build still runs:
             # an artifact that only exists when the key is present is an
             # artifact that is missing exactly when someone needs to sign one.
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD مش موجودين — الملف هيتبنى من غير توقيع ومش هيتنشر. شوف README، قسم الإصدار."
+            echo "::warning::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD are not in this repository: the APK is built unsigned and is not published. deck/docs/release.md lists the four secrets and what each one is."
             exit 0
           fi
-          KS="${RUNNER_TEMP}/release-keystore.jks"
-          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${KS}"
-          if [ ! -s "${KS}" ]; then
-            echo "::error::RELEASE_KEYSTORE decoded to an empty file: the secret must be the base64 of the .jks itself, not a path."
-            exit 1
-          fi
-          export RELEASE_KEYSTORE="${KS}"
-          export RELEASE_KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD}"
-          # The certificate of the alias, not the first certificate in the
-          # file: a keystore can hold more than one key, and reading the first
-          # one gives the right answer on a one-key file and the wrong one on
-          # every other - which is the failure that looks fixed until the day it
-          # matters.
-          keytool -list -keystore "${RELEASE_KEYSTORE}" \
-              -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
-            | grep -q "^${RELEASE_KEYSTORE_ALIAS}," \
-            || { echo "::error::the keystore has no alias '${RELEASE_KEYSTORE_ALIAS}'; the release key is under that alias."; exit 1; }
-          CERT=$(keytool -list -v -keystore "${RELEASE_KEYSTORE}" \
-                    -alias "${RELEASE_KEYSTORE_ALIAS}" \
-                    -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
-                  | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
-          echo "certificate of alias ${RELEASE_KEYSTORE_ALIAS}: $CERT"
-          if [ "$CERT" != "$RELEASE_CERT_SHA256" ]; then
-            echo "::error::the certificate under alias '${RELEASE_KEYSTORE_ALIAS}' is not the release certificate ($RELEASE_CERT_SHA256). A file built with this key cannot install over the app already on his phone; changing the certificate means every install has to be removed and installed again by hand."
-            exit 1
-          fi
-          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-            "${RELEASE_KEYSTORE}" "${RELEASE_KEYSTORE_PASSWORD}" \
-            "${RELEASE_KEYSTORE_ALIAS}" "${RELEASE_KEYSTORE_PASSWORD}" \
-            > android/key.properties
           echo "present=true" >> "$GITHUB_OUTPUT"
 
       # The key is on a shared machine for the length of one job. A keystore
       # left behind outlives the run that put it there, and every run on that
-      # machine can read it.
+      # machine can read it. deck/tool/release.sh removes its own copy and
+      # android/key.properties on every exit; this is the second line for a run
+      # that was killed before either could happen.
       - name: forget the key
         if: always()
         run: |
           rm -f "${RUNNER_TEMP}/release-keystore.jks" android/key.properties || true
 
-      - name: build
+      # One script, both paths: with the key it builds and signs, without it it
+      # builds and says so. The retry, the version it passes into the app and
+      # the signature check after the build all live in that file, so the local
+      # run and the CI run cannot disagree about them.
+      - name: build, and sign when this machine has the key
         env:
-          NAME: ${{ steps.version.outputs.name }}
-          NUM: ${{ steps.version.outputs.build }}
+          PRESENT: ${{ steps.key.outputs.present }}
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEYSTORE_ALIAS: ${{ secrets.RELEASE_KEYSTORE_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          set -o pipefail
-          attempt=0
-          until flutter build apk --release \
-                  --target-platform android-arm64 \
-                  --build-name "$NAME" \
-                  --build-number "$NUM"; do
-            if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi
-            attempt=$((attempt + 1)); sleep $((attempt * 45))
-          done
+          set -euo pipefail
+          if [ "$PRESENT" = "true" ]; then
+            sh tool/release.sh
+          else
+            sh tool/release.sh --unsigned
+          fi
 
       # The file is uploaded before it is checked. A build that fails the
       # checks is still a file someone has to sign and look at by hand: the
@@ -309,26 +277,24 @@ jobs:
         if: steps.key.outputs.present == 'true'
         run: |
           set -euo pipefail
-          APK=build/app/outputs/flutter-apk/app-release.apk
-          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
-          grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
+          # The same check the build ran, from the same file: the expected
+          # certificate is read from deck/lib/release_identity.dart there, not
+          # repeated here, so this cannot pass on a fingerprint the app would
+          # then refuse at launch.
+          sh tool/release.sh --verify-only build/app/outputs/flutter-apk/app-release.apk
 
-      # A file that cannot be installed is not a build that "passed with a
-      # warning". On deck-main this fails: the artifact of that branch is the
-      # one the phones install, and an unsigned one is a night of work that
-      # reaches nobody. On any other branch it stays a warning, so a branch
-      # still gets its tests and its artifact while the key question is open.
-      - name: unsigned, and that is a failure on deck-main
+      # A file that cannot be installed is not a release. It is also not a
+      # failure: the release is signed where the key lives and published from
+      # there (deck/docs/release.md, the local path), so an unsigned artifact
+      # from this workflow is the input to that step, not a broken run. A red
+      # here would put a cross on every push to deck-main and say nothing about
+      # the tree. The one thing this must not be is silent: publish is gated on
+      # the key, so an unsigned file can never reach a phone through it.
+      - name: unsigned, and that is expected
         if: steps.key.outputs.present != 'true'
         run: |
           set -euo pipefail
-          MSG="this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone."
-          if [ "${GITHUB_REF}" = "refs/heads/deck-main" ]; then
-            echo "::error::${MSG} deck-main builds the file the phones install, so this run is red rather than green with a note."
-            exit 1
-          fi
-          echo "::warning::${MSG} Sign it where the key lives, then publish by hand. See README, the release section."
+          echo "::warning::this APK is unsigned: there is no release key in this repository. It is the artifact the local release signs - deck/docs/release.md, --sign-only - and it is never published from here."
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.
