@@ -7,6 +7,7 @@ import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
+import 'scope_page.dart';
 import 'set_report.dart';
 
 /// The one entry point that turns a project into a document.
@@ -29,6 +30,7 @@ class ReportSet {
     required String lang,
     DateTime? date,
     ReportInputs? inputs,
+    String revision = 'A',
     /// The plates, from the composer. A caller that has laid out a plate set
     /// hands its pages here and they join this document; the seam is a
     /// parameter rather than a second entry point, so there is one place that
@@ -68,6 +70,30 @@ class ReportSet {
         ),
       );
     }
+    // The page that says what the app does not design. It joins the set only
+    // when the set has something in it: a cover over a scope page is the empty
+    // report this builder refuses, and a limit is a limit of a set and not a
+    // substitute for one.
+    if (members.isNotEmpty) {
+      members.add(
+        SetMember(
+          title: docTr(lang, "Outside the app's scope"),
+          subtitle: '',
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            ScopePage.page(
+              f: fonts,
+              lang: lang,
+              project: project,
+              member: "Outside the app's scope",
+              revision: revision,
+              date: date ?? DateTime.now(),
+              sheetNumber: firstPage,
+              sheetCount: sheetCount,
+            ),
+          ],
+        ),
+      );
+    }
     if (plates != null) {
       members.add(
         SetMember(
@@ -93,6 +119,7 @@ class ReportSet {
       lang: lang,
       project: project,
       members: members,
+      revision: revision,
       date: date,
     );
     return Uint8List.fromList(await set.build());

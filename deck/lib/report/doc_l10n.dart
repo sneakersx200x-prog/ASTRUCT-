@@ -1520,6 +1520,15 @@ const Map<String, String> docAr = {
   'Slab': 'بلاطة',
   'the report does not read the {0} from the project yet':
       'التقرير مش بيقرا {0} من المشروع لسه',
+  "Outside the app's scope": 'عناصر برّه نطاق التطبيق',
+  'Not designed by this app': 'مش متصممة في التطبيق ده',
+  'Coupling beams between walls': 'كمرات الربط بين الحوائط',
+  'The model designs one wall at a time and holds no beam between two walls, so the coupling beam is designed by hand to this clause: two crossing sets of diagonal bars, or the section designed to 6-8-3-1 where the clear span over the thickness is between 2 and 4.':
+      'الموديل بيصمم حيطة واحدة في المرة ومابيشوفش كمرة بين حيطتين، فكمرة الربط بتتصمم باليد على البند ده: مجموعتين متقاطعتين من الأسياخ القطرية، أو القطاع يتصمم على 6-8-3-1 لو البحر الصافي على السمك بين 2 و4.',
+  'ECP 203-2025 · the elements this app leaves to the engineer, with the clause that governs each one':
+      'الكود المصري 203-2025 · العناصر اللي التطبيق بيسيبها للمهندس، بالبند اللي بيحكم كل واحد فيها',
+  'An element on this page is outside the scope of the app, not missing from this build: the model does not hold what it would take to design it, and no number for it is printed anywhere in this set. The engineer designs it to the clause named beside it.':
+      'العنصر اللي على الصفحة دي برّه نطاق التطبيق، مش ناقص من البيلد ده: الموديل مابيشوفش اللي يتصمم بيه، ومفيش رقم ليه مطبوع في أي مكان في المجموعة دي. والمهندس بيصممه على البند المكتوب جنبه.',
   'CONCRETE': 'خرسانة',
   'Capacity': 'المقاومة',
   'Case': 'حالة',
