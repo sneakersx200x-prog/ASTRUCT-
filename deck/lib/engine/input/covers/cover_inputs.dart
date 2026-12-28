@@ -58,9 +58,14 @@ enum AggregateType {
 /// class, member and condition, so the value the check uses is the one read off
 /// the table for this member.
 ///
-/// The tables are 2-21 to 2-24, and the cover comes from 2-21 to 2-23 alone:
-/// 2-21 is 2-4-4-3-2-10, 2-22 is 2-4-4-3-2-11, 2-23 is 2-4-4-3-2-12, and 2-24 is
-/// 2-4-4-3-2-13. 2-24 is not a cover table: its columns are sulphate
+/// The tables are 2-21 to 2-24, and the cover comes from 2-21 to 2-23 alone.
+/// Where the clause number is printed matters: table 2-21 sits on printed p.2-32
+/// and its clause, 2-4-4-3-2-10, is printed on p.2-31, so the number is not on
+/// the table's own page and the reader has to be told where to look. The same
+/// holds for 2-22 (2-4-4-3-2-11), 2-23 (2-4-4-3-2-12) and 2-24 (2-4-4-3-2-13).
+/// The footnote under 2-21 refers to the parent clause 2-4-4-3-2, not to the
+/// item, so a citation of the item is a citation from another page and says so.
+/// 2-24 is not a cover table: its columns are sulphate
 /// concentration, cement type, aggregate size and the water/cement ratio, so a
 /// sulphate exposure takes its cover from 2-21 to 2-23 and only its mix
 /// requirements from 2-24. The old citation, "Tables 2-1 to 2-3", pointed at
