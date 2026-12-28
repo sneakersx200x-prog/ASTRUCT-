@@ -5395,6 +5395,11 @@ const Map<String, String> _ar = {
   'Shear stress against the raised ceiling': 'إجهاد القص بالنسبة للسقف المرفوع',
   'Concrete shear capacity in a deep beam': 'مقاومة القص للخرسانة في كمرة عميقة',
   'Shear the steel has to carry': 'القص اللي الحديد لازم يشيله',
+  // The panelled beams card: the shares and the method.
+  'the share each direction takes, and the method the live load picks': 'نصيب كل اتجاه، والطريقة اللي الحمل الحي بيختارها',
+  'the model has no panels to share': 'الموديل مفيهوش بواكي تتقاسم',
+  'no live load is entered, so no method is chosen': 'مفيش حمل حي متكتب، فمفيش طريقة مختارة',
+  '{0}: the live load is {1} kN/m2 against the lecture threshold {2}': '{0}: الحمل الحي {1} ك.ن/م² بالنسبة لحد المحاضرة {2}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
