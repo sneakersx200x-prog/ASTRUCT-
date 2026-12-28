@@ -50,8 +50,13 @@ void main() {
 
   test('a project with a run gives two cases, x and y, at the full shear', () {
     expect(lateral.isEmpty, isFalse, reason: lateral.reason ?? '');
-    expect(lateral.cases, hasLength(2));
-    expect(lateral.cases.map((LateralCase c) => c.axis), <String>['x', 'y']);
+    // Two directions, and cl 8-7-3-2-4's mirror of each: the same push turning
+    // the floor the other way, which loads the columns the first sign leaves.
+    expect(lateral.cases, hasLength(4));
+    expect(
+      lateral.cases.map((LateralCase c) => c.axis),
+      <String>['x', 'x', 'y', 'y'],
+    );
     // Both directions carry the whole base shear, not half of it.
     expect(
       lateral.cases[0].storeyForcesKN,

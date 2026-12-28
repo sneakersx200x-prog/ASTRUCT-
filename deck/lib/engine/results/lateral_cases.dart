@@ -108,17 +108,28 @@ LateralCases lateralCasesOf(Project? project) {
       ? <double>[for (final SeismicStoreyForce f in forces) f.torsionKNm!]
       : const <double>[];
 
-  LateralCase build(String axis) => LateralCase(
-    name: 'seismic $axis',
+  // cl 8-7-3-2-4 puts the accidental eccentricity on both sides of the centre:
+  // the push that turns the floor one way and the push that turns it the other.
+  // A single sign designs every column on the same side of the twist, and the
+  // columns the sign leaves out are the ones the other sign loads.
+  LateralCase build(String axis, {bool mirrored = false}) => LateralCase(
+    name: mirrored ? 'seismic $axis (e negative)' : 'seismic $axis',
     axis: axis,
     storeyForcesKN: <double>[
       for (final SeismicStoreyForce f in forces) f.forceKN,
     ],
-    storeyTorsionKNm: torsion,
+    storeyTorsionKNm: mirrored
+        ? <double>[for (final double t in torsion) -t]
+        : torsion,
   );
 
   return LateralCases(
-    cases: <LateralCase>[build('x'), build('y')],
+    cases: <LateralCase>[
+      build('x'),
+      if (torsion.isNotEmpty) build('x', mirrored: true),
+      build('y'),
+      if (torsion.isNotEmpty) build('y', mirrored: true),
+    ],
     baseShearKN: forces.fold<double>(
       0,
       (double a, SeismicStoreyForce f) => a + f.forceKN,
