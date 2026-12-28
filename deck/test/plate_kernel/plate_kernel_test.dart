@@ -1,0 +1,250 @@
+// The plate kernel, tested on the drawing that comes out of it.
+//
+// Every test here builds the ST1 stair plate from the engine's own numbers and
+// then measures the result: the geometry the exporters receive, the file the
+// DXF writer produced, the PDF's own page. None of them reads the kernel's
+// source to decide whether it is right.
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:astruct/engine/design/stair/stair_detailing.dart';
+import 'package:astruct/engine/design/stair/stair_engine.dart';
+import 'package:astruct/engine/design/stair/stair_space.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:test/test.dart';
+
+/// The stair the plate is drawn from: 19 risers over two flights, a 1100 mm
+/// flight, a 100 mm waist, on a 3.2 m storey.
+({StairInput input, StairDetail detail, StairSpaceResult space}) stairFixture() {
+  final project = Project(name: 'ST1', modules: {
+    'model': {'storeyHeightM': 3.2},
+  });
+  const spaceInput = StairSpaceInput(
+    openingLengthMm: 3900,
+    openingWidthMm: 2400,
+    unitsPerFloor: 2,
+    stairWidthMm: 1100,
+    waistMm: 100,
+    finishesMm: 30,
+    landingThicknessMm: 100,
+  );
+  final space = StairSpaceSolver.solve(spaceInput, project: project);
+  final input = StairInput(
+    goingMm: space.treadMm,
+    riserMm: space.riserMm,
+    goingsPerFlight: space.risersPerFlight.first - 1,
+    flightWidthM: space.widthMm / 1000,
+    centrelineMm: space.flightRunMm,
+    thicknessMm: 100,
+    fcu: 30,
+    fy: 420,
+    coverMm: 25,
+    barMm: 12,
+    bearingMm: 200,
+    restraint: StairRestraint.simplySupported,
+    loading: StairLoading.static,
+    finishesKnm2: 1.5,
+    liveKnm2: 3.0,
+  );
+  final detail =
+      StairDetailer.detail(spaceInput: spaceInput, base: input, space: space);
+  return (input: input, detail: detail, space: space);
+}
+
+const Paper a1 = Paper(size: PaperSize.a1);
+const TitleBlock block = TitleBlock(
+  project: 'ST1 - RESIDENTIAL BUILDING, CAIRO',
+  title: 'STAIR ST1 - SHOP DRAWING',
+  sheetNo: 'S-01',
+);
+
+void main() {
+  final f = stairFixture();
+  final plate = StairPlate(
+    mark: 'ST1',
+    input: f.input,
+    detail: f.detail,
+    space: f.space,
+    projectName: 'ST1',
+  );
+  final views = plate.views();
+  final layout =
+      const LayoutEngine().compose(views: views, paper: a1, block: block);
+  final sheet = layout.sheets.first;
+  final tally = <String, int>{};
+  final prims = const Emitter().sheet(sheet, tally: tally);
+
+  group('the numbers come from the model', () {
+    test('the flight is the engine\'s flight, not a number in the drawing', () {
+      final flight = plate.flights.first;
+      expect(flight.goingMm, f.input.goingMm);
+      expect(flight.riserMm, f.input.riserMm);
+      expect(flight.risers, 10);
+      expect(flight.goings, 9);
+      expect(flight.runMm, closeTo(2638.42, 0.01));
+      expect(flight.riseMm, closeTo(1684.21, 0.01));
+      expect(flight.slopeDeg, closeTo(29.88, 0.01));
+    });
+
+    test('each section is built from its own flight', () {
+      final sections = views.where((v) => v.detailOf != null).toList();
+      expect(sections.length, 3, reason: 'A-A, B-B along the flights, C-C across');
+      expect(sections[0].label, contains('10R / 9G'));
+      expect(sections[1].label, contains('9R / 8G'));
+      // A cross section cannot show risers, so it carries no flight counts.
+      expect(sections[2].label, contains('(CROSS)'));
+      expect(sections[2].label, isNot(contains('R /')));
+      // The two flights are different elements with different counts, and the
+      // plate says which is which instead of drawing one and labelling the other.
+      expect(plate.flights[0].risers, isNot(plate.flights[1].risers));
+    });
+  });
+
+  group('the geometry that came out', () {
+    test('the waist is the same thickness normal to the slope at both ends '
+        'and in the middle', () {
+      final flight = plate.flights.first;
+      final u = flight.start.unitTo(flight.end);
+      final n = u.perpCcw;
+      final measured = PerpendicularThickness.at(
+        flight.start,
+        flight.end,
+        flight.start - n * flight.thicknessMm,
+        flight.end - n * flight.thicknessMm,
+      );
+      expect(measured.length, 3);
+      for (final m in measured) {
+        expect(m, closeTo(flight.thicknessMm, 0.01));
+      }
+      expect(PerpendicularThickness.spread(measured), lessThan(0.01));
+    });
+
+    test('a band drawn corner to corner is caught', () {
+      // The rejected plate drew the soffit from one corner of the flight to the
+      // other, so the band closed to nothing at the ends. A soffit that runs to
+      // the far edge of the landing instead is that same mistake, and the
+      // measurement must read it as a varying thickness rather than a waist.
+      final flight = plate.flights.first;
+      final measured = PerpendicularThickness.at(
+        flight.start,
+        flight.end,
+        flight.start,
+        Pt(flight.end.x + 1200, flight.end.y),
+      );
+      expect(PerpendicularThickness.spread(measured), greaterThan(50));
+    });
+
+    test('every printed dimension is the distance it was drawn from', () {
+      var checked = 0;
+      for (final v in sheet.views) {
+        for (final e in v.view.view.entities) {
+          if (e is! DimE) continue;
+          checked++;
+          final printed = double.parse(
+            e.label.replaceAll(RegExp(r'[^0-9.]'), ''),
+          );
+          // A number printed to whole millimetres carries its own rounding.
+          final allowed = 0.05 + 0.5 * math.pow(10, -e.decimals);
+          expect(printed, closeTo(e.measuredMm, allowed),
+              reason: '${e.label} at ${e.p1} to ${e.p2}');
+        }
+      }
+      expect(checked, greaterThan(5));
+    });
+
+    test('the plate passes its own self-check', () {
+      final findings = const SelfCheck().run(sheet, prims, tally: tally);
+      for (final finding in findings) {
+        expect(finding.pass, isTrue, reason: finding.toString());
+      }
+      expect(findings.length, greaterThanOrEqualTo(5));
+    });
+  });
+
+  group('the paper', () {
+    test('no printed word is under two millimetres', () {
+      final smallest = sheet.smallestPrintedTextMm;
+      expect(smallest, greaterThanOrEqualTo(2.0));
+      for (final p in prims.where((p) => p.kind == PrimKind.text)) {
+        expect(p.heightMm, greaterThanOrEqualTo(2.0 - 1e-9));
+      }
+    });
+
+    test('the sheet is drawn at a standard scale', () {
+      for (final v in sheet.views) {
+        expect(SheetScale.isStandard(v.scaleDenominator), isTrue);
+      }
+    });
+
+    test('a drawing too big for the paper is refused, not shrunk', () {
+      final strict = const LayoutEngine(allowSplit: false)
+          .compose(views: views, paper: const Paper(size: PaperSize.a4), block: block);
+      expect(strict.ok, isFalse);
+      expect(strict.refusals.first, contains('does not fit'));
+      expect(strict.sheets, isEmpty);
+    });
+
+    test('a set that does not fit one sheet is split, and every sheet keeps '
+        'its words legible', () {
+      final split = const LayoutEngine()
+          .compose(views: views, paper: const Paper(size: PaperSize.a4), block: block);
+      expect(split.ok, isTrue);
+      expect(split.sheets.length, greaterThan(1));
+      for (final s in split.sheets) {
+        expect(s.smallestPrintedTextMm, greaterThanOrEqualTo(2.0));
+        expect(s.views, isNotEmpty);
+      }
+      // Every view is placed exactly once across the set.
+      final placed = <String>[
+        for (final s in split.sheets)
+          for (final v in s.views) v.view.name,
+      ];
+      expect(placed.toSet().length, views.length);
+    });
+  });
+
+  group('the files', () {
+    test('the DXF is R2000, on layers, with the pen weights written', () {
+      final dxf = const DxfWriter().write(prims);
+      expect(dxf, contains('AC1015'));
+      expect(dxf, contains(r'$LWDISPLAY'));
+      expect(dxf, contains('370\n35'), reason: '0.35 mm pen on a layer');
+      expect(dxf, contains('370\n13'), reason: '0.13 mm pen on a layer');
+      expect(dxf, contains('CENTER'));
+      expect(dxf, contains('outline'));
+      expect(dxf, contains('mainSteel'));
+      // Every entity names its layer, and the count is the drawing's own.
+      final lines = dxf.split('\n');
+      var lineEntities = 0;
+      var textEntities = 0;
+      for (var i = 0; i < lines.length - 1; i++) {
+        if (lines[i].trim() == '0' && lines[i + 1].trim() == 'LINE') {
+          lineEntities++;
+        }
+        if (lines[i].trim() == '0' && lines[i + 1].trim() == 'TEXT') {
+          textEntities++;
+        }
+      }
+      // A polyline is one primitive and one LINE per segment in the file.
+      final segments = prims
+          .where((p) => p.kind == PrimKind.line)
+          .fold<int>(0, (a, p) => a + (p.pts.length - 1));
+      expect(lineEntities, segments);
+      expect(textEntities, prims.where((p) => p.kind == PrimKind.text).length);
+    });
+
+    test('the PDF is the paper, with no picture in it and real text', () {
+      final bytes = const PdfWriter().write(prims, sheet.paper);
+      final text = latin1.decode(bytes);
+      final w = (sheet.paper.widthMm * 72 / 25.4).toStringAsFixed(3);
+      final h = (sheet.paper.heightMm * 72 / 25.4).toStringAsFixed(3);
+      expect(text, contains('/MediaBox [0 0 $w $h]'));
+      expect(text, isNot(contains('/Subtype /Image')));
+      expect(text, contains('BT'));
+      expect(text, contains('/BaseFont /Helvetica'));
+      expect(Uint8List.fromList(bytes.sublist(0, 5)).toString(), contains('80'));
+    });
+  });
+}

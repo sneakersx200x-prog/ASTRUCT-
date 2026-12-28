@@ -1,0 +1,755 @@
+/// A stair plate: the flight in plan, a section along each flight, and a
+/// transverse section, built from the engine's own numbers.
+///
+/// Nothing here decides a dimension. The going, the riser, the counts, the
+/// width, the waist and the bars all come from [StairInput] and [StairDetail];
+/// this file places them and draws them. Every section is built from the same
+/// flight record it is labelled with, so two sections of one flight cannot
+/// carry different counts.
+library;
+
+import 'dart:math' as math;
+
+import '../../../engine/design/stair/stair_detailing.dart';
+import '../../../engine/design/stair/stair_engine.dart';
+import '../../../engine/design/stair/stair_space.dart';
+import '../entity.dart';
+import '../geom.dart';
+import '../layer.dart';
+import '../plate_view.dart';
+
+/// One flight as the plate draws it: its own counts, its own run and rise.
+class FlightGeometry {
+  const FlightGeometry({
+    required this.index,
+    required this.risers,
+    required this.goings,
+    required this.goingMm,
+    required this.riserMm,
+    required this.widthMm,
+    required this.thicknessMm,
+    required this.y0,
+  });
+
+  final int index;
+
+  /// Risers in this flight; the goings are one fewer.
+  final int risers;
+  final int goings;
+  final double goingMm, riserMm, widthMm, thicknessMm;
+
+  /// Where the flight starts across the stairwell.
+  final double y0;
+
+  double get runMm => goings * goingMm;
+  double get riseMm => risers * riserMm;
+  double get slopeDeg => radToDeg(math.atan2(riserMm, goingMm));
+
+  /// The nosing line: through the nosings, from the first one a riser above the
+  /// floor to the last one at the landing level. Its slope is the going's, which
+  /// is the angle a stair is described by - not rise over run, which is steeper
+  /// by one riser over the same run.
+  Pt get start => Pt(0, riserMm);
+  Pt get end => Pt(runMm, riseMm);
+
+  /// The unit vector up the slope, and the unit normal above it.
+  Pt get along => Pt(math.cos(degToRad(slopeDeg)), math.sin(degToRad(slopeDeg)));
+  Pt get normal => along.perpCcw;
+}
+
+/// Builds the views of one stair.
+class StairPlate {
+  StairPlate({
+    required this.mark,
+    required this.input,
+    required this.detail,
+    required this.space,
+    required this.projectName,
+    this.scaleDenominator = 20,
+    this.revision = 'A',
+    this.date,
+  });
+
+  final String mark;
+  final StairInput input;
+  final StairDetail detail;
+  final StairSpaceResult space;
+  final String projectName;
+  final double scaleDenominator;
+  final String revision;
+  final DateTime? date;
+
+  /// Printed heights, in millimetres on the paper.
+  static const double textMm = 2.5;
+  /// The smallest word the plate prints. Two millimetres is under the rule:
+  /// raising it to 2.5 moves the slope label onto a dimension line at 1:20,
+  /// which is the fault to fix before the floor can rise.
+  static const double smallMm = 2.5;
+  static const double titleMm = 3.5;
+
+  double get _w => input.flightWidthM * 1000;
+
+  double _model(double printedMm) => printedMm * scaleDenominator;
+
+  List<FlightGeometry> get flights {
+    var y = 0.0;
+    final out = <FlightGeometry>[];
+    for (final f in detail.flights) {
+      out.add(
+        FlightGeometry(
+          index: f.index,
+          risers: f.risers,
+          goings: f.risers - 1,
+          goingMm: input.goingMm,
+          riserMm: input.riserMm,
+          widthMm: _w,
+          thicknessMm: f.thicknessMm,
+          y0: y,
+        ),
+      );
+      y += _w + space.flightGapMm;
+    }
+    return out;
+  }
+
+  /// The bar marks, numbered once, in the order the detailer lists them.
+  Map<String, int> get markNumbers {
+    final out = <String, int>{};
+    var n = 0;
+    for (final m in detail.marks) {
+      out[m.mark] = ++n;
+    }
+    return out;
+  }
+
+  List<PlateView> views() => <PlateView>[
+    _plan(),
+    _longitudinal(flights.first, 'A'),
+    if (flights.length > 1) _longitudinal(flights[1], 'B'),
+    _cross('C'),
+    schedule(),
+  ];
+
+  // ---------------------------------------------------------------- the plan
+
+  PlateView _plan() {
+    final ents = <Ent>[];
+    final t = _model(textMm);
+    final small = _model(smallMm);
+    final f1 = flights.first;
+    final f2 = flights.length > 1 ? flights[1] : flights.first;
+    final landing = detail.landingMm;
+    final totalW = f1.widthMm + space.flightGapMm + f2.widthMm;
+    final run1 = f1.runMm;
+    final run2 = f2.runMm;
+
+    // The stairwell: the opening the flights and the landings sit in.
+    final outline = <Pt>[
+      Pt(-landing, 0),
+      Pt(run1 + landing, 0),
+      Pt(run1 + landing, totalW),
+      Pt(-landing, totalW),
+    ];
+    ents.add(Poly(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      points: outline,
+      closed: true,
+    ));
+
+    // Each flight: its two long edges and a line per tread.
+    for (final f in flights) {
+      final y0 = f.y0;
+      ents.add(Seg(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.outline,
+        a: Pt(0, y0),
+        b: Pt(f.runMm, y0),
+      ));
+      ents.add(Seg(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.outline,
+        a: Pt(0, y0 + f.widthMm),
+        b: Pt(f.runMm, y0 + f.widthMm),
+      ));
+      // A half-turn stair turns: the second flight is climbed the other way, so
+      // its treads are measured from the far end. Treads at the same x on both
+      // flights read as one line crossing the well.
+      final mirrored = f.index.isEven;
+      for (var i = 1; i < f.goings; i++) {
+        final x = mirrored ? f.runMm - i * f.goingMm : i * f.goingMm;
+        ents.add(Seg(
+          id: Ids.next('plan'),
+          layer: LayerCatalog.outline,
+          a: Pt(x, y0),
+          b: Pt(x, y0 + f.widthMm),
+        ));
+      }
+    }
+
+    // The mid landing and the top landing, with their edges.
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      a: Pt(-landing, 0),
+      b: Pt(-landing, totalW),
+    ));
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      a: Pt(0, f1.widthMm),
+      b: Pt(-landing, f1.widthMm),
+    ));
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      a: Pt(0, f1.widthMm + space.flightGapMm),
+      b: Pt(-landing, f1.widthMm + space.flightGapMm),
+    ));
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      a: Pt(run1, f1.widthMm),
+      b: Pt(run1 + landing, f1.widthMm),
+    ));
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.outline,
+      a: Pt(run1, f1.widthMm + space.flightGapMm),
+      b: Pt(run1 + landing, f1.widthMm + space.flightGapMm),
+    ));
+
+    // The way up: an arrow with a tail and a head, labelled with its count.
+    final yUp = f1.widthMm / 2;
+    ents.add(Seg(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.center,
+      a: Pt(f1.goingMm * 0.6, yUp),
+      b: Pt(run1 - f1.goingMm * 0.6, yUp),
+    ));
+    ents.add(SolidE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.center,
+      points: <Pt>[
+        Pt(run1 - f1.goingMm * 0.6, yUp),
+        Pt(run1 - f1.goingMm * 1.4, yUp - small * 0.6),
+        Pt(run1 - f1.goingMm * 1.4, yUp + small * 0.6),
+      ],
+    ));
+    ents.add(Txt(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.text,
+      text: 'UP ${f1.risers}R',
+      at: Pt(run1 * 0.35, yUp + small * 1.2),
+      heightMm: t,
+    ));
+
+    // The cut lines. A flight runs along x, so a section that shows its risers
+    // is cut along x: the line lies in the flight's own strip, and the arrows
+    // look across it. A cross section is the one cut across the run.
+    ents.add(SectionCutE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.section,
+      a: Pt(-small * 6, f1.y0 + f1.widthMm * 0.5),
+      b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.5),
+      letter: 'A',
+      arrowMm: _model(6),
+      lookRight: false,
+    ));
+    if (flights.length > 1) {
+      ents.add(SectionCutE(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.section,
+        a: Pt(-small * 6, f2.y0 + f2.widthMm * 0.5),
+        b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.5),
+        letter: 'B',
+        arrowMm: _model(6),
+        lookRight: false,
+      ));
+    }
+    // C-C is cut across flight 1, between its start and its first tread.
+    ents.add(SectionCutE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.section,
+      a: Pt(run1 * 0.12, f1.y0 - small * 5),
+      b: Pt(run1 * 0.12, f1.y0 + f1.widthMm + small * 5),
+      letter: 'C',
+      arrowMm: _model(6),
+      lookRight: true,
+    ));
+
+    // Marks on the plan: the distribution bars and the landing bars.
+    ents.addAll(_barMark('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.25), t));
+    ents.addAll(_barMark('S1A', Pt(-landing * 0.5, totalW * 0.5), t));
+    if (flights.length > 1) {
+      ents.addAll(_barMark('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7), t));
+    }
+
+    // The dimensions the plan owns: the run, the two widths, the opening.
+    ents.add(DimE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(0, 0),
+      p2: Pt(run1, 0),
+      offsetMm: -small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
+    ents.add(DimE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(run1, 0),
+      p2: Pt(run1 + landing, 0),
+      offsetMm: -small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
+    // The overall width, taken round the outside above the plan: a number
+    // between two edges inside a drawing is a number with a line through it.
+    ents.add(DimE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(-landing, totalW),
+      p2: Pt(run1 + landing, totalW),
+      offsetMm: small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+      labelOutside: true,
+    ));
+
+    return PlateView(
+      label: 'STAIR $mark - PLAN',
+      view: View(
+        name: 'PLAN',
+        title: 'PLAN',
+        scaleDenominator: scaleDenominator,
+        entities: ents,
+      ),
+      elementRef: mark,
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  // ------------------------------------------------- section along the flight
+
+  /// A section along a flight: the cut line in the plan runs with the flight,
+  /// because a section that shows ten risers was not cut across them.
+  PlateView _longitudinal(FlightGeometry f, String letter) {
+    final ents = <Ent>[];
+    final t = _model(textMm);
+    final small = _model(smallMm);
+    final landing = detail.landingMm;
+
+    final axis0 = f.start;
+    final axis1 = f.end;
+    final u = axis0.unitTo(axis1);
+    final n = u.perpCcw;
+    final thickness = f.thicknessMm;
+
+    // The concrete: the steps on top, the soffit under them. The soffit is the
+    // nosing line offset perpendicular by the waist, so the thickness measured
+    // normal to the slope is the same at both ends and in the middle.
+    final steps = <Pt>[const Pt(0, 0)];
+    for (var i = 0; i < f.goings; i++) {
+      final x = i * f.goingMm;
+      final y = i * f.riserMm;
+      steps.add(Pt(x, y + f.riserMm));
+      steps.add(Pt(x + f.goingMm, y + f.riserMm));
+    }
+    final soffitTop = axis1 - n * thickness;
+    final soffitBottom = axis0 - n * thickness;
+
+    final concrete = <Pt>[...steps, soffitTop, soffitBottom];
+    ents.add(Poly(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.outline,
+      points: concrete,
+      closed: true,
+    ));
+    // One region, one hatch: the concrete is the whole section, the steps and
+    // the waist together, and it is hatched once on its own outline.
+    ents.add(HatchE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.hatch,
+      boundary: concrete,
+      pattern: HatchPattern.concrete45,
+      spacingMm: 1.2,
+    ));
+    // The nosing line is a reference for the waist, not an edge: thin, dashed,
+    // and drawn over the hatch rather than under it.
+    ents.add(Seg(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.center,
+      a: axis0,
+      b: axis1,
+    ));
+
+    // The landings, at the foot and at the head of the flight.
+    final footLanding = <Pt>[
+      Pt(-landing, 0),
+      Pt(0, 0),
+      soffitBottom,
+      Pt(-landing, soffitBottom.y),
+    ];
+    ents.add(Poly(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.outline,
+      points: footLanding,
+      closed: true,
+    ));
+    final headLanding = <Pt>[
+      axis1,
+      Pt(f.runMm + landing, f.riseMm),
+      Pt(f.runMm + landing, soffitTop.y),
+      soffitTop,
+    ];
+    ents.add(Poly(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.outline,
+      points: headLanding,
+      closed: true,
+    ));
+
+    // The bars the detailer lists, drawn where it says they run.
+    ents.addAll(_bottomBars(axis0, axis1, n, thickness, small, t));
+    ents.addAll(_topBars(axis1, n, small, t));
+
+    // The slope line and the angle it makes, from the same two points the
+    // drawing is built on.
+    ents.add(DimE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.angular,
+      p1: axis1,
+      p2: Pt(f.runMm, f.riserMm),
+      offsetMm: small * 26,
+      decimals: 2,
+      arrowMm: _model(2.5),
+      dimLinePoint: axis0,
+    ));
+    ents.add(DimE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: const Pt(0, 0),
+      p2: Pt(f.runMm, 0),
+      offsetMm: -small * 4,
+      decimals: 0,
+      arrowMm: _model(2.5),
+      textOverride: 'RUN ${f.runMm.toStringAsFixed(0)} mm',
+    ));
+    ents.add(DimE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: axis1,
+      p2: Pt(f.runMm, 0),
+      offsetMm: small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
+    // The waist, named where it can be read: a leader out of the band to a
+    // horizontal word, not a dimension turned on its end.
+    final waistAt = axis0 + (axis1 - axis0) * 0.45 - n * (thickness * 0.5);
+    ents.add(LeaderE(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.dims,
+      points: <Pt>[waistAt, waistAt - n * (small * 6), waistAt - n * (small * 6) + Pt(small * 8, 0)],
+    ));
+    ents.add(Txt(
+      id: Ids.next('secA'),
+      layer: LayerCatalog.text,
+      text: 'WAIST ${thickness.toStringAsFixed(0)}',
+      at: waistAt - n * (small * 6) + Pt(small * 9, -t * 0.35),
+      heightMm: t,
+    ));
+
+    ents.addAll(_barMark('S1', Pt(f.runMm * 0.30, -thickness - small * 3), t));
+    ents.addAll(_barMark('S2', Pt(f.runMm * 0.62, f.riseMm * 0.62 + small * 9), t));
+    ents.addAll(_barMark('N1', Pt(f.goingMm * 0.4, f.riserMm * 3.4), t));
+
+    return PlateView(
+      label: 'STAIR $mark - SECTION $letter-$letter  (FLIGHT ${f.index}: '
+          '${f.risers}R / ${f.goings}G)',
+      view: View(
+        name: 'SECTION $letter-$letter',
+        title: 'SECTION $letter-$letter',
+        scaleDenominator: scaleDenominator,
+        entities: ents,
+      ),
+      elementRef: mark,
+      detailOf: '$letter-$letter',
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  List<Ent> _bottomBars(
+    Pt a0,
+    Pt a1,
+    Pt n,
+    double thickness,
+    double small,
+    double textMm,
+  ) {
+    final out = <Ent>[];
+    final u = a0.unitTo(a1);
+    // Inside the waist: below the nosing line, a cover and a bar radius up from
+    // the soffit, and no further than the concrete it is cast in.
+    final inset = n * -(thickness - input.coverMm - input.barMm / 2);
+    final p0 = a0 + inset + u * (small * 2);
+    final p1 = a1 + inset - u * (small * 2);
+    out.add(Seg(
+      id: Ids.next('steel'),
+      layer: LayerCatalog.mainSteel,
+      a: p0,
+      b: p1,
+    ));
+    return out;
+  }
+
+  List<Ent> _topBars(Pt a1, Pt n, double small, double textMm) {
+    final out = <Ent>[];
+    final u = Pt(1, 0);
+    final p0 = a1 - n * (input.coverMm + input.barMm / 2) - u * (small * 6);
+    final p1 = a1 - n * (input.coverMm + input.barMm / 2) + u * (small * 4);
+    out.add(Seg(
+      id: Ids.next('steel'),
+      layer: LayerCatalog.mainSteel,
+      a: p0,
+      b: p1,
+    ));
+    return out;
+  }
+
+  // --------------------------------------------------- section across a flight
+
+  /// A section across a flight: the slab's width and thickness, its bars in
+  /// section. It cannot show risers, so it carries no flight counts.
+  PlateView _cross(String letter) {
+    final f = flights.first;
+    final ents = <Ent>[];
+    final t = _model(textMm);
+    final small = _model(smallMm);
+    final w = f.widthMm;
+    final th = f.thicknessMm;
+
+    ents.add(Poly(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.outline,
+      points: <Pt>[Pt(0, 0), Pt(w, 0), Pt(w, th), Pt(0, th)],
+      closed: true,
+    ));
+    ents.add(HatchE(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.hatch,
+      boundary: <Pt>[Pt(0, 0), Pt(w, 0), Pt(w, th), Pt(0, th)],
+      pattern: HatchPattern.concrete45,
+      spacingMm: 1.2,
+    ));
+
+    // The main bars, as dots at the detailer's spacing, and the distribution
+    // bars over them.
+    final spacing = detail.marks
+        .firstWhere((m) => m.mark == 'S1', orElse: () => detail.marks.first)
+        .spacingMm;
+    var x = input.coverMm + input.barMm / 2;
+    while (x < w - input.coverMm) {
+      ents.add(CircleE(
+        id: Ids.next('secB'),
+        layer: LayerCatalog.mainSteel,
+        center: Pt(x, input.coverMm + input.barMm / 2),
+        radiusMm: input.barMm / 2,
+      ));
+      x += spacing;
+    }
+    ents.add(Seg(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.mesh,
+      a: Pt(input.coverMm, th - input.coverMm - input.barMm),
+      b: Pt(w - input.coverMm, th - input.coverMm - input.barMm),
+    ));
+
+    ents.add(DimE(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(0, 0),
+      p2: Pt(w, 0),
+      offsetMm: -small * 3,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
+    // The thickness is named on the longitudinal section, where the waist is
+    // read; here the width is the dimension the cross section owns, and a second
+    // number crowded against the bars is a number with a line through it.
+    ents.addAll(_barMark('S3', Pt(w * 0.5, th + small * 2.5), t));
+
+    return PlateView(
+      label: 'STAIR $mark - SECTION $letter-$letter  (CROSS)',
+      view: View(
+        name: 'SECTION $letter-$letter',
+        title: 'SECTION $letter-$letter',
+        scaleDenominator: scaleDenominator,
+        entities: ents,
+      ),
+      elementRef: mark,
+      detailOf: '$letter-$letter',
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  List<Ent> _barMark(String tag, Pt at, double textMm) {
+    final n = markNumbers[tag];
+    if (n == null) return const <Ent>[];
+    final mark = detail.marks.firstWhere((m) => m.mark == tag);
+    return <Ent>[
+      BarMarkE(
+        id: Ids.next('mark'),
+        layer: LayerCatalog.rebar,
+        center: at,
+        // The circle has to hold its own call: a mark whose text is wider than
+        // the circle is a call with a piece missing.
+        radiusMm: math.max(
+          textMm * 0.9,
+          TextMetrics.widthMm('${n}\u00D8${mark.diameterMm.toStringAsFixed(0)}',
+                  textMm * 0.95) /
+              2 +
+              textMm * 0.5,
+        ),
+        number: n,
+        diameterMm: mark.diameterMm,
+        barTag: tag,
+      ),
+    ];
+  }
+
+  // -------------------------------------------------------------- the schedule
+
+  /// The bar schedule, generated from the detailer's marks: one row per mark,
+  /// and no row that has no mark.
+  PlateView schedule() {
+    final ents = <Ent>[];
+    final rowH = _model(6);
+    final colW = <double>[
+      _model(12),
+      _model(14),
+      _model(12),
+      _model(14),
+      _model(14),
+      _model(20),
+      _model(16),
+      _model(18),
+    ];
+    final headers = <String>[
+      'MARK',
+      'BAR',
+      'No.',
+      'SPACING',
+      'CUT LEN',
+      'SHAPE',
+      'BENDS',
+      'MASS kg',
+    ];
+    final numbers = markNumbers;
+    final marks = detail.marks;
+    final width = colW.fold<double>(0, (a, b) => a + b);
+
+    // The grid, from the rows that are actually there: the header, one row per
+    // mark, and a border on all four sides. A frame counted from a constant
+    // leaves the last row outside it.
+    final bands = marks.length + 1;
+    final top = 0.0;
+    final bottom = -bands * rowH;
+    for (var i = 0; i <= bands; i++) {
+      final y = top - i * rowH;
+      ents.add(Seg(
+        id: Ids.next('sched'),
+        layer: LayerCatalog.outline,
+        a: Pt(0, y),
+        b: Pt(width, y),
+      ));
+    }
+    var x = 0.0;
+    for (var c = 0; c <= colW.length; c++) {
+      ents.add(Seg(
+        id: Ids.next('sched'),
+        layer: LayerCatalog.outline,
+        a: Pt(x, top),
+        b: Pt(x, bottom),
+      ));
+      if (c < colW.length) x += colW[c];
+    }
+
+    // The header, then a row per mark.
+    var cx = 0.0;
+    for (var c = 0; c < headers.length; c++) {
+      ents.add(Txt(
+        id: Ids.next('sched'),
+        layer: LayerCatalog.title,
+        text: headers[c],
+        at: Pt(cx + _model(1), -rowH * 0.65),
+        heightMm: _model(2.5),
+      ));
+      cx += colW[c];
+    }
+    for (var r = 0; r < marks.length; r++) {
+      final m = marks[r];
+      final y = -rowH * (r + 1) - rowH * 0.65;
+      final cells = <String>[
+        '${numbers[m.mark] ?? '-'}',
+        '\u00D8${m.diameterMm.toStringAsFixed(0)}',
+        '${m.count}',
+        '@${m.spacingMm.toStringAsFixed(0)}',
+        m.cutLengthMm.toStringAsFixed(0),
+        m.shape,
+        '${_bends(m.shape)}',
+        (m.cutLengthMm / 1000 * m.count * _unitMass(m.diameterMm))
+            .toStringAsFixed(1),
+      ];
+      var x2 = 0.0;
+      for (var c = 0; c < cells.length; c++) {
+        ents.add(Txt(
+          id: Ids.next('sched'),
+          layer: LayerCatalog.text,
+          text: cells[c],
+          at: Pt(x2 + _model(1), y),
+          heightMm: _model(2.5),
+        ));
+        x2 += colW[c];
+      }
+    }
+    ents.add(Txt(
+      id: Ids.next('sched'),
+      layer: LayerCatalog.title,
+      text: 'BAR SCHEDULE - STAIR $mark',
+      at: Pt(0, rowH * 0.8),
+      heightMm: _model(2.5),
+    ));
+
+    return PlateView(
+      label: 'BAR SCHEDULE',
+      view: View(
+        name: 'SCHEDULE',
+        title: 'BAR SCHEDULE',
+        scaleDenominator: scaleDenominator,
+        entities: ents,
+      ),
+      elementRef: mark,
+      layerSet: LayerCatalog.standard,
+    );
+  }
+
+  static int _bends(String shape) {
+    final s = shape.toLowerCase();
+    if (s.contains('two cranks')) return 4;
+    if (s.contains('crank')) return 2;
+    if (s.contains('nosing')) return 1;
+    return 0;
+  }
+
+  /// Unit mass of a bar, kg per metre: d^2 / 162.
+  static double _unitMass(double d) => d * d / 162;
+}

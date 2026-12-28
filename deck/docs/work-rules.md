@@ -89,3 +89,29 @@ another: `StateError` in `scrollUntilVisible` from a page that threw while
 building, a red in `floor_bands` from a merge three commits back, and `?? 0` in
 `beam_loads` blamed for tests that were already red. Read the first exception in
 the log, not the last line of the summary.
+
+## A drawing that has not measured itself is not a drawing
+
+The stair plate printed 29.88 over a line drawn at 32.55, drew its soffit from
+one corner to the other so the waist closed to zero at both ends, and cut two
+sections of one flight with different counts. Every one of those is invisible to
+the code that produced it and obvious to a measurement of what came out. The
+kernel now runs the measurement as part of drawing: the perpendicular thickness
+at 5, 50 and 95 per cent, every printed dimension against the distance between
+the points it was drawn from, text against text, everything against the paper,
+and the smallest printed word against 2 mm. `PerpendicularThickness` is kept as
+a test with a negative case - a band drawn corner to corner must read as a
+defect - so the check cannot pass by measuring nothing.
+
+## One source of numbers, and the rest consume it
+
+The slope, the steps and the section were each drawn from their own arithmetic,
+so they disagreed. A plate now takes one record per flight and derives the
+drawing, the printed numbers and the schedule rows from it. Two views of one
+element cannot carry different counts because there is only one count.
+
+## A field the model does not hold is a ruled line
+
+A title block filled with a plausible project name prints, is sent, and is read
+as fact. The plate prints a ruled line for every field the model did not give,
+so a missing field looks missing instead of looking right.
