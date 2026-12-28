@@ -142,7 +142,8 @@ Check _check({
     source: clause == null
         ? const SourceRef.method('the app\'s own arithmetic on the engine\'s inputs')
         : SourceRef.code(clause.group(1)!, page: page?.group(1) ?? ''),
-    noteEn: note,
+    noteEn: args.isEmpty ? note : _fmt(note, args),
+    noteKeyEn: note,
     noteArgs: args,
     // The notes carry numbers and clause ids, so they are not dictionary keys:
     // the Arabic side carries the same Latin line rather than a sentence nobody
@@ -623,11 +624,8 @@ FlatSlabSteel flatSlabSteelFor({
       asProvidedMm2: 0,
       barDiaMm: 0,
       spacingMm: 0,
-      note: _fmt(
-        'the section is too thin for this moment: the flexure equation has no '
-        'solution at d = {0} mm',
-        [dMm.toStringAsFixed(0)],
-      ),
+      note: 'the section is too thin for this moment: the flexure equation has no '
+        'solution at d = {0} mm', args: [dMm.toStringAsFixed(0)],
     );
   }
   final required = asFlex > asMin ? asFlex : asMin;
@@ -739,12 +737,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
       _check(
         name: 'minimum thickness',
         state: FlatSlabState.notComputed,
-        note: _fmt(
-          'table 6-3 prints five steel grades - 350, 420, 500, 600 and 700 '
+        note: 'table 6-3 prints five steel grades - 350, 420, 500, 600 and 700 '
           'N/mm2 - and the project\'s f_y = {0} is not one of them; the table '
-          'is not interpolated',
-          [input.fy.toStringAsFixed(0)],
-        ),
+          'is not interpolated', args: [input.fy.toStringAsFixed(0)],
       ),
     );
   } else {
@@ -757,17 +752,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
             : FlatSlabState.fail,
         value: input.thicknessMm,
         limit: required,
-        note: _fmt(
-          'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span '
-          '{4} mm',
-          [
+        note: 'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span '
+          '{4} mm', args: [
             divisor.toString(),
             input.fy.toStringAsFixed(0),
             input.edge.label,
             input.hasDropPanel ? 'with a drop panel' : 'without a drop panel',
             (clearShortM * 1000).toStringAsFixed(0),
           ],
-        ),
       ),
     );
   }
@@ -978,8 +970,9 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         state: FlatSlabState.notComputed,
         note: 
           'the approximate method of 6-2-5-5 is not allowed on this panel: '
-          '${_failedConditions(conditions)}, and the equivalent frame of '
-          '6-2-5-4 is not implemented here, so the moment is not computed',
+          '{0}, and the equivalent frame of 6-2-5-4 is not implemented here, so '
+          'the moment is not computed',
+        args: <String>[_failedConditions(conditions)],
       ),
     );
   } else {
@@ -996,14 +989,11 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         isCheck: false,
         value: momentX,
         limit: null,
-        note: _fmt(
-          'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} '
+        note: 'eq 6-18, p.6-24: W L2/8 times [L1 - 2D/3] squared, on W = {0} '
           'kN/m2. D is the column\'s dimension along L1: the page defines L1, '
           'L2 and W and leaves D, so that is the app\'s reading of an undefined '
           'symbol, not a printed definition. It is a computed value, not a '
-          'check: the check on it is the steel below',
-          [w.toStringAsFixed(2)],
-        ),
+          'check: the check on it is the steel below', args: [w.toStringAsFixed(2)],
       ),
     );
   }
@@ -1061,17 +1051,14 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         state: FlatSlabState.review,
         isCheck: false,
         value: stripMoments.length.toDouble(),
-        note: _fmt(
-          'table 6-5, p.6-24: {0} moments from the static moment, for a {1} '
+        note: 'table 6-5, p.6-24: {0} moments from the static moment, for a {1} '
           'with edge support type {2}. The type is read off the page\'s own '
           'definition on p.6-25: a is no edge beams, b is edge beams at least '
-          'three slab thicknesses deep',
-          [
+          'three slab thicknesses deep', args: [
             stripMoments.length.toString(),
             input.panel.label,
             _fmt('support {0}', [input.support.label]),
           ],
-        ),
       ),
     );
   } else {
@@ -1209,26 +1196,26 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
         value: worst.asProvidedMm2,
         limit: worst.asRequiredMm2,
         note: failing.isEmpty
-            ? _fmt(
-                'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm '
-                'gives {6} mm2/m against {7} asked for',
-                [
-                  worst.moment.strip,
-                  worst.moment.kind,
-                  worst.moment.direction,
-                  worst.moment.momentPerMetreKnm.toStringAsFixed(1),
-                  worst.barDiaMm.toStringAsFixed(0),
-                  worst.spacingMm.toStringAsFixed(0),
-                  worst.asProvidedMm2.toStringAsFixed(0),
-                  worst.asRequiredMm2.toStringAsFixed(0),
-                ],
-              )
-            : _fmt('{0} of {1} rows are short: {2}', [
+            ? 'the tightest row: {0}, {1} in {2} ({3} kNm/m), φ{4} @ {5} mm '
+                  'gives {6} mm2/m against {7} asked for'
+            : '{0} of {1} rows are short: {2}',
+        args: failing.isEmpty
+            ? <String>[
+                worst.moment.strip,
+                worst.moment.kind,
+                worst.moment.direction,
+                worst.moment.momentPerMetreKnm.toStringAsFixed(1),
+                worst.barDiaMm.toStringAsFixed(0),
+                worst.spacingMm.toStringAsFixed(0),
+                worst.asProvidedMm2.toStringAsFixed(0),
+                worst.asRequiredMm2.toStringAsFixed(0),
+              ]
+            : <String>[
                 failing.length.toString(),
                 steel.length.toString(),
                 failing.first.note ??
                     'the bars at the cap do not carry the moment',
-              ]),
+              ],
       ),
     );
   }
@@ -1333,21 +1320,13 @@ FlatSlabResult flatSlabDesign(FlatSlabInput input) {
                           'load W = {0} kN/m2 over a quarter of the panel '
                           'L1 x L2 - the tributary of this column - against the '
                           'punching capacity of the perimeter at d = {1} mm')
-              : _fmt(
-                  input.circularColumn
-                      ? 'the column reaction against the punching capacity of '
-                            'the round perimeter pi (D + d) = {0} mm at d = {1} mm, '
-                            'through the punching engine the Punching screen uses'
-                      : 'the column reaction against the punching capacity of the '
-                            'perimeter at d = {0} mm, through the punching engine '
-                            'the Punching screen uses',
-                  input.circularColumn
-                      ? [
-                          punching.boMm.toStringAsFixed(0),
-                          (dPanel > 0 ? dPanel : d).toStringAsFixed(0),
-                        ]
-                      : [(dPanel > 0 ? dPanel : d).toStringAsFixed(0)],
-                ),
+              : (input.circularColumn
+                    ? 'the column reaction against the punching capacity of '
+                          'the round perimeter pi (D + d) = {0} mm at d = {1} mm, '
+                          'through the punching engine the Punching screen uses'
+                    : 'the column reaction against the punching capacity of the '
+                          'perimeter at d = {0} mm, through the punching engine '
+                          'the Punching screen uses'),
           args: !reactionEntered
               ? const <String>[]
               : derived

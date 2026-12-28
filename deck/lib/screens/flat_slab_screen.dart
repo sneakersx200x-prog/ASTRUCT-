@@ -556,7 +556,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
               label: tr(c.nameKey),
               value: c.value == null ? SheetValue.missingValue : _num(c.value!),
               unit: c.value == null ? '' : 'kN',
-              source: c.note(),
+              source: trf(c.noteKey(), c.noteArgs),
               state: c.verdict.label(),
               stateColor: _colour(context, c.verdict),
             );
@@ -610,7 +610,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
               // The key first, then the row's own sentence, which names the
               // clause and the page where the row rests on one. Printing the
               // source label as well said the clause twice, in two spellings.
-              source: '#${c.id} · ${c.note()}',
+              source: '#${c.id} · ${trf(c.noteKey(), c.noteArgs)}',
               state: c.verdict.label(),
               stateColor: _colour(context, c.verdict),
             ),

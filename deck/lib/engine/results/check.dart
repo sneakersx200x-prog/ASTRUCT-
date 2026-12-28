@@ -104,6 +104,7 @@ class Check {
     this.limit,
     this.noteEn = '',
     this.noteAr = '',
+    this.noteKeyEn = '',
     this.noteArgs = const <String>[],
     this.evidence = CheckEvidence.calculation,
     this.atMost = false,
@@ -224,7 +225,12 @@ class Check {
   /// A screen translates the key and fills the slots with [noteArgs], so the
   /// sentence is Arabic when the page is - and a key nobody has translated yet
   /// still prints its English, which is the honest gap.
-  String noteKey() => noteEn;
+  String noteKey() => noteKeyEn.isEmpty ? noteEn : noteKeyEn;
+
+  /// The note before its slots were filled: what the dictionary holds, and what
+  /// [noteArgs] fills. [noteEn] stays the filled English so every page that
+  /// already prints it reads the same sentence it read before.
+  final String noteKeyEn;
   final List<String> noteArgs;
 
   /// How much of the allowance the value uses, in one direction of reading:
