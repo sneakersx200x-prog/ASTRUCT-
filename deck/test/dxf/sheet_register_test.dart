@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/report/plate_page.dart';
 
@@ -222,5 +223,57 @@ void main() {
     expect(drawn + todo, SheetRegister.plates.length,
         reason: 'every plate is either drawn or not started; $drawn drawn and '
             '$todo not started out of ${SheetRegister.plates.length}');
+  });
+
+  // The paper and the scale are the register's, in one place: a writer that
+  // prints its own sheet is a second place, and two places drift - S-03b stood
+  // at 1:20 in the register and 1:50 in its writer.
+  test('a plate that prints states the paper and the scale it prints at', () {
+    for (final p in SheetRegister.plates) {
+      final hasPaper = p.paper.trim().isNotEmpty;
+      final hasScale = p.scale.trim().isNotEmpty;
+      expect(hasPaper, hasScale,
+          reason: '${p.number} states ${hasPaper ? 'a paper' : 'no paper'} and '
+              '${hasScale ? 'a scale' : 'no scale'}: half a statement is the '
+              'number a reader fills in himself');
+      if (!hasPaper) {
+        expect(p.drawnBy, isNull,
+            reason: '${p.number} is drawn and does not say what it prints on');
+        continue;
+      }
+      // A composed plate is held to the register's sheet by its own test; the
+      // ones that still print their own page carry what that page says.
+      if (!p.composed) continue;
+      expect(SheetRegister.sheetPaperOf(p.number), isNotNull,
+          reason: '${p.number} prints on "${p.paper}", which is not a sheet this '
+              'set has');
+      // A scale is a ratio a man finds on his rule, or the statement that there
+      // is none.
+      expect(p.scale == SheetFrame.noScale || RegExp(r'^1:\d+$').hasMatch(p.scale),
+          isTrue,
+          reason: '${p.number} states the scale "${p.scale}"');
+    }
+  });
+
+  test('the register names a sheet this set has', () {
+    const known = {
+      'A1': (841.0, 594.0),
+      'A1 portrait': (594.0, 841.0),
+      'A2': (594.0, 420.0),
+      'A2 portrait': (420.0, 594.0),
+      'A3': (420.0, 297.0),
+      'A3 portrait': (297.0, 420.0),
+      'A4': (210.0, 297.0),
+    };
+    for (final p in SheetRegister.plates.where((p) => p.paper.trim().isNotEmpty)) {
+      // 'A2' and 'A2 landscape' are the same sheet; the register may say either.
+      final want = known[p.paper.trim().replaceAll(' landscape', '')];
+      expect(want, isNotNull, reason: '${p.number} prints on "${p.paper}"');
+      final paper = SheetRegister.sheetPaperOf(p.number)!;
+      expect(paper.widthMm, closeTo(want!.$1, 0.5),
+          reason: '${p.number} is registered as ${p.paper}');
+      expect(paper.heightMm, closeTo(want.$2, 0.5),
+          reason: '${p.number} is registered as ${p.paper}');
+    }
   });
 }

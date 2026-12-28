@@ -6,6 +6,7 @@ import 'package:astruct/dxf/column_details_dxf.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -100,8 +101,9 @@ void main() {
     // sections at 1:5 on an A1 filled 57% x 76% - under the rule's floor on the
     // long side - and a plate two thirds white is a plate a man reads as
     // unfinished whatever is drawn on it.
-    final paper = SheetComposer.paperFor(view,
-        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.']);
+    // The sheet is the register's, not the one this test would pick.
+    final entry = SheetRegister.byNumber('S-06')!;
+    final paper = SheetRegister.sheetPaperOf('S-06')!;
     const title = 'COLUMN DETAILS';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     SheetFrame frameFor(String scale) => SheetFrame(
@@ -123,6 +125,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
+    expect(chosen!.label, entry.scale,
+        reason: 'the plate prints at ${chosen.label} and the register says '
+            '${entry.scale}');
     final composer = SheetComposer(frame: frameFor(chosen!.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();

@@ -157,7 +157,10 @@ class BarScheduleDxf {
     // The lines, in reading order: an element's line, then its bars.
     final lines = <({String text, bool isElement, List<String>? cells})>[];
     for (final s in schedules) {
-      lines.add((text: '${s.code}  ·  ${s.kind}', isElement: true, cells: null));
+      // The code alone: the column beside it says what the bars are, and a
+      // kind repeated in one language on an Arabic table is the only word on the
+      // sheet that says what the group is.
+      lines.add((text: s.code, isElement: true, cells: null));
       for (final r in s.rows) {
         lines.add((text: r.mark, isElement: false, cells: cellsOf(r)));
       }
