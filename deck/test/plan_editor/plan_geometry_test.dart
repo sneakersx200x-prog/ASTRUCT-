@@ -278,6 +278,15 @@ void main() {
       expect(segmentAngleDeg(Offset.zero, const Offset(0, -1)), 270);
     });
 
+    test('a chip with nothing being drawn has nothing to say', () {
+      expect(pendingIsDrawn(null, const Offset(1, 0)), isFalse);
+      expect(pendingIsDrawn(Offset.zero, null), isFalse);
+      expect(pendingIsDrawn(Offset.zero, Offset.zero), isFalse);
+      // A finger that has not left the point yet: a wall of 5 mm is not a wall.
+      expect(pendingIsDrawn(Offset.zero, const Offset(0.005, 0)), isFalse);
+      expect(pendingIsDrawn(Offset.zero, const Offset(0.02, 0)), isTrue);
+    });
+
     test('an angle is square only when a plan would be square there', () {
       expect(squareAngle(0), isTrue);
       expect(squareAngle(90), isTrue);

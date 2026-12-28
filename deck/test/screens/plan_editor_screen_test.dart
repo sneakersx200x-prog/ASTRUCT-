@@ -919,4 +919,40 @@ void main() {
     expect(openings.first['kind'], 'door');
     expect(openings.first['wallId'], rows.first['id']);
   });
+
+  testWidgets('the chip is on the glass while he draws, and gone when he stops', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Rect rect = tester.getRect(find.byType(PlanCanvas));
+
+    final TestGesture g = await tester.startGesture(rect.topLeft + const Offset(120, 300));
+    await tester.pump();
+    await g.moveTo(rect.topLeft + const Offset(280, 316));
+    await tester.pump();
+    expect(
+      canvas.showingReadout,
+      isTrue,
+      reason: 'a wall is being drawn: the chip states its length and its snap',
+    );
+
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(
+      canvas.showingReadout,
+      isFalse,
+      reason: 'the wall is committed: a chip left standing would say 0.00 m and GRID',
+    );
+  });
 }
