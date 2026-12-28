@@ -23,6 +23,7 @@ import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
 import 'column_combinations.dart';
+import 'joint_beam_depth.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import 'effective_length.dart';
@@ -544,6 +545,7 @@ class ColumnLocation {
     this.fromFloor = 1,
     this.combinationAxialKN,
     this.combinationLabel,
+    this.beamDepthMm,
   });
 
   final int id;
@@ -598,6 +600,15 @@ class ColumnLocation {
   /// The equation and page that produced [combinationAxialKN], so the card can
   /// print what the column was designed on instead of a bare number.
   final String? combinationLabel;
+
+  /// The deepest beam framing into this column, mm, from the beam designs.
+  ///
+  /// The clear height is the storey height less this, and the slenderness ratio
+  /// is measured on the clear height - so a column with a 900 mm beam beside it
+  /// is a shorter, stiffer column than the same column with a 450 mm one. Null
+  /// here falls back to the config's single number, which is what the sheet
+  /// does and what a design with no beam analysis has.
+  final double? beamDepthMm;
 
   bool get active => type != ColumnType.none;
 }
@@ -1258,7 +1269,7 @@ class ColumnsDesign {
           : count * c.hTypicalM;
       clear[i] =
           (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
-          c.beamMaxDepthMm / 1000.0;
+          (loc.beamDepthMm ?? c.beamMaxDepthMm) / 1000.0;
     }
 
     // Top down: the weight of the columns above feeds the group below it.
@@ -2289,9 +2300,26 @@ ColumnsDesign modelColumnDesign(
     return d == null ? null : (line, d);
   }
 
+  // The deepest beam framing into each column, from the beam designs: the clear
+  // height is the storey height less this, and one number for the building errs
+  // in the unsafe direction on every column that meets no deep beam.
+  final Map<String, double> jointBeamDepthMm = beamDepthByJoint(
+    model,
+    fcu: config.fcu,
+    fy: config.fy,
+  );
+
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
+    final double? beamDepth = jointBeamDepthMm[c.id];
+    if (beamDepth == null) {
+      // No beam frames into it, so no clear height was computed for it. A
+      // column designed on the building's 700 is a column designed on a number
+      // nobody measured for it.
+      unanalysed.add(c.id);
+      continue;
+    }
     final columnFloors = c.floorCount(model.floors);
     if (columnFloors < 1) {
       unanalysed.add('C${c.id}');
@@ -2494,6 +2522,7 @@ ColumnsDesign modelColumnDesign(
         fromFloor: c.fromFloor,
         combinationAxialKN: comboAxials,
         combinationLabel: comboLabel,
+        beamDepthMm: beamDepth,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame, '
