@@ -178,6 +178,20 @@ class GeneralPlan {
         ],
         closed: true,
       ));
+      // The column's own mark, inside it: the plan is the sheet that ties a
+      // column to its section, and a column with no name ties to nothing.
+      if (col.mark.isNotEmpty) {
+        ents.add(Txt(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.text,
+          text: col.mark,
+          at: Pt(col.xMm - _x0 + col.wMm + t * 0.5,
+              col.yMm - _y0 + col.hMm + t * 0.5),
+          heightMm: t,
+          align: HAlign.left,
+          valign: VAlign.baseline,
+        ));
+      }
     }
 
     for (final p in input.panels) {
@@ -248,31 +262,40 @@ class GeneralPlan {
     // The overall size, outside the chain, and a north arrow: a plan without
     // them is a diagram.
     if (w > 0 && h > 0) {
-      ents.add(DimE(
-        id: Ids.next('ga'),
-        layer: LayerCatalog.dims,
-        dimKind: DimKind.aligned,
-        p1: const Pt(0, 0),
-        p2: Pt(w, 0),
-        offsetMm: -overall,
-        decimals: 0,
-        arrowMm: _model(2.0),
-        labelOutside: true,
-        labelAtFraction: 0.5,
-      ));
-      ents.add(DimE(
-        id: Ids.next('ga'),
-        layer: LayerCatalog.dims,
-        dimKind: DimKind.aligned,
-        p1: const Pt(0, 0),
-        p2: Pt(0, h),
-        offsetMm: overall,
-        decimals: 0,
-        arrowMm: _model(2.0),
-        labelOutside: true,
-        // Off the middle: a grid line runs through the middle of the plan.
-        labelAtFraction: 0.3,
-      ));
+      // The overall size is printed once per direction, and only where it says
+      // something the chain does not: a grid with one bay in a direction has a
+      // chain of one segment, and the overall beside it repeats the same number
+      // on the same two lines. A plan printed 5000 twice, stacked, is a plan a
+      // reader stops to check.
+      if (input.xLines.length > 2) {
+        ents.add(DimE(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.dims,
+          dimKind: DimKind.aligned,
+          p1: const Pt(0, 0),
+          p2: Pt(w, 0),
+          offsetMm: -overall,
+          decimals: 0,
+          arrowMm: _model(2.0),
+          labelOutside: true,
+          labelAtFraction: 0.5,
+        ));
+      }
+      if (input.yLines.length > 2) {
+        ents.add(DimE(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.dims,
+          dimKind: DimKind.aligned,
+          p1: const Pt(0, 0),
+          p2: Pt(0, h),
+          offsetMm: overall,
+          decimals: 0,
+          arrowMm: _model(2.0),
+          labelOutside: true,
+          // Off the middle: a grid line runs through the middle of the plan.
+          labelAtFraction: 0.3,
+        ));
+      }
       final nx = w + out + bubble * 3;
       final ny = h + out + bubble * 3;
       ents.add(Seg(

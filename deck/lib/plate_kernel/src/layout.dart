@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'geom.dart';
+import 'layer.dart';
 import 'paper.dart';
 import 'plate_view.dart';
 import 'scale.dart';
@@ -43,6 +44,26 @@ class PlacedView {
 
   /// Everything the view occupies, drawing and title together.
   BBox get totalBox => box.union(titleBox);
+
+  /// The area the drawing's own ink covers on the paper, in square millimetres.
+  ///
+  /// The annotation layers are left out: a dimension chain runs the whole width
+  /// of a plan and a north arrow sits at a corner, and neither is the drawing.
+  /// What is left is the outline, the steel, the hatches and the centre lines.
+  double get inkAreaMm2 {
+    // The building's own outline: the walls of the beam, the edges of the slab,
+    // the plan's footprint. The grid lines run metres past the plan and the
+    // bubbles sit outside it, so a box drawn round everything is a box round
+    // the sheet's furniture, not round the drawing.
+    BBox? ink;
+    for (final e in view.view.entities) {
+      if (e.layer != LayerCatalog.outline) continue;
+      ink = ink == null ? e.bounds : ink.union(e.bounds);
+    }
+    if (ink == null) return 0;
+    return (ink.w / scaleDenominator) * (ink.h / scaleDenominator);
+  }
+
 }
 
 /// One sheet of a set: the paper, the block, the views on it.
@@ -77,13 +98,18 @@ class SheetLayout {
 
   bool get ok => refusals.isEmpty;
 
-  /// The share of the drawing area the views cover.
+  /// The share of the drawing area the drawings themselves cover.
+  ///
+  /// Not the view's box: the box carries the north arrow, the dimension chains
+  /// and the notes, and one arrow at the corner stretched a plan's box until
+  /// the sheet read 60% full while the drawing took a tenth of the paper. This
+  /// measures the outline, the steel and the hatches - the ink a reader sees.
   double get fillRatio {
     final area = paper.drawingBox.w * paper.drawingBox.h;
     if (area <= 0) return 0;
     var used = 0.0;
     for (final v in views) {
-      used += v.box.w * v.box.h;
+      used += v.inkAreaMm2;
     }
     return used / area;
   }
@@ -529,11 +555,14 @@ class LayoutEngine {
       for (final p in placed.skip(1)) {
         used = used.union(p.totalBox);
       }
-      final shift = (area.minY + (area.h - used.h) / 2) - used.minY;
-      if (shift.abs() > 0.5) {
+      // Both axes: a drawing pinned to the left edge with a third of the paper
+      // empty beside it is not composed, it is started.
+      final shiftY = (area.minY + (area.h - used.h) / 2) - used.minY;
+      final shiftX = (area.minX + (area.w - used.w) / 2) - used.minX;
+      if (shiftX.abs() > 0.5 || shiftY.abs() > 0.5) {
         for (var i = 0; i < placed.length; i++) {
           final p = placed[i];
-          final box = p.box.translated(Pt(0, shift));
+          final box = p.box.translated(Pt(shiftX, shiftY));
           placed[i] = PlacedView(
             view: p.view,
             scaleDenominator: p.scaleDenominator,
@@ -543,7 +572,7 @@ class LayoutEngine {
               modelMin: p.map.modelMin,
               scale: p.map.scale,
             ),
-            titleBox: p.titleBox.translated(Pt(0, shift)),
+            titleBox: p.titleBox.translated(Pt(shiftX, shiftY)),
           );
         }
       }
