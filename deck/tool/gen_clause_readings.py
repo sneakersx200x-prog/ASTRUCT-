@@ -76,9 +76,17 @@ def main():
     hand = hand_written(MD)
     body = HEADER + '\n'.join(gen) + '\n\n' + MARK + '\n\n' + '\n'.join(hand) + '\n'
     if '--check' in sys.argv:
+        # Generates in memory and compares: CI measures, it does not repair. A
+        # check that writes first erases the difference it is looking for.
         cur = open(MD, encoding='utf-8').read() if os.path.exists(MD) else ''
-        print('generated would be %d rows, file has %d' % (len(gen), len(ROW.findall(cur))))
-        return 0 if cur == body else 1
+        if cur != body:
+            print('gen_clause_readings: the committed copy differs from what the register '
+                  'produces: run python3 tool/gen_clause_readings.py and commit the result',
+                  file=sys.stderr)
+            return 1
+        print('gen_clause_readings: %d generated + %d hand-written, committed copy matches'
+              % (len(gen), len(hand)))
+        return 0
     open(MD, 'w', encoding='utf-8').write(body)
     print('wrote %d generated rows + %d hand-written rows' % (len(gen), len(hand)))
     return 0
