@@ -172,7 +172,7 @@ bool pastSinglyLimit({
   required double fy,
 }) {
   if (muKnm <= 0 || d <= 0 || b <= 0) return false;
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final disc = d * d - 2 * muKnm * 1e6 / (fcd * b);
   if (disc <= 0) return true;
   return d - sqrtOf(disc) > 0.8 * rMaxRowFor(fy).cmaxOverD * d + 1e-9;

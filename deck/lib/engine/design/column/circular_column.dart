@@ -21,6 +21,7 @@
 // number.
 
 import 'dart:math' as math;
+import '../../input/tools/k_limits.dart';
 
 /// The five states a check can be in. A check that was never compared takes
 /// neither pass nor fail.
@@ -167,7 +168,7 @@ const double _steelFloorRatio = 0.006; // cl 6-4-7-a, the same floor the
 // rectangular path uses: mu_active, 0.60 % of the gross area.
 
 /// The concrete's design strength, 0.67 fcu / 1.5.
-double circularFcd(double fcu) => 0.67 * fcu / 1.5;
+double circularFcd(double fcu) => fcdOf(fcu);
 
 /// The steel's design strength, fy / 1.15.
 double circularFyd(double fy) => fy / 1.15;

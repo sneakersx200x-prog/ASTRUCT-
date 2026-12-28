@@ -43,6 +43,8 @@ library;
 
 import 'dart:math' as math;
 
+import '../../input/tools/k_limits.dart';
+
 import 'continuous_beam.dart';
 import 'panelled_math.dart';
 
@@ -383,7 +385,7 @@ PanelledBeamDesign? panelledBeamFor({
   // depth 1.5 mm too deep. The loop settles in two passes; three is the guard.
   var bar = barMm;
   var d = beamDepthMm - coverMm - linkMm - bar / 2;
-  final fcd = 0.67 * fcu / 1.5;
+  final fcd = fcdOf(fcu);
   final fyd = fy / 1.15;
   // The clause's floor for a given flexural requirement, 4-2-1-2-4-ج p.4-10. It
   // is a function of the steel because part 2 of the clause is stated against
@@ -662,7 +664,7 @@ PerimeterBeamDesign? perimeterBeamFor({
   final asMoment = panelledFlexureAs(
     mDesign,
     d,
-    0.67 * fcu / 1.5,
+    fcdOf(fcu),
     fy / 1.15,
     b: beamWidthMm,
   );
@@ -996,7 +998,7 @@ double? panelledSlabAsMm2PerM({
   final as = panelledFlexureAs(
     momentKNmPerM,
     dMm,
-    0.67 * fcu / 1.5,
+    fcdOf(fcu),
     fy / 1.15,
     b: 1000,
   );

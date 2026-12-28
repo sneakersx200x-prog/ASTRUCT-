@@ -2,19 +2,30 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/report/plate_page.dart';
+import 'package:astruct/report/report_fonts.dart';
 
 import 'dxf_guard.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // The cover is laid out from measured widths: a plate measured by an
+  // estimate is a plate whose columns are a guess, and the index's state
+  // column stood 90 mm from the names because of one.
+  setUpAll(() async {
+    await ReportFonts.load();
+  });
+
 
 // The numbering is one list. It grew out of the order the work was done in, and
 // S-05 came to name both a pile cap detail and a column plan, while a note
 // pointed at an S-04 that did not exist. A register read by the plates, by the
 // cover and by the tests cannot drift from any of them.
-void main() {
   // The cover prints a page, so the fonts the page needs have to be there.
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -73,10 +84,10 @@ void main() {
       date: DateTime.now(),
     );
     final read = readDxf(doc.toDxf());
-    for (final p in SheetRegister.plates.where((p) => p.state != PlateState.done)) {
+    for (final p in SheetRegister.plates.where((p) => !p.composed)) {
       // The state is its own text in its own column, not a word inside the
       // plate's name: a mark set inside the name reads as part of the name.
-      final mark = SheetRegister.stateMark(p.state);
+      final mark = SheetRegister.stateMark(p);
       expect(mark, isNotEmpty, reason: '${p.number} is ${p.state} and has no mark');
       expect(read.texts.any((t) => t.text.trim() == mark), isTrue,
           reason: '${p.number} is not done and the index does not say so: a '
@@ -87,9 +98,13 @@ void main() {
       expect(row.text.contains(mark), isFalse,
           reason: 'the mark is set inside the name of ${p.number}');
     }
-    // A finished plate carries no mark at all.
-    for (final p in SheetRegister.plates.where((p) => p.state == PlateState.done)) {
-      expect(SheetRegister.stateMark(p.state), isEmpty);
+    // A composed plate that carries what it promises is marked done, and says
+    // so in a word: the old index printed nothing for it, and a blank column
+    // reads as "not started" to one man and "finished" to the next.
+    for (final p in SheetRegister.plates.where((p) => p.composed)) {
+      expect(SheetRegister.stateMark(p), anyOf('تم', 'لم تكتمل'),
+          reason: 'a composed plate says it is composed, and says so when it is '
+              'short of what it promises');
     }
   });
 
@@ -100,10 +115,22 @@ void main() {
     final read = readDxf(
         SheetRegister.coverSheet(project: 'Building A', date: DateTime.now())
             .toDxf());
-    final key = read.texts.where((t) => t.text.contains('مش متعملة'));
-    expect(key, hasLength(1), reason: 'the marks have no key under the heading');
-    expect(key.first.text.contains('بدأت وما كملتش'), isTrue,
-        reason: 'the key explains one mark and not the other');
+    // One line per mark, and each line says what the mark means: a key written
+    // as one long sentence ran wider than the table and took the block off the
+    // middle of the sheet.
+    final texts = read.texts.map((t) => t.text).join(' | ');
+    // Formal Arabic: the cover goes to a site engineer and a contractor, and a
+    // colloquial line on a construction document reads as a draft.
+    expect(texts.contains('لم تُنشأ'), isTrue,
+        reason: 'the marks have no key under the heading');
+    expect(texts.contains('بُدئت ولم تنتهِ'), isTrue,
+        reason: 'the key does not say what لم تكتمل means');
+    expect(texts.contains('الرسمة موجودة واللوحة لا'), isTrue,
+        reason: 'the key does not say what لم تُجمَّع means');
+    for (final colloquial in ['لسه', 'مش متكوّمة', 'ما كملتش', 'ناقصة']) {
+      expect(texts.contains(colloquial), isFalse,
+          reason: '$colloquial is how the app talks, not how the sheet reads');
+    }
   });
 
   // A title is what a man reads before anything else in the set, and a wrong
@@ -126,6 +153,48 @@ void main() {
     }
   });
 
+  // Every plate's English name has an Arabic twin, and the twin is the one the
+  // register gives it: a title block on an Arabic sheet that prints COLUMN
+  // DETAILS is a heading the reader has to translate before he knows what he is
+  // holding, and the register already knows the Arabic.
+  test('every plate title reaches the sheet in Arabic', () {
+    for (final p in SheetRegister.plates) {
+      final ar = SheetFrame.arabicOf(p.title.toUpperCase());
+      expect(ar, p.titleAr,
+          reason: '${p.number}: the dictionary says $ar and the register '
+              '${p.titleAr}');
+    }
+  });
+
+  // The state is a column of its own, and the rule between it and the names
+  // must not be drawn through the marks: right-aligned marks ran back across
+  // the rule, and a mark with a line through it is a mark nobody reads.
+  test('every state stands clear of the column rule', () {
+    final doc = SheetRegister.coverSheet(
+      project: 'Building A',
+      date: DateTime(2026, 1, 1),
+    );
+    final read = readDxf(doc.toDxf());
+    final verticals = read.lines
+        .where((l) =>
+            (l.x1 - l.x2).abs() < 1e-6 && (l.y2 - l.y1).abs() > 1000)
+        .toList();
+    expect(verticals, isNotEmpty,
+        reason: 'the index has no column rule to measure against');
+    final ruleX = verticals.map((l) => l.x1).reduce((a, b) => a > b ? a : b);
+
+    final marks =
+        SheetRegister.plates.map(SheetRegister.stateMark).toSet()..remove('');
+    final drawn =
+        read.texts.where((t) => marks.contains(t.text.trim())).toList();
+    expect(drawn.length, SheetRegister.plates.length,
+        reason: 'a plate with no mark is a row the reader has to look up');
+    for (final t in drawn) {
+      expect(t.x, greaterThan(ruleX),
+          reason: '${t.text.trim()} starts on or left of the column rule');
+    }
+  });
+
   // The cover is a plate of the set and prints like one: same frame, same title
   // block, same scale in it. What it does not have is a schedule, and it does
   // not pretend to: an empty column headed BAR SCHEDULE reads as a schedule
@@ -136,7 +205,7 @@ void main() {
       project: 'Building A',
       date: DateTime.now(),
     );
-    const paper = SheetPaper.a1;
+    final paper = SheetRegister.coverPaper;
     const title = 'COVER AND INDEX';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     SheetFrame frameFor(String scale) => SheetFrame(
@@ -164,6 +233,18 @@ void main() {
         reason: 'the cover claims a scale it does not have');
     expect(read.texts.where((t) => t.text.trimLeft().startsWith('SCALE')), isEmpty,
         reason: 'a ratio is set under the cover\'s name');
+
+    // Every word the cover heads itself with is Arabic on the paper. The
+    // dictionary is the only place an Arabic word comes from, and a key the
+    // dictionary has lost falls back to English silently - which is how the
+    // index came out headed INDEX on an Arabic sheet.
+    for (final heading in ['INDEX', 'COVER AND INDEX']) {
+      final ar = SheetFrame.arabicOf(heading);
+      expect(ar, isNotNull, reason: '$heading has no Arabic twin');
+      expect(ar, isNot(heading), reason: '$heading translates to itself');
+      expect(read.texts.any((t) => t.text.contains(ar!)), isTrue,
+          reason: '$heading is not on the sheet as $ar');
+    }
 
     // No schedule heading, because the cover carries no bars.
     for (final heading in ['BAR SCHEDULE', SheetFrame.arabicOf('BAR SCHEDULE')]) {
@@ -295,5 +376,44 @@ void main() {
           reason: '${p.number} should print at ${p.scale} and prints at '
               '${p.scaleActual}');
     }
+  });
+
+  // S-00 is a plate of the set: it prints on the register's sheet, inside the
+  // set's frame, and states no scale - a cover with a scale is a cover a reader
+  // looks for a drawing on.
+  test('S-00 is composed on the register\'s sheet', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final entry = SheetRegister.byNumber('S-00')!;
+    final paper = SheetRegister.sheetPaperOf('S-00')!;
+    final view = SheetRegister.coverSheet(
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+    );
+    final title = SheetFrame.arabicOf('COVER AND INDEX') ?? 'COVER AND INDEX';
+    final frame = SheetFrame(
+      paper: paper,
+      title: title,
+      number: 'S-00',
+      scale: SheetFrame.noScale,
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+      level: 'GROUND',
+      language: SheetLanguage.arabic,
+      scheduleColumnMm: 0,
+      notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+    );
+    final composer = SheetComposer(frame: frame)
+      ..place(view, label: title, scale: null);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final bytes = await PlatePage.pdf(doc);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-00.pdf').writeAsBytesSync(bytes);
+    // ignore: avoid_print
+    print('S-00 plate: ${paper.widthMm}x${paper.heightMm} at '
+        '${SheetFrame.noScale}, fill ${(composer.fillLong * 100).toStringAsFixed(0)}% '
+        'x ${(composer.fillShort * 100).toStringAsFixed(0)}%');
+    expect(entry.composed, isTrue,
+        reason: 'the register does not say the cover is composed');
   });
 }

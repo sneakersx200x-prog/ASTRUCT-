@@ -21,6 +21,7 @@ import 'dart:math' as math;
 
 import '../column/column_biaxial_check.dart';
 import '../column/column_engine.dart';
+import '../../input/tools/k_limits.dart';
 
 /// One point of the diagram: a moment and the axial it was reached at.
 class InteractionPoint {
@@ -105,7 +106,7 @@ class ColumnSectionInput {
     faceBars: faceBars,
     sideBars: sideBars,
     barAreaMm2: barAreaMm2,
-    fcd: 0.67 * fcu / 1.5,
+    fcd: fcdOf(fcu),
     fyd: fy / 1.15,
   );
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
@@ -102,7 +103,11 @@ void main() {
       'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.',
       'Bar marks refer to the schedule on the right of this sheet.',
     ];
-    final paper = SheetComposer.paperFor(view, notes: notes);
+    // The paper and the scale are the register's, not this gate's own guess:
+    // re-derived here the wall came out at 1:100 while the plate that prints is
+    // 1:10, and a gate reading a plate nobody prints guards nothing.
+    final paper = SheetRegister.sheetPaperOf('S-11') ??
+        SheetComposer.paperFor(view, notes: notes);
     final probe = SheetComposer(
       frame: SheetFrame(
         paper: paper,
@@ -115,7 +120,10 @@ void main() {
         notes: notes,
       ),
     );
-    final scale = probe.scaleFor(view)!;
+    final scale = SheetScale.values.firstWhere(
+      (s) => s.label == (SheetRegister.byNumber('S-11')?.scale ?? ''),
+      orElse: () => probe.scaleFor(view)!,
+    );
     final composer = SheetComposer(
       frame: SheetFrame(
         paper: paper,
@@ -163,8 +171,10 @@ void main() {
     RegExp(r'^Sheet S-11$'),
     RegExp(r'^Project: Building A$'),
     RegExp(r'^Level: TYPICAL FLOOR$'),
-    RegExp(r'^SCALE 1:50$'),
-    RegExp(r'^Scale 1:50$'),
+    // A ratio is not English, and a list that names each plate's ratio grows
+    // every time a plate changes scale - which is what S-10 did.
+    RegExp(r'^SCALE \d+:\d+$'),
+    RegExp(r'^Scale \d+:\d+$'),
     RegExp(r'^Rev A$'),
     RegExp(r'^Date \d{4}-\d{2}-\d{2}$'),
     RegExp(r'^ASTRUCT   ECP 203-2025'), // the code, and the app's name
@@ -173,8 +183,7 @@ void main() {
     RegExp(r'^ST1'), // the stair's mark, and the rows keyed by it
     RegExp(r'^S-10$'),
     RegExp(r'^Sheet S-10$'),
-    RegExp(r'^SCALE 1:25$'),
-    RegExp(r'^Scale 1:25$'),
+
     RegExp(r'^STAIR DETAILS$'), // the plate's title, handed in as data
     RegExp(r'^WALL DETAILS$'), // the same: the sheet's own name, handed in
     RegExp(r'^STAIR ST1$'), // the view's label: the mark

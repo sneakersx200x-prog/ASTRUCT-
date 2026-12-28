@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
+import 'package:astruct/dxf/sheet_register.dart';
 import 'package:astruct/report/plate_page.dart';
 
 import 'package:astruct/dxf/dxf_document.dart';
@@ -257,5 +258,49 @@ void main() {
       read.texts.any((t) => t.text.contains('1')),
       isTrue,
     );
+  });
+
+  // S-02 is a plate of the set: it prints on the register's sheet at the
+  // register's scale, inside the set's frame.
+  test('S-02 prints on the register\'s sheet at the register\'s scale', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final entry = SheetRegister.byNumber('S-02')!;
+    final paper = SheetRegister.sheetPaperOf('S-02')!;
+    final view = FoundationPlanDxf(
+      model: m,
+      pads: placed.pads,
+      unplaced: placed.unplaced,
+      foundationLevelMm: -(config.foundingDepth ?? 0) * 1000,
+    ).build(sheet: false);
+    const title = 'FOUNDATION PLAN';
+    final arTitle = SheetFrame.arabicOf(title) ?? title;
+    SheetFrame frameFor(String scale) => SheetFrame(
+          paper: paper,
+          title: arTitle,
+          number: 'S-02',
+          scale: scale,
+          project: 'Test building',
+          date: DateTime(2026, 12, 28),
+          level: 'GROUND',
+          language: SheetLanguage.arabic,
+          scheduleColumnMm: 0,
+          notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        );
+    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    expect(chosen, isNotNull);
+    expect(chosen!.label, entry.scale,
+        reason: 'the plate prints at ${chosen.label} and the register says '
+            '${entry.scale}');
+    final composer = SheetComposer(frame: frameFor(chosen.label))
+      ..place(view, label: arTitle, scale: chosen);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final bytes = await PlatePage.pdf(doc);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-02.pdf').writeAsBytesSync(bytes);
+    // ignore: avoid_print
+    print('S-02 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
+        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
+        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
   });
 }

@@ -219,4 +219,35 @@ void main() {
     }
     expect(cases, 150);
   });
+
+  // The mild floor and the 0.6/f_y ratio meet at fy = 240 and part above it.
+  // The engine used to return the ratio alone for every grade at or below 280,
+  // so a 280 slab took 0.214 % of Ac where the clause asks 0.25 % - right at
+  // one grade by coincidence, short at every other.
+  test('a mild grade takes 0.25 % of Ac, not 0.6/f_y', () {
+    expect(
+      minimumSlabSteelPerMeterMm2(
+        thicknessMm: 200,
+        fy: 240,
+        fcu: 30,
+        steelClass: slabSteelClassForFy(240),
+      ),
+      closeTo(0.0025 * 1000 * 200, 1e-9),
+    );
+    expect(
+      minimumSlabSteelPerMeterMm2(
+        thicknessMm: 200,
+        fy: 280,
+        fcu: 30,
+        steelClass: slabSteelClassForFy(280),
+      ),
+      closeTo(0.0025 * 1000 * 200, 1e-9),
+      reason: '0.6/280 is 0.214 %, under the mild floor of 0.25 %',
+    );
+    // And the grade sorts as mild, so the floor is the answer and not a
+    // stand-in: a grade with no class would take the same floor by accident.
+    expect(slabSteelClassForFy(240), SlabSteelClass.mild);
+    expect(slabSteelClassForFy(280), SlabSteelClass.mild);
+    expect(slabSteelClassAssumed(280), isFalse);
+  });
 }

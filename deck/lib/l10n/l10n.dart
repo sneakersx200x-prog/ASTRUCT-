@@ -1996,25 +1996,28 @@ const Map<String, String> _ar = {
   'Piles are not drawn on this sheet: the pile layout is {0}.':
       'الخوازيق مش مرسومة على اللوحة دي: تخطيط الخوازيق في اللوحة {0}.',
   // The slab's drawing.
-  'BOTTOM Ø{0} @ {1} c/c': 'سفلي Ø{0} كل {1}',
-  'TOP Ø{0} @ {1} c/c': 'علوي Ø{0} كل {1}',
+  'BOTTOM Ø{0} @ {1} c/c': 'Ø{0} كل {1} سفلي',
+  'TOP Ø{0} @ {1} c/c': 'Ø{0} كل {1} علوي',
   'TOP: none required': 'علوي: مفيش مطلوب',
+  'COVER': 'الغطاء',
   'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m':
       'الغطاء {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
   'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm':
       'تفصيلة: {0} mm من {1} mm مرسومة · مقياس 1:{2} · الأبعاد بالمليمتر',
   'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa':
-      'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa',
+      'ECP 203-2025 · سمك {0} مم · fcu {1} MPa · fy {2} MPa',
+  'SLAB PLAN': 'مسقط البلاطات',
   // The pile cap's rows.
   'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
   'Ø{0} PILES': 'خوازيق Ø{0}',
   'PILE Ø{0} - length per the pile schedule':
       'خازوق Ø{0} — الطول من جدول الخوازيق',
+  'BARS: {0} Ø{1} @ {2}': 'الأسياخ: {0} Ø{1} كل {2}',
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)':
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
-  'FOUNDATION PLAN': 'بلان الأساسات',
-  'COLUMN PLAN': 'بلان الأعمدة',
+  'FOUNDATION PLAN': 'مسقط الأساسات',
+  'COLUMN PLAN': 'مسقط الأعمدة',
   'All columns are square to the axes: the model states no rotation':
       'كل الأعمدة موازية للمحاور: الموديل مبيقولش أي دوران',
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':
@@ -2098,11 +2101,37 @@ const Map<String, String> _ar = {
   'DIST: {0}': 'توزيع: {0}',
   'TOP MESH {0}': 'شبكة علوية {0}',
   'TOP MESH: {0}': 'شبكة علوية: {0}',
-  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (السمك {0} ≤ 160)',
+  'TOP MESH: none (waist {0} <= {1})': 'شبكة علوية: لا يوجد (السمك \u2066{0}\u2069 ≤ \u2066{1}\u2069)',
   'Required: DIST {0} mm2/m, over supports {1} mm2/m':
       'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
   'ELEVATION AND PLAN': 'واجهة ومسقط',
   'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
+  'PILE LAYOUT': 'توزيع الخوازيق',
+  'COMBINED FOOTING DETAILS': 'تفاصيل القاعدة المشتركة',
+  'COLUMN DETAILS': 'تفاصيل الأعمدة',
+  'BEAM PLAN': 'مسقط الكمرات',
+  'BEAM DETAILS': 'تفاصيل الكمرات',
+  'STAIR PLAN AND SECTION': 'مسقط وقطاع السلم',
+  'INDEX': 'الفهرس',
+  'COVER AND INDEX': 'الغلاف والفهرس',
+  'GENERAL NOTES':
+      'ملاحظات عامة',
+  'All dimensions are in millimetres unless a plate states otherwise.':
+      'كل الأبعاد بالمليمترات إلا إذا ذكرت اللوحة غير ذلك.',
+  'The concrete grade and the steel grade of a member are the ones its own plate states; no member inherits a grade from this sheet.':
+      'رتبة الخرسانة ورتبة الحديد لكل عضو هي اللي لوحته بتقولها؛ مفيش عضو بياخد رتبة من اللوحة دي.',
+  'The cover of a member is the cover its own plate states, and it is measured to the outside of the outermost bar.':
+      'الغطاء لكل عضو هو اللي لوحته بتقوله، ومقاس على السطح الخارجي لأقصى سيخ.',
+  'Bar marks, diameters, lengths and bending dimensions are in the general bar schedule (S-12). A bar on a plate without a mark in that schedule is not to be cut.':
+      'إشارات الحديد والأقطار والأطوال وأبعاد الانحناء في جدول التسليح العام (S-12). سيخ على لوحة ومفيش له إشارة في الجدول ده ميتقطعش.',
+  'No bar is substituted for another diameter, and no bar is moved to make room for a service, without the designer saying so in writing.':
+      'مفيش سيخ بيتغير بقطر تاني، ومفيش سيخ بيتحرك عشان يوسّع لمواسير، إلا بتصميم مكتوب من المصمم.',
+  'Laps are at the positions the member plate shows. A lap moved to avoid a congestion is a lap in a place nobody checked.':
+      'الأوصال في الأماكن اللي لوحة العضو بتبينها. وصلة بتتحرك عشان تتفادى زحمة حديد هي وصلة في مكان محدش حاسبه.',
+  'Concrete is cured and props are struck as the specification states; this set does not state a curing period.':
+      'الخرسانة بتتعالج والشدة بتتشال زي ما المواصفات بتقول؛ الطقم ده مش بيحدد مدة معالجة.',
+  'This set is not for construction while the seismic case is not in the design: the vertical loads are designed, and the seismic case must be checked on its own.':
+      'الطقم ده مش للتنفيذ طول ما حالة الزلازل مش داخلة في التصميم: الأحمال الرأسية مصممة، وحالة الزلازل لازم تتشيك لوحدها.',
   'Project: {0}': 'المشروع: {0}',
   'Rev {0}   {1}': 'الإصدار {0}   {1}',
   'LAP {0} - {1} item c - joint level set on site':
@@ -2799,7 +2828,7 @@ const Map<String, String> _ar = {
       'القاعدة في السطور دي، ولا واحد من بندي الأعمدة مدعى.',
   'seismic': 'زلزالي',
   'not seismic': 'مش زلزالي',
-  'not stated': 'مش متقال',
+  'not stated': 'مش محدد',
   "Nobody said, so the critical-region spacing is not claimed. This is not the same as \"not seismic\".":
       'محدش قال، فالتباعد في المنطقة الحرجة مش مدعى. وده مش زي «مش زلزالي»: '
       'التانية إجابة والأولى سؤال محدش جاوبه.',
@@ -3362,6 +3391,7 @@ const Map<String, String> _ar = {
   'Msx kNm': 'Msx ك.ن.م',
   'Msy kNm': 'Msy ك.ن.م',
   'PILES': 'الخوازيق',
+  'PILE': 'خازوق',
   'pile φ mm': 'قطر الخازوق φ مم',
   'capacity kN': 'القدرة ك.ن',
   'count': 'العدد',
@@ -4834,7 +4864,7 @@ const Map<String, String> _ar = {
   'Date': 'التاريخ',
   'NOTES': 'ملاحظات',
   'BAR SCHEDULE': 'جدول حديد التسليح',
-  'GENERAL BAR SCHEDULE': 'جدول تسليح عام',
+  'GENERAL BAR SCHEDULE': 'جدول حديد التسليح العام',
   'WALL DETAILS': 'تفاصيل الحوائط',
   'STAIR DETAILS': 'تفاصيل السلم',
   'COMBINED FOOTING': 'قاعدة مشتركة',
