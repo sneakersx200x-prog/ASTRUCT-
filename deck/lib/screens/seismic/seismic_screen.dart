@@ -1,0 +1,763 @@
+import 'package:flutter/material.dart';
+
+import '../../engine/design/seismic/seismic_detailing.dart';
+import '../../engine/design/seismic/seismic_engine.dart';
+import '../../engine/design/seismic/seismic_gates.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/project/seismic_project.dart';
+import '../../engine/input/tools/number_input.dart';
+import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
+import '../../widgets/check_row.dart';
+import '../../widgets/section_card.dart';
+
+/// The seismic module, end to end: the questions, the base shear, and every
+/// reason the number is the number.
+///
+/// The page prints all sixteen gates and all four checks, not a summary. That is
+/// the difference between this page and a spreadsheet: the sheet says R = 5.00
+/// because table (8-8) says so, and this page says R = 4.25 because twelve
+/// requirements of the grade are not met, and names them.
+class SeismicScreen extends StatefulWidget {
+  const SeismicScreen({super.key, this.initial});
+
+  /// Given in a test, so a render can be a stated building.
+  final SeismicInput? initial;
+
+  @override
+  State<SeismicScreen> createState() => _SeismicScreenState();
+}
+
+class _SeismicScreenState extends State<SeismicScreen> {
+  static const String _module = kSeismicModule;
+
+  final TextEditingController _place = TextEditingController();
+  final TextEditingController _ag = TextEditingController();
+  final TextEditingController _planL = TextEditingController();
+  final TextEditingController _planB = TextEditingController();
+  final TextEditingController _analysisPeriod = TextEditingController();
+  final TextEditingController _massRatio = TextEditingController();
+  final TextEditingController _friction = TextEditingController();
+
+  /// The storey rows, each its own four controllers so a rebuild never loses
+  /// what was typed.
+  final List<_StoreyRow> _storeys = <_StoreyRow>[];
+
+  SpectralType? _type;
+  SoilClass? _soil;
+  ImportanceGroup? _importance;
+  BuildingUse? _use;
+  StructuralSystem? _system;
+  DuctilityLevel? _ductility;
+  PeriodSource? _periodSource;
+  bool? _regularPlan;
+  bool? _regularElevation;
+
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final SeismicInput? i = widget.initial;
+    if (i != null) {
+      _apply(i);
+      _loaded = true;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final String? raw = p.modules[_module]?[kSeismicInputKey] as String?;
+    final SeismicInput? saved = decodeSeismicInput(raw);
+    if (saved != null) _apply(saved);
+  }
+
+  void _apply(SeismicInput i) {
+    _place.text = i.place ?? '';
+    _ag.text = i.agG == null ? '' : '${i.agG}';
+    _planL.text = i.planLengthM == null ? '' : '${i.planLengthM}';
+    _planB.text = i.planWidthM == null ? '' : '${i.planWidthM}';
+    _analysisPeriod.text = i.analysisPeriodS == null
+        ? ''
+        : '${i.analysisPeriodS}';
+    _massRatio.text = i.participatingMassRatio == null
+        ? ''
+        : '${i.participatingMassRatio}';
+    _friction.text = i.frictionCoefficient == null
+        ? ''
+        : '${i.frictionCoefficient}';
+    _type = i.spectralType;
+    _soil = i.soil;
+    _importance = i.importance;
+    _use = i.use;
+    _system = i.system;
+    _ductility = i.ductility;
+    _periodSource = i.periodSource;
+    _regularPlan = i.regularInPlan;
+    _regularElevation = i.regularInElevation;
+    _storeys
+      ..clear()
+      ..addAll(i.storeys.map(_StoreyRow.fromStorey));
+    // The rows the reader could not use come back as short rows, with what was
+    // typed still in them: the refusal names a row he can see and finish.
+    for (final List<double?> r in i.storeysDropped) {
+      final _StoreyRow row = _StoreyRow();
+      for (int k = 0; k < r.length && k < 4; k++) {
+        final double? v = r[k];
+        if (v == null) continue;
+        <TextEditingController>[
+          row.height,
+          row.dead,
+          row.live,
+          row.drift,
+        ][k].text = '$v';
+      }
+      _storeys.add(row);
+    }
+    if (_storeys.isEmpty) _storeys.add(_StoreyRow());
+  }
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in <TextEditingController>[
+      _place,
+      _ag,
+      _planL,
+      _planB,
+      _analysisPeriod,
+      _massRatio,
+      _friction,
+    ]) {
+      c.dispose();
+    }
+    for (final _StoreyRow r in _storeys) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _n(TextEditingController c) => parseNumber(c.text);
+
+  SeismicInput get _input {
+    final _StoreysRead rows = _readStoreys(_storeys);
+    return SeismicInput(
+      place: _place.text.trim().isEmpty ? null : _place.text.trim(),
+      agG: _n(_ag),
+      spectralType: _type,
+      soil: _soil,
+      importance: _importance,
+      use: _use,
+      system: _system,
+      ductility: _ductility,
+      storeys: rows.storeys,
+      storeyRowsGap: rows.gap,
+      storeysDropped: rows.dropped,
+      planLengthM: _n(_planL),
+      planWidthM: _n(_planB),
+      regularInPlan: _regularPlan,
+      regularInElevation: _regularElevation,
+      periodSource: _periodSource ?? PeriodSource.codeFormula,
+      analysisPeriodS: _n(_analysisPeriod),
+      participatingMassRatio: _n(_massRatio),
+      frictionCoefficient: _n(_friction),
+    );
+  }
+
+  void _changed() {
+    setState(() {});
+    final AppState app = context.app;
+    app.writeValue(_module, kSeismicInputKey, encodeSeismicInput(_input));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SeismicInput input = _input;
+    final SeismicReport report = SeismicActions.run(input);
+    final SeismicValues? v = report.values;
+
+    return Material(
+      type: MaterialType.transparency,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          SectionCard(
+            title: tr('SEISMIC'),
+            subtitle: tr('Every number below names its clause and its page'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _answerStrip(context, v, report),
+                const SizedBox(height: 12),
+                _field(context, tr('The place'), _place),
+                const SizedBox(height: 8),
+                _field(context, tr('a_g from the map, figure 8-1'), _ag),
+                const SizedBox(height: 12),
+                _choices<SpectralType>(
+                  context,
+                  tr('The spectrum type'),
+                  SpectralType.values,
+                  _type,
+                  (SpectralType x) => setState(() => _type = x),
+                  (SpectralType x) => x == SpectralType.type1
+                      ? tr('Type 1, the whole country')
+                      : tr('Type 2, the coast'),
+                ),
+                const SizedBox(height: 8),
+                _choices<SoilClass>(
+                  context,
+                  tr('The soil class, table (8-3)'),
+                  SoilClass.values,
+                  _soil,
+                  (SoilClass x) => setState(() => _soil = x),
+                  (SoilClass x) => x.name.toUpperCase(),
+                ),
+                const SizedBox(height: 8),
+                _choices<ImportanceGroup>(
+                  context,
+                  tr('Importance group, table (8-9)'),
+                  ImportanceGroup.values,
+                  _importance,
+                  (ImportanceGroup x) => setState(() => _importance = x),
+                  (ImportanceGroup x) => x.name.toUpperCase(),
+                ),
+                const SizedBox(height: 8),
+                _choices<BuildingUse>(
+                  context,
+                  tr('The use, table (8-7)'),
+                  BuildingUse.values,
+                  _use,
+                  (BuildingUse x) => setState(() => _use = x),
+                  (BuildingUse x) => switch (x) {
+                    BuildingUse.residential => tr('Residential'),
+                    BuildingUse.general => tr('General'),
+                    BuildingUse.longTerm => tr('Long-term loads'),
+                  },
+                ),
+                const SizedBox(height: 8),
+                _choices<StructuralSystem>(
+                  context,
+                  tr('The system, table (8-8)'),
+                  StructuralSystem.values,
+                  _system,
+                  (StructuralSystem x) => setState(() => _system = x),
+                  (StructuralSystem x) => x.label,
+                ),
+                if (_system?.hasDuctilityLevels ?? false) ...<Widget>[
+                  const SizedBox(height: 8),
+                  _choices<DuctilityLevel>(
+                    context,
+                    tr('Ductility, 6-8-2-1'),
+                    DuctilityLevel.values,
+                    _ductility,
+                    (DuctilityLevel x) => setState(() => _ductility = x),
+                    (DuctilityLevel x) => switch (x) {
+                      DuctilityLevel.adequate => tr('Adequate'),
+                      DuctilityLevel.limited => tr('Limited'),
+                      DuctilityLevel.belowLimited => tr('Below the limited rules'),
+                    },
+                  ),
+                ],
+                const SizedBox(height: 12),
+                _storeyTable(context),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(child: _field(context, tr('Plan length, L, along the force'), _planL)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _field(context, tr('Plan width, B, the resisting lever'), _planB)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _triState(
+                  context,
+                  tr('Regular in plan, 8-6-3-2'),
+                  _regularPlan,
+                  (bool? x) => setState(() => _regularPlan = x),
+                ),
+                _triState(
+                  context,
+                  tr('Regular in elevation, 8-6-3-3'),
+                  _regularElevation,
+                  (bool? x) => setState(() => _regularElevation = x),
+                ),
+                const SizedBox(height: 12),
+                _choices<PeriodSource>(
+                  context,
+                  tr('Where the period comes from'),
+                  PeriodSource.values,
+                  _periodSource,
+                  (PeriodSource x) => setState(() => _periodSource = x),
+                  (PeriodSource x) => x == PeriodSource.codeFormula
+                      ? tr('The code formula (B-1)')
+                      : tr('An analysis'),
+                ),
+                if (_periodSource == PeriodSource.analysis) ...<Widget>[
+                  const SizedBox(height: 8),
+                  _field(
+                    context,
+                    tr('The period from the analysis'),
+                    _analysisPeriod,
+                  ),
+                  const SizedBox(height: 8),
+                  _field(
+                    context,
+                    tr('The participating mass ratio'),
+                    _massRatio,
+                  ),
+                ],
+                const SizedBox(height: 8),
+                _field(
+                  context,
+                  tr('Friction coefficient, mu'),
+                  _friction,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            // Every gate, not the one that fired. The run stops at the first
+            // open gate and hands back only that one, so a page that printed
+            // `report.gates` printed one row and a count: the reader could not
+            // see what else the chapter asks. The register is the whole list,
+            // in the order the run asks it, and each row says which of three
+            // things happened to it.
+            title: tr('THE GATES'),
+            trailing: Text('${seismicGateRegister.length}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                for (final SeismicGateSpec spec in seismicGateRegister)
+                  _gateRow(context, spec, report),
+              ],
+            ),
+          ),
+          if (report.checks.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            SectionCard(
+              title: tr('THE CHECKS'),
+              trailing: Text('${report.checks.length}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (final SeismicCheck c in report.checks)
+                    CheckRow(
+                      name: '${c.clause} · ${c.page}',
+                      value: _numberPair(c),
+                      verdict: c.pass
+                          ? tr('pass')
+                          : tr('fail'),
+                      verdictColor: c.pass == false
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                      note: c.textIn(arabic: isArabic),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (report.notes.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            SectionCard(
+              title: tr('NOTES'),
+              trailing: Text('${report.notes.length}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (final SeismicNote n in report.notes)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(n.textIn(arabic: isArabic)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('THE DETAILING THE GRADE ASKS FOR'),
+            subtitle: tr('R, and why it is this number'),
+            child: _detailing(context, _ductility),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Every item of the grade's clauses, with its state: this is the list the
+  /// page owes the engineer who asks why R is not the table's value.
+  Widget _detailing(BuildContext context, DuctilityLevel? level) {
+    final List<DetailingClause> clauses = detailingClauses(level);
+    final ({int applied, int all}) count = detailingCount(level ?? DuctilityLevel.limited);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          trf('{0} of {1} items are still open.', <String>[
+            '${count.all - count.applied}',
+            '${count.all}',
+          ]),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 8),
+        for (final DetailingClause c in clauses) ...<Widget>[
+          Text(
+            '${c.clause} · ${c.page}',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          for (final DetailingItem i in c.items)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, left: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '(${latinItem(i.item)}) ${i.text} — ${_stateWord(i.state)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  if (i.note.isNotEmpty)
+                    Text(
+                      i.note,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ],
+    );
+  }
+
+  String _stateWord(DetailingState s) => switch (s) {
+    DetailingState.applied => tr('applied'),
+    DetailingState.partial => tr('partly implemented'),
+    DetailingState.missing => tr('missing'),
+  };
+
+  /// One gate of the register, with the state this run gave it.
+  ///
+  /// Three states and no fourth: the run stopped on it, the run asked it and
+  /// went past, or the run stopped above it and never got here. "Not asked" is
+  /// not a pass and is not drawn as one.
+  Widget _gateRow(
+    BuildContext context,
+    SeismicGateSpec spec,
+    SeismicReport report,
+  ) {
+    final int firedAt = report.gates.isEmpty
+        ? -1
+        : seismicGateRegister.indexWhere(
+            (SeismicGateSpec s) => s.key == report.gates.first.key,
+          );
+    final int mine = seismicGateRegister.indexWhere(
+      (SeismicGateSpec s) => s.key == spec.key,
+    );
+    SeismicGate? fired;
+    for (final SeismicGate g in report.gates) {
+      if (g.key == spec.key) fired = g;
+    }
+    final bool answered = fired == null && (firedAt < 0 || mine < firedAt);
+    final bool notReached = fired == null && firedAt >= 0 && mine > firedAt;
+    final String verdict = fired != null
+        ? (spec.codeRefusal ? tr('the code refuses') : tr('not entered yet'))
+        : answered
+        ? tr('asked, and it did not stop the run')
+        : notReached
+        ? tr('the run stopped above it, so it was not asked')
+        : tr('not read');
+    return CheckRow(
+      name: rtlSentence(spec.printedIn(arabic: isArabic)),
+      value: '${spec.clause} · ${spec.page}',
+      verdict: verdict,
+      verdictColor: fired != null && spec.codeRefusal
+          ? Theme.of(context).colorScheme.error
+          : null,
+      // The note is why the run stopped. A gate the run went past has no
+      // reason to give, and printing the register's "missing input" sentence
+      // under a gate that was answered is a row that contradicts itself.
+      note: fired == null
+          ? null
+          : rtlSentence(fired.messageIn(arabic: isArabic)),
+    );
+  }
+
+  String _numberPair(SeismicCheck c) {
+    final String a = c.value.toStringAsFixed(2);
+    final String b = c.limit.toStringAsFixed(2);
+    return '${sym(a)} ${c.atLeast ? '≥' : '≤'} ${sym(b)}';
+  }
+
+  Widget _answerStrip(
+    BuildContext context,
+    SeismicValues? v,
+    SeismicReport report,
+  ) {
+    final TextStyle? style = Theme.of(context).textTheme.titleMedium;
+    Widget cell(String label, String symbol, String value) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: Theme.of(context).textTheme.labelSmall),
+          Text('$value  $symbol', style: style),
+        ],
+      ),
+    );
+    final String dash = '—';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            cell(tr('Base shear'), 'F_b', v == null ? dash : sym('${v.baseShearKN.toStringAsFixed(1)} kN')),
+            cell(tr('The design base shear'), 'F_bd', v == null ? dash : sym('${v.designBaseShearKN.toStringAsFixed(1)} kN')),
+            cell(tr('Spectrum'), 'S_d', v == null ? dash : sym('${v.sdG.toStringAsFixed(4)} g')),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: <Widget>[
+            cell(tr('Period'), 'T₁', v == null ? dash : sym('${v.periodS.toStringAsFixed(3)} s')),
+            cell(tr('Stability'), 'θ', v == null ? dash : sym(v.thetaMax.toStringAsFixed(3))),
+            cell(tr('Response factor'), 'R', v == null ? dash : sym(v.r.toStringAsFixed(2))),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: <Widget>[
+            cell(tr('Foundation factor'), 'R_f', v == null ? dash : sym(v.foundationR.toStringAsFixed(2))),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String label,
+    TextEditingController c,
+  ) => TextField(
+    controller: c,
+    decoration: InputDecoration(labelText: label),
+    onChanged: (_) => _changed(),
+  );
+
+  Widget _choices<T>(
+    BuildContext context,
+    String label,
+    List<T> values,
+    T? chosen,
+    void Function(T) onPick,
+    String Function(T) name,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(label, style: Theme.of(context).textTheme.labelMedium),
+      const SizedBox(height: 4),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: <Widget>[
+          for (final T v in values)
+            ChoiceChip(
+              label: Text(name(v)),
+              selected: chosen == v,
+              onSelected: (_) {
+                onPick(v);
+                _changed();
+              },
+            ),
+        ],
+      ),
+    ],
+  );
+
+  Widget _triState(
+    BuildContext context,
+    String label,
+    bool? value,
+    void Function(bool?) onPick,
+  ) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      children: <Widget>[
+        Expanded(child: Text(label)),
+        ChoiceChip(
+          label: Text(tr('yes')),
+          selected: value == true,
+          onSelected: (_) {
+            onPick(true);
+            _changed();
+          },
+        ),
+        const SizedBox(width: 6),
+        ChoiceChip(
+          label: Text(tr('no')),
+          selected: value == false,
+          onSelected: (_) {
+            onPick(false);
+            _changed();
+          },
+        ),
+      ],
+    ),
+  );
+
+  Widget _storeyTable(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(
+        tr('The storeys and their loads'),
+        style: Theme.of(context).textTheme.labelMedium,
+      ),
+      const SizedBox(height: 4),
+      for (int k = 0; k < _storeys.length; k++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  controller: _storeys[k].height,
+                  decoration: InputDecoration(labelText: tr('Height of the storey')),
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: TextField(
+                  controller: _storeys[k].dead,
+                  decoration: InputDecoration(labelText: tr('Dead load of the storey')),
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: TextField(
+                  controller: _storeys[k].live,
+                  decoration: InputDecoration(labelText: tr('Live load of the storey')),
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: TextField(
+                  controller: _storeys[k].drift,
+                  decoration: InputDecoration(labelText: tr('Elastic drift from the analysis')),
+                  onChanged: (_) => _changed(),
+                ),
+              ),
+              IconButton(
+                tooltip: trf('remove {0}', <String>['${k + 1}']),
+                onPressed: _storeys.length == 1
+                    ? null
+                    : () {
+                        setState(() {
+                          _storeys.removeAt(k).dispose();
+                        });
+                        _changed();
+                      },
+                icon: const Icon(Icons.remove_circle_outline, size: 18),
+              ),
+            ],
+          ),
+        ),
+      TextButton.icon(
+        onPressed: () {
+          setState(() => _storeys.add(_StoreyRow()));
+          _changed();
+        },
+        icon: const Icon(Icons.add, size: 16),
+        label: Text(tr('Another storey')),
+      ),
+    ],
+  );
+}
+
+/// One storey's four fields.
+class _StoreyRow {
+  _StoreyRow();
+
+  factory _StoreyRow.fromStorey(SeismicStorey s) {
+    final _StoreyRow r = _StoreyRow();
+    r.height.text = '${s.heightM}';
+    r.dead.text = '${s.deadKN}';
+    r.live.text = '${s.liveKN}';
+    if (s.elasticDriftM != null) r.drift.text = '${s.elasticDriftM}';
+    return r;
+  }
+
+  final TextEditingController height = TextEditingController();
+  final TextEditingController dead = TextEditingController();
+  final TextEditingController live = TextEditingController();
+  final TextEditingController drift = TextEditingController();
+
+  bool get complete =>
+      parseNumber(height.text) != null &&
+      parseNumber(dead.text) != null &&
+      parseNumber(live.text) != null;
+
+  void dispose() {
+    height.dispose();
+    dead.dispose();
+    live.dispose();
+    drift.dispose();
+  }
+}
+
+/// The rows, read the way the project decoder reads them: a row with a number
+/// missing is a gap with its own name, never a zero.
+class _StoreysRead {
+  const _StoreysRead(this.storeys, this.gap, this.dropped);
+  final List<SeismicStorey> storeys;
+  final String? gap;
+  final List<List<double?>> dropped;
+}
+
+_StoreysRead _readStoreys(List<_StoreyRow> rows) {
+  final List<SeismicStorey> out = <SeismicStorey>[];
+  final List<String> gaps = <String>[];
+  final List<List<double?>> dropped = <List<double?>>[];
+  for (int k = 0; k < rows.length; k++) {
+    final _StoreyRow r = rows[k];
+    final double? h = parseNumber(r.height.text);
+    final double? d = parseNumber(r.dead.text);
+    final double? l = parseNumber(r.live.text);
+    final bool empty =
+        r.height.text.trim().isEmpty &&
+        r.dead.text.trim().isEmpty &&
+        r.live.text.trim().isEmpty &&
+        r.drift.text.trim().isEmpty;
+    if (empty) continue;
+    final List<String> missing = <String>[
+      if (h == null) 'المنسوب',
+      if (d == null) 'الحمل الميت',
+      if (l == null) 'الحمل الحي',
+    ];
+    if (missing.isNotEmpty) {
+      gaps.add('صف ${k + 1}: ${missing.join(' و')} مش مدخل');
+      dropped.add(<double?>[h, d, l, parseNumber(r.drift.text)]);
+      continue;
+    }
+    out.add(
+      SeismicStorey(
+        heightM: h!,
+        deadKN: d!,
+        liveKN: l!,
+        elasticDriftM: parseNumber(r.drift.text),
+      ),
+    );
+  }
+  return _StoreysRead(
+    out,
+    gaps.isEmpty ? null : storeyGapReason(gaps.join(' · ')),
+    dropped,
+  );
+}

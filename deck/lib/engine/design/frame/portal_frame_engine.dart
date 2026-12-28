@@ -544,6 +544,35 @@ class PortalFrameDesign {
   final String reason;
 }
 
+/// Every row the three clauses can ask of this frame, not only the clause that
+/// governs its grade.
+///
+/// `designPortalFrame` returns the rows the declared grade is held to, because
+/// those are the ones that decide its verdict. The page prints these: the two
+/// geometry rows of 6-8-2-1, the four of 6-8-2-3-2 and the nine of 6-8-2-2-3,
+/// with the clause that does not govern coming back as rows in the state "not
+/// asked" and the reason in its note. A reader who is shown only his own
+/// grade's four rows cannot see what the other grade would have asked, and the
+/// clause that is not asked is exactly the one that decides whether he is in the
+/// right clause at all.
+List<FrameJointCheck> allJointChecks(PortalFrameInput input) {
+  final PortalAnalysis analysis = analysePortalFrame(input);
+  final BeamResult beam = _designBeam(input, analysis);
+  final DemandReadout column = _checkColumn(input, analysis);
+  final PortalColumnFix fix = _columnFix(input, analysis, column);
+  return <FrameJointCheck>[
+    ...frameElementChecks(
+      grade: input.ductility,
+      beamWidthMm: input.beamWidthMm,
+      beamDepthMm: input.beamDepthMm,
+      columnWidthMm: input.columnWidthMm,
+      beamAxisOffsetMm: input.beamAxisOffsetMm,
+    ),
+    ..._jointChecks(input, analysis, beam, fix),
+    ..._limitedColumnChecks(input),
+  ];
+}
+
 /// Designs the frame.
 PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final analysis = analysePortalFrame(input);

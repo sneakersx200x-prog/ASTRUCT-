@@ -1,0 +1,485 @@
+import 'package:flutter/material.dart';
+
+import '../../engine/design/frame/frame_joint_checks.dart';
+import '../../engine/design/frame/portal_frame_engine.dart';
+import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
+import '../../engine/input/tools/number_input.dart';
+import '../../l10n/l10n.dart';
+import '../../widgets/check_row.dart';
+import '../../widgets/section_card.dart';
+
+/// One bay, one storey, one joint poured in one piece.
+///
+/// The app designs a beam and a column side by side, and neither page says what
+/// happens where they meet. This one does: the frame is solved by the same
+/// direct-stiffness solver the building's line frames use, the two members are
+/// designed by the app's own beam and column engines, and the joint is clause
+/// 6-6 read off printed pages 6-64 to 6-68.
+///
+/// The page prints every row of 6-8-2-3-2 with its own two numbers, in the
+/// state the clause puts it in. It is not a verdict with a list under it: a row
+/// the clause did not ask and a row whose input is missing are both printed,
+/// because a reader who cannot see the row cannot see that it was not answered.
+class PortalFrameScreen extends StatefulWidget {
+  const PortalFrameScreen({super.key, this.initial});
+
+  /// Given in a test, so a render is a stated frame.
+  final PortalFrameInput? initial;
+
+  @override
+  State<PortalFrameScreen> createState() => _PortalFrameScreenState();
+}
+
+class _PortalFrameScreenState extends State<PortalFrameScreen> {
+  late PortalFrameInput _input;
+
+  final Map<String, TextEditingController> _fields =
+      <String, TextEditingController>{};
+
+  TextEditingController _c(String key, String start) => _fields.putIfAbsent(
+    key,
+    () => TextEditingController(text: start),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _input = widget.initial ?? _defaults();
+    _fill();
+  }
+
+  /// The numbers the page opens on. Every one of them is an input on this page:
+  /// the frame is not the building, so nothing here is read from the project.
+  PortalFrameInput _defaults() => const PortalFrameInput(
+    fcu: 30,
+    fy: 420,
+  );
+
+  void _fill() {
+    final PortalFrameInput i = _input;
+    _c('span', _num(i.spanM));
+    _c('height', _num(i.heightM));
+    _c('beamB', _num(i.beamWidthMm));
+    _c('beamH', _num(i.beamDepthMm));
+    _c('colB', _num(i.columnWidthMm));
+    _c('colC2', _num(i.columnDepthMm));
+    _c('fcu', _num(i.fcu));
+    _c('fy', _num(i.fy));
+    _c('cover', _num(i.coverMm));
+    _c('dead', _num(i.deadKNm));
+    _c('live', _num(i.liveKNm));
+    _c('faceBars', '${i.columnFaceBars}');
+    _c('sideBars', '${i.columnSideBars}');
+    _c('columnBar', _num(i.columnBarMm));
+    _c('topBar', _num(i.topBarMm));
+    _c('bottomBar', _num(i.bottomBarMm));
+    _c('stirrup', _num(i.stirrupMm));
+    _c('stirrupSpacing', i.columnStirrupSpacingMm == null
+        ? ''
+        : _num(i.columnStirrupSpacingMm!));
+    // A question the clause asks and the model has no answer to: asked, never
+    // assumed zero, because a zero offset passes the check.
+    _c('axisOffset', i.beamAxisOffsetMm == null ? '' : _num(i.beamAxisOffsetMm!));
+  }
+
+  static String _num(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+  @override
+  void dispose() {
+    for (final TextEditingController c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _n(String key) => parseNumber(_fields[key]?.text);
+
+  PortalFrameInput get _read {
+    final PortalFrameInput i = _input;
+    return PortalFrameInput(
+      spanM: _n('span') ?? i.spanM,
+      heightM: _n('height') ?? i.heightM,
+      beamWidthMm: _n('beamB') ?? i.beamWidthMm,
+      beamDepthMm: _n('beamH') ?? i.beamDepthMm,
+      columnWidthMm: _n('colB') ?? i.columnWidthMm,
+      columnDepthMm: _n('colC2') ?? i.columnDepthMm,
+      fcu: _n('fcu') ?? i.fcu,
+      fy: _n('fy') ?? i.fy,
+      coverMm: _n('cover') ?? i.coverMm,
+      deadKNm: _n('dead') ?? i.deadKNm,
+      liveKNm: _n('live') ?? i.liveKNm,
+      base: i.base,
+      jointType: i.jointType,
+      confinement: i.confinement,
+      columnContinuous: i.columnContinuous,
+      columnFaceBars: int.tryParse(_fields['faceBars']?.text.trim() ?? '') ??
+          i.columnFaceBars,
+      columnSideBars: int.tryParse(_fields['sideBars']?.text.trim() ?? '') ??
+          i.columnSideBars,
+      columnBarMm: _n('columnBar') ?? i.columnBarMm,
+      topBarMm: _n('topBar') ?? i.topBarMm,
+      bottomBarMm: _n('bottomBar') ?? i.bottomBarMm,
+      stirrupMm: _n('stirrup') ?? i.stirrupMm,
+      ductility: i.ductility,
+      columnStirrupSpacingMm: _n('stirrupSpacing'),
+      beamAxisOffsetMm: _n('axisOffset'),
+    );
+  }
+
+  void _set(PortalFrameInput next) => setState(() => _input = next);
+
+  @override
+  Widget build(BuildContext context) {
+    final bool arabic = isArabic;
+    final PortalFrameInput input = _read;
+    final PortalFrameDesign d = designPortalFrame(input);
+    // The verdict is the declared grade's, and the rows are every clause's:
+    // the page prints all nine the three clauses build, and the clause that
+    // governs is the one the verdict reads.
+    final List<FrameJointCheck> rows = allJointChecks(input);
+    return Material(
+      type: MaterialType.transparency,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          _card(
+            context,
+            title: tr('FRAME'),
+            subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _verdict(context, d, rows, arabic),
+                const SizedBox(height: 12),
+                _pair(context, tr('Bay L'), _f('span', tr('Span length'))),
+                _pair(context, tr('Height h'), _f('height', tr('Frame height'))),
+                _pair(context, tr('Beam b'), _f('beamB', tr('Beam width'))),
+                _pair(context, tr('Beam h'), _f('beamH', tr('Beam depth'))),
+                _pair(context, tr('Column b'), _f('colB', tr('Column width'))),
+                _pair(context, tr('Column c2'), _f('colC2', tr('Column depth'))),
+                _pair(context, tr('f_cu'), _f('fcu', tr('Concrete grade f_cu'))),
+                _pair(context, tr('f_y'), _f('fy', tr('Steel grade f_y'))),
+                _pair(context, tr('Cover'), _f('cover', tr('Cover'))),
+                _pair(context, tr('Dead'), _f('dead', tr('Dead load'))),
+                _pair(context, tr('Live'), _f('live', tr('Live load'))),
+                _pair(context, tr('Bars per face'), _f('faceBars', tr('Bars per face'))),
+                _pair(context, tr('Bars per side'), _f('sideBars', tr('Bars per side'))),
+                _pair(context, tr('Column bar'), _f('columnBar', tr('Column bar'))),
+                _pair(context, tr('Beam top bar'), _f('topBar', tr('Beam top bar'))),
+                _pair(context, tr('Beam bottom bar'), _f('bottomBar', tr('Beam bottom bar'))),
+                _pair(context, tr('Stirrup'), _f('stirrup', tr('Stirrup'))),
+                _pair(
+                  context,
+                  tr('Column stirrup spacing'),
+                  _f('stirrupSpacing', tr('Column stirrup spacing')),
+                ),
+                _pair(
+                  context,
+                  tr('Beam axis to the column centre'),
+                  _f('axisOffset', tr('Beam axis to the column centre')),
+                ),
+                const SizedBox(height: 8),
+                _chips<PortalBase>(
+                  context,
+                  tr('Base'),
+                  PortalBase.values,
+                  input.base,
+                  (PortalBase b) => b == PortalBase.fixed
+                      ? tr('Fixed')
+                      : tr('Pinned'),
+                  (PortalBase b) => _set(input.copyWith(base: b)),
+                ),
+                _chips<PortalJointType>(
+                  context,
+                  tr('Type'),
+                  PortalJointType.values,
+                  input.jointType,
+                  (PortalJointType t) => '${tr('Type')} (${t.number})',
+                  (PortalJointType t) => _set(input.copyWith(jointType: t)),
+                ),
+                _chips<PortalConfinement>(
+                  context,
+                  tr('Confined faces'),
+                  PortalConfinement.values,
+                  input.confinement,
+                  (PortalConfinement c) => switch (c) {
+                    PortalConfinement.fourFaces => tr('Four'),
+                    PortalConfinement.threeFaces => tr('Three'),
+                    PortalConfinement.other => tr('Other'),
+                  },
+                  (PortalConfinement c) => _set(input.copyWith(confinement: c)),
+                ),
+                _chips<bool>(
+                  context,
+                  tr('Column runs on'),
+                  const <bool>[true, false],
+                  input.columnContinuous,
+                  (bool v) => v ? tr('yes') : tr('no'),
+                  (bool v) => _set(input.copyWith(columnContinuous: v)),
+                ),
+                // The grade is a question the clause asks of the frame, and
+                // "not stated" is one of its answers: 6-8-2-3-2 is the adequate
+                // grade's clause, and a frame nobody declared is not that
+                // frame. Not asked is not a pass.
+                _chips<DuctilityLevel?>(
+                  context,
+                  tr('Ductility, 6-8-2-1'),
+                  const <DuctilityLevel?>[
+                    DuctilityLevel.adequate,
+                    DuctilityLevel.limited,
+                    null,
+                  ],
+                  input.ductility,
+                  (DuctilityLevel? g) => switch (g) {
+                    DuctilityLevel.adequate => tr('Adequate'),
+                    DuctilityLevel.limited => tr('Limited'),
+                    _ => tr('Not stated'),
+                  },
+                  (DuctilityLevel? g) => _set(input.copyWith(ductility: g)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _card(
+            context,
+            title: tr('The analysis'),
+            subtitle: tr('THE FRAME, SOLVED'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _row(context, tr('Beam hogging, at the face'),
+                    '${_k(d.analysis.beamEndMomentAtFaceKNm)} kN·m'),
+                _row(context, tr('Beam sagging, midspan'),
+                    '${_k(d.analysis.beamMidspanMomentKNm)} kN·m'),
+                _row(context, tr('Column moment, top'),
+                    '${_k(d.analysis.columnTopMomentKNm)} kN·m'),
+                _row(context, tr('Column moment, base'),
+                    '${_k(d.analysis.columnBaseMomentKNm)} kN·m'),
+                _row(context, tr('Column shear, Q_uCol'),
+                    '${_k(d.analysis.columnShearKN)} kN'),
+                _row(context, tr('Column axial'),
+                    '${_k(d.analysis.columnAxialKN)} kN'),
+                _row(context, tr('Sway'), '${_k(d.analysis.swayMm)} mm'),
+                _row(context, tr('Bay widening under the thrust'),
+                    '${_k(d.analysis.spreadMm)} mm'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _card(
+            context,
+            title: tr('The joint'),
+            subtitle: tr('CODE, p.6-66'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _row(context, tr('Q_ujh'), '${_k(d.joint.qUjhKN)} kN'),
+                _row(context, tr('Q_ujmax'), '${_k(d.joint.qUjmaxKN)} kN'),
+                _row(context, tr('b_j'), '${_k(d.joint.bjMm)} mm'),
+                _row(context, tr('A_j = b_j c2'), '${_k(d.joint.ajMm2)} mm²'),
+                _row(context, tr('k_j, table 6-15'), d.joint.kj.toStringAsFixed(3)),
+                _row(
+                  context,
+                  tr('Confinement, 0.75 of the joint face'),
+                  d.joint.confinementRatio.toStringAsFixed(2),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  d.joint.passes
+                      ? tr('Met')
+                      : tr('Eq [6-58] fails: the clause\'s answer is to enlarge '
+                          'the joint, not to add steel.'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _card(
+            context,
+            title: tr('THE HOOPS IN THE JOINT'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _row(context, tr('Hoop diameter'), '${_k(d.hoops.diaMm)} mm'),
+                _row(context, tr('Hoop spacing'), '${_k(d.hoops.spacingMm)} mm'),
+                _row(context, tr('Legs per hoop'), '${d.hoops.legs}'),
+                _row(context, tr('Hoops across the joint'), '${d.hoops.count}'),
+                _row(context, tr('Joint depth tied'), '${_k(d.hoops.depthMm)} mm'),
+                const SizedBox(height: 6),
+                Text(tr(d.hoops.spacingSource),
+                    style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _card(
+            context,
+            title: tr('Anchorage'),
+            subtitle: tr('CODE, p.4-50'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _row(context, tr('Beam bar L_d, eta 1.30'),
+                    '${_k(d.continuity.beamTopLdMm)} mm'),
+                _row(context, tr('After A_s req / A_s prov'),
+                    '${_k(d.continuity.beamTopLdReducedMm)} mm'),
+                _row(context, tr('With a 90 degree hook'),
+                    '${_k(d.continuity.beamTopLdHookedMm)} mm'),
+                _row(context, tr('Offered through the joint'),
+                    '${_k(d.continuity.beamTopAvailableMm)} mm'),
+                _row(context, tr('Column bar L_d'),
+                    '${_k(d.continuity.columnBarLdMm)} mm'),
+                _row(context, tr('Cover, 2 phi minimum'),
+                    d.continuity.coverOk ? tr('Met') : tr('Short')),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            // Every row of 6-8-2-3-2 that the engine builds, not the failures:
+            // the count in the corner is the clause's own list, and a row that
+            // is not asked still takes a line.
+            title: tr('6-8-2-3-2 · THE COLUMN AT THE JOINT'),
+            trailing: Text('${rows.length}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                for (final FrameJointCheck c in rows)
+                  CheckRow(
+                    name: '${c.clause} · ${c.page} · (${c.item})',
+                    value: c.valueLine,
+                    verdict: _stateWord(c.state),
+                    verdictColor:
+                        c.state == FrameJointCheckState.failed
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                    note: '${c.textIn(arabic: arabic)} — '
+                        '${c.noteIn(arabic: arabic)}',
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _stateWord(FrameJointCheckState s) => switch (s) {
+    FrameJointCheckState.passed => tr('pass'),
+    FrameJointCheckState.failed => tr('fail'),
+    FrameJointCheckState.advisory => tr('preferred'),
+    FrameJointCheckState.notAsked => tr('not asked'),
+    FrameJointCheckState.notComputed => tr('not computed'),
+  };
+
+  Widget _card(
+    BuildContext context, {
+    required String title,
+    String? subtitle,
+    required Widget child,
+  }) => SectionCard(title: title, subtitle: subtitle, child: child);
+
+  Widget _verdict(
+    BuildContext context,
+    PortalFrameDesign d,
+    List<FrameJointCheck> rows,
+    bool arabic,
+  ) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final Color tone = switch (d.verdict) {
+      'FAIL' => cs.error,
+      'REVIEW' => cs.tertiary,
+      _ => cs.primary,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          tr(d.verdict),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: tone),
+        ),
+        const SizedBox(height: 4),
+        // The engine's reason is written in English, because an engine file
+        // carries no Arabic sentence. On the Arabic page the sentence under the
+        // verdict is the first failing row's own note, which is Arabic and
+        // names the numbers; the English page gets the engine's line.
+        if (arabic)
+          ...<Widget>[
+            for (final FrameJointCheck c in rows)
+              if (c.state == FrameJointCheckState.failed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '${c.clause} (${c.item}): ${c.noteIn(arabic: true)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+          ]
+        else
+          Text(d.reason, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+
+  Widget _pair(BuildContext context, String label, Widget field) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: <Widget>[
+        Expanded(child: Text(label)),
+        SizedBox(width: 120, child: field),
+      ],
+    ),
+  );
+
+  Widget _f(String key, String label) => TextField(
+    controller: _c(key, ''),
+    decoration: InputDecoration(labelText: label),
+    onChanged: (_) => setState(() {}),
+  );
+
+  Widget _row(BuildContext context, String name, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: <Widget>[
+        Expanded(child: Text(name)),
+        Text('\u2068$value\u2069',
+            style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    ),
+  );
+
+  Widget _chips<T>(
+    BuildContext context,
+    String label,
+    List<T> values,
+    T current,
+    String Function(T) word,
+    void Function(T) onPick,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            for (final T v in values)
+              ChoiceChip(
+                label: Text(word(v)),
+                selected: v == current,
+                onSelected: (_) => onPick(v),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  static String _k(double v) => v.toStringAsFixed(1);
+}

@@ -19,11 +19,13 @@ import 'dart:math' as math;
 
 import '../../input/tools/seismic_zones.dart';
 import './seismic_detailing.dart';
+import './seismic_gates.dart';
 import '../../input/project/seismic_inputs.dart';
 export '../../input/project/seismic_inputs.dart';
 
 class SeismicGate {
   const SeismicGate({
+    required this.key,
     required this.clause,
     required this.page,
     required this.printed,
@@ -32,6 +34,11 @@ class SeismicGate {
     this.messageEn,
     this.codeRefusal = true,
   });
+
+  /// The gate's own name, from `seismic_gates.dart`. The page prints the whole
+  /// register and marks the row the run stopped on by this key; without it the
+  /// page could only print the one gate that fired and a count.
+  final String key;
 
   /// The same two lines in English, written beside the Arabic rather than
   /// translated when the gate is drawn: an English page that printed the Arabic
@@ -76,6 +83,37 @@ class SeismicGate {
 
   @override
   String toString() => '[$clause $page] $message';
+}
+
+/// The gate a key names, read from the one register the page prints.
+///
+/// The clause, the page and the line the code prints come from
+/// `seismic_gates.dart`, so the run and the page cannot disagree about them. A
+/// site supplies only what is about this run: the message with its numbers, and
+/// the printed line where the line itself is the input that is missing.
+SeismicGate seismicGate(
+  String key, {
+  String? printed,
+  String? printedEn,
+  String? message,
+  String? messageEn,
+}) {
+  final SeismicGateSpec? spec = seismicGateSpecOf(key);
+  if (spec == null) {
+    // A key with no row is a programming error, and it is loud: a gate the page
+    // cannot print is a gate the reader never sees.
+    throw StateError('no seismic gate is registered under \'$key\'');
+  }
+  return SeismicGate(
+    key: key,
+    clause: spec.clause,
+    page: spec.page,
+    printed: printed ?? spec.printed,
+    printedEn: printedEn ?? spec.printedEn,
+    message: message ?? spec.message,
+    messageEn: messageEn ?? spec.messageEn,
+    codeRefusal: spec.codeRefusal,
+  );
 }
 
 /// One note of the run, in the two languages it is printed in.
@@ -862,6 +900,7 @@ class SeismicColumnActions {
   /// module: the storey forces exist, the distribution to the resisting members
   /// does not, and it waits on a frame analysis.
   static const SeismicGate elementActionsGap = SeismicGate(
+    key: 'elementActions',
     clause: '8-7-3-2-3',
     // The clause's title and its items 1-3 are on printed p.137; items 4-5,
     // including Eq 8-18, run on to 138. The distribution this gap names is the
@@ -972,17 +1011,7 @@ extension SeismicRun on SeismicActions {
     // or damped structure. It stops before any number.
     if (i.baseIsolated) {
       gates.add(
-        const SeismicGate(
-          clause: '8-4-2-5',
-          page: 'p.126',
-          printed: 'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
-          printedEn:
-              'The design spectrum is not sufficient for a base-isolated or '
-              'damped structure',
-          message:
-              'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
-              'ومفيش حساب بطيف مش معمول للحالة دي.',
-        ),
+        seismicGate('baseIsolated'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -990,112 +1019,47 @@ extension SeismicRun on SeismicActions {
     // Every required input, named with the clause that asks it. A missing one
     // is not filled with a default: the run says which question is open.
     void need(
-      bool present,
-      String what,
-      String clause,
-      String page, {
-      String? whatEn,
+      String key,
+      bool present, {
+      String? printed,
+      String? printedEn,
     }) {
       if (present) return;
+      // A gate whose line is this run's own - the storey row that is short, and
+      // which number it is short of - says so in its message too, because the
+      // reader's question is which row, not which clause.
       gates.add(
-        SeismicGate(
-          clause: clause,
-          page: page,
-          printed: what,
-          printedEn: whatEn,
-          message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
-          messageEn: whatEn == null
+        seismicGate(
+          key,
+          printed: printed,
+          printedEn: printedEn,
+          message: printed == null
               ? null
-              : 'Missing input: $whatEn — no number is computed without it.',
-          codeRefusal: false,
+              : 'مُدخل ناقص: $printed — مفيش رقم بيتحسب من غيره.',
+          messageEn: printedEn == null
+              ? null
+              : 'Missing input: $printedEn — no number is computed without it.',
         ),
       );
     }
 
-    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123',
-        whatEn: 'the soil class');
-    need(
-      i.spectralType != null,
-      'نوع الطيف (1) أو (2)',
-      '8-4-2-1-3',
-      'p.120',
-      whatEn: 'the spectrum type, (1) or (2)',
-    );
-    need(
-      i.importance != null,
-      'مجموعة الأهمية',
-      'table 8-9',
-      'p.149',
-      whatEn: 'the importance group',
-    );
-    need(
-      i.system != null,
-      'النظام الإنشائي',
-      'table 8-8',
-      'p.155',
-      whatEn: 'the structural system',
-    );
+    need('soil', i.soil != null);
+    need('spectralType', i.spectralType != null);
+    need('importance', i.importance != null);
+    need('system', i.system != null);
     if (i.system != null && i.system!.hasDuctilityLevels) {
-      need(
-        i.ductility != null,
-        'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
-        '6-8-2-1',
-        'p.6-81',
-        whatEn: 'the ductility level (adequate / limited / less than limited)',
-      );
+      need('ductility', i.ductility != null);
     }
-    need(
-      i.use != null,
-      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
-      'table 8-7',
-      'p.134',
-      whatEn:
-          "the building's use (residential / general / long-term loads) — it "
-          'sets ψ_EI, α and γ_I',
-    );
-    need(
-      i.storeys.isNotEmpty,
-      'أدوار المبنى بأحمالها',
-      '8-7-1',
-      'p.134',
-      whatEn: 'the storeys with their loads',
-    );
-    need(
-      i.storeyRowsGap == null,
-      i.storeyRowsGap ?? '',
-      '8-7-1',
-      'p.134',
-      whatEn: 'the storeys and their loads (a row is missing a number)',
-    );
-    need(
-      i.regularInPlan != null,
-      'انتظام المسقط الأفقي',
-      '8-6-3-2',
-      'p.129',
-      whatEn: 'regularity in plan',
-    );
-    need(
-      i.regularInElevation != null,
-      'انتظام المسقط الرأسي',
-      '8-6-3-3',
-      'p.130',
-      whatEn: 'regularity in elevation',
-    );
+    need('use', i.use != null);
+    need('storeys', i.storeys.isNotEmpty);
+    // The gap sentence is this run's own - it names the row and the number -
+    // so it is the printed line here and not the register's.
+    need('storeyRowsGap', i.storeyRowsGap == null, printed: i.storeyRowsGap);
+    need('regularInPlan', i.regularInPlan != null);
+    need('regularInElevation', i.regularInElevation != null);
     if (i.periodSource == PeriodSource.analysis) {
-      need(
-        i.analysisPeriodS != null,
-        'الزمن الدوري من التحليل',
-        '8-7-3-2-2',
-        'p.137',
-        whatEn: 'the period from the analysis',
-      );
-      need(
-        i.participatingMassRatio != null,
-        'نسبة الكتلة المشاركة',
-        '8-4-2-6',
-        'p.126',
-        whatEn: 'the participating mass ratio',
-      );
+      need('analysisPeriod', i.analysisPeriodS != null);
+      need('massRatio', i.participatingMassRatio != null);
     }
     if (gates.isNotEmpty) return stop(SeismicStatus.incomplete);
 
@@ -1105,16 +1069,8 @@ extension SeismicRun on SeismicActions {
     final massRatio = i.participatingMassRatio;
     if (massRatio != null && massRatio <= 0.90) {
       gates.add(
-        SeismicGate(
-          clause: '8-4-2-6',
-          page: 'p.126',
-          printed: 'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
-          printedEn:
-              'The period must come with a participating mass above 90 %',
-          message:
-              'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
-              'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
-        ),
+        seismicGate('massRatioFloor', message: 'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
+              'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1125,18 +1081,9 @@ extension SeismicRun on SeismicActions {
     // seismic numbers here, and the screen says why.
     if (i.regularInPlan == false || i.regularInElevation == false) {
       gates.add(
-        SeismicGate(
-          clause: '8-7-3-2-1',
-          page: 'p.136',
-          printed: 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
-          printedEn:
-              'The simplified method is permitted only for a building regular in '
-              'both plans',
-          message:
-              'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
+        seismicGate('regularityMethod', message: 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
               'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
-              'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.',
-        ),
+              'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1224,18 +1171,9 @@ extension SeismicRun on SeismicActions {
     }
     if (ag == null) {
       gates.add(
-        SeismicGate(
-          clause: '8-4-1-1',
-          page: 'p.116',
-          printed: 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
-          printedEn:
-              'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118',
-          message:
-              'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
+        seismicGate('zone', message: 'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
               'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
-              'فالمطلوب a_g من الخريطة أو مدينة من الجدول.',
-          codeRefusal: false,
-        ),
+              'فالمطلوب a_g من الخريطة أو مدينة من الجدول.'),
       );
       return stop(SeismicStatus.incomplete);
     }
@@ -1268,18 +1206,7 @@ extension SeismicRun on SeismicActions {
     final r = SeismicActions.responseFactor(i.system!, i.ductility);
     if (r == null) {
       gates.add(
-        const SeismicGate(
-          clause: 'table 8-8',
-          page: 'p.155',
-          printed: 'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
-          printedEn:
-              'R for moment-resisting frames: 7.0 adequate · 5.0 limited',
-          message: 'مستوى المطاولة مش متحدد، وR مفيش رقم من غيره.',
-          messageEn:
-              'The ductility level is not chosen, and R has no number without '
-              'it.',
-          codeRefusal: false,
-        ),
+        seismicGate('responseFactor'),
       );
       return stop(SeismicStatus.incomplete);
     }
@@ -1288,16 +1215,7 @@ extension SeismicRun on SeismicActions {
     // permitted, which is a refusal and not a preference.
     if (i.flatSlabInSystem && i.ductility == DuctilityLevel.adequate) {
       gates.add(
-        const SeismicGate(
-          clause: '6-8-2-3',
-          page: 'p.6-86',
-          printed: 'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
-          printedEn:
-              'A flat slab is not permitted inside a frame of adequate ductility',
-          message:
-              'بلاطة مسطحة داخل إطار بمطاولية كافية — ممنوع بالنص (6-8-2-3 p.6-86). '
-              'يا إما مطاولية محدودة، يا إما بلاطة مش مسطحة.',
-        ),
+        seismicGate('flatSlab'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1310,15 +1228,8 @@ extension SeismicRun on SeismicActions {
     if (i.periodSource == PeriodSource.codeFormula) {
       if (heightM > 60.0) {
         gates.add(
-          SeismicGate(
-            clause: '8-b-2',
-            page: 'p.156',
-            printed: 'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
-            printedEn: 'Equation (B-1) for structures up to 60 m high',
-            message:
-                'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
-                'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.',
-          ),
+          seismicGate('periodHeight', message: 'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
+                'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.'),
         );
         return stop(SeismicStatus.incomplete);
       }
@@ -1327,16 +1238,8 @@ extension SeismicRun on SeismicActions {
       final ta = i.analysisPeriodS!;
       if (ta > 1.2 * codeT) {
         gates.add(
-          SeismicGate(
-            clause: '8-b-3',
-            page: 'p.157',
-            printed: 'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
-            printedEn:
-                'The period from an analysis may not exceed 1.2 × the (B-1) value',
-            message:
-                'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
-                '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.',
-          ),
+          seismicGate('analysisPeriodCap', message: 'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
+                '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.'),
         );
         return stop(SeismicStatus.refused);
       }
@@ -1346,15 +1249,8 @@ extension SeismicRun on SeismicActions {
     // No equation past 4 s (8-5 p.122, 8-14 p.125).
     if (t1 > 4.0) {
       gates.add(
-        SeismicGate(
-          clause: '8-4-2-5',
-          page: 'p.126',
-          printed: 'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
-          printedEn: "The spectrum's last equation ends at T ≤ 4 s",
-          message:
-              'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
-              'محتاج تحليل ديناميكي زمني (8-4-3 p.126).',
-        ),
+        seismicGate('periodLimit', message: 'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
+              'محتاج تحليل ديناميكي زمني (8-4-3 p.126).'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1406,16 +1302,9 @@ extension SeismicRun on SeismicActions {
     final simplifiedByTime = t1 <= 2.0;
     if (!simplifiedByTc && !simplifiedByTime) {
       gates.add(
-        SeismicGate(
-          clause: '8-7-3-2-1',
-          page: 'p.136',
-          printed: 'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
-          printedEn: 'T₁ ≤ 4T_C, or T₁ ≤ 2.0 s',
-          message:
-              'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
+        seismicGate('simplifiedMethod', message: 'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
               'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
-              '(8-7-3-3 p.139) مش منفّذ هنا.',
-        ),
+              '(8-7-3-3 p.139) مش منفّذ هنا.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1557,17 +1446,7 @@ extension SeismicRun on SeismicActions {
 
     if (!thetaKnown) {
       gates.add(
-        const SeismicGate(
-          clause: '8-8-2-2',
-          page: 'p.150',
-          printed: 'θ = P_tot d_r / (V_tot h) لكل الأدوار',
-          printedEn: 'θ = P_tot d_r / (V_tot h) at every storey',
-          message:
-              'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
-              'الحد ده هو اللي بيقول إذا كان المنشأ مسموح أصلاً (θ > 0.30 ممنوع)، '
-              'ومفيش قص قاعدي بيتسلّم من غير θ.',
-          codeRefusal: false,
-        ),
+        seismicGate('thetaMissing'),
       );
       return stop(SeismicStatus.incomplete);
     }
@@ -1575,28 +1454,14 @@ extension SeismicRun on SeismicActions {
     final band = thetaBand(thetaMax);
     if (band == ThetaBand.notPermitted) {
       gates.add(
-        SeismicGate(
-          clause: '8-8-2-2',
-          page: 'p.151',
-          printed: 'غير مسموح أن يزيد المعامل θ عن 0.30',
-          printedEn: 'θ is not permitted to exceed 0.30',
-          message:
-              'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
-              'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.',
-        ),
+        seismicGate('thetaNotPermitted', message: 'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
+              'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.'),
       );
       return stop(SeismicStatus.refused);
     }
     if (band == ThetaBand.pDeltaAnalysis) {
       gates.add(
-        SeismicGate(
-          clause: '8-8-2-2',
-          page: 'p.151',
-          printed: 'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
-          printedEn:
-              'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis',
-          message:
-              'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
+        seismicGate('thetaPDelta', message: 'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
               'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
               '0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
               'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
@@ -1604,9 +1469,7 @@ extension SeismicRun on SeismicActions {
               'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر '
               'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
               'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
-              'الدرجة التانية — مش المعامل.',
-          codeRefusal: false,
-        ),
+              'الدرجة التانية — مش المعامل.'),
       );
       return stop(SeismicStatus.refused);
     }

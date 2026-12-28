@@ -567,6 +567,19 @@ const Map<String, String> _ar = {
       'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  // The engine's own sentence about where the joint's hoop spacing comes from:
+  // it names the column's rule and says the clause printed for this page does
+  // not carry the joint's own spacing.
+  'column end zone: 15 phi capped at 200 mm, 100 mm at the end':
+      'منطقة نهاية العمود: 15 قطر سيخ بحد أقصى 200 مم، و100 مم عند الطرف',
+  // The portal frame's own input labels: the page asks for the frame's numbers
+  // and the project's grades, and each label is the word the frame engine uses.
+  'Column width': 'عرض العمود',
+  'Frame height': 'ارتفاع الإطار',
+  'f_y': 'رتبة الحديد f_y',
+  'Dead load': 'الحمل الدائم',
+  'Beam axis to the column centre': 'محور الكمرة لمركز العمود',
+  'CODE, p.4-50': 'الكود، ص. \u20664-50\u2069',
   'THE JOINT AND ITS STEEL': 'الوصلة وحديدها',
   'A section through the joint at one scale: the column\'s bars running on into the beam, the beam\'s top bars crossing it, the hoops the clause puts inside it, and the cover every one of them is held at. The lengths on it are the engine\'s.': 'مقطع في الوصلة بمقياس واحد: سيخ العمود مكمّل جوه الكمرة، وحديد الكمرة العلوي عابر الوصلة، والكانات اللي البند بيحطها جواها، والغطاء اللي كل واحد فيهم متثبت بيه. والأطوال اللي عليها أرقام المحرك.',
   'a face': 'في الوش',
@@ -2958,6 +2971,12 @@ const Map<String, String> _ar = {
   'Elastic drift from the analysis': 'الإزاحة المرنة من التحليل',
   'Another storey': 'دور تاني',
   'WHAT IS STILL MISSING': 'اللي لسه ناقص',
+  'THE GATES': 'البوابات',
+  // The gate's verdict cell is 76 wide on a phone, so the word is one word:
+  // a sentence there printed four lines and pushed the row's number out of
+  // line with its name.
+  'asked, and it did not stop the run': 'عدّت',
+  'the run stopped above it, so it was not asked': 'مش متسألة',
   'THE CHAIN, STEP BY STEP': 'المسار، خطوة بخطوة',
   'THE STOREYS': 'الأدوار',
   'THE CHECKS': 'الفحوص',
@@ -5079,6 +5098,37 @@ String ltrLine(String s) {
   if (s.startsWith('\u2066')) return s;
   return '\u2066$s\u2069';
 }
+
+/// A whole sentence the engine wrote in Arabic, marked as a right-to-left
+/// paragraph.
+///
+/// [ltrRefs] keeps a Latin run from reversing inside an Arabic sentence; this
+/// keeps the Arabic words themselves in order when the sentence is drawn on a
+/// page whose own direction is left to right (an English interface, a report
+/// line). Without it the words of the sentence are placed around the Latin runs
+/// and the line stops being a sentence: «المناطق الزلزالية — جدول (8-2-a)»
+/// printed as «جدول — المناطق الزلزالية (8-2-a)».
+String rtlSentence(String s) {
+  if (s.isEmpty) return s;
+  if (!RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return s;
+  if (s.startsWith('\u2067')) return s;
+  return '\u2067${ltrRefs(s)}\u2069';
+}
+
+/// A clause's item letter, in the Latin alphabet.
+///
+/// The printed page numbers its items أ، ب، ج; an English line that carried
+/// those letters was an Arabic letter inside an English sentence, which is the
+/// same defect as an Arabic line carrying an English fragment. The letter is
+/// data, and each language reads its own.
+String latinItem(String item) => switch (item) {
+  'أ' => 'a',
+  'ب' => 'b',
+  'ج' => 'c',
+  'د' => 'd',
+  'هـ' || 'ه' => 'e',
+  _ => item,
+};
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
 /// translation is chosen, so the order of the numbers in Arabic is the order
