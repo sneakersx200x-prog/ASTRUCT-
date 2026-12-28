@@ -128,14 +128,36 @@ class IoProjectFiles implements ProjectFiles {
   Future<String> read(String name) =>
       File('${directory.path}/$name').readAsString();
 
+  /// A counter behind the temp name, so two writes that start in the same
+  /// microsecond still get two names.
+  static int _temps = 0;
+
   @override
   Future<void> write(String name, String contents) async {
     // Written beside the target and moved into place: a phone that dies
     // mid-write leaves the old file whole, not half of a new one.
+    //
+    // The temp name is this write's own. It used to be one name per project
+    // (`.$name.tmp`), so two writes to one project shared it: the first rename
+    // took the file away and the second failed with PathNotFound - a save that
+    // failed and said nothing. Two stores writing one project (a screen that
+    // built its own, then the app's) are exactly that case.
     final File target = File('${directory.path}/$name');
-    final File temp = File('${directory.path}/.$name.tmp');
-    await temp.writeAsString(contents, flush: true);
-    await temp.rename(target.path);
+    final String stamp =
+        '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${(_temps++).toRadixString(36)}';
+    final File temp = File('${directory.path}/.$name.$stamp.tmp');
+    try {
+      await temp.writeAsString(contents, flush: true);
+      await temp.rename(target.path);
+    } finally {
+      // A rename that failed leaves the temp file behind. It is not a project
+      // (names() lists .json only), but it is litter on his phone.
+      if (await temp.exists()) {
+        try {
+          await temp.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   @override
