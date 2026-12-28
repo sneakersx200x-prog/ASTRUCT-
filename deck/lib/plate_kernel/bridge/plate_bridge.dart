@@ -156,25 +156,51 @@ class PlateBridge {
     PlateLanguage language = PlateLanguage.english,
   }) {
     final refusals = <String>[
-      // The sheet's number is the register's. A number that is not in the set,
-      // or a plate with nothing on it, is refused by name here rather than
-      // printed as an empty sheet carrying a number: the reader who receives
-      // the set cannot tell an empty plate is missing.
-      if (PlateRegister.refusalFor(sheetNo) != null)
-        PlateRegister.refusalFor(sheetNo)!,
       for (final r in rows)
         if (r.missing.isNotEmpty)
           'Beam ${r.mark}: no ${r.missing.join(', no ')} in the model',
     ];
     if (refusals.isNotEmpty) return BridgeResult(refusals: refusals);
 
-    final typical = typicalMark == null
-        ? rows.first
-        : rows.firstWhere((r) => r.mark == typicalMark,
-            orElse: () => rows.first);
+    // One sheet per section. A building's beams are not one beam: this
+    // reference building designs at 250x450, 250x500 and 250x600, and a sheet
+    // that draws one of them under a schedule listing all three is a sheet a
+    // fixer reads the wrong depth off. A section is read on site on its own,
+    // and nobody carries a second sheet to see a beam's depth.
+    //
+    // The numbers follow the register's convention for a plate with parts: the
+    // first section keeps the plate's number, the rest take it with a letter
+    // (S-08, S-08b, S-08c), the way S-03a and S-03b name two footings plates.
+    // A number the register does not hold is refused here rather than printed
+    // on an empty sheet.
+    final Map<String, List<BeamRow>> bySection = <String, List<BeamRow>>{};
+    for (final BeamRow r in rows) {
+      final String key = '${r.widthMm.round()}x${r.depthMm.round()}';
+      (bySection[key] ??= <BeamRow>[]).add(r);
+    }
+    final List<String> sections = bySection.keys.toList();
+    if (sections.length > 26) {
+      // The letters run out at z, and a plate numbered past the alphabet is a
+      // plate whose number nobody can find in the register.
+      return BridgeResult(refusals: <String>[
+        'The beams come in ${sections.length} sections: the register numbers '
+            'one sheet per section with a letter, and there are 26 of them',
+      ]);
+    }
+    final List<String> numbers = <String>[
+      for (int i = 0; i < sections.length; i++)
+        i == 0 ? sheetNo : '$sheetNo${String.fromCharCode(0x61 + i)}',
+    ];
+    for (final String number in numbers) {
+      final String? refusal = PlateRegister.refusalFor(number);
+      if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    }
 
+    // The schedule lists every span in the building, on every sheet: a sheet
+    // whose table held only its own section would read as the whole schedule,
+    // and the beam marks are what the two sheets share.
     final table = <List<String>>[
-      for (final r in rows)
+      for (final BeamRow r in rows)
         <String>[
           r.mark,
           '${r.widthMm.round()}x${r.depthMm.round()}',
@@ -184,6 +210,38 @@ class PlateBridge {
               '@${r.stirrupSpacingMm.round()}',
         ],
     ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        for (int i = 0; i < sections.length; i++)
+          _beamDetailPlate(
+            number: numbers[i],
+            section: sections[i],
+            group: bySection[sections[i]]!,
+            table: table,
+            revision: revision,
+            typicalMark: typicalMark,
+            language: language,
+          ),
+      ],
+    );
+  }
+
+  /// One beam detail sheet: the building's schedule and the typical beam of
+  /// [section].
+  BridgePlate _beamDetailPlate({
+    required String number,
+    required String section,
+    required List<BeamRow> group,
+    required List<List<String>> table,
+    required String revision,
+    required String? typicalMark,
+    required PlateLanguage language,
+  }) {
+    final typical = typicalMark == null
+        ? group.first
+        : group.firstWhere((r) => r.mark == typicalMark,
+            orElse: () => group.first);
 
     final input = BeamPlateInput(
       mark: typical.mark,
@@ -208,33 +266,30 @@ class PlateBridge {
       topBarsMidspan: typical.topBarsMidspan,
     );
 
-    return BridgeResult(
-      plates: <BridgePlate>[
-        BridgePlate(
-          viewsAt: (d) => <PlateView>[
-            ScheduleTable(
-              title: 'BEAM SCHEDULE',
-              columns: beamScheduleColumns,
-              rows: table,
-              scaleDenominator: d,
-            ).view(),
-            ...BeamPlate(input: input, scaleDenominator: d).views(),
-          ],
-          block: TitleBlock(
-            project: '',
-            title: 'BEAMS - SCHEDULE AND TYPICAL DETAIL',
-            sheetNo: sheetNo,
-            revision: revision,
-            language: language,
-          ),
-          notes: <String>[
-            _allDimensions(language),
-            language == PlateLanguage.arabic
-                ? 'الكمرة النموذجية ${typical.mark}؛ وكل صف تاني بيتقري من الجدول.'
-                : 'The typical beam is ${typical.mark}; every other row is '
-                    'read from the table.',
-          ],
-        ),
+    return BridgePlate(
+      viewsAt: (d) => <PlateView>[
+        ScheduleTable(
+          title: 'BEAM SCHEDULE',
+          columns: beamScheduleColumns,
+          rows: table,
+          scaleDenominator: d,
+        ).view(),
+        ...BeamPlate(input: input, scaleDenominator: d).views(),
+      ],
+      block: TitleBlock(
+        project: '',
+        title: 'BEAMS $section - SCHEDULE AND TYPICAL DETAIL',
+        sheetNo: number,
+        revision: revision,
+        language: language,
+      ),
+      notes: <String>[
+        _allDimensions(language),
+        language == PlateLanguage.arabic
+            ? 'الكمرة النموذجية ${typical.mark} من مقطع $section؛ وباقي '
+                'المقاطع على لوحاتها.'
+            : 'The typical beam is ${typical.mark}, of the $section section; '
+                'the other sections are on their own sheets.',
       ],
     );
   }

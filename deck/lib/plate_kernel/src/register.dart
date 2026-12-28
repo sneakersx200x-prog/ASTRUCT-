@@ -158,6 +158,35 @@ class PlateRegister {
       measuredPaper: 'A2',
       measuredScale: '1:20',
     ),
+    // The beam details of a building are not one sheet: the design gives the
+    // spans more than one section, and a sheet draws one section. The plate's
+    // number keeps the first section and the rest take the same number with a
+    // letter, the way S-03a and S-03b name two footings plates. The papers are
+    // measured on the reference building, one plate at a time.
+    PlateEntry(
+      number: 'S-08b',
+      title: 'Beam details - second section',
+      titleAr: 'تفاصيل الكمرات - مقطع تانٍ',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-08c',
+      title: 'Beam details - third section',
+      titleAr: 'تفاصيل الكمرات - مقطع تالت',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-08d',
+      title: 'Beam details - fourth section',
+      titleAr: 'تفاصيل الكمرات - مقطع رابع',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
     PlateEntry(
       number: 'S-09',
       title: 'Slab plan',
