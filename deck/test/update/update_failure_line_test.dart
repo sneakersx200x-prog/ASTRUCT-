@@ -6,6 +6,7 @@
 // stays on an old build with nobody knowing.
 import 'dart:io';
 
+import 'package:astruct/state/app_state.dart';
 import 'package:astruct/update/check_log.dart';
 import 'package:astruct/update/release_check.dart';
 import 'package:astruct/update/release_manifest.dart';
@@ -176,8 +177,13 @@ void main() {
   group('what he reads', () {
     testWidgets('a failed check puts one line on screen, with the reason',
         (WidgetTester tester) async {
+      // The app always has an AppScope above the navigator: the line reads the
+      // language from it, the same way the notice does.
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+        AppScope(
+          state: AppState(),
+          child: const MaterialApp(home: Scaffold(body: SizedBox.shrink())),
+        ),
       );
       final BuildContext context = tester.element(find.byType(Scaffold));
       showUpdateCheckFailed(context, CheckFailure.noNetwork);
