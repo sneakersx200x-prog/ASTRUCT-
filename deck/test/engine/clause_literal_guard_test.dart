@@ -43,6 +43,21 @@ void main() {
     "\\1",
   );
 
+  /// The address without a trailing Arabic item letter.
+  ///
+  /// «أ. الحد الأدنى…» is an ITEM inside the clause, not a fourth level of the
+  /// number: `6-4-7-أ` is clause `6-4-7`, item أ. A literal that spells the item
+  /// with the number is readable on purpose - a reader looking for «6-4-7 item
+  /// أ» finds it - so the guard accepts it and binds it to the stem in the
+  /// register. Without that, every clause with an item would be re-registered
+  /// once per item and the debt would come back.
+  String? stem(String address) {
+    final parts = address.split('-');
+    if (parts.length < 2) return null;
+    if (RegExp('^[$digits]+\$').hasMatch(parts.last)) return null;
+    return parts.sublist(0, parts.length - 1).join('-');
+  }
+
   /// A clause has three or more numeric groups; an equation has two.
   ///
   /// `3-4`, `3-13-c` and `8-17` are equations and are written into the code as
@@ -78,6 +93,8 @@ void main() {
         final a = m.group(2)!;
         if (!isClause(a)) continue;
         if (!kClauseDocument.containsKey(a)) {
+          final s = stem(a);
+          if (s != null && kClauseDocument.containsKey(s)) continue;
           if (!knownDebt.contains(a)) {
             out.add('$path: $a is in no register and in no debt row');
           }
@@ -116,6 +133,15 @@ void main() {
     );
     expect(found, hasLength(1));
     expect(found.single, contains('kClauses.c3_2_1_1'));
+  });
+
+  test('a clause with an item letter is bound to its stem', () {
+    final found = audit(
+      "  clause: '6-4-7-أ',",
+      path: 'lib/engine/design/column/example.dart',
+      knownDebt: <String>{},
+    );
+    expect(found, isEmpty);
   });
 
   test('an equation is not a clause', () {
