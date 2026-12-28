@@ -922,8 +922,8 @@ class ColumnGroupResult {
   final double axialAsMm2;
   final double asMinMm2;
 
-  /// The two limbs of the minimum longitudinal steel, cl 7-4-6 (أ) on printed
-  /// p.6-55: the floor on the actual section, and the strength limb on the
+  /// The two limbs of the minimum longitudinal steel, cl 6-4-7 (أ) - printed
+  /// «٧-٤-٦» - on p.6-55: the floor on the actual section, and the strength limb on the
   /// factored load, which rises with the slenderness. The row says which of the
   /// two governed, so both are kept rather than only their maximum.
   final double asMinFloorMm2;
@@ -1020,7 +1020,7 @@ double columnMinSteelMm2({
 
 /// The same minimum, with the two limbs it is the greater of.
 ///
-/// cl 7-4-6 (أ) puts the minimum at a percentage of the section required by
+/// cl 6-4-7 (أ) puts the minimum at a percentage of the section required by
 /// calculation, and never less than 0.60 percent of the actual section. The row
 /// that reports it has to say which of the two governed: a maximum printed
 /// without its terms is a number the reader cannot check.
