@@ -28,8 +28,8 @@ const Map<String, String> _ar = {
       'قطاع، مش مسقط: شريط b x t',
   'Water tank': 'خزان مياه',
   'Water section': 'مقطع الخزان',
-  'Strip width b (mm)': 'عرض الشريط b (مم)',
-  'Wall thickness t (mm)': 'سمك الحائط t (مم)',
+  'Strip width b (mm)': 'عرض الشريط b، مم',
+  'Wall thickness t (mm)': 'سمك الحائط t، مم',
   'Moment M_w (kN.m)': 'العزم M_w (kN.m)',
   'Axial force N_w (kN)': 'القوة المحورية N_w (kN)',
   'Provided steel ratio (%)': 'نسبة التسليح الموجودة (٪)',
@@ -568,7 +568,7 @@ const Map<String, String> _ar = {
   'Optional: the area fraction is computed from it':
       'اختياري: بيه بنحسب نسبة المساحة',
   'Perimeter': 'المحيط',
-  'Pile diameter (mm)': 'قطر الخازوق (مم)',
+  'Pile diameter (mm)': 'قطر الخازوق، مم',
   'Pile length (m)': 'طول الخازوق (م)',
   'Piles': 'الخوازيق',
   'Required area': 'المساحة المطلوبة',
@@ -819,8 +819,8 @@ const Map<String, String> _ar = {
   'Raw demand': 'الطلب الخام',
   'shown, not used for the verdict': 'معروض، ومش بيحكم',
   'THE SECTION THE CURVE IS DRAWN FOR': 'المقطع اللي المنحنى مرسوم عليه',
-  'b (mm)': 'b (مم)',
-  'h (mm)': 'h (مم)',
+  'b (mm)': 'b، مم',
+  'h (mm)': 'h، مم',
   'bars': 'عدد الأسياخ',
   'ring': 'التسليح',
   'steel': 'الحديد',
@@ -1521,7 +1521,7 @@ const Map<String, String> _ar = {
   'his row, cell by cell': 'صفه، خانة بخانة',
   'build374, printed': 'build374، كما هو مطبوع',
   'As provided': 'الحديد المقدم',
-  'Governing (derived)': 'الحاكم (مشتق)',
+  'Governing (derived)': 'الحاكم، مشتق',
   'Axial utilisation  Pd / P cap': 'استغلال المحوري  Pd / P cap',
   'Status, as printed: {0}': 'الحالة كما هي مطبوعة: {0}',
   "Moments, his M'x then the app's Mx: Mx {0} then {1}, My {2} then {3} kN·m":
@@ -1670,7 +1670,7 @@ const Map<String, String> _ar = {
   'detailing not computed': 'التفصيل مش محسوب',
   'each with its own clause': 'كل رقم ببنده',
   'every row the engine makes, with its key and its source': 'كل صفوف المحرك بمعرّفها ومصدرها',
-  'interior (default)': 'داخلي (افتراضي)',
+  'interior (default)': 'داخلي، افتراضي',
   'leave both empty when there is none': 'سيبهما فاضيين لو مفيش سقوط',
   'per square metre, before the app\'s own factors': 'للمتر المربع، قبل معاملات التطبيق',
   'provides': 'يوفي',
@@ -1705,17 +1705,17 @@ const Map<String, String> _ar = {
       'مراجعة: {0} فحص غير محسوب، فالكاب مش مقفول',
   'PASS: every check computed and within limit':
       'سليم: كل الفحوص محسوبة وداخل الحد',
-  'Length L (mm)': 'الطول L (مم)',
-  'Width B (mm)': 'العرض B (مم)',
-  'Thickness (mm)': 'السمك (مم)',
-  'Cover (mm)': 'الغطاء (مم)',
-  'Column (mm)': 'مقاس العمود (مم)',
+  'Length L (mm)': 'الطول L، مم',
+  'Width B (mm)': 'العرض B، مم',
+  'Thickness (mm)': 'السمك، مم',
+  'Cover (mm)': 'الغطاء، مم',
+  'Column (mm)': 'مقاس العمود، مم',
   'Axial load Pu (kN)': 'الحمل الرأسي Pu (kN)',
-  'Bottom bar (mm)': 'السيخ السفلي (مم)',
+  'Bottom bar (mm)': 'السيخ السفلي، مم',
   'Pile capacity (kN)': 'قدرة الخازوق (kN)',
-  'fcu (MPa)': 'fcu (ميجا باسكال)',
-  'fy (MPa)': 'fy (ميجا باسكال)',
-  'Aggregate (mm)': 'أقصى مقاس ركام (مم)',
+  'fcu (MPa)': 'fcu، ميجا باسكال',
+  'fy (MPa)': 'fy، ميجا باسكال',
+  'Aggregate (mm)': 'أقصى مقاس ركام، مم',
   'Exposure section': 'قسم التعرض',
   'Not set': 'مش محدد',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
@@ -2650,7 +2650,7 @@ const Map<String, String> _ar = {
   'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7 (a/35..45)': 'بند 4-3-1-3-2، ص. 4-66 (معادلة 4-82) وبند 6-2-1-3-2 (ص.6-7)، ص. 6-7 (a/35..45)',
   'engineering origin (fewest supports among the edge directions of the plot)':
       'أصل هندسي (أقل عدد ركائز بين اتجاهات حواف الأرض)',
-  'engineering origin (geometry)': 'أصل هندسي (الهندسة)',
+  'engineering origin (geometry)': 'أصل هندسي، الهندسة',
   'engineering origin (footing geometry), computed in minColumnSpacingM':
       'أصل هندسي (هندسة القواعد)، محسوب في \u2068minColumnSpacingM\u2069',
   'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart': 'الكود المصري 203-2025 جدول 4-1 (اتجاه واحد من 2:1) و\u2068lib/slab_two_way.dart\u2069',
@@ -2658,7 +2658,7 @@ const Map<String, String> _ar = {
   'computed from your slope': 'محسوب من الميل اللي دخلته',
   'your input': 'مدخلك',
   'computed from the opening you entered': 'محسوب من الفتحة اللي دخلتها',
-  'engineering origin (merge tolerance)': 'أصل هندسي (سماحية الدمج)',
+  'engineering origin (merge tolerance)': 'أصل هندسي، سماحية الدمج',
   'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. Every edge of this plot runs on the two axes, so there was no other direction to try.': 'الشبكة مدورة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. وكل حواف الأرض دي على المحورين، فمفيش اتجاه تاني يتجرب.',
   'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. The next orientation tried ({2} deg) would need {3}.': 'الشبكة مدورة {0} درجة، موازية لحافة من حواف قطعة الأرض نفسها: {1} عمود. والاتجاه التالي اللي اتجرب ({2} درجة) كان هيتطلب {3}.',
   'One bay fewer across the {0} m direction would put the span at {1} m, and the {2} mm slab would carry that grid: its short span still fits the equation. It is not used because the clause behind the slab thickness covers spans under {3} m, so a {1} m bay would need a deflection calculation, and this module does not size panels outside that clause. The span is allowed by the code; it is this engine that stops there. That is why this grid has {4} bays across that direction and not {5}.': 'باكية أقل في اتجاه {0} م كانت هتخلي البحر {1} م، والبلاطة {2} مم كانت هتشيل الشبكة دي: بحرها القصير لسه مطابق للمعادلة. ومش مستخدمة لأن البند اللي ورا سمك البلاطة بيغطي بحور أقل من {3} م، فباكية {1} م كانت هتحتاج حساب ترخيم، والموديول ده مابيحجمش بلاطات بره البند ده. والكود بيسمح بالبحر ده؛ والمحرك ده هو اللي بيوقف عنده. وعشان كده الشبكة دي فيها {4} باكية في الاتجاه ده ومش {5}.',
@@ -4086,7 +4086,7 @@ const Map<String, String> _ar = {
   'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
   'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
       'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
-  'Depth H (mm)': 'العمق H (مم)',
+  'Depth H (mm)': 'العمق H، مم',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
   'No design: the grades are not stated':
@@ -4520,7 +4520,7 @@ const Map<String, String> _ar = {
   '{0} at {1} - {2}': '{0} عند {1} — {2}',
   'no fire period': 'مفيش مدة حريق',
   '{0} hours': '{0} ساعة',
-  '{0} (default)': '{0} (افتراضي)',
+  '{0} (default)': '{0}، افتراضي',
   '{0} {1}: least column dimension {2} mm': '{0} {1}: أقل بُعد للعمود {2} مم',
   'environmental cover from {0} ({1}) - carbonation: the app prints the condition chosen for this element, not every row of the table.': 'الغطاء البيئي من {0} ({1}) — كربنة: التطبيق بيطبع الشرط البيئي المختار للعنصر ده، مش كل صفوف الجدول.',
   'the table\'s footnote: rust risk may be nil in some of these conditions, so this cover is a minimum and not an absolute. This table is for carbonation; chlorides have their own tables ({0}, {1}) and are not supported here.': 'حاشية الجدول: مخاطر الصدأ ممكن تكون معدومة في بعض الظروف دي، فالغطاء هنا حد أدنى مش مطلق. والجدول ده للكربنة؛ الكلوريدات ليها جداول تانية ({0}، {1}) ومش مدعومة في البرنامج.',
@@ -4698,7 +4698,7 @@ const Map<String, String> _ar = {
   'As,h >= {0} % of the section = {1} mm2 ({2} mm2/m) · the bar >= 8 mm and not under a quarter of the vertical bar, and 10 mm for a seismic wall · the spacing <= 200 mm in both':
       'As أفقي ≥ {0}٪ من المقطع = {1} مم² ({2} مم²/م) · القطر ≥ ٨ مم ومش أقل من ربع قطر الرأسي، و١٠ مم للحائط الزلزالي · التباعد ≤ ٢٠٠ مم في الحالتين',
   'REVIEW: enter H (mm)':
-      'REVIEW: ادخل H (مم)',
+      'REVIEW: ادخل H، مم',
   'REVIEW: enter Pu (kN)':
       'REVIEW: ادخل Pu (kN)',
   'REVIEW: enter Pu, t, L, H and k':
@@ -4708,11 +4708,11 @@ const Map<String, String> _ar = {
   'REVIEW: enter rho %':
       'REVIEW: ادخل rho %',
   'REVIEW: enter t (mm)':
-      'REVIEW: ادخل t (مم)',
+      'REVIEW: ادخل t، مم',
   'REVIEW: enter t and L':
       'REVIEW: ادخل t وL',
   'REVIEW: enter t and L (mm)':
-      'REVIEW: ادخل t وL (مم)',
+      'REVIEW: ادخل t وL، مم',
   'REVIEW: enter t, H and Lf':
       'REVIEW: ادخل t وH وLf',
   'accepted':
@@ -4802,7 +4802,7 @@ const Map<String, String> _ar = {
   'Y0 (m)': 'y0 (م)',
   'X1 (m)': 'x1 (م)',
   'Y1 (m)': 'y1 (م)',
-  't (mm)': 'السمك (مم)',
+  't (mm)': 'السمك، مم',
   'from (m)': 'من بدايتها (م)',
   'width (m)': 'العرض (م)',
   'height (m)': 'الارتفاع (م)',
@@ -4852,7 +4852,7 @@ const Map<String, String> _ar = {
   'Items': 'العناصر',
   'x (m)': 'x (م)',
   'y (m)': 'y (م)',
-  'angle (deg)': 'الزاوية (درجة)',
+  'angle (deg)': 'الزاوية، درجة',
   'Measure between two points': 'قيس بين نقطتين',
   'on a wall': 'على جسم حيطة',
   'Bed': 'سرير',
@@ -5031,7 +5031,7 @@ const Map<String, String> _ar = {
   'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
   'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
   'CODE-VERIFIED': 'متحقق من الكود',
-  'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0} (مم)',
+  'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0}، مم',
   '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
   'THETA {0} deg RISE {1} RUN {2} GOING {3} RISER {4}': 'θ = {0} درجة القائمة {1} النائمة {2} النائمة {3} القائمة {4}',
   'BOTTOM {0} COVER {1}': 'السفلي {0} الغطا {1}',
