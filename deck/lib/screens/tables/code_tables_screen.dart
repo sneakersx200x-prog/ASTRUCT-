@@ -15,6 +15,7 @@ import '../../design/sheet_value.dart';
 import '../../engine/input/loads/live_load_table.dart';
 import '../../engine/input/materials/material_tables.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
