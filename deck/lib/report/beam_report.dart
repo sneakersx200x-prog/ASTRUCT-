@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'identity.dart';
 import '../engine/design/beam/beam_design.dart';
 import '../engine/design/beam/continuous_beam.dart';
 import '../engine/input/project/project.dart';
@@ -297,9 +298,9 @@ class BeamSheet {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
       title: '$member — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     doc.addPage(page(
       f: f,

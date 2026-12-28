@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'identity.dart';
 import '../engine/design/column/circular_column.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/input/project/project.dart';
@@ -459,9 +460,9 @@ class ColumnSheet {
     final int split = math.min(4, rows.length);
     final pw.Document doc = pw.Document(
       title: '$member — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     final Uint8List? png = await ColumnSectionPainter.png(
       bMm: input.diameterMm,
@@ -560,9 +561,9 @@ class ColumnSheet {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
       title: '$member — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     doc.addPage(page(
       f: f,

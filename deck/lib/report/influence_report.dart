@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'identity.dart';
 import '../engine/design/frame/beam_model.dart';
 import '../engine/design/frame/influence_line.dart';
 import '../engine/input/project/project.dart';
@@ -558,9 +559,9 @@ Future<Uint8List> influenceSheetDocument({
   final pw.Document doc = pw.Document(
     compress: compress,
     title: '$member — ${project.name}',
-    author: 'ASTRUCT',
-    creator: 'ASTRUCT',
-    producer: 'ASTRUCT',
+    author: kAppName,
+    creator: kAppName,
+    producer: kAppName,
   );
   final InfluenceReport report = InfluenceReport(
     lang: lang,
