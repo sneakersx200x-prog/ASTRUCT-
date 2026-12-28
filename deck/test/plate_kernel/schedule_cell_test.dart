@@ -5,7 +5,7 @@
 // it goes where the cell goes - when a row is inserted, when the table grows,
 // and when the table is split over two sheets.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const List<ScheduleColumn> _columns = <ScheduleColumn>[
   ScheduleColumn('MARK', 20),

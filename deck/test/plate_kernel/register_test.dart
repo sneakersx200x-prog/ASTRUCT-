@@ -4,7 +4,7 @@
 // a plate regenerated in a different order keeps its number, and a plate split
 // over two sheets keeps its number and takes a letter.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a plate the kernel draws is marked built, not todo', () {
