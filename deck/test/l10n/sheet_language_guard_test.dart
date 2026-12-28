@@ -45,7 +45,6 @@ const Map<String, int> _debt = <String, int>{
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
   'lib/report/report_shell.dart': 6,
-  'lib/report/slab_report.dart': 24,
   'lib/report/stair_sheet.dart': 34,
 };
 
@@ -201,8 +200,10 @@ List<(int, int)> _translationSpans(String code) {
 /// still debt, which is the thing this guard counts.
 List<(int, int)> _rowWriterSpans(String code) {
   final out = <(int, int)>[];
+  // `_row` and `_barRow` are the slab report's own row builders: they put the
+  // label and the source through `docTr` before the shell sees them.
   final call = RegExp(
-      r'\b(row|steelRow|section|heading|say|sayf|cell|cells)\s*\(');
+      r'\b(_?row|_?barRow|steelRow|section|heading|say|sayf|cell|cells)\s*\(');
   for (final m in call.allMatches(code)) {
     var i = m.end - 1;
     var depth = 0;
@@ -440,13 +441,13 @@ void main() {
     // A ceiling, not an empty list: the debt is counted and pinned, the way
     // clause_promises pins its inventory. A red guard on the main branch reads
     // as "the build is broken" and after a day nobody reads it; a pinned number
-    // reads as "the debt is 68 and nobody has added to it", which is the thing
+    // reads as "the debt is 44 and nobody has added to it", which is the thing
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
     // Per file as well as in total: the total catches a line added, the per-file
     // numbers catch a line moved. Nine labels taken out of one file and put in
-    // another keep the total at 68 while the debt has only been hidden, and
+    // another keep the total at 44 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
     for (final e in perFile.entries) {
       expect(
@@ -460,8 +461,8 @@ void main() {
     }
     expect(
       debt,
-      68,
-      reason: 'the English on the sheets is no longer 68 lines. If it grew, a '
+      44,
+      reason: 'the English on the sheets is no longer 44 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'
