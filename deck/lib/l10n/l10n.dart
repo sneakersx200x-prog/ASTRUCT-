@@ -5108,6 +5108,9 @@ const Map<String, String> _ar = {
   'the two extension rules collide: 2d from the face is longer than a quarter of the smaller span (Fig 4-14 p.4-30 against 4-2-2-3 item 6 p.4-29)': 'قاعدتا الامتداد متصادمتان: 2d من وش العمود أطول من ربع البحر الأصغر',
   'q_up is inside 0.12 lambda_s sqrt(f_cu/gamma_c), so Eq [4-47-أ] needs no stirrups': 'التسليح غير مطلوب: q_up جوّه 0.12 lambda_s sqrt(f_cu/gamma_c)',
   'deeper than 1000 mm: lambda_s is below one in Eq [4-46], so a capacity computed with lambda_s = 1 is above the limit': 'العنصر أعمق من متر: الحد بيتخفف بالعمق، lambda_s أقل من ١',
+  // The footing kern: the engine returns the English key, the dictionary holds
+  // the Arabic. 6-7-2-1, p.6-69.
+  'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة (6 ex/B + 6 ey/L > 1)، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

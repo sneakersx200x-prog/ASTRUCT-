@@ -65,8 +65,10 @@ void main() {
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
     // 331 on deck-main; the punching reinforcement adds seven clause-citing
-    // refusal and notice keys.
-    expect(open.length, 338);
+    // refusal and notice keys, and the footing kern refusal adds one. The two
+    // arrived as separate patches and each counted from 331, so the number here
+    // is the set the inventory actually holds, not 331 plus a sum.
+    expect(open.length, 339);
   });
 }
 

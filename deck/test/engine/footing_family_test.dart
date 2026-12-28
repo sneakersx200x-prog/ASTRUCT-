@@ -69,7 +69,7 @@ void main() {
     final pGross =
         1000 / 1.4 / (1.85 * 1.85) + 25 * 0.4 + 18 * (1.5 - 0.4);
     expect(r.maxGrossPressure, closeTo(pGross, 1e-6));
-    expect(r.maxGrossPressure, lessThanOrEqualTo(250));
+    expect(r.maxGrossPressure!, lessThanOrEqualTo(250));
     expect(r.utilisation, closeTo(pGross / 250, 1e-6));
 
     // Nothing in punching, one-way shear or flexure asked for more than the
