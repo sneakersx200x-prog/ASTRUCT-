@@ -2675,7 +2675,7 @@ const Map<String, String> _ar = {
       'القاعدة في السطور دي، ولا واحد من بندي الأعمدة مدعى.',
   'seismic': 'زلزالي',
   'not seismic': 'مش زلزالي',
-  'not stated': 'مش متقال',
+  'not stated': 'مش محدد',
   "Nobody said, so the critical-region spacing is not claimed. This is not the same as \"not seismic\".":
       'محدش قال، فالتباعد في المنطقة الحرجة مش مدعى. وده مش زي «مش زلزالي»: '
       'التانية إجابة والأولى سؤال محدش جاوبه.',

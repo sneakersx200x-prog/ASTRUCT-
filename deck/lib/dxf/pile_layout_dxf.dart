@@ -82,23 +82,9 @@ class PileLayoutDxf {
     // second title under the drawing doubled the view's height and pushed the
     // plan off an A1 at the scale the piles need. Only what the frame cannot
     // know is written here.
-    if (unverified.isNotEmpty) {
-      // The word and the list are two runs, for the same reason.
-      doc.text(
-        language.say('not stated'),
-        x: 0,
-        y: -2400,
-        heightMm: 200,
-        layer: _layerText,
-      );
-      doc.text(
-        unverified.join(', '),
-        x: 1500,
-        y: -2400,
-        heightMm: 200,
-        layer: _layerText,
-      );
-    }
+    // No line under the plan repeating what every pad already says: the pad
+    // that has no pile count prints the word beside itself, and a second list
+    // at the foot printed the same word twice on one sheet.
     return doc;
   }
 
