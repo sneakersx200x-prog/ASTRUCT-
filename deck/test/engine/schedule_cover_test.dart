@@ -10,7 +10,10 @@
 // for a single bar is named in the row instead of returning an empty note.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 
 void main() {
   test('the same five top bars need one layer at a 25 mm cover and two at 40', () {
@@ -73,5 +76,51 @@ void main() {
       ),
       0,
     );
+  });
+
+  test('a project with no exposure class says the cover has no table behind it',
+      () {
+    Project p = Project(name: 'no class');
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    final BuildingModel m = BuildingModel(
+      inputs: ProjectInputs(
+        project: p,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+      xSpans: const <double>[4],
+      ySpans: const <double>[5],
+      floors: 2,
+      slabThicknessM: 0.15,
+      columnSideM: 0.4,
+      beamWidthM: 0.25,
+    );
+    final rows = scheduleForModel(m).rows;
+    expect(rows, isNotEmpty);
+    expect(rows.first.status, contains('the exposure class is not set'));
+  });
+
+  test('a project that chose its exposure class says nothing about it', () {
+    Project p = Project(name: 'class chosen');
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    p.setValue('cover', 'exposure', 'carbonation');
+    final BuildingModel m = BuildingModel(
+      inputs: ProjectInputs(
+        project: p,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+      xSpans: const <double>[4],
+      ySpans: const <double>[5],
+      floors: 2,
+      slabThicknessM: 0.15,
+      columnSideM: 0.4,
+      beamWidthM: 0.25,
+    );
+    final rows = scheduleForModel(m).rows;
+    expect(rows, isNotEmpty);
+    expect(rows.first.status, isNot(contains('the exposure class is not set')));
   });
 }

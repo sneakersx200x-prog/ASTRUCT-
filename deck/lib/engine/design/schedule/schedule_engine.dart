@@ -14,6 +14,7 @@ import '../slab/slab_schedule.dart';
 import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
 import '../loads/beam_loads.dart';
+import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import 'package:astruct/l10n/l10n.dart';
 
@@ -187,6 +188,14 @@ BarSchedule scheduleForModel(
     for (final p in panels)
       for (final r in slabBarSchedule(p.design)) SlabMark(panel: p.id, row: r),
   ];
+  // The cover the layers are counted at is the design's own (r.coverMm). Whether
+  // that cover has a table behind it is a second question: with no exposure
+  // class chosen, the durability cover was never read and the layers are
+  // counted on a typed number. The row says so instead of reading as a verdict
+  // on the section.
+  final CoverReadiness coverState = coverReadiness(model.inputs);
+  final bool exposureUnset = coverState.unset.contains('exposure class');
+
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(
       model,
@@ -364,6 +373,9 @@ BarSchedule scheduleForModel(
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
         status:
+            '${exposureUnset ? 'the exposure class is not set, so the '
+                      '${r.coverMm.toStringAsFixed(0)} mm cover the layers are '
+                      'counted at is the typed one, with no table behind it; ' : ''}'
             '${layerNote(bottom)}$topZoneNote${layerNote(continuous)}'
             '${extra == null ? '' : layerNote(extra)}${r.shearLine}',
         ldBottomMm: ldBottom,
