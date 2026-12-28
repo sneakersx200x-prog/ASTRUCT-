@@ -48,12 +48,11 @@ def pending_numbers(root):
             # a clause number; the rest is a sheet reference, and a sheet cell
             # is not a clause. Keeping it put "Inputs!A908" in a set of numbers.
             number = s.split("|")[0].strip()
-            # An ECP clause number has at least three groups: 6-8-1, 6-2-1-2-3.
-            # A two-group number is a table (table 6-16) or an equation (Eq 6-62),
-            # not a clause, and marking it as one tells a screen to asterisk a
-            # number that has no clause behind it.
-            if len(number.split("-")) < 3:
-                continue
+            # No filter on the number of groups: the group count says what a
+            # number LOOKS like, not what it IS. "6-6-3" is cited by the seismic
+            # module and is not a clause; dropping everything under three groups
+            # would have dropped it. What a number is gets recorded as `kind` in
+            # the register when its page is read, not guessed from its shape.
             pending.append(number)
     return pending
 
