@@ -1,0 +1,852 @@
+import 'dart:math' as math;
+
+import 'package:astruct/l10n/l10n.dart';
+
+import '../beam/beam_design.dart';
+import '../seismic/seismic_engine.dart';
+import '../beam/beam_patterns.dart';
+import '../../input/covers/cover_inputs.dart';
+import '../../input/project/element_fields.dart';
+import '../../input/project/project_inputs.dart';
+import '../model/building_model.dart';
+import '../../input/tools/flange_width.dart';
+import '../beam/continuous_beam.dart';
+import '../slab/slab_load_distribution.dart';
+import '../torsion/torsion_engine.dart';
+import 'combination_engine.dart';
+
+// The slab load a beam carries: his Beams sheet's P and Q, which live in one
+// place, slab_load_distribution.dart, because the beams and the columns both
+// read them. Nothing in this file restates the rule; it only decides which of
+// the two equivalent loads a given design question is asked against.
+
+class BeamLineLoads {
+  const BeamLineLoads({
+    required this.momentKNm,
+    required this.shearKNm,
+    required this.fromPanels,
+    this.cantileverWidthM = const <double>[],
+    this.cantileverApproximate = false,
+  });
+  final List<double> momentKNm;
+  final List<double> shearKNm;
+  final bool fromPanels;
+
+  /// The tributary width each span's cantilever load was built from, in metres,
+  /// one entry per span and zero for a span supported at both ends.
+  ///
+  /// A cantilever's slab sits over the beam and not beside it, so the panel
+  /// share has nothing to give it: the load is wu x this width. The row prints
+  /// the width, because a load built on a width is a different statement from a
+  /// load read off a panel edge.
+  final List<double> cantileverWidthM;
+
+  /// True when a panel over a cantilever spans two ways, which makes the
+  /// tributary-width load an approximation rather than the rule.
+  final bool cantileverApproximate;
+}
+
+/// True when a panel lying over [beam] spans two ways.
+///
+/// The panel rule treats a panel twice as long as it is wide as spanning one
+/// way; the same boundary decides whether the cantilever's tributary-width load
+/// is the rule or an approximation of it.
+bool _panelOverIsTwoWay(
+  List<SlabPanelGeometry> panels,
+  BeamLine line,
+  BeamNode beam,
+) {
+  if (line.supports.isEmpty) return false;
+  final alongX = line.alongX;
+  final at = alongX ? line.supports.last.yM : line.supports.last.xM;
+  for (final p in panels) {
+    final inside = alongX
+        ? (at >= p.y0 - 1e-9 && at <= p.y1 + 1e-9)
+        : (at >= p.x0 - 1e-9 && at <= p.x1 + 1e-9);
+    if (!inside) continue;
+    final lo = alongX ? p.x0 : p.y0;
+    final hi = alongX ? p.x1 : p.y1;
+    if (hi <= beam.startM + 1e-9 || lo >= beam.endM - 1e-9) continue;
+    final s = p.shortM;
+    if (s > 1e-9 && p.longM / s < 2) return true;
+  }
+  return false;
+}
+
+/// The equivalent loads on every span of one beam line, in kN/m.
+///
+/// A span with no panel beside it has no share, which is not the same as a
+/// zero one: [fromPanels] says which happened, and the design of a line
+/// outside the slab is the caller's to refuse rather than to invent.
+/// Null when the project has no design load.
+BeamLineLoads? computeBeamLineLoads(
+  BuildingModel model,
+  BeamLine line,
+  double? wu,
+) {
+  if (wu == null) return null;
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
+  final shares = beamLineShares(
+    xLines: model.xLines,
+    yLines: model.yLines,
+    alongX: axis == 'X',
+    gridIndex: index - 1,
+    // The panels of the floor this entry is built on: a hole that starts at the
+    // third floor is not a hole in the slab the beam under it carries.
+    panels: model.slabPanelsOn(line.fromFloor),
+    wuKnm2: wu,
+    // The line's own spans, not the grid's bays: where a column is missing the
+    // beam crosses the bay and carries every panel it runs past.
+    spans: [for (final b in line.beams) (b.startM, b.endM)],
+  );
+  if (shares.length != line.beams.length) return null;
+  final panels = model.slabPanelsOn(line.fromFloor);
+  final moment = <double>[];
+  final shear = <double>[];
+  final widths = <double>[];
+  var usedPanels = false;
+  var approximate = false;
+  for (var k = 0; k < line.beams.length; k++) {
+    final share = shares[k];
+    if (share.fromPanels) usedPanels = true;
+    final beam = line.beams[k];
+    // A cantilever: the panel sits over the beam, not beside it, so the share
+    // is absent by construction. Its load is wu x the line's tributary width.
+    if (beam.endIsFree) {
+      final w = wu * beam.tributaryWidthM;
+      moment.add(w);
+      shear.add(w);
+      widths.add(beam.tributaryWidthM);
+      if (_panelOverIsTwoWay(panels, line, beam)) approximate = true;
+      continue;
+    }
+    widths.add(0);
+    moment.add(share.momentKnm ?? 0.0);
+    shear.add(share.shearKnm ?? 0.0);
+  }
+  return BeamLineLoads(
+    momentKNm: moment,
+    shearKNm: shear,
+    fromPanels: usedPanels,
+    cantileverWidthM: widths,
+    cantileverApproximate: approximate,
+  );
+}
+
+/// The load a line is designed for: his own composition, not the slab share
+/// alone.
+///
+/// His Beams sheet does not design against the panel reduction by itself.
+/// Row 8 of his sheet is X1, and there the design load is AC8 + AD8 = 40.005,
+/// which is P8 (21.422, the panel's moment-equivalent load) plus 1.4 x (AB8
+/// self weight 2.25 + R8 wall 11.024). The wall and the beam's own weight are
+/// both dead, both factored, and both missing from a load that stops at the
+/// panel reduction.
+///
+/// The self weight depends on the section the load sizes, so the design runs
+/// twice: once with the wall only, then again with the depth that produced.
+class BeamLineDesign {
+  const BeamLineDesign({
+    required this.design,
+    required this.result,
+    required this.inputs,
+    required this.designLoadKNm,
+    required this.frameLoadKNm,
+    required this.slabLoadKNm,
+    required this.wallKNm,
+    required this.selfWeightKNm,
+    required this.shearLoadKNm,
+    required this.elasticMomentKNm,
+    required this.redistributedMomentKNm,
+    required this.redistributedHoggingKNm,
+    required this.elasticHoggingKNm,
+    required this.elasticSaggingKNm,
+    required this.redistributedSaggingKNm,
+    this.redistributionNote,
+    this.redistributionFraction = 0,
+    this.redistributionCappedBySection = false,
+    this.combinationId,
+    this.cantileverWidthM = 0,
+    this.cantileverApproximate = false,
+  });
+
+  /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
+  /// or null when the design was made on the one factored load and no
+  /// combination was asked.
+  ///
+  /// A design that does not say which equation governed it is a number with no
+  /// paper behind it: the reader cannot tell 1.40 D + 1.60 L from 1.50 (D + L),
+  /// and the two are not the same steel.
+  final String? combinationId;
+
+  /// The moment the section is designed for, after redistribution.
+  final double redistributedMomentKNm;
+
+  /// The same case before redistribution: the reference the card prints beside
+  /// the design value, so the two can be compared and the drop seen.
+  final double elasticMomentKNm;
+
+  /// The hogging pair, on the same rule.
+  final double redistributedHoggingKNm;
+  final double elasticHoggingKNm;
+
+  /// The span pair, on the same rule. The bottom steel is sized on the
+  /// redistributed value, and the elastic one is printed beside it.
+  final double elasticSaggingKNm;
+  final double redistributedSaggingKNm;
+
+  /// What was applied, or null when there was nothing to redistribute.
+  final String? redistributionNote;
+  final double redistributionFraction;
+  final bool redistributionCappedBySection;
+
+  /// The tributary width the cantilever's load was built from, metres, zero when
+  /// the line has no cantilever. Printed on the row: a load built on a width is
+  /// not a load read off a panel edge.
+  final double cantileverWidthM;
+
+  /// True when the panel over the cantilever spans two ways, which holds the
+  /// row in REVIEW: the one-way distribution is what this line carries.
+  final bool cantileverApproximate;
+
+  /// True when the section's ratio, not the default, set the fraction.
+  bool get redistributionApplied => redistributionNote != null;
+
+  final BeamDesign design;
+  final ContinuousBeamResult result;
+
+  /// The inputs the design was actually made with, so a report prints the
+  /// cover and the bars the section was measured with and not a copy.
+  final BeamDesignInputs inputs;
+
+  /// The total uniform load the design was made against, kN/m, and its parts.
+  ///
+  /// [designLoadKNm] is the moment side: his P plus the factored self weight
+  /// and wall, and it is what the section is sized for. [frameLoadKNm] is the
+  /// same composition on the shear side, his Q, and it is what the frame and
+  /// the columns carry: P is inflated by 4/3 to preserve the peak moment of a
+  /// non-uniform load, and a column loaded with it would carry a moment
+  /// envelope as if it were a weight.
+  final double designLoadKNm;
+  final double frameLoadKNm;
+  final double slabLoadKNm;
+  final double wallKNm;
+  final double selfWeightKNm;
+
+  /// The same panel reduction on the shear side, his Q: the lower of the two
+  /// equivalent loads, the one that reproduces the panel's shear.
+  final double shearLoadKNm;
+
+  /// His Beams!AE, the reaction correction factor: the dead part plus the
+  /// shear-equivalent slab load over the dead part plus the moment-equivalent
+  /// one. He applies it to the envelope support reaction after the pattern
+  /// maximum, and it is a ratio of loads, never a constant.
+  double get reactionFactor {
+    final dead = designLoadKNm - slabLoadKNm;
+    return (dead + shearLoadKNm) / math.max(0.0001, dead + slabLoadKNm);
+  }
+}
+
+/// The larger of two moments, by magnitude, keeping the sign of the one that
+/// wins. Hogging is stored negative, so a plain `b < a` picks the sagging
+/// number and sizes the top steel on less than the gravity envelope asked for:
+/// measured on his Y3 line, a 218.1 kN.m hogging became 159.4 and the top steel
+/// fell from 1077 to 754 mm2.
+/// The dead part of the frame's line load, kN/m: his Q minus the live share it
+/// carries. The same split `frame3_for_model` makes when it loads the frame's
+/// members, in one place, so a column's dead load and the frame's dead load are
+/// one number and not two that look alike.
+double deadPartKNm(BuildingModel model, BeamLineDesign d) {
+  final lm = model.loads;
+  final double? liveShare = lm.liveKnm2;
+  final double fullLoad = d.frameLoadKNm;
+  if (liveShare == null || fullLoad <= 0) return fullLoad;
+  final double livePart =
+      (d.shearLoadKNm * (lm.liveFactor * liveShare / (d.slabLoadKNm <= 0 ? 1 : d.slabLoadKNm)))
+          .clamp(0.0, d.shearLoadKNm);
+  return fullLoad - livePart;
+}
+
+double _larger(double a, double? b) {
+  if (b == null) return a;
+  return b.abs() > a.abs() ? (a.isNegative ? -b.abs() : b.abs()) : a;
+}
+
+/// Why this line has no design, in the order the gates run: the two grades the
+/// project holds, then the design load. Null when there is a design.
+///
+/// The screen used to print "the loads are not entered" for every refusal, so a
+/// project with its loads and without a grade was told its loads were missing -
+/// a sentence about the wrong input, which sends the reader to the wrong tab.
+String? beamLineRefusal(
+  BuildingModel model,
+  BeamLine line, {
+  double? fcu,
+  double? fy,
+}) {
+  // A line with fewer than two columns has no span at all, and a design that
+  // reads the first of an empty list is a crash and not a refusal. Named by the
+  // line: a site boundary or a hole can leave a grid line standing on one
+  // column, and the reader needs to know which line to look at.
+  if (line.beams.isEmpty) {
+    return trf('beams.no_span', [
+      line.plainName,
+      line.supports.length.toString(),
+    ]);
+  }
+  // The model carries the inputs it was built with; there is no default to
+  // forget, because a model cannot be built without one.
+  final inputs = model.inputs;
+  final m = materialsReadiness(inputs);
+  final f = fcu ?? m.fcu;
+  final y = fy ?? m.fy;
+  if (f == null || y == null) {
+    final missing = [if (f == null) 'f_cu', if (y == null) 'f_y'].join(' and ');
+    return 'the concrete and steel grades are not entered ($missing), and the '
+        'section depth and the steel come off them. Enter the grades on the '
+        'project and this page designs itself.';
+  }
+  if (model.designLoadKnm2 == null) {
+    return model.designLoadMissing ?? 'the loads are not entered';
+  }
+  return null;
+}
+
+/// The same refusal as a dictionary key, so the screen prints it in the
+/// reader's language. [beamLineRefusal] stays as the fallback for a caller with
+/// no dictionary.
+String? beamLineRefusalKey(
+  BuildingModel model,
+  BeamLine line, {
+  double? fcu,
+  double? fy,
+}) {
+  final m = materialsReadiness(model.inputs);
+  final f = fcu ?? m.fcu;
+  final y = fy ?? m.fy;
+  if (f == null || y == null) return 'beam.refusal.grades';
+  if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  return null;
+}
+
+/// Null when the project has no design load, or when a design load handed in
+/// beside the loads disagrees with them: the caller prints the reason instead
+/// of designing a beam on a number nobody gave.
+BeamLineDesign? designBeamLineWithLoads(
+  BuildingModel model,
+  BeamLine line, {
+  double? firePeriodHours = CoverInputs.firePeriodHours,
+
+  /// The largest end moment the frame puts on this line's beams, kN.m, from
+  /// frame3Envelope's beamMoments. Null when no frame was solved, and then the
+  /// design is the gravity envelope it always was - named here rather than
+  /// silently, because a beam designed without its frame is a beam standing in
+  /// a building nobody solved.
+  double? frameBeamMomentKNm,
+  double columnWidthM = 0.5,
+  double? fcu,
+  double? fy,
+
+  /// cl 6-8-2-2-2: whether this line is part of a seismic frame. Null is not
+  /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
+  bool? seismicBeam,
+
+  /// The frame's ductility grade, from the seismic module. Null is not stated,
+  /// and a beam stated as seismic with no grade gets no critical-region spacing
+  /// rather than the limited grade's: cl 6-8-2-2-2 and cl 6-8-2-3-1 ask for
+  /// different numbers.
+  DuctilityLevel? ductility,
+
+  /// The torsion this line carries, and which kind it is. The engine could
+  /// always design torsion; no caller ever passed it, so every line was
+  /// designed for a torque of zero and read as sound. The type has no default:
+  /// an unnamed type comes back as a refusal, never as compatibility.
+  double torsionKnm = 0,
+  TorsionType? torsionType,
+
+  /// The factored load to design against, kN/m2, when the caller is running the
+  /// clause's combinations one at a time. Null means the model's own
+  /// (1.40 D + 1.60 L), which is what every caller before the combinations did.
+  double? designLoadOverride,
+
+  /// The equation the design is being made for, carried into the result.
+  String? combinationId,
+}) {
+  final inputs = model.inputs;
+  // A caller that does not name the grades means the project's. There is no
+  // fallback past that: the section depth, the steel and the lever arm all come
+  // off the two grades, and 30/400 used to stand in for them - so the beam was
+  // designed for another building and printed a plausible section.
+  // A line with no span has no beam: every column but one on it was cut away
+  // by the site or an opening, and a member needs two supports. Null, not a
+  // design on a zero-length span.
+  if (line.beams.isEmpty) return null;
+  final projectMaterials = materialsReadiness(inputs);
+  final gradeFcu = fcu ?? projectMaterials.fcu;
+  final gradeFy = fy ?? projectMaterials.fy;
+  if (gradeFcu == null || gradeFy == null) return null;
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
+  final wall = exterior ? model.wallLoadKNm : 0.0;
+  final designLoad = designLoadOverride ?? model.designLoadKnm2;
+  final slab = computeBeamLineLoads(model, line, designLoad);
+  if (designLoad == null || slab == null) return null;
+  // No span, no design. The caller's refusal names it already; this is the
+  // second gate for a caller that reached the design without asking.
+  if (line.beams.isEmpty) return null;
+
+  // His Loads C37: the live fraction of the factored slab load, 0.2490. It
+  // splits the panel reduction into the dead part and the live part so the
+  // live load can be patterned on its own.
+  final lm = model.loads;
+  final live = lm.liveKnm2;
+  final lamL = designLoad <= 0 || live == null
+      ? 0.0
+      : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
+  var depthMm = 0.0;
+  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  late BeamDesign d;
+  late ContinuousBeamResult r;
+  var envelope = const BeamPatternEnvelope(
+    maxAbsMomentKNm: 0,
+    maxHoggingKNm: 0,
+    maxSaggingKNm: 0,
+    maxShearAtFaceKN: 0,
+    patternsSolved: 0,
+    redistributedMaxAbsMomentKNm: 0,
+    redistributedMaxHoggingKNm: 0,
+    redistributedMaxSaggingKNm: 0,
+  );
+  var self = 0.0;
+  for (var pass = 0; pass < 2; pass++) {
+    final w = <double>[];
+    for (var i = 0; i < line.beams.length; i++) {
+      w.add(slab.momentKNm[i] + model.deadFactor * (wall + self));
+    }
+    final shearW = <double>[];
+    for (var i = 0; i < line.beams.length; i++) {
+      shearW.add(slab.shearKNm[i] + model.deadFactor * (wall + self));
+    }
+    r = ContinuousBeam([
+      for (var i = 0; i < line.beams.length; i++)
+        BeamSpan(
+          lengthM: line.beams[i].spanM,
+          wKnm: w[i],
+          freeEnd: line.beams[i].endIsFree,
+        ),
+    ]).solve();
+    // The live load is patterned: every span loaded, alternate spans, and each
+    // span on its own, with the dead load on all of them. The section is
+    // designed for the envelope, not for the all-spans-loaded case.
+    //
+    // Two envelopes, because his sheet uses two different panel loads for two
+    // different jobs: the moment is designed on P, the moment-equivalent, and
+    // the shear on Q, the shear-equivalent. Running the moment envelope on Q
+    // would size the stirrups for a load the beam does not carry.
+    envelope = envelopeBeam(
+      lengthsM: [for (final b in line.beams) b.spanM],
+      wDeadKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
+      ],
+      wLiveKnm: [
+        for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
+      ],
+      columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
+    );
+    final shearEnvelope = envelopeBeam(
+      lengthsM: [for (final b in line.beams) b.spanM],
+      wDeadKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.shearKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
+      ],
+      wLiveKnm: [
+        for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL,
+      ],
+      columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
+    );
+    usedInputs = BeamDesignInputs(
+      // The grades the project holds, passed in rather than taken from the
+      // engine's own defaults: a beam designed on a grade the project does not
+      // carry is a beam for another building.
+      fcu: gradeFcu,
+      fy: gradeFy,
+      // cl 4-2-1-2-4-ج: the clause's percentage floor is 0.25 per cent of A_c for
+      // mild steel and 0.15 to 0.18 per cent for deformed. The grade is the
+      // only place the app holds that fact, and fy <= 240 is the boundary
+      // development_length.dart already draws for the same two cases. Without
+      // this every beam took the mild figure, 725 mm2 where the clause asks
+      // 435 on a 250 x 600 with a 1250 x 140 flange.
+      mildSteel: gradeFy <= 240,
+      // The bar diameters the schedule prints, from the same place: the project
+      // when it holds them, the sheet's value when it does not. Two callers,
+      // one source.
+      bottomBarMm: beamBottomBarMm(inputs),
+      topBarMm: beamTopBarMm(inputs),
+      // The covers he edits, so the beam's fire line checks the number the
+      // cover card shows instead of a default of its own.
+      covers: coverInputs(inputs),
+      // And the cover the section is measured with, from the same card: the
+      // fire line read the card's beam field while d, the bar cage and the
+      // closed link were built at the engine's own 25 mm, so a project on a
+      // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
+      // does not hold.
+      coverMm: coverInputs(inputs).beamMm,
+      // The cantilever's load was built on a width, and a two-way panel over it
+      // is the case that width is an approximation for. Carried into the design
+      // so the row holds REVIEW and prints the width.
+      cantileverApproximate: slab.cantileverApproximate,
+      cantileverWidthM:
+          slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
+      widthMm: model.beamWidthM * 1000,
+      flangeWidthMm: flangeWidthMmFor(model, line),
+      // The clause's own b_e, so the design can bound the AQ8 width with it.
+      flangeLimitMm: flangeWidthsFor(model, line).beMm,
+      flangeThicknessMm: model.slabThicknessM * 1000,
+      // The tightest storey sets the limit: a beam may be as deep as the
+      // shortest clear height allows, not the tallest one.
+      maxDepthMm:
+          (model.heightsM.reduce((a, b) => a < b ? a : b) -
+              model.slabThicknessM -
+              2.1) *
+          1000,
+      columnWidthM: columnWidthM,
+      // The bearing length is the width the beam actually bears on, which is a
+      // typed input: the column in the model is not that length, because a
+      // 300 x 600 column carrying a beam on its 300 face bears on 300 and a
+      // beam landing on a wall bears on something else again. Absent, the
+      // column's own width stands in - stated on the row as an assumption and
+      // held in REVIEW, never as a PASS: an assumption that passes as if it
+      // were a reading is the defect, and a check nobody can run is the other.
+      supportWidthMm:
+          kBeamSupportWidthMm.read(inputs.project) ??
+          (columnWidthM > 0 ? columnWidthM * 1000 : 0),
+      supportWidthAssumed:
+          kBeamSupportWidthMm.read(inputs.project) == null && columnWidthM > 0,
+      firePeriodHours: firePeriodHours,
+      seismicBeam: seismicBeam,
+      ductility: ductility,
+      torsionKNm: torsionKnm,
+      torsionType: torsionType,
+      shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
+      // The design moment is the redistributed one: the envelope carries both
+      // sets, and the reinforcement is sized on the redistributed set, with the
+      // elastic value kept on the envelope for the card to print beside it.
+      // The frame's own beam moment, when the caller solved one, sits beside
+      // the gravity envelope and the larger governs. Gravity alone is a beam
+      // standing in a building that does not exist: 24 of 51 beams on his
+      // building carry a different moment once a wind case is in the solve.
+      // The two are not added - a beam sized on gravity plus the frame would
+      // be sized on the same load twice - the larger of the two is the demand.
+      momentOverrideKNm: _larger(
+        envelope.designAbsMomentKNm,
+        frameBeamMomentKNm,
+      ),
+      hoggingOverrideKNm: _larger(
+        envelope.designHoggingKNm,
+        frameBeamMomentKNm,
+      ),
+      saggingOverrideKNm: envelope.designSaggingKNm,
+    );
+    d = designBeamLine(r, usedInputs);
+    // No section is a refusal, not a design with a zero in it. Returning the
+    // object let any caller read an area and a spacing off a beam that has no
+    // depth, and the four other refusals in this function already return null,
+    // so every caller has a null path it already handles.
+    if (d.depthMm <= 0) return null;
+    depthMm = d.depthMm;
+    // His AB: concrete weight of the web below the slab.
+    self =
+        25.0 *
+        (model.beamWidthM) *
+        ((depthMm - model.slabThicknessM * 1000) / 1000);
+  }
+  return BeamLineDesign(
+    design: d,
+    result: r,
+    inputs: usedInputs,
+    elasticMomentKNm: envelope.maxAbsMomentKNm,
+    redistributedMomentKNm: envelope.designAbsMomentKNm,
+    elasticHoggingKNm: envelope.maxHoggingKNm,
+    redistributedHoggingKNm: envelope.designHoggingKNm,
+    elasticSaggingKNm: envelope.maxSaggingKNm,
+    redistributedSaggingKNm: envelope.designSaggingKNm,
+    redistributionNote: envelope.redistributionNote,
+    redistributionFraction: envelope.redistributionFraction,
+    redistributionCappedBySection: envelope.redistributionCappedBySection,
+    cantileverWidthM:
+        slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
+    cantileverApproximate: slab.cantileverApproximate,
+    designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
+    frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
+    slabLoadKNm: slab.momentKNm.first,
+    wallKNm: wall,
+    selfWeightKNm: self,
+    shearLoadKNm: slab.shearKNm.first,
+    combinationId: combinationId,
+  );
+}
+
+/// The effective flange width his Beams sheet gives a line, in mm.
+///
+/// His AQ8 is not the panel width. For a beam with slab on one side only (an
+/// edge line) it is
+///   b_w + MIN( (MIN(b_w + adjacent span, b_w + 2 x 8 x h_f,
+///                   b_w + 0.2 x alpha x L) - b_w) / 2, 6 h_f )
+/// and for a line with slab on both sides the same without the halving. The
+/// constants are his: Tables C276 = 8 and C277 = 0.2, and alpha from his AP8
+/// is 1.0 on the first span, 0.8 in the middle and 0.7 on the last.
+///
+/// On his grid X1 therefore gets 250 + MIN(800/2, 840) = 650, which is what
+/// his own row prints. Using the whole half panel instead, 3000, is four and a
+/// half times his number and is not his rule.
+double flangeWidthMmFor(BuildingModel model, BeamLine line) {
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
+  final hf = model.slabThicknessM * 1000;
+  final bw = model.beamWidthM * 1000;
+  final perp = axis == 'X' ? model.ySpans : model.xSpans;
+  final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
+
+  var governing = bw;
+  for (var k = 0; k < line.beams.length; k++) {
+    final l = line.beams[k].spanM * 1000;
+    // His AP8 is 0.8 on the end spans and 0.7 in the middle; 1.0 only when
+    // the line has a single span.
+    final alpha = line.beams.length == 1
+        ? 1.0
+        : (k == 0 || k == line.beams.length - 1 ? 0.8 : 0.7);
+    final spanLimit = bw + adjacent;
+    final slabLimit = bw + 2 * 8 * hf;
+    final alphaLimit = bw + 0.2 * alpha * l;
+    final least = [
+      spanLimit,
+      slabLimit,
+      alphaLimit,
+    ].reduce((a, b) => a < b ? a : b);
+    final added = (least - bw) / (exterior ? 2 : 1);
+    final bf = bw + (added < 6 * hf ? added : 6 * hf);
+    if (bf > governing) governing = bf;
+  }
+  return governing;
+}
+
+/// Both flange widths for a line, side by side, because they are two different
+/// things and a sheet that prints one without the other hides the difference.
+///
+/// [designMm] is his AQ8 rule, and it is the width the positive steel is
+/// designed with: the web plus half the least of the adjacent span, 16 hf and
+/// 0.2 alpha L, capped at 6 hf, with alpha 1.0 single span, 0.8 end spans, 0.7
+/// middle. The width is the least of the three, and that is clause 6-3-1-8,
+/// p. 6-38, eq [6-27a]: the effective flange width of a T or L section, the
+/// least of the spacing, b + 16 t_s and b + L/5. His workbook's cell Beams!CK8
+/// prints the same rule with the clause number mirrored (the 2025 print sets
+/// chapter-6 numbers with their groups reversed), so the rule is the code's and
+/// only the number in that cell was wrong.
+///
+/// [beMm] is b_e from cl 6-3-1-8 for a T section and cl 6-3-1-9 for an L,
+/// printed as a check. Nothing in his workbook reads it: it is a number the
+/// clause defines and the design does not use. Keeping it beside the design
+/// width, rather than swapping one for the other, is the point.
+///
+/// Two things the earlier version got wrong, both in the direction that made
+/// the check weaker than the clause:
+///
+/// 1. It applied the T limits to every line. An edge line carries slab on one
+///    side only, so it is an L section, and 6 ts and L2/10 are the limits.
+/// 2. It passed the full span as L2 for every line. The clause takes L2 as the
+///    distance between points of contraflexure, 0.70 L for a span continuous at
+///    both ends and 0.80 L at one end, and only a single-span line gets L.
+({
+  double designMm,
+  double beMm,
+  String? review,
+  String clause,
+  FlangeSection section,
+})
+flangeWidthsFor(BuildingModel model, BeamLine line) {
+  final design = flangeWidthMmFor(model, line);
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
+  // An edge line has slab on one side only: that is the L section.
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
+  final perp = axis == 'X' ? model.ySpans : model.xSpans;
+  final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
+  // The span the design width comes from is the longest one, so its end
+  // condition is the one the clause is read with.
+  var longestIndex = 0;
+  for (var k = 0; k < line.beams.length; k++) {
+    if (line.beams[k].spanM > line.beams[longestIndex].spanM) longestIndex = k;
+  }
+  final longest = line.beams.isEmpty
+      ? 0.0
+      : line.beams[longestIndex].spanM * 1000;
+  final ends = line.beams.length <= 1
+      ? FlangeEnds.simplySupported
+      : (longestIndex == 0 || longestIndex == line.beams.length - 1)
+      ? FlangeEnds.oneContinuous
+      : FlangeEnds.bothContinuous;
+  final fw = flangeWidthBe(
+    webWidthMm: model.beamWidthM * 1000,
+    spanMm: longest,
+    slabThicknessMm: model.slabThicknessM * 1000,
+    // The clear spacing to the adjacent beam, not the span: his grid gives the
+    // bay, the clause wants the gap between webs.
+    spacingMm: adjacent - model.beamWidthM * 1000,
+    ends: ends,
+    section: exterior ? FlangeSection.l : FlangeSection.t,
+  );
+  return (
+    designMm: design,
+    beMm: fw.beMm,
+    review: fw.review,
+    clause: fw.clause,
+    // Which section the line is, so a screen can say it and name the equation
+    // that governs it: 6-27-a for a T, 6-27-b for an L or a sloped flange.
+    section: exterior ? FlangeSection.l : FlangeSection.t,
+  );
+}
+
+/// The line designed on the clause's combinations, and which one governed.
+///
+/// The design used to be made on one number, 1.40 D + 1.60 L - equation (3-1) -
+/// whatever else the building carried. This runs the equations whose cases the
+/// building actually has, designs the line at each, and keeps the worst: the
+/// largest sagging moment, the largest hogging moment and the largest shear,
+/// each with the equation that produced it. They need not be the same equation,
+/// and a report that names one for all three is a report that guessed.
+///
+/// The dead and the live are the only cases a line carries today: wind and
+/// earthquake reach the frame as storey forces, not as a line load, so a
+/// combination naming them is not run here rather than run on a zero.
+///
+/// Returns null when the building holds no dead or no live load: a combination
+/// of two cases with one of them missing is a design on half a building.
+BeamLineCombinations? designBeamLineOnCombinations(
+  BuildingModel model,
+  BeamLine line, {
+  double? firePeriodHours = CoverInputs.firePeriodHours,
+  double? frameBeamMomentKNm,
+  double columnWidthM = 0.5,
+  double? fcu,
+  double? fy,
+  bool? seismicBeam,
+  DuctilityLevel? ductility,
+  double torsionKnm = 0,
+  TorsionType? torsionType,
+}) {
+  final lm = model.loads;
+  final double? dead = lm.totalDeadKnm2;
+  final double? live = lm.liveKnm2;
+  if (dead == null || live == null) return null;
+
+  BeamLineDesign? designFor(String id, double wu) => designBeamLineWithLoads(
+    model,
+    line,
+    firePeriodHours: firePeriodHours,
+    frameBeamMomentKNm: frameBeamMomentKNm,
+    columnWidthM: columnWidthM,
+    fcu: fcu,
+    fy: fy,
+    seismicBeam: seismicBeam,
+    ductility: ductility,
+    torsionKnm: torsionKnm,
+    torsionType: torsionType,
+    designLoadOverride: wu,
+    combinationId: id,
+  );
+
+  // (3-2) applies only where the live is at most three quarters of the dead,
+  // and the gate is on the two totals, which are these two numbers.
+  final double liveToDead = dead <= 0 ? double.infinity : live / dead;
+  final List<(String, double)> runs = <(String, double)>[];
+  for (final DesignCombination c in LoadCombinations.ultimate(alpha: null)) {
+    final Set<LoadCaseType> types = c.types;
+    if (!types.contains(LoadCaseType.dead)) continue;
+    if (types.any((t) => t != LoadCaseType.dead && t != LoadCaseType.live)) {
+      continue;
+    }
+    if (c.needsLiveBelowThreeQuartersOfDead && liveToDead > 0.75 + 1e-12) {
+      continue;
+    }
+    final double? fd = c.factors[LoadCaseType.dead];
+    final double fl = c.factors[LoadCaseType.live] ?? 0;
+    if (fd == null) continue;
+    runs.add((c.id, fd * dead + fl * live));
+  }
+  if (runs.isEmpty) return null;
+
+  BeamLineDesign? sagging;
+  BeamLineDesign? hogging;
+  BeamLineDesign? shear;
+  final List<String> run = <String>[];
+  for (final (String id, double wu) in runs) {
+    final BeamLineDesign? d = designFor(id, wu);
+    if (d == null) continue;
+    run.add('$id ${wu.toStringAsFixed(3)} kN/m2');
+    if (sagging == null ||
+        d.redistributedSaggingKNm > sagging.redistributedSaggingKNm) {
+      sagging = d;
+    }
+    if (hogging == null ||
+        d.redistributedHoggingKNm > hogging.redistributedHoggingKNm) {
+      hogging = d;
+    }
+    if (shear == null ||
+        d.design.shearKN > shear.design.shearKN) {
+      shear = d;
+    }
+  }
+  if (sagging == null || hogging == null || shear == null) return null;
+  return BeamLineCombinations(
+    sagging: sagging,
+    hogging: hogging,
+    shear: shear,
+    run: run,
+  );
+}
+
+/// The line under the clause: one design per equation, and the three that
+/// govern the sagging moment, the hogging moment and the shear.
+class BeamLineCombinations {
+  const BeamLineCombinations({
+    required this.sagging,
+    required this.hogging,
+    required this.shear,
+    required this.run,
+  });
+
+  final BeamLineDesign sagging;
+  final BeamLineDesign hogging;
+  final BeamLineDesign shear;
+
+  /// Every equation that was run, with the load it was run at, so the report
+  /// can print what was tried and not only what won.
+  final List<String> run;
+
+  /// The design the section comes from: the sagging one, because the bottom
+  /// steel is the one a reader looks for first. The hogging and the shear are
+  /// printed beside it with their own equations.
+  BeamLineDesign get governing => sagging;
+}

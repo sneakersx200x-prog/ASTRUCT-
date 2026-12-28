@@ -122,9 +122,15 @@ BeamLineLoads? computeBeamLineLoads(
       if (_panelOverIsTwoWay(panels, line, beam)) approximate = true;
       continue;
     }
+    // A span with no panel beside it has no share, and a zero in its place is a
+    // beam designed on its own weight and reported like any other: 0 against a
+    // panel share of 21.422 is 46 per cent of the line's design load. The line
+    // refuses instead of inventing the zero. [fromPanels] answers for the whole
+    // line, so it cannot stand in for the span.
+    if (share.momentKnm == null || share.shearKnm == null) return null;
     widths.add(0);
-    moment.add(share.momentKnm ?? 0.0);
-    shear.add(share.shearKnm ?? 0.0);
+    moment.add(share.momentKnm!);
+    shear.add(share.shearKnm!);
   }
   return BeamLineLoads(
     momentKNm: moment,
@@ -311,6 +317,11 @@ String? beamLineRefusal(
   if (model.designLoadKnm2 == null) {
     return model.designLoadMissing ?? 'the loads are not entered';
   }
+  // A span with no panel beside it carries no share, and the design used to
+  // read that as a zero load. The line refuses and names itself instead.
+  if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
+    return trf('beams.no_panel', [line.plainName]);
+  }
   return null;
 }
 
@@ -328,6 +339,9 @@ String? beamLineRefusalKey(
   final y = fy ?? m.fy;
   if (f == null || y == null) return 'beam.refusal.grades';
   if (model.designLoadKnm2 == null) return 'beam.refusal.loads';
+  if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
+    return 'beams.no_panel';
+  }
   return null;
 }
 
