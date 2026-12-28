@@ -102,7 +102,7 @@ lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (أ), p
 lib/engine/design/beam/beam_engine.dart	source: adequate ? 'cl 6-8-2-3-1 (ج), p.6-86' : 'cl 6-8-2-2-2, p.6-84',
 lib/engine/design/beam/panelled_beams.dart	'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
 lib/engine/design/beam/panelled_beams.dart	'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
-lib/engine/design/beam/panelled_math.dart	'cl ٤-٢-١-٢-٤-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+lib/engine/design/beam/panelled_math.dart	'cl 4-2-1-2-4-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
 lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (أ)', page: '6-55'),
 lib/engine/design/column/column_checks.dart	source: const SourceRef.code('7-4-6 (ب)', page: '6-55'),
 lib/engine/design/column/column_engine.dart	'القوى الأفقية',
@@ -198,8 +198,8 @@ lib/engine/design/frame/frame_joint_checks.dart	: '٢s_o = ${(2 * so!).toStringA
 lib/engine/design/frame/frame_joint_checks.dart	? '$noteCommon مسافة الكانات المدخلة ناقصة، فمفيش مقارنة.'
 lib/engine/design/frame/frame_joint_checks.dart	? 'أصغر بعد ${columnLeastMm.toStringAsFixed(0)} مم يقابل الحد '
 lib/engine/design/frame/frame_joint_checks.dart	? 'أكبر بعد في القطاع مش مدخل، فالنسبة مش محسوبة.'
-lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند ٦-٨-٢-٣-٢ '
-lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند ٦-٨-٢-٢-٣ '
+lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند 6-8-2-3-2 '
+lib/engine/design/frame/frame_joint_checks.dart	? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند 6-8-2-2-3 '
 lib/engine/design/frame/frame_joint_checks.dart	? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
 lib/engine/design/frame/frame_joint_checks.dart	? 'النسبة ${ratio.toStringAsFixed(2)} على قطاع '
 lib/engine/design/frame/frame_joint_checks.dart	? 'قطر أكبر سيخ ممتد عبر الوصلة مش مدخل، فالعشرين ضعف مش محسوبة.'
@@ -784,7 +784,7 @@ lib/engine/design/stair/stair_detailing.dart	'لبسطة سيخ واحد، فم�
 lib/engine/design/stair/stair_detailing.dart	'لوحده، وأي حاجة بتزيد الارتفاع لازم تبقى في الارتفاع ده.',
 lib/engine/design/stair/stair_detailing.dart	'متكسر عند الكرانك',
 lib/engine/design/stair/stair_detailing.dart	'محتاجين {0} بالغطاء والحديد والكسرة، و{2} {1}',
-lib/engine/design/stair/stair_detailing.dart	'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٣-٤-١ بيطلب '
+lib/engine/design/stair/stair_detailing.dart	'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند 3-4-1 بيطلب '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — القطاع متحدد، بس الرحلة مفيهاش رتبة خرسانة أو صلب يتفحص '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — رتبة الحديد f_y مش في المشروع، وجدول 4-10 بيتقرأ من خلال '
 lib/engine/design/stair/stair_detailing.dart	'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.٤-٦٨) مش مذكور للسلم ده، وفحص '
