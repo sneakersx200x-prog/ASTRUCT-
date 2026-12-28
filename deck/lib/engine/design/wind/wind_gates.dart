@@ -159,9 +159,11 @@ class DSqrtQCheck {
 
 /// The chimney's height over its diameter against the top of the table.
 WindGate chimneyHdGate(double hd) => WindGate(
-  code: hd > chimneyHdTop + 1e-9
-      ? 'CHIMNEY_HD_ABOVE_TABLE'
-      : 'CHIMNEY_HD_IN_TABLE',
+  code: hd <= 0
+      ? 'CHIMNEY_HD_ZERO_OR_BELOW'
+      : (hd > chimneyHdTop + 1e-9
+            ? 'CHIMNEY_HD_ABOVE_TABLE'
+            : 'CHIMNEY_HD_IN_TABLE'),
   what: 'h/d = ${hd.toStringAsFixed(2)} against the printed 1, 7 and 25',
   passed: hd <= chimneyHdTop + 1e-9 && hd > 0,
   why:
@@ -175,9 +177,11 @@ WindGate chimneyHdGate(double hd) => WindGate(
 
 /// The vault's rise over span against the bottom of the table.
 WindGate vaultRatioGate(double ratio) => WindGate(
-  code: ratio > vaultRatioTop + 1e-9
-      ? 'VAULT_RATIO_ABOVE_TABLE'
-      : 'VAULT_RATIO_IN_TABLE',
+  code: ratio < vaultRows.first.ratio - 1e-9
+      ? 'VAULT_RATIO_BELOW_TABLE'
+      : (ratio > vaultRatioTop + 1e-9
+            ? 'VAULT_RATIO_ABOVE_TABLE'
+            : 'VAULT_RATIO_IN_TABLE'),
   what:
       'rise/span = ${ratio.toStringAsFixed(3)} against the printed 0.1 to 0.6',
   passed:
@@ -280,9 +284,13 @@ WindGate fenceDhGate(double dOverH) {
 
 /// A canopy's slope against the top of the table.
 WindGate canopySlopeGate(double slopeDeg) => WindGate(
-  code: slopeDeg > canopySlopeTopDeg + 1e-9
-      ? 'CANOPY_SLOPE_ABOVE_TABLE'
-      : 'CANOPY_SLOPE_IN_TABLE',
+  // A slope under zero is not "in the table": the table starts at zero, and a
+  // code that names only the upper bound says the opposite of the verdict.
+  code: slopeDeg < 0
+      ? 'CANOPY_SLOPE_NEGATIVE'
+      : (slopeDeg > canopySlopeTopDeg + 1e-9
+            ? 'CANOPY_SLOPE_ABOVE_TABLE'
+            : 'CANOPY_SLOPE_IN_TABLE'),
   what:
       'slope = ${slopeDeg.toStringAsFixed(1)} degrees against the printed '
       '0-10, 20 and 30',

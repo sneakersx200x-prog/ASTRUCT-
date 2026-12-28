@@ -101,12 +101,20 @@ void main() {
       expect(chimneyHdGate(25.5).passed, isFalse);
       expect(chimneyHdGate(0).passed, isFalse);
       expect(chimneyHdGate(-1).passed, isFalse);
+      expect(chimneyHdGate(0).code, 'CHIMNEY_HD_ZERO_OR_BELOW');
+      expect(chimneyHdGate(-1).code, 'CHIMNEY_HD_ZERO_OR_BELOW');
+      expect(chimneyHdGate(25).code, 'CHIMNEY_HD_IN_TABLE');
+      expect(chimneyHdGate(30).code, 'CHIMNEY_HD_ABOVE_TABLE');
       expect(chimneyHdGate(12.5).passed, isTrue);
     });
 
     test('the vault ratio stops at 0.60', () {
       expect(vaultRatioGate(0.6).passed, isTrue);
       expect(vaultRatioGate(0.61).passed, isFalse);
+      // Below the table's first row is a third case, not "in the table".
+      expect(vaultRatioGate(0.05).passed, isFalse);
+      expect(vaultRatioGate(0.05).code, 'VAULT_RATIO_BELOW_TABLE');
+      expect(vaultRatioGate(0.1).code, 'VAULT_RATIO_IN_TABLE');
     });
 
     test('the fence is interpolated between h/d = 1 and 10, not outside', () {
@@ -124,11 +132,13 @@ void main() {
       expect(canopySlopeGate(30.5).code, 'CANOPY_SLOPE_ABOVE_TABLE');
       expect(canopySlopeGate(30.5).passed, isFalse);
       expect(canopySlopeGate(10).passed, isTrue);
-      // A negative slope fails but is coded as if it were in the table: the
-      // code names the upper bound only. Asserted as it stands, so a fix has to
-      // change this line and not slip through.
-      expect(canopySlopeGate(-5).code, 'CANOPY_SLOPE_IN_TABLE');
+      // A negative slope is its own case: the code names the bound it broke.
+      // It used to say IN_TABLE while refusing the number, which is a code that
+      // says the opposite of the verdict.
+      expect(canopySlopeGate(-5).code, 'CANOPY_SLOPE_NEGATIVE');
       expect(canopySlopeGate(-5).passed, isFalse);
+      expect(canopySlopeGate(0).code, 'CANOPY_SLOPE_IN_TABLE');
+      expect(canopySlopeGate(0).passed, isTrue);
     });
   });
 
