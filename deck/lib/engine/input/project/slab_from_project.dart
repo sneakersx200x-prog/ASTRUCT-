@@ -5,7 +5,6 @@
 // screen writes the same keys. A field the engine needs and the project does
 // not hold is named in [missing] rather than filled with a default - a slab
 // designed on a span nobody entered is a slab of another building.
-import '../../design/slab/slab_two_way.dart';
 import 'project.dart';
 
 /// The module the slab's own inputs are stored under.
@@ -80,45 +79,6 @@ class SlabFromProject {
     if (wDeadKnm2 == null) 'the dead part of the load',
     if (wLiveKnm2 == null) 'the live part of the load',
   ];
-
-  /// The panel's design, or null with [missing] saying why.
-  ///
-  /// [shortContinuity] and [longContinuity] let a caller that can read the
-  /// panel's edges off the floor - the page, when the model has the panels
-  /// beside it - design on those instead of the stored count. The stored count
-  /// is the fallback, not a default: a panel with no continuous edge is a real
-  /// panel and 0 is its number.
-  TwoWayDesign? design({int? shortContinuity, int? longContinuity}) {
-    // Read once into locals so the compiler can see the null checks below: a
-    // `!` on each field would say the same thing without proving it.
-    final double? s = spanM;
-    final double? l = otherSpanM;
-    final double? wu = wuKnm2;
-    final double? wd = wDeadKnm2;
-    final double? wl = wLiveKnm2;
-    final double? fc = fcu;
-    final double? fySteel = fy;
-    final double? c = coverMm;
-    final double? bar = barMm;
-    if (s == null || l == null || wu == null || wd == null || wl == null) {
-      return null;
-    }
-    if (fc == null || fySteel == null || c == null || bar == null) return null;
-    return designTwoWaySolid(
-      shortSpan: s,
-      longSpan: l,
-      wuKnm2: wu,
-      wDeadKnm2: wd,
-      wLiveKnm2: wl,
-      fcu: fc,
-      fy: fySteel,
-      coverMm: c,
-      barMm: bar,
-      shortContinuity: shortContinuity ?? this.shortContinuity,
-      longContinuity: longContinuity ?? this.longContinuity,
-      thicknessOverrideMm: thicknessMm,
-    );
-  }
 }
 
 /// Read the slab's inputs off the project.
