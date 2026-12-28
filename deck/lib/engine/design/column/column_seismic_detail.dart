@@ -53,15 +53,20 @@ enum ColumnSeismicVerdict {
 /// One requirement, the number on this column, and the page it comes from.
 class ColumnSeismicRow {
   const ColumnSeismicRow({
-    required this.requirement,
+    required this.requirementKey,
     required this.measured,
     required this.source,
     required this.verdict,
     this.note = '',
   });
 
-  /// The clause's requirement, in the words this app uses for it.
-  final String requirement;
+  /// The clause's requirement, as a key the page translates.
+  ///
+  /// The engine does not hold the sentence: a sentence in the engine is a
+  /// string that has to match a dictionary entry letter for letter, and a
+  /// wrapped literal that gains a space loses its translation silently - the
+  /// screen keeps working and reads in English. A key cannot drift.
+  final String requirementKey;
 
   /// The number on this column, or what is missing and why.
   final String measured;
@@ -79,8 +84,8 @@ class ColumnSeismicRow {
 class ColumnSeismicDetail {
   const ColumnSeismicDetail({
     required this.grade,
-    required this.heading,
-    required this.note,
+    required this.headingKey,
+    required this.noteKey,
     required this.rows,
     this.general = const [],
     this.standsAs,
@@ -90,11 +95,11 @@ class ColumnSeismicDetail {
   /// said, and it is not 'limited'.
   final DuctilityLevel? grade;
 
-  /// What this block is, and the clause it is being held to.
-  final String heading;
+  /// What this block is, and the clause it is being held to, as a key.
+  final String headingKey;
 
-  /// The sentence under the rows: what the block does not claim.
-  final String note;
+  /// The sentence under the rows, as a key: what the block does not claim.
+  final String noteKey;
 
   final List<ColumnSeismicRow> rows;
 
@@ -159,7 +164,7 @@ String _governorInEnglish(String governedBy) => switch (governedBy) {
 /// a column that is not in a seismic frame.
 List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ColumnSeismicRow(
-    requirement: 'the concrete grade is not below 25 N/mm2',
+    requirementKey: 'column_seismic.fcu_min',
     measured: 'f_cu = ${_mm(fcuMpa)} N/mm2',
     // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
     // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
@@ -170,9 +175,7 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
         : ColumnSeismicVerdict.fail,
   ),
   const ColumnSeismicRow(
-    requirement:
-        'plain round bars are not allowed in the longitudinal steel: ribbed '
-        'bars are required, mild or high grade',
+    requirementKey: 'column_seismic.no_plain_bars',
     measured:
         'not stated: the project does not say whether its longitudinal '
         'steel is ribbed',
@@ -183,9 +186,7 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     verdict: ColumnSeismicVerdict.notStated,
   ),
   const ColumnSeismicRow(
-    requirement:
-        'the effective stiffness (effective moment of inertia) of the '
-        'seismic system is taken as cl 6-1-7 states',
+    requirementKey: 'column_seismic.effective_stiffness',
     measured:
         'not applicable: the frame analysis this screen designs on takes the '
         'gross section, and no effective stiffness is applied',
@@ -226,54 +227,38 @@ ColumnSeismicDetail columnSeismicDetail({
   if (seismic == null) {
     return const ColumnSeismicDetail(
       grade: null,
-      heading: 'Seismic detailing: not stated',
+      headingKey: 'column_seismic.h_not_stated',
       standsAs: 'NOT STATED',
-      note:
-          'Nobody has said whether these columns are in a seismic frame, so '
-          'neither cl 6-8-2-2-3 nor cl 6-8-2-3-2 is claimed. The rows carry '
-          'the ordinary stirrup rule, and the tie spacing on them is not the '
-          'seismic one. Stating the frame is what brings the checks in.',
+      noteKey: 'column_seismic.n_not_stated',
       rows: [],
     );
   }
   if (!seismic) {
     return ColumnSeismicDetail(
       grade: grade,
-      heading: 'Seismic detailing: not a seismic frame',
+      headingKey: 'column_seismic.h_not_seismic',
       standsAs: 'NOT APPLICABLE',
-      note:
-          'Stated as not seismic: cl 6-8-2-2-3 and cl 6-8-2-3-2 do not apply, '
-          'and the ordinary stirrup spacing is the rule on these rows. A '
-          'column that joins a seismic frame later needs the checks back.',
+      noteKey: 'column_seismic.n_not_seismic',
       rows: const [],
     );
   }
   if (grade == null) {
     return ColumnSeismicDetail(
       grade: null,
-      heading: 'Seismic detailing: the ductility grade is not stated',
+      headingKey: 'column_seismic.h_grade_not_stated',
       standsAs: 'NOT STATED',
       general: _generalRows(fcuMpa),
-      note:
-          'The columns are stated as seismic and the frame ductility grade is '
-          'not: cl 6-8-2-2-3 (limited) and cl 6-8-2-3-2 (adequate) ask for '
-          'different things, and this screen will not pick one of two clauses '
-          'for the reader. The seismic screen is where the grade is set.',
+      noteKey: 'column_seismic.n_grade_not_stated',
       rows: [],
     );
   }
   if (grade == DuctilityLevel.belowLimited) {
     return ColumnSeismicDetail(
       grade: DuctilityLevel.belowLimited,
-      heading: 'Seismic detailing: below limited ductility',
+      headingKey: 'column_seismic.h_below_limited',
       standsAs: 'NOT APPLICABLE',
       general: _generalRows(fcuMpa),
-      note:
-          'The frame is detailed below limited ductility, so neither column '
-          'clause applies: cl 6-8-2-2-3 is written for limited-ductility '
-          'frames and cl 6-8-2-3-2 for adequate ones. cl 6-8-2-1, p.6-81 '
-          'takes 85 per cent of the limited grade\'s R for such a frame, and '
-          'that discount is what the design carries.',
+      noteKey: 'column_seismic.n_below_limited',
       rows: [],
     );
   }
@@ -297,10 +282,7 @@ ColumnSeismicDetail columnSeismicDetail({
   if (limited) {
     rows.add(
       ColumnSeismicRow(
-        requirement:
-            'the tie spacing in the critical region, s0: the least of 8 d_b at '
-            'f_y 420, 6 d_b at f_y 500, 24 d_s, half the smaller section '
-            'dimension, and 150 mm',
+        requirementKey: 'column_seismic.tie_spacing_s0',
         measured:
             's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}; the row carries '
@@ -316,9 +298,7 @@ ColumnSeismicDetail columnSeismicDetail({
     );
     rows.add(
       const ColumnSeismicRow(
-        requirement:
-            'the first tie sits at s0/2 from the face of the beam-column '
-            'connection',
+        requirementKey: 'column_seismic.first_tie',
         measured:
             'not computed: the tie detail counts the ties and does not place '
             'the first one',
@@ -328,8 +308,7 @@ ColumnSeismicDetail columnSeismicDetail({
     );
     rows.add(
       ColumnSeismicRow(
-        requirement:
-            'the spacing outside the critical region: 2 s0, capped at 200 mm',
+        requirementKey: 'column_seismic.tie_spacing_outside',
         measured:
             '2 × ${_mm(s0.s0Mm)} = ${_mm(2 * s0.s0Mm)} mm, so '
             '${_mm(elsewhere)} mm; the row carries ${_mm(tieMidMm)} mm',
@@ -341,9 +320,7 @@ ColumnSeismicDetail columnSeismicDetail({
     );
     rows.add(
       ColumnSeismicRow(
-        requirement:
-            'the critical region at each end: the largest of a sixth of the '
-            'clear height, the largest section dimension, and 500 mm',
+        requirementKey: 'column_seismic.critical_region',
         measured:
             'max(${_mm(clearHeightMm)}/6 = ${_mm(clearHeightMm / 6)}, '
             '${_mm(math.max(bMm, hMm))}, 500) = ${_mm(region)} mm; the row '
@@ -360,7 +337,7 @@ ColumnSeismicDetail columnSeismicDetail({
     final leastBars = math.min(barsOnFaceB, barsOnFaceH);
     rows.add(
       ColumnSeismicRow(
-        requirement: 'at least three longitudinal bars on every face',
+        requirementKey: 'column_seismic.three_bars_face',
         measured:
             '$leastBars on the leanest face (${barsOnFaceB} and '
             '${barsOnFaceH} on the two)',
@@ -372,9 +349,7 @@ ColumnSeismicDetail columnSeismicDetail({
     );
     rows.add(
       const ColumnSeismicRow(
-        requirement:
-            'the column shear is taken with two opposite signs of the moment, '
-            'at the axial load that gives the largest capacity',
+        requirementKey: 'column_seismic.column_shear_signs',
         measured:
             'not computed: the engine sizes the ties from the spacing rules '
             'and takes no shear with a reversed sign of the moment',
@@ -387,9 +362,7 @@ ColumnSeismicDetail columnSeismicDetail({
     final ratio = leastSide / math.max(bMm, hMm);
     rows.add(
       ColumnSeismicRow(
-        requirement:
-            'the least dimension of the column section is not below '
-            '300 mm',
+        requirementKey: 'column_seismic.min_dimension_300',
         measured: '${_mm(leastSide)} mm',
         source: 'cl 6-8-2-3-2 (أ), p.6-87',
         verdict: leastSide + 0.5 >= 300
@@ -399,9 +372,7 @@ ColumnSeismicDetail columnSeismicDetail({
     );
     rows.add(
       ColumnSeismicRow(
-        requirement:
-            'the ratio of the smaller section dimension to the larger is '
-            'preferably not below 0.40',
+        requirementKey: 'column_seismic.dimension_ratio_040',
         measured:
             '${_mm(leastSide)} / ${_mm(math.max(bMm, hMm))} = '
             '${ratio.toStringAsFixed(2)}',
@@ -419,9 +390,7 @@ ColumnSeismicDetail columnSeismicDetail({
     if (throughBar == null || throughBar <= 0) {
       rows.add(
         const ColumnSeismicRow(
-          requirement:
-              'the column dimension in the direction of the beam is not below '
-              '20 times the largest beam bar extending through the joint',
+          requirementKey: 'column_seismic.beam_direction_dimension',
           measured:
               'not stated: the largest beam bar through this joint is not on '
               'this screen',
@@ -433,9 +402,7 @@ ColumnSeismicDetail columnSeismicDetail({
       final need = 20 * throughBar;
       rows.add(
         ColumnSeismicRow(
-          requirement:
-              'the column dimension in the direction of the beam is not below '
-              '20 times the largest beam bar extending through the joint',
+          requirementKey: 'column_seismic.beam_direction_dimension',
           measured:
               '20 × ${_mm(throughBar)} = ${_mm(need)} mm against '
               '${_mm(leastSide)} mm; beams run both ways here, so the smaller '
@@ -449,9 +416,7 @@ ColumnSeismicDetail columnSeismicDetail({
     }
     final trigger = 0.04 * bMm * hMm * fcuMpa / 1000;
     final strongColumn = ColumnSeismicRow(
-      requirement:
-          'where the axial compression is above 0.04 A_g f_cu, the columns at '
-          'the joint resist Σ M_c ≥ 1.2 Σ M_g',
+      requirementKey: 'column_seismic.strong_column_ratio',
       measured:
           'not computed: this screen does not hold the moments either '
           'side of the joint',
@@ -461,9 +426,7 @@ ColumnSeismicDetail columnSeismicDetail({
     if (puKN <= trigger + _epsilon) {
       rows.add(
         ColumnSeismicRow(
-          requirement:
-              'where the axial compression is above 0.04 A_g f_cu, the columns '
-              'at the joint resist Σ M_c ≥ 1.2 Σ M_g',
+          requirementKey: 'column_seismic.strong_column_ratio',
           measured:
               'not triggered: P_u = ${_kN(puKN)} kN against 0.04 A_g f_cu = '
               '${_kN(trigger)} kN',
@@ -500,7 +463,7 @@ ColumnSeismicDetail columnSeismicDetail({
     }
     rows.add(
       ColumnSeismicRow(
-        requirement: 'the tie spacing of a column of adequate ductility',
+        requirementKey: 'column_seismic.adequate_tie_spacing',
         measured:
             's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 '
@@ -510,12 +473,7 @@ ColumnSeismicDetail columnSeismicDetail({
         verdict: tieEndMm <= s0.s0Mm + 0.5
             ? ColumnSeismicVerdict.pass
             : ColumnSeismicVerdict.fail,
-        note:
-            'item (و) on p.6-87 sends the column\'s tie requirements to the '
-            'clause it numbers 6-8-2-3-2 - the page itself. The requirements '
-            'it names are the ones printed in cl 6-8-2-2-3, so that is the '
-            'rule this row is held to; the print\'s self-reference is '
-            'recorded here rather than read as a second clause.',
+        noteKey: 'column_seismic.n_adequate_scope',
       ),
     );
   }
