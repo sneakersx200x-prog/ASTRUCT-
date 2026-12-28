@@ -234,13 +234,16 @@ class LoadCombinations {
       factors: {LoadCaseType.dead: 0.90, LoadCaseType.wind: 1.30},
       ultimate: true,
     ),
-    if (alpha != null)
-      const DesignCombination(
-        id: '3-9',
-        label: 'U = 0.90 D + S',
-        factors: {LoadCaseType.dead: 0.90, LoadCaseType.seismic: 1.00},
-        ultimate: true,
-      ),
+    // (3-9) carries no alpha: it is produced whenever a seismic case exists,
+    // and `eligible` drops it when there is none. It used to sit behind the
+    // alpha gate above, which cost a seismic project with no building-use
+    // answer a whole equation for a factor that equation does not contain.
+    const DesignCombination(
+      id: '3-9',
+      label: 'U = 0.90 D + S',
+      factors: {LoadCaseType.dead: 0.90, LoadCaseType.seismic: 1.00},
+      ultimate: true,
+    ),
     const DesignCombination(
       id: '3-10',
       label: 'U = 0.80 (1.40 D + 1.60 L + 1.40 T)',

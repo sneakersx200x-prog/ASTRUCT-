@@ -451,7 +451,22 @@ class Frame3Envelope {
     required this.columnAxialsKN,
     required this.casesSolved,
     required this.casesMissing,
+    this.byCase = const {},
+    this.axialsByCase = const {},
   });
+
+  /// Every case on its own, before any envelope: case name to
+  /// `columnId|storey` to that case's moments.
+  ///
+  /// The envelope above is what the design used to read, and an envelope has
+  /// already mixed the cases by the time it is one number. A combination is a
+  /// sum of named cases with the clause's factors, so it cannot be built from
+  /// an envelope: it is built from these.
+  final Map<String, Map<String, SpaceColumnMoment>> byCase;
+
+  /// The same, for the axial: case name to `columnId@storey` to that case's
+  /// largest axial, kN.
+  final Map<String, Map<String, double>> axialsByCase;
 
   final List<ColumnEnvelopeMoment> moments;
 
@@ -772,6 +787,8 @@ Frame3Envelope frame3Envelope(
   final best = <String, ColumnEnvelopeMoment>{};
   final beamBest = <String, BeamEnvelopeMoment>{};
   final columnAxial = <String, double>{};
+  final byCase = <String, Map<String, SpaceColumnMoment>>{};
+  final axialsByCase = <String, Map<String, double>>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
   // every case below shares them. The matrix is the same for all of them and
@@ -796,6 +813,7 @@ Frame3Envelope frame3Envelope(
     // The beams' own end moments, from the same solve. The column envelope
     // above is the node's view of what arrives there; a beam is sized on what
     // its own ends carry, which is this.
+    final Map<String, double> caseAxials = <String, double>{};
     for (var mi = 0; mi < mf.frame.members.length; mi++) {
       final String? label = mf.frame.members[mi].label;
       if (label == null) continue;
@@ -807,6 +825,7 @@ Frame3Envelope frame3Envelope(
         final String key = label.substring(2);
         final double? prev = columnAxial[key];
         if (prev == null || worstAxial > prev) columnAxial[key] = worstAxial;
+        caseAxials[key] = worstAxial;
         continue;
       }
       if (!label.startsWith('B:')) continue;
@@ -826,8 +845,10 @@ Frame3Envelope frame3Envelope(
         );
       }
     }
+    final Map<String, SpaceColumnMoment> caseMoments = {};
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
+      caseMoments[key] = m;
       final prev = best[key];
       // One case at a time, and the case is kept whole. Taking the largest Mx
       // from one case and the largest My from another puts the earthquake along
@@ -853,6 +874,8 @@ Frame3Envelope frame3Envelope(
         );
       }
     }
+    byCase[entry.name] = caseMoments;
+    axialsByCase[entry.name] = caseAxials;
   }
 
   final beamMoments = beamBest.values.toList()
@@ -869,6 +892,8 @@ Frame3Envelope frame3Envelope(
     moments: moments,
     beamMoments: beamMoments,
     columnAxialsKN: columnAxial,
+    byCase: byCase,
+    axialsByCase: axialsByCase,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design

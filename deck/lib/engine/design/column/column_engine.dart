@@ -22,9 +22,12 @@ import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
+import 'column_combinations.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import 'effective_length.dart';
+import '../../input/project/seismic_inputs.dart';
+import '../../input/project/seismic_project.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -539,6 +542,8 @@ class ColumnLocation {
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
+    this.combinationAxialKN,
+    this.combinationLabel,
   });
 
   final int id;
@@ -578,6 +583,19 @@ class ColumnLocation {
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
   final String sourceCells;
+
+  /// The factored axial the governing combination puts on this column at each
+  /// storey, index 0 being the first storey above the base, from the frame.
+  ///
+  /// Null when no combination was built for this column, and then the design
+  /// carries its reaction as it always did. When it is here it is the number
+  /// the column is designed on: the reaction times a factor is the app's own
+  /// arithmetic, and this is the clause's.
+  final List<double>? combinationAxialKN;
+
+  /// The equation and page that produced [combinationAxialKN], so the card can
+  /// print what the column was designed on instead of a bare number.
+  final String? combinationLabel;
 
   bool get active => type != ColumnType.none;
 }
@@ -1231,9 +1249,15 @@ class ColumnsDesign {
     for (var i = ng - 1; i >= 0; i--) {
       final g = i + 1;
       final j = (g - 1) * c.floorsPerGroup + 1;
-      storeyLoad[i] =
-          loc.reactionKN *
-          (c.firstStoreyFactor + (columnFloors - j) * c.floorFactor);
+      // The combination's own axial at the storey the group starts on, when the
+      // frame and the clause produced one. The reaction times a factor stays
+      // for a column with no combination behind it.
+      final List<double>? combo = loc.combinationAxialKN;
+      final int storey = loc.fromFloor - 1 + j;
+      storeyLoad[i] = combo != null && storey >= 1 && storey <= combo.length
+          ? combo[storey - 1]
+          : loc.reactionKN *
+              (c.firstStoreyFactor + (columnFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -2160,6 +2184,7 @@ ColumnsDesign modelColumnDesign(
   // Empty here means the design keeps the plane frame's moment, which is what
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
+  var combos = const <String, ColumnCombinations>{};
   final fcuForFrame = config.fcu;
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
@@ -2177,6 +2202,18 @@ ColumnsDesign modelColumnDesign(
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
     }
+    // The clause's combinations, from the same frame: each column's axial per
+    // storey as (3-1) to (3-12) produce it, with the equation and the page.
+    combos = columnCombinations(
+      e,
+      use: model.inputs.project == null
+          ? null
+          : decodeSeismicInput(model.inputs.project!.value<String>(
+                  kSeismicModule, kSeismicInputKey))
+              ?.use,
+      deadTotalKN: null,
+      liveTotalKN: null,
+    );
   }
 
   final locations = <ColumnLocation>[];
@@ -2336,6 +2373,26 @@ ColumnsDesign modelColumnDesign(
     }
     mx ??= xMoments.reduce((a, b) => a > b ? a : b);
     my ??= yMoments.reduce((a, b) => a > b ? a : b);
+    // The combination's axial at every storey this column stands on, and the
+    // equation it came from. A storey with no combination leaves the list null:
+    // half a combination is a column designed on the reaction for the floors
+    // the clause reached and on nothing for the rest.
+    List<double>? comboAxials;
+    String? comboLabel;
+    if (combos.isNotEmpty) {
+      final list = <double>[];
+      var complete = true;
+      for (var st = 1; st <= columnFloors; st++) {
+        final g = combos['${c.id}|${c.fromFloor - 1 + st}']?.governing;
+        if (g == null) {
+          complete = false;
+          break;
+        }
+        list.add(g.axialKN);
+        comboLabel ??= '${g.combinationId} · ${g.label} · ${g.page}';
+      }
+      if (complete) comboAxials = list;
+    }
     locations.add(
       ColumnLocation(
         id: k + 1,
@@ -2354,6 +2411,8 @@ ColumnsDesign modelColumnDesign(
         myByStoreyKNm: yMoments,
         floors: columnFloors,
         fromFloor: c.fromFloor,
+        combinationAxialKN: comboAxials,
+        combinationLabel: comboLabel,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame, '

@@ -146,6 +146,17 @@ void main() {
           'My ${b.myKNm.toStringAsFixed(0)} -> ${g.myKNm.toStringAsFixed(0)}  '
           'steel ${b.steelKg.toStringAsFixed(0)} -> ${g.steelKg.toStringAsFixed(0)} kg');
     }
+    final loc = lateral.locations.firstWhere((l) => l.id == 1);
+    // ignore: avoid_print
+    print('C1 location: mx ${loc.mxKNm.toStringAsFixed(0)} my ${loc.myKNm.toStringAsFixed(0)} '
+        'mxByStorey ${loc.mxByStoreyKNm.map((e) => e.toStringAsFixed(0)).join("/")} '
+        'myByStorey ${loc.myByStoreyKNm.map((e) => e.toStringAsFixed(0)).join("/")} '
+        'combo ${loc.combinationAxialKN?.map((e) => e.toStringAsFixed(0)).join("/")} '
+        '${loc.combinationLabel}');
+    final c5 = lateral.locations.firstWhere((l) => l.id == 5);
+    // ignore: avoid_print
+    print('C5 combo axial by storey ${c5.combinationAxialKN?.map((e) => e.toStringAsFixed(0)).join("/")} '
+        '| reaction ${c5.reactionKN.toStringAsFixed(0)} | ${c5.combinationLabel}');
     expect(lateral.groups, isNotEmpty);
   });
 
