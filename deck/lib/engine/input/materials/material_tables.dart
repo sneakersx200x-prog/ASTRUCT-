@@ -10,9 +10,52 @@
 // a screen prints and can be translated, and a key that moves when the wording
 // does is a project that loses its brick the first time a word changes.
 
+/// Where one number in these tables came from.
+///
+/// The file's header says the whole table was read from `جداول Tables`, and that
+/// is true of the file and false of every row: the row's own number is what an
+/// engineer has to open, and until now it lived in a comment beside the row -
+/// written by hand, tied to nothing, and never printed. A comment is not a
+/// source: it cannot be read by a screen, it cannot be tested, and it does not
+/// move when the row does.
+///
+/// So a row carries its source. A row from the workbook names the sheet row it
+/// came from; a row the code decides names the clause and the page. There is no
+/// third kind: a number with no source is a number nobody can check, and the
+/// test in `test/engine/material_sources_test.dart` refuses one.
+class MaterialSource {
+  const MaterialSource.sheet(this.sheetRow, {this.conflictsWith})
+      : clause = null,
+        page = null;
+
+  const MaterialSource.code(this.clause, this.page)
+      : sheetRow = null,
+        conflictsWith = null;
+
+  /// The row in `جداول Tables`, when the number is the workbook's.
+  final int? sheetRow;
+
+  /// The clause and page, when the number is the code's.
+  final String? clause;
+  final String? page;
+
+  /// What the code says when the workbook and the code disagree, written out so
+  /// the disagreement reaches the screen instead of being resolved in silence.
+  /// The number stays the workbook's: the app reports the sheet, it does not
+  /// overrule the file the engineer is working from.
+  final String? conflictsWith;
+
+  bool get fromSheet => sheetRow != null;
+
+  /// The words a screen prints beside the number.
+  String get label => fromSheet
+      ? 'Sheet row $sheetRow'
+      : 'Cl $clause, p.$page';
+}
+
 /// A mortar mix from `جداول Tables` B155:D157.
 class MortarMix {
-  const MortarMix(this.id, this.label, this.cementKgM3, this.sandM3PerM3);
+  const MortarMix(this.id, this.label, this.cementKgM3, this.sandM3PerM3, this.source);
 
   /// The stable key a project stores.
   final String id;
@@ -22,14 +65,17 @@ class MortarMix {
   final double cementKgM3;
   final double sandM3PerM3;
 
+  /// The sheet row this mix was read from.
+  final MaterialSource source;
+
   /// 1:3, 445 kg/m3 cement and 0.953 m3 sand. Row 155.
-  static const MortarMix oneToThree = MortarMix('1:3', '1:3', 445, 0.953);
+  static const MortarMix oneToThree = MortarMix('1:3', '1:3', 445, 0.953, MaterialSource.sheet(155));
 
   /// 1:4, 356 kg/m3 and 1.016 m3. Row 156. His file's masonry mortar.
-  static const MortarMix oneToFour = MortarMix('1:4', '1:4', 356, 1.016);
+  static const MortarMix oneToFour = MortarMix('1:4', '1:4', 356, 1.016, MaterialSource.sheet(156));
 
   /// 1:6, 254 kg/m3 and 1.089 m3. Row 157.
-  static const MortarMix oneToSix = MortarMix('1:6', '1:6', 254, 1.089);
+  static const MortarMix oneToSix = MortarMix('1:6', '1:6', 254, 1.089, MaterialSource.sheet(157));
 
   static const List<MortarMix> all = <MortarMix>[
     oneToThree,
@@ -59,6 +105,7 @@ class BrickType {
     required this.widthMm,
     required this.heightMm,
     required this.jointMm,
+    required this.source,
   });
 
   /// The stable key a project stores.
@@ -72,6 +119,9 @@ class BrickType {
   final double widthMm;
   final double heightMm;
   final double jointMm;
+
+  /// The sheet row this brick was read from.
+  final MaterialSource source;
 
   /// Module volume in mm3, joint included.
   double get moduleMm3 =>
@@ -92,6 +142,8 @@ class BrickType {
     widthMm: 120,
     heightMm: 60,
     jointMm: 10,
+    source: MaterialSource.sheet(146,
+        conflictsWith: 'ECP 201 p.19 gives 12-15 kN/m3 for hollow clay; the sheet says 18'),
   );
 
   /// Row 147.
@@ -103,6 +155,7 @@ class BrickType {
     widthMm: 100,
     heightMm: 60,
     jointMm: 10,
+    source: MaterialSource.sheet(147),
   );
 
   /// Row 148.
@@ -114,6 +167,7 @@ class BrickType {
     widthMm: 200,
     heightMm: 200,
     jointMm: 10,
+    source: MaterialSource.sheet(148),
   );
 
   /// Row 149.
@@ -125,6 +179,7 @@ class BrickType {
     widthMm: 100,
     heightMm: 200,
     jointMm: 10,
+    source: MaterialSource.sheet(149),
   );
 
   /// Row 150.
@@ -136,6 +191,7 @@ class BrickType {
     widthMm: 250,
     heightMm: 200,
     jointMm: 3,
+    source: MaterialSource.sheet(150),
   );
 
   /// Row 151. His file's internal wall brick.
@@ -147,6 +203,7 @@ class BrickType {
     widthMm: 120,
     heightMm: 120,
     jointMm: 10,
+    source: MaterialSource.sheet(151),
   );
 
   static const List<BrickType> all = <BrickType>[
@@ -169,9 +226,12 @@ class BrickType {
 /// Cement bag mass, kg. `جداول Tables`!C105. One bag is 50 kg everywhere in the
 /// sheet, and the bill's bag count divides by it.
 const double cementBagKg = 50;
+const MaterialSource cementBagSource = MaterialSource.sheet(105);
 
 /// The brick waste the sheet applies. `جداول Tables`!C88.
 const double brickWastePercentFromSheet = 5;
+const MaterialSource brickWasteSource = MaterialSource.sheet(88);
 
 /// The concrete waste the sheet applies inside V_conc_w. `جداول Tables`!C82.
 const double concreteWastePercentFromSheet = 3;
+const MaterialSource concreteWasteSource = MaterialSource.sheet(82);

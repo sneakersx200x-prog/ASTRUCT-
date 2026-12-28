@@ -73,6 +73,20 @@ class LoadModel {
     wallHeightM: 2.96,
   );
 
+  /// No loads at all: what a project that has not entered its loads carries.
+  ///
+  /// Not a default and not the reference building. Every number derived from
+  /// the inputs is null, so [factoredKnm2] is null and each engine refuses by
+  /// name instead of designing every building on the sheet's 12.853 kN/m2.
+  const LoadModel.none({required this.slabThicknessM})
+    : concreteKnm3 = 0,
+      sdlKnm2 = null,
+      liveKnm2 = null,
+      deadFactor = kGammaDead,
+      liveFactor = kGammaLive,
+      wallKnm2 = 0,
+      wallHeightM = 0;
+
   /// The slab's thickness, which is the input the self weight is computed
   /// from. It is the model's one number, read here rather than typed again.
   final double slabThicknessM;

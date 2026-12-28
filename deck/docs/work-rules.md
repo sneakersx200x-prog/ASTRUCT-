@@ -65,3 +65,27 @@ Look at the image before you commit it.
 
 A truncated test list said 47 of 168; the guard said 123. Count from the run, or
 say it is unverified.
+
+## A branch's own tests are not the gate
+
+A branch that passes its own files can still break the tree. `deck/frame-joint`
+was 35/35 on its frame tests and turned `floor_bands_test` red the moment it
+landed. The gate is `flutter test test/engine` in full plus the folders the
+branch touches - never the branch's files alone.
+
+## An engine imported only by its tests is an engine that is not there
+
+Three in one day: the areal load chain (`computeLoads` with no caller), the
+seismic combinations, and `combination_engine.dart` with zero imports across
+`lib`. Each was written, tested and printed in a report as done, and each
+described nothing: every building designed on the reference loads, every design
+load 12.853. A green test on an engine nothing calls is a green test on a
+library, not on the app. Before calling an engine wired, name the caller.
+
+## The message is a headline, not a diagnosis
+
+Three times in one night the failing assertion named one thing and the cause was
+another: `StateError` in `scrollUntilVisible` from a page that threw while
+building, a red in `floor_bands` from a merge three commits back, and `?? 0` in
+`beam_loads` blamed for tests that were already red. Read the first exception in
+the log, not the last line of the summary.

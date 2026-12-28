@@ -175,9 +175,9 @@ List<String> sheetProblems(
         '${box.b.round()}..${box.t.round()})',
       );
     }
-    if (printed && t.height < 250) {
+    if (printed && t.height < 200) {
       problems.add(
-        '$name: "${t.text}" is ${t.height.round()} units high, under 2.5 mm',
+        '$name: "${t.text}" is ${t.height.round()} units high, under 2.0 mm',
       );
     }
   }

@@ -1419,6 +1419,14 @@ double _punchDepth(
 /// default: 250 kPa and 30/400 are what his workbook's project carried, and the
 /// ratio is the division its loads gave. A project reads its own; this is the
 /// parity sample's, and it says so.
+/// The ratio the sample's own loads give: `Loads!C32 / Loads!C35` for his
+/// workbook's reference inputs, 12.853 / 8.895. Written as the division and not
+/// as the twelve digits it produced, so the next reader can check it against the
+/// loads instead of trusting a number that looks like a value someone chose.
+/// `test/engine/footing_sample_ratio_test.dart` holds it against the loads
+/// engine's own computation, so the two cannot drift apart.
+const double sampleServiceRatio = 12.853 / 8.895;
+
 const FootingsConfig sampleFootingsConfig = FootingsConfig(
   qAllow: 250,
   // The sheet's own founding depth, named here as the sample's: the parity
@@ -1427,7 +1435,7 @@ const FootingsConfig sampleFootingsConfig = FootingsConfig(
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
-  serviceRatio: 1.44496908375492,
+  serviceRatio: sampleServiceRatio,
 );
 
 FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
@@ -1580,7 +1588,7 @@ const FootingsConfig bandFootingsConfig = FootingsConfig(
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
-  serviceRatio: 1.44496908375492,
+  serviceRatio: sampleServiceRatio,
 );
 
 FootingsDesign bandFootings([

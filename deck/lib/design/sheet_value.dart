@@ -118,15 +118,19 @@ class SheetValue extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              // Tabular figures so digits line up down the column.
-              Text(
-                missing ? tr('not computed') : value,
+              // Tabular figures so digits line up down the column. Flexible so a
+              // long value shortens instead of overflowing a 360 px phone.
+              Flexible(
+                child: Text(
+                  missing ? tr('not computed') : value,
+                  textAlign: TextAlign.end,
                 style: ts(
                   context,
                   size: 14,
                   weight: FontWeight.w600,
-                  color: tone,
-                  tnum: true,
+                    color: tone,
+                    tnum: true,
+                  ),
                 ),
               ),
               unitBox,
@@ -137,16 +141,20 @@ class SheetValue extends StatelessWidget {
             Row(
               children: <Widget>[
                 if (state != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: Text(
-                      tr(state!),
-                      style: ts(
-                        context,
-                        size: 9.5,
-                        weight: FontWeight.w700,
-                        color: (stateColor ?? t.muted).op(0.95),
-                        spacing: 0.6,
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: Text(
+                        tr(state!),
+                        style: ts(
+                          context,
+                          size: 9.5,
+                          weight: FontWeight.w700,
+                          color: (stateColor ?? t.muted).op(0.95),
+                          spacing: 0.6,
+                        ),
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),

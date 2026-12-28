@@ -19,6 +19,16 @@ void main() {
           'beamWidthM': 0.25,
           'slabThicknessM': 0.14,
         },
+        'loads': <String, dynamic>{
+          'gConc': 25.0,
+          'finishes': 1.995,
+          'plaster': 0.4,
+          'partitions': 1.0,
+          'extra': 0.0,
+          'roofFinishes': 2.0,
+          'live': 2.0,
+          'roofLive': 2.0,
+        },
         'slab': <String, dynamic>{'fcu': 30, 'fy': 420},
       },
     ));
