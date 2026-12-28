@@ -73,13 +73,28 @@ void main() {
     return '$address-$i';
   }
 
+  /// A register row is SEVEN cells wide: address | item | page | printed |
+  /// text | note | evidence.
+  ///
+  /// The width is what makes a line a register row. On 2026-12-28 the count
+  /// table under the header carried `| 2 | 15 | … |`, and a row test that only
+  /// asked "starts with a pipe and some digits" read it as a clause: address
+  /// `2`, item «15». The item test then failed on a line that was never a
+  /// clause, and bundle 16 went red for that reason and no other. Same defect
+  /// family as classifying addresses by shape: the row has to be the register's
+  /// full width before any of its cells are read.
+  bool isRegisterRow(String line) =>
+      line.startsWith('|') &&
+      '|'.allMatches(line).length == 8 &&
+      row.hasMatch(line);
+
   List<RegExpMatch> registerRows() {
     final doc = File('docs/clause-readings.md');
     if (!doc.existsSync()) return const [];
     final out = <RegExpMatch>[];
     for (final line in doc.readAsLinesSync()) {
-      final m = row.firstMatch(line);
-      if (m != null) out.add(m);
+      if (!isRegisterRow(line)) continue;
+      out.add(row.firstMatch(line)!);
     }
     return out;
   }
