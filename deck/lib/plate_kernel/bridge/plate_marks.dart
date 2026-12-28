@@ -104,7 +104,10 @@ import '../plate_kernel.dart';
         // The ink inside the box, so the renderer can hold the anchor on what
         // a reader sees rather than on the box: a right-anchored word is a
         // bearing short of its anchor otherwise.
-        final ({double left, double right}) ink =
+        // Null when a glyph in the word was never measured: the label then
+        // carries no ink rather than a zero, because zero would say its ink
+        // sits exactly on the box edge.
+        final ({double left, double right})? ink =
             inkBearingsMm(text, p.heightMm);
         labels.add(SheetLabel(
           text,
@@ -119,8 +122,8 @@ import '../plate_kernel.dart';
           // The box is the word's measured width: the renderer needs it to
           // know how much room the word takes.
           maxWidthMm: width,
-          inkLeftMm: ink.left,
-          inkRightMm: ink.right,
+          inkLeftMm: ink?.left,
+          inkRightMm: ink?.right,
         ));
     }
   }
