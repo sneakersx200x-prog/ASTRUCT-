@@ -10,6 +10,7 @@
 // program's word for it, not his.
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/effective_length.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -30,6 +31,20 @@ import '../../widgets/section_card.dart';
 const List<double> kConcreteGradesMpa = <double>[20, 25, 30, 35, 40, 45, 50];
 const List<double> kSteelGradesMpa = <double>[240, 400, 420, 500];
 const List<double> kBarDiametersMm = <double>[10, 12, 16, 20, 25];
+
+/// How a stored end-case name is printed: the case's own label, in the reader's
+/// language, and "not defined" for a name the enum does not carry.
+String _endCaseLabel(String name) {
+  for (final ColumnEndCase c in ColumnEndCase.values) {
+    if (c.name == name) return tr(c.label);
+  }
+  return tr('not defined');
+}
+
+/// Where the building's column end case is stored: one per building, and read by
+/// the effective length before anything is designed.
+const String kEndCaseModule = 'model';
+const String kEndCaseKey = 'columnEndCase';
 
 /// The fire periods the cover table is written for, in hours.
 const List<double> kFirePeriodsHours = <double>[0.5, 1, 1.5, 2, 3, 4];
@@ -358,6 +373,10 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
     final List<String> gaps = <String>[
       for (final String k in m.unset) k,
+      // The end case the effective length is read from. One per building, no
+      // default: a column whose ends nobody stated has no effective length, and
+      // the length is what the slenderness - and the section - come off.
+      if (p.modules[kEndCaseModule]?[kEndCaseKey] == null) 'column end case',
     ];
 
     return ListView(
@@ -431,6 +450,22 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   for (final ExposureClass e in ExposureClass.values) e.name,
                 ],
                 spell: (String name) => tr(name),
+                project: p,
+                save: widget.save,
+                onSaved: () => setState(() {}),
+              ),
+              // The end case is what the effective length is read from, and the
+              // effective length is what the slenderness - and the section -
+              // come off. It is on this page because it decides every column in
+              // the building, not one of them.
+              ProjectTextChoice(
+                label: tr('Column end case'),
+                module: kEndCaseModule,
+                keyName: kEndCaseKey,
+                choices: <String>[
+                  for (final ColumnEndCase c in ColumnEndCase.values) c.name,
+                ],
+                spell: _endCaseLabel,
                 project: p,
                 save: widget.save,
                 onSaved: () => setState(() {}),
