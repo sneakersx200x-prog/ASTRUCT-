@@ -155,6 +155,13 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
     ];
   }
   final b = d.bars;
+  // Four, and b[0..3] is read by name below. That is safe only because the
+  // refusal above returns first when any one of the four cannot be chosen, and
+  // `bars` drops the refused lines: the guard that keeps these indexes in range
+  // lives two functions away, in a caller. If it moves, this is where it breaks,
+  // so it is named here rather than left to a RangeError.
+  assert(b.length >= 4, 'slabBarSchedule reads b[0..3]: a panel with fewer than '
+      'four chosen bars has no schedule, and barRefusal should have refused it');
   final shortMm = d.shortSpan * 1000;
   final longMm = d.longSpan * 1000;
 
