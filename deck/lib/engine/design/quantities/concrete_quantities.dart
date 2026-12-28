@@ -344,8 +344,7 @@ ConcretePart beamPart(
   var volume = 0.0;
   for (final line in lines) {
     final depthM = depthMmPerLine[line.name]! / 1000;
-    final widthM =
-        (model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000) / 1000;
+    final widthM = model.beamWidthMm / 1000;
     final belowSlab = depthM - t;
     if (belowSlab <= 0 || widthM <= 0) continue;
     var length = 0.0;

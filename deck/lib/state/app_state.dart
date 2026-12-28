@@ -286,6 +286,16 @@ class AppState extends ChangeNotifier {
       // stored, read by nobody, and the wind refused every project. Null when
       // the project holds no slope - a roof nobody stated is not a flat roof.
       roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
+      // The project itself travels with the model: the slab's own cover, the
+      // grades and the loads are read through `model.inputs.project` by the
+      // engines that design from a model alone, and a model handed no project
+      // designs a slab on no cover and a beam on no grade - every one of them
+      // refusing by name for a value the project holds.
+      inputs: ProjectInputs(
+        project: p,
+        beamWidthMm: p.maybeNumber('model', 'beamWidthM')! * 1000,
+        columnLeastDimensionMm: p.maybeNumber('model', 'columnSideM')! * 1000,
+      ),
     );
   }
 

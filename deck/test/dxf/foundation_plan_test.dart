@@ -39,7 +39,7 @@ void main() {
       );
 
   final m = model();
-  final design = footingsForModel(
+  final design = footingsForModel(lateralCases: const [], 
     m,
     config: config,
     topEndCase: ColumnEndCase.one,

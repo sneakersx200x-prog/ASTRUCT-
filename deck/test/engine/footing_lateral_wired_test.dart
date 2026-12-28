@@ -139,6 +139,9 @@ qAllow: 250,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
       seismic: footingSeismicOf(p),
+      // The case list is required and this test is the empty one: no case, no
+      // horizontal force, and the check says so instead of reading zero.
+      lateralCases: const [],
     );
     for (final FootingResult r in design.results) {
       expect(r.equilibrium?.horizontalKN, isNull, reason: r.code);

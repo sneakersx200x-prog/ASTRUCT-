@@ -16,10 +16,16 @@ import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/footings_for_3d.dart' show kFootingsModule;
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
+import '../../engine/results/lateral_cases.dart';
+import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/input/materials/material_inputs.dart';
 import '../../engine/input/project/project.dart';
@@ -146,6 +152,9 @@ class ResultsData {
     this.board,
     this.rows = const <ConcreteRow>[],
     this.billReason,
+    this.columns,
+    this.footings,
+    this.schedule,
   });
 
   /// Null when no project is open: the page then says so instead of naming one.
@@ -188,6 +197,17 @@ class ResultsData {
   /// a bill of zero.
   final String? billReason;
 
+  /// The two designs the member lists open: a column group and a footing carry
+  /// their own steel, and a member's page prints the number its own design
+  /// holds rather than a share of the total.
+  final ColumnsDesign? columns;
+  final FootingsDesign? footings;
+
+  /// The bar schedule the member lists open: a beam line's bars and anchorage,
+  /// a panel's four marks. The page prints the schedule's own row for a member,
+  /// never a second design of it.
+  final BarSchedule? schedule;
+
   bool get hasProject => projectName != null;
 
   /// The board, the materials and the designs, for the open project.
@@ -218,95 +238,40 @@ class ResultsData {
       );
     }
 
-    final ProjectInputs inputs = ProjectInputs(
+    final ProjectReading reading = ProjectReading.read(
       project: project,
-      beamWidthMm: model.beamWidthM * 1000,
-      columnLeastDimensionMm: model.columnSideM * 1000,
+      model: model,
     );
-    final MaterialsReadiness grades = materialsReadiness(inputs);
-
-    // No grade, no design: a column designed on a default 30 is a column of a
-    // building nobody described. The engine refuses on its own, and the card
-    // says which two values it is waiting for.
+    // Every check the designs made, and a named row for the elements that made
+    // none: a card that showed only the checks that exist would reassure the
+    // reader about the elements nobody checked.
+    final List<ElementCheck> elementChecks = checksForModel(reading);
+    final MaterialsReadiness grades = reading.grades;
     final String? noGrades = grades.complete
         ? null
         : trf('the grades are not entered: {0}', <String>[
             grades.unset.map(_gradeName).join(' · '),
           ]);
-
-    QuantityBoard? board;
-    ProjectMaterials? materials;
-    ColumnsDesign? columns;
-    FootingsDesign? footings;
-    List<ConcreteRow> rows = const <ConcreteRow>[];
-    String? billReason;
-    if (noGrades == null) {
-      // The building's own config, assembled the way the Columns page and the
-      // Footings page assemble theirs: the cover, the floor count, the two
-      // heights and the deepest beam come from the model, the ends from the
-      // project's own cell, and the soil from the footing fields. Nothing here
-      // is a default the app chose: a config without its cover designs nothing,
-      // and a footing designed on a bearing pressure nobody entered is a footing
-      // for another site.
-      // One config for the building, built where the columns screen builds it:
-      // the cover, the heights, the deepest beam and the ends all reach the
-      // column's own size, and a footing designed on a config without them
-      // stands on a column nobody designed.
-      final ColumnsConfig columnsConfig = columnsConfigOf(
-        model: model,
-        project: project,
-        fcu: grades.fcu,
-        fy: grades.fy,
-      );
-      columns = modelColumnDesign(model, columnsConfig);
-      // The footings take the project's own seismic run: Ev and the use the
-      // combination needs, from the same run the seismic page prints. A project
-      // that never entered that page has no case, and its footings carry no
-      // seismic axial rather than a number nobody stated.
-      // The same config, handed to the footings: the design inside them is
-      // this design and not a second one built from the grades and the ends
-      // alone, which came back with a section up to 100 mm off the column's.
-      // The project's own seismic run goes with it, from the same run the
-      // seismic page prints.
-      footings = footingsForModel(
-        model,
-        config: _footingsConfig(project, grades) ??
-            FootingsConfig(fcu: grades.fcu, fy: grades.fy),
-        seismic: footingSeismicOf(project),
-        columnsConfig: columnsConfig,
-      );
-      // One schedule for the building, from deck-main's own engine: its slab
-      // steel is the panels' (`schedule.slabSteelKg`), so the board is given the
-      // schedule and designs nothing a second time.
-      final BarSchedule schedule = scheduleForModel(model);
-      board = QuantityBoard.of(
-        model: model,
-        columns: columns,
-        footings: footings,
-        schedule: schedule,
-      );
-      rows = <ConcreteRow>[
-        ...slabRows(model),
-        ...beamRows(model, model.beamDepthPerLine),
-        ...columnRows(columns),
-        ...footingRows(footings),
-        ...pileCapRows(null),
-      ];
-      if (rows.isEmpty) {
-        billReason = tr('the bill has no member: nothing in the model is designed yet');
-      }
-      materials = projectMaterials(
-        model: model,
-        board: board,
-        inputs: MaterialInputs.read(project),
-      );
-    }
+    final QuantityBoard? board = reading.board;
+    final ProjectMaterials? materials = reading.materials;
+    final ColumnsDesign? columns = reading.columns;
+    final FootingsDesign? footings = reading.footings;
+    final BarSchedule? schedule = reading.schedule;
+    final List<ConcreteRow> rows = reading.rows;
+    final String? billReason =
+        reading.billEmpty ? tr('the bill has no member: nothing in the model is designed yet') : null;
 
     return ResultsData(
       projectName: name,
       subtitle: _subtitle(project, model),
       cards: _cards(board, materials, builtArea: model.planAreaM2 * model.floors, why: noGrades),
-      families: _families(columns, why: noGrades),
+      families: _families(
+        columns,
+        why: noGrades,
+        lateral: reading.lateralCases,
+        footingSeismic: reading.footingSeismic,
+        elementChecks: elementChecks,
+      ),
       measuredLines: board == null
           ? 0
           : board.sections.fold<int>(0, (int a, QuantitySection s) => a + s.parts.where((QuantityLine l) => l.measured).length),
@@ -317,6 +282,9 @@ class ResultsData {
       board: board,
       rows: rows,
       billReason: billReason ?? noGrades,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
     );
   }
 
@@ -526,7 +494,13 @@ class ResultsData {
 
   /// The ten families the board does not reach yet, each with the input or the
   /// engine it is waiting for.
-  static List<FamilyRow> _families(ColumnsDesign? columns, {String? why}) {
+  static List<FamilyRow> _families(
+    ColumnsDesign? columns, {
+    String? why,
+    LateralCases? lateral,
+    FootingSeismic? footingSeismic,
+    List<ElementCheck>? elementChecks,
+  }) {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
     String? columnNote;
@@ -557,14 +531,59 @@ class ResultsData {
             'the project; its result does not reach the bill yet',
           ),
         ),
+        // The run's own base shear, or the run's own reason. This row used to
+        // print one sentence about a page nobody had opened, on every project,
+        // whether or not the page had been filled in.
         FamilyRow(
           id: 'seismic',
           kind: FamilyKind.check,
           label: tr('Seismic'),
+          unit: 'kN',
+          decimals: 0,
+          state: lateral == null || lateral.cases.isEmpty
+              ? FamilyState.noInput
+              : FamilyState.none,
+          value: lateral?.baseShearKN,
+          note: lateral == null || lateral.cases.isEmpty
+              ? null
+              : trf('{0} cases, both directions', <String>[
+                  '${lateral.cases.length}',
+                ]),
+          missing: lateral == null || lateral.cases.isEmpty
+              ? (lateral?.reason ??
+                  tr('the seismic page: no zone, soil or ductility level is entered'))
+              : null,
+        ),
+        // The element checks, counted: how many of the building's elements
+        // have a check the engine actually made, out of how many there are.
+        // Zero computed is the state this row exists for - the card used to be
+        // silent about it, and silence reads as a pass.
+        FamilyRow(
+          id: 'element_checks',
+          kind: FamilyKind.check,
+          label: tr('Element checks'),
           unit: '',
-          missing: tr(
-            'the seismic page: no zone, soil or ductility level is entered',
-          ),
+          decimals: 0,
+          state: (elementChecks == null || elementChecks.isEmpty)
+              ? FamilyState.noInput
+              : (elementChecks.any((ElementCheck c) => !c.notComputed)
+                  ? FamilyState.none
+                  : FamilyState.unwired),
+          value: elementChecks == null
+              ? null
+              : elementChecks.where((ElementCheck c) => !c.notComputed).length
+                  .toDouble(),
+          note: elementChecks == null || elementChecks.isEmpty
+              ? null
+              : trf('{0} of {1} elements', <String>[
+                  '${elementChecks.where((ElementCheck c) => !c.notComputed).length}',
+                  '${elementChecks.length}',
+                ]),
+          missing: elementChecks == null || elementChecks.isEmpty
+              ? tr('no element design has run')
+              : (elementChecks.any((ElementCheck c) => !c.notComputed)
+                  ? null
+                  : tr('the element designs do not return their checks yet')),
         ),
         FamilyRow(
           id: 'frame_joints',
@@ -631,15 +650,29 @@ class ResultsData {
             'the bill yet',
           ),
         ),
+        // Two different states, and they used to be one sentence: the factors
+        // not entered, and the factors entered with nothing to check against.
+        // The second is where a project with a full seismic run stands today -
+        // the footing's horizontal load and overturning moment are read by the
+        // equilibrium and written by nothing on the path that builds it.
         FamilyRow(
           id: 'stability',
           kind: FamilyKind.check,
           label: tr('Stability'),
           unit: '',
-          missing: tr(
-            'the seismic page: the overturning and sliding factors are not '
-            'entered',
-          ),
+          state: footingSeismic?.requiredSlidingFactor == null
+              ? FamilyState.noInput
+              : FamilyState.unwired,
+          missing: footingSeismic?.requiredSlidingFactor == null
+              ? tr(
+                  'the seismic page: the overturning and sliding factors are '
+                  'not entered',
+                )
+              : tr(
+                  'the factors are entered, and the footing has no horizontal '
+                  'load or overturning moment to check: nothing on the path '
+                  'writes them',
+                ),
         ),
       ];
   }

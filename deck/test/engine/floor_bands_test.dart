@@ -170,7 +170,7 @@ void main() {
     });
 
     test('it has a footing, and the footing is one for two floors', () {
-      final design = footingsForModel(
+      final design = footingsForModel(lateralCases: const [], 
         model,
         config: _footings,
         topEndCase: ColumnEndCase.one,
@@ -184,7 +184,7 @@ void main() {
         reason: 'a column that stands on the ground has a footing',
       );
       // A column that starts above the ground stands on the floor below it.
-      final above = footingsForModel(
+      final above = footingsForModel(lateralCases: const [], 
         _model(
           openings: const <BuildingOpening>[
             BuildingOpening(id: 'O1', points: _holeOnC5, fromFloor: 1, toFloor: 2),
@@ -272,7 +272,7 @@ void main() {
     });
 
     test('the column is designed on its own two floors', () {
-      final design = modelColumnDesign(model, _columns);
+      final design = modelColumnDesign(model, const [], _columns);
       final c5 = design.locations.firstWhere((l) => l.id == 5);
       expect(c5.floors, 2);
       expect(c5.fromFloor, 1);
@@ -304,7 +304,7 @@ void main() {
     test('its footing is gone with it', () {
       final placed = footingsOnModel(
         model,
-        footingsForModel(
+        footingsForModel(lateralCases: const [], 
           model,
           config: _footings,
           topEndCase: ColumnEndCase.one,
@@ -365,7 +365,7 @@ void main() {
         'Y3': 650.0,
         'Y4': 600.0,
       });
-      final design = modelColumnDesign(model, _columns);
+      final design = modelColumnDesign(model, const [], _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
       // 3752.04: the same 6.2 per cent the panel normalisation takes off the
@@ -399,7 +399,7 @@ void main() {
     test('every column has a footing', () {
       final placed = footingsOnModel(
         model,
-        footingsForModel(
+        footingsForModel(lateralCases: const [], 
           model,
           config: _footings,
           topEndCase: ColumnEndCase.one,

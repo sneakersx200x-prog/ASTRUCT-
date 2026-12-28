@@ -70,7 +70,7 @@ void main() {
         hMm: side,
         config: _config,
         designWith: (Map<String, double> ov) =>
-            modelColumnDesign(model, _config, ov),
+            modelColumnDesign(model, const [], _config, ov),
       );
       final (int rb, int nb, int pb, int fb) = _counts(before);
       final (int ra, int na, int pa, int fa) = _counts(after);
