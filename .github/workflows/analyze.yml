@@ -165,5 +165,19 @@ jobs:
           fi
           pdftotext -v 2>&1 | head -1
 
+      - name: the repository's storage is not corrupt
+        # A pack written a minute earlier was reported "is not a GIT packfile".
+        # The remote was clean; the corruption was local, and the local tree is
+        # what builds the APK. A corrupt object store fails here, before the
+        # tests, with a message that says so: a reader who sees red should not
+        # go looking for a failing test that does not exist.
+        run: |
+          if ! git fsck --full 2>&1 | tee fsck.txt | grep -qvE '^(dangling|Checking)'; then :; fi
+          if grep -qE '^(error|fatal|missing|broken)' fsck.txt; then
+            echo "::error::repo storage corruption, not a test failure"
+            head -20 fsck.txt
+            exit 1
+          fi
+
       - name: the deck's own tests
         run: flutter test

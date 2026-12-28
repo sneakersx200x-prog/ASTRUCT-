@@ -36,6 +36,21 @@ fi
 
 "$FLUTTER" pub get
 
+# The object store, before anything is measured on it.
+#
+# A pack written a minute earlier was reported "is not a GIT packfile" while the
+# remote was clean: the corruption was local, and the local tree is the one that
+# builds the APK. A corrupt store fails here, and the message says it is not a
+# test.
+if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
+  _fsck=$(git fsck --full 2>&1 || true)
+  if printf '%s\n' "$_fsck" | grep -qE '^(error|fatal|missing|broken)'; then
+    echo "repo storage corruption, not a test failure:"
+    printf '%s\n' "$_fsck" | head -20
+    exit 3
+  fi
+fi
+
 # The analyzer, as one step that can be run on its own.
 #
 # The exit code is the gate, and it says three different things:

@@ -158,6 +158,19 @@ jobs:
             grep 'error •' analyze.txt | head -20 || true
             exit 1
           fi
+      - name: the repository's storage is not corrupt
+        # A pack written a minute earlier was reported "is not a GIT packfile".
+        # The remote was clean; the corruption was local, and the local tree is
+        # what builds the APK. This fails before the tests, with a message that
+        # says so: a reader who sees red should not go looking for a failing
+        # test that does not exist.
+        run: |
+          git fsck --full > fsck.txt 2>&1 || true
+          if grep -qE '^(error|fatal|missing|broken)' fsck.txt; then
+            echo "::error::repo storage corruption, not a test failure"
+            head -20 fsck.txt
+            exit 1
+          fi
       - name: the deck's own tests
         run: flutter test
 
