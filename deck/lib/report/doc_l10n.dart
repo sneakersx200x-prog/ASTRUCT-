@@ -1051,7 +1051,7 @@ const Map<String, String> docAr = {
   'Slab design bar': 'سيخ تصميم البلاطة',
   'Slab durability cover': 'غطاء دوام البلاطة',
   'not set in this project, so the greater of durability and fire cannot be taken':
-      'الخلية مش مقروءة هنا لسه: جداول 2-1 لـ2-3 لسه مش منسوخة في الشجرة، فمش ممكن ناخد الأكبر من الدوام والحريق',
+      'الخلية مش مقروءة هنا لسه: رقم جدول الدوام نفسه لسه مش مثبت في الشجرة، فمش ممكن ناخد الأكبر من الدوام والحريق',
   'the cover card; cov_s = MAX(durability, fire)':
       'كارت الغطاء؛ cov_s = MAX(الدوام، الحريق)',
   'Beam cover': 'غطاء الكمرة',
