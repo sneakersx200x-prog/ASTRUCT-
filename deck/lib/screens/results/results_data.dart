@@ -20,6 +20,8 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/input/materials/material_inputs.dart';
 import '../../engine/input/project/project.dart';
@@ -146,6 +148,9 @@ class ResultsData {
     this.board,
     this.rows = const <ConcreteRow>[],
     this.billReason,
+    this.columns,
+    this.footings,
+    this.schedule,
   });
 
   /// Null when no project is open: the page then says so instead of naming one.
@@ -187,6 +192,17 @@ class ResultsData {
   /// Why the table has no rows, when it has none: a bill with no member is not
   /// a bill of zero.
   final String? billReason;
+
+  /// The two designs the member lists open: a column group and a footing carry
+  /// their own steel, and a member's page prints the number its own design
+  /// holds rather than a share of the total.
+  final ColumnsDesign? columns;
+  final FootingsDesign? footings;
+
+  /// The bar schedule the member lists open: a beam line's bars and anchorage,
+  /// a panel's four marks. The page prints the schedule's own row for a member,
+  /// never a second design of it.
+  final BarSchedule? schedule;
 
   bool get hasProject => projectName != null;
 
@@ -238,6 +254,7 @@ class ResultsData {
     ProjectMaterials? materials;
     ColumnsDesign? columns;
     FootingsDesign? footings;
+    BarSchedule? schedule;
     List<ConcreteRow> rows = const <ConcreteRow>[];
     String? billReason;
     if (noGrades == null) {
@@ -278,7 +295,17 @@ class ResultsData {
       // One schedule for the building, from deck-main's own engine: its slab
       // steel is the panels' (`schedule.slabSteelKg`), so the board is given the
       // schedule and designs nothing a second time.
-      final BarSchedule schedule = scheduleForModel(model);
+      // The panels, designed from the model the way the slab screen designs
+      // them, then handed to the schedule: the slab steel is the largest line of
+      // the reinforcement, and a board that never received the panels printed a
+      // dash and a sentence about a building whose slabs are on the same page.
+      final SlabPanels slabPanels = slabPanelsForModel(model);
+      schedule = scheduleForModel(
+        model,
+        panels: <({String id, TwoWayDesign design})>[
+          for (final SlabPanel p in slabPanels.panels) p.forSchedule,
+        ],
+      );
       board = QuantityBoard.of(
         model: model,
         columns: columns,
@@ -317,6 +344,9 @@ class ResultsData {
       board: board,
       rows: rows,
       billReason: billReason ?? noGrades,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
     );
   }
 

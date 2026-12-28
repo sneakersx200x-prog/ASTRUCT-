@@ -30,6 +30,8 @@ class ConcreteRow {
     this.areaM2,
     this.count = 1,
     this.note,
+    this.measuredWidthM,
+    this.measuredDepthM,
   });
 
   /// Stable, so a screen or a test can name the member it means.
@@ -62,6 +64,13 @@ class ConcreteRow {
   final String? note;
 
   final double volumeM3;
+
+  /// The section the volume was actually measured on, where it differs from the
+  /// section on the drawing: a beam is counted at its depth below the slab,
+  /// because the slab's own thickness is counted with the slab. Null when the
+  /// row's volume is its section times its length.
+  final double? measuredWidthM;
+  final double? measuredDepthM;
 }
 
 /// The concrete of one part, member by member.
@@ -134,11 +143,14 @@ List<ConcreteRow> beamRows(
   for (final line in model.beamLines) {
     final depthMm = depthMmPerLine[line.name];
     if (depthMm == null) continue;
-    // The line's own designed width, and no fallback: one width for every line
-    // is a number for a building that was not designed. A line with no width
-    // has no row, and the part above says which lines those are.
-    final widthMm = model.beamWidthMmPerLine[line.name];
-    if (widthMm == null) continue;
+    // The line's own designed width, and the project's width when the design
+    // did not give one - the same two numbers the bill's beam part measures
+    // with (concrete_quantities.dart) and the 3D draws with. Nothing in the
+    // app fills `beamWidthMmPerLine`, so requiring it dropped every beam from
+    // the bill while the part above it went on measuring them.
+    final widthMm =
+        model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000;
+    if (widthMm <= 0) continue;
     final belowSlab = fullSection ? depthMm / 1000 : depthMm / 1000 - t;
     if (belowSlab <= 0 || widthMm <= 0) continue;
     var k = 0;
