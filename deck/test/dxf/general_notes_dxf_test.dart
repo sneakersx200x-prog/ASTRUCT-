@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/general_notes_dxf.dart';
+import 'package:astruct/dxf/sheet_fit.dart' show kMinTextMm;
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/dxf/sheet_register.dart';
@@ -42,12 +44,13 @@ void main() {
   test('S-01 prints on the register\'s sheet, and states no scale', () async {
     final entry = SheetRegister.byNumber('S-01')!;
     final paper = SheetRegister.sheetPaperOf('S-01')!;
-    final view = const GeneralNotesDxf(
-      projectName: 'Test building',
-      language: SheetLanguage.arabic,
-    ).build();
     const title = 'GENERAL NOTES';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
+    final notes = const GeneralNotesDxf(
+      projectName: 'Test building',
+      language: SheetLanguage.arabic,
+    ).strings();
+    expect(notes, hasLength(GeneralNotesDxf.notes.length));
     final frame = SheetFrame(
       paper: paper,
       title: arTitle,
@@ -58,18 +61,42 @@ void main() {
       level: 'GROUND',
       language: SheetLanguage.arabic,
       scheduleColumnMm: 0,
+      notes: notes,
     );
-    final composer = SheetComposer(frame: frame)
-      ..place(view, label: arTitle, scale: null);
+    // No view: the notes are the plate, and the frame sets them at its own note
+    // line, which is a size on the paper and not a size in a drawing.
+    final composer = SheetComposer(frame: frame);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
     final bytes = await PlatePage.pdf(doc);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-01.pdf').writeAsBytesSync(bytes);
     // ignore: avoid_print
-    print('S-01 plate: ${paper.widthMm}x${paper.heightMm} at ${SheetFrame.noScale}, '
-        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
-        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
+    print('S-01 plate: ${paper.widthMm}x${paper.heightMm} at ${SheetFrame.noScale}');
     expect(entry.number, 'S-01');
+  });
+
+  test('no note prints under the floor every plate is held to', () {
+    // The floor is the one the composer already applies to a view's text; the
+    // notes are text too, and they are the part a workshop reads.
+    final frame = SheetFrame(
+      paper: SheetRegister.sheetPaperOf('S-01')!,
+      title: 'ملاحظات عامة',
+      number: 'S-01',
+      scale: SheetFrame.noScale,
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+      level: 'GROUND',
+      language: SheetLanguage.arabic,
+      scheduleColumnMm: 0,
+      notes: const GeneralNotesDxf(language: SheetLanguage.arabic).strings(),
+    );
+    final doc = SheetComposer(frame: frame).build();
+    // The frame draws in paper millimetres at 1:1, so a text's own height is
+    // what prints.
+    for (final t in doc.entities.whereType<DxfText>()) {
+      expect(t.heightMm, greaterThanOrEqualTo(kMinTextMm - 1e-9),
+          reason: '"${t.text}" prints at ${t.heightMm} mm, under $kMinTextMm');
+    }
   });
 }
