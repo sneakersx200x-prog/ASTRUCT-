@@ -137,7 +137,17 @@ Set<String> register() {
       ...kPrintedOther,
       ...stateAddresses(),
     };
-    final unknown = cited().difference(known).toList()..sort();
+    // The same address is written 6-8-1-3 and ٦-٨-١-٣ in the same document:
+    // the register and the page rows spell it in Latin, and the Arabic
+    // sentences of the dictionary spell it in Arabic-Indic digits.
+    // Normalising here, in the reader, makes an old Arabic spelling the
+    // address it is instead of drift; new writing stays Latin, per the rule
+    // that a clause reference is an address and is never translated.
+    String latin(String a) => a.replaceAllMapped(
+        RegExp('[\u0660-\u0669]'),
+        (m) => '${m[0]!.codeUnitAt(0) - 0x0660}');
+    final unknown = cited().map(latin).toSet().difference(known.map(latin).toSet()).toList()
+      ..sort();
     expect(unknown, isEmpty,
         reason: 'a clause address is cited in lib and is neither in the register '
             'nor in the page reads nor on the drift list:\n${unknown.take(20).join('\n')}');

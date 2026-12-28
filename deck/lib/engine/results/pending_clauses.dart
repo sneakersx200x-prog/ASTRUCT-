@@ -41,7 +41,6 @@ const Set<String> kPendingClauses = {
   '6-7-3-1',
   '6-7-3-2',
   '6-7-5-1-3',
-  '6-8-1-3',
   '6-8-1-3-1',
   '8-1-1',
   '8-3-4',
@@ -82,7 +81,7 @@ const Set<String> kPrintedOther = {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 9;
+const int kCitedNotPrintedSize = 10;
 
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
@@ -97,4 +96,11 @@ const List<String> kCitedNotPrinted = <String>[
   '3-3-4-3-ب',
   '3-5-3',
   '3-5-3-10',
+  // Not a printed heading, and the app no longer cites it as one: the clause-index
+  // pass found that 6-1-7 is a reference inside ٦-٨-١-٣-ط to item ي of 6-1 on
+  // ص.٦-١ and ٦-٢, and the two citations were repointed to «cl 6-1 (ي), p.6-1»
+  // on 2026-12-29. The entry stays for the same reason the old spellings stay in
+  // kPrintedOther: a reader who meets 6-1-7 on an old screen or in an old report
+  // finds the clause it means instead of a number nobody can place.
+  '6-1-7',
 ];

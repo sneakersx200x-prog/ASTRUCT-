@@ -59,7 +59,7 @@
 6-7-3-1	unread	—	—	—	cited in lib; no page opened yet
 6-7-3-2	unread	—	—	—	cited in lib; no page opened yet
 6-7-5-1-3	unread	—	—	—	cited in lib; no page opened yet
-6-8-1-3	unread	—	—	—	cited in lib; no page opened yet
+6-8-1-3	confirmed	ص.6-79	6-8-1-3	ص.6-79 · ص.6-80	heading «مفاهيم التصميم» read by the clause-index pass at 600 dpi; the clause runs overleaf to ص.6-80. The seismic card cites it for the requirements that hold every element of a seismic system.
 6-8-1-3-1	unread	—	—	—	cited in lib; no page opened yet
 8-1-1	unread	—	—	—	cited in lib; no page opened yet
 8-3-4	unread	—	—	—	cited in lib; no page opened yet
@@ -72,3 +72,5 @@
 7-4-6-ب	printed-other	—	٧-٤-٦-ب	—	same clause, item ب: printed ٧-٤-٦-ب, read as 6-4-7-ب on ص.6-55
 
 6-4-7	confirmed	ص.6-55	—	ص.6-55	«٦-٤-٧» تفاصيل الكانات والمسافات في الأعمدة، مطبوع على ص.٦-٥٥ (PDF ٢٤٦) ومقروء ٦٠٠ dpi. وبداخله عنصر أ «الحد الأدنى للتسليح الطولي في الأعمدة» وعنصر ب «الحد الأقصى للتسليح الطولي في الأعمدة» على نفس الصفحة. الحرف علامة عنصر مش جزء من الرقم، فالحالة واحدة للبند 6-4-7. الصفحة تطبع الرقم مقلوب «٧-٤-٦»، والصفوف المقلوبة مسجّلة في printed-other.
+4-2-2-7-1	confirmed	ص.٤-٤٠	4-2-2-7-1	ص.٤-٤٠	heading «التسليح الجانبي بالكمرات العميقة باستخدام طريقة التصميم التقريبي» read by the clause-index pass at 600 dpi. The deep-beam engine applies it.
+6-8-2-1	confirmed	ص.6-81	١-٢-٨-٦	ص.6-81	heading «عام» read by the clause-index pass at 600 dpi. The register row carries the print's own reversed setting ١-٢-٨-٦ for this address, so the printed number is that, not the address.
