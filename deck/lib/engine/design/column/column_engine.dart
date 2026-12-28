@@ -1503,7 +1503,9 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
+        // The frame's moment governs whole. The sheet's halving is the
+        // comparison row below, never a design value (decision, 26 December).
+        const double share = 1.0;
         final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
@@ -1570,7 +1572,9 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The frame's moment governs whole; the sheet's halving is
+      // `sheetMxKNm`/`sheetMyKNm`, the comparison row and nothing else.
+      const double share = 1.0;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;

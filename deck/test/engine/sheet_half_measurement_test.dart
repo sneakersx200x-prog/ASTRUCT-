@@ -72,6 +72,16 @@ void main() {
         '(${((steelWhole - steelHalf) / steelHalf * 100).toStringAsFixed(1)}%)');
     // ignore: avoid_print
     print('largest step $worstCode');
+    // ignore: avoid_print
+    print('concrete ${half.concreteM3.toStringAsFixed(2)} -> '
+        '${whole.concreteM3.toStringAsFixed(2)} m3 '
+        '(${((whole.concreteM3 - half.concreteM3) / half.concreteM3 * 100).toStringAsFixed(1)}%)');
+    final ColumnGroupResult c1 = whole.groups.firstWhere(
+        (ColumnGroupResult g) => g.code == 'C1-G1');
+    // ignore: avoid_print
+    print('C1-G1 sheet ${c1.sheetMxKNm.toStringAsFixed(2)} -> frame '
+        '${c1.mxKNm.toStringAsFixed(2)} kNm, mdX ${c1.mdXKNm.toStringAsFixed(2)}, '
+        '${c1.bMm.toInt()}x${c1.hMm.toInt()}, steel ${c1.steelKg.toStringAsFixed(0)} kg');
     expect(rows, 24);
   });
 }
