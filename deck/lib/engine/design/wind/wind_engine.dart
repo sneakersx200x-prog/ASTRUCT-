@@ -398,16 +398,25 @@ WindResult windFor(WindInputs i) {
     );
   }
   final kind = i.buildingKind;
-  if (kind != null &&
+  // Which shapes cannot be read without the slope. A several-bay roof reads
+  // it only when its first bay rises with the wind: figure (7-6) prints -0.80
+  // for a first bay falling with the wind, a constant that is not a function
+  // of the slope. So the several-bay roof is asked for the slope in two of its
+  // three cases, and a missing slope is a named refusal in all of them rather
+  // than a null reaching the surface list.
+  final slopeNeeded = kind != null &&
       kind != WindBuildingKind.rectangular &&
-      kind != WindBuildingKind.multiBayRoof &&
-      i.roofSlopeDeg == null) {
+      (kind != WindBuildingKind.multiBayRoof ||
+          i.roofBays == WindRoofBays.up ||
+          i.roofBays == WindRoofBays.bothSlopes);
+  if (slopeNeeded && i.roofSlopeDeg == null) {
     refusals.add(
       _missing(
         'WIND_ROOF_SLOPE_NOT_SET',
         'the roof slope',
-        'a pitched or single-slope roof reads C_e off figure (7-3b) against '
-            'tan(alpha), and the slope is what puts it on that curve',
+        'a pitched, single-slope or several-bay roof whose first bay rises '
+            'with the wind reads C_e off figure (7-3b) against tan(alpha), and '
+            'the slope is what puts it on that curve',
         'the roof coefficient and the net on the roof',
       ),
     );
@@ -810,16 +819,11 @@ List<SurfacePressure> _surfacesFor({
         // slope moves C_e in both directions on figure (7-3b), so zero is wrong
         // in a direction nobody chose. Refused by name, like the two slopes
         // above, which already read the value without a fallback.
-        WindRoofBays.up => pitchedRoofCe(
-          slopeDeg:
-              slopeDeg ??
-              (throw StateError(
-                'the multi-bay roof\'s first bay rises with the wind, and its '
-                'C_e is read off figure (7-3b) against the slope: '
-                'model.roofTanSlope is not stated. A roof with no slope is not '
-                'a flat roof - the coefficient moves both ways with it.',
-              )),
-        ),
+        // Guarded above: a several-bay roof whose first bay rises with the
+        // wind is refused by name before it reaches here when the slope is not
+        // stated. No `?? 0`: a roof whose slope nobody stated is not a flat
+        // roof, and the coefficient moves both ways with it.
+        WindRoofBays.up => pitchedRoofCe(slopeDeg: slopeDeg!),
         WindRoofBays.down => ceReading(
           'first bay, roof falling',
           -0.80,
