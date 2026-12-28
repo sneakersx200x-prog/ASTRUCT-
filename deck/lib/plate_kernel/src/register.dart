@@ -238,10 +238,14 @@ class PlateRegister {
       number: 'S-12',
       title: 'General bar schedule',
       titleAr: 'جدول حديد التسليح العام',
-      // The same: a generator with no caller naming the plate.
-      state: PlateState.todo,
-      measuredPaper: 'A2',
-      measuredScale: '1:20',
+      // Not to scale: 191 bars of the reference building, paged, and the sheet
+      // prints «بدون مقياس» / NOT TO SCALE. A bar schedule is not a drawing
+      // anybody measures off, and a scale on it would be a claim about a
+      // drawing that does not exist. A1 holds every page on one sheet at a 28
+      // per cent fill with its words at 2.5 mm; A2 needs two sheets.
+      state: PlateState.built,
+      measuredPaper: 'A1',
+      measuredScale: 'NTS',
     ),
   ];
 

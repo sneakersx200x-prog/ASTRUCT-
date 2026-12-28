@@ -157,6 +157,58 @@ void _holdsRegister(List<PlateView> Function(double) build, PlateEntry entry) {
   expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
 }
 
+/// A not-to-scale plate prints no scale, in either language, and the composer
+/// refuses a sheet that mixes a schedule with a drawing that has one.
+void _holdsNotToScale(
+    List<PlateView> Function(double) build, PlateEntry entry) {
+  expect(entry.measuredScale, 'NTS');
+  final PaperSize size = PaperSize.values
+      .firstWhere((PaperSize s) => s.code == entry.measuredPaper);
+  final LayoutResult r = const LayoutEngine().compose(
+    views: build(20),
+    viewsAt: build,
+    paper: Paper(size: size),
+    block: TitleBlock(project: 'R', title: 'T', sheetNo: entry.number),
+  );
+  expect(r.refusals, isEmpty, reason: r.refusals.join('; '));
+  expect(r.sheets.length, 1);
+  expect(r.sheets.first.scaleLabel, 'NOT TO SCALE');
+  expect(r.sheets.first.block.fields['SCALE'], 'NOT TO SCALE');
+  expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
+
+  // The Arabic block says the same thing in Arabic, and prints no number.
+  final LayoutResult ar = const LayoutEngine().compose(
+    views: build(20),
+    viewsAt: build,
+    paper: Paper(size: size),
+    block: TitleBlock(
+      project: 'R',
+      title: 'T',
+      sheetNo: entry.number,
+      language: PlateLanguage.arabic,
+    ),
+  );
+  // The Arabic block carries the Arabic words, and no number anywhere in it.
+  expect(ar.sheets.first.block.fields.values, contains('بدون مقياس'));
+  for (final String v in ar.sheets.first.block.fields.values) {
+    expect(v, isNot(contains('1:')));
+  }
+
+  // And a sheet that carries a drawing to scale beside it is refused by name.
+  final LayoutResult mixed = const LayoutEngine().compose(
+    views: <PlateView>[
+      build(20).first,
+      PlateView(
+        label: 'A DRAWING TO SCALE',
+        view: const View(name: 'd', title: 'd', scaleDenominator: 20, entities: <Ent>[]),
+      ),
+    ],
+    paper: Paper(size: size),
+    block: TitleBlock(project: 'R', title: 'T', sheetNo: entry.number),
+  );
+  expect(mixed.refusals.join(' '), contains('A DRAWING TO SCALE'));
+}
+
 void main() {
   final Project project = referenceProject();
   final BuildingModel model = referenceBuilding(project);
@@ -226,6 +278,18 @@ void main() {
         .columnPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-05');
     expect(built.ok, isTrue, reason: built.message);
     _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-05')!);
+  });
+
+  test('S-12: the general bar schedule is not to scale, and says so', () {
+    final List<String> refusals = <String>[];
+    final List<BarRow> rows = barRowsForModel(model, project, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, greaterThan(150));
+
+    final BridgeResult built = const PlateBridge()
+        .generalScheduleSheet(rows: rows, sheetNo: 'S-12');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsNotToScale(built.plates.first.viewsAt, PlateRegister.byNumber('S-12')!);
   });
 
   test('S-09: the slab plan is registered at a sheet it composes on', () {

@@ -80,6 +80,7 @@ class SheetLayout {
     this.notes = const <String>[],
     this.refusals = const <String>[],
     this.reason = '',
+    this.notToScale = false,
   });
 
   final Paper paper;
@@ -99,6 +100,9 @@ class SheetLayout {
 
   /// Why this layout is not publishable. Empty means it is.
   final List<String> refusals;
+
+  /// True when the sheet carries no scaled drawing, and prints no scale.
+  final bool notToScale;
 
   /// Why this paper and this scale: printed on the sheet, so the reader can
   /// see the plate was chosen and not merely produced.
@@ -132,6 +136,7 @@ class SheetLayout {
 
   /// The scale printed in the block: one number when every view shares it.
   String get scaleLabel {
+    if (notToScale) return kNotToScale;
     final set = <double>{for (final v in views) v.scaleDenominator};
     if (set.length == 1) return SheetScale.label(set.first);
     return 'AS SHOWN';
@@ -356,6 +361,100 @@ class LayoutEngine {
         sheets: <SheetLayout>[],
         refusals: <String>['The plate has no views'],
         minTextMm: 2.0,
+      );
+    }
+
+    // A sheet that carries no scaled drawing: a schedule, a notes page. It is
+    // placed as printed millimetres at 1:1 and the block prints no scale.
+    //
+    // A sheet may not be both: one drawing to scale beside a schedule would
+    // make the block's single scale a claim about the schedule, and a reader
+    // who measures the schedule off it is measuring nothing. The mix is refused
+    // by name, with the views that carry a scale listed.
+    if (views.isNotEmpty && views.any((v) => v.notToScale)) {
+      final List<String> scaled = <String>[
+        for (final v in views)
+          if (!v.notToScale) v.label,
+      ];
+      if (scaled.isNotEmpty) {
+        return LayoutResult(
+          sheets: const <SheetLayout>[],
+          refusals: <String>[
+            'This plate is not to scale and carries ${scaled.length} view(s) '
+                'drawn to one: ${scaled.join(', ')}. A not-to-scale sheet holds '
+                'schedules and notes only.',
+          ],
+          minTextMm: minTextMm,
+        );
+      }
+      // Pages: a schedule longer than a sheet runs to several, and each one
+      // carries its own share of the rows. The sheet takes as many as fit at
+      // printed size, in the order the plate gave them.
+      final List<SheetLayout> sheets = <SheetLayout>[];
+      List<PlateView> pending = views;
+      while (pending.isNotEmpty) {
+        SheetLayout? placedHere;
+        for (var take = pending.length; take >= 1; take--) {
+          final SheetLayout? attempt = _tryPlace(
+            pending.sublist(0, take),
+            paper.drawingBox,
+            1,
+            paper,
+            block,
+            notes,
+          );
+          if (attempt != null) {
+            placedHere = attempt;
+            pending = pending.sublist(take);
+            break;
+          }
+        }
+        if (placedHere != null &&
+            placedHere.smallestPrintedTextMm < readableTextMm - 1e-6) {
+          // The print rule holds on a not-to-scale sheet too: a schedule whose
+          // words print at 2 mm is a schedule nobody reads a mark off, and the
+          // sheet that carries it is not the sheet for this plate.
+          return LayoutResult(
+            sheets: const <SheetLayout>[],
+            refusals: <String>[
+              '${placedHere.paper.size.code} cannot hold this plate at a '
+                  'legible size: its smallest word would print at '
+                  '${placedHere.smallestPrintedTextMm.toStringAsFixed(2)} mm '
+                  'against ${readableTextMm.toStringAsFixed(1)} mm',
+            ],
+            minTextMm: minTextMm,
+          );
+        }
+        if (placedHere == null) {
+          return LayoutResult(
+            sheets: const <SheetLayout>[],
+            refusals: <String>[
+              '${pending.first.label} does not fit ${paper.size.code} as '
+                  'printed millimetres',
+            ],
+            minTextMm: minTextMm,
+          );
+        }
+        sheets.add(placedHere);
+      }
+      return LayoutResult(
+        sheets: <SheetLayout>[
+          for (var i = 0; i < sheets.length; i++)
+            SheetLayout(
+              paper: sheets[i].paper,
+              block: sheets[i].block.withSheetNo(
+                  sheets[i].block.sheetNo,
+                  scaleLabel: kNotToScale),
+              views: sheets[i].views,
+              sheetNumber: i + 1,
+              sheetCount: sheets.length,
+              sheetLabel: sheetLabelFor(sheets[i].block.sheetNo, i, sheets.length),
+              notes: sheets[i].notes,
+              notToScale: true,
+            ),
+        ],
+        refusals: const <String>[],
+        minTextMm: minTextMm,
       );
     }
 

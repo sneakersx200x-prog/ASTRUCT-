@@ -1,6 +1,8 @@
 /// Paper, margins and the title block.
 library;
 
+import 'scale.dart';
+
 import 'geom.dart';
 
 /// The sheet sizes a plate may be drawn on, in millimetres.
@@ -131,7 +133,9 @@ class TitleBlock {
     _label('CLIENT'): client ?? '',
     _label('CONSULTANT'): consultant ?? '',
     _label('DISCIPLINE'): subtitle ?? '',
-    _label('SCALE'): scale ?? '',
+    _label('SCALE'): scale == kNotToScale
+        ? (language == PlateLanguage.arabic ? 'بدون مقياس' : kNotToScale)
+        : scale ?? '',
     _label('REV'): revision ?? '',
     _label('DATE'): date ?? '',
     _label('DRAWN'): drawn ?? '',
