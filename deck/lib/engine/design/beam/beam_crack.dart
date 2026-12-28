@@ -15,7 +15,7 @@
 // Nothing here prints Arabic or English prose: the reasons are enum members
 // with both, and the row's sentence is the shared `crackLine`.
 
-import 'package:astruct/l10n/l10n.dart';
+import '../../input/text/language.dart';
 import '../../input/tools/concrete_modulus.dart';
 import '../../input/tools/crack_width.dart';
 
@@ -44,7 +44,7 @@ enum BeamCrackRefusal {
   /// The English sentence, which is also the dictionary's key.
   final String key;
 
-  String label() => tr(key);
+  String label() => translateKey(key);
 }
 
 /// Where the modulus came from: the code's Eq [2-1], or a value the caller
