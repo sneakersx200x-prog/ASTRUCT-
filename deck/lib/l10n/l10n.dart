@@ -36,6 +36,16 @@ const Map<String, String> _ar = {
   'Clear length': 'الطول الصافي',
   'between the footing faces, not the grid': 'بين أوجه القواعد، مش خط الشبكة',
   'Sheet rate, estimate': 'معدل الشيت — تقديري',
+  'the total vertical steel against 0.50 per cent of A_creq':
+      'الحديد الرأسي الكلي مقابل 0.50٪ من A_creq',
+  'the horizontal area over both faces against the larger of 6-5-2-2-2 and 6-8-3-3-2 (أ), on Ac':
+      'مساحة الحديد الأفقي على الوشين مقابل الأكبر من 6-5-2-2-2 و6-8-3-3-2 (أ)، على Ac',
+  'enter the horizontal bars': 'أدخل أقطار الحديد الأفقي',
+  'the concentrated steel at each end against 0.2 per cent inside the critical region and 0.1 per cent outside it, bar 12 mm':
+      'الحديد المركّز عند كل طرف مقابل 0.2٪ داخل المنطقة الحرجة و0.1٪ خارجها، قطر 12 مم',
+  'enter the end bars': 'أدخل حديد الأطراف',
+  'The panel asks for {0} mm2/m. The largest bar at {1} mm spacing gives {2}, short by {3}.':
+      'البلاطة بتطلب {0} مم²/م. أكبر قطر على مسافة {1} مم بيدي {2}، ناقص {3}.',
   'the sheet\'s 100 kg/m3: an estimate, not a design (estimated, BOQ B30 OPEN)': 'معدل الشيت 100 كجم/م³: تقدير مش تصميم («تقديري»، وBOQ B30 بيسيب توزيع الأقطار OPEN)',
   'Designed steel': 'الحديد المصمَّم',
   'The difference': 'الفرق',
