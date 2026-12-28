@@ -17,8 +17,7 @@ BuildingModel _model({bool momentResistingBase = false}) {
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,
-    momentResistingFoundations:
-        momentResistingBase ? const <String>{'C1'} : const <String>{},
+    foundationsDesignedForMoment: momentResistingBase,
     inputs: ProjectInputs(
       project: project,
       beamWidthMm: 250,

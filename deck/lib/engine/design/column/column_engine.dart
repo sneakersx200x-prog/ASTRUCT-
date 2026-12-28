@@ -846,6 +846,8 @@ class ColumnGroupResult {
     required this.myKNm,
     this.sheetMxKNm = 0,
     this.sheetMyKNm = 0,
+    this.alphaTop,
+    this.alphaBottom,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     required this.mdXKNm,
@@ -950,6 +952,13 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// Eq [6-35] alpha at each end of this column, or null where the location
+  /// was built without one. The report prints them so the assumption a base end
+  /// carries - 10, the pinned limit of p.6-45, ب - is on the sheet rather than
+  /// in the engine's head.
+  final double? alphaTop;
+  final double? alphaBottom;
 
   /// The design moment this row would have under the sheet's own
   /// approximation: every group except the top one at half the frame's moment.
@@ -1854,6 +1863,8 @@ class ColumnsDesign {
               (i + 1 == groups.length ? 1.0 : 0.5) * loc.mxKNm,
           sheetMyKNm:
               (i + 1 == groups.length ? 1.0 : 0.5) * loc.myKNm,
+          alphaTop: loc.alphaTop,
+          alphaBottom: loc.alphaBottom,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mdXKNm: mdX,

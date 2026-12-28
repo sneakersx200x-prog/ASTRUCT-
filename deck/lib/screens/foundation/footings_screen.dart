@@ -77,6 +77,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
     super.dispose();
   }
 
+  /// Whether the footings are designed to resist moment, as the project holds
+  /// it. False is the default: an ordinary footing carries the column's axial
+  /// load, and p.6-45, ب then gives the column's base end the stiffness 10.
+  bool _momentResisting = false;
+
   /// True once the fields have been read back from the project.
   bool _loaded = false;
 
@@ -93,6 +98,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
+    _momentResisting =
+        (p.maybeNumber(kFootingsModule, kMomentResistingKey) ?? 0) == 1;
     for (int i = 0; i < kFootingFields.length; i++) {
       final FootingField f = kFootingFields[i];
       final double? v = p.maybeNumber(kFootingsModule, f.key);
@@ -162,6 +169,48 @@ class _FootingsScreenState extends State<FootingsScreen> {
             children: <Widget>[
               for (int i = 0; i < kFootingFields.length; i++)
                 _field(context, i, t),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('The foundations and the column base'),
+          subtitle: tr('p.6-45, ب: a base not designed for moment takes alpha 10'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      tr('The foundations are designed to resist moment'),
+                      style: ts(context, size: 13),
+                    ),
+                  ),
+                  Switch(
+                    key: const ValueKey<String>(kMomentResistingKey),
+                    value: _momentResisting,
+                    onChanged: (bool v) {
+                      context.app.writeValue(
+                        kFootingsModule,
+                        kMomentResistingKey,
+                        v ? 1 : 0,
+                      );
+                      setState(() => _momentResisting = v);
+                    },
+                  ),
+                ],
+              ),
+              Text(
+                _momentResisting
+                    ? tr('On: the base end takes the joint\'s own stiffness, '
+                        'like any other end.')
+                    : tr('Off: every base end takes alpha = 10, the pinned '
+                        'limit of p.6-45, ب. That is the safe direction - 10 '
+                        'gives the longer buckling length - and it is what the '
+                        'report says.'),
+                style: ts(context, size: 11.5, color: t.muted),
+              ),
             ],
           ),
         ),

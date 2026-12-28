@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 
+import 'measurement_log.dart';
+
 const ColumnsConfig _config = ColumnsConfig(
   fcu: 30,
   fy: 420,
@@ -82,6 +84,20 @@ void main() {
     print('C1-G1 sheet ${c1.sheetMxKNm.toStringAsFixed(2)} -> frame '
         '${c1.mxKNm.toStringAsFixed(2)} kNm, mdX ${c1.mdXKNm.toStringAsFixed(2)}, '
         '${c1.bMm.toInt()}x${c1.hMm.toInt()}, steel ${c1.steelKg.toStringAsFixed(0)} kg');
+    recordMeasurement('columns-halving', 'The sheet x0.5 against the frame', <String>[
+      'Rows: $rows, section changed in $changed, grew in $grew.',
+      'Steel: ${steelHalf.toStringAsFixed(0)} -> '
+          '${steelWhole.toStringAsFixed(0)} kg '
+          '(${((steelWhole - steelHalf) / steelHalf * 100).toStringAsFixed(1)}%).',
+      'Concrete: ${half.concreteM3.toStringAsFixed(2)} -> '
+          '${whole.concreteM3.toStringAsFixed(2)} m3 '
+          '(${((whole.concreteM3 - half.concreteM3) / half.concreteM3 * 100).toStringAsFixed(1)}%).',
+      'Largest step: $worstCode.',
+      'C1-G1: sheet ${c1.sheetMxKNm.toStringAsFixed(2)} -> frame '
+          '${c1.mxKNm.toStringAsFixed(2)} kNm, mdX ${c1.mdXKNm.toStringAsFixed(2)}, '
+          '${c1.bMm.toInt()}x${c1.hMm.toInt()}, steel '
+          '${c1.steelKg.toStringAsFixed(0)} kg.',
+    ]);
     expect(rows, 24);
   });
 }

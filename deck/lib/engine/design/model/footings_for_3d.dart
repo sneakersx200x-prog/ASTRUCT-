@@ -16,6 +16,12 @@ import 'model_footings.dart';
 /// The project module the soil and the material numbers live in.
 const String kFootingsModule = 'footings';
 
+/// The project key: 1 when the foundations are designed to resist moment.
+///
+/// Absent or 0 means they are not, which is the ordinary pad footing and the
+/// safe reading of p.6-45, ب - a base end then takes alpha = 10.
+const String kMomentResistingKey = 'momentResisting';
+
 /// What the 3D has to say about the pads: the ones it can draw, the ones the
 /// design made that stand nowhere, and why there are none when there are none.
 class PadsFor3D {

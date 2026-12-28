@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/footings_for_3d.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
@@ -286,6 +287,10 @@ class AppState extends ChangeNotifier {
       // stored, read by nobody, and the wind refused every project. Null when
       // the project holds no slope - a roof nobody stated is not a flat roof.
       roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
+      // p.6-45, ب: a base not designed for moment takes alpha 10 at the column
+      // end. The footings screen holds the switch; absent is the pad footing.
+      foundationsDesignedForMoment:
+          (p.maybeNumber(kFootingsModule, kMomentResistingKey) ?? 0) == 1,
     );
   }
 

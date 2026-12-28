@@ -315,6 +315,29 @@ class ColumnSheet {
         ('Cover', '${docNumber(lang, coverMm.toStringAsFixed(0))} mm'),
         ('Position', _inSheetLanguage(lang, group.type.label)),
         ('Bars', '${group.barCount} Ø${group.barDiaMm.round()}'),
+        // The assumption on the buckling length, on the sheet. A base end at
+        // alpha 10 is p.6-45, ب read the safe way, and the engineer comparing
+        // this sheet with a hand calculation has to see it.
+        (
+          'Effective length',
+          group.alphaTop == null || group.alphaBottom == null
+              ? docTr(lang, 'from the tables (no alpha stated)')
+              : group.alphaBottom == 10 && group.alphaTop == 10
+              ? docTr(lang, 'alpha = 10 at both ends: neither end is designed '
+                    'for moment, so the buckling length takes the pinned limit '
+                    'of p.6-45, ب')
+              : group.alphaBottom == 10
+              ? docTr(lang, 'alpha ${group.alphaTop!.toStringAsFixed(2)} at the '
+                    'top, 10 at the base: the foundation is not designed for '
+                    'moment (p.6-45, ب)')
+              : group.alphaTop == 10
+              ? docTr(lang, 'alpha 10 at the top, '
+                    '${group.alphaBottom!.toStringAsFixed(2)} at the base')
+              : docTr(lang, 'alpha '
+                    '${group.alphaTop!.toStringAsFixed(2)} at the top and '
+                    '${group.alphaBottom!.toStringAsFixed(2)} at the base, from '
+                    'the members meeting each joint (Eq 6-35)'),
+        ),
       ],
       drawing: (double height) => pw.Center(
         child: pw.Column(

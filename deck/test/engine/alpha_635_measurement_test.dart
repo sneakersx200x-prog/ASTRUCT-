@@ -8,6 +8,8 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 
+import 'measurement_log.dart';
+
 BuildingModel _model() {
   final project = Project(name: 'alpha 6-35');
   project.setValue('slab', 'fcu', 30);
@@ -27,11 +29,22 @@ BuildingModel _model() {
 void main() {
   test('alpha from 6-35 on a corner column and an interior one', () {
     final m = _model();
+    final List<String> rows = <String>[];
     for (final c in m.columns) {
       final JointAlpha a = alphaAtEnds(m, c);
       // ignore: avoid_print
       print('${c.id} at (${c.xM}, ${c.yM}) '
           'top=${a.top?.toStringAsFixed(3)} bottom=${a.bottom?.toStringAsFixed(3)}');
+      rows.add('- ${c.id} at (${c.xM}, ${c.yM}): alpha top '
+          '${a.top?.toStringAsFixed(3)} / bottom '
+          '${a.bottom?.toStringAsFixed(3)}');
     }
+    recordMeasurement('alpha-635', 'Eq 6-35 alpha on the five-storey model',
+        <String>[
+          'Building 3x5 m by 2x6 m, 5 storeys, 250x500 column, fcu 30. The '
+              'hand-entered alpha was 2 at the top and 3 at the base.',
+          '',
+          ...rows,
+        ]);
   });
 }

@@ -16,6 +16,7 @@
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
 import 'building_model.dart';
+import 'footings_for_3d.dart';
 
 /// The open project as the 3D needs it, or null when it holds no geometry.
 ///
@@ -56,6 +57,10 @@ BuildingModel? modelFor3D(
     slabThicknessM: slabThickness,
     walls: wallsOf(planSourceOf(p)),
     footings: footings.isEmpty ? null : footings,
+    // p.6-45, ب: a base not designed for moment takes alpha 10. The project
+    // holds the answer; absent means the ordinary pad footing.
+    foundationsDesignedForMoment:
+        (p.maybeNumber(kFootingsModule, kMomentResistingKey) ?? 0) == 1,
   );
 }
 

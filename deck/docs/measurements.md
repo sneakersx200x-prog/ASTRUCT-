@@ -1,0 +1,38 @@
+# Measurements
+
+Numbers this repository measured, with the date they were measured and the test that measures them.
+
+<!-- alpha-635 -->
+### Eq 6-35 alpha on the five-storey model
+
+Measured 2026-12-28 by `test/engine/*_test.dart`.
+
+Building 3x5 m by 2x6 m, 5 storeys, 250x500 column, fcu 30. The hand-entered alpha was 2 at the top and 3 at the base.
+
+- C1 at (0.0, 0.0): alpha top 0.801 / bottom 10.000
+- C2 at (0.0, 6.0): alpha top 0.551 / bottom 10.000
+- C3 at (0.0, 12.0): alpha top 0.801 / bottom 10.000
+- C4 at (5.0, 0.0): alpha top 0.518 / bottom 10.000
+- C5 at (5.0, 6.0): alpha top 0.400 / bottom 10.000
+- C6 at (5.0, 12.0): alpha top 0.518 / bottom 10.000
+- C7 at (10.0, 0.0): alpha top 0.518 / bottom 10.000
+- C8 at (10.0, 6.0): alpha top 0.400 / bottom 10.000
+- C9 at (10.0, 12.0): alpha top 0.518 / bottom 10.000
+- C10 at (15.0, 0.0): alpha top 0.801 / bottom 10.000
+- C11 at (15.0, 6.0): alpha top 0.551 / bottom 10.000
+- C12 at (15.0, 12.0): alpha top 0.801 / bottom 10.000
+
+<!-- /alpha-635 -->
+
+<!-- columns-halving -->
+### The sheet x0.5 against the frame
+
+Measured 2026-12-28 by `test/engine/*_test.dart`.
+
+Rows: 24, section changed in 18, grew in 18.
+Steel: 3215 -> 4580 kg (42.4%).
+Concrete: 28.80 -> 36.71 m3 (27.5%).
+Largest step: C1-G2: 350x350 -> 450x450.
+C1-G1: sheet 31.25 -> frame 62.51 kNm, mdX 62.51, 450x450, steel 237 kg.
+
+<!-- /columns-halving -->
