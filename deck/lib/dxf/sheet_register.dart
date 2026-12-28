@@ -339,7 +339,18 @@ class SheetRegister {
     // to, and a mark a man has to travel to is a mark he matches to the wrong
     // row. Number, then the two names, then the state, each one air behind the
     // widest word it holds.
-    double widthOf(String s, double h) => s.length * h * 0.62;
+    // An Arabic letter prints wider than a Latin one in this font, and an
+    // underestimate is not air lost: the last column runs past the rule, the
+    // drawing's extent grows past the table, and the whole block is placed
+    // left of centre with its label still in the middle of the sheet.
+    double widthOf(String s, double h) {
+      var w = 0.0;
+      for (final r in s.runes) {
+        final arabic = r >= 0x0600 && r <= 0x06FF;
+        w += h * (arabic ? 1.0 : 0.62);
+      }
+      return w;
+    }
     final titleX = plates
             .map((p) => widthOf(p.number, textHeightMm))
             .reduce(math.max) +
