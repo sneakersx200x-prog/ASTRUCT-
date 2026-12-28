@@ -60,6 +60,9 @@ void main() {
     // on 6-94. A sheet that names one page sends the reader to half of it.
     expect(item.page, contains('6-93'));
     expect(item.page, contains('6-94'));
+    // One line in the value column: the row's own width is what the page
+    // prints, and a citation that wraps reads as two.
+    expect(item.page.length, lessThan(16));
     expect(item.why, isNotEmpty);
   });
 

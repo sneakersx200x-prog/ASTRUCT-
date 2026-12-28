@@ -50,7 +50,7 @@ class ScopePage {
     OutOfScopeItem(
       element: 'Coupling beams between walls',
       clause: '6-8-3-7',
-      page: 'p.6-93 / p.6-94',
+      page: '6-93, 6-94',
       why: 'The model designs one wall at a time and holds no beam between two '
           'walls, so the coupling beam is designed by hand to this clause: two '
           'crossing sets of diagonal bars, or the section designed to 6-8-3-1 '
@@ -73,13 +73,16 @@ class ScopePage {
       ReportShell.heading(f, lang, docTr(lang, 'Not designed by this app')),
       pw.SizedBox(height: 2),
       for (final OutOfScopeItem item in items) ...<pw.Widget>[
+        // The clause sits in the value column and the pages open the note:
+        // the value column is 20 mm wide, and a citation that wraps reads as
+        // two citations.
         ReportShell.row(
           f,
           lang,
           docTr(lang, item.element),
-          '${item.clause} · ${item.page}',
+          item.clause,
           '',
-          docTr(lang, item.why),
+          '${lang == 'ar' ? 'ص' : 'pp'}.${item.page} · ${docTr(lang, item.why)}',
           '',
         ),
         pw.SizedBox(height: 4),
