@@ -12,7 +12,14 @@ import 'combined_footing_input.dart';
 
 class CombinedFootingProject {
   CombinedFootingProject({CombinedFootingInput? input})
-    : input = input ?? const CombinedFootingInput(),
+    : input =
+          input ??
+          const CombinedFootingInput(
+            // A starter pair with no dead: the page asks for it, and a starter
+            // number here would be a dead load nobody stated.
+            dead1Kn: null,
+            dead2Kn: null,
+          ),
       // Built with a footing in hand is a footing somebody chose.
       edited = input != null;
 

@@ -6,6 +6,8 @@
 
 class CombinedFootingInput {
   const CombinedFootingInput({
+    required this.dead1Kn,
+    required this.dead2Kn,
     this.p1Kn = 1500,
     this.p2Kn = 1500,
     this.spacingMm = 5000,
@@ -38,6 +40,17 @@ class CombinedFootingInput {
     this.ecKnm2 = 24100,
     this.a1MaxMm = 9000,
   });
+
+  /// Each column's service dead axial at its base, kN, positive downwards: the
+  /// number the seismic combination 0.90 D - Ev needs for that column, and the
+  /// one the footing's own equilibrium was missing.
+  ///
+  /// Required and nullable, like the single footing's: null is "not held", never
+  /// zero. The combined footing's input is typed on a screen and not read from a
+  /// column design, so a project that has not entered them says so instead of
+  /// carrying two zeros that pass for a dead load.
+  final double? dead1Kn;
+  final double? dead2Kn;
 
   final double p1Kn, p2Kn, spacingMm;
   final double c1xMm, c1yMm, c2xMm, c2yMm;
@@ -73,6 +86,8 @@ class CombinedFootingInput {
   /// a time and the engine takes a whole input, so every edit comes through
   /// here.
   CombinedFootingInput copyWith({
+    double? dead1Kn,
+    double? dead2Kn,
     double? p1Kn,
     double? p2Kn,
     double? spacingMm,
@@ -94,6 +109,8 @@ class CombinedFootingInput {
     double? strapWidthMm,
     double? strapDepthMm,
   }) => CombinedFootingInput(
+    dead1Kn: dead1Kn ?? this.dead1Kn,
+    dead2Kn: dead2Kn ?? this.dead2Kn,
     p1Kn: p1Kn ?? this.p1Kn,
     p2Kn: p2Kn ?? this.p2Kn,
     spacingMm: spacingMm ?? this.spacingMm,

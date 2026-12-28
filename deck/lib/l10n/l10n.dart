@@ -5100,6 +5100,9 @@ const Map<String, String> _ar = {
   'live load': 'الحمل الحي',
   'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
   'the horizontal load': 'الحمل الأفقي',
+  'the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsion of '
+      '8-7-3-2-4 p.138-139)':
+      'الحمل الأفقي (بالجساءة، 8-7-3-2-3 ص138، مع التواء 8-7-3-2-4 ص138-139)',
   'the friction coefficient': 'معامل الاحتكاك',
   'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
   'the overturning moment': 'عزم الإقلاب',

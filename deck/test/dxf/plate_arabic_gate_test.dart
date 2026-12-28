@@ -262,7 +262,7 @@ void main() {
   /// The Arabic combined footing plate.
   List<DxfText> arabicFootingPlate() {
     final cf = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     )!;
     final view = CombinedFootingDxf(
       design: cf,

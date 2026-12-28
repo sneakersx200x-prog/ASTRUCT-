@@ -130,6 +130,18 @@ GridLines? gridLinesOf(BuildingModel model) {
 /// shear, divided by the frames that resist in that direction, divided by the
 /// footings one frame stands on.
 ///
+/// NOT WIRED, and not to be wired as it stands. The equal share this function
+/// forms is rejected by the code: ECP 201-2012 8-7-3-2-3 item 5, p.138 -
+/// «توزع القوى الأفقية ... على عناصر مقاومة الأحمال الأفقية حسب جساءتها
+/// الفعلية» - distributes the storey forces by the elements' actual stiffness,
+/// and 8-7-3-2-4, p.138-139 adds the torsional amplification
+/// d = 1.0 + 0.6 (x / L_e), with both signs and the same sign at every storey.
+/// An equal share drops the torsion entirely, so it is not the conservative
+/// choice: it is on the unsafe side, up to 1.6 at the edge of the plan. The
+/// per-frame force the footing needs comes from the frame analysis, which
+/// distributes by stiffness; until that is wired, the footing's sliding and
+/// overturning rows are NOT COMPUTED and name the two clauses.
+///
 /// Null when any link is not stated, and null when the stated counts do not fit
 /// the grid: a stated count larger than the lines the building has is not a
 /// number to divide by, it is a contradiction.

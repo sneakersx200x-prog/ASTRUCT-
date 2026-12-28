@@ -12,7 +12,7 @@ import 'dxf_guard.dart';
 // and a bar call that carries at least the area it was made for.
 void main() {
   final design = CombinedFootingDesign.tryFrom(
-    const CombinedFootingInput(qAllKnm2: 200, fcu: 30, fy: 400),
+    const CombinedFootingInput(dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
   )!;
   final doc = CombinedFootingDxf(
     design: design,

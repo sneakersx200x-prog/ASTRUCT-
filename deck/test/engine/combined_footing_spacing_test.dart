@@ -13,6 +13,8 @@ import 'package:astruct/engine/input/project/combined_footing_input.dart';
 
 void main() {
   const CombinedFootingInput input = CombinedFootingInput(
+    dead1Kn: null,
+    dead2Kn: null,
     qAllKnm2: 250,
     fcu: 30,
     fy: 400,

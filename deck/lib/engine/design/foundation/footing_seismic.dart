@@ -75,9 +75,19 @@ FootingEquilibrium footingEquilibrium({
     ]),
   );
 
+  // The horizontal load is named with the two clauses that decide how it is
+  // distributed, because it is not a number the footing can form for itself:
+  // ECP 201-2012 8-7-3-2-3 item 5, p.138 distributes the storey forces over the
+  // lateral elements by their actual stiffness, and 8-7-3-2-4, p.138-139 adds
+  // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
+  // equal share drops the torsion and is on the unsafe side, so the row says
+  // what is missing and why it is not there yet.
+  const String horizontalKey =
+      'the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsion of '
+      '8-7-3-2-4 p.138-139)';
   final List<String> slidingMissing = <String>[
     if (axialKN == null) 'the axial',
-    if (horizontalKN == null) 'the horizontal load',
+    if (horizontalKN == null) horizontalKey,
     if (frictionCoefficient == null) 'the friction coefficient',
     if (requiredSlidingFactor == null) 'the required sliding factor',
   ];
