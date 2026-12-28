@@ -101,13 +101,30 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      // The pads design (12 on the reference building, at three sizes) and
-      // footingSheet draws them, but the sheet does not compose: the schedule,
-      // the plan and the section do not share a scale, and the composer places
-      // one scale per sheet. Until that is settled the plate is not in the set.
+      // The pads design (12 on the reference building) and the schedule is
+      // drawn (S-03a-c), but the detail sheet does not compose yet: its two
+      // views are refused on every size and the composer places nothing. Until
+      // that is settled the detail is not in the set, and the schedule says on
+      // its own sheet which plate it belongs to.
       state: PlateState.todo,
       measuredPaper: 'A3',
       measuredScale: '1:50',
+    ),
+    PlateEntry(
+      number: 'S-03a-b',
+      title: 'Footing details - second size',
+      titleAr: 'تفاصيل القواعد - مقاس تانٍ',
+      state: PlateState.todo,
+    ),
+    PlateEntry(
+      number: 'S-03a-c',
+      title: 'Footing schedule - follows S-03a',
+      titleAr: 'جدول القواعد - تابع لـS-03a',
+      // The schedule composes (A4, not to scale, 28 per cent), but it belongs
+      // to a detail sheet that does not: a schedule pointing at a sheet the set
+      // does not contain is worse than a schedule the set does not contain.
+      // Both come in together, or neither.
+      state: PlateState.todo,
     ),
     PlateEntry(
       number: 'S-03b',

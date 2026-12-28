@@ -674,22 +674,26 @@ class PlateBridge {
         ],
     ];
 
+    // The detail and the schedule are two sheets, not one. A pad is drawn at
+    // 1:20; the schedule beside it is a twelve-row table readable at 1:5 and
+    // enormous on the same sheet as a 2 m pad, and the composer places one
+    // scale per sheet. A footing detail at 1:5 would take 400 mm of an 800 mm
+    // sheet, and a plate that cannot be read is not a plate.
+    //
+    // The schedule takes the letter after the sizes, and its title says which
+    // plate it belongs to, so a reader opening the set finds the two together.
+    final String scheduleNumber =
+        '$sheetNo-${String.fromCharCode(0x61 + sizes.length)}';
+    final String? scheduleRefusal = PlateRegister.refusalFor(scheduleNumber);
+    if (scheduleRefusal != null) {
+      return BridgeResult(refusals: <String>[scheduleRefusal]);
+    }
+
     return BridgeResult(
       plates: <BridgePlate>[
         for (int i = 0; i < sizes.length; i++)
           BridgePlate(
-            // A pad is drawn at 1:20 and the schedule beside it at the same
-            // scale: one sheet carries one scale, and a 2 m pad at 1:5 fills a
-            // sheet on its own while the twelve-row schedule beside it does
-            // not. The limits are the plate's, so the composer cannot draw the
-            // pad at a scale the schedule was not built for.
             viewsAt: (d) => <PlateView>[
-              ScheduleTable(
-                title: 'FOOTING SCHEDULE',
-                columns: footingScheduleColumns,
-                rows: table,
-                scaleDenominator: d,
-              ).view().withScaleLimits(min: 20, max: 20),
               for (final PlateView v in FootingPlate(
                       input: bySize[sizes[i]]!.first,
                       scaleDenominator: d)
@@ -698,7 +702,7 @@ class PlateBridge {
             ],
             block: TitleBlock(
               project: '',
-              title: 'FOOTINGS ${sizes[i]} - SCHEDULE AND DETAIL',
+              title: 'FOOTING ${sizes[i]} - PLAN AND SECTION',
               sheetNo: numbers[i],
               revision: revision,
               language: language,
@@ -706,10 +710,40 @@ class PlateBridge {
             notes: <String>[
               _allDimensions(language),
               language == PlateLanguage.arabic
-                  ? 'الجدول: كل قاعدة. الرسم: قاعدة من مقاس ${sizes[i]}.'
-                  : 'Schedule: every pad. Drawing: a pad of the ${sizes[i]} size.',
+                  ? 'الجدول على $scheduleNumber.'
+                  : 'The schedule is on $scheduleNumber.',
             ],
           ),
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView t = ScheduleTable(
+              title: 'FOOTING SCHEDULE',
+              columns: footingScheduleColumns,
+              rows: table,
+              scaleDenominator: 1,
+            ).view();
+            return <PlateView>[
+              PlateView(
+                label: t.label,
+                view: t.view,
+                notes: t.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: 'FOOTING SCHEDULE - follows $sheetNo',
+            sheetNo: scheduleNumber,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الجدول مش على مقياس، وتفاصيل القواعد على $sheetNo.'
+                : 'Not to scale. The footing details are on $sheetNo.',
+          ],
+        ),
       ],
     );
   }
