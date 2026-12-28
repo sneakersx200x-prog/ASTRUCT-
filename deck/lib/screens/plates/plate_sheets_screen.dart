@@ -98,7 +98,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     final List<BeamRow> rows = _rows(app, refusals);
     BridgeResult built = const BridgeResult();
     if (rows.isNotEmpty) {
-      built = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-03');
+      built = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     }
     final ExportResult out = built.ok
         ? const PlateExporter().write(built.plates)

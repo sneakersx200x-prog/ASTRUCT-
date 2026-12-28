@@ -14,14 +14,19 @@ library;
 
 /// What a plate is, as far as a reader of the set is concerned.
 enum PlateState {
-  /// Drawn, composed, and carrying what it promises.
-  done,
+  /// A generator in this kernel draws it.
+  built,
 
   /// Drawn, and short of something it names on its own face.
   partial,
 
-  /// Nothing draws it yet.
+  /// No generator draws it yet. It is still coming.
   todo,
+
+  /// The building has nothing for it. It is not coming, and a sheet that never
+  /// arrives because it was never meant to is not a missing sheet - which is
+  /// why it is not [todo]: todo says a reader should wait.
+  notApplicable,
 }
 
 /// One plate of the set.
@@ -66,7 +71,7 @@ class PlateRegister {
       number: 'S-00',
       title: 'Cover and index',
       titleAr: 'الغلاف والفهرس',
-      state: PlateState.done,
+      state: PlateState.todo,
       paper: 'A1',
     ),
     PlateEntry(
@@ -79,7 +84,7 @@ class PlateRegister {
       number: 'S-02',
       title: 'Foundation plan',
       titleAr: 'بلان الأساسات',
-      state: PlateState.done,
+      state: PlateState.todo,
       paper: 'A1',
       scale: '1:50',
     ),
@@ -87,7 +92,7 @@ class PlateRegister {
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
-      state: PlateState.done,
+      state: PlateState.built,
       paper: 'A3',
       scale: '1:50',
     ),
@@ -95,7 +100,7 @@ class PlateRegister {
       number: 'S-03b',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
-      state: PlateState.done,
+      state: PlateState.todo,
       paper: 'A1',
       scale: '1:20',
     ),
@@ -103,13 +108,13 @@ class PlateRegister {
       number: 'S-04',
       title: 'Pile layout',
       titleAr: 'توزيع الخوازيق',
-      state: PlateState.todo,
+      state: PlateState.notApplicable,
     ),
     PlateEntry(
       number: 'S-05',
       title: 'Column plan',
       titleAr: 'بلان الأعمدة',
-      state: PlateState.done,
+      state: PlateState.built,
       paper: 'A1',
       scale: '1:50',
     ),
@@ -117,7 +122,7 @@ class PlateRegister {
       number: 'S-06',
       title: 'Column details',
       titleAr: 'تفاصيل الأعمدة',
-      state: PlateState.done,
+      state: PlateState.built,
       paper: 'A2',
       scale: '1:5',
     ),
@@ -131,13 +136,13 @@ class PlateRegister {
       number: 'S-08',
       title: 'Beam details',
       titleAr: 'تفاصيل الكمرات',
-      state: PlateState.todo,
+      state: PlateState.built,
     ),
     PlateEntry(
       number: 'S-09',
       title: 'Slab plan',
       titleAr: 'بلان البلاطات',
-      state: PlateState.partial,
+      state: PlateState.built,
       paper: 'A3',
       scale: '1:50',
     ),
@@ -145,7 +150,7 @@ class PlateRegister {
       number: 'S-10',
       title: 'Stair plan and section',
       titleAr: 'بلان وقطاع السلم',
-      state: PlateState.done,
+      state: PlateState.todo,
       paper: 'A3',
       scale: '1:50',
     ),
@@ -153,7 +158,7 @@ class PlateRegister {
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
-      state: PlateState.done,
+      state: PlateState.todo,
       paper: 'A3',
       scale: '1:50',
     ),
@@ -161,7 +166,7 @@ class PlateRegister {
       number: 'S-12',
       title: 'General bar schedule',
       titleAr: 'جدول حديد التسليح العام',
-      state: PlateState.partial,
+      state: PlateState.built,
       paper: 'A2',
       scale: '1:20',
     ),
@@ -189,10 +194,7 @@ class PlateRegister {
 
   /// Why a number cannot be printed on a sheet, or null when it can.
   ///
-  /// Only the number is checked here. Whether the plate has content is a
-  /// question about the building, and the caller that knows the building asks
-  /// it; a kernel that refused every plate its register marks todo would refuse
-  /// the beam sheet it can already draw.
+  /// Only the number is checked here.
   static String? unknownNumber(String number) {
     final p = byNumber(number);
     if (p == null) {
@@ -209,9 +211,15 @@ class PlateRegister {
   static String? refusalFor(String number) {
     final p = byNumber(number);
     if (p == null) return '$number is not in the register: no such plate';
-    if (p.state == PlateState.todo) {
-      return '$number ${p.titleAr} has no content yet, so there is no sheet';
+    switch (p.state) {
+      case PlateState.todo:
+        return '$number ${p.titleAr} has no content yet, so there is no sheet';
+      case PlateState.notApplicable:
+        return '$number ${p.titleAr} does not apply to this building, so there '
+            'is no sheet';
+      case PlateState.built:
+      case PlateState.partial:
+        return null;
     }
-    return null;
   }
 }
