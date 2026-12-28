@@ -55,8 +55,10 @@ def tsv_rows(path):
             ar = c[9].strip() if len(c) > 9 else ''
             if ar and ar != '؟':
                 printed = (printed + ' / ' + ar) if printed != '—' else ar
+            kind = c[8].strip() if len(c) > 8 else ''
+            note_out = src + ((' [kind=%s]' % kind) if kind and kind != '؟' else '')
             out.append('| %s | ص.%s | %s | %s | %s | contents-ch6.tsv |'
-                       % (clause, page, printed, title or '—', src))
+                       % (clause, page, printed, title or '—', note_out))
     return out
 
 

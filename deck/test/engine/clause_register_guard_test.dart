@@ -98,11 +98,26 @@ void main() {
     return n;
   }
 
+  /// How many register rows carry a read kind, by kind. A row whose kind is
+  /// still «؟» is a number nobody has classified on the page; counting them by
+  /// kind is what shows the column working rather than merely present.
+  String kindCounts() {
+    final doc = File('docs/clause-readings.md');
+    if (!doc.existsSync()) return 'none';
+    final text = doc.readAsStringSync();
+    final out = <String>[];
+    for (final k in ['clause', 'table', 'figure', 'equation']) {
+      final n = RegExp('\\[kind=' + k + '\\]').allMatches(text).length;
+      if (n > 0) out.add('$k: $n');
+    }
+    return out.isEmpty ? 'none' : out.join(' · ');
+  }
+
   test('the guard prints its own counts', () {
     final c = cited();
     print('clause guard: cited=${c.length} register=${register().length} '
         'read=${readClauses().length} drift=${kCitedNotRegistered.length} '
-        'page unread=${unreadPages()}');
+        'page unread=${unreadPages()} kinds=${kindCounts()}');
     expect(kCitedNotRegistered.length, kDriftSize,
         reason: 'the drift list changed size; update kDriftSize with it');
     expect(c.length, greaterThan(0));
