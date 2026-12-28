@@ -106,7 +106,7 @@ class PlateRegister {
       // metres and the plate draws millimetres, so a 2 m pad was drawn 2 mm and
       // its smallest word printed at 0.25 mm. Read in millimetres it composes.
       state: PlateState.built,
-      measuredPaper: 'A3',
+      measuredPaper: 'A1',
       measuredScale: '1:20',
     ),
     PlateEntry(
