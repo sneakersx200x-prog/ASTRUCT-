@@ -11,6 +11,8 @@
 
 import 'dart:convert';
 
+import '../../../l10n/l10n.dart';
+
 import 'seismic_inputs.dart';
 
 /// The module name in the project file.
@@ -69,10 +71,18 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
 /// period source was never chosen, because then there is no T1 to print and a
 /// sheet without T1 is not a seismic design.
 /// The sentence a storey table gets when a row is half entered.
-String storeyGapReason(String detail) =>
-    'جدول الأحمال الزلزالية فيه صف مش مكتمل ($detail). '
-    'الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، '
-    'فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.';
+///
+/// The Arabic is a key in the dictionary and not a literal here: an engine file
+/// that carries Arabic is a file whose sentences cannot be found, counted or
+/// corrected from one place. [arf] is the Arabic twin whatever the page's
+/// language is now, because this sentence is stored in the input and printed
+/// later by the gate that stopped the run.
+String storeyGapReason(String detail) => arf(
+  'The seismic storey table has an incomplete row ({0}). A missing number is '
+  'not zero: zero reduces the weight and the base shear without showing it, so '
+  'the run stops until it is written — and if zero is meant, write it.',
+  <String>[detail],
+);
 
 /// The storey table read row by row. A row whose height, dead load or live load
 /// is not a number is a gap, not a zero: a dead load of zero is a storey that
@@ -94,7 +104,7 @@ _StoreyRows _readStoreys(Object? raw) {
     final row = rows[k];
     final n = k + 1;
     if (row is! List || row.length < 3) {
-      gaps.add('صف $n: ناقص');
+      gaps.add(arf('storey {0}: incomplete', <String>['$n']));
       dropped.add([
         if (row is List) _d(row.elementAtOrNull(0)),
         if (row is List) _d(row.elementAtOrNull(1)),
@@ -107,12 +117,17 @@ _StoreyRows _readStoreys(Object? raw) {
     final d = _d(row[1]);
     final l = _d(row[2]);
     final missing = <String>[
-      if (h == null) 'المنسوب',
-      if (d == null) 'الحمل الميت',
-      if (l == null) 'الحمل الحي',
+      if (h == null) arf('the storey level', const <String>[]),
+      if (d == null) arf('dead load', const <String>[]),
+      if (l == null) arf('live load', const <String>[]),
     ];
     if (missing.isNotEmpty) {
-      gaps.add('صف $n: ${missing.join(' و')} مش مدخل');
+      gaps.add(
+        arf('storey {0}: {1} not entered', <String>[
+          '$n',
+          missing.join(arf(' and ', const <String>[])),
+        ]),
+      );
       dropped.add([h, d, l, row.length > 3 ? _d(row[3]) : null]);
       continue;
     }

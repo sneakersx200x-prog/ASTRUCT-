@@ -4948,6 +4948,13 @@ const Map<String, String> _ar = {
   'θ is not permitted to exceed 0.30':
       'غير مسموح أن يزيد المعامل θ عن 0.30',
   'Frames resisting in this direction': 'عدد الإطارات المقاومة في الاتجاه ده',
+  'The seismic storey table has an incomplete row ({0}). A missing number is not zero: zero reduces the weight and the base shear without showing it, so the run stops until it is written — and if zero is meant, write it.':
+      'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
+  'storey {0}: incomplete': 'صف {0}: ناقص',
+  'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  'the storey level': 'المنسوب',
+  'dead load': 'الحمل الميت',
+  'live load': 'الحمل الحي',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
