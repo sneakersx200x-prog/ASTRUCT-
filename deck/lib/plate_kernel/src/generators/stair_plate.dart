@@ -663,10 +663,10 @@ class StairPlate {
     // The grid, from the rows that are actually there: the header, one row per
     // mark, and a border on all four sides. A frame counted from a constant
     // leaves the last row outside it.
-    final rows = marks.length + 1;
-    final top = rowH;
-    final bottom = -marks.length * rowH;
-    for (var i = 0; i <= rows; i++) {
+    final bands = marks.length + 1;
+    final top = 0.0;
+    final bottom = -bands * rowH;
+    for (var i = 0; i <= bands; i++) {
       final y = top - i * rowH;
       ents.add(Seg(
         id: Ids.next('sched'),
@@ -693,14 +693,14 @@ class StairPlate {
         id: Ids.next('sched'),
         layer: LayerCatalog.title,
         text: headers[c],
-        at: Pt(cx + _model(1), -rowH * 0.35),
+        at: Pt(cx + _model(1), -rowH * 0.65),
         heightMm: _model(2.0),
       ));
       cx += colW[c];
     }
     for (var r = 0; r < marks.length; r++) {
       final m = marks[r];
-      final y = -rowH * r - rowH * 0.65;
+      final y = -rowH * (r + 1) - rowH * 0.65;
       final cells = <String>[
         '${numbers[m.mark] ?? '-'}',
         '\u00D8${m.diameterMm.toStringAsFixed(0)}',
