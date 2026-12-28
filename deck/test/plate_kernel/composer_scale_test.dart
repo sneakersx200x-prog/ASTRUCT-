@@ -30,37 +30,38 @@ PlateView _box(String label, double wMm, double hMm, double d) => PlateView(
             id: Ids.next('t'),
             layer: LayerCatalog.text,
             text: 'PAD',
-            at: const Pt(0, 0),
+            at: Pt(wMm / 2, hMm / 2),
             heightMm: 2.5 * d,
           ),
         ],
       ),
       minScaleDenominator: 20,
-      maxScaleDenominator: 5,
+      maxScaleDenominator: 20,
     );
 
 void main() {
   test('a drawing built at 1:20 is placed at 1:20, not measured at 1:5', () {
-    // 2000 x 2000 mm at 1:20 is 100 mm square: it fits an A4 field with room
-    // to spare. Measured as if it were 1:5 it is 400 mm and fits nothing.
+    // 1500 x 1500 mm at 1:20 is 75 mm square: it fits an A4 field with room to
+    // spare. Measured as if it were 1:5 it is 300 mm and fits nothing.
     final LayoutResult r = const LayoutEngine().compose(
-      views: <PlateView>[_box('A PAD', 2000, 2000, 20)],
+      views: <PlateView>[_box('A PAD', 1500, 1500, 20)],
       paper: const Paper(size: PaperSize.a4),
       block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
     );
     expect(r.refusals, isEmpty, reason: r.refusals.join('\n'));
     expect(r.sheets.length, 1);
     expect(r.sheets.first.scaleLabel, '1:20');
-    expect(r.sheets.first.views.single.box.w, closeTo(100, 0.5));
-  }, skip: 'the composer measures a view at a scale it was not drawn at - '
-      'fixed next, with the four plates that break under it');
+    // 1500 mm at 1:20 is 75 mm, and the placed box carries the view's margin
+    // round it: 8 mm of dimension arrows and numbers on each side.
+    expect(r.sheets.first.views.single.box.w, closeTo(75 + 2 * 8, 0.5));
+  });
 
   test('two drawings on one sheet report their scale and a fill that is not '
       'zero', () {
     final LayoutResult r = const LayoutEngine().compose(
       views: <PlateView>[
-        _box('A PAD', 2000, 2000, 20),
-        _box('ITS SECTION', 2000, 900, 20),
+        _box('A PAD', 1500, 1500, 20),
+        _box('ITS SECTION', 1500, 900, 20),
       ],
       paper: const Paper(size: PaperSize.a4),
       block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
@@ -72,6 +73,52 @@ void main() {
     // Two boxes of 100x100 and 100x45 mm on an A4 field: the sheet is not
     // empty, and a fill of zero would be the composer saying it is.
     expect(r.sheets.first.fillRatio, greaterThan(0.02));
-  }, skip: 'the same scale defect; the fill is fixed and asserted here once '
-      'the placement is');
+  });
+
+  test('a drawing whose words print under two millimetres at its own scale is '
+      'refused with a reason, not drawn at another scale', () {
+    // 1.5 mm at 1:20 is under the floor. The composer used to answer by
+    // re-measuring the same geometry at 1:5, where the word reads 6 mm and the
+    // sheet passes - a legible-looking plate drawn at a scale it was not built
+    // for, with every dimension on it wrong by a factor of four.
+    final LayoutResult r = const LayoutEngine().compose(
+      views: <PlateView>[
+        PlateView(
+          label: 'A TINY WORD',
+          view: View(
+            name: 'A TINY WORD',
+            title: 'A TINY WORD',
+            scaleDenominator: 20,
+            entities: <Ent>[
+              Poly(
+                id: Ids.next('t'),
+                layer: LayerCatalog.outline,
+                points: <Pt>[
+                  const Pt(0, 0),
+                  const Pt(1500, 0),
+                  const Pt(1500, 1500),
+                  const Pt(0, 1500),
+                ],
+                closed: true,
+              ),
+              Txt(
+                id: Ids.next('t'),
+                layer: LayerCatalog.text,
+                text: 'PAD',
+                at: const Pt(750, 750),
+                heightMm: 1.5 * 20,
+              ),
+            ],
+          ),
+          minScaleDenominator: 20,
+          maxScaleDenominator: 20,
+        ),
+      ],
+      paper: const Paper(size: PaperSize.a4),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+    );
+    expect(r.sheets, isEmpty);
+    expect(r.refusals, isNotEmpty);
+    expect(r.refusals.join('\n'), contains('A TINY WORD'));
+  });
 }
