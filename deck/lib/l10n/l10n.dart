@@ -5204,6 +5204,14 @@ const Map<String, String> _ar = {
   'not wired': 'مش موصول',
   'no quantity': 'مفيش كمية',
   "the concrete mix's coarse aggregate": 'الزلط الخشن بتاع خلطة الخرسانة',
+  // The plate sheets page: the words a reader sees on it, in both languages.
+  'Plate sheets': 'لوحات الرسم',
+  'Draw the sheets': 'ارسم اللوحات',
+  'Drawing...': 'بيترسم...',
+  'Not drawn': 'مش مرسوم',
+  'Drawn': 'اترسم',
+  'No project is open': 'مفيش مشروع مفتوح',
+  'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
