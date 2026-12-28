@@ -58,13 +58,15 @@ enum AggregateType {
 /// class, member and condition, so the value the check uses is the one read off
 /// the table for this member.
 ///
-/// **The table's number is not established in this tree.** The old citation was
-/// "Tables 2-1 to 2-3", and printed pages 2-1 to 2-5 are concrete, cement and
-/// aggregate: there is no cover table on them. The fire rows in this same file
-/// cite جدول 2-25, 2-26 and 2-28 on pp. 2-39 to 2-41, and `durabilityLine` below
-/// prints 2-21 to 2-23 - two different answers, neither verified. A citation
-/// that is wrong is worse than one that is missing: this one has a verdict
-/// standing on it.
+/// The tables are 2-21 to 2-24, and the cover comes from 2-21 to 2-23 alone:
+/// 2-21 is 2-4-4-3-2-10, 2-22 is 2-4-4-3-2-11, 2-23 is 2-4-4-3-2-12, and 2-24 is
+/// 2-4-4-3-2-13. 2-24 is not a cover table: its columns are sulphate
+/// concentration, cement type, aggregate size and the water/cement ratio, so a
+/// sulphate exposure takes its cover from 2-21 to 2-23 and only its mix
+/// requirements from 2-24. The old citation, "Tables 2-1 to 2-3", pointed at
+/// printed pages 2-1 to 2-5 - concrete, cement and aggregate - where there is no
+/// cover table at all. The cells are transcribed in
+/// docs/references/durability-cover.tsv, one row per exposure class and member.
 enum ExposureClass {
   carbonation('carbonation', '20 to 40 (50) mm'),
   chlorides('chlorides', '45 (55) to 60 (70) mm'),
