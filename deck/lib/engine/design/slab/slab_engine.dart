@@ -590,7 +590,7 @@ class SlabInputs {
             ? Verification.review
             : Verification.codeVerified,
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is (exposure class × member × condition). The table's own number is not established in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
+            ? 'الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is (exposure class × member × condition). The table\'s own number is not established in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
             : 'cov_s = MAX(durability, fire), cl 2-4-4-3-2-1',
       ),
       Computed(
