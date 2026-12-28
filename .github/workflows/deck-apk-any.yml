@@ -82,7 +82,7 @@ jobs:
       - name: the index and the disk agree, or nothing is built
         # A tree whose index holds a different blob from the disk ships a file
         # nobody wrote, and says nothing about it. Cheap enough to run always.
-        run: bash deck/tool/index_guard.sh
+        run: bash tool/index_guard.sh
 
       - name: the version this run builds, from the pubspec
         id: version

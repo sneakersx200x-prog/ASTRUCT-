@@ -5371,6 +5371,41 @@ String statusText(String s) {
 /// in this map and not in `_ar`, so [tr] never reaches them. They are not this
 /// branch's debt and they are left where they are, recorded here so the next
 /// reader does not think they were moved by accident.
+/// The English side of a dotted key.
+///
+/// A sentence key carries its English in the key itself, so `tr` can return the
+/// key and be right. A dotted key has no sentence in it: `beams.no_panel` is an
+/// address, not words. Before this map, `tr` returned the key on an English
+/// page and the reader was shown `beams.no_panel` where a sentence belongs.
+///
+/// Every dotted key in [_ar] belongs here, and every key here belongs in [_ar]:
+/// test/l10n/dotted_key_guard_test.dart fails on either side missing.
+const Map<String, String> _en = {
+  'beam.refusal.grades':
+      'the concrete and steel grades are not entered ({0}), and the section depth and the steel come off them. Enter the grades on the project and this page designs itself.',
+  'beam.refusal.loads':
+      'the loads are not entered, so there is no design load to design this line against. Enter the dead and the live load on the loads screen.',
+  'beams.no_span':
+      '{0} stands on {1} of the grid\'s columns, so it has no span between two of them to design. Give it a second column, or take it off the grid.',
+  'beams.no_panel':
+      'the span on {0} has no slab beside it, so there is no load share to take and a zero in its place would design the beam on its own weight. Enter the slab over it, or tie the beam to a panel.',
+  'beams.cantilever_two_way':
+      'cantilever: the load is wu x a tributary width of {0} m, not a panel edge, and the panel over it spans two ways. The one-way distribution is what this line carries, so the overhang is held in REVIEW.',
+  'beams.cantilever_width': 'Cantilever tributary width',
+  'seismic.need.soil': 'the soil class, which sets the soil factors and Sd',
+  'seismic.need.spectrum':
+      'the spectrum type (1 or 2), which sets the soil factors and Sd',
+  'seismic.need.importance': 'the importance group, which sets gamma_I',
+  'seismic.need.safaga':
+      'a site south of Safaga within 40 km, which raises ag to the 0.15 ground',
+  'seismic.need.coast':
+      'proximity to the Mediterranean coast, which adds the type-2 spectrum for comparison',
+  'columns.missing.fcu': 'the concrete grade f_cu',
+  'columns.missing.fy': 'the steel grade f_y',
+  'columns.missing.cover': 'the column cover',
+  'columns.missing.floors': 'the number of storeys',
+};
+
 const Map<String, String> _statusAr = {
   // The column card's two lines: the reason a column needs review, and the
   // building the design is for. Both are read by the engineer before he trusts
@@ -5501,12 +5536,9 @@ String tr(String en) {
     'A formula is not a sentence; read it through trKey().',
   );
   final s = _ar[en] ?? en;
-  // The English side is the key itself. This branch used to return `s` - the
-  // Arabic - so a screen set to English printed Arabic for every word in the
-  // dictionary, and only the words missing from it came out English. The app's
-  // own switch therefore changed nothing a reader could see, and three hundred
-  // widget tests that drive English labels found none of them.
-  if (!isArabic) return en;
+  // A dotted key has no sentence in it, so the English side is the map's, not
+  // the key's. A sentence key still answers with itself.
+  if (!isArabic) return _en[en] ?? en;
   // A sentence with slots is isolated after the slots are filled: the isolate
   // would sit between the braces and the number and the fill would miss.
   return s.contains('{') ? s : ltrRefs(s);
@@ -5522,9 +5554,10 @@ String tr(String en) {
 ///
 /// `CHOOSE(fire band, 0.5, 1)` and a sheet formula are read through this.
 String trKey(String en) {
+  if (!isArabic) return _en[en] ?? en;
   final String? s = _ar[en];
   if (s == null) return en;
-  return isArabic ? ltrRefs(s) : en;
+  return ltrRefs(s);
 }
 
 /// The one place a two-language pair is chosen for a sentence the dictionary
