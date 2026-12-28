@@ -78,8 +78,6 @@ class SheetLabel {
     required this.align,
     required this.maxWidthMm,
     this.clearBehind = false,
-    this.inkLeftMm,
-    this.inkRightMm,
   });
   final String text;
   final double x, y, sizeMm, maxWidthMm;
@@ -88,15 +86,6 @@ class SheetLabel {
   /// True when the label must clear what is under it: a number with a line
   /// through it reads as two numbers.
   final bool clearBehind;
-
-  /// Where the ink starts inside the box, mm from its left edge, when the
-  /// caller knows it. A right-anchored word holds its box on the anchor and its
-  /// ink a bearing short of it, which is the gap a reader sees against a grid
-  /// line; null means the box edge is the anchor.
-  final double? inkLeftMm;
-
-  /// Where the ink ends inside the box, mm back from its right edge.
-  final double? inkRightMm;
 }
 
 /// Where a label's box sits on the paper, in millimetres from the top left.

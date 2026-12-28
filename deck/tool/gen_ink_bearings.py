@@ -21,7 +21,7 @@ import sys
 
 DECK = 'deck'
 WIDTHS = f'{DECK}/lib/painters/sheet_text_widths.dart'
-OUT = f'{DECK}/lib/painters/sheet_ink_bearings.dart'
+OUT = f'{DECK}/tool/ink_bearings/sheet_ink_bearings.dart'
 SIZE_MM = 5.0
 CELL_MM = 20.0
 SPILL_MM = 15.0

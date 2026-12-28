@@ -11,7 +11,6 @@ library;
 
 import 'dart:math' as math;
 
-import '../../painters/sheet_ink_bearings.dart' show inkBearingsMm;
 import '../../painters/sheet_marks.dart';
 import '../../painters/sheet_text_widths.dart' show labelTextWidthMm;
 import '../plate_kernel.dart';
@@ -101,14 +100,6 @@ import '../plate_kernel.dart';
         // the engine does not also shift the box - two shifts would move the
         // word by twice its own width.
         final double width = labelTextWidthMm(text, p.heightMm);
-        // The ink inside the box, so the renderer can hold the anchor on what
-        // a reader sees rather than on the box: a right-anchored word is a
-        // bearing short of its anchor otherwise.
-        // Null when a glyph in the word was never measured: the label then
-        // carries no ink rather than a zero, because zero would say its ink
-        // sits exactly on the box edge.
-        final ({double left, double right})? ink =
-            inkBearingsMm(text, p.heightMm);
         labels.add(SheetLabel(
           text,
           x: at.x,
@@ -122,8 +113,6 @@ import '../plate_kernel.dart';
           // The box is the word's measured width: the renderer needs it to
           // know how much room the word takes.
           maxWidthMm: width,
-          inkLeftMm: ink?.left,
-          inkRightMm: ink?.right,
         ));
     }
   }
