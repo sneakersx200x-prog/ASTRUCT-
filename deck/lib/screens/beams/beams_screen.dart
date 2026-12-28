@@ -8,6 +8,9 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/beam/beam_deflection.dart';
+import '../../engine/design/beam/corbel_engine.dart';
+import '../../engine/results/check.dart';
+import '../../widgets/check_row.dart';
 import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/slab/slab_deflection.dart';
 import '../../engine/design/loads/beam_loads.dart';
@@ -49,6 +52,25 @@ class _BeamsScreenState extends State<BeamsScreen> {
   static const String _sustainedKey = 'deflectionSustainedFraction';
   static const String _ageKey = 'deflectionFinishesAge';
 
+  /// The corbel's own inputs. A corbel is not in the building model: it is an
+  /// element the engineer describes, so every one of these is his, and the
+  /// grades come from the project like every other design on this page.
+  static const String _corbelModule = 'corbel';
+  static const List<(String, String)> _corbelFields = <(String, String)>[
+    ('quKN', 'Vertical load Q_u'),
+    ('nuKN', 'Horizontal load N_u'),
+    ('aMm', 'Load distance from the face a'),
+    ('dMm', 'Effective depth at the face d'),
+    ('faceHeightMm', 'Height at the face'),
+    ('midHeightMm', 'Height at mid-length'),
+    ('widthMm', 'Corbel width'),
+  ];
+  late final Map<String, TextEditingController> _corbel = <String, TextEditingController>{
+    for (final (String key, String _) in _corbelFields)
+      key: TextEditingController(),
+  };
+  FrictionSurface _surface = FrictionSurface.castInPlace;
+
   final TextEditingController _support = TextEditingController();
   final TextEditingController _sustained = TextEditingController();
   LoadDuration? _age;
@@ -58,6 +80,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
   void dispose() {
     _support.dispose();
     _sustained.dispose();
+    for (final TextEditingController c in _corbel.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -72,6 +97,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
     if (f != null) _support.text = _text(f);
     final double? s = p.maybeNumber(_deflectionModule, _sustainedKey);
     if (s != null) _sustained.text = _text(s);
+    for (final (String key, String _) in _corbelFields) {
+      final double? v = p.maybeNumber(_corbelModule, key);
+      if (v != null) _corbel[key]?.text = _text(v);
+    }
+    final String? surface = p.value<String>(_corbelModule, 'frictionSurface');
+    if (surface != null) {
+      for (final FrictionSurface f in FrictionSurface.values) {
+        if (f.name == surface) _surface = f;
+      }
+    }
     final String? age = p.value<String>(_deflectionModule, _ageKey);
     if (age != null) {
       for (final LoadDuration d in LoadDuration.values) {
@@ -287,6 +322,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
               ? Text(tr('Not computed'), style: ts(context, size: 12.5, color: t.amber))
               : _deflection(context, t, design),
         ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Corbel'),
+          subtitle: tr('clause 4-2-2-4, printed p.4-33'),
+          child: _corbelCard(context, t, design),
+        ),
       ],
     );
   }
@@ -448,6 +489,190 @@ class _BeamsScreenState extends State<BeamsScreen> {
               decoration: const InputDecoration(isDense: true),
               onChanged: (_) {
                 _persist();
+                setState(() {});
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  /// The corbel, from the engine that designs it. Every number here is the
+  /// engineer's except the two grades, which are the project's: a corbel is not
+  /// in the building model, so there is nothing for the page to read it from.
+  Widget _corbelCard(BuildContext context, AppTokens t, BeamLineDesign? line) {
+    final double? fcu = line?.inputs.fcu;
+    final double? fy = line?.inputs.fy;
+    final double? quKn = _corbelNum('quKN');
+    final double? nuKn = _corbelNum('nuKN');
+    final double? aMm = _corbelNum('aMm');
+    final double? dMm = _corbelNum('dMm');
+    final double? faceMm = _corbelNum('faceHeightMm');
+    final double? midMm = _corbelNum('midHeightMm');
+    final double? widthMm = _corbelNum('widthMm');
+
+    final List<String> waiting = <String>[
+      if (fcu == null) 'f_cu',
+      if (fy == null) 'f_y',
+      for (final (String key, String label) in _corbelFields)
+        if (_corbelNum(key) == null) tr(label),
+    ];
+
+    final Widget fields = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final (String key, String label) in _corbelFields)
+          _corbelField(context, t, tr(label), _corbel[key]),
+        const SizedBox(height: 6),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(tr('How the joint was cast'), style: ts(context, size: 12.5)),
+            ),
+            DropdownButton<FrictionSurface>(
+              value: _surface,
+              items: <DropdownMenuItem<FrictionSurface>>[
+                for (final FrictionSurface f in FrictionSurface.values)
+                  DropdownMenuItem<FrictionSurface>(
+                    value: f,
+                    child: Text('${tr(f.labelEn)} · ${f.mu.toStringAsFixed(2)}',
+                        style: ts(context, size: 12.5)),
+                  ),
+              ],
+              onChanged: (FrictionSurface? f) {
+                if (f == null) return;
+                setState(() => _surface = f);
+                _persistCorbel();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (waiting.isNotEmpty || fcu == null || fy == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(tr('the corbel is not designed until these are entered'),
+              style: ts(context, size: 12, color: t.muted)),
+          const SizedBox(height: 6),
+          for (final String w in waiting)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text('· $w', style: ts(context, size: 12, color: t.amber)),
+            ),
+          const SizedBox(height: 10),
+          fields,
+        ],
+      );
+    }
+    if (quKn == null || nuKn == null || aMm == null || dMm == null ||
+        faceMm == null || midMm == null || widthMm == null) {
+      return fields;
+    }
+
+    final CorbelDesign d = designCorbel(
+      CorbelInput(
+        // The engine works in newtons and millimetres; the engineer types kN.
+        quN: quKn * 1000,
+        nuN: nuKn * 1000,
+        geometry: CorbelGeometry(
+          aMm: aMm,
+          dMm: dMm,
+          heightAtFaceMm: faceMm,
+          heightAtMidMm: midMm,
+        ),
+        widthMm: widthMm,
+        // The grades are the project's, in N/mm2.
+        fcuNPerMm2: fcu,
+        fyNPerMm2: fy,
+        // alpha_f is 90 degrees for the vertical friction steel the clause
+        // describes; the surface is the engineer's, and its mu is the code's.
+        frictionSurface: _surface,
+        frictionAngleDeg: 90,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final Check c in d.checks)
+          CheckRow(
+            name: tr(c.nameKey),
+            value: _checkValue(c),
+            verdict: c.verdict.label(),
+            verdictColor: c.verdict == CheckVerdict.fail ? t.amber : null,
+            note: c.note(),
+          ),
+        const SizedBox(height: 8),
+        _row(context, t, tr('A_n'), d.anMm2, 'mm²'),
+        _row(context, t, tr('A_f'), d.afMm2, 'mm²'),
+        _row(context, t, tr('A_s'), d.asMm2, 'mm²'),
+        _row(context, t, tr('A_h'), d.ahMm2, 'mm²'),
+        const SizedBox(height: 10),
+        fields,
+      ],
+    );
+  }
+
+  /// The demand over the capacity, in the engine's own text where it gave one.
+  String _checkValue(Check c) {
+    final String value = c.valueText.isNotEmpty
+        ? c.valueText
+        : (c.value == null ? '—' : c.value.toStringAsFixed(1));
+    final String limit = c.limitText.isNotEmpty
+        ? c.limitText
+        : (c.limit == null ? '—' : c.limit.toStringAsFixed(1));
+    final String unit = c.unit.isEmpty ? '' : ' ${c.unit}';
+    return '\u2066$value / $limit$unit\u2069';
+  }
+
+  double? _corbelNum(String key) {
+    for (final MapEntry<String, TextEditingController> e in _corbel.entries) {
+      if (e.key != key) continue;
+      final String raw = e.value.text.trim();
+      if (raw.isEmpty) return null;
+      return double.tryParse(raw.replaceAll(',', '.'));
+    }
+    return null;
+  }
+
+  void _persistCorbel() {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    for (final (String key, String _) in _corbelFields) {
+      final double? v = _corbelNum(key);
+      if (v == null) {
+        p.modules[_corbelModule]?.remove(key);
+      } else {
+        p.setValue(_corbelModule, key, v);
+      }
+    }
+    p.setValue(_corbelModule, 'frictionSurface', _surface.name);
+    ProjectStore().save(p);
+  }
+
+  Widget _corbelField(BuildContext context, AppTokens t, String label,
+      TextEditingController? c) {
+    if (c == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(label, style: ts(context, size: 12.5))),
+          SizedBox(
+            width: 110,
+            child: TextField(
+              controller: c,
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: ts(context, size: 14, weight: FontWeight.w600),
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (_) {
+                _persistCorbel();
                 setState(() {});
               },
             ),
