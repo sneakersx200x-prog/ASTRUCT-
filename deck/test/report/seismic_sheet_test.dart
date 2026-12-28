@@ -28,8 +28,9 @@ SeismicReport reportWith(double overturning, double sliding) => SeismicReport(
       checks: <SeismicCheck>[
         SeismicCheck(
           key: 'overturning',
-          text: 'الانقلاب: عزم القلب مقابل مقاومة = معامل '
-              '${overturning.toStringAsFixed(2)} (8-8-2-4 p.151)',
+          text: 'معامل الانقلاب = عزم المقاومة 1200.0 ك.ن.م ÷ عزم الانقلاب '
+              '129.9 ك.ن.م تحت 0.90D + S = ${overturning.toStringAsFixed(2)} '
+              'والحد 1.50 · 8-8-2-4 p.151',
           clause: '8-8-2-4',
           page: 'p.151',
           value: overturning,
@@ -38,8 +39,9 @@ SeismicReport reportWith(double overturning, double sliding) => SeismicReport(
         ),
         SeismicCheck(
           key: 'sliding',
-          text: 'الانزلاق: قوة أفقية مقابل احتكاك = معامل '
-              '${sliding.toStringAsFixed(2)} (8-8-2-4 p.151)',
+          text: 'معامل الانزلاق = مقاومة الاحتكاك 420.0 ك.ن ÷ القوة الأفقية '
+              '78.7 ك.ن عند μ = 0.50 = ${sliding.toStringAsFixed(2)} '
+              'والحد 1.50 · 8-8-2-4 p.151',
           clause: '8-8-2-4',
           page: 'p.151',
           value: sliding,

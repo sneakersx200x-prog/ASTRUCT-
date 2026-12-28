@@ -1590,10 +1590,14 @@ extension SeismicRun on SeismicActions {
         checks.add(
           SeismicCheck(
             key: 'overturning',
+            // The sentence is the equation, not a comparison: a man reading
+            // 9.24 a year from now has to see which moment is over which
+            // before he can see that it is above 1.5.
             text:
-                'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
-                '${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
-                'والحد ${_n(ro, 2)} (8-8-2-4 p.151)',
+                'معامل الانقلاب = عزم المقاومة ${_n(rm, 1)} ك.ن.م ÷ عزم الانقلاب '
+                '${_n(otm, 1)} ك.ن.م تحت 0.90D + S = '
+                '${_n(stability.overturningFactor, 2)} والحد ${_n(ro, 2)} · '
+                '8-8-2-4 p.151',
             clause: '8-8-2-4',
             page: 'p.151',
             value: ro == 0 ? 0 : stability.overturningFactor,
@@ -1608,10 +1612,10 @@ extension SeismicRun on SeismicActions {
           SeismicCheck(
             key: 'sliding',
             text:
-                'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
-                '${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
-                '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
-                '(8-8-2-4 p.151)',
+                'معامل الانزلاق = مقاومة الاحتكاك ${_n(friction, 1)} ك.ن ÷ القوة '
+                'الأفقية ${_n(sliding, 1)} ك.ن عند μ = ${_n(i.frictionCoefficient!, 2)} '
+                '= ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} · '
+                '8-8-2-4 p.151',
             clause: '8-8-2-4',
             page: 'p.151',
             value: rs == 0 ? 0 : stability.slidingFactor,

@@ -522,8 +522,6 @@ lib/engine/design/seismic/seismic_engine.dart	' — جدول (8-2-a) p.116',
 lib/engine/design/seismic/seismic_engine.dart	'${(sumForces - baseShear).abs() < 0.01 ? "مطابق" : "غير مطابق"} '
 lib/engine/design/seismic/seismic_engine.dart	'${_n(baseShear, 2)} ك.ن — من غير قسمة تانية على g (S_d بg) '
 lib/engine/design/seismic/seismic_engine.dart	'${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
-lib/engine/design/seismic/seismic_engine.dart	'${_n(friction, 1)} ك.ن (μ = ${_n(i.frictionCoefficient!, 2)}) '
-lib/engine/design/seismic/seismic_engine.dart	'${_n(rm, 1)} ك.ن.م (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} '
 lib/engine/design/seismic/seismic_engine.dart	'${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}'
 lib/engine/design/seismic/seismic_engine.dart	'${lambda == 0.85 ? "≤" : ">"} 2T_C = ${_n(2 * factors.tc, 3)} ث '
 lib/engine/design/seismic/seismic_engine.dart	'${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
@@ -536,7 +534,6 @@ lib/engine/design/seismic/seismic_engine.dart	'(ملحق 8-ب p.156)',
 lib/engine/design/seismic/seismic_engine.dart	'0.10–0.20 بس. المطلوب لتحليل P-Δ: تحليل إزاحات من الدرجة التانية '
 lib/engine/design/seismic/seismic_engine.dart	'1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.',
 lib/engine/design/seismic/seismic_engine.dart	'1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). '
-lib/engine/design/seismic/seismic_engine.dart	'= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
 lib/engine/design/seismic/seismic_engine.dart	'R الأساس = max(0.60 × ${_n(r, 2)}, 1.0) = ${_n(foundationR, 2)} · '
 lib/engine/design/seismic/seismic_engine.dart	'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
 lib/engine/design/seismic/seismic_engine.dart	'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
@@ -558,9 +555,7 @@ lib/engine/design/seismic/seismic_engine.dart	'ارتفاعه ${_n(worstHeight, 
 lib/engine/design/seismic/seismic_engine.dart	'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
 lib/engine/design/seismic/seismic_engine.dart	'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
 lib/engine/design/seismic/seismic_engine.dart	'الانزلاق محسوب بقوة احتكاك صفر: معامل الاحتكاك مش مدخل. '
-lib/engine/design/seismic/seismic_engine.dart	'الانزلاق: قوة أفقية ${_n(sliding, 1)} ك.ن مقابل احتكاك '
 lib/engine/design/seismic/seismic_engine.dart	'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة (B) مش مدخل. '
-lib/engine/design/seismic/seismic_engine.dart	'الانقلاب: عزم القلب ${_n(otm, 1)} ك.ن.م مقابل مقاومة '
 lib/engine/design/seismic/seismic_engine.dart	'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
 lib/engine/design/seismic/seismic_engine.dart	'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
 lib/engine/design/seismic/seismic_engine.dart	'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
@@ -1189,3 +1184,9 @@ lib/engine/results/source_ref.dart	return _t('● code 201', '● كود ٢٠١'
 lib/engine/results/source_ref.dart	return _t('● code', '● كود');
 lib/engine/results/source_ref.dart	return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
 lib/engine/results/source_ref.dart	return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
+lib/engine/design/seismic/seismic_engine.dart	'معامل الانقلاب = عزم المقاومة ${_n(rm, 1)} ك.ن.م ÷ عزم الانقلاب '
+lib/engine/design/seismic/seismic_engine.dart	'${_n(otm, 1)} ك.ن.م تحت 0.90D + S = '
+lib/engine/design/seismic/seismic_engine.dart	'معامل الانزلاق = مقاومة الاحتكاك ${_n(friction, 1)} ك.ن ÷ القوة '
+lib/engine/design/seismic/seismic_engine.dart	'الأفقية ${_n(sliding, 1)} ك.ن عند μ = ${_n(i.frictionCoefficient!, 2)} '
+lib/engine/design/seismic/seismic_engine.dart	'= ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} · '
+lib/engine/design/seismic/seismic_engine.dart	'${_n(stability.overturningFactor, 2)} والحد ${_n(ro, 2)} · '
