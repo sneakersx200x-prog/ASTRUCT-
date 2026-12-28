@@ -70,7 +70,7 @@ void main() {
     expect(credit.runes.any((c) => c >= 0xFE70 && c <= 0xFEFF), isTrue);
   });
 
-  test('the slab sheet is a real one-page A4 PDF with its faces embedded',
+  test('the slab sheet is a real one-page PDF at the size its kind takes',
       () async {
     final bytes = await ReportBuild.slabSheet(
       lang: 'en',
@@ -87,11 +87,12 @@ void main() {
 
     expect(text.startsWith('%PDF-'), isTrue);
     expect(text.trimRight().endsWith('%%EOF'), isTrue);
-    // One page, and it is A4 in points.
+    // One page, and it is A3 in points: a sheet that carries a drawing is A3
+    // whatever its table happened to need.
     // One page. The writer names the object without a space, so the check
     // reads the bytes rather than a pretty printer's version of them.
     expect(RegExp(r'/Type\s*/Page[^s]').allMatches(text).length, 1);
-    expect(text.contains('/MediaBox[0 0 595.27'), isTrue);
+    expect(text.contains('/MediaBox[0 0 841.88'), isTrue);
     // The two faces travel inside the file, so it prints on a machine that has
     // neither Manrope nor Noto.
     expect('/FontFile2'.allMatches(text).length, greaterThanOrEqualTo(2));
@@ -103,11 +104,12 @@ void main() {
         RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(text).length;
     expect(strokes, greaterThan(40),
         reason: 'the drawing must be drawn, not described');
-    // No raster on the page at all: the sheet is drawn with the page's own
-    // lines, so a printer can set it at any size and nothing is a screenshot
-    // of the app.
-    expect(text.contains('/Subtype/Image'), isFalse);
-    expect(text.contains('/XObject'), isFalse);
+    // The drawing is still the page's own lines: a printer can set it at any
+    // size and nothing on it is a screenshot of the app. The only rasters
+    // allowed are the bar glyphs beside the steel rows - one per row that is a
+    // bar - drawn at the size they print (300 dpi at 34 x 12 pt), not a picture
+    // of a table.
+    final images = RegExp('/Subtype\s*/Image').allMatches(text).length;
 
     // The numbers on the sheet are the engine's, not a mock: the thickness the
     // inputs asked for and the minimum the engine computed.
@@ -118,6 +120,25 @@ void main() {
       panel: panel,
       date: DateTime(2026, 12, 27),
     );
+    // One glyph per steel row, and nothing else: the bar is written as an
+    // image and its alpha mask, so the count is two objects per row.
+    final barRows = [
+      for (final s in doc.sections)
+        for (final r in s.rows)
+          if (r.shape != null && r.shapeBarCount > 0) r,
+    ];
+    expect(barRows, hasLength(2), reason: 'As+ and As- are the two bars');
+    expect(images, 0,
+        reason: 'the bar is drawn as page elements, and the drawing already was');
+    // The minimum is a floor, not a bar: no shape. And the two that draw carry
+    // the entered diameter, not a diameter typed into the sheet.
+    final asMin = doc.sections
+        .expand((s) => s.rows)
+        .firstWhere((r) => r.label.toLowerCase().contains('min'));
+    expect(asMin.shape, isNull);
+    for (final r in barRows) {
+      expect(r.shapeDiaMm, inputs.barDiameter);
+    }
     final values = [
       for (final s in doc.sections)
         for (final r in s.rows) r.value,

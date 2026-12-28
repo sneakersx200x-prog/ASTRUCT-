@@ -1,3 +1,4 @@
+import '../report/identity.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -15,7 +16,7 @@ Future<FetchBody> fetchLatestRelease(String url, Duration timeout) async {
   final client = HttpClient()..connectionTimeout = timeout;
   try {
     final request = await client.getUrl(Uri.parse(url)).timeout(timeout);
-    request.headers.set(HttpHeaders.userAgentHeader, 'ASTRUCT-update-check');
+    request.headers.set(HttpHeaders.userAgentHeader, '$kAppName-update-check');
     request.headers.set(
       HttpHeaders.acceptHeader,
       'application/vnd.github+json',

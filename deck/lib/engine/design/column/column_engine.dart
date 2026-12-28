@@ -1827,7 +1827,11 @@ const Map<String, (double, double)> _strainCheck = {
 /// are made on his numbers, so a capacity below its demand is a failure on that
 /// row and not a section the engine would have picked.
 class SectionCheck {
-  const SectionCheck({required this.design, this.refusal});
+  const SectionCheck({
+    required this.design,
+    this.refusal,
+    this.refusalArgs = const <String>[],
+  });
 
   final ColumnsDesign design;
 
@@ -1836,7 +1840,15 @@ class SectionCheck {
   /// is no concrete section to compare anything against. The sentence carries
   /// the three numbers, because "not computed" alone tells the engineer
   /// nothing he can act on.
+  ///
+  /// It is a dictionary key, not a built sentence: the screen prints it with
+  /// [refusalArgs] through trf(), so an Arabic page never shows the English the
+  /// engine wrote. It used to be interpolated here, and the page printed it as
+  /// it was.
   final String? refusal;
+
+  /// The numbers the refusal's slots take, in order.
+  final List<String> refusalArgs;
 
   bool get buildable => refusal == null;
 
@@ -1854,19 +1866,44 @@ double leastBuildableSectionMm(ColumnsConfig c) =>
 /// a section narrower than two covers, two stirrups and one bar has no room for
 /// a bar, so the engine's capacity at that section would be a number about
 /// concrete that is not there.
+/// The three refusals, as dictionary keys. Null is a section nobody wrote, and
+/// it is not zero: a 0 by 0 section reads as a section the engineer entered and
+/// the page then blames him for, when the truth is that the field is empty and
+/// the answer is to fill it.
+const String kSectionNoWidth = 'the section width is not written';
+const String kSectionNoDepth = 'the section depth is not written';
+const String kSectionTooSmall =
+    'the cover is {0} mm and the bars need {1} mm on each side, and the section '
+    'is {2} by {3} mm';
+
 SectionCheck checkSection({
-  required double bMm,
-  required double hMm,
+  required double? bMm,
+  required double? hMm,
   ColumnsConfig config = const ColumnsConfig(),
 }) {
+  if (bMm == null) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal: kSectionNoWidth,
+    );
+  }
+  if (hMm == null) {
+    return SectionCheck(
+      design: ColumnsDesign(config, const <ColumnLocation>[]),
+      refusal: kSectionNoDepth,
+    );
+  }
   final double least = leastBuildableSectionMm(config);
   if (bMm < least || hMm < least) {
     return SectionCheck(
       design: ColumnsDesign(config, const <ColumnLocation>[]),
-      refusal:
-          'the cover ${config.coverMm.toStringAsFixed(0)} mm and the bars need '
-          '${least.toStringAsFixed(0)} mm on each side, and the section is '
-          '${bMm.toStringAsFixed(0)} by ${hMm.toStringAsFixed(0)} mm',
+      refusal: kSectionTooSmall,
+      refusalArgs: <String>[
+        config.coverMm.toStringAsFixed(0),
+        least.toStringAsFixed(0),
+        bMm.toStringAsFixed(0),
+        hMm.toStringAsFixed(0),
+      ],
     );
   }
   final ColumnsDesign plain = workbookDesign(config);

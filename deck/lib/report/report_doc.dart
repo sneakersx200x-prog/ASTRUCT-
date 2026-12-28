@@ -1,3 +1,5 @@
+import '../engine/input/tools/bar_schedule.dart';
+
 import '../engine/input/tools/eq_node.dart';
 
 // What a report is, before how it is drawn.
@@ -15,6 +17,9 @@ class ReportRow {
     this.source = '',
     this.tag = '',
     this.note = '',
+    this.shape,
+    this.shapeDiaMm = 0,
+    this.shapeBarCount = 0,
   });
   final String label;
   final String value;
@@ -24,6 +29,16 @@ class ReportRow {
   /// CODE-VERIFIED, ARITHMETIC ONLY, REVIEW, INVALID INPUT, or empty.
   final String tag;
   final String note;
+
+  /// The bar this row is, when the row is a bar: the sheet draws it beside the
+  /// number. Null for a row that is a quantity - an area, a ratio, a spacing -
+  /// because a shape on one of those claims a bar that nobody counted.
+  final ScheduleShape? shape;
+  final double shapeDiaMm;
+
+  /// How many bars the row describes. Zero means the row prints without a
+  /// shape, the same rule the section sheets use.
+  final int shapeBarCount;
 }
 
 class ReportSection {

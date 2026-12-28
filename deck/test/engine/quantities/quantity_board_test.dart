@@ -76,6 +76,9 @@ Project projectWithHisValues() {
   final p = Project(name: 'default model');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
+  // The bar diameter the column design counts its bars in, from the field that
+  // sits beside the two grades.
+  p.setValue('slab', 'barDia', 16);
   hisMaterials.saveTo(p);
   return p;
 }
@@ -152,7 +155,13 @@ void main() {
         nFloors: model.floors,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
-      ),
+        // The building the bill is for, stated: a config without its cover, its
+        // storey heights and its bar diameter designs nothing.
+        coverMm: 25,
+        barDiaMm: 16,
+        hGroundM: 3.5,
+        hTypicalM: 3.0,
+        beamMaxDepthMm: 700,      ),
     );
     final schedule = scheduleForModel(model);
     final board = QuantityBoard.of(

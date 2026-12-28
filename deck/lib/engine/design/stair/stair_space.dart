@@ -307,6 +307,10 @@ class StairSpaceResult {
     required this.slopeDeg,
     required this.flightRunMm,
     required this.midLandingMm,
+    required this.landingThicknessMm,
+    required this.openingLengthMm,
+    required this.openingWidthMm,
+    required this.flightGapMm,
     required this.requiredLengthMm,
     required this.requiredWidthMm,
     required this.widthMm,
@@ -326,6 +330,31 @@ class StairSpaceResult {
   final List<int> risersPerFlight;
 
   final double riserMm, treadMm, comfortMm, slopeDeg;
+
+  /// The thickness the landing was drawn with, carried from the input.
+  ///
+  /// The input has had it all along and the result did not, so the drawing read
+  /// the waist instead: an engineer who set the landing to 200 mm got a sheet
+  /// drawn at 150 and nothing said so. An input that does not reach the result
+  /// is an input the app ignores.
+  final double landingThicknessMm;
+
+  /// The opening the stair was checked against, carried from the input.
+  ///
+  /// The result already says what the stair needs (`requiredLengthMm`,
+  /// `requiredWidthMm`); without what the building gives, a report cannot write
+  /// the sentence an engineer acts on - "the opening you have is 4000, the stair
+  /// needs 4200" - and the reader is left with a number and nothing to compare
+  /// it to.
+  final double openingLengthMm, openingWidthMm;
+
+  /// The gap the solver actually used between two flights of a dog-leg.
+  ///
+  /// The rule table holds it and the drawing read the table: a rule the project
+  /// overrides would have been drawn at the table's number, and a sheet and a
+  /// report would have disagreed about the same stair. The result carries what
+  /// was used, so there is one writer.
+  final double flightGapMm;
   final double flightRunMm, midLandingMm;
 
   /// What the arrangement needs of the opening, and what the opening gives.
@@ -417,6 +446,10 @@ class StairSpaceSolver {
         message: tr('The storey height is not entered in the building model.'),
       );
       return StairSpaceResult(
+        landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
+        flightGapMm: StairRules.flightGap.value,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: 0,
@@ -491,6 +524,10 @@ class StairSpaceSolver {
         ),
       );
       return _result(
+        landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
+        flightGapMm: StairRules.flightGap.value,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -537,6 +574,10 @@ class StairSpaceSolver {
         ),
       );
       return _result(
+        landingThicknessMm: i.landingThicknessMm,
+        openingLengthMm: i.openingLengthMm,
+        openingWidthMm: i.openingWidthMm,
+        flightGapMm: StairRules.flightGap.value,
         layout: StairLayout.unsupported,
         fits: false,
         totalRisers: totalRisers,
@@ -678,6 +719,10 @@ class StairSpaceSolver {
     }
 
     return _result(
+      landingThicknessMm: i.landingThicknessMm,
+      openingLengthMm: i.openingLengthMm,
+      openingWidthMm: i.openingWidthMm,
+      flightGapMm: StairRules.flightGap.value,
       layout: layout,
       fits: fits,
       totalRisers: totalRisers,
@@ -769,6 +814,10 @@ class StairSpaceSolver {
   }
 
   static StairSpaceResult _result({
+    required double landingThicknessMm,
+    required double openingLengthMm,
+    required double openingWidthMm,
+    required double flightGapMm,
     required StairLayout layout,
     required bool fits,
     required int totalRisers,
@@ -800,6 +849,10 @@ class StairSpaceSolver {
       slopeDeg: slope,
       flightRunMm: flightRunMm,
       midLandingMm: midLandingMm,
+      landingThicknessMm: landingThicknessMm,
+      openingLengthMm: openingLengthMm,
+      openingWidthMm: openingWidthMm,
+      flightGapMm: flightGapMm,
       requiredLengthMm: requiredLengthMm,
       requiredWidthMm: requiredWidthMm,
       widthMm: widthMm,

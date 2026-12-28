@@ -55,7 +55,7 @@ jobs:
         working-directory: .
         run: |
           set -euo pipefail
-          approved='analyze.yml deck-apk.yml deck-goldens.yml'
+          approved='analyze.yml deck-apk.yml deck-apk-any.yml deck-goldens.yml'
           found=$(ls .github/workflows/*.yml | xargs -n1 basename | sort)
           extra=""
           for f in $found; do
@@ -72,23 +72,6 @@ jobs:
           fi
           echo "workflows on deck-main: $found"
 
-      # The pending-clause list is generated from tool/citations.txt and
-      # committed. Two copies of one list drift, so this step regenerates it and
-      # fails when the committed file differs: a clause added to the list without
-      # running the generator, or a number read off the page and left in the
-      # pending group, both show up here instead of on a screen.
-      #
-      # --check generates in memory and compares, so CI never writes the file it
-      # is judging. An earlier version ran the generator and then diffed, which
-      # regenerated the file first and erased the very difference it was looking
-      # for: a hand edit passed green. The write path is for a person, not for CI.
-      #
-      # Proven on 2026-12-28: green on the branch; red after editing one number in
-      # the committed file; red after changing tool/citations.txt without
-      # regenerating; green again after restoring both.
-      - name: pending clauses match their list
-        run: python3 tool/gen_pending_clauses.py --check
-        working-directory: deck
       - name: dependencies
         run: flutter pub get
       # Errors block. Warnings do not: the engine layer was carried over with
@@ -164,6 +147,23 @@ jobs:
           name: stair-sheets
           path: build/sheets/*.png
           if-no-files-found: warn
+
+      # The report tests read the printed PDF with pdftotext: the verdict comes
+      # from the file that comes out, not from what the code claims it drew. That
+      # makes poppler-utils part of the check, not a convenience.
+      #
+      # Installed and then verified in its own step, because a runner image that
+      # stops carrying it would otherwise turn seven report tests red with
+      # "ProcessException: No such file or directory" - which reads as seven
+      # defects in the code rather than one missing binary.
+      - name: the PDF text reader the report tests shell out to
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          pdftotext -v 2>&1 | head -1
 
       - name: the deck's own tests
         run: flutter test

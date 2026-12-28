@@ -88,3 +88,33 @@ clause leaves the second standing. When a row needs two clauses, it is two rows.
 
 The same holds for a page: one row, one page. A row whose two clauses sit on
 different pages cannot carry a page at all until it is split.
+
+## `null` هو علامة الغياب. `0` علامة غياب متنكرة.
+`durabilitySet => durabilityMinimumMm > 0` مش علامة غياب صحيحة — ده صفر بيمشي في الحساب ويطلع رقم.
+`null` الكومبايلر بيجبرك تتعامل معاه؛ `0` بيعدّي، و`MAX(durability, fire)` بتاخده وتطلع جواب.
+
+**القاعدة:** أي قيمة مش مدخلة تبقى `null`، والشاشة/المحرك يسمّي الناقص بحالة `notComputed`. مفيش `0` ولا `false` ولا رقم بديل بيقف مكان قيمة مش موجودة.
+
+## مسح أولي (٢٧ ديسمبر، ٢٢:٤٤)
+أرقام خام في `deck/lib`:
+
+| النمط | العدد |
+|---|---|
+| `?? 0` | ٦٧ |
+| `?? false` | ١٠ |
+| `?? <رقم غير صفر>` | ٣٤ |
+| `.number(..., 0)` | ٥ |
+| **الإجمالي الخام** | **١١٦** |
+
+**بالتوزيع:** `lib/engine` ٧٥ · `lib/screens` ٣ · `lib/state` ١ · الباقي صفر.
+
+**بس الرقم الخام مش هو البند.** كتير من الـ٦٧ `?? 0` مش علامة غياب: `.fold(0, ...)` وجمع ليستات وتحويل نصوص. **اللي بيهم: قراءة قيمة مشروع بقيمة بديلة.** دول اللي لقيتهم بالنمط `.(number|text)(module, key, default)`:
+- `project_inputs.dart`: ٦ (الـplaster الأربعة · `durability` · `aggregateSize`)
+- `inputs_screen.dart`: ٢ (`beam.width` ٢٥٠ · `column.least` ٣٠٠)
+- و`seismic_project.dart`: ١٠ `?? false` على أعلام (`coast` · `safaga` · `flatSlab` · `baseIsolated` · `driftFixed` …) — كل علم مش مدخل بيبقى «لأ»، وده غلط من نفس العيلة.
+
+**اللي لسه محتاج يتعرف:** كام واحد من الـ٦٧ و٣٤ بيقرا قيمة مشروع فعلًا (مش حساب داخلي). ده يحتاج مسح سطر بسطر، مش grep.
+
+## النص الظاهر بيتقرا من مصدر واحد، مش بيتبنى من اسم `enum`
+`state.name.toUpperCase()` بيدي `CODEVERIFIED`، والحالة نفسها ليها `label` فيه `CODE-VERIFIED`. يعني كان فيه نصين لحالة واحدة، وواحد منهم مخترع في الشاشة.
+**القاعدة:** أي نص بيظهر للمستخدم يتقرا من `label` (أو مفتاح قاموس)، والشاشة متبنيش نص من اسم `enum`. نفس عائلة «كاتب واحد، قرّاء كتير» — بس في النصوص.

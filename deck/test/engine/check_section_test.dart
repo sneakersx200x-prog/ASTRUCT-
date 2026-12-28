@@ -75,9 +75,13 @@ void main() {
     final SectionCheck s = checkSection(bMm: 60, hMm: 60, config: _config);
     expect(s.buildable, isFalse);
     expect(s.groups, isEmpty, reason: 'no rows to read when nothing fits');
-    expect(s.refusal, contains('25'));
-    expect(s.refusal, contains('82'));
-    expect(s.refusal, contains('60'));
+    // The refusal is a dictionary key and its numbers travel beside it: the
+    // page prints it through trf(), so an Arabic page never shows the English
+    // the engine wrote. This asserted a built sentence until the columns work
+    // moved the sentence into the dictionary; the three numbers are still here,
+    // in refusalArgs, in the order the key's slots take them.
+    expect(s.refusal, kSectionTooSmall);
+    expect(s.refusalArgs, <String>['25', '82', '60', '60']);
     // The boundary is the geometry, not a taste: 2 x (cover + stirrup) + bar.
     expect(leastBuildableSectionMm(_config), 2 * (25 + 8) + 16);
   });
