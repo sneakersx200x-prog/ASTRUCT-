@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/slab/slab_bond_extension.dart';
 import 'package:astruct/engine/design/slab/slab_schedule.dart';
 import 'package:astruct/engine/design/slab/slab_two_way.dart';
+import 'package:astruct/engine/input/tools/development_length.dart';
 
 TwoWayDesign _design() => designTwoWaySolid(
   shortSpan: 4.0,
@@ -105,5 +106,33 @@ void main() {
     // A top strip's zone is the moment curve's, which this engine does not plot.
     final SlabBarRow b2 = bars.firstWhere((SlabBarRow r) => r.mark == 'B2');
     expect(b2.coverage, isNull);
+  });
+
+  test('the bottom bar length follows table 4-7, not a literal 0.75', () {
+    // alpha for a hooked tension bar, table (4-7) printed p.4-52.
+    expect(alphaFor(BarEnd.hookU, tension: true), 0.75);
+    expect(alphaFor(BarEnd.hookL, tension: true), 0.75);
+    // A straight bar takes 1.00, so the schedule's number would change if the
+    // hook did: the factor is read from the table, not written into the row.
+    expect(alphaFor(BarEnd.straight, tension: true), 1.00);
+    expect(alphaFor(BarEnd.straightWithTransverse, tension: true), 0.70);
+    // And the schedule's own rule text says where the number came from.
+    final SlabBarRow row = slabBarSchedule(
+      designTwoWaySolid(
+        shortSpan: 4.0,
+        longSpan: 5.0,
+        wuKnm2: 12.5,
+        wDeadKnm2: 8.5,
+        wLiveKnm2: 2.0,
+        fcu: 30,
+        fy: 400,
+        coverMm: 25,
+        barMm: 10,
+        shortContinuity: 2,
+        longContinuity: 2,
+      )!,
+    ).whereType<SlabBarRow>().firstWhere((SlabBarRow r) => r.rule.contains('Ld'));
+    expect(row.rule, contains('table 4-7'));
+    expect(row.rule, contains('0.75'));
   });
 }

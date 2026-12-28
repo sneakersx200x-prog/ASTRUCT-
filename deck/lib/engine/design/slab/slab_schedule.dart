@@ -6,10 +6,14 @@
 // the cell the rule came from, so a man can check the number without trusting
 // the app:
 //
-//   bottom bar  span + 2 x 0.75 Ld, hooked both ends. The 0.75 is his own
-//               Bars!I46: a hooked bar counts 0.75 Ld of anchorage. His note
-//               under that cell names a table number; it is not an anchorage
-//               table in the 2025 print, so no table number is cited here.
+//   bottom bar  span + 2 x a Ld, hooked both ends, where a is the code's own
+//               alpha for a hooked tension bar: table (4-7) on printed p.4-52,
+//               read through `alphaFor(BarEnd.hookU, tension: true)` and equal
+//               to 0.75. His Bars!I46 carries the same 0.75, and his note under
+//               that cell names a table number that is not an anchorage table in
+//               the 2025 print; the number is cited to the table that does state
+//               it, and the two agree. A straight bar would take alpha 1.00 and
+//               a longer bar, which is why the factor is read and not written.
 //   top bar     span/4 + 0.15 m past the support axis, hooked one end. His own
 //               rule for an extra top bar, Bars!I42 (B4: 1.65 m on a 6.00 m
 //               span = 6.00/4 + 0.15).
@@ -22,6 +26,7 @@
 // counted mark by mark, and the total it prints is the sum of its own rows.
 import 'dart:math' as math;
 
+import '../../input/tools/development_length.dart';
 import './slab_bond_extension.dart';
 import './slab_two_way.dart';
 
@@ -177,7 +182,8 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
   // A hooked bar counts 0.75 Ld, his Bars!I46. The hook itself is part of that
   // credit, so the straight embedment each end is 0.75 Ld and no extra length is
   // added for the hook on top of it.
-  final embedBottom = 0.75 * ldBottom;
+  final double hookCredit = alphaFor(BarEnd.hookU, tension: true);
+  final embedBottom = hookCredit * ldBottom;
 
   double bottomCut(double spanMm) => spanMm + 2 * embedBottom;
 
@@ -198,7 +204,7 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       strips: 1,
       number: count(longMm, b[0].spacingMm),
       cutMm: bottomCut(shortMm),
-      rule: 'span + 2 x 0.75 Ld',
+      rule: 'span + 2 x ${hookCredit.toStringAsFixed(2)} Ld (alpha, table 4-7 p.4-52)',
       ruleSource: 'Bars!I46, L39',
       coverage: slabTensionZoneCoverage(
         zoneEndMm: shortMm,
@@ -228,7 +234,7 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       strips: 1,
       number: count(shortMm, b[2].spacingMm),
       cutMm: bottomCut(longMm),
-      rule: 'span + 2 x 0.75 Ld',
+      rule: 'span + 2 x ${hookCredit.toStringAsFixed(2)} Ld (alpha, table 4-7 p.4-52)',
       ruleSource: 'Bars!I46, L39',
       coverage: slabTensionZoneCoverage(
         zoneEndMm: longMm,
