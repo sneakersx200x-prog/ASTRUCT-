@@ -4954,6 +4954,17 @@ const Map<String, String> _ar = {
   'footings.skipped.noColumns': 'تصميم الأعمدة لم ينتج أعمدة لهذا المبنى',
 
   "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
+  // --- the report action's steps ------------------------------------------
+  // What the report was doing when it stopped. The engineer reads this line in
+  // the app, so it is the app's language and not the sheet's.
+  // The aggregate's scale bar: a reference cube and a grain, each with its
+  // size, on the drawing that shows what the mix is made of.
+  'reference cube {0} mm': 'مكعب مرجعي {0} مم',
+  'grain {0} mm': 'حبيبة {0} مم',
+  'building the page': 'بناء الصفحة',
+  'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
+  'making the reports folder': 'إنشاء مجلد التقارير',
+  'writing the PDF': 'كتابة ملف PDF',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
