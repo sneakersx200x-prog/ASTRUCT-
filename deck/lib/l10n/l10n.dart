@@ -5098,6 +5098,7 @@ const Map<String, String> _ar = {
   'Dead part of the load': 'الجزء الميت من الحمل',
   'Live part of the load': 'الجزء الحي من الحمل',
   'The panel and the materials': 'البلاطة والمواد',
+  'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
