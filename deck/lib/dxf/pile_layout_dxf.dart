@@ -80,9 +80,17 @@ class PileLayoutDxf {
     // plan off an A1 at the scale the piles need. Only what the frame cannot
     // know is written here.
     if (unverified.isNotEmpty) {
+      // The word and the list are two runs, for the same reason.
       doc.text(
-        '${language.say('not stated')}: ${unverified.join(', ')}',
+        language.say('not stated'),
         x: 0,
+        y: -2400,
+        heightMm: 200,
+        layer: _layerText,
+      );
+      doc.text(
+        unverified.join(', '),
+        x: 1500,
         y: -2400,
         heightMm: 200,
         layer: _layerText,
@@ -173,14 +181,22 @@ class PileLayoutDxf {
     }
     // The tag: the pad's mark, the count and the diameter. It sits under the
     // pad, where a man setting out reads it against the grid line beside it.
+    // Three runs, each in its own direction: the mark, the Arabic word, and
+    // the count with its diameter. One run holding an Arabic label and a Latin
+    // value is glued by the bidi pass - 'الخوازيق: 9 Ø600' printed as
+    // '600Ø 9 :الخوازيق', with the colon at the wrong end.
     doc.text(pad.id, x: x0, y: y0 - 260, heightMm: 200, layer: _layerText);
     doc.text(
-      language.say('PILES: {0} Ø{1}', [
-        '${i.pileCount}',
-        i.pileDiameterMm.toStringAsFixed(0),
-      ]),
+      language.say('PILES'),
       x: x0,
       y: y0 - 520,
+      heightMm: 200,
+      layer: _layerText,
+    );
+    doc.text(
+      '${i.pileCount} Ø${i.pileDiameterMm.toStringAsFixed(0)}',
+      x: x0,
+      y: y0 - 780,
       heightMm: 200,
       layer: _layerText,
     );

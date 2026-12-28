@@ -1878,7 +1878,7 @@ const Map<String, String> _ar = {
   'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm':
       'تفصيلة: {0} mm من {1} mm مرسومة · مقياس 1:{2} · الأبعاد بالمليمتر',
   'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa':
-      'ECP 203-2025 · سمك \u2066{0}\u2069 مم · fcu \u2066{1}\u2069 MPa · fy \u2066{2}\u2069 MPa',
+      'ECP 203-2025 · سمك {0} مم · fcu {1} MPa · fy {2} MPa',
   'SLAB PLAN': 'بلان البلاطات',
   // The pile cap's rows.
   'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
