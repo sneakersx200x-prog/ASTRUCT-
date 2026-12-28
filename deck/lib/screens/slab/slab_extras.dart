@@ -16,6 +16,8 @@ import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/design/slab/slab_two_way.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/project/slab_from_project.dart';
 import '../../engine/design/slab/slab_top_mesh.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/text.dart';
@@ -320,127 +322,53 @@ class _SlabDeflectionCardState extends State<SlabDeflectionCard> {
   }
 }
 
-/// A solid two-way panel designed on its own: the thickness path of 6-2-1, the
-/// moments of 4-3-1-3-2 and the steel in both directions.
+/// A solid two-way panel, designed from the project's own numbers.
 ///
-/// `designTwoWaySolid` is the design; the card only carries the inputs to it and
-/// prints what came back. The thickness is a route with conditions and not one
-/// formula, so the card prints which route was taken - a panel sized on the
-/// fallback ratio and one sized on Eq 4-82 are two different designs with the
-/// same number on them.
-class SlabTwoWayCard extends StatefulWidget {
-  const SlabTwoWayCard({super.key, this.fcu, this.fy, this.model});
+/// `designTwoWaySolid` is the design; the card reads the panel off the project
+/// through [slabFromProject] and prints what came back. It has no fields of its
+/// own, and that is the point: the page's twelve fields are the one writer, and
+/// a card with a second copy of the same numbers can design a panel nobody
+/// entered and print it beside the one he did.
+///
+/// The thickness is a route with conditions and not one formula, so the card
+/// prints which route was taken - a panel sized on the fallback ratio and one
+/// sized on Eq 4-82 are two different designs with the same number on them.
+class SlabTwoWayCard extends StatelessWidget {
+  const SlabTwoWayCard({super.key, this.project, this.model});
 
-  final double? fcu, fy;
+  /// The open project: the panel's inputs are the ones the page's fields wrote.
+  final Project? project;
 
   /// The open project's building, when the page has one: the panel's continuity
   /// is read from the panels beside it, not typed. A panel in the middle of a
-  /// floor and one on the edge of the building are two designs, and the sheet's
-  /// own 1 and 1 was one project's panel applied to all of them.
+  /// floor and one on the edge of the building are two designs.
   final BuildingModel? model;
-
-  @override
-  State<SlabTwoWayCard> createState() => _SlabTwoWayCardState();
-}
-
-class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
-  late final List<EngineField> _fields = <EngineField>[
-    EngineField('tw_short', 'Short span of the panel', 'm', '4'),
-    EngineField('tw_long', 'Long span of the panel', 'm', '5'),
-    EngineField('tw_wu', 'Factored load on the panel', 'kN/m2'),
-    EngineField('tw_wd', 'Dead load, unfactored', 'kN/m2', '6'),
-    EngineField('tw_wl', 'Live load, unfactored', 'kN/m2', '3'),
-    EngineField(
-      'tw_fcu',
-      'Concrete grade f_cu',
-      'N/mm2',
-      widget.fcu == null ? '' : widget.fcu!.toStringAsFixed(0),
-    ),
-    EngineField(
-      'tw_fy',
-      'Steel grade f_y',
-      'N/mm2',
-      widget.fy == null ? '' : widget.fy!.toStringAsFixed(0),
-    ),
-    EngineField('tw_cover', 'Cover', 'mm', '25'),
-    EngineField('tw_bar', 'Bar diameter', 'mm', '12'),
-    EngineField('tw_cs', 'Continuous edges on the short side', 'no.', '0'),
-    EngineField('tw_cl', 'Continuous edges on the long side', 'no.', '0'),
-    EngineField('tw_h', 'Adopted thickness, when he fixes it', 'mm'),
-  ];
-
-  @override
-  void dispose() {
-    for (final EngineField f in _fields) {
-      f.c.dispose();
-    }
-    super.dispose();
-  }
-
-  double? _at(String key) =>
-      _fields.firstWhere((EngineField f) => f.key == key).value;
 
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final double? s = _at('tw_short');
-    final double? l = _at('tw_long');
-    final double? wu = _at('tw_wu');
-    final double? wd = _at('tw_wd');
-    final double? wl = _at('tw_wl');
-    final double? fcu = _at('tw_fcu');
-    final double? fy = _at('tw_fy');
-    final double? cover = _at('tw_cover');
-    final double? bar = _at('tw_bar');
-    final double? cs = _at('tw_cs');
-    final double? cl = _at('tw_cl');
-    final double? h = _at('tw_h');
+    final SlabFromProject read = slabFromProject(project);
 
-    final List<PanelNode> panels = widget.model?.panels ?? const <PanelNode>[];
+    final List<PanelNode> panels = model?.panels ?? const <PanelNode>[];
     final PanelNode? firstPanel = panels.isEmpty ? null : panels.first;
     final ({int shortSide, int longSide})? continuity = firstPanel == null
         ? null
         : panelContinuity(firstPanel, panels);
 
-    final bool ready =
-        s != null &&
-        l != null &&
-        wu != null &&
-        wd != null &&
-        wl != null &&
-        fcu != null &&
-        fy != null &&
-        cover != null &&
-        bar != null &&
-        cs != null &&
-        cl != null &&
-        s > 0 &&
-        l > 0;
-
-    final TwoWayDesign? d = ready
-        ? designTwoWaySolid(
-            shortSpan: s,
-            longSpan: l,
-            wuKnm2: wu,
-            wDeadKnm2: wd,
-            wLiveKnm2: wl,
-            fcu: fcu,
-            fy: fy,
-            coverMm: cover,
-            barMm: bar,
-            shortContinuity: continuity?.shortSide ?? cs.round(),
-            longContinuity: continuity?.longSide ?? cl.round(),
-            thicknessOverrideMm: h,
+    final TwoWayDesign? d = read.missing.isEmpty
+        ? read.design(
+            shortContinuity: continuity?.shortSide,
+            longContinuity: continuity?.longSide,
           )
         : null;
+    final double? fcu = read.fcu;
 
     // The schedule is worked out once, and the rows and the total come out of
     // that one answer. Calling it twice in a build is not a performance note:
     // it lets the total be the sum of a schedule the page is not showing, and a
     // total that is not the sum of the rows above it is a wrong number, not a
     // rounding difference.
-    final List<SlabScheduleRow> schedule =
-        (d == null || fcu == null)
+    final List<SlabScheduleRow> schedule = (d == null || fcu == null)
         ? const <SlabScheduleRow>[]
         : slabBarSchedule(d, fcu: fcu);
     final double scheduleKg = schedule.fold<double>(
@@ -454,15 +382,18 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final EngineField f in _fields)
-            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
-          const SizedBox(height: 8),
-          if (d == null)
+          if (d == null) ...<Widget>[
             Text(
               tr('a field the calculation needs is empty'),
               style: ts(context, size: 12, color: t.amber),
-            )
-          else ...<Widget>[
+            ),
+            if (read.missing.isNotEmpty)
+              Text(
+                read.missing.map(tr).join(' · '),
+                style: ts(context, size: 11.5, color: t.muted),
+              ),
+          ] else ...<Widget>[
+
             engineLine(
               context,
               t,

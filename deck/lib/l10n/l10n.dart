@@ -5332,6 +5332,23 @@ const Map<String, String> _ar = {
   'The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module\'s, the same module the columns and footings read, and it is measured to the outside of the links.': 'الغطاء {0} مم، والحريق هو اللي حاكمه: الحريق بيطلب {1} مم عند {2} ساعة ({3}). وقيمة الديمومة مش مدخلة، فمفيش مطلب ديمومة بيتقال ومفيش حاجة بتنافس الحريق. والغطاء بتاع موديول الغطاء، نفس الموديول اللي الأعمدة والقواعد بتقرا منه، ومقاس على برة الكانات.',
   'The stair is the app\'s own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module\'s own numbers and not a stair typed from this building.': 'السلم مدخل التطبيق نفسه: {0} م بين الأدوار، فتحة {1} م، قائمة {2} مم ونائمة {3} مم، fcu {4} وfy {5}، وphi {6} عند غطاء {7} مم. ومش مقروء من ملف المشروع لسه، فدي أرقام الموديول نفسه ومش سلم مكتوب من المبنى ده.',
   'A number that decides every element is entered here. A number that belongs to one element is entered on that element\'s screen.': 'الرقم اللي بيحكم كل عنصر بيتدخل هنا. والرقم اللي بتاع عنصر واحد بيتدخل على شاشة العنصر ده.',
+  'Short span': 'البحر القصير',
+  'Long span': 'البحر الطويل',
+  'Design load wu': 'حمل التصميم wu',
+  'Continuous edges, short way': 'الأطراف المستمرة في اتجاه البحر القصير',
+  'Continuous edges, long way': 'الأطراف المستمرة في اتجاه البحر الطويل',
+  'Dead part of the load': 'الجزء الميت من الحمل',
+  'Live part of the load': 'الجزء الحي من الحمل',
+  'The panel and the materials': 'البلاطة والمواد',
+  'the short span': 'البحر القصير',
+  'the long span': 'البحر الطويل',
+  'the design load': 'حمل التصميم',
+  'the concrete grade': 'رتبة الخرسانة',
+  'the steel grade': 'رتبة الحديد',
+  'the clear cover': 'الغطاء الصافي',
+  'the bar diameter': 'قطر السيخ',
+  'the dead part of the load': 'الجزء الميت من الحمل',
+  'the live part of the load': 'الجزء الحي من الحمل',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

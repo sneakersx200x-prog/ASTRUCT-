@@ -19,19 +19,41 @@ import '../../widgets/section_card.dart';
 import 'slab_extras.dart';
 
 /// One slab input: the key it is stored under, its name, and its unit.
+///
+/// [required] is about the table under the fields, not about the design: the
+/// five the screen has always carried are what [SlabInputs] needs to print a
+/// row, and the panel's spans and loads are what the sheet needs to design the
+/// panel. Making the new fields required here would leave a project that was
+/// entered before them with no table at all, which is a regression dressed as
+/// a stricter check.
 class SlabField {
-  const SlabField(this.key, this.labelEn, this.unit);
+  const SlabField(this.key, this.labelEn, this.unit, {this.required = true});
   final String key;
   final String labelEn;
   final String unit;
+  final bool required;
 }
 
 const List<SlabField> kSlabFields = <SlabField>[
+  // The five the screen has always carried, first, because the screen's own
+  // rows read them by position: the grades, the cover, the bar and the
+  // thickness.
   SlabField('fcu', 'Concrete fcu', 'MPa'),
   SlabField('fy', 'Steel fy', 'MPa'),
   SlabField('cover', 'Clear cover', 'mm'),
   SlabField('barDia', 'Main bar db', 'mm'),
   SlabField('thickness', 'Thickness t', 'mm'),
+  // Then the panel: the two spans and the load are what the sheet needs to
+  // print a slab at all, and the continuity is how many of its edges are
+  // continuous - 0, 1 or 2 in each direction, and 0 is a number, not an empty
+  // field. The two load parts are what the design splits wu into.
+  SlabField('spanM', 'Short span', 'm', required: false),
+  SlabField('otherSpanM', 'Long span', 'm', required: false),
+  SlabField('wu', 'Design load wu', 'kN/m2', required: false),
+  SlabField('shortContinuity', 'Continuous edges, short way', '0-2', required: false),
+  SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
+  SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
+  SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -48,12 +70,41 @@ class SlabScreen extends StatefulWidget {
 }
 
 class _SlabScreenState extends State<SlabScreen> {
-  late final List<TextEditingController> _c = <TextEditingController>[
-    for (final SlabField f in kSlabFields)
-      TextEditingController(text: _text(_read(f.key))),
-  ];
+  List<TextEditingController> _c = <TextEditingController>[];
 
-  double? _read(String key) => widget.project?.maybeNumber('slab', key);
+  /// The project the page is about: the one it was handed, or the one the app
+  /// has open. The routed page is built with no argument, so without the second
+  /// half the sheet opened on a project with twelve empty fields and designed
+  /// nothing - the numbers were in the file and the page did not read them.
+  Project? get _project => widget.project ?? context.app.project;
+
+  double? _read(String key) => _project?.maybeNumber('slab', key);
+
+  /// The project the controllers were filled from, so the page refills when a
+  /// different project opens and never while he is typing in it.
+  Project? _filledFrom;
+  bool _filled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The controllers are filled from the project, and refilled only when the
+    // project itself changes: an inherited lookup is not allowed in initState,
+    // and a field that refills on every rebuild would overwrite what he is
+    // typing. Opening a project while this page is alive is the case that made
+    // the guard an identity check and not a once-only flag.
+    final Project? p = _project;
+    if (_filled && identical(p, _filledFrom)) return;
+    _filled = true;
+    _filledFrom = p;
+    for (final TextEditingController c in _c) {
+      c.dispose();
+    }
+    _c = <TextEditingController>[
+      for (final SlabField f in kSlabFields)
+        TextEditingController(text: _text(_read(f.key))),
+    ];
+  }
 
   static String _text(double? v) =>
       v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
@@ -71,7 +122,8 @@ class _SlabScreenState extends State<SlabScreen> {
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
     for (int i = 0; i < kSlabFields.length; i++) {
-      if (_value(i) == null) out.add(kSlabFields[i]);
+      final SlabField f = kSlabFields[i];
+      if (f.required && _value(i) == null) out.add(f);
     }
     return out;
   }
@@ -84,7 +136,7 @@ class _SlabScreenState extends State<SlabScreen> {
     // chosen its exposure class. This is a wire, not a rule: the value is the
     // card's own.
     final CoverInputs covers = coverInputs(
-      ProjectInputs(project: widget.project),
+      ProjectInputs(project: _project),
     );
     final double durability = covers.slab.durabilityMinimumMm;
     return SlabInputs(
@@ -98,7 +150,7 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   void _write(int i, String raw) {
-    final Project? p = widget.project;
+    final Project? p = _project;
     setState(() {});
     if (p == null) return;
     p.modules['slab'] ??= <String, dynamic>{};
@@ -122,7 +174,7 @@ class _SlabScreenState extends State<SlabScreen> {
       children: <Widget>[
         SectionCard(
           title: tr('Slab design'),
-          subtitle: widget.project == null ? tr('No project open') : tr('The sheet holds these five'),
+          subtitle: _project == null ? tr('No project open') : tr('The panel and the materials'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -222,7 +274,7 @@ class _SlabScreenState extends State<SlabScreen> {
         const SizedBox(height: 18),
         const SlabDeflectionCard(),
         const SizedBox(height: 18),
-        SlabTwoWayCard(model: context.app.model),
+        SlabTwoWayCard(project: _project, model: context.app.model),
         const SizedBox(height: 18),
         const RibbedSlabCard(),
       ],
