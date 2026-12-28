@@ -78,19 +78,16 @@ jobs:
       # running the generator, or a number read off the page and left in the
       # pending group, both show up here instead of on a screen.
       #
-      # Proven in both directions on 2026-12-28: green on the branch, red after
-      # editing one number in the committed file, green again after restoring it.
+      # --check generates in memory and compares, so CI never writes the file it
+      # is judging. An earlier version ran the generator and then diffed, which
+      # regenerated the file first and erased the very difference it was looking
+      # for: a hand edit passed green. The write path is for a person, not for CI.
+      #
+      # Proven on 2026-12-28: green on the branch; red after editing one number in
+      # the committed file; red after changing tool/citations.txt without
+      # regenerating; green again after restoring both.
       - name: pending clauses match their list
-        run: |
-          set -euo pipefail
-          python3 tool/gen_pending_clauses.py
-          if ! git diff --quiet -- lib/engine/results/pending_clauses.dart; then
-            echo "lib/engine/results/pending_clauses.dart differs from what tool/citations.txt produces:" >&2
-            git diff -- lib/engine/results/pending_clauses.dart >&2
-            echo "Run: python3 tool/gen_pending_clauses.py" >&2
-            exit 1
-          fi
-          echo "pending clauses match their list"
+        run: python3 tool/gen_pending_clauses.py --check
         working-directory: deck
       - name: dependencies
         run: flutter pub get
