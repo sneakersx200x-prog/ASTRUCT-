@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/input/project/project.dart';
+import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
 import 'sheet_pen.dart';
 
@@ -35,6 +36,9 @@ class ColumnDxf {
 
   static DxfDocument document({
     required Project project,
+    /// The sheet's language. The plate is drawn in it: a shop drawing in
+    /// Arabic is read by a bar-bender who reads Arabic.
+    String lang = 'en',
     required String name,
     required double bMm,
     required double hMm,
@@ -77,6 +81,7 @@ class ColumnDxf {
     final heightMm = heightM * 1000;
     _elevation(
       doc,
+      lang: lang,
       name: name,
       b: bMm,
       cover: coverMm,
@@ -91,6 +96,7 @@ class ColumnDxf {
     final sectionX = bMm + 1600;
     _section(
       doc,
+      lang: lang,
       x: sectionX,
       b: bMm,
       h: hMm,
@@ -103,6 +109,7 @@ class ColumnDxf {
     );
     _labels(
       doc,
+      lang: lang,
       x: sectionX,
       y: -300,
       b: bMm,
@@ -122,6 +129,7 @@ class ColumnDxf {
     );
     _titleStrip(
       doc,
+      lang: lang,
       width: sectionX + bMm + 900,
       name: name,
       projectName: project.name,
@@ -138,6 +146,7 @@ class ColumnDxf {
   /// them, the ties in their zones, and the height dimensioned across the break.
   static void _elevation(
     DxfDocument doc, {
+    required String lang,
     required String name,
     required double b,
     required double cover,
@@ -148,7 +157,8 @@ class ColumnDxf {
     required double confineLengthMm,
     required double barDia,
   }) {
-    doc.text('ELEVATION  $name', x: 0, y: shownMm + breakMm + 500,
+    doc.text(docTrf(lang, 'ELEVATION  {0}', [name]),
+        x: 0, y: shownMm + breakMm + 500,
         heightMm: 120, layer: notes);
 
     // Two shown lengths: the bottom one from the foundation up, the top one
@@ -222,6 +232,7 @@ class ColumnDxf {
   /// standing between them.
   static void _section(
     DxfDocument doc, {
+    required String lang,
     required double x,
     required double b,
     required double h,
@@ -232,7 +243,8 @@ class ColumnDxf {
     required double barDia,
     required double tieDia,
   }) {
-    doc.text('SECTION', x: x, y: h + 500, heightMm: 120, layer: notes);
+    doc.text(docTr(lang, 'SECTION'), x: x, y: h + 500, heightMm: 120,
+        layer: notes);
     doc.rect(x, 0, b, h, layer: outline);
     final inset = cover + tieDia / 2;
     doc.rect(x + inset, inset, b - 2 * inset, h - 2 * inset, layer: ties);
@@ -291,6 +303,7 @@ class ColumnDxf {
 
   static void _labels(
     DxfDocument doc, {
+    required String lang,
     required double x,
     required double y,
     required double b,
@@ -314,25 +327,30 @@ class ColumnDxf {
       at -= size * 1.9;
     }
 
-    row('${_whole(b)} x ${_whole(h)} mm   COVER ${_whole(cover)} mm');
-    row('$barCount Ø${_whole(barDia)} main bars');
-    row('TIES Ø${_whole(tieDia)} @ ${_whole(endSpacing)} c/c over '
-        '${_whole(confineLengthMm)} mm');
-    row('TIES Ø${_whole(tieDia)} @ ${_whole(midSpacing)} c/c elsewhere');
+    row(docTrf(lang, '{0} x {1} mm   COVER {2} mm',
+        [_whole(b), _whole(h), _whole(cover)]));
+    row(docTrf(lang, '{0} Ø{1} main bars', [barCount.toString(), _whole(barDia)]));
+    row(docTrf(lang, 'TIES Ø{0} @ {1} c/c over {2} mm',
+        [_whole(tieDia), _whole(endSpacing), _whole(confineLengthMm)]));
+    row(docTrf(lang, 'TIES Ø{0} @ {1} c/c elsewhere',
+        [_whole(tieDia), _whole(midSpacing)]));
     // The load and the ratio beside the minimum: the floor is a function of
     // them, and a reader who has the number without them cannot check it.
-    row('As ${_whole(asProvided)} mm2 provided, min ${_whole(asMin)} mm2');
-    row('(Pd ${pdKN.toStringAsFixed(1)} kN, mu ${muPct.toStringAsFixed(2)} %)');
+    row(docTrf(lang, 'As {0} mm2 provided, min {1} mm2',
+        [_whole(asProvided), _whole(asMin)]));
+    row(docTrf(lang, '(Pd {0} kN, mu {1} %)',
+        [pdKN.toStringAsFixed(1), muPct.toStringAsFixed(2)]));
     // The clause is not in the engine yet, and a clause guessed from memory on
     // a shop drawing is worse than a gap that shows.
-    row('[clause - pending]', size: 60);
-    row('HEIGHT ${heightM.toStringAsFixed(2)} m');
-    row('ECP 203-2025 · dimensions in mm', size: 60);
-    row('bar call from the schedule', size: 60);
+    row(docTr(lang, '[clause - pending]'), size: 60);
+    row(docTrf(lang, 'HEIGHT {0} m', [heightM.toStringAsFixed(2)]));
+    row(docTr(lang, 'ECP 203-2025 · dimensions in mm'), size: 60);
+    row(docTr(lang, 'bar call from the schedule'), size: 60);
   }
 
   static void _titleStrip(
     DxfDocument doc, {
+    required String lang,
     required double width,
     required String name,
     required String projectName,
@@ -345,21 +363,23 @@ class ColumnDxf {
     final y = -1700.0;
     doc.line(0, y, width, y, layer: title);
     doc.text(
-      'COLUMN $name   ${_whole(b)} x ${_whole(h)}   (mm)',
+      docTrf(lang, 'COLUMN {0}   {1} x {2}   (mm)',
+          [name, _whole(b), _whole(h)]),
       x: 0,
       y: y - 300,
       heightMm: 150,
       layer: title,
     );
-    doc.text('Project: $projectName', x: 0, y: y - 500, heightMm: 90,
-        layer: title);
+    doc.text(docTrf(lang, 'Project: {0}', [projectName]), x: 0, y: y - 500,
+        heightMm: 90, layer: title);
     final d = date;
     final stamp = d == null
         ? ''
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp   plot 1:${_whole(plotScale)}',
+      docTrf(lang, 'Rev {0}   {1}   plot 1:{2}',
+          [revision, stamp, _whole(plotScale)]),
       x: 0,
       y: y - 650,
       heightMm: 75,

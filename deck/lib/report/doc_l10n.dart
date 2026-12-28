@@ -207,6 +207,23 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'SECTION {0}': 'قطاع {0}',
+  'ELEVATION  {0}': 'مسقط  {0}',
+  'SECTION': 'قطاع',
+  '{0} x {1} mm   COVER {2} mm': '{0} x {1} مم   الغطاء {2} مم',
+  '{0} Ø{1} main bars': '{0} Ø{1} حديد رئيسي',
+  'TIES Ø{0} @ {1} c/c over {2} mm': 'الكانات Ø{0} @ {1} c/c على {2} مم',
+  'TIES Ø{0} @ {1} c/c elsewhere': 'الكانات Ø{0} @ {1} c/c في باقي العمود',
+  'As {0} mm2 provided, min {1} mm2':
+      'الحديد {0} مم2 المتوفر، والحد الأدنى {1} مم2',
+  '(Pd {0} kN, mu {1} %)': '(Pd {0} kN، ميو {1} %)',
+  '[clause - pending]': '[البند - قيد المراجعة]',
+  'HEIGHT {0} m': 'الارتفاع {0} م',
+  'ECP 203-2025 · dimensions in mm': 'ECP 203-2025 · الأبعاد بالمليمتر',
+  'bar call from the schedule': 'نداء الحديد من الجدول',
+  'COLUMN {0}   {1} x {2}   (mm)': 'عمود {0}   {1} x {2}   (مم)',
+  'Project: {0}': 'المشروع: {0}',
+  'Rev {0}   {1}   plot 1:{2}': 'مراجعة {0}   {1}   مقياس 1:{2}',
   'not an anchorage: distribution bar': 'سيخ توزيع: مش بيتثبت، الغطاء 25 مم',
   'distribution': 'توزيع',
   'cranks': 'كرنك',

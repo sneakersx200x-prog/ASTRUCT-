@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/input/project/project.dart';
+import '../report/doc_l10n.dart' show docTrf;
 import 'dxf_document.dart';
 import 'sheet_pen.dart';
 
@@ -25,6 +26,8 @@ class FootingDxf {
 
   static DxfDocument document({
     required Project project,
+    /// The sheet's language.
+    String lang = 'en',
     required String name,
     required double sizeBM,
     required double sizeLM,
@@ -94,7 +97,8 @@ class FootingDxf {
       barDia: barDiaMm,
       count: barsB,
       spacing: spacingBMm,
-      label: 'SECTION B',
+      lang: lang,
+      label: docTrf(lang, 'SECTION {0}', ['B']),
     );
     _section(
       doc,
@@ -106,7 +110,8 @@ class FootingDxf {
       barDia: barDiaMm,
       count: barsL,
       spacing: spacingLMm,
-      label: 'SECTION L',
+      lang: lang,
+      label: docTrf(lang, 'SECTION {0}', ['L']),
     );
 
     _labels(
@@ -243,6 +248,7 @@ class FootingDxf {
   /// column standing on it, and the thickness dimensioned.
   static void _section(
     DxfDocument doc, {
+    required String lang,
     required double x,
     required double y,
     required double span,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/input/project/project.dart';
+import '../report/doc_l10n.dart' show docTr;
 import '../engine/input/tools/bar_schedule.dart';
 import 'dxf_document.dart';
 import 'sheet_pen.dart';
@@ -34,6 +35,8 @@ class BeamDxf {
 
   static DxfDocument document({
     required Project project,
+    /// The sheet's language.
+    String lang = 'en',
     required String name,
     required double spanM,
     required double widthMm,
@@ -93,6 +96,7 @@ class BeamDxf {
     );
     _labels(
       doc,
+      lang: lang,
       x: sectionX,
       y: 0,
       b: b,
@@ -267,6 +271,7 @@ class BeamDxf {
   /// asked for. The numbers are the engine's, printed, not re-derived here.
   static void _labels(
     DxfDocument doc, {
+    required String lang,
     required double x,
     required double y,
     required double b,
@@ -295,7 +300,7 @@ class BeamDxf {
     // width, and a note that ends where the paper ends is a note with its last
     // words missing.
     row('ECP 203-2025 · dimensions in mm', size: 60);
-    row('bar call from the schedule', size: 60);
+    row(docTr(lang, 'bar call from the schedule'), size: 60);
   }
 
   static void _titleStrip(
