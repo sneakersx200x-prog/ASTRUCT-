@@ -12,7 +12,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
 
-import 'dxf_guard.dart';
+import 'dxf_guard.dart' hide DxfText;
 
 // The column details are where the schedule is used from: every section on the
 // plate carries a code, and every code is a row. A section with no row is a
@@ -93,9 +93,15 @@ void main() {
   });
 
   test('the details print their own page', () async {
-    final view = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm)
+    final view = ColumnDetailsDxf(
+            groups: design.groups, coverMm: config.coverMm, perRow: 2)
         .build();
-    const paper = SheetPaper.a1;
+    // The sheet is the one the fill rule takes, not a size picked by hand: four
+    // sections at 1:5 on an A1 filled 57% x 76% - under the rule's floor on the
+    // long side - and a plate two thirds white is a plate a man reads as
+    // unfinished whatever is drawn on it.
+    final paper = SheetComposer.paperFor(view,
+        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.']);
     const title = 'COLUMN DETAILS';
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     SheetFrame frameFor(String scale) => SheetFrame(
@@ -107,7 +113,9 @@ void main() {
           date: DateTime(2026, 12, 27),
           level: 'GROUND',
           language: SheetLanguage.arabic,
-          scheduleColumnMm: 110,
+          // No bar schedule on this plate, so no column for one: an empty
+          // column headed BAR SCHEDULE reads as a schedule that never arrived.
+          scheduleColumnMm: 0,
           notes: const [
             'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
             'حديد الأعمدة في جدول S-12، والجدول لسه مش متولّد.',
@@ -119,9 +127,61 @@ void main() {
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    // ignore: avoid_print
+    print('S-06 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
+        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
+        '${(composer.fillShort * 100).toStringAsFixed(0)}%, '
+        'paper the fill rule would take: ${SheetComposer.paperFor(view, notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'])}');
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-06.pdf').writeAsBytesSync(bytes);
+  });
+
+  // Three numbers per section, and they have to agree: the bars drawn, the bars
+  // the engine designed, and the number written under the section. Counted from
+  // the drawing the writer produced - the circles inside the section's own
+  // rectangle - not from the function that placed them.
+  test('the bars drawn, the bars designed and the bars written agree', () {
+    final plan = ColumnDetailsDxf(groups: design.groups, coverMm: config.coverMm);
+    final doc = plan.build();
+    final circles = doc.entities.whereType<DxfCircle>().toList();
+    final drawn = plan.sections;
+    final report = <String>[];
+    for (var i = 0; i < drawn.length; i++) {
+      final d = drawn[i];
+      final g = d.section;
+      // The section's own rectangle in the grid the writer lays out.
+      final col = i % plan.perRow;
+      final row = i ~/ plan.perRow;
+      final x0 = col * plan.cellW;
+      final y0 = -row * plan.cellH;
+      final inside = circles
+          .where((c) =>
+              c.centre.x >= x0 - 0.01 &&
+              c.centre.x <= x0 + g.bMm + 0.01 &&
+              c.centre.y >= y0 - 0.01 &&
+              c.centre.y <= y0 + g.hMm + 0.01)
+          .length;
+      final written = '${g.barCount} φ${g.barDiaMm.toStringAsFixed(0)}';
+      report.add('${g.bMm.toStringAsFixed(0)}x${g.hMm.toStringAsFixed(0)}: '
+          'drawn $inside, designed ${g.barCount}, written "$written"');
+      expect(inside, g.barCount,
+          reason: '${g.bMm}x${g.hMm}: $inside bars drawn, ${g.barCount} designed');
+      // The number written under this section, read at this section's own x.
+      final under = doc.entities
+          .whereType<DxfText>()
+          .where((t) =>
+              (t.at.x - x0).abs() < 1 &&
+              t.at.y < y0 &&
+              t.at.y > y0 - plan.textHeightMm * 3.4)
+          .map((t) => t.text.trim())
+          .toList();
+      expect(under, contains(written),
+          reason: '${g.bMm}x${g.hMm}: the number under the section is '
+              '${under.join(', ')} and not $written');
+    }
+    // ignore: avoid_print
+    print('S-06 bars: ${report.join(' | ')}');
   });
 }
