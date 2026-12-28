@@ -172,7 +172,12 @@ jobs:
             exit 1
           fi
       - name: the deck's own tests
-        run: flutter test
+        # The goldens are excluded: a golden carries the fonts of the machine
+        # that drew it, and an unmodified tree fails the render comparison on a
+        # different machine (0.35 to 0.44 per cent, glyph edges only). A gate
+        # that goes red on a font teaches people to skip it, so the pixels stay
+        # a local, by-hand check and the structural tests carry the look here.
+        run: flutter test --exclude-tags golden
 
       # The certificate inside the keystore is the app's identity: a file signed
       # with a different key is not a newer version of this app, it is a

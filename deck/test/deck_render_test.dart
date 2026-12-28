@@ -5,6 +5,19 @@
 // built directly so a run does not depend on tapping the right icon.
 //
 // Run with --update-goldens to write test/goldens/*.png.
+//
+// These are tagged `golden` and are NOT part of the CI gate. A golden carries
+// the fonts of the machine that drew it: this machine renders the same tree
+// with glyph edges 0.35 to 0.44 per cent different, and the unmodified tree
+// fails the same way, so the pixels measure the renderer and not the code. A
+// gate that goes red on a font teaches people to ignore it, which is worse than
+// no gate. What the pixels were meant to catch - a block that moved, a number
+// that changed, a word that vanished - is caught by the structural tests.
+// Run it here, by hand, when the look of a screen is in question:
+//   flutter test test/deck_render_test.dart
+@Tags(<String>['golden'])
+library;
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';

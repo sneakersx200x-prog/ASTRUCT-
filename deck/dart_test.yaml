@@ -1,0 +1,7 @@
+# The `golden` tag marks the render tests that compare pixels.
+#
+# They run locally and by hand; the CI gate runs `flutter test --exclude-tags
+# golden`, because a golden carries the fonts of the machine that drew it and a
+# gate that fails on a font is a gate people learn to skip.
+tags:
+  golden:
