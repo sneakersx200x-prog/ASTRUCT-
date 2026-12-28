@@ -1981,6 +1981,24 @@ const Map<String, String> _ar = {
   'ELEVATION AND PLAN': 'واجهة ومسقط',
   'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
   'PILE LAYOUT': 'توزيع الخوازيق',
+  'GENERAL NOTES':
+      'ملاحظات عامة',
+  'All dimensions are in millimetres unless a plate states otherwise.':
+      'كل الأبعاد بالمليمترات إلا إذا ذكرت اللوحة غير ذلك.',
+  'The concrete grade and the steel grade of a member are the ones its own plate states; no member inherits a grade from this sheet.':
+      'رتبة الخرسانة ورتبة الحديد لكل عضو هي اللي لوحته بتقولها؛ مفيش عضو بياخد رتبة من اللوحة دي.',
+  'The cover of a member is the cover its own plate states, and it is measured to the outside of the outermost bar.':
+      'الغطاء لكل عضو هو اللي لوحته بتقوله، ومقاس على السطح الخارجي لأقصى سيخ.',
+  'Bar marks, diameters, lengths and bending dimensions are in the general bar schedule (S-12). A bar on a plate without a mark in that schedule is not to be cut.':
+      'إشارات الحديد والأقطار والأطوال وأبعاد الانحناء في جدول التسليح العام (S-12). سيخ على لوحة ومفيش له إشارة في الجدول ده ميتقطعش.',
+  'No bar is substituted for another diameter, and no bar is moved to make room for a service, without the designer saying so in writing.':
+      'مفيش سيخ بيتغير بقطر تاني، ومفيش سيخ بيتحرك عشان يوسّع لمواسير، إلا بتصميم مكتوب من المصمم.',
+  'Laps are at the positions the member plate shows. A lap moved to avoid a congestion is a lap in a place nobody checked.':
+      'الأوصال في الأماكن اللي لوحة العضو بتبينها. وصلة بتتحرك عشان تتفادى زحمة حديد هي وصلة في مكان محدش حاسبه.',
+  'Concrete is cured and props are struck as the specification states; this set does not state a curing period.':
+      'الخرسانة بتتعالج والشدة بتتشال زي ما المواصفات بتقول؛ الطقم ده مش بيحدد مدة معالجة.',
+  'This set is not for construction while the seismic case is not in the design: the vertical loads are designed, and the seismic case must be checked on its own.':
+      'الطقم ده مش للتنفيذ طول ما حالة الزلازل مش داخلة في التصميم: الأحمال الرأسية مصممة، وحالة الزلازل لازم تتشيك لوحدها.',
   'Project: {0}': 'المشروع: {0}',
   'Rev {0}   {1}': 'الإصدار {0}   {1}',
   'LAP {0} - {1} item c - joint level set on site':

@@ -103,7 +103,17 @@ class SheetRegister {
       number: 'S-01',
       title: 'General notes',
       titleAr: 'ملاحظات عامة',
-      state: PlateState.todo,
+      // A notes sheet carries no drawing and no scale: a note sheet with a
+      // scale is a note sheet a reader looks for a drawing on. Every note is a
+      // dictionary key, and none of them cites a clause - a clause number here
+      // is a promise that this set applied it, and no test holds that promise.
+      state: PlateState.partial,
+      drawnBy: 'lib/dxf/general_notes_dxf.dart',
+      paper: 'A1',
+      scale: 'N/A',
+      paperActual: 'A1',
+      scaleActual: 'N/A',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-02',
