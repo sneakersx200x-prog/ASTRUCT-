@@ -9,6 +9,7 @@
 // and for a 400 x 400 column with 16 mm bars, 10 mm ties and f_y = 420 the four
 // terms are 128, 240, 200 and 150: s0 is 128 mm, set by the bar.
 
+import 'package:astruct/l10n/column_seismic_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_seismic_detail.dart';
@@ -41,7 +42,7 @@ void main() {
     final ColumnSeismicDetail d = _detail(seismic: null);
     expect(d.standsAs, 'NOT STATED');
     expect(d.rows, isEmpty);
-    expect(d.heading, contains('not stated'));
+    expect(columnSeismicText(d.headingKey), contains('not stated'));
   });
 
   test('a frame stated as not seismic carries no seismic rows', () {
@@ -63,8 +64,8 @@ void main() {
     final ColumnSeismicRow s0 = d.rows.first;
     expect(s0.source, 'cl 6-8-2-2-3 (أ), p.6-84');
     // 8 d_b = 128 governs: 24 d_s = 240, min(b, h)/2 = 200, and the cap is 150.
-    expect(s0.measured, contains('128'));
-    expect(s0.measured, contains('the row carries 100 mm'));
+    expect(s0.measuredValue, contains('128'));
+    expect(s0.measuredValue, contains('the row carries 100 mm'));
   });
 
   test('a tie at 100 mm passes s0 = 128, and one at 140 does not', () {
@@ -86,7 +87,7 @@ void main() {
     expect(notRead, isNotEmpty);
     expect(d.unreadCount, greaterThan(0));
     for (final ColumnSeismicRow r in notRead) {
-      expect(r.measured, contains('not computed'));
+      expect(columnSeismicText(r.measuredStateKey!), contains('not computed'));
     }
   });
 }

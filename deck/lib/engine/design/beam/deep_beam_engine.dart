@@ -56,6 +56,34 @@ double deepBeamDeltaH(double spanToDepth) => (9 - spanToDepth) / 10;
 double deepBeamDeltaV(double spanToDepth) => (1 + spanToDepth) / 10;
 
 /// What the design needs.
+/// The shear and the moment at the section 4-2-2-7-1-ب asks the deep beam to be
+/// checked at, from the design's own values at the support face.
+///
+/// The clause checks at 0.15 l_n under a uniform load (and never past d/2); the
+/// beam engine designs at the face. For a uniform load w over the length x to
+/// that section, the free body cut from the support gives
+///
+///   V(x) = V_face - w x
+///   M(x) = M_face - V_face x + w x^2 / 2
+///
+/// This is arithmetic on the design's numbers, so it lives here and not on a
+/// page: a screen that made the step would be a second statement of the clause.
+({double quN, double muNmm}) deepBeamCriticalActions({
+  required double shearAtFaceKN,
+  required double momentAtFaceKNm,
+  required double wKNm,
+  required double clearSpanMm,
+  required double effectiveDepthMm,
+}) {
+  final double fromClause = 0.15 * clearSpanMm;
+  final double cap = effectiveDepthMm / 2;
+  final double xMm = fromClause < cap ? fromClause : cap;
+  final double xM = xMm / 1000;
+  final double vKN = shearAtFaceKN - wKNm * xM;
+  final double mKNm = momentAtFaceKNm - shearAtFaceKN * xM + wKNm * xM * xM / 2;
+  return (quN: vKN * 1000, muNmm: mKNm * 1e6);
+}
+
 class DeepBeamInput {
   const DeepBeamInput({
     required this.quN,

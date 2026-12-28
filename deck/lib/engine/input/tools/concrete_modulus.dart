@@ -26,7 +26,7 @@
 
 import 'dart:math' as math;
 
-import 'package:astruct/l10n/l10n.dart';
+import '../text/language.dart';
 
 /// Eq [2-1] on printed 2-23 (PDF 51), cl. 2-3-3-1: E_c in N/mm2.
 double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
@@ -38,7 +38,8 @@ double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
 /// is exactly the leak the language guard is for.
 const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
 const String kEcBasisAr = 'Eq [2-1], ص.2-23 (PDF 51)، «معايير المرونة» 2-3-3-1';
-String get kEcBasis => isArabic ? kEcBasisAr : kEcBasisEn;
+String get kEcBasis =>
+    currentLanguage == 'ar' ? kEcBasisAr : kEcBasisEn;
 
 /// Ec for a design: the code's value unless the engineer measured one.
 ///

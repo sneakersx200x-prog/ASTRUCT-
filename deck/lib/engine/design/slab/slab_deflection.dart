@@ -127,6 +127,17 @@ double continuousInertiaMm4({
     ? 0.85 * midMm4 + 0.15 * end1Mm4
     : 0.70 * midMm4 + 0.15 * (end1Mm4 + end2Mm4);
 
+/// The steel's modulus, E_s, N/mm2. One constant, because the modular ratio is
+/// the only place the app uses it and three engines compute that ratio.
+const double kSteelModulusNmm2 = 200000;
+
+/// The modular ratio n = E_s / E_c, with E_c from [ecMpa].
+///
+/// The slab panel, the stair flight and the beam span all divide the steel's
+/// modulus by the concrete's. This is that division, once: a second copy of the
+/// line is a second answer to the same question.
+double modularRatioFor(double fcu) => kSteelModulusNmm2 / ecMpa(fcu);
+
 /// Eq 4-73: the creep factor, from the duration factor and the compression
 /// reinforcement ratio at the section the page names (mid-span for beams, the
 /// support for cantilevers).
@@ -365,7 +376,7 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
   }
   final notes = <String>[];
   final ec = ecMpa(i.fcu);
-  final modularRatio = 200000 / ec;
+  final modularRatio = modularRatioFor(i.fcu);
   const b = 1000.0;
   final ig = b * math.pow(i.thicknessMm, 3) / 12;
   final yt = i.thicknessMm / 2;

@@ -300,6 +300,76 @@ class PanelledBeamDesign {
   bool get refused => refusal != null;
 }
 
+/// The bay's average factored load, from the model's own geometry in metres.
+///
+/// The same reason [panelledBeamFromModel] exists: the millimetre conversions
+/// belong beside the formula, not in a page. Nothing here is a new constant.
+({double slabKnm2, double beamKN, double areaM2, double averageKnm2, String basis})?
+panelledAverageLoadFromModel({
+  required double shortSpanM,
+  required double longSpanM,
+  required double slabThicknessM,
+  required double coveringKnm2,
+  required double liveKnm2,
+  required double beamWidthM,
+  required double beamDepthMm,
+  required double totalBeamLengthM,
+}) => panelledAverageLoad(
+  shortSpanM: shortSpanM,
+  longSpanM: longSpanM,
+  slabThicknessMm: slabThicknessM * 1000,
+  coveringKnm2: coveringKnm2,
+  liveKnm2: liveKnm2,
+  beamWidthMm: beamWidthM * 1000,
+  beamDepthMm: beamDepthMm,
+  totalBeamLengthM: totalBeamLengthM,
+);
+
+/// One beam of the grid, from the model's own geometry in metres.
+///
+/// [panelledBeamFor] works in millimetres and asks for the two spacings
+/// separately, because a grid's two directions need not be equally spaced. A
+/// screen that multiplied metres by 1000 itself would be a conversion written
+/// into a page; it lives here, once, beside the formula it feeds, and nothing in
+/// it is a new constant.
+///
+/// Which spacing is which, for the beam spanning [spanM]: its own tributary
+/// width is [spacingM], the span of the direction it crosses; and the beams it
+/// crosses are spaced [otherSpacingM] apart, which on a rectangular bay is this
+/// beam's own span. Both come from the bay's two dimensions and neither is
+/// entered.
+PanelledBeamDesign? panelledBeamFromModel({
+  required double spanM,
+  required double spacingM,
+  required double otherSpacingM,
+  required double share,
+  required double wAverageKnm2,
+  required double slabThicknessM,
+  required double beamWidthM,
+  required double beamDepthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  double stirrupMm = 8,
+  bool? mildSteel,
+}) => panelledBeamFor(
+  wAverageKnm2: wAverageKnm2,
+  share: share,
+  spacingM: spacingM,
+  spanM: spanM,
+  otherSpacingM: otherSpacingM,
+  slabThicknessMm: slabThicknessM * 1000,
+  beamWidthMm: beamWidthM * 1000,
+  beamDepthMm: beamDepthMm,
+  coverMm: coverMm,
+  barMm: barMm,
+  fcu: fcu,
+  fy: fy,
+  stirrupMm: stirrupMm,
+  mildSteel: mildSteel,
+);
+
 /// Design one beam of the grid.
 ///
 /// Returns null when a dimension or a material is missing.

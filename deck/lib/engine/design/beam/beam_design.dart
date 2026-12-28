@@ -224,6 +224,7 @@ class BeamDesign {
     required this.asPosMm2,
     required this.asNegMm2,
     required this.asMinMm2,
+    this.asPrimePosMm2 = 0,
     required this.muLimKNm,
     required this.muLimHogKNm,
     required this.muKNm,
@@ -258,6 +259,14 @@ class BeamDesign {
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
+
+  /// The compression steel at the sagging face, mm2: A_s' of Eq 4-73 and of the
+  /// clause's doubly-reinforced equations, from the section result that
+  /// designed the face. Zero when the sagging moment is under the singly
+  /// reinforced limit - which is not the minimum steel, and using the minimum
+  /// here would check the deflection on steel the section does not carry in
+  /// compression.
+  final double asPrimePosMm2;
 
   /// The beam's crack width, cl. 4-3-2, or the reason it was not computed.
   ///
@@ -830,6 +839,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         ? chosen.asNegLeft
         : chosen.asNegRight,
     asMinMm2: chosen.asMinTotalMm2,
+    asPrimePosMm2: chosen.asPrimePos,
     // The moment is sagging: it is carried on the bottom steel, so the limit it
     // is read against is the one at dB. `muLimTop` here made flexureOk true for
     // a section whose bottom face was short.
