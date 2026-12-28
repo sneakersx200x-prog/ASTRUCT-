@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:astruct/diagnostics/crash_log.dart';
 import 'package:astruct/update/check_log.dart';
+import 'package:astruct/update/installed_app.dart';
 import 'package:astruct/update/release_check.dart';
 import 'package:astruct/update/release_manifest.dart';
 import 'package:astruct/update/update_gate.dart';
@@ -225,6 +226,31 @@ void main() {
         contains('notfound'),
       );
       expect(CrashLog.recent.last.kind, 'update');
+    });
+
+    test('a phone on the published release is offered nothing', () async {
+      // The numbers come from the phone (package information) and from the
+      // release, not from two halves of one constant: the phone here says
+      // 1.0.0+41, the feed says 1.0.0+41, and there is nothing to say.
+      final UpdateOffer? offer = await UpdateGate.check(
+        logPath: dir.path,
+        installed: const InstalledBuild('1.0.0', 41),
+        ask: () async => _ok('v1.0.0+41'),
+      );
+      expect(offer, isNull);
+      expect((await CheckLog.read(intoPath: dir.path))!.ok, isTrue,
+          reason: 'the check ran and was recorded; it just had nothing to offer');
+    });
+
+    test('a phone one build behind is offered the new build', () async {
+      final UpdateOffer? offer = await UpdateGate.check(
+        logPath: dir.path,
+        installed: const InstalledBuild('1.0.0', 41),
+        ask: () async => _ok('v1.0.0+42'),
+      );
+      expect(offer, isNotNull);
+      expect(offer!.release.stamp, '1.0.0+42');
+      expect(offer.installed!.build, 41);
     });
 
     test('a second check on the same day does not ask again', () async {

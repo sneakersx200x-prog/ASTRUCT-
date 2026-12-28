@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../app_version.dart';
+import 'installed_app.dart';
 import '../diagnostics/app_log.dart';
 import '../diagnostics/crash_log.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -10,6 +11,7 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 import 'apk_download.dart';
+import 'apk_signature.dart';
 import 'download_report.dart';
 import 'install_apk.dart';
 import 'release_manifest.dart';
@@ -25,6 +27,9 @@ typedef ApkDownloader = Future<DownloadResult> Function(
 });
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
+
+/// Asks the file who signed it, so a test can answer for the phone.
+typedef ApkSignatureFn = Future<ApkSignature> Function(String path);
 
 /// Opens the release page, for the person who will not let this app install
 /// anything. A browser download is the route every phone understands.
@@ -44,18 +49,22 @@ enum _Phase { offer, downloading, ready, needsPermission, failed }
 /// file to Android's installer. One tap is left for him, at the install screen,
 /// and that tap is the platform: no ordinary app installs itself.
 ///
-/// The way out is deliberate. Before the file is on the phone the notice has no
-/// cancel - an update is the one thing the app insists on - and once it is
-/// downloaded, or once the download failed, or once Android is waiting on a
-/// permission, the notice can be dismissed: a gate the app cannot satisfy would
-/// leave him with an app he cannot use.
+/// Nothing is downloaded until he says so. The notice opens on the two builds -
+/// the one he has and the one being offered - and the 22 MB is spent only when
+/// he taps Install. His data is limited, and a notice that starts downloading on
+/// its own is a notice that costs him money to dismiss.
+///
+/// The notice can always be put down, except while the download is running: a
+/// prompt he cannot close is a prompt that takes the app away from him.
 class UpdateNotice extends StatefulWidget {
   const UpdateNotice({
     super.key,
     required this.release,
+    this.installed,
     this.downloadedPath,
     this.download,
     this.install,
+    this.signatureOf,
     this.openSettings,
     this.openPage,
     this.onClosed,
@@ -63,12 +72,22 @@ class UpdateNotice extends StatefulWidget {
 
   final ReleaseInfo release;
 
+  /// What the phone said it is running. The notice refuses to draw itself over
+  /// a release this build already has: a window that says "a new version" and
+  /// prints the same build number twice is a window that lies, and the phone
+  /// pays for it in data.
+  final InstalledBuild? installed;
+
   /// The file an earlier attempt already downloaded and that still matches the
   /// published hash. When it is here the notice opens on Install instead of
   /// asking him to download the same 25 MB again.
   final String? downloadedPath;
   final ApkDownloader? download;
   final ApkInstaller? install;
+
+  /// The certificate check, before the installer. Left out in a test that only
+  /// wants to reach the installer; the real one is never left out.
+  final ApkSignatureFn? signatureOf;
   final Future<bool> Function()? openSettings;
   final PageOpener? openPage;
 
@@ -100,9 +119,15 @@ class UpdateNoticeState extends State<UpdateNotice> {
   /// pixels.
   String get phase => _phase.name;
 
+  /// The failure it is showing, so a test can ask which one without reading the
+  /// sentence back off the screen.
+  DownloadFailure? get failure => _failure?.failure;
+
   ApkDownloader get _download => widget.download ?? downloadApk;
 
   ApkInstaller get _install => widget.install ?? installApk;
+
+  ApkSignatureFn get _signature => widget.signatureOf ?? signatureOf;
 
   Future<bool> Function() get _openSettings =>
       widget.openSettings ?? openInstallPermissionSettings;
@@ -179,6 +204,31 @@ class UpdateNoticeState extends State<UpdateNotice> {
   Future<void> _handToInstaller() async {
     final path = _path;
     if (path == null) return;
+    // Who signed the file, before the installer sees it.
+    //
+    // A matching digest says the file is the one that was published. It says
+    // nothing about whether Android will take it: the system replaces an app
+    // only with a file signed by the same key, and refuses anything else with
+    // "app not installed" on the phone and nothing on the screen. So the file
+    // is asked, and anything but the release key stops here - the installer is
+    // not opened at all, because a warning over a refused install is a warning
+    // over nothing.
+    final ApkSignature signature = await _signature(path);
+    if (!mounted) return;
+    if (signature != ApkSignature.matches) {
+      final DownloadFailure reason = switch (signature) {
+        ApkSignature.other => DownloadFailure.wrongKey,
+        ApkSignature.unsigned => DownloadFailure.unsigned,
+        ApkSignature.unreadable => DownloadFailure.unreadable,
+        ApkSignature.matches => DownloadFailure.none,
+      };
+      _record(reason, 'the file is not signed by the release key');
+      setState(() {
+        _phase = _Phase.failed;
+        _failure = DownloadResult.failed(reason);
+      });
+      return;
+    }
     final outcome = await _install(path);
     if (!mounted) return;
     switch (outcome) {
@@ -220,18 +270,32 @@ class UpdateNoticeState extends State<UpdateNotice> {
     Navigator.of(context).pop();
   }
 
+  /// True when this release is one the phone does not have. The gate already
+  /// refuses to open the notice otherwise; this is the same question asked where
+  /// the notice is drawn, so no caller can put a lie on screen.
+  bool get _isNewer {
+    final InstalledBuild? here = widget.installed;
+    if (here == null) return true;
+    return isNewerRelease(
+      widget.release.version,
+      here.version,
+      latestBuild: widget.release.build,
+      installedBuild: here.build,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!_isNewer) return const SizedBox.shrink();
     final AppTokens t = context.tokens;
     final bool ar = context.isAr;
-    // The notice is a gate before the file is on the phone and a way out after:
-    // once it is downloaded, or the download failed, or Android is waiting on a
-    // permission, there has to be something to close it with. A release with no
-    // usable hash is the one state where the only button is Close.
-    final bool canLeave = widget.release.hasVerifiableDigest &&
-        (_phase == _Phase.ready ||
-            _phase == _Phase.needsPermission ||
-            _phase == _Phase.failed);
+    // A way out of every state but the download itself: while bytes are moving
+    // there is nothing to put down, and every other state - the offer, a failure,
+    // a file ready to install, Android waiting on a permission - can be closed.
+    // A release with no usable hash is the one case where the only button is
+    // Close, and that closes it too.
+    final bool canLeave =
+        widget.release.hasVerifiableDigest && _phase != _Phase.downloading;
     return Dialog(
       backgroundColor: t.surface,
       shape: RoundedRectangleBorder(
@@ -253,8 +317,8 @@ class UpdateNoticeState extends State<UpdateNotice> {
               const SizedBox(height: 6),
               Text(
                 uiTextf('You have {0} · New {1}', <String>[
-                  installedStamp,
-                  'v${widget.release.stamp}',
+                  widget.installed?.toString() ?? installedStamp,
+                  widget.release.label,
                 ], ar: ar),
                 style: ts(context, size: 11.5, color: t.muted),
               ),
@@ -371,8 +435,20 @@ class UpdateNoticeState extends State<UpdateNotice> {
     return '';
   }
 
+  /// True when the file was refused for who signed it, which no retry fixes.
+  bool _refusedAtTheSignature() {
+    final f = _failure?.failure;
+    return f == DownloadFailure.wrongKey ||
+        f == DownloadFailure.unsigned ||
+        f == DownloadFailure.unreadable;
+  }
+
   String _confirmLabel(bool ar) {
     if (!widget.release.hasVerifiableDigest) return uiText('Close', ar: ar);
+    // A wrong key is not a download to try again: the same file would come back
+    // and be refused the same way, and a Retry button that cannot work is a
+    // button that spends his data to prove it.
+    if (_refusedAtTheSignature()) return uiText('Close', ar: ar);
     switch (_phase) {
       case _Phase.offer:
         return uiText('Install', ar: ar);
@@ -397,6 +473,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
 
   VoidCallback? _confirmAction() {
     if (!widget.release.hasVerifiableDigest) return _close;
+    if (_refusedAtTheSignature()) return _close;
     switch (_phase) {
       case _Phase.offer:
       case _Phase.failed:
@@ -422,6 +499,24 @@ class UpdateNoticeState extends State<UpdateNotice> {
     if (_failure?.failure == DownloadFailure.corrupt) return '';
     if (_failure?.failure == DownloadFailure.size) return '';
     if (_failure?.failure == DownloadFailure.unverified) return '';
+    if (_failure?.failure == DownloadFailure.wrongKey) {
+      return uiText(
+        'The file is signed by a different key, so Android will not install it.',
+        ar: ar,
+      );
+    }
+    if (_failure?.failure == DownloadFailure.unsigned) {
+      return uiText(
+        'The file has no signature, so Android will not install it.',
+        ar: ar,
+      );
+    }
+    if (_failure?.failure == DownloadFailure.unreadable) {
+      return uiText(
+        'The file could not be read to check who signed it.',
+        ar: ar,
+      );
+    }
     switch (_failure?.failure ?? DownloadFailure.server) {
       case DownloadFailure.noNetwork:
         return uiText('No connection.', ar: ar);
@@ -438,6 +533,9 @@ class UpdateNoticeState extends State<UpdateNotice> {
       case DownloadFailure.corrupt:
       case DownloadFailure.size:
       case DownloadFailure.unverified:
+      case DownloadFailure.wrongKey:
+      case DownloadFailure.unsigned:
+      case DownloadFailure.unreadable:
         return '';
     }
   }
@@ -511,6 +609,7 @@ Future<void> showUpdateNotice(
     barrierDismissible: false,
     builder: (_) => UpdateNotice(
       release: offer.release,
+      installed: offer.installed,
       downloadedPath: offer.downloadedPath,
       download: download,
       install: install,

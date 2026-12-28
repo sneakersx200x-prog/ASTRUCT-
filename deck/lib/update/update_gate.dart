@@ -6,6 +6,7 @@ import '../app_version.dart';
 import '../diagnostics/app_log.dart';
 import '../diagnostics/crash_log.dart';
 import 'apk_download.dart';
+import 'installed_app.dart';
 import 'check_log.dart';
 import 'install_apk.dart';
 import 'release_check.dart';
@@ -19,10 +20,15 @@ typedef ReleaseCheckFn = Future<ReleaseCheck> Function();
 /// A release the phone does not have, and the file an earlier attempt already
 /// downloaded when it still matches the published hash.
 class UpdateOffer {
-  const UpdateOffer(this.release, {this.downloadedPath});
+  const UpdateOffer(this.release, {this.downloadedPath, this.installed});
 
   final ReleaseInfo release;
   final String? downloadedPath;
+
+  /// What the phone said it was running when the answer came back. The notice
+  /// prints it, so the two numbers on screen are the phone's and the release's,
+  /// not two halves of the same constant.
+  final InstalledBuild? installed;
 }
 
 /// The check inside the app, and the notice it can put in front of him.
@@ -111,7 +117,7 @@ class UpdateGate {
   static bool noticeDue(
     ReleaseCheck result, {
     String installedVersion = kAppVersion,
-    int installedBuild = kAppBuild,
+    int? installedBuild = kAppBuild,
     String? dismissed,
   }) {
     final latest = result.release;
@@ -139,6 +145,7 @@ class UpdateGate {
     String? logPath,
     bool onResume = false,
     DateTime Function()? clock,
+    InstalledBuild? installed,
   }) async {
     final now = clock ?? DateTime.now;
     if (_running || _noticeUp) return null;
@@ -152,7 +159,11 @@ class UpdateGate {
     if (!checkDue(await CheckLog.read(intoPath: logPath), now())) return null;
     _running = true;
     try {
-      return await _run(ask ?? checkForLatestRelease, logPath: logPath);
+      return await _run(
+        ask ?? checkForLatestRelease,
+        logPath: logPath,
+        installed: installed ?? await installedAppVersion(),
+      );
     } finally {
       _running = false;
       _lastFinishedAt = now();
@@ -162,6 +173,7 @@ class UpdateGate {
   static Future<UpdateOffer?> _run(
     ReleaseCheckFn ask, {
     String? logPath,
+    required InstalledBuild installed,
   }) async {
     final result = await ask();
     // Written before anything is shown, so the trail exists even when the
@@ -179,7 +191,12 @@ class UpdateGate {
       CrashLog.record('update check failed: $reason', null, kind: 'update');
       return null;
     }
-    if (!noticeDue(result, dismissed: _dismissedVersion)) {
+    if (!noticeDue(
+      result,
+      installedVersion: installed.version,
+      installedBuild: installed.build,
+      dismissed: _dismissedVersion,
+    )) {
       // Nothing to offer this build, so a file an earlier attempt left is not an
       // update for it.
       unawaited(clearDownloadedApks());
@@ -191,7 +208,7 @@ class UpdateGate {
     // matches is deleted here rather than offered.
     final ready = await verifiedApk(latest.sha256, expectedSize: latest.size);
     unawaited(clearDownloadedApks(keep: ready));
-    return UpdateOffer(latest, downloadedPath: ready);
+    return UpdateOffer(latest, downloadedPath: ready, installed: installed);
   }
 
   /// The launch half: asks, then puts the notice in front of him when there is

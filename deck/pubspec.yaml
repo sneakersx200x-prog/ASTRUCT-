@@ -7,6 +7,9 @@ environment:
   sdk: ">=3.3.0 <4.0.0"
 
 dependencies:
+  # The build the phone is actually running, read from the installed package
+  # rather than from a constant: a constant can say 41 while the phone runs 40.
+  package_info_plus: ^9.0.1
   flutter:
     sdk: flutter
   google_fonts: ^6.2.1

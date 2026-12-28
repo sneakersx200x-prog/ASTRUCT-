@@ -1,3 +1,4 @@
+import 'release_check.dart';
 // What the newest published release is, read from the app's own releases.
 //
 // The APK he installs is published as a release on the app's repository, so
@@ -36,6 +37,12 @@ class ReleaseInfo {
   /// next build's.
   String get stamp => build == null ? version : '$version+$build';
 
+  /// The release written the way the phone's own build is written
+  /// ("v1.0.0 (build 45)"), so the two numbers on the notice read as the same
+  /// kind of thing. [stamp] stays as it is: it is the key the decline and the
+  /// Android half compare, and changing it would forget what he declined.
+  String get label => build == null ? 'v$version' : 'v$version (build $build)';
+
   /// The APK itself, as the release publishes it.
   final String downloadUrl;
 
@@ -67,18 +74,27 @@ class ReleaseInfo {
   /// Null for anything the app cannot act on: a body that is not an object, a
   /// tag with no version in it, or a release with no APK attached. A null is
   /// never shown to him; it is the app carrying on exactly as it did.
-  static ReleaseInfo? fromLatestReleaseJson(String body) {
+  static ReleaseInfo? fromLatestReleaseJson(String body) => read(body).release;
+
+  /// The same read, with the reason when there is no release in the body.
+  ///
+  /// A null tells the caller nothing about which of the two happened, and the
+  /// two are not the same fault: one is a release published without its file,
+  /// the other is an answer that is not a release at all.
+  static ReleaseRead read(String body) {
     Object? decoded;
     try {
       decoded = jsonDecode(body);
     } on FormatException {
-      return null;
+      return const ReleaseRead.failed(CheckFailure.malformed);
     }
-    if (decoded is! Map) return null;
+    if (decoded is! Map) return const ReleaseRead.failed(CheckFailure.malformed);
     final tag = decoded['tag_name'];
-    if (tag is! String || parseVersion(tag) == null) return null;
+    if (tag is! String || parseVersion(tag) == null) {
+      return const ReleaseRead.failed(CheckFailure.malformed);
+    }
     final assets = decoded['assets'];
-    if (assets is! List) return null;
+    if (assets is! List) return const ReleaseRead.failed(CheckFailure.malformed);
     String? apk;
     var digest = '';
     var size = 0;
@@ -100,10 +116,10 @@ class ReleaseInfo {
       }
       break;
     }
-    if (apk == null) return null;
+    if (apk == null) return const ReleaseRead.failed(CheckFailure.noApk);
     final notes = decoded['body'];
     final page = decoded['html_url'];
-    return ReleaseInfo(
+    return ReleaseRead.ok(ReleaseInfo(
       version: tagVersion(tag),
       build: parseBuild(tag),
       downloadUrl: apk,
@@ -111,8 +127,17 @@ class ReleaseInfo {
       size: size,
       notes: notes is String ? notes : '',
       pageUrl: page is String ? page : '',
-    );
+    ));
   }
+}
+
+/// A release, or why the body did not carry one.
+class ReleaseRead {
+  const ReleaseRead.ok(ReleaseInfo this.release) : failure = null;
+  const ReleaseRead.failed(String this.failure) : release = null;
+
+  final ReleaseInfo? release;
+  final String? failure;
 }
 
 /// The dotted version a tag carries: "v1.12.3", "1.12.3+13", "v1.2.3-30-train"

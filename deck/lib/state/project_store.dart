@@ -149,6 +149,32 @@ class ProjectStore {
     }
   }
 
+  /// Writes a project exactly as it came out of a file.
+  ///
+  /// [save] stamps "now" on `modified`, because saving is editing. An import is
+  /// not editing: the project's own `modified` is what tells two copies apart -
+  /// his phone's and the one in the file - and rewriting it on the way in would
+  /// make every imported project look edited today and quietly win every
+  /// comparison afterwards.
+  Future<SaveResult> writeAsIs(Project p) async {
+    final ProjectFiles files;
+    try {
+      files = await this.files();
+    } on StorageFailure catch (e) {
+      lastFailure = e;
+      return SaveResult.failed(e);
+    }
+    try {
+      await files.write('${p.id}.json', jsonEncode(p.toJson()));
+      return SaveResult.saved(p.modified);
+    } catch (e) {
+      final StorageFailure failure =
+          StorageFailure('import ${p.name}', files.path, '$e');
+      lastFailure = failure;
+      return SaveResult.failed(failure);
+    }
+  }
+
   /// Renames a project: the label changes, the file does not move, because the
   /// file is named by the id the project was made with.
   Future<(Project, SaveResult)> rename(Project p, String newName) async {

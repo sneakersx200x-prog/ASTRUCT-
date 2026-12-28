@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../diagnostics/version_sheet.dart';
 import '../data/nav_items.dart';
 import '../l10n/l10n.dart';
 import '../state/app_state.dart';
@@ -61,7 +62,10 @@ class TopBar extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            const BrandMark(size: 30),
+            // A long press on the brand opens the build and the diagnostics;
+            // see lib/diagnostics/version_sheet.dart for why it lives here
+            // until there is a Settings screen.
+            const VersionLongPress(child: BrandMark(size: 30)),
             const SizedBox(width: 10),
             Expanded(
               // The page's name is never cut in the header: it shrinks to the

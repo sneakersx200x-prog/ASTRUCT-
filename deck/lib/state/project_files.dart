@@ -69,12 +69,13 @@ class StorageFailure implements Exception {
         StorageCause.unknown => 'The save did not complete.',
       });
 
-  /// The technical line, for the reader who asks: the step, the path and the
-  /// platform's own words, unchanged.
-  String details() => trf(
-        'Could not {0}. Path: {1}. Reason: {2}',
-        <String>[step, path, cause],
-      );
+  /// The whole line, for the fault record and for nobody's screen.
+  ///
+  /// It carries the step, the folder the app chose and the platform's own words,
+  /// because that is what fixes it. None of it goes on the phone: he already
+  /// read "no space left on the phone" in the headline, and "ENOSPC" beside it
+  /// is the same news in a language he did not ask for.
+  String forLog() => 'StorageFailure($step): $path: $cause';
 
   /// One sentence a person can act on, in the reader's language. The words are
   /// the dictionary's, so the guard that keeps Arabic out of the source sees

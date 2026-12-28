@@ -91,6 +91,21 @@ String redact(String s) {
     '<redacted>',
   );
   out = out.replaceAll(RegExp(r'\b[A-Za-z0-9_\-]{40,}\b'), '<redacted>');
+  // A name and a value, the way a URL query or a config line carries one:
+  // "password=hunter2" is short enough to slip under the length rule and is a
+  // secret all the same.
+  out = out.replaceAll(
+    RegExp(
+      r'\b(password|passwd|pwd|token|secret|api[-_]?key|access[-_]?token|signingKey)\s*[=:]\s*[^\s,;]+',
+      caseSensitive: false,
+    ),
+    r'$1=<redacted>',
+  );
+  // Basic auth is a token with a different word in front of it.
+  out = out.replaceAll(
+    RegExp(r'\b(Basic\s+)[A-Za-z0-9+/=]{8,}', caseSensitive: false),
+    r'$1<redacted>',
+  );
   return out;
 }
 

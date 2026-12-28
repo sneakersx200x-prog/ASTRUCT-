@@ -137,6 +137,15 @@ void main() {
       contains('<redacted>'),
     );
     expect(redact('token ghp_${'a' * 40}'), isNot(contains('a' * 40)));
+    // Short secrets: under the length rule, and still secrets.
+    expect(redact('password=hunter2'), isNot(contains('hunter2')));
+    expect(redact('https://x.test/a?api_key=abc123def&y=1'),
+        isNot(contains('abc123def')));
+    expect(redact('Authorization: Basic dXNlcjpwYXNzd29yZA=='),
+        isNot(contains('dXNlcjpwYXNzd29yZA')));
+    expect(redact('signingKey: 1234567890abcdef'), isNot(contains('1234567890abcdef')));
+    // And the report keeps what it is for: a digest is not a secret.
+    expect(redact('sha256 mismatch: 3f2a'), contains('3f2a'));
   });
 
   test('a capture carries the screen, the build and the log', () async {
@@ -147,10 +156,10 @@ void main() {
       theme: 'dark',
       note: 'the thickness went back to 140',
     );
-    expect(entry.version, '1.0.0');
-    // The build number the pubspec carries, not the one it carried when this
-    // test was written: a capture records whatever build it came from, and a
-    // literal here fails on every release bump for no reason.
+    // The build comes from the one constant the pubspec owns, so a release
+    // bump does not break this test - and test/version_guard_test.dart is what
+    // keeps that constant equal to the pubspec.
+    expect(entry.version, kAppVersion);
     expect(entry.build, kAppBuild);
     expect(entry.language, 'ar');
     expect(entry.note, 'the thickness went back to 140');

@@ -53,8 +53,11 @@ Future<ReleaseCheck> checkForLatestRelease({ReleaseFetcher? fetch}) async {
     if (body == null) {
       return ReleaseCheck.failed(fetched.failure ?? CheckFailure.noNetwork);
     }
-    final info = ReleaseInfo.fromLatestReleaseJson(body);
-    if (info == null) return const ReleaseCheck.failed(CheckFailure.malformed);
+    final read = ReleaseInfo.read(body);
+    final info = read.release;
+    if (info == null) {
+      return ReleaseCheck.failed(read.failure ?? CheckFailure.malformed);
+    }
     return ReleaseCheck.ok(info);
   } catch (_) {
     return const ReleaseCheck.failed(CheckFailure.malformed);

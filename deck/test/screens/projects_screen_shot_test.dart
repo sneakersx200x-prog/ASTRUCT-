@@ -161,9 +161,10 @@ void main() {
     );
     await state.createProject('فيلا ٠٥');
     await shoot(t, 'projects_ar_save_failed_details', state: state);
-    // The diagnostic is behind one tap, and it is the platform's own words.
-    await t.tap(find.text('تفاصيل'));
-    await t.pump(const Duration(milliseconds: 200));
+    // The banner is the sentence and nothing else: the platform's own words and
+    // the folder the app chose are in the fault record, not on this screen. The
+    // old golden here was of that line, which is why this one is now the same
+    // as the one above it.
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/projects_ar_save_failed_open.png'),

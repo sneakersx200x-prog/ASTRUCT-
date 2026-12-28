@@ -43,6 +43,21 @@ enum DownloadFailure {
   /// cannot be verified is never offered to the installer.
   unverified,
 
+  /// The file is signed by a key that is not the release key. Android replaces
+  /// an app only with a file signed by the same key, so this file is refused
+  /// before it reaches the installer - and the sentence says the key, not
+  /// "failed", because a key is the thing someone has to fix.
+  wrongKey,
+
+  /// The file carries no signature at all. Refused for the same reason, with
+  /// its own sentence: "unsigned" and "signed by someone else" are different
+  /// mistakes and only one of them is a stolen key.
+  unsigned,
+
+  /// The phone could not read the file to ask who signed it, so nothing is
+  /// known about it and it is not installed.
+  unreadable,
+
   /// This build has no downloader at all, which is the browser build.
   unsupported,
 }
@@ -93,6 +108,12 @@ String downloadFailureReason(DownloadFailure failure) {
       return 'size mismatch';
     case DownloadFailure.unverified:
       return 'no digest published';
+    case DownloadFailure.wrongKey:
+      return 'wrong signing key';
+    case DownloadFailure.unsigned:
+      return 'not signed';
+    case DownloadFailure.unreadable:
+      return 'signature unreadable';
     case DownloadFailure.unsupported:
       return 'installer did not open';
   }

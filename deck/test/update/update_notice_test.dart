@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:astruct/diagnostics/crash_log.dart';
+import 'package:astruct/update/installed_app.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/update/download_report.dart';
 import 'package:astruct/update/install_apk.dart';
 import 'package:astruct/update/release_manifest.dart';
+import 'package:astruct/update/apk_signature.dart';
 import 'package:astruct/update/update_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +118,59 @@ void main() {
     );
   });
 
+  testWidgets('nothing is downloaded until he taps Install',
+      (WidgetTester tester) async {
+    var downloads = 0;
+    await _pump(
+      tester,
+      UpdateNotice(
+        release: _release(sha: 'e' * 64),
+        download: (String url,
+                {required void Function(int, int) onProgress,
+                String expectedSha256 = '',
+                int expectedSize = 0}) async {
+          downloads++;
+          return const DownloadResult.done('/tmp/astruct-update.apk');
+        },
+      ),
+    );
+    // The notice opens on the two builds and offers; it does not start.
+    expect(find.text('Install'), findsOneWidget);
+    expect(find.text('Later'), findsOneWidget);
+    expect(downloads, 0, reason: 'his data is spent only when he says so');
+
+    // And "Later" is a real way out, not a decoration.
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(downloads, 0);
+    expect(find.text('Update available'), findsNothing);
+  });
+
+  testWidgets('the notice refuses to draw itself over the build he is running',
+      (WidgetTester tester) async {
+    // The state the first screenshot showed: a release whose build is the one
+    // on the phone. Whatever the caller hands it, this must not appear - two
+    // identical numbers under the words "a new version" is a lie.
+    await _pump(
+      tester,
+      UpdateNotice(
+        // The release the phone is already on: same name, same build.
+        release: const ReleaseInfo(
+          version: '1.0.0',
+          build: 41,
+          downloadUrl: 'https://example.test/a.apk',
+          sha256: '',
+        ),
+        installed: const InstalledBuild('1.0.0', 41),
+      ),
+    );
+    expect(find.text('Update available'), findsNothing);
+    expect(find.text('Install'), findsNothing);
+    // The button that opened the dialog is still there: the screen is not blank,
+    // the notice simply has nothing to say.
+    expect(find.text('open'), findsOneWidget);
+  });
+
   testWidgets('a failed install hands him the release page instead',
       (WidgetTester tester) async {
     await _pump(
@@ -127,6 +182,7 @@ void main() {
                 String expectedSha256 = '',
                 int expectedSize = 0}) async =>
             const DownloadResult.done('/tmp/astruct-update.apk'),
+        signatureOf: (String path) async => ApkSignature.matches,
         install: (String path) async => InstallOutcome.needsPermission,
       ),
     );
@@ -149,4 +205,67 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // The signature, on the install path itself: what matters is not what the
+  // check returned but that the installer never opened. A digest that matches
+  // says the file is the published one; only the certificate says Android will
+  // take it, and a refused file has to be refused here, before the system
+  // installer can answer "app not installed" with no reason on the screen.
+  for (final (String name, ApkSignature answer, String sentence, String reason)
+      in <(String, ApkSignature, String, String)>[
+    (
+      'another key',
+      ApkSignature.other,
+      'The file is signed by a different key, so Android will not install it.',
+      'wrong signing key',
+    ),
+    (
+      'no signature',
+      ApkSignature.unsigned,
+      'The file has no signature, so Android will not install it.',
+      'not signed',
+    ),
+    (
+      'a file it cannot read',
+      ApkSignature.unreadable,
+      'The file could not be read to check who signed it.',
+      'signature unreadable',
+    ),
+  ]) {
+    testWidgets('a file signed by $name never reaches the installer',
+        (WidgetTester tester) async {
+      var installerCalls = 0;
+      await _pump(
+        tester,
+        UpdateNotice(
+          release: _release(sha: 'e' * 64),
+          download: (String url,
+                  {required void Function(int, int) onProgress,
+                  String expectedSha256 = '',
+                  int expectedSize = 0}) async =>
+              const DownloadResult.done('/tmp/astruct-update.apk'),
+          signatureOf: (String path) async => answer,
+          install: (String path) async {
+            installerCalls++;
+            return InstallOutcome.started;
+          },
+        ),
+      );
+
+      await tester.tap(find.text('Install'));
+      await tester.pumpAndSettle();
+
+      expect(installerCalls, 0, reason: 'the installer must not open');
+      expect(find.text(sentence), findsOneWidget);
+      // A retry would fetch the same file and be refused the same way.
+      expect(find.text('Retry'), findsNothing);
+      expect(find.text('Close'), findsOneWidget);
+      expect(
+        downloadFailureReason(
+          tester.state<UpdateNoticeState>(find.byType(UpdateNotice)).failure!,
+        ),
+        reason,
+      );
+    });
+  }
 }
