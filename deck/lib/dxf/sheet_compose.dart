@@ -449,7 +449,10 @@ class SheetComposer {
         doc.text(
           arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
           x: left + placedW / 2,
-          y: bottom - frame.u(labelMm) * 2.6,
+          // Arabic sits lower than Latin at the same height: its descenders
+          // reached into the line under it, and on an Arabic plate the scale
+          // printed inside the label's own letters.
+          y: bottom - frame.u(labelMm) * (arabicLabel ? 3.4 : 2.6),
           heightMm: frame.u(labelMm * 0.62),
           layer: _textLayer,
           align: DxfAlign.centre,

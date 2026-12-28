@@ -112,7 +112,7 @@ void main() {
           number: 'S-06',
           scale: scale,
           project: 'Building A',
-          date: DateTime(2026, 12, 27),
+          date: DateTime.now(),
           level: 'GROUND',
           language: SheetLanguage.arabic,
           // No bar schedule on this plate, so no column for one: an empty

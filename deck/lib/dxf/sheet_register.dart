@@ -21,6 +21,8 @@ class PlateEntry {
     this.drawnBy,
     this.paper = '',
     this.scale = '',
+    this.paperActual = '',
+    this.scaleActual = '',
     this.composed = false,
   });
 
@@ -53,6 +55,17 @@ class PlateEntry {
   final String paper;
   final String scale;
 
+  /// What the plate prints on today, which is not always [paper]: a writer that
+  /// lays out its own page prints its own sheet whatever this register says, and
+  /// a register that states one number while the code produces another is a
+  /// register that lies - even when a flag inside it knows better.
+  ///
+  /// Both are kept, and a test fails when they part: the drift is then in the
+  /// register itself, where a reader sees it, and not in a flag only the code
+  /// reads.
+  final String paperActual;
+  final String scaleActual;
+
   /// Whether the plate is composed through the sheet composer - frame, title
   /// block, notes, one stated scale - rather than printed by a writer that lays
   /// out its own page. Only a composed plate can be held to the register's sheet
@@ -74,6 +87,8 @@ class SheetRegister {
       // An index is not a drawing at a ratio: the block says so and the label
       // carries no scale.
       scale: SheetFrame.noScale,
+      paperActual: 'A1',
+      scaleActual: 'N/A',
     ),
     PlateEntry(
       number: 'S-01',
@@ -89,6 +104,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/foundation_plan_dxf.dart',
       paper: 'A1',
       scale: '1:50',
+      paperActual: 'A1',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-03a',
@@ -98,6 +115,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/combined_footing_dxf.dart',
       paper: 'A3',
       scale: '1:50',
+      paperActual: 'A3',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-03b',
@@ -107,6 +126,9 @@ class SheetRegister {
       drawnBy: 'lib/dxf/pile_cap_dxf.dart',
       paper: 'A1',
       scale: '1:20',
+      composed: true,
+      paperActual: 'A1',
+      scaleActual: '1:20',
     ),
     PlateEntry(
       number: 'S-04',
@@ -122,6 +144,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/column_plan_dxf.dart',
       paper: 'A1',
       scale: '1:50',
+      paperActual: 'A1',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-06',
@@ -131,6 +155,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/column_details_dxf.dart',
       paper: 'A2 portrait',
       scale: '1:5',
+      paperActual: 'A2 portrait',
+      scaleActual: '1:5',
     ),
     PlateEntry(
       number: 'S-07',
@@ -152,6 +178,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/slab_dxf.dart',
       paper: 'A3',
       scale: '1:50',
+      paperActual: 'A3',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-10',
@@ -161,6 +189,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/stair_dxf.dart',
       paper: 'A3',
       scale: '1:50',
+      paperActual: 'A3',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-11',
@@ -170,6 +200,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/wall_dxf.dart',
       paper: 'A3',
       scale: '1:50',
+      paperActual: 'A3',
+      scaleActual: '1:50',
     ),
     PlateEntry(
       number: 'S-12',
@@ -182,6 +214,8 @@ class SheetRegister {
       drawnBy: 'lib/dxf/bar_schedule_dxf.dart',
       paper: 'A2 landscape',
       scale: '1:20',
+      paperActual: 'A2 landscape',
+      scaleActual: '1:20',
     ),
   ];
 
