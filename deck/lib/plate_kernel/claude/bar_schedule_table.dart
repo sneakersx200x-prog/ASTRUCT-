@@ -22,7 +22,13 @@ class BarRow {
 
   });
 
-  final int mark;
+  /// The bar's mark, as the engine writes it ('B1', 'S2-3').
+  ///
+  /// A number here would be a second numbering beside the engine's, and the
+  /// same bar would have two names. The first time the two disagree, a plate
+  /// points at a mark the schedule does not hold - which does not read as an
+  /// error, it reads as a table missing a row.
+  final String mark;
   final double diameterMm;
   final int count;
   final double cutLengthMm;

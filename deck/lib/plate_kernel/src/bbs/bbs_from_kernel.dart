@@ -12,7 +12,7 @@ import 'cut_plan.dart';
 List<BbsRow> bbsRowsFromKernel(List<BarRow> rows) => [
       for (final r in rows)
         BbsRow(
-          mark: '${r.mark}',
+          mark: r.mark,
           diameterMm: r.diameterMm,
           shape: r.shape,
           cutMm: r.cutLengthMm,
@@ -27,7 +27,7 @@ CutPlan cutPlanFromKernel(List<BarRow> rows,
     CutPlan.of([
       for (final r in rows)
         CutItem(
-          mark: '${r.mark}',
+          mark: r.mark,
           diameterMm: r.diameterMm,
           lengthMm: r.cutLengthMm,
           count: r.count,

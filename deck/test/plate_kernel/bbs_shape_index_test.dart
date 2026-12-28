@@ -4,7 +4,7 @@ import 'package:astruct/plate_kernel/claude/bar_schedule_table.dart';
 import 'package:astruct/plate_kernel/src/bbs/bbs_shape_index.dart';
 import 'package:astruct/plate_kernel/src/entity.dart';
 
-BarRow _row(int mark, String shape) => BarRow(
+BarRow _row(String mark, String shape) => BarRow(
       mark: mark,
       diameterMm: 16,
       count: 8,

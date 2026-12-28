@@ -11,7 +11,7 @@ import 'package:astruct/plate_kernel/src/geom.dart';
 import 'package:astruct/plate_kernel/src/layer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-BarRow row(int mark, String shape, {double cut = 4261, int count = 14}) => BarRow(
+BarRow row(String mark, String shape, {double cut = 4261, int count = 14}) => BarRow(
   mark: mark,
   diameterMm: 12,
   count: count,
@@ -48,16 +48,16 @@ BBox frameBox(List<Object> ents) {
 void main() {
   test('the frame grows with the rows that are there', () {
     final two = BarScheduleTable(
-      rows: <BarRow>[row(1, 'straight'), row(2, 'straight')],
+      rows: <BarRow>[row('1', 'straight'), row('2', 'straight')],
       title: 'BAR SCHEDULE',
     );
     final five = BarScheduleTable(
       rows: <BarRow>[
-        row(1, 'straight'),
-        row(2, 'straight'),
-        row(3, 'straight'),
-        row(4, 'straight'),
-        row(5, 'straight'),
+        row('1', 'straight'),
+        row('2', 'straight'),
+        row('3', 'straight'),
+        row('4', 'straight'),
+        row('5', 'straight'),
       ],
       title: 'BAR SCHEDULE',
     );
@@ -89,11 +89,11 @@ void main() {
 
   test('a column widens when its longest word widens', () {
     final short = BarScheduleTable(
-      rows: <BarRow>[row(1, 'straight')],
+      rows: <BarRow>[row('1', 'straight')],
       title: 'BAR SCHEDULE',
     );
     final long = BarScheduleTable(
-      rows: <BarRow>[row(1, 'two cranks with hooks and a bend')],
+      rows: <BarRow>[row('1', 'two cranks with hooks and a bend')],
       title: 'BAR SCHEDULE',
     );
     final a = drawnBox(short.entities(at: const Pt(0, 0)));
@@ -103,7 +103,7 @@ void main() {
 
   test('the mass is the steel the rows describe', () {
     final table = BarScheduleTable(
-      rows: <BarRow>[row(1, 'straight', cut: 4261, count: 14)],
+      rows: <BarRow>[row('1', 'straight', cut: 4261, count: 14)],
       title: 'BAR SCHEDULE',
     );
     // 14 bars of 4.261 m at 12 mm: 14 * 4.261 * 144 / 162.
@@ -113,9 +113,9 @@ void main() {
   test('no word sits on another word, and none leaves the frame', () {
     final table = BarScheduleTable(
       rows: <BarRow>[
-        row(1, 'two cranks'),
-        row(2, 'straight', cut: 1225),
-        row(3, 'distribution', cut: 1100, count: 56),
+        row('1', 'two cranks'),
+        row('2', 'straight', cut: 1225),
+        row('3', 'distribution', cut: 1100, count: 56),
       ],
       title: 'BAR SCHEDULE - STAIR ST1',
     );
@@ -164,7 +164,7 @@ void _drawingCellTests() {
         );
 
     const BarRow first = BarRow(
-      mark: 1,
+      mark: '1',
       diameterMm: 16,
       count: 4,
       cutLengthMm: 5200,
@@ -173,7 +173,7 @@ void _drawingCellTests() {
       element: 'B1',
     );
     const BarRow second = BarRow(
-      mark: 2,
+      mark: '2',
       diameterMm: 12,
       count: 6,
       cutLengthMm: 2400,
@@ -206,7 +206,7 @@ void _drawingCellTests() {
 
   test('the text column keeps its words when a shape column is added', () {
     const BarRow row = BarRow(
-      mark: 1,
+      mark: '1',
       diameterMm: 16,
       count: 4,
       cutLengthMm: 5200,

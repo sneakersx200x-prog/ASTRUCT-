@@ -1,0 +1,120 @@
+/// Every bar in the building as one list, for the general bar schedule.
+///
+/// The engine already computes them element by element:
+/// `columnElementSchedule`, `beamElementSchedules` and `slabElementSchedule`
+/// each return rows with a mark, a diameter, a spacing, a shape, a cut length
+/// and a count. This reads those rows and writes nothing back: the mark stays
+/// the engine's mark, so a bar on a plate and a bar in the general schedule are
+/// the same bar with the same name.
+///
+/// A schedule built from one element's rows is a sample; a general schedule is
+/// the building's, which is why this walks the model rather than a fixture.
+library;
+
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/schedule/bar_schedules.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/input/tools/bar_schedule.dart';
+import '../plate_kernel.dart';
+
+/// How many bends the sketch is drawn with, from the shape the engine chose.
+int _bends(ScheduleShape shape) => switch (shape) {
+      ScheduleShape.straight => 0,
+      ScheduleShape.hookedOne => 1,
+      ScheduleShape.hookedBoth => 2,
+      ScheduleShape.closedLink => 4,
+      ScheduleShape.cranked => 4,
+    };
+
+/// The rows of one element schedule, as kernel bar rows.
+List<BarRow> _rowsOf(ElementSchedule s) => <BarRow>[
+      for (final BarScheduleRow r in s.rows)
+        // A row the app could not count is not a bar: it carries the reason it
+        // has no number, and a zero in its place would be a bar of no length.
+        if (r.cannotCount.isEmpty && r.cutMm > 0 && r.count > 0)
+          BarRow(
+            mark: r.mark,
+            diameterMm: r.diameterMm,
+            count: r.count,
+            cutLengthMm: r.cutMm,
+            shape: r.shape.letter,
+            bends: _bends(r.shape),
+            element: s.code,
+            spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
+            role: r.role.isEmpty ? null : r.role,
+          ),
+    ];
+
+/// Every bar of the building, in the order the schedule prints them: columns,
+/// then beams, then slabs.
+///
+/// The order is the set's, not the model's, and it is the same on every run: a
+/// schedule whose rows move between prints is one nobody can check a delivery
+/// against.
+///
+/// Each element's rows come from the engine's own schedule for that element, so
+/// the general schedule and the plate beside it cannot disagree about a bar's
+/// length or its name. An element the design refused is named in [refusals] and
+/// contributes no rows - a bar of zero length in its place would be a bar nobody
+/// chose.
+List<BarRow> barRowsForModel(
+  BuildingModel model,
+  Project project, {
+  List<String>? refusals,
+}) {
+  final rows = <BarRow>[];
+
+  // Columns: one schedule per storey group the design reached.
+  final ColumnsConfig config = columnsConfigOf(
+    model: model,
+    project: project,
+    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+    fy: project.value<num>('slab', 'fy')?.toDouble(),
+  );
+  final ColumnsDesign columns = modelColumnDesign(model, config);
+  if (columns.refusal != null) {
+    refusals?.add(columns.refusal!);
+  } else {
+    for (final ColumnGroupResult g in columns.groups) {
+      if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
+      rows.addAll(_rowsOf(columnElementSchedule(g)));
+    }
+  }
+
+  // Beams: one schedule per line the design sized.
+  for (final BeamLine line in model.beamLines) {
+    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    if (design == null) {
+      refusals?.add('${line.name}: '
+          '${beamLineRefusalKey(model, line) ?? 'the design gave no section'}');
+      continue;
+    }
+    for (final ElementSchedule s in beamElementSchedules(
+      model,
+      line,
+      design,
+      project: project,
+      coverMm: design.inputs.coverMm,
+    )) {
+      rows.addAll(_rowsOf(s));
+    }
+  }
+
+  // Slabs: one schedule per panel.
+  final SlabPanels panels = slabPanelsForModel(model);
+  for (final String m in panels.missing) {
+    refusals?.add('The slab design is missing $m');
+  }
+  for (final String r in panels.refused) {
+    refusals?.add(r);
+  }
+  for (final SlabPanel panel in panels.panels) {
+    rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id)));
+  }
+
+  return rows;
+}
