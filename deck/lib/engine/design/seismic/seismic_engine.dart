@@ -21,7 +21,18 @@ import '../../input/tools/seismic_zones.dart';
 import './seismic_detailing.dart';
 import './seismic_gates.dart';
 import '../../input/project/seismic_inputs.dart';
+import '../../../l10n/l10n.dart';
 export '../../input/project/seismic_inputs.dart';
+
+/// The note printed when the vertical component cannot be formed, in English.
+/// The Arabic is the dictionary's, under this same sentence as its key: an
+/// engine that prints one language is an engine no other language can use.
+const String _stabilityFallbackEn =
+    'Overturning and sliding are computed on 0.90D alone: the vertical '
+    'component was not formed (no spectrum type or no ground acceleration). '
+    '8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than '
+    'that one.';
+
 
 class SeismicGate {
   const SeismicGate({
@@ -228,7 +239,24 @@ class StabilityCheck {
     required this.frictionKN,
     required this.slidingFactor,
     required this.requiredSliding,
+    required this.axialGravityKN,
+    required this.verticalForceKN,
+    required this.axialMinKN,
   });
+
+  /// 0.90 D alone: the number this check used before the vertical component was
+  /// formed. Kept so the sheet can print what changed instead of replacing a
+  /// safety factor silently.
+  final double axialGravityKN;
+
+  /// The vertical seismic force E_v at T1, table (8-5) p.124. Null when the
+  /// spectrum cannot be formed, and then the check falls back to
+  /// [axialGravityKN] and says so.
+  final double? verticalForceKN;
+
+  /// The axial the two checks use: 0.90 D - E_v, which is the smallest N and
+  /// therefore the worst case for both sliding and overturning.
+  final double axialMinKN;
 
   final double overturningKNm;
 
@@ -1573,13 +1601,40 @@ extension SeismicRun on SeismicActions {
     } else {
       final deadTotal = i.storeys.fold<double>(0, (s, e) => s + e.deadKN);
       final nStab = 0.90 * deadTotal;
+      // The vertical component, table (8-5) p.124: a_vg = (a_vg/a_g) a_g, and
+      // the force is the vertical spectrum at T1 times the seismic weight, with
+      // no R and no lambda - verticalBaseShearKN says why.
+      //
+      // A judgement, and it is printed as one: the page prints the ratio and
+      // the spectrum and stops before the force. The reading taken is the one
+      // that assumes the least favourable condition (the largest E_v, so the
+      // smallest N), so nothing here relaxes a check without a clause.
+      final double? eV = i.spectralType == null || ag == null
+          ? null
+          : SeismicActions.verticalBaseShearKN(
+              t: t1,
+              avg: SeismicActions.verticalAgRatio(i.spectralType!) * ag,
+              gammaI: gammaI,
+              etaV: nu,
+              weightKN: weight,
+            );
+      final nMin = eV == null ? nStab : nStab - eV;
+      if (eV == null) {
+        note(
+          arf(_stabilityFallbackEn, const <String>[]),
+          en: _stabilityFallbackEn,
+        );
+      }
       final otm = designForces.fold<double>(0, (s, f) => s + f.overturningKNm);
-      final rm = nStab * b / 2.0;
+      final rm = nMin * b / 2.0;
       final sliding = designBase;
       final friction = i.frictionCoefficient == null
           ? 0.0
-          : i.frictionCoefficient! * nStab;
+          : i.frictionCoefficient! * nMin;
       stability = StabilityCheck(
+        axialGravityKN: nStab,
+        verticalForceKN: eV,
+        axialMinKN: nMin,
         overturningKNm: otm,
         resistingKNm: rm,
         overturningFactor: otm == 0 ? double.infinity : rm / otm,
@@ -1784,7 +1839,7 @@ class SeismicCombination {
     required this.ultimate,
     required this.gravityFloor,
     required this.floorGoverns,
-    required this.stability,
+    required this.stabilisingCombination,
   });
 
   /// U = 1.12 D + alpha L + S.
@@ -1795,7 +1850,11 @@ class SeismicCombination {
   final bool floorGoverns;
 
   /// 0.90 D + S, eq (3-9) p.3-4, where the permanent load stabilises.
-  final double stability;
+  ///
+  /// Named for the combination and not "stability": the check that carries the
+  /// name is [StabilityCheck], which uses 0.90 D - E_v, and two numbers with
+  /// one name is how the wrong one gets wired.
+  final double stabilisingCombination;
 
   double get design => floorGoverns ? gravityFloor : ultimate;
 }
@@ -1820,7 +1879,7 @@ extension SeismicElements on SeismicActions {
       ultimate: u,
       gravityFloor: floor,
       floorGoverns: u < floor,
-      stability: 0.90 * deadKN + seismicKN,
+      stabilisingCombination: 0.90 * deadKN + seismicKN,
     );
   }
 

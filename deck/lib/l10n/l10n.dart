@@ -5073,9 +5073,23 @@ const Map<String, String> _ar = {
       'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
   'storey {0}: incomplete': 'صف {0}: ناقص',
   'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  // The stability note's fallback: the check ran on 0.90D alone because the
+  // vertical component could not be formed. seismic_engine.dart prints it.
+  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than that one.':
+      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكوّنة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
   'the storey level': 'المنسوب',
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',
+  'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
+  'the horizontal load': 'الحمل الأفقي',
+  'the friction coefficient': 'معامل الاحتكاك',
+  'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
+  'the overturning moment': 'عزم الإقلاب',
+  'the footing dimension': 'بُعد القاعدة',
+  'the required overturning factor': 'معامل الأمان المطلوب للإقلاب',
+  'Sliding at the footing, 8-8-2-4': 'الانزلاق عند القاعدة، \u20668-8-2-4\u2069',
+  'Overturning at the footing, 8-8-2-4': 'الإقلاب عند القاعدة، \u20668-8-2-4\u2069',
+  'uplift: the axial under the seismic combination is {0} kN, so there is no friction to resist sliding and no weight to resist overturning': 'القاعدة بتقلع: القوة المحورية تحت تركيبة الزلازل {0} kN، فمفيش احتكاك يقاوم الانزلاق ومفيش وزن يقاوم الإقلاب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

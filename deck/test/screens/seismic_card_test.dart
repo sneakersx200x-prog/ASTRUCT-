@@ -51,8 +51,12 @@ void main() {
     ];
     expect(gateRows.length, seismicGateRegister.length,
         reason: 'a gate in the register has no row on the card');
-    expect(rows.length, 6 + seismicGateRegister.length,
-        reason: 'the six answers and the gates: the card grew a row nobody '
+    // Eight and not six: the vertical force E_v and the axial the equilibrium
+    // checks use are rows of their own, because the factor they feed changed
+    // when the vertical component was formed and a safety factor that moved
+    // silently is the thing a checker cannot forgive.
+    expect(rows.length, 8 + seismicGateRegister.length,
+        reason: 'the eight answers and the gates: the card grew a row nobody '
             'declared or lost one');
   });
 
@@ -96,8 +100,10 @@ void main() {
       rows
           .where((SeismicRow r) => r.kind == SeismicRowKind.notComputed)
           .length,
-      6,
-      reason: 'the six answers did not print as not computed on a refused run',
+      7,
+      reason: 'the answers did not print as not computed on a refused run: '
+          'seven, because E_v is notBuilt on a refused run and the axial is '
+          'notComputed',
     );
     // And the answers above it are not numbers either.
     final SeismicRow shear = rows.firstWhere(

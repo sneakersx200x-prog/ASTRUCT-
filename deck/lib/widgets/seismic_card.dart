@@ -34,18 +34,30 @@ class SeismicCard extends StatelessWidget {
                 children: <Widget>[
                   Expanded(child: Text(rtlSentence(tr(r.label)))),
                   const SizedBox(width: 8),
-                  Text(
-                    r.value,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: r.kind == SeismicRowKind.refused
-                          ? Theme.of(context).colorScheme.error
-                          : null,
+                  // The value and its source are flexible and clip with an
+                  // ellipsis: a row whose three cells cannot fit was drawn
+                  // wider than the card, and the black-and-yellow stripe on a
+                  // 360 screen is the card saying it lost a column.
+                  Flexible(
+                    child: Text(
+                      r.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: r.kind == SeismicRowKind.refused
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    r.source,
-                    style: Theme.of(context).textTheme.labelSmall,
+                  Flexible(
+                    child: Text(
+                      r.source,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ),
                 ],
               ),
