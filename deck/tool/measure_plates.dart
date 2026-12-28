@@ -167,8 +167,13 @@ void main() {
     if (!built.ok) {
       print('S-08: the bridge refused the building: ${built.message}');
     } else {
-      report('S-08 BEAM DETAILS', built.plates.first.viewsAt(20),
-          note: '${beamRows.length} rows, the building');
+      // One sheet per section: every one is measured, because every one is
+      // printed and sent to site on its own.
+      for (final BridgePlate plate in built.plates) {
+        report('${plate.block.sheetNo} BEAM DETAILS',
+            plate.viewsAt(20),
+            note: '${beamRows.length} rows in the schedule, the building');
+      }
     }
   }
 

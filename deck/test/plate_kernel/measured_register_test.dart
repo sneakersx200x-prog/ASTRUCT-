@@ -133,32 +133,32 @@ void main() {
     expect(columns.length, greaterThanOrEqualTo(12));
   });
 
-  test('S-08: the register holds the building\'s paper, not a sample\'s', () {
+  test('every beam detail sheet holds the paper measured on the building',
+      () {
     final List<BeamRow> rows = _beamRows(model, <String>[]);
     final BridgeResult built =
         const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
-    final List<PlateView> views = built.plates.first.viewsAt(20);
+    // One sheet per section: the building designs four sections, so four
+    // sheets. A building that designs a fifth needs a fifth number in the
+    // register, and this fails by name rather than drawing it as S-08 again.
+    expect(built.plates.length, 4);
+    final List<String> numbers = <String>[
+      for (final BridgePlate p in built.plates) p.block.sheetNo,
+    ];
+    expect(numbers, <String>['S-08', 'S-08b', 'S-08c', 'S-08d']);
 
-    final ({PaperSize paper, String scale, double fill})? fit =
-        _smallestSheet(views, 'S-08');
-    expect(fit, isNotNull, reason: 'no standard sheet holds S-08 as one sheet');
-    final PlateEntry entry = PlateRegister.byNumber('S-08')!;
-    expect(entry.measuredPaper, fit!.paper.code);
-    expect(entry.measuredScale, fit.scale);
-    // The measurement is not vacuous: the size below the answer cannot hold it
-    // as one sheet, and that is why the answer is the answer.
-    final int below = _sizes.indexOf(fit.paper) - 1;
-    if (below >= 0) {
-      final LayoutResult smaller = const LayoutEngine().compose(
-        views: views,
-        paper: Paper(size: _sizes[below]),
-        block: TitleBlock(project: 'R', title: 'T', sheetNo: 'S-08'),
-      );
-      expect(smaller.sheets.length == 1 ? smaller.sheets.first.smallestPrintedTextMm : 0,
-          lessThan(2.5),
-          reason: '${_sizes[below].code} holds S-08 too, so the register is '
-              'one size too large');
+    for (final BridgePlate plate in built.plates) {
+      final List<PlateView> views = plate.viewsAt(20);
+      final ({PaperSize paper, String scale, double fill})? fit =
+          _smallestSheet(views, plate.block.sheetNo);
+      expect(fit, isNotNull,
+          reason: 'no standard sheet holds ${plate.block.sheetNo} as one sheet');
+      final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;
+      expect(entry.measuredPaper, fit!.paper.code,
+          reason: '${plate.block.sheetNo} is registered at '
+              '${entry.measuredPaper} and measures ${fit.paper.code}');
+      expect(entry.measuredScale, fit.scale);
     }
   });
 
