@@ -299,7 +299,6 @@ const Set<String> kClauseNoteHashes = {
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
   'f2ce0ca49a06', // stair_shear.dart
-  'f3eebda8cb2d', // wall_engine.dart
   'f490547a17d1', // panelled_beams.dart
   'f4c471c46a77', // deep_beam_engine.dart
   'f4f60b0fa18f', // ribbed_slab.dart
@@ -317,6 +316,27 @@ const Set<String> kClauseNoteHashes = {
   'ff8f097322c4', // deep_beam_engine.dart
   '39a76464a577', // pile_cap_engine.dart, cl 6-7-1 item 2
   'f8a2c4eea8d1', // pile_cap_engine.dart, cl 6-7-1 item 5
+  'fc9e36d0549c', // wall_clauses.dart
+  '00c8a7e62b89', // wall_engine.dart
+  'ce0944f6627f', // wall_engine.dart
+  '8efb96f04173', // wall_engine.dart
+  'c206de61ad93', // wall_engine.dart
+  'cb79d4de84d2', // wall_engine.dart
+  '4101d0b999c4', // wall_engine.dart
+  '2a13bdbc08f1', // wall_engine.dart
+  'f7c159a2b859', // wall_engine.dart
+  '2b91ed4206e6', // wall_engine.dart
+  '6f5170aa64a8', // wall_engine.dart
+  'be930587bb3c', // wall_engine.dart
+  'bba885a41230', // wall_engine.dart
+  'f864e4d78933', // wall_engine.dart
+  'fb811bf7071d', // wall_engine.dart
+  'f369c9b52d4f', // wall_engine.dart
+  'be2698b1e2cf', // wall_engine.dart
+  'a4eb1337f217', // wall_engine.dart
+  '09bc717605e4', // wall_engine.dart
+  '5b60faab4d69', // wall_engine.dart
+  'eb2a91861b70', // wall_engine.dart
 };
 
 /// Notes whose effect a test asserts today.
