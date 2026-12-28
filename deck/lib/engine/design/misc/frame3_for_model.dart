@@ -393,6 +393,45 @@ List<SpaceColumnMoment> spaceColumnMoments(
   return out;
 }
 
+/// What one case puts on one column's base: the footing's own horizontal load
+/// and the moment that overturns it.
+class FootingLateralKN {
+  const FootingLateralKN({
+    required this.horizontalXKN,
+    required this.horizontalZKN,
+    required this.momentXKNm,
+    required this.momentZKNm,
+    required this.axialKN,
+  });
+
+  final double horizontalXKN;
+  final double horizontalZKN;
+  final double momentXKNm;
+  final double momentZKNm;
+  final double axialKN;
+
+  /// The horizontal force in the plan, whichever way it pushes, kN.
+  double get horizontalKN =>
+      _root(horizontalXKN * horizontalXKN + horizontalZKN * horizontalZKN);
+
+  /// The moment it overturns the footing about, kNm, on the same resultant.
+  double get overturningKNm =>
+      _root(momentXKNm * momentXKNm + momentZKNm * momentZKNm);
+
+  /// A square root without dart:math: Newton from the value itself, which is
+  /// monotonic and settles in a few passes for the magnitudes a footing sees.
+  static double _root(double v) {
+    if (v <= 0) return 0;
+    var x = v > 1 ? v / 2 : 1.0;
+    for (var i = 0; i < 40; i++) {
+      final next = 0.5 * (x + v / x);
+      if ((next - x).abs() < 1e-9) return next;
+      x = next;
+    }
+    return x;
+  }
+}
+
 /// One column's governing moment at one storey, and the case that produced it.
 class ColumnEnvelopeMoment {
   const ColumnEnvelopeMoment({
@@ -454,6 +493,7 @@ class Frame3Envelope {
     this.byCase = const {},
     this.axialsByCase = const {},
     this.beamMomentsByCase = const {},
+    this.footingByCase = const {},
   });
 
   /// Every case on its own, before any envelope: case name to
@@ -468,6 +508,15 @@ class Frame3Envelope {
   /// The same, for the axial: case name to `columnId@storey` to that case's
   /// largest axial, kN.
   final Map<String, Map<String, double>> axialsByCase;
+
+  /// What each case puts on each column's base, by column id and case name:
+  /// the footing's horizontal load and the moment it is overturned by.
+  ///
+  /// A footing is checked for sliding and overturning, and both need the
+  /// horizontal force arriving at that base - not the building's base shear,
+  /// which is the sum over every column. Read from the frame's own reactions at
+  /// the base node, so it is the same solve the columns are designed from.
+  final Map<String, Map<String, FootingLateralKN>> footingByCase;
 
   /// Every beam's worst end moment in each case, by member label. The column
   /// envelope above is the node's view; a joint balances the beams against the
@@ -842,6 +891,7 @@ Frame3Envelope frame3Envelope(
   final byCase = <String, Map<String, SpaceColumnMoment>>{};
   final axialsByCase = <String, Map<String, double>>{};
   final beamMomentsByCase = <String, Map<String, double>>{};
+  final footingByCase = <String, Map<String, FootingLateralKN>>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
   // every case below shares them. The matrix is the same for all of them and
@@ -929,6 +979,23 @@ Frame3Envelope frame3Envelope(
         );
       }
     }
+    // The base reactions of this case: the horizontal force each footing has to
+    // hold, and the moment it is overturned by. The base node does not
+    // translate, so the reaction there is the whole force the column delivers.
+    for (var k = 0; k < model.columns.length; k++) {
+      final int node = probe.nodeOf[0][k];
+      if (node < 0) continue;
+      final List<double>? react = r.reactions[node];
+      if (react == null || react.length < 6) continue;
+      (footingByCase[model.columns[k].id] ??=
+          <String, FootingLateralKN>{})[entry.name] = FootingLateralKN(
+        horizontalXKN: react[0],
+        horizontalZKN: react[2],
+        momentXKNm: react[3],
+        momentZKNm: react[5],
+        axialKN: react[1],
+      );
+    }
     byCase[entry.name] = caseMoments;
     axialsByCase[entry.name] = caseAxials;
     beamMomentsByCase[entry.name] = caseBeams;
@@ -951,6 +1018,7 @@ Frame3Envelope frame3Envelope(
     byCase: byCase,
     axialsByCase: axialsByCase,
     beamMomentsByCase: beamMomentsByCase,
+    footingByCase: footingByCase,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design

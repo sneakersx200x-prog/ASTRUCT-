@@ -15,6 +15,7 @@
 // In `results` for the reason that file gives: it runs a design engine, and an
 // input file may not import one.
 import '../design/misc/frame3_for_model.dart';
+import '../design/model/building_model.dart';
 import '../design/seismic/seismic_engine.dart';
 import '../input/project/project.dart';
 import '../input/project/seismic_inputs.dart';
@@ -119,4 +120,91 @@ LateralCases lateralCasesOf(Project project) {
       'مش موجود في المحرك، ومش هخترعه هنا.');
 
   return LateralCases(cases: cases, notes: notes);
+}
+
+/// What one column's base carries from the lateral cases: the footing's own
+/// horizontal force and the moment that overturns it.
+class FootingLateral {
+  const FootingLateral({
+    required this.columnId,
+    required this.caseName,
+    required this.horizontalKN,
+    required this.overturningKNm,
+    required this.axialKN,
+    this.horizontalXKN = 0,
+    this.horizontalZKN = 0,
+  });
+
+  final String columnId;
+
+  /// The case that produced it, so a card can say which one governs.
+  final String caseName;
+
+  final double horizontalKN;
+  final double overturningKNm;
+  final double axialKN;
+
+  /// The signed components. The magnitude above is what a sliding check takes;
+  /// these are what a sum takes - adding magnitudes across a floor counts the
+  /// forces pushing in opposite directions as if they pushed together.
+  final double horizontalXKN;
+  final double horizontalZKN;
+}
+
+/// Per column, the case that puts the most horizontal force on its base.
+///
+/// The foundations checks that were "not computed" - sliding and overturning -
+/// need a horizontal force and an overturning moment **per footing**, not the
+/// building's base shear divided by a count. This is that number, read from the
+/// frame's own base reactions under the lateral cases the seismic module
+/// produced.
+///
+/// A column the frame never reached is absent from the map. It is not a zero:
+/// a footing with no horizontal force computed is a footing nobody checked.
+Map<String, FootingLateral> footingLateralFrom(Frame3Envelope envelope) {
+  final Map<String, FootingLateral> out = <String, FootingLateral>{};
+  envelope.footingByCase.forEach(
+    (String columnId, Map<String, FootingLateralKN> cases) {
+      String? worstCase;
+      FootingLateralKN? worst;
+      cases.forEach((String name, FootingLateralKN f) {
+        if (worst == null || f.horizontalKN > worst!.horizontalKN) {
+          worst = f;
+          worstCase = name;
+        }
+      });
+      if (worst == null || worstCase == null) return;
+      out[columnId] = FootingLateral(
+        columnId: columnId,
+        caseName: worstCase!,
+        horizontalKN: worst!.horizontalKN,
+        overturningKNm: worst!.overturningKNm,
+        axialKN: worst!.axialKN,
+        horizontalXKN: worst!.horizontalXKN,
+        horizontalZKN: worst!.horizontalZKN,
+      );
+    },
+  );
+  return out;
+}
+
+/// The same, from the project and the model: the lateral cases this project's
+/// own inputs produce, solved, and each column's base read off it.
+///
+/// Null when the project produces no lateral case at all - no seismic input and
+/// no wind case - because then there is no horizontal force to report and a
+/// footing check that printed zero would be a check nobody ran.
+Map<String, FootingLateral>? footingLateralOf(
+  Project project,
+  BuildingModel model, {
+  required double fcuMpa,
+}) {
+  final LateralCases cases = lateralCasesOf(project);
+  if (cases.isEmpty) return null;
+  final Frame3Envelope envelope = frame3Envelope(
+    model,
+    fcuMpa: fcuMpa,
+    lateralCases: cases.cases,
+  );
+  return footingLateralFrom(envelope);
 }
