@@ -15,10 +15,16 @@ screen:
 
 ## The sixteen that are not a number
 
-Eleven `NOT COMPUTED` and five `NOT CHECKED BY THE ENGINE`. They are not one
-problem: a row that waits on a field is work, a row the code is silent on is a
-decision, and a row the engine does not make is a gap in the engine. Mixing
-them is how a decision gets re-opened as a task every few weeks.
+Eleven `NOT COMPUTED` and five `NOT CHECKED BY THE ENGINE`.
+
+**«مش محسوب» مش سبب - دي حالة. السبب في عمود تاني.**
+
+A row that waits on a field is work, a row the code is silent on is a decision,
+and a row the engine does not make is a gap in the engine. Three different
+people fix them. Mixing them is how a decision gets re-opened as a task every
+few weeks, and how "eleven rows not computed" gets quoted as one number when it
+is four screens, two model gaps, two choices, one silence and five engine
+gaps.
 
 | element / id | the spec's verdict | what it needs | state |
 | --- | --- | --- | --- |
@@ -50,3 +56,48 @@ still in compression.
 So of the eleven `NOT COMPUTED`: two are closed, one is closed as a decision,
 and eight wait on something that does not exist yet - four on screens, two on
 the model, two on a cover choice.
+
+## The two rows that fail
+
+`beams/fire_cover` and `slabs/fire_cover`, both against cl 2-4-4-3-2, tables
+2-26 (p.2-37) and 2-25 (pp.2-38 and 2-39).
+
+**They are not failing tests.** They are the workbook's own numbers run through
+the cover comparison: the cover in place against the cover the fire period
+requires, with plaster counted at the equivalent the note on p.2-41 allows. A
+FAIL there says the section as drawn does not reach its fire period.
+
+What the tree can state:
+
+- the slab's required cover comes from `slab_engine.dart`, `requiredCover`:
+  20/25/30/40/50 mm by band for the first aggregate type and 20/20/25/30/40 for
+  the second, so at two hours it is **25 mm** for one and **30 mm** for the
+  other. The FAIL says the slab's cover is under it.
+- the beam's comes from `cover_inputs.dart`, the width bands of table 2-26: 120,
+  180 and 250 and up, with the 120 band printing a dash at two hours - no cover
+  reaches two hours at that width. Where the band is 120, or 180 on a simply
+  supported beam, the row fails by the table and not by a number.
+
+What the tree cannot state: the cover in place. It is ar6's `Inputs!C1886`, and
+the workbook is not in this repository. The comparison is recorded; the two
+numbers are the sheet's.
+
+In the deck today the slab's cover verdict cannot print that FAIL: with no
+exposure class the durability leg is unknown, so `governingCover` is null and
+the row reads REVIEW. That is the same missing choice that puts
+`slabs/durability_cover` and `slabs/cover_verdict` in the list above.
+
+## What the model is missing
+
+- `stairs/stair_13` - the support at the landing level. The clause wants a beam
+  or a wall there even where the flat slab at that level carries no stair load,
+  and the model has no element that says which. The row's own words: "no
+  support at the landing level is stated. It has to be a beam or a wall".
+- `portal_frame/joint_c` - the column above the joint. The clause adds the two
+  column capacities at a joint and the model's storeys stop at the top one, so
+  there is no column above the roof joint to add. The row's own words: "the
+  column above the joint is not in the model, so the sum of the column
+  capacities at the joint is not computed".
+
+Both are model gaps, not check gaps: the check is written and waits on geometry
+the model cannot hold yet.

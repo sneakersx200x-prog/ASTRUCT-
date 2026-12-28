@@ -42,7 +42,10 @@ void main() {
     expect(expected.length, 16);
     final Set<String> written = <String>{
       for (final RegExpMatch m
-          in RegExp(r'`([a-z_]+/[a-z0-9_]+)`').allMatches(census))
+          in RegExp(
+            r'^\| `([a-z_]+/[a-z0-9_]+)`',
+            multiLine: true,
+          ).allMatches(census))
         m.group(1)!,
     };
     expect(written, expected);
