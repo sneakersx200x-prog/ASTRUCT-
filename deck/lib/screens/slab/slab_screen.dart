@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/slab_from_project.dart';
+import '../../engine/design/slab/slab_project_design.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -53,6 +55,10 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
   SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
   SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
+  // بند ٩'s top mesh, appended last on purpose: the rows above are read by
+  // position and a field inserted before them moves every number after it.
+  SlabField('topMeshDia', 'Top mesh bar db', 'mm', required: false),
+  SlabField('topMeshSpacing', 'Top mesh spacing', 'mm', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -140,6 +146,9 @@ class _SlabScreenState extends State<SlabScreen> {
       ProjectInputs(project: _project),
     );
     final double durability = covers.slab.durabilityMinimumMm;
+    // بند ٩'s line, read off the project through the slab reader, so the plate
+    // prints what the project holds and not what a controller happens to say.
+    final SlabFromProject fromProject = slabFromProject(_project);
     return SlabInputs(
       fcu: _value(0)!,
       fy: _value(1)!,
@@ -147,6 +156,7 @@ class _SlabScreenState extends State<SlabScreen> {
       barDiameter: _value(3)!,
       thickness: _value(4)!,
       durabilityCoverMm: durability > 0 ? durability : null,
+      topMesh: fromProject.topMesh,
     );
   }
 

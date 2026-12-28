@@ -5115,7 +5115,6 @@ const Map<String, String> _ar = {
   'uplift: the axial under the seismic combination is {0} kN, so there is no friction to resist sliding and no weight to resist overturning': 'القاعدة بتقلع: القوة المحورية تحت تركيبة الزلازل {0} kN، فمفيش احتكاك يقاوم الانزلاق ومفيش وزن يقاوم الإقلاب',
   'Short span': 'البحر القصير',
   'Long span': 'البحر الطويل',
-  'Design load wu': 'حمل التصميم wu',
   'Continuous edges, short way': 'الأطراف المستمرة في اتجاه البحر القصير',
   'Continuous edges, long way': 'الأطراف المستمرة في اتجاه البحر الطويل',
   'Dead part of the load': 'الجزء الميت من الحمل',

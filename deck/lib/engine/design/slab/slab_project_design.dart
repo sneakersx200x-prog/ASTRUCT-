@@ -7,6 +7,7 @@
 // extension on the design side, so `input/` keeps holding values and nothing
 // else.
 import '../../input/project/slab_from_project.dart';
+import 'slab_top_mesh.dart';
 import 'slab_two_way.dart';
 
 /// The panel's design, or null with `missing` saying why.
@@ -16,6 +17,11 @@ import 'slab_two_way.dart';
 /// stored count is the fallback, not a default: a panel with no continuous edge
 /// is a real panel and 0 is its number.
 extension SlabProjectDesign on SlabFromProject {
+  /// بند ٩'s top mesh as the engineer called it. The design object is built
+  /// here and not in `input/`, which holds values and imports no design.
+  SlabTopMeshLine get topMesh =>
+      SlabTopMeshLine(diameterMm: topMeshDiaMm, spacingMm: topMeshSpacingMm);
+
   TwoWayDesign? design({int? shortContinuity, int? longContinuity}) {
     // Read once into locals so the compiler can see the null checks below: a
     // `!` on each field would say the same thing without proving it.

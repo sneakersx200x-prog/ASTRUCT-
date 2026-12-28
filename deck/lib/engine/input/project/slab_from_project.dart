@@ -27,6 +27,11 @@ class SlabKeys {
   static const String thickness = 'thickness';
   static const String deadLoad = 'wDead';
   static const String liveLoad = 'wLive';
+
+  /// بند ٩'s top mesh, as the engineer calls it. Optional: a slab with no mesh
+  /// called is a real slab, and a blank field is not a zero-diameter bar.
+  static const String topMeshDia = 'topMeshDia';
+  static const String topMeshSpacing = 'topMeshSpacing';
 }
 
 /// What the project holds for one slab panel.
@@ -44,6 +49,8 @@ class SlabFromProject {
     required this.wDeadKnm2,
     required this.wLiveKnm2,
     this.thicknessMm,
+    this.topMeshDiaMm,
+    this.topMeshSpacingMm,
   });
 
   final double? spanM;
@@ -63,6 +70,12 @@ class SlabFromProject {
   /// because a sheet that prints a thickness the engineer did not choose is a
   /// sheet he has to correct by hand.
   final double? thicknessMm;
+
+  /// The top mesh the engineer called: a diameter and a spacing, either of
+  /// which may be absent. Absent is absent - the plate prints a dash and the
+  /// verdict answers cannotBeChecked, never a zero.
+  final double? topMeshDiaMm;
+  final double? topMeshSpacingMm;
 
   /// The inputs the design needs and the project does not hold, in words.
   ///
@@ -103,5 +116,7 @@ SlabFromProject slabFromProject(Project? project) {
     wDeadKnm2: num(SlabKeys.deadLoad),
     wLiveKnm2: num(SlabKeys.liveLoad),
     thicknessMm: num(SlabKeys.thickness),
+    topMeshDiaMm: num(SlabKeys.topMeshDia),
+    topMeshSpacingMm: num(SlabKeys.topMeshSpacing),
   );
 }
