@@ -89,24 +89,38 @@ void main() {
     );
   });
 
-  test('the design carries the rule, and it is not permitted there', () {
-    final TwoWayDesign? d = designTwoWaySolid(
-      shortSpan: 4.0,
-      longSpan: 5.0,
-      wuKnm2: 12.5,
-      wLiveKnm2: 3.0,
-      wDeadKnm2: 6.5,
-      fcu: 30,
-      fy: 400,
-      coverMm: 25,
-      barMm: 12,
-      shortContinuity: 1,
-      longContinuity: 1,
-    );
-    expect(d, isNotNull);
-    expect(d!.curtailment, isNotNull);
-    expect(d.curtailment!.permitted, isFalse);
-    expect(d.curtailment!.barsFollowMomentCurve, isTrue);
-    expect(d.curtailment!.cutPointMm, closeTo(800, 1e-9));
+  test('the design carries the rule, and it decides on the spans it was given', () {
+    // This test used to assert `permitted == false` and `barsFollowMomentCurve
+    // == true` - it was guarding the reading that made بند ٣ unreachable. The
+    // bars this app schedules are one diameter at one spacing, so they do not
+    // follow the moment curve, and with the neighbour span known the clause
+    // applies.
+    TwoWayDesign design({double? adjacent}) => designTwoWaySolid(
+          shortSpan: 4.0,
+          longSpan: 5.0,
+          wuKnm2: 12.5,
+          wLiveKnm2: 3.0,
+          wDeadKnm2: 6.5,
+          fcu: 30,
+          fy: 400,
+          coverMm: 25,
+          barMm: 12,
+          shortContinuity: 1,
+          longContinuity: 1,
+          adjacentSpanMm: adjacent,
+        )!;
+
+    final TwoWayDesign withNeighbour = design(adjacent: 4000);
+    expect(withNeighbour.curtailment, isNotNull);
+    expect(withNeighbour.curtailment!.barsFollowMomentCurve, isFalse);
+    expect(withNeighbour.curtailment!.permitted, isTrue);
+    expect(withNeighbour.curtailment!.cutPointMm, closeTo(800, 1e-9));
+
+    // No neighbour stated: the row is not computed, and says which input it
+    // needs rather than refusing on a general sentence.
+    final TwoWayDesign alone = design();
+    expect(alone.curtailment!.permitted, isFalse);
+    expect(alone.curtailment!.spansWithinTolerance, isNull);
+    expect(alone.curtailment!.lineEn, contains('adjacent spans are not known'));
   });
 }

@@ -135,6 +135,15 @@ SlabPanels slabPanelsForModel(
         shortContinuity: xIsShort ? xContinuous : yContinuous,
         longContinuity: xIsShort ? yContinuous : xContinuous,
         thicknessOverrideMm: thickness,
+        // The span this panel runs into across its support, in the direction
+        // the main steel runs: the next bay in that direction when there is
+        // one, and null at the edge of the building. بند ٣'s first condition is
+        // a comparison between the two spans, so an edge panel is not computed
+        // rather than refused on a sentence.
+        adjacentSpanMm: adjacentSpanMm(
+          spans: xIsShort ? model.xSpans : model.ySpans,
+          index: xIsShort ? i : j,
+        ),
         monolithic: model.inputs.project?.value<String>('slab', 'monolithic') == 'true',
       );
       final id = 'S${panels.length + 1}';
@@ -171,3 +180,21 @@ double? slabCoverMm(ProjectInputs inputs) =>
 /// The bars a slab may be reinforced with, so a screen can say what the design
 /// chose from.
 List<double> get slabBarDiameters => kSlabBars;
+
+/// The span a panel runs into, in metres, or null when it has no neighbour.
+///
+/// A panel at the edge of the building has nothing on the far side of that
+/// support, and a building with one bay in the direction has nothing either.
+/// Null is the honest answer and the curtailment row says so; it is not a zero
+/// and it is not the panel's own span repeated, which would make every edge
+/// panel "within tolerance" of itself.
+double? adjacentSpanMm({
+  required List<double> spans,
+  required int index,
+}) {
+  if (spans.length < 2) return null;
+  final int neighbour = index + 1 < spans.length ? index + 1 : index - 1;
+  if (neighbour < 0) return null;
+  final double span = spans[neighbour];
+  return span > 0 ? span * 1000 : null;
+}

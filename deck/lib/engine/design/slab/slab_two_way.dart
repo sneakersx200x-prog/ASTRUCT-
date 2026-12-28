@@ -493,6 +493,11 @@ TwoWayDesign? designTwoWaySolid({
   // Not stated is NOT monolithic: the reduction is a permission, and a
   // permission nobody granted is not taken. The project states it.
   bool monolithic = false,
+
+  /// The span the panel runs into at a support, in metres, when the caller
+  /// knows it from the plan. Null when it does not: the curtailment row is then
+  /// not computed, with that reason, rather than refused on a general sentence.
+  double? adjacentSpanMm,
 }) {
   // A panel with no span is not a panel. The guard is here, before any of the
   // arithmetic, because a zero span used to come back as a design with a zero
@@ -626,11 +631,23 @@ TwoWayDesign? designTwoWaySolid({
   final curtailment = slabCurtailmentRule(
     clearSpanMm: s * 1000,
     largerSpanMm: (s > l ? s : l) * 1000,
-    // One panel is designed here, not the line of panels a support carries, so
-    // the neighbouring spans are not this engine's to compare.
-    spansWithinTolerance: null,
+    // The span the panel runs into, when the caller knows it: a panel in a line
+    // has its neighbour's span from the plan, and the clause's first condition
+    // is a comparison between them. Null only when the caller cannot say, and
+    // then the row is not computed rather than refused.
+    spansWithinTolerance: adjacentSpanMm == null
+        ? null
+        : slabSpansWithinCurtailmentTolerance(
+            spanMm: s * 1000,
+            adjacentSpanMm: adjacentSpanMm,
+          ),
     ordinaryLoading: ordinaryUse,
-    barsFollowMomentCurve: true,
+    // The bars this app schedules are one line of the same diameter at one
+    // spacing, so they are NOT laid to follow the moment curve - which is the
+    // condition the clause's permission is written for. This was `true`, and
+    // `true` meant "they follow the curve", so the permission could never
+    // apply and half the main steel was never curtailed.
+    barsFollowMomentCurve: false,
   );
   final supportBottomShort = slabSupportBottomSteel(
     midSpanPositiveMm2PerM: asPosShort,
