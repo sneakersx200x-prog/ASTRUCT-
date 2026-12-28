@@ -302,13 +302,18 @@ class LayoutEngine {
         views: best.views,
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
-        notes: best.notes,
+        notes: <String>[
+          ...best.notes,
+          '${best.paper.size.code} at ${best.scaleLabel}: the smallest sheet '
+          'whose smallest word is '
+          '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm. '
+          '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.',
+        ],
         refusals: best.refusals,
         reason: '${best.paper.size.code} at ${best.scaleLabel}: the smallest '
             'sheet whose smallest word is '
-            '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm; '
-            '${(best.fillRatio * 100).toStringAsFixed(0)} per cent of the '
-            'sheet used.',
+            '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm. '
+            '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.',
       );
       return LayoutResult(
         sheets: <SheetLayout>[chosen],

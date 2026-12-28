@@ -168,16 +168,6 @@ class Emitter {
   }) {
     final out = <Prim>[];
     if (frame) out.addAll(_frame(layout));
-    // Why this paper and this scale, on the sheet: a reviewer reads the
-    // reason where the drawing is, not in a report about it.
-    if (layout.reason.isNotEmpty) {
-      out.add(Prim.text(
-        layer: LayerCatalog.text,
-        text: layout.reason,
-        at: Pt(layout.paper.frameBox.minX + 3, layout.paper.frameBox.minY + 3),
-        heightMm: 2.5,
-      ));
-    }
     for (final placed in layout.views) {
       out.addAll(view(placed, tally: tally));
       out.addAll(_viewTitle(placed));
