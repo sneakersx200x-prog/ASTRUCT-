@@ -1121,7 +1121,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       ? '${tr('in a wall or a door swing')} · '
                       : touching
                       ? '${tr('against a wall')} · '
-                      : ''}${tr(kindKey(it.kind))} · ${tr('drawn, not designed')}',
+                      : ''}${tr(kindKey(it.kind))} · ${tr('no load, no quantity')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 10, color: t.muted),

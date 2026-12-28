@@ -993,4 +993,39 @@ void main() {
     expect(src.walls.single.id, 'W1');
     expect(find.byType(PlanCanvas), findsOneWidget);
   });
+
+  testWidgets('a desk is the project\'s: the page opens again on the desk it '
+      'placed', (WidgetTester tester) async {
+    // The wire, end to end: the library writes the row, and the page reads the
+    // row back. A desk that is written and not read is a desk that is gone when
+    // he comes back to the page.
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip(tr('Add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Desk')));
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> placed = itemRows(state.project!);
+    expect(placed, hasLength(1));
+    final String id = placed.single['id'] as String;
+
+    // Torn down and built again from the same project.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final PlanSource src = planSourceOf(state.project!);
+    expect(<String>[for (final PlanItem i in src.items) i.id], contains(id));
+    expect(find.byType(PlanCanvas), findsOneWidget);
+  });
 }

@@ -4727,6 +4727,10 @@ const Map<String, String> _ar = {
   'no length': 'مفيش طول',
   'in the wall': 'في الحيطة',
   'drawn, not designed': 'مرسومة، مش متصممة',
+  // On a piece of furniture 'drawn, not designed' says nothing: nothing about a
+  // desk is designed by this app. What is true of it is that it carries no load
+  // and is counted in no quantity.
+  'no load, no quantity': 'مفيش عليها أحمال ومش محسوبة في الكميات',
   'the shape closes here': 'الشكل هيقفل هنا',
   'its wall was deleted ({0})': 'حيطتها اتحذفت ({0})',
   'outside the wall ({0} m)': 'برة طول الحيطة ({0} م)',
