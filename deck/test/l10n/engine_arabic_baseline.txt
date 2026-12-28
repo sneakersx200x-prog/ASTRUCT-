@@ -674,8 +674,8 @@ lib/engine/design/slab/slab_engine.dart	'حكم الغطاء | Cover verdict',
 lib/engine/design/slab/slab_engine.dart	'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero',
 lib/engine/design/slab/slab_engine.dart	'لوح اتجاهين | two-way panel (L/S < 2): outside this module. '
 lib/engine/design/slab/slab_engine.dart	? 'السلسلة لم تحل | the cover chain did not resolve'
-lib/engine/design/slab/slab_engine.dart	? 'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة | the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire'
-lib/engine/design/slab/slab_engine.dart	? 'حكم الغطاء موقوف: الغطاء للدوام غير محدد | the cover verdict is held open because the durability cover is not set'
+lib/engine/design/slab/slab_engine.dart	? 'الغطاء للدوام بييجي من جداول 2-1 لـ2-3، والخلية محتاجة (فئة التعرض × العضو × الشرط). الجداول لسه مش منسوخة في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from Tables 2-1 to 2-3, and the cell it needs is (exposure class × member × condition). The tables are not transcribed in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
+lib/engine/design/slab/slab_engine.dart	? 'حكم الغطاء موقوف: خلية الغطاء للدوام مش مقروءة، والجداول لسه مش منسوخة في الشجرة | the cover verdict is held open because the durability cell is not read here yet - Tables 2-1 to 2-3 are not transcribed in this tree'
 lib/engine/design/slab/slab_engine.dart	? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
 lib/engine/design/slab/slab_thickness_path.dart	'on this short span, and the clause requires $t mm بأية حال.'
 lib/engine/design/slab/slab_thickness_path.dart	? 'the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; '

@@ -584,13 +584,13 @@ class SlabInputs {
             : durabilityCoverMm!.toStringAsFixed(0),
         'mm',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'not set in this project'
+            ? 'the cell of Tables 2-1 to 2-3 is not read here yet'
             : 'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? Verification.review
             : Verification.codeVerified,
         durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة | the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire'
+            ? 'الغطاء للدوام بييجي من جداول 2-1 لـ2-3، والخلية محتاجة (فئة التعرض × العضو × الشرط). الجداول لسه مش منسوخة في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from Tables 2-1 to 2-3, and the cell it needs is (exposure class × member × condition). The tables are not transcribed in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
             : 'cov_s = MAX(durability, fire), cl 2-4-4-3-2-1',
       ),
       Computed(
@@ -602,13 +602,13 @@ class SlabInputs {
                   : 'FAIL  $cover < ${governingCover!.toStringAsFixed(0)}'),
         '',
         governingCover == null
-            ? 'cover ≥ MAX(durability, fire), one leg unknown'
+            ? 'cover ≥ MAX(durability, fire), the durability cell is not transcribed yet'
             : 'cover ≥ MAX(durability, fire)',
         governingCover == null
             ? Verification.review
             : Verification.codeVerified,
         governingCover == null
-            ? 'حكم الغطاء موقوف: الغطاء للدوام غير محدد | the cover verdict is held open because the durability cover is not set'
+            ? 'حكم الغطاء موقوف: خلية الغطاء للدوام مش مقروءة، والجداول لسه مش منسوخة في الشجرة | the cover verdict is held open because the durability cell is not read here yet - Tables 2-1 to 2-3 are not transcribed in this tree'
             : 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1',
       ),
     ];
