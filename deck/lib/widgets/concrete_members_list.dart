@@ -166,6 +166,7 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         InkWell(
+          key: ValueKey<String>('concrete-group-${part.id}'),
           onTap: mine.isEmpty ? null : () => setState(() {
                 if (open) {
                   _open.remove(part.id);
@@ -214,7 +215,11 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
           ),
         ),
         if (open)
-          for (final ConcreteRow r in mine) _member(context, r),
+          for (final ConcreteRow r in mine)
+            KeyedSubtree(
+              key: ValueKey<String>('concrete-member-${part.id}-${r.id}'),
+              child: _member(context, r),
+            ),
         if (!last) Divider(height: 1, color: t.border),
       ],
     );
