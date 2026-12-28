@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../engine/design/misc/water_section_engine.dart';
 import '../engine/input/tools/concrete_strength.dart';
 import '../engine/results/check.dart';
+import '../painters/water_section_geometry.dart';
+import '../painters/water_section_painter.dart';
+import '../state/app_state.dart';
 import '../l10n/l10n.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
@@ -144,6 +147,30 @@ class _TankScreenState extends State<TankScreen> {
                     ],
                   ),
           ),
+          const SizedBox(height: 16),
+          if (checks != null && fctr != null && s != null)
+            SectionCard(
+              title: _ar('DRAWING'),
+              subtitle: _ar('A section, not an elevation: the strip b x t'),
+              child: SizedBox(
+                height: 240,
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: WaterSectionPainter(
+                    g: WaterSectionGeometry(
+                      bMm: b,
+                      tMm: t,
+                      axialStress: s.axial,
+                      bendingStress: s.bending,
+                      limitStress: checks[0].limit ?? 0,
+                      rhoMinPercent: checks[1].limit ?? 0,
+                    ),
+                    t: context.tokens,
+                    ar: context.isAr,
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           SectionCard(
             title: _ar('CLASSIFICATION'),

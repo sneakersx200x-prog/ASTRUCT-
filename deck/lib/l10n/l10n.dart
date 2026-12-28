@@ -24,6 +24,8 @@ const Map<String, String> _ar = {
   'A 1 m strip: b is the strip, t the wall':
       'شريط بعرض متر: b عرض الشريط، وt سمك الحائط',
   'CLASSIFICATION': 'التصنيف',
+  'A section, not an elevation: the strip b x t':
+      'قطاع، مش مسقط: شريط b x t',
   'Water tank': 'خزان مياه',
   'Water section': 'مقطع الخزان',
   'Strip width b (mm)': 'عرض الشريط b (مم)',
