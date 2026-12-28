@@ -5113,6 +5113,7 @@ const Map<String, String> _ar = {
   'both limits hold': 'الحدين متماسكين',
   'one of the two limits does not hold': 'واحد من الحدين مش متماسك',
   'From the engineer: the code names these and sets no number for them': 'من المهندس: الكود بيسميهم ومابيحددش لهم رقم',
+  'no compression steel at mid-span: the sagging face is singly reinforced, so A_s-prime is zero': 'مفيش حديد ضغط عند منتصف البحر: وش البحر مصمم singly reinforced، فـA_s\' بصفر',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
