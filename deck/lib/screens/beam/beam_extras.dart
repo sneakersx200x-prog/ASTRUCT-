@@ -18,6 +18,7 @@ import '../../engine/design/beam/beam_interaction.dart';
 import '../../engine/design/beam/corbel_engine.dart';
 import '../../engine/design/beam/deep_beam_engine.dart';
 import '../../engine/design/beam/doubly_reinforced.dart';
+import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/design/beam/section_properties.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/results/check.dart';
@@ -870,6 +871,238 @@ class BeamInteractionCard extends StatelessWidget {
             'The section ceiling of Eq 4-27',
             '${shear.ceilingKN.toStringAsFixed(1)} kN',
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A beam designed on the share of the panel it takes, in both directions.
+///
+/// `panelled_beams` is the lecture's method: the panel's load is split by
+/// Grashoff's alpha and beta, each beam carries its share over its spacing, and
+/// the moment is reduced by sin theta where theta comes from the spacing over
+/// half the span. It is a method of its own and says so - 6-2-4 p.6-16 prints no
+/// distribution coefficients and sends the panel to a yield-line analysis.
+///
+/// The two directions are designed together because the shares are a pair: a
+/// beam designed on alpha alone is a beam whose panel was never balanced.
+class PanelledBeamsCard extends StatefulWidget {
+  const PanelledBeamsCard({super.key, this.fcu, this.fy});
+
+  final double? fcu, fy;
+
+  @override
+  State<PanelledBeamsCard> createState() => _PanelledBeamsCardState();
+}
+
+class _PanelledBeamsCardState extends State<PanelledBeamsCard> {
+  late final List<EngineField> _fields = <EngineField>[
+    EngineField('pb_w', 'Design load on the panel', 'kN/m2'),
+    EngineField('pb_long', 'Long span of the panel', 'm', '5'),
+    EngineField('pb_short', 'Short span of the panel', 'm', '4'),
+    EngineField('pb_ts', 'Slab thickness', 'mm', '140'),
+    EngineField('pb_bw', 'Beam width', 'mm', '250'),
+    EngineField('pb_h', 'Beam depth', 'mm', '600'),
+    EngineField('pb_cover', 'Cover to the link', 'mm', '25'),
+    EngineField('pb_bar', 'Main bar diameter', 'mm', '16'),
+    EngineField(
+      'pb_fcu',
+      'Concrete grade f_cu',
+      'N/mm2',
+      widget.fcu == null ? '' : widget.fcu!.toStringAsFixed(0),
+    ),
+    EngineField(
+      'pb_fy',
+      'Steel grade f_y',
+      'N/mm2',
+      widget.fy == null ? '' : widget.fy!.toStringAsFixed(0),
+    ),
+  ];
+
+  @override
+  void dispose() {
+    for (final EngineField f in _fields) {
+      f.c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _at(String key) =>
+      _fields.firstWhere((EngineField f) => f.key == key).value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final double? w = _at('pb_w');
+    final double? lLong = _at('pb_long');
+    final double? lShort = _at('pb_short');
+    final double? ts = _at('pb_ts');
+    final double? bw = _at('pb_bw');
+    final double? h = _at('pb_h');
+    final double? cover = _at('pb_cover');
+    final double? bar = _at('pb_bar');
+    final double? fcu = _at('pb_fcu');
+    final double? fy = _at('pb_fy');
+    final bool ready =
+        w != null &&
+        lLong != null &&
+        lShort != null &&
+        ts != null &&
+        bw != null &&
+        h != null &&
+        cover != null &&
+        bar != null &&
+        fcu != null &&
+        fy != null &&
+        lLong > 0 &&
+        lShort > 0;
+
+    final PanelledShares? shares = (lLong == null || lShort == null)
+        ? null
+        : panelledShares(longSpanM: lLong, shortSpanM: lShort);
+
+    PanelledBeamDesign? design(
+      double share,
+      double span,
+      double spacing,
+      double other,
+    ) => panelledBeamFor(
+      wAverageKnm2: w!,
+      share: share,
+      spacingM: spacing,
+      spanM: span,
+      otherSpacingM: other,
+      slabThicknessMm: ts!,
+      beamWidthMm: bw!,
+      beamDepthMm: h!,
+      coverMm: cover!,
+      barMm: bar!,
+      fcu: fcu!,
+      fy: fy!,
+    );
+
+    // The beams spanning the short direction take alpha and are spaced by the
+    // long span; the long direction takes beta and is spaced by the short one.
+    final PanelledBeamDesign? shortWay = (ready && shares != null)
+        ? design(shares.alpha, lShort, lLong, lShort)
+        : null;
+    final PanelledBeamDesign? longWay = (ready && shares != null)
+        ? design(shares.beta, lLong, lShort, lLong)
+        : null;
+
+    Widget one(String title, PanelledBeamDesign? d) {
+      if (d == null) {
+        return Text(
+          '$title: ${tr('not computed')}',
+          style: ts(context, size: 12, color: t.amber),
+        );
+      }
+      if (d.refused) {
+        return Text(
+          '$title: ${tr(d.refusal!)}',
+          style: ts(context, size: 12, color: t.rose),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 2),
+            child: Text(
+              title,
+              style: ts(context, size: 12.5, weight: FontWeight.w700),
+            ),
+          ),
+          engineLine(
+            context,
+            t,
+            'The share it takes',
+            d.share.toStringAsFixed(4),
+          ),
+          engineLine(
+            context,
+            t,
+            'The line load on it',
+            '${d.lineLoadKNm.toStringAsFixed(2)} kN/m',
+          ),
+          engineLine(
+            context,
+            t,
+            'The design moment',
+            '${d.designMomentKNm.toStringAsFixed(1)} kNm',
+          ),
+          engineLine(
+            context,
+            t,
+            'The steel it needs',
+            '${d.asMm2.toStringAsFixed(0)} mm2',
+          ),
+          engineLine(
+            context,
+            t,
+            'The bars drawn',
+            '${d.bars} × ${d.barMm.toStringAsFixed(0)} in ${d.layers}',
+          ),
+          engineLine(
+            context,
+            t,
+            'Stirrup spacing',
+            '${d.stirrupSpacingMm.toStringAsFixed(0)} mm',
+          ),
+          engineLine(
+            context,
+            t,
+            'Shear on the line',
+            '${d.shearKN.toStringAsFixed(1)} kN',
+          ),
+        ],
+      );
+    }
+
+    return SectionCard(
+      title: tr('Panelled beams'),
+      subtitle: tr('the panel load split by Grashoff, a method of its own'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final EngineField f in _fields)
+            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+          const SizedBox(height: 8),
+          if (shares == null)
+            Text(
+              tr('a field the calculation needs is empty'),
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            engineLine(
+              context,
+              t,
+              'Span ratio',
+              shares.spanRatio.toStringAsFixed(3),
+            ),
+            engineLine(
+              context,
+              t,
+              'The share of the short direction',
+              shares.alpha.toStringAsFixed(4),
+            ),
+            engineLine(
+              context,
+              t,
+              'The share of the long direction',
+              shares.beta.toStringAsFixed(4),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 4),
+              child: Text(
+                tr(shares.basis),
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
+            one(tr('The beams spanning the short direction'), shortWay),
+            one(tr('The beams spanning the long direction'), longWay),
+          ],
         ],
       ),
     );

@@ -39,6 +39,8 @@ void main() {
       ('cf_p1', '1800'),
       ('cf_p2', '1200'),
       ('cf_qall', '250'),
+      ('cf_esoil', '20000'),
+      ('cf_k', '20000'),
       ('cf_fcu', '30'),
       ('cf_fy', '400'),
     ]) {
@@ -54,6 +56,8 @@ void main() {
         widthMm: 2000,
         thicknessMm: 800,
         qAllKnm2: 250,
+        eSoilKnm2: 20000,
+        kSoilKnm3: 20000,
         fcu: 30,
         fy: 400,
       ),
@@ -94,6 +98,37 @@ void main() {
       findsWidgets,
       reason: 'the ultimate pressure the engine computed is not on the page',
     );
+  });
+
+  testWidgets('without the two soil numbers the combined footing is not '
+      'computed', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(440, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_host(const CombinedFootingCard()));
+    await tester.pump();
+    for (final (String key, String value) in <(String, String)>[
+      ('cf_qall', '250'),
+      ('cf_fcu', '30'),
+      ('cf_fy', '400'),
+    ]) {
+      await tester.enterText(find.byKey(ValueKey<String>(key)), value);
+    }
+    await tester.pump();
+
+    // A footing designed on a soil nobody measured is a number about another
+    // site: no design, and the card names what it waits on.
+    expect(
+      find.textContaining('the soil modulus E_soil from the soil report'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('the Winkler modulus K from the soil report'),
+      findsOneWidget,
+    );
+    expect(CombinedFootingDesign.tryFrom(
+      const CombinedFootingInput(qAllKnm2: 250, fcu: 30, fy: 400),
+    ), isNull);
   });
 
   testWidgets('the fence post pad prints the checks the engine built',

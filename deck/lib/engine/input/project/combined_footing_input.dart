@@ -19,8 +19,12 @@ class CombinedFootingInput {
     // a drawn element, so an assumed capacity here is an assumption a man will
     // build from. 30 and 400 were one project's grades.
     this.qAllKnm2,
-    this.eSoilKnm2 = 20000,
-    this.kSoilKnm3 = 20000,
+    // The two soil numbers are the site's and no project shares them. A default
+    // here is not a starting point an engineer edits: it is a footing designed
+    // on soil nobody measured, and the rigidity gate would print a verdict on
+    // it. They are required, and a footing without them is not a design.
+    this.eSoilKnm2,
+    this.kSoilKnm3,
     this.fcu,
     this.fy,
     this.gammaC = 1.5,
@@ -48,7 +52,10 @@ class CombinedFootingInput {
   final double p1Kn, p2Kn, spacingMm;
   final double c1xMm, c1yMm, c2xMm, c2yMm;
   final double gammaF;
-  final double eSoilKnm2, kSoilKnm3;
+  /// The soil's own two numbers, and they are not interchangeable: E_soil,
+  /// kN/m2, is the modulus of [6-60a], and K, kN/m3, is the Winkler modulus of
+  /// [6-60b].
+  final double? eSoilKnm2, kSoilKnm3;
 
   /// The average spacing from a column to its neighbours in both directions,
   /// mm. Null when the project does not hold it.
@@ -63,6 +70,8 @@ class CombinedFootingInput {
   /// What this input is missing, named one at a time.
   List<String> get missing => [
     if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
+    if (eSoilKnm2 == null) 'the soil modulus E_soil from the soil report',
+    if (kSoilKnm3 == null) 'the Winkler modulus K from the soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
@@ -91,6 +100,8 @@ class CombinedFootingInput {
     double? c2xMm,
     double? c2yMm,
     double? qAllKnm2,
+    double? eSoilKnm2,
+    double? kSoilKnm3,
     double? fcu,
     double? fy,
     int? columnType,
@@ -114,8 +125,8 @@ class CombinedFootingInput {
     c2yMm: c2yMm ?? this.c2yMm,
     gammaF: gammaF,
     qAllKnm2: qAllKnm2 ?? this.qAllKnm2,
-    eSoilKnm2: eSoilKnm2,
-    kSoilKnm3: kSoilKnm3,
+    eSoilKnm2: eSoilKnm2 ?? this.eSoilKnm2,
+    kSoilKnm3: kSoilKnm3 ?? this.kSoilKnm3,
     fcu: fcu ?? this.fcu,
     fy: fy ?? this.fy,
     gammaC: gammaC,

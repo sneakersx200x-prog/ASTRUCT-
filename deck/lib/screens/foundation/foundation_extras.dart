@@ -41,6 +41,8 @@ class _CombinedFootingCardState extends State<CombinedFootingCard> {
     EngineField('cf_width', 'Width of the base', 'mm', '2000'),
     EngineField('cf_thickness', 'Depth of the base', 'mm', '800'),
     EngineField('cf_qall', 'Allowable bearing pressure', 'kN/m2'),
+    EngineField('cf_esoil', 'Soil modulus E_soil from the report', 'kN/m2'),
+    EngineField('cf_k', 'Winkler modulus K from the report', 'kN/m3'),
     EngineField('cf_fcu', 'Concrete grade f_cu', 'N/mm2'),
     EngineField('cf_fy', 'Steel grade f_y', 'N/mm2'),
   ];
@@ -62,6 +64,8 @@ class _CombinedFootingCardState extends State<CombinedFootingCard> {
       widthMm: at('cf_width') ?? 2000,
       thicknessMm: at('cf_thickness') ?? 800,
       qAllKnm2: at('cf_qall'),
+      eSoilKnm2: at('cf_esoil'),
+      kSoilKnm3: at('cf_k'),
       fcu: at('cf_fcu'),
       fy: at('cf_fy'),
     );

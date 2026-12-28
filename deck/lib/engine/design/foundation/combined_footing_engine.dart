@@ -215,8 +215,8 @@ class CombinedFootingDesign {
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
     final double ecNPerM2 = i.ecKnm2 * 1e6;
-    final double esoilNPerM2 = i.eSoilKnm2 * 1000;
-    final double kWinklerNPerM3 = i.kSoilKnm3 * 1000;
+    final double esoilNPerM2 = i.eSoilKnm2! * 1000;
+    final double kWinklerNPerM3 = i.kSoilKnm3! * 1000;
     relativeStiffnessKr = relativeStiffness(
       ecNPerM2: ecNPerM2,
       ibM4: inertiaPerM,
