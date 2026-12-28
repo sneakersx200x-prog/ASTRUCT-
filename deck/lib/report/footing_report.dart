@@ -171,11 +171,13 @@ class FootingSheet {
     required FootingResult r,
     required double coverMm,
     required double barDiaMm,
+    String lang = 'en',
   }) async {
     if (r.sizeBM <= 0 || r.sizeLM <= 0 || r.barsB <= 0 || r.barsL <= 0) {
-      return const FootingPlanRefused(
-        'NO PLAN: the footing has no size or no mesh, so the sheet has no plan '
-        'to draw. Enter the load and the soil pressure and print again.',
+      return FootingPlanRefused(
+        docTr(lang, 'NO PLAN: the footing has no size or no mesh, so the sheet '
+            'has no plan to draw. Enter the load and the soil pressure and '
+            'print again.'),
       );
     }
     final FootingPlanPainter plan = FootingPlanPainter(
@@ -193,15 +195,17 @@ class FootingSheet {
       t: AppTokens.light,
     );
     if (plan.isEmpty) {
-      return const FootingPlanRefused('NO PLAN: the plan has nothing to draw.');
+      return FootingPlanRefused(
+        docTr(lang, 'NO PLAN: the plan has nothing to draw.'),
+      );
     }
     // cl 6-59's band is a width the short-direction steel is densified in. When
     // that width reaches the whole footing there is no band to densify, and the
     // mat is uniform - which the drawing cannot show, so it says it.
     final double shortMm = (r.sizeBM < r.sizeLM ? r.sizeBM : r.sizeLM) * 1000;
     final String? bandNote = r.bandWidthBMm >= shortMm
-        ? 'the central band covers the full width, so the short-direction steel '
-            'is uniform'
+        ? docTr(lang, 'the central band covers the full width, so the '
+            'short-direction steel is uniform')
         : null;
     return FootingPlanDrawn(plan, bandNote: bandNote);
   }
@@ -263,12 +267,18 @@ class FootingSheet {
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
             if (plan is FootingPlanRefused)
-              pw.Text(
-                docTr(lang, plan.reason),
-                style: pw.TextStyle(
-                  font: f.latin,
-                  fontSize: 9,
-                  color: PdfColors.black,
+              pw.LayoutBuilder(
+                builder: (pw.Context ctx, pw.BoxConstraints? c) =>
+                    ReportShell.paragraph(
+                  ctx,
+                  lang,
+                  plan.reason,
+                  pw.TextStyle(
+                    font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                    fontSize: 9,
+                    color: PdfColors.black,
+                  ),
+                  maxWidth: c?.maxWidth ?? ReportShell.pageWidth,
                 ),
               )
             else if (plan is FootingPlanDrawn)
@@ -390,6 +400,7 @@ class FootingSheet {
       r: result,
       coverMm: coverMm,
       barDiaMm: barDiaMm,
+      lang: lang,
     );
     doc.addPage(page(
       f: f,

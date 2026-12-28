@@ -6,6 +6,7 @@
 // group it came from, and holds the drawing against the same group: one circle
 // per bar the engine designed, drawn as the page's own marks - a section that
 // prints at A1 must not soften at A1.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -20,6 +21,7 @@ import 'package:astruct/painters/column_section_geometry.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/column_report.dart';
+import 'package:astruct/report/arabic_shape.dart';
 import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
@@ -341,6 +343,82 @@ void main() {
     // diameter as a label rather than a picture of one.
     expect(lineOperators(bytes), greaterThan(20));
     outputFile('column-circular-sample.pdf').writeAsBytesSync(bytes);
+  });
+
+  test('the Arabic sheet prints the position as a word, not backwards',
+      () async {
+    // The meta strip set its value in a right-to-left box while `_s` had
+    // already shaped the run into the order the writer draws it: the second
+    // reversal printed `يلخاد` for `داخلي` on every Arabic column sheet. The
+    // word on the page is the shaped run, so that is what the text layer must
+    // carry - read back out of the finished file, not asserted on the widget.
+    final ColumnsDesign design = ColumnsDesign(config, [
+      const ColumnLocation(
+        id: 1,
+        type: ColumnType.interior,
+        reactionKN: 1500,
+        mxKNm: 60,
+        myKNm: 40,
+      ),
+    ]);
+    final List<int> bytes = await ColumnSheet.pdf(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      group: design.groups.first,
+      coverMm: config.coverMm,
+    );
+    final File tmp = outputFile('ar-column-position.pdf')
+      ..writeAsBytesSync(bytes);
+    // UTF-8 out of the tool: decoded as the system encoding, every Arabic
+    // letter comes back as a byte, and the check would pass on nothing.
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>[tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) {
+      // poppler is not installed: a missing tool is not a wrong sheet.
+      return;
+    }
+    final String said = r.stdout as String;
+    // The word on the page is the shaped run in reading order. `shapeArabic`
+    // hands back the order the writer draws a left-to-right run in, and the
+    // writer reverses an Arabic run again, so a page that carries the shaped
+    // run as it comes out prints the word backwards - which is what it did.
+    final String shaped = shapeArabic('داخلي');
+    final String readingOrder = shaped.split('').reversed.join();
+    expect(said.contains(shaped), isFalse,
+        reason: 'the Position row is drawn in the order shapeArabic returned, '
+            'and the writer reverses it again: the word prints backwards');
+    expect(said.contains(readingOrder), isTrue,
+        reason: 'the Position row is not on the Arabic sheet in reading order');
+  });
+
+  test('a bar row keeps its bar count after the label is translated', () {
+    // `barRows` gives a row its bar shape by matching the row's own label, so a
+    // label translated where it is written is a row that loses its bars. The
+    // translator belongs at the print, and this holds the match: every bar row
+    // is a row the sheet prints, exactly once.
+    final ColumnsDesign design = ColumnsDesign(config, [
+      const ColumnLocation(
+        id: 1,
+        type: ColumnType.interior,
+        reactionKN: 1500,
+        mxKNm: 60,
+        myKNm: 40,
+      ),
+    ]);
+    final ColumnGroupResult group = design.groups.first;
+    final Map<String, (ScheduleShape, double, int)> bars = ColumnSheet.barRows(group);
+    final List<String> printed =
+        ColumnSheet.rows(group).map((r) => r.$1).toList();
+    for (final e in bars.entries) {
+      expect(printed.where((l) => l == e.key), hasLength(1),
+          reason: 'the bar row "${e.key}" is not a row the sheet prints, so its '
+              'bars are drawn for no row');
+      expect(e.value.$3, greaterThan(0),
+          reason: 'the row "${e.key}" lost its bar count');
+    }
   });
 
   test('a column that does not pass prints the refusal, not just the bars',

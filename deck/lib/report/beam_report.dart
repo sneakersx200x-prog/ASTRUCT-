@@ -56,10 +56,12 @@ const double _sectionMaxHeightMm = 150;
 /// Why the beam has no section to draw, or null when it has one. A sheet that
 /// prints "250 × 0 mm" and a blank box is a sheet that pretends to know a
 /// section it was never given.
-String? beamSizeRefusal(BeamDesignInputs inputs, BeamDesign design) =>
+String? beamSizeRefusal(BeamDesignInputs inputs, BeamDesign design,
+        [String lang = 'en']) =>
     inputs.widthMm <= 0 || design.depthMm <= 0
-        ? 'NO SECTION: the width or the depth is not entered, so the sheet has '
-            'no section to draw. Enter the section and print again.'
+        ? docTr(lang, 'NO SECTION: the width or the depth is not entered, so '
+            'the sheet has no section to draw. Enter the section and print '
+            'again.')
         : null;
 
 class BeamSheet {
@@ -138,13 +140,19 @@ class BeamSheet {
         child: pw.Column(
         mainAxisSize: pw.MainAxisSize.min,
         children: [
-          if (beamSizeRefusal(inputs, design) != null)
-            pw.Text(
-              docTr(lang, beamSizeRefusal(inputs, design)!),
-              style: pw.TextStyle(
-                font: f.latin,
-                fontSize: 9,
-                color: PdfColors.black,
+          if (beamSizeRefusal(inputs, design, lang) != null)
+            pw.LayoutBuilder(
+              builder: (pw.Context ctx, pw.BoxConstraints? c) =>
+                  ReportShell.paragraph(
+                ctx,
+                lang,
+                beamSizeRefusal(inputs, design, lang)!,
+                pw.TextStyle(
+                  font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                  fontSize: 9,
+                  color: PdfColors.black,
+                ),
+                maxWidth: c?.maxWidth ?? ReportShell.pageWidth,
               ),
             )
           else ...<pw.Widget>[
@@ -276,7 +284,7 @@ class BeamSheet {
       // The sheet has no drawing of its own yet, so its drawing floor is the
       // smallest a sheet carries rather than the 150 pt a drawn view needs: a
       // floor the drawing does not use is a band of empty paper on every beam.
-      minDrawingHeight: beamSizeRefusal(inputs, design) == null ? 150 : 0,
+      minDrawingHeight: beamSizeRefusal(inputs, design, lang) == null ? 150 : 0,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );

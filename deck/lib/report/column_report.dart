@@ -91,8 +91,9 @@ class ColumnSheet {
   /// The numbers on the sheet, as (label, value, unit, note, tag). Each value is
   /// read from [group]; none is typed here.
   static List<(String, String, String, String, String)> rows(
-    ColumnGroupResult group,
-  ) =>
+    ColumnGroupResult group, [
+    String lang = 'en',
+  ]) =>
       <(String, String, String, String, String)>[
         (
           'Axial load  Pu',
@@ -149,7 +150,10 @@ class ColumnSheet {
           '${group.lambda.toStringAsFixed(2)} / '
               '${group.slenderness.allowedLimit.toStringAsFixed(0)}',
           '-',
-          group.slenderness.state.name,
+          // The state is an engine word - short, slender, refused - and it
+          // printed on an Arabic sheet as `slender` because it was taken from
+          // the enum's name and never asked the dictionary.
+          docTr(lang, group.slenderness.state.name),
           group.slenderness.refused ? 'FAIL' : 'PASS',
         ),
         (
@@ -187,9 +191,11 @@ class ColumnSheet {
           'mm',
           group.stirrupEndMm == group.stirrupMidMm
               ? 'one spacing over the whole column'
-              : 'the tight spacing runs from the joint face for '
-                  '${group.confineLengthMm.round()} mm; the rest of the column '
-                  'is at the wider one',
+              // One literal, not three: the dictionary holds the whole note
+              // with its number cut out, and three pieces are three sentences
+              // no dictionary can answer.
+              // ignore: lines_longer_than_80_chars
+              : 'the tight spacing runs from the joint face for ${group.confineLengthMm.round()} mm; the rest of the column is at the wider one',
           'DESIGN',
         ),
       ];
@@ -215,31 +221,50 @@ class ColumnSheet {
   /// What the sheet must say when a check did not pass, in one sentence, or
   /// null when every check passed. A sheet that prints bars without saying a
   /// check failed is a sheet that lies to the man who builds it.
-  static String? verdict(ColumnGroupResult group) {
+  static String? verdict(ColumnGroupResult group, [String lang = 'en']) {
     final List<String> failed = <String>[];
-    if (group.pCapKN < group.pdKN) failed.add('the axial capacity is under Pd');
-    if (group.axialUtil > 1) failed.add('the axial utilisation is over 1');
-    if (group.bendingUtil > 1) failed.add('the biaxial moment is over capacity');
+    if (group.pCapKN < group.pdKN) {
+      failed.add(docTr(lang, 'the axial capacity is under Pd'));
+    }
+    if (group.axialUtil > 1) {
+      failed.add(docTr(lang, 'the axial utilisation is over 1'));
+    }
+    if (group.bendingUtil > 1) {
+      failed.add(docTr(lang, 'the biaxial moment is over capacity'));
+    }
     if (group.slenderness.refused) {
-      failed.add('the slenderness ratio is over its cap and the column is '
-          'refused');
+      failed.add(docTr(lang, 'the slenderness ratio is over its cap and the '
+          'column is refused'));
     }
-    if (group.steelOverMax) failed.add('the steel ratio is over its ceiling');
+    if (group.steelOverMax) {
+      failed.add(docTr(lang, 'the steel ratio is over its ceiling'));
+    }
     if (!group.publishedCarriesDemand) {
-      failed.add('the published size does not carry its own demand');
+      failed.add(docTr(lang, 'the published size does not carry its own demand'));
     }
-    if (!group.settled) failed.add('the sizing loop did not settle');
+    if (!group.settled) failed.add(docTr(lang, 'the sizing loop did not settle'));
     if (failed.isEmpty) return null;
-    return 'NOT A DESIGN: ${failed.join('; ')}. The numbers above are what the '
-        'engine reached; the sheet is printed so the refusal can be read, not '
-        'so the column can be built from it.';
+    // The list is the sheet's words already, so it goes in as an argument and
+    // not as a second translation: a sentence assembled from translated parts
+    // and then looked up whole is a sentence the dictionary never holds.
+    return docTrf(
+      lang,
+      'NOT A DESIGN: {0}. The numbers above are what the engine reached; the '
+      'sheet is printed so the refusal can be read, not so the column can be '
+      'built from it.',
+      // A full stop, not a semicolon: the Arabic face carries no Latin
+      // semicolon and a writer beside the dictionary carries no Arabic of its
+      // own, so the mark that separates the clauses is the one both faces have.
+      <String>[failed.join('. ')],
+    );
   }
 
   /// Why no section is drawn, or null when there is one to draw.
-  static String? sizeRefusal(ColumnGroupResult group) =>
+  static String? sizeRefusal(ColumnGroupResult group, [String lang = 'en']) =>
       group.bMm <= 0 || group.hMm <= 0 || group.barCount <= 0
-          ? 'NO SECTION: the column has no size or no bars, so the sheet has no '
-              'section to draw. Enter the section on the card and print again.'
+          ? docTr(lang, 'NO SECTION: the column has no size or no bars, so the '
+              'sheet has no section to draw. Enter the section on the card and '
+              'print again.')
           : null;
 
   /// One language out of an engine label that carries two.
@@ -295,13 +320,23 @@ class ColumnSheet {
         child: pw.Column(
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
-            if (sizeRefusal(group) != null)
-              pw.Text(
-                docTr(lang, sizeRefusal(group)!),
-                style: pw.TextStyle(
-                  font: f.latin,
-                  fontSize: 9,
-                  color: PdfColors.black,
+            if (sizeRefusal(group, lang) != null)
+              // The refusal is a sentence now, not a code. Set as one Text it
+              // ran off the sheet in a single line on an Arabic page: the
+              // writer wraps left to right, so an Arabic paragraph is wrapped
+              // before it reaches the writer.
+              pw.LayoutBuilder(
+                builder: (pw.Context ctx, pw.BoxConstraints? c) =>
+                    ReportShell.paragraph(
+                  ctx,
+                  lang,
+                  sizeRefusal(group, lang)!,
+                  pw.TextStyle(
+                    font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                    fontSize: 9,
+                    color: PdfColors.black,
+                  ),
+                  maxWidth: c?.maxWidth ?? ReportShell.pageWidth,
                 ),
               )
             else
@@ -338,7 +373,7 @@ class ColumnSheet {
       ),
       flow: <pw.Widget>[
         ReportShell.section(f, lang, 'AXIAL', <pw.Widget>[
-          for (final r in rows(group).take(4))
+          for (final r in rows(group, lang).take(4))
             ReportShell.row(
               f,
               lang,
@@ -350,7 +385,7 @@ class ColumnSheet {
             ),
         ]),
         ReportShell.section(f, lang, 'BENDING AND SLENDERNESS', <pw.Widget>[
-          for (final r in rows(group).skip(4).take(4))
+          for (final r in rows(group, lang).skip(4).take(4))
             ReportShell.row(
               f,
               lang,
@@ -383,7 +418,7 @@ class ColumnSheet {
         // place that says which row is which bar, and a test holds it.
         ReportShell.section(f, lang, 'STEEL', <pw.Widget>[
           for (final (String, String, String, String, String) r
-              in rows(group).skip(8))
+              in rows(group, lang).skip(8))
             if (barRows(group)[r.$1]
                 case (ScheduleShape shape, double dia, int n)?)
               ReportShell.steelRow(
@@ -396,19 +431,25 @@ class ColumnSheet {
               ReportShell.row(
                   f, lang, r.$1, docNumber(lang, r.$2), r.$3, r.$4, r.$5),
         ]),
-        if (verdict(group) != null)
+        if (verdict(group, lang) != null)
           pw.Container(
             margin: const pw.EdgeInsets.only(top: 8),
             padding: const pw.EdgeInsets.all(6),
             decoration: pw.BoxDecoration(
               border: pw.Border.all(width: 0.8, color: PdfColors.black),
             ),
-            child: pw.Text(
-              docTr(lang, verdict(group)!),
-              style: pw.TextStyle(
-                font: f.latin,
-                fontSize: 8,
-                color: PdfColors.black,
+            child: pw.LayoutBuilder(
+              builder: (pw.Context ctx, pw.BoxConstraints? c) =>
+                  ReportShell.paragraph(
+                ctx,
+                lang,
+                verdict(group, lang)!,
+                pw.TextStyle(
+                  font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                  fontSize: 8,
+                  color: PdfColors.black,
+                ),
+                maxWidth: c?.maxWidth ?? ReportShell.pageWidth,
               ),
             ),
           ),
@@ -421,7 +462,7 @@ class ColumnSheet {
         'report.',
       ),
       documentTitle: docTr(lang, member),
-      minDrawingHeight: sizeRefusal(group) == null ? 150 : 0,
+      minDrawingHeight: sizeRefusal(group, lang) == null ? 150 : 0,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );

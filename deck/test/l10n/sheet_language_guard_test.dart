@@ -52,14 +52,10 @@ const Map<String, int> _debt = <String, int>{
   'lib/dxf/slab_dxf.dart': 1,
   'lib/dxf/stair_dxf.dart': 7,
   'lib/dxf/wall_dxf.dart': 20,
-  'lib/report/beam_report.dart': 2,
-  'lib/report/column_report.dart': 15,
   'lib/report/drawing_palette.dart': 3,
-  'lib/report/footing_report.dart': 5,
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
   'lib/report/report_shell.dart': 8,
-  'lib/report/set_report.dart': 1,
   'lib/report/slab_report.dart': 25,
   'lib/report/stair_sheet.dart': 43,
 };
@@ -364,13 +360,13 @@ void main() {
     // A ceiling, not an empty list: the debt is counted and pinned, the way
     // clause_promises pins its inventory. A red guard on the main branch reads
     // as "the build is broken" and after a day nobody reads it; a pinned number
-    // reads as "the debt is 171 and nobody has added to it", which is the thing
+    // reads as "the debt is 148 and nobody has added to it", which is the thing
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
     // Per file as well as in total: the total catches a line added, the per-file
     // numbers catch a line moved. Nine labels taken out of one file and put in
-    // another keep the total at 171 while the debt has only been hidden, and
+    // another keep the total at 148 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
     for (final e in perFile.entries) {
       expect(
@@ -384,8 +380,8 @@ void main() {
     }
     expect(
       debt,
-      171,
-      reason: 'the English on the sheets is no longer 171 lines. If it grew, a '
+      148,
+      reason: 'the English on the sheets is no longer 148 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'

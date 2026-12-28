@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/painters/footing_plan_painter.dart';
+import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/footing_report.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
@@ -42,6 +43,23 @@ void main() {
 
   setUpAll(() {
     expect(design.results, isNotEmpty, reason: design.refusal ?? 'no design');
+  });
+
+
+  test('a bar row keeps its bar count after the label is translated', () {
+    // The footing's two directions are two bars, matched to their rows by the
+    // row's own label. A translated label there is a schedule with no bars.
+    final Map<String, (ScheduleShape, double, int)> bars =
+        FootingSheet.barRows(result, barDiaMm: config.footingBarMm);
+    final List<String> printed =
+        FootingSheet.rows(result, barDiaMm: config.footingBarMm)
+            .map((r) => r.$1)
+            .toList();
+    for (final e in bars.entries) {
+      expect(printed.where((l) => l == e.key), hasLength(1),
+          reason: 'the bar row "${e.key}" is not a row the sheet prints');
+      expect(e.value.$3, greaterThan(0));
+    }
   });
 
   test('the plan prints the pad and the column, and the numbers are the engine\'s',

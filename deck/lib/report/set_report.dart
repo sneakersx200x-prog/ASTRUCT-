@@ -105,8 +105,12 @@ class SetReport {
     final List<SetMember> built = members(project);
     if (built.every((SetMember m) => m.absent)) {
       throw SetReportEmpty(
-        'Nothing is computed for "${project.name}", so there is no report to '
-        'make: the set would be a cover over no sheets.',
+        docTrf(
+          lang,
+          'Nothing is computed for "{0}", so there is no report to make: the '
+          'set would be a cover over no sheets.',
+          <String>[project.name],
+        ),
       );
     }
     return SetReport(

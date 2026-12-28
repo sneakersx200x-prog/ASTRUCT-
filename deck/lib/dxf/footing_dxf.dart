@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '../engine/input/project/project.dart';
-import '../report/doc_l10n.dart' show docTrf;
+import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
 import 'sheet_pen.dart';
 
@@ -116,6 +116,7 @@ class FootingDxf {
 
     _labels(
       doc,
+      lang: lang,
       x: b + 1400,
       y: sectionY - 700,
       thickness: thicknessMm,
@@ -285,6 +286,7 @@ class FootingDxf {
 
   static void _labels(
     DxfDocument doc, {
+    required String lang,
     required double x,
     required double y,
     required double thickness,

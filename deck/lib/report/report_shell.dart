@@ -671,13 +671,14 @@ class ReportShell {
               children: [
                 _t(lang, '${_s(lang, _cap(e.$1))}:', _style(f, lang, 7.6)),
                 pw.SizedBox(width: 4),
-                // Its own direction, whichever language the sheet is set in: a
-                // Latin value left inside the strip's right-to-left context is
-                // still a mixed line, and the library embeds it.
+                // Left to right, always, and the Arabic value is not the
+                // exception: `_s` hands back the shaped run in the order the
+                // writer draws it, so a right-to-left box here reverses it a
+                // second time. The column sheet's Position printed `يلخاد` for
+                // `داخلي` on every Arabic sheet - the word backwards, which
+                // reads as a name rather than a word.
                 pw.Directionality(
-                  textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
-                      ? pw.TextDirection.rtl
-                      : pw.TextDirection.ltr,
+                  textDirection: pw.TextDirection.ltr,
                   child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
                 ),
               ],

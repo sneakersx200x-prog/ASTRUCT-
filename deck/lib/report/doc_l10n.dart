@@ -390,6 +390,11 @@ const Map<String, String> docAr = {
       'ECP 203-2025 بند 6-4-7-b، حسب موقع العمود',
   'Steel ratio  μ': 'نسبة الحديد  μ',
   '{} on the b face, {} on the h face': '{} على وش b، و{} على وش h',
+  // The slenderness state is one word, and it is the engine's enum name.
+  'short': 'قصير',
+  'slender': 'نحيف',
+  'refused': 'مرفوض',
+  'one spacing over the whole column': 'تقسيط واحد على طول العمود',
   'the tight spacing runs from the joint face for {} mm; the rest of the column is at the wider one':
       'التقسيط الضيق من وش الوصلة لمسافة {} مم؛ وباقي العمود على التقسيط الأوسع',
   'Steel provided  As': 'الحديد الموضوع  As',
@@ -1888,6 +1893,37 @@ const Map<String, String> docAr = {
   'the bracing was never stated, so there is no limit':
       'التكتيف مش مذكور، فمفيش حد أقصى',
   'clear height over the diameter': 'الارتفاع الحر على القطر',
+
+
+  // --- a refusal, said once and said in the sheet's language ----------
+  // A verdict is read by the man who builds the element, so it is one of the
+  // few places the sheet speaks a whole sentence rather than a label.
+  'the axial capacity is under Pd':
+      'مقاومة المحور أقل من Pd',
+  'the axial utilisation is over 1':
+      'استغلال المحوري أكبر من 1',
+  'the biaxial moment is over capacity':
+      'العزم ثنائي المحور أكبر من مقاومته',
+  'the slenderness ratio is over its cap and the column is refused':
+      'نسبة النحافة أكبر من حدها والعمود مرفوض',
+  'the steel ratio is over its ceiling':
+      'نسبة الحديد أكبر من حدها الأقصى',
+  'the published size does not carry its own demand':
+      'المقاس المنشور مش شايل طلبه',
+  'the sizing loop did not settle':
+      'دورة التصميم ما استقرتش',
+  'NOT A DESIGN: {0}. The numbers above are what the engine reached; the sheet is printed so the refusal can be read, not so the column can be built from it.':
+      'مش تصميم: {0}. الأرقام اللي فوق هي اللي المحرك وصلها؛ والورقة بتتطبع عشان الرفض يتقرا، مش عشان العمود يتبني منها.',
+  'NO SECTION: the column has no size or no bars, so the sheet has no section to draw. Enter the section on the card and print again.':
+      'مفيش قطاع: العمود مالوش مقاس ولا حديد، فالورقة مالهاش قطاع ترسمه. أدخل القطاع على الكارت واطبع تاني.',
+  'NO SECTION: the width or the depth is not entered, so the sheet has no section to draw. Enter the section and print again.':
+      'مفيش قطاع: العرض أو العمق مش مُدخل، فالورقة مالهاش قطاع ترسمه. أدخل القطاع واطبع تاني.',
+  'NO PLAN: the footing has no size or no mesh, so the sheet has no plan to draw. Enter the load and the soil pressure and print again.':
+      'مفيش مسقط: القاعدة مالها مقاس ولا شبكة، فالورقة مالهاش مسقط ترسمه. أدخل الحمل وضغط التربة واطبع تاني.',
+  'NO PLAN: the plan has nothing to draw.':
+      'مفيش مسقط: المسقط مافيهوش حاجة تترسم.',
+  'Nothing is computed for "{0}", so there is no report to make: the set would be a cover over no sheets.':
+      'مفيش حاجة محسوبة لـ"{0}"، فمفيش تقرير يتعمل: المجموعة تطلع غلاف على ورق مفيش.',
 
   // --- deliberately Latin on every sheet -------------------------------
   // A section letter, a bar mark, a unit and the diameter sign are marks
