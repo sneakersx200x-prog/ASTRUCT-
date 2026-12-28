@@ -61,14 +61,14 @@ class TitleBlock {
   /// The same block under a different sheet number: the number a plate carries
   /// comes from the register, and a plate split over two sheets takes the
   /// letter with it into its own title block.
-  TitleBlock withSheetNo(String number) => TitleBlock(
+  TitleBlock withSheetNo(String number, {String? scaleLabel}) => TitleBlock(
         project: project,
         title: title,
         sheetNo: number,
         client: client,
         consultant: consultant,
         subtitle: subtitle,
-        scale: scale,
+        scale: scaleLabel ?? scale,
         revision: revision,
         date: date,
         drawn: drawn,

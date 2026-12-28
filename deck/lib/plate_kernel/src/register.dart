@@ -36,8 +36,8 @@ class PlateEntry {
     required this.title,
     required this.titleAr,
     required this.state,
-    this.paper = '',
-    this.scale = '',
+    this.measuredPaper = '',
+    this.measuredScale = '',
   });
 
   /// S-00, S-03a, S-11: the number on the sheet.
@@ -46,10 +46,19 @@ class PlateEntry {
   final String titleAr;
   final PlateState state;
 
-  /// What it prints on, and at what scale, once it has been drawn. Blank while
-  /// the plate is a plan rather than a sheet.
-  final String paper;
-  final String scale;
+  /// The last measurement of what this plate printed on and at what scale.
+  ///
+  /// A record, not a demand. The paper is what the composer picks from the
+  /// plate's own content at the moment it is drawn - the same content always
+  /// gives the same paper - and the title block prints what was drawn, not
+  /// what is written here. These two fields exist so a reader can see the last
+  /// measured sheet beside the plate's title, and so a test can hold the record
+  /// to the composer and fail when they part.
+  ///
+  /// A paper written here that the content does not fill is not a small error:
+  /// the sheet still prints, and it reads as finished.
+  final String measuredPaper;
+  final String measuredScale;
 
   /// The ordinal the number carries: S-03a and S-03b are the third plate, in
   /// two parts, not the third and the fourth.
@@ -72,7 +81,7 @@ class PlateRegister {
       title: 'Cover and index',
       titleAr: 'الغلاف والفهرس',
       state: PlateState.todo,
-      paper: 'A1',
+      measuredPaper: 'A1',
     ),
     PlateEntry(
       number: 'S-01',
@@ -85,24 +94,24 @@ class PlateRegister {
       title: 'Foundation plan',
       titleAr: 'بلان الأساسات',
       state: PlateState.todo,
-      paper: 'A1',
-      scale: '1:50',
+      measuredPaper: 'A1',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-03a',
       title: 'Combined footing details',
       titleAr: 'تفاصيل القاعدة المشتركة',
       state: PlateState.built,
-      paper: 'A3',
-      scale: '1:50',
+      measuredPaper: 'A3',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-03b',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
       state: PlateState.todo,
-      paper: 'A1',
-      scale: '1:20',
+      measuredPaper: 'A1',
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-04',
@@ -115,16 +124,16 @@ class PlateRegister {
       title: 'Column plan',
       titleAr: 'بلان الأعمدة',
       state: PlateState.built,
-      paper: 'A1',
-      scale: '1:50',
+      measuredPaper: 'A1',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-06',
       title: 'Column details',
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.built,
-      paper: 'A2',
-      scale: '1:5',
+      measuredPaper: 'A2',
+      measuredScale: '1:5',
     ),
     PlateEntry(
       number: 'S-07',
@@ -143,8 +152,8 @@ class PlateRegister {
       title: 'Slab plan',
       titleAr: 'بلان البلاطات',
       state: PlateState.built,
-      paper: 'A3',
-      scale: '1:50',
+      measuredPaper: 'A3',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-10',
@@ -156,24 +165,24 @@ class PlateRegister {
       // an A1. On A3 the plate cannot hold 1:20 at all - it comes back as two
       // sheets whose smallest word is 2.0 mm - so the register said a paper
       // the drawing cannot be read on.
-      paper: 'A2',
-      scale: '1:20',
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
       state: PlateState.built,
-      paper: 'A3',
-      scale: '1:50',
+      measuredPaper: 'A3',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-12',
       title: 'General bar schedule',
       titleAr: 'جدول حديد التسليح العام',
       state: PlateState.built,
-      paper: 'A2',
-      scale: '1:20',
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
     ),
   ];
 
