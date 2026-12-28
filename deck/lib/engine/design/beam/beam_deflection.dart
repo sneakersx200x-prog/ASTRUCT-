@@ -24,6 +24,7 @@
 // meaning the second is wrong in a way only a test written for it catches.
 import 'dart:math' as math;
 
+import '../../input/tools/ec_modulus.dart';
 import '../slab/slab_deflection.dart';
 
 /// What one span of a beam needs, all of it supplied.
@@ -37,8 +38,8 @@ class BeamDeflectionInputs {
     required this.asDashMm2,
     required this.fcu,
     required this.fy,
-    required this.eNmm2,
-    required this.modularRatio,
+    this.eNmm2,
+    this.modularRatio,
     required this.wDeadKnm,
     required this.wLiveKnm,
     required this.sustainedLiveFraction,
@@ -63,11 +64,16 @@ class BeamDeflectionInputs {
   final double fcu, fy;
 
   /// The modulus of the concrete, N/mm2: a project value, supplied.
-  final double eNmm2;
+  /// The concrete's modulus, N/mm2. Left out, it comes from [fcu] through
+  /// [ecMpa] - the same function the slab and the stair use - and the note says
+  /// so. Given, it is the caller's, which is what a hand calculation checks.
+  final double? eNmm2;
 
   /// n = E_s/E_c for the cracked-section analysis, which is a section analysis
   /// and not a code value.
-  final double modularRatio;
+  /// The modular ratio n = E_s / E_c. Left out, it is [kSteelModulusNmm2] over
+  /// the modulus above, so the two can never disagree.
+  final double? modularRatio;
 
   /// The service loads, unfactored, in kN/m.
   final double wDeadKnm, wLiveKnm;
@@ -132,6 +138,11 @@ class BeamDeflection {
 
 /// The deflection of one span, computed from the equations and nothing else.
 BeamDeflection beamDeflection(BeamDeflectionInputs i) {
+  // The two material values, from the grade when the caller left them out: one
+  // home for E_s, and the modulus from the code's own expression. A caller that
+  // passes them - a hand calculation - keeps its own numbers.
+  final double ec = i.eNmm2 ?? ecMpa(i.fcu);
+  final double n = i.modularRatio ?? (kSteelModulusNmm2 / ec);
   // Eq 4-71-a: the cracking moment, from I_g and the tension fibre.
   final ig = i.igMm4 ?? i.widthMm * math.pow(i.depthMm, 3) / 12;
   final yt = i.ytMm ?? i.depthMm / 2;
@@ -140,7 +151,7 @@ BeamDeflection beamDeflection(BeamDeflectionInputs i) {
     bMm: i.widthMm,
     dMm: i.effectiveDepthMm,
     asMm2: i.asMm2,
-    modularRatio: i.modularRatio,
+    modularRatio: n,
   );
 
   // The service moments, from the elastic span under each load. w in kN/m is
@@ -165,14 +176,14 @@ BeamDeflection beamDeflection(BeamDeflectionInputs i) {
   final deltaDead = elasticDeflectionMm(
     wKnm2: i.wDeadKnm,
     spanMm: i.spanMm,
-    eNmm2: i.eNmm2,
+    eNmm2: ec,
     inertiaMm4: ieDead,
     factor: i.supportFactor,
   );
   final deltaDeadLive = elasticDeflectionMm(
     wKnm2: i.wDeadKnm + i.wLiveKnm,
     spanMm: i.spanMm,
-    eNmm2: i.eNmm2,
+    eNmm2: ec,
     inertiaMm4: ieDeadLive,
     factor: i.supportFactor,
   );
