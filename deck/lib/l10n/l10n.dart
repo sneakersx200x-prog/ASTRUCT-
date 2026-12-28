@@ -2107,6 +2107,8 @@ const Map<String, String> _ar = {
   'ELEVATION AND PLAN': 'واجهة ومسقط',
   'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
   'PILE LAYOUT': 'توزيع الخوازيق',
+  'INDEX': 'الفهرس',
+  'COVER AND INDEX': 'الغلاف والفهرس',
   'GENERAL NOTES':
       'ملاحظات عامة',
   'All dimensions are in millimetres unless a plate states otherwise.':

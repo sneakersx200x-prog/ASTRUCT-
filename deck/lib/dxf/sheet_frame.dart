@@ -292,7 +292,10 @@ class SheetFrame {
     // The paper's edge, and the frame inside it. Two lines, because a sheet is
     // trimmed to the outer one and read to the inner one.
     doc.rect(0, 0, w, h, layer: frameLayer);
-    doc.rect(_m, _m, w - _m, h - _m, layer: frameLayer);
+    // The inner frame is inset by the margin on all four sides: written as
+    // w - _m it ran from the margin to the paper's edge, so its top and right
+    // sides sat on the trim line and the sheet read as framed on two sides.
+    doc.rect(_m, _m, w - 2 * _m, h - 2 * _m, layer: frameLayer);
 
     _titleBlock(doc);
     _notes(doc);

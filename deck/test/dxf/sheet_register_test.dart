@@ -169,6 +169,18 @@ void main() {
     expect(read.texts.where((t) => t.text.trimLeft().startsWith('SCALE')), isEmpty,
         reason: 'a ratio is set under the cover\'s name');
 
+    // Every word the cover heads itself with is Arabic on the paper. The
+    // dictionary is the only place an Arabic word comes from, and a key the
+    // dictionary has lost falls back to English silently - which is how the
+    // index came out headed INDEX on an Arabic sheet.
+    for (final heading in ['INDEX', 'COVER AND INDEX']) {
+      final ar = SheetFrame.arabicOf(heading);
+      expect(ar, isNotNull, reason: '$heading has no Arabic twin');
+      expect(ar, isNot(heading), reason: '$heading translates to itself');
+      expect(read.texts.any((t) => t.text.contains(ar!)), isTrue,
+          reason: '$heading is not on the sheet as $ar');
+    }
+
     // No schedule heading, because the cover carries no bars.
     for (final heading in ['BAR SCHEDULE', SheetFrame.arabicOf('BAR SCHEDULE')]) {
       expect(read.texts.any((t) => t.text.trim() == heading), isFalse,
