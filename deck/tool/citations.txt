@@ -994,7 +994,7 @@
 6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
 6-2-3-1-2-2 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
 6-2-3-1-2-4 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
-7-3-7-1 | a transposition of 7-3-3-1, the minimum clear spacing between bars, p.7-6. The workbook cites it at Combined Footing!B244; the number is not printed
+7-3-7-1 | a transposition of 7-3-3-1, p.7-6. The workbook cites it at Combined Footing!B244; the number is not printed. Read on printed p.7-6 = PDF 311, footer 6-7, at 600 dpi: the clause is printed «١-٣-٣-٧ الحد الأدنى للمسافات بين الأسياخ» under «٣-٣-٧ الحد الأدنى والحد الأقصى للمسافات بين الأسياخ». The page does not print «أقل مسافة صافية»; the paraphrase was the note's. 7-3-7 is not a branch: p.7-5 carries «٣-٢-٣-٧ الوصلات باللحام» and p.7-6 goes from 7-3-3-1 to its items
 6-7-1-3 | 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered sub-clauses; the contents go straight to 6-7-2. The 0.10 % shrinkage rule the app applies has no printed number
 
 # equation or figure - a number that names an equation or a drawing, not a
@@ -1240,7 +1240,7 @@
 6-8-3 | المدخلات Inputs!I453
 6-93 | المدخلات Inputs!I495
 7-3-3-1 | كاب خوازيق Pile Cap!B235
-7-3-7-1 | قاعدة مشتركة Combined Footing!B244
+7-3-7-1 | قاعدة مشتركة Combined Footing!B244 — خانة الورك-بوك فيها رقم مش مطبوع؛ الصح ٧-٣-٣-١ (ص.٧-٦، PDF ٣١١). الورك-بوك نفسه يتصلح عند صاحبه
 
 # printed order - a number cited only to say what the print calls another
 #   clause. The 2025 book prints chapter-6 clauses with their groups reversed,
