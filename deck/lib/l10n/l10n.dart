@@ -18,6 +18,26 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The water section's card: the inputs, the two checks of 4-3-2-7, and the
+  // two rows that say what the code says about a tank and what it does not.
+  'THE SECTION': 'المقطع',
+  'A 1 m strip: b is the strip, t the wall':
+      'شريط بعرض متر: b عرض الشريط، وt سمك الحائط',
+  'CLASSIFICATION': 'التصنيف',
+  'Strip width b (mm)': 'عرض الشريط b (مم)',
+  'Wall thickness t (mm)': 'سمك الحائط t (مم)',
+  'Moment M_w (kN.m)': 'العزم M_w (ك.ن.م)',
+  'Axial force N_w (kN)': 'القوة المحورية N_w (ك.ن)',
+  'Provided steel ratio (%)': 'نسبة التسليح الموجودة (٪)',
+  'Tensile stress in the section': 'إجهاد الشد في المقطع',
+  'Minimum steel of sections 3 and 4': 'أدنى تسليح للقسمين الثالث والرابع',
+  'Exposure section of table (4-11)': 'قسم التعرض من جدول (4-11)',
+  'A tank as a structure': 'الخزان كمنشأ',
+  'Not in the code, office practice': 'مش في الكود، عُرف تنفيذي',
+  'Not computed: a field above is empty': 'مش محسوب: فيه خانة فوق فاضية',
+  'Table (4-11) sorts elements by the exposure of their tension faces, '
+      'and its third section names water tanks':
+      'جدول (4-11) بيقسم العناصر حسب تعرض أوجه الشد، والقسم الثالث بيسمّي خزانات المياه',
   // The tie beams: the sheet's own section inputs and the member this build
   // adds. The estimate and the design are printed side by side, and the two
   // sentences say which is which.

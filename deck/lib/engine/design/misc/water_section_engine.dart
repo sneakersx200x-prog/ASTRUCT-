@@ -18,7 +18,6 @@
 //
 // f_ctr is an argument: Eq [4-71-ب] has not been read, so no formula for it is
 // written here. n = 10 is printed, so it is a constant.
-import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
@@ -144,6 +143,7 @@ class WaterCardRow {
     required this.unit,
     required this.source,
     this.verdict,
+    this.noteKey,
   });
 
   /// The dictionary key the screen translates. English, like every key.
@@ -154,7 +154,69 @@ class WaterCardRow {
 
   /// Null on a row that states a number rather than judging it.
   final CheckVerdict? verdict;
+
+  /// The sentence under the row, when the number alone does not say it.
+  final String? noteKey;
 }
+
+/// The two stresses the section carries, in N/mm2: the axial force over the
+/// whole area and the moment over the section modulus b t^2 / 6.
+///
+/// The clause names the two stresses and does not say how they are worked out.
+/// The elastic section is the method the sheet uses, and the card prints it as
+/// a method instead of dressing it as a clause.
+({double axial, double bending}) waterSectionStresses({
+  required double bMm,
+  required double tMm,
+  required double axialKn,
+  required double momentKnm,
+}) {
+  final double area = bMm * tMm;
+  final double modulus = bMm * tMm * tMm / 6;
+  return (
+    axial: area <= 0 ? 0 : axialKn * 1000 / area,
+    bending: modulus <= 0 ? 0 : momentKnm * 1e6 / modulus,
+  );
+}
+
+/// The section of table (4-11) a water tank falls in, read off the table and
+/// not chosen here: printed p.4-68 sorts elements by the exposure of their
+/// tension faces, and its third section names «خزانات المياه» among the faces
+/// exposed to harmful factors.
+///
+/// Clause 4-3-2-7, p.4-73, is written for «منشآت القسمين الثالث والرابع», so a
+/// tank is inside its scope - which is why the section's checks above apply to
+/// it at all.
+const int kWaterTankExposureSection = 3;
+
+/// What the code does and does not say about a tank, as two rows.
+///
+/// The first is a reading of the table. The second is the admission: the 2025
+/// index has nine chapters and none of them is for tanks or silos, so the wall,
+/// the base and the water pressure are the office's practice. That row carries
+/// no clause number, because there is none to carry.
+List<WaterCardRow> waterTankClassificationRows() => <WaterCardRow>[
+  const WaterCardRow(
+    labelKey: 'Exposure section of table (4-11)',
+    value: 3,
+    unit: '',
+    source: SourceRef.code('4-2-3-2', page: '4-68'),
+    noteKey:
+        'Table (4-11) sorts elements by the exposure of their tension faces, '
+        'and its third section names water tanks',
+  ),
+  const WaterCardRow(
+    labelKey: 'A tank as a structure',
+    value: 0,
+    unit: '',
+    source: SourceRef.office(
+      'the 2025 index has no tank or silo chapter; the wall, the base and the '
+      'water pressure are office practice',
+    ),
+    verdict: CheckVerdict.silent,
+    noteKey: 'Not in the code, office practice',
+  ),
+];
 
 /// The rows the water section card shows, in reading order.
 ///
