@@ -5334,6 +5334,15 @@ const Map<String, String> _system = {
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The file could not be written.': 'الملف مااتكتبش.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
+      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
+      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
+
+  'height': 'ارتفاع',
+  'drift': 'إزاحة',
+  'Plan length': 'طول المسقط',
+  'Plan width': 'عرض المسقط',
+
 };
 
 /// A visible string in the language the caller is showing.

@@ -617,7 +617,30 @@ class _SeismicScreenState extends State<SeismicScreen> {
         tr('The storeys and their loads'),
         style: Theme.of(context).textTheme.labelMedium,
       ),
-      const SizedBox(height: 4),
+      const SizedBox(height: 6),
+      // The four headings, once. They used to be the label of every field, so a
+      // table of ten storeys printed them ten times, each cut to
+      // "الحمل الدائم ...": a heading that needs an ellipsis is a heading the
+      // reader cannot read, and repeating it does not make it readable.
+      Row(
+        children: <Widget>[
+          for (final String h in <String>[
+            tr('height'),
+            tr('dead'),
+            tr('live'),
+            tr('drift'),
+          ])
+            Expanded(
+              child: Text(
+                h,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+          const SizedBox(width: 42),
+        ],
+      ),
+      const SizedBox(height: 2),
       for (int k = 0; k < _storeys.length; k++)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -626,7 +649,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
               Expanded(
                 child: TextField(
                   controller: _storeys[k].height,
-                  decoration: InputDecoration(labelText: tr('Height of the storey')),
+                  decoration: const InputDecoration(isDense: true),
                   onChanged: (_) => _changed(),
                 ),
               ),
@@ -634,7 +657,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
               Expanded(
                 child: TextField(
                   controller: _storeys[k].dead,
-                  decoration: InputDecoration(labelText: tr('Dead load of the storey')),
+                  decoration: const InputDecoration(isDense: true),
                   onChanged: (_) => _changed(),
                 ),
               ),
@@ -642,7 +665,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
               Expanded(
                 child: TextField(
                   controller: _storeys[k].live,
-                  decoration: InputDecoration(labelText: tr('Live load of the storey')),
+                  decoration: const InputDecoration(isDense: true),
                   onChanged: (_) => _changed(),
                 ),
               ),
@@ -650,7 +673,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
               Expanded(
                 child: TextField(
                   controller: _storeys[k].drift,
-                  decoration: InputDecoration(labelText: tr('Elastic drift from the analysis')),
+                  decoration: const InputDecoration(isDense: true),
                   onChanged: (_) => _changed(),
                 ),
               ),

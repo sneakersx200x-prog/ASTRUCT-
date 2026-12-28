@@ -261,9 +261,23 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                     '${_k(d.analysis.columnShearKN)} kN'),
                 _row(context, tr('Column axial'),
                     '${_k(d.analysis.columnAxialKN)} kN'),
-                _row(context, tr('Sway'), '${_k(d.analysis.swayMm)} mm'),
-                _row(context, tr('Bay widening under the thrust'),
-                    '${_k(d.analysis.spreadMm)} mm'),
+                // The frame is solved under gravity alone: the beam carries
+                // dead plus live and no lateral case is applied anywhere in
+                // this module. On a symmetric frame under a symmetric load the
+                // sway is zero because nothing pushes it, not because the
+                // frame was measured and found stiff. A row printing "0.0 mm"
+                // is a measurement that was never taken, and a check that
+                // cannot fail is worse than no check.
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    tr('The frame is solved under gravity alone: no lateral '
+                        'load is applied, so the sway and the widening of the '
+                        'bay are not measured. A zero here would be the absence '
+                        'of a measurement printed as one.'),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
               ],
             ),
           ),
@@ -444,7 +458,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(
       children: <Widget>[
-        Expanded(child: Text(name)),
+        Expanded(child: Text(ltrLine(name))),
         Text('\u2068$value\u2069',
             style: Theme.of(context).textTheme.bodyMedium),
       ],
