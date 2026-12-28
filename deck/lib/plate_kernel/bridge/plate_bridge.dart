@@ -783,6 +783,163 @@ class PlateBridge {
     );
   }
 
+  /// The cover: the set's own index, built from the register.
+  ///
+  /// The index lists the plates the set actually carries - the ones the kernel
+  /// draws - with the paper and scale each was measured at. A cover that lists
+  /// a sheet the set does not contain is the same lie as an empty sheet with a
+  /// number on it, so a plate still to come is not on the index.
+  BridgeResult coverSheet({
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    final List<PlateEntry> drawn = PlateRegister.plates
+        .where((PlateEntry p) => p.state == PlateState.built)
+        .toList();
+    if (drawn.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش لوحة مرسومة، فمفيش فهرس'
+            : 'No plate is drawn, so there is no index',
+      ]);
+    }
+    final List<List<String>> rows = <List<String>>[
+      for (final PlateEntry p in drawn)
+        <String>[
+          p.number,
+          language == PlateLanguage.arabic ? p.titleAr : p.title,
+          p.measuredPaper,
+          p.measuredScale,
+        ],
+    ];
+    // The table is rebuilt at every scale the composer offers, so its words
+    // are sized in printed millimetres and the composer's division cancels the
+    // generator's multiplication. Built once at 1:1 it would be measured at
+    // 1:5 and refused for words a fifth of their size.
+    PlateView tableAt(double d) => ScheduleTable(
+          title:
+              language == PlateLanguage.arabic ? 'فهرس اللوحات' : 'SHEET INDEX',
+          columns: <ScheduleColumn>[
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'اللوحة' : 'SHEET', 22),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'العنوان' : 'TITLE', 96),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'المقاس' : 'SIZE', 18),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'المقياس' : 'SCALE', 26),
+          ],
+          rows: rows,
+          scaleDenominator: d,
+        ).view();
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView table = tableAt(d);
+            return <PlateView>[
+              PlateView(
+                label: table.label,
+                view: table.view,
+                notes: table.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'الغلاف وفهرس اللوحات'
+                : 'COVER AND SHEET INDEX',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الفهرس مش على مقياس. كل لوحة مذكورة بمقاسها اللي اتقاس.'
+                : 'Not to scale. Each plate is listed at the paper it was '
+                    'measured on.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The general notes: the rules a reader needs before reading any sheet.
+  ///
+  /// Every line here is a fact the plates already hold - the units, the cover,
+  /// the grade the design used, the scale rule - and none of them is invented
+  /// for the page. A note that states a number the drawings do not carry is a
+  /// second source for it, and the two drift apart.
+  BridgeResult notesSheet({
+    required String sheetNo,
+    required List<String> notes,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (notes.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش ملاحظات، فمفيش لوحة'
+            : 'There is no note to print, so there is no sheet',
+      ]);
+    }
+    PlateView tableAt(double d) => ScheduleTable(
+          title:
+              language == PlateLanguage.arabic ? 'ملاحظات عامة' : 'GENERAL NOTES',
+          columns: <ScheduleColumn>[
+            ScheduleColumn(language == PlateLanguage.arabic ? 'بند' : 'ITEM', 16),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE', 150),
+          ],
+          rows: <List<String>>[
+            for (var i = 0; i < notes.length; i++) <String>['${i + 1}', notes[i]],
+          ],
+          scaleDenominator: d,
+          // A notes page read at arm's length: the rows are set wider apart
+          // than a schedule's, because a note is a sentence read once and not a
+          // number looked up in a column.
+          rowHeightMm: 9,
+        ).view();
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView table = tableAt(d);
+            return <PlateView>[
+              PlateView(
+                label: table.label,
+                view: table.view,
+                notes: table.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'ملاحظات عامة'
+                : 'GENERAL NOTES',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الملاحظات مش على مقياس.'
+                : 'Not to scale.',
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The general arrangement, from the model's own grid and members.
   BridgeResult generalPlanSheet({
     required GeneralPlanInput plan,

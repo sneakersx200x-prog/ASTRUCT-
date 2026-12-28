@@ -236,6 +236,34 @@ void main() {
     }
   }
 
+  // The cover, from the register's own index.
+  final BridgeResult cover = bridge.coverSheet(sheetNo: 'S-00');
+  if (!cover.ok) {
+    print('S-00: the bridge refused: ${cover.message}');
+  } else {
+    report('S-00 COVER', cover.plates.first.viewsAt, note: 'the set index');
+  }
+
+  // The general notes, from the project's own numbers.
+  final List<String> notes = <String>[
+    'All dimensions are in millimetres unless a note says otherwise.',
+    if (project.value<num>('slab', 'fcu') != null)
+      'Concrete: fcu = ${project.value<num>('slab', 'fcu')} MPa.',
+    if (project.value<num>('slab', 'fy') != null)
+      'Reinforcement: fy = ${project.value<num>('slab', 'fy')} MPa.',
+    'Do not scale from the drawing: every dimension printed is the dimension '
+        'the design used.',
+    'Bar marks on the drawings are the marks of the general bar schedule.',
+  ];
+  final BridgeResult notesPlate =
+      bridge.notesSheet(sheetNo: 'S-01', notes: notes);
+  if (!notesPlate.ok) {
+    print('S-01: the bridge refused: ${notesPlate.message}');
+  } else {
+    report('S-01 NOTES', notesPlate.plates.first.viewsAt,
+        note: '${notes.length} notes');
+  }
+
   // The foundation plan: the grid, the columns and the pad under each one.
   final List<String> foundRefusals = <String>[];
   final GeneralPlanInput? found = foundationPlanFromModel(

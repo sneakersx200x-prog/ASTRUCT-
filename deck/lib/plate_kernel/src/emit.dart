@@ -13,6 +13,7 @@ import 'entity.dart';
 import 'geom.dart';
 import 'layer.dart';
 import 'layout.dart';
+import 'paper.dart';
 import 'plate_view.dart';
 import 'scale.dart';
 
@@ -210,7 +211,7 @@ class Emitter {
     if (frame) out.addAll(_frame(layout));
     for (final placed in layout.views) {
       out.addAll(view(placed, tally: tally));
-      out.addAll(_viewTitle(placed));
+      out.addAll(_viewTitle(placed, layout.block.language));
     }
     return out;
   }
@@ -485,7 +486,7 @@ class Emitter {
   }
 
   /// The label under a view: what it is, and the scale it is drawn at.
-  List<Prim> _viewTitle(PlacedView placed) {
+  List<Prim> _viewTitle(PlacedView placed, PlateLanguage language) {
     final b = placed.titleBox;
     return <Prim>[
       Prim.text(
@@ -496,7 +497,14 @@ class Emitter {
       ),
       Prim.text(
         layer: LayerCatalog.text,
-        text: 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
+        // A view that is not to scale says so under itself: the block already
+        // prints it for the sheet, and a view label reading 1:5 under a table
+        // is the one place the plate would contradict its own block.
+        text: placed.view.notToScale
+            ? (language == PlateLanguage.arabic
+                ? 'بدون مقياس'
+                : kNotToScale)
+            : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
         at: Pt(b.minX, b.minY + b.h * 0.08),
         heightMm: 2.5,
       ),
