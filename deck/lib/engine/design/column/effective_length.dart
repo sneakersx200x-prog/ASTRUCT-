@@ -284,6 +284,13 @@ const String kEffectiveLengthGeneralNoAlpha =
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
 
+/// The cell the table prints for a case pair, or null when it prints none.
+double? _cellFor(bool braced, ColumnEndCase top, ColumnEndCase bottom) {
+  final Map<ColumnEndCase, Map<ColumnEndCase, double?>> table =
+      braced ? _braced : _unbraced;
+  return table[top]?[bottom];
+}
+
 /// The lowest ratio the table for this bracing state prints, so a stated factor
 /// can be compared with it without a second copy of the numbers.
 double effectiveLengthLowest({required bool braced}) =>
@@ -291,6 +298,9 @@ double effectiveLengthLowest({required bool braced}) =>
 
 /// The source line a stated factor carries.
 const String kEffectiveLengthManual = 'stated by hand (Inputs!C106)';
+
+/// The floor table 6-1-1 prints for the case pair the engineer chose.
+const String kEffectiveLengthTableFloor = 'table floor for the chosen cases';
 
 const String kEffectiveLengthManualInvalid =
     'The effective length factor stated for the columns is not a positive '
@@ -334,7 +344,7 @@ EffectiveLength effectiveLengthRatio({
   // torsion of 8-7-3-2-4 - the equation is the route that is always available,
   // and the table is kept beside it as a comparison.
   if (alphaTop != null && alphaBottom != null) {
-    return effectiveLengthGeneral(
+    final EffectiveLength general = effectiveLengthGeneral(
       braced: braced,
       top: top,
       bottom: bottom,
@@ -346,6 +356,21 @@ EffectiveLength effectiveLengthRatio({
         baseNotDesignedForMoment: bottom == ColumnEndCase.one,
         stated: alphaBottom,
       ),
+    );
+    // The equation may come out below the floor the table prints for the very
+    // case pair the engineer chose - a joint stiffer than the case assumes. The
+    // floor for that pair is the least the clause allows that end condition to
+    // be, so the design takes the larger of the two and the row says which one
+    // it took.
+    final double? floor = _cellFor(braced, top, bottom);
+    if (floor == null || general.ratio == null) return general;
+    if (general.ratio! >= floor) return general;
+    return EffectiveLength(
+      ratio: floor,
+      source: '$kEffectiveLengthTableFloor ($floor) over '
+          '${general.ratio!.toStringAsFixed(3)} from Eq 6-35',
+      topCase: top,
+      bottomCase: bottom,
     );
   }
   if (bottom == ColumnEndCase.four) {

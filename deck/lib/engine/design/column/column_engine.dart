@@ -422,44 +422,41 @@ class ColumnsConfig {
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// H0/H, from the pair of end cases, by the table the building is in.
-  EffectiveLength get effectiveLength {
-    final double? ke = keManual;
-    if (ke != null) {
-      return effectiveLengthManual(
-        ke: ke,
+  ///
+  /// A factor the workbook states by hand (`Inputs!C106`) is **not** the
+  /// design. It is one number for the whole building, and table 6-1-1's lightest
+  /// cell is the case pair (1,1) - so a stated 1.20 on an unbraced building is
+  /// every column designed on the lightest possibility the table prints, with
+  /// case 4 at 2.20 beside it. The stated factor stays as a comparison
+  /// ([keComparison]) and the end cases decide.
+  EffectiveLength get effectiveLength => effectiveLengthRatio(
         braced: isBraced,
         top: topEndCase,
         bottom: bottomEndCase,
+        alphaTop: alphaTop,
+        alphaBottom: alphaBottom,
       );
-    }
-    return effectiveLengthRatio(
+
+  /// The sheet's own number, kept beside the design rather than over it. Null
+  /// when nothing is stated.
+  EffectiveLength? get keComparison {
+    final double? ke = keManual;
+    if (ke == null) return null;
+    return effectiveLengthManual(
+      ke: ke,
       braced: isBraced,
       top: topEndCase,
       bottom: bottomEndCase,
-      alphaTop: alphaTop,
-      alphaBottom: alphaBottom,
     );
   }
 
   /// The same effective length with the joint stiffness stated: the general
-  /// route of p.6-44 instead of the tables.
-  ///
-  /// A factor the engineer stated still wins: the sheet's own route is
-  /// `Inputs!C106`, and a computed alpha that overrode it would put the app
-  /// back at numbers the engineer had already decided.
+  /// route of p.6-44 instead of the tables. A stated ke does not enter here
+  /// either - it is a comparison on the row, not the design.
   EffectiveLength effectiveLengthWith({
     required double? alphaTop,
     required double? alphaBottom,
   }) {
-    final double? ke = keManual;
-    if (ke != null) {
-      return effectiveLengthManual(
-        ke: ke,
-        braced: isBraced,
-        top: topEndCase,
-        bottom: bottomEndCase,
-      );
-    }
     return effectiveLengthRatio(
         braced: isBraced,
         top: topEndCase,
