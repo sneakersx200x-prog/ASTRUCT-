@@ -115,6 +115,12 @@ esac
 "$FLUTTER" analyze lib/l10n/l10n.dart
 python3 tool/l10n_duplicate_keys.py
 
+# `ts` is the style helper. A local called `ts` - the shape that did it twice
+# is `final double? ts`, a slab thickness - turns every `ts(context, ...)`
+# below it into a call on a number, and the compiler names the call site
+# rather than the shadow, which sends the reader to the wrong fix.
+python3 tool/no_shadowed_ts.py
+
 # The Arabic guards' baselines, both ways: a line the tree gained and a line the
 # tree lost. The test in test/l10n only sees one direction - new Arabic that is
 # not in the baseline - so a baseline carrying lines the tree no longer has
