@@ -357,6 +357,17 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
         const SizedBox(height: 14),
       ],
+      if (d.groups.isNotEmpty && c.keManual != null)
+        SectionCard(
+          title: tr('The buckling length at the base'),
+          subtitle: tr('stated by hand'),
+          child: Text(
+            '${tr('ke')} = ${c.keManual!.toStringAsFixed(2)} '
+            '${tr('from Inputs!C106 - the workbook\'s own route, used as '
+                'entered. Nothing here is computed over it.')}',
+            style: ts(context, size: 12),
+          ),
+        ),
       if (d.groups.isNotEmpty && c.keManual == null) ...<Widget>[
         SectionCard(
           title: tr('The buckling length at the base'),
@@ -371,11 +382,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 _baseLengthLine(d, otherBase),
               ),
               Text(
-                tr('The workbook states this length by hand (Inputs!C106). '
-                    'With nothing stated the pinned base is the safe reading, '
+                tr('With nothing stated the pinned base is the safe reading, '
                     'and the number beside it is what that reading costs in '
-                    'column steel.'),
+                    'column steel. If your workbook states ke, the app takes '
+                    'it from Inputs!C106 and this choice does not apply.'),
                 style: ts(context, size: 11, color: t.muted),
+              ),
+              Text(
+                tr('Both figures are the gravity design this screen holds. The '
+                    'lateral cases are not in this path yet, and the '
+                    'difference under the full combinations is not this '
+                    'number.'),
+                style: ts(context, size: 11, color: t.amber),
               ),
             ],
           ),
