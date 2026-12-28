@@ -259,7 +259,7 @@ void main() {
 
   test('S-06 the combined footing plate', () {
     final cf = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     );
     expect(cf, isNotNull);
     plate(

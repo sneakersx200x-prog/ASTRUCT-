@@ -65,7 +65,10 @@ void main() {
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
-    expect(open.length, 332);
+    // 332 before this branch's combined-footing and horizontal-load notes; the
+    // four they add are all debt still: the footing's horizontal-load key, the
+    // two sentences the page prints about it, and 6-7-3-3's own sentence.
+    expect(open.length, 336);
   });
 }
 

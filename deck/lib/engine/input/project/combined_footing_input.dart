@@ -21,7 +21,15 @@ class CombinedFootingInput {
     // a drawn element, so an assumed capacity here is an assumption a man will
     // build from. 30 and 400 were one project's grades.
     this.qAllKnm2,
-    this.eSoilKnm2 = 20000,
+    // E_soil had 20000 kN/m2 written into it, the app's own number. It is the
+    // number that decides whether the footing is rigid or flexible - which
+    // analysis the whole design then runs - so a default here is an assumption a
+    // man builds from, the same as an assumed bearing pressure. Null is "not
+    // measured", and the design refuses and names it.
+    this.eSoilKnm2,
+    // The subgrade modulus of the spring model. It is this engine's own model
+    // and not a symbol of 6-7-3: the clause's [6-60b] is written on E_soil, and
+    // nothing in the printed clause is a k_s.
     this.kSoilKnm3 = 20000,
     this.fcu,
     this.fy,
@@ -55,7 +63,14 @@ class CombinedFootingInput {
   final double p1Kn, p2Kn, spacingMm;
   final double c1xMm, c1yMm, c2xMm, c2yMm;
   final double gammaF;
-  final double eSoilKnm2, kSoilKnm3;
+  /// The soil's modulus of elasticity, kN/m2, from a plate load test or the
+  /// soil report. Null when it was not measured, and then there is no
+  /// classification of rigid against flexible and no design.
+  final double? eSoilKnm2;
+
+  /// The subgrade modulus of the spring model, kN/m3. This engine's own model,
+  /// not a symbol the clause prints.
+  final double kSoilKnm3;
 
   /// The allowable bearing pressure from the soil report, and the two grades.
   /// Null when the project has not entered them, and then there is no design.
@@ -66,6 +81,9 @@ class CombinedFootingInput {
   /// What this input is missing, named one at a time.
   List<String> get missing => [
     if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
+    if (eSoilKnm2 == null)
+      'the soil modulus E_soil, measured by a plate load test or read off the '
+          'soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
@@ -98,6 +116,7 @@ class CombinedFootingInput {
     double? qAllKnm2,
     double? fcu,
     double? fy,
+    double? eSoilKnm2,
     int? columnType,
     double? thicknessMm,
     double? widthMm,
@@ -120,7 +139,7 @@ class CombinedFootingInput {
     c2yMm: c2yMm ?? this.c2yMm,
     gammaF: gammaF,
     qAllKnm2: qAllKnm2 ?? this.qAllKnm2,
-    eSoilKnm2: eSoilKnm2,
+    eSoilKnm2: eSoilKnm2 ?? this.eSoilKnm2,
     kSoilKnm3: kSoilKnm3,
     fcu: fcu ?? this.fcu,
     fy: fy ?? this.fy,

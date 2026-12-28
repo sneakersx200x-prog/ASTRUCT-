@@ -4,7 +4,9 @@
 // b 3 m: 30e9 * 0.05 = 1.5e9; 20e6 * 27 = 5.4e8; K_r = 2.7778.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/foundation/combined_footing_engine.dart';
 import 'package:astruct/engine/design/foundation/combined_footing_rigidity.dart';
+import 'package:astruct/engine/input/project/combined_footing_input.dart';
 import 'package:astruct/engine/results/check.dart';
 
 void main() {
@@ -153,6 +155,98 @@ void main() {
       expect(r[2].value, isNull);
     });
   });
+
+  group('E_soil is measured, and beta is the clause\'s', () {
+    test('no E_soil: no design, and the input names what is missing', () {
+      // It was 20000 kN/m2 in the input, the app's own number, and it decides
+      // rigid against flexible - which analysis the whole design runs.
+      const input = CombinedFootingInput(
+        dead1Kn: 400,
+        dead2Kn: 900,
+        qAllKnm2: 200,
+        fcu: 30,
+        fy: 400,
+      );
+      expect(input.missing, contains(contains('E_soil')));
+      expect(CombinedFootingDesign.tryFrom(input), isNull);
+      expect(
+        CombinedFootingDesign.tryFrom(input.copyWith(eSoilKnm2: 20000)),
+        isNotNull,
+      );
+    });
+
+    test('the spacing limit comes from E_soil, not from k_s', () {
+      // This engine's own numbers: E_c 24100 kN/m2, a 0.80 m strip 2 m wide,
+      // E_soil 20 MN/m2, k_s 20000 kN/m3. The clause's beta gives 234 m of
+      // spacing; the k_s beta gives 5.57 m. The clause's condition is written on
+      // the clause's beta.
+      const double ecNPerM2 = 24100.0 * 1000;
+      const double tM = 0.8;
+      final double iPerM = tM * tM * tM / 12;
+      const double bM = 2.0;
+      final double kr = relativeStiffness(
+        ecNPerM2: ecNPerM2,
+        ibM4: iPerM,
+        esoilNPerM2: 20e6,
+        bM: bM,
+      );
+      final double clauseBeta = stiffnessBeta(
+        kr: kr,
+        bM: bM,
+        ecITimesIM: ecNPerM2 * iPerM,
+      );
+      expect(clauseBeta, closeTo(0.00747, 0.00002));
+      expect(rigidSpacingLimit(clauseBeta), closeTo(234.3, 0.5));
+
+      // The k_s form, kept here only to pin how far apart the two are.
+      final double ksBeta = _fourthRoot(20000.0 * bM / (4 * ecNPerM2 * iPerM));
+      expect(ksBeta, closeTo(0.3140, 0.0005));
+      expect(rigidSpacingLimit(ksBeta), closeTo(5.573, 0.01));
+    });
+
+    test('the row says which I it used', () {
+      // I_b may carry the frames and the shear walls; beta divides by the
+      // strip's own I. When the caller has only one of them, the row says which.
+      final stripOnly = combinedFootingRigidityChecks(
+        ecNPerM2: 24100 * 1000,
+        ibM4: 0.0427,
+        esoilNPerM2: 20e6,
+        bM: 2,
+        spacingM: 5,
+      );
+      expect(stripOnly[1].noteEn, contains('I is taken as I_b here'));
+      expect(stripOnly[1].noteEn, contains('shear walls'));
+
+      final both = combinedFootingRigidityChecks(
+        ecNPerM2: 24100 * 1000,
+        ibM4: 0.0427,
+        esoilNPerM2: 20e6,
+        bM: 2,
+        spacingM: 5,
+        iM4: 0.0427,
+      );
+      expect(both[1].noteEn, contains("I is the strip's own"));
+      expect(both[1].noteEn, isNot(contains('I is taken as I_b here')));
+    });
+
+    test('the flexible verdict does not hand the clause a word it does not use', () {
+      final rows = combinedFootingRigidityChecks(
+        ecNPerM2: 24100 * 1000,
+        ibM4: 0.0001,
+        esoilNPerM2: 20e6,
+        bM: 2,
+        // Beyond the clause's own spacing limit, which on this soil and this
+        // strip is 234 m: the second condition of 6-7-3-2 only bites on a soft
+        // soil and a narrow strip, and the classification has to be able to say
+        // so.
+        spacingM: 500,
+      );
+      final String note = rows[2].noteEn;
+      expect(note, contains('6-7-3-3'));
+      expect(note, contains('called Winkler in this engine, not in the clause'));
+      expect(note, contains("engineer's choice"));
+    });
+  });
 }
 
 double pow4(double v) {
@@ -174,4 +268,13 @@ double _pow(double x, int n) {
     r *= x;
   }
   return r;
+
+}
+
+double _fourthRoot(double v) {
+  var x = 1.0;
+  for (var i = 0; i < 60; i++) {
+    x = 0.25 * (3 * x + v / (x * x * x));
+  }
+  return x;
 }

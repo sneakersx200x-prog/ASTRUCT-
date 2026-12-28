@@ -279,11 +279,23 @@ class CombinedFootingDesign {
     final tM = i.thicknessMm / 1000;
     inertiaPerM = tM * tM * tM / 12;
     final bM = widthM;
+    // E_c in kN/m2: the input carries 24100 kN/m2 for a 30 MPa concrete, and the
+    // clause's equations are in N and m, so the factor of 1000 is the unit and
+    // not a coefficient.
+    final ecNPerM2 = i.ecKnm2 * 1000;
     relativeStiffnessKr =
-        (i.ecKnm2 * 1000) * inertiaPerM / (i.eSoilKnm2 * bM * bM * bM);
-    betaPerM = math
-        .pow(i.kSoilKnm3 * bM / (4 * i.ecKnm2 * 1000 * inertiaPerM), 0.25)
-        .toDouble();
+        ecNPerM2 * inertiaPerM / (i.eSoilKnm2! * bM * bM * bM);
+    // beta of [6-60b], p.6-74: (K_r b / (4 E_c I))^(1/4), with I the strip's own
+    // inertia. It was computed from k_s, the subgrade modulus of a spring model,
+    // a number the clause does not print, and the two betas are not close: on
+    // this engine's own numbers - E_c 24100 kN/m2, a 0.80 m strip 2 m wide,
+    // E_soil 20 MN/m2 and k_s 20000 kN/m3 - the clause's beta is 0.0075 1/m and
+    // its spacing limit 234 m, where the k_s beta is 0.314 1/m and its limit
+    // 5.57 m. The spacing condition is written on the clause's beta.
+    betaPerM = math.pow(
+      relativeStiffnessKr * bM / (4 * ecNPerM2 * inertiaPerM),
+      0.25,
+    ).toDouble();
     spanLimitMm = betaPerM == 0 ? 0 : 1.75 / betaPerM * 1000;
     adjacentSpacingMm = i.spacingMm;
     // 6-7-3, p.6-73: rigid when K_r >= 0.50 OR the adjacent spacing is under

@@ -18,6 +18,8 @@ void main() {
     qAllKnm2: 250,
     fcu: 30,
     fy: 400,
+    // E_soil is measured or the design refuses; the app no longer supplies it.
+    eSoilKnm2: 20000,
     widthMm: 2000,
     coverMm: 75,
     bottomBarMm: 16,

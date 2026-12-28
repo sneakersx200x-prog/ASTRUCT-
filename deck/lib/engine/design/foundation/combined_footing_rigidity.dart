@@ -10,8 +10,10 @@
 //   ب. «متوسط المسافة بين أي عمود والأعمدة المجاورة له في الاتجاهين تكون أقل
 //      من 1.75/beta»   with   beta = (K_r b / (4 E_c I))^(1/4)          [6-60b]
 //
-// and 6-7-3-3 (ص.6-74) sends everything else to a flexible plate on Winkler
-// springs or on an elastic half-space, with equilibrium and compatibility met.
+// and 6-7-3-3 (ص.6-74) sends everything else to a stiffness model, and gives
+// none: the clause names no spring model and no modulus for one. The spring
+// model this engine carries is called Winkler here, and that is this engine's
+// word and not the clause's.
 //
 // The symbols are in newtons and metres on the page, so they are in newtons and
 // metres here.
@@ -73,12 +75,25 @@ bool isRigid({required double kr, required double spacingM, required double beta
 
 /// The rows a combined-footing screen shows: the stiffness ratio against its
 /// floor, the spacing against its limit, and the verdict the two produce.
+/// [iM4] is the strip's own moment of inertia and [ibM4] is the I_b of
+/// [6-60a]. They are not the same symbol: the clause lets I_b be the equivalent
+/// inertia of the footing together with the frames and the shear walls that
+/// stiffen it, and the substitution that makes beta independent of E_c I -
+///
+///   beta = (K_r b/(4 E_c I))^(1/4) = (I_b/(4 E_soil I b^2))^(1/4)
+///
+/// - collapses to (1/(4 E_soil b^2))^(1/4) only when I_b = I. A project with
+/// shear walls can carry an I_b several times the strip's own, and then a beta
+/// taken from the strip alone overstates the spacing limit and calls a flexible
+/// footing rigid. [iM4] null is the caller saying it has only the strip, and the
+/// row's own note says so.
 List<Check> combinedFootingRigidityChecks({
   required double ecNPerM2,
   required double ibM4,
   required double esoilNPerM2,
   required double bM,
   required double spacingM,
+  double? iM4,
 }) {
   final kr = relativeStiffness(
     ecNPerM2: ecNPerM2,
@@ -86,7 +101,8 @@ List<Check> combinedFootingRigidityChecks({
     esoilNPerM2: esoilNPerM2,
     bM: bM,
   );
-  final beta = stiffnessBeta(kr: kr, bM: bM, ecITimesIM: ecNPerM2 * ibM4);
+  final double ownI = iM4 ?? ibM4;
+  final beta = stiffnessBeta(kr: kr, bM: bM, ecITimesIM: ecNPerM2 * ownI);
   final limit = rigidSpacingLimit(beta);
   final rigid = isRigid(kr: kr, spacingM: spacingM, beta: beta);
 
@@ -112,8 +128,12 @@ List<Check> combinedFootingRigidityChecks({
           ? CheckVerdict.notComputed
           : (spacingM < limit ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-3-2-ب', page: '6-74'),
-      noteEn: 'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid',
-      noteAr: 'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid',
+      noteEn:
+          'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid. '
+          '${iM4 == null ? 'I is taken as I_b here: the clause lets I_b carry the frames and the shear walls, so a project with shear walls can classify this footing wrongly' : "I is the strip's own, I_b the equivalent of [6-60a]"}',
+      noteAr:
+          'beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rigid. '
+          '${iM4 == null ? 'I is taken as I_b here: the clause lets I_b carry the frames and the shear walls, so a project with shear walls can classify this footing wrongly' : "I is the strip's own, I_b the equivalent of [6-60a]"}',
     ),
     Check(
       nameKey: 'The footing is treated as',
@@ -127,12 +147,16 @@ List<Check> combinedFootingRigidityChecks({
       source: const SourceRef.code('6-7-3-3', page: '6-74'),
       noteEn: rigid
           ? 'rigid: the soil pressure is linear'
-          : 'flexible: a plate on Winkler springs or an elastic half-space, and '
-                'a stiffness model has to be chosen - the clause gives none',
+          : 'flexible: 6-7-3-3 sends the footing to a stiffness model and names '
+                'none. A plate on springs (called Winkler in this engine, not in '
+                'the clause) or an elastic half-space, with equilibrium and '
+                'compatibility met, and the model is the engineer\'s choice',
       noteAr: rigid
           ? 'rigid: the soil pressure is linear'
-          : 'flexible: a plate on Winkler springs or an elastic half-space, and '
-                'a stiffness model has to be chosen - the clause gives none',
+          : 'flexible: 6-7-3-3 sends the footing to a stiffness model and names '
+                'none. A plate on springs (called Winkler in this engine, not in '
+                'the clause) or an elastic half-space, with equilibrium and '
+                'compatibility met, and the model is the engineer\'s choice',
     ),
   ];
 }

@@ -5,6 +5,11 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  '136d9e9c2424', // footing_seismic.dart
+  '5b26f7bf0790', // footing_seismic.dart
+  'fe8749502d28', // footing_seismic.dart
+  'f49e66647114', // combined_footing_rigidity.dart
+  'a3e17b62e1d9', // combined_footing_rigidity.dart
   '009248a3b0c6', // stair_detailing.dart
   '91e31da0c9be', // bar_schedules.dart
   '0b654cdea59e', // bar_schedules.dart
@@ -112,7 +117,6 @@ const Set<String> kClauseNoteHashes = {
   '4c43c7bcb47d', // seismic_detailing.dart
   '4c639a937797', // corbel_engine.dart
   '4d451aa5a5e6', // beam_engine.dart
-  '4e3a735c5199', // combined_footing_rigidity.dart
   '4e7aecd411b5', // frame_joint_checks.dart
   '4ed20e918773', // column_seismic_detail.dart
   '501f528733c3', // pile_cap_engine.dart

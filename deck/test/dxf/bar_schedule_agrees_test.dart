@@ -74,7 +74,7 @@ void main() {
     // of the two had to move, and the sheet was right: the shared helper turns
     // the engine's area into a bar that never provides less than it.
     final design = CombinedFootingDesign.tryFrom(
-      const CombinedFootingInput(dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
+      const CombinedFootingInput(eSoilKnm2: 20000, dead1Kn: null, dead2Kn: null, qAllKnm2: 200, fcu: 30, fy: 400),
     )!;
     final sheet = CombinedFootingDxf(
       design: design,

@@ -19,6 +19,9 @@ const _base = CombinedFootingInput(
   qAllKnm2: 200,
   fcu: 30,
   fy: 400,
+  // Stated, not defaulted: E_soil decides rigid against flexible, and the
+  // input no longer carries the app's own 20 MPa.
+  eSoilKnm2: 20000,
 );
 
 const _seismic = FootingSeismic(evKN: 120, use: BuildingUse.residential);
@@ -53,6 +56,7 @@ void main() {
       qAllKnm2: 200,
       fcu: 30,
       fy: 400,
+      eSoilKnm2: 20000,
     );
     final design = CombinedFootingDesign.tryFrom(
       input,
