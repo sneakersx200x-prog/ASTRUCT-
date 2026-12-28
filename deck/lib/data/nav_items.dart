@@ -39,6 +39,12 @@ class Nav {
       // page computed and printed and no id reached it.
       NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
+      // The seismic page and the portal frame, with the ids routes.dart opens.
+      // A screen with no row is a screen nobody presses, and the counter would
+      // count a page no reader can reach.
+      NavItem('seismic', Icons.waves, 'Seismic', _ar('Seismic')),
+      NavItem('portal_frame', Icons.account_tree_outlined, 'Portal frame',
+          _ar('Portal frame')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),
