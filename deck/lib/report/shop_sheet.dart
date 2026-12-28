@@ -501,6 +501,8 @@ class ShopSheet {
   /// The notes column stops above the title block: a note printed over the
   /// sheet number is a note nobody reads and a sheet nobody can file.
   ({double x, double y, double width, double height}) get notesRect => (
+    // The column ends inside the inner frame line: at frameRight - 4 its text
+    // ran over that line and printed on the border.
     x: frameRight - 4 - notesWidthMm,
     y: innerMargin + titleHeight + 4,
     width: notesWidthMm,
@@ -830,10 +832,10 @@ class ShopSheet {
     // Row two: what the sheet is.
     text(say('DRAWING TITLE'), left, rowOne - 4.2, heightMm: label,
         layer: ShopLayers.title);
-    text(block.title, left, rowOne - 9.6, heightMm: 3.6,
+    text(block.title, left, rowOne - 9.0, heightMm: 3.6,
         layer: ShopLayers.title, bold: true);
     if (block.subtitle.isNotEmpty) {
-      text(block.subtitle, left, rowOne - 14.0, heightMm: label,
+      text(block.subtitle, left, rowOne - 13.6, heightMm: label,
           layer: ShopLayers.title);
     }
 
@@ -857,7 +859,7 @@ class ShopSheet {
         layer: ShopLayers.title);
     text(block.revision, rc + 34, r.y + r.height - 12.0, heightMm: 3.6,
         layer: ShopLayers.title, bold: true);
-    text('${paper.label} - ALL DIMENSIONS IN MILLIMETRES', rc,
+    text('${paper.label} - ${say('ALL DIMENSIONS IN MILLIMETRES')}', rc,
         rowOne - 6.0, heightMm: label, layer: ShopLayers.title);
 
     // Right column, bottom: who drew it, who checked it, who approved it.
@@ -923,6 +925,10 @@ class ShopSheet {
               note,
               maxWidth: r.width - 5.0,
               widthOf: (line) => line.length * 2.0 * 0.55,
+              // Shaped by the writer, once: wrapping already shapes each line,
+              // and a shaped line shaped again comes out with its letters cut
+              // apart and its words back to front.
+              shape: false,
             )
           : wrap(note, r.width - 4.0, 2.0);
       for (final l in lines) {
@@ -930,7 +936,10 @@ class ShopSheet {
           addView('notes');
           return y;
         }
-        text(l, arabic ? r.x + r.width : r.x + 4.0, y,
+        // The anchor is pulled 4 mm in from the column's right edge: a shaped
+        // Arabic line measures wider than the writer estimates, and right
+        // aligned it then printed over the inner frame line.
+        text(l, arabic ? r.x + r.width - 4.0 : r.x + 4.0, y,
             heightMm: 2.0, arabic: arabic,
             align: arabic ? ShopAlign.right : ShopAlign.left);
         y -= 2.9;

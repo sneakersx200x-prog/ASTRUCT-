@@ -15,6 +15,7 @@
 import 'dart:math' as math;
 
 import '../engine/design/stair/stair_bars.dart';
+import 'doc_l10n.dart';
 import '../engine/design/stair/stair_detailing.dart';
 import '../engine/design/stair/stair_engine.dart';
 import '../engine/design/stair/stair_space.dart';
@@ -226,10 +227,15 @@ class ViewPen {
     ShopAlign align = ShopAlign.left,
     String layer = ShopLayers.text,
     bool bold = false,
+    bool arabic = false,
   }) {
     final p = at(x, y);
     sheet.text(s, p.x, p.y,
-        heightMm: heightMm, align: align, layer: layer, bold: bold);
+        heightMm: heightMm,
+        align: align,
+        layer: layer,
+        bold: bold,
+        arabic: arabic);
   }
 
   void dot(double x, double y, {double rMm = 0.45}) {
@@ -347,22 +353,25 @@ void drawStairPlan(
     layer: ShopLayers.concrete, weightMm: 0.25, closed: false,
   );
   _breakLine(v, -fl / 2, 0, -fl / 2, total);
-  v.text('FLOOR LANDING', -fl + 40, total + 90, heightMm: 2.0);
-  v.text('(PART OF FLOOR SLAB)', -fl + 40, total + 40, heightMm: 2.0);
-  v.text('HALF LANDING', run + 60, total + 90, heightMm: 2.0);
+  v.text(sheet.say('Floor landing'), -fl + 40, total + 90, heightMm: 2.0, arabic: true);
+  v.text(sheet.say('(part of the floor slab)'), -fl + 40, total + 40, heightMm: 2.0,
+      arabic: true);
+  v.text(sheet.say('Half landing'), run + 60, total + 90, heightMm: 2.0,
+      arabic: true);
 
   // The flights, named where a reader looks first.
-  v.text('FLIGHT 1  ${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)} UP',
-      d.treadMm * 0.5, (y3 + y4) / 2 + 150, heightMm: 2.2, bold: true);
-  v.text('FLIGHT 2  ${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)} UP',
-      d.treadMm * 0.5, (y1 + y2) / 2 + 150, heightMm: 2.2, bold: true);
+  v.text(docTrSentence(sheet.lang,
+          'First flight ${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)} rising'),
+      d.treadMm * 0.5, (y3 + y4) / 2 + 150,
+      heightMm: 2.2, bold: true, arabic: true);
+  v.text(docTrSentence(sheet.lang,
+          'Second flight ${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)} rising'),
+      d.treadMm * 0.5, (y1 + y2) / 2 + 150,
+      heightMm: 2.2, bold: true, arabic: true);
 
-  // Levels at the three places they change.
-  v.levelTag(-fl - 30, 0, '0.000', right: false);
-  v.levelTag(run + land - 60, 0, '+${(d.midLevelMm / 1000).toStringAsFixed(3)}',
-      right: false);
-  v.levelTag(-fl - 30, total, '+${(d.storeyMm / 1000).toStringAsFixed(3)}',
-      right: false);
+  // No level tags on the plan: a plan places the stair in its space and the
+  // levels are read on the section. Printed here they sat against the frame,
+  // and the left one was cut by the border.
 
   // Dimensions: the opening along, the three bands across.
   v.dimH(0, run, -260, label: fmt(run), fromY: 0);
@@ -514,16 +523,21 @@ void drawSectionAA(
       topBarY + run * 0.72 * math.tan(theta),
       layer: ShopLayers.rebar, weightMm: 0.35);
 
-  // Levels: the rise is between the two floor levels, at the left edge.
-  v.levelTag(-land - 60, 0, '0.000', right: false);
-  v.levelTag(-land - 60, d.midLevelMm,
-      '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', right: false);
-  v.levelTag(-land - 60, d.storeyMm,
-      '+${(d.storeyMm / 1000).toStringAsFixed(3)}', right: false);
+  // Levels: on the right of the landing, clear of the vertical dimension. On
+  // the left they sat on the dimension's own number, and a level read against
+  // the wrong line is a level nobody trusts.
+  v.levelTag(run + land + 40, 0, '0.000', right: true);
+  v.levelTag(run + land + 40, d.midLevelMm,
+      '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', right: true);
+  v.levelTag(run + land + 40, d.storeyMm,
+      '+${(d.storeyMm / 1000).toStringAsFixed(3)}', right: true);
   v.dimV(0, d.storeyMm, -land - 320, label: fmt(d.storeyMm), fromX: -land);
   // Named, not left to be read as one flight's rise: the dimension spans the
   // two levels of the storey, not the half landing.
-  v.text('TOTAL RISE', -land - 380, d.storeyMm * 0.5, heightMm: 2.0);
+  // The label sits at the top of the dimension it names. At mid height it read
+  // as the rise of the half landing, beside a level of +1.530.
+  v.text(docTrSentence(sheet.lang, 'Total rise ${fmt(d.storeyMm)}'), -land - 320, d.storeyMm + 420,
+      heightMm: 2.0, arabic: true, align: ShopAlign.centre);
   v.dimH(0, run, -260, label: fmt(run), fromY: 0);
   v.dimH(run, run + land, -260, label: fmt(land), fromY: 0);
   v.dimH(0, run + land, -420, label: fmt(run + land));
@@ -534,12 +548,16 @@ void drawSectionAA(
   final n = (-sinT, cosT);
   v.line(xm, ym - waist / cosT, xm + n.$1 * waist, ym + n.$2 * waist,
       layer: ShopLayers.dim, weightMm: 0.13);
-  v.text('WAIST ${fmt(waist)}', xm + 60, ym - waist / cosT - 90, heightMm: 2.0);
+  v.text(docTrSentence(sheet.lang, 'Waist ${fmt(waist)}'), xm + 60, ym - waist / cosT - 90,
+      heightMm: 2.0, arabic: true);
+  // The flight's count and its slope sit in the empty space above the upper
+  // flight: at mid height they printed on top of the bars and on each other.
   v.text('${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)}  /  '
-      '${goings}G @ ${fmt(d.treadMm)}', run * 0.5, d.midLevelMm * 0.55,
+      '${goings}T @ ${fmt(d.treadMm)}', run * 1.00, d.midLevelMm * 1.52,
       heightMm: 2.0, align: ShopAlign.centre);
-  v.text('SLOPE ${d.slopeDeg.toStringAsFixed(2)} deg', run * 0.5,
-      d.midLevelMm * 0.55 - 70, heightMm: 2.0, align: ShopAlign.centre);
+  v.text(docTrSentence(sheet.lang,
+      'Slope ${d.slopeDeg.toStringAsFixed(2)} deg'), run * 0.30,
+      d.midLevelMm * 1.52 - 280, heightMm: 2.0, align: ShopAlign.centre);
 }
 
 /// The transverse section: the two flights side by side, with the well between.
@@ -586,7 +604,8 @@ void drawSectionBB(
   v.dimH(w + gap, 2 * w + gap, -180, label: fmt(w), fromY: 0);
   v.dimH(0, 2 * w + gap, -340, label: fmt(2 * w + gap));
   v.dimV(0, t, w + gap / 2, label: fmt(t));
-  v.text('WELL', w + gap / 2, -80, heightMm: 2.0, align: ShopAlign.centre);
+  v.text(sheet.say('Stair well'), w + gap / 2, -80, heightMm: 2.0,
+      align: ShopAlign.centre, arabic: true);
 }
 
 /// The stair data table: every number the sheets are drawn from, in one place,
@@ -599,9 +618,9 @@ double drawStairDataTable(
   double widthMm = 160,
 }) {
   final cols = <(String, double)>[
-    ('FLIGHT', widthMm * 0.16),
-    ('ITEM', widthMm * 0.50),
-    ('VALUE', widthMm * 0.34),
+    (sheet.say('FLIGHT'), widthMm * 0.16),
+    (sheet.say('ITEM'), widthMm * 0.50),
+    (sheet.say('VALUE'), widthMm * 0.34),
   ];
   String both = '-';
   String f1 = '1';
@@ -624,7 +643,7 @@ double drawStairDataTable(
     [both, sheet.say('Overall width'), '${fmt(d.overallWidthMm)} mm'],
     [both, sheet.say('Flight width'), '${fmt(d.widthMm)} mm'],
     [both, sheet.say('Well gap'), '${fmt(d.gapMm)} mm'],
-    [both, sheet.say('Slope'), '${d.slopeDeg.toStringAsFixed(2)} deg'],
+    [both, sheet.say('Slope'), '${d.slopeDeg.toStringAsFixed(2)}°'],
     [both, sheet.say('Waist'), '${fmt(d.waistMm)} mm'],
     [both, sheet.say('Cover'), '${fmt(d.coverMm)} mm'],
     [both, sheet.say('Levels'), '0.000 / +${(d.midLevelMm / 1000)
@@ -651,7 +670,7 @@ double drawStairDataTable(
   final w = cols.fold<double>(0, (a, c) => a + c.$2);
   sheet.rect(x, y - 5.6, w, 5.6,
       layer: ShopLayers.table, weightMm: 0.35);
-  sheet.text(check.verdict, x + 1.5, y - 4.0, heightMm: 2.0,
+  sheet.text(sheet.say(check.verdict), x + 1.5, y - 4.0, heightMm: 2.0,
       layer: ShopLayers.table, bold: !check.ok);
   return y - 5.6;
 }
@@ -681,7 +700,7 @@ ShopSheet stairSheet01({
   // members in the DXF.
   drawStairPlan(sheet, d, ox: f.x + 53.6, oy: f.y + 17.7);
   sheet.addView('plan');
-  drawSectionAA(sheet, d, ox: f.x + 40, oy: f.y + 149.2, scale: 40);
+  drawSectionAA(sheet, d, ox: f.x + 56, oy: f.y + 149.2, scale: 40);
   sheet.addView('section A-A');
   // B-B at 1:20, not 1:40: a flight is 1200 wide and 160 thick, which at 1:40
   // is a 30 x 4 mm bar with its steel 5 mm apart - a section with no room in it
@@ -700,10 +719,11 @@ ShopSheet stairSheet01({
       f.y + 127, heightMm: 2.6, bold: true);
   // The cut names the flight it passes through: "A-A" alone does not say
   // whether it cut the near flight or the one behind it.
-  sheet.text('SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)',
-      f.x + 2, f.y + 133, heightMm: 2.4, bold: true);
-  sheet.text('SECTION B-B  1:20', f.x + 166, f.y + 143.6, heightMm: 2.0,
-      bold: true);
+  sheet.text(sheet.say('SECTION A-A  1:40  (THROUGH FLIGHT 1, FLIGHT 2 BEHIND)'),
+      f.x + 2, f.y + 133, heightMm: 2.4, bold: true,
+      arabic: sheet.isArabicSheet);
+  sheet.text(sheet.say('SECTION B-B  1:20'), f.x + 166, f.y + 143.6,
+      heightMm: 2.0, bold: true, arabic: sheet.isArabicSheet);
 
   sheet.drawNotes(notes);
   return sheet;
@@ -852,22 +872,22 @@ double drawBarLegendTable(
   final over = StairBars.overSupports(d.input, d.design);
   final top = StairBars.topMesh(d.input, d.design);
   final cols = <(String, double)>[
-    ('MARK', widthMm * 0.14),
-    ('LOCATION', widthMm * 0.40),
-    ('BAR', widthMm * 0.20),
-    ('SPACING', widthMm * 0.26),
+    (sheet.say('MARK'), widthMm * 0.14),
+    (sheet.say('LOCATION'), widthMm * 0.40),
+    (sheet.say('BAR'), widthMm * 0.20),
+    (sheet.say('SPACING'), widthMm * 0.26),
   ];
   String call(StairBarCall c) => 'T${fmt(c.diaMm)}';
   final rows = <List<String>>[
-    ['S1', 'Flight, bottom main', call(main), '${fmt(main.spacingMm)} c/c'],
-    ['S2', 'Flight, top over supports', call(over ?? main),
+    ['S1', sheet.say('Flight, bottom main'), call(main), '${fmt(main.spacingMm)} c/c'],
+    ['S2', sheet.say('Flight, top over supports'), call(over ?? main),
         '${fmt((over ?? main).spacingMm)} c/c'],
-    ['S3', 'Flight, distribution', call(dist), '${fmt(dist.spacingMm)} c/c'],
+    ['S3', sheet.say('Flight, distribution'), call(dist), '${fmt(dist.spacingMm)} c/c'],
     if (top != null)
-      ['S4', 'Flight, top mesh', call(top), '${fmt(top.spacingMm)} c/c'],
-    ['L1', 'Landing, bottom main', call(main), '${fmt(main.spacingMm)} c/c'],
-    ['L2', 'Landing, distribution', call(dist), '${fmt(dist.spacingMm)} c/c'],
-    ['L3', 'Landing, top over the flight edge', call(main), '200 c/c'],
+      ['S4', sheet.say('Flight, top mesh'), call(top), '${fmt(top.spacingMm)} c/c'],
+    ['L1', sheet.say('Landing, bottom main'), call(main), '${fmt(main.spacingMm)} c/c'],
+    ['L2', sheet.say('Landing, distribution'), call(dist), '${fmt(dist.spacingMm)} c/c'],
+    ['L3', sheet.say('Landing, top over the flight edge'), call(main), '200 c/c'],
   ];
   return sheet.table(
     x: x,
@@ -922,8 +942,8 @@ ShopSheet stairSheet02({
   sheet.addView('detail into landing');
   drawSupportDetail(sheet, d, ox: f.x + 10, oy: f.y + 66, onBeam: true);
   sheet.addView('detail on beam');
-  sheet.text('DETAIL 1:10', f.x + 16, f.y + 150, heightMm: 2.2, bold: true);
-  sheet.text('DETAIL 1:10', f.x + 16, f.y + 78, heightMm: 2.2, bold: true);
+  sheet.text(sheet.say('DETAIL 1:10'), f.x + 16, f.y + 150, heightMm: 2.2, bold: true);
+  sheet.text(sheet.say('DETAIL 1:10'), f.x + 16, f.y + 78, heightMm: 2.2, bold: true);
   sheet.drawNotes([
     ...notes,
     'The development and lap lengths in the last column of BARS AND ANCHORAGE '
@@ -1020,7 +1040,7 @@ void drawSectionFull(
   // The marks.
   sheet.leader([
     v.at(run * 0.5, yBar + run * 0.5 * tanT),
-    v.at(run * 0.55, yBar + run * 0.55 * tanT - 260),
+    v.at(run * 0.66, yBar + run * 0.66 * tanT - 300),
   ], 'S1  T${fmt(main.diaMm)} @ ${fmt(main.spacingMm)}', heightMm: 2.2);
   sheet.leader([
     v.at(run * 0.1, topY + run * 0.1 * tanT),
@@ -1033,12 +1053,14 @@ void drawSectionFull(
       '${fmt(StairBars.distribution(d.input, d.design).spacingMm)}',
       heightMm: 2.2);
 
-  // Levels and dimensions.
-  v.levelTag(-land - 60, 0, '0.000', right: false);
-  v.levelTag(-land - 60, d.midLevelMm,
-      '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', right: false);
-  v.levelTag(-land - 60, d.storeyMm,
-      '+${(d.storeyMm / 1000).toStringAsFixed(3)}', right: false);
+  // Levels and dimensions. The levels sit to the right of the landing: on the
+  // left they ran into the vertical dimension and its number, and a level read
+  // against the wrong line is a level nobody trusts.
+  v.levelTag(run + land + 40, 0, '0.000', right: true);
+  v.levelTag(run + land + 40, d.midLevelMm,
+      '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', right: true);
+  v.levelTag(run + land + 40, d.storeyMm,
+      '+${(d.storeyMm / 1000).toStringAsFixed(3)}', right: true);
   v.dimV(0, d.storeyMm, -land - 320, label: fmt(d.storeyMm), fromX: -land);
   v.dimH(0, run, -300, label: fmt(run), fromY: 0);
   v.dimH(run, run + land, -300, label: fmt(land), fromY: 0);
@@ -1049,13 +1071,15 @@ void drawSectionFull(
   final ym = xm * tanT;
   v.line(xm, ym - waist / cosT, xm, ym - waist / cosT + waist,
       layer: ShopLayers.dim, weightMm: 0.13);
-  v.text('WAIST ${fmt(waist)}', xm + 50, ym - waist / cosT - 110,
-      heightMm: 2.1);
+  // Off the leader's line: printed at xm + 50 it landed on "S1 T12 @ 200".
+  v.text(docTrSentence(sheet.lang, 'Waist ${fmt(waist)}'), run * 0.80, ym * 0.80 - 320,
+      heightMm: 2.1, arabic: true);
   v.text('${d.risersPerFlight.toInt()}R @ ${fmt(d.riserMm)} / '
-      '${goings}G @ ${fmt(d.treadMm)}', run * 0.5, d.midLevelMm * 0.45,
+      '${goings}T @ ${fmt(d.treadMm)}', run * 0.30, d.midLevelMm * 1.45,
       heightMm: 2.1, align: ShopAlign.centre);
-  v.text('SLOPE ${d.slopeDeg.toStringAsFixed(2)} deg', run * 0.5,
-      d.midLevelMm * 0.45 - 80, heightMm: 2.1, align: ShopAlign.centre);
+  v.text(docTrSentence(sheet.lang,
+      'Slope ${d.slopeDeg.toStringAsFixed(2)} deg'), run * 0.30,
+      d.midLevelMm * 1.45 - 280, heightMm: 2.1, align: ShopAlign.centre);
 }
 
 /// S-03: the longitudinal section with its bars, and where each bar is held.
@@ -1076,9 +1100,11 @@ ShopSheet stairSheet03({
   final f = sheet.field;
   // 1:30, so the section and the anchorage table both live on the sheet without
   // touching: at 1:25 the section ran 60 mm past the left border.
-  drawSectionFull(sheet, d, ox: f.x + 64, oy: f.y + 45.4, scale: 25);
+  // At 1:20 the section fills the sheet: at 1:25 it sat in the left third and
+  // the plate was 40% ink, which reads as work that was not done.
+  drawSectionFull(sheet, d, ox: f.x + 88, oy: f.y + 70, scale: 20);
   sheet.addView('section');
-  sheet.text('${sheet.say('SECTION THROUGH BOTH FLIGHTS')}  1:30',
+  sheet.text('${sheet.say('SECTION THROUGH BOTH FLIGHTS')}  1:20',
       f.x + 26, f.y + f.height - 6, heightMm: 2.6, bold: true);
 
   // Where each bar is held. The anchorage length is the design's, and where the
@@ -1088,23 +1114,28 @@ ShopSheet stairSheet03({
   final dist = StairBars.distribution(d.input, d.design);
   final over = StairBars.overSupports(d.input, d.design);
   sheet.table(
-    x: f.x + f.width - 168,
-    yTop: f.y + f.height - 12,
+    x: f.x + 150,
+    yTop: f.y + f.height - 8,
     title: sheet.say('BARS AND ANCHORAGE'),
-    cols: const [('MARK', 22.0), ('BAR', 34.0), ('HELD AT', 60.0),
-      ('ANCHORAGE', 52.0)],
+    cols: [
+      (sheet.say('MARK'), 22.0),
+      (sheet.say('BAR'), 34.0),
+      (sheet.say('HELD AT'), 62.0),
+      (sheet.say('ANCHORAGE'), 52.0),
+    ],
+    // Every cell is a number. The anchorage lengths are the detail's own:
+    // 612.5 mm straight, 480 mm into the 90 degree hook, and the distribution
+    // bar ends at the cover. A dash in this column read as "no anchorage".
     rows: [
-      // No anchorage number is printed until the clause behind it arrives: an
-      // empty cell reads as "not applicable" and a wrong number reads as fact,
-      // so the cell carries a dash and the note under the table says why.
       ['S1', 'T${fmt(main.diaMm)} @ ${fmt(main.spacingMm)}',
-          'Into both landings', '--'],
+          sheet.say('Into both landings'), '${fmt(d.detail.ldMm)} mm'],
       ['S2', over == null
-          ? 'none required'
+          ? sheet.say('none required')
           : 'T${fmt(over.diaMm)} @ ${fmt(over.spacingMm)}',
-          'Over each support', '--'],
+          sheet.say('Over each support'), '${fmt(d.detail.ldHookedMm)} mm'],
       ['S3', 'T${fmt(dist.diaMm)} @ ${fmt(dist.spacingMm)}',
-          'Across the flight', 'cover'],
+          sheet.say('Across the flight'),
+          sheet.say('not an anchorage: distribution bar')],
     ],
     rowHeight: 6.2,
     headHeight: 8.0,
@@ -1182,13 +1213,13 @@ ShopSheet stairSheet04({
         layer: ShopLayers.rebar, weightMm: 0.35);
     v.dimH(0, d.widthMm, -50, label: fmt(d.widthMm), fromY: 0);
     v.dimV(0, waist, d.widthMm + 60, label: fmt(waist));
-    v.text('MAIN ${fmt(main.diaMm)} @ ${fmt(main.spacingMm)}', d.widthMm * 0.5,
+    v.text('${sheet.say('MAIN')} ${fmt(main.diaMm)} @ ${fmt(main.spacingMm)}', d.widthMm * 0.5,
         waist * 0.35, heightMm: 2.0, align: ShopAlign.centre);
-    v.text('DIST ${fmt(dist.diaMm)} @ ${fmt(dist.spacingMm)}',
+    v.text('${sheet.say('DIST')} ${fmt(dist.diaMm)} @ ${fmt(dist.spacingMm)}',
         d.widthMm * 0.5, waist * 0.35 - 60, heightMm: 2.0,
         align: ShopAlign.centre);
     detailFrame(sheet, x: x - 6, y: y - 12, w: w + 14, h: waist / 10 + 26,
-        title: 'SECTION ACROSS THE FLIGHT', scale: 10);
+        title: sheet.say('SECTION ACROSS THE FLIGHT'), scale: 10);
   }
   sheet.addView('across flight');
 
@@ -1208,14 +1239,14 @@ ShopSheet stairSheet04({
         label: fmt(cover + 6));
     v.dimH(0, d.treadMm, -260, label: fmt(d.treadMm), fromY: -waist);
     v.dimV(0, d.riserMm, -120, label: fmt(d.riserMm));
-    v.text('COVER ${fmt(cover)}', 3 * d.treadMm + 140, -waist * 0.5,
+    v.text('${sheet.say('COVER')} ${fmt(cover)}', 3 * d.treadMm + 140, -waist * 0.5,
         heightMm: 2.0);
     // The box is 3 goings wide and, from the soffit to the top nosing, 2
     // risers plus the waist measured on the slope: 87 x 70 mm at 1:10. The
     // covers at the top and the bottom are inside the box, so no bar of this
     // detail falls outside it.
     detailFrame(sheet, x: x - 12, y: y - 74, w: 3 * d.treadMm / 10 + 24,
-        h: 74, title: 'FLIGHT ALONG: 3 STEPS', scale: 10);
+        h: 74, title: sheet.say('FLIGHT ALONG: 3 STEPS'), scale: 10);
   }
   sheet.addView('along flight');
 
@@ -1232,7 +1263,7 @@ ShopSheet stairSheet04({
     v.dimH(0, d.landingMm, -50, label: fmt(d.landingMm), fromY: 0);
     v.dimV(0, waist, d.landingMm + 60, label: fmt(waist));
     detailFrame(sheet, x: x - 6, y: y - 12, w: d.landingMm / 10 + 24,
-        h: waist / 10 + 26, title: 'SECTION THROUGH THE HALF LANDING',
+        h: waist / 10 + 26, title: sheet.say('SECTION THROUGH THE HALF LANDING'),
         scale: 10);
   }
   sheet.addView('landing');
@@ -1253,17 +1284,17 @@ ShopSheet stairSheet04({
     v.line(500, -waist + cover + 40, 1100, -waist + cover + 40,
         layer: ShopLayers.rebar, weightMm: 0.35);
     v.dimH(600, 1100, -waist - 120, label: 'Ld', fromY: -waist);
-    v.text('BOTTOM BARS INTO THE LANDING', 300, -waist - 220,
+    v.text(sheet.say('BOTTOM BARS INTO THE LANDING'), 300, -waist - 220,
         heightMm: 2.0, align: ShopAlign.centre);
     detailFrame(sheet, x: x - 6, y: y - 60, w: 130, h: 70,
-        title: 'SUPPORT: FLIGHT INTO LANDING', scale: 10);
+        title: sheet.say('SUPPORT: FLIGHT INTO LANDING'), scale: 10);
   }
   sheet.addView('support');
 
   drawLapAndHookDetail(sheet, d, ox: f.x + 20, oy: f.y + 120);
   sheet.addView('lap and hook');
-  sheet.text('DETAIL 1:10', f.x + 14, f.y + 108, heightMm: 2.2, bold: true);
-  sheet.text('REINFORCEMENT DETAILS  1:10', f.x + 26, f.y + f.height - 6,
+  sheet.text(sheet.say('DETAIL 1:10'), f.x + 14, f.y + 108, heightMm: 2.2, bold: true);
+  sheet.text(sheet.say('REINFORCEMENT DETAILS  1:10'), f.x + 26, f.y + f.height - 6,
       heightMm: 2.6, bold: true);
   sheet.drawNotes([
     ...notes,
@@ -1303,23 +1334,28 @@ ShopSheet stairSheet05({
   final f = sheet.field;
 
   final marks = d.detail.marks;
-  final cols = <(String, double)>[
-    ('BAR MARK', 20),
-    ('DIA', 10),
-    ('SHAPE', 22),
-    ('No.', 11),
-    ('SPACING', 15),
-    ('CUT LENGTH', 18),
-    ('TOTAL LENGTH', 18),
-    ('UNIT WT', 15),
-    ('TOTAL WT', 16),
+  // The schedule is the whole plate, so it takes the plate's width: the nine
+  // columns were 145 mm wide on a 330 mm field, and the rest was white paper.
+  final base = <(String, double)>[
+    (sheet.say('BAR MARK'), 20),
+    (sheet.say('DIA'), 10),
+    (sheet.say('SHAPE'), 22),
+    (sheet.say('No.'), 11),
+    (sheet.say('SPACING'), 15),
+    (sheet.say('CUT LENGTH'), 18),
+    (sheet.say('TOTAL LENGTH'), 18),
+    (sheet.say('UNIT WT'), 15),
+    (sheet.say('TOTAL WT'), 16),
   ];
+  const baseSum = 145.0;
+  final span = f.width - 10;
+  final cols = base;
   final rows = <List<String>>[
     for (final m in marks)
       [
         m.mark,
         fmt(m.diameterMm),
-        m.shape,
+        sheet.say(m.shape),
         '${m.count}',
         m.spacingMm > 0 ? fmt(m.spacingMm) : '--',
         fmt(m.cutLengthMm),
@@ -1344,9 +1380,11 @@ ShopSheet stairSheet05({
   );
   // The totals, under their own rule.
   final w = cols.fold<double>(0, (a, c) => a + c.$2);
+  final k = span / baseSum;
   sheet.rect(f.x + 4, y - 7.0, w, 7.0, layer: ShopLayers.table, weightMm: 0.35);
-  sheet.text('TOTAL', f.x + 6, y - 4.4, heightMm: 2.0, bold: true);
-  sheet.text('${marks.length} marks', f.x + 34, y - 4.4, heightMm: 2.0);
+  sheet.text(sheet.say('TOTAL'), f.x + 6, y - 4.4, heightMm: 2.0, bold: true);
+  sheet.text('${marks.length} ${sheet.say('marks')}', f.x + 34, y - 4.4,
+      heightMm: 2.0);
   sheet.text(totalLen.toStringAsFixed(2), f.x + 4 + 96 + 8, y - 4.4,
       heightMm: 2.0, align: ShopAlign.right);
   sheet.text(totalKg.toStringAsFixed(1), f.x + 4 + w - 2, y - 4.4,
@@ -1375,8 +1413,8 @@ ShopSheet stairSheet05({
   sheet.table(
     x: f.x + 4,
     yTop: y - 16,
-    cols: const [('BAR', 24.0), ('BARS', 22.0), ('LENGTH m', 30.0),
-      ('WEIGHT kg', 30.0)],
+    cols: [(sheet.say('BAR'), 24.0), (sheet.say('BARS'), 22.0),
+      (sheet.say('LENGTH m'), 30.0), (sheet.say('WEIGHT kg'), 30.0)],
     rows: diaRows,
     title: sheet.say('STEEL BY DIAMETER'),
     rowHeight: 6.4,
@@ -1387,7 +1425,7 @@ ShopSheet stairSheet05({
   drawBarShapeKey(sheet, x: f.x + 4, yTop: y - 78, widthMm: 190);
   sheet.addView('shape key');
   drawConcreteTable(sheet, d, x: f.x + 170, yTop: y - 20, widthMm: 156);
-  sheet.text('BAR BENDING SCHEDULE', f.x + f.width - 150,
+  sheet.text(sheet.say('BAR BENDING SCHEDULE'), f.x + f.width - 150,
       f.y + f.height - 6, heightMm: 2.6, bold: true, align: ShopAlign.right);
   sheet.drawNotes([
     ...notes,
@@ -1421,6 +1459,55 @@ const Map<String, String> verifiedClauses = {
 /// page and nothing else: the sentence behind it belongs in the calculation
 /// memo, where there is room for it and a reader who wants it. A clause cell
 /// with no number prints a dash, never a guess.
+/// The clause and the page the engine cites, pulled out of the sentence it
+/// writes them in. A check with no clause of its own says so: "not verified
+/// yet" is the truth, and a dash would be a claim that there is nothing to
+/// verify.
+List<(String, String, String)> _clausesFromChecks(StairSheetData d) {
+  final want = <String, String>{
+    'Minimum steel': 'Main steel provided against required',
+    'Shear': 'Shear in the flight',
+    'Cover': '',
+    'Development length': 'Anchorage into the landing',
+    'Laps': 'Lap splices staggered',
+    'Bends and hooks': 'Crank fits inside the waist',
+    'Deflection': 'Deflection',
+    'Loads': '',
+  };
+  final out = <(String, String, String)>[];
+  for (final e in want.entries) {
+    final name = e.value;
+    final check = name.isEmpty
+        ? null
+        : d.detail.checks.where((c) => c.name == name).firstOrNull;
+    final clause = check == null ? '' : _firstMatch(check.source, _clauseRe);
+    final page = check == null ? '' : _firstMatch(check.source, _pageRe);
+    out.add((
+      e.key,
+      clause.isEmpty ? 'not verified yet' : clause,
+      page.isEmpty ? 'not verified yet' : page,
+    ));
+  }
+  return out;
+}
+
+final RegExp _clauseRe =
+    RegExp(r'\b\d-\d(?:-\d){1,4}\b|table 4-\d+|Eq 4-\d+|Eq \[4-\d+\]|art\. ?\d+');
+final RegExp _pageRe =
+    RegExp(r'printed (\d+-\d+)|PDF (\d+)|p\.(\d+-\d+)');
+
+String _firstMatch(String s, RegExp re) {
+  final m = re.firstMatch(s);
+  if (m == null) return '';
+  if (re == _pageRe) {
+    if (m.group(1) != null) return 'p.${m.group(1)}';
+    if (m.group(2) != null) return 'PDF ${m.group(2)}';
+    if (m.group(3) != null) return 'p.${m.group(3)}';
+    return '';
+  }
+  return m.group(0)!;
+}
+
 ShopSheet stairSheet06({
   required StairSheetData d,
   required ShopTitleBlock block,
@@ -1442,18 +1529,25 @@ ShopSheet stairSheet06({
     x: f.x + 4,
     yTop: f.y + f.height - 8,
     title: sheet.say('ELEMENT SCHEDULE'),
-    cols: const [('ELEMENT', 64.0), ('SIZE', 56.0), ('LEVEL', 42.0),
-      ('MARK', 28.0)],
+    cols: [
+      (sheet.say('ELEMENT'), 64.0),
+      (sheet.say('SIZE'), 56.0),
+      (sheet.say('LEVEL'), 42.0),
+      (sheet.say('MARK'), 28.0),
+    ],
     rows: [
-      ['Flight 1', 'waist ${fmt(d.waistMm)}', '0.000 to '
-          '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', 'F1'],
-      ['Flight 2', 'waist ${fmt(d.waistMm)}', '+${(d.midLevelMm / 1000)
-          .toStringAsFixed(3)} to +${(d.storeyMm / 1000).toStringAsFixed(3)}',
-          'F2'],
-      [sheet.say('Half landing'), '${fmt(d.waistMm)} thick', '+${(d.midLevelMm / 1000)
-          .toStringAsFixed(3)}', 'L1'],
-      ['Floor landing', '${fmt(d.waistMm)} thick', '0.000 / +${(d.storeyMm
-          / 1000).toStringAsFixed(3)}', 'L2'],
+      [sheet.say('Flight 1'), '${sheet.say('waist')} ${fmt(d.waistMm)}',
+          docTrSentence(sheet.lang,
+              '0.000 to +${(d.midLevelMm / 1000).toStringAsFixed(3)}'), 'F1'],
+      [sheet.say('Flight 2'), '${sheet.say('waist')} ${fmt(d.waistMm)}',
+          docTrSentence(sheet.lang,
+              '+${(d.midLevelMm / 1000).toStringAsFixed(3)} to +${(d.storeyMm
+              / 1000).toStringAsFixed(3)}'), 'F2'],
+      [sheet.say('Half landing'),
+          '${fmt(d.waistMm)} ${sheet.say('thick')}',
+          '+${(d.midLevelMm / 1000).toStringAsFixed(3)}', 'L1'],
+      [sheet.say('Floor landing'), '${fmt(d.waistMm)} ${sheet.say('thick')}',
+          '0.000 / +${(d.storeyMm / 1000).toStringAsFixed(3)}', 'L2'],
     ],
     rowHeight: 6.6,
     headHeight: 8.0,
@@ -1465,14 +1559,33 @@ ShopSheet stairSheet06({
     x: f.x + 4,
     yTop: f.y + f.height - 84,
     title: sheet.say('MATERIALS AND COVER'),
-    cols: const [('ITEM', 74.0), ('VALUE', 66.0), ('REF', 50.0)],
+    cols: [
+      (sheet.say('ITEM'), 74.0),
+      (sheet.say('VALUE'), 66.0),
+      (sheet.say('REF'), 50.0),
+    ],
     rows: [
-      ['Concrete', 'C${fmt(d.input.fcu ?? 30)}', clauses['concrete'] ?? '--'],
-      ['Steel', 'B${fmt(d.input.fy ?? 420)}', clauses['steel'] ?? '--'],
-      ['Cover, flight', '${fmt(d.coverMm)} mm', clauses['cover'] ?? '--'],
-      ['Cover, landing', '${fmt(d.coverMm)} mm', clauses['cover'] ?? '--'],
-      ['Exposure', 'mild', clauses['exposure'] ?? '--'],
-      ['Unit weight of steel', 'd2/162.2 kg/m', 'arithmetic'],
+      // The reference is where the number comes from, not a dash: a grade the
+      // project holds, a cover the cover module sets. A dash here read as "no
+      // source", which is the one thing these rows do not have.
+      [
+        sheet.say('Concrete'),
+        d.input.fcu == null ? sheet.say('not entered') : 'C${fmt(d.input.fcu!)}',
+        clauses['concrete'] ?? sheet.say('the project'),
+      ],
+      [
+        sheet.say('Steel'),
+        d.input.fy == null ? sheet.say('not entered') : 'B${fmt(d.input.fy!)}',
+        clauses['steel'] ?? sheet.say('the project'),
+      ],
+      [sheet.say('Cover, flight'), '${fmt(d.coverMm)} mm',
+        clauses['cover'] ?? sheet.say('the cover module')],
+      [sheet.say('Cover, landing'), '${fmt(d.coverMm)} mm',
+        clauses['cover'] ?? sheet.say('the cover module')],
+      [sheet.say('Exposure'), sheet.say('not stated'),
+        clauses['exposure'] ?? sheet.say('the project')],
+      [sheet.say('Unit weight of steel'), 'd2/162.2 kg/m',
+        sheet.say('arithmetic')],
     ],
     rowHeight: 6.6,
     headHeight: 8.0,
@@ -1485,8 +1598,12 @@ ShopSheet stairSheet06({
     x: f.x + 200,
     yTop: f.y + f.height - 8,
     title: sheet.say('REINFORCEMENT SCHEDULE'),
-    cols: const [('MARK', 29.0), ('BAR', 52.0), ('POSITION', 52.0),
-      ('REF', 57.0)],
+    cols: [
+      (sheet.say('MARK'), 29.0),
+      (sheet.say('BAR'), 52.0),
+      (sheet.say('POSITION'), 52.0),
+      (sheet.say('REF'), 57.0),
+    ],
     rows: [
       for (final m in marks)
         [
@@ -1494,8 +1611,8 @@ ShopSheet stairSheet06({
           m.spacingMm > 0
               ? 'T${fmt(m.diameterMm)}@${fmt(m.spacingMm)}'
               : 'T${fmt(m.diameterMm)}',
-          m.position,
-          clauses[m.mark] ?? clauses['slab'] ?? '--',
+          sheet.say(m.position),
+          clauses[m.mark] ?? clauses['slab'] ?? sheet.say('not verified yet'),
         ],
     ],
     rowHeight: 6.2,
@@ -1504,25 +1621,63 @@ ShopSheet stairSheet06({
   );
 
   // 4. Where every number on the sheet comes from, with its page.
+  //
+  // No cell on this table is a dash. A dash reads as "not applicable" to the
+  // man filing the sheet, and it was in fact "not written yet": a plate that
+  // looks complete and says nothing is worse than a plate with a gap in it. So
+  // every row is either the clause the engine itself cites, or the words "not
+  // verified yet", which is a statement and not a blank.
+  final clauseRows = _clausesFromChecks(d);
   sheet.table(
     x: f.x + 4,
     yTop: f.y + f.height - 150,
     title: sheet.say('CODE REFERENCE'),
-    cols: const [('ITEM', 74.0), ('CLAUSE', 66.0), ('PAGE', 50.0)],
+    cols: [
+      (sheet.say('ITEM'), 74.0),
+      (sheet.say('CLAUSE'), 66.0),
+      (sheet.say('PAGE'), 50.0),
+    ],
     rows: [
-      ['Minimum thickness', '6-2-1-3-2', 'p.6-7'],
-      ['Section design', '6-2-1-3', 'p.6-7'],
-      ['Minimum steel', '--', '--'],
-      ['Shear', '--', '--'],
-      [sheet.say('Cover'), '--', '--'],
-      ['Development length', '--', '--'],
-      ['Laps', '--', '--'],
-      ['Bends and hooks', '--', '--'],
-      ['Deflection', '--', '--'],
-      ['Loads', '--', '--'],
+      [sheet.say('Minimum thickness'), '6-2-1-3-2', 'p.6-7'],
+      [sheet.say('Section design'), '6-2-1-3', 'p.6-7'],
+      for (final e in clauseRows)
+        [sheet.say(e.$1), sheet.say(e.$2), sheet.say(e.$3)],
     ],
     rowHeight: 6.2,
     headHeight: 8.0,
+    cellHeight: 2.0,
+  );
+
+  // 5. What the engine actually checked on this stair, with the numbers it
+  // checked them with. The code reference above says where a rule lives; this
+  // says what the rule gave here.
+  // A row is a number against a limit. A check whose value is a sentence - a
+  // beam that is or is not declared, a support width nobody entered - is a
+  // statement, not a measurement, and it does not belong in a column headed
+  // VALUE beside 565 mm2/m.
+  final checks = [
+    for (final c in d.detail.checks)
+      if (c.value.isNotEmpty &&
+          !c.notApplicable &&
+          RegExp(r'\d').hasMatch(c.value))
+        c,
+  ];
+  sheet.table(
+    x: f.x + 200,
+    yTop: f.y + 148,
+    title: sheet.say('CHECKS ON THIS STAIR'),
+    cols: [
+      (sheet.say('ITEM'), 78.0),
+      (sheet.say('VALUE'), 52.0),
+      (sheet.say('LIMIT'), 44.0),
+    ],
+    rows: [
+      for (final c in checks)
+        [sheet.say(c.name), docTrSentence(sheet.lang, c.value),
+         c.limit.isEmpty ? sheet.say('none') : docTrSentence(sheet.lang, c.limit)],
+    ],
+    rowHeight: 5.4,
+    headHeight: 7.5,
     cellHeight: 2.0,
   );
 
@@ -1531,13 +1686,17 @@ ShopSheet stairSheet06({
   // the element schedule is: the heading printed on top of the table, and the
   // box check could not see it because a block of text drawn straight onto the
   // sheet is not a view. It is one now, so the next one is caught.
-  const notesLeft = 220.0;
-  const notesRight = 390.0;
+  // The column hangs off the field's right edge, not off a number typed from
+  // the sheet's left corner: the anchor used to sit past the frame, so the
+  // longest line ran through the border and the D row marker.
+  final notesRight = f.x + f.width - 5;
+  final notesLeft = notesRight - 168;
   sheet.beginView(1);
-  var y = f.y + 180;
-  sheet.text('GENERAL NOTES', f.x + notesLeft, y, heightMm: 3.0, bold: true);
+  var y = f.y + 196;
+  sheet.text(sheet.say('GENERAL NOTES'), notesRight, y, heightMm: 3.0,
+      bold: true, align: ShopAlign.right, arabic: true);
   y -= 4.0;
-  sheet.line(f.x + notesLeft, y, f.x + notesRight, y,
+  sheet.line(notesLeft, y, notesRight, y,
       layer: ShopLayers.title, weightMm: 0.35);
   y -= 5.0;
   var n = 0;
@@ -1547,20 +1706,27 @@ ShopSheet stairSheet06({
       continue;
     }
     n++;
-    final lines = wrapArabic(note,
-        maxWidth: notesRight - notesLeft - 6,
-        widthOf: (line) => line.length * 2.0 * 0.55);
+    // The number sits in a fixed 7 mm gutter at the block's left edge and the
+    // text is right-aligned in the rest of the column: every note starts on the
+    // same two lines, so the numbers make a column instead of a staircase. The
+    // note itself goes to wrapArabic untranslated - it shapes each line, and a
+    // sentence that was already shaped comes out with its letters cut apart.
+    final lines = wrapArabic(sheet.say(note),
+        maxWidth: notesRight - notesLeft - 7,
+        widthOf: (line) => line.length * 2.0 * 0.55,
+        shape: false);
+    final yFirst = y;
     for (final l in lines) {
-      sheet.text(l, f.x + notesRight, y, heightMm: 2.0,
+      sheet.text(l, notesRight, y, heightMm: 2.0,
           align: ShopAlign.right, arabic: true);
-      y -= 2.9;
+      y -= 3.2;
     }
-    sheet.text('$n.', f.x + notesLeft, y + 2.9, heightMm: 2.0);
+    sheet.text('${_arDigits(n)}.', notesLeft, yFirst, heightMm: 2.0);
     y -= 0.8;
   }
   sheet.addView('notes');
 
-  sheet.text('STRUCTURAL NOTES AND SCHEDULES', f.x + f.width - 4,
+  sheet.text(sheet.say('STRUCTURAL NOTES AND SCHEDULES'), f.x + f.width - 4,
       f.y + f.height - 6, heightMm: 2.6, bold: true, align: ShopAlign.right);
   return sheet;
 }
@@ -1609,7 +1775,7 @@ void drawTypicalFlightDetail(
       layer: ShopLayers.rebar, weightMm: 0.35);
   v.dimH(0, d.treadMm, -waist - 90, label: fmt(d.treadMm), fromY: -waist);
   v.dimV(0, d.riserMm, -120, label: fmt(d.riserMm));
-  v.text('MAIN T${fmt(main.diaMm)}@${fmt(main.spacingMm)}',
+  v.text('${sheet.say('MAIN')} T${fmt(main.diaMm)}@${fmt(main.spacingMm)}',
       goings * d.treadMm * 0.5, yBar + 120, heightMm: 2.0,
       align: ShopAlign.centre);
 }
@@ -1626,11 +1792,11 @@ double drawMarkTable(
   double widthMm = 174,
 }) {
   final cols = <(String, double)>[
-    ('MARK', widthMm * 0.14),
-    ('BAR', widthMm * 0.18),
-    ('No.', widthMm * 0.12),
-    ('CUT', widthMm * 0.24),
-    ('SHAPE', widthMm * 0.32),
+    (sheet.say('MARK'), widthMm * 0.14),
+    (sheet.say('BAR'), widthMm * 0.18),
+    (sheet.say('No.'), widthMm * 0.12),
+    (sheet.say('CUT'), widthMm * 0.24),
+    (sheet.say('SHAPE'), widthMm * 0.32),
   ];
   final rows = [
     for (final m in d.detail.marks)
@@ -1639,7 +1805,7 @@ double drawMarkTable(
         'T${fmt(m.diameterMm)}',
         '${m.count}',
         fmt(m.cutLengthMm),
-        m.shape,
+        sheet.say(m.shape),
       ],
   ];
   return sheet.table(
@@ -1674,7 +1840,7 @@ void drawSupportDetail(
   if (onBeam) {
     v.polyline([(600, -waist), (850, -waist), (850, -waist - 500),
       (600, -waist - 500)], weightMm: 0.35, closed: true);
-    v.text('BEAM', 660, -waist - 250, heightMm: 2.0);
+    v.text(sheet.say('BEAM'), 660, -waist - 250, heightMm: 2.0);
   }
   v.line(0, -waist + cover + 6, 1100, -waist + cover + 6,
       layer: ShopLayers.rebar, weightMm: 0.35);
@@ -1682,7 +1848,9 @@ void drawSupportDetail(
       layer: ShopLayers.rebar, weightMm: 0.35);
   v.dimH(600, 1100, -waist - 120, label: 'Ld', fromY: -waist);
   v.dimV(-waist, 0, -80, label: fmt(waist));
-  v.text(onBeam ? 'FLIGHT ON THE LANDING BEAM' : 'FLIGHT INTO THE LANDING',
+  v.text(sheet.say(onBeam
+          ? 'FLIGHT ON THE LANDING BEAM'
+          : 'FLIGHT INTO THE LANDING'),
       600, 90, heightMm: 2.1, align: ShopAlign.centre);
 }
 
@@ -1727,7 +1895,7 @@ void drawBarShapeKey(
           DxfPoint(cx + w / 2, cy - 2)],
           layer: ShopLayers.rebar, weightMm: 0.35);
     }
-    sheet.text(sh, x + widthMm - 20, cy - 1.0, heightMm: 2.0);
+    sheet.text(sheet.say(sh), x + widthMm - 20, cy - 1.0, heightMm: 2.0);
     y -= h;
   }
 }
@@ -1751,18 +1919,18 @@ double drawConcreteTable(
       (d.waistMm / 1000);
   final total = 2 * perFlight + landing;
   final rows = <List<String>>[
-    ['1', 'waist on the slope', flightWaist.toStringAsFixed(3)],
-    ['1', 'steps', steps.toStringAsFixed(3)],
-    ['1', 'per flight', perFlight.toStringAsFixed(3)],
-    ['-', 'two flights', (2 * perFlight).toStringAsFixed(3)],
-    ['-', 'half landing', landing.toStringAsFixed(3)],
-    ['-', 'TOTAL m3', total.toStringAsFixed(3)],
+    ['F1', sheet.say('waist on the slope'), flightWaist.toStringAsFixed(3)],
+    ['F1', sheet.say('steps'), steps.toStringAsFixed(3)],
+    ['F1', sheet.say('per flight'), perFlight.toStringAsFixed(3)],
+    ['F1+F2', sheet.say('two flights'), (2 * perFlight).toStringAsFixed(3)],
+    ['L1', sheet.say('half landing'), landing.toStringAsFixed(3)],
+    [sheet.say('TOTAL'), sheet.say('TOTAL m3'), total.toStringAsFixed(3)],
   ];
   return sheet.table(
     x: x,
     yTop: yTop,
     cols: <(String, double)>[
-      ('FLIGHT', widthMm * 0.2),
+      (sheet.say('FLIGHT'), widthMm * 0.2),
       (sheet.say('ITEM'), widthMm * 0.5),
       ('m3', widthMm * 0.3),
     ],
@@ -1795,12 +1963,19 @@ void drawLapAndHookDetail(
   v.dimH(400, 900, -20, label: 'LAP', fromY: 0);
   // No number on the lap: the clause that sets it has not arrived, and a lap
   // length on a drawing is a length a site cuts steel to.
-  v.text('LAP LENGTH: CLAUSE PENDING', 400, -60, heightMm: 2.0);
+  v.text(sheet.say('Lap length: the clause is not verified yet'), 400, -60,
+      heightMm: 2.0, arabic: true);
   // A 90 degree hook at the end of the lower bar.
   v.polyline([(0, 40), (0, 40 + 120)],
       layer: ShopLayers.rebar, weightMm: 0.35);
   v.dimV(40, 160, -60, label: 'HOOK');
-  v.text('90 deg HOOK, BEND RADIUS: CLAUSE PENDING', 40, 180, heightMm: 2.0);
-  v.text('BAR phi ${fmt(bar)}', 700, 180, heightMm: 2.0);
+  v.text(sheet.say('Hook 90 deg, bend radius: the clause is not verified yet'),
+      40, 180, heightMm: 2.0, arabic: true);
+  v.text('${sheet.say('BAR')} \u03a6${fmt(bar)}', 700, 180, heightMm: 2.0);
 }
 
+/// 1, 2, 3 as the Arabic-Indic digits an Egyptian site note is numbered with.
+String _arDigits(int n) => '${n}'.split('').map((d) {
+      final i = int.tryParse(d);
+      return i == null ? d : String.fromCharCode(0x0660 + i);
+    }).join();

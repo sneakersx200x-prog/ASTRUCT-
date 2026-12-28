@@ -155,7 +155,10 @@ double _advance(String s, double size) {
     } else if (r >= 0x61 && r <= 0x7A) {
       w += 0.53;
     } else if (r >= 0xFE70 && r <= 0xFEFF) {
-      w += 0.40;
+      // Presentation forms. At 0.40 this was under the 0.55 the sheet's own
+      // wrapper assumes, so a right-aligned Arabic line was placed further
+      // right than it was measured and printed over the frame.
+      w += 0.56;
     } else {
       w += 0.50;
     }

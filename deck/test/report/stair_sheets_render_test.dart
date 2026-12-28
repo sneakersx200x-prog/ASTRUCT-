@@ -64,20 +64,23 @@ StairSheetData stairSheetDataForTheSet({double coverMm = 25}) {
 }
 
 const ShopTitleBlock stairSetBlock = ShopTitleBlock(
-  project: 'RESIDENTIAL BUILDING - CAIRO',
-  client: 'OWNER',
-  consultant: 'STRUCTURAL',
-  title: 'STAIRCASE - TYPICAL FLOOR',
-  subtitle: 'SHOP DRAWING',
-  scale: 'AS SHOWN',
+  project: 'عمارة سكنية - القاهرة',
+  client: 'المالك',
+  consultant: 'الإنشائي',
+  title: 'السلّم - الدور النموذجي',
+  subtitle: 'لوحة تنفيذية',
+  scale: 'حسب ما هو موضح',
   sheetNo: 'S-01',
   revision: 'A',
   date: '2026-12-28',
   drawn: 'S.E.',
 );
 
+// Notes are dictionary keys: the sheet's language picks the sentence.
 const List<String> stairSetNotes = <String>[
   'All dimensions in millimetres unless noted otherwise.',
+  'Concrete grade and steel grade as stated in the STAIR DATA table.',
+  'Bars are placed as scheduled; no substitution without the engineer.',
 ];
 
 void main() {
@@ -96,14 +99,37 @@ void main() {
         reason: 'the sheet draws the waist the steel was worked out on');
   });
 
+  // Each sheet is built with its own block. Built from one shared block, all
+  // six carried ST-01 in the title block, and the number a reader checks
+  // against the transmittal was the number of the first sheet.
+  ShopTitleBlock blockFor(int n, String title) =>
+      stairSheetBlock(sheet: n, base: stairSetBlock, title: title);
+
   final sheets = <String, ShopSheet>{
-    'S-01': stairSheet01(d: d, block: stairSetBlock, notes: stairSetNotes),
-    'S-02': stairSheet02(d: d, block: stairSetBlock, notes: stairSetNotes),
-    'S-03': stairSheet03(d: d, block: stairSetBlock, notes: stairSetNotes),
-    'S-04': stairSheet04(d: d, block: stairSetBlock, notes: stairSetNotes),
-    'S-05': stairSheet05(d: d, block: stairSetBlock, notes: stairSetNotes),
-    'S-06': stairSheet06(d: d, block: stairSetBlock, siteNotes: stairSetNotes),
+    'S-01': stairSheet01(
+        d: d,
+        block: blockFor(1, 'السلّم - الدور النموذجي'),
+        notes: stairSetNotes),
+    'S-02': stairSheet02(
+        d: d, block: blockFor(2, 'السلّم - التسليح'), notes: stairSetNotes),
+    'S-03': stairSheet03(
+        d: d, block: blockFor(3, 'السلّم - القطاعات'), notes: stairSetNotes),
+    'S-04': stairSheet04(
+        d: d, block: blockFor(4, 'السلّم - التفاصيل'), notes: stairSetNotes),
+    'S-05': stairSheet05(
+        d: d, block: blockFor(5, 'السلّم - جدول الأسياخ'), notes: stairSetNotes),
+    'S-06': stairSheet06(
+        d: d,
+        block: blockFor(6, 'السلّم - الملاحظات'),
+        siteNotes: stairSetNotes),
   };
+
+  for (var i = 0; i < 6; i++) {
+    final key = 'S-0${i + 1}';
+    test('$key prints its own sheet number', () {
+      expect(sheets[key]!.block.sheetNo, stairSheetNumbers[i]);
+    });
+  }
 
   for (final e in sheets.entries) {
     test('${e.key} has no box on the title block, off the field or on top of '
