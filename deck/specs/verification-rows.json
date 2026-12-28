@@ -1107,14 +1107,14 @@
   {
     "element": "slabs",
     "id": "curtailment",
-    "nameEn": "Half the main steel curtailed at a fifth of the clear span",
-    "nameAr": "قطع نصف التسليح الرئيسي عند خُمس البحر الصافي",
+    "nameEn": "Half the main steel bent up at a fifth of the clear span",
+    "nameAr": "ثني نصف التسليح الرئيسي لأعلى عند خُمس البحر الصافي",
     "verdict": "PASS",
     "sourceKind": "code",
     "clause": "6-2-1-2-3 item 3",
     "page": "6-7",
     "evidence": "CODE",
-    "noteEn": "The clause permits half the main steel to stop at a fifth of the clear span and to run a quarter of the larger span into the next one, and only where the bars were not arranged on the moment curve. This app arranges its bars on the curve, so the permission does not arise and every bar runs its full length; nothing is cut short.",
+    "noteEn": "The clause permits half the main steel to be bent up at a fifth of the clear span and to run a quarter of the larger of the two spans into the next one, and only where the bars were not arranged on the moment curve. This app does not arrange its bars on the curve, so the permission arises: half the bottom bars of the short direction are bent up, on the length (clear span - 2 x span/5) + 2 x (larger span)/4, and the bars are bent, not cut. The bent half arrives at the support as top steel and is counted against the support requirement of table 6-1 on p.6-8: where it covers that requirement on its own the drawn top bars go, and where it covers only part of it every top bar stays.",
     "fillInEn": null
   },
   {
@@ -1166,7 +1166,7 @@
     "clause": "6-2-1-2-3 item 8",
     "page": "6-6",
     "evidence": "CODE",
-    "noteEn": "The workbook's 0.75 on the support moments is a reduction, and it is taken only where the live load is over twice the dead and the slab is cast monolithically with its beams. Where either condition fails the moment keeps its full value, which is more top steel than the panel was designed with before.",
+    "noteEn": "The workbook's 0.75 on the support moments is a reduction, and it is taken only where the live load is over twice the dead and the slab is cast monolithically with its beams. Where either condition fails the moment keeps its full value, which is more top steel than the panel was designed with before. The support moment itself is table 6-1 on printed p.6-8, read through Eq [6-7a..c]: the same magnitude is the sagging moment at mid-span and the hogging moment over the support the slab runs over, on the divisor 8, 10 or 12 for a span simply supported, continuous at one end, or continuous at both.",
     "fillInEn": null
   },
   {

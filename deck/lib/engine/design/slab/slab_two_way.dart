@@ -550,10 +550,13 @@ TwoWayDesign? designTwoWaySolid({
   final leastDepthMm = thickness - coverMm - barMm - barMm / 2;
   if (thickness <= 0 || leastDepthMm <= 0) return null;
 
-  final alpha = _clamp(0.5 * ratio - 0.15, 0, 1);
-  final beta = math.min(1.0, 0.35 / (ratio * ratio));
-  final mPosShortCode = alpha * wuKnm2 * s * s / _spanDenominator[n];
-  final mPosLongCode = beta * wuKnm2 * l * l / _spanDenominator[o];
+  // Table (6-1) p.6-8: one alpha and one beta per ratio, and the continuity
+  // enters through the divisor of Eq [6-7]. The printed rows are what the design
+  // uses; Eq [6-8] answers only outside the table's range.
+  final tableAlpha = twoWayAlphaFor(ratio);
+  final tableBeta = twoWayBetaFor(ratio);
+  final mPosShortCode = tableAlpha.value * wuKnm2 * s * s / _spanDenominator[n];
+  final mPosLongCode = tableBeta.value * wuKnm2 * l * l / _spanDenominator[o];
 
   final caseNumber = _caseByContinuity[n * 3 + o];
   // columns: 2 = beta- short, 3 = beta+ short, 4 = beta- long, 5 = beta+ long
@@ -591,12 +594,15 @@ TwoWayDesign? designTwoWaySolid({
   final mPosLongTable = 1.25 * bPlusLong * wuKnm2 * s * s;
   final mNegLong =
       o == 0 ? 0.0 : negFactor * codeBeta.value * wuKnm2 * l * l / twoWayDivisor(o);
-  // The design takes the larger of the two routes. The table is not trusted
-  // (its source is unidentified) and the code route is not known to be the
-  // whole of it, so the element that carries the floors is not given less steel
-  // than either route asks for.
-  final mPosShort = math.max(mPosShortTable, mPosShortCode);
-  final mPosLong = math.max(mPosLongTable, mPosLongCode);
+  // One route, the code's. The design used to take the larger of this and a
+  // nine-case coefficient table multiplied by the workbook's 1.25 - a table
+  // whose source was never identified, and which gave an interior panel 21.45
+  // kN.m/m where table (6-1) gives 10.78. Taking the larger of a number with a
+  // source and a number without one is not a safety margin; it is an unidentified
+  // number deciding the steel. The old value is carried on the result for the
+  // report, so the change is visible rather than silent.
+  final mPosShort = mPosShortCode;
+  final mPosLong = mPosLongCode;
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
@@ -714,8 +720,8 @@ TwoWayDesign? designTwoWaySolid({
     thickness: thickness,
     thicknessPath: thicknessPath,
     ltRatio: shortSpan * 1000 / thicknessRequired,
-    alpha: alpha,
-    beta: beta,
+    alpha: tableAlpha.value,
+    beta: tableBeta.value,
     mPosShortCode: mPosShortCode,
     mPosLongCode: mPosLongCode,
     mPosShortTable: mPosShortTable,

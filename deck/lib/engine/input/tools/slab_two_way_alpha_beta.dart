@@ -8,7 +8,12 @@
 //   b   0.35  0.29  0.25  0.21  0.18  0.16  0.14  0.12  0.11  0.09  0.08
 //
 // and Eq [6-8] gives the same two in closed form: a = 0.5 r - 0.15,
-// b = 0.35 / r^2. The continuity enters through the DIVISOR of Eqs [6-7a..c]:
+// b = 0.35 / r^2. The two do not agree exactly: at r = 1.2 the printed beta is
+// 0.25 and Eq [6-8] gives 0.35 / 1.44 = 0.2431, a difference of 2.8 % on the
+// long-direction moment. The printed row is used inside the printed range
+// (1.0 to 2.0) and Eq [6-8] only outside it, because the row is what the page
+// states and the equation is its approximation. The continuity enters through
+// the DIVISOR of Eqs [6-7a..c]:
 //
 //   simply supported in the direction    M = +a w a^2 / 8    [6-7a]
 //   continuous at one end                M = ± a w a^2 / 10   [6-7b]

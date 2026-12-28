@@ -198,10 +198,12 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
   // بند ٣: where the clause permits it, half the main steel is bent up at a
   // fifth of the clear span and runs a quarter of the larger of the two spans
   // into the next one. The bent bars arrive at the support as top steel, so they
-  // count towards what the support needs - and only up to what they actually
-  // provide: the top bars come down by that share, never below the area the
-  // support still lacks. Where the support needs no top steel the bent bars
-  // replace nothing and the top bars stay as his sheet draws them.
+  // count towards what the support needs - but the count is all or nothing: the
+  // drawn top bars go only where the bent half covers the whole requirement on
+  // its own, and otherwise every one of them stays. A part reduction would need
+  // a spacing for the area the bent bars leave over, and no page of the code
+  // gives one. Where the support needs no top steel the bent bars replace
+  // nothing either, and the top bars stay as his sheet draws them.
   final SlabCurtailmentRule? curt = d.curtailment;
   final bool bentUp = curt != null && curt.permitted;
   final int bottomCount = count(longMm, b[0].spacingMm);
