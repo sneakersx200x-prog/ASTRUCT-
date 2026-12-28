@@ -96,8 +96,7 @@ JointAlpha alphaAtEnds(
   // 10 unless the foundation is designed to resist moment, and an ordinary
   // footing is designed for the axial load. Where that is not known the answer
   // is 10 - the longer H_o, the safe direction - never the top end's alpha.
-  final bool baseIsMomentResisting =
-      model.momentResistingFoundations.contains(column.id);
+  final bool baseIsMomentResisting = model.foundationsDesignedForMoment;
   return JointAlpha(
     top: beamsSeen == 0 ? 10 : alphaFor(atBase: false, atTop: !hasAbove),
     bottom: !hasBelow

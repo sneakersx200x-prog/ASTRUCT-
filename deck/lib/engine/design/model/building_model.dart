@@ -346,7 +346,7 @@ class BuildingModel {
     this.walls,
     this.columnSectionsMm = const {},
     this.beamWidthMmPerLine = const {},
-    this.momentResistingFoundations = const <String>{},
+    this.foundationsDesignedForMoment = false,
     this.footings,
     this.site,
     this.openings = const [],
@@ -394,7 +394,7 @@ class BuildingModel {
         walls: walls,
         columnSectionsMm: columnSectionsMm,
         beamWidthMmPerLine: beamWidthMmPerLine,
-        momentResistingFoundations: momentResistingFoundations,
+        foundationsDesignedForMoment: foundationsDesignedForMoment,
         footings: footings,
         site: site,
         openings: openings,
@@ -461,15 +461,14 @@ class BuildingModel {
   /// already carries the depths; this is the other half of the section.
   final Map<String, double> beamWidthMmPerLine;
 
-  /// The columns whose foundation is designed to resist moment.
+  /// Whether the foundations are designed to resist moment.
   ///
   /// p.6-45, ب gives a column end on a base **not** designed for moment the
   /// stiffness 10 - the pinned limit - and that is the ordinary reinforced
-  /// footing, designed for the axial load. Empty means none of them is, which
-  /// is the safe direction: a stiffness of 10 gives the longer H_o. A column
-  /// listed here takes the joint's own stiffness at the base like any other
-  /// end.
-  final Set<String> momentResistingFoundations;
+  /// footing, designed for the axial load. False is the default and the safe
+  /// direction: a stiffness of 10 gives the longer H_o. True takes the joint's
+  /// own stiffness at the base like any other end.
+  final bool foundationsDesignedForMoment;
 
   /// The walls and the footings the project holds, when it holds any. Null, not
   /// empty, when the project has none: a screen draws what is here and says so

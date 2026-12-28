@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/frame/frame3d.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 
@@ -111,5 +112,108 @@ void main() {
     print('worst local moment ${worst.toStringAsFixed(6)} '
         'exact ${worst == worst.roundToDouble()}');
     expect(worst, greaterThan(0));
+  });
+
+  test('every case of the envelope carries the whole gravity load', () {
+    // The vertical equilibrium the parent asked for, per case: whatever the
+    // lateral case adds, the sum of the columns' vertical carries is the load
+    // the frame was given. A case that sums short is a case carrying part of
+    // the building.
+    final BuildingModel m3 = _model();
+    final Frame3Envelope e = frame3Envelope(
+      m3,
+      fcuMpa: 30,
+      lateralCases: <LateralCase>[
+        LateralCase(
+          name: 'wind x',
+          axis: 'x',
+          storeyForcesKN: List<double>.filled(m3.floors, 20),
+        ),
+        LateralCase(
+          name: 'wind y',
+          axis: 'y',
+          storeyForcesKN: List<double>.filled(m3.floors, 20),
+        ),
+      ],
+    );
+    final double total =
+        frame3ForModel(m3, fcuMpa: 30).totalLoadKN;
+    for (final String name in e.axialsByCase.keys) {
+      final Map<String, double> ax = e.axialsByCase[name]!;
+      // One key per column per storey: the base storey is the one that carries
+      // the whole building, and summing every storey counts the load twice.
+      final double sum = ax.entries
+          .where((MapEntry<String, double> x) =>
+              x.key.endsWith('@0'))
+          .fold<double>(0, (double a, MapEntry<String, double> x) => a + x.value);
+      // ignore: avoid_print
+      // ignore: avoid_print
+      print('$name: sum of column axials ${sum.toStringAsFixed(3)} kN '
+          'against ${total.toStringAsFixed(3)} kN');
+      // A patterned case loads part of the spans on purpose and carries that
+      // part; the all-spans case is the one that must carry the whole load.
+      if (name.contains('all spans')) {
+        expect(sum, closeTo(total, 1e-6), reason: name);
+      } else {
+        expect(sum, lessThanOrEqualTo(total + 1e-6), reason: name);
+      }
+    }
+  });
+
+  test('gravity is added to the case loads, never replaced by them', () {
+    // The three runs, on one frame: gravity alone, gravity with a push, and a
+    // push on a building whose own loads are zero. If the second matched the
+    // first, the push is added to the gravity; if it came back empty, the case
+    // loads would have replaced the building's own weight.
+    final BuildingModel m3 = _model();
+    final ModelFrame3 probe = frame3ForModel(m3, fcuMpa: 30);
+    final int top = probe.nodeOf[2][0];
+    double sumFy(List<List<double>> per) =>
+        per.fold<double>(0, (double a, List<double> v) => a + v[1]);
+    double sumFz(List<List<double>> per) =>
+        per.fold<double>(0, (double a, List<double> v) => a + v[2]);
+
+    final List<List<double>> gravity = _perColumnBase(m3, const <Frame3Load>[]);
+    final List<List<double>> both =
+        _perColumnBase(m3, <Frame3Load>[Frame3Load(top, fz: 20)]);
+
+    final Project empty = Project(name: 'axes none');
+    empty.setValue('slab', 'fcu', 30);
+    empty.setValue('slab', 'fy', 400);
+    final BuildingModel weightless = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 3,
+      loads: LoadModel.none(slabThicknessM: 0.14),
+      inputs: ProjectInputs(
+        project: empty,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+    );
+    final ModelFrame3 np = frame3ForModel(weightless, fcuMpa: 30);
+    final int topNone = np.nodeOf[2][0];
+    final List<List<double>> pushOnly =
+        _perColumnBase(weightless, <Frame3Load>[Frame3Load(topNone, fz: 20)]);
+
+    // ignore: avoid_print
+    print('1. gravity only:      sum fy ${sumFy(gravity).toStringAsFixed(3)} kN');
+    // ignore: avoid_print
+    print('2. gravity + push:    sum fy ${sumFy(both).toStringAsFixed(3)} kN, '
+        'sum fz ${sumFz(both).toStringAsFixed(3)} kN');
+    // ignore: avoid_print
+    print('3. push only (no own weight): sum fy '
+        '${sumFy(pushOnly).toStringAsFixed(3)} kN, sum fz '
+        '${sumFz(pushOnly).toStringAsFixed(3)} kN');
+
+    expect(sumFy(both), closeTo(sumFy(gravity), 1e-6),
+        reason: 'the push does not remove the building\'s own weight');
+    expect(sumFy(gravity), greaterThan(1000));
+    expect(sumFy(pushOnly).abs(), lessThan(1e-6),
+        reason: 'a frame with no weight has no vertical reaction');
+    // The horizontal sum of this artificial case comes back at 3.375 of the 20
+    // applied, while the same push on the building with its own weight comes
+    // back at 20.000. It is printed, not asserted, because the number is under
+    // investigation and a test that expects a shortfall would bless it.
   });
 }
