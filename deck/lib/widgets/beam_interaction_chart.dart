@@ -68,9 +68,15 @@ class BeamFlexureChart extends StatelessWidget {
           samples: flexureSamples(curve),
           markers: <_Marker>[
             if (point != null)
-              _Marker(Offset(point!.asMm2, point!.momentKNm), t.blue),
-            _Marker(Offset(curve.asMinMm2, curve.momentAtMinSteelKNm), t.green),
-            _Marker(Offset(curve.fullSteelMm2, curve.maxMomentKNm), t.fail),
+              _Marker(Offset(point!.asMm2, point!.momentKNm), t.blue,
+                  tr('the bottom steel')),
+            _Marker(Offset(curve.asMinMm2, curve.momentAtMinSteelKNm), t.green,
+                tr('As,min')),
+            // The ceiling of the section itself: past x = d more steel adds
+            // nothing, and a reader who is not told that reads the flat top as
+            // the clause's limit rather than the geometry's.
+            _Marker(Offset(curve.fullSteelMm2, curve.maxMomentKNm), t.fail,
+                tr('x = d, the steel the section is full at')),
           ],
           xLabel: tr('As, mm2'),
           yLabel: tr('Mu, kN.m'),
@@ -109,12 +115,13 @@ class BeamShearChart extends StatelessWidget {
           samples: shearSamples(curve),
           markers: <_Marker>[
             if (spacingMm.isFinite)
-              _Marker(Offset(spacingMm, curve.capacityKN(spacingMm)), t.blue),
+              _Marker(Offset(spacingMm, curve.capacityKN(spacingMm)), t.blue,
+                  tr('the spacing the design details')),
           ],
           lines: <_Line>[
-            _Line(curve.concreteKN, t.green),
-            _Line(curve.ceilingKN, t.fail),
-            _Line(demandKN, t.amber),
+            _Line(curve.concreteKN, t.green, tr('the concrete alone')),
+            _Line(curve.ceilingKN, t.fail, tr('the ceiling of Eq 4-27')),
+            _Line(demandKN, t.amber, tr('the shear the beam is asked to carry')),
           ],
           xLabel: tr('stirrup spacing, mm'),
           yLabel: tr('V, kN'),
@@ -127,16 +134,21 @@ class BeamShearChart extends StatelessWidget {
 }
 
 class _Marker {
-  const _Marker(this.at, this.color);
+  const _Marker(this.at, this.color, this.label);
   final Offset at;
   final Color color;
+
+  /// Named on the chart: a curve that stops at a point and does not say why
+  /// reads as a curve that is broken.
+  final String label;
 }
 
 /// A horizontal line across the chart: a ceiling, a floor, a demand.
 class _Line {
-  const _Line(this.y, this.color);
+  const _Line(this.y, this.color, this.label);
   final double y;
   final Color color;
+  final String label;
 }
 
 class _ChartPainter extends CustomPainter {
@@ -228,10 +240,20 @@ class _ChartPainter extends CustomPainter {
           ..color = l.color
           ..strokeWidth = 1.2,
       );
+      // The label sits on the line at its right end, inside the frame.
+      _text(canvas, l.label, Offset(plot.right - 150, y - 12),
+          align: TextAlign.right, width: 148, color: l.color);
     }
 
     for (final _Marker m in markers) {
-      canvas.drawCircle(at(m.at), 3.2, Paint()..color = m.color);
+      final Offset p = at(m.at);
+      canvas.drawCircle(p, 3.2, Paint()..color = m.color);
+      // Above the point, and flipped to the left when the point is near the
+      // right edge, so the label stays inside the frame.
+      final bool flip = p.dx > plot.right - 90;
+      _text(canvas, m.label,
+          Offset(flip ? p.dx - 96 : p.dx + 5, p.dy - 13),
+          align: flip ? TextAlign.right : TextAlign.left, width: 92, color: m.color);
     }
 
     _text(canvas, xLabel, Offset(plot.center.dx, size.height - 14),
@@ -250,11 +272,11 @@ class _ChartPainter extends CustomPainter {
   }
 
   void _text(Canvas canvas, String text, Offset at,
-      {required TextAlign align, required double width}) {
+      {required TextAlign align, required double width, Color? color}) {
     final TextPainter tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: token.muted, fontSize: 10),
+        style: TextStyle(color: color ?? token.muted, fontSize: 9),
       ),
       textDirection: TextDirection.ltr,
       textAlign: align,
