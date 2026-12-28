@@ -1079,6 +1079,19 @@
     "fillInEn": "No field: the mesh's bar line has no input on the slab screen yet, so nothing is compared and the verdict is cannotBeChecked with that reason named."
   },
   {
+    "element": "slabs",
+    "id": "support_bottom_steel",
+    "nameEn": "Bottom steel reaching the support against a third of the mid-span positive",
+    "nameAr": "الحديد السفلي الواصل للركيزة مقابل ثلث موجب منتصف البحر",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 5",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The bottom bars that run to the support carry at least one third of the sagging steel at mid-span, and the two areas are compared rather than assumed. Every bottom bar the schedule draws runs to both supports, so the two are equal today; a cut or a schedule that stops bars short fails this row.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",

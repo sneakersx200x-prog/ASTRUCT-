@@ -24,6 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
+import './slab_support_bottom_steel.dart';
 import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
@@ -106,6 +107,8 @@ class TwoWayDesign {
     required this.reviews,
     this.topMeshShort,
     this.topMeshLong,
+    this.supportBottomShort,
+    this.supportBottomLong,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -136,6 +139,13 @@ class TwoWayDesign {
   /// بند ٩ ص.٦-٧: the top mesh each direction needs above 160 mm thickness.
   /// Null where the clause does not reach the slab.
   final SlabTopMeshRequirement? topMeshShort, topMeshLong;
+
+  /// بند ٥ of the same clause, in each direction: the bottom steel that reaches
+  /// the support against a third of the mid-span positive. Every bottom bar
+  /// this app schedules runs to both supports, so the two areas are equal here
+  /// and the floor is met - the check is what stops a later cut from passing in
+  /// silence.
+  final SlabSupportBottomSteel? supportBottomShort, supportBottomLong;
   final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -564,6 +574,14 @@ TwoWayDesign? designTwoWaySolid({
   // reaches it by reference, not by its own section: 6-2-1-3-4 (ص.٦-٩) has
   // only items أ and ب, and أ ends «وبالنسبة للاشتراطات الأخرى للتسليح يرجع
   // للبند (6-2-1-2-3)».
+  final supportBottomShort = slabSupportBottomSteel(
+    midSpanPositiveMm2PerM: asPosShort,
+    providedAtSupportMm2PerM: asPosShort,
+  );
+  final supportBottomLong = slabSupportBottomSteel(
+    midSpanPositiveMm2PerM: asPosLong,
+    providedAtSupportMm2PerM: asPosLong,
+  );
   final topMeshShort = slabTopMeshRequirement(
     thicknessMm: thickness,
     mainMm2PerM: asPosShort,
@@ -624,6 +642,8 @@ TwoWayDesign? designTwoWaySolid({
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
+    supportBottomShort: supportBottomShort,
+    supportBottomLong: supportBottomLong,
     topMeshShort: topMeshShort,
     topMeshLong: topMeshLong,
     dLongMm: dLong,

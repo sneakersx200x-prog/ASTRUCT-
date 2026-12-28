@@ -9,7 +9,7 @@ Ported from the old app at `30a64b72` (repo `Rc-design-suite`), where the
 rows were read out of the engines and rendered by `verification_tab.dart`.
 The tab is not ported: the rows are.
 
-**Counts.** 115 rows over 13 elements: 90 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
+**Counts.** 116 rows over 13 elements: 91 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
 
 **The rule.** No row is written by hand. A row exists because an engine
 computes it or because the engine says it does not; a row that could not be
@@ -96,6 +96,7 @@ development length promoted to a thickness floor.
 | 4 | Cover in place against the greater of durability and fire | NOT COMPUTED | 2-4-4-3-2-1, Table 2-25 | 2-38, 2-39 | CODE | To compute it: choose the exposure class on the cover screen; the verdict compares the greater of durability and fire. |
 | 5 | Slab bar spacing ceiling | NOT CHECKED BY THE ENGINE | 6-2-1-3-4 | 6-9 | CODE | — |
 | 6 | Top mesh above 160 mm | NOT COMPUTED | 6-2-1-2-3 item 9 | 6-7 | CODE | No field: the mesh's bar line has no input on the slab screen yet, so nothing is compared and the verdict is cannotBeChecked with that reason named. |
+| 7 | Bottom steel reaching the support against a third of the mid-span positive | PASS | 6-2-1-2-3 item 5 | 6-7 | CODE | — |
 
 ### stairs (19 rows)
 

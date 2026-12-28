@@ -8,6 +8,7 @@ import './slab_thickness_path.dart'
 import '../../results/slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
 import '../layout/layout_engine.dart' show deflectionWaiver;
+import './slab_support_bottom_steel.dart';
 import './slab_top_mesh.dart';
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
@@ -153,6 +154,7 @@ class PanelResult {
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
     this.topMesh,
+    this.supportBottom,
   });
   final double spanM;
   final double ratio;
@@ -176,6 +178,15 @@ class PanelResult {
   /// different answers: a panel at 140 mm has no requirement, and a panel the
   /// engine did not design has none to state.
   final SlabTopMeshRequirement? topMesh;
+
+  /// بند ٥ of the same clause: what has to reach the support against what does,
+  /// in the main direction, or null where this engine did not design the panel.
+  ///
+  /// Every bottom bar this app schedules runs to both supports (slab_schedule:
+  /// span + 2 x 0.75 Ld, hooked both ends), so the area that reaches the
+  /// support is the mid-span area and the floor is met. The check is here so
+  /// that a cut, or a schedule that stops bars short, cannot pass in silence.
+  final SlabSupportBottomSteel? supportBottom;
 
   /// The minimum thickness this panel's span and continuity require, whether or
   /// not the panel is one this engine designs. A two-way panel is refused a
@@ -328,6 +339,10 @@ PanelResult designOneWayPanel({
   // and at least 5 φ8 a metre. This module designed the slab and never asked
   // the clause, so a 180 mm one-way slab came out with no mesh and nothing
   // saying one was due.
+  final supportBottom = slabSupportBottomSteel(
+    midSpanPositiveMm2PerM: asPos,
+    providedAtSupportMm2PerM: asPos,
+  );
   final topMesh = slabTopMeshRequirement(
     thicknessMm: thickness,
     mainMm2PerM: asPos,
@@ -360,6 +375,7 @@ PanelResult designOneWayPanel({
     waiverRequiredMm: waiver.requiredMm,
     thickness: thickness,
     topMesh: topMesh,
+    supportBottom: supportBottom,
   );
 }
 
