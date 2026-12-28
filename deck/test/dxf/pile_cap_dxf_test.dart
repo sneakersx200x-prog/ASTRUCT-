@@ -485,7 +485,7 @@ void main() {
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final entry = PlateRegister.byNumber('S-03b')!;
-    final paper = _paperOf(entry.paper);
+    final paper = _paperOf(entry.measuredPaper);
     final view = PileCapDxf(
       design: design,
       name: 'PC1',
@@ -511,9 +511,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
-    expect(chosen!.label, entry.scale,
+    expect(chosen!.label, entry.measuredScale,
         reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.scale}');
+            '${entry.measuredScale}');
     final composer = SheetComposer(frame: frameFor(chosen.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
