@@ -426,6 +426,16 @@ const Map<String, String> _ar = {
   'Load position': 'مكان الحمل',
   'Position of the selected load': 'مكان الحمل المحدد',
   'dead': 'دائم',
+  // The storey table's four headings, short enough for a 360 phone: a heading
+  // that has to be cut to "الحمل الدائم ..." is a heading the reader cannot
+  // read, and the cut is the defect, not the width.
+  'height': 'ارتفاع',
+  // The two plan fields: the heading on the field is the short word, because
+  // at 360 the clause-bearing heading is cut to «عرض المسقط B، ذراع المقاومة...»
+  // and a heading that needs an ellipsis is a heading the reader cannot read.
+  'Plan length': 'طول المسقط',
+  'Plan width': 'عرض المسقط',
+  'drift': 'إزاحة',
   'Largest positive M': 'أقصى M موجب',
   'Largest negative M': 'أقصى M سالب',
   'Member': 'العضو',
@@ -567,6 +577,65 @@ const Map<String, String> _ar = {
       'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  // The seismic gates' own lines, keyed by the English the register holds. A
+  // gate is a sentence the code prints, so it is a dictionary entry like any
+  // other: the register names it, and the page reads it in the reader's
+  // language.
+  'The design spectrum is not sufficient for a base-isolated or damped structure':
+      'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+  'the soil class':
+      'فئة التربة',
+  'the spectrum type, (1) or (2)':
+      'نوع الطيف (1) أو (2)',
+  'the importance group':
+      'مجموعة الأهمية',
+  'the structural system':
+      'النظام الإنشائي',
+  'the ductility level (adequate / limited / less than limited)':
+      'مستوى المطاولة (كافية / محدودة / أقل من المحدودة)',
+  "the building's use (residential / general / long-term loads) — it sets ψ_EI, α and γ_I":
+      'نوع المنشأ (سكني / عام / طويل الأحمال) — يغذي ψ_EI وα وγ_I',
+  'the storeys with their loads':
+      'أدوار المبنى بأحمالها',
+  'a storey row with a number missing':
+      'صف دور فيه رقم ناقص',
+  'regularity in plan':
+      'انتظام المسقط الأفقي',
+  'regularity in elevation':
+      'انتظام المسقط الرأسي',
+  'the period from the analysis':
+      'الزمن الدوري من التحليل',
+  'the participating mass ratio':
+      'نسبة الكتلة المشاركة',
+  'The period must come with a participating mass above 90 %':
+      'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+  'The simplified method is permitted only for a building regular in both plans':
+      'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+  'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118':
+      'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+  'R for moment-resisting frames: 7.0 adequate · 5.0 limited':
+      'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
+  'A flat slab is not permitted inside a frame of adequate ductility':
+      'لا يسمح باستخدام البلاطات المسطحة في الإطارات ذات المطاولية الكافية',
+  'Equation (B-1) for structures up to 60 m high':
+      'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
+  'The period from an analysis may not exceed 1.2 × the (B-1) value':
+      'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+  "The spectrum's last equation ends at T ≤ 4 s":
+      'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
+  'T₁ ≤ 4T_C, or T₁ ≤ 2.0 s':
+      'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+  'θ = P_tot d_r / (V_tot h) at every storey':
+      'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+  'θ is not permitted to exceed 0.30':
+      'غير مسموح أن يزيد المعامل θ عن 0.30',
+  'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis':
+      'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+  // The frame's own state: what a page says when it has no lateral case to
+  // measure, instead of a zero that reads as a result.
+  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
+      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
+      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
   // The engine's own sentence about where the joint's hoop spacing comes from:
   // it names the column's rule and says the clause printed for this page does
   // not carry the joint's own spacing.
@@ -4040,13 +4109,6 @@ const Map<String, String> _ar = {
   'failures': 'راسب',
   'CHECK': 'البند',
   'CHECK A SECTION': 'افحص مقطعًا',
-  'The engine picks the section': 'المحرك يختار المقطع',
-  'I have a section': 'عندي مقطع',
-  'The section met its own demand': 'المقطع غطّى الحمل المطلوب منه',
-  'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
-  'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
-  'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
-      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
   'Depth H (mm)': 'العمق H (مم)',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
@@ -5080,6 +5142,15 @@ String ltrRefs(String s) {
 /// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
 /// U+2069) carry the direction without drawing: the marks that used to appear
 /// on the page were the left-to-right mark, not this pair.
+///
+/// The underscore and the equals sign are in the run, and that is the whole
+/// point of the pair: `Q_uCol` cut at the underscore became two isolates with a
+/// neutral between them, so a right-to-left paragraph placed the halves the
+/// other way round and the page printed `uCol_Q`. Every symbol in this app
+/// carries one - f_cu, f_y, b_j, A_s, Q_ujh, d_e - so a run that stops at the
+/// underscore is a run that reverses every identifier on every Arabic page.
+/// A space joins a run for the same reason: `A_j = b_j c2` is one expression,
+/// and an isolate on each side of its `=` prints the two sides backwards.
 final RegExp _ltrRun =
     RegExp(r'[A-Za-z0-9_][A-Za-z0-9_.,:/·×%+=()\u2013-]*');
 
@@ -5334,15 +5405,14 @@ const Map<String, String> _system = {
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The file could not be written.': 'الملف مااتكتبش.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
-  'The frame is solved under gravity alone: no lateral load is applied, so the sway and the widening of the bay are not measured. A zero here would be the absence of a measurement printed as one.':
-      'الإطار بيتحل بالجاذبية بس: مفيش حمل جانبي بيتطبق، فالإزاحة الأفقية '
-      'واتساع الباكية مش مقاسين. الصفر هنا يبقى غياب قياس مطبوع كإنه قياس.',
+  'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
+      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
 
-  'height': 'ارتفاع',
-  'drift': 'إزاحة',
-  'Plan length': 'طول المسقط',
-  'Plan width': 'عرض المسقط',
-
+  'I have a section': 'عندي مقطع',
+  'The engine picks the section': 'المحرك يختار المقطع',
+  'The section met its own demand': 'المقطع غطّى الحمل المطلوب منه',
+  'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
+  'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
 };
 
 /// A visible string in the language the caller is showing.

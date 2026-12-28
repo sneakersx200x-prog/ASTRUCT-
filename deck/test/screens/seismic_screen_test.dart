@@ -85,7 +85,7 @@ void main() {
     useLanguageForSession('ar');
     // Tall enough that the lazy list builds every row: a row that was never
     // built is a row this test cannot count.
-    await tester.binding.setSurfaceSize(const Size(420, 30000));
+    await tester.binding.setSurfaceSize(const Size(360, 30000));
     final SeismicReport report = SeismicActions.run(_stated);
 
     await tester.pumpWidget(_app(const SeismicScreen(initial: _stated)));
@@ -121,7 +121,7 @@ void main() {
   testWidgets('a refused run still prints its gates, and says which one '
       'refused', (WidgetTester tester) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    await tester.binding.setSurfaceSize(const Size(360, 2400));
     // No soil class: the spectrum has no row to read, so the run stops.
     const SeismicInput refused = SeismicInput(
       place: 'القاهرة',
@@ -147,7 +147,7 @@ void main() {
     WidgetTester tester,
   ) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    await tester.binding.setSurfaceSize(const Size(360, 2200));
     await tester.pumpWidget(_app(const SeismicScreen(initial: _stated)));
     await tester.pumpAndSettle();
 

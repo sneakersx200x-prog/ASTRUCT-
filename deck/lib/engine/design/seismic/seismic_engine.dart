@@ -104,14 +104,17 @@ SeismicGate seismicGate(
     // cannot print is a gate the reader never sees.
     throw StateError('no seismic gate is registered under \'$key\'');
   }
+  // The register holds the printed line as the dictionary's English key: the
+  // Arabic is the page's, and this file carries none of it.
+  final String line = printed ?? spec.printed;
   return SeismicGate(
     key: key,
     clause: spec.clause,
     page: spec.page,
-    printed: printed ?? spec.printed,
-    printedEn: printedEn ?? spec.printedEn,
-    message: message ?? spec.message,
-    messageEn: messageEn ?? spec.messageEn,
+    printed: line,
+    printedEn: printedEn ?? line,
+    message: message ?? '',
+    messageEn: messageEn ?? message ?? '',
     codeRefusal: spec.codeRefusal,
   );
 }

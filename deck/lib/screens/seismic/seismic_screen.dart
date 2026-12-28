@@ -267,9 +267,9 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: <Widget>[
-                    Expanded(child: _field(context, tr('Plan length, L, along the force'), _planL)),
+                    Expanded(child: _field(context, tr('Plan length'), _planL)),
                     const SizedBox(width: 12),
-                    Expanded(child: _field(context, tr('Plan width, B, the resisting lever'), _planB)),
+                    Expanded(child: _field(context, tr('Plan width'), _planB)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -472,7 +472,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         ? tr('the run stopped above it, so it was not asked')
         : tr('not read');
     return CheckRow(
-      name: rtlSentence(spec.printedIn(arabic: isArabic)),
+      name: rtlSentence(tr(spec.printed)),
       value: '${spec.clause} · ${spec.page}',
       verdict: verdict,
       verdictColor: fired != null && spec.codeRefusal

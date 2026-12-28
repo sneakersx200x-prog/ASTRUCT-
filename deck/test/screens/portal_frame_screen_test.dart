@@ -84,7 +84,7 @@ void main() {
     WidgetTester tester,
   ) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(420, 12000));
+    await tester.binding.setSurfaceSize(const Size(360, 12000));
     final PortalFrameDesign d = designPortalFrame(_stated);
     final List<FrameJointCheck> all = allJointChecks(_stated);
     expect(all.length, 9,
@@ -115,7 +115,7 @@ void main() {
     WidgetTester tester,
   ) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(420, 12000));
+    await tester.binding.setSurfaceSize(const Size(360, 12000));
     const PortalFrameInput noGrade = PortalFrameInput(fcu: 30, fy: 420);
     final PortalFrameDesign d = designPortalFrame(noGrade);
     expect(allJointChecks(noGrade).every((FrameJointCheck c) => !c.pass), isTrue,
@@ -131,7 +131,7 @@ void main() {
     WidgetTester tester,
   ) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    await tester.binding.setSurfaceSize(const Size(360, 2200));
     await tester.pumpWidget(_app(const PortalFrameScreen(initial: _stated)));
     await tester.pumpAndSettle();
 
