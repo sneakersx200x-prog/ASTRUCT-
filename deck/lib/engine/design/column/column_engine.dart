@@ -2383,6 +2383,7 @@ ColumnsDesign modelColumnDesign(
     model,
     fcu: config.fcu,
     fy: config.fy,
+    beamFrameMomentKNm: beamFrameMomentKNm,
   );
 
   for (var k = 0; k < model.columns.length; k++) {

@@ -23,12 +23,22 @@ Map<String, double> beamDepthByJoint(
   double? fcu,
   double? fy,
   Map<String, int> depthMmByLine = const <String, int>{},
+  Map<String, double>? beamFrameMomentKNm,
 }) {
   final Map<String, double> out = <String, double>{};
   for (final BeamLine line in model.beamLines) {
     int? depth = depthMmByLine[line.name];
     if (depth == null) {
-      depth = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy)
+      depth = designBeamLineWithLoads(
+        model,
+        line,
+        fcu: fcu,
+        fy: fy,
+        // The same frame moment every other reader of this beam uses, so the
+        // depth the column is cleared against is the depth of the beam that
+        // was designed.
+        frameBeamMomentKNm: beamFrameMomentKNm?[line.name],
+      )
           ?.design
           .depthMm
           .round();

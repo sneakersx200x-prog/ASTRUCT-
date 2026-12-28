@@ -225,6 +225,10 @@ LineFrameMesh buildLineFrame(
   // The live part stays the frame screen's own, because the pattern cases vary
   // it; the dead part takes the rest, so the two still add to the design load
   // and a span with its live removed is the dead case of that span.
+  // The plain design on purpose: this runs while the frame is being built, and
+  // reading the frame's own beam moment here would solve the frame from inside
+  // its own construction. The weight is what the frame carries; the moment
+  // envelope is applied later, by the readers of the solved frame.
   final design = designBeamLineWithLoads(model, line, fcu: fcu, fy: fy );
   // A frame solved on a load that does not exist is not a frame: every column
   // above it is sized on nothing, and the design that comes back looks like an
@@ -575,6 +579,8 @@ LineFrameResult? solveLineFrameEnveloped(
 /// The beam depth the line designs to, in metres, so the frame's stiffness is
 /// the stiffness of the section the app actually chose.
 double designDepthOf(BuildingModel model, BeamLine line) {
+  // The plain design, for the same reason as above: this is the frame's own
+  // stiffness, read while the frame is built.
   final d = designBeamLineWithLoads(model, line)?.design;
   // No design load: the stiffness falls back to the depth the model opens on,
   // and the caller has refused the design already.
