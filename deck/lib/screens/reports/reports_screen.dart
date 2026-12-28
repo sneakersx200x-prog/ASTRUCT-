@@ -13,6 +13,9 @@
 import 'package:flutter/material.dart';
 
 import '../../dxf/dxf_set.dart';
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/model/model_from_project.dart';
+import '../../painters/model_3d_export.dart';
 import '../../engine/input/project/project.dart';
 import '../../report/readiness.dart';
 import '../../report/report_action.dart';
@@ -130,6 +133,34 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
+  Future<void> _export3d(Project project, BuildingModel model) async {
+    final String name = context.tr('3D view', 'الرسم ثلاثي الأبعاد');
+    setState(() {
+      _busy = '3d';
+      _said = null;
+    });
+    try {
+      final ReportSaved saved = await ReportAction.save(
+        fileName: ReportAction.fileName(name, project.name, extension: 'png'),
+        build: () => Model3DExport.png(model),
+        mimeType: 'image/png',
+      );
+      if (!mounted) return;
+      setState(() {
+        _said = saved.toString();
+        _failed = false;
+      });
+    } on ReportFailure catch (e) {
+      if (mounted) setState(() => _said = e.toString());
+      if (mounted) setState(() => _failed = true);
+    } catch (e) {
+      if (mounted) setState(() => _said = '$e');
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -142,6 +173,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // same reading of the project.
     final DocumentReadiness ready = ReportSet.readiness(read, lang: lang);
     final bool hasProject = project != null;
+    // The 3D view's own reading of the project, the same one the 3D screen
+    // draws: a model that is not the picture on the screen is a second building.
+    final BuildingModel? model = modelFor3D(project);
 
     return Material(
       type: MaterialType.transparency,
@@ -261,22 +295,37 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 // The reason is on the card and not only in the disabled button:
                 // a grey button with nothing beside it reads as a fault.
                 Text(
-                  context.tr(
-                    'A file export for the 3D view is not built yet. The screen '
-                    'draws it; nothing writes it out, and no file is made until '
-                    'that path exists.',
-                    'تصدير ملف للرسم ثلاثي الأبعاد لسه مش مبني. الشاشة بترسمه، '
-                    'ومفيش حاجة بتكتبه في ملف، ومفيش ملف بيتعمل قبل ما المسار ده '
-                    'يتعمل.',
-                  ),
+                  model == null
+                      ? context.tr(
+                          'the building needs its geometry before it can be drawn',
+                          'المبنى محتاج هندسته قبل ما يترسم',
+                        )
+                      : context.tr(
+                          'A4 landscape at 200 dpi, drawn by the same painter '
+                          'the model screen draws with.',
+                          'A4 عرضي على 200 dpi، بنفس الرسّام اللي شاشة الموديل '
+                          'بترسم بيه.',
+                        ),
                   key: const Key('export-3d-why'),
-                  style: ts(context, size: 12, color: t.muted),
+                  style: ts(
+                    context,
+                    size: 12,
+                    color: model == null ? t.faint : t.muted,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   key: const Key('export-3d'),
-                  onPressed: null,
-                  icon: const Icon(Icons.view_in_ar_outlined, size: 18),
+                  onPressed: hasProject && model != null && _busy == null
+                      ? () => _export3d(project, model)
+                      : null,
+                  icon: _busy == '3d'
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.view_in_ar_outlined, size: 18),
                   label: Text(context.tr('Export the 3D view', 'تصدير الرسم 3D')),
                 ),
               ],

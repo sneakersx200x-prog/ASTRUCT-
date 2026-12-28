@@ -80,6 +80,7 @@ class ReportAction {
     Directory? directory,
     bool requireProject = false,
     bool hasProject = true,
+    String mimeType = 'application/pdf',
   }) async {
     if (requireProject && !hasProject) {
       throw ReportFailure(tr('no project open'), fileName, NoProjectOpen());
@@ -113,7 +114,7 @@ class ReportAction {
         // share_plus 10: the files are the payload, and the subject is what a
         // mail client puts in the subject line.
         await Share.shareXFiles(
-          <XFile>[XFile(file.path, mimeType: 'application/pdf')],
+          <XFile>[XFile(file.path, mimeType: mimeType)],
           subject: fileName,
         );
       } catch (e) {

@@ -14,6 +14,18 @@ import 'package:astruct/screens/reports/reports_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+/// The geometry the 3D view needs, the same rows the 3D page's own test writes.
+Project _withGeometry(Project p) {
+  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
+  p.setValue('model', 'ySpans', <double>[6, 6]);
+  p.setValue('model', 'floors', 3);
+  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1]);
+  p.setValue('model', 'columnSideM', 0.5);
+  p.setValue('model', 'beamWidthM', 0.25);
+  p.setValue('model', 'slabThicknessM', 0.14);
+  return p;
+}
+
 Project _slabProject() {
   final Project p = Project(name: 'Nile building');
   final Map<String, dynamic> slab = <String, dynamic>{
@@ -72,13 +84,29 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(webFonts: false);
     addTearDown(state.dispose);
+    // A slab with no geometry is a project the 3D view cannot draw, and the
+    // card says which of the two is missing instead of going grey.
     state.openProject(_slabProject());
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
     expect(_live(tester, 'export-3d'), isFalse);
     expect(find.byKey(const Key('export-3d-why')), findsOneWidget);
-    expect(find.textContaining('not built yet'), findsOneWidget);
+    expect(find.textContaining('needs its geometry'), findsOneWidget);
+  });
+
+  testWidgets('a project with geometry makes the 3D export live',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState state = AppState(webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_withGeometry(_slabProject()));
+    await tester.pumpWidget(_host(state));
+    await tester.pump();
+
+    expect(_live(tester, 'export-3d'), isTrue);
+    expect(find.textContaining('200 dpi'), findsOneWidget);
   });
 
   testWidgets('with no project every card is dead and says why',
