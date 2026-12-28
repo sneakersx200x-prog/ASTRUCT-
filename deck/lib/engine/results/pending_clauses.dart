@@ -50,7 +50,6 @@ const Set<String> kPendingClauses = {
   '8-4-7',
   '8-4-8',
   '8-6-2-2-2',
-  '8-7-3-2-4',
 };
 
 /// The print carries these addresses, but under another printed number.

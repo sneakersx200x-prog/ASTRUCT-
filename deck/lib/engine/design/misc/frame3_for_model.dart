@@ -566,17 +566,19 @@ class LateralCase {
     this.torsionSign = 1,
   }) : assert(axis == 'x' || axis == 'y', "axis is 'x' or 'y'");
 
-  /// The coefficient of the additional torsion of clause 8-7-3-2-4, p.138-139:
-  /// an element at a distance x from the building's centre, with L_e the
-  /// distance between the outermost resisting elements, takes
+  /// The coefficient of the additional torsion of clause 8-7-3-2-4, read on the
+  /// print at pp.6-... no: ECP 201/2012 pp.138-139, Eq **(8-20)**:
   ///
-  ///   delta = 1.0 + k [x / L_e]
+  ///   delta = 1.0 + 0.6 [x / L_e]                          Eq (8-20), p.139
   ///
-  /// with k = 0.60, and **k = 1.20 when the analysis is two separate plane
-  /// models** - the clause's own item, and the reason the same building can
-  /// read 1.6 at its edge in one build and 2.2 in another. The amplification is
-  /// applied with both signs, so the pair's moment grows and its net force
-  /// stays the storey's force.
+  /// x is the element's distance from the building's centre in plan, measured
+  /// across the direction the earthquake is computed in, and L_e the distance
+  /// between the outermost resisting elements on that same line. Item 3 of the
+  /// clause takes the signs both ways with one sign for every storey, and item
+  /// 4 replaces 0.60 with **1.20** when the analysis is two separate plane
+  /// models - the reason the same building can read 1.6 at its edge in one
+  /// build and 2.2 in another. The amplification is applied with both signs, so
+  /// the pair's moment grows and its net force stays the storey's force.
   final double torsionAmplification;
 
   /// Which side of the plan the additional torsion's eccentricity is on: +1 or
