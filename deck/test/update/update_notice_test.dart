@@ -80,12 +80,8 @@ void main() {
             const DownloadResult.failed(DownloadFailure.disk),
       ),
     );
-    expect(find.text('Update available'), findsOneWidget);
-    expect(find.text('Install'), findsOneWidget);
-
-    await tester.tap(find.text('Install'));
-    await tester.pumpAndSettle();
-
+    // The download starts by itself when the notice opens: the only tap left
+    // for him is the one Android requires, on the install screen.
     expect(find.text('No room on the phone for it.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
@@ -104,7 +100,6 @@ void main() {
             const DownloadResult.failed(DownloadFailure.corrupt, 'sha256 abc'),
       ),
     );
-    await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
     // Four different problems that all look like "the update failed": a digest
     // that does not match, a file that stopped short, a release with no digest,
@@ -128,14 +123,82 @@ void main() {
                 int expectedSize = 0}) async =>
             const DownloadResult.done('/tmp/astruct-update.apk'),
         install: (String path) async => InstallOutcome.needsPermission,
+        verify: (String path) async => true,
       ),
     );
+    await tester.pumpAndSettle();
 
+    // The file arrived by itself; the one button left hands it to the installer.
+    expect(find.text('Update ready'), findsOneWidget);
     await tester.tap(find.text('Install'));
     await tester.pumpAndSettle();
 
     expect(find.text('Open settings to allow install'), findsOneWidget);
     expect(find.text('Download from the page'), findsOneWidget);
+  });
+
+  testWidgets('the file arrives by itself, and the ready state is one button',
+      (WidgetTester tester) async {
+    final List<String> installed = <String>[];
+    await _pump(
+      tester,
+      UpdateNotice(
+        release: _release(sha: 'e' * 64),
+        download: (String url,
+                {required void Function(int, int) onProgress,
+                String expectedSha256 = '',
+                int expectedSize = 0}) async =>
+            const DownloadResult.done('/tmp/astruct-update.apk'),
+        install: (String path) async {
+          installed.add(path);
+          return InstallOutcome.started;
+        },
+        verify: (String path) async => true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update ready'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
+    expect(installed, isEmpty, reason: 'nothing is installed without his tap');
+
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    expect(installed, <String>['/tmp/astruct-update.apk']);
+  });
+
+  testWidgets('a file that changed before the tap is never opened',
+      (WidgetTester tester) async {
+    var installs = 0;
+    await _pump(
+      tester,
+      UpdateNotice(
+        release: _release(sha: 'e' * 64),
+        download: (String url,
+                {required void Function(int, int) onProgress,
+                String expectedSha256 = '',
+                int expectedSize = 0}) async =>
+            const DownloadResult.done('/tmp/astruct-update.apk'),
+        install: (String path) async {
+          installs++;
+          return InstallOutcome.started;
+        },
+        // The cache is a place a file can change in: this is the phone saying
+        // the bytes are no longer the published ones.
+        verify: (String path) async => false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+
+    expect(installs, 0, reason: 'an unverified file is never handed over');
+    expect(find.text('Retry'), findsOneWidget);
+    expect(
+      CrashLog.recent.map((CrashEntry e) => e.message).join('\n'),
+      contains('digest mismatch'),
+    );
   });
 
   testWidgets('a release published without a hash can only be closed',

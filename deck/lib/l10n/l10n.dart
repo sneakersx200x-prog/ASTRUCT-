@@ -2685,6 +2685,7 @@ const Map<String, String> _ar = {
   // everything else, so it says which build is on the phone, which one it
   // wants, and what the phone is doing about it right now.
   'Update available': 'يوجد تحديث',
+  'Update ready': 'التحديث جاهز',
   'Installed': 'المثبت عندك',
   'Newest release': 'أحدث إصدار',
   'A newer release is published. The app downloads it and opens the install screen; Android needs one tap from you there, because no app installs itself.': 'نزل إصدار أحدث من التطبيق. التطبيق ينزله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة منك هناك، لأن مفيش تطبيق بيثبت نفسه.',

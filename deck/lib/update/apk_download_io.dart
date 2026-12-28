@@ -243,6 +243,28 @@ Future<String?> verifiedApk(
   }
 }
 
+/// Whether the file at [path] is still the published one.
+///
+/// The check the download made when the bytes arrived is not the check that
+/// matters at the moment the installer is opened: the file has sat in the
+/// phone's cache since then, and this is the last place a swapped file could
+/// reach the installer. Nothing unverified is ever opened.
+Future<bool> apkMatches(
+  String path, {
+  required String sha256,
+  int size = 0,
+}) async {
+  if (!_usableSha256(sha256)) return false;
+  try {
+    final file = File(path);
+    if (!await file.exists()) return false;
+    if (size > 0 && await file.length() != size) return false;
+    return await sha256OfFile(path) == sha256.toLowerCase();
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Deletes every APK an earlier attempt left behind, except [keep].
 ///
 /// It runs at launch, not after the install screen: the installer reads the

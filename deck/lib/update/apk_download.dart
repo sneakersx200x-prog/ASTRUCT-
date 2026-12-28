@@ -48,6 +48,17 @@ Future<String?> verifiedApk(
   expectedSize: expectedSize,
 );
 
+/// Whether the file at [path] is still the one the release published.
+///
+/// Asked again at the moment the file is handed to the installer, not only when
+/// it arrived: the cache is a place a file can change in, and the installer is
+/// the last door.
+Future<bool> apkMatches(
+  String path, {
+  required String sha256,
+  int size = 0,
+}) => impl.apkMatches(path, sha256: sha256, size: size);
+
 /// Removes APKs left by an earlier attempt, so a finished install does not
 /// leave a 24 MB file behind on his phone for ever.
 Future<void> clearDownloadedApks({String? keep}) =>
