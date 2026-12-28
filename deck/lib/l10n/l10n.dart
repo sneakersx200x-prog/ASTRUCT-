@@ -5494,6 +5494,15 @@ String statusText(String s) {
 ///
 /// Every dotted key in [_ar] belongs here, and every key here belongs in [_ar]:
 /// test/l10n/dotted_key_guard_test.dart fails on either side missing.
+/// The keys each side carries, for the guard that keeps the two sides equal.
+///
+/// A dotted key is an address, not a sentence: `tr` cannot return it as words on
+/// an English page, so a dotted key present in one map and absent from the other
+/// prints the address to a reader. `test/l10n/dotted_key_guard_test.dart` fails
+/// on either side missing, which is why the two sets are exposed.
+Set<String> get englishKeys => _en.keys.toSet();
+Set<String> get arabicKeys => _ar.keys.toSet();
+
 const Map<String, String> _en = {
   'beam.refusal.grades':
       'the concrete and steel grades are not entered ({0}), and the section depth and the steel come off them. Enter the grades on the project and this page designs itself.',
