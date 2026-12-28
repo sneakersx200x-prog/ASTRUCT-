@@ -1,4 +1,3 @@
-import 'package:astruct/plate_kernel/bridge/plate_bridge.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -5,7 +5,6 @@
 // two-span line is two rows with the model's own lengths, and a line the design
 // could not size is named instead of quietly missing from the sheet.
 import 'package:astruct/engine/design/model/building_model.dart';
-import 'package:astruct/plate_kernel/bridge/model_rows.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:test/test.dart';
 
@@ -174,7 +173,7 @@ void generalPlanTests() {
       },
     );
     final GeneralPlanInput plan =
-        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!!;
+        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!;
     final Set<double> xAxes = <double>{for (final GridLine l in plan.xLines) l.atMm};
     final Set<double> yAxes = <double>{for (final GridLine l in plan.yLines) l.atMm};
     for (final PlanColumn c in plan.columns) {
@@ -210,7 +209,7 @@ void generalPlanTests() {
       },
     );
     final GeneralPlanInput plan =
-        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!!;
+        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!;
     // The grid the plan dimensions is the model's own axis positions.
     expect(<double>[for (final GridLine l in plan.xLines) l.atMm],
         <double>[0, 6000, 10000]);

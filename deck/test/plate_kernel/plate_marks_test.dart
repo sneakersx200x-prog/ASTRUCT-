@@ -5,8 +5,6 @@
 // what the printer is handed, word for word and millimetre for millimetre.
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/painters/sheet_marks.dart';
-import 'package:astruct/plate_kernel/bridge/model_rows.dart';
-import 'package:astruct/plate_kernel/bridge/plate_marks.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:test/test.dart';
 
@@ -32,7 +30,7 @@ BuildingModel model() {
 void main() {
   test('every word the kernel placed is a label the printer can draw', () {
     final GeneralPlanInput plan =
-        generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!!;
+        generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
         const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-01', title: 'GA');
     expect(built.ok, isTrue, reason: built.message);
@@ -73,7 +71,7 @@ void main() {
 
   test('a word is never handed over wrapped', () {
     final GeneralPlanInput plan =
-        generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!!;
+        generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
         const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-01', title: 'GA');
     final LayoutResult laid = const LayoutEngine().composeSet(
