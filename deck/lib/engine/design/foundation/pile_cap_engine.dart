@@ -1231,37 +1231,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // shearStressX and saying "the cap is square so both axes give the same
       // figure" was a sentence that stopped being true the moment the cap was
       // not square - and the row was the only verdict on the screen.
-      check(
-        tr('ONE-WAY SHEAR X'),
-        d.shearStressX,
-        d.qCu,
-        'N/mm²',
-        note: trf(
-          'Section at {0} mm from the column face in X, carrying {1} kN of pile '
-          'on a width of {2} mm; the capacity is the concrete shear of cl '
-          '4-2-2-2.',
-          [
-            d.shearSectionRight.toStringAsFixed(0),
-            d.shearX.toStringAsFixed(0),
-            input.widthMm.toStringAsFixed(0),
-          ],
-        ),
-      ),
-      check(
-        tr('ONE-WAY SHEAR Y'),
-        d.shearStressY,
-        d.qCu,
-        'N/mm²',
-        note: trf(
-          'Section at {0} mm from the column face in Y, carrying {1} kN of pile '
-          'on a length of {2} mm; the same clause, the other direction.',
-          [
-            d.shearSectionTop.toStringAsFixed(0),
-            d.shearY.toStringAsFixed(0),
-            input.lengthMm.toStringAsFixed(0),
-          ],
-        ),
-      ),
+      ...oneWayShear(d, input),
       check(
         tr('FLEXURE X'),
         d.momentX,
@@ -1387,3 +1357,90 @@ PileCapResult? designPileCap(PileCapInput input) {
     ],
   );
 }
+
+/// The two one-way shear rows, or the refusal that stands in their place.
+///
+/// A pile the eccentric moment pushed into tension is not a pile carrying less
+/// shear - it is a pile that has stopped working, and a group with a lifting
+/// side cannot be designed by reading the shear off the piles that remain. The
+/// engine used to print the smaller number (a column 1100 mm off the group's
+/// centre took the demand to a tenth of the centred case), which is the unsafe
+/// direction. The state is refused by name instead, with the numbers that
+/// produced it.
+List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
+  final double least = d.pileQ.reduce(math.min);
+  if (least < 0) {
+    final int lifting = d.pileQ.where((double q) => q < 0).length;
+    return <CapCheck>[
+      CapCheck(
+        name: tr('ONE-WAY SHEAR X'),
+        verdict: CapVerdict.notComputed,
+        unit: 'N/mm²',
+        note: trf(
+          'The group lifts on one side: the eccentric moment leaves {0} pile(s) '
+          'in tension and the least reaction is {1} kN. A pile in uplift is not '
+          'carrying less shear, so the shear on this section has no answer here. '
+          'The cap is not designed for a lifting group: change the layout, or '
+          'design the piles for tension in their own module.',
+          [lifting.toString(), least.toStringAsFixed(1)],
+        ),
+      ),
+      CapCheck(
+        name: tr('ONE-WAY SHEAR Y'),
+        verdict: CapVerdict.notComputed,
+        unit: 'N/mm²',
+        note: tr(
+          'Refused with the X row: the same lifting group.',
+        ),
+      ),
+    ];
+  }
+  return <CapCheck>[
+      _capCheck(
+        tr('ONE-WAY SHEAR X'),
+        d.shearStressX,
+        d.qCu,
+        'N/mm²',
+        note: trf(
+          'Section at {0} mm from the column face in X, carrying {1} kN of pile '
+          'on a width of {2} mm; the capacity is the concrete shear of cl '
+          '4-2-2-2.',
+          [
+            d.shearSectionRight.toStringAsFixed(0),
+            d.shearX.toStringAsFixed(0),
+            input.widthMm.toStringAsFixed(0),
+          ],
+        ),
+      ),
+      _capCheck(
+        tr('ONE-WAY SHEAR Y'),
+        d.shearStressY,
+        d.qCu,
+        'N/mm²',
+        note: trf(
+          'Section at {0} mm from the column face in Y, carrying {1} kN of pile '
+          'on a length of {2} mm; the same clause, the other direction.',
+          [
+            d.shearSectionTop.toStringAsFixed(0),
+            d.shearY.toStringAsFixed(0),
+            input.lengthMm.toStringAsFixed(0),
+          ],
+        ),
+      ),
+  ];
+}
+
+CapCheck _capCheck(
+  String name,
+  double demand,
+  double capacity,
+  String unit, {
+  String? note,
+}) => CapCheck(
+  name: name,
+  verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
+  demand: demand,
+  capacity: capacity,
+  unit: unit,
+  note: note,
+);
