@@ -160,6 +160,38 @@ void generalPlanTests() {
     expect(lengths.contains(5000), isTrue);
   });
 
+  test('a column is centred on its intersection, not off it', () {
+    final BuildingModel bare = model();
+    final BuildingModel m = BuildingModel(
+      xSpans: <double>[6.0, 4.0],
+      ySpans: <double>[5.0],
+      floors: 1,
+      columnSectionsMm: <String, (double, double)>{
+        for (final ColumnNode c in bare.columns) c.id: (400, 600),
+      },
+      beamWidthMmPerLine: <String, double>{
+        for (final BeamLine l in bare.beamLines) l.name: 300,
+      },
+    );
+    final GeneralPlanInput plan =
+        generalPlanFromModel(m, title: 'GA', refusals: <String>[])!!;
+    final Set<double> xAxes = <double>{for (final GridLine l in plan.xLines) l.atMm};
+    final Set<double> yAxes = <double>{for (final GridLine l in plan.yLines) l.atMm};
+    for (final PlanColumn c in plan.columns) {
+      // The model gives the axis, not the corner: the column's centre is on it.
+      expect(xAxes.contains(c.xMm + c.wMm / 2), isTrue,
+          reason: '${c.mark} is not centred on an X axis');
+      expect(yAxes.contains(c.yMm + c.hMm / 2), isTrue,
+          reason: '${c.mark} is not centred on a Y axis');
+    }
+    // The panels run axis to axis, which is the same line the columns are
+    // centred on: the two agree, and a reader can measure either.
+    for (final PlanPanel p in plan.panels) {
+      expect(xAxes.contains(p.x0Mm), isTrue);
+      expect(yAxes.contains(p.y0Mm), isTrue);
+    }
+  });
+
   test('a column with no size in the model is named, not drawn at a guess', () {
     final BuildingModel m = model();
     final List<String> refusals = <String>[];
