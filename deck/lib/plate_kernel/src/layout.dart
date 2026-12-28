@@ -832,16 +832,9 @@ class LayoutEngine {
     for (final double h in rowH) {
       totalH += h + (totalH == 0 ? 0 : gutterMm);
     }
-    // The field is not a rectangle: the title block takes a bite out of it, and
-    // a block centred in the full height can be walked down into the block by a
-    // fraction of a millimetre and be refused for it. The floor is the top of
-    // the title block, and the block is centred in what is left.
-    final double floorY =
-        math.max(area.minY, math.min(paper.titleBlockBox.maxY + 1, area.maxY));
-    final double availH = area.maxY - floorY;
-    if (totalH > availH + 1e-9) return null;
+    if (totalH > area.h + 1e-9) return null;
 
-    var rowTop = area.maxY - (availH - totalH) / 2;
+    var rowTop = area.maxY - (area.h - totalH) / 2;
     for (var r = 0; r < rows.length; r++) {
       // Equal gaps: between the groups, and between the outermost group and
       // the edge of the field, so the block sits in the sheet rather than
@@ -878,8 +871,36 @@ class LayoutEngine {
       rowTop -= rowH[r] + gutterMm;
     }
 
-    // The title block may not be covered by a view.
+    // The title block may not be covered by a view. The field is not a
+    // rectangle - the block takes a bite out of one corner - and a block of
+    // drawings centred in the full height can be walked a fraction of a
+    // millimetre into it. The whole block is lifted clear rather than refused:
+    // refusing a sheet for two tenths of a millimetre is the composer being
+    // wrong about the paper, not the plate being too big for it.
     final tb = paper.titleBlockBox;
+    var lift = 0.0;
+    for (final p in placed) {
+      if (p.totalBox.overlaps(tb.expand(1))) {
+        lift = math.max(lift, tb.maxY + 1.5 - p.totalBox.minY);
+      }
+    }
+    if (lift > 0) {
+      for (var i = 0; i < placed.length; i++) {
+        final p = placed[i];
+        placed[i] = PlacedView(
+          view: p.view,
+          scaleDenominator: p.scaleDenominator,
+          box: p.box.translated(Pt(0, lift)),
+          map: PaperMap(
+            origin: p.box.translated(Pt(0, lift)).lowerLeft,
+            modelMin: p.map.modelMin,
+            scale: p.map.scale,
+          ),
+          titleBox: p.titleBox.translated(Pt(0, lift)),
+        );
+      }
+      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) return null;
+    }
     for (final p in placed) {
       if (p.totalBox.overlaps(tb.expand(1))) return null;
     }
@@ -934,6 +955,14 @@ class LayoutEngine {
     // The layout is measured before it is offered: a placement that prints a
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
-    return _passesCheck(sheet) ? sheet : null;
+    if (!_passesCheck(sheet)) {
+      final tally = <String, int>{};
+      final prims = const Emitter().sheet(sheet, tally: tally);
+      final bad = const SelfCheck().run(sheet, prims, tally: tally).where((f) => !f.pass).map((f) => '${f.check}: ${f.detail}').join(' | ');
+      // ignore: avoid_print
+      print('[why] $d $bad');
+      return null;
+    }
+    return sheet;
   }
 }
