@@ -7,12 +7,16 @@
 // the reader cannot tell it was ever there.
 import 'package:flutter/material.dart';
 
+import '../../engine/design/beam/beam_deflection.dart';
 import '../../engine/design/beam/beam_design.dart';
+import '../../engine/design/slab/slab_deflection.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/beam_section_drawing.dart';
@@ -35,6 +39,79 @@ class BeamsScreen extends StatefulWidget {
 
 class _BeamsScreenState extends State<BeamsScreen> {
   int _selected = 0;
+
+  /// The three values the deflection needs that the code leaves to the
+  /// engineer. They are the engineer's and the page says so: ECP names the
+  /// support condition and the permanent part of the live load but sets no
+  /// number for either, and the age the finishes went on is the project's.
+  static const String _deflectionModule = 'beams';
+  static const String _supportKey = 'deflectionSupportFactor';
+  static const String _sustainedKey = 'deflectionSustainedFraction';
+  static const String _ageKey = 'deflectionFinishesAge';
+
+  final TextEditingController _support = TextEditingController();
+  final TextEditingController _sustained = TextEditingController();
+  LoadDuration? _age;
+  bool _loaded = false;
+
+  @override
+  void dispose() {
+    _support.dispose();
+    _sustained.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final double? f = p.maybeNumber(_deflectionModule, _supportKey);
+    if (f != null) _support.text = _text(f);
+    final double? s = p.maybeNumber(_deflectionModule, _sustainedKey);
+    if (s != null) _sustained.text = _text(s);
+    final String? age = p.value<String>(_deflectionModule, _ageKey);
+    if (age != null) {
+      for (final LoadDuration d in LoadDuration.values) {
+        if (d.name == age) _age = d;
+      }
+    }
+  }
+
+  static String _text(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+  double? _num(TextEditingController c) {
+    final String raw = c.text.trim();
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw.replaceAll(',', '.'));
+  }
+
+  void _persist() {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final double? f = _num(_support);
+    if (f == null) {
+      p.modules[_deflectionModule]?.remove(_supportKey);
+    } else {
+      p.setValue(_deflectionModule, _supportKey, f);
+    }
+    final double? sus = _num(_sustained);
+    if (sus == null) {
+      p.modules[_deflectionModule]?.remove(_sustainedKey);
+    } else {
+      p.setValue(_deflectionModule, _sustainedKey, sus);
+    }
+    final LoadDuration? age = _age;
+    if (age == null) {
+      p.modules[_deflectionModule]?.remove(_ageKey);
+    } else {
+      p.setValue(_deflectionModule, _ageKey, age.name);
+    }
+    ProjectStore().save(p);
+  }
 
   /// The bars a steel area needs, from the same area the design prints: the
   /// screen reads the number, it does not keep one of its own.
@@ -200,7 +277,177 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   ],
                 ),
         ),
+        const SizedBox(height: 18),
+        SectionCard(
+          title: tr('Deflection'),
+          subtitle: design == null
+              ? tr('Not computed')
+              : tr('the longest span of this line, Eq 4-74 and Eq 4-78'),
+          child: design == null
+              ? Text(tr('Not computed'), style: ts(context, size: 12.5, color: t.amber))
+              : _deflection(context, t, design),
+        ),
       ],
+    );
+  }
+
+
+  /// The longest span's deflection, from the engine and nothing else. The three
+  /// values the code leaves to the engineer are rows here, each with the reason
+  /// it is his: the page asks for what the code does not set and for nothing
+  /// else.
+  Widget _deflection(BuildContext context, AppTokens t, BeamLineDesign design) {
+    final double? factor = _num(_support);
+    final double? sustained = _num(_sustained);
+    final LoadDuration? age = _age;
+    final double? fcu = design.inputs.fcu;
+    final double? fy = design.inputs.fy;
+
+    final List<String> waiting = <String>[
+      if (fcu == null) 'f_cu',
+      if (fy == null) 'f_y',
+      if (factor == null) tr('the share of w L4 / (E I) the supports give'),
+      if (sustained == null) tr('the sustained share of the live load'),
+      if (age == null) tr('the age the finishes went on'),
+    ];
+    if (waiting.isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(tr('the deflection is not computed until these are entered'),
+              style: ts(context, size: 12, color: t.muted)),
+          const SizedBox(height: 6),
+          for (final String w in waiting)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text('· $w', style: ts(context, size: 12, color: t.amber)),
+            ),
+          const SizedBox(height: 10),
+          _deflectionFields(context, t),
+        ],
+      );
+    }
+    if (fcu == null || fy == null || factor == null || sustained == null || age == null) {
+      return const SizedBox.shrink();
+    }
+
+    final BeamDeflection d = beamDeflection(
+      BeamDeflectionInputs(
+        widthMm: design.design.widthMm,
+        depthMm: design.design.depthMm,
+        effectiveDepthMm: design.design.dBottomMm,
+        spanMm: design.serviceSpanM * 1000,
+        asMm2: design.design.asPosMm2,
+        // The compression steel at mid-span is the top steel the section
+        // carries there, which the design sized as its minimum.
+        asDashMm2: design.design.asMinMm2,
+        fcu: fcu,
+        fy: fy,
+        wDeadKnm: design.serviceDeadKNm,
+        wLiveKnm: design.serviceLiveKNm,
+        sustainedLiveFraction: sustained,
+        zeta1: LoadDuration.fiveYearsOrMore.zeta,
+        zeta2: age.zeta,
+        supportFactor: factor,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _deflectionRow(context, t, tr('Total, dead plus live'), d.totalCheck),
+        _deflectionRow(context, t, tr('Added after the finishes'), d.incrementalCheck),
+        const SizedBox(height: 6),
+        Text(
+          d.passes ? tr('both limits hold') : tr('one of the two limits does not hold'),
+          style: ts(context, size: 12, color: d.passes ? t.muted : t.amber),
+        ),
+        const SizedBox(height: 10),
+        _deflectionFields(context, t),
+      ],
+    );
+  }
+
+  Widget _deflectionRow(BuildContext context, AppTokens t, String label, DeflectionCheck c) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(label, style: ts(context, size: 13))),
+          Text(
+            '\u2066${c.deltaMm.toStringAsFixed(2)} / ${c.allowedMm.toStringAsFixed(2)} mm\u2069',
+            style: ts(
+              context,
+              size: 13.5,
+              weight: FontWeight.w600,
+              color: c.ok ? t.text : t.amber,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The engineer's three rows, each labelled with why it is his.
+  Widget _deflectionFields(BuildContext context, AppTokens t) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(tr('From the engineer: the code names these and sets no number for them'),
+            style: ts(context, size: 11, color: t.faint)),
+        const SizedBox(height: 6),
+        _engineerField(context, t, tr('the share of w L4 / (E I) the supports give'), _support),
+        _engineerField(context, t, tr('the sustained share of the live load'), _sustained),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(tr('the age the finishes went on'),
+                  style: ts(context, size: 12.5)),
+            ),
+            DropdownButton<LoadDuration>(
+              value: _age,
+              hint: Text(tr('not stated'), style: ts(context, size: 12, color: t.muted)),
+              items: <DropdownMenuItem<LoadDuration>>[
+                for (final LoadDuration d in LoadDuration.values)
+                  DropdownMenuItem<LoadDuration>(
+                    value: d,
+                    child: Text('${d.name} · ${d.zeta.toStringAsFixed(2)}',
+                        style: ts(context, size: 12.5)),
+                  ),
+              ],
+              onChanged: (LoadDuration? d) {
+                setState(() => _age = d);
+                _persist();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _engineerField(BuildContext context, AppTokens t, String label, TextEditingController c) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(label, style: ts(context, size: 12.5))),
+          SizedBox(
+            width: 110,
+            child: TextField(
+              controller: c,
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: ts(context, size: 14, weight: FontWeight.w600),
+              decoration: const InputDecoration(isDense: true),
+              onChanged: (_) {
+                _persist();
+                setState(() {});
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 

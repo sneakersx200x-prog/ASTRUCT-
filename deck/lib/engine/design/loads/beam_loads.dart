@@ -85,12 +85,27 @@ BeamLineLoads? computeBeamLineLoads(
 ///
 /// The self weight depends on the section the load sizes, so the design runs
 /// twice: once with the wall only, then again with the depth that produced.
+
+/// The index of the longest span in the line: the one a deflection is checked
+/// on. A line with no spans returns 0, and every caller reads it behind an
+/// isEmpty guard.
+int _longestIndex(BeamLine line) {
+  var at = 0;
+  for (var i = 1; i < line.beams.length; i++) {
+    if (line.beams[i].spanM > line.beams[at].spanM) at = i;
+  }
+  return at;
+}
+
 class BeamLineDesign {
   const BeamLineDesign({
     required this.design,
     required this.result,
     required this.inputs,
     required this.designLoadKNm,
+    required this.serviceDeadKNm,
+    required this.serviceLiveKNm,
+    required this.serviceSpanM,
     required this.frameLoadKNm,
     required this.slabLoadKNm,
     required this.wallKNm,
@@ -147,6 +162,16 @@ class BeamLineDesign {
   /// non-uniform load, and a column loaded with it would carry a moment
   /// envelope as if it were a weight.
   final double designLoadKNm;
+
+  /// The service dead and live load of the longest span in this line, kN/m, and
+  /// that span's length.
+  ///
+  /// A deflection is checked on the span that deflects most, which is the
+  /// longest one. The design's own composition already splits the factored load
+  /// into its dead and live parts; each divided by the factor that made it is
+  /// the service load, so this is read off the design and not off a second
+  /// reading of the loads.
+  final double serviceDeadKNm, serviceLiveKNm, serviceSpanM;
   final double frameLoadKNm;
   final double slabLoadKNm;
   final double wallKNm;
@@ -308,6 +333,8 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributedMaxSaggingKNm: 0,
   );
   var self = 0.0;
+  var deadW = <double>[];
+  var liveW = <double>[];
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
     for (var i = 0; i < line.beams.length; i++) {
@@ -329,15 +356,20 @@ BeamLineDesign? designBeamLineWithLoads(
     // different jobs: the moment is designed on P, the moment-equivalent, and
     // the shear on Q, the shear-equivalent. Running the moment envelope on Q
     // would size the stirrups for a load the beam does not carry.
+    // The moment side's two parts, kept: the envelope takes them, and the
+    // service loads the deflection is checked on are these divided by the
+    // factor that made each of them.
+    deadW = <double>[
+      for (var i = 0; i < line.beams.length; i++)
+        slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
+    ];
+    liveW = <double>[
+      for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
+    ];
     envelope = envelopeBeam(
       lengthsM: [for (final b in line.beams) b.spanM],
-      wDeadKnm: [
-        for (var i = 0; i < line.beams.length; i++)
-          slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
-      ],
-      wLiveKnm: [
-        for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
-      ],
+      wDeadKnm: deadW,
+      wLiveKnm: liveW,
       columnWidthM: columnWidthM,
     );
     final shearEnvelope = envelopeBeam(
@@ -455,6 +487,9 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributionFraction: envelope.redistributionFraction,
     redistributionCappedBySection: envelope.redistributionCappedBySection,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
+    serviceDeadKNm: deadW.isEmpty ? 0 : deadW[_longestIndex(line)] / model.deadFactor,
+    serviceLiveKNm: liveW.isEmpty ? 0 : liveW[_longestIndex(line)] / model.loads.liveFactor,
+    serviceSpanM: line.beams.isEmpty ? 0 : line.beams[_longestIndex(line)].spanM,
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,
