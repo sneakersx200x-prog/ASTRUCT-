@@ -20,6 +20,7 @@ import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/loads/loads_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/loads/loads_inputs.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -668,14 +669,58 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   /// The demand over the capacity, in the engine's own text where it gave one.
   String _checkValue(Check c) {
+    // A getter does not promote: `c.value == null` does not make `c.value` a
+    // double on the next line, so the number is read once into a local.
+    final double? valueNum = c.value;
+    final double? limitNum = c.limit;
     final String value = c.valueText.isNotEmpty
         ? c.valueText
-        : (c.value == null ? '—' : c.value.toStringAsFixed(1));
+        : (valueNum == null ? '—' : valueNum.toStringAsFixed(1));
     final String limit = c.limitText.isNotEmpty
         ? c.limitText
-        : (c.limit == null ? '—' : c.limit.toStringAsFixed(1));
+        : (limitNum == null ? '—' : limitNum.toStringAsFixed(1));
     final String unit = c.unit.isEmpty ? '' : ' ${c.unit}';
     return '\u2066$value / $limit$unit\u2069';
+  }
+
+  /// The load chain's inputs, or null while a number it needs is not the
+  /// engineer's yet. The rule is the loads screen's own: the chain is not run
+  /// on a number the project does not hold, and the row says so instead of
+  /// designing on a default.
+  LoadsInputs? _loadsInputs(BuildContext context) {
+    final Project? p = context.app.project;
+    if (p == null) return null;
+    final double? gConc = p.maybeNumber('loads', 'gConc');
+    final double? tSlabM = p.maybeNumber('model', 'slabThicknessM');
+    final double? finishes = p.maybeNumber('loads', 'finishes');
+    final double? plaster = p.maybeNumber('loads', 'plaster');
+    final double? partitions = p.maybeNumber('loads', 'partitions');
+    final double? extra = p.maybeNumber('loads', 'extra');
+    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
+    final double? live = p.maybeNumber('loads', 'live');
+    final double? roofLive = p.maybeNumber('loads', 'roofLive');
+    if (gConc == null ||
+        tSlabM == null ||
+        finishes == null ||
+        plaster == null ||
+        partitions == null ||
+        extra == null ||
+        roofFinishes == null ||
+        live == null ||
+        roofLive == null) {
+      return null;
+    }
+    return LoadsInputs(
+      gConc: gConc,
+      tSlab: tSlabM * 1000,
+      finishes: finishes,
+      plaster: plaster,
+      partitions: partitions,
+      extra: extra,
+      roofFinishes: roofFinishes,
+      live: live,
+      roofLive: roofLive,
+    );
   }
 
   double? _corbelNum(String key) {
@@ -887,7 +932,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final double? live = context.app.project?.maybeNumber('loads', 'live');
     final ({String method, double liveKnm2, double thresholdKnm2, String reason})?
         method = live == null ? null : panelledMethodFor(liveKnm2: live);
-    final LoadsResult? loads = computeLoads(model.inputs);
+    final LoadsInputs? loadInputs = _loadsInputs(context);
+    final LoadsResult? loads =
+        loadInputs == null ? null : computeLoads(loadInputs);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
