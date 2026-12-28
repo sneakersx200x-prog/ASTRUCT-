@@ -16,6 +16,7 @@ import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'slab_extras.dart';
 
 /// One slab input: the key it is stored under, its name, and its unit.
 class SlabField {
@@ -216,6 +217,14 @@ class _SlabScreenState extends State<SlabScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        const SlabWeightAndMeshCard(),
+        const SizedBox(height: 18),
+        const SlabDeflectionCard(),
+        const SizedBox(height: 18),
+        SlabTwoWayCard(model: context.app.model),
+        const SizedBox(height: 18),
+        const RibbedSlabCard(),
       ],
     );
   }

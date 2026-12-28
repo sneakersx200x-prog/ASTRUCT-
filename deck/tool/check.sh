@@ -25,8 +25,27 @@ cd "$(dirname "$0")/.."
 # naming it here lets a test point at a stub without touching PATH at all.
 FLUTTER="${FLUTTER:-flutter}"
 
+# A tool that is not there is not a version mismatch, and it is certainly not a
+# pass. This script used to fall through to the version comparison, which read
+# the missing binary as "flutter is  here" and exited 2 - a number that says
+# something else. Worse is the shape the APK step had: report that the work was
+# skipped and succeed anyway. A green from a check that ran nothing is worse
+# than a red, because a red is looked for.
+if ! command -v "$FLUTTER" >/dev/null 2>&1; then
+  echo "check: '$FLUTTER' is not on PATH here."
+  echo "Nothing ran: not the analyzer, not the dictionary guard, not the suite."
+  echo "This is not a pass. Install the toolchain, or read the report that says"
+  echo "which commands did not run - do not read the exit code as a green."
+  exit 3
+fi
+
 WANT=3.50.3
 HAVE=$("$FLUTTER" --version 2>/dev/null | head -1 | awk '{print $2}')
+if [ -z "$HAVE" ]; then
+  echo "check: '$FLUTTER' is on PATH but printed no version - it did not run."
+  echo "Nothing below this line ran, and this is not a pass."
+  exit 3
+fi
 if [ "$HAVE" != "$WANT" ]; then
   echo "flutter is $HAVE here and CI runs $WANT."
   echo "A green here would not be a green there. Install $WANT, or say in your report"
@@ -86,6 +105,15 @@ case "${1:-all}" in
   fast) ;;
   *) run_analyze ;;
 esac
+
+# The dictionary is one shared file, and a duplicate key in a const map is a
+# compile error for the whole app, not a warning about one line. The analyzer
+# catches it only when l10n.dart is in the set it is asked about, and a run that
+# analyzes the files somebody touched never asks - so it is asked here by name.
+# The counter runs beside it because a const map drops the second copy silently:
+# the map still builds, the entry just disappears, and nothing says so.
+"$FLUTTER" analyze lib/l10n/l10n.dart
+python3 tool/l10n_duplicate_keys.py
 
 # The Arabic guards' baselines, both ways: a line the tree gained and a line the
 # tree lost. The test in test/l10n only sees one direction - new Arabic that is

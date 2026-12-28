@@ -19,6 +19,8 @@ import '../../widgets/beam_section_drawing.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
+import '../beam/beam_extras.dart';
+import '../beam/building_beams_card.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -200,6 +202,30 @@ class _BeamsScreenState extends State<BeamsScreen> {
                   ],
                 ),
         ),
+        const SizedBox(height: 18),
+        // The nine calculations that belong to one beam, each on its own card,
+        // and the sweep that designs every line the model carries. They lived
+        // on a second beams screen for a night; a second screen with the same
+        // name is two screens a week later, so they live here.
+        const DoublyReinforcedCard(),
+        const SizedBox(height: 18),
+        const CorbelCard(),
+        const SizedBox(height: 18),
+        const DeepBeamCard(),
+        const SizedBox(height: 18),
+        const SectionPropertiesCard(),
+        const SizedBox(height: 18),
+        const BeamDeflectionCard(),
+        const SizedBox(height: 18),
+        const BeamInteractionCard(),
+        const SizedBox(height: 18),
+        const PanelledBeamsCard(),
+        const SizedBox(height: 18),
+        const StrutAndTieCard(),
+        const SizedBox(height: 18),
+        const TorsionCard(),
+        const SizedBox(height: 18),
+        const BuildingBeamsCard(),
       ],
     );
   }

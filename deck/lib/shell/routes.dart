@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../screens/beams/beams_screen.dart';
+import '../screens/loads/loads_screen.dart';
+import '../screens/quantities/quantities_screen.dart';
 import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
@@ -39,6 +41,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // The beams page: written and routed, so the 'beams' row opens a page
   // instead of the placeholder it used to open.
   'beams' => const BeamsScreen(),
+  // The two pages the branch added: the loads chain and the concrete
+  // takeoff. Both rows were already in the nav and opened nothing.
+  'loads' => const LoadsScreen(),
+  'takeoff' => const QuantitiesScreen(),
   'projects' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
