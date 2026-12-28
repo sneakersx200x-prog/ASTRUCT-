@@ -173,7 +173,16 @@ class _InputsScreenState extends State<InputsScreen> {
         const SizedBox(height: 4),
         Row(
           children: <Widget>[
-            Text(name, style: ts(context, size: 13, color: t.muted)),
+            // The project's name comes from the project now, so it is as long
+            // as the reader made it: it takes the room it needs and gives the
+            // rest back, instead of pushing the tag off the row at 360.
+            Flexible(
+              child: Text(
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: ts(context, size: 13, color: t.muted),
+              ),
+            ),
             const SizedBox(width: 8),
             Tag(inputs.supplied ? 'من المشروع' : 'مفيش مدخلات'),
           ],

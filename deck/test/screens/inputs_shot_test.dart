@@ -103,11 +103,11 @@ void main() {
     // the row that reads 115.0 mm today could read anything tomorrow and the
     // picture would still match. The viewport is tall enough to hold the whole
     // page, so no number is checked only because it exists off the bottom edge.
-    await tester.binding.setSurfaceSize(const Size(390, 1500));
+    await tester.binding.setSurfaceSize(const Size(390, 1700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     useLanguageForSession('ar');
     await tester.pumpWidget(_app(SizedBox(
-      height: 1480,
+      height: 1680,
       child: SlabScreen(
         project: Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
           'slab': <String, dynamic>{
