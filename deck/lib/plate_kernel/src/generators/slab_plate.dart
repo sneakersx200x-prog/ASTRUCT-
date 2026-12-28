@@ -172,9 +172,7 @@ class SlabPlate {
     for (final b in input.bars) {
       final gap = b.spacingMm;
       if (gap <= 0) continue;
-      final layer = b.role.toLowerCase().contains('top')
-          ? LayerCatalog.mesh
-          : LayerCatalog.mainSteel;
+      final layer = _layerFor(b.role);
       final along = b.direction == 'x';
       final far = along ? _s - from : _l - from;
       final across = along ? _l : _s;
@@ -210,10 +208,27 @@ class SlabPlate {
     // names the bars it sits beside and no field goes unnamed.
     for (final b in xBars) {
       final top = b.role.toLowerCase().contains('top');
-      ents.addAll(_mark(b, Pt(_s * (top ? 0.72 : 0.3), _l + small * 3), t));
+      final at = Pt(_s * (top ? 0.72 : 0.3), _l + small * 3);
+      ents.addAll(_mark(b, at, t));
+      ents.add(Txt(
+        id: Ids.next('slab'),
+        layer: LayerCatalog.text,
+        text: _roleWord(b.role),
+        at: Pt(at.x, at.y + _markRadius(b, t) + t * 0.8),
+        heightMm: t,
+        align: HAlign.center,
+      ));
     }
     for (final b in yBars) {
-      ents.addAll(_mark(b, Pt(_s + small * 3, _l * 0.78), t));
+      final at = Pt(_s + small * 3, _l * 0.78);
+      ents.addAll(_mark(b, at, t));
+      ents.add(Txt(
+        id: Ids.next('slab'),
+        layer: LayerCatalog.text,
+        text: _roleWord(b.role),
+        at: Pt(at.x + _markRadius(b, t) + t * 0.6, at.y - t * 0.5),
+        heightMm: t,
+      ));
     }
 
     // The dimensions: both spans, outside, their numbers outside those.
@@ -369,6 +384,17 @@ class SlabPlate {
     );
   }
 
+  /// Top steel is dashed, bottom main steel is the heaviest line on the plan,
+  /// and the distribution steel is the lightest: three fields that read apart.
+  String _layerFor(String role) {
+    final r = role.toLowerCase();
+    if (r.contains('top')) return LayerCatalog.topSteel;
+    if (r.contains('distrib') || r.contains('secondary')) {
+      return LayerCatalog.mesh;
+    }
+    return LayerCatalog.mainSteel;
+  }
+
   /// The lengths of a bar that survive the openings, given the bar's fixed
   /// coordinate across the panel.
   List<(double, double)> _runs(double a0, double a1, double at, bool along) {
@@ -393,18 +419,32 @@ class SlabPlate {
     return runs.where((r) => r.$2 - r.$1 > 1).toList();
   }
 
-  List<Ent> _mark(SlabBarLine bar, Pt at, double textMm) {
+  /// The word the bender reads beside a mark.
+  String _roleWord(String role) {
+    final r = role.toLowerCase();
+    if (r.contains('top')) return 'TOP';
+    if (r.contains('distrib') || r.contains('secondary')) return 'DIST';
+    return 'BOT';
+  }
+
+  /// The circle a mark needs to hold its own call, in model mm.
+  double _markRadius(SlabBarLine bar, double textMm) {
     final number = int.tryParse(bar.mark.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
     final call = '$number\u00D8${bar.diameterMm.toStringAsFixed(0)}';
+    return math.max(
+      textMm * 0.9,
+      TextMetrics.widthMm(call, textMm * 0.95) / 2 + textMm * 0.5,
+    );
+  }
+
+  List<Ent> _mark(SlabBarLine bar, Pt at, double textMm) {
+    final number = int.tryParse(bar.mark.replaceAll(RegExp(r'[^0-9]'), '')) ?? 1;
     return <Ent>[
       BarMarkE(
         id: Ids.next('mark'),
         layer: LayerCatalog.rebar,
         center: at,
-        radiusMm: math.max(
-          textMm * 0.9,
-          TextMetrics.widthMm(call, textMm * 0.95) / 2 + textMm * 0.5,
-        ),
+        radiusMm: _markRadius(bar, textMm),
         number: number,
         diameterMm: bar.diameterMm,
         barTag: bar.mark,

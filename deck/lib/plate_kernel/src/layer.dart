@@ -116,6 +116,10 @@ class LayerCatalog {
   static const String center = 'center';
   static const String mainSteel = 'mainSteel';
   static const String mesh = 'mesh';
+
+  /// Steel above the cut: drawn dashed, so the bender reads top and bottom
+  /// apart at a glance instead of reading a grid.
+  static const String topSteel = 'topSteel';
   static const String dims = 'dims';
   static const String text = 'text';
   static const String title = 'title';
@@ -125,8 +129,8 @@ class LayerCatalog {
   static const String grid = 'grid';
 
   static const List<String> names = <String>[
-    outline, hidden, center, mainSteel, mesh, dims, text, title, hatch, rebar,
-    section, grid,
+    outline, hidden, center, mainSteel, mesh, topSteel, dims, text, title,
+    hatch, rebar, section, grid,
   ];
 
   /// Concrete and its visible edges; the heaviest pen on the sheet.
@@ -167,6 +171,12 @@ class LayerCatalog {
       aciColor: 3,
       weightMm: LineWeight.w018,
       lineType: LineType.continuous,
+    ),
+    Layer(
+      name: topSteel,
+      aciColor: 4,
+      weightMm: LineWeight.w025,
+      lineType: LineType.hidden,
     ),
     Layer(
       name: dims,
