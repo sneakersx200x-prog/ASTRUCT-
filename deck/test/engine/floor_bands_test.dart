@@ -348,24 +348,48 @@ void main() {
     });
 
     test('the sections and the reaction sum are the ones it had', () {
+      // The Y lines are one step shallower than they were. A panel's four
+      // edges now carry the panel instead of 1.09 to 1.17 times it, the line
+      // loads fall 6.3 per cent with that, and a beam sized on 6.3 per cent
+      // less load comes out 50 mm shallower. The sections below are what the
+      // design reports at the new loads; the old 650 and 700 were sized on the
+      // over-counted shares.
       expect(model.beamDepthPerLine, {
         'X1': 450.0,
         'X2': 500.0,
         'X3': 450.0,
-        'Y1': 650.0,
-        'Y2': 700.0,
-        'Y3': 700.0,
-        'Y4': 650.0,
+        'Y1': 600.0,
+        'Y2': 650.0,
+        'Y3': 650.0,
+        'Y4': 600.0,
       });
       final design = modelColumnDesign(model, _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
-      expect(sum, closeTo(4001.85, 0.05));
+      // 3752.04: the same 6.2 per cent the panel normalisation takes off the
+      // line loads everywhere. A panel's four edges carry the panel now, not
+      // 1.09 to 1.17 times it.
+      expect(sum, closeTo(3752.04, 0.05));
       expect(design.unanalysed, isEmpty);
     });
 
     test('the quantities are the ones it had', () {
-      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(45.962, 0.002));
+      // Hand, line by line: width x the depth below the 140 mm slab x the clear
+      // length between column faces x the floors the line is built on. The
+      // clear length is the span less one column side (0.5 m) at each end, so an
+      // X line of 3 x 5 m counts 15 - 3 x 0.5 = 13.5 m and a Y line of 2 x 6 m
+      // counts 12 - 2 x 0.5 = 11 m.
+      //
+      //   X1, X3  0.31 x 0.25 x 13.5 x 5 = 5.23125 each
+      //   X2      0.36 x 0.25 x 13.5 x 5 = 6.0750
+      //   Y1, Y4  0.46 x 0.25 x 11.0 x 5 = 6.3250 each
+      //   Y2, Y3  0.51 x 0.25 x 11.0 x 5 = 7.0125 each
+      //   total                          43.2125 m3
+      //
+      // The old 45.962 is the same arithmetic at the sections before a panel's
+      // four edges were made to carry the panel: Y1/Y4 at 650 (0.51 -> 7.0125
+      // each) and Y2/Y3 at 700 (0.56 -> 7.7 each) give 45.9625.
+      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(43.2125, 0.002));
       expect(slabPart(model).volumeM3!, closeTo(180 * 0.14 * 5, 1e-6));
       expect(model.planAreaM2, closeTo(180, 1e-9));
     });

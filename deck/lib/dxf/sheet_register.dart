@@ -345,6 +345,8 @@ class SheetRegister {
       'a3 landscape' => SheetPaper.a3,
       'a3 portrait' => SheetPaper.a3Portrait,
       'a4' => SheetPaper.a4,
+      'a0' => SheetPaper.a0,
+      'a0 landscape' => SheetPaper.a0,
       _ => null,
     };
   }

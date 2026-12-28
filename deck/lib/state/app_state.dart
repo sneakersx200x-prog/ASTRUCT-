@@ -4,6 +4,8 @@ import '../l10n/l10n.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/input/loads/load_model.dart';
+import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/text/language.dart';
@@ -230,6 +232,52 @@ class AppState extends ChangeNotifier {
     final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
     final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
     final int floors = p.maybeNumber('model', 'floors')!.round();
+    // The project's own loads, read from the keys the loads screen writes
+    // (loads_screen.dart keeps them under the 'loads' module). Eight numbers,
+    // and a load he has not entered is a gap: the model then carries no loads
+    // at all, the design load is null, and each engine refuses by name. The
+    // reference building is never substituted here - that substitution is why
+    // every project used to design on 12.853 kN/m2 whatever its loads said.
+    final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
+    final double? gConc = p.maybeNumber('loads', 'gConc');
+    final double? finishes = p.maybeNumber('loads', 'finishes');
+    final double? plaster = p.maybeNumber('loads', 'plaster');
+    final double? partitions = p.maybeNumber('loads', 'partitions');
+    final double? extra = p.maybeNumber('loads', 'extra');
+    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
+    final double? live = p.maybeNumber('loads', 'live');
+    final double? roofLive = p.maybeNumber('loads', 'roofLive');
+    final bool everyLoadEntered =
+        gConc != null &&
+        finishes != null &&
+        plaster != null &&
+        partitions != null &&
+        extra != null &&
+        roofFinishes != null &&
+        live != null &&
+        roofLive != null;
+    final LoadModel loads = everyLoadEntered
+        ? LoadModel.of(
+            LoadsInputs(
+              gConc: gConc,
+              tSlab: tSlabM * 1000,
+              finishes: finishes,
+              plaster: plaster,
+              partitions: partitions,
+              extra: extra,
+              roofFinishes: roofFinishes,
+              live: live,
+              roofLive: roofLive,
+            ),
+            slabThicknessM: tSlabM,
+            // The wall's line load and its clear height, from the project when
+            // it holds them and the sheet's C43 numbers when it does not: the
+            // wall module has no input of its own yet, and a wall nobody
+            // entered must not silently weigh nothing.
+            wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
+            wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+          )
+        : LoadModel.none(slabThicknessM: tSlabM);
     return BuildingModel(
       xSpans: xSpans,
       ySpans: ySpans,
@@ -238,7 +286,8 @@ class AppState extends ChangeNotifier {
       storeyHeights: heights,
       columnSideM: p.maybeNumber('model', 'columnSideM')!,
       beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
-      slabThicknessM: p.maybeNumber('model', 'slabThicknessM')!,
+      slabThicknessM: tSlabM,
+      loads: loads,
       // Wired here and not in the patch that added the field: that patch edited
       // a projectLoadModel call this tree does not have, so the slope was
       // stored, read by nobody, and the wind refused every project. Null when

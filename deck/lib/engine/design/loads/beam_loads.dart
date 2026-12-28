@@ -247,6 +247,21 @@ class BeamLineDesign {
 /// number and sizes the top steel on less than the gravity envelope asked for:
 /// measured on his Y3 line, a 218.1 kN.m hogging became 159.4 and the top steel
 /// fell from 1077 to 754 mm2.
+/// The dead part of the frame's line load, kN/m: his Q minus the live share it
+/// carries. The same split `frame3_for_model` makes when it loads the frame's
+/// members, in one place, so a column's dead load and the frame's dead load are
+/// one number and not two that look alike.
+double deadPartKNm(BuildingModel model, BeamLineDesign d) {
+  final lm = model.loads;
+  final double? liveShare = lm.liveKnm2;
+  final double fullLoad = d.frameLoadKNm;
+  if (liveShare == null || fullLoad <= 0) return fullLoad;
+  final double livePart =
+      (d.shearLoadKNm * (lm.liveFactor * liveShare / (d.slabLoadKNm <= 0 ? 1 : d.slabLoadKNm)))
+          .clamp(0.0, d.shearLoadKNm);
+  return fullLoad - livePart;
+}
+
 double _larger(double a, double? b) {
   if (b == null) return a;
   return b.abs() > a.abs() ? (a.isNegative ? -b.abs() : b.abs()) : a;

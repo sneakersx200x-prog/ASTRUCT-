@@ -140,6 +140,9 @@ LoadsResult? computeLoads(LoadsInputs i) {
 ServiceRatio? serviceRatioOf(LoadsResult loads) {
   if (loads.service <= 0) return null;
   final raw = loads.ultimateFloor / loads.service;
+  // >= is deliberate: at live = dead exactly the ratio is 1.5, the cap binds,
+  // and the ratio stops coming from the loads. Changing this to > changes the
+  // number with nothing visible to say so.
   final capped = raw >= ServiceRatio.cap;
   return ServiceRatio(
     ratio: capped ? ServiceRatio.cap : raw,

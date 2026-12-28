@@ -44,6 +44,11 @@ class BeamSolution {
 
   /// Vertical displacement at the solve nodes, upward positive (EI = 1, so the
   /// shape is right but the magnitude is not a deflection in mm).
+  ///
+  /// One entry per node, and a node sits only at a span end, a support or a
+  /// load point. A station between two nodes - the mid-span of a span carrying
+  /// no load at its centre, say - has no entry, and is asked for by passing it
+  /// in solveBeam's extraNodes rather than added here on the caller's behalf.
   final List<double> deflections;
 
   final bool stable;
@@ -52,6 +57,10 @@ class BeamSolution {
   bool get ok => stable && error == null;
 
   /// Shear at x, kN. Positive when the left part pushes the section upward.
+  ///
+  /// At a support the free body to the left of the section is empty, so the
+  /// value at x = 0 exactly is 0 and the support's own reaction is not in it:
+  /// the reaction is read at 0 + eps. diagram() does this for its end stations.
   double shearAt(double x) {
     var q = 0.0;
     final sx = model.supportPositions;

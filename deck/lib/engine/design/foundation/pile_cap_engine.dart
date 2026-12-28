@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../input/project/element_fields.dart';
 import '../../input/tools/foundation_steel.dart';
+import '../../input/tools/spacing_requirement.dart';
 import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
@@ -449,16 +450,17 @@ class PileCapDesign {
         : (i.lengthMm - 2 * i.coverMm - i.bottomBarMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
     asProvidedY = barsY * _barArea(i.bottomBarMm);
-    // cl 7-3-3-1 item ب: the clear distance is the greater of 25 mm, the bar
-    // diameter and 1.5 times the largest aggregate. The 25 mm is the floor the
-    // clause prints for a bar in a section; without it a cap could clear the
-    // aggregate and still leave a distance no vibrator reaches.
-    final clearFloor = math.max(
-      25.0,
-      math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm!),
-    );
-    bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloor;
-    bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloor;
+    // cl 7-3-3-1 item ب: the clear distance comes from the bar's diameter and
+    // the aggregate's size, not from a 25 mm floor. That 25 was a number nobody
+    // printed: the clause's own floor is 1.5 D, and at a φ12 bar over 10 mm
+    // aggregate it is 15 mm - a cap refused at 25 was refused for a rule that
+    // does not exist.
+    clearFloorMm = spacingRequirement(
+      barDiaMm: i.bottomBarMm,
+      nominalMaxAggMm: i.maxAggregateMm!,
+    ).requiredMm;
+    bottomMatClearOkX = barsX <= 1 || spacingX - i.bottomBarMm >= clearFloorMm;
+    bottomMatClearOkY = barsY <= 1 || spacingY - i.bottomBarMm >= clearFloorMm;
 
     // Cracking, his C180 to C189.
     asPerMetre = asProvidedX / (i.widthMm / 1000);
@@ -642,6 +644,12 @@ class PileCapDesign {
   /// asks for. A count taken from the area alone can land on a spacing no one
   /// can place a bar at; [tryFrom] widens the bar until this holds.
   late final bool bottomMatClearOkX, bottomMatClearOkY;
+
+  /// The clear distance cl 7-3-3-1 item ب asks for, in mm: the greater of the
+  /// bar's diameter and 1.5 times the largest aggregate. It is on the result so
+  /// the number the clause sets can be read and tested; a rule computed inside
+  /// a method and never printed is a rule nobody can check.
+  late final double clearFloorMm;
   bool get bottomMatClearOk => bottomMatClearOkX && bottomMatClearOkY;
 
   late final double asPerMetre,
@@ -914,6 +922,7 @@ class CapCheck {
 /// [PileCapDesign] so the screen, the sheet and the tests cannot disagree.
 class PileCapResult {
   const PileCapResult({
+    required this.clearFloorMm,
     required this.topSpacingMm,
     required this.centroidX,
     required this.centroidY,
@@ -973,6 +982,8 @@ class PileCapResult {
   /// The top mat's spacing, mm. The cap's own bar count sets it -
   /// (width - 2 cover) / (bars - 1), as PileCap!C144 prints it - so it is not a
   /// number rounded to a grid.
+  /// The clear distance the clause asks for, in mm.
+  final double clearFloorMm;
   final double topSpacingMm;
   final double centroidX, centroidY, sumX2, sumY2;
   final List<double> pileLoads;
@@ -1078,6 +1089,7 @@ PileCapResult? designPileCap(PileCapInput input) {
   );
 
   return PileCapResult(
+    clearFloorMm: d.clearFloorMm,
     topSpacingMm: d.topSpacingMm,
     centroidX: d.centroidX,
     centroidY: d.centroidY,
