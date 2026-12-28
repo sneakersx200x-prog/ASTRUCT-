@@ -139,7 +139,7 @@ List<Check> waterSectionChecks({
 class WaterCardRow {
   const WaterCardRow({
     required this.labelKey,
-    required this.value,
+    this.value,
     required this.unit,
     required this.source,
     this.verdict,
@@ -148,7 +148,12 @@ class WaterCardRow {
 
   /// The dictionary key the screen translates. English, like every key.
   final String labelKey;
-  final double value;
+
+  /// The number, when the row has one. A row that states a fact - the section
+  /// the table puts a tank in, the code having no chapter for a tank - carries
+  /// no value at all: a zero beside a sentence reads as a measurement of it,
+  /// and there is nothing there to measure.
+  final double? value;
   final String unit;
   final SourceRef source;
 
@@ -207,7 +212,6 @@ List<WaterCardRow> waterTankClassificationRows() => <WaterCardRow>[
   ),
   const WaterCardRow(
     labelKey: 'A tank as a structure',
-    value: 0,
     unit: '',
     source: SourceRef.office(
       'the 2025 index has no tank or silo chapter; the wall, the base and the '
@@ -295,7 +299,6 @@ List<WaterCardRow> waterSectionCard({
     ),
     WaterCardRow(
       labelKey: 'The code on a tank as a structure',
-      value: 0,
       unit: '',
       source: const SourceRef.office(
         'the 2025 code has no tank or silo chapter; the previous edition is not '

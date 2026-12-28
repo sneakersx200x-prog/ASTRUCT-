@@ -40,6 +40,9 @@ class Nav {
       // page computed and printed and no id reached it.
       NavItem('pile_cap', Icons.grid_view_outlined, 'Pile cap', _ar('Pile cap')),
       NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
+      // The workbook's Water tab: the section check of 4-3-2-7, which the
+      // engine worked and no id reached until now.
+      NavItem('tank', Icons.water_drop_outlined, 'Water tank', _ar('Water tank')),
       // The seismic page and the portal frame, with the ids routes.dart opens.
       // A screen with no row is a screen nobody presses, and the counter would
       // count a page no reader can reach.

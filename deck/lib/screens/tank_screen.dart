@@ -161,9 +161,12 @@ class _TankScreenState extends State<TankScreen> {
 
   /// One row of the engine's own card type, read here rather than rebuilt.
   Widget _cardRow(WaterCardRow r) {
-    final String value = r.unit.isEmpty
-        ? r.value.toStringAsFixed(0)
-        : '${r.value.toStringAsFixed(2)} ${r.unit}';
+    final double? n = r.value;
+    final String value = n == null
+        ? ''
+        : (r.unit.isEmpty
+              ? n.toStringAsFixed(0)
+              : '${n.toStringAsFixed(2)} ${r.unit}');
     return CheckRow(
       name: _ar(r.labelKey),
       value: r.verdict == null ? value : '',
