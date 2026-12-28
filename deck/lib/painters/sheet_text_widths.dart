@@ -137,12 +137,14 @@ double labelTextWidthMm(String text, double sizeMm) {
       arabic += kNotoArabicWidths[rune] ?? 620;
     }
   }
-  final double latin = math.max(
+  // A word with Arabic in it is printed in Noto and in no other face: taking
+  // the largest of the three reserved a box for a face that never draws it, and
+  // Helvetica's per-rune default made an Arabic word look a quarter wider than
+  // it prints (القطاعات الخرسانية measured 24.33 mm that way against 20.34 mm
+  // shaped).
+  if (hasArabic) return arabic / 1000 * sizeMm;
+  return math.max(
     TextMetrics.widthMm(text, sizeMm),
     manrope / 1000 * sizeMm,
   );
-  // A word with Arabic in it is printed in Noto, never in Helvetica: measuring
-  // it in both and taking the larger would reserve a box for a face that never
-  // draws it (الخرسانة came out 11.12 mm that way against 8.40 mm shaped).
-  return hasArabic ? math.max(latin, arabic / 1000 * sizeMm) : latin;
 }
