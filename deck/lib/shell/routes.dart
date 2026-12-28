@@ -11,6 +11,7 @@ import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/project_data/project_data_screen.dart';
 import '../screens/projects_screen.dart';
+import '../screens/reports/reports_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';

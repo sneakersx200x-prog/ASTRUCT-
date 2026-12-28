@@ -4965,6 +4965,27 @@ const Map<String, String> _ar = {
   'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
   'making the reports folder': 'إنشاء مجلد التقارير',
   'writing the PDF': 'كتابة ملف PDF',
+  // The reports page: one set, one export, and the members it is made of.
+  'REPORTS': 'التقارير',
+  'the sheets this project can make': 'الأوراق اللي المشروع ده يقدر يطلعها',
+  'The whole project': 'المشروع كله',
+  'Report': 'تقرير',
+  'writing the file': 'بيكتب الملف',
+  'saved, but the phone did not open it': 'اتحفظ، بس الموبايل مفتحوش',
+  'readiness is not known to this page': 'الجاهزية مش معروفة للصفحة دي',
+  'nothing is computed for this project yet': 'لسه مفيش حاجة محسوبة للمشروع ده',
+  'the file was not written': 'الملف ما اتكتبش',
+  'A sheet is written from the numbers the project holds. The ones that cannot be written say what they are waiting for, and no sheet is offered for a module the project has not filled in.': 'الورقة بتتكتب من الأرقام اللي المشروع شايلها. اللي مش بتتكتب بتقول مستنية إيه، ومفيش ورقة بتتعرض لموديول المشروع مملاهوش.',
+  'THE MEMBERS': 'الأعضاء',
+  'what the set is made of, and what is not ready': 'الطقم بيتكوّن من إيه، وإيه اللي مش جاهز',
+  'ready': 'جاهز',
+  'not ready': 'مش جاهز',
+  'the export path is not built yet': 'مسار التصدير لسه مش مبني',
+  'Plates (DXF)': 'اللوحات (DXF)',
+  'A 3D image': 'صورة 3D',
+  'the report is written': 'التقرير اتكتب',
+  'an unexpected failure': 'فشل غير متوقع',
+  'The set is written from the numbers the project holds. A member that cannot be written says what it is waiting for, and no sheet is offered for a module the project has not filled in.': 'الطقم بيتكتب من الأرقام اللي المشروع شايلها. العضو اللي مش بيتكتب بيقول مستني إيه، ومفيش ورقة بتتعرض لموديول المشروع مملاهوش.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
