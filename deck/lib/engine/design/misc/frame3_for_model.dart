@@ -268,7 +268,7 @@ ModelFrame3 frame3ForModel(
             inertiaZ: inertia,
             torsionJ: 0.141 * beamB * depth * depth * depth,
             wDownKNm: w,
-            label: '${line.name}@${l}s$s',
+            label: 'B:${line.name}@${l}s$s',
           ),
         );
       }
@@ -411,14 +411,39 @@ class ColumnEnvelopeMoment {
 }
 
 /// What the envelope could and could not compute.
+/// One beam's worst end moment over the cases that were solved, and the case
+/// that produced it. The column envelope is the node's view; this is the
+/// member's, which is what a beam's own design is sized on.
+class BeamEnvelopeMoment {
+  const BeamEnvelopeMoment({
+    required this.label,
+    required this.maxMomentKNm,
+    required this.governingCase,
+  });
+
+  /// The member's label: line and span, as frame3_for_model names it.
+  final String label;
+
+  /// The largest absolute end moment any solved case put on it, kN.m.
+  final double maxMomentKNm;
+
+  /// The case name that produced it, or null when it was the gravity case.
+  final String? governingCase;
+}
+
 class Frame3Envelope {
   const Frame3Envelope({
     required this.moments,
+    required this.beamMoments,
     required this.casesSolved,
     required this.casesMissing,
   });
 
   final List<ColumnEnvelopeMoment> moments;
+
+  /// Every beam's worst end moment, by member label. Empty when the frame had
+  /// no beam members; a caller that reads a beam by name gets null, not a zero.
+  final List<BeamEnvelopeMoment> beamMoments;
 
   /// The case names that were solved, in the order they were solved.
   final List<String> casesSolved;
@@ -725,6 +750,7 @@ Frame3Envelope frame3Envelope(
       ];
 
   final best = <String, ColumnEnvelopeMoment>{};
+  final beamBest = <String, BeamEnvelopeMoment>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
   // every case below shares them. The matrix is the same for all of them and
@@ -746,6 +772,28 @@ Frame3Envelope frame3Envelope(
     );
     final r = mf.frame.solve(share: share);
     solved.add(entry.name);
+    // The beams' own end moments, from the same solve. The column envelope
+    // above is the node's view of what arrives there; a beam is sized on what
+    // its own ends carry, which is this.
+    for (var mi = 0; mi < mf.frame.members.length; mi++) {
+      final String? label = mf.frame.members[mi].label;
+      if (label == null || !label.startsWith('B:')) continue;
+      final Frame3MemberForces f = r.memberForces[mi];
+      final double worst = <double>[
+        f.momentYI.abs(),
+        f.momentYJ.abs(),
+        f.momentZI.abs(),
+        f.momentZJ.abs(),
+      ].reduce((double a, double b) => a > b ? a : b);
+      final BeamEnvelopeMoment? prev = beamBest[label];
+      if (prev == null || worst > prev.maxMomentKNm) {
+        beamBest[label] = BeamEnvelopeMoment(
+          label: label,
+          maxMomentKNm: worst,
+          governingCase: entry.name,
+        );
+      }
+    }
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
       final prev = best[key];
@@ -762,6 +810,9 @@ Frame3Envelope frame3Envelope(
     }
   }
 
+  final beamMoments = beamBest.values.toList()
+    ..sort((a, b) => a.label.compareTo(b.label));
+
   final moments = best.values.toList()
     ..sort(
       (a, b) => a.columnId == b.columnId
@@ -771,6 +822,7 @@ Frame3Envelope frame3Envelope(
 
   return Frame3Envelope(
     moments: moments,
+    beamMoments: beamMoments,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design
