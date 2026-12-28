@@ -378,7 +378,11 @@ class BuildingModel {
   /// thickness - and see what the chain does with it. It changes no existing
   /// behaviour: nothing calls it, and the constructor's own checks still run,
   /// including the one that refuses a design load its loads do not produce.
-  BuildingModel copyWith({LoadModel? loads, double? slabThicknessM}) =>
+  BuildingModel copyWith({
+    LoadModel? loads,
+    double? slabThicknessM,
+    bool? foundationsDesignedForMoment,
+  }) =>
       BuildingModel(
         xSpans: xSpans,
         ySpans: ySpans,
@@ -394,7 +398,8 @@ class BuildingModel {
         walls: walls,
         columnSectionsMm: columnSectionsMm,
         beamWidthMmPerLine: beamWidthMmPerLine,
-        foundationsDesignedForMoment: foundationsDesignedForMoment,
+        foundationsDesignedForMoment:
+            foundationsDesignedForMoment ?? this.foundationsDesignedForMoment,
         footings: footings,
         site: site,
         openings: openings,

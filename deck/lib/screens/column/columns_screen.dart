@@ -325,6 +325,19 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// project's table and totals, and then the clauses of every group.
   List<Widget> _engineBody(BuildContext context, AppTokens t, ColumnsDesign d) {
     final ColumnsConfig c = d.config;
+    // The buckling length at the base, with what the choice costs. The workbook
+    // states ke by hand and that is used as entered; with nothing stated the
+    // base end takes alpha = 10, and the engineer taking that is taking a
+    // number, so the number is measured here and put beside it.
+    final BuildingModel? m = context.app.model;
+    final ColumnsDesign? otherBase = m == null || c.keManual != null
+        ? null
+        : modelColumnDesign(
+            m.copyWith(
+              foundationsDesignedForMoment: !m.foundationsDesignedForMoment,
+            ),
+            c,
+          );
     return <Widget>[
       if (c.keMark != null) ...<Widget>[
         _card(context, t, tr('Review'), tr(c.keMark!)),
@@ -341,6 +354,31 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           t,
           tr('No design for these columns'),
           '${tr('the frame analysis did not reach them')}: ${d.unanalysed.join(' · ')}',
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (d.groups.isNotEmpty && c.keManual == null) ...<Widget>[
+        SectionCard(
+          title: tr('The buckling length at the base'),
+          subtitle: tr('nothing is stated, so the base end takes alpha = 10'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _line(
+                context,
+                t,
+                tr('Base not designed for moment (p.6-45, ب)'),
+                _baseLengthLine(d, otherBase),
+              ),
+              Text(
+                tr('The workbook states this length by hand (Inputs!C106). '
+                    'With nothing stated the pinned base is the safe reading, '
+                    'and the number beside it is what that reading costs in '
+                    'column steel.'),
+                style: ts(context, size: 11, color: t.muted),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
       ],
@@ -553,4 +591,24 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       ),
     );
   }
+}
+
+/// "H_e = 6.50 m; with a moment-resisting base 3.60 m, and 5810 kg against
+/// 3957 kg of steel (+46.8%)".
+String _baseLengthLine(ColumnsDesign pinned, ColumnsDesign? resisting) {
+  final ColumnGroupResult g = pinned.groups.first;
+  final double he = (g.designedLengthRatio ?? 1) * g.clearHeightM;
+  final String head = 'H_e = ${he.toStringAsFixed(2)} m';
+  if (resisting == null || resisting.groups.isEmpty) return head;
+  final ColumnGroupResult r = resisting.groups.first;
+  final double re = (r.designedLengthRatio ?? 1) * r.clearHeightM;
+  final double sPinned =
+      pinned.groups.fold<double>(0, (double a, ColumnGroupResult x) => a + x.steelKg);
+  final double sResisting =
+      resisting.groups.fold<double>(0, (double a, ColumnGroupResult x) => a + x.steelKg);
+  final double pct = sResisting == 0 ? 0 : (sPinned - sResisting) / sResisting * 100;
+  return '$head · ${tr('with a moment-resisting base')} '
+      '${re.toStringAsFixed(2)} m, ${sPinned.toStringAsFixed(0)} kg '
+      '${tr('against')} ${sResisting.toStringAsFixed(0)} kg '
+      '(+${pct.toStringAsFixed(1)}%)';
 }
