@@ -17,6 +17,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/engine_card.dart';
+import 'combinations_card.dart';
 import '../../widgets/section_card.dart';
 
 class LoadsScreen extends StatefulWidget {
@@ -177,6 +178,8 @@ class _LoadsScreenState extends State<LoadsScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+        const CombinationsCard(),
       ],
     );
   }
