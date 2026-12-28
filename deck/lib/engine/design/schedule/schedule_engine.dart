@@ -252,9 +252,13 @@ BarSchedule scheduleForModel(
       (continuous.count, continuous.diameterMm),
       if (extra != null) (extra.count, extra.diameterMm),
     ];
+    // The cover is the one the beam was designed with, not a 25 written here.
+    // A 40 mm cover (exposure class 3) takes 30 mm of clear width off the
+    // section, and with 25 in this line the row said a group fitted one layer
+    // in a web where it did not.
     final topLayers = layersInWeb(
       widthMm: r.widthMm,
-      coverMm: 25,
+      coverMm: r.coverMm,
       stirrupMm: hisBeamStirrupMm,
       groups: topGroups,
     );
@@ -279,14 +283,21 @@ BarSchedule scheduleForModel(
     // bars are spaced at least one diameter plus 25 mm apart.
     String layerNote(BarChoice c) {
       if (c.count == 0) return '';
-      final clear = r.widthMm - 2 * 25 - 2 * hisBeamStirrupMm;
+      final clear = r.widthMm - 2 * r.coverMm - 2 * hisBeamStirrupMm;
       // The code's minimum clear spacing is the larger of the bar diameter and
       // 25 mm, so that is what decides how many sit in one layer. Using
       // diameter plus 25 was stricter than the code and invented a second layer
       // that the section does not need.
       final gap = c.diameterMm > 25 ? c.diameterMm : 25.0;
       final perLayer = ((clear + gap) / (c.diameterMm + gap)).floor();
-      if (perLayer <= 0) return '';
+      // No bar fits at all. This used to return an empty note, so the row read
+      // as though the bars were in the section when there was no room for one.
+      if (perLayer <= 0) {
+        return '${c.count} T${c.diameterMm.toStringAsFixed(0)} do not fit a '
+            'single bar in a ${r.widthMm.toStringAsFixed(0)} mm web at a '
+            '${r.coverMm.toStringAsFixed(0)} mm cover '
+            '(clear ${clear.toStringAsFixed(0)} mm); ';
+      }
       final layers = (c.count / perLayer).ceil();
       if (layers <= 1) return '';
       return '${c.count} T${c.diameterMm.toStringAsFixed(0)} need $layers layers '

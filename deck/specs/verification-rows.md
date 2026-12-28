@@ -9,7 +9,7 @@ Ported from the old app at `30a64b72` (repo `Rc-design-suite`), where the
 rows were read out of the engines and rendered by `verification_tab.dart`.
 The tab is not ported: the rows are.
 
-**Counts.** 121 rows over 13 elements: 96 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
+**Counts.** 122 rows over 13 elements: 97 PASS · 2 FAIL · 3 REVIEW · 12 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
 
 **The rule.** No row is written by hand. A row exists because an engine
 computes it or because the engine says it does not; a row that could not be
@@ -85,6 +85,7 @@ development length promoted to a thickness floor.
 | 16 | Longitudinal steel, minimum | PASS | 7-4-6-أ | 6-55 | CODE | — |
 | 17 | Longitudinal steel ratio, ceiling | PASS | 7-4-6-ب | 6-55 | CODE | — |
 | 18 | Slenderness | PASS | Table 6-7, p.6-43 | _not read_ | CODE | — |
+| 11 | Bar layers in the web, on the cover the beam was designed with | PASS | 2-4-4-3-2-1 sets the cover the section is built at | 2-38, 2-39 | CALCULATION | — |
 
 ### slabs (5 rows)
 

@@ -130,6 +130,19 @@
     "fillInEn": null
   },
   {
+    "element": "beams",
+    "id": "bar_layers_cover",
+    "nameEn": "Bar layers in the web, on the cover the beam was designed with",
+    "nameAr": "طبقات الحديد في القطاع على الغطا المصمم عليه الكمرة",
+    "verdict": "PASS",
+    "sourceKind": "calculation",
+    "clause": "2-4-4-3-2-1 sets the cover the section is built at",
+    "page": "2-38, 2-39",
+    "evidence": "CALCULATION",
+    "noteEn": "The layers a group of bars needs are counted on the cover the beam was designed with, not on a 25 mm written into the schedule. A 40 mm cover takes 30 mm of clear width off the section, and a group with no room for a single bar is named on the row instead of leaving the note empty.",
+    "fillInEn": null
+  },
+  {
     "element": "footings",
     "id": "soil_pressure",
     "nameEn": "Soil pressure under the footing",

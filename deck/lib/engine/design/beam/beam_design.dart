@@ -201,6 +201,7 @@ class BeamDesignInputs {
 
 class BeamDesign {
   BeamDesign({
+    this.coverMm = 25,
     required this.depthMm,
     required this.asPosMm2,
     required this.asNegMm2,
@@ -239,6 +240,12 @@ class BeamDesign {
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
+
+  /// The cover the section was designed with, mm. The bar schedule counts its
+  /// layers on this number, not on a 25 of its own: a 40 mm cover takes 30 mm
+  /// of clear width off the section, and a schedule that assumed 25 read a
+  /// group as fitting one layer in a web where it did not.
+  final double coverMm;
 
   /// The beam's crack width, cl. 4-3-2, or the reason it was not computed.
   ///
@@ -695,6 +702,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
   if (best == null) {
     return BeamDesign(
+      coverMm: inp.coverMm,
       depthMm: 0,
       asPosMm2: 0,
       asNegMm2: 0,
@@ -768,6 +776,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   return BeamDesign(
+    coverMm: inp.coverMm,
     crack: beamCrack(
       bMm: bestWidth,
       hMm: bestDepth,
