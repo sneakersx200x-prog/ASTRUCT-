@@ -51,6 +51,7 @@ class PlateView {
     this.detailOf,
     this.layerSet,
     this.minScaleDenominator = 5,
+    this.maxScaleDenominator = 5,
   });
 
   /// What the plate prints under the view, e.g. `STAIR ST1 - PLAN`.
@@ -74,6 +75,22 @@ class PlateView {
   /// rectangle with marks that cannot fit round it. The layout will not draw
   /// the plate at a scale smaller than this, whatever room the sheet has.
   final double minScaleDenominator;
+
+  /// The largest drawing this view is worth. A schedule's typical section at
+  /// 1:5 fills a sheet with one column.
+  final double maxScaleDenominator;
+
+  /// The same view with the scales it may be drawn at.
+  PlateView withScaleLimits({double? min, double? max}) => PlateView(
+        label: label,
+        view: view,
+        elementRef: elementRef,
+        notes: notes,
+        detailOf: detailOf,
+        layerSet: layerSet,
+        minScaleDenominator: min ?? minScaleDenominator,
+        maxScaleDenominator: max ?? maxScaleDenominator,
+      );
 
   String get name => view.name;
   double get scaleDenominator => view.scaleDenominator;

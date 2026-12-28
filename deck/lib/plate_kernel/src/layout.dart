@@ -268,9 +268,19 @@ class LayoutEngine {
     // half its field white reads as a plate that is missing its details.
     SheetLayout? best;
     var bestFill = 0.0;
-    final floor = views.isEmpty
+    // The limits are properties of the views, not of the scale they came at,
+    // so they are read from the builder's own views when there are none here.
+    final measured = views.isNotEmpty
+        ? views
+        : (viewsAt == null
+            ? const <PlateView>[]
+            : viewsAt(SheetScale.denominators.first));
+    final floor = measured.isEmpty
         ? 5.0
-        : views.map((v) => v.minScaleDenominator).fold<double>(5, math.max);
+        : measured.map((v) => v.minScaleDenominator).fold<double>(5, math.max);
+    final ceiling = measured.isEmpty
+        ? 5.0
+        : measured.map((v) => v.maxScaleDenominator).fold<double>(5, math.max);
     for (final size in PaperSize.values.reversed) {
       if (size.index < paper.size.index) break;
       SheetLayout? sheetHere;
@@ -284,6 +294,7 @@ class LayoutEngine {
         );
         for (final d in SheetScale.denominators) {
           if (d > floor) break;
+          if (d < ceiling) continue;
           final sheet = _tryPlace(
             viewsAt == null ? views : viewsAt(d),
             p.drawingBox,
