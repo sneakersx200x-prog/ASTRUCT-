@@ -209,3 +209,39 @@ SlabTopMeshVerdict slabTopMeshVerdict({
     shortfallMm2PerM: required - provided,
   );
 }
+
+/// The bar line the engineer calls for the top mesh: one diameter and one
+/// spacing, or nothing at all.
+///
+/// Blank is not zero. A mesh nobody called has no area, and a plate that printed
+/// "0" would say the slab has a mesh of zero - which is a different statement
+/// from "not called yet", and the one an engineer would read as a design.
+class SlabTopMeshLine {
+  const SlabTopMeshLine({this.diameterMm, this.spacingMm});
+
+  /// Null when the field is blank. A diameter without a spacing (or the other
+  /// way round) is a half-called line, and it is not a bar line either.
+  final double? diameterMm;
+  final double? spacingMm;
+
+  bool get called =>
+      diameterMm != null &&
+      spacingMm != null &&
+      diameterMm! > 0 &&
+      spacingMm! > 0;
+
+  /// What the called line provides, mm²/m, or null when nothing was called.
+  double? get providedMm2PerM => called
+      ? slabTopMeshProvidedMm2PerM(
+          diameterMm: diameterMm!,
+          spacingMm: spacingMm!,
+        )
+      : null;
+
+  /// The line the plate prints: `Ø8 @ 150 c/c`, or a dash when nobody called
+  /// one. The dash is the point - a zero here would be a mesh of zero.
+  String get label =>
+      called ? 'Ø${_f(diameterMm!)} @ ${_f(spacingMm!)} c/c' : '—';
+
+  static String _f(double v) => v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1);
+}

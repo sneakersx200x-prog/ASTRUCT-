@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/design/slab/slab_top_mesh.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -33,6 +34,14 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('thickness', 'Thickness t', 'mm'),
 ];
 
+/// بند ٩'s top mesh, as the engineer calls it: one diameter and one spacing.
+/// Two fields on their own list, because a blank mesh is a real answer - the
+/// five above are required, these two are not.
+const List<SlabField> kSlabMeshFields = <SlabField>[
+  SlabField('topMeshDia', 'Top mesh bar db', 'mm'),
+  SlabField('topMeshSpacing', 'Top mesh spacing', 'mm'),
+];
+
 class SlabScreen extends StatefulWidget {
   const SlabScreen({super.key, this.project, this.save});
 
@@ -52,6 +61,11 @@ class _SlabScreenState extends State<SlabScreen> {
       TextEditingController(text: _text(_read(f.key))),
   ];
 
+  late final List<TextEditingController> _m = <TextEditingController>[
+    for (final SlabField f in kSlabMeshFields)
+      TextEditingController(text: _text(_read(f.key))),
+  ];
+
   double? _read(String key) => widget.project?.maybeNumber('slab', key);
 
   static String _text(double? v) =>
@@ -62,7 +76,28 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
+    for (final TextEditingController c in _m) {
+      c.dispose();
+    }
     super.dispose();
+  }
+
+  double? _mvalue(int i) =>
+      double.tryParse(_m[i].text.trim().replaceAll(',', '.'));
+
+  void _writeMesh(int i, String raw) {
+    final Project? p = widget.project;
+    setState(() {});
+    if (p == null) return;
+    p.modules['slab'] ??= <String, dynamic>{};
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.modules['slab']!.remove(kSlabMeshFields[i].key);
+    } else {
+      p.modules['slab']![kSlabMeshFields[i].key] = v;
+    }
+    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
+    writer(p);
   }
 
   double? _value(int i) => double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
@@ -93,6 +128,12 @@ class _SlabScreenState extends State<SlabScreen> {
       barDiameter: _value(3)!,
       thickness: _value(4)!,
       durabilityCoverMm: durability > 0 ? durability : null,
+      // بند ٩'s line, as typed. Blank stays blank: the plate prints a dash and
+      // the verdict says it cannot be checked, rather than reading zero.
+      topMesh: SlabTopMeshLine(
+        diameterMm: _mvalue(0),
+        spacingMm: _mvalue(1),
+      ),
     );
   }
 
@@ -152,6 +193,40 @@ class _SlabScreenState extends State<SlabScreen> {
                       SizedBox(
                         width: 42,
                         child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
+                      ),
+                    ],
+                  ),
+                ),
+              for (int i = 0; i < kSlabMeshFields.length; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(tr(kSlabMeshFields[i].labelEn),
+                            style: ts(context, size: 13)),
+                      ),
+                      SizedBox(
+                        width: 110,
+                        child: TextField(
+                          key: ValueKey<String>(kSlabMeshFields[i].key),
+                          controller: _m[i],
+                          textAlign: TextAlign.center,
+                          keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                          ],
+                          style: ts(context, size: 14, weight: FontWeight.w600),
+                          decoration: const InputDecoration(isDense: true),
+                          onChanged: (String v) => _writeMesh(i, v),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      SizedBox(
+                        width: 42,
+                        child: Text(kSlabMeshFields[i].unit,
+                            style: ts(context, size: 11, color: t.muted)),
                       ),
                     ],
                   ),

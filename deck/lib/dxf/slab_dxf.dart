@@ -173,6 +173,15 @@ class SlabDxf {
         layer: notes,
       )
       ..text(
+        // بند ٩'s mesh, as called. A dash where nobody called one: the plate
+        // says "not called", it does not say zero.
+        docTrf(lang, 'TOP MESH {0}', [inputs.topMesh?.label ?? '—']),
+        x: x0 + 20,
+        y: y1 + 20,
+        heightMm: 55,
+        layer: notes,
+      )
+      ..text(
         docTrf(
             lang,
             'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m',

@@ -449,6 +449,7 @@ class SlabInputs {
     required this.barDiameter,
     required this.thickness,
     this.durabilityCoverMm,
+    this.topMesh,
   });
   final double fcu;
   final double fy;
@@ -462,6 +463,11 @@ class SlabInputs {
   /// with a missing leg cannot be taken. The sheet says so instead of pretending
   /// the fire value is the answer.
   final double? durabilityCoverMm;
+
+  /// The top mesh بند ٩ asks for above 160 mm, as the engineer called it. Null
+  /// where the field is blank, which the plate prints as a dash and the verdict
+  /// answers as cannotBeChecked - never as a zero.
+  final SlabTopMeshLine? topMesh;
 
   /// Fire period carried from the workbook (Inputs!C1877 = 2 h). Not an input
   /// on this screen yet, and stated on screen rather than hidden.
