@@ -9,11 +9,12 @@
 // What is in it: the screen it came from, the version and build, the words the
 // screen was showing, the last log lines, and - when the phone could take one -
 // a picture. What is not: anything the app would have to guess.
+import '../report/identity.dart';
 import 'dart:convert';
 
 /// The schema string every report carries. Bumping it is how a reader knows the
 /// file is from a newer app than the one it is reading.
-const String kFeedbackSchema = 'ASTRUCT-FEEDBACK/1';
+const String kFeedbackSchema = '$kAppName-FEEDBACK/1';
 
 class FeedbackEntry {
   const FeedbackEntry({

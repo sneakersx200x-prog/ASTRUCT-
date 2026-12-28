@@ -1,0 +1,444 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
+
+import '../theme/tokens.dart';
+import 'draw_leader.dart';
+
+/// The section a column is drawn as. A circular column drawn on the rectangular
+/// painter comes out a square, and a square column reads as a design that was
+/// made for another building, so the shape is stated and never inferred from
+/// b == h.
+enum ColumnShape { rectangular, circular }
+
+/// A column's section: the concrete, the tie, and the bars the design placed
+/// round the perimeter the way a bar-bender ties them.
+///
+/// The painter takes numbers, not a result type, so the rectangular engine's
+/// group and the circular engine's result both reach it, and the shape is a
+/// parameter rather than a guess.
+class ColumnSectionPainter extends CustomPainter {
+  ColumnSectionPainter({
+    required this.bMm,
+    required this.hMm,
+    required this.barCount,
+    required this.coverMm,
+    required this.barDiaMm,
+    required this.tieDiaMm,
+    required this.t,
+    this.shape = ColumnShape.rectangular,
+    this.paperPxPerMm = 12,
+    this.fontFamily = 'Inter',
+    this.withBarCall = true,
+    this.tieEndMm,
+    this.tieMidMm,
+    this.confineLengthMm,
+  });
+
+  /// The two tie spacings and the length the tight one runs over, when the
+  /// column has a confinement region. Null is a column tied at one spacing.
+  final double? tieEndMm;
+  final double? tieMidMm;
+  final double? confineLengthMm;
+
+  /// The section's two sizes. On a circular column both are the diameter.
+  final double bMm;
+  final double hMm;
+  final int barCount;
+  final double coverMm;
+  final double barDiaMm;
+  final double tieDiaMm;
+  final ColumnShape shape;
+  final AppTokens t;
+
+  /// Pixels per paper millimetre: pen weights, pads and label sizes are paper.
+  final double paperPxPerMm;
+  final String fontFamily;
+  final bool withBarCall;
+
+  /// The section has nothing to draw: a size nobody entered is not a section,
+  /// and a sheet drawn at zero is a sheet that lies about what it knows.
+  bool get isEmpty => bMm <= 0 || hMm <= 0 || barCount <= 0;
+
+  /// The bar call, as one line: how many bars, how big, and the tie.
+  String get barCall => barCallFor(
+        barCount: barCount,
+        barDiaMm: barDiaMm,
+        tieDiaMm: tieDiaMm,
+      );
+
+  /// The call this painter's own section carries, both spacings when there are
+  /// two.
+  String get sectionCall => barCallFor(
+        barCount: barCount,
+        barDiaMm: barDiaMm,
+        tieDiaMm: tieDiaMm,
+        tieEndMm: tieEndMm,
+        tieMidMm: tieMidMm,
+        confineLengthMm: confineLengthMm,
+      );
+
+  /// The call on the drawing. A column with a confinement region has two tie
+  /// spacings, and a call that prints only one of them prints the wrong one: a
+  /// drawing saying `Ø8@200` where the column is tied at 100 over the joint is
+  /// a drawing the bar-bender builds 200 from, and nothing on it says otherwise.
+  static String barCallFor({
+    required int barCount,
+    required double barDiaMm,
+    required double tieDiaMm,
+    double? tieEndMm,
+    double? tieMidMm,
+    double? confineLengthMm,
+  }) {
+    final String bars = '$barCount Ø${barDiaMm.round()}';
+    final String tie;
+    if (tieEndMm == null) {
+      tie = '';
+    } else if (tieMidMm == null || tieMidMm == tieEndMm) {
+      tie = '  ·  Ø${tieDiaMm.round()}@${tieEndMm.round()}';
+    } else {
+      // Both spacings, and the length the tight one runs over: the man reading
+      // it has to know where the 100 stops.
+      final String conf = confineLengthMm == null
+          ? ''
+          : ' (${confineLengthMm.round()})';
+      tie = '  ·  Ø${tieDiaMm.round()}@${tieEndMm.round()}${conf}'
+          '/@${tieMidMm.round()}';
+    }
+    return '$bars$tie';
+  }
+
+  /// Where the bars go, in the section's own millimetres, y downwards from the
+  /// top. Round the tie for a rectangle, round a circle inside it for a round
+  /// column; the count is the design's, never a layout this painter chose.
+  ///
+  /// The places are a static function because the page draws the same section
+  /// from marks ([ColumnSectionGeometry]) and a bar placed twice, once for the
+  /// picture and once for the page, is two drawings of one column.
+  List<Offset> barPositions() => <Offset>[
+        for (final (double x, double y) in positionsFor(
+          shape: shape,
+          bMm: bMm,
+          hMm: hMm,
+          barCount: barCount,
+          coverMm: coverMm,
+          tieDiaMm: tieDiaMm,
+          barDiaMm: barDiaMm,
+        ))
+          Offset(x, y),
+      ];
+
+  /// The bars' places for a section of these numbers, in the section's own
+  /// millimetres.
+  static List<(double, double)> positionsFor({
+    required ColumnShape shape,
+    required double bMm,
+    required double hMm,
+    required int barCount,
+    required double coverMm,
+    required double tieDiaMm,
+    required double barDiaMm,
+  }) {
+    if (bMm <= 0 || hMm <= 0 || barCount <= 0) return const <(double, double)>[];
+    final double inset = coverMm + tieDiaMm + barDiaMm / 2;
+    if (shape == ColumnShape.circular) {
+      final double radius = math.max(bMm / 2 - inset, 0);
+      final double cx = bMm / 2;
+      final double cy = hMm / 2;
+      return <(double, double)>[
+        for (var i = 0; i < barCount; i++)
+          (
+            cx + radius * math.cos(2 * math.pi * i / barCount - math.pi / 2),
+            cy + radius * math.sin(2 * math.pi * i / barCount - math.pi / 2),
+          ),
+      ];
+    }
+    final double w = math.max(bMm - 2 * inset, 0);
+    final double d = math.max(hMm - 2 * inset, 0);
+    final double perimeter = 2 * (w + d);
+    if (perimeter <= 0) return const <(double, double)>[];
+    final List<(double, double)> out = <(double, double)>[];
+    for (var i = 0; i < barCount; i++) {
+      double s = perimeter * i / barCount;
+      if (s <= w) {
+        out.add((inset + s, hMm - inset)); // bottom face, left to right
+      } else if ((s -= w) <= d) {
+        out.add((bMm - inset, hMm - inset - s)); // right face, upwards
+      } else if ((s -= d) <= w) {
+        out.add((bMm - inset - s, inset)); // top face, right to left
+      } else {
+        s -= w;
+        out.add((inset, inset + s)); // left face, downwards
+      }
+    }
+    return out;
+  }
+
+  static TextStyle _dimStyle(String family, double ppm) => TextStyle(
+        fontFamily: family,
+        fontSize: 3.0 * ppm,
+        color: const Color(0xFF000000),
+        height: 1.0,
+      );
+
+  void _dim(
+    Canvas canvas,
+    Paint ink,
+    TextStyle style, {
+    required Offset from,
+    required Offset to,
+    required bool horizontal,
+    required String text,
+    required double ppm,
+  }) {
+    const double gap = 1.2;
+    const double ext = 2.0;
+    final double arrow = 1.6 * ppm;
+    final double half = 0.45 * ppm;
+    if (horizontal) {
+      final double y = from.dy + gap * ppm;
+      for (final double x in [from.dx, to.dx]) {
+        canvas.drawLine(
+            Offset(x, from.dy + 0.4 * ppm), Offset(x, y + ext * ppm), ink);
+      }
+      canvas.drawLine(Offset(from.dx, y), Offset(to.dx, y), ink);
+      for (final Offset p in [Offset(from.dx, y), Offset(to.dx, y)]) {
+        final double dir = p.dx == from.dx ? 1 : -1;
+        canvas.drawPath(
+          Path()
+            ..moveTo(p.dx, p.dy)
+            ..lineTo(p.dx + dir * arrow, p.dy - half)
+            ..lineTo(p.dx + dir * arrow, p.dy + half)
+            ..close(),
+          ink,
+        );
+      }
+      drawSheetText(canvas, text, Offset((from.dx + to.dx) / 2, y + 0.8 * ppm),
+          style, align: Alignment.topCenter, maxWidth: to.dx - from.dx);
+    } else {
+      final double x = from.dx + gap * ppm;
+      for (final double y in [from.dy, to.dy]) {
+        canvas.drawLine(
+            Offset(from.dx + 0.4 * ppm, y), Offset(x + ext * ppm, y), ink);
+      }
+      canvas.drawLine(Offset(x, from.dy), Offset(x, to.dy), ink);
+      for (final Offset p in [Offset(x, from.dy), Offset(x, to.dy)]) {
+        final double dir = p.dy == from.dy ? 1 : -1;
+        canvas.drawPath(
+          Path()
+            ..moveTo(p.dx, p.dy)
+            ..lineTo(p.dx - half, p.dy + dir * arrow)
+            ..lineTo(p.dx + half, p.dy + dir * arrow)
+            ..close(),
+          ink,
+        );
+      }
+      drawSheetText(canvas, text, Offset(x + 0.8 * ppm, (from.dy + to.dy) / 2),
+          style, align: Alignment.centerLeft, maxWidth: 30 * ppm);
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double ppm = paperPxPerMm;
+    if (isEmpty || ppm <= 0) return;
+
+    const double padMm = 3;
+    final double sideMm = shape == ColumnShape.circular ? 10 : 12;
+    final double underMm = withBarCall ? 15 : 5;
+    final double boxW = size.width - 2 * padMm * ppm - sideMm * ppm;
+    final double boxH = size.height - 2 * padMm * ppm - underMm * ppm;
+    final double scale = math.min(boxW / bMm, boxH / hMm);
+    final double w = bMm * scale;
+    final double h = hMm * scale;
+    final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
+
+    // The printed palette: red for the main bars, blue for the ties, black for
+    // the outline and the dimensions, the three the page's legend names.
+    final Paint ink = Paint()..color = const Color(0xFFC62828);
+    final Paint line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
+      ..color = const Color(0xFF11161C);
+    final Paint light = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.35 * ppm, 0.18 * ppm)
+      ..color = const Color(0xFF1565C0);
+
+    // The concrete, and the tie at the cover.
+    final double c = (coverMm + tieDiaMm) * scale;
+    if (shape == ColumnShape.circular) {
+      final Offset centre = Offset(o.dx + w / 2, o.dy + h / 2);
+      canvas.drawCircle(centre, w / 2, line);
+      canvas.drawCircle(centre, w / 2 - c, light);
+    } else {
+      canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, w, h), line);
+      canvas.drawRect(
+        Rect.fromLTWH(o.dx + c, o.dy + c, w - 2 * c, h - 2 * c),
+        light,
+      );
+    }
+
+    // The bars, at the places the tie puts them.
+    final double r = math.max(barDiaMm * scale / 2, 0.9 * ppm);
+    for (final Offset p in barPositions()) {
+      canvas.drawCircle(Offset(o.dx + p.dx * scale, o.dy + p.dy * scale), r, ink);
+    }
+
+    final Paint dimInk = Paint()..color = const Color(0xFF11161C);
+    final TextStyle dimStyle = _dimStyle(fontFamily, ppm);
+    if (shape == ColumnShape.circular) {
+      // One diameter, dimensioned under the circle: a line through the section
+      // crosses the bars and reads as geometry that is not there.
+      _dim(canvas, dimInk, dimStyle,
+          from: Offset(o.dx, o.dy + h),
+          to: Offset(o.dx + w, o.dy + h),
+          horizontal: true,
+          text: 'Ø${bMm.round()}',
+          ppm: ppm);
+    } else {
+      _dim(canvas, dimInk, dimStyle,
+          from: Offset(o.dx, o.dy + h),
+          to: Offset(o.dx + w, o.dy + h),
+          horizontal: true,
+          text: '${bMm.round()}',
+          ppm: ppm);
+      _dim(canvas, dimInk, dimStyle,
+          from: Offset(o.dx + w, o.dy),
+          to: Offset(o.dx + w, o.dy + h),
+          horizontal: false,
+          text: '${hMm.round()}',
+          ppm: ppm);
+    }
+    if (!withBarCall) return;
+    drawSheetText(
+      canvas,
+      barCall,
+      Offset(size.width / 2, o.dy + h + 8.5 * ppm),
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 2.6 * ppm,
+        height: 1.0,
+        color: const Color(0xFF000000),
+      ),
+      align: Alignment.topCenter,
+      maxWidth: size.width - 2 * padMm * ppm,
+    );
+  }
+
+  @override
+  bool shouldRepaint(ColumnSectionPainter old) =>
+      old.bMm != bMm ||
+      old.hMm != hMm ||
+      old.barCount != barCount ||
+      old.coverMm != coverMm ||
+      old.barDiaMm != barDiaMm ||
+      old.tieDiaMm != tieDiaMm ||
+      old.shape != shape ||
+      old.t != t ||
+      old.paperPxPerMm != paperPxPerMm ||
+      old.fontFamily != fontFamily ||
+      old.withBarCall != withBarCall ||
+      old.tieEndMm != tieEndMm ||
+      old.tieMidMm != tieMidMm ||
+      old.confineLengthMm != confineLengthMm;
+
+  static String? _faceFamily;
+
+  static Future<String> _sheetFace() async {
+    const String family = 'AstructSheetFace';
+    if (_faceFamily == family) return family;
+    final FontLoader loader = FontLoader(family)
+      ..addFont(rootBundle.load('assets/fonts/Manrope-w400.ttf'));
+    await loader.load();
+    _faceFamily = family;
+    return family;
+  }
+
+  /// The section as a PNG authored at the size it prints, so its numbers print
+  /// at 3 mm instead of shrinking with a stretched image. Null when the section
+  /// has no size: a sheet with a blank drawing says so, it does not draw one.
+  static Future<Uint8List?> png({
+    required double bMm,
+    required double hMm,
+    required int barCount,
+    required double coverMm,
+    required double barDiaMm,
+    required double tieDiaMm,
+    required AppTokens t,
+    ColumnShape shape = ColumnShape.rectangular,
+    double heightMm = 46,
+    double dpi = 300,
+    bool withBarCall = false,
+    double? tieEndMm,
+    double? tieMidMm,
+    double? confineLengthMm,
+  }) async {
+    final ColumnSectionPainter probe = ColumnSectionPainter(
+      bMm: bMm,
+      hMm: hMm,
+      barCount: barCount,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      tieDiaMm: tieDiaMm,
+      t: t,
+      shape: shape,
+      tieEndMm: tieEndMm,
+      tieMidMm: tieMidMm,
+      confineLengthMm: confineLengthMm,
+    );
+    if (probe.isEmpty) return null;
+    final String fontFamily = await _sheetFace();
+    final double ppm = dpi / 25.4;
+    final double underMm = withBarCall ? 15 : 5;
+    const double sideMm = 12;
+    final double sectionH = heightMm - underMm - 3;
+    // The section keeps its own proportions: a 300 x 900 column is three times
+    // as tall as it is wide on the paper.
+    final double sectionW = sectionH * bMm / hMm;
+
+    double callMm = 0;
+    if (withBarCall) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: probe.barCall,
+          style: TextStyle(fontFamily: fontFamily, fontSize: 2.6 * ppm),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      callMm = tp.width / ppm + 6;
+    }
+
+    final double px = math.max(sectionW + sideMm, callMm) * ppm;
+    final double py = heightMm * ppm;
+    final ui.PictureRecorder rec = ui.PictureRecorder();
+    final Canvas canvas = Canvas(rec);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, px, py),
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+    ColumnSectionPainter(
+      bMm: bMm,
+      hMm: hMm,
+      barCount: barCount,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      tieDiaMm: tieDiaMm,
+      t: t,
+      shape: shape,
+      paperPxPerMm: ppm,
+      fontFamily: fontFamily,
+      withBarCall: withBarCall,
+      tieEndMm: tieEndMm,
+      tieMidMm: tieMidMm,
+      confineLengthMm: confineLengthMm,
+    ).paint(canvas, Size(px, py));
+    final ui.Image img =
+        await rec.endRecording().toImage(px.round(), py.round());
+    final ByteData? data = await img.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  }
+}

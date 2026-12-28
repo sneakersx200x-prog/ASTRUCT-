@@ -1,0 +1,253 @@
+// What a drawing is made of, before anything draws it.
+//
+// A drawing in this deck is authored twice: as a picture for the report, and as
+// the page's own elements where it prints larger. Two drawings of the same
+// member drift the first time one of them changes a number, so the marks are
+// built once, in paper millimetres, and both backends read the same list.
+//
+// The ink is a meaning, not a colour: the mesh is steel, a bar is steel at its
+// section, the outline is concrete, a hatch is what is cut through. Each
+// backend maps the meaning to its own colours.
+import 'dart:math' as math;
+
+/// What a mark is made of.
+enum SheetInk {
+  /// Concrete: the thing being built.
+  outline,
+
+  /// A line inside the drawing: the stirrup at the cover, a centre line.
+  thin,
+
+  /// Steel in plan: the mesh.
+  mesh,
+
+  /// A rule about spacing rather than a member.
+  band,
+
+  /// What is cut through, drawn as a hatch.
+  hatch,
+
+  /// A bar seen on its end: a filled dot.
+  bar,
+}
+
+/// Where a label sits relative to the point it is given.
+enum SheetLabelAlign { bottomCentre, topCentre, centreLeft, centre }
+
+/// One mark on a drawing.
+sealed class SheetMark {
+  const SheetMark(this.ink);
+  final SheetInk ink;
+}
+
+class SheetLine extends SheetMark {
+  const SheetLine(this.x1, this.y1, this.x2, this.y2, {required SheetInk ink})
+      : super(ink);
+  final double x1, y1, x2, y2;
+}
+
+class SheetRect extends SheetMark {
+  const SheetRect(this.x, this.y, this.w, this.h, {required SheetInk ink})
+      : super(ink);
+  final double x, y, w, h;
+}
+
+class SheetCircle extends SheetMark {
+  const SheetCircle(this.cx, this.cy, this.r,
+      {required SheetInk ink, this.filled = false})
+      : super(ink);
+  final double cx, cy, r;
+  final bool filled;
+}
+
+/// One number on the drawing, and where it goes.
+class SheetLabel {
+  const SheetLabel(
+    this.text, {
+    required this.x,
+    required this.y,
+    required this.sizeMm,
+    required this.align,
+    required this.maxWidthMm,
+    this.clearBehind = false,
+  });
+  final String text;
+  final double x, y, sizeMm, maxWidthMm;
+  final SheetLabelAlign align;
+
+  /// True when the label must clear what is under it: a number with a line
+  /// through it reads as two numbers.
+  final bool clearBehind;
+}
+
+/// Where a label's box sits on the paper, in millimetres from the top left.
+///
+/// One conversion, used by every backend. The label's own [SheetLabel.y] is the
+/// point it names - the dimension line, the edge it measures - and whether the
+/// words sit above or below that point is decided here, once. A page that
+/// decides again gets it wrong in the other direction, which is exactly what
+/// happened: the picture printed the pad's number under the pad and the page
+/// printed it inside it.
+({double left, double top, double width, double height}) labelBoxMm(
+  SheetLabel l, {
+  required double paperW,
+}) {
+  final double width = l.maxWidthMm > 0 ? l.maxWidthMm : paperW;
+  final double left = switch (l.align) {
+    SheetLabelAlign.bottomCentre || SheetLabelAlign.topCentre =>
+      l.x - width / 2,
+    SheetLabelAlign.centreLeft => l.x,
+    SheetLabelAlign.centre => l.x - width / 2,
+  };
+  final double top = switch (l.align) {
+    // The words sit above the point they name.
+    SheetLabelAlign.bottomCentre => l.y - l.sizeMm,
+    // Below it.
+    SheetLabelAlign.topCentre => l.y,
+    // Centred on it.
+    SheetLabelAlign.centreLeft || SheetLabelAlign.centre => l.y - l.sizeMm / 2,
+  };
+  return (left: left, top: top, width: width, height: l.sizeMm);
+}
+
+/// The pen weight of each ink, in paper millimetres. One table, so a picture
+/// and a page cannot print the same line at two weights.
+double sheetWeightMm(SheetInk ink) => switch (ink) {
+      SheetInk.outline => 0.5,
+      SheetInk.thin => 0.35,
+      SheetInk.mesh => 0.30,
+      SheetInk.band => 0.35,
+      SheetInk.hatch => 0.20,
+      SheetInk.bar => 0.0,
+    };
+
+/// The part of the segment (ax, ay) -> (bx, by) inside the rectangle
+/// (0, 0, w, h). Liang-Barsky, because the alternative is a clip and a page has
+/// no clip to give.
+(double, double, double, double) clipToRect(
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  double w,
+  double h,
+) {
+  double t0 = 0, t1 = 1;
+  final double dx = bx - ax;
+  final double dy = by - ay;
+  for (final (double p, double q) in <(double, double)>[
+    (-dx, ax),
+    (dx, w - ax),
+    (-dy, ay),
+    (dy, h - ay),
+  ]) {
+    if (p == 0) {
+      if (q < 0) return (0, 0, 0, 0);
+    } else {
+      final double r = q / p;
+      if (p < 0) {
+        if (r > t1) return (0, 0, 0, 0);
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return (0, 0, 0, 0);
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return (ax + t0 * dx, ay + t0 * dy, ax + t1 * dx, ay + t1 * dy);
+}
+
+/// A hatch of the rectangle (x, y, w, h) at [stepMm], clipped to it.
+List<SheetLine> hatchRect(
+  double x,
+  double y,
+  double w,
+  double h, {
+  double stepMm = 3,
+  SheetInk ink = SheetInk.hatch,
+}) {
+  final List<SheetLine> out = <SheetLine>[];
+  for (double d = -h; d < w + h; d += stepMm) {
+    final (double ax, double ay, double bx, double by) =
+        clipToRect(d, 0, d - h, h, w, h);
+    if (ax == bx && ay == by) continue;
+    out.add(SheetLine(x + ax, y + ay, x + bx, y + by, ink: ink));
+  }
+  return out;
+}
+
+/// A dimension's arrow as two lines: a filled head drawn as a stroke is a
+/// triangle with a hole, and a page backend has no fill here.
+List<SheetLine> arrowHead(double x, double y, double dir, bool horizontal) {
+  const double len = 1.6, half = 0.45;
+  if (horizontal) {
+    return <SheetLine>[
+      SheetLine(x, y, x + dir * len, y - half, ink: SheetInk.outline),
+      SheetLine(x, y, x + dir * len, y + half, ink: SheetInk.outline),
+    ];
+  }
+  return <SheetLine>[
+    SheetLine(x, y, x - half, y + dir * len, ink: SheetInk.outline),
+    SheetLine(x, y, x + half, y + dir * len, ink: SheetInk.outline),
+  ];
+}
+
+/// A horizontal dimension under a drawing: extension lines, the dimension
+/// line, an arrow at each end and the number under it.
+void addDimH(
+  List<SheetMark> marks,
+  List<SheetLabel> labels,
+  double x1,
+  double x2,
+  double atY,
+  String text, {
+  double textSizeMm = 2.6,
+  double arrow = 1.6,
+}) {
+  const double gap = 1.2, ext = 2.0;
+  final double y = atY + gap;
+  for (final double x in <double>[x1, x2]) {
+    marks.add(SheetLine(x, atY + 0.4, x, y + ext, ink: SheetInk.outline));
+  }
+  marks.add(SheetLine(x1, y, x2, y, ink: SheetInk.outline));
+  for (final double x in <double>[x1, x2]) {
+    marks.addAll(arrowHead(x, y, x == x1 ? 1 : -1, true));
+  }
+  labels.add(SheetLabel(
+    text,
+    x: (x1 + x2) / 2,
+    y: y + 0.8,
+    sizeMm: textSizeMm,
+    align: SheetLabelAlign.topCentre,
+    maxWidthMm: math.max(x2 - x1, 10),
+  ));
+}
+
+/// A vertical dimension beside a drawing.
+void addDimV(
+  List<SheetMark> marks,
+  List<SheetLabel> labels,
+  double y1,
+  double y2,
+  double atX,
+  String text, {
+  double textSizeMm = 2.6,
+}) {
+  const double gap = 1.2, ext = 2.0;
+  final double x = atX + gap;
+  for (final double y in <double>[y1, y2]) {
+    marks.add(SheetLine(atX + 0.4, y, x + ext, y, ink: SheetInk.outline));
+  }
+  marks.add(SheetLine(x, y1, x, y2, ink: SheetInk.outline));
+  for (final double y in <double>[y1, y2]) {
+    marks.addAll(arrowHead(x, y, y == y1 ? 1 : -1, false));
+  }
+  labels.add(SheetLabel(
+    text,
+    x: x + 0.8,
+    y: (y1 + y2) / 2,
+    sizeMm: textSizeMm,
+    align: SheetLabelAlign.centreLeft,
+    maxWidthMm: 30,
+  ));
+}
