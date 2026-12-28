@@ -101,6 +101,11 @@ const int kDxfNoteColor = 30;
 /// of 97, so on a greyscale plot it lands as a middle grey between the black
 /// geometry and the white paper.
 const int kDxfWarnColor = 30;
+
+/// The stop red: a sheet that must not be built from. Its own index, so a
+/// printer that reads the colour prints it in the one shade no drawing line
+/// uses.
+const int kDxfStopColor = 6;
 const int kDxfWarnRgb = 0x806400;
 
 /// Every colour index a printed sheet may use. The warning's own shade is a
@@ -386,8 +391,15 @@ class DxfDocument {
     bool closed = true,
   }) => entities.add(DxfPolyline(points, layer: layer, closed: closed));
 
-  void circle(double cx, double cy, double r, {required String layer}) =>
-      entities.add(DxfCircle(DxfPoint(cx, cy), r, layer: layer));
+  void circle(
+    double cx,
+    double cy,
+    double r, {
+    required String layer,
+    String? lineType,
+  }) => entities.add(
+        DxfCircle(DxfPoint(cx, cy), r, layer: layer, lineType: lineType),
+      );
 
   void arc(
     double cx,
@@ -565,12 +577,19 @@ class DxfDocument {
   /// it on a smaller sheet, so the move has to carry a scale or the detail does
   /// not fit: every coordinate, every radius, every text height and every
   /// dimension's own text and arrow scale together, so the drawing stays true.
+  /// Whether this drawing prints the sentence that its design carries no
+  /// seismic case. The drawing sets it where it writes the sentence, and the
+  /// plate reads it: one condition, so a plate cannot carry the note without
+  /// the bar that says what the note means.
+  bool carriesSeismicGap = false;
+
   void addDrawing(
     DxfDocument other, {
     double dx = 0,
     double dy = 0,
     double scale = 1,
   }) {
+    if (other.carriesSeismicGap) carriesSeismicGap = true;
     for (final l in other.layers) {
       layer(
         l.name,
@@ -676,6 +695,18 @@ class DxfDocument {
 
   /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
   /// character in this drawing is meant to be stored as itself.
+  /// The lines, arrows and number a dimension draws, as entities.
+  ///
+  /// A painter that draws the drawing from the entities - the plate's own PDF,
+  /// which never goes through the file - needs the same geometry the file's
+  /// block carries, so it is worked out in one place and handed over.
+  List<DxfEntity> dimensionGeometry(DxfDimension dim) => _DxfBuilder(
+        title,
+        paperWidthMm: paperWidthMm,
+        paperHeightMm: paperHeightMm,
+        plotScale: plotScale,
+      )._dimGeometry(dim);
+
   String toDxf() {
     final extent = _extent();
     final b = _DxfBuilder(
@@ -1425,8 +1456,11 @@ class _DxfBuilder {
             tip,
             DxfPoint(tip.x + sx * arrow, tip.y + sy * arrow),
             DxfPoint(
-              tip.x + sx * arrow + px * arrow / 6,
-              tip.y + sy * arrow + py * arrow / 6,
+              // A third of its length across: an arrowhead a sixth across is a
+              // needle, and at a plate's scale a needle is a line with no
+              // direction on it. Every dimension on every sheet draws from here.
+              tip.x + sx * arrow + px * arrow / 3,
+              tip.y + sy * arrow + py * arrow / 3,
             ),
             layer: dim.layer,
           ),

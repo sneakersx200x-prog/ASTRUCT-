@@ -313,6 +313,7 @@ class BarScheduleRow {
   const BarScheduleRow({
     required this.mark,
     required this.role,
+    this.position = '',
     required this.diameterMm,
     required this.shape,
     required this.cutMm,
@@ -320,6 +321,8 @@ class BarScheduleRow {
     this.spacingMm = 0,
     this.rule = '',
     this.cannotCount = '',
+    this.cannotCountKey,
+    this.cannotCountArgs = const [],
     this.gap,
     this.laps = 0,
     this.anchorages = 0,
@@ -329,7 +332,10 @@ class BarScheduleRow {
   const BarScheduleRow.uncounted({
     required this.mark,
     required this.role,
+    this.position = '',
     required this.cannotCount,
+    this.cannotCountKey,
+    this.cannotCountArgs = const [],
     this.rule = '',
     this.gap,
     this.laps = 0,
@@ -340,11 +346,29 @@ class BarScheduleRow {
        count = 0,
        spacingMm = 0;
 
+  /// The same sentence as a key and its arguments, for a plate that sets its own
+  /// language.
+  ///
+  /// [cannotCount] is finished English: the engine looks it up through `trf`,
+  /// which answers in the application's language, and a plate has a language of
+  /// its own. A plate handed the finished sentence prints English on an Arabic
+  /// sheet however the sheet is set. The key and its arguments travel instead,
+  /// and the plate looks the sentence up in the language it is drawing.
+  final String? cannotCountKey;
+  final List<String> cannotCountArgs;
+
   /// The mark, unique inside its element: S1-B1, X1-B1, C1-G1-M, F1-B.
   final String mark;
 
   /// Where the bar sits, in words: 'bottom, short', 'main, per column'.
   final String role;
+
+  /// Where the bar sits, when the element names it separately from the role:
+  /// a stair's mark says 'main bottom, cranked up at the bottom' and then
+  /// 'bottom'. The two are kept apart so the plate joins them in its own
+  /// language and its own order - a row that arrives already joined is a row
+  /// whose word order was decided in English.
+  final String position;
 
   final double diameterMm;
 
@@ -409,6 +433,8 @@ class ElementSchedule {
     this.notes = const [],
     this.gap,
     this.elements = 1,
+    this.basisKey,
+    this.basisArgs = const [],
   });
 
   /// S1, X1, C1-G1, F1, PC1, CF1: the element's own name in the app.
@@ -419,6 +445,15 @@ class ElementSchedule {
 
   /// What one row set is: 'per panel', 'per column of the group', 'per footing'.
   final String basis;
+
+  /// The same sentence before its numbers went in, with the numbers in [basisArgs].
+  ///
+  /// [basis] is the English sentence a reader sees; this pair is what a plate in
+  /// another language needs, because the numbers sit where the English sentence
+  /// wants them and an Arabic one puts them elsewhere. Null when the basis is a
+  /// plain sentence with no numbers in it.
+  final String? basisKey;
+  final List<String> basisArgs;
 
   final List<BarScheduleRow> rows;
   final List<String> notes;

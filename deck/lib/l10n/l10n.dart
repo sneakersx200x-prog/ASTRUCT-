@@ -845,7 +845,7 @@ const Map<String, String> _ar = {
   "This is the steel that has been counted, not the building's steel: {0} of {1} elements carry no count yet ({2})": 'هذا هو الحديد الذي حُسب، لا حديد المبنى: \u2068{0}\u2069 من \u2068{1}\u2069 عناصر ليس لها عدد بعد (\u2068{2}\u2069)',
   "the stair engine's own mark: {0}": 'علامة محرك السلم نفسه: \u2068{0}\u2069',
   "the stair engine's own note: {0}": 'ملاحظة محرك السلم نفسه: \u2068{0}\u2069',
-  'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going': 'للسلم الواحد، \u2068{0}\u2069 قلبة، \u2068{1}\u2069 م من بلاطة لبلاطة، قائمة \u2068{2}\u2069 مم ونائمة \u2068{3}\u2069 مم',
+  'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going': 'للسلم الواحد، \u2068{0}\u2069 قلبة، \u2068{1}\u2069 م من بلاطة لبلاطة، قائمة \u2068{2}\u2069 mm ونائمة \u2068{3}\u2069 mm',
   'REVIEW: {0} - {1}': 'مراجعة: \u2068{0}\u2069 - \u2068{1}\u2069',
   "The stair is the app's own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module's own numbers and not a stair typed from this building.": 'السلم على مدخلات التطبيق نفسه: \u2068{0}\u2069 م من بلاطة لبلاطة، فتحة \u2068{1}\u2069 م، قائمة \u2068{2}\u2069 مم ونائمة \u2068{3}\u2069 مم، \u2068fcu {4}\u2069 و\u2068fy {5}\u2069، φ\u2068{6}\u2069 بغطاء \u2068{7}\u2069 مم. وهو لا يُقرأ من ملف المشروع بعد، فهذه أرقام الموديول نفسه وليست سلماً مكتوباً من هذا المبنى.',
   'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.': 'الغطاء \u2068{0}\u2069 مم، وهو الأكبر بين طلب الحريق \u2068{1}\u2069 مم عند \u2068{2}\u2069 ساعة (\u2068{3}\u2069) وطلب الديمومة \u2068{4}\u2069 مم، من موديول الغطاء الذي تقرأ منه الأعمدة والقواعد. والغطاء يُقاس إلى خارج الكانات.',
@@ -1510,7 +1510,10 @@ const Map<String, String> _ar = {
   'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.': 'ولا طول من هذه الأطوال يحمل تثبيتا أو تراكبا لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها يأتي من محرك العنصر نفسه.',
   'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.': 'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
   'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.': 'العدد لعمود واحد من هذه المجموعة: \u2068{0}\u2069 سيخ على وجه و\u2068{1}\u2069 على الوجه الآخر، \u2068{2}\u2069 إجمالا.',
-  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here': 'المحرك يقدر شبكة العلو بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار لها سيخا ولا مسافة، فلا يوجد عدد هنا',
+  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here': 'المحرك بيصمّم الشبكة العلوية بالمساحة بس، {0} mm²/m، ومش بيختار سيخ ولا تباعد ليها، فمفيش عدد هنا',
+  'the wall engine\'s own call: phi {0} at {1} mm, {2} bars a face over the {3} m {4}, both faces; {5}': 'نداء محرك الحوائط نفسه: قطر \u2068{0}\u2069 على مسافة \u2068{1}\u2069 مم، \u2068{2}\u2069 سيخا في الوجه على طول \u2068{3}\u2069 م من \u2064{4}\u2064، في الوجهين؛ \u2068{5}\u2069',
+  'the bearing capacity from the soil report': 'قدرة التحمّل من تقرير الجسات',
+  'the dead-to-live load ratio': 'نسبة الأحمال الميتة إلى الحية',
   'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar and no spacing, so there is no count here': 'المحرك يقدر الحديد العرضي بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار سيخا ولا مسافة، فلا يوجد عدد هنا',
   'blocked on the wall chooser: it is being changed to a 125 mm floor with the diameter chosen from the area, so a bar call printed here today would change under it. The engine gives the steel each face ({0} mm²) and chooses no diameter and no spacing.': 'موقوف على منتقي الحوائط: يجري تغييره إلى حد أدنى \u2068125\u2069 مم مع اختيار القطر من المساحة، فأي نداء حديد يطبع هنا اليوم سيتغير تحته. والمحرك يعطي الحديد لكل وجه (\u2068{0}\u2069 مم²) ولا يختار قطرا ولا مسافة.',
   'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.': 'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاها واحدا، واتجاه ثان سيكون رقما من تأليف هذا الملف.',
@@ -1894,6 +1897,157 @@ const Map<String, String> _ar = {
   'SCHEDULES / BARS': 'الجداول / الأسياخ',
   'SCHEDULE': 'الجدول',
   'PLAN': 'المسقط',
+  'ELEVATION': 'الواجهة',
+  // The schedule column's own words. The roles (bottom, links, main, dowels…)
+  // are already in this file for the walls' rows; these are the four headers,
+  // the word for a row with no number, and the steel line.
+  'MARK': 'العلامة',
+  // The views' labels: the element's name with its mark, as a pair on an
+  // Arabic plate.
+  'WALL W1': 'حيطة W1',
+  'STAIR ST1': 'قلبة ST1',
+  'COMBINED FOOTING CF1': 'قاعدة مشتركة CF1',
+  'PILE CAP PC1': 'قاعدة خازوق PC1',
+  'Piles are not drawn on this sheet: the pile layout is {0}.':
+      'الخوازيق مش مرسومة على اللوحة دي: تخطيط الخوازيق في اللوحة {0}.',
+  // The slab's drawing.
+  'BOTTOM Ø{0} @ {1} c/c': 'سفلي Ø{0} كل {1}',
+  'TOP Ø{0} @ {1} c/c': 'علوي Ø{0} كل {1}',
+  'TOP: none required': 'علوي: مفيش مطلوب',
+  'COVER {0} mm · As+ {1} mm2/m · As- {2} mm2/m':
+      'الغطاء {0} mm · As+ {1} mm2/m · As- {2} mm2/m',
+  'DETAIL: {0} mm of {1} mm shown · scale 1:{2} · dimensions in mm':
+      'تفصيلة: {0} mm من {1} mm مرسومة · مقياس 1:{2} · الأبعاد بالمليمتر',
+  'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa':
+      'ECP 203-2025 · t = {0} mm · fcu {1} MPa · fy {2} MPa',
+  // The pile cap's rows.
+  'PILES: {0} Ø{1}': 'الخوازيق: {0} Ø{1}',
+  'Ø{0} PILES': 'خوازيق Ø{0}',
+  'PILE Ø{0} - length per the pile schedule':
+      'خازوق Ø{0} — الطول من جدول الخوازيق',
+  'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)':
+      'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
+  'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
+  'FOUNDATION PLAN': 'بلان الأساسات',
+  'COLUMN PLAN': 'بلان الأعمدة',
+  'All columns are square to the axes: the model states no rotation':
+      'كل الأعمدة موازية للمحاور: الموديل مبيقولش أي دوران',
+  'NOT FOR CONSTRUCTION - the seismic case is not in this design':
+      'مش للتنفيذ — حمل الزلازل مش داخل في التصميم ده',
+  'COVER: {0} mm': 'الغطاء: {0} mm',
+  'The column bars run down to the bottom mat - longer than the anchorage required':
+      'أشاير العمود نازلة لحد الشبكة السفلية — أطول من طول التثبيت المطلوب',
+  'COLUMN: {0} x {1}': 'العمود: {0} × {1}',
+  'PILE CAP {0}   PLAN AND SECTION   (mm)':
+      'قاعدة خازوق {0}   مسقط وقطاع   (mm)',
+  'The two columns are set out from the grid on {0}.':
+      'العمودين متحددين من الشبكة على اللوحة {0}.',
+  'This design carries the vertical loads alone because the seismic module is built but not yet connected to the calculation, so the seismic case has to be checked separately until it is.':
+      'التصميم ده شايل الأحمال الرأسية بس، لأن وحدة الزلازل مبنية بس لسه مش موصولة بالحساب، فحالة الزلازل لازم تتشيك لوحدها لحد ما توصل.',
+  'a1 = {0}   a2 = {1}   centres = {2}   e = {3}':
+      'a1 = {0}   a2 = {1}   المسافات = {2}   e = {3}',
+  'q avg = {0}   q max = {1}   q min = {2} kN/m2   utilisation = {3}':
+      'متوسط الإجهاد \u2066{0}\u2069   أقصى \u2066{1}\u2069   أدنى \u2066{2}\u2069 kN/m2   الاستغلال \u2066{3}\u2069',
+  // The combined footing's rows.
+  '{0}   COMBINED FOOTING   {1} x {2} x {3}': '{0}   قاعدة مشتركة   {1} × {2} × {3}',
+  'COMBINED FOOTING {0}   PLAN AND SECTION   (mm)':
+      'قاعدة مشتركة {0}   مسقط وقطاع   (mm)',
+  'BOTTOM {0}   COVER {1}': 'سفلي {0}   الغطاء {1}',
+  'LONGITUDINAL: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)':
+      'طولي: {0} Ø{1} كل {2}   ({3} موجود، {4} مطلوب)',
+  'TRANSVERSE: Ø{0} @ {1} c/c   ({2} provided, {3} required)':
+      'عرضي: Ø{0} كل {1}   ({2} موجود، {3} مطلوب)',
+  'TOP: {0} Ø{1} @ {2} c/c   ({3} provided, {4} required)':
+      'علوي: {0} Ø{1} كل {2}   ({3} موجود، {4} مطلوب)',
+  'TOP: none': 'علوي: لا يوجد',
+  'Punching ratio {0}   shear {1}   rigid: {2}':
+      'نسبة الثقب {0}   القص {1}   جامد: {2}',
+  'Strap: {0}{1}': 'شداد: {0}{1}',
+  'Strap section adequate: {0}': 'قطاع الشداد كافٍ: {0}',
+  'required': 'مطلوب',
+  'not required': 'غير مطلوب',
+  'main bottom, cranked up at the bottom kink, horizontal in the top landing':
+      'رئيسي سفلي، مرفوع عند كسر القاع، أفقي في البسطة العلوية',
+  'THETA {0} deg': 'زاوية الميل {0} deg',
+  'WAIST t = {0}': 'سمك الشاحط t = {0}',
+  'THETA {0} deg   RISE {1}   RUN {2}   GOING {3}   RISER {4}':
+      'زاوية الميل {0} deg   ارتفاع القلبة {1}   النائم {2}   النائمة {3}   القائمة {4}',
+  'going': 'النائمة',
+  'main bottom, cranked up at the bottom':
+      'رئيسي سفلي، مرفوع عند القاع',
+  'nosing': 'نائمة',
+  // The stair's rows: where each bar sits, in the drawing's own words.
+  'distribution, across the flight': 'توزيع، بعرض القلبة',
+  'hanger at each riser, two per step': 'معلّق عند كل قائمة، اتنين لكل درجة',
+  'landing bottom, both ways': 'بسطة سفلية، في الاتجاهين',
+  'landing top over the flight edge': 'بسطة علوية على حرف القلبة',
+  'main bars, two per step, along the slope, into both landings':
+      'أسياخ رئيسية، اتنين لكل درجة، على الميل، وداخلة في البسطتين',
+  'main top over the support, turned down at the free end':
+      'رئيسي علوي على الركيزة، متنزّل عند الطرف الحر',
+  'nominal bottom mesh, no sagging moment in a cantilever':
+      'شبكة سفلية اسمية، مفيش عزم موجب في الكابولي',
+  'nosing bar, one per step, practice — no clause':
+      'سيخ نائمة، واحد لكل درجة، عُرف — مفيش بند',
+  'top distribution, across the flight': 'توزيع علوي، بعرض القلبة',
+  'top over the support, both ends': 'علوي على الركيزة، الطرفين',
+  'upper landing bottom, straight into the flight':
+      'بسطة علوية سفلية، داخلة في القلبة على استقامتها',
+  'BAR': 'السيخ',
+  'CUT': 'طول القص',
+  'not counted': 'غير معدود',
+  'steel {0} kg': 'الحديد {0} kg',
+  'horizontal, each face': 'أفقي، كل وش',
+  'The 2025 print has no design clause for stairs: the flight is a one-way solid slab':
+      'طبعة ٢٠٢٥ مالهاش بند تصميم للسلالم: القلبة بلاطة صلبة باتجاه واحد',
+  'under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.':
+      'تحت البنود 6-2-1-1-1 و6-2-1-2 و6-2-1-3.',
+  'BOTTOM OVER SUPPORTS': 'شبكة سفلية على الركائز',
+  'FLIGHT {0} x {1}': 'قلبة {0} × {1}',
+  '{0}   FLIGHT {1} x {2}   WAIST {3}   WIDTH {4}':
+      '{0}   قلبة {1} × {2}   سمك {3}   عرض {4}',
+  'SECTION A-A': 'قطاع A-A',
+  'SECTION B-B': 'قطاع B-B',
+  'STAIR {0}   SECTIONS   (mm)': 'قلبة {0}   قطاعات   (mm)',
+  'MAIN: {0}': 'رئيسي: {0}',
+  'DIST: {0}': 'توزيع: {0}',
+  'TOP MESH {0}': 'شبكة علوية {0}',
+  'TOP MESH: {0}': 'شبكة علوية: {0}',
+  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (السمك {0} ≤ 160)',
+  'Required: DIST {0} mm2/m, over supports {1} mm2/m':
+      'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
+  'ELEVATION AND PLAN': 'واجهة ومسقط',
+  'WALL {0}   {1}   (mm)': 'حيطة {0}   {1}   (mm)',
+  'Project: {0}': 'المشروع: {0}',
+  'Rev {0}   {1}': 'الإصدار {0}   {1}',
+  'LAP {0} - {1} item c - joint level set on site':
+      'التراكب \u2066{0}\u2069 - البند \u2066{1}\u2069 ج - منسوب الصب عند الوصلة',
+  'As per face: {0} mm2 total over {1} m = {2}':
+      'لكل وجه: \u2066{0} mm2\u2069 إجمالي على \u2066{1} m\u2069 = \u2066{2}\u2069',
+  'As per face: not computed': 'لكل وجه: لم يُحسب',
+  'As rho states: {0} mm2 total ({1} % of Ac {2} mm2)':
+      'حسب نسبة التسليح: \u2066{0} mm2\u2069 إجمالي (\u2066{1} %\u2069 من \u2066Ac {2} mm2\u2069)',
+  'As rho states: none entered': 'حسب نسبة التسليح: لا يوجد مُدخل',
+  'As the bars give: {0} mm2 a face = {1}':
+      'حسب الأسياخ: \u2066{0} mm2\u2069 للوجه = \u2066{1}\u2069',
+  'As min: {0} mm2 = 0.5 % of A_creq {1} mm2':
+      'الحد الأدنى: \u2066{0} mm2\u2069 = \u20660.5 %\u2069 من \u2066A_creq {1} mm2\u2069',
+  'As min: not computed': 'الحد الأدنى: لم يُحسب',
+  'Slenderness: {0}': 'النحافة: {0}',
+  'VERTICAL: phi {0} @ {1} c/c, both faces':
+      'رأسي: \u2066Ø{0}\u2069 كل \u2066{1} mm\u2069 في الوجهين',
+  'HORIZONTAL: phi {0} @ {1} c/c, both faces':
+      'أفقي: \u2066Ø{0}\u2069 كل \u2066{1} mm\u2069 في الوجهين',
+  'REINFORCEMENT: none selected': 'التسليح: لم يُختَر',
+  'the engine states an area per face and no diameter or spacing,':
+      'المحرك يعطي مساحة لكل وجه ولا يعطي قطراً ولا مسافة،',
+  'so no bar is drawn on this sheet until it does.':
+      'فلا يُرسم سيخ على هذه اللوحة حتى يعطيها.',
+  'WALL {0}   NOT DRAWN': 'حيطة {0}   غير مرسومة',
+  'The drawing is waiting for:': 'الرسم ينتظر:',
+  'A wall drawn at a size nobody entered is a wall for another building,':
+      'حيطة بمقاس لم يُدخله أحد هي حيطة لمبنى آخر،',
+  'so none is drawn.': 'فلا تُرسم.',
   'ELEMENTS': 'العناصر',
   '3D': 'ثلاثي الأبعاد',
   'GRID / COLUMNS / TRIBUTARY': 'الشبكة / الأعمدة / المساحة المحملة',
@@ -4368,6 +4522,7 @@ const Map<String, String> _ar = {
       'أقل بعد {0} مم لا يقل عن {1} مم المطلوبة عند {2} ساعة ({3})',
   'the least dimension {0} mm is below the {1} mm the table asks at {2} hours ({3}): the section is small, not the cover':
       'أقل بعد {0} مم أقل من {1} مم المطلوبة عند {2} ساعة ({3}) — القطاع نفسه صغير، مش الغطاء',
+
   // The walls: the bar detail, the seven states, and the extra M-N analysis.
   // The engines carry the English key; the page picks the language.
   ' · Detail: {0} each face - {1} mm2/m a face ({2} mm2/m both faces), the bar >= {3} mm and the spacing <= {4} mm ({5})':
@@ -4545,6 +4700,32 @@ const Map<String, String> _ar = {
       'دي الحيطة اللي بتقص عليها: دوس على الحيطة اللي هتتشال',
   'these two do not cross inside the wall, so there is nothing to cut':
       'الاتنين مش بيتقاطعوا جوّه الحيطة، فمفيش حاجة تتقص',
+
+  'Project': 'المشروع',
+  'Sheet': 'اللوحة',
+  'Scale': 'المقياس',
+  'Rev': 'الإصدار',
+  'Date': 'التاريخ',
+  'NOTES': 'ملاحظات',
+  'BAR SCHEDULE': 'جدول حديد التسليح',
+  'WALL DETAILS': 'تفاصيل الحوائط',
+  'STAIR DETAILS': 'تفاصيل السلم',
+  'COMBINED FOOTING': 'قاعدة مشتركة',
+  'PILE CAP': 'قاعدة خازوق',
+  'PILE CAP DETAILS': 'تفاصيل قاعدة الخازوق',
+  'Piles are not drawn on this sheet: the pile layout is S-04.':
+      'الخوازيق مش مرسومة على اللوحة دي: توزيع الخوازيق في S-04.',
+  'FOUNDATION -1.500': 'الأساس -1.500',
+  'All dimensions in millimetres unless stated otherwise.':
+      'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
+  'Concrete grade f_cu = 30 N/mm2, steel f_y = 400 N/mm2.':
+      // No equation inside an Arabic sentence: the symbol stands in brackets at
+      // the end of its clause and the value and the unit are Arabic before it.
+      // Nothing here needs a reader's bidi to be right.
+      'رتبة الخرسانة 30 نيوتن/مم² (f_cu)، والحديد 400 نيوتن/مم² (f_y).',
+  'Bar marks refer to the schedule on the right of this sheet.':
+      'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -4589,6 +4770,7 @@ const Map<String, String> _statusAr = {
   'The three load cases are three frame solutions, so the cases are named and their columns print em dashes until the grades and the loads are entered.': 'حالات التحميل التلاتة تلات حلول للإطار، فالحالات ليها أسماء وأعمدتها بتطبع شرطات لحد ما الرتب والحمولات تدخل.',
   'This number is what 6-8-2-2-3 (a) compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي البند 6-8-2-2-3 (أ) بيقارنه، وهو اللي الجدول بيعد بيه كانات العمود: سيبه فاضي والسطر ده مالوش رقم.',
   '{0} N/mm² is not a grade the code prints: its steel rows are 240, 360, 400, 420 and 500, and the joint hoop row is printed at 420 and at 500 and nowhere between. Change the grade in the project\'s materials.': '{0} N/mm² مش رتبة الكود بيطبعها: صفوف الحديد عنده 240 و360 و400 و420 و500، وصف كانات الوصلة مطبوع عند 420 وعند 500 ومفيش بينهم. غيّر الرتبة في مواد المشروع.',
+
 };
 
 bool get isArabic => currentLanguage == 'ar';
@@ -4599,11 +4781,13 @@ String punchStateWord(PunchState state) => switch (state) {
   PunchState.fail => tr('FAIL'),
   PunchState.review => tr('REVIEW'),
   PunchState.notComputed => tr('NOT COMPUTED'),
+
 };
 
 /// A unit, in the reader's language: the symbol stays Latin, the unit is
 /// Arabic. Decided here once instead of at three hundred call sites.
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
+
 
 const Map<String, String> _units = {
   'm2': 'م\u200E\u200E²',

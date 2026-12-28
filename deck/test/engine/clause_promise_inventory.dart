@@ -6,6 +6,16 @@
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
   '009248a3b0c6', // stair_detailing.dart
+  '91e31da0c9be', // bar_schedules.dart
+  '0b654cdea59e', // bar_schedules.dart
+  '19ee4051e1c9', // bar_schedules.dart
+  '21ab97733368', // bar_schedules.dart
+  '5134b99d4327', // bar_schedules.dart
+  '5544164f46aa', // bar_schedules.dart
+  '811e5ecbb52f', // bar_schedules.dart
+  '849093fe5fc9', // bar_schedules.dart
+  'ccb80a203229', // bar_schedules.dart
+  'f1fac80f8904', // bar_schedules.dart
   '0096687145a6', // wall_engine.dart
   '0098491c3553', // combination_engine.dart
   '00de04e24a72', // ribbed_slab.dart
@@ -316,4 +326,14 @@ const Set<String> kTestedClauseNoteHashes = {
   '79a83fad315d',
   'f4c471c46a77',
   'ff8f097322c4',
+  // The bar schedule's notes with a number in them, asserted by
+  // test/engine/clause_bar_schedule_test.dart against the clause arithmetic
+  // done by hand: the clear gap 7-3-3-1, the 40 phi floor 4-2-5-1, the bond
+  // length 4-2-5-3-أ, the splice 1.3 L_d on 4-2-5-4-1 item c, and the 640 mm
+  // floor that is 40 phi at the bar that carries it.
+  '0b654cdea59e',
+  'f1fac80f8904',
+  '21ab97733368',
+  '91e31da0c9be',
+  'ccb80a203229',
 };

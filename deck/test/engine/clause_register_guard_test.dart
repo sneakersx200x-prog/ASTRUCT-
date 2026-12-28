@@ -123,6 +123,11 @@ const List<String> kCitedNotRegistered = <String>[
   '٦-٧-٢-٤',
   '٦-٨-٢-٢-٣',
   '٦-٨-٢-٣-٢',
+  // The same address as the register's 4-2-5-3-a, written with its clause
+  // letter in Arabic in the engine's sentence. It is on this list because the
+  // register spells the letter in Latin, and the list is where an address that
+  // is cited and not registered belongs until one of the two changes.
+  '4-2-5-3-أ',
   '2-2-2-1',
   '2-3-2-1',
   '2-3-3-1',

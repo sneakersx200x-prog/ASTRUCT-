@@ -1,0 +1,804 @@
+import '../engine/input/tools/bar_schedule.dart';
+import '../painters/drawing_scale.dart';
+import 'dxf_document.dart';
+import 'sheet_fit.dart';
+import 'sheet_fit.dart' as sheet_fit;
+import 'sheet_frame.dart';
+
+// Composing a plate: one element's drawing placed in the sheet's drawing area at
+// a standard scale, its bar schedule laid into the sheet's column, its words at
+// the sheet's own text height.
+//
+// It is the other half of [SheetFrame]. The frame draws everything around the
+// drawing and knows nothing about what goes inside it; this file puts the
+// drawing in and never draws the frame itself. Both sit on [DxfDocument] alone,
+// so the whole plate can be composed here without waiting on the tree's
+// assembler.
+//
+// The plate is drawn in the sheet's model units, where one paper millimetre is
+// [SheetFrame.unitsPerMm] units, and the drawing is placed at 1:1 inside it. A
+// plate drawn in paper millimetres measures the paper: a 3000 mm flight came out
+// 60 units long with "3000" written over it, so the number on the sheet and the
+// number a man measures in AutoCAD were two different numbers.
+//
+// Two rules are enforced rather than documented:
+//
+//  * a view is drawn at one of [SheetScale]'s standards, chosen as the first
+//    that fits, never at the ratio the fit happened to produce;
+//  * the scale in the title block is the scale the views are drawn at. A sheet
+//    whose block says 1:50 and whose view is 1:37.4 is a sheet a man measures
+//    off and builds wrong, so the disagreement is recorded in [problems] the
+//    caller can refuse to publish.
+
+/// One element's drawing waiting to be placed, and what the sheet calls it.
+class _PendingView {
+  _PendingView(this.drawing, this.label, this.scale);
+
+  final DxfDocument drawing;
+
+  /// What the drawing is, as the sheet prints it under the view: 'STAIR ST1',
+  /// 'FOOTING F1'.
+  final String label;
+
+  /// The scale the caller insists on, or null to take the first standard scale
+  /// that fits.
+  final SheetScale? scale;
+}
+
+/// Builds one plate: the frame, the views inside it, the schedule beside it.
+class SheetComposer {
+  SheetComposer({
+    required this.frame,
+    this.textMm = 3.5,
+    this.labelMm = 3.5,
+    this.publishWithGaps = false,
+  });
+
+  /// Whether a plate may be published with rows that carry no number.
+  ///
+  /// A plate is not published with steel nobody can cut - but a plate that is
+  /// missing from the set is worse than one that says, row by row, what it does
+  /// not have. The rows print their own reason in the place their numbers would
+  /// be, so the sheet states the gap where a man looks for the number; this flag
+  /// lets that sheet be drawn and counted.
+  final bool publishWithGaps;
+
+  final SheetFrame frame;
+
+  /// The height every word on the plate prints at, mm of paper. A view drawn at
+  /// 1:100 and a view drawn at 1:20 both print their words at this size, because
+  /// a plate is read at one distance whatever its views are scaled to.
+  final double textMm;
+
+  /// The height of a view's label, mm of paper.
+  final double labelMm;
+
+  /// The room a view's label takes under it, mm of paper: the mark, then the
+  /// scale in the plate's language and the English under it. A label of two
+  /// languages is three lines, and a block measured for one puts the last line
+  /// on the notes band - Main's rule, one line of space between lines, and the
+  /// label got a third of one.
+  double get labelBlockMm => frame.language == SheetLanguage.arabic
+      ? labelMm * 3.2
+      : labelMm * 1.6;
+
+  /// The width a character takes at its own height. Used to wrap a line into
+  /// the schedule column and to hold the wrapped line inside it, so the budget
+  /// and the check are the same number: two different aspects would let a line
+  /// be wrapped to a width it then overruns. 0.8 is wider than the fonts these
+  /// files are opened in, on purpose.
+  static const double textAspect = 0.8;
+
+  final List<_PendingView> _views = [];
+  final List<ElementSchedule> _schedules = [];
+  final List<String> _problems = [];
+  final List<String> _notes = [];
+
+  /// The scale each view was actually drawn at, in placement order, so the
+  /// title block can be held against the drawing and not against the wish.
+  final List<({String label, SheetScale scale})> _placed = [];
+
+  /// Everything the plate could not do as asked, in words. A caller publishes a
+  /// plate with an empty list, or tells the man what is wrong with it: a sheet
+  /// that quietly drops a view is worse than a sheet that refuses to be made.
+  List<String> get problems => List.unmodifiable(_problems);
+
+  /// What is true of the plate without stopping it: a view whose words print
+  /// smaller than the plate's own text, a scale the caller had to take because
+  /// the drawing did not fit finer. They are kept apart from [problems] because
+  /// a plate that is not drawn is not a plate, and a plate drawn with small
+  /// words is a plate a man can still build from - as long as he is told.
+  List<String> get notes => List.unmodifiable(_notes);
+
+  double get _u => frame.unitsPerMm;
+
+  /// How much of the drawing area the views fill, on the paper's long side and
+  /// its short one, after [build]. A plate with a drawing in a corner of it is a
+  /// plate a man has to zoom to read, and the ratio is how that is measured
+  /// rather than argued about.
+  double fillLong = 0;
+  double fillShort = 0;
+
+  /// The cell the largest view took, and the cell it was given, in paper
+  /// millimetres: the two numbers [sheet_fit.fillsFrame] is asked about.
+  SheetSize _drawnCell = const SheetSize(0, 0);
+  SheetSize _givenCell = const SheetSize(0, 0);
+
+  /// The paper a drawing wants: the one that prints it largest.
+  ///
+  /// A set is printed on one paper, so this is decided once for the set - from
+  /// its biggest drawing - and every sheet follows it. The scale cannot do this
+  /// job alone: the ladder is coarse (1:50 to 1:25 doubles the drawing), so a
+  /// drawing that misses 1:25 by a little sits at 1:50 in the corner of an A3.
+  /// Measured on the four plates of this set, the drawing filled 21% to 34% of
+  /// an A3 that way.
+  static SheetPaper paperFor(
+    DxfDocument drawing, {
+    double scheduleColumnMm = 70,
+    List<String> notes = const [],
+    double textMm = 2.8,
+    double labelMm = 3.5,
+  }) {
+    final e = drawing.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return SheetPaper.a3;
+
+    // The rule is the tree's one rule, in sheet_fit.dart: the page that prints
+    // the drawing biggest, then the largest step of the ladder that fits it. The
+    // page handed in is the paper less the schedule column, because that column
+    // is not part of the cell a drawing is fitted to.
+    final fit = sheet_fit.paperFor(
+      (PaperScale sc) => _contentAt(w, h, sc, labelMm),
+      pages: [
+        for (final paper in SheetPaper.values)
+          SheetSize(paper.widthMm - scheduleColumnMm, paper.heightMm),
+      ],
+      marginMm: SheetPaper.marginMm,
+      titleBlockMm: _blockMm(notes, scheduleColumnMm),
+      gapMm: 0,
+      ladder: _ladder,
+    );
+    for (final paper in SheetPaper.values) {
+      if ((paper.widthMm - scheduleColumnMm - fit.page.widthMm).abs() < 0.01 &&
+          (paper.heightMm - fit.page.heightMm).abs() < 0.01) {
+        return paper;
+      }
+    }
+    return SheetPaper.a3;
+  }
+
+  /// The ladder the tree prints at, as PaperScale values.
+  static final List<PaperScale> _ladder = [
+    for (final s in SheetScale.values) PaperScale(1 / s.denominator),
+  ];
+
+  /// What the drawing takes on paper at [sc], in millimetres: its own size over
+  /// the scale, plus the label under it, which is paper and does not shrink.
+  static SheetSize _contentAt(
+    double w,
+    double h,
+    PaperScale sc,
+    double labelMm,
+  ) => SheetSize(
+    w * sc.paperPerModel,
+    h * sc.paperPerModel + labelMm + 8,
+  );
+
+  /// The title block and the notes at the foot, in paper millimetres.
+  static double _blockMm(List<String> notes, double scheduleColumnMm) {
+    // The notes wrap to the page, so a narrow page carries more lines than a
+    // wide one: measured on the widest paper, a page was offered 6 mm of cell it
+    // did not have and the plate came out a scale coarser than the paper could
+    // take. The tallest block of any page is the one no page is promised more
+    // than it has.
+    var tallest = 0.0;
+    for (final paper in SheetPaper.values) {
+      final f = SheetFrame(
+        paper: paper,
+        title: '',
+        number: '',
+        scale: '',
+        notes: notes,
+        scheduleColumnMm: scheduleColumnMm,
+      );
+      if (f.notesHeightMm > tallest) tallest = f.notesHeightMm;
+    }
+    return SheetFrame.blockHeightMm + tallest + SheetFrame.notesAirMm;
+  }
+
+  static SheetScale? _toSheetScale(PaperScale sc) {
+    for (final x in SheetScale.values) {
+      if ((x.denominator - 1 / sc.paperPerModel).abs() < 1e-9) return x;
+    }
+    return null;
+  }
+
+  void place(DxfDocument drawing, {required String label, SheetScale? scale}) =>
+      _views.add(_PendingView(drawing, label, scale));
+
+  /// The scale [place] would draw [drawing] at when no scale is stated, so a
+  /// caller can stamp it on the title block before the plate is drawn. Measured
+  /// for a plate with one view: a plate of two views states 'as noted'.
+  SheetScale? scaleFor(DxfDocument drawing) {
+    final a = frame.drawingArea;
+    final e = drawing.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return null;
+    final cell = SheetSize((a.right - a.left) / _u, (a.top - a.bottom) / _u);
+    final fit = sheet_fit.largestScaleThatFits(
+      (PaperScale sc) => _contentAt(w, h, sc, labelMm),
+      cell,
+      ladder: _ladder,
+    );
+    return fit == null ? null : _toSheetScale(fit);
+  }
+
+  /// Lays [schedule] into the schedule column, under the ones already there.
+  void schedule(ElementSchedule schedule) => _schedules.add(schedule);
+
+  /// A block that belongs to the element and not to its drawing: the numbers
+  /// the sheet states about the element. It is drawn in the side column under
+  /// the schedule, so the column is not two thirds empty and the drawing is not
+  /// asked to carry a paragraph.
+  void panel(DxfDocument block) => _panelDoc = block;
+
+  DxfDocument? _panelDoc;
+
+  /// The plate, drawn. The frame first, so nothing the views or the schedule
+  /// draw is hidden under a rule.
+  DxfDocument build() {
+    _problems.clear();
+    _notes.clear();
+    _placed.clear();
+    final doc = DxfDocument(
+      title: '${frame.number} ${frame.title}',
+      paperWidthMm: frame.paper.widthMm,
+      paperHeightMm: frame.paper.heightMm,
+      // The plate is drawn in model units and the layout prints it at the
+      // sheet's own scale: one paper millimetre is unitsPerMm units.
+      plotScale: frame.unitsPerMm,
+    );
+    frame.draw(doc);
+    _placeViews(doc);
+    _drawSchedules(doc);
+    _drawPanel(doc);
+    _drawNotForConstruction(doc);
+    _checkStatedScale();
+    _checkSchedules();
+    _checkFill();
+    return doc;
+  }
+
+  /// The plate says, before anything else on it, that it cannot be built from.
+  ///
+  /// The sentence about the missing seismic case is printed in the foot of the
+  /// sheet, where a man reads it after he has read the drawing. The bar stands
+  /// above the title block - the corner he signs - and it is drawn from the
+  /// same condition that prints the sentence: a drawing that carries the note
+  /// raises the flag, and the plate that places that drawing draws the bar. One
+  /// condition, so the two cannot part.
+  void _drawNotForConstruction(DxfDocument doc) {
+    if (!_views.any((v) => v.drawing.carriesSeismicGap)) return;
+    final b = frame.titleBlockArea;
+    final h = frame.u(12);
+    final top = b.bottom + b.height + frame.u(3);
+    doc.layer('stop', kDxfStopColor);
+    doc.solid(
+      DxfPoint(b.left, top),
+      DxfPoint(b.left + b.width, top),
+      DxfPoint(b.left + b.width, top + h),
+      d: DxfPoint(b.left, top + h),
+      layer: 'stop',
+    );
+    doc.text(
+      frame.language.say(
+          'NOT FOR CONSTRUCTION - the seismic case is not in this design'),
+      x: b.left + b.width / 2,
+      // On the band's centre line, not its foot: a bar whose words hang out of
+      // its own edge reads as a mistake, and a mistake is what a man dismisses.
+      y: top + h / 2 - frame.u(1.6),
+      heightMm: frame.u(5),
+      layer: _textLayer,
+      align: DxfAlign.centre,
+    );
+  }
+
+  void _placeViews(DxfDocument doc) {
+    if (_views.isEmpty) return;
+    final a = frame.drawingArea;
+    final gap = frame.u(12);
+    final slotH =
+        ((a.top - a.bottom) - gap * (_views.length - 1)) / _views.length;
+    var top = a.top;
+
+    for (final v in _views) {
+      final e = v.drawing.extent;
+      final w = e.maxX - e.minX;
+      final h = e.maxY - e.minY;
+      final availW = a.right - a.left;
+      final availH = slotH - frame.u(labelBlockMm);
+
+      if (w <= 0 || h <= 0) {
+        _problems.add('${v.label}: the drawing has no geometry to place');
+        top -= slotH + gap;
+        continue;
+      }
+      if (availH <= 0) {
+        _problems.add(
+          '${v.label}: the sheet is too short for ${_views.length} view(s) and '
+          'their labels',
+        );
+        top -= slotH + gap;
+        continue;
+      }
+
+      // The scale is the tree's own rule (sheet_fit.dart), measured against the
+      // cell in paper millimetres: the largest step of the ladder that fits.
+      final authored = _commonTextHeight(v.drawing);
+      final scale = v.scale ?? scaleFor(v.drawing);
+      if (scale == null) {
+        _problems.add(
+          '${v.label}: ${w.round()} x ${h.round()} units does not fit the '
+          'drawing area even at ${SheetScale.values.last.label}, so it is not '
+          'drawn',
+        );
+        top -= slotH + gap;
+        continue;
+      }
+
+      // Model units in one millimetre of the drawing: the sheet's own units per
+      // paper millimetre, over the view's scale.
+      final f = _u / scale.denominator;
+      final placedW = w * f;
+      final placedH = h * f;
+      final left = a.left + (availW - placedW) / 2;
+      // Centred in its slot, not hung from the top of it: a drawing pinned to the
+      // top of a cell that is taller than it leaves one white band at the foot
+      // the height of a second drawing, and a reader looks for what is missing
+      // there. Two margins of half that read as a margin.
+      final blockH = placedH + frame.u(labelBlockMm);
+      final bottom = top - (slotH - blockH) / 2 - frame.u(labelBlockMm) - placedH;
+
+      // The element's words are the element's own size - authored for the scale
+      // it was drawn at - so they are re-set to the plate's. Proportionally, not
+      // by levelling them: a drawing authored with a 140 heading and a 65 note
+      // keeps that ratio, and levelling the two to one height makes the note run
+      // into the line above it. The most common height becomes the plate's text
+      // size; every other keeps its place in the hierarchy.
+      final copy = DxfDocument();
+      copy.addDrawing(v.drawing);
+      if (authored > 0) {
+        final k = textMm * scale.denominator / authored;
+        if (k <= 1) {
+          copy.scaleText(k);
+        } else {
+          final printed = authored / scale.denominator;
+          _notes.add(
+            '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm at '
+            '${scale.label}, below the plate\'s ${textMm.toStringAsFixed(1)} mm. '
+            'They are not enlarged - that runs each line into the one under it - '
+            'so the drawing\'s own text size is what has to change, or the view '
+            'drawn at a finer scale.',
+          );
+        }
+      }
+
+      doc.addDrawing(
+        copy,
+        dx: left - e.minX * f,
+        dy: bottom - e.minY * f,
+        scale: f,
+      );
+      _placed.add((label: v.label, scale: scale));
+
+      // What the plate is worth reading: the drawing against the cell it was
+      // given. Kept as the largest of the views, so a plate of two views is
+      // measured by the one a man is meant to read.
+      final areaW = a.right - a.left;
+      final areaH = a.top - a.bottom;
+      if (placedW / areaW > fillLong) {
+        fillLong = placedW / areaW;
+        fillShort = placedH / areaH;
+        _drawnCell = SheetSize(placedW / _u, placedH / _u);
+        _givenCell = SheetSize(areaW / _u, areaH / _u);
+      }
+
+      // The label under the view: what it is and what it is drawn at, read
+      // before any number on it.
+      // The label under the view: the element's name once, then the scale in
+      // the plate's language. Main's catch: the Arabic line and the English line
+      // each carried the name and the ratio, so one sentence was printed twice
+      // in two languages instead of once in each. The name is Latin on both
+      // (it is the mark a schedule is keyed by) and is drawn once.
+      final scaleAr = SheetFrame.arabicOf('Scale');
+      final arabicLabel = frame.language == SheetLanguage.arabic && scaleAr != null;
+      // The label is a pair on an Arabic plate, like every other label: the
+      // element's name in Arabic, and the mark's English under it. One line in
+      // Latin among pairs reads as a label somebody forgot.
+      final labelAr = frame.language.say(v.label);
+      doc.text(
+        labelAr,
+        x: left + placedW / 2,
+        y: bottom - frame.u(labelMm) * 1.5,
+        heightMm: frame.u(labelMm),
+        layer: _textLayer,
+        align: DxfAlign.centre,
+      );
+      // One language, and one line per thing. The mark and the Arabic scale
+      // were both set at 2.6 - two texts on one baseline - and the English
+      // 'SCALE' under them made three, so the plan's title printed four times
+      // inside 30 mm and none of it was readable. The mark survives inside the
+      // Arabic label, which carries it; the scale is the plate's own.
+      doc.text(
+        arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
+        x: left + placedW / 2,
+        y: bottom - frame.u(labelMm) * 2.6,
+        heightMm: frame.u(labelMm * 0.62),
+        layer: _textLayer,
+        align: DxfAlign.centre,
+      );
+
+      if (left < a.left - 0.01 ||
+          left + placedW > a.right + 0.01 ||
+          bottom < a.bottom - 0.01 ||
+          bottom + placedH > a.top + 0.01) {
+        _problems.add(
+          '${v.label}: placed at ${left.round()},${bottom.round()} to '
+          '${(left + placedW).round()},${(bottom + placedH).round()}, outside the '
+          'drawing area ${a.left.round()},${a.bottom.round()} to '
+          '${a.right.round()},${a.top.round()}',
+        );
+      }
+      top -= slotH + gap;
+    }
+  }
+
+  /// The height most of a drawing's words are written at: the size the drawing
+  /// was authored in, which the plate re-sets to its own.
+  static double _commonTextHeight(DxfDocument d) {
+    final counts = <double, int>{};
+    for (final e in d.entities) {
+      final h = switch (e) {
+        DxfText(:final heightMm) => heightMm,
+        DxfDimension(:final textHeightMm) => textHeightMm,
+        _ => 0.0,
+      };
+      if (h <= 0) continue;
+      counts[h] = (counts[h] ?? 0) + 1;
+    }
+    if (counts.isEmpty) return 0;
+    var best = 0.0;
+    var bestCount = -1;
+    for (final en in counts.entries) {
+      if (en.value > bestCount || (en.value == bestCount && en.key > best)) {
+        bestCount = en.value;
+        best = en.key;
+      }
+    }
+    return best;
+  }
+
+  /// The element's own block, fitted to the column's width and set on the
+  /// column's floor, its words at the plate's own text size.
+  void _drawPanel(DxfDocument doc) {
+    final p = _panelDoc;
+    if (p == null) return;
+    final a = frame.scheduleArea;
+    final e = p.extent;
+    final w = e.maxX - e.minX;
+    final h = e.maxY - e.minY;
+    if (w <= 0 || h <= 0) return;
+    final colW = a.right - frame.u(3) - (a.left + frame.u(3));
+    // The block is words, so its size is its text's: it is fitted to the
+    // column's width whole, text and all. Placed at the view's scale and having
+    // its words re-set afterwards, the long lines grew past the column's edge
+    // and ran off the sheet.
+    final f = colW * 0.90 / w;
+    final placedH = h * f;
+    final bottom = a.bottom + frame.u(4);
+    if (placedH > a.top - a.bottom) {
+      _problems.add('the element block is taller than the schedule column');
+      return;
+    }
+    doc.addDrawing(
+      p,
+      dx: a.left + frame.u(3) - e.minX * f,
+      dy: bottom - e.minY * f,
+      scale: f,
+    );
+  }
+
+  void _drawSchedules(DxfDocument doc) {
+    if (_schedules.isEmpty) return;
+    final a = frame.scheduleArea;
+    final left = a.left + frame.u(3);
+    final widthMm = a.right - frame.u(3) - left;
+    var y = a.top - frame.u(14);
+    final bottomLimit = a.bottom + frame.u(4);
+
+    for (final s in _schedules) {
+      if (y - frame.u(20) < bottomLimit) {
+        _problems.add(
+          '${s.code}: the schedule column has no room left for it; the sheet '
+          'needs another column or a second sheet',
+        );
+        return;
+      }
+      doc.text(
+        frame.language.say('{0} - {1}', [s.code, frame.language.say(s.kind)]),
+        x: left,
+        y: y,
+        heightMm: frame.u(3.6),
+        layer: _textLayer,
+      );
+      y -= frame.u(5.5);
+      // What the rows are counted per, wrapped to the column: a basis sentence
+      // is written for a man, not measured for a 64 mm column, and an unwrapped
+      // one runs out over the drawing.
+      final basis = s.basisKey == null
+          ? s.basis
+          : frame.language.say(s.basisKey!, s.basisArgs);
+      y = _wrapped(doc, basis, left, y, frame.u(2.2), widthMm);
+      y -= frame.u(4);
+
+      // The columns are laid out from the words and the numbers that go in
+      // them, not from a fixed pitch: at a fixed pitch the four English headers
+      // fit and the Arabic ones run into each other - "طول القص" is 20 mm at the
+      // height this sheet sets its schedule in - and a header that runs into
+      // its neighbour is a man reading a length off the count column.
+      final cols = _columnStarts(s);
+      if (cols.last + _inkMm(frame.language.say('No.'), 2.2) > widthMm) {
+        _problems.add(
+          '${s.code}: the schedule columns need ${(cols.last + 12).toStringAsFixed(0)} '
+          'mm and the column gives ${widthMm.toStringAsFixed(0)} mm; the widest '
+          'word in a header sets the pitch',
+        );
+      }
+      // The header, at the x of each column's own numbers, so a number is read
+      // under its own word.
+      doc.text(frame.language.say('MARK'),
+          x: left + frame.u(cols[0]), y: y, heightMm: frame.u(2.2), layer: _textLayer);
+      doc.text(
+        frame.language.say('BAR'),
+        x: left + frame.u(cols[1]),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
+      doc.text(
+        frame.language.say('CUT'),
+        x: left + frame.u(cols[2]),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
+      doc.text(
+        frame.language.say('No.'),
+        x: left + frame.u(cols[3]),
+        y: y,
+        heightMm: frame.u(2.2),
+        layer: _textLayer,
+      );
+      // The rule under the header, clear of the words above it: a rule through
+      // a header's descenders is a header nobody reads.
+      y -= frame.u(3.0);
+      doc.line(left, y, a.right - frame.u(3), y, layer: _textLayer);
+      y -= frame.u(4.5);
+
+      for (final r in s.rows) {
+        if (y - frame.u(14) < bottomLimit) {
+          _problems.add(
+            '${s.code}: ${s.rows.length} rows do not fit the schedule column; '
+            'the sheet would print a table short of its own steel',
+          );
+          return;
+        }
+        y -= frame.u(4.2);
+        doc.text(r.mark,
+            x: left + frame.u(cols[0]),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer);
+        doc.text(
+          r.counted ? r.barLabel : frame.language.say('not counted'),
+          x: left + frame.u(cols[1]),
+          y: y,
+          heightMm: frame.u(2.4),
+          layer: _textLayer,
+        );
+        // A row with no number prints its reason where its numbers would be,
+        // and prints nothing in the two cells it has no number for: a '-' under
+        // a reason is a cell a man reads as a zero.
+        if (r.counted) {
+          doc.text(
+            r.cutMm.toStringAsFixed(0),
+            x: left + frame.u(cols[2]),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer,
+          );
+          doc.text(
+            '${r.count}',
+            x: left + frame.u(cols[3]),
+            y: y,
+            heightMm: frame.u(2.4),
+            layer: _textLayer,
+          );
+        }
+        // Where the bar sits, under its own mark: a row read off the table is
+        // placed on the drawing by this line, not by the mark alone.
+        // The engine writes the role in English and does not know a language
+        // exists; the plate asks the dictionary for it. One key per role, shared
+        // by every element's column, so a beam and a wall do not name the same
+        // bar two ways.
+        // The plate joins the role and the place, in its own order and with its
+        // own comma: the engine hands them over apart so the sentence is not
+        // already written in English when it reaches the paper.
+        // The plate's own language, not the engine's: a row that carries its
+        // key is looked up here, and a row that carries only a finished
+        // sentence is drawn as it came.
+        final said = r.counted
+            ? frame.language.say(r.role)
+            : r.cannotCountKey == null
+                ? frame.language.say(r.cannotCount)
+                : frame.language.say(r.cannotCountKey!, r.cannotCountArgs);
+        final place = frame.language.say(r.position);
+        // The order is the plate's: English names the bar and then where it
+        // sits, Arabic names where it sits and then the bar. A line that ends
+        // on the place reads as though the place were an afterthought.
+        final arabic = frame.language == SheetLanguage.arabic;
+        final under = place.isEmpty
+            ? said
+            : arabic
+            ? '$place، $said'
+            : '$said, $place';
+        y -= frame.u(3.4);
+        y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);
+        y -= frame.u(0.8);
+      }
+
+      y = _wrapped(
+        doc,
+        frame.language.say('steel {0} kg', [s.totalKg.toStringAsFixed(1)]),
+        left,
+        y,
+        frame.u(2.2),
+        widthMm,
+      );
+      y -= frame.u(8);
+    }
+  }
+
+  /// Draws [s] wrapped to [widthUnits] at [heightUnits], and returns the y of the
+  /// next free line under it. The character budget is the width over the width a
+  /// character takes at that height, so a line that fits the column is a line
+  /// that stays inside it.
+  double _wrapped(
+    DxfDocument doc,
+    String s,
+    double x,
+    double y,
+    double heightUnits,
+    double widthUnits,
+  ) {
+    final chars = (widthUnits / (heightUnits * textAspect)).floor().clamp(8, 200);
+    // An Arabic paragraph is anchored on its right edge: its first word sits at
+    // the right of the column, and a line wrapped and drawn from the left reads
+    // ragged on the side the eye starts from.
+    final arabic = frame.language == SheetLanguage.arabic;
+    final right = x + widthUnits;
+    for (final line in SheetFrame.wrap(s, chars)) {
+      doc.text(
+        line,
+        x: arabic ? right : x,
+        y: y,
+        heightMm: heightUnits,
+        layer: _textLayer,
+        align: arabic ? DxfAlign.right : DxfAlign.left,
+      );
+      y -= heightUnits * 1.6;
+    }
+    return y;
+  }
+
+  /// A view drawn at a scale the title block does not state is a plate that
+  /// lies about its own scale. Only 'as noted' may cover views of two scales.
+  void _checkStatedScale() {
+    final stated = frame.scale.trim();
+    if (stated.isEmpty) {
+      _problems.add('the title block states no scale');
+      return;
+    }
+    if (stated.toLowerCase() == 'as noted') return;
+    for (final p in _placed) {
+      if (p.scale.label != stated) {
+        _problems.add(
+          '${p.label} is drawn at ${p.scale.label} but the title block states '
+          '$stated',
+        );
+      }
+    }
+  }
+
+  /// A plate is not published with a bar it cannot count. A row that says why it
+  /// has no number is honest on a working sheet and fatal on a shop drawing: a
+  /// man reads the schedule for the steel he is to fix, and a row he cannot cut
+  /// from is a row he guesses at. The plate is refused until the element's design
+  /// gives the row its number.
+  void _checkSchedules() {
+    for (final s in _schedules) {
+      final short = s.rows.where((r) => !r.counted).map((r) => r.mark).toList();
+      if (short.isEmpty) continue;
+      final message =
+          '${s.code}: ${short.length} row(s) carry no number '
+          '(${short.join(', ')}); a plate is not published with steel nobody '
+          'can cut';
+      if (publishWithGaps) {
+        _notes.add('$message - each row prints why in place of its number');
+      } else {
+        _problems.add(message);
+      }
+    }
+  }
+
+  /// A plate with the drawing in a corner of it is a plate a man zooms to read.
+  /// Measured, not argued: what the views fill of the cell they were given. It
+  /// is a note rather than a problem because a plate drawn small is still a
+  /// plate, and the caller decides whether it is worth publishing.
+  void _checkFill() {
+    if (_placed.isEmpty) return;
+    if (sheet_fit.fillsFrame(_drawnCell, _givenCell)) return;
+    _notes.add(
+      'the drawing fills ${(fillLong * 100).round()}% of the cell across and '
+      '${(fillShort * 100).round()}% down; the next standard scale does not fit, '
+      'so the sheet is what has to change (a smaller paper, or a drawing laid '
+      'out tighter)',
+    );
+  }
+
+  /// Where each column starts, measured from the widest thing that goes in it:
+  /// the word that heads it or the value under it, whichever is longer, and a
+  /// gap between neighbours. Both the header and the rows read this list, so a
+  /// number cannot land under another column's word.
+  List<double> _columnStarts(ElementSchedule s) {
+    final heads = [
+      frame.language.say('MARK'),
+      frame.language.say('BAR'),
+      frame.language.say('CUT'),
+      frame.language.say('No.'),
+    ];
+    final widest = [for (final h in heads) _inkMm(h, 2.2)];
+    for (final r in s.rows) {
+      final vals = [
+        r.mark,
+        r.counted ? r.barLabel : frame.language.say('not counted'),
+        r.counted ? r.cutMm.toStringAsFixed(0) : '',
+        r.counted ? '${r.count}' : '',
+      ];
+      for (var i = 0; i < 4; i++) {
+        final w = _inkMm(vals[i], 2.4);
+        if (w > widest[i]) widest[i] = w;
+      }
+    }
+    final out = <double>[];
+    var x = 0.0;
+    for (var i = 0; i < 4; i++) {
+      out.add(x);
+      x += widest[i] + 2.5;
+    }
+    return out;
+  }
+
+  /// The ink a string takes, from the count of its characters: a control mark
+  /// is not ink, and Arabic letters join, so they are set wider per character
+  /// than Latin ones at the same height.
+  static double _inkMm(String s, double heightMm) {
+    final inked = s.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(inked);
+    return inked.length * heightMm * (arabic ? 1.12 : 0.62);
+  }
+
+  static const String _textLayer = SheetFrame.textLayer;
+}

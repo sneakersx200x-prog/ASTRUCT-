@@ -25,8 +25,8 @@ class PileCapInput {
     this.columnType = 1,
     this.columnXMm = 600,
     this.columnYMm = 600,
-    this.columnCentreXMm = 1500,
-    this.columnCentreYMm = 1500,
+    this.columnCentreXMm,
+    this.columnCentreYMm,
     this.puKn = 6000,
     this.mxKnm = 0,
     this.myKnm = 0,
@@ -82,7 +82,12 @@ class PileCapInput {
   /// clause allows.
   final int columnType;
 
-  final double columnXMm, columnYMm, columnCentreXMm, columnCentreYMm;
+  final double columnXMm, columnYMm;
+
+  /// Where the column stands, mm. Null is the ordinary case: a column on the
+  /// pile group's own centre. A column off it is a cap carrying a moment the
+  /// load creates by itself, and it is entered only when the building has one.
+  final double? columnCentreXMm, columnCentreYMm;
   final double puKn, mxKnm, myKnm;
 
   /// The service axial load and the service moments. Null when not entered.
@@ -112,8 +117,8 @@ class PileCapInput {
   double get l => lengthMm;
   double get colB => columnXMm;
   double get colH => columnYMm;
-  double get colX => columnCentreXMm;
-  double get colY => columnCentreYMm;
+  double? get colX => columnCentreXMm;
+  double? get colY => columnCentreYMm;
   double get pileDia => pileDiameterMm;
   double get t => thicknessMm;
   double get qAll => pileCapacityKn;
@@ -249,11 +254,22 @@ class PileCapDesign {
       0,
       (s, y) => s + (y - centroidY) * (y - centroidY),
     );
+    // A column off the group's centre carries its axial load at an arm, and
+    // that arm is a moment about the centroid whatever the input says: a cap
+    // whose column sits 1100 mm off centre and whose entered moments are zero
+    // is not a cap with equal pile reactions, it is a cap with a moment nobody
+    // wrote down. The eccentric moment is summed with the entered one - the
+    // total about the centroid is both, never the larger of them - and its sign
+    // is the sign of the offset itself.
+    ex = colX - centroidX;
+    ey = colY - centroidY;
+    mxTotalKnm = i.mxKnm + i.puKn * ey / 1000;
+    myTotalKnm = i.myKnm + i.puKn * ex / 1000;
     pileQ = [
       for (var k = 0; k < pileX.length; k++)
         i.puKn / i.pileCount +
-            i.mxKnm * 1000 * (pileY[k] - centroidY) / sumDy2 +
-            i.myKnm * 1000 * (pileX[k] - centroidX) / sumDx2,
+            mxTotalKnm * 1000 * (pileY[k] - centroidY) / sumDy2 +
+            myTotalKnm * 1000 * (pileX[k] - centroidX) / sumDx2,
     ];
     pileLoadMaxKn = pileQ.reduce(math.max);
     pileLoadMinKn = pileQ.reduce(math.min);
@@ -338,10 +354,10 @@ class PileCapDesign {
     pilePunchingRatio = qCupPile == 0 ? 0 : qUpPileStress / qCupPile;
 
     // One-way shear: his C106 to C125.
-    shearSectionRight = i.columnCentreXMm + i.columnXMm / 2 + d;
-    shearSectionLeft = i.columnCentreXMm - i.columnXMm / 2 - d;
-    shearSectionTop = i.columnCentreYMm + i.columnYMm / 2 + d;
-    shearSectionBottom = i.columnCentreYMm - i.columnYMm / 2 - d;
+    shearSectionRight = colX + i.columnXMm / 2 + d;
+    shearSectionLeft = colX - i.columnXMm / 2 - d;
+    shearSectionTop = colY + i.columnYMm / 2 + d;
+    shearSectionBottom = colY - i.columnYMm / 2 - d;
     qRight = _shearAt(pileX, shearSectionRight, 1);
     qLeft = _shearAt(pileX, shearSectionLeft, -1);
     qTop = _shearAt(pileY, shearSectionTop, 1);
@@ -356,10 +372,10 @@ class PileCapDesign {
     shearRatioY = qCu == 0 ? 0 : shearStressY / qCu;
 
     // Flexure: his C129 to C145.
-    faceRight = i.columnCentreXMm + i.columnXMm / 2;
-    faceLeft = i.columnCentreXMm - i.columnXMm / 2;
-    faceTop = i.columnCentreYMm + i.columnYMm / 2;
-    faceBottom = i.columnCentreYMm - i.columnYMm / 2;
+    faceRight = colX + i.columnXMm / 2;
+    faceLeft = colX - i.columnXMm / 2;
+    faceTop = colY + i.columnYMm / 2;
+    faceBottom = colY - i.columnYMm / 2;
     momentRight = _momentAt(pileX, pileQ, faceRight, 1);
     momentLeft = _momentAt(pileX, pileQ, faceLeft, -1);
     momentTop = _momentAt(pileY, pileQ, faceTop, 1);
@@ -406,8 +422,17 @@ class PileCapDesign {
     asRequiredY = math.max(asY, asCrackY);
     barsX = (asRequiredX / _barArea(i.bottomBarMm)).ceil();
     barsY = (asRequiredY / _barArea(i.bottomBarMm)).ceil();
-    spacingX = barsX <= 1 ? 0 : (i.widthMm - 2 * i.coverMm) / (barsX - 1);
-    spacingY = barsY <= 1 ? 0 : (i.lengthMm - 2 * i.coverMm) / (barsY - 1);
+    // The pitch between bar centres, not between the bars' faces: the end bars
+    // stand a cover and half a diameter in from the face, so the centres span
+    // the side less two covers and one diameter. Measured to the cover instead,
+    // the table's spacing was the sheet's plus a fraction of a millimetre and
+    // the two printed different numbers for the same mat.
+    spacingX = barsX <= 1
+        ? 0
+        : (i.widthMm - 2 * i.coverMm - i.bottomBarMm) / (barsX - 1);
+    spacingY = barsY <= 1
+        ? 0
+        : (i.lengthMm - 2 * i.coverMm - i.bottomBarMm) / (barsY - 1);
     asProvidedX = barsX * _barArea(i.bottomBarMm);
     asProvidedY = barsY * _barArea(i.bottomBarMm);
     // cl 7-3-3-1 item ب: the clear distance is the greater of 25 mm, the bar
@@ -439,12 +464,12 @@ class PileCapDesign {
 
     // Strut and tie, his C150 to C156: geometry and statics only.
     strutArmX = math.max(
-      pileX.reduce(math.max) - i.columnCentreXMm - i.columnXMm / 2,
-      i.columnCentreXMm - i.columnXMm / 2 - pileX.reduce(math.min),
+      pileX.reduce(math.max) - colX - i.columnXMm / 2,
+      colX - i.columnXMm / 2 - pileX.reduce(math.min),
     );
     strutArmY = math.max(
-      pileY.reduce(math.max) - i.columnCentreYMm - i.columnYMm / 2,
-      i.columnCentreYMm - i.columnYMm / 2 - pileY.reduce(math.min),
+      pileY.reduce(math.max) - colY - i.columnYMm / 2,
+      colY - i.columnYMm / 2 - pileY.reduce(math.min),
     );
     strutArm = math.max(strutArmX, strutArmY);
     tanTheta = flexureDepth / strutArm;
@@ -467,7 +492,7 @@ class PileCapDesign {
     ld = 1.0 * 0.75 * 1.0 * (i.fy! / i.gammaS) / (4 * fBu) * i.bottomBarMm;
     ldMin = 40 * i.bottomBarMm;
     ldAdopted = math.max(ld, ldMin);
-    availableAnchorage = i.columnCentreXMm - i.columnXMm / 2 - i.coverMm;
+    availableAnchorage = colX - i.columnXMm / 2 - i.coverMm;
     anchorageRatio = ldAdopted / availableAnchorage;
 
     // Quantities, his C287 to C291.
@@ -537,6 +562,20 @@ class PileCapDesign {
   late final double d;
   late final List<double> pileX, pileY, pileQ;
   late final double centroidX, centroidY, sumDx2, sumDy2;
+
+  /// Where the column stands, mm: the point the load is applied at. A cap
+  /// whose input names no centre is a cap with its column on the group's own
+  /// centre, which is the ordinary case and the one the default builds.
+  double get colX => i.columnCentreXMm ?? centroidX;
+  double get colY => i.columnCentreYMm ?? centroidY;
+
+  /// How far the column stands off the pile group's centre, mm: the arm its
+  /// axial load is carried at.
+  late final double ex, ey;
+
+  /// The moments about the centroid the piles are actually distributed by: the
+  /// entered moment plus the eccentric one.
+  late final double mxTotalKnm, myTotalKnm;
   late final double pileLoadMaxKn, pileLoadMinKn, sumQ;
 
   /// The pile loads at the service load, null when the service load or the
@@ -730,8 +769,8 @@ class PileCapDesign {
   }
 
   double _pileShareInPerimeter(double x, double y) {
-    final dx = (x - i.columnCentreXMm).abs() - i.columnXMm / 2;
-    final dy = (y - i.columnCentreYMm).abs() - i.columnYMm / 2;
+    final dx = (x - colX).abs() - i.columnXMm / 2;
+    final dy = (y - colY).abs() - i.columnYMm / 2;
     final dist = (dx > 0 && dy > 0)
         ? math.sqrt(dx * dx + dy * dy)
         : math.max(dx, dy);

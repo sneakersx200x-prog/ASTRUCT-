@@ -249,6 +249,7 @@ class WallConfig {
 class WallDesign {
   WallDesign({
     required this.input,
+    required this.coverMm,
     required this.r,
     required this.k2,
     required this.he,
@@ -299,6 +300,11 @@ class WallDesign {
   });
 
   final WallInput input;
+
+  /// The cover the design was made with, to the face. The sheet places every
+  /// bar a cover and a half diameter in from the face, and the schedule counts
+  /// the bars the sheet places, so both read this one number.
+  final double coverMm;
 
   /// r = H / Lf, M.
   final double? r;
@@ -518,7 +524,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (lambda == null) {
     slendernessCheck = tr('REVIEW: enter t, H and Lf');
   } else if (lambdaLimit == null) {
-    slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
+    slendernessCheck = 'تقييد 1 أو 2 | REVIEW: bracing 1 or 2';
   } else if (lambda <= lambdaLimit) {
     slendernessCheck = 'OK λ ${lambda.toStringAsFixed(2)} ≤ ${_n(lambdaLimit)}';
   } else {
@@ -1363,6 +1369,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
 
   return WallDesign(
     input: w,
+    coverMm: c.cover,
     r: r,
     k2: k2,
     he: he,
