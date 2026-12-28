@@ -22,6 +22,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import 'building_beams_card.dart';
 import 'beam_extras.dart';
 
 class BeamsScreen extends StatelessWidget {
@@ -184,6 +185,8 @@ class BeamsScreen extends StatelessWidget {
           fcu: grades.fcu,
           fy: grades.fy,
         ),
+        const SizedBox(height: 18),
+        const BuildingBeamsCard(),
       ],
     );
   }

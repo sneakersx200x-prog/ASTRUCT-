@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/model_beams.dart';
 import '../engine/design/quantities/quantity_board.dart';
 import '../engine/design/quantities/wall_quantities.dart';
 import '../engine/design/walls/wall_engine.dart' show WallInput;
@@ -68,6 +69,15 @@ class AppState extends ChangeNotifier {
   /// The wall quantities inputs the walls screen holds - the perimeter, the
   /// heights, the thicknesses. Null until that screen fills it.
   WallInputs? wallInputs;
+
+  /// The building's beams, as the beams screen designed them.
+  ///
+  /// Null until that screen runs the sweep: every line's design, every line's
+  /// refusal with its reason, and the beams drawn by hand that no grid line
+  /// carries. The bar schedule and the beam plan read this rather than
+  /// designing a line of their own, so the drawing and the schedule are the
+  /// same designs.
+  BeamsOnModel? beams;
 
   /// The bill of quantities the results screen computed.
   ///
