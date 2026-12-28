@@ -5,6 +5,8 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  'd02d27a2084f', // effective_length.dart: the braced table's name and page
+  '24d46910baf9', // effective_length.dart: the unbraced table's name and page
   '009248a3b0c6', // stair_detailing.dart
   '91e31da0c9be', // bar_schedules.dart
   '0b654cdea59e', // bar_schedules.dart

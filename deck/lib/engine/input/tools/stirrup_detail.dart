@@ -177,6 +177,16 @@ class StirrupDetail {
     required int storeys,
     required int innerTieCount,
   }) {
+    // A spacing of zero is not a tight tie: it is a division by zero, and
+    // `ceil()` on the infinity that comes back throws somewhere inside the
+    // report instead of naming the number that was wrong. Refused here, where
+    // the two values are in hand.
+    if (spacingEndMm <= 0 || spacingMidMm <= 0) {
+      throw ArgumentError(
+        'a column tie needs a positive spacing: end $spacingEndMm mm, '
+        'middle $spacingMidMm mm',
+      );
+    }
     final endZone = (confineLengthMm / spacingEndMm).ceil();
     final middle = math.max(
       0,

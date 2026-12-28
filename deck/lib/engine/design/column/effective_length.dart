@@ -284,6 +284,11 @@ const String kEffectiveLengthGeneralNoAlpha =
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
 
+/// The name of the table a braced or unbraced building reads, with its page.
+String _tableName(bool braced) => braced
+    ? 'table 6-1-1-b (braced), p.6-45'
+    : 'table 6-1-1-a (unbraced), p.6-45';
+
 /// The cell the table prints for a case pair, or null when it prints none.
 double? _cellFor(bool braced, ColumnEndCase top, ColumnEndCase bottom) {
   final Map<ColumnEndCase, Map<ColumnEndCase, double?>> table =
@@ -365,10 +370,15 @@ EffectiveLength effectiveLengthRatio({
     final double? floor = _cellFor(braced, top, bottom);
     if (floor == null || general.ratio == null) return general;
     if (general.ratio! >= floor) return general;
+    // Which of the two the clause allows is the reader's to see: the tables are
+    // a permitted alternative to the equation, not a floor under it, so taking
+    // the larger is this app's conservative choice and the line says so.
     return EffectiveLength(
       ratio: floor,
-      source: '$kEffectiveLengthTableFloor ($floor) over '
-          '${general.ratio!.toStringAsFixed(3)} from Eq 6-35',
+      source: '${_tableName(braced)}, ends ${top.number}-${bottom.number} '
+          '($floor) over Eq ${braced ? '6-33' : '6-34'}a '
+          '(${general.ratio!.toStringAsFixed(3)}) - the larger of the two, a '
+          'conservative choice where the clause allows either',
       topCase: top,
       bottomCase: bottom,
     );

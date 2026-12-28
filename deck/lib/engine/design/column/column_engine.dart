@@ -860,6 +860,7 @@ class ColumnGroupResult {
     this.alphaTop,
     this.alphaBottom,
     this.designedLengthRatio,
+    this.lengthSource,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
     required this.mdXKNm,
@@ -976,6 +977,12 @@ class ColumnGroupResult {
   /// alphas produce, through 6-33a or 6-34a. The sheet prints it beside them,
   /// because the alphas are the input and this is what entered the design.
   final double? designedLengthRatio;
+
+  /// Where that ratio came from, in the clause's own terms: the table with its
+  /// case pair, or the equation with its alphas, or the larger of the two and
+  /// the reason. A number on a sheet without its source is a number the reader
+  /// cannot check.
+  final String? lengthSource;
 
   /// The design moment this row would have under the sheet's own
   /// approximation: every group except the top one at half the frame's moment.
@@ -1883,6 +1890,7 @@ class ColumnsDesign {
           alphaTop: loc.alphaTop,
           alphaBottom: loc.alphaBottom,
           designedLengthRatio: ho.ratio,
+          lengthSource: ho.source,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
           mdXKNm: mdX,

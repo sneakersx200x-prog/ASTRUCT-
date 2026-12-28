@@ -64,8 +64,12 @@ void main() {
     // reclassification, not a raised ceiling: the total grew by the four the
     // footing branch added, and two of those four are now counted as asserted.
     expect(kTestedClauseNoteHashes.length, 14);
-    // 331 on deck-main; the footing kern refusal adds one clause-citing note.
-    expect(open.length, 332);
+    // The two table names effective_length now carries (6-1-1-a and -b with
+    // their page) are notes like any other: they promise the reader which table
+    // the number came from.
+    // 331 on deck-main; the footing kern refusal adds one, and the two table
+    // names add two: 334.
+    expect(open.length, 334);
   });
 }
 

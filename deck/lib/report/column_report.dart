@@ -100,7 +100,8 @@ String effectiveLengthLine(String lang, ColumnGroupResult group) {
   // What actually entered the design, whichever route produced it.
   final String used = group.designedLengthRatio == null
       ? ''
-      : ' · H_o = ${group.clearHeightM.toStringAsFixed(2)} m, H_e/H_o = '
+      : ' · ${group.lengthSource ?? ''} · H_o = '
+            '${group.clearHeightM.toStringAsFixed(2)} m, H_e/H_o = '
             '${group.designedLengthRatio!.toStringAsFixed(2)}, H_e = '
             '${(group.designedLengthRatio! * group.clearHeightM)
                 .toStringAsFixed(2)} m';
