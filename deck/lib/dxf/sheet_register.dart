@@ -146,7 +146,11 @@ class SheetRegister {
       number: 'S-12',
       title: 'General bar schedule',
       titleAr: 'جدول حديد التسليح العام',
-      state: PlateState.todo,
+      // The column bars are in it; the beam rows wait on the beam design, and
+      // the plate says so on its own face. A schedule short of a member is a
+      // partial schedule, not a done one.
+      state: PlateState.partial,
+      drawnBy: 'lib/dxf/bar_schedule_dxf.dart',
     ),
   ];
 
