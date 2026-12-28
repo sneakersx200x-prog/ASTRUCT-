@@ -394,6 +394,71 @@ void main() {
         reason: 'the Position row is not on the Arabic sheet in reading order');
   });
 
+  test('the Arabic refusal is printed in letters, and stays inside its frame',
+      () async {
+    // Two defects, one page. The refusal was set in the Latin face, which has
+    // no Arabic glyphs, so the sheet printed the one line that says the column
+    // must not be built as a row of empty boxes. And set as one Text it ran off
+    // the sheet in a single line, because the writer wraps left to right.
+    final ColumnsDesign forced = ColumnsDesign(
+      config,
+      [const ColumnLocation(
+        id: 1,
+        type: ColumnType.interior,
+        reactionKN: 1500,
+        mxKNm: 60,
+        myKNm: 40,
+      )],
+      overrides: const {'C1-G1:b': 200, 'C1-G1:h': 200},
+    );
+    final List<int> bytes = await ColumnSheet.pdf(
+      lang: 'ar',
+      project: Project(name: 'Nile building'),
+      group: forced.groups.first,
+      coverMm: config.coverMm,
+    );
+    final File tmp = outputFile('ar-column-refusal.pdf')
+      ..writeAsBytesSync(bytes);
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>['-bbox', tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) return;
+    final String xml = r.stdout as String;
+    final RegExp word = RegExp(
+      r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>',
+    );
+    final List<(String, double, double)> words = <(String, double, double)>[
+      for (final RegExpMatch m in word.allMatches(xml))
+        (m.group(5)!, double.parse(m.group(1)!), double.parse(m.group(3)!)),
+    ];
+    expect(words, isNotEmpty);
+    // One word of the verdict, in either order the shaper can hand it back:
+    // what is being held is that the verdict is on the page as letters at all.
+    // `المنشور` is the published size's own word, and it appears nowhere else.
+    final String shaped = shapeArabic('المنشور');
+    final String readingOrder = shaped.split('').reversed.join();
+    expect(
+      words.any((w) => w.$1.contains(shaped) || w.$1.contains(readingOrder)),
+      isTrue,
+      reason: 'the refusal printed no Arabic letters: it is set in a face that '
+          'has none, so the sheet says the column must not be built in boxes',
+    );
+    // And every word of it sits inside the paper: a sentence that runs off the
+    // edge is a sentence with its last words missing. The width is the file's
+    // own, not a constant: the same sheet prints on A4 and on A3.
+    final RegExpMatch page =
+        RegExp(r'<page width="([\d.]+)"').firstMatch(xml)!;
+    final double pageWidth = double.parse(page.group(1)!);
+    for (final (String text, double xMin, double xMax) in words) {
+      expect(xMin, greaterThanOrEqualTo(10),
+          reason: '"$text" starts off the left edge of the sheet');
+      expect(xMax, lessThanOrEqualTo(pageWidth - 10),
+          reason: '"$text" runs off the right edge of the sheet');
+    }
+  });
+
   test('a bar row keeps its bar count after the label is translated', () {
     // `barRows` gives a row its bar shape by matching the row's own label, so a
     // label translated where it is written is a row that loses its bars. The
