@@ -49,6 +49,9 @@ class Nav {
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),
+      // The plate sheets, beside the results board: the drawings the numbers on
+      // that page are built from.
+      NavItem('plates', Icons.architecture, 'Plate sheets', _ar('Plate sheets')),
       NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
       NavItem('reports', Icons.description_outlined, 'Reports', _ar('Reports')),
       NavItem('tables', Icons.table_chart_outlined, 'Code tables', _ar('Code tables')),
