@@ -298,6 +298,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 _header(context, t),
                 for (int i = 0; i < pads.results.length; i++)
                   _row(context, t, pads.results[i], pads.inputs[i]),
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'no pile is in the model, so the bearing at the pile head '
+                    'is not computed: 4-2-4-1',
+                  ),
+                  style: ts(context, size: 10.5, color: t.faint),
+                ),
               ],
             ),
           )
@@ -374,6 +382,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('Uti', 2),
               ('Ns', 3),
               ('Eq', 2),
+              ('B', 2),
             ])
               Expanded(
                 flex: flex,
@@ -442,6 +451,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 ),
                 (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 3),
                 (eqCell, 2),
+                (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
               ])
                 Expanded(
                   flex: flex,
@@ -479,6 +489,23 @@ class _FootingsScreenState extends State<FootingsScreen> {
                     style: ts(context, size: 10.5, color: t.rose),
                   ),
                 ),
+          // The bearing under the column, 4-2-4-1 p.4-49, with its own numbers:
+          // a tick in the B column and nothing else leaves the reader to trust
+          // a verdict instead of reading the division.
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              '${tr(r.bearing.nameKey)} 4-2-4-1: '
+              '${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
+              '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
+              '${(r.bearing.limit ?? 0).toStringAsFixed(0)} kN',
+              style: ts(
+                context,
+                size: 10.5,
+                color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
+              ),
+            ),
+          ),
           // Which combination the size came from. A footing the earthquake is
           // holding up is a different footing from one the gravity load holds,
           // and the row does not leave the reader to guess which it is.

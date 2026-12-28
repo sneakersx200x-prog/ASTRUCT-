@@ -80,6 +80,8 @@ const Map<String, String> _ar = {
   'Sliding and overturning': 'الانزلاق والانقلاب',
   'The building model is not entered': 'بيانات المبنى مش مدخلة',
   'the governing combination': 'التركيبة الحاكمة',
+  'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
+  'no pile is in the model, so the bearing at the pile head is not computed: 4-2-4-1': 'مفيش خازوق في الموديل، فالارتكاز عند راس الخازوق مش محسوب: 4-2-4-1',
   'gravity': 'الجاذبية',
   '0.90 D - E_v': '0.90 D − Ev',
   'ECP 201-2012 8-8-2-4, p.151': 'كود 201-2012، 8-8-2-4، ص151',

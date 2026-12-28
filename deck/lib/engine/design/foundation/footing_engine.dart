@@ -16,6 +16,8 @@ import 'dart:math' as math;
 
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/bar_spacing.dart';
+import 'bearing_engine.dart';
+import '../../results/check.dart';
 import 'footing_seismic.dart';
 import '../seismic/seismic_engine.dart';
 import '../../results/footing_seismic.dart';
@@ -495,6 +497,8 @@ class FootingResult {
     this.punchQcupNmm2 = 0,
     this.punchGovernedBy = '',
     this.designAxialKN,
+    required this.bearing,
+    required this.bearingA2Mm2,
     required this.maxGrossPressure,
     required this.minGrossPressure,
     required this.utilisation,
@@ -539,6 +543,14 @@ class FootingResult {
   /// The axial of that combination, kN. [puKN] is still the column's own load;
   /// this is the number the size came from.
   final double? designAxialKN;
+
+  /// The bearing check of 4-2-4-1, p.4-49, under the column's own footprint:
+  /// 0.67 A1 f_cu/gamma_c, times sqrt(A2/A1) capped at 2.
+  final Check bearing;
+
+  /// The A2 the bearing check used, mm2: the 1:2 pyramid's base inside the
+  /// footing, capped by the footing's own plan area.
+  final double bearingA2Mm2;
 
   final String code;
   final FootingType type;
@@ -1055,6 +1067,28 @@ class FootingsDesign {
         a.n /
         (sizeB * sizeL) *
         (1 + 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL);
+    // Bearing under the column, 4-2-4-1 p.4-49: the load arrives through the
+    // column's own footprint, and the concrete under that footprint has a design
+    // bearing resistance. A1 is the footprint; A2 is the base of the 1:2 pyramid
+    // inside the footing, taken from the footing's real plan dimensions and
+    // never larger than them. A 2.00 m pad under a 450 mm column gives
+    // sqrt(A2/A1) = 4.44, which the clause caps at 2 - so the cap is checked,
+    // not assumed, and a small pad reports the spread it really has.
+    final double bearingA1Mm2 = f.columnBMm * f.columnHMm;
+    final double bearingA2Mm2 = bearingA2FromSpread(
+      widthMm: f.columnBMm,
+      lengthMm: f.columnHMm,
+      depthMm: thicknessM * 1000,
+      resistingSurfaceMm2: sizeB * sizeL * 1000000,
+    );
+    final Check bearing = bearingCheck(
+      fcuNPerMm2: c.fcu!,
+      gammaC: c.gammaC,
+      a1Mm2: bearingA1Mm2,
+      demandN: a.n * 1000,
+      a2Mm2: bearingA2Mm2,
+    );
+
     final cantB = (sizeB - bM) / 2;
     final cantL = (sizeL - hM) / 2;
     final momentB = maxPressure * cantB * cantB / 2;
@@ -1420,6 +1454,8 @@ class FootingsDesign {
       punchQcupNmm2: qcupPunch,
       punchGovernedBy: governedBy,
       designAxialKN: a.n,
+      bearing: bearing,
+      bearingA2Mm2: bearingA2Mm2,
       maxGrossPressure: outsideKern ? null : maxGross,
       minGrossPressure: outsideKern ? null : minGross,
       utilisation: outsideKern ? null : maxGross / c.qAllow!,
