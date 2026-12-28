@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -47,7 +48,27 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final AppState state = AppState(webFonts: false, isAr: true)..navId = 'frame';
+    // The tab's own id is 'portal_frame'. 'frame' is no id at all, and the shell
+    // answered it with the projects page - which is what the first run of this
+    // golden photographed.
+    final Project project = Project(
+      name: 'frame',
+      modules: <String, Map<String, dynamic>>{
+        'model': <String, dynamic>{
+          'xSpans': <double>[5, 5],
+          'ySpans': <double>[6, 6],
+          'floors': 2,
+          'storeyHeights': <double>[3.0, 3.0],
+          'columnSideM': 0.5,
+          'beamWidthM': 0.25,
+          'slabThicknessM': 0.14,
+        },
+        'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0, 'cover': 20.0},
+      },
+    );
+    final AppState state = AppState(webFonts: false, isAr: true)
+      ..openProject(project)
+      ..navId = 'portal_frame';
     addTearDown(state.dispose);
     await tester.pumpWidget(AppScope(
       state: state,
@@ -58,6 +79,10 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 400));
+    // The page the picture claims to be, before the picture is taken: a golden
+    // of some other screen is worse than a blank one, because it looks right.
+    expect(find.text('FRAME'), findsWidgets,
+        reason: 'the app is not on the portal frame tab, so this is not its golden');
     final Finder page = find.byType(Scrollable).first;
     for (int i = 0; i < 10; i++) {
       await tester.drag(page, const Offset(0, -700));
