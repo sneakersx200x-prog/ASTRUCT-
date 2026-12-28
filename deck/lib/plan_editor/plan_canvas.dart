@@ -19,6 +19,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 
+import '../engine/design/model/building_model.dart';
 import '../l10n/l10n.dart';
 import '../painters/draw_utils.dart';
 import '../state/app_state.dart';
@@ -73,14 +74,30 @@ class PlanView {
       }
     }
     final double w = math.max(maxX - minX, 2.0), h = math.max(maxY - minY, 2.0);
+    return PlanView.fitBox(size, w, h, left: minX, bottom: minY, pad: pad);
+  }
+
+  /// The drawing, fitted into [size] with a margin, for a drawing whose extent
+  /// is known without any wall to measure: the structural grid's own width and
+  /// depth. [left] and [bottom] are the drawing's own zero, so a grid that does
+  /// not start at the origin still lands centred.
+  static PlanView fitBox(
+    Size size,
+    double w,
+    double h, {
+    double left = 0,
+    double bottom = 0,
+    double pad = 34,
+  }) {
+    final double ww = math.max(w, 2.0), hh = math.max(h, 2.0);
     final double availW = math.max(size.width - pad * 2, 40);
     final double availH = math.max(size.height - pad * 2, 40);
-    final double s = math.min(availW / w, availH / h).clamp(6.0, 200.0);
+    final double s = math.min(availW / ww, availH / hh).clamp(6.0, 200.0);
     return PlanView(
       pxPerM: s,
       origin: Offset(
-        pad + (availW - w * s) / 2 - minX * s,
-        size.height - pad - (availH - h * s) / 2 + minY * s,
+        pad + (availW - ww * s) / 2 - left * s,
+        size.height - pad - (availH - hh * s) / 2 + bottom * s,
       ),
     );
   }
@@ -100,7 +117,7 @@ class PlanCanvas extends StatefulWidget {
   const PlanCanvas({
     super.key,
     required this.source,
-    required this.onWallDrawn,
+    this.onWallDrawn,
     required this.label,
     this.onWallEndMoved,
     this.onWallSelected,
@@ -116,12 +133,27 @@ class PlanCanvas extends StatefulWidget {
     this.refitToken = 0,
     this.cutMode = false,
     this.onCutTap,
+    this.readOnly = false,
+    this.structure,
   });
 
   final PlanSource source;
 
-  /// A run he finished, in metres, already snapped.
-  final void Function(Offset a, Offset b) onWallDrawn;
+  /// A run he finished, in metres, already snapped. Null on a canvas that takes
+  /// no gesture: a picture cannot draw a wall.
+  final void Function(Offset a, Offset b)? onWallDrawn;
+
+  /// True when the canvas is a picture and not a tool: it draws what it is
+  /// given and takes no gesture at all - no wall, no drag, no measure, no zoom.
+  /// The results page shows the structural plan through this same painter, and
+  /// a drawing that could be edited from a page of numbers would be a second
+  /// way into the project.
+  final bool readOnly;
+
+  /// The structural grid, when this canvas draws one: the column lines, the
+  /// columns at their crossings and the beams between them, from the model's
+  /// own geometry. Null on the drawing page, which draws walls.
+  final BuildingModel? structure;
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
@@ -425,7 +457,7 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   void _commit(Offset a, Offset b) {
     if ((b - a).distance < 0.05) return;
-    widget.onWallDrawn(a, b);
+    widget.onWallDrawn?.call(a, b);
   }
 
   void _onDown(PointerDownEvent e) {
@@ -671,8 +703,46 @@ class PlanCanvasState extends State<PlanCanvas> {
         _size = size;
         if (!_fitted && size.width > 0 && size.height > 0) {
           _fitted = true;
-          _view = PlanView.fit(widget.source, size);
+          final BuildingModel? m = widget.structure;
+          _view = m == null
+              ? PlanView.fit(widget.source, size)
+              // The two dimension chains sit outside the grid, so the drawing
+              // is fitted with room for them: a chain that leaves the sheet is
+              // a number written on the card's own title.
+              : PlanView.fitBox(size, m.widthM, m.depthM, pad: 68);
         }
+        final Widget painted = RepaintBoundary(
+          child: CustomPaint(
+            size: size,
+            painter: PlanCanvasPainter(
+              t: t,
+              view: _view,
+              source: widget.source,
+              label: widget.label,
+              anchor: _anchor,
+              cursor: _cursor,
+              hit: _hit,
+              movingId: _moving?.id,
+              movingStart: _moving?.start ?? false,
+              moveTo: _moveTo,
+              selectedId: widget.selectedId,
+              selectedItemId: widget.selectedItemId,
+              overlappingItems: widget.overlappingItems,
+              measureA: _mA,
+              measureB: _mB,
+              angleA: _angA,
+              angleB: _angB,
+              showDimensions: widget.showDimensions,
+              structure: widget.structure,
+              readOnly: widget.readOnly,
+              labelSink: _labels,
+              balloonSink: _balloons,
+            ),
+          ),
+        );
+        // A picture takes no gesture: a finger on the results page's plan must
+        // not draw a wall, drag an end or open a tool.
+        if (widget.readOnly) return painted;
         return GestureDetector(
           onLongPressStart: (LongPressStartDetails d) {
             final Offset at = _view.toModel(d.localPosition);
@@ -697,33 +767,7 @@ class PlanCanvasState extends State<PlanCanvas> {
           onPointerMove: _onMove,
           onPointerUp: _onUp,
           onPointerCancel: _onCancel,
-          child: RepaintBoundary(
-            child: CustomPaint(
-              size: size,
-              painter: PlanCanvasPainter(
-                t: t,
-                view: _view,
-                source: widget.source,
-                label: widget.label,
-                anchor: _anchor,
-                cursor: _cursor,
-                hit: _hit,
-                movingId: _moving?.id,
-                movingStart: _moving?.start ?? false,
-                moveTo: _moveTo,
-                selectedId: widget.selectedId,
-                selectedItemId: widget.selectedItemId,
-                overlappingItems: widget.overlappingItems,
-                measureA: _mA,
-                measureB: _mB,
-                angleA: _angA,
-                angleB: _angB,
-                showDimensions: widget.showDimensions,
-                labelSink: _labels,
-                balloonSink: _balloons,
-              ),
-            ),
-          ),
+          child: painted,
           ),
         );
       },
@@ -753,6 +797,8 @@ class PlanCanvasPainter extends CustomPainter {
     this.angleA,
     this.angleB,
     this.showDimensions = true,
+    this.structure,
+    this.readOnly = false,
     this.labelSink,
     this.balloonSink,
   });
@@ -783,6 +829,12 @@ class PlanCanvasPainter extends CustomPainter {
   final String? angleA;
   final String? angleB;
   final bool showDimensions;
+
+  /// The structural grid, when this painter is drawing one instead of walls.
+  final BuildingModel? structure;
+
+  /// True when the drawing is a picture: no cursor readout, no run in progress.
+  final bool readOnly;
 
   /// Where the labels it wrote went, when someone is watching. The page keeps
   /// the list so a test can ask whether two labels landed on each other instead
@@ -822,6 +874,7 @@ class PlanCanvasPainter extends CustomPainter {
     labelSink?.clear();
     balloonSink?.clear();
     _grid(canvas, size);
+    if (structure != null) _structure(canvas, size);
     // Every band is filled first and the whole set is outlined once. Two walls
     // that meet are one corner, not two rectangles whose end caps cross inside
     // each other - which is what a short line above a corner looks like.
@@ -880,8 +933,154 @@ class PlanCanvasPainter extends CustomPainter {
     _pending(canvas);
     _movingEnd(canvas);
     _scaleBar(canvas, size);
-    _readout(canvas, size);
+    if (!readOnly) _readout(canvas, size);
   }
+  /// The structural plan, in this drawing's own language.
+  ///
+  /// The grid under it is the one already drawn, a metre by a metre. A beam is a
+  /// band of the model's own beam width along a column line; a column is a
+  /// square of the model's own section at a crossing; the spans are chained
+  /// along the top and the left edge with the same ticks, the same blue and the
+  /// same numbers a wall's chain uses. Nothing is drawn that the model does not
+  /// hold: a grid with no spans is not a building.
+  void _structure(Canvas canvas, Size size) {
+    final BuildingModel m = structure!;
+    final List<double> xs = m.xLines;
+    final List<double> ys = m.yLines;
+    if (xs.length < 2 || ys.length < 2) return;
+    final double x0 = xs.first, x1 = xs.last, y0 = ys.first, y1 = ys.last;
+    final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
+
+    // The beams: one band per column line, between the outermost crossings.
+    final Paint beamFill = Paint()..color = t.blue.op(0.10);
+    final Paint beamEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = t.blue.op(0.75);
+    for (final double x in xs) {
+      final Rect r = Rect.fromPoints(
+        view.toScreen(Offset(x - bw / 2, y1)),
+        view.toScreen(Offset(x + bw / 2, y0)),
+      );
+      canvas.drawRect(r, beamFill);
+      canvas.drawRect(r, beamEdge);
+    }
+    for (final double y in ys) {
+      final Rect r = Rect.fromPoints(
+        view.toScreen(Offset(x0, y + bw / 2)),
+        view.toScreen(Offset(x1, y - bw / 2)),
+      );
+      canvas.drawRect(r, beamFill);
+      canvas.drawRect(r, beamEdge);
+    }
+
+    // The columns: the model's own section, solid, at every crossing.
+    final double side = m.columnSideM > 0 ? m.columnSideM : 0.3;
+    final Paint colFill = Paint()..color = t.text.op(0.85);
+    final Paint colEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = t.text.op(0.95);
+    final double half = math.max(side * view.pxPerM / 2, 2.0);
+    for (final double x in xs) {
+      for (final double y in ys) {
+        final Rect r = Rect.fromCenter(
+          center: view.toScreen(Offset(x, y)),
+          width: half * 2,
+          height: half * 2,
+        );
+        canvas.drawRect(r, colFill);
+        canvas.drawRect(r, colEdge);
+      }
+    }
+
+    // The spans, chained outside the grid: the x spans along the top, the y
+    // spans down the left, each tied back to its line and each read on its own.
+    final Paint line = Paint()
+      ..color = t.blue.op(0.9)
+      ..strokeWidth = 0.9;
+    final TextStyle dim = label.copyWith(
+      fontSize: 10,
+      color: t.blue,
+      fontWeight: FontWeight.w600,
+    );
+    const double out = 26;
+
+    double prev = x0;
+    for (int i = 1; i < xs.length; i++) {
+      final Offset a = view.toScreen(Offset(prev, y1));
+      final Offset b = view.toScreen(Offset(xs[i], y1));
+      final Offset p1 = a - const Offset(0, 1) * out;
+      final Offset p2 = b - const Offset(0, 1) * out;
+      canvas.drawLine(p1, p2, line);
+      canvas.drawLine(a - const Offset(0, 1) * (out - 6), p1, line);
+      canvas.drawLine(b - const Offset(0, 1) * (out - 6), p2, line);
+      _tick(canvas, p1, const Offset(0, 1), line);
+      _tick(canvas, p2, const Offset(0, 1), line);
+      _chainText(canvas, p1, p2, lengthText(xs[i] - prev), dim, const Offset(0, -8), 0);
+      prev = xs[i];
+    }
+
+    prev = y0;
+    for (int i = 1; i < ys.length; i++) {
+      final Offset a = view.toScreen(Offset(x0, prev));
+      final Offset b = view.toScreen(Offset(x0, ys[i]));
+      final Offset p1 = a - const Offset(1, 0) * out;
+      final Offset p2 = b - const Offset(1, 0) * out;
+      canvas.drawLine(p1, p2, line);
+      canvas.drawLine(a - const Offset(1, 0) * (out - 6), p1, line);
+      canvas.drawLine(b - const Offset(1, 0) * (out - 6), p2, line);
+      _tick(canvas, p1, const Offset(1, 0), line);
+      _tick(canvas, p2, const Offset(1, 0), line);
+      _chainText(canvas, p1, p2, lengthText(ys[i] - prev), dim, const Offset(-8, 0), -math.pi / 2);
+      prev = ys[i];
+    }
+
+    // The two overalls, outside their chains: the number a man checks the chain
+    // against.
+    _chainText(
+      canvas,
+      view.toScreen(Offset(x0, y1)) - const Offset(0, 1) * (out + 20),
+      view.toScreen(Offset(x1, y1)) - const Offset(0, 1) * (out + 20),
+      lengthText(x1 - x0),
+      dim.copyWith(fontWeight: FontWeight.w700),
+      const Offset(0, -8),
+      0,
+    );
+    _chainText(
+      canvas,
+      view.toScreen(Offset(x0, y0)) - const Offset(1, 0) * (out + 20),
+      view.toScreen(Offset(x0, y1)) - const Offset(1, 0) * (out + 20),
+      lengthText(y1 - y0),
+      dim.copyWith(fontWeight: FontWeight.w700),
+      const Offset(-8, 0),
+      -math.pi / 2,
+    );
+  }
+
+  /// One number on a span: written along it when it fits, and left out when it
+  /// does not - the chain's ticks still say where the span starts and ends.
+  void _chainText(
+    Canvas canvas,
+    Offset p1,
+    Offset p2,
+    String text,
+    TextStyle style,
+    Offset lift,
+    double angle,
+  ) {
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    if ((p2 - p1).distance < tp.width + 6) return;
+    final Offset at = (p1 + p2) / 2 + lift;
+    final double a =
+        angle == 0 ? math.atan2(p2.dy - p1.dy, p2.dx - p1.dx) : angle;
+    _labelAlong(canvas, tp, at, a);
+  }
+
 
   void _grid(Canvas canvas, Size size) {
     final double step = 1.0;

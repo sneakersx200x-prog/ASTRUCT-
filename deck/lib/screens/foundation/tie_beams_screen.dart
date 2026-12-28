@@ -29,6 +29,7 @@ import '../../l10n/l10n.dart';
 // context.tokens is AppContext in state/app_state.dart; theme/tokens.dart holds
 // the AppTokens class and not the getter.
 import '../../state/app_state.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -76,7 +77,7 @@ class TieBeamsScreen extends StatefulWidget {
 class _TieBeamsScreenState extends State<TieBeamsScreen> {
   late final List<TextEditingController> _c = <TextEditingController>[
     for (final TieBeamField f in kTieBeamFields)
-      TextEditingController(text: f.start == null ? '' : _text(f.start!)),
+      TextEditingController(text: f.start == null ? '' : fieldText(f.start!)),
   ];
 
   /// The project module the tie-beam numbers live in.
@@ -100,15 +101,13 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
       final TieBeamField f = kTieBeamFields[i];
       final double? v = p.maybeNumber(_module, f.key);
       if (v != null) {
-        _c[i].text = _text(v);
+        _c[i].text = fieldText(v);
       } else if (f.start != null) {
         Future<void>.microtask(() => app.writeValue(_module, f.key, f.start));
       }
     }
   }
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   @override
   void dispose() {

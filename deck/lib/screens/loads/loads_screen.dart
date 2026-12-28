@@ -16,6 +16,7 @@ import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -71,12 +72,10 @@ class _LoadsScreenState extends State<LoadsScreen> {
     if (p == null) return;
     for (final String key in _c.keys) {
       final double? v = p.maybeNumber(_module, key);
-      if (v != null) _c[key]!.text = _text(v);
+      if (v != null) _c[key]!.text = fieldText(v);
     }
   }
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
   double? _num(String key) {
     final String raw = _c[key]!.text.trim();
@@ -147,7 +146,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
                 '${tr('Slab thickness')} · ${tr('from the model')}',
                 _slabThicknessMm == null
                     ? SheetValue.missingValue
-                    : '${_text(_slabThicknessMm!)} mm',
+                    : '${fieldText(_slabThicknessMm!)} mm',
               ),
               const SizedBox(height: 8),
               for (final (String key, String label) in kLoadFields)

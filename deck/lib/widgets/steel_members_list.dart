@@ -242,6 +242,7 @@ class _SteelMembersListState extends State<SteelMembersList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         InkWell(
+          key: ValueKey<String>('steel-group-${line.id}'),
           onTap: mine.isEmpty
               ? openPage
               : () => setState(() {
@@ -294,7 +295,11 @@ class _SteelMembersListState extends State<SteelMembersList> {
           ),
         ),
         if (open)
-          for (final _SteelMember m in mine) _member(context, m),
+          for (final _SteelMember m in mine)
+            KeyedSubtree(
+              key: ValueKey<String>('steel-member-${line.id}-${m.id}'),
+              child: _member(context, m),
+            ),
         if (!last) Divider(height: 1, color: t.border),
       ],
     );

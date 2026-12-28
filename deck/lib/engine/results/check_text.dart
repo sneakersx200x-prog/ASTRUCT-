@@ -5,6 +5,7 @@
 // words, and a cell with nothing in it prints something a reader can act on
 // rather than a blank or a zero. A row that was not computed says so in its
 // value cell, and a limit the clause does not state reads as a dash.
+import '../../theme/field_text.dart';
 import 'check.dart';
 
 /// The dash a cell reads when there is nothing to state. Not a zero: a zero is
@@ -81,9 +82,9 @@ class CheckText {
   /// A number as a reader writes it: no trailing zeros, and the unit after it
   /// when the row has one.
   static String _number(double value, String unit) {
-    final String digits = value == value.roundToDouble()
-        ? value.toInt().toString()
-        : value.toString();
+    // Rounded, never the raw double: a limit of 682.99 must not print as
+    // 682.9899999999999 because the engine divided it.
+    final String digits = fieldText(value);
     return unit.isEmpty ? digits : '$digits $unit';
   }
 }

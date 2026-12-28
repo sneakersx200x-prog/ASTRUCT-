@@ -23,6 +23,7 @@ import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -87,14 +88,12 @@ class _MixScreenState extends State<MixScreen> {
     if (stored is! Map) return;
     for (final String key in kMixNumberKeys) {
       final Object? v = stored[key];
-      if (v is num) _c[key]?.text = _text(v.toDouble());
+      if (v is num) _c[key]?.text = fieldText(v.toDouble());
     }
     final Object? slump = stored['slump'];
     if (slump is String) _slump = SlumpClass.fromLabel(slump);
   }
 
-  static String _text(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
   /// The block as the project holds it now: whatever is typed, and the slump.
   /// A field nobody has filled is absent from the block rather than stored as a

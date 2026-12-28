@@ -19,6 +19,7 @@ import '../../engine/results/footing_seismic.dart';
 import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/bill_blockers.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
@@ -155,6 +156,7 @@ class ResultsData {
     this.columns,
     this.footings,
     this.schedule,
+    this.blocker,
   });
 
   /// Null when no project is open: the page then says so instead of naming one.
@@ -180,6 +182,10 @@ class ResultsData {
   /// Lines of the bill that carry a figure, and lines that do not.
   final int measuredLines;
   final int missingLines;
+
+  /// The one cause holding back the most of those lines, and how many: the
+  /// page prints what to do, not only how many lines are short.
+  final BillBlocker? blocker;
 
   /// Why the page has nothing: no project, or a project with no grid yet.
   final String? emptyReason;
@@ -278,6 +284,11 @@ class ResultsData {
       missingLines: board == null
           ? 0
           : board.notMeasured.length,
+      blocker: biggestBlockerOf(
+        board: board,
+        columnsDesigned: columns != null && columns.groups.isNotEmpty,
+        bearingEntered: project.maybeNumber('footings', 'qAllow') != null,
+      ),
       emptyReason: noGrades,
       board: board,
       rows: rows,

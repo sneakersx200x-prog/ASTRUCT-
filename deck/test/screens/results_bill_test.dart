@@ -249,4 +249,47 @@ void main() {
     // And no figure anywhere claims a zero.
     expect(find.text('0'), findsNothing);
   });
+
+  // The user's order for the page, block by block. A page is read top to
+  // bottom, so where a block sits is part of what it says: the chart is the
+  // cards' own split drawn and belongs under them, and the bill is the longest
+  // table on the page and waits until the drawings have been seen.
+  testWidgets('the page reads cards, chart, tables, drawings, bill', (
+    WidgetTester t,
+  ) async {
+    final AppState state = AppState(
+      isAr: true,
+      themeMode: ThemeMode.light,
+      webFonts: false,
+      store: ProjectStore(files: _MemoryFiles()),
+    );
+    state.openProject(_project());
+    await _pump(t, state);
+
+    const List<String> order = <String>[
+      'results-cards',
+      'results-chart',
+      'results-quantities',
+      'results-checks',
+      'results-plan',
+      'results-elevation',
+      'results-bill',
+    ];
+    for (int i = 0; i < order.length; i++) {
+      expect(
+        find.byKey(ValueKey<String>(order[i])),
+        findsOneWidget,
+        reason: 'the page must carry the ${order[i]} block',
+      );
+    }
+    double topOf(String key) =>
+        t.getTopLeft(find.byKey(ValueKey<String>(key))).dy;
+    for (int i = 1; i < order.length; i++) {
+      expect(
+        topOf(order[i]),
+        greaterThan(topOf(order[i - 1])),
+        reason: '${order[i]} must sit below ${order[i - 1]}',
+      );
+    }
+  });
 }

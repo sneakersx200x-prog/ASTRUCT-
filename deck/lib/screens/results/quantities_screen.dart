@@ -15,7 +15,8 @@ import '../../widgets/concrete_members_list.dart';
 import '../../widgets/steel_members_list.dart';
 import '../../painters/donut_painter.dart';
 import '../../painters/elevation_painter.dart';
-import '../../widgets/plan_drawing.dart';
+import '../../plan_editor/plan_canvas.dart';
+import '../../plan_editor/plan_source.dart';
 import 'results_data.dart';
 
 /// The results board: the six quantity cards, then the ten families, then the
@@ -79,21 +80,58 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                 children: <Widget>[
                   _Head(data: data, narrow: inner < 640),
                   SizedBox(height: gap),
-                  _CardGrid(cards: data.cards, cols: cols, gap: gap),
+                  // The order of the page, block by block: the six cards, the
+                  // chart, the two family tables, the drawings, and the bill
+                  // last. The chart sits under the cards because it is the
+                  // cards' own split drawn; the bill waits under the drawings
+                  // because it is the longest table on the page. Only the
+                  // order moves here - every block reads the same board.
+                  _CardGrid(
+                    key: const ValueKey<String>('results-cards'),
+                    cards: data.cards,
+                    cols: cols,
+                    gap: gap,
+                  ),
+                  SizedBox(height: gap),
+                  _ChartSection(
+                    key: const ValueKey<String>('results-chart'),
+                    board: data.board,
+                    inner: inner,
+                  ),
                   SizedBox(height: gap),
                   _FamilyTable(
+                    key: const ValueKey<String>('results-quantities'),
                     rows: data.quantityFamilies,
                     title: tr('Quantities'),
                     narrow: inner < 640,
                   ),
                   SizedBox(height: gap),
                   _FamilyTable(
+                    key: const ValueKey<String>('results-checks'),
                     rows: data.checkFamilies,
                     title: tr('Checks'),
                     narrow: inner < 640,
                   ),
                   SizedBox(height: gap),
+                  // The structural plan, drawn by the app's own plan widget from
+                  // the model's geometry: the same lines, panels and column
+                  // dots the numbers above are computed from.
+                  _PlanSection(
+                    key: const ValueKey<String>('results-plan'),
+                    model: app.model,
+                    inner: inner,
+                  ),
+                  SizedBox(height: gap),
+                  // The elevation the old board carried, drawn by this tree's
+                  // own painter from the project's model.
+                  _ElevationSection(
+                    key: const ValueKey<String>('results-elevation'),
+                    model: app.model,
+                    inner: inner,
+                  ),
+                  SizedBox(height: gap),
                   _BillSection(
+                    key: const ValueKey<String>('results-bill'),
                     board: data.board,
                     rows: data.rows,
                     columns: data.columns,
@@ -102,18 +140,6 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                     reason: data.billReason,
                     inner: inner,
                   ),
-                  SizedBox(height: gap),
-                  // The structural plan, drawn by the app's own plan widget from
-                  // the model's geometry: the same lines, panels and column
-                  // dots the numbers above are computed from.
-                  _PlanSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  // The elevation and the chart the old board carried, drawn by
-                  // this tree's own painters and fed by the project's model and
-                  // the bill it produced.
-                  _ElevationSection(model: app.model, inner: inner),
-                  SizedBox(height: gap),
-                  _ChartSection(board: data.board, inner: inner),
                   const SizedBox(height: 18),
                   const _Footer(),
                 ],
@@ -175,11 +201,21 @@ class _Head extends StatelessWidget {
         _Pill(
           icon: Icons.warning_amber_rounded,
           color: t.warn,
-          text: _lineCount(data.missingLines, measured: false),
+          // The biggest cause and what it holds back, not the size of the hole:
+          // a reader who is told "13 lines have no number" learns nothing he
+          // can do, and a reader told the cause knows what to enter.
+          text: data.blocker == null
+              ? _lineCount(data.missingLines, measured: false)
+              : trf('the biggest reason: {0} — it holds back {1} lines', <String>[
+                  tr(data.blocker!.cause),
+                  '${data.blocker!.lines}',
+                ]),
         ),
     ];
 
-    if (narrow || pills.isEmpty) {
+    // A pill that carries a sentence needs the page's whole width: side by
+    // side with the title it would wrap into a column two words wide.
+    if (narrow || pills.isEmpty || data.blocker != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -557,8 +593,14 @@ class _FamilyTile extends StatelessWidget {
   }
 }
 
-/// The structural plan: the model's own grid, panels and columns, drawn by
-/// `PlanDrawing`.
+/// The structural plan, drawn by the plan page's own canvas.
+///
+/// There is one plan drawing in this app, and this is it: `PlanCanvas`, the
+/// painter the «المسقط» page draws with, in its read-only mode. Same metric
+/// grid, same blue, same dimension chains, and on top of them the columns and
+/// the beams from the model's own geometry. A second painter for this page
+/// would be a second plan, and two plans of one building disagree the first
+/// time one of them is changed.
 ///
 /// It draws nothing of its own. When the project has no grid there is no plan
 /// to draw, and the section says which input it is waiting for instead of an
@@ -611,15 +653,20 @@ class _PlanSection extends StatelessWidget {
             // A sheet of paper, white and its own face: the plan is a drawing,
             // not a dark card with lines on it.
             Container(
+              height: inner < 640 ? 300 : 390,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: t.border),
               ),
               padding: const EdgeInsets.all(6),
-              child: PlanDrawing(
-                model: m,
-                height: inner < 640 ? 240 : 320,
+              // The plan page's own canvas, as a picture: it takes no finger,
+              // so a page of numbers cannot be used to draw on the project.
+              child: PlanCanvas(
+                source: PlanSource.none,
+                readOnly: true,
+                structure: m,
+                label: ts(context, size: 12),
               ),
             ),
         ],
@@ -895,9 +942,11 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A pill that carries a sentence and not a count has to be able to wrap:
+    // a line of text clipped at the screen's edge is a sentence nobody reads.
     return Container(
-      height: 30,
-      padding: const EdgeInsetsDirectional.only(start: 9, end: 12),
+      constraints: const BoxConstraints(minHeight: 30),
+      padding: const EdgeInsetsDirectional.only(start: 9, end: 12, top: 6, bottom: 6),
       decoration: BoxDecoration(
         color: color.op(0.10),
         borderRadius: BorderRadius.circular(999),
@@ -908,10 +957,12 @@ class _Pill extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
-          Text(
-            text,
-            maxLines: 1,
-            style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
+            ),
           ),
         ],
       ),
