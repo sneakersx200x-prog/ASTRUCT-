@@ -20,6 +20,7 @@ import '../../engine/design/beam/deep_beam_engine.dart';
 import '../../engine/design/beam/doubly_reinforced.dart';
 import '../../engine/design/beam/panelled_beams.dart';
 import '../../engine/design/beam/section_properties.dart';
+import '../../engine/design/strut_and_tie/strut_and_tie_engine.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
@@ -1102,6 +1103,132 @@ class _PanelledBeamsCardState extends State<PanelledBeamsCard> {
             ),
             one(tr('The beams spanning the short direction'), shortWay),
             one(tr('The beams spanning the long direction'), longWay),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A strut-and-tie design of one discontinuity: the strut, the tie and the node,
+/// each against its own capacity from 6-11.
+///
+/// It is a calculation of its own and says so: the model holds a beam line, not
+/// a corbel, a deep beam or a pile cap's node, and the geometry of a D-region is
+/// the engineer's to fix. The three demands are typed and may be left empty, and
+/// then the rows say not computed rather than passing.
+class StrutAndTieCard extends StatefulWidget {
+  const StrutAndTieCard({super.key, this.fcu});
+
+  final double? fcu;
+
+  @override
+  State<StrutAndTieCard> createState() => _StrutAndTieCardState();
+}
+
+class _StrutAndTieCardState extends State<StrutAndTieCard> {
+  late final List<EngineField> _fields = <EngineField>[
+    EngineField(
+      'st_fcu',
+      'Concrete grade f_cu',
+      'N/mm2',
+      widget.fcu == null ? '' : widget.fcu!.toStringAsFixed(0),
+    ),
+    EngineField('st_shape', 'Strut shape, 1 to 5', '', '1'),
+    EngineField('st_ac', 'Area of the strut at its end', 'mm2'),
+    EngineField('st_node', 'Node type, 1 to 4', '', '1'),
+    EngineField('st_acn', 'Area of the node perpendicular to the strut', 'mm2'),
+    EngineField('st_as', 'Bars parallel to the strut', 'mm2', '0'),
+    EngineField('st_ast', 'Tie steel', 'mm2', '0'),
+    EngineField('st_angle', 'Strut angle to the member axis', 'deg'),
+    EngineField('st_ds', 'Strut demand', 'kN'),
+    EngineField('st_dt', 'Tie demand', 'kN'),
+    EngineField('st_dn', 'Node demand', 'kN'),
+  ];
+
+  @override
+  void dispose() {
+    for (final EngineField f in _fields) {
+      f.c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _at(String key) =>
+      _fields.firstWhere((EngineField f) => f.key == key).value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final double? fcu = _at('st_fcu');
+    final double? shape = _at('st_shape');
+    final double? ac = _at('st_ac');
+    final double? node = _at('st_node');
+    final double? acn = _at('st_acn');
+    final double? as = _at('st_as');
+    final double? ast = _at('st_ast');
+    final double? angle = _at('st_angle');
+    final double? ds = _at('st_ds');
+    final double? dt = _at('st_dt');
+    final double? dn = _at('st_dn');
+
+    final bool ready =
+        fcu != null && shape != null && ac != null && node != null && acn != null;
+
+    final StrutAndTieResult? r = ready
+        ? designStrutAndTie(
+            StrutAndTieInput(
+              fcuNPerMm2: fcu,
+              shape: StrutShape.values[
+                  (shape.round().clamp(1, StrutShape.values.length)) - 1],
+              strutAreaMm2: ac,
+              nodeType: NodeType.values[
+                  (node.round().clamp(1, NodeType.values.length)) - 1],
+              nodeAreaMm2: acn,
+              strutLongitudinalSteelMm2: as ?? 0,
+              tieSteelMm2: ast ?? 0,
+              strutAngleDeg: angle,
+              strutDemandN: ds == null ? null : ds * 1000,
+              tieDemandN: dt == null ? null : dt * 1000,
+              nodeDemandN: dn == null ? null : dn * 1000,
+            ),
+          )
+        : null;
+
+    return SectionCard(
+      title: tr('Strut and tie'),
+      subtitle: tr('one discontinuity, a calculation of its own, cl 6-11'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final EngineField f in _fields)
+            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+          const SizedBox(height: 8),
+          if (r == null)
+            Text(
+              tr('a field the calculation needs is empty'),
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            engineLine(
+              context,
+              t,
+              'The strut capacity',
+              '${(r.strutCapacityN / 1000).toStringAsFixed(1)} kN',
+            ),
+            engineLine(
+              context,
+              t,
+              'The tie capacity',
+              '${(r.tieCapacityN / 1000).toStringAsFixed(1)} kN',
+            ),
+            engineLine(
+              context,
+              t,
+              'The node capacity',
+              '${(r.nodeCapacityN / 1000).toStringAsFixed(1)} kN',
+            ),
+            for (final Check c in r.checks) engineCheckRow(context, t, c),
           ],
         ],
       ),
