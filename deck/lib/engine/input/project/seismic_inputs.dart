@@ -132,6 +132,8 @@ class SeismicInput {
     this.ductility,
     this.flatSlabInSystem = false,
     this.storeys = const [],
+    this.storeyRowsGap,
+    this.storeysDropped = const [],
     this.planLengthM,
     this.planWidthM,
     this.regularInPlan,
@@ -168,6 +170,19 @@ class SeismicInput {
   final bool flatSlabInSystem;
 
   final List<SeismicStorey> storeys;
+
+  /// Why the storey table cannot be read as it stands: a row whose height, dead
+  /// load or live load was never entered. A missing number is not a zero - a
+  /// dead load of zero is a storey that does not exist, and the weight and the
+  /// base shear come out short - so the run refuses instead of summing it. A
+  /// row that says 0 in so many words is a stated zero and passes.
+  final String? storeyRowsGap;
+
+  /// The rows [storeyRowsGap] is about, as they were read: height, dead, live,
+  /// drift, each null where nothing was entered. They stay out of [storeys] so
+  /// no sum ever carries a zero, but the page puts them back on screen to be
+  /// completed instead of losing what was typed in them.
+  final List<List<double?>> storeysDropped;
 
   /// L in the direction of the analysis, for the accidental eccentricity
   /// e_ai = 0.05 L (eq 8-15 p.135).

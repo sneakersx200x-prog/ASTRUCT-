@@ -973,6 +973,12 @@ extension SeismicRun on SeismicActions {
       'p.134',
     );
     need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
+    need(
+      i.storeyRowsGap == null,
+      i.storeyRowsGap ?? '',
+      '8-7-1',
+      'p.134',
+    );
     need(i.regularInPlan != null, 'انتظام المسقط الأفقي', '8-6-3-2', 'p.129');
     need(
       i.regularInElevation != null,
