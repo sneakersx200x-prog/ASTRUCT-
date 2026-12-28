@@ -4,6 +4,7 @@
 // report layer draws them. This test is the seam: what the kernel emitted is
 // what the printer is handed, word for word and millimetre for millimetre.
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/painters/sheet_ink_bearings.dart';
 import 'package:astruct/painters/sheet_marks.dart';
 import 'package:astruct/plate_kernel/bridge/model_rows.dart';
 import 'package:astruct/plate_kernel/bridge/plate_marks.dart';
@@ -71,6 +72,17 @@ void main() {
     }
   });
 
+  test('the ink travels with the word, at the size it was measured', () {
+    // Measured off a 300 dpi raster of the shipped faces, one glyph per cell:
+    // the digits of 450 carry the widest right bearing in the set.
+    final ({double left, double right}) big = inkBearingsMm('450', 2.5);
+    final ({double left, double right}) small = inkBearingsMm('450', 1.25);
+    expect(big.right, closeTo(0.25, 0.03));
+    expect(small.right, closeTo(big.right / 2, 1e-9),
+        reason: 'a bearing scales with the text, like every other millimetre');
+    expect(inkBearingsMm('450', 2.5).left, greaterThan(0));
+  });
+
   test('a word is never handed over wrapped', () {
     final GeneralPlanInput plan =
         generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!!;
@@ -87,6 +99,12 @@ void main() {
       // and does not break it across two lines.
       expect(l.maxWidthMm, greaterThan(0));
       expect(l.sizeMm, greaterThanOrEqualTo(2.5));
+      // And the ink inside the box travels with the word: without it a right
+      // anchor holds the box and the word sits a bearing short of the line.
+      expect(l.inkLeftMm, isNotNull, reason: '"${l.text}" arrived with no ink');
+      expect(l.inkRightMm, isNotNull, reason: '"${l.text}" arrived with no ink');
+      expect(l.inkLeftMm! + l.inkRightMm!, lessThan(l.maxWidthMm),
+          reason: '"${l.text}" has more bearing than word');
     }
   });
 }
