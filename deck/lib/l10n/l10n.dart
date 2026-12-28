@@ -1425,7 +1425,6 @@ const Map<String, String> _ar = {
   'Load': 'الحمل',
   'Shear': 'القص',
   'Moment': 'العزم',
-  'Deflection': 'الترخيم',
   'Rebar': 'التسليح',
   'Section': 'القطاع',
   'Cut at level': 'القطع عند منسوب',
@@ -5347,6 +5346,17 @@ const Map<String, String> _ar = {
   'Drawn': 'اترسم',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
+  'Deflection': 'الترخيم',
+  'the longest span of this line, Eq 4-74 and Eq 4-78': 'أطول بحر في الخط ده، المعادلة 4-74 والمعادلة 4-78',
+  'the share of w L4 / (E I) the supports give': 'نصيب w L4 / (E I) اللي الركايز بتديه',
+  'the sustained share of the live load': 'النصيب المستمر من الحمل الحي',
+  'the age the finishes went on': 'العمر اللي التشطيبات اتحطت فيه',
+  'the deflection is not computed until these are entered': 'الترخيم مش محسوب قبل ما دول يتكتبوا',
+  'Total, dead plus live': 'الإجمالي، ميت زائد حي',
+  'Added after the finishes': 'اللي اتضاف بعد التشطيبات',
+  'both limits hold': 'الحدين متماسكين',
+  'one of the two limits does not hold': 'واحد من الحدين مش متماسك',
+  'From the engineer: the code names these and sets no number for them': 'من المهندس: الكود بيسميهم ومابيحددش لهم رقم',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
