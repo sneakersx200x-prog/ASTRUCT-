@@ -99,6 +99,10 @@ void main() {
     expect(plates, hasLength(1));
     final DxfSheet plate = plates.single;
     expect(plate.title, 'Slab plan');
+    // The plate is refused on nothing: the register's scale, the composer's
+    // frame and the drawing's own ratio are one number, and the list that would
+    // say otherwise is empty.
+    expect(plate.problems, isEmpty, reason: plate.problems.join(' · '));
     expect(plate.fileName, 'Slab plan - Test building.dxf');
 
     final String dxf = plate.dxf;

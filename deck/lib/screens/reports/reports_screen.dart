@@ -112,6 +112,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
         );
       }
+      // A plate the composer refused is not written: it opens, it looks right,
+      // and the drawing under the title block is at a ratio the block denies.
+      final List<String> refused = <String>[
+        for (final DxfSheet s in sheets) ...s.problems,
+      ];
+      if (refused.isNotEmpty) {
+        throw ReportFailure(
+          context.tr('composing the plate', 'تركيب اللوحة'),
+          '(none)',
+          refused.join(' · '),
+        );
+      }
       for (int i = 0; i < sheets.length; i++) {
         final DxfSheet sheet = sheets[i];
         await _save(

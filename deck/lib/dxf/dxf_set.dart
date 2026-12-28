@@ -24,6 +24,7 @@ class DxfSheet {
     required this.title,
     required this.projectName,
     required this.document,
+    this.problems = const <String>[],
   });
 
   /// The module the drawing is of: `slab`, `beams`, `columns`, `footings`.
@@ -34,6 +35,15 @@ class DxfSheet {
 
   final String projectName;
   final DxfDocument document;
+
+  /// What the composer refused about the plate: a scale its views are not drawn
+  /// at, a view outside the drawing area, a bar the schedule cannot count.
+  ///
+  /// A plate with a problem is not a shop drawing, and handing it out as one is
+  /// the fault this list exists to stop: the file opens, the frame looks right,
+  /// and the drawing under it is at a ratio the title block denies. Empty for a
+  /// drawing that was never composed.
+  final List<String> problems;
 
   /// The file itself. Written here and not by the caller, so the bytes a test
   /// measures are the bytes the engineer opens.
@@ -157,12 +167,14 @@ class DxfSet {
       label: docTr(lang, member),
       scale: scale,
     );
+    final DxfDocument doc = composer.build();
     out.add(
       DxfSheet(
         member: 'slab',
         title: docTr(lang, entry.title),
         projectName: project.name,
-        document: composer.build(),
+        document: doc,
+        problems: composer.problems,
       ),
     );
     return out;
