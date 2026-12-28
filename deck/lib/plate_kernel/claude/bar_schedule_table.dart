@@ -18,6 +18,7 @@ class BarRow {
     required this.bends,
     required this.element,
     this.spacingMm,
+    this.role,
 
   });
 
@@ -29,6 +30,11 @@ class BarRow {
   final int bends;
   final String element;
   final double? spacingMm;
+
+  /// What the bar does: main, distribution, suspended, nosing. Null when
+  /// nobody knows, which is not the same as a bar with no job - a blank cell
+  /// reads as a claim, so a caller that does not know prints that it does not.
+  final String? role;
 }
 
 /// A framed bar schedule in real millimetres.

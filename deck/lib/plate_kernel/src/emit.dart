@@ -38,6 +38,46 @@ class Prim {
     this.sweepDeg = 0,
   });
 
+  /// The same primitive moved by [d]. A cell drawing is built where its own
+  /// origin is convenient and then placed where the table puts it, so the
+  /// shape travels with the row instead of sitting at a fixed spot on paper.
+  Prim translated(Pt d) => Prim._(
+        kind: kind,
+        layer: layer,
+        weightMm: weightMm,
+        lineType: lineType,
+        pts: <Pt>[for (final p in pts) Pt(p.x + d.x, p.y + d.y)],
+        center: center == null ? null : Pt(center!.x + d.x, center!.y + d.y),
+        radiusMm: radiusMm,
+        text: text,
+        at: at == null ? null : Pt(at!.x + d.x, at!.y + d.y),
+        heightMm: heightMm,
+        align: align,
+        valign: valign,
+        rotationDeg: rotationDeg,
+        startDeg: startDeg,
+        sweepDeg: sweepDeg,
+      );
+
+  /// The same primitive drawn [s] times larger about its own origin.
+  Prim scaled(double s) => Prim._(
+        kind: kind,
+        layer: layer,
+        weightMm: weightMm,
+        lineType: lineType,
+        pts: <Pt>[for (final p in pts) Pt(p.x * s, p.y * s)],
+        center: center == null ? null : Pt(center!.x * s, center!.y * s),
+        radiusMm: radiusMm * s,
+        text: text,
+        at: at == null ? null : Pt(at!.x * s, at!.y * s),
+        heightMm: heightMm * s,
+        align: align,
+        valign: valign,
+        rotationDeg: rotationDeg,
+        startDeg: startDeg,
+        sweepDeg: sweepDeg,
+      );
+
   const Prim.line({
     required String layer,
     required double weightMm,
