@@ -106,7 +106,8 @@ class SheetRegister {
       number: 'S-06',
       title: 'Column details',
       titleAr: 'تفاصيل الأعمدة',
-      state: PlateState.todo,
+      state: PlateState.done,
+      drawnBy: 'lib/dxf/column_details_dxf.dart',
     ),
     PlateEntry(
       number: 'S-07',
