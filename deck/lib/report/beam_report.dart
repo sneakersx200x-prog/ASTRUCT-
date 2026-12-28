@@ -7,6 +7,7 @@ import '../engine/design/beam/beam_design.dart';
 import '../engine/design/beam/continuous_beam.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
+import '../painters/beam_section_geometry.dart';
 import '../painters/beam_section_painter.dart';
 import 'bar_shape.dart';
 import '../theme/tokens.dart';
@@ -14,6 +15,7 @@ import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import 'sheet_drawing_page.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
 /// steel, and the shear, every number read from the engine's own result.
@@ -27,6 +29,19 @@ import 'report_shell.dart';
 /// a number whose provenance is the report.
 /// The height the section is drawn for, in points: 56 mm of paper.
 const double _sectionPaperHeight = 46 / 25.4 * 72;
+
+/// The width the section is drawn in, in paper millimetres: the section's own
+/// proportions at the height above, plus the depth dimension beside it and the
+/// pad on both sides. A drawing sized to a round 60 mm left the section a
+/// narrow strip in the middle of a wide white box; this is the section's own
+/// shape, so the pen is the drawing's and not the paper's.
+double _sectionPaperWidthMm(BeamDesign design, BeamDesignInputs inputs) {
+  final double w = inputs.widthMm <= 0 ? 1 : inputs.widthMm;
+  final double d = design.depthMm <= 0 ? w : design.depthMm;
+  final double heightMm = _sectionPaperHeight / ptPerMm;
+  final double sectionH = heightMm - 15 - 3;
+  return sectionH * w / d + 12 + 2 * 3;
+}
 
 /// Why the beam has no section to draw, or null when it has one. A sheet that
 /// prints "250 × 0 mm" and a blank box is a sheet that pretends to know a
@@ -42,6 +57,20 @@ class BeamSheet {
 
   /// The page, from the shell every sheet shares: the same margins, the same
   /// title block, the same footer, in the sheet's own language.
+  /// The section, as the marks it is made of.
+  static BeamSectionGeometry _sectionGeometry(
+    BeamDesign design,
+    BeamDesignInputs inputs,
+  ) =>
+      BeamSectionGeometry.build(
+        paperW: _sectionPaperWidthMm(design, inputs),
+        paperH: _sectionPaperHeight / ptPerMm,
+        design: design,
+        inputs: inputs,
+        barCall: BeamSectionPainter.barCallFor(design, inputs),
+        withBarCall: false,
+      );
+
   static pw.Page page({
     required ReportFonts f,
     required String lang,
@@ -55,7 +84,6 @@ class BeamSheet {
     bool isDemo = false,
     int sheetNumber = 1,
     int sheetCount = 1,
-    Uint8List? sectionPng,
   }) {
     final double spanM = result.spans.isEmpty ? 0 : result.spans.first.lengthM;
     final double moment = result.designMoment;
@@ -87,35 +115,39 @@ class BeamSheet {
         child: pw.Column(
         mainAxisSize: pw.MainAxisSize.min,
         children: [
-          if (sectionPng == null)
+          if (beamSizeRefusal(inputs, design) != null)
             pw.Text(
-              docTr(lang, beamSizeRefusal(inputs, design) ?? 'NO SECTION'),
+              docTr(lang, beamSizeRefusal(inputs, design)!),
               style: pw.TextStyle(
                 font: f.latin,
                 fontSize: 9,
                 color: PdfColors.black,
               ),
             )
-          else
-          pw.Image(
-            pw.MemoryImage(sectionPng!),
-            height:
-                height < _sectionPaperHeight ? height : _sectionPaperHeight,
-            fit: pw.BoxFit.contain,
-          ),
-          pw.SizedBox(height: 6),
-          // The bar call under the section, in the sheet's own text: the same
-          // line the painter would set, from the same function, so the drawing
-          // and the page cannot disagree about the steel.
-          if (sectionPng != null)
-          pw.Text(
-            BeamSectionPainter.barCallFor(design, inputs),
-            style: pw.TextStyle(
-              font: f.latin,
-              fontSize: 8,
-              color: PdfColors.black,
+          else ...[
+            // The section is the page's own lines and dots, not a picture of
+            // them: a beam sheet is read at the size it prints.
+            sheetDrawing(
+              marks: _sectionGeometry(design, inputs).marks,
+              labels: _sectionGeometry(design, inputs).labels,
+              fonts: f,
+              widthMm: _sectionPaperWidthMm(design, inputs),
+              heightMm: _sectionPaperHeight / ptPerMm,
+              ink: const <SheetInk, PdfColor>{},
             ),
-          ),
+            pw.SizedBox(height: 6),
+            // The bar call under the section, in the sheet's own text: the same
+            // line the drawing sets, from the same function, so the drawing and
+            // the page cannot disagree about the steel.
+            pw.Text(
+              BeamSectionPainter.barCallFor(design, inputs),
+              style: pw.TextStyle(
+                font: f.latin,
+                fontSize: 8,
+                color: PdfColors.black,
+              ),
+            ),
+          ],
         ],
         ),
       ),
@@ -216,7 +248,7 @@ class BeamSheet {
       // The sheet has no drawing of its own yet, so its drawing floor is the
       // smallest a sheet carries rather than the 150 pt a drawn view needs: a
       // floor the drawing does not use is a band of empty paper on every beam.
-      minDrawingHeight: sectionPng == null ? 0 : 150,
+      minDrawingHeight: beamSizeRefusal(inputs, design) == null ? 150 : 0,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );
@@ -253,13 +285,6 @@ class BeamSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      sectionPng: beamSizeRefusal(inputs, design) == null
-          ? await BeamSectionPainter.png(
-              design: design,
-              inputs: inputs,
-              t: AppTokens.light,
-            )
-          : null,
     ));
     return doc.save();
   }

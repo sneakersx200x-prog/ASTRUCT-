@@ -74,8 +74,14 @@ void main() {
       inputs: inputs,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    // An image on the page is an /Image XObject; the blank box had none.
-    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
+    // The section is the page's own lines and dots now, not a picture of them,
+    // and a blank box would have neither. So the test asks for the drawing:
+    // path operators in the content stream, and no raster anywhere.
+    final String text = String.fromCharCodes(bytes);
+    expect(text.contains('/Subtype/Image'), isFalse);
+    expect(RegExp(r'(?<![A-Za-z])l(?![A-Za-z])').allMatches(text).length,
+        greaterThan(10),
+        reason: 'the section must be drawn, not described');
     outputFile('beam-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }
