@@ -37,6 +37,16 @@ void main() {
       // edges take is share x the edge's length, twice.
       final double total =
           (sx.shearKnm! * p[0] * 2) + (sy.shearKnm! * p[1] * 2);
+      final double k = slabPanelShareFactor(
+        wuKnm2: w,
+        panelWidthM: p[0],
+        panelDepthM: p[1],
+      );
+      // ignore: avoid_print
+      print('${p[0]} x ${p[1]}: after the factor ${(total * k / (w * area)).toStringAsFixed(4)}'
+          ' (factor ${k.toStringAsFixed(4)})');
+      expect(total * k / (w * area), closeTo(1.0, 0.001),
+          reason: 'the four edges carry the panel');
       // ignore: avoid_print
       print('${p[0]} x ${p[1]}: edges ${total.toStringAsFixed(2)} kN vs panel '
           '${(w * area).toStringAsFixed(2)} kN = '
