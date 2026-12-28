@@ -92,9 +92,10 @@ class FrameResult {
 ///
 /// The vertical sign is the one the member load already uses: a positive [fy]
 /// pushes the way a positive [FrameMember.wKNm] loads a member, which is
-/// downward. The test that holds the two together is in
-/// frame_hand_calculation_test.dart, so a later change to either cannot split
-/// them silently.
+/// downward. The tests that hold the two together are in
+/// test/engine/frame_solver_verification_cases_test.dart - case 3 loads a beam
+/// by its member load and case 2 loads one by a nodal load, and both give the
+/// reactions the closed form gives.
 class FrameLoad {
   const FrameLoad(this.node, {this.fx = 0, this.fy = 0, this.mz = 0});
 

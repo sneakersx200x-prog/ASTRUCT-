@@ -27,6 +27,29 @@ const Map<String, String> _namedAsMissing = {
 };
 
 void main() {
+  test('every test name in lib/, with or without a path, is a file', () {
+    // A name written without a directory is still a claim. frame_solver named
+    // frame_hand_calculation_test.dart, which was never written, and a guard
+    // that only looked for 'test/' missed it.
+    final bare = RegExp(r'(?<![A-Za-z0-9_/])([A-Za-z0-9_]+_test\.dart)');
+    final known = <String>{
+      for (final e in Directory('test').listSync(recursive: true))
+        if (e is File) e.path.split('/').last,
+    };
+    final unknown = <String, List<String>>{};
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      for (final m in bare.allMatches(entity.readAsStringSync())) {
+        final name = m[1]!;
+        if (known.contains(name)) continue;
+        unknown.putIfAbsent(name, () => []).add(entity.path);
+      }
+    }
+    expect(unknown, isEmpty,
+        reason: 'lib/ names test files that do not exist anywhere under test/: '
+            '${unknown.entries.map((e) => '${e.key} in ${e.value.join(', ')}').join('; ')}');
+  });
+
   test('every test path named in lib/ is a file that exists', () {
     final pattern = RegExp(r'test/[A-Za-z0-9_/]+\.dart');
     final named = <String, List<String>>{};
