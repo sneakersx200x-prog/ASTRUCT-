@@ -14,6 +14,8 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 const _allowed = {
   'mm', 'cm', 'm', 'kN', 'kNm', 'MPa', 'kg', 'N', //
   'Eq', 'PDF', 'phi', 'alpha', 'xi', 'mu', 'prime',
@@ -36,20 +38,23 @@ void main() {
   setUp(() => useLanguageForSession('ar'));
 
   test('the space solver says it in Arabic, all of it', () {
-    final cases = <StairSpaceInput>[
-      const StairSpaceInput(),
-      const StairSpaceInput(openingLengthMm: 2000, openingWidthMm: 1200),
-      const StairSpaceInput(floorHeightMm: 4200),
-      const StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 5200),
-      const StairSpaceInput(floorHeightMm: 6000),
+    final cases = <(StairSpaceInput, double)>[
+      (const StairSpaceInput(), 3000),
+      (
+        const StairSpaceInput(openingLengthMm: 2000, openingWidthMm: 1200),
+        3000,
+      ),
+      (const StairSpaceInput(), 4200),
+      (const StairSpaceInput(openingLengthMm: 5200), 3000),
+      (const StairSpaceInput(), 6000),
     ];
     final leaks = <String>[];
-    for (final i in cases) {
-      final r = StairSpaceSolver.solve(i);
-      for (final s in [
-        r.verdict,
-        for (final f in r.refusals) f.message,
-      ]) {
+    for (final (i, heightMm) in cases) {
+      final r = StairSpaceSolver.solve(
+        i,
+        project: stairProjectAtStoreyHeightMm(heightMm),
+      );
+      for (final s in [r.verdict, for (final f in r.refusals) f.message]) {
         leaks.addAll(_englishIn(s));
       }
     }
@@ -57,9 +62,7 @@ void main() {
   });
 
   test('the flight the engine designs says it in Arabic, all of it', () {
-    final r = StairEngine.run(
-      const StairInput(fcu: 25, fy: 400, coverMm: 20),
-    );
+    final r = StairEngine.run(const StairInput(fcu: 25, fy: 400, coverMm: 20));
     final leaks = _englishIn(r.thicknessVerdict).toList();
     expect(leaks, isEmpty, reason: 'English inside an Arabic sentence: $leaks');
   });

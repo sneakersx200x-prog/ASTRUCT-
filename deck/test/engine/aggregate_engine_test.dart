@@ -143,9 +143,13 @@ void main() {
   });
 
   test('the type moves the fire table only where the table separates it', () {
+    // جدول ٢-٢٥ p.2-39, read on the page: the siliceous row prints 20, 25, 30,
+    // 40, 50 mm at 1, 1.5, 2, 3 and 4 hours, against 20, 20, 25, 30, 40 for the
+    // carbonate and medium-weight row. The row is readable, so the siliceous
+    // slab takes its number instead of a review.
     expect(
       fireEffectOf(AggregateType.siliceous, AggregateMember.slab).state,
-      CheckState.review,
+      CheckState.pass,
     );
     expect(
       fireEffectOf(AggregateType.carbonate, AggregateMember.slab).state,
@@ -175,6 +179,23 @@ void main() {
         AggregateMember.column,
       ).columnMinLeastDimensionMm,
       250,
+    );
+    // جدول ٢-٢٨ p.2-41: the medium-weight row is printed, 200/200/250/250/300/
+    // 400 at 30 min, 1, 1.5, 2, 3 and 4 hours, so it reads 250 at two hours
+    // like the carbonate row and is not a review.
+    expect(
+      fireEffectOf(
+        AggregateType.mediumWeight,
+        AggregateMember.column,
+      ).columnMinLeastDimensionMm,
+      250,
+    );
+    expect(
+      fireEffectOf(
+        AggregateType.mediumWeight,
+        AggregateMember.column,
+      ).state,
+      CheckState.pass,
     );
     expect(
       fireEffectOf(
@@ -216,12 +237,31 @@ void main() {
     expect(unknown.review, isTrue);
   });
 
-  test('the cover comes from table 4-13 and never falls under the bar', () {
-    expect(codeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
-    expect(codeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
-    expect(codeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
-    expect(codeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
-    final byBar = codeCover(exposure: 1, fcu: 30, largestBarMm: 25);
+  test('both columns of table 4-13, all eight cells, and the bar footnote', () {
+    // جدول (٤-١٣) ص.٤-٧٢ (PDF 152), read at 400 and 600 dpi. Each cell is
+    // general then walls, f_cu <= 25 then > 25:
+    // class 1: 25/20 general, 20/20 walls
+    expect(generalCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 25);
+    expect(generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    expect(wallsCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 20);
+    expect(wallsCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    // class 2: 30/25 general, 25/20 walls
+    expect(generalCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 30);
+    expect(generalCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 25);
+    expect(wallsCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
+    expect(wallsCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 20);
+    // class 3: 35/30 general, 30/25 walls
+    expect(generalCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 35);
+    expect(generalCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 30);
+    expect(wallsCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 30);
+    expect(wallsCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
+    // class 4: 45/40 general, 40/35 walls
+    expect(generalCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 45);
+    expect(generalCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 40);
+    expect(wallsCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
+    expect(wallsCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 35);
+    // The footnote: 25 mm bar over a 20 mm cell -> 25 governs.
+    final byBar = generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 25);
     expect(byBar.requiredMm, 25);
     expect(byBar.barGoverns, isTrue);
   });
@@ -310,7 +350,11 @@ void main() {
 // so a man who picked it got a checked-looking design on a number that belongs
 // to another row. It is a REVIEW until the page says what its row says.
 void _mediumWeightTests() {
-  test('medium weight does not borrow the carbonate 250', () {
+  // The medium-weight row was refused as unread for a while. It is printed:
+  // جدول ٢-٢٨، ص.٢-٤١ gives 200, 200, 250, 250, 300, 400 mm at 30 min, 1, 1.5,
+  // 2, 3 and 4 hours, the same as the carbonate row at two hours and not
+  // borrowed from it.
+  test('medium weight reads its own printed row', () {
     final r = computeAggregate(
       const AggregateInputs(
         nominalMaxMm: 20,
@@ -321,20 +365,53 @@ void _mediumWeightTests() {
         largestBarMm: 16,
       ),
     );
-    expect(r.fire.state, CheckState.review);
-    expect(r.fire.columnMinLeastDimensionMm, 0);
+    expect(r.fire.state, CheckState.pass);
+    expect(r.fire.columnMinLeastDimensionMm, 250);
     expect(r.fire.text, contains('متوسط الوزن'));
   });
 
-  test('the column dimension check refuses to judge medium weight', () {
+  test('the column dimension check reads the medium-weight row', () {
     final c = columnDimensionCheck(
       leastMm: 250,
       kind: AggregateType.mediumWeight,
       fireHours: 2,
     );
-    expect(c.requiredMm, 0);
+    expect(c.requiredMm, 250);
     expect(c.pass, isTrue);
-    expect(c.line, contains('مش مقروء'));
+    expect(c.line, contains('متوسط الوزن'));
+  });
+
+  test('every printed fire period is read, and a period off the table is not', () {
+    // The same row read down its columns: 2 h 250, 3 h 300, 4 h 400.
+    expect(
+      columnDimensionCheck(leastMm: 300, kind: AggregateType.carbonate, fireHours: 3)
+          .requiredMm,
+      300,
+    );
+    expect(
+      columnDimensionCheck(leastMm: 400, kind: AggregateType.carbonate, fireHours: 4)
+          .requiredMm,
+      400,
+    );
+    // Siliceous is the row that moves: 300 at 2 h and 450 at 4 h.
+    expect(
+      columnDimensionCheck(leastMm: 300, kind: AggregateType.siliceous, fireHours: 2)
+          .requiredMm,
+      300,
+    );
+    expect(
+      columnDimensionCheck(leastMm: 450, kind: AggregateType.siliceous, fireHours: 4)
+          .requiredMm,
+      450,
+    );
+    // 2.5 hours is not a column the table prints, so nothing is judged.
+    final off = columnDimensionCheck(
+      leastMm: 250,
+      kind: AggregateType.carbonate,
+      fireHours: 2.5,
+    );
+    expect(off.requiredMm, 0);
+    expect(off.line, contains('لا يطبع عمودًا'));
   });
 
   test('carbonate still gets its own 250 and siliceous its 300', () {
@@ -354,5 +431,45 @@ void _mediumWeightTests() {
       ).requiredMm,
       300,
     );
+  });
+
+  group('جدول ٢-٢٩، ص.٢-٤١: الحوائط', () {
+    // Three ratio rows and one cover row, 30 minutes to 4 hours. Read off the
+    // print, and the workbook's Walls block matches it cell for cell.
+    test('the three rows, all six periods', () {
+      const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
+      final under04 = [
+        for (final h in hours) wallFireRow(ratioPercent: 0.3, fireHours: h)!,
+      ];
+      expect([for (final r in under04) r.thicknessMm], [150, 150, 200, 0, 0, 0]);
+      expect([for (final r in under04) r.allowed],
+          [true, true, true, false, false, false]);
+
+      final mid = [
+        for (final h in hours) wallFireRow(ratioPercent: 0.7, fireHours: h)!,
+      ];
+      expect([for (final r in mid) r.thicknessMm], [150, 150, 150, 200, 250, 250]);
+      expect([for (final r in mid) r.allowed], List.filled(6, true));
+
+      final over = [
+        for (final h in hours) wallFireRow(ratioPercent: 1.5, fireHours: h)!,
+      ];
+      expect([for (final r in over) r.thicknessMm], [150, 150, 150, 150, 250, 250]);
+
+      // One cover row for every ratio.
+      expect([for (final r in over) r.coverMm], [20, 20, 25, 25, 30, 30]);
+      expect([for (final r in mid) r.coverMm], [20, 20, 25, 25, 30, 30]);
+    });
+
+    test('a period the table does not print claims nothing', () {
+      expect(wallFireRow(ratioPercent: 0.7, fireHours: 2.5), isNull);
+    });
+
+    test('the wall is no longer a review', () {
+      expect(
+        fireEffectOf(AggregateType.carbonate, AggregateMember.wall).state,
+        CheckState.pass,
+      );
+    });
   });
 }

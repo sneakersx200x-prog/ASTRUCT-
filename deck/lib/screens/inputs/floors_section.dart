@@ -1,0 +1,217 @@
+// المناسيب — the two storey heights the design is built on, and the cell each
+// one comes from.
+//
+// The project holds one height per storey (model.storeyHeights), and the frame
+// solver reads that list; there is no second copy anywhere. So this card reads
+// the list and writes the list: the ground row is storey 0, the typical row is
+// every storey above it. When those upper storeys disagree the row does not
+// pick one of them and print it as "the" typical height - it says they differ,
+// because a number there would be a value nobody typed.
+import 'package:flutter/material.dart';
+
+import '../../engine/input/project/project.dart';
+import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
+import '../../state/project_store.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/pressable.dart';
+import '../../widgets/section_card.dart';
+import 'soil_section.dart';
+
+class FloorsSection extends StatelessWidget {
+  const FloorsSection({super.key, required this.project, this.save, this.onChanged});
+
+  final Project? project;
+  final Future<SaveResult> Function(Project)? save;
+  final VoidCallback? onChanged;
+
+  List<double> get _heights =>
+      project?.numbers('model', 'storeyHeights', const <double>[]) ?? const <double>[];
+
+  /// The height of storey 0, or null when the project holds no heights.
+  double? get _ground {
+    final List<double> h = _heights;
+    return h.isEmpty ? null : h.first;
+  }
+
+  /// The height every storey above the ground shares, or null when they differ
+  /// or there are none. Null means the card must not print a number.
+  double? get _typical {
+    final List<double> h = _heights;
+    if (h.length < 2) return null;
+    final double first = h[1];
+    for (int i = 2; i < h.length; i++) {
+      if (h[i] != first) return null;
+    }
+    return first;
+  }
+
+  /// The storeys above the ground, grouped by height and printed with how many
+  /// storeys carry each: '3.00 x 3 . 3.20 x 1'. A card that says only "they
+  /// differ" leaves the reader unable to see how, which is the thing he came
+  /// for. Most common first.
+  String get _typicalGroups {
+    final List<double> h = _heights;
+    final Map<double, int> counts = <double, int>{};
+    for (int i = 1; i < h.length; i++) {
+      counts[h[i]] = (counts[h[i]] ?? 0) + 1;
+    }
+    final List<double> keys = counts.keys.toList()
+      ..sort((double a, double b) {
+        final int byCount = counts[b]!.compareTo(counts[a]!);
+        return byCount != 0 ? byCount : a.compareTo(b);
+      });
+    final String groups =
+        keys.map((double v) => '${v.toStringAsFixed(2)} \u00d7 ${counts[v]}').join(' \u00b7 ');
+    // A number-and-sign string in an Arabic paragraph gets its parts reordered
+    // by the bidi algorithm: '3.00 x 3 . 3.20 x 1' comes out with the groups
+    // swapped. LRI around the whole expression keeps it reading left to right.
+    return '\u2066$groups\u2069';
+  }
+
+  bool get _typicalDiffers {
+    final List<double> h = _heights;
+    if (h.length < 2) return false;
+    final double first = h[1];
+    for (int i = 2; i < h.length; i++) {
+      if (h[i] != first) return true;
+    }
+    return false;
+  }
+
+  Future<void> _write(Project p, bool ground, double v) async {
+    final List<double> h = List<double>.of(p.numbers('model', 'storeyHeights', const <double>[]));
+    if (ground) {
+      // Storey 0 only. Padding the upper storeys from this number would be a
+      // value nobody typed, which is the defect this card exists to avoid.
+      if (h.isEmpty) {
+        h.add(v);
+      } else {
+        h[0] = v;
+      }
+    } else {
+      final int storeys = (p.modules['model']?['floors'] as num?)?.toInt() ?? 0;
+      final int last = storeys > h.length ? storeys : h.length;
+      for (int i = 1; i < (last < 2 ? 2 : last); i++) {
+        if (i < h.length) {
+          h[i] = v;
+        } else {
+          h.add(v);
+        }
+      }
+    }
+    p.modules['model'] ??= <String, dynamic>{};
+    p.modules['model']!['storeyHeights'] = h;
+    final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
+    final SaveResult r = await writer(p);
+    if (r.ok) onChanged?.call();
+  }
+
+  Future<void> _edit(BuildContext context, {required bool ground}) async {
+    final Project? p = project;
+    if (p == null) return;
+    final double? next = await Navigator.of(context).push<double>(
+      MaterialPageRoute<double>(
+        fullscreenDialog: true,
+        builder: (BuildContext c) => ValueEditorScreen(
+          title: tr(ground ? 'Ground storey height' : 'Typical storey height'),
+          unit: 'm',
+          cell: ground ? 'Inputs!C23' : 'Inputs!C24',
+          initial: ground ? _ground : _typical,
+        ),
+      ),
+    );
+    if (next == null) return;
+    await _write(p, ground, next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final bool has = _heights.isNotEmpty;
+    return SectionCard(
+      title: tr('Storey heights'),
+      subtitle: project == null
+          ? tr('No project open')
+          : has
+              ? tr('One height per storey, and the cell each comes from')
+              : tr('Storey heights not entered'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _row(
+            context,
+            t,
+            labelEn: 'Ground storey height',
+            cell: 'Inputs!C23',
+            value: _ground == null ? '—' : _ground!.toStringAsFixed(2),
+            onTap: project == null ? null : () => _edit(context, ground: true),
+          ),
+          _row(
+            context,
+            t,
+            labelEn: 'Typical storey height',
+            cell: 'Inputs!C24',
+            value: !has
+                ? '—'
+                : _typicalDiffers
+                    ? _typicalGroups
+                    : (_typical ?? _heights.first).toStringAsFixed(2),
+            small: _typicalDiffers,
+            onTap: project == null ? null : () => _edit(context, ground: false),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    AppTokens t, {
+    required String labelEn,
+    required String cell,
+    required String value,
+    required VoidCallback? onTap,
+    bool small = false,
+  }) {
+    return Pressable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(tr(labelEn), style: ts(context, size: 13)),
+                  const SizedBox(height: 2),
+                  Text(cell, style: ts(context, size: 10.5, color: t.faint)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(value, style: ts(context, size: small ? 12.5 : 15, weight: FontWeight.w600)),
+            const SizedBox(width: 4),
+            Text('m', style: ts(context, size: 11, color: t.muted)),
+            if (onTap != null) ...<Widget>[
+              const SizedBox(width: 6),
+              // chevron_left is declared matchTextDirection: true, so the RTL
+              // layout flips it; pinned LTR it points the way a row opens.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Icon(Icons.chevron_left, size: 16, color: t.muted),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _num3(double v) {
+  final String s = v.toStringAsFixed(2);
+  return s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
+}

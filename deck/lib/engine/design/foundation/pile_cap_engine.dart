@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import '../../input/project/element_fields.dart';
 import '../../input/project/project.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked

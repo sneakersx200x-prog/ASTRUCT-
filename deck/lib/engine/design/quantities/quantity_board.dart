@@ -11,7 +11,7 @@
 // line with no amount, the reason it has none, and the total says how many
 // lines it left out. A bill that quietly omits a family looks complete and is
 // not.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';

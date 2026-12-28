@@ -7,6 +7,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 StairInput _input({
   double thicknessMm = 150,
   double goingMm = 300,
@@ -24,16 +26,19 @@ StairInput _input({
 );
 
 void main() {
-  test('the spacing rounds down, and the provided area is the steel placed', () {
-    // A waist where the required area is not a whole number of bars: 665.28
-    // mm2/m asks for 170 mm of phi 12, and the bender works in 25 mm steps.
-    final r = StairEngine.run(_input(thicknessMm: 130));
-    expect(r.spacingMm % 25, 0);
-    expect(r.spacingMm, lessThanOrEqualTo(r.spacingCalcMm));
-    final placed = 1000 * (3.141592653589793 * 12 * 12 / 4) / r.spacingMm;
-    expect(r.asProvided, closeTo(placed, 1e-6));
-    expect(r.asProvided, greaterThanOrEqualTo(r.asRequired - 1e-9));
-  });
+  test(
+    'the spacing rounds down, and the provided area is the steel placed',
+    () {
+      // A waist where the required area is not a whole number of bars: 665.28
+      // mm2/m asks for 170 mm of phi 12, and the bender works in 25 mm steps.
+      final r = StairEngine.run(_input(thicknessMm: 130));
+      expect(r.spacingMm % 25, 0);
+      expect(r.spacingMm, lessThanOrEqualTo(r.spacingCalcMm));
+      final placed = 1000 * (3.141592653589793 * 12 * 12 / 4) / r.spacingMm;
+      expect(r.asProvided, closeTo(placed, 1e-6));
+      expect(r.asProvided, greaterThanOrEqualTo(r.asRequired - 1e-9));
+    },
+  );
 
   test('a moment past the section is OVER LIMIT, not a clamped number', () {
     final r = StairEngine.run(_input(thicknessMm: 60, liveKnm2: 5));
@@ -42,7 +47,10 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
       base: _input(thicknessMm: 60, liveKnm2: 5),
-      space: StairSpaceSolver.solve(const StairSpaceInput()),
+      space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
     final row = d.checks.firstWhere(
       (c) => c.name == 'Section capacity in bending',
@@ -58,7 +66,10 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
       base: _input(),
-      space: StairSpaceSolver.solve(const StairSpaceInput()),
+      space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
     final row = d.checks.firstWhere(
       (c) => c.name == 'Section capacity in bending',
@@ -73,22 +84,31 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
       base: i,
-      space: StairSpaceSolver.solve(const StairSpaceInput()),
+      space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
     expect(d.refused, isTrue);
   });
 
-  test('the geometry list names every field the engine cannot work without', () {
-    expect(_input(riserMm: 0).missing, contains('the riser'));
-    expect(_input(thicknessMm: 0).missing, contains('the waist thickness'));
-    expect(_input().missing, isEmpty);
-  });
+  test(
+    'the geometry list names every field the engine cannot work without',
+    () {
+      expect(_input(riserMm: 0).missing, contains('the riser'));
+      expect(_input(thicknessMm: 0).missing, contains('the waist thickness'));
+      expect(_input().missing, isEmpty);
+    },
+  );
 
   test('the risers rise exactly the floor to floor, and the row says so', () {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(),
       base: _input(),
-      space: StairSpaceSolver.solve(const StairSpaceInput()),
+      space: StairSpaceSolver.solve(
+        const StairSpaceInput(),
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
     final row = d.checks.firstWhere((c) => c.name == 'Rise from the risers');
     expect(row.passes, isTrue);
@@ -108,7 +128,11 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: spaceInput,
       base: base,
-      space: StairSpaceSolver.solve(spaceInput, additionalRiseMm: 300),
+      space: StairSpaceSolver.solve(
+        spaceInput,
+        project: stairProjectAtStoreyHeightMm(3000),
+        additionalRiseMm: 300,
+      ),
     );
     final row = d.checks.firstWhere((c) => c.name == 'Rise from the risers');
     expect(row.passes, isTrue);
@@ -124,7 +148,10 @@ void main() {
     final d = StairDetailer.detail(
       spaceInput: spaceInput,
       base: base,
-      space: StairSpaceSolver.solve(spaceInput),
+      space: StairSpaceSolver.solve(
+        spaceInput,
+        project: stairProjectAtStoreyHeightMm(3000),
+      ),
     );
     final row = d.checks.firstWhere((c) => c.name == 'Rise from the risers');
     expect(row.passes, isFalse);

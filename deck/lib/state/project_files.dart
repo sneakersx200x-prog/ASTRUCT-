@@ -17,7 +17,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import '../engine/input/project/project.dart';
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// The classes of storage failure a person can act on. Anything else is
 /// "the save did not complete", which is the truth without the jargon.

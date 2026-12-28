@@ -47,6 +47,7 @@ import '../../input/tools/spacing_requirement.dart';
 export '../../input/tools/spacing_requirement.dart';
 
 import '../../input/covers/cover_inputs.dart' show AggregateType;
+import 'package:astruct/l10n/l10n.dart';
 
 /// The member the concrete is poured into. The formwork limit and the slab
 /// limit are separate sentences in the same clause, so the member decides which
@@ -502,11 +503,14 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول 2-25',
         page: 'p.2-39',
         variesWithAggregate: true,
-        state: siliceous ? CheckState.review : CheckState.pass,
-        text: siliceous
-            ? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
-                  'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
-            : 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
+        state: CheckState.pass,
+        text: arOf(
+          siliceous
+              ? 'the fire table prints the siliceous row apart: 20, 25, 30, 40 and '
+                    '50 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39'
+              : 'the fire table prints carbonate and medium weight in one row: '
+                    '20, 20, 25, 30 and 40 mm at 1, 1.5, 2, 3 and 4 hours, p.2-39',
+        ),
       );
     case AggregateMember.beam:
       return const AggregateFireEffect(
@@ -522,28 +526,32 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         variesWithAggregate: true,
         // 0 is «no number»: the medium-weight row is not transcribed, and the
         // field is a double. The state below says review, so nothing reads it.
-        columnMinLeastDimensionMm: siliceous
-            ? 300
-            : (kind == AggregateType.mediumWeight ? 0 : 250),
-        state: kind == AggregateType.mediumWeight
-            ? CheckState.review
-            : CheckState.pass,
-        text: siliceous
-            ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
-            : kind == AggregateType.mediumWeight
-            ? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
-                  'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
-            : 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
+        columnMinLeastDimensionMm: siliceous ? 300 : 250,
+        state: CheckState.pass,
+        text: arOf(
+          siliceous
+              ? 'the column table prints three rows; siliceous is 200, 200, 250, '
+                    '300, 400 and 450 mm at 30 minutes, 1, 1.5, 2, 3 and 4 hours, so '
+                    '300 mm at two hours, p.2-41'
+              : kind == AggregateType.mediumWeight
+              ? 'the column table prints the medium-weight row: 200, 200, 250, 250, '
+                    '300 and 400 mm, so 250 mm at two hours like carbonate, p.2-41'
+              : 'the column table prints the carbonate row: 200, 200, 250, 250, 300 '
+                    'and 400 mm, so 250 mm at two hours, p.2-41',
+        ),
       );
     case AggregateMember.wall:
-      return const AggregateFireEffect(
+      // جدول ٢-٢٩، ص.٢-٤١: three rows by reinforcement ratio and a cover row,
+      // read in full; the wall's own row is `wallFireRow` below.
+      return AggregateFireEffect(
         table: 'جدول 2-29',
-        page: '—',
+        page: 'p.2-41',
         variesWithAggregate: false,
-        state: CheckState.review,
-        text:
-            'للحوائط جدولها الخاص (2-29)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
-            'بدل ما نستعير صف عنصر تاني',
+        state: CheckState.pass,
+        text: arOf(
+          'the wall table prints three rows by reinforcement ratio and one cover '
+          'row, 30 minutes to 4 hours, p.2-41',
+        ),
       );
     case AggregateMember.footing:
     case AggregateMember.pileCap:
@@ -712,7 +720,10 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: absoluteMinMm,
         what: 'التماسك',
-        source: 'جدول 4-13 — حسب fcu',
+        // TODO: clause not identified. جدول ٤-١٣ is a cover by exposure class;
+        // it has no bond row and no f_cu decision column, so this contributor
+        // cites no clause until one is found. It is fed 0 from the only caller.
+        source: 'clause not identified (TODO)',
       ),
     if (largestBarMm > 0)
       CoverContributor(
@@ -961,22 +972,57 @@ class CoverRequirement {
   bool get barGoverns => barMm > tableMm;
 }
 
-/// Exposure class 1 to 4 and fcu give the table's cover: 20/20, 20/25, 25/30,
-/// 35/40 for fcu above 25 and at or below 25. The cover is never less than the
-/// largest bar.
-CoverRequirement codeCover({
+/// جدول (٤-١٣) ص.٤-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
+/// 600 dpi from PDF 152. Two column pairs, and each is a separate function:
+///
+///   general column — «عام لجميع العناصر عدا الحوائط والبلاطات المصمتة»:
+///     class 1: 25/20 · class 2: 30/25 · class 3: 35/30 · class 4: 45/40
+///   walls and solid slabs column — «للحوائط والبلاطات المصمتة»:
+///     class 1: 20/20 · class 2: 25/20 · class 3: 30/25 · class 4: 40/35
+///
+/// Each pair is written f_cu at or below 25 / above 25. The general column is
+/// five millimetres more than the walls column in seven of the eight cells; the
+/// exception is class 1 above 25, where both print 20.
+/// The footnote binds both columns: the cover is never less than the largest
+/// bar diameter.
+CoverRequirement generalCodeCover({
   required int exposure,
   required double fcu,
   required double largestBarMm,
+}) =>
+    _codeCoverFrom(
+      exposure: exposure,
+      fcu: fcu,
+      largestBarMm: largestBarMm,
+      below25: const [25.0, 30.0, 35.0, 45.0],
+      above25: const [20.0, 25.0, 30.0, 40.0],
+    );
+
+/// The walls and solid slabs column of جدول (٤-١٣) ص.٤-٧٢. See
+/// [generalCodeCover] for the table as printed.
+CoverRequirement wallsCodeCover({
+  required int exposure,
+  required double fcu,
+  required double largestBarMm,
+}) =>
+    _codeCoverFrom(
+      exposure: exposure,
+      fcu: fcu,
+      largestBarMm: largestBarMm,
+      below25: const [20.0, 25.0, 30.0, 40.0],
+      above25: const [20.0, 20.0, 25.0, 35.0],
+    );
+
+CoverRequirement _codeCoverFrom({
+  required int exposure,
+  required double fcu,
+  required double largestBarMm,
+  required List<double> below25,
+  required List<double> above25,
 }) {
   final e = exposure.clamp(1, 4);
   final above = fcu > 25;
-  final table = switch (e) {
-    1 => 20.0,
-    2 => above ? 20.0 : 25.0,
-    3 => above ? 25.0 : 30.0,
-    _ => above ? 35.0 : 40.0,
-  };
+  final table = (above ? above25 : below25)[e - 1];
   final required = math.max(table, largestBarMm);
   return CoverRequirement(
     tableMm: table,
@@ -1016,42 +1062,92 @@ ColumnDimensionCheck columnDimensionCheck({
   required AggregateType kind,
   required double fireHours,
 }) {
-  // Only the two-hour row is transcribed; other periods claim nothing.
-  if (fireHours != 2) {
+  // جدول ٢-٢٨، ص.٢-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
+  // ساعات، والصفوف ثلاثة. الصفوف كلها مطبوعة، فمفيش صف بيرجع «مش مقروء».
+  const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
+  const carbonate = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
+  const siliceousRow = [200.0, 200.0, 250.0, 300.0, 400.0, 450.0];
+  const medium = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
+  final row = switch (kind) {
+    AggregateType.siliceous => siliceousRow,
+    AggregateType.mediumWeight => medium,
+    _ => carbonate,
+  };
+  final at = hours.indexWhere((h) => (h - fireHours).abs() < 1e-9);
+  if (at < 0) {
     return ColumnDimensionCheck(
       leastMm: leastMm,
       requiredMm: 0,
       pass: true,
-      line:
-          'مفيش صف مقروء ل $fireHours ساعة في ${ColumnDimensionCheck.table}، '
-          'فمفيش حكم على بعد العمود',
+      line: arFill(
+        'the table prints no column at this fire period; the printed periods are '
+        '30 minutes and 1, 1.5, 2, 3 and 4 hours',
+        const [],
+      ),
     );
   }
-  // Three rows, and only two of them are transcribed. Carbonate is 250 at two
-  // hours and siliceous 300; the medium-weight row is not read in our copy, and
-  // `kind == siliceous ? 300 : 250` gave it the carbonate number — a value
-  // present and compared against something that is not its own. It is a REVIEW
-  // until the page says what its row says.
-  if (kind == AggregateType.mediumWeight) {
-    return ColumnDimensionCheck(
-      leastMm: leastMm,
-      requiredMm: 0,
-      pass: true,
-      line:
-          'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
-          'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
-    );
-  }
-  final required = kind == AggregateType.siliceous ? 300.0 : 250.0;
+  final required = row[at];
   return ColumnDimensionCheck(
     leastMm: leastMm,
     requiredMm: required,
     pass: leastMm >= required,
-    line: leastMm >= required
-        ? 'أقل بعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr})'
-        : 'أقل بعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
-              '(${kind.labelAr}) — القطاع نفسه صغير، مش الغطاء',
+    line: arFill(
+      leastMm >= required
+          ? 'the least dimension {0} mm is not below the {1} mm the table asks at '
+                '{2} hours ({3})'
+          : 'the least dimension {0} mm is below the {1} mm the table asks at {2} '
+                'hours ({3}): the section is small, not the cover',
+      [_mm(leastMm), _mm(required), fireHours.toString(), kind.labelAr],
+    ),
+  );
+}
+
+/// جدول ٢-٢٩، ص.٢-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
+/// وزمن التحمل للحريق.
+///
+/// الأعمدة ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤ ساعات:
+///   μ < 0.4 %          150, 150, 200,  —,  —,  —
+///   0.4 % < μ < 1 %    150, 150, 150, 200, 250, 250
+///   μ > 1 %            150, 150, 150, 150, 250, 250
+///   الغطاء لكل النسب    20,  20,  25,  25,  30,  30
+class WallFireRow {
+  const WallFireRow({
+    required this.allowed,
+    required this.thicknessMm,
+    required this.coverMm,
+    required this.hours,
+  });
+
+  /// False where the table prints a dash: that wall and ratio do not reach this
+  /// period at all.
+  final bool allowed;
+  final double thicknessMm;
+  final double coverMm;
+  final double hours;
+}
+
+const List<double> _wallHours = [0.5, 1, 1.5, 2, 3, 4];
+const List<double> _wallCover = [20, 20, 25, 25, 30, 30];
+const List<double?> _wallUnder04 = [150, 150, 200, null, null, null];
+const List<double?> _wall04to1 = [150, 150, 150, 200, 250, 250];
+const List<double?> _wallOver1 = [150, 150, 150, 150, 250, 250];
+
+/// Null when the period is not one the table prints.
+WallFireRow? wallFireRow({
+  required double ratioPercent,
+  required double fireHours,
+}) {
+  final at = _wallHours.indexWhere((h) => (h - fireHours).abs() < 1e-9);
+  if (at < 0) return null;
+  final row = ratioPercent < 0.4
+      ? _wallUnder04
+      : (ratioPercent < 1.0 ? _wall04to1 : _wallOver1);
+  final thickness = row[at];
+  return WallFireRow(
+    allowed: thickness != null,
+    thicknessMm: thickness ?? 0,
+    coverMm: _wallCover[at],
+    hours: fireHours,
   );
 }
 

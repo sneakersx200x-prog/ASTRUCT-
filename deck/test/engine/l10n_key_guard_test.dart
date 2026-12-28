@@ -20,25 +20,19 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// English sentences each file asks for and the dictionary does not hold.
-const _debt = <String, int>{
-  // The screens are not in this tree: only the engines were carried onto the
-  // deck, so the debt they carry is not counted here.
-  'lib/engine/analysis_screen.dart': 1,
-  'lib/engine/beam_line_screen.dart': 1,
-  'lib/engine/column_screen.dart': 1,
-  'lib/engine/combined_footing_screen.dart': 1,
-  'lib/engine/footing_screen.dart': 1,
-  'lib/engine/geotech_screen.dart': 1,
-  'lib/engine/influence/hall_frame_view.dart': 7,
-  'lib/engine/pile_cap_screen.dart': 1,
-  'lib/engine/portal_frame_screen.dart': 1,
-  'lib/engine/projects_screen.dart': 1,
-  'lib/engine/seismic_screen.dart': 1,
-};
+///
+/// This map held eleven entries and every one of them named a file that is not
+/// in this tree - `lib/engine/pile_cap_screen.dart`, `column_screen.dart` and
+/// the rest: the screens were never carried onto the deck, and the debt they
+/// left behind stayed here. A ceiling for a file that does not exist is a free
+/// allowance the day somebody writes that file, which is the opposite of what a
+/// ceiling is for. The entries are removed, and a file that is not listed has
+/// to hold none.
+const _debt = <String, int>{};
 
 /// The keys the dictionary holds, read out of its own source.
 Set<String> _dictionaryKeys() {
-  final src = File('lib/engine/input/text/l10n.dart').readAsStringSync();
+  final src = File('lib/l10n/l10n.dart').readAsStringSync();
   final keys = <String>{};
   final single = RegExp(r"^  '((?:[^'\\]|\\.)*)':", multiLine: true);
   final double_ = RegExp(r'^  "((?:[^"\\]|\\.)*)":', multiLine: true);

@@ -1,4 +1,5 @@
 import '../slab/slab_engine.dart';
+import 'doubly_reinforced.dart';
 import '../../input/project/element_fields.dart';
 import '../../input/tools/k_limits.dart';
 import '../../input/tools/stirrup_detail.dart';
@@ -23,7 +24,7 @@ import '../torsion/torsion_engine.dart';
 // sits on. Both are stated with their clause, and a check whose inputs are not
 // held says so instead of passing quietly.
 
-/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-38.
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-37.
 ///
 /// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
 /// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
@@ -58,7 +59,7 @@ LateralSlenderness lateralSlendernessCheck({
 }) {
   final b = webWidthMm;
   final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
-  // cl. 6-3-1-7, printed p.6-38: MIN(40 b, 200 b^2/d) for a simply supported or
+  // cl. 6-3-1-7, printed p.6-37: MIN(40 b, 200 b^2/d) for a simply supported or
   // continuous beam and MIN(20 b, 80 b^2/d) for a cantilever held against side
   // sway at its support - half the span's limit on both terms, and only for
   // that cantilever. The names carry `limit` so the ledger can see the numbers.
@@ -84,7 +85,7 @@ LateralSlenderness lateralSlendernessCheck({
   );
 }
 
-/// Bearing at a support, cl 4-2-4-1, p.4-49.
+/// Bearing at a support, cl 4-2-4-1.
 ///
 /// The ultimate bearing is 0.67 A1 (f_cu / gamma_c), multiplied by
 /// sqrt(A2/A1) capped at 2 where the resisting area A2 below the loaded area A1
@@ -143,6 +144,8 @@ class BeamResult {
     this.asNegRight,
     this.muLimTop,
     this.muLimBottom,
+    this.muTop,
+    this.muBottom,
     this.q,
     this.qcu,
     this.qBoundary,
@@ -170,6 +173,15 @@ class BeamResult {
     this.seismicStirrups,
     this.supportWidthAssumed = false,
     this.supportWidthMm = 0,
+    this.asPrimePos = 0,
+    this.asPrimeNegLeft = 0,
+    this.asPrimeNegRight = 0,
+    this.doublyNote = '',
+    this.doublyTopOk = false,
+    this.doublyBottomOk = false,
+    this.compressionStirrupLimitMm = 0,
+    this.steelLimitMm2 = 0,
+    this.steelProvidedMm2 = 0,
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
 
@@ -180,6 +192,12 @@ class BeamResult {
   /// a sagging moment against [muLimTop] accepted a 350 mm web for a moment its
   /// bottom face could not carry.
   final double muLimTop, muLimBottom, q, qcu;
+
+  /// The moments the section is asked to carry, on the face that carries them:
+  /// [muBottom] is the sagging moment and [muTop] the larger of the two hogging
+  /// moments. They were not on this result at all, which is why [flexureOk] had
+  /// nothing to compare and degenerated into "the limit exists".
+  final double muTop, muBottom;
   final String qBoundary, asBoundary;
   final double sCalc, sMax, asv, stirrupKg;
 
@@ -260,13 +278,63 @@ class BeamResult {
   /// The width the check ran on, mm. 0 when there was none.
   final double supportWidthMm;
 
+  /// cl 4-2-1-2-4-د, printed p.4-8: the compression steel the clause's
+  /// equations ask for at each face, mm2. Zero on a face whose moment is under
+  /// the singly reinforced limit, which is the face the clause does not reach.
+  final double asPrimePos, asPrimeNegLeft, asPrimeNegRight;
+
+  /// What each p.4-9 condition did, with its clause and page, one line each.
+  /// Empty when no face needed compression steel.
+  final String doublyNote;
+
+  /// Whether the clause's conditions hold at the face that carries compression
+  /// steel: the strain delivers f_y/γ_s (item 1, unless waived) and the
+  /// compression steel sits inside the section. False on a face the clause
+  /// refuses, and then [flexureOk] does not lean on it.
+  final bool doublyTopOk, doublyBottomOk;
+
+  /// p.4-9 item 2: 15 diameters of the compressed bar, the closest the stirrups
+  /// over compression steel may be. 0 when no face carries compression steel.
+  final double compressionStirrupLimitMm;
+
+  /// The steel the section can hold and still be built - 4 per cent of the
+  /// gross section across both faces - and the steel this design asks for.
+  /// [steelFits] is whether the design is buildable at all; past it the answer
+  /// is a bigger section, not more steel.
+  final double steelLimitMm2, steelProvidedMm2;
+
+  /// Whether the compression steel is what carries a moment over the singly
+  /// reinforced limit at each face. A face is OK when its own moment is inside
+  /// the limit, or when the clause's compression steel was designed and its
+  /// conditions hold.
+  bool get flexureOk =>
+      (muTop <= muLimTop || doublyTopOk) &&
+      (muBottom <= muLimBottom || doublyBottomOk);
+
+  /// Whether the bars this design asks for fit in the section it designed.
+  bool get steelFits =>
+      steelLimitMm2 <= 0 || steelProvidedMm2 <= steelLimitMm2 + 1e-9;
+
   /// A section fails in shear only over q_umax, Eq [4-27]: that is where no
   /// spacing exists to design. Concrete that cannot carry the shear alone is a
   /// beam with stirrups, which is the false failure the verification tab was
   /// printing, waiting here for the first caller to show it on a screen.
-  bool get shearOk => q <= qUmax;
+  /// Shear is two questions, and they used to be one expression written twice:
+  /// whether the section can carry the stress at all (Eq 4-27, q_umax) and
+  /// whether the concrete and the stirrups together carry it (q_cu). With both
+  /// reading q_umax, nothing asked the second one.
   bool get sectionOk => q <= qUmax;
-  bool get flexureOk => muLimTop > 0;
+  bool get shearOk => q <= qcu;
+
+  /// False when a steel area came out infinite: [flexureAs] returns infinity
+  /// when the discriminant runs out, which is what a moment past the section
+  /// carries does. A spacing derived from it is zero, and a bar every zero
+  /// millimetres is an instruction, not a number.
+  bool get steelFinite =>
+      asPos.isFinite &&
+      asNegLeft.isFinite &&
+      asNegRight.isFinite &&
+      asMinTotalMm2.isFinite;
   bool get lateralOk => lateral?.ok ?? false;
   bool get bearingOk => !supportWidthAssumed && (bearing?.ok ?? false);
 
@@ -276,7 +344,7 @@ class BeamResult {
     final l = lateral;
     if (l == null) {
       return 'not checked: the unbraced lateral length is not held '
-          '(cl 6-3-1-7, p.6-38)';
+          '(cl 6-3-1-7, p.6-37)';
     }
     final span = l.cantilever ? 'a cantilever' : 'a span';
     final head = l.ok ? 'PASS' : 'FAIL';
@@ -286,7 +354,7 @@ class BeamResult {
               'support the beam does not have';
     return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
         '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
-        '(cl 6-3-1-7, p.6-38): $tail';
+        '(cl 6-3-1-7, p.6-37): $tail';
   }
 
   /// What the bearing check says, in words, including when it was not
@@ -296,7 +364,7 @@ class BeamResult {
     if (b == null) {
       return 'not checked: ${kBeamSupportWidthMm.labelEn} '
           '(${kBeamSupportWidthMm.unit}) is not entered '
-          '(cl 4-2-4-1, p.4-49)';
+          '(cl 4-2-4-1)';
     }
     // A row standing on an assumed width is a REVIEW even when the comparison
     // inside it holds: the number is the app's, not the engineer's.
@@ -315,7 +383,7 @@ class BeamResult {
     return '$head | ${b.reactionKN.toStringAsFixed(1)} kN against '
         '${b.capacityKN.toStringAsFixed(1)} kN = 0.67 x '
         '${b.loadedAreaMm2.toStringAsFixed(0)} mm2 x f_cu/gamma_c '
-        '(cl 4-2-4-1, p.4-49), $area: $tail$assumed';
+        '(cl 4-2-4-1), $area: $tail$assumed';
   }
 }
 
@@ -594,7 +662,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl 4-2-1-2-ج, ص.4-10: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.
@@ -625,7 +693,7 @@ double beamConcreteAreaMm2({
   return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
 }
 
-/// The minimum steel of cl 4-2-1-2-ج, all three parts of it, kept separate
+/// The minimum steel of cl 4-2-1-2-4-ج, all three parts of it, kept separate
 /// so that a test can say which part it is checking:
 ///
 ///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
@@ -707,7 +775,7 @@ BeamMinSteel beamAsMinMm2({
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        'cl 4-2-1-2-4-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
         '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
         'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
         '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
@@ -782,7 +850,7 @@ BeamResult designBeam({
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
 
-  /// cl 4-2-1-2-ج: which steel the beam is, because the percentage floor is
+  /// cl 4-2-1-2-4-ج: which steel the beam is, because the percentage floor is
   /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
   /// caller not having said, and then the mild figure stands in and the note
   /// says so.
@@ -826,7 +894,7 @@ BeamResult designBeam({
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
 
-  // cl 4-2-1-2-ج, all three parts of it. asMinFor is the floor for a given
+  // cl 4-2-1-2-4-ج, all three parts of it. asMinFor is the floor for a given
   // flexural requirement, because part 2 of the clause is stated against the
   // computed ratio: the floor is not a constant of the section.
   BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
@@ -977,6 +1045,60 @@ BeamResult designBeam({
   }
   final asMin = asMinFor(asPosFlex);
   final asMinTotalMm2 = asMin.mm2;
+
+  // cl 4-2-1-2-4-د, printed p.4-8: a moment past the singly reinforced limit is
+  // carried by compression steel and the extra tension steel, not by a refusal.
+  // The clause's equations are written for a rectangle, so a flanged section
+  // past its limit keeps the refusal: the flange's own capacity is Eq [4-8], a
+  // different clause, and this one is not applied outside its shape.
+  //
+  // Each face is designed on its own effective depth: the sagging face at dB
+  // with its compression steel in the top bars, a hogging face at dT with its
+  // compression steel in the bottom bars.
+  final double dPrimeSagging = cover + stirrup + topBar / 2;
+  final double dPrimeHogging = cover + stirrup + bottomBar / 2;
+  DoublyReinforcedResult? doublyAt(
+    double muKnm,
+    double d,
+    double dPrime,
+    double compressionBar,
+  ) =>
+      kDoublyReinforcedSection &&
+          !flanged &&
+          muKnm > 0 &&
+          pastSinglyLimit(muKnm: muKnm, d: d, b: width, fcu: fcu, fy: fy)
+      ? designDoublyReinforced(
+          width: width,
+          d: d,
+          dPrime: dPrime,
+          fcu: fcu,
+          fy: fy,
+          muKnm: muKnm,
+          compressionBarDiameter: compressionBar,
+        )
+      : null;
+  final doublyPos = doublyAt(muPos, dB, dPrimeSagging, topBar);
+  final doublyNegLeft = doublyAt(muNegLeft, dT, dPrimeHogging, bottomBar);
+  final doublyNegRight = doublyAt(muNegRight, dT, dPrimeHogging, bottomBar);
+  // The steel each face carries: the clause's As where it was designed, and the
+  // singly reinforced answer where it was not. The minimum of cl 4-2-1-2-4-ج
+  // still floors the sagging face, and the clause's As is above it whenever the
+  // compression steel was needed.
+  final double asPos = doublyPos != null
+      ? maxOf2(doublyPos.as, asMinTotalMm2)
+      : (asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2);
+  final double asNegLeftMm2 = doublyNegLeft != null
+      ? doublyNegLeft.as
+      : flexureAs(muNegLeft, dT, fcd, fyd, b: width);
+  final double asNegRightMm2 = doublyNegRight != null
+      ? doublyNegRight.as
+      : flexureAs(muNegRight, dT, fcd, fyd, b: width);
+  final List<String> doublyParts = [
+    if (doublyPos != null) 'sagging face: ${doublyPos.note}',
+    if (doublyNegLeft != null) 'hogging left face: ${doublyNegLeft.note}',
+    if (doublyNegRight != null) 'hogging right face: ${doublyNegRight.note}',
+  ];
+  final String doublyNote = doublyParts.join(' | ');
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
@@ -1039,6 +1161,8 @@ BeamResult designBeam({
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
       kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+      (muNegLeft > muNegRight ? muNegLeft : muNegRight),
+      muPos,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -1098,6 +1222,23 @@ BeamResult designBeam({
   final sMax = minOf4(sMaxClause, sMaxTable, asv / (width * den), 9999);
   final sReq = q > qcu ? asv * fyds / ((q - qcu) * width) : 9999.0;
   final shearSpacing = maxOf2(50, sReq < sMax ? sReq : sMax);
+  // p.4-9 item 2: the stirrups over compression bars are no further apart than
+  // 15 diameters of the compressed bar - the top bar where the sagging face
+  // carries compression steel, the bottom bar where a hogging face does. The
+  // smallest of the faces that carry it governs, because one spacing serves the
+  // whole row.
+  final List<double> tieLimits = [
+    if (doublyPos != null) kCompressionTieBarFactor * topBar,
+    if (doublyNegLeft != null || doublyNegRight != null)
+      kCompressionTieBarFactor * bottomBar,
+  ].where((v) => v > 0).toList();
+  final double compressionStirrupLimitMm = tieLimits.isEmpty
+      ? 0
+      : tieLimits.reduce((a, b) => a < b ? a : b);
+  final double shearSpacingCapped =
+      compressionStirrupLimitMm > 0 && shearSpacing > compressionStirrupLimitMm
+      ? compressionStirrupLimitMm
+      : shearSpacing;
   // Torsion, when the beam has any. The type is the caller's: an unnamed type
   // comes back as a refusal, never as a default.
   final torsion = torsionKnm > 0 || torsionType != null
@@ -1144,9 +1285,11 @@ BeamResult designBeam({
             ? null
             : maxOf2(
                 50,
-                shearSpacing < torsionSpacing ? shearSpacing : torsionSpacing,
+                shearSpacingCapped < torsionSpacing
+                    ? shearSpacingCapped
+                    : torsionSpacing,
               ))
-      : shearSpacing;
+      : shearSpacingCapped;
   final double? asvReq = (sSupport ?? 0) > 0
       ? (q - qcu) * width * sSupport! / fyds
       : (sSupport == null ? null : 0.0);
@@ -1179,15 +1322,44 @@ BeamResult designBeam({
   );
   final linkBarLength = tie.cutLengthM;
   final stirrupKg = tie.outerKg;
+  // The steel the section can hold and still be built: 4 per cent of the gross
+  // section across both faces. It is not a strength check - it is whether the
+  // bars fit. Past it the clause has no answer this engine can give, and a row
+  // that returns 9866 mm2 for a 250 x 300 is not a design with a caveat, it is
+  // an impossible section printed as one.
+  final double steelLimitMm2 = beamSteelCeilingMm2(
+    widthMm: width,
+    depthMm: depth,
+  );
+  final double topFaceMm2 = maxOf2(
+    maxOf2(doublyNegLeft?.as ?? 0, doublyNegRight?.as ?? 0),
+    doublyPos?.asPrime ?? 0,
+  );
+  final double bottomFaceMm2 = maxOf2(
+    asPos,
+    maxOf2(doublyNegLeft?.asPrime ?? 0, doublyNegRight?.asPrime ?? 0),
+  );
+  final double steelProvidedMm2 = topFaceMm2 + bottomFaceMm2;
+  final bool steelFits = steelProvidedMm2 <= steelLimitMm2 + 1e-9;
+  final String? steelCeilingReview = steelFits
+      ? null
+      : 'REVIEW | the section cannot be reinforced: '
+            '${steelProvidedMm2.toStringAsFixed(0)} mm2 of steel against '
+            '${steelLimitMm2.toStringAsFixed(0)} mm2, the 4 per cent of '
+            '${width.toStringAsFixed(0)} x ${depth.toStringAsFixed(0)} mm a '
+            'beam can hold. Enlarge the section; more steel is not a design '
+            '(cl 4-2-1-2-4-د, printed p.4-8, with its p.4-9 conditions)';
   return BeamResult(
     dB,
     dT,
     asMinTotalMm2,
-    asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
-    flexureAs(muNegLeft, dT, fcd, fyd, b: width),
-    flexureAs(muNegRight, dT, fcd, fyd, b: width),
+    asPos,
+    asNegLeftMm2,
+    asNegRightMm2,
     kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     kKlimFor(fy) * fcd * width * dB * dB / 1e6,
+    (muNegLeft > muNegRight ? muNegLeft : muNegRight),
+    muPos,
     q,
     qcu,
     q <= qcu
@@ -1215,6 +1387,7 @@ BeamResult designBeam({
     lateral,
     bearing,
     torsionReview ??
+        steelCeilingReview ??
         flangeReview ??
         _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
         bearingReview,
@@ -1233,5 +1406,14 @@ BeamResult designBeam({
     ),
     supportWidthAssumed,
     supportWidthMm,
+    doublyPos?.asPrime ?? 0,
+    doublyNegLeft?.asPrime ?? 0,
+    doublyNegRight?.asPrime ?? 0,
+    doublyNote,
+    (doublyNegLeft?.ok ?? false) || (doublyNegRight?.ok ?? false),
+    doublyPos?.ok ?? false,
+    compressionStirrupLimitMm,
+    steelLimitMm2,
+    steelProvidedMm2,
   );
 }

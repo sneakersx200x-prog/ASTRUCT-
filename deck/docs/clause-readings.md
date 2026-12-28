@@ -16,6 +16,8 @@ verified is a reading nobody registered.
 | --- | --- | --- | --- | --- | --- |
 | 4-2-1-1-4 | ص.٤-٢ | — | the fourth item of 4-2-1-1: the design steel stresses must satisfy the cracking limit state, pointing at cl. 2-4-3. It says nothing about minimum steel | 4-2-1-1 runs items ١ to ١١ across pp.4-1 to 4-4; 4-2-1-2 does not start until p.4-4 | register, read at 600 dpi |
 | 4-2-1-2 | ص.٤-٤ | ٢-١-٢-٤ | «القطاعات المعرضة لعزوم انحناء / Sections Subjected to Flexure». Lettered sub-clauses أ to ح, pp.4-4 to 4-10, with numbered items only under a letter | the heading is the page's, read with the clause under it | page read at 600 dpi |
+| جدول ٢-٢٥ | ص.٢-٣٩ (PDF ٦٧) | ٢٥-٢ | «الحد الأدنى لسمك البلاطة وسمك الغطاء الخرساني بالمليمتر للبلاطات» — fire cover by period and aggregate: siliceous 20 / 25 / 30 / 40 / 50 mm at 1, 1.5, 2, 3, 4 h; carbonate or medium weight 20 / 20 / 25 / 30 / 40; prestressed siliceous 30 / 40 / 45 / 60 / 75; prestressed carbonate 25 / 35 / 40 / 55 / 65. Slab thickness not below 100 mm up to 2 h and 150 mm at 3 and 4 h | chapter 2, the fire section; table ٢-٢٦ (beams) sits under it on the same page | read on the page image, enlarged, 2026-12-27. The siliceous row is legible in the 2025 copy and agrees with `aggregate_engine.dart`; the carbonate list there omits the 1-hour 20 mm |
+| 4-2-1-2-د | ص.٤-٨ (PDF ٨٨) | ٤-٢-١-٢-٤-د | «القطاعات المستطيلة المعرضة لعزوم انحناء ذات تسليح في الشد وفي الضغط»: Eq [4-6] Mu = Rmax (f_cu/γ_c) b d² + (f_y/γ_s) A's (d − d') ≥ Mu(applied), Eq [4-7] As (f_y/γ_s) = 0.67 a_max b f_cu/γ_c + A's f_y/γ_s, with a_max the depth at the limit of 4-2-1-2-4-ج. The five conditions are printed on p.4-9 (PDF ٨٩): (١) ε_s' E_s ≥ f_y/γ_s, waived under d'/d 0.20 (mild 240), 0.15 (350), 0.10 (400, 420), and strain compatibility otherwise; (٢) bars not further apart than 15 diameters of the compressed bar; (٣) forming and deflection conditions; (٤) «يفضل» A's not above 4 % of As; (٥) «في جميع الأحوال» compression steel of at least 10 % of the tension steel in beams, against long-term deflection | the family 4-2-1-2 runs أ to ح over pp.4-4 to 4-10; the p.4-5 row above records ب and ج, whose Eq [4-4] gives a_max | read on the page images of PDF ٨٨ and ٨٩, 2026-12-27 |
 | 4-2-2-3 | ص.٤-٢٥ | — | «يتم مقاومة القص الثاقب في البلاطات والقواعد وفقا لما يلي: أ. بواسطة الخرسانة فقط وبدون مشاركة من صلب التسليح…» | punching, not 4-2-4-2-3 which the code once carried | readings file |
 | 4-2-5-1 | ص.٤-٥٠ | — | «طول التماسك» — the bond-length clause. Item و is the definition of the bundle's equivalent diameter φe that cl. 7-3-3-1 points at | the chapter 4 contents list prints it at p.4-50 and there is no 4-2-0 row in that index at all | index row + a 1600 dpi read of the 7-3-3-1 reference, which prints ٤ · ٢ · ٥ · ١ · و |
 | 4-3-1-3 | ص.٤-٦٠ | — | «يجب أن تكون العناصر الإنشائية ذات خصائص جساءة كافية لمنع الترخيم والتشكلات التي تؤثر بالسلب على مظهر وكفاءة المنشأ…» | the span/depth family; -1 is «الكمرات والبلاطات ذات الاتجاه الواحد والكوابيل» | readings file |
@@ -40,10 +42,21 @@ verified is a reading nobody registered.
 
 ## Still to settle
 
-**4-3-1-3's page.** The readings file records it on printed p.4-60; the register
-records it on p.4-64. Both are in this repository and one of them is wrong. The
-row above carries the readings file's page because that file holds the five-field
-record, and the conflict is left standing rather than quietly resolved.
+**4-3-1-3's page — settled 2026-12-27: printed p.4-60, which is PDF 140.** The
+readings file was right and the register was wrong. The page's own footer prints
+«صفحة رقم: ٤-٦٠», the section heading above the clause is «٣-٤ حالات حدود
+التشغيل», and item أ of 4-3-1-3 is on it: «يجب أن تكون العناصر الإنشائية ذات
+خصائص جساءة كافية لمنع الترخيم والتشكلات التي تؤثر بالسلب على مظهر وكفاءة
+المنشأ». The register's p.4-64 is the page that 4-3-1-3-4-1-4 ج reaches, not the
+clause's own page, and a sub-clause's page is not the family's.
+
+**Eq [4-70], read on the same page (p.4-60 = PDF 140).** I_e = (M_cr/M_a)³ I_g +
+[1 − (M_cr/M_a)³] I_cr, printed at the foot of 4-3-1-3-4-1-1 «حساب الترخيم
+اللحظي». The clause sends the reader to Eq [2-1] of 2-3-3-1 for E_c, to [4-70]
+for I_e, to 4-3-1-3-4-1-2 for the time-dependent part, and to 4-3-1-3-4-1-1-ب
+for the load case. `lib/engine/design/slab/slab_deflection.dart` implements it
+as `effectiveInertiaMm4` and the beam and stair engines call the same function,
+so I_e has one implementation and three callers.
 
 **The clause that defines φe — settled 2026-12-24: 4-2-5-1 item و.** A 1600 dpi
 read of the reference prints five groups, ٤ · ٢ · ٥ · ١ · و, and the chapter 4
@@ -353,3 +366,40 @@ CODE-VERIFIED for the first time: the area above the minimum is Eq [4-1] of
 4-2-1-2-1, not a clause nobody opened. A new row prints the bottom steel at the
 supports (item 5 of 6-2-1-2-3) with both areas, which the audit table listed as a
 value the engine carried and no row showed.
+
+## The doubly reinforced section, recorded 2026-12-27
+
+`lib/engine/design/beam/doubly_reinforced.dart` implements cl 4-2-1-2-4-د. What
+it takes from the clause, and what it does not:
+
+- **The limit is the app's own** (`kKlimFor`), not a constant. The block depth at
+  the limit is a_max = 0.8 (c/d)_lim d, which is d(1 - sqrt(1 - 2 kKlim)) and not
+  kKlim d: at f_y 420 those are 0.248 d and 0.217 d, and the shallow one caps the
+  block 12 per cent early. The parked test that came in from the withdrawn branch
+  had worked cases A and D against the f_y 400 row for every grade; the restored
+  test uses the grade's own row, and the difference on case D is 27 kN.m of
+  capacity the section does not have.
+- **Item 1 (p.4-9)** is the strain check at x_max: f_s' = 0.003 (x_max - d')/x_max
+  E_s against f_y/gamma_s, waived under d'/d of 0.20 (mild), 0.15 (<=350) and
+  0.10 (<=420), and never waived above 420.
+- **Item 2** is 15 d_b of the compressed bar; the beam's stirrup spacing is capped
+  by it, and the note fails when a spacing the caller supplies is over it.
+- **Item 3** is named and not evaluated: the page prints no limit for the forming
+  and buckling of the compression bars, and a check that did not run is not a
+  pass.
+- **Item 4** is a preference (A's <= 4 per cent of As) and never moves a number;
+  **item 5** is the floor (A's >= 10 per cent of As) and is reported beside the
+  equation's own A's rather than folded into it. **Settled on the page
+  2026-12-27:** p.4-9 prints «يفضل» for the 4 per cent and «في جميع الأحوال» for
+  the 10 per cent, so the 40 per cent cap an earlier note carried is not this
+  clause.
+- **Table 4-2, printed p.4-7 (PDF ٨٧), read:** the four columns are the grade,
+  c_max/d, μ_max and R_max, and the last two are printed per grade:
+  R_max = 0.180 / 0.161 / 0.150 / 0.146 / 0.137 / 0.128 / 0.120 for 240 to 700,
+  μ_max = 6.85 / 4.11 / 3.29 / 3.03 / 2.38 / 1.83 / 1.46 x 10⁻⁴ f_cu. The engine
+  designs on c_max/d through kKlim (R_max = 0.67 kKlim to the print's rounding)
+  and does not carry a second coefficient that nothing reads.
+- **Where the clause does not reach, the refusal stands**: the equations are for
+  a rectangle, so a flanged section past its limit keeps the refusal, and a
+  section whose two faces need more than 4 per cent of its gross area is refused
+  as unbuildable rather than returned with a caveat.

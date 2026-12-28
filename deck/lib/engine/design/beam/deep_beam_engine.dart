@@ -16,7 +16,7 @@
 // What this file is not: the strut-and-tie route of 4-2-2-7-2. That route is
 // strut_and_tie/strut_and_tie_engine (6-11, pp.6-103..6-110), called by whoever
 // chooses it; 6-3-2-3 on ص.6-41 only permits it and cites the minimums.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
@@ -169,8 +169,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
 
   final checks = <Check>[
     Check(
-      nameEn: 'The beam is deep',
-      nameAr: arOf('The beam is deep'),
+      nameKey: 'The beam is deep',
       qualitative: true,
       value: spanToDepth,
       limit: limit,
@@ -185,8 +184,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           : 'l/d = ${spanToDepth.toStringAsFixed(2)} is over $limit: an ordinary beam',
     ),
     Check(
-      nameEn: 'Shear stress against the raised ceiling',
-      nameAr: arOf('Shear stress against the raised ceiling'),
+      nameKey: 'Shear stress against the raised ceiling',
       value: qu,
       limit: quMax,
       unit: 'N/mm2',
@@ -205,8 +203,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           'Eq [4-56-ب]',
     ),
     Check(
-      nameEn: 'Concrete shear capacity in a deep beam',
-      nameAr: arOf('Concrete shear capacity in a deep beam'),
+      nameKey: 'Concrete shear capacity in a deep beam',
       value: qcuCapped,
       limit: uncrackedCap,
       unit: 'N/mm2',
@@ -223,8 +220,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           '0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]',
     ),
     Check(
-      nameEn: 'Shear the steel has to carry',
-      nameAr: arOf('Shear the steel has to carry'),
+      nameKey: 'Shear the steel has to carry',
       value: qsu,
       limit: null,
       unit: 'N/mm2',

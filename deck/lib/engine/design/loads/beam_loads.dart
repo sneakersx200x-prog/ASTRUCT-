@@ -40,15 +40,21 @@ BeamLineLoads? computeBeamLineLoads(
   double? wu,
 ) {
   if (wu == null) return null;
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final shares = beamLineShares(
     xLines: model.xLines,
     yLines: model.yLines,
     alongX: axis == 'X',
     gridIndex: index - 1,
-    panels: model.slabPanels,
+    // The panels of the floor this entry is built on: a hole that starts at the
+    // third floor is not a hole in the slab the beam under it carries.
+    panels: model.slabPanelsOn(line.fromFloor),
     wuKnm2: wu,
+    // The line's own spans, not the grid's bays: where a column is missing the
+    // beam crosses the bay and carries every panel it runs past.
+    spans: [for (final b in line.beams) (b.startM, b.endM)],
   );
   if (shares.length != line.beams.length) return null;
   final moment = <double>[];
@@ -223,12 +229,20 @@ BeamLineDesign? designBeamLineWithLoads(
   // fallback past that: the section depth, the steel and the lever arm all come
   // off the two grades, and 30/400 used to stand in for them - so the beam was
   // designed for another building and printed a plausible section.
+  // A line with no span has no beam: every column but one on it was cut away
+  // by the site or an opening, and a member needs two supports. Null, not a
+  // design on a zero-length span.
+  if (line.beams.isEmpty) return null;
   final projectMaterials = materialsReadiness(inputs);
   final gradeFcu = fcu ?? projectMaterials.fcu;
   final gradeFy = fy ?? projectMaterials.fy;
   if (gradeFcu == null || gradeFy == null) return null;
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
@@ -309,7 +323,7 @@ BeamLineDesign? designBeamLineWithLoads(
       // carry is a beam for another building.
       fcu: gradeFcu,
       fy: gradeFy,
-      // cl 4-2-1-2-ج: the clause's percentage floor is 0.25 per cent of A_c for
+      // cl 4-2-1-2-4-ج: the clause's percentage floor is 0.25 per cent of A_c for
       // mild steel and 0.15 to 0.18 per cent for deformed. The grade is the
       // only place the app holds that fact, and fy <= 240 is the boundary
       // development_length.dart already draws for the same two cases. Without
@@ -369,7 +383,11 @@ BeamLineDesign? designBeamLineWithLoads(
       saggingOverrideKNm: envelope.designSaggingKNm,
     );
     d = designBeamLine(r, usedInputs);
-    if (d.depthMm <= 0) break;
+    // No section is a refusal, not a design with a zero in it. Returning the
+    // object let any caller read an area and a spacing off a beam that has no
+    // depth, and the four other refusals in this function already return null,
+    // so every caller has a null path it already handles.
+    if (d.depthMm <= 0) return null;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.
     self =
@@ -413,8 +431,12 @@ BeamLineDesign? designBeamLineWithLoads(
 /// his own row prints. Using the whole half panel instead, 3000, is four and a
 /// half times his number and is not his rule.
 double flangeWidthMmFor(BuildingModel model, BeamLine line) {
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  // The line's own name, not the band's: `X2@1-2` is the second X line, and
+  // reading its index off the band key made it index 1 - the exterior line -
+  // and put a wall on an interior beam.
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)
       : (index == 1 || index == model.xLines.length);
@@ -481,8 +503,9 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 })
 flangeWidthsFor(BuildingModel model, BeamLine line) {
   final design = flangeWidthMmFor(model, line);
-  final axis = line.name[0];
-  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final plain = line.plainName;
+  final axis = plain[0];
+  final index = int.tryParse(plain.substring(1)) ?? 1;
   // An edge line has slab on one side only: that is the L section.
   final exterior = axis == 'X'
       ? (index == 1 || index == model.yLines.length)

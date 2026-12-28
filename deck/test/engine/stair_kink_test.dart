@@ -7,11 +7,16 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 void main() {
   final d = StairDetailer.detail(
     spaceInput: const StairSpaceInput(),
     base: const StairInput(fy: 400, fcu: 25, coverMm: 20),
-    space: StairSpaceSolver.solve(const StairSpaceInput()),
+    space: StairSpaceSolver.solve(
+      const StairSpaceInput(),
+      project: stairProjectAtStoreyHeightMm(3000),
+    ),
   );
 
   test('no mark is bent at the top kink', () {

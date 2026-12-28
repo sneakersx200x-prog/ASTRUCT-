@@ -24,6 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
+import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
 import '../../input/tools/bar_spacing.dart';
@@ -53,6 +54,14 @@ class ReviewLine {
   final String key;
   final List<String> values;
 }
+
+/// One moment against one limit, with the tolerance the sheet prints to.
+bool flexureWithin(double momentKNm, double muLimKNm) =>
+    momentKNm <= muLimKNm + 1e-9;
+
+/// The three answers a deflection can have. The third is not a boolean, and
+/// collapsing it into one is how a check that was never run reads as a pass.
+enum SlabDeflectionState { exempt, computed, notComputed }
 
 class TwoWayDesign {
   const TwoWayDesign({
@@ -85,6 +94,7 @@ class TwoWayDesign {
     required this.asNegLong,
     required this.asMinPerMetreMm2,
     required this.muLim,
+    required this.muLimLong,
     required this.qu,
     required this.qcu,
     this.wuKnm2 = 0,
@@ -94,6 +104,8 @@ class TwoWayDesign {
     this.dLongMm = 0,
     required this.caseNumber,
     required this.reviews,
+    this.topMeshShort,
+    this.topMeshLong,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -120,7 +132,11 @@ class TwoWayDesign {
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
-  final double muLim, qu, qcu;
+
+  /// بند ٩ ص.٦-٧: the top mesh each direction needs above 160 mm thickness.
+  /// Null where the clause does not reach the slab.
+  final SlabTopMeshRequirement? topMeshShort, topMeshLong;
+  final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
   /// share of it that reaches the support. Printed on the report so the shear
@@ -154,18 +170,57 @@ class TwoWayDesign {
     clause: thicknessPath.basis.isEmpty ? '6-2-1-3-2' : thicknessPath.basis,
   ).meets;
 
-  /// Deflection is controlled by the span/depth rule that set the thickness, so
-  /// it stands or falls with the thickness. Stated, not recalculated by a second
-  /// method his sheet does not use.
-  bool get deflectionOk => thicknessOk;
-  bool get flexureOk => [
-    mPosShort,
-    mNegShort,
-    mPosLong,
-    mNegLong,
-    mPosShortCode,
-    mPosLongCode,
-  ].every((m) => m <= muLim);
+  /// What the deflection answer actually is: the span/depth rule exempts the
+  /// panel, a deflection was computed, or it could not be computed and the
+  /// screen has to name the input it is missing.
+  ///
+  /// The verdict used to be `thicknessOk`: a thickness rule passing was
+  /// reported as a deflection passing, and no deflection was ever computed -
+  /// while [slabPanelDeflection] sits in this same folder, complete, and is
+  /// called by the stairs alone. A panel with no exemption and no calculation
+  /// has no answer, and saying so is the only honest one.
+  SlabDeflectionState get deflectionState {
+    if (thicknessPath.skipDeflectionAvailable) {
+      return SlabDeflectionState.exempt;
+    }
+    // This design carries no service moment (the app's slab did:
+    // serviceMPosShort and its three siblings), so [slabPanelDeflection] has
+    // nothing to read. That is the one input the calculation opens with, and it
+    // is named below rather than left as a bare "not computed".
+    return SlabDeflectionState.notComputed;
+  }
+
+  /// The input the calculation is waiting for, named. Null when it is exempt.
+  String? get deflectionMissingInput =>
+      deflectionState == SlabDeflectionState.notComputed
+          ? 'the service moment (this design carries no service loads yet)'
+          : null;
+
+  /// A pass only when a deflection was computed and came within its limit. An
+  /// exempt panel is exempt, not passing; a panel with no calculation is not
+  /// computed, and it is not a pass either.
+  bool get deflectionOk => deflectionState == SlabDeflectionState.computed;
+
+  /// The line a screen or a sheet prints for the deflection.
+  String get deflectionLine => switch (deflectionState) {
+    SlabDeflectionState.exempt =>
+      'deflection: exempt - the span/depth rule covers this panel, so no '
+          'calculation is required',
+    SlabDeflectionState.computed => 'deflection: computed, within its limit',
+    SlabDeflectionState.notComputed =>
+      'deflection: not computed - missing ${deflectionMissingInput!}',
+  };
+  /// Each direction is judged against its own section's limit. The long
+  /// direction's steel sits below the short direction's, so its effective depth
+  /// is one bar diameter smaller and its limit is lower - and the two used to
+  /// be compared against one limit computed at the short direction's depth,
+  /// which raised the long direction's limit by 16 to 20 per cent and let a
+  /// section that cannot carry its hogging moment read as passing.
+  bool get flexureOk =>
+      [mPosShort, mNegShort, mPosShortCode].every(
+        (m) => flexureWithin(m, muLim),
+      ) &&
+      [mPosLong, mNegLong, mPosLongCode].every((m) => flexureWithin(m, muLimLong));
   bool get shearOk => qu <= qcu;
 
   /// Steel weight per square metre from the required areas, the top steel
@@ -476,14 +531,25 @@ TwoWayDesign? designTwoWaySolid({
 
   final dShort = thickness - coverMm - barMm / 2;
   final dLong = thickness - coverMm - barMm - barMm / 2;
-  // 6-2-1-2-3: 0.15% of the gross section at fcu 30 and 0.18% at fcu 40, linear
-  // between, against the 0.6/fy floor. Both are ratios of Ac, 1000 t, not of
-  // the effective depth.
-  final rhoMin = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
-  final asMinPerMetreMm2 = math.max(
-    0.6 * 1000 * thickness / fy,
-    rhoMin * 1000 * thickness,
-  );
+  // 6-2-1-2-3, p. 6-6: two floors on the main-direction steel, both ratios of
+  // the gross section Ac = 1000 t, not of the effective depth. The page prints
+  // 0.6/f_y as a closed formula (there is no interpolation over f_y) and a
+  // second floor by steel type; the larger governs. One function for every slab
+  // in the app: minimumSlabSteelPerMeterMm2 in k_limits.dart, so this engine and
+  // the ribbed topping cannot end up with two different floors.
+  //
+  // The class comes from the grade. A grade the clause does not sort (between
+  // 280 and 360) has no class, and the function then applies the mild floor -
+  // the larger one - and slabSteelClassAssumed says it did.
+  //
+  // The null case is unreachable here: designTwoWaySolid has already refused
+  // fcu <= 0, fy <= 0 and a thickness that leaves no effective depth.
+  final asMinPerMetreMm2 = minimumSlabSteelPerMeterMm2(
+    thicknessMm: thickness,
+    fy: fy,
+    fcu: fcu,
+    steelClass: slabSteelClassForFy(fy),
+  )!;
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMinPerMetreMm2);
 
@@ -492,7 +558,19 @@ TwoWayDesign? designTwoWaySolid({
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 
+  // بند ٩ ص.٦-٧: a top mesh above 160 mm. The clause asks 20 % of the main
+  // steel in each direction and at least 5 φ8/m, and the greater governs.
+  final topMeshShort = slabTopMeshRequirement(
+    thicknessMm: thickness,
+    mainMm2PerM: asPosShort,
+  );
+  final topMeshLong = slabTopMeshRequirement(
+    thicknessMm: thickness,
+    mainMm2PerM: asPosLong,
+  );
+
   final muLim = kKlimFor(fy) * fcd * 1000 * dShort * dShort / 1e6;
+  final muLimLong = kKlimFor(fy) * fcd * 1000 * dLong * dLong / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
   final qu =
       wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
@@ -535,12 +613,15 @@ TwoWayDesign? designTwoWaySolid({
     asNegLong: asNegLong,
     asMinPerMetreMm2: asMinPerMetreMm2,
     muLim: muLim,
+    muLimLong: muLimLong,
     qu: qu,
     qcu: qcu,
     wuKnm2: wuKnm2,
     shearShare: share.toDouble(),
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
+    topMeshShort: topMeshShort,
+    topMeshLong: topMeshLong,
     dLongMm: dLong,
     caseNumber: caseNumber,
     reviews: [

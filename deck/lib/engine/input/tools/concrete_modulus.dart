@@ -26,7 +26,7 @@
 
 import 'dart:math' as math;
 
-import '../text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// Eq [2-1] on printed 2-23 (PDF 51), cl. 2-3-3-1: E_c in N/mm2.
 double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);

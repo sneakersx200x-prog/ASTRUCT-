@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:astruct/engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every literal handed to tr() or trf() in the deck has an entry in the key
@@ -51,7 +51,6 @@ void main() {
     final RegExp piece = RegExp(r"\x27((?:[^\x27\\]|\\.)*)\x27");
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
-      if (e.path.endsWith('engine/input/text/l10n.dart')) continue;
       final String source = e.readAsStringSync();
       for (final RegExpMatch m in call.allMatches(source)) {
         final String key = _unescape(piece

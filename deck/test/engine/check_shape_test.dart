@@ -16,8 +16,7 @@ Check _row({
   CheckVerdict verdict = CheckVerdict.pass,
 }) =>
     Check(
-      nameEn: 'a check',
-      nameAr: 'فحص',
+      nameKey: 'a check',
       verdict: verdict,
       source: const SourceRef.code('4-1', page: '4-4'),
       value: value,

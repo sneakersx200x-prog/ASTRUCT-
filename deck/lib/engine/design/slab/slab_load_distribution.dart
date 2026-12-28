@@ -66,9 +66,17 @@ class SlabPanelGeometry {
     required this.x1,
     required this.y0,
     required this.y1,
+    this.loadFraction = 1.0,
   });
 
   final double x0, x1, y0, y1;
+
+  /// The share of the bay that has slab in it: 1 on a solid panel, less when an
+  /// opening falls inside it. The panel's edge shares are scaled by it, so a
+  /// hole carries no load to the beam beside it. The panel's shape - and so the
+  /// rule's coefficients - is the bay's, because a hole in a panel does not
+  /// change how the slab spans.
+  final double loadFraction;
 
   double get widthM => x1 - x0;
   double get depthM => y1 - y0;
@@ -148,6 +156,12 @@ bool r4BranchGoverns({
 ///
 /// A span with a panel on each side carries the sum of the two: that is what
 /// the sheet does with its N and O columns, one per adjacent panel.
+///
+/// [spans] is where each span starts and ends along the line, in metres. It is
+/// passed in because a span is not always one bay: when a column is missing,
+/// the beam runs past that intersection to the next column that exists, and it
+/// carries the panels of every bay it crosses. Left out, the spans are the
+/// bays between the grid lines, which is what the sheet's own rows are.
 List<SlabBeamShare> beamLineShares({
   required List<double> xLines,
   required List<double> yLines,
@@ -155,6 +169,7 @@ List<SlabBeamShare> beamLineShares({
   required int gridIndex,
   required List<SlabPanelGeometry> panels,
   required double? wuKnm2,
+  List<(double, double)>? spans,
 }) {
   // The beams run along one set of grid lines and sit on a line of the other:
   // an X beam spans between X lines and stands on a Y line.
@@ -162,24 +177,38 @@ List<SlabBeamShare> beamLineShares({
   final perpendicular = alongX ? yLines : xLines;
   if (gridIndex < 0 || gridIndex >= perpendicular.length) return const [];
   final here = perpendicular[gridIndex];
-  final spans = <double>[
-    for (var i = 0; i + 1 < parallel.length; i++) parallel[i + 1] - parallel[i],
+  final ranges = spans ?? [
+    for (var i = 0; i + 1 < parallel.length; i++)
+      (parallel[i], parallel[i + 1]),
   ];
   final out = <SlabBeamShare>[];
-  var start = parallel.first;
-  for (var k = 0; k < spans.length; k++) {
+  for (final (start, end) in ranges) {
     var moment = 0.0, shear = 0.0;
     var found = false;
+    final length = end - start;
     for (final p in panels) {
       final bool adjacent;
+      // The length of this span the panel actually edges, so a span that
+      // crosses several panels carries each one over its own length: a panel's
+      // share is a load per metre of its own edge, and summing four of them
+      // over a 10 m span would carry every panel twice.
+      final double overlap;
       if (alongX) {
         adjacent =
             ((p.y0 - here).abs() < 1e-9 || (p.y1 - here).abs() < 1e-9) &&
-            (p.x0 - start).abs() < 1e-9;
+            p.x1 > start + 1e-9 &&
+            p.x0 < end - 1e-9;
+        overlap = adjacent
+            ? (p.x1 < end ? p.x1 : end) - (p.x0 > start ? p.x0 : start)
+            : 0.0;
       } else {
         adjacent =
             ((p.x0 - here).abs() < 1e-9 || (p.x1 - here).abs() < 1e-9) &&
-            (p.y0 - start).abs() < 1e-9;
+            p.y1 > start + 1e-9 &&
+            p.y0 < end - 1e-9;
+        overlap = adjacent
+            ? (p.y1 < end ? p.y1 : end) - (p.y0 > start ? p.y0 : start)
+            : 0.0;
       }
       if (!adjacent) continue;
       found = true;
@@ -190,15 +219,16 @@ List<SlabBeamShare> beamLineShares({
         panelDepthM: p.depthM,
         beamAlongX: alongX,
       );
-      moment += share.momentKnm ?? 0;
-      shear += share.shearKnm ?? 0;
+      final weight =
+          (length > 1e-9 ? overlap / length : 0.0) * p.loadFraction;
+      moment += (share.momentKnm ?? 0) * weight;
+      shear += (share.shearKnm ?? 0) * weight;
     }
     out.add(
       found && wuKnm2 != null
           ? SlabBeamShare(momentKnm: moment, shearKnm: shear, fromPanels: true)
           : SlabBeamShare.none,
     );
-    start += spans[k];
   }
   return out;
 }

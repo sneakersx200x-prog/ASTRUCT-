@@ -18,7 +18,7 @@
 //
 // f_ctr is an argument: Eq [4-71-ب] has not been read, so no formula for it is
 // written here. n = 10 is printed, so it is a constant.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
@@ -101,8 +101,7 @@ List<Check> waterSectionChecks({
 
   return <Check>[
     Check(
-      nameEn: 'Tensile stress in the section',
-      nameAr: arOf('Tensile stress in the section'),
+      nameKey: 'Tensile stress in the section',
       value: demand,
       limit: limit,
       unit: 'N/mm2',
@@ -117,8 +116,7 @@ List<Check> waterSectionChecks({
           '${tv.toStringAsFixed(0)} mm, eta = ${waterEtaFromTable(tv)} from Table (4-16), p.4-75',
     ),
     Check(
-      nameEn: 'Minimum steel of sections 3 and 4',
-      nameAr: arOf('Minimum steel of sections 3 and 4'),
+      nameKey: 'Minimum steel of sections 3 and 4',
       value: providedSteelRatioPercent,
       limit: rhoMin,
       unit: '%',
@@ -244,4 +242,15 @@ List<WaterCardRow> waterSectionCard({
       verdict: CheckVerdict.silent,
     ),
   ];
+}
+
+/// The minimum steel of a tank wall, 4-3-2-7 item هـ, p.4-75: 0.15 per cent of
+/// the section where the wall is thinner than 200 mm and 0.30 per cent where it
+/// is thicker than 600 mm, and the clause says to interpolate between the two
+/// on the thickness. Read off the print, which gives the two ends and the
+/// straight line between them.
+double tankWallMinRatioPercent(double thicknessMm) {
+  if (thicknessMm <= 200) return 0.15;
+  if (thicknessMm >= 600) return 0.30;
+  return 0.15 + (thicknessMm - 200) / 400 * (0.30 - 0.15);
 }

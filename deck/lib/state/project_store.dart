@@ -14,7 +14,7 @@
 import 'dart:convert';
 
 import '../engine/input/project/project.dart';
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'project_files.dart';
 
 /// What a save did. A success carries when it landed; a failure carries the

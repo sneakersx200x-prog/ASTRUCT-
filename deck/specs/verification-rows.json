@@ -265,11 +265,11 @@
     "nameEn": "Bar arrangement and spacing",
     "nameAr": "ترتيب الأسياخ والتباعد",
     "verdict": "PASS",
-    "sourceKind": "method",
-    "clause": "the app's own arrangement rules, printed on the wall sheet",
+    "sourceKind": "code",
+    "clause": "6-5-2-2-1 p.6-61 (250 mm), 6-8-3-3-1-ب p.6-91 (200 mm, seismic)",
     "page": "",
-    "evidence": "CALCULATION",
-    "noteEn": "OK T10@130 — 1806 >= 1800 mm2 per face, spacing 130 <= 300 (min(3t, 300))",
+    "evidence": "CODE",
+    "noteEn": "OK T10@175 each face - 449 mm2/m a face (898 both faces) against 400 required a face; bar 10 >= 10 mm, spacing 175 <= 250 mm (6-5-2-2-1 p.6-61)",
     "fillInEn": null
   },
   {
@@ -303,52 +303,52 @@
     "id": "seismic_vertical_bar",
     "nameEn": "Vertical bar diameter",
     "nameAr": "قطر أسياخ التسليح الرأسي",
-    "verdict": "NOT COMPUTED",
+    "verdict": "PASS",
     "sourceKind": "code",
     "clause": "6-8-3-3-1 (ب)",
     "page": "6-91",
     "evidence": "CODE",
-    "noteEn": "The clause says the bar is not less than 10 mm, and a percentage does not fix a diameter: 0.30 % of a 200 mm wall is six 12 mm bars or nine 10 mm ones. The bar is an input and the row compares it.",
-    "fillInEn": "To compute it: fill the vertical bar diameter in the walls screen, in the wall editor."
+    "noteEn": "The clause says the bar is not less than 10 mm, and a percentage does not fix a diameter: 0.30 % of a 200 mm wall is six 12 mm bars or nine 10 mm ones. The engine now chooses the bar from the area; a typed bar is still what the row compares.",
+    "fillInEn": null
   },
   {
     "element": "walls",
     "id": "seismic_vertical_spacing",
     "nameEn": "Vertical bar spacing",
     "nameAr": "تباعد الأسياخ الرأسية",
-    "verdict": "NOT COMPUTED",
+    "verdict": "PASS",
     "sourceKind": "code",
     "clause": "6-8-3-3-1 (ب)",
     "page": "6-91",
     "evidence": "CODE",
     "noteEn": "A ceiling on the spacing, not a floor: the clause says it does not exceed 200 mm.",
-    "fillInEn": "To compute it: fill the vertical spacing in the walls screen, in the wall editor."
+    "fillInEn": null
   },
   {
     "element": "walls",
     "id": "seismic_horizontal_bar",
     "nameEn": "Horizontal bar diameter",
     "nameAr": "قطر أسياخ التسليح الأفقي",
-    "verdict": "NOT COMPUTED",
+    "verdict": "PASS",
     "sourceKind": "code",
     "clause": "6-8-3-3-2 (ب)",
     "page": "6-91",
     "evidence": "CODE",
     "noteEn": "The same limits in the horizontal direction. The horizontal area required is 1500 mm² - the greater of 1500 mm² from 6-5 and 1500 mm² seismic.",
-    "fillInEn": "To compute it: fill the horizontal bar diameter in the walls screen, in the wall editor."
+    "fillInEn": null
   },
   {
     "element": "walls",
     "id": "seismic_horizontal_spacing",
     "nameEn": "Horizontal bar spacing",
     "nameAr": "تباعد الأسياخ الأفقية",
-    "verdict": "NOT COMPUTED",
+    "verdict": "PASS",
     "sourceKind": "code",
     "clause": "6-8-3-3-2 (ب)",
     "page": "6-91",
     "evidence": "CODE",
     "noteEn": "A 200 mm ceiling on the horizontal spacing.",
-    "fillInEn": "To compute it: fill the horizontal spacing in the walls screen, in the wall editor."
+    "fillInEn": null
   },
   {
     "element": "walls",

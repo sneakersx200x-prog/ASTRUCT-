@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../diagnostics/version_sheet.dart';
 import '../data/nav_items.dart';
+import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -122,7 +122,7 @@ class TopBar extends StatelessWidget {
                   TextSpan(text: context.tr('Projects', 'المشاريع'), style: faint),
                   TextSpan(text: '   /   ', style: faint),
                   TextSpan(
-                    text: ar ? Sample.projectAr : Sample.projectEn,
+                    text: context.app.project?.name ?? tr('No project open'),
                     style: ts(context, size: 13, color: t.muted),
                   ),
                   TextSpan(text: '   /   ', style: faint),

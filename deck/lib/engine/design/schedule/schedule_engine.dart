@@ -15,7 +15,7 @@ import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 import 'dart:math' as math;
 

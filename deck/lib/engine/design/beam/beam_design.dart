@@ -67,7 +67,7 @@ class BeamDesignInputs {
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
 
-  /// cl 4-2-1-2-ج: whether this beam's bars are mild steel, because the
+  /// cl 4-2-1-2-4-ج: whether this beam's bars are mild steel, because the
   /// percentage floor is 0.25 per cent of A_c for mild and 0.15 to 0.18 per
   /// cent for deformed. It is derived from the grade at the one place the grade
   /// is read (beam_loads.dart, fy <= 240 as development_length.dart already
@@ -327,7 +327,19 @@ class BeamDesign {
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
-  bool get shearOk => stirrupSpacingMm >= 75;
+  /// Whether the search found a section at all.
+  ///
+  /// The getter here used to read `stirrupSpacingMm >= 75`, and that comparison
+  /// could not fail: the search only accepts a candidate whose spacing clears
+  /// the buildable minimum, so every design that exists passes it by
+  /// construction, and the one failing case was a design that does not exist
+  /// (depth 0). A check that cannot fail is not a check - and it also stood in
+  /// front of the answer the engineer actually wants: did the search find a
+  /// section, or not.
+  ///
+  /// The real shear comparison is [BeamResult.q] against [BeamResult.qUmax] in
+  /// beam_engine, where the demand and the limit are two different numbers.
+  bool get sectionFound => depthMm > 0;
 
   /// What the shear row says, without a bare FAIL next to a finished section.
   String get shearLine {
@@ -593,7 +605,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // checked, on a beam where the support moment governs.
         final saggingOk = r.muLimBottom >= mu;
         final hoggingOk = r.muLimTop >= asNeg;
-        if (saggingOk && hoggingOk && spacing >= minBuildableSpacingMm) {
+        // The maximum steel a section may carry, as a share of its gross
+        // section. The minimum was enforced by construction - the areas are
+        // chosen as max(required, minimum) - and the maximum was enforced
+        // nowhere at all: a section small enough to need more steel than the
+        // code allows was accepted, and the only thing standing between it and
+        // a printed design was the flexure limit.
+        final steelRatio =
+            (r.asPos + (r.asNegLeft > r.asNegRight ? r.asNegLeft : r.asNegRight)) /
+                (w * depth);
+        final steelOk = r.steelFinite && steelRatio <= 0.04;
+        if (saggingOk && hoggingOk && steelOk && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
       }
@@ -699,10 +721,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       shearKN: q,
       lateralLine:
           'not checked: no section was sized, so there is no section to '
-          'check for lateral slenderness (cl 6-3-1-7, p.6-38)',
+          'check for lateral slenderness (cl 6-3-1-7, p.6-37)',
       bearingLine:
           'not checked: no section was sized, so there is no loaded area to '
-          'check for bearing (cl 4-2-4-1, p.4-49)',
+          'check for bearing (cl 4-2-4-1)',
       assumptions: const [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
@@ -831,6 +853,8 @@ final _dummy = BeamResult(
   0, // asNegRight
   0, // muLimTop
   0, // muLimBottom
+  0, // muTop
+  0, // muBottom
   0, // q
   0, // qcu
   '', // qBoundary

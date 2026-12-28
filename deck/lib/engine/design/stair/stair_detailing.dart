@@ -36,7 +36,7 @@ import './stair_deflection.dart';
 import './stair_engine.dart';
 import './stair_shear.dart';
 import './stair_space.dart';
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
 
 /// One bar mark: what is cut, how many, and where it sits.
@@ -1410,7 +1410,7 @@ class StairDetailer {
     // risers are chosen from the floor-to-floor alone and the flight lands one
     // drop short.
     final dropMm = base.dropMm ?? 0;
-    final riseRequiredMm = spaceInput.floorHeightMm + dropMm;
+    final riseRequiredMm = space.storeyHeightMm! + dropMm;
     final riseMm = space.riseFromRisers;
     final riseShortMm = riseRequiredMm - riseMm;
     checks.add(
@@ -1422,7 +1422,7 @@ class StairDetailer {
           final risers = '${space.risersTotal}';
           final each = '${space.riserMm.toStringAsFixed(1)} mm';
           final rise = '${riseMm.toStringAsFixed(0)} mm';
-          final floor = '${spaceInput.floorHeightMm.toStringAsFixed(0)} mm';
+          final floor = '${space.storeyHeightMm!.toStringAsFixed(0)} mm';
           final drop = dropMm == 0
               ? ''
               : (isArabic

@@ -79,6 +79,7 @@ class CoverField {
     required this.sourceCell,
     this.durabilityMinimumMm = 0,
     this.fireValueTranscribed = true,
+    this.fireNotPermitted = false,
     this.tableName = '',
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
@@ -107,9 +108,10 @@ class CoverField {
   final double absoluteMinimumMm;
 
   /// The aggregate the fire row was read for, and the fire period. The slab
-  /// table's cover is not one number for every aggregate: at two hours a
-  /// siliceous slab asks 30 mm where the others ask 25, so a row that printed
-  /// one number for both would be wrong for half the buildings.
+  /// table's cover is not one number for every aggregate: at 1.5 hours a
+  /// siliceous slab asks 25 mm where the others ask 20, and at 4 hours 50
+  /// against 40, so a row that printed one number for both would be wrong for
+  /// half the buildings.
   final AggregateType aggregate;
   final double fireHours;
 
@@ -130,6 +132,11 @@ class CoverField {
   final String sourceCell;
 
   bool get fireApplies => fireMinimumMm > 0;
+
+  /// The table prints a dash here: the element and period are not a permitted
+  /// combination at all. This is a verdict of its own, not a missing number —
+  /// a bigger cover does not buy a rating the table does not grant.
+  final bool fireNotPermitted;
 
   /// The equivalent cover the plaster adds, per the note: 0.6 of its thickness
   /// for cement mortar, capped at 25 mm for lightweight insulating plaster.
@@ -266,6 +273,7 @@ class CoverInputs {
       plasterMm: beamPlasterMm,
       plasterType: beamPlasterType,
       fireMinimumMm: _beamFireCoverMm,
+      fireNotPermitted: beamTwoHourImpossible,
       fireValueTranscribed: _beamFireCoverMm > 0,
       durabilityMinimumMm: durabilityCoverMm,
       table: _beamTableText,
@@ -316,17 +324,31 @@ class CoverInputs {
   // here; where a row is not transcribed the value is zero and the card claims
   // no fire verdict for that element rather than borrowing another row.
   //
-  // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
-  // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
+  // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h and 1.5 h; from
+  // 2 h the table asks 150 mm. The 2 h cell is in the 150 row, not the 100 one:
+  // a slab of 100 mm at two hours is under the minimum whatever its cover is.
   //
-  // The cover is not one number for every aggregate. جدول ٢-٢٥ prints 30 mm at
-  // 2 h for a siliceous aggregate where the other aggregates take 25, and the
-  // note on p 2-38 says the same in words: 30 mm on slabs and beams is good
-  // protection up to two hours. The row reads the aggregate, so a siliceous
-  // slab at 2 h asks 30 and not 25.
+  // جدول ٢-٢٥ p.2-39 reads, at 1, 1.5, 2, 3 and 4 hours: siliceous 20, 25, 30,
+  // 40, 50; carbonate or medium weight 20, 20, 25, 30, 40. Read off the page,
+  // not carried from the workbook: his Fire sheet, headed ECP 203-2018, held
+  // the carbonate row 20, 20, 25, 30, 40 at 0.5, 1, 1.5, 2 and 3 hours, which
+  // is the same five numbers one column early.
+  //
+  // The two rows therefore agree at one hour only (20 for all three) and
+  // separate at every period after it: 1.5 h 25 against 20, 2 h 30 against 25,
+  // 3 h 40 against 30, 4 h 50 against 40.
+  /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous needs more cover
+  /// than carbonate or medium weight at every period after the first.
   double get _slabFireCoverMm {
-    if (fireHours != 2) return 0;
-    return aggregate == AggregateType.siliceous ? 30 : 25;
+    final siliceous = aggregate == AggregateType.siliceous;
+    return switch (fireHours) {
+      1 => 20,
+      1.5 => siliceous ? 25 : 20,
+      2 => siliceous ? 30 : 25,
+      3 => siliceous ? 40 : 30,
+      4 => siliceous ? 50 : 40,
+      _ => 0,
+    };
   }
 
   // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
@@ -366,21 +388,43 @@ class CoverInputs {
 
   /// The beam width bands of جدول 2-26, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
+  /// The width band جدول ٢-٢٦ prints: 120, 180 or 250 and up. The band is the
+  /// section's own width, not its continuity; continuity picks the row inside
+  /// the band (continuous beams have a 2 h cell at 180, simply supported ones
+  /// print a dash there).
   double get beamBandMm =>
-      beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
+      beamWidthMm < 180 ? 120 : (beamWidthMm < 250 ? 180 : 250);
 
   /// No cover reaches two hours at the 120 mm band.
-  bool get beamTwoHourImpossible => beamBandMm < 180;
+  bool get beamTwoHourImpossible =>
+      beamBandMm < 180 || (beamBandMm == 180 && !beamContinuous);
 
   /// جدول 2-25: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
-    1 || 1.5 || 2 => 100,
-    3 || 4 => 150,
+    1 || 1.5 => 100,
+    2 || 3 || 4 => 150,
     _ => 0,
   };
 
   /// Prestressed members use their own rows, which are not transcribed.
   bool get fireVerdictAvailable => !prestressed;
+
+  /// The fire cover the tables ask of the members this project holds: the
+  /// largest of the rows, because one entered cover has to satisfy all of them.
+  /// The screen reads this, not a member's entered cover — the entered value is
+  /// what the engineer typed, not what the table asks.
+  double get governingFireMinimumMm {
+    if (fireHours <= 0) return 0;
+    var mm = 0.0;
+    for (final f in fields) {
+      if (f.fireMinimumMm > mm) mm = f.fireMinimumMm;
+    }
+    return mm;
+  }
+
+  /// True where the table prints a dash for a member this project holds: the
+  /// member and the period are not a combination the table permits.
+  bool get anyFireNotPermitted => fields.any((f) => f.fireNotPermitted);
 
   CoverField get slab => fields[0];
   CoverField get beam => fields[1];

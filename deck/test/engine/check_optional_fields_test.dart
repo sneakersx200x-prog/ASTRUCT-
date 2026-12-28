@@ -28,8 +28,7 @@ Check _row({
   String fillInAr = '',
   CheckVerdict verdict = CheckVerdict.pass,
 }) => Check(
-  nameEn: 'Sagging moment capacity at midspan',
-  nameAr: 'مقاومة العزم الموجب عند البحر',
+  nameKey: 'Sagging moment capacity at midspan',
   verdict: verdict,
   source: const SourceRef.code('Eq 4-1', page: '4-4'),
   value: value,
@@ -156,8 +155,7 @@ void main() {
     final Check row = Check(
       id: spec['id'] as String,
       elementId: spec['element'] as String,
-      nameEn: spec['nameEn'] as String,
-      nameAr: spec['nameAr'] as String,
+      nameKey: spec['nameEn'] as String,
       verdict: CheckVerdict.values.firstWhere(
         (CheckVerdict v) => v.en == spec['verdict'],
       ),
@@ -183,8 +181,7 @@ void main() {
     final Check row = Check(
       id: spec['id'] as String,
       elementId: spec['element'] as String,
-      nameEn: spec['nameEn'] as String,
-      nameAr: spec['nameAr'] as String,
+      nameKey: spec['nameEn'] as String,
       verdict: CheckVerdict.notApplicable,
       source: SourceRef.code(
         spec['clause'] as String,
@@ -207,8 +204,7 @@ void main() {
     }) => SiteTest(
       id: 'pour_supervision',
       elementId: 'footings',
-      nameEn: 'Supervision of the pour',
-      nameAr: 'الإشراف على الصب',
+      nameKey: 'Supervision of the pour',
       source: const SourceRef.code('8-3-2', page: '8-31'),
       conditionEn: conditionEn,
       conditionAr: conditionAr,

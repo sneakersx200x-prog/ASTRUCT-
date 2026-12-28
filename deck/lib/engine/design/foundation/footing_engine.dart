@@ -1,5 +1,6 @@
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
+import '../column/effective_length.dart';
 import '../misc/frame3_for_model.dart';
 import '../../input/tools/development_length.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
@@ -301,6 +302,7 @@ class FootingInput {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.momentsEntered = true,
   });
 
   final String code;
@@ -312,6 +314,15 @@ class FootingInput {
   final double mxKNm;
   final double myKNm;
   final int dowelCount;
+
+  /// Whether the two moments above are numbers somebody has, or the zero a
+  /// missing one leaves behind.
+  ///
+  /// Zero is a moment: a footing designed on zero moment and one designed on a
+  /// moment nobody supplied come out at the same size, and only one of them is
+  /// a design. A row built from the model says which it is, and the list this
+  /// replaces could not say it at all.
+  final bool momentsEntered;
 }
 
 /// One designed footing: the row of the sheet.
@@ -506,10 +517,17 @@ class FootingResult {
   // 18 bars out of the 17 the direction has, and the edge rows fell to zero.
   // The band redistributes the direction's steel; it cannot add to it, so the
   // count is also capped at the direction's own.
+  // [bandWidthBMm] is millimetres already - the engine sets it as
+  // `max(sizeB * 1000, column + thickness)` - and [_bandCount] takes its width
+  // in millimetres. Multiplying by 1000 again made the width a million
+  // millimetres, and although [_bandSpacing] divides by the same width so the
+  // per-metre steel nearly cancels, the 25 mm floor and the 5 mm grid do not:
+  // the count came out one bar short (50 where the band holds 51 on a 2000 mm
+  // strip at 10000 mm2), and the edge rows are what is left of the direction.
   int get bandBarsB =>
-      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm * 1000, spacingB));
+      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm, spacingB));
   int get bandBarsL =>
-      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm * 1000, spacingL));
+      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm, spacingL));
 
   /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
   /// column's dimension along the long side plus the footing's thickness,
@@ -596,6 +614,16 @@ class FootingResult {
   final double maxGrossPressure;
   final double minGrossPressure;
   final double utilisation;
+
+  /// The sentence this row is read with when the two moments behind it were
+  /// never entered, or null when they were.
+  ///
+  /// The size, the bearing pressure and the utilisation all follow from the
+  /// eccentricity, which follows from the moments. On zeroes they come out as
+  /// a footing sized for a column carrying no moment, and that number reads as
+  /// a design. It is not one: the row says so, and [FootingsDesign.worstUtilisation]
+  /// does not let it govern.
+  String? momentsNotComputed;
   final double availableEmbedmentMm;
   final double dowelCompressionMm;
   final double dowelTensionMm;
@@ -779,8 +807,23 @@ class FootingsDesign {
       results.fold(0.0, (s, r) => s + r.excavationM3);
   double get maxThicknessMm =>
       results.isEmpty ? 0 : results.map((r) => r.thicknessMm).reduce(math.max);
-  double get worstUtilisation =>
-      results.isEmpty ? 0 : results.map((r) => r.utilisation).reduce(math.max);
+
+  /// The highest utilisation of the rows that have one. A row whose moments
+  /// were never entered has no utilisation to compare - it carries the sentence
+  /// instead - so it cannot govern the family.
+  double get worstUtilisation {
+    final computed = [
+      for (final r in results)
+        if (r.momentsNotComputed == null) r.utilisation,
+    ];
+    return computed.isEmpty ? 0 : computed.reduce(math.max);
+  }
+
+  /// The rows that are not a design, by code, with the reason they are not.
+  List<(String, String)> get notComputed => [
+    for (final r in results)
+      if (r.momentsNotComputed != null) (r.code, r.momentsNotComputed!),
+  ];
 
   /// The design, iterated until the thickness it adopts stops moving.
   ///
@@ -793,7 +836,15 @@ class FootingsDesign {
   /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
   /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
-    if (!config.iterateSizing) return _designAt(f, config.assumedThicknessM);
+    if (!config.iterateSizing) {
+      final r = _designAt(f, config.assumedThicknessM);
+      if (!f.momentsEntered) {
+        r.momentsNotComputed =
+            'not computed: the moments are not entered, so the eccentricity '
+            'this footing is sized on does not exist';
+      }
+      return r;
+    }
     var thicknessM = config.assumedThicknessM;
     var result = _designAt(f, thicknessM);
     var passes = 1;
@@ -805,6 +856,11 @@ class FootingsDesign {
       passes++;
     }
     result.sizingPasses = passes;
+    if (!f.momentsEntered) {
+      result.momentsNotComputed =
+          'not computed: the moments are not entered, so the eccentricity this '
+          'footing is sized on does not exist';
+    }
     return result;
   }
 
@@ -1634,6 +1690,13 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
 FootingsDesign footingsForModel(
   BuildingModel model, {
   FootingsConfig config = const FootingsConfig(),
+  // The end condition at each end of the columns these footings stand on,
+  // cl 6-4-5-1, p.6-45: the footing takes the column's own base numbers, and a
+  // column with no stated ends has no base numbers to take. Passed through
+  // rather than defaulted, so a footing set is never sized on a ratio the
+  // project did not state.
+  ColumnEndCase? topEndCase,
+  ColumnEndCase? bottomEndCase,
   // The lateral cases the column design inside this takes. Empty keeps the
   // design on gravity, which is what a project with no seismic case gets; a
   // project that has one gets the same sections here as on the column screen,
@@ -1651,6 +1714,8 @@ FootingsDesign footingsForModel(
       fcu: config.fcu,
       fy: config.fy,
       seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+      topEndCase: topEndCase,
+      bottomEndCase: bottomEndCase,
     ),
     const {},
     null,
@@ -1674,6 +1739,20 @@ FootingsDesign footingsForModel(
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
     final name = 'C${loc.id}';
+    if (loc.fromFloor > 1) {
+      // A column that starts above the ground stands on the floor below it, not
+      // on the soil. It is recorded rather than sized: a footing under a column
+      // that is not there is a pad the site does not have.
+      skipped.add(
+        FootingSkipped(
+          column: name,
+          reason:
+              'the column starts at floor ${loc.fromFloor}: it is carried by '
+              'the floor below it, so it has no footing',
+        ),
+      );
+      continue;
+    }
     if (!loc.active) {
       skipped.add(
         FootingSkipped(
@@ -1690,7 +1769,8 @@ FootingsDesign footingsForModel(
       skipped.add(
         FootingSkipped(
           column: name,
-          reason: 'the column has no design rows: its design was refused or '
+          reason:
+              'the column has no design rows: its design was refused or '
               'never ran',
         ),
       );
@@ -1704,7 +1784,8 @@ FootingsDesign footingsForModel(
       skipped.add(
         FootingSkipped(
           column: name,
-          reason: 'the column\'s sizing loop did not settle in '
+          reason:
+              'the column\'s sizing loop did not settle in '
               '${ground.settlePasses} passes, so the load it carries is short',
         ),
       );

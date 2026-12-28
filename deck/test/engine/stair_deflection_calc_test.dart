@@ -10,6 +10,8 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 void main() {
   const base = StairInput(fcu: 25, fy: 400, coverMm: 20);
 
@@ -100,7 +102,10 @@ void main() {
   });
 
   test('the sheet refuses without the field and calculates with it', () {
-    final space = StairSpaceSolver.solve(const StairSpaceInput());
+    final space = StairSpaceSolver.solve(
+      const StairSpaceInput(),
+      project: stairProjectAtStoreyHeightMm(3000),
+    );
     // 90 mm waist: the table does not exempt this member, so the calculation
     // is required and the missing field is the sustained share.
     final without = StairDetailer.detail(

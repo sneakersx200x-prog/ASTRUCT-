@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/project_store.dart';
 import '../state/app_state.dart';
@@ -10,6 +11,8 @@ import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
+import 'inputs/floors_section.dart';
+import 'inputs/soil_section.dart';
 import '../data/models.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
@@ -99,7 +102,10 @@ class _InputsScreenState extends State<InputsScreen> {
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthMm,
             largestBarMm: beamBottomBarMm(inputs),
-            clearSpacingMm: inputs.number('beam', 'clearSpacing', 0),
+            // The engine takes a number, so a missing input still reaches it as
+            // 0; the screen keeps the null so the row can print an empty field
+            // as an empty field. The 0 here is a call argument, not a value.
+            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
           ),
         );
         final CoverReadiness covers = coverReadiness(inputs);
@@ -117,7 +123,8 @@ class _InputsScreenState extends State<InputsScreen> {
             children: <Widget>[
               _title(context, t, inputs),
               const SizedBox(height: 18),
-              _numbers(context, t, inner, beam, governing),
+              _numbers(context, t, inner, beam, governing,
+                  fireRefused: covers.covers.anyFireNotPermitted),
               const SizedBox(height: 18),
               SectionCard(
                 title: 'فحوص الركام',
@@ -131,6 +138,16 @@ class _InputsScreenState extends State<InputsScreen> {
                     ? 'كل قيم الغطاء موجودة في المشروع'
                     : 'ناقص: ${covers.unset.join(' · ')}',
                 child: _coverTable(context, t, covers.covers, governing),
+              ),
+              const SizedBox(height: 18),
+              SoilSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
+              ),
+              const SizedBox(height: 18),
+              FloorsSection(
+                project: inputs.project,
+                onChanged: () => setState(() {}),
               ),
               const SizedBox(height: 18),
               Text(
@@ -169,8 +186,9 @@ class _InputsScreenState extends State<InputsScreen> {
     AppTokens t,
     double inner,
     AggregateResult beam,
-    GoverningCover governing,
-  ) {
+    GoverningCover governing, {
+    bool fireRefused = false,
+  }) {
     final double? limit = beam.governingLimitMm;
     // The row whose limit *is* the number on the card, not the one with least
     // room left: a card should cite the clause that decided it.
@@ -194,14 +212,23 @@ class _InputsScreenState extends State<InputsScreen> {
           : '${governs.title} · ${governs.clause} · ${governs.page}',
       state: beam.state,
     );
+    // A dash in the fire table is a refusal of the section, not a missing
+    // number: a larger cover from another member must not stand in for it.
+    final bool refused = fireRefused;
     final Widget b = _figure(
       context,
       t,
       label: 'الغطاء الحاكم',
-      value: governing.requiredMm <= 0 ? '—' : _num(governing.requiredMm),
-      unit: 'مم',
-      source: _governingSource(governing),
-      state: governing.requiredMm <= 0 ? CheckState.review : CheckState.pass,
+      value: refused
+          ? arOf('not permitted')
+          : (governing.requiredMm <= 0 ? '—' : _num(governing.requiredMm)),
+      unit: refused ? '' : 'مم',
+      source: refused
+          ? arOf('the fire table prints a dash: this section is not permitted at this rating')
+          : _governingSource(governing),
+      state: refused
+          ? CheckState.fail
+          : (governing.requiredMm <= 0 ? CheckState.review : CheckState.pass),
     );
     if (inner >= 720) {
       // IntrinsicHeight so the two cards share a height without the Row asking
@@ -282,7 +309,9 @@ class _InputsScreenState extends State<InputsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    c.limitMm == null ? '—' : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
+                    c.missingInput || c.limitMm == null
+                        ? '—'
+                        : '${_num(c.actualMm)} / ${_num(c.limitMm!)}',
                     style: ts(context, size: 12.5),
                   ),
                   const SizedBox(height: 2),
@@ -355,8 +384,9 @@ AggregateType _aggregateTypeOf(String name) => AggregateType.values.firstWhere(
 );
 
 double _fireCoverMm(CoverInputs c) {
-  // The fire table's cover for the member, from the hours the project holds.
-  // Zero where no period is entered: no period is not a two-hour building.
-  if (c.fireHours <= 0) return 0;
-  return c.beamMm;
+  // The fire table's cover, from the tables themselves. This used to return the
+  // beam cover the engineer typed, which is the input, not the requirement: the
+  // fire rows never reached the card, so a project could show a governing cover
+  // below what جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨ asks and still read as satisfied.
+  return c.governingFireMinimumMm;
 }

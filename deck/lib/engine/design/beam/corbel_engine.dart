@@ -42,7 +42,7 @@
 // less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
 // 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
 // clause number: an acknowledgement, not a citation.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../foundation/bearing_engine.dart';
@@ -184,8 +184,11 @@ CorbelDesign designCorbel(CorbelInput i) {
 
   // A_f of Eq [4-49]: the steel for Q_u alone, which is what its own words say.
   final af = i.quN / denom;
-  // A_sf of Eq [4-50]: the whole equation, the N_u term included.
-  final asf = af + (sin > 0 ? i.nuN / (fyd * sin) : 0);
+  // A_sf of Eq [4-50]: the whole equation, the N_u term included, and the
+  // N_u in it is the same design value the floor of [4-52] sets: «تعامل القوة
+  // N_u على أساس حمل، وألا تقل قيمتها في التصميم عن 0.20 Q_u», ص.4-35. The
+  // floor is on the force, not on A_n alone.
+  final asf = af + (sin > 0 ? nuForSteel / (fyd * sin) : 0);
 
   // Eqs [4-49] and [4-50]: the greater of A_n + A_f and A_n + (2/3) A_sf.
   final as49 = an + af;
@@ -201,8 +204,7 @@ CorbelDesign designCorbel(CorbelInput i) {
 
   final checks = <Check>[
     Check(
-      nameEn: 'The element is a corbel',
-      nameAr: arOf('The element is a corbel'),
+      nameKey: 'The element is a corbel',
       qualitative: true,
       value: null,
       limit: null,
@@ -220,8 +222,7 @@ CorbelDesign designCorbel(CorbelInput i) {
           : 'outside the clause: a > d or a taper steeper than the clause allows',
     ),
     Check(
-      nameEn: 'Vertical load against the horizontal',
-      nameAr: arOf('Vertical load against the horizontal'),
+      nameKey: 'Vertical load against the horizontal',
       qualitative: true,
       value: null,
       limit: null,
@@ -231,8 +232,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       noteAr: 'the clause applies where N_u <= Q_u',
     ),
     Check(
-      nameEn: 'Main steel A_s',
-      nameAr: arOf('Main steel A_s'),
+      nameKey: 'Main steel A_s',
       value: as,
       limit: null,
       unit: 'mm2',
@@ -249,8 +249,7 @@ CorbelDesign designCorbel(CorbelInput i) {
           '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
     ),
     Check(
-      nameEn: 'Steel ratio mu',
-      nameAr: arOf('Steel ratio mu'),
+      nameKey: 'Steel ratio mu',
       value: ratio,
       limit: minRatio,
       verdict: ratio.isNaN
@@ -261,8 +260,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       noteAr: 'mu = A_s/(b d) is not under 0.03 f_cu/f_y',
     ),
     Check(
-      nameEn: 'Horizontal closed stirrups A_h',
-      nameAr: arOf('Horizontal closed stirrups A_h'),
+      nameKey: 'Horizontal closed stirrups A_h',
       value: ah,
       limit: null,
       unit: 'mm2',
@@ -281,8 +279,7 @@ CorbelDesign designCorbel(CorbelInput i) {
         a2Mm2: i.bearingA2Mm2,
       ),
     Check(
-      nameEn: 'Side steel',
-      nameAr: arOf('Side steel'),
+      nameKey: 'Side steel',
       qualitative: true,
       value: null,
       limit: null,

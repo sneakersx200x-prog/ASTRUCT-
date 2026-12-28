@@ -99,7 +99,7 @@ class ColumnSeismicDetail {
   final List<ColumnSeismicRow> rows;
 
   /// The requirements that hold every element of a seismic system, not only
-  /// the column: cl 6-8-1-3, printed p.6-80. Kept apart from [rows] because
+  /// the column: cl 6-8-1-3, no page read yet. Kept apart from [rows] because
   /// they are not the column clause's, and printed as their own block so a
   /// reader does not take them for the ductility grade's requirements.
   final List<ColumnSeismicRow> general;
@@ -161,7 +161,10 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ColumnSeismicRow(
     requirement: 'the concrete grade is not below 25 N/mm2',
     measured: 'f_cu = ${_mm(fcuMpa)} N/mm2',
-    source: 'cl 6-8-1-3, p.6-80',
+    // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
+    // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
+    // print the clause is not the clause's page, so no page is written here.
+    source: 'cl 6-8-1-3 (unverified: no page read carries its heading)',
     verdict: fcuMpa + _epsilon >= 25
         ? ColumnSeismicVerdict.pass
         : ColumnSeismicVerdict.fail,
@@ -173,7 +176,10 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     measured:
         'not stated: the project does not say whether its longitudinal '
         'steel is ribbed',
-    source: 'cl 6-8-1-3, p.6-80',
+    // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
+    // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
+    // print the clause is not the clause's page, so no page is written here.
+    source: 'cl 6-8-1-3 (unverified: no page read carries its heading)',
     verdict: ColumnSeismicVerdict.notStated,
   ),
   const ColumnSeismicRow(
@@ -183,7 +189,9 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     measured:
         'not applicable: the frame analysis this screen designs on takes the '
         'gross section, and no effective stiffness is applied',
-    source: 'cl 6-8-1-3, p.6-80, naming 6-1-7',
+    // One row, one clause. This row is 6-1-7 and nothing else: p.6-80 names it in a
+    // sentence, and a page that names a clause is not a page that prints it.
+    source: 'cl 6-1-7 (unverified: no page read carries its heading)',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];
@@ -340,7 +348,10 @@ ColumnSeismicDetail columnSeismicDetail({
             'max(${_mm(clearHeightMm)}/6 = ${_mm(clearHeightMm / 6)}, '
             '${_mm(math.max(bMm, hMm))}, 500) = ${_mm(region)} mm; the row '
             'confines ${_mm(confineLengthMm)} mm',
-        source: 'cl 6-8-1-3, p.6-80',
+        // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
+    // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
+    // print the clause is not the clause's page, so no page is written here.
+    source: 'cl 6-8-1-3 (unverified: no page read carries its heading)',
         verdict: confineLengthMm + 0.5 >= region
             ? ColumnSeismicVerdict.pass
             : ColumnSeismicVerdict.fail,

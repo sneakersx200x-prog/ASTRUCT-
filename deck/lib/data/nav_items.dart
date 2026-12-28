@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'models.dart';
 
 /// A label, from the key table.
@@ -21,6 +21,7 @@ class Nav {
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
+      NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
@@ -28,6 +29,7 @@ class Nav {
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
+      NavItem('flat_slab', Icons.layers_outlined, 'Flat slabs', _ar('Flat slabs')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),

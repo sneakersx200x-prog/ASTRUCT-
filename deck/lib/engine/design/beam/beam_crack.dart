@@ -15,7 +15,7 @@
 // Nothing here prints Arabic or English prose: the reasons are enum members
 // with both, and the row's sentence is the shared `crackLine`.
 
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../input/tools/concrete_modulus.dart';
 import '../../input/tools/crack_width.dart';
 

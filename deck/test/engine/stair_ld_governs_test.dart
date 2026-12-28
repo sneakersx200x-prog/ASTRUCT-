@@ -7,22 +7,24 @@
 // changes with a grade he can change on the screen.
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 StairCheck _anchorageCheck(double fcu) {
-  const input = StairSpaceInput(floorHeightMm: 3000, openingLengthMm: 4800);
-  final space = StairSpaceSolver.solve(input);
+  const input = StairSpaceInput(openingLengthMm: 4800);
+  final space = StairSpaceSolver.solve(
+    input,
+    project: stairProjectAtStoreyHeightMm(3000),
+  );
   final d = StairDetailer.detail(
     spaceInput: input,
     base: StairInput(fy: 420, fcu: fcu, coverMm: 25, supportWidthMm: 250),
     space: space,
   );
-  return d.checks.firstWhere(
-    (c) => c.name.contains('Landing bars anchored'),
-  );
+  return d.checks.firstWhere((c) => c.name.contains('Landing bars anchored'));
 }
 
 void main() {

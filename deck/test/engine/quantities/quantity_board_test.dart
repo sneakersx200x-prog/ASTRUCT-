@@ -14,6 +14,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
@@ -140,10 +141,18 @@ void main() {
         fy: 400,
         serviceRatio: 1.44496908375492,
       ),
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
     );
     final columns = modelColumnDesign(
       model,
-      ColumnsConfig(fcu: 30, fy: 400, nFloors: model.floors),
+      ColumnsConfig(
+        fcu: 30,
+        fy: 400,
+        nFloors: model.floors,
+        topEndCase: ColumnEndCase.one,
+        bottomEndCase: ColumnEndCase.one,
+      ),
     );
     final schedule = scheduleForModel(model);
     final board = QuantityBoard.of(

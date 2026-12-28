@@ -17,15 +17,19 @@
 // The test pins the count on a real stair, because the count is the clause.
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
+import 'stair_project_test_support.dart';
+
 StairDetail _detail(StairInput base) => StairDetailer.detail(
   spaceInput: const StairSpaceInput(),
   base: base,
-  space: StairSpaceSolver.solve(const StairSpaceInput()),
+  space: StairSpaceSolver.solve(
+    const StairSpaceInput(),
+    project: stairProjectAtStoreyHeightMm(3000),
+  ),
 );
 
 void main() {
@@ -45,7 +49,8 @@ void main() {
       expect(
         perMetre,
         greaterThanOrEqualTo(5.0),
-        reason: 'six bars a metre is the clause; t = $t gave '
+        reason:
+            'six bars a metre is the clause; t = $t gave '
             '${perMetre.toStringAsFixed(1)}',
       );
       expect(mark.spacingMm, lessThanOrEqualTo(200.0));

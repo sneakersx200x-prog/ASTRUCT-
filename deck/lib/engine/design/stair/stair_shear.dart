@@ -41,7 +41,7 @@
 
 import 'dart:math' as math;
 
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// What the shear check concluded. PARTIAL is not a pass and not a fail: the
 /// grade or the geometry was not there to compute with.

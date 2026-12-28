@@ -6,6 +6,7 @@
 // at, and the row says whether the app carries it. Its source is still a clause
 // and a printed page, because a test nobody can find in the code is a test the
 // engineer has to take on trust.
+import '../../l10n/l10n.dart';
 import '../input/text/language.dart';
 import 'check.dart';
 import 'check_text.dart';
@@ -13,8 +14,7 @@ import 'source_ref.dart';
 
 class SiteTest {
   const SiteTest({
-    required this.nameEn,
-    required this.nameAr,
+    required this.nameKey,
     required this.source,
     required this.verdict,
     this.id = '',
@@ -27,7 +27,7 @@ class SiteTest {
     this.noteAr = '',
   });
 
-  final String nameEn, nameAr;
+  final String nameKey;
 
   /// The key this row is followed by inside its element. Not printed.
   final String id;
@@ -53,7 +53,7 @@ class SiteTest {
 
   final String noteEn, noteAr;
 
-  String name() => currentLanguage == 'ar' ? nameAr : nameEn;
+  String name() => arOf(nameKey);
 
   String condition() => _t(conditionEn, conditionAr);
 

@@ -9,7 +9,7 @@
 // times and a confirmation he can read is the answer.
 import 'package:flutter/material.dart';
 
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../state/project_store.dart';
 import '../theme/tokens.dart';

@@ -1,4 +1,4 @@
-import 'package:astruct/engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A unit that ends in a superscript carries the mark that keeps it attached to

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_data.dart';
 import '../data/models.dart';
 import '../data/nav_items.dart';
+import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -137,7 +137,7 @@ class _ProjectSwitcher extends StatelessWidget {
           radius: 12,
           color: t.surface,
           border: Border.all(color: t.border),
-          tooltip: ar ? Sample.projectAr : Sample.projectEn,
+          tooltip: context.app.project?.name ?? tr('No project open'),
           child: SizedBox(
             height: 44,
             child: Center(child: Icon(Icons.apartment_outlined, size: 19, color: t.muted)),
@@ -173,16 +173,18 @@ class _ProjectSwitcher extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    ar ? Sample.projectAr : Sample.projectEn,
+                    context.app.project?.name ?? tr('No project open'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 13, weight: FontWeight.w600, height: 1.2),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    ar
-                        ? '${Sample.floors} أدوار · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} م'
-                        : '${Sample.floors} floors · ${Sample.planW.toStringAsFixed(0)} × ${Sample.planD.toStringAsFixed(0)} m',
+                    context.app.project == null
+                        ? tr('No project open')
+                        : '${context.app.project!.maybeNumber('model', 'floors')?.toInt() ?? '—'} ${tr('Floors')} · '
+                            '${context.app.project!.numbers('model', 'xSpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} × '
+                            '${context.app.project!.numbers('model', 'ySpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} m',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 11.5, color: t.muted),

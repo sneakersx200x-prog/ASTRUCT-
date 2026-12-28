@@ -13,7 +13,7 @@
 // assumed here.
 //
 // No Flutter import belongs under lib/engine.
-import '../../input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
@@ -82,8 +82,7 @@ Check bearingCheck({
     a2Mm2: a2Mm2,
   );
   return Check(
-    nameEn: 'Bearing under the loaded area',
-    nameAr: arOf('Bearing under the loaded area'),
+    nameKey: 'Bearing under the loaded area',
     value: demandN,
     limit: resistance,
     unit: 'N',

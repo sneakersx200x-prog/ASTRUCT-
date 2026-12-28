@@ -1,4 +1,4 @@
-import '../engine/input/text/l10n.dart';
+import 'package:astruct/l10n/l10n.dart';
 import '../engine/design/schedule/schedule_engine.dart';
 
 /// The language of the document, which is not the language of the interface.

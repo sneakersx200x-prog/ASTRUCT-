@@ -14,10 +14,17 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
 
+// The ends are stated, not assumed: table 6-2 (unbraced) reads H0/H from the
+// pair, and (1,1) is the cell whose 1.20 is the constant this file used to be
+// designed on. Stating it keeps every number below where it was.
 ColumnsConfig _config({int cap = 6}) => ColumnsConfig(
   fcu: 30,
   fy: 400,
+  brace: BraceState.unbraced,
+  topEndCase: ColumnEndCase.one,
+  bottomEndCase: ColumnEndCase.one,
   nFloors: 5,
   // A heavy dead factor and a dense concrete: the correction the loop applies
   // to the load is large enough that the section it sized on the first pass has

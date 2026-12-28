@@ -10,14 +10,23 @@ import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 
-StairDetail _detail([StairSpaceInput? space, StairInput? base]) {
-  final s = space ?? const StairSpaceInput();
-  return StairDetailer.detail(
-    spaceInput: s,
-    base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
-    space: StairSpaceSolver.solve(s),
-  );
-}
+import 'stair_project_test_support.dart';
+
+StairDetail _detail([StairSpaceInput? space, StairInput? base]) =>
+    _detailAtHeight(space ?? const StairSpaceInput(), 3000, base);
+
+StairDetail _detailAtHeight(
+  StairSpaceInput space,
+  double storeyHeightMm, [
+  StairInput? base,
+]) => StairDetailer.detail(
+  spaceInput: space,
+  base: base ?? const StairInput(fy: 400, fcu: 25, coverMm: 20),
+  space: StairSpaceSolver.solve(
+    space,
+    project: stairProjectAtStoreyHeightMm(storeyHeightMm),
+  ),
+);
 
 void main() {
   test('the marks a stair is built from', () {
@@ -130,19 +139,13 @@ void main() {
 // landing's bars are checked against the support that carries them.
 void stacked() {
   test('the clearance changes with the storey, and is the geometry itself', () {
-    final a = _detail(
-      const StairSpaceInput(
-        openingLengthMm: 4000,
-        openingWidthMm: 2800,
-        floorHeightMm: 4900,
-      ),
+    final a = _detailAtHeight(
+      const StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800),
+      4900,
     );
-    final b = _detail(
-      const StairSpaceInput(
-        openingLengthMm: 4500,
-        openingWidthMm: 2800,
-        floorHeightMm: 5300,
-      ),
+    final b = _detailAtHeight(
+      const StairSpaceInput(openingLengthMm: 4500, openingWidthMm: 2800),
+      5300,
     );
     expect(a.space.flights, 3);
     expect(b.space.flights, 3);
@@ -393,12 +396,10 @@ void ld() {
     expect(row.passes, isTrue);
     expect(row.value, contains('mm'));
     expect(row.limit, contains('mm'));
-    double area(String s) =>
-        double.parse(s.replaceAll(RegExp(r'[^0-9.]'), ''));
+    double area(String s) => double.parse(s.replaceAll(RegExp(r'[^0-9.]'), ''));
     expect(area(row.value), greaterThanOrEqualTo(area(row.limit) - 1e-6));
     // The requirement is a third of the positive steel, and the row says so
     // with the number it took the third of.
     expect(row.detail, contains('third'));
   });
-
 }

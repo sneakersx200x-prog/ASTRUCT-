@@ -2095,6 +2095,21 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   );
 }
 
+/// The area of [polygon] that falls inside the rectangle (x0, y0)-(x1, y1).
+///
+/// One measure of "how much of this hole is in this panel", so the slab load
+/// and the column cells take the same holes out of the same floor.
+double polygonAreaInRect(
+  List<SitePoint> polygon,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+) {
+  if (polygon.length < 3) return 0;
+  return polygonArea(_clipToRect(polygon, x0, y0, x1, y1));
+}
+
 /// The area each of [points] carries: its Voronoi cell clipped to the plot, less
 /// any part of an opening. Used again after the engineer adds or removes a
 /// column by hand, so the areas stay the areas of the columns on the plan.
