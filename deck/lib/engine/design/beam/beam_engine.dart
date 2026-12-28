@@ -1386,6 +1386,20 @@ BeamResult designBeam({
   // 135 degrees with a 10 dia return, cut length measured on its outside face.
   // BV8 and CF8 are read off it, so the drawing the screen shows and the weight
   // the schedule prints cannot disagree.
+  // A torsion the engine could not design leaves no support spacing, and a zero
+  // in its place is two different lies: a link every zero millimetres on the
+  // row, and no links at all in the weight. The tie is then built on the shear
+  // spacing, which is the steel the section does need, and the row carries the
+  // torsion REVIEW (line 1466) so the missing steel is named rather than
+  // counted. Nothing here reads as a torsion design.
+  final double tieSpacingEnd = sSupport ?? sMax;
+  final double tieCount = count ??
+      (clearSpanM > 0 && tieSpacingEnd > 0
+          ? (2 * (bt * 1000 / tieSpacingEnd).ceil() +
+                    ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
+                    1)
+                .toDouble()
+          : 0.0);
   final tie = StirrupDetail.of(
     bMm: width,
     hMm: depth,
@@ -1393,8 +1407,8 @@ BeamResult designBeam({
     diaMm: stirrupBar,
     barDiaMm: bottomBar,
     spacingMidMm: sMax,
-    spacingEndMm: sSupport ?? 0,
-    count: (count ?? 0).round(),
+    spacingEndMm: tieSpacingEnd,
+    count: tieCount.round(),
     innerTieCount: 0,
   );
   final linkBarLength = tie.cutLengthM;
