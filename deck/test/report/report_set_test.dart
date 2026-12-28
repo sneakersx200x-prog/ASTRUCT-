@@ -1,0 +1,95 @@
+// The one entry point, driven the way the screen drives it.
+//
+// Everything under lib/report could make a sheet and nothing could make a
+// report: the builders had no caller. This holds the caller: a project in, a
+// PDF out, and a module the project cannot supply named in the index instead of
+// dropped.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/report/report_inputs.dart';
+import 'package:astruct/report/report_set.dart';
+import 'package:astruct/report/set_report.dart';
+
+Project projectWith(Map<String, Map<String, dynamic>> modules) {
+  final Project p = Project(name: 'Nile building');
+  modules.forEach((m, kv) => kv.forEach((k, v) => p.setValue(m, k, v)));
+  return p;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a project with nothing computed is refused by name', () async {
+    final Project empty = Project(name: 'Nile building');
+    await expectLater(
+      ReportSet.build(project: empty, lang: 'en'),
+      throwsA(isA<SetReportEmpty>()),
+    );
+  });
+
+  test('a module the project cannot supply is named in the index', () async {
+    // The slab's five numbers and nothing else: the span and the load are what
+    // the engine designs from, and the screen does not save them yet.
+    final Project p = projectWith(<String, Map<String, dynamic>>{
+      'slab': <String, dynamic>{
+        'fcu': 30,
+        'fy': 400,
+        'cover': 25,
+        'barDiameter': 12,
+        'thickness': 180,
+      },
+    });
+    final List<int> bytes = await ReportSet.build(project: p, lang: 'en');
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final File tmp = File('${Directory.systemTemp.path}/set-absent.pdf')
+      ..writeAsBytesSync(bytes);
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>[tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) return;
+    final String said = r.stdout as String;
+    expect(said.contains('Slab'), isTrue);
+    expect(said.contains('spanM'), isTrue,
+        reason: 'the index must name what the project does not hold, not say '
+            '"not computed" over a module the engineer filled in');
+  });
+
+  test('a project the reader can supply makes a set with the sheet in it',
+      () async {
+    final Project p = projectWith(<String, Map<String, dynamic>>{
+      'slab': <String, dynamic>{
+        'fcu': 30,
+        'fy': 400,
+        'cover': 25,
+        'barDiameter': 12,
+        'thickness': 180,
+        'spanM': 4.0,
+        'otherSpanM': 8.0,
+        'wu': 12.5,
+        'continuity': 1,
+      },
+    });
+    final ReportInputs read = ReportInputs.of(p);
+    expect(read.absent, isEmpty);
+    final List<int> bytes = await ReportSet.build(project: p, lang: 'en');
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final File tmp = File('${Directory.systemTemp.path}/set-slab.pdf')
+      ..writeAsBytesSync(bytes);
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>[tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) return;
+    final String said = r.stdout as String;
+    expect(said.contains('Slab'), isTrue);
+    expect(said.contains('Clear span'), isTrue,
+        reason: 'the set carries the slab sheet, not only its name');
+  });
+}
