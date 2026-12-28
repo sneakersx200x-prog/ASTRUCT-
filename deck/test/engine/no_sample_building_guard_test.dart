@@ -29,6 +29,28 @@ final List<RegExp> _forbidden = <RegExp>[
   RegExp(r'(?<![A-Za-z0-9_])Project\(\s*\)'),
 ];
 
+/// A project object parked on a class: `static CombinedFootingProject shared`.
+///
+/// It is the same defect as a sample building and it lasts longer: a static
+/// outlives the project the reader has open, so a screen that touches it edits
+/// a footing that belongs to nobody. The type has to be a project - a `static
+/// const String` that mentions one is not state.
+final RegExp _staticProject = RegExp(
+  r'\bstatic\s+(?:final\s+|const\s+|late\s+)*([A-Z][A-Za-z0-9_]*Project[A-Za-z0-9_]*)\s+[a-zA-Z_]',
+);
+
+/// The source with its comments removed, line by line.
+///
+/// A guard that reads comments fails on the note that explains it: the comment
+/// in `combined_footing_project.dart` says which static was deleted, and the
+/// string it names is exactly what this file forbids. Code is what is being
+/// guarded.
+List<String> _codeLines(String source) => <String>[
+  for (final String raw in source.split('\n'))
+    if (!raw.trimLeft().startsWith('//') && !raw.trimLeft().startsWith('*'))
+      raw.split('//').first,
+];
+
 /// Every `.dart` file under `lib/`, as path and source.
 Map<String, String> _libSources() {
   final Map<String, String> out = <String, String>{};
@@ -43,7 +65,7 @@ void main() {
   test('lib never builds a building out of nothing', () {
     final List<String> found = <String>[];
     for (final MapEntry<String, String> f in _libSources().entries) {
-      final List<String> lines = f.value.split('\n');
+      final List<String> lines = _codeLines(f.value);
       for (int i = 0; i < lines.length; i++) {
         for (final RegExp r in _forbidden) {
           if (r.hasMatch(lines[i])) {
@@ -60,6 +82,24 @@ void main() {
     );
   });
 
+  test('no project object is parked on a class', () {
+    final List<String> found = <String>[];
+    for (final MapEntry<String, String> f in _libSources().entries) {
+      final List<String> lines = _codeLines(f.value);
+      for (int i = 0; i < lines.length; i++) {
+        if (_staticProject.hasMatch(lines[i])) {
+          found.add('${f.key}:${i + 1}: ${lines[i].trim()}');
+        }
+      }
+    }
+    expect(
+      found,
+      isEmpty,
+      reason: 'project state that outlives the open project:\n'
+          '${found.join('\n')}',
+    );
+  });
+
   test('the reference loads are used by the model constructor and nobody else',
       () {
     // `LoadModel.reference()` is the sample load set. It belongs to the
@@ -68,7 +108,7 @@ void main() {
     final List<String> outside = <String>[];
     for (final MapEntry<String, String> f in _libSources().entries) {
       if (f.key.endsWith('building_model.dart')) continue;
-      final List<String> lines = f.value.split('\n');
+      final List<String> lines = _codeLines(f.value);
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].contains('LoadModel.reference()')) {
           outside.add('${f.key}:${i + 1}: ${lines[i].trim()}');
