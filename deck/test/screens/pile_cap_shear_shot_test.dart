@@ -193,13 +193,20 @@ void main() {
     await tester.pumpWidget(_host(PileCapScreen(initial: _cap(puKn: 40000))));
     await tester.pumpAndSettle();
 
+    // The page carries the engine's two verdicts, and they are not the same
+    // one: X is refused and Y is inside. The test used to expect both refused,
+    // which was true of the nine-pile layout and is not true of this one.
     final List<String> lines = _lines(tester);
-    for (final String axis in <String>['X', 'Y']) {
+    const Map<String, String> expected = <String, String>{
+      'X': 'تجاوز الحد',
+      'Y': 'داخل الحد',
+    };
+    for (final MapEntry<String, String> e in expected.entries) {
       final int i = lines.indexWhere(
-        (String s) => s.startsWith('قص باتجاه واحد $axis'),
+        (String s) => s.startsWith('قص باتجاه واحد ${e.key}'),
       );
-      expect(i, isNonNegative, reason: 'the $axis row is on the page');
-      expect(lines[i + 2], 'تجاوز الحد', reason: 'the $axis row reads refused');
+      expect(i, isNonNegative, reason: 'the ${e.key} row is on the page');
+      expect(lines[i + 2], e.value, reason: 'the ${e.key} row verdict');
     }
     clearLanguageOverride();
   });
