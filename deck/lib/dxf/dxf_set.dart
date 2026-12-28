@@ -5,6 +5,9 @@ import '../report/readiness.dart';
 import '../report/report_action.dart' show ReportAction;
 import '../report/report_inputs.dart';
 import 'dxf_document.dart';
+import 'sheet_compose.dart';
+import 'sheet_frame.dart';
+import 'sheet_register.dart';
 import 'slab_dxf.dart';
 
 /// One element's shop drawing, ready to be written as a `.dxf`.
@@ -95,6 +98,73 @@ class DxfSet {
         ),
       );
     }
+    return out;
+  }
+
+  /// The same drawings, composed onto a plate: the frame, the title block, the
+  /// notes band and the scale the view is actually drawn at.
+  ///
+  /// A bare drawing is not a shop drawing. The plate is what a draughtsman
+  /// opens: it says which sheet it is, which project, which revision, and at
+  /// what scale - and the composer refuses a plate whose title block states a
+  /// scale its views are not drawn at, which is the fault a set of loose
+  /// drawings cannot even report.
+  ///
+  /// The paper and the scale come from the register (S-09), not from here: one
+  /// place decides what a plate prints on, and the test beside the register
+  /// holds the two together.
+  static List<DxfSheet> plates({
+    required Project project,
+    ReportInputs? inputs,
+    String lang = 'en',
+    String revision = 'A',
+    String member = 'Solid slab panel',
+  }) {
+    final ReportInputs read = inputs ?? ReportInputs.of(project);
+    final List<DxfSheet> out = <DxfSheet>[];
+    if (read.slab == null || read.panel == null) return out;
+    final PlateEntry entry =
+        SheetRegister.plates.firstWhere((PlateEntry p) => p.number == 'S-09');
+    // The paper and the scale are read from the register, not chosen here: a
+    // register that states one number while the code produces another is a
+    // register that lies, and the test beside it cannot see the difference.
+    final SheetPaper paper = SheetPaper.values
+        .firstWhere((SheetPaper p) => p.name.toUpperCase() == entry.paper);
+    final SheetScale scale = SheetScale.values
+        .firstWhere((SheetScale s) => s.label == entry.scale);
+    final SheetComposer composer = SheetComposer(
+      frame: SheetFrame(
+        paper: paper,
+        title: docTr(lang, entry.title),
+        number: entry.number,
+        scale: scale.label,
+        project: project.name,
+        revision: revision,
+        language: DocLang.isArabic(lang)
+            ? SheetLanguage.arabic
+            : SheetLanguage.english,
+      ),
+    );
+    composer.place(
+      SlabDxf.document(
+        project: project,
+        inputs: read.slab!,
+        panel: read.panel!,
+        member: docTr(lang, member),
+        revision: revision,
+        lang: lang,
+      ),
+      label: docTr(lang, member),
+      scale: scale,
+    );
+    out.add(
+      DxfSheet(
+        member: 'slab',
+        title: docTr(lang, entry.title),
+        projectName: project.name,
+        document: composer.build(),
+      ),
+    );
     return out;
   }
 

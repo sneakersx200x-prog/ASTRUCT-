@@ -97,7 +97,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _said = null;
     });
     try {
-      final List<DxfSheet> sheets = DxfSet.build(project: project, lang: lang);
+      // The plate, not the loose drawing: the frame, the title block and the
+      // scale are what make it a shop drawing a draughtsman can open.
+      final List<DxfSheet> sheets = DxfSet.plates(project: project, lang: lang);
       if (sheets.isEmpty) {
         // The readiness said there was something to draw, so an empty set here
         // is a defect and not a state: say it rather than writing no file.

@@ -88,4 +88,36 @@ void main() {
     // another project's is a drawing that gets built in the wrong place.
     expect(dxf.contains('Test building'), isTrue);
   });
+
+  test('the plate carries the sheet number, the project and the scale it is drawn at',
+      () {
+    // A loose drawing is not a shop drawing: the plate is what a draughtsman
+    // opens, and it has to say which sheet it is and at what ratio. The composer
+    // refuses a title block whose scale is not the one its views are drawn at,
+    // so the two numbers here are the same number.
+    final List<DxfSheet> plates = DxfSet.plates(project: project, inputs: read);
+    expect(plates, hasLength(1));
+    final DxfSheet plate = plates.single;
+    expect(plate.title, 'Slab plan');
+    expect(plate.fileName, 'Slab plan - Test building.dxf');
+
+    final String dxf = plate.dxf;
+    expect(RegExp(r'^\s*0\s*\nSECTION').hasMatch(dxf), isTrue);
+    expect(dxf.trimRight().endsWith('EOF'), isTrue);
+    for (final String said in <String>['S-09', 'Test building', '1:20']) {
+      expect(dxf.contains(said), isTrue, reason: '$said is not on the plate');
+    }
+    // The drawing is on the sheet, not only the frame around it.
+    for (final String layer in <String>[
+      SlabDxf.outline,
+      SlabDxf.mainSteel,
+      SlabDxf.dims,
+    ]) {
+      expect(dxf.contains(layer), isTrue, reason: 'layer $layer is missing');
+    }
+  });
+
+  test('a project with no slab composes no plate', () {
+    expect(DxfSet.plates(project: project, inputs: const ReportInputs()), isEmpty);
+  });
 }
