@@ -68,6 +68,37 @@ void main() {
             'never leave');
   });
 
+  test('every missing-input gate is a question, not the code refusing', () {
+    // The twelve input gates lost this flag once, when the register was
+    // regenerated: a missing soil class was drawn as the code refusing the
+    // building, and a reader would go and change a building that was fine. The
+    // keys are named here one by one, because a count would pass on the twelve
+    // wrong ones.
+    const List<String> inputs = <String>[
+      'soil',
+      'spectralType',
+      'importance',
+      'system',
+      'ductility',
+      'use',
+      'storeys',
+      'storeyRowsGap',
+      'regularInPlan',
+      'regularInElevation',
+      'analysisPeriod',
+      'massRatio',
+    ];
+    for (final String key in inputs) {
+      final SeismicGateSpec? spec = seismicGateSpecOf(key);
+      expect(spec, isNotNull, reason: '$key is not in the register');
+      expect(spec!.inputGate, isTrue,
+          reason: '$key is an input gate and does not say so');
+      expect(spec.codeRefusal, isFalse,
+          reason: '$key is drawn as the code refusing the building, and it is '
+              'only a question nobody has answered');
+    }
+  });
+
   test('the register has no two rows with one key', () {
     final Set<String> seen = <String>{};
     final List<String> twice = <String>[];
