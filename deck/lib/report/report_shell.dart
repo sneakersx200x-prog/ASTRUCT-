@@ -1,11 +1,19 @@
+import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import 'arabic_shape.dart';
+import 'bar_shape.dart';
+import 'citation.dart';
+import '../engine/input/tools/bar_schedule.dart';
 import 'doc_l10n.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
+
+/// What a printed steel value says about a bar: there is one, there is none
+/// because the count came back zero, or there is no count at all.
+enum BarReading { bar, none, notComputed }
 
 /// The parts every report sheet shares: the page box, the title block, the
 /// table rows and the footer.
@@ -253,7 +261,9 @@ class ReportShell {
     int sheetNumber = 1,
     int sheetCount = 1,
     double? minDrawingHeight,
+    PdfPageFormat? paper,
   }) => _fixedPage(
+    paper: paper,
     f: f,
     lang: lang,
     member: member,
@@ -307,7 +317,20 @@ class ReportShell {
     /// that draws must hand its own number in and the shell refuses to build
     /// one that does not.
     double? minDrawingHeight,
+
+    /// The paper this sheet prints on. A4 unless the sheet says otherwise: a
+    /// sheet that lays itself out for one width and prints on another is a
+    /// drawing measured against paper that is not there.
+    PdfPageFormat? paper,
   }) {
+    // The paper is a property of the sheet's kind, not of whether its content
+    // happened to fit: a sheet with a drawing is A3, a sheet that is a table
+    // only is A4. Deciding by what fits makes the same sheet come out A4 on one
+    // project and A3 on another, and the man holding it cannot tell why.
+    final PdfPageFormat format =
+        paper ?? (showDrawing ? PdfPageFormat.a3 : PdfPageFormat.a4);
+    final double sheetW = format.width;
+    final double sheetH = format.height;
     // One sheet is one page, in both languages, always.
     //
     // A flowing page here let a sheet run onto a second page whenever its
@@ -323,7 +346,7 @@ class ReportShell {
     // painted outside the page box - which is what `pw.Page` silently does to
     // whatever runs past the foot.
     return pw.Page(
-      pageFormat: PdfPageFormat.a4,
+      pageFormat: format,
       margin: const pw.EdgeInsets.fromLTRB(
         sideMargin,
         topMargin,
@@ -339,7 +362,7 @@ class ReportShell {
         double heightOf(pw.Widget w) {
           w.layout(
             ctx,
-            pw.BoxConstraints(maxWidth: pageWidth - sideMargin * 2),
+            pw.BoxConstraints(maxWidth: sheetW - sideMargin * 2),
           );
           return w.box!.height;
         }
@@ -374,7 +397,7 @@ class ReportShell {
                 lang,
                 _cap(note),
                 _style(f, lang, 6.4, color: muted),
-                maxWidth: pageWidth - sideMargin * 2,
+                maxWidth: sheetW - sideMargin * 2,
               ),
             ) +
             footerReserve +
@@ -387,7 +410,7 @@ class ReportShell {
                         documentTitle,
                       )
                 : 0);
-        final flowLimit = pageHeight - topMargin - bottomMargin - fixed;
+        final flowLimit = sheetH - topMargin - bottomMargin - fixed;
 
         return pw.Stack(
           children: [
@@ -477,7 +500,7 @@ class ReportShell {
                           lang,
                           _cap(note),
                           _style(f, lang, 6.4, color: muted),
-                          maxWidth: pageWidth - sideMargin * 2,
+                          maxWidth: sheetW - sideMargin * 2,
                         )
                       : _Measured(
                           'note',
@@ -489,7 +512,7 @@ class ReportShell {
                             lang,
                             _cap(note),
                             _style(f, lang, 6.4, color: muted),
-                            maxWidth: pageWidth - sideMargin * 2,
+                            maxWidth: sheetW - sideMargin * 2,
                           ),
                         )),
                   pw.SizedBox(height: footerReserve),
@@ -653,13 +676,14 @@ class ReportShell {
               children: [
                 _t(lang, '${_s(lang, _cap(e.$1))}:', _style(f, lang, 7.6)),
                 pw.SizedBox(width: 4),
-                // Its own direction, whichever language the sheet is set in: a
-                // Latin value left inside the strip's right-to-left context is
-                // still a mixed line, and the library embeds it.
+                // Left to right, always, and the Arabic value is not the
+                // exception: `_s` hands back the shaped run in the order the
+                // writer draws it, so a right-to-left box here reverses it a
+                // second time. The column sheet's Position printed `يلخاد` for
+                // `داخلي` on every Arabic sheet - the word backwards, which
+                // reads as a name rather than a word.
                 pw.Directionality(
-                  textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(e.$2)
-                      ? pw.TextDirection.rtl
-                      : pw.TextDirection.ltr,
+                  textDirection: pw.TextDirection.ltr,
                   child: pw.Text(_s(lang, e.$2), style: _style(f, lang, 7.6)),
                 ),
               ],
@@ -752,6 +776,105 @@ class ReportShell {
     return measure == null ? built : _Measured('row', 0, '', 0, built);
   }
 
+  /// A steel row: the bar's shape drawn beside its call, and the weight per
+  /// metre beside the diameter.
+  ///
+  /// A table that prints `Ø16 @ 170` leaves the bar-bender to work the shape
+  /// out, and the weight is the number a quantity is checked against. Both come
+  /// from the bar itself: the shape from [paintBarShape] and the weight from the
+  /// engine's d^2/162.2, never from a table typed here.
+  static pw.Widget steelRow(
+    ReportFonts f,
+    String lang,
+    String label,
+    String value,
+    String unit,
+    String source,
+    String tag, {
+    required ScheduleShape shape,
+    required double diaMm,
+    double cutMm = 0,
+    SourceKind sourceKind = SourceKind.engine,
+    int? barCount,
+  }) {
+    // A row whose value is zero has no bar in it: a shape beside it says "this
+    // steel is there", which is a lie on a sheet a bender works from. The same
+    // rule for a minimum, which describes a floor and not a bar.
+    //
+    // A row that carries a call like `34 Ø16` has no single number in its value
+    // cell, so the caller hands the count in: without it the cell would read as
+    // "not computed" and the bars would go undrawn.
+    final bool has = barCount != null
+        ? barCount > 0
+        : readBar(value) == BarReading.bar;
+    if (!has) {
+      return row(f, lang, label, value, unit, source, tag, sourceKind: sourceKind);
+    }
+    // Page elements, not a picture: the shape prints at A1 as sharply as at A4,
+    // and a man scaling off the sheet can tell the bar from the rule beside it.
+    final pw.Widget shapeBox = pw.SizedBox(
+      width: 34,
+      height: 12,
+      child: barShapeWidget(shape: shape, diaMm: diaMm, cutMm: cutMm),
+    );
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: <pw.Widget>[
+        pw.Row(
+          children: <pw.Widget>[
+            shapeBox,
+            pw.SizedBox(width: 6),
+            pw.Expanded(
+              child: row(
+                f,
+                lang,
+                label,
+                value,
+                unit,
+                // The sentence is translated before the bar's own numbers are
+                // appended: the dictionary holds "sagging, from M", not that
+                // sentence with a diameter and a weight stuck on its end.
+                docTr(lang, source),
+                tag,
+                sourceKind: sourceKind,
+                latinAfter: 'Ø${diaMm.round()} · '
+                    '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Whether a printed value is a bar's quantity: a number above zero, in
+  /// either digit set.
+  ///
+  /// Three states, not two: a bar, no bar, and a value that is not a number at
+  /// all - `—`, or an empty cell. The third is not a zero and not a bar: the
+  /// sheet prints it because the number was never computed, and a shape beside
+  /// it would claim steel that nobody counted.
+  static bool hasBar(String value) => readBar(value) == BarReading.bar;
+
+  /// What a printed value says about a bar, in three states rather than two.
+  ///
+  /// [notComputed] is the cell that never got a number - `—`, or an empty
+  /// string - and it is not the same fact as [none]. A zero is a count that came
+  /// back zero: the steel is not there. A dash is a count nobody made. Both print
+  /// without a shape, and a sheet that mixed them up would let an unrun
+  /// calculation read as a passed one.
+  static BarReading readBar(String value) {
+    final String latin = value.replaceAllMapped(
+      RegExp('[\u0660-\u0669]'),
+      (m) => '${m.group(0)!.codeUnitAt(0) - 0x0660}',
+    );
+    final double? n = double.tryParse(latin.trim());
+    if (n == null) return BarReading.notComputed;
+    return n > 0 ? BarReading.bar : BarReading.none;
+  }
+
+  static bool _hasBar(String value) => readBar(value) == BarReading.bar;
+
   static pw.Widget row(
     ReportFonts f,
     String lang,
@@ -759,16 +882,29 @@ class ReportShell {
     String value,
     String unit,
     String source,
-    String tag,
-  ) {
+    String tag, {
+    /// Where the number came from. A row that says nothing is a number the
+    /// reader has to take on trust, so the default is the honest one: not
+    /// established, printed as a dash.
+    SourceKind sourceKind = SourceKind.engine,
+    /// A Latin run that follows the citation, set in its own direction. A
+    /// string that mixes Arabic and Latin is not one line: the writer reorders
+    /// the Latin run inside it, and the bar's Ø printed at the end of the row
+    /// ("16 · 1.578 kg/mØ").
+    String latinAfter = '',
+  }) {
     final arabic = DocLang.isArabic(lang);
+    final String sourceCell = Citation(
+      kind: sourceKind,
+      clause: '',
+      detail: source,
+    ).forLang(lang);
     final boxes = <pw.Widget>[
-      pw.SizedBox(
-        // An Arabic label is longer than the English it translates, and at the
-        // Latin width it wrapped to two lines and made every row taller: the
-        // sheet then needed a second page for its drawing. The column is wider
-        // in Arabic and the source column, which is the one with room, gives it.
-        width: arabic ? 210 : 176,
+      pw.Expanded(
+        // The label takes the room the row has left. A fixed width was right on
+        // A4 and left a band of white on A3, where the same row has another
+        // 250 points to fill.
+        flex: arabic ? 5 : 4,
         child: _t(
           lang,
           _s(lang, _cap(label)),
@@ -801,11 +937,29 @@ class ReportShell {
         ),
       ),
       pw.Expanded(
-        child: _t(
-          lang,
-          _s(lang, _cap(source)),
-          _style(f, lang, 7.2, color: muted),
-          align: arabic ? pw.TextAlign.right : null,
+        flex: 5,
+        child: pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: <pw.Widget>[
+            pw.Flexible(
+              child: _t(
+                lang,
+                _s(lang, _cap(sourceCell)),
+                _style(f, lang, 7.2, color: muted),
+                align: arabic ? pw.TextAlign.right : null,
+              ),
+            ),
+            if (latinAfter.isNotEmpty) ...<pw.Widget>[
+              pw.SizedBox(width: 4),
+              // Its own box and its own direction: the bar's call is Latin, and
+              // a Latin run inside an Arabic line is reordered to the end.
+              pw.Text(
+                latinAfter,
+                style: f.t(7.2, color: muted),
+                textDirection: pw.TextDirection.ltr,
+              ),
+            ],
+          ],
         ),
       ),
       if (tag.isNotEmpty)

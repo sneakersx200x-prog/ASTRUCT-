@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../theme/tokens.dart';
+import '../report/identity.dart';
 import 'health.dart';
 
 /// The product name lives in the clip itself; it is never repeated as text.
-const String kProductName = 'ASTRUCT';
+/// It is the report's constant, not a second copy of it: the name is one string
+/// and every place that prints it reads it.
+const String kProductName = kAppName;
 
 /// The owner line, written once and never translated, never re-spelled.
 const String kOwnerLine = 'Eng. Abdelrahman Mamdouh Khalaf';

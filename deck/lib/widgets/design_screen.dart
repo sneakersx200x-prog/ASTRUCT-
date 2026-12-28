@@ -22,6 +22,7 @@ class DesignScreen extends StatelessWidget {
     this.statusWord,
     this.statusColor,
     this.sections = const <Widget>[],
+    this.drawingHeight = 190,
   });
 
   final String titleEn;
@@ -36,6 +37,10 @@ class DesignScreen extends StatelessWidget {
   final String? statusWord;
   final Color? statusColor;
   final List<Widget> sections;
+
+  /// The height the drawing gets. A screen with nothing to draw passes a small
+  /// one: an empty box the size of a drawing reads as a hang.
+  final double drawingHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +75,7 @@ class DesignScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              SizedBox(height: 190, child: Center(child: drawing)),
+              SizedBox(height: drawingHeight, child: Center(child: drawing)),
               if (drawingCaption != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),

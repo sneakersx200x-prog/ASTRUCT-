@@ -19,6 +19,7 @@ class Nav {
     NavGroup('Workspace', _ar('Workspace'), <NavItem>[
       NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
+      NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),

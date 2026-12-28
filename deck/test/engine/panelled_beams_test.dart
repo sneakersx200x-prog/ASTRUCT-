@@ -325,6 +325,10 @@ void _secondExample() {
         barMm: 16,
         fcu: 30,
         fy: 400,
+        // The lecture's answer, 615 mm2, is the mild-steel 0.25 per cent of A_c.
+        // It used to be reached by leaving the steel unstated, which is not the
+        // same thing: the example says mild, so it says mild.
+        mildSteel: true,
       )!;
 
       final light = run(3.0);

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/state/project_files.dart';
@@ -139,5 +140,50 @@ void main() {
     expect(writer.model, isNull);
     expect(made.numbers('model', 'storeyHeights', const <double>[]), isEmpty);
     expect(made.modules['model'].toString().contains('3.1'), isFalse);
+  });
+
+  test('a project survives a restart: closed app, new state, same building',
+      () async {
+    // The scenario the user reports: create a project, close the app, open it
+    // again. Nothing of the first AppState is reused here - the second one is
+    // built from the folder, which is what a restart is.
+    final writer = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
+    final (Project made, SaveResult first) =
+        await writer.createProject('Villa restart');
+    expect(first.ok, isTrue);
+    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
+    made.setValue('model', 'ySpans', <double>[5, 5]);
+    made.setValue('model', 'floors', 3);
+    made.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
+    made.setValue('model', 'columnSideM', 0.45);
+    made.setValue('model', 'beamWidthM', 0.30);
+    made.setValue('model', 'slabThicknessM', 0.16);
+    made.setValue('slab', 'fcu', 35.0);
+    made.setValue('slab', 'fy', 420.0);
+    made.setValue('slab', 'barDia', 16.0);
+    expect((await writer.saveProject()).ok, isTrue);
+
+    // The restart: a new store over the same folder, and a state that has never
+    // seen the first one.
+    final reader = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
+    final List<Project> listed = await reader.store.list();
+    expect(listed.map((Project p) => p.id), contains(made.id));
+    final Project reopened = await reader.store.read('${made.id}.json');
+    reader.openProject(reopened);
+
+    final model = reader.model;
+    expect(model, isNotNull, reason: 'the building has to come back');
+    expect(model!.xSpans, <double>[4, 4, 4]);
+    expect(model.ySpans, <double>[5, 5]);
+    expect(model.floors, 3);
+    expect(model.storeyHeights, <double>[3.5, 3.0, 3.0]);
+    expect(model.columnSideM, 0.45);
+    expect(model.beamWidthM, 0.30);
+    expect(model.slabThicknessM, 0.16);
+    // The materials the engines read, from the same file.
+    final m = materialsReadiness(ProjectInputs(project: reopened));
+    expect(m.fcu, 35);
+    expect(m.fy, 420);
+    expect(m.barDiaMm, 16);
   });
 }
