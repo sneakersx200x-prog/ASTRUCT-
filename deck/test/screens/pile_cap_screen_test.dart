@@ -1,0 +1,119 @@
+// The pile cap screen, held to the engine: the page was written and imported
+// `designPileCap`, and nothing routed to it for weeks - its nav id did not exist,
+// so the shell fell through to the placeholder. Opening it is half the job. This
+// test is the other half: the numbers on the page are the engine's numbers, and
+// a field that changes changes them.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/screens/pile_cap_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Widget _host(Widget child) {
+  final AppState s = AppState(webFonts: false);
+  return AppScope(
+    state: s,
+    child: MaterialApp(
+      theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(body: child),
+    ),
+  );
+}
+
+/// The input the screen builds when nobody has typed anything: the same fields
+/// its own controllers open on, and the engine's own exposure limit, which the
+/// screen reads off the engine rather than inventing.
+PileCapInput _input({double puKn = 6000}) => PileCapInput(
+  lengthMm: 5200,
+  widthMm: 5200,
+  thicknessMm: 1500,
+  coverMm: 75,
+  columnXMm: 600,
+  columnYMm: 600,
+  puKn: puKn,
+  pileDiameterMm: 600,
+  pileCount: 9,
+  pileCapacityKn: 1500,
+  bottomBarMm: 20,
+  fcu: 30,
+  fy: 420,
+  maxAggregateMm: 20,
+  exposureWmaxMm: PileCapInput().exposureWmaxMm,
+);
+
+void main() {
+  setUpAll(() => useLanguageForSession('en'));
+
+  testWidgets('the page prints the engine own numbers', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_host(const PileCapScreen()));
+    await tester.pump();
+
+    final PileCapResult? result = designPileCap(_input());
+    expect(result, isNotNull, reason: 'the engine must design the page\'s own defaults');
+    final List<CapCheck> computed = result!.checks
+        .where((CapCheck c) => c.demand != null)
+        .toList();
+    expect(computed, isNotEmpty, reason: 'a page with no computed check proves nothing');
+
+    for (final CapCheck c in computed) {
+      expect(
+        find.textContaining(c.demand!.toStringAsFixed(1)),
+        findsWidgets,
+        reason: 'the check "${c.name}" prints ${c.demand!.toStringAsFixed(1)} '
+            'in the engine and the page does not show it',
+      );
+    }
+  });
+
+  testWidgets('the axial load the engineer types changes a number on the page',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_host(const PileCapScreen()));
+    await tester.pump();
+
+    final PileCapResult before = designPileCap(_input(puKn: 6000))!;
+    final PileCapResult after = designPileCap(_input(puKn: 9000))!;
+    final double? demandBefore = _firstDemandThatMoves(before, after);
+    expect(
+      demandBefore,
+      isNotNull,
+      reason: 'the engine itself must answer differently at 6000 and 9000 kN',
+    );
+    expect(find.textContaining(demandBefore!.toStringAsFixed(1)), findsWidgets);
+
+    await tester.enterText(find.text('6000'), '9000');
+    await tester.pump();
+
+    final double demandAfter = _sameCheck(after, before, demandBefore)!;
+    expect(
+      find.textContaining(demandAfter.toStringAsFixed(1)),
+      findsWidgets,
+      reason: 'the page still prints the old demand after the load changed',
+    );
+  });
+}
+
+/// The demand of the first check whose number differs between two designs.
+double? _firstDemandThatMoves(PileCapResult a, PileCapResult b) {
+  for (int i = 0; i < a.checks.length && i < b.checks.length; i++) {
+    final double? x = a.checks[i].demand;
+    final double? y = b.checks[i].demand;
+    if (x != null && y != null && x != y) return x;
+  }
+  return null;
+}
+
+/// The same check's demand in [b], by the name and position it had in [a].
+double? _sameCheck(PileCapResult b, PileCapResult a, double demandInA) {
+  for (int i = 0; i < a.checks.length && i < b.checks.length; i++) {
+    if (a.checks[i].demand == demandInA) return b.checks[i].demand;
+  }
+  return null;
+}
