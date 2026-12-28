@@ -169,6 +169,21 @@ class GeneralPlan {
         a: horizontal ? Pt(a.x, a.y + half) : Pt(a.x + half, a.y),
         b: horizontal ? Pt(c.x, c.y + half) : Pt(c.x + half, c.y),
       ));
+      // A beam plan that draws the beams and does not name them is a grid with
+      // lines on it: the mark is what the schedule and the detail sheet are
+      // found by.
+      if (b.mark.isNotEmpty) {
+        final double mid = horizontal ? (a.x + c.x) / 2 : (a.y + c.y) / 2;
+        ents.add(Txt(
+          id: Ids.next('ga'),
+          layer: LayerCatalog.text,
+          text: b.mark,
+          at: horizontal
+              ? Pt(mid, a.y + half + _model(2.0))
+              : Pt(a.x + half + _model(2.0), mid),
+          heightMm: _model(2.5),
+        ));
+      }
     }
 
     for (final col in input.columns) {
