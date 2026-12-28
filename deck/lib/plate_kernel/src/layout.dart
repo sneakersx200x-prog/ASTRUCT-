@@ -120,6 +120,7 @@ class LayoutEngine {
     this.titleHeightMm = 10,
     this.titleGapMm = 2,
     this.allowSplit = true,
+    this.minFill = 0.40,
   });
 
   /// The smallest printed word a plate may carry, in millimetres.
@@ -136,6 +137,10 @@ class LayoutEngine {
   /// Whether a set that does not fit one sheet may run to several.
   final bool allowSplit;
 
+  /// The share of the drawing area a sheet must carry before it is accepted as
+  /// the sheet for the set. Below it, a smaller sheet is tried.
+  final double minFill;
+
   LayoutResult compose({
     required List<PlateView> views,
     required Paper paper,
@@ -150,48 +155,46 @@ class LayoutEngine {
       );
     }
 
-    // Both ways up, and the fuller sheet wins: a drawing that fills a third of
-    // its paper is a big sheet for a small drawing, and the orientation is free.
-    final candidates = <SheetLayout>[];
-    for (final landscape in <bool>[true, false]) {
-      final p = Paper(
-        size: paper.size,
-        landscape: landscape,
-        titleBlockWidthMm: paper.titleBlockWidthMm,
-        titleBlockHeightMm: paper.titleBlockHeightMm,
-      );
-      final area = p.drawingBox;
-      for (final d in SheetScale.denominators) {
-        final sheet = _tryPlace(views, area, d, p, block, notes);
-        if (sheet != null) {
-          candidates.add(sheet);
+    // The sheet is chosen from the content, not the other way round: for every
+    // standard size up to the one asked for, take the largest scale that holds
+    // the set, and keep the smallest sheet that is actually filled. A plate on
+    // A2 at a readable scale reads as complete; the same drawing on A1 with
+    // half its field white reads as a plate that is missing its details.
+    SheetLayout? best;
+    var bestFill = 0.0;
+    for (final size in PaperSize.values.reversed) {
+      if (size.index < paper.size.index) break;
+      SheetLayout? sheetHere;
+      for (final landscape in <bool>[true, false]) {
+        final p = Paper(
+          size: size,
+          landscape: landscape,
+          titleBlockWidthMm: paper.titleBlockWidthMm,
+          titleBlockHeightMm: paper.titleBlockHeightMm,
+        );
+        for (final d in SheetScale.denominators) {
+          final sheet = _tryPlace(views, p.drawingBox, d, p, block, notes);
+          if (sheet == null) continue;
+          if (sheetHere == null || sheet.fillRatio > sheetHere.fillRatio) {
+            sheetHere = sheet;
+          }
           break;
         }
       }
+      if (sheetHere != null && sheetHere.fillRatio > bestFill) {
+        best = sheetHere;
+        bestFill = sheetHere.fillRatio;
+      }
+      if (best != null && bestFill >= minFill) break;
     }
-    if (candidates.isNotEmpty) {
-      candidates.sort((a, b) => b.fillRatio.compareTo(a.fillRatio));
-      final best = candidates.first;
-      // The drawing is at its scale now; the paper it sits on is not settled.
-      // A sheet that holds a 1:20 drawing with two thirds of its field empty is
-      // a big sheet for a small drawing, so the smallest standard sheet that
-      // still holds every view at this scale is the one to use. It never grows
-      // past what the caller asked for.
-      final trimmed = _smallestSheetFor(
-        views: views,
-        scale: best.views.first.scaleDenominator,
-        largest: paper.size,
-        block: block,
-        notes: notes,
-      );
+    if (best != null) {
       return LayoutResult(
-        sheets: <SheetLayout>[trimmed ?? best],
+        sheets: <SheetLayout>[best],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
     }
     final area = paper.drawingBox;
-
     final reasons = <String>[];
     for (final v in views) {
       if (!v.smallestTextMm.isFinite) continue;
@@ -280,26 +283,6 @@ class LayoutEngine {
       refusals: const <String>[],
       minTextMm: minTextMm,
     );
-  }
-
-  /// The smallest standard sheet, no larger than [largest], that holds every
-  /// view at [scale].
-  SheetLayout? _smallestSheetFor({
-    required List<PlateView> views,
-    required double scale,
-    required PaperSize largest,
-    required TitleBlock block,
-    required List<String> notes,
-  }) {
-    for (final size in PaperSize.values.reversed.toList()) {
-      if (size.index < largest.index) break;
-      for (final landscape in <bool>[true, false]) {
-        final p = Paper(size: size, landscape: landscape);
-        final sheet = _tryPlace(views, p.drawingBox, scale, p, block, notes);
-        if (sheet != null) return sheet;
-      }
-    }
-    return null;
   }
 
   /// One attempt: every view at scale [d], shelved left to right and top to
