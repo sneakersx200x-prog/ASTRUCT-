@@ -195,7 +195,7 @@ class BeamSheet {
             'Design moment  M',
             docNumber(lang, moment.toStringAsFixed(1)),
             'kN·m',
-            'the span\'s own moment',
+            'from the continuous-beam solve, before redistribution',
             'ARITHMETIC ONLY',
           ),
           ReportShell.steelRow(
@@ -229,14 +229,25 @@ class BeamSheet {
             'ECP 203-2025, the smaller of the two rules',
             'CODE',
           ),
+          // This row printed "Moment capacity" over `design.muKNm`, which is
+          // not a capacity: it is the moment the section is designed for, after
+          // redistribution. On a beam where the two differ the sheet showed a
+          // capacity below its own demand, tagged PASS, because the check
+          // behind the tag is against Mu lim and not against the demand. The
+          // label now says what the number is.
           ReportShell.row(
             f,
             lang,
-            'Moment capacity  Mu',
+            'Design moment after redistribution  Mu',
             docNumber(lang, design.muKNm.toStringAsFixed(1)),
             'kN·m',
-            'the section as detailed, against Mu lim '
-                '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
+            (design.muKNm - moment).abs() < 0.05
+                ? 'no redistribution: the moment the section is designed for, '
+                    'against Mu lim '
+                    '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}'
+                : 'the moment the section is designed for after '
+                    'redistribution, against Mu lim '
+                    '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
             design.flexureOk ? 'PASS' : 'FAIL',
           ),
         ]),

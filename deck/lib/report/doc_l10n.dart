@@ -313,6 +313,8 @@ const Map<String, String> docAr = {
   'Steel required  As-': 'التسليح العلوي المطلوب  As-',
   'Minimum steel  As min': 'الحد الأدنى للتسليح  As min',
   'Moment capacity  Mu': 'مقاومة العزم  Mu',
+  'Design moment after redistribution  Mu':
+      'عزم التصميم بعد إعادة التوزيع  Mu',
   'Design shear  Q': 'قوة القص  Q',
   'Concrete stress  q': 'إجهاد الخرسانة  q',
   'Stirrups': 'الكانات',
