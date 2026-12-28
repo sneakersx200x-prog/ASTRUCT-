@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/site_geometry.dart';
 import 'package:astruct/screens/layout/layout_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 Project _project({bool withLoadsAndGrades = true}) => Project(
@@ -63,6 +64,12 @@ LayoutSuggestion? _expected() {
 }
 
 void main() {
+  // The page prints its words through the dictionary: the language is pinned
+  // before the first pump so the test measures the screen and not the ambient
+  // language.
+  setUp(() => useLanguageForSession('en'));
+  tearDown(clearLanguageOverride);
+
   testWidgets('the grid prints the numbers the engine placed',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 2000));
