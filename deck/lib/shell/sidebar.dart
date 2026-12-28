@@ -314,7 +314,7 @@ class _Footer extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Text(
-        ar ? 'ع' : 'AM',
+        ar ? Ownership.monogramAr : Ownership.monogramEn,
         style: ts(context, size: ar ? 14 : 11.5, weight: FontWeight.w700, color: t.onInverse),
       ),
     );
@@ -394,7 +394,7 @@ class _Footer extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text(
-                      ar ? 'م. عبدالرحمن ممدوح' : 'Eng. Abdelrahman M.',
+                      ar ? Ownership.nameAr : Ownership.nameEn,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ts(context, size: 12.5, weight: FontWeight.w600, height: 1.2),

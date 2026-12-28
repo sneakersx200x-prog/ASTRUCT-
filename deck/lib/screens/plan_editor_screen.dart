@@ -762,8 +762,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // to land, and a count that reads as the other count is worse than no count.
     final Widget count = src.walls.isEmpty
         ? Text(
+            // The whole instruction: clipped at one line it read "no walls yet:
+            // tap twice to dr", and the half a reader keeps is not the half
+            // that tells him what to do.
             tr('no walls yet: tap twice to draw one'),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: ts(context, size: 11, color: t.muted),
           )

@@ -50,6 +50,14 @@ class _AstructAppState extends State<AstructApp> {
             navigatorKey: appNavigatorKey,
             debugShowCheckedModeBanner: false,
             title: kAppName,
+            // The theme changes on the tap, not over the next fifth of a
+            // second. MaterialApp animates a theme change by default, so the
+            // words arrived at once and the colours followed: the reader taps,
+            // sees the same page, and watches it arrive. One tap, one frame is
+            // what the settings setters already promise - "the screen changes
+            // on the tap, and the file follows" - and the animation was the one
+            // place that did not keep it.
+            themeAnimationDuration: Duration.zero,
             themeMode: s.themeMode,
             theme: AppTheme.build(Brightness.light, isAr: s.isAr, webFonts: widget.webFonts),
             darkTheme: AppTheme.build(Brightness.dark, isAr: s.isAr, webFonts: widget.webFonts),

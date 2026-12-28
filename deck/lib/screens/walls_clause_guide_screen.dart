@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../wall_guide.dart';
 
@@ -47,7 +48,6 @@ class _StepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final ar = context.isAr;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -101,7 +101,7 @@ class _StepCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                ar ? 'مفيش بند مسجّل على الخطوة دي' : 'No clause recorded for this step',
+                tr('No clause recorded for this step'),
                 style: TextStyle(color: tokens.faint, fontSize: 12),
               ),
             ),
@@ -122,7 +122,6 @@ class _ClauseBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final ar = context.isAr;
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(10),
@@ -157,17 +156,17 @@ class _ClauseBlock extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           _Field(
-            label: ar ? 'النص المطبوع' : 'Printed text',
+            label: tr('Printed text'),
             value: clause.printed.isEmpty
-                ? (ar ? 'مش مكتوب لسه' : 'not written down yet')
+                ? (tr('not written down yet'))
                 : clause.printed,
             muted: clause.printed.isEmpty,
           ),
           const SizedBox(height: 4),
           _Field(
-            label: ar ? 'رقم المحرك' : 'Engine number',
+            label: tr('Engine number'),
             value: clause.engineValue.isEmpty
-                ? (ar ? 'مش مسجّل على البند' : 'not recorded on the clause')
+                ? (tr('not recorded on the clause'))
                 : clause.engineValue,
             muted: clause.engineValue.isEmpty,
           ),
@@ -221,18 +220,17 @@ class _ProvenanceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final ar = context.isAr;
     final (label, color) = switch (provenance) {
       ClauseProvenance.read => (
-        ar ? 'مقروء من الورق' : 'read on the page',
+        tr('read on the page'),
         tokens.green,
       ),
       ClauseProvenance.transcribed => (
-        ar ? 'منقول — محتاج تأكيد' : 'transcribed — unconfirmed',
+        tr('transcribed — unconfirmed'),
         tokens.amber,
       ),
       ClauseProvenance.recorded => (
-        ar ? 'حكم مسجّل' : 'recorded judgment',
+        tr('recorded judgment'),
         tokens.violet,
       ),
     };
@@ -259,18 +257,17 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final ar = context.isAr;
     final (label, color) = switch (status) {
-      WallStepStatus.inApp => (ar ? 'في المحرك' : 'in the engine', tokens.green),
-      WallStepStatus.partial => (ar ? 'جزئي' : 'partial', tokens.amber),
-      WallStepStatus.assumption => (ar ? 'افتراض' : 'assumption', tokens.violet),
+      WallStepStatus.inApp => (tr('in the engine'), tokens.green),
+      WallStepStatus.partial => (tr('partial'), tokens.amber),
+      WallStepStatus.assumption => (tr('assumption'), tokens.violet),
       WallStepStatus.sheetOnly => (
-        ar ? 'في الشيت بس' : 'sheet only',
+        tr('sheet only'),
         tokens.orange,
       ),
-      WallStepStatus.missing => (ar ? 'ناقص' : 'missing', tokens.rose),
+      WallStepStatus.missing => (tr('missing'), tokens.rose),
       WallStepStatus.notRead => (
-        ar ? 'مش مقروء' : 'not read',
+        tr('not read'),
         tokens.faint,
       ),
     };

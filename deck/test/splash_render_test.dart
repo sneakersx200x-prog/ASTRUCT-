@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/splash/health.dart';
 import 'package:astruct/splash/splash_screen.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -47,6 +48,10 @@ void main() {
     required bool arabic,
     bool dark = true,
   }) async {
+    // The language the app sets before it draws: the screen reads its words
+    // from the dictionary, and a test that leaves the global at its default is
+    // testing an app nobody runs.
+    currentLanguage = arabic ? 'ar' : 'en';
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
 import '../report/identity.dart';
 import 'health.dart';
@@ -152,6 +153,11 @@ class SplashOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = Theme.of(context).extension<AppTokens>() ?? AppTokens.dark;
+    // The words come from the dictionary and not from the direction the parent
+    // gave this page: tr() reads the language the app is set to, and reading
+    // Directionality here made the start screen a second source of the same
+    // fact - an Arabic line over an English dictionary, or the reverse. The
+    // flag stays for the sizes, which are a layout question and not a word.
     final bool isAr = Directionality.of(context) == TextDirection.rtl;
     final List<Color> strip = <Color>[
       t.blue, t.violet, t.pink, t.rose, t.orange, t.amber,
@@ -176,7 +182,7 @@ class SplashOverlay extends StatelessWidget {
                 onTap: onStart,
                 child: Center(
                   child: Text(
-                    isAr ? 'ابدأ' : 'Start',
+                    tr('Start'),
                     style: TextStyle(
                       color: t.onInverse,
                       fontSize: 15,
@@ -219,7 +225,7 @@ class SplashOverlay extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Text(
-                isAr ? 'ابدأ التصميم' : 'Start designing',
+                tr('Start designing'),
                 style: const TextStyle(
                   color: Color(0xF2FFFFFF),
                   fontSize: 11,
