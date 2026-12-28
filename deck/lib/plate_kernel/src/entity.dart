@@ -450,6 +450,7 @@ class BarMarkE extends Ent {
     required this.diameterMm,
     required this.barTag,
     this.bendCount = 0,
+    this.callOverride,
   });
 
   @override
@@ -462,6 +463,10 @@ class BarMarkE extends Ent {
   final double diameterMm;
   final String barTag;
   final int bendCount;
+
+  /// The words inside the circle when they are not `number diameter`, such as
+  /// a stirrup's `2 dia @ 150`.
+  final String? callOverride;
 
   String get diameterText {
     final d = diameterMm;

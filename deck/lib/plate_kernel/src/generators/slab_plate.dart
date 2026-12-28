@@ -102,9 +102,17 @@ class SlabOpening {
     required this.yMm,
     required this.wMm,
     required this.hMm,
+    this.trimBars = const <SlabBarLine>[],
   });
 
   final double xMm, yMm, wMm, hMm;
+
+  /// The bars the schedule puts round the opening. Empty means the schedule has
+  /// none, and the plate says so: an opening drawn without its trim steel reads
+  /// as an opening that needs none.
+  final List<SlabBarLine> trimBars;
+
+  bool get hasTrim => trimBars.isNotEmpty;
 }
 
 /// Builds the views of one slab.
@@ -189,6 +197,29 @@ class SlabPlate {
       }
     }
 
+    // The opening trim, two bars along each edge, a cover in from the hole.
+    for (final o in input.openings.where((o) => o.hasTrim)) {
+      final b = o.trimBars.first;
+      final inset = b.diameterMm;
+      for (final y in <double>[o.yMm - inset, o.yMm + o.hMm + inset]) {
+        ents.add(Seg(
+          id: Ids.next('slab'),
+          layer: LayerCatalog.topSteel,
+          a: Pt(o.xMm - inset, y),
+          b: Pt(o.xMm + o.wMm + inset, y),
+        ));
+      }
+      for (final x in <double>[o.xMm - inset, o.xMm + o.wMm + inset]) {
+        ents.add(Seg(
+          id: Ids.next('slab'),
+          layer: LayerCatalog.topSteel,
+          a: Pt(x, o.yMm - inset),
+          b: Pt(x, o.yMm + o.hMm + inset),
+        ));
+      }
+      ents.addAll(_mark(b, Pt(o.xMm + o.wMm * 0.5, o.yMm - inset - t * 3), t));
+    }
+
     // The cut, along the short span, where the section is taken.
     ents.add(SectionCutE(
       id: Ids.next('slab'),
@@ -213,7 +244,7 @@ class SlabPlate {
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: _roleWord(b.role),
+        text: '${_roleWord(b.role)} @${b.spacingMm.toStringAsFixed(0)}',
         at: Pt(at.x, at.y + _markRadius(b, t) + t * 0.8),
         heightMm: t,
         align: HAlign.center,
@@ -225,7 +256,7 @@ class SlabPlate {
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: _roleWord(b.role),
+        text: '${_roleWord(b.role)} @${b.spacingMm.toStringAsFixed(0)}',
         at: Pt(at.x + _markRadius(b, t) + t * 0.6, at.y - t * 0.5),
         heightMm: t,
       ));
@@ -265,6 +296,13 @@ class SlabPlate {
         entities: ents,
       ),
       elementRef: input.mark,
+      notes: <String>[
+        if (input.openings.any((o) => !o.hasTrim))
+          'Opening trim bars are not in the slab schedule: none are drawn.',
+        if (input.bars.any((b) => b.role.toLowerCase().contains('top')))
+          'Top bars are shown over the full span: support positions are not '
+              'in the model.',
+      ],
       layerSet: LayerCatalog.standard,
     );
   }
@@ -291,8 +329,13 @@ class SlabPlate {
     ));
 
     // The bars in section: a dot per bar at its own spacing, bottom and top.
+    // A 12 mm bar is 0.6 mm on a 1:20 sheet, so the dot is drawn at a size a
+    // reader can see and the call-out carries the diameter: a section whose
+    // steel cannot be seen is a rectangle, whatever it says underneath.
+    final dot = _model(0.75);
     for (final b in input.bars.where((b) => b.direction == 'x')) {
-      final y = b.role.toLowerCase().contains('top')
+      final top = b.role.toLowerCase().contains('top');
+      final y = top
           ? _t - input.coverMm - b.diameterMm / 2
           : input.coverMm + b.diameterMm / 2;
       for (var x = input.coverMm + b.diameterMm / 2;
@@ -300,13 +343,48 @@ class SlabPlate {
           x += b.spacingMm) {
         ents.add(CircleE(
           id: Ids.next('sec'),
-          layer: b.role.toLowerCase().contains('top')
-              ? LayerCatalog.mesh
-              : LayerCatalog.mainSteel,
+          layer: top ? LayerCatalog.topSteel : LayerCatalog.mainSteel,
           center: Pt(x, y),
-          radiusMm: b.diameterMm / 2,
+          radiusMm: math.max(b.diameterMm / 2, dot),
         ));
       }
+    }
+
+    // The section's own numbers: the thickness, the cover, and each field's
+    // call, because the section is where the bender reads the count.
+    ents.add(DimE(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: const Pt(0, 0),
+      p2: Pt(0, _t),
+      offsetMm: -small * 4,
+      decimals: 0,
+      arrowMm: 1.2 * sectionScaleDenominator,
+      labelOutside: true,
+      labelAtFraction: 0.5,
+    ));
+    final coverNote = 'COVER ${input.coverMm.toStringAsFixed(0)}';
+    ents.add(Txt(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.text,
+      text: coverNote,
+      at: Pt(small * 1.5, -small * 4.2),
+      heightMm: printedTextMm * sectionScaleDenominator,
+    ));
+    var callAt = _t + small * 3.5;
+    for (final b in input.bars.where((b) => b.direction == 'x')) {
+      final top = b.role.toLowerCase().contains('top');
+      ents.add(Txt(
+        id: Ids.next('sec'),
+        layer: LayerCatalog.text,
+        text: '${top ? "TOP" : "BOT"} ${b.mark}\u00D8'
+            '${b.diameterMm.toStringAsFixed(0)} @ '
+            '${b.spacingMm.toStringAsFixed(0)}',
+        at: Pt(small * 1.5, callAt),
+        heightMm: printedTextMm * sectionScaleDenominator,
+      ));
+      callAt += small * 3;
     }
 
     ents.add(DimE(

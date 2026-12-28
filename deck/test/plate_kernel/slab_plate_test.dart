@@ -121,10 +121,12 @@ void main() {
           closeTo(slab.thicknessMm, 0.01));
       final dots = sec.view.entities.whereType<CircleE>().toList();
       expect(dots, isNotEmpty);
+      // The dot is a symbol, not the bar to scale: its centre is where the
+      // bar is, one cover plus a radius in from the face.
       final bottom = dots.where((c) => c.center.y < slab.thicknessMm / 2);
       for (final d in bottom) {
-        final cover = d.center.y - d.radiusMm;
-        expect(cover, closeTo(slab.coverMm, 0.01));
+        expect(d.center.y - slab.bars.first.diameterMm / 2,
+            closeTo(slab.coverMm, 0.01));
       }
     });
 
@@ -132,7 +134,10 @@ void main() {
       final sec = views.firstWhere((v) => v.label.contains('SECTION'));
       final dims = sec.view.entities.whereType<DimE>().toList();
       expect(dims, isNotEmpty);
-      expect(dims.first.measuredMm, closeTo(slab.shortSpanMm, 0.01));
+      expect(dims.any((d) => (d.measuredMm - slab.shortSpanMm).abs() < 0.01),
+          isTrue);
+      expect(dims.any((d) => (d.measuredMm - slab.thicknessMm).abs() < 0.01),
+          isTrue);
     });
   });
 
