@@ -737,6 +737,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
     ),
   );
 
+  // The floor of 4-2-2-1-6 - printed «٦-١-٢-٢-٤» on p.4-23, the clause table
+  // (4-5) sends the shear-steel minimum to. The clause is still in
+  // kPendingClauses: nobody has read it against the 2025 print, and a citation
+  // marked unread is better than a number with no source at all.
   final asvSMin = 0.4 * i.widthMm / fysd;
   // The floor on the closed stirrup is its own requirement, not a note: the
   // torsion term used below is the greater of the computed value and the floor.
@@ -752,6 +756,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
       ),
     );
   }
+  // Table (4-5) states the same requirement as (q_u - q_cu) + q_tu, one stress
+  // added to another. This is the clause's own form, Eq. 4-62, and the two are
+  // the same thing written two ways: the torsion steel is the area that q_tu
+  // needs, and it is added to the area the shear excess needs. The sheet's
+  // shape is named here so a reader comparing with the table finds the answer
+  // instead of a difference.
   final asvTotal = math.max(2 * astrSRequired + shearExcess, asvSMin);
   q.add(
     TorsionQuantity(
