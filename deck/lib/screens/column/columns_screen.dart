@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/column_seismic_detail.dart';
+import 'column_extras.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
@@ -160,6 +161,25 @@ class ColumnsScreen extends StatelessWidget {
         if (result.groups.isNotEmpty) ...<Widget>[
           const SizedBox(height: 14),
           _seismic(context, t, project, grades, result.groups.first),
+        ],
+        if (result.groups.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 14),
+          BiaxialCard(
+            groups: result.groups,
+            fcu: grades.fcu,
+            fy: grades.fy,
+            coverMm: config.coverMm,
+          ),
+          const SizedBox(height: 14),
+          CircularColumnCard(
+            fcu: grades.fcu,
+            fy: grades.fy,
+            coverMm: config.coverMm,
+            clearHeightMm: result.groups.first.clearHeightM * 1000,
+            puKn: result.groups.first.puKN,
+            mxKnm: result.groups.first.mdXKNm,
+            myKnm: result.groups.first.mdYKNm,
+          ),
         ],
       ],
     );

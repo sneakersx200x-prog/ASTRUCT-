@@ -65,6 +65,15 @@ const Map<String, String> _ar = {
   'Beam line': 'خط كمرة',
   'The columns': 'الأعمدة',
   'Seismic detailing': 'تفصيل الزلازل',
+  'Circular section': 'مقطع دائري',
+  'a calculation of its own, not a column of this building':
+      'حساب لحاله، مش عمود في المبنى ده',
+  'a field the calculation needs is empty, or the project has no grades':
+      'فيه حقل الحساب محتاجه فاضي، أو المشروع ملهوش رتب',
+  'Moment demand': 'العزم المطلوب',
+  'Moment capacity': 'مقاومة العزم',
+  'Biaxial cross-check': 'فحص مزدوج الوجاهة',
+  'within': 'داخل الحد',
   'floors': 'أدوار',
   'The design': 'التصميم',
   'Effective length factor ke': 'معامل الطول الفعال ke',
