@@ -16,6 +16,7 @@ import '../../widgets/check_row.dart';
 import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/slab/slab_deflection.dart';
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/design/loads/loads_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -57,6 +58,12 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// The corbel's own inputs. A corbel is not in the building model: it is an
   /// element the engineer describes, so every one of these is his, and the
   /// grades come from the project like every other design on this page.
+  static const String _panelledModule = 'panelled';
+  static const String _gridLengthKey = 'gridBeamLength';
+  final Map<String, TextEditingController> _panelledDepths =
+      <String, TextEditingController>{};
+  final TextEditingController _gridLength = TextEditingController();
+
   static const String _corbelModule = 'corbel';
   static const List<(String, String)> _corbelFields = <(String, String)>[
     ('quKN', 'Vertical load Q_u'),
@@ -85,6 +92,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
     for (final TextEditingController c in _corbel.values) {
       c.dispose();
     }
+    for (final TextEditingController c in _panelledDepths.values) {
+      c.dispose();
+    }
+    _gridLength.dispose();
     super.dispose();
   }
 
@@ -95,6 +106,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
     _loaded = true;
     final Project? p = context.app.project;
     if (p == null) return;
+    _gridLength.text =
+        p.maybeNumber(_panelledModule, _gridLengthKey)?.toString() ?? '';
     final double? f = p.maybeNumber(_deflectionModule, _supportKey);
     if (f != null) _support.text = _text(f);
     final double? s = p.maybeNumber(_deflectionModule, _sustainedKey);
@@ -745,17 +758,24 @@ class _BeamsScreenState extends State<BeamsScreen> {
   }
 
 
-  /// The panelled method: the share of a bay each direction carries, and which
-  /// method the live load sends the bay to. Both are the engine's, from the
-  /// model's own panels and the project's live load; the page prints them.
+  /// The panelled method: the share of a bay each direction carries, and the
+  /// beam of each direction on that share.
+  ///
+  /// Every number here is the engine's: the shares from [panelledShares], the
+  /// average load from [panelledAverageLoad], the beam from
+  /// [panelledBeamFromModel]. The two things the code does not print - the
+  /// beam's depth and the grid's total length - are the engineer's, and the page
+  /// says so beside each field.
   Widget _panelled(BuildContext context, AppTokens t, BuildingModel model) {
     final List<PanelNode> panels = model.panels;
     if (panels.isEmpty) {
-      return Text(tr('the model has no panels to share'), style: ts(context, size: 12, color: t.amber));
+      return Text(tr('the model has no panels to share'),
+          style: ts(context, size: 12, color: t.amber));
     }
     final double? live = context.app.project?.maybeNumber('loads', 'live');
-    final ({String method, double liveKnm2, double thresholdKnm2, String reason})? method =
-        live == null ? null : panelledMethodFor(liveKnm2: live);
+    final ({String method, double liveKnm2, double thresholdKnm2, String reason})?
+        method = live == null ? null : panelledMethodFor(liveKnm2: live);
+    final LoadsResult? loads = computeLoads(model.inputs);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -773,37 +793,335 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 ]),
             style: ts(context, size: 12, color: t.muted),
           ),
+        const SizedBox(height: 10),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                tr('the grid total beam length in metres, from the drawing and not from the spacings'),
+                style: ts(context, size: 12.5),
+              ),
+            ),
+            SizedBox(
+              width: 110,
+              child: TextField(
+                controller: _gridLength,
+                textAlign: TextAlign.center,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: ts(context, size: 14, weight: FontWeight.w600),
+                decoration: const InputDecoration(isDense: true),
+                onChanged: (_) {
+                  _persistPanelled();
+                  setState(() {});
+                },
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         for (final PanelNode p in panels)
-          _panelRow(context, t, p),
+          _panelBlock(context, t, model, p, loads, _gridLengthValue()),
       ],
     );
   }
 
-  Widget _panelRow(BuildContext context, AppTokens t, PanelNode p) {
+  double? _gridLengthValue() {
+    final String raw = _gridLength.text.trim();
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw.replaceAll(',', '.'));
+  }
+
+  /// One bay: its two spans, the share each direction takes, and the beam of
+  /// each direction once the engineer's depth is there.
+  Widget _panelBlock(BuildContext context, AppTokens t, BuildingModel model,
+      PanelNode p, LoadsResult? loads, double? gridLength) {
     final double spanX = p.x1 - p.x0;
     final double spanY = p.y1 - p.y0;
     final double shortM = spanX < spanY ? spanX : spanY;
     final double longM = spanX < spanY ? spanY : spanX;
     final PanelledShares? shares =
         panelledShares(longSpanM: longM, shortSpanM: shortM);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 10),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border, width: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(
-            child: Text('${p.i}-${p.j} · ${shortM.toStringAsFixed(2)} × ${longM.toStringAsFixed(2)}',
-                style: ts(context, size: 12.5)),
-          ),
           Text(
-            shares == null
-                ? tr('not computed')
-                : '\u2066alpha ${shares.alpha.toStringAsFixed(3)} · beta ${shares.beta.toStringAsFixed(3)}\u2069',
-            style: ts(context, size: 12, color: shares == null ? t.amber : t.muted),
+            '${p.id} · ${shortM.toStringAsFixed(2)} × ${longM.toStringAsFixed(2)} m',
+            style: ts(context, size: 13, weight: FontWeight.w700),
           ),
+          if (shares == null)
+            Text(tr('not computed'),
+                style: ts(context, size: 12, color: t.amber))
+          else ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              '\u2066alpha ${shares.alpha.toStringAsFixed(3)} · '
+              'beta ${shares.beta.toStringAsFixed(3)} · '
+              'g ${shares.spanRatio.toStringAsFixed(2)}\u2069',
+              style: ts(context, size: 12, color: t.muted),
+            ),
+            _panelledDir(context, t, model, p, shares,
+                short: true, spanM: shortM, spacingM: longM,
+                share: shares.alpha, loads: loads, gridLength: gridLength),
+            _panelledDir(context, t, model, p, shares,
+                short: false, spanM: longM, spacingM: shortM,
+                share: shares.beta, loads: loads, gridLength: gridLength),
+          ],
         ],
       ),
     );
+  }
+
+  /// One direction of one bay: the depth the engineer enters, the depth the
+  /// lecture suggests beside it, and the beam the engine designs on it.
+  Widget _panelledDir(
+    BuildContext context,
+    AppTokens t,
+    BuildingModel model,
+    PanelNode p,
+    PanelledShares shares, {
+    required bool short,
+    required double spanM,
+    required double spacingM,
+    required double share,
+    required LoadsResult? loads,
+    required double? gridLength,
+  }) {
+    final String key = 'depth_${p.id}_${short ? 'short' : 'long'}';
+    final TextEditingController c = _depthController(key);
+    final double? entered = _controllerValue(c);
+    final double? suggested = panelledBeamDepthSuggestionMm(spanM: spanM);
+    final double? depthMm = entered ?? suggested;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  short
+                      ? trf('the short direction, span {0} m', <String>[spanM.toStringAsFixed(2)])
+                      : trf('the long direction, span {0} m', <String>[spanM.toStringAsFixed(2)]),
+                  style: ts(context, size: 12.5, weight: FontWeight.w600),
+                ),
+              ),
+              SizedBox(
+                width: 110,
+                child: TextField(
+                  key: ValueKey<String>('panelled-$key'),
+                  controller: c,
+                  textAlign: TextAlign.center,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: ts(context, size: 14, weight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: suggested == null
+                        ? null
+                        : suggested.toStringAsFixed(0),
+                  ),
+                  onChanged: (_) {
+                    _persistPanelled();
+                    setState(() {});
+                  },
+                ),
+              ),
+            ],
+          ),
+          if (suggested != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                entered == null
+                    ? trf('the depth is the suggestion, not an entry: {0} mm, the span over 16 rounded up to 50, and the value is the engineer\'s',
+                        <String>[suggested.toStringAsFixed(0)])
+                    : trf('the suggested depth is {0} mm, the span over 16 rounded up to 50, and the value is the engineer\'s',
+                        <String>[suggested.toStringAsFixed(0)]),
+                style: ts(context, size: 11.5, color: t.muted),
+              ),
+            ),
+          ..._panelledResult(context, t, model, spanM, spacingM, share,
+              depthMm, loads, gridLength),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _panelledResult(
+    BuildContext context,
+    AppTokens t,
+    BuildingModel model,
+    double spanM,
+    double spacingM,
+    double share,
+    double? depthMm,
+    LoadsResult? loads,
+    double? gridLength,
+  ) {
+    if (depthMm == null) {
+      return <Widget>[
+        Text(tr('the depth is not entered and the span gives no suggestion'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    if (loads == null) {
+      return <Widget>[
+        Text(tr('the loads are not complete, so the beam of this direction is not designed'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    if (gridLength == null) {
+      return <Widget>[
+        Text(tr('the grid total beam length is not entered, so the grid own weight is not computed'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    final ({double slabKnm2, double beamKN, double areaM2, double averageKnm2, String basis})?
+        average = panelledAverageLoadFromModel(
+      shortSpanM: spanM < spacingM ? spanM : spacingM,
+      longSpanM: spanM < spacingM ? spacingM : spanM,
+      slabThicknessM: model.slabThicknessM,
+      coveringKnm2: loads.superDead,
+      liveKnm2: loads.liveFloor,
+      beamWidthM: model.beamWidthM,
+      beamDepthMm: depthMm,
+      totalBeamLengthM: gridLength,
+    );
+    if (average == null) {
+      return <Widget>[
+        Text(tr('the average load of the bay is not computed: a dimension it needs is missing or out of range'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    // The grades and the bar cage the project holds, from the same place the
+    // line design reads them: a beam designed on a grade the project does not
+    // carry is a beam for another building.
+    final MaterialsReadiness m = materialsReadiness(model.inputs);
+    final double? fcu = m.fcu;
+    final double? fy = m.fy;
+    if (fcu == null || fy == null) {
+      return <Widget>[
+        Text(tr('the grades are not entered, so the beam of this direction is not designed'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    final PanelledBeamDesign? d = panelledBeamFromModel(
+      spanM: spanM,
+      spacingM: spacingM,
+      otherSpacingM: spanM,
+      share: share,
+      wAverageKnm2: average.averageKnm2,
+      slabThicknessM: model.slabThicknessM,
+      beamWidthM: model.beamWidthM,
+      beamDepthMm: depthMm,
+      coverMm: coverInputs(model.inputs).beamMm,
+      barMm: beamBottomBarMm(model.inputs),
+      fcu: fcu,
+      fy: fy,
+      // The boundary beam_loads.dart draws for the same two cases, from the
+      // grade alone: the percentage floor is 0.25 per cent for mild steel and
+      // 0.15 to 0.18 for deformed.
+      mildSteel: fy <= 240,
+    );
+    if (d == null) {
+      return <Widget>[
+        Text(tr('the engine did not design this beam: a dimension or a material is missing'),
+            style: ts(context, size: 12, color: t.amber)),
+      ];
+    }
+    if (d.refused) {
+      return <Widget>[_panelledRefusal(context, t, d)];
+    }
+    return <Widget>[
+      _row(context, t, tr('the average load of the bay'), average.averageKnm2, 'kN/m²'),
+      _row(context, t, tr('the load the beam carries'), d.lineLoadKNm, 'kN/m'),
+      _row(context, t, tr('the moment before the reduction'), d.momentKNm, 'kN·m'),
+      _row(context, t, tr('the angle theta'), d.angleDeg, '°'),
+      _row(context, t, tr('the steel the moment asks for'), d.asFlexMm2, 'mm²'),
+      _row(context, t, tr('the minimum steel of the clause'), d.asMinMm2, 'mm²'),
+      _row(context, t, tr('the steel the section is built with'), d.asMm2, 'mm²'),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(trf('the bars: {0} in {1} layers', <String>['${d.bars}', '${d.layers}']),
+            style: ts(context, size: 12.5, weight: FontWeight.w600)),
+      ),
+      if (!d.stirrupSpacingMm.isFinite)
+        Text(tr('the concrete alone carries the shear, so Eq 4-34 asks for no stirrup spacing'),
+            style: ts(context, size: 12, color: t.muted))
+      else
+        _row(context, t, tr('the stirrup spacing Eq 4-34 asks for'), d.stirrupSpacingMm, 'mm'),
+    ];
+  }
+
+  /// Why the engine refused, by name and with its own numbers. The engine's
+  /// sentence is not printed: an English sentence on a page that translates is
+  /// the same defect the flat-slab card had.
+  Widget _panelledRefusal(BuildContext context, AppTokens t, PanelledBeamDesign d) {
+    if (d.effectiveDepthMm <= 0) {
+      return Text(tr('the cover and the bar leave no effective depth'),
+          style: ts(context, size: 12, color: t.fail));
+    }
+    if (d.qU > d.qUmax) {
+      return Text(
+        trf('q_u {0} N/mm2 is above the ceiling q_umax {1} of Eq 4-27 p.4-18, so the section has to be larger',
+            <String>[
+              d.qU.toStringAsFixed(2),
+              d.qUmax.toStringAsFixed(2),
+            ]),
+        style: ts(context, size: 12, color: t.fail),
+      );
+    }
+    return Text(
+      tr('the section cannot carry the moment at this depth: the concrete is exhausted before the steel yields'),
+      style: ts(context, size: 12, color: t.fail),
+    );
+  }
+
+  TextEditingController _depthController(String key) {
+    final TextEditingController? existing = _panelledDepths[key];
+    if (existing != null) return existing;
+    final double? v = context.app.project?.maybeNumber(_panelledModule, key);
+    final TextEditingController c =
+        TextEditingController(text: v == null ? '' : v.toString());
+    _panelledDepths[key] = c;
+    return c;
+  }
+
+  double? _controllerValue(TextEditingController c) {
+    final String raw = c.text.trim();
+    if (raw.isEmpty) return null;
+    return double.tryParse(raw.replaceAll(',', '.'));
+  }
+
+  void _persistPanelled() {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final double? length = _gridLengthValue();
+    if (length == null) {
+      p.modules[_panelledModule]?.remove(_gridLengthKey);
+    } else {
+      p.setValue(_panelledModule, _gridLengthKey, length);
+    }
+    for (final MapEntry<String, TextEditingController> e
+        in _panelledDepths.entries) {
+      final double? v = _controllerValue(e.value);
+      if (v == null) {
+        p.modules[_panelledModule]?.remove(e.key);
+      } else {
+        p.setValue(_panelledModule, e.key, v);
+      }
+    }
+    ProjectStore().save(p);
   }
 
   String _missingGrades(BuildingModel model) {
