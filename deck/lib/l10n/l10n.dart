@@ -5099,6 +5099,9 @@ const Map<String, String> _ar = {
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
   'Cover to durability': 'الغطاء للدوام',
+  'Opens without a project': 'بتفتح من غير مشروع',
+  'No engine': 'بلا محرك',
+  'connected = the page reads the open project and prints a number an engine computed': 'موصولة = الصفحة بتقرا المشروع المفتوح وبتطبع رقم حسبه محرك',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
