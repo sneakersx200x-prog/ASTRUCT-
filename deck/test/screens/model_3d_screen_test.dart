@@ -193,20 +193,25 @@ void main() {
     }.entries) {
       p.setValue('footings', e.key, e.value);
     }
+    // The ends the columns stand on: the footing design runs the column design
+    // inside itself, and a column with no stated ends has no base numbers for
+    // it to take. This project states them, so there is a design to draw.
+    p.setValue('model', 'columnEndCase', 1);
 
     final BuildingModel base = modelFor3D(p)!;
     final PadsFor3D pads = footingsFor3D(base, p);
-    // The soil is entered, so the design runs; the columns it stands on have no
-    // design rows in this project, so it reports every one of them by name and
-    // draws nothing. That is the difference this test is about: the chain now
-    // runs and says why, instead of a layer that is on over an empty picture.
+    // The soil is entered and the columns state their ends, so the design runs
+    // and its pads reach the picture. Before the ends were passed through, the
+    // same project drew nothing: the design inside the footing engine had no
+    // rows for any column, and the layer was on over an empty picture.
     expect(pads.refusal, isNull);
-    expect(pads.draws, isFalse);
-    expect(pads.pads, isEmpty);
+    expect(pads.draws, isTrue);
+    expect(pads.pads, isNotEmpty);
     expect(pads.unplaced, isEmpty);
-    expect(pads.skipped.length, 12);
-    expect(pads.whyNot, contains('no column design'));
-    expect(pads.summary, contains('12 column(s) with no footing'));
+    expect(pads.skipped, isEmpty);
+    expect(pads.whyNot, isNull);
+    expect(pads.summary, contains('pads on the picture'));
+    expect(pads.summary, isNot(contains('no footing')));
 
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
@@ -215,11 +220,11 @@ void main() {
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
 
-    // No pad reached the model, so the chip is still closed and still says why
-    // rather than reading on over nothing.
+    // A pad reached the model, so the chip is live and names the layer without
+    // the "not computed" tail it carried while the layer had nothing to draw.
     final FilterChip chip = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, '${tr('Footings')} · ${tr('not computed')}'),
+      find.widgetWithText(FilterChip, tr('Footings')),
     );
-    expect(chip.onSelected, isNull);
+    expect(chip.onSelected, isNotNull);
   });
 }

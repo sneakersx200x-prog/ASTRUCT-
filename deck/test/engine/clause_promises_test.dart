@@ -68,7 +68,8 @@ void main() {
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the
     // two sentences the page prints about it, and 6-7-3-3's own sentence.
-    expect(open.length, 336);
+    // 337 on this tree: the footing's no-stated-ends refusal adds one note.
+    expect(open.length, 337);
   });
 }
 

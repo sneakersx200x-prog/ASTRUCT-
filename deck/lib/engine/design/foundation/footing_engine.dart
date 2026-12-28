@@ -881,7 +881,12 @@ class FootingSkipped {
 }
 
 class FootingsDesign {
-  FootingsDesign(this.config, this.inputs, {this.skipped = const []}) {
+  FootingsDesign(
+    this.config,
+    this.inputs, {
+    this.skipped = const [],
+    this.columnRefusal,
+  }) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
@@ -908,10 +913,20 @@ class FootingsDesign {
       'the dead-to-live split the service load is taken with',
   ];
 
+  /// Why the columns under these footings have no design, when the reason is
+  /// the columns and not the soil.
+  ///
+  /// The soil's gaps are [missing] and are read off the config. This one is not
+  /// in the config: it is the ends the columns stand on, and without them the
+  /// column design inside this engine has no rows - so the footing set came
+  /// back empty and said nothing, which is how a bill lost its footings without
+  /// anyone noticing. A set that is empty for this reason says so here.
+  final String? columnRefusal;
+
   /// Why there is no design, or null when there is one.
   String? get refusal {
-    if (missing.isEmpty) return null;
-    final reasons = [
+    final reasons = <String>[
+      if (columnRefusal != null) columnRefusal!,
       if (config.qAllow == null)
         'the allowable bearing pressure is not entered: it is read from the '
             'soil report, and no indicative table is filled in for it',
@@ -925,6 +940,7 @@ class FootingsDesign {
         'the dead-to-live split is not entered: it comes from the loads, and '
             'this project has not got them',
     ];
+    if (reasons.isEmpty) return null;
     return reasons.join('; ');
   }
 
@@ -2021,15 +2037,37 @@ FootingsDesign footingsForModel(
   // config, which now refuses - a column with no grade has no design - and the
   // footing set came back empty without saying why. The grades come from the
   // footings' own config, which is the same project.
+  // A column with no stated ends has no base numbers for a footing to take,
+  // and the design below comes back with rows for nothing. Said here, once, in
+  // the set's own words: the empty set used to blame the column design.
+  final ColumnsConfig columnConfig = ColumnsConfig(
+    fcu: config.fcu,
+    fy: config.fy,
+    seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
+  );
+  final bool endsMissing = topEndCase == null || bottomEndCase == null;
+  if (model.columns.isNotEmpty &&
+      (endsMissing || columnConfig.missing.isNotEmpty)) {
+    // Both gaps in one sentence, because a caller can have either or both and
+    // the set has to name what it is waiting for.
+    final String why = <String>[
+      if (endsMissing)
+        'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take',
+      if (columnConfig.missing.isNotEmpty)
+        'the column design is refused: ${columnConfig.missing.join(', ')}',
+    ].join('; ');
+    return FootingsDesign(
+      config,
+      const <FootingInput>[],
+      skipped: <FootingSkipped>[FootingSkipped(column: 'all', reason: why)],
+      columnRefusal: why,
+    );
+  }
   final design = modelColumnDesign(
     model,
-    ColumnsConfig(
-      fcu: config.fcu,
-      fy: config.fy,
-      seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
-      topEndCase: topEndCase,
-      bottomEndCase: bottomEndCase,
-    ),
+    columnConfig,
     const {},
     null,
     null,

@@ -94,19 +94,36 @@ void main() {
     expect(columnEndCaseOf(null), isNull);
   });
 
-  test('without the ends the footing set is empty, and blames the columns', () {
+  test('without the ends the footing set is empty, and says which ends', () {
     final BuildingModel m = _model(endCase: 1);
     final FootingsDesign none = footingsForModel(m, config: _footings);
     expect(none.inputs, isEmpty);
-    expect(none.skipped, hasLength(12));
-    expect(none.refusal, isNull,
+    // One sentence for the set, not twelve per column: the reason is the
+    // columns' ends and it is the same for every column.
+    expect(none.skipped, hasLength(1));
+    expect(none.skipped.single.column, 'all');
+    expect(none.skipped.single.reason, contains('ends'));
+    expect(none.refusal, isNotNull,
         reason: 'the set was empty without saying so: a refusal is a sentence, '
-            'and there was none');
-    expect(
-      none.skipped.first.reason,
-      contains('no design rows'),
-      reason: 'the reason named the column design, not the missing ends',
+            'and the bill read the silence as a building with no footings');
+    expect(none.refusal, contains('6-4-5-1'));
+    expect(none.refusal, contains('ends'));
+  });
+
+  test('the refusal is the ends and not the soil, and it goes when they do', () {
+    // Same soil config both times: the only difference is the ends, so a
+    // refusal that changed with the soil would be a different sentence.
+    final BuildingModel m = _model(endCase: 1);
+    final FootingsDesign none = footingsForModel(m, config: _footings);
+    final FootingsDesign some = footingsForModel(
+      m,
+      config: _footings,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
     );
+    expect(none.refusal, isNot(equals(some.refusal)));
+    expect(some.refusal, isNull);
+    expect(some.missing, isEmpty);
   });
 
   test('with the ends every column has a footing, on its own section', () {
