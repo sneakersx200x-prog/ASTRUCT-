@@ -358,10 +358,9 @@ List<FrameJointCheck> frameJointChecks({
   List<String> noteArgs = const <String>[];
   if (j == null) {
     state = FrameJointCheckState.notComputed;
-    note =
-        missing ??
-        'مقاومة الكمرات أو الحمل المحوري أو مساحة المقطع الإجمالية أو f_cu '
-            'ناقصة، والمعادلة [6-62] محتاجة الأربعة.';
+    note = missing ??
+        'The beam capacities, the axial load, the gross area or f_cu is '
+            'missing, and equation [6-62] needs all four.';
   } else if (!j.required) {
     state = FrameJointCheckState.notAsked;
     note =

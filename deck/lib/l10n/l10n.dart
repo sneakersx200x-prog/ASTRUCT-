@@ -577,6 +577,8 @@ const Map<String, String> _ar = {
       'مفيش قاعدة مشتركة متصممة: ناقص {0}.',
   'A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until these are entered.': 'قاعدة متصممة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش رسمة قبل ما الأرقام دي تتكتب.',
   'THE HOOPS IN THE JOINT': 'الكانات في الوصلة',
+  'The beam capacities, the axial load, the gross area or f_cu is missing, and equation [6-62] needs all four.':
+      'مقاومة الكمرات أو الحمل المحوري أو مساحة المقطع الإجمالية أو f_cu ناقصة، والمعادلة [6-62] محتاجة الأربعة.',
   'Roof joint: one column below the joint, so ΣM_c = the column capacity = {0} kN·m. The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
       'وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = {0} كN.م. الضغط المحوري {1} من A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = {2} كN.م مقابل ١٫٢ × ΣM_g = {3} كN.م.',
   'The axial compression {1} of A_g f_cu is above 0.04, so the condition is required: ΣM_c = {2} kN·m against 1.2 × ΣM_g = {3} kN·m.':
