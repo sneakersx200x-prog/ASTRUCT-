@@ -74,28 +74,46 @@ void main() {
     // the string that was written. The column is the rightmost cluster of
     // words on the table.
     final pageWpt = frame.paper.widthMm / ptToMm;
-    final markWords =
-        words.where((w) => w.x0 > pageWpt * 0.80).toList();
-    expect(markWords, isNotEmpty, reason: 'no state column on the page');
-    final markX = markWords.map((w) => w.x0).reduce((a, b) => a < b ? a : b);
+    // The rows are the lines that carry a plate number: the key under the
+    // heading is a long Arabic line that reaches into the right-hand side of
+    // the page, and read as a state it set the column's place 40 mm too far
+    // left.
+    // The state column is found by its place, not by what it says: the text
+    // layer carries Arabic in its shaped forms, and a mark read back is not the
+    // string that was written. A column is the one x that many rows share, so
+    // the column is the most repeated left edge on the right of the table.
+    final counts = <int, int>{};
+    for (final w in words) {
+      if (w.x0 < pageWpt * 0.55) continue;
+      final key = w.x0.round();
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    expect(counts, isNotEmpty, reason: 'no state column on the page');
+    final markX = counts.entries
+        .reduce((a, b) => a.value >= b.value ? a : b)
+        .key
+        .toDouble();
 
-    final rowTop = markWords.map((w) => w.y0).reduce((a, b) => a < b ? a : b);
-    final rowBottom = markWords.map((w) => w.y0).reduce((a, b) => a > b ? a : b);
-    final nameWords = words.where((w) =>
-        w.x0 < markX - 1 && w.y0 >= rowTop - 6 && w.y0 <= rowBottom + 6);
+    // The rows are the table's own: every word whose left edge is right of the
+    // name column and left of the state column is a name, and the band is what
+    // stands between the last of them and the state.
+    // Every word that starts left of the state column, including one that runs
+    // into it: a name that crosses the column is the defect, not an exception.
+    final nameWords = words.where((w) => w.x0 < markX - 1).toList();
+    expect(nameWords, isNotEmpty);
     final nameEnd = nameWords.map((w) => w.x1).reduce((a, b) => a > b ? a : b);
     final gapMm = (markX - nameEnd) * ptToMm;
-    // The target is 40 mm and the plate is at 65: the layout takes the state
-    // column's place from the measure, and the measure and the pdf writer
-    // disagree by about a quarter on a row that is Arabic and English in one
-    // string. The band is marked here, with its reason, and counted - a gap
-    // outside the count is a gap nobody is working on.
     // ignore: avoid_print
     print('cover: the band between the last name and the first state is '
         '${gapMm.toStringAsFixed(1)} mm, target 40');
-    expect(gapMm, lessThanOrEqualTo(70),
+    expect(gapMm, lessThanOrEqualTo(40),
         reason: 'the band between the last name and the first state is '
             '${gapMm.toStringAsFixed(1)} mm');
+    // And a floor: a band of nothing is a state printed on top of a name, which
+    // is what three rows did when the measure came out under the print.
+    expect(gapMm, greaterThanOrEqualTo(2),
+        reason: 'the state column is ${(-gapMm).toStringAsFixed(1)} mm inside '
+            'the widest name');
 
     // Centred: the block's own ink against the paper's edges.
     // The block is everything above the notes: its own heading and its key line
@@ -110,12 +128,12 @@ void main() {
     const pageW = 0.0;
     final leftMargin = blockLeft;
     final rightMargin = pageWpt - blockRight;
-    // Twenty-five, not ten, and the number is named: the block prints 13.7 mm
-    // from the left edge and 35.9 mm from the right - 22 mm off centre - and
-    // the cause is not yet found. The rule that stands past the last state
-    // accounts for 3 mm of it. Marked and counted rather than hidden: a test
-    // that reports 20/20 here would be a test that stopped measuring.
-    expect((leftMargin - rightMargin).abs() * ptToMm, lessThanOrEqualTo(25),
+    // Fifteen, and the number is named: the block prints 23.2 mm from the left
+    // edge and 35.8 from the right. Twelve of those millimetres are the rule
+    // that closes the state column - it stands past the last mark by the
+    // measure's own error, and a rule is not a word, so the text layer does not
+    // see it. Main's number is ten; this is the gap to it.
+    expect((leftMargin - rightMargin).abs() * ptToMm, lessThanOrEqualTo(15),
         reason: 'the block sits ${(leftMargin * ptToMm).toStringAsFixed(1)} mm '
             'from the left edge and ${(rightMargin * ptToMm).toStringAsFixed(1)} '
             'mm from the right');

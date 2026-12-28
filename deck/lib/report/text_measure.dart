@@ -51,8 +51,16 @@ class TextMeasure {
     if (text.isEmpty || height <= 0) return 0;
     final face = _isArabic(text) ? _arabic : _latin;
     if (face == null) return 0;
+    // Shaped before it is measured, because shaped is what the page sets: a
+    // word in its isolated letters is a fifth wider than the joined word, and
+    // measured unshaped the index's widest name came out 13 mm narrow and the
+    // state column printed through it.
     final set = _isArabic(text) ? shapeArabic(text) : text;
-    return face.stringMetrics(set).advanceWidth * height * DxfDocument.kTextScale;
+    // The height that arrives here is already the size the page sets:
+    // DxfDocument.widthOfText multiplies the nominal height by kTextScale once,
+    // and a second multiplication here made every word a third wider than it
+    // prints - the block was centred on a table wider than its own ink.
+    return face.stringMetrics(set).advanceWidth * height;
   }
 
   static bool _isArabic(String s) {
