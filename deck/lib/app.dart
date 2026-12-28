@@ -1,3 +1,4 @@
+import 'report/identity.dart';
 import 'package:flutter/material.dart';
 
 import 'diagnostics/feedback_capture.dart';
@@ -48,7 +49,7 @@ class _AstructAppState extends State<AstructApp> {
           return MaterialApp(
             navigatorKey: appNavigatorKey,
             debugShowCheckedModeBanner: false,
-            title: 'ASTRUCT',
+            title: kAppName,
             themeMode: s.themeMode,
             theme: AppTheme.build(Brightness.light, isAr: s.isAr, webFonts: widget.webFonts),
             darkTheme: AppTheme.build(Brightness.dark, isAr: s.isAr, webFonts: widget.webFonts),

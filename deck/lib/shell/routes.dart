@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/beams/beams_screen.dart';
 import '../screens/column/columns_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/flat_slab_screen.dart';
@@ -9,6 +10,7 @@ import '../screens/inputs_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
+import '../screens/project_data/project_data_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
@@ -33,7 +35,18 @@ bool navIdRouted(String navId) => screenFor(navId) != null;
 
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
+  // The project's shared numbers: the page the branch added, opened by the
+  // 'project' row the nav now carries.
+  'project' => const ProjectDataScreen(),
+  // The beams page: written and routed, so the 'beams' row opens a page
+  // instead of the placeholder it used to open.
+  'beams' => const BeamsScreen(),
   'projects' => const ProjectsScreen(),
+  // Creating a project is the Projects page's own action, and the dashboard's
+  // old-tree row for it said "not in this build" while the page two rows above
+  // it was connected. A row that contradicts its neighbour is worse than no row:
+  // the feature is here, and the id that names it opens it.
+  'new_project' => const ProjectsScreen(),
   'inputs' => const InputsScreen(),
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/seismic/seismic_engine.dart';
+import 'identity.dart';
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
@@ -37,10 +38,10 @@ class ReportBuild {
     final String name = member ?? docTr(lang, 'Seismic design sheet');
     final doc = pw.Document(
       compress: compress,
-      title: '$name — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      title: '$member — ${project.name}',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     doc.addPage(
       SlabReport(
@@ -75,9 +76,9 @@ class ReportBuild {
     final doc = pw.Document(
       compress: compress,
       title: '$name — ${project.name}',
-      author: 'ASTRUCT',
-      creator: 'ASTRUCT',
-      producer: 'ASTRUCT',
+      author: kAppName,
+      creator: kAppName,
+      producer: kAppName,
     );
     final sheet = SeismicSheet(
       lang: lang,

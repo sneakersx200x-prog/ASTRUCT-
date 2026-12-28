@@ -227,7 +227,7 @@ class StrutAndTieInput {
   final double fyNPerMm2;
 
   /// A_s of Eq [6-70]: the bars parallel to the strut axis, anchored, inside
-  /// stirrups that meet 7-4-6. Zero is a plain concrete strut.
+  /// stirrups that meet 6-4-7 (printed «٧-٤-٦»). Zero is a plain concrete strut.
   final double strutLongitudinalSteelMm2;
 
   /// A_s of Eq [6-72].

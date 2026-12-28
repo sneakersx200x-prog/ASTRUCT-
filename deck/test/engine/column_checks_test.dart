@@ -1,9 +1,17 @@
 // The six column rows, against the spec and against the engine running.
 //
 // Two things this holds that a screenshot cannot: that the row's clause is the
-// one printed on the page - 7-4-6 (أ) and (ب), not the reversed 6-4-7 the old
-// app carried - and that a row which is not computed says so instead of
-// printing a number.
+// one printed on the page, and that a row which is not computed says so instead
+// of printing a number.
+//
+// The clause is 6-4-7-أ, and this test asserted 7-4-6-أ until 2026-12-28. The
+// page (ص.٦-٥٥, PDF ٢٤٦, footer «صفحة رقم ٥٥-٦») prints the section number
+// «٧-٤-٦»: the scan reverses the groups, deepest first, chapter last, so the
+// printed form un-reverses to 6-4-7. The «أ.» the page sets belongs to the item
+// under it, and the code writes address and item as the pair 6-4-7-أ. The old
+// assertion kept the printed order as the address, which is the rule backwards;
+// a test that asserts an address nobody can read gets "fixed" by reverting the
+// code, so the address here is the one the page was read for.
 import 'dart:convert';
 import 'dart:io';
 
@@ -88,16 +96,15 @@ void main() {
     expect(bad, isEmpty, reason: bad.join('\n'));
   });
 
-  test('the minimum steel is cl 7-4-6-أ on p.6-55, not the reversed 6-4-7',
-      () {
+  test('the minimum steel is cl 6-4-7-أ on p.6-55, printed «٧-٤-٦»', () {
     final ColumnCheck row = columnChecks(
       groups.first,
       lambdaLimit: design.config.lambdaLimit,
     ).firstWhere((ColumnCheck r) => r.id == 'steel_min');
-    expect(row.source.reference, contains('7-4-6'));
+    expect(row.source.reference, contains('6-4-7'));
     expect(row.source.reference, contains('أ'));
     expect(row.source.page, '6-55');
-    expect(row.source.reference, isNot(contains('6-4-7')));
+    expect(row.source.reference, isNot(contains('7-4-6')));
   });
 
   test('the row says which of the two limbs governs, and both are on it', () {

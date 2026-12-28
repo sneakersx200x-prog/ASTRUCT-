@@ -1,0 +1,15 @@
+# ECP 203/2025 — chapter 2 addresses the inventory matched but the app never cites
+# Read on 2026-12-28. These are NOT cited-but-not-printed: the app has no citation of its own
+# for any of them. Every hit in tool/citations.txt is the same digits inside a longer address,
+# or there is no hit at all. Kept by name so a real citation cannot hide inside one of them later.
+# address	found inside	why it is not a citation
+2-1-1-1	6-2-1-1-1	inside 6-2-1-1-1 (the slab effective span, read on ص.٦-٣)
+2-1-2	4-2-1-2 · 6-2-1-2-2 · 6-2-1-2-3	inside 4-2-1-2 and the 6-2-1-2-x family
+2-1-2-ح	4-2-1-2-ح	inside 4-2-1-2-ح
+2-1-3	6-2-1-3-2 · 6-2-1-3-3 · 6-2-1-3-4	inside the 6-2-1-3-x family
+2-3-2-3-1	—	no occurrence in tool/citations.txt, standalone or inside a longer address
+2-3-2-3-2	—	no occurrence in tool/citations.txt, standalone or inside a longer address
+2-5-3	4-2-5-3 · 4-2-5-3-1 · 4-2-5-3-2	inside the 4-2-5-3 family
+2-5-3-1	4-2-5-3-1	inside 4-2-5-3-1
+2-5-4-1	4-2-5-4-1	inside 4-2-5-4-1
+2-5-6	6-2-5-6 · 1-2-2-5-6	inside 6-2-5-6

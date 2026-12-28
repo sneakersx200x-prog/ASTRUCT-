@@ -122,7 +122,14 @@ void main() {
       expect(c.state, FrameJointCheckState.passed);
       expect(c.valueLine, '400.0 kN.m ≥ 216.0 kN.m');
       expect(c.note, contains('ΣM_c'));
-      expect(c.noteIn(arabic: true), contains('١٫٢'));
+      // Latin digits now: the sheet doctrine is that a number is Latin in both
+      // languages. The note isolates the Latin run, so the isolates come out
+      // before the factor is looked for.
+      final noteAr = c
+          .noteIn(arabic: true)
+          .replaceAll('\u2066', '')
+          .replaceAll('\u2069', '');
+      expect(noteAr, contains('1٫2'));
       // 200 against 1.2 x 180 = 216 is short, and the two numbers are printed.
       final short = byKey(base(below: 200), 'c');
       expect(short.state, FrameJointCheckState.failed);

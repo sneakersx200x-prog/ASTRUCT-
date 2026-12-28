@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The sheets carry no English the dictionary does not know about.
@@ -55,16 +56,19 @@ const Map<String, int> _debt = <String, int>{
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
   'lib/report/report_shell.dart': 8,
-  'lib/report/shop_sheet.dart': 1,
-  'lib/report/slab_report.dart': 31,
-  'lib/report/stair_sheet.dart': 97,
+  'lib/report/slab_report.dart': 25,
+  'lib/report/stair_sheet.dart': 43,
 };
 
 /// One string literal with the line it starts on.
 class _Literal {
-  const _Literal(this.text, this.line);
+  const _Literal(this.text, this.line, this.offset);
   final String text;
   final int line;
+
+  /// Where the literal starts in the file with its comments stripped, which is
+  /// the string the row-writer spans are measured in.
+  final int offset;
 }
 
 /// The string literals of one file, with comments removed and the spans of the
@@ -85,7 +89,7 @@ List<_Literal> _untranslated(String path) {
     if (text.contains(r'$')) continue; // built at the call site
     if (!_hasEnglishWord(text)) continue;
     final line = '\n'.allMatches(code.substring(0, m.start)).length + 1;
-    out.add(_Literal(text, line));
+    out.add(_Literal(text, line, m.start));
   }
   return out;
 }
@@ -158,6 +162,85 @@ List<(int, int)> _translationSpans(String code) {
   return out;
 }
 
+/// The literals a sheet writer is handed, and the literals a `rows()` list
+/// holds: both are keys, because the writer prints them through the translator.
+///
+/// `ReportShell.row` sets its label, its source and its unit through `_s`,
+/// which is `docTrSentence` and then the shaper. The label therefore reaches
+/// the paper translated, and the file it is written in has no `tr()` call to
+/// show it - which is why a column sheet's twenty labels read as debt while the
+/// Arabic page printed Arabic.
+///
+/// Wrapping them at the construction site was the other way, and it breaks the
+/// sheet: `barRows` matches a row by its own label ('Steel  B direction') to
+/// give it a bar shape, so a translated label stops matching and the schedule
+/// loses its bars. The translator belongs where the row is printed, and it is
+/// already there.
+///
+/// This is not a blank cheque. A literal inside one of these calls counts as
+/// translated only when the dictionary answers it - [docSentenceArabic] is the
+/// same lookup the writer makes at print time. A label nobody translated is
+/// still debt, which is the thing this guard counts.
+List<(int, int)> _rowWriterSpans(String code) {
+  final out = <(int, int)>[];
+  final call = RegExp(
+      r'\b(row|steelRow|section|heading|say|sayf|cell|cells)\s*\(');
+  for (final m in call.allMatches(code)) {
+    var i = m.end - 1;
+    var depth = 0;
+    String? inString;
+    while (i < code.length) {
+      final c = code[i];
+      if (inString != null) {
+        if (c == r'\\') {
+          i += 2;
+          continue;
+        }
+        if (c == inString) inString = null;
+        i++;
+        continue;
+      }
+      if (c == "'" || c == '"') {
+        inString = c;
+        i++;
+        continue;
+      }
+      if (c == '(') depth++;
+      if (c == ')') {
+        depth--;
+        if (depth == 0) break;
+      }
+      i++;
+    }
+    out.add((m.start, i));
+  }
+  return out;
+}
+
+/// The body of a `rows()` function: from its name to the list it returns.
+List<(int, int)> _rowsListSpans(String code) {
+  final out = <(int, int)>[];
+  for (final m in RegExp(r'\b(rows|barRows)\s*\(').allMatches(code)) {
+    // A rows() list closes with `];`, and a barRows map with `};`: the bars of
+    // the footing are matched to their rows by the label the row prints, so the
+    // same translated label is written twice and both are keys.
+    final close = <int>[
+      code.indexOf('];', m.end),
+      code.indexOf('};', m.end),
+    ].where((i) => i >= 0).toList()
+      ..sort();
+    if (close.isEmpty) continue;
+    out.add((m.start, close.first + 2));
+  }
+  return out;
+}
+
+/// The literal as Dart reads it. The guard reads source text, so a label that
+/// carries an apostrophe arrives as `the column\'s position` and the dictionary
+/// answers `the column's position`: compared as source, every label with an
+/// apostrophe in it is reported as debt the dictionary already paid.
+String _unescaped(String s) => s.replaceAll(r"\'", "'").replaceAll(r'\"', '"');
+
 /// True when the literal is prose: two runs of letters, at least one of them a
 /// word and not a symbol.
 bool _hasEnglishWord(String text) {
@@ -220,6 +303,7 @@ void main() {
     final problems = <String>[];
     var marked = 0;
     var pairedCount = 0;
+    var rowLabels = 0;
     final perFile = <String, int>{};
     for (final dir in <String>['lib/dxf', 'lib/report']) {
       for (final e in Directory(dir).listSync(recursive: true)) {
@@ -229,10 +313,29 @@ void main() {
         // Arabic is looked up by, which is the one file where English is right.
         if (path.endsWith('doc_l10n.dart')) continue;
         final paired = _pairedLabels(path);
+        final source = File(path).readAsStringSync();
+        final code = _stripComments(source);
+        // Only the report's own writers translate what they are handed. A shop
+        // drawing has its own `row(String s)` that writes the string as given,
+        // so the same shape in lib/dxf would excuse an English line the DXF
+        // prints as it stands.
+        final writers = <(int, int)>[
+          if (path.startsWith('lib/report/')) ..._rowWriterSpans(code),
+          ..._rowsListSpans(code),
+        ];
         for (final lit in _untranslated(path)) {
           if (paired.contains(lit.text)) {
             pairedCount++;
             continue;
+          }
+          // A row writer's label, when the dictionary answers it: translated
+          // where it is printed. A label the dictionary does not answer stays
+          // debt below.
+          if (docSentenceArabic(_unescaped(lit.text)) != null) {
+            if (writers.any((s) => lit.offset >= s.$1 && lit.offset < s.$2)) {
+              rowLabels++;
+              continue;
+            }
           }
           if (_marked(path, lit.line)) {
             marked++;
@@ -250,19 +353,20 @@ void main() {
     // how much debt is left, is what a reader needs to decide whether to pay it.
     // ignore: avoid_print
     print('sheet language: $pairedCount carried their Arabic beside them; '
+        '$rowLabels printed through a row writer the dictionary answers; '
         '$marked marked deliberately English; '
         '${perFile.values.fold<int>(0, (a, b) => a + b)} in debt against '
         '${_debt.values.fold<int>(0, (a, b) => a + b)} allowed');
     // A ceiling, not an empty list: the debt is counted and pinned, the way
     // clause_promises pins its inventory. A red guard on the main branch reads
     // as "the build is broken" and after a day nobody reads it; a pinned number
-    // reads as "the debt is 209 and nobody has added to it", which is the thing
+    // reads as "the debt is 148 and nobody has added to it", which is the thing
     // that actually stops the growth. Every translation lowers this number by
     // hand, and the lowering is the receipt.
     final debt = perFile.values.fold<int>(0, (a, b) => a + b);
     // Per file as well as in total: the total catches a line added, the per-file
     // numbers catch a line moved. Nine labels taken out of one file and put in
-    // another keep the total at 209 while the debt has only been hidden, and
+    // another keep the total at 148 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
     for (final e in perFile.entries) {
       expect(
@@ -276,8 +380,8 @@ void main() {
     }
     expect(
       debt,
-      209,
-      reason: 'the English on the sheets is no longer 209 lines. If it grew, a '
+      148,
+      reason: 'the English on the sheets is no longer 148 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '
           'number to the new count - the receipt for the translation.\n'
