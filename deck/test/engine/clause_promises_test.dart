@@ -68,8 +68,10 @@ void main() {
     // their page) are notes like any other: they promise the reader which table
     // the number came from.
     // 331 on deck-main; the footing kern refusal adds one, and the two table
-    // names add two: 334.
-    expect(open.length, 334);
+    // names add two: 334. The tie beam's axial note adds one more: it promises
+    // that 6-11-3-3 (p.6-108) governs the tension steel and says on the row that
+    // the clause is not read yet, so the promise is debt and is counted as debt.
+    expect(open.length, 335);
   });
 }
 
