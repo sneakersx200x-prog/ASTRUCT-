@@ -2873,13 +2873,13 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       passes: false,
       detail: tpl(
         'NOT CALCULATED  {0}, so table 4-10 does not exempt this member and '
-            'cl. 4-3-1-3-1 requires the calculation: total deflection under all '
+            'cl. 4-3-1-3-2 on p.4-63 requires the calculation: total deflection under all '
             'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
             '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
             '(Eq [4-73], xi = 2.00 at five years). {1}, and it is not assumed: '
             'enter it in "Sustained share of the live load" on the stair and '
             'the row calculates.',
-        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣-١ بيطلب '
+        'مش محسوب — {0}، فجدول ٤-١٠ مش بيعفي العنصر ده والبند ٤-٣-١-٣ (د) بيطلب '
             'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
             'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
