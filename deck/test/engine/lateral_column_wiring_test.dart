@@ -181,4 +181,34 @@ void main() {
         'worst $worstLabel ${worst.toStringAsFixed(0)}%');
     expect(moved, greaterThan(0));
   });
+
+  test('one direction at a time: how much of the growth is the two earthquakes '
+      'designed together', () {
+    final Project p = _project();
+    final BuildingModel m = _model(p);
+    final LateralCases lc = lateralCasesOf(p);
+    double steel(ColumnsDesign d) =>
+        d.groups.fold(0.0, (double a, ColumnGroupResult g) => a + g.steelKg);
+    int worstSection(ColumnsDesign d) =>
+        d.groups.map((ColumnGroupResult g) => g.hMm.toInt()).reduce((a, b) => a > b ? a : b);
+    ColumnsDesign run(List<LateralCase> c) => modelColumnDesign(
+          m,
+          _cfg,
+          const <String, double>{},
+          null,
+          null,
+          const <String, int>{},
+          null,
+          c,
+        );
+    final ColumnsDesign both = run(lc.cases);
+    final ColumnsDesign xOnly = run(<LateralCase>[lc.cases.first]);
+    final ColumnsDesign yOnly = run(<LateralCase>[lc.cases.last]);
+    // ignore: avoid_print
+    print('steel both ${steel(both).toStringAsFixed(0)} kg (worst section '
+        '${worstSection(both)}), x only ${steel(xOnly).toStringAsFixed(0)} '
+        '(${worstSection(xOnly)}), y only ${steel(yOnly).toStringAsFixed(0)} '
+        '(${worstSection(yOnly)})');
+    expect(steel(xOnly), greaterThan(0));
+  });
 }

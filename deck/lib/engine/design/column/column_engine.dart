@@ -2290,6 +2290,8 @@ ColumnsDesign modelColumnDesign(
     }
     var xMoments = xByStorey;
     var yMoments = yByStorey;
+    double? mx;
+    double? my;
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the column stands on, or the column is refused: a storey
@@ -2315,9 +2317,25 @@ ColumnsDesign modelColumnDesign(
       }
       xMoments = xs;
       yMoments = ys;
+      // The storey and the pair travel together. Taking the largest Mx over the
+      // storeys and the largest My over the storeys designs the column for a
+      // storey it does not have - the base's moment about one axis with the
+      // roof's about the other - which is the same defect one level up from
+      // mixing cases. The storey kept is the one whose resultant is largest,
+      // and both its moments go forward.
+      var worstStorey = 0;
+      for (var i = 1; i < xs.length; i++) {
+        if (xs[i] * xs[i] + ys[i] * ys[i] >
+            xs[worstStorey] * xs[worstStorey] +
+                ys[worstStorey] * ys[worstStorey]) {
+          worstStorey = i;
+        }
+      }
+      mx = xs[worstStorey];
+      my = ys[worstStorey];
     }
-    final mx = xMoments.reduce((a, b) => a > b ? a : b);
-    final my = yMoments.reduce((a, b) => a > b ? a : b);
+    mx ??= xMoments.reduce((a, b) => a > b ? a : b);
+    my ??= yMoments.reduce((a, b) => a > b ? a : b);
     locations.add(
       ColumnLocation(
         id: k + 1,

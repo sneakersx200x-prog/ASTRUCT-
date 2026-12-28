@@ -356,6 +356,8 @@ class SpaceColumnMoment {
 /// [result] must be the solve of [mf].frame: passing another frame's result
 /// would index members that are not these members, so the length is checked
 /// rather than trusted.
+double _worse(double a, double b) => a > b ? a : b;
+
 List<SpaceColumnMoment> spaceColumnMoments(
   ModelFrame3 mf,
   Frame3Result result,
@@ -374,12 +376,16 @@ List<SpaceColumnMoment> spaceColumnMoments(
       // A level the column does not reach has no member and no moment.
       if (mf.memberOfColumn[level][k] < 0) continue;
       final m = result.memberForces[mf.memberOfColumn[level][k]];
+      // The worse of the member's two ends, not the top one. A column is
+      // designed for the moment at its ends, and reading only the J end sizes
+      // the storey below the roof on the moment at the roof instead of on the
+      // one at the joint it shares with the storey below.
       out.add(
         SpaceColumnMoment(
           columnId: model.columns[k].id,
           storey: level + 1,
-          momentXKNm: m.momentZJ.abs(),
-          momentYKNm: m.momentYJ.abs(),
+          momentXKNm: _worse(m.momentZI.abs(), m.momentZJ.abs()),
+          momentYKNm: _worse(m.momentYI.abs(), m.momentYJ.abs()),
         ),
       );
     }
@@ -401,9 +407,16 @@ class ColumnEnvelopeMoment {
   final String columnId;
   final int storey;
 
-  /// The largest |M| in each plane over every case solved, and the name of the
-  /// case it came from, so a card can say "governed by live on span 2" rather
-  /// than printing a number nobody can trace.
+  /// The pair of moments one case puts on this column at this storey - the
+  /// same case on both axes - and the name of that case, so a card can say
+  /// "governed by live on span 2" rather than printing a number nobody can
+  /// trace.
+  ///
+  /// The case kept is the one whose resultant is largest. The two axes are
+  /// never mixed across cases: a column designed for the x earthquake's moment
+  /// and the y earthquake's moment at once is designed for a state the
+  /// building is never in, and it is the difference between a 650 mm column
+  /// and an 800 mm one.
   final double momentXKNm;
   final double momentYKNm;
   final String governingCaseX;
@@ -816,16 +829,29 @@ Frame3Envelope frame3Envelope(
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
       final prev = best[key];
-      final xWins = prev == null || m.momentXKNm > prev.momentXKNm;
-      final yWins = prev == null || m.momentYKNm > prev.momentYKNm;
-      best[key] = ColumnEnvelopeMoment(
-        columnId: m.columnId,
-        storey: m.storey,
-        momentXKNm: xWins ? m.momentXKNm : prev.momentXKNm,
-        momentYKNm: yWins ? m.momentYKNm : prev.momentYKNm,
-        governingCaseX: xWins ? entry.name : prev.governingCaseX,
-        governingCaseY: yWins ? entry.name : prev.governingCaseY,
-      );
+      // One case at a time, and the case is kept whole. Taking the largest Mx
+      // from one case and the largest My from another puts the earthquake along
+      // x and the earthquake along y on the column in the same instant, which
+      // is a state the building is never in: on the 15x12 m model that pair
+      // alone moved a column from 650 to 800 mm and added 40 per cent of steel.
+      //
+      // The case that governs is the one whose resultant is largest, and the
+      // pair that goes forward is that case's own. Gravity keeps both axes at
+      // once, because a dead load bends both frames at the same time.
+      final double now = m.momentXKNm * m.momentXKNm + m.momentYKNm * m.momentYKNm;
+      final double was = prev == null
+          ? -1
+          : prev.momentXKNm * prev.momentXKNm + prev.momentYKNm * prev.momentYKNm;
+      if (now > was) {
+        best[key] = ColumnEnvelopeMoment(
+          columnId: m.columnId,
+          storey: m.storey,
+          momentXKNm: m.momentXKNm,
+          momentYKNm: m.momentYKNm,
+          governingCaseX: entry.name,
+          governingCaseY: entry.name,
+        );
+      }
     }
   }
 
