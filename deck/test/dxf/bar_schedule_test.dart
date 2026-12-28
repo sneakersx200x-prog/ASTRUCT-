@@ -91,7 +91,7 @@ void main() {
     expect(chosen!.label, entry.scale,
         reason: 'the plate prints at ${chosen.label} and the register says '
             '${entry.scale}');
-    final composer = SheetComposer(frame: frameFor(chosen!.label))
+    final composer = SheetComposer(frame: frameFor(chosen!.label), labelAbove: true)
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));

@@ -52,7 +52,16 @@ class SheetComposer {
     this.textMm = 3.5,
     this.labelMm = 3.5,
     this.publishWithGaps = false,
+    this.labelAbove = false,
   });
+
+  /// Whether a view's name stands above it instead of under it.
+  ///
+  /// A schedule is a table, and a table is named above it: the name under the
+  /// last row reads as the table's own last line, and the scale beside it landed
+  /// in the descenders of the Arabic. The label's band is reserved either way;
+  /// only the side it is written on changes.
+  final bool labelAbove;
 
   /// Whether a plate may be published with rows that carry no number.
   ///
@@ -430,10 +439,14 @@ class SheetComposer {
       // element's name in Arabic, and the mark's English under it. One line in
       // Latin among pairs reads as a label somebody forgot.
       final labelAr = frame.language.say(v.label);
+      // Above or under the view: the band is the same, the side is the plate's.
+      final labelY = labelAbove
+          ? bottom + placedH + frame.u(labelMm) * 2.4
+          : bottom - frame.u(labelMm) * 1.5;
       doc.text(
         labelAr,
         x: left + placedW / 2,
-        y: bottom - frame.u(labelMm) * 1.5,
+        y: labelY,
         heightMm: frame.u(labelMm),
         layer: _textLayer,
         align: DxfAlign.centre,
@@ -452,7 +465,9 @@ class SheetComposer {
           // Arabic sits lower than Latin at the same height: its descenders
           // reached into the line under it, and on an Arabic plate the scale
           // printed inside the label's own letters.
-          y: bottom - frame.u(labelMm) * (arabicLabel ? 3.4 : 2.6),
+          y: labelAbove
+              ? bottom + placedH + frame.u(labelMm) * 1.0
+              : bottom - frame.u(labelMm) * (arabicLabel ? 3.4 : 2.6),
           heightMm: frame.u(labelMm * 0.62),
           layer: _textLayer,
           align: DxfAlign.centre,
