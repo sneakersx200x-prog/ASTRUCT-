@@ -32,6 +32,8 @@ List<MemberField> columnChecks(ColumnGroupResult g) {
     MemberField(
       tr('Slenderness'),
       g.slenderness.ratio.toStringAsFixed(1),
+      // The cap carries the table and the page it is printed on: a limit
+      // with no clause beside it is a number the reader cannot check.
       note: trf('the cap for this case is {0}',
           <String>[g.slenderness.maxLimit.toStringAsFixed(0)]),
     ),
