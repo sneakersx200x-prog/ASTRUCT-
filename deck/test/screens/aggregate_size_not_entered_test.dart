@@ -1,0 +1,60 @@
+// The aggregate size the project does not hold is not a size.
+//
+// The inputs screen printed "الركام الاسمي 20 مم" on a project where nobody had
+// entered one: the 20 came from a call-site default, and the spacing check
+// compared against it, so a check passed on a value the engineer never typed.
+// A value nobody entered prints as not entered, and the check that needs it is
+// not computed, not passed.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/data/models.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/shell/app_shell.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+import 'package:astruct/engine/design/aggregate/aggregate_engine.dart';
+import 'package:astruct/engine/input/covers/cover_inputs.dart' show AggregateType;
+
+Future<void> _pumpInputs(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  final state = AppState(webFonts: false, isAr: true)..navId = 'inputs';
+  addTearDown(state.dispose);
+  await tester.pumpWidget(
+    AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        home: const AppShell(),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  testWidgets('a project with no aggregate size prints no size', (t) async {
+    await _pumpInputs(t);
+    expect(find.textContaining('فحوص الركام'), findsWidgets);
+    expect(find.textContaining('20 مم'), findsNothing);
+  });
+
+  test('a size nobody entered passes no check', () {
+    const i = AggregateInputs(
+      nominalMaxMm: 20,
+      kind: AggregateType.carbonate,
+      member: AggregateMember.beam,
+      smallestFormworkMm: 250,
+      clearSpacingMm: 45,
+      largestBarMm: 16,
+      sizeEntered: false,
+    );
+    final r = computeAggregate(i);
+    expect(r.checks.where((c) => c.state == CheckState.pass), isEmpty);
+    expect(r.checks.every((c) => c.state == CheckState.review), isTrue);
+  });
+}

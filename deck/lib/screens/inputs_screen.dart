@@ -98,7 +98,10 @@ class _InputsScreenState extends State<InputsScreen> {
 
         final AggregateResult beam = computeAggregate(
           AggregateInputs(
-            nominalMaxMm: inputs.number('cover', 'aggregateSize', 20),
+            // No call-site default: a size the project does not hold reaches
+            // the engine as "not entered", and the checks on it are REVIEW.
+            nominalMaxMm: inputs.maybeNumber('cover', 'aggregateSize') ?? 0,
+            sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
             kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthMm,
@@ -129,7 +132,9 @@ class _InputsScreenState extends State<InputsScreen> {
               const SizedBox(height: 18),
               SectionCard(
                 title: 'فحوص الركام',
-                subtitle: 'الركام الاسمي ${_num(inputs.number('cover', 'aggregateSize', 20))} مم',
+                subtitle: inputs.maybeNumber('cover', 'aggregateSize') == null
+                    ? 'المقاس الاسمي للركام مش مُدخل — الفحوص مش محسوبة'
+                    : 'الركام الاسمي ${_num(inputs.maybeNumber('cover', 'aggregateSize')!)} مم',
                 child: _checksTable(context, t, beam),
               ),
               const SizedBox(height: 18),
