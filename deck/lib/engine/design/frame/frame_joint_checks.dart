@@ -100,7 +100,7 @@ class FrameJointCheck {
   /// row that printed "120 ≥ 128" for a passing spacing would read backwards.
   ///
   /// It is required, not defaulted, because a default is how the two rows of
-  /// 6-8-1 printed "250 ≥ 600" in green: both clauses read "ألا يزيد ... على",
+  /// 6-8-2-1 printed "250 ≥ 600" in green: both clauses read "ألا يزيد ... على",
   /// both rows were built without the field, and the default floor printed a
   /// ceiling as a floor. Every row now says which way its own clause reads.
   final bool atMost;
@@ -440,17 +440,17 @@ const List<(String, String, String, String, bool)> _rows = [
 /// this clause asks of this frame failed - which is not the same as the frame
 /// passing, because a row that was not asked and a row that could not be
 /// computed are both absent from here.
-/// 6-8-1, printed p.6-81: the two conditions on the frame's own geometry, in
+/// 6-8-2-1, printed p.6-81: the two conditions on the frame's own geometry, in
 /// the plan, before any steel is chosen.
 ///
 /// The page prints them as what the members of a seismic-resisting frame must
 /// satisfy:
 ///   أ. «ألا تزيد المسافة بين محور الكمرة ومنتصف قطاع العمود في المسقط الأفقي
 ///      على ربع بُعد العمود مقاسًا في الاتجاه العمودي على محور الكمرة كما هو
-///      موضح بشكل (٦-٦-٣)»
+///      موضح بشكل (٣٦-٦)»
 ///   ب. «ألا يزيد عرض الكمرة على الأقل من: عرض العمود + عمق الكمرة، أو ضعف عرض
 ///      العمود»
-/// with figure (6-6-3) on p.6-82 showing the beam axis and the column axis in
+/// with figure (6-36) on p.6-82 showing the beam axis and the column axis in
 /// plan and marking the column dimension measured perpendicular to the beam.
 ///
 /// Both are geometry the model has, except the offset in (أ): a portal frame is
@@ -466,15 +466,15 @@ List<FrameJointCheck> frameElementChecks({
   required double columnWidthMm,
   required double? beamAxisOffsetMm,
 }) {
-  const String clause = '6-8-1';
+  const String clause = '6-8-2-1';
   const String page = 'p.6-81';
 
   if (grade == null) {
     const why =
-        'الإطار مش معلن إنه مقاوم للزلازل، فالبند ٦-٨-١ مش موجّه له. '
+        'الإطار مش معلن إنه مقاوم للزلازل، فالبند ٦-٨-٢-١ مش موجّه له. '
         'من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.';
     const whyEn =
-        'The frame is not declared seismic-resisting, so clause 6-8-1 does not '
+        'The frame is not declared seismic-resisting, so clause 6-8-2-1 does not '
         'apply to it: without a ductility grade there is no verdict on its '
         'geometry, and no passing by silence.';
     return [

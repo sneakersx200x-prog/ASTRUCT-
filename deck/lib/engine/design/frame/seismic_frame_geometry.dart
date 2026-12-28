@@ -191,12 +191,12 @@ FrameGeometry seismicFrameOffset({
         'cl 6-8-2-1(أ) p.6-81: المسافة ${_run('${d.toStringAsFixed(1)} مم')} مقابل '
         '${_run('${limit.toStringAsFixed(1)} مم')} = ربع بُعد العمود '
         '${_run('(${columnWidthMm.toStringAsFixed(0)} مم)')} في الاتجاه العمودي '
-        'على محور الكمرة — شكل ${_run('٦-٦-٣')} ص.${_run('٦-٨٢')}.',
+        'على محور الكمرة — شكل ${_run('٣٦-٦')} ص.${_run('٦-٨٢')}.',
     noteEn:
         'cl 6-8-2-1(a) p.6-81: the distance ${_run('${d.toStringAsFixed(1)} mm')} '
         'against ${_run('${limit.toStringAsFixed(1)} mm')} = a quarter of the '
         'column dimension ${_run('(${columnWidthMm.toStringAsFixed(0)} mm)')} '
-        'measured perpendicular to the beam axis — figure ${_run('6-6-3')} '
+        'measured perpendicular to the beam axis — figure ${_run('6-36')} '
         'p.6-82.',
   );
 }

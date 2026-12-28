@@ -97,7 +97,7 @@ class PortalFrameInput {
     this.beamAxisOffsetMm,
   });
 
-  /// 6-8-1 (أ) p.6-81: the distance between the beam axis and the centre of the
+  /// 6-8-2-1 (أ) p.6-81: the distance between the beam axis and the centre of the
   /// column section in plan. A portal frame is drawn on one centre line, so the
   /// model holds no offset and this is the engineer's number: asked, never
   /// assumed zero, because a zero offset passes the check.
@@ -553,7 +553,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final joint = _designJoint(input, beam, analysis);
   final hoops = _jointHoops(input, joint);
   final continuity = _designContinuity(input, beam);
-  // 6-8-1 p.6-81 first: the two conditions on the frame's geometry are about
+  // 6-8-2-1 p.6-81 first: the two conditions on the frame's geometry are about
   // the members before any steel, so they stand in front of the grade's own
   // column checks - and they are asked of every declared seismic frame, not
   // only of the adequate grade's.

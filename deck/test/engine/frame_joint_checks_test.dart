@@ -180,11 +180,11 @@ void main() {
           columnContinuous: false,
         ),
       );
-      // Six, not four: the frame path now carries 6-8-1's two geometry
+      // Six, not four: the frame path now carries 6-8-2-1's two geometry
       // conditions (printed p.6-81) in front of the grade's own four. The
       // geometry of this frame passes both, so the verdict is unmoved.
       expect(d.jointChecks.length, 6);
-      expect(d.jointChecks.take(2).map((r) => r.clause), ['6-8-1', '6-8-1']);
+      expect(d.jointChecks.take(2).map((r) => r.clause), ['6-8-2-1', '6-8-2-1']);
       expect(byKey(d.jointChecks, 'a1').state, FrameJointCheckState.passed);
       expect(byKey(d.jointChecks, 'a2').state, FrameJointCheckState.passed);
       expect(byKey(d.jointChecks, 'b').state, FrameJointCheckState.passed);
@@ -222,7 +222,7 @@ void main() {
   });
 
 
-  test('6-8-1 (ب) prints the clause\'s ≤, and 250 ≤ 600 is why it passes', () {
+  test('6-8-2-1 (ب) prints the clause\'s ≤, and 250 ≤ 600 is why it passes', () {
     // The clause reads «ألا يزيد عرض الكمرة على الأقل من: عرض العمود + عمق
     // الكمرة، أو ضعف عرض العمود» - a ceiling. The row was built without the
     // flag that says so, so it printed the default floor: "250 ≥ 600" in green,
@@ -455,9 +455,9 @@ void main() {
           columnContinuous: false,
         ),
       );
-      // Five: 6-8-1's two geometry conditions, then the limited grade's three.
+      // Five: 6-8-2-1's two geometry conditions, then the limited grade's three.
       expect(defaultCage.jointChecks.length, 5);
-      expect(defaultCage.jointChecks.first.clause, '6-8-1');
+      expect(defaultCage.jointChecks.first.clause, '6-8-2-1');
       expect(
         defaultCage.jointChecks[2].clause,
         '6-8-2-2-3',
