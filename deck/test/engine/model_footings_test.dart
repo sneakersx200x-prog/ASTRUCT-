@@ -25,6 +25,7 @@ const _config = FootingsConfig(
 
 FootingInput _input(String code) => FootingInput(
   code: code,
+  momentsEntered: true,
   type: FootingType.interior,
   puKN: 1000,
   columnBMm: 400,

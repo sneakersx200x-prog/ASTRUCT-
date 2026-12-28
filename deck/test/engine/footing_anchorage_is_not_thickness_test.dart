@@ -17,6 +17,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 
 FootingInput _interior({double puKN = 1000}) => FootingInput(
   code: 'T1',
+  momentsEntered: true,
   type: FootingType.interior,
   puKN: puKN,
   columnBMm: 400,
@@ -85,6 +86,7 @@ void main() {
     final r = FootingsDesign(c, [
       const FootingInput(
         code: 'C5',
+        momentsEntered: true,
         type: FootingType.interior,
         puKN: 2600,
         columnBMm: 500,

@@ -22,6 +22,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 
 FootingInput _interior() => const FootingInput(
   code: 'ECP',
+  momentsEntered: true,
   type: FootingType.interior,
   puKN: 1000,
   columnBMm: 400,
@@ -98,6 +99,7 @@ void main() {
         _interior(),
         const FootingInput(
           code: 'ECP',
+          momentsEntered: true,
           type: FootingType.edge,
           puKN: 1400,
           columnBMm: 400,

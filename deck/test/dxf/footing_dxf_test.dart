@@ -22,6 +22,7 @@ void main() {
   final design = FootingsDesign(config, [
     const FootingInput(
       code: 'F1',
+      momentsEntered: true,
       type: FootingType.interior,
       puKN: 1000,
       columnBMm: 400,

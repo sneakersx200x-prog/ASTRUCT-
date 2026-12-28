@@ -62,6 +62,9 @@ void main() {
       for (final f in out.inputs)
         FootingInput(
           code: f.code,
+          // The moments below are zeroed on purpose, not entered: the case is
+          // "the same column without its moments", and the flag says so.
+          momentsEntered: false,
           type: f.type,
           puKN: f.puKN,
           columnBMm: f.columnBMm,

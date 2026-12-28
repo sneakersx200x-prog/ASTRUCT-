@@ -315,7 +315,11 @@ class FootingInput {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
-    this.momentsEntered = true,
+    // Required, not defaulted: `true` said every footing's moments had been
+    // entered, including the ones nobody had typed anything into, and the two
+    // readers below believed it. A caller that does not know does not get to
+    // say yes.
+    required this.momentsEntered,
     this.seismicAxialKN,
     this.horizontalKN,
     this.overturningMomentKNm,
@@ -1434,6 +1438,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
     FootingsDesign(config, [
       FootingInput(
         code: 'F1',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 1041.055854985,
         columnBMm: 450.0,
@@ -1444,6 +1449,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F2',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1879.864863386,
         columnBMm: 450.0,
@@ -1454,6 +1460,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F3',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 1041.055854985,
         columnBMm: 450.0,
@@ -1464,6 +1471,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F4',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1648.087902612,
         columnBMm: 450.0,
@@ -1474,6 +1482,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F5',
+        momentsEntered: true,
         type: FootingType.of(1),
         puKN: 2633.752911597,
         columnBMm: 500.0,
@@ -1484,6 +1493,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F6',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1648.087902612,
         columnBMm: 450.0,
@@ -1494,6 +1504,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F7',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1648.087902612,
         columnBMm: 450.0,
@@ -1504,6 +1515,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F8',
+        momentsEntered: true,
         type: FootingType.of(1),
         puKN: 2633.752911597,
         columnBMm: 500.0,
@@ -1514,6 +1526,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F9',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1648.087902612,
         columnBMm: 450.0,
@@ -1524,6 +1537,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F10',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 1041.055854985,
         columnBMm: 450.0,
@@ -1534,6 +1548,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F11',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1879.864863386,
         columnBMm: 450.0,
@@ -1544,6 +1559,7 @@ FootingsDesign sampleFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F12',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 1041.055854985,
         columnBMm: 450.0,
@@ -1595,6 +1611,7 @@ FootingsDesign bandFootings([
   // became the clause's instead of the anchorage's.
   FootingInput(
     code: 'FB1',
+    momentsEntered: true,
     type: FootingType.interior,
     puKN: 2500,
     columnBMm: 300,
@@ -1609,6 +1626,7 @@ FootingsDesign bandFootings([
   // the drawing.
   FootingInput(
     code: 'FB2',
+    momentsEntered: true,
     type: FootingType.interior,
     puKN: 2000,
     columnBMm: 900,
@@ -1631,6 +1649,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
     FootingsDesign(config, [
       FootingInput(
         code: 'F1',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 949.7414,
         columnBMm: 500.0,
@@ -1641,6 +1660,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F2',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1997.8182,
         columnBMm: 450.0,
@@ -1651,6 +1671,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F3',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 949.7414,
         columnBMm: 500.0,
@@ -1661,6 +1682,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F4',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1632.8653,
         columnBMm: 500.0,
@@ -1671,6 +1693,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F5',
+        momentsEntered: true,
         type: FootingType.of(1),
         puKN: 2872.9026,
         columnBMm: 500.0,
@@ -1681,6 +1704,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F6',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1632.8653,
         columnBMm: 500.0,
@@ -1691,6 +1715,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F7',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1632.8653,
         columnBMm: 500.0,
@@ -1701,6 +1726,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F8',
+        momentsEntered: true,
         type: FootingType.of(1),
         puKN: 2865.0276,
         columnBMm: 500.0,
@@ -1711,6 +1737,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F9',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1632.8653,
         columnBMm: 500.0,
@@ -1721,6 +1748,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F10',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 949.7414,
         columnBMm: 500.0,
@@ -1731,6 +1759,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F11',
+        momentsEntered: true,
         type: FootingType.of(2),
         puKN: 1988.8932,
         columnBMm: 450.0,
@@ -1741,6 +1770,7 @@ FootingsDesign hisFootings([FootingsConfig config = sampleFootingsConfig]) =>
       ),
       FootingInput(
         code: 'F12',
+        momentsEntered: true,
         type: FootingType.of(3),
         puKN: 949.7414,
         columnBMm: 500.0,
@@ -1865,6 +1895,7 @@ FootingsDesign footingsForModel(
     inputs.add(
       FootingInput(
         code: 'C${loc.id}-G1',
+        momentsEntered: true,
         type: FootingType.of(loc.type.code),
         puKN: ground.puKN,
         columnBMm: ground.bMm,

@@ -211,6 +211,7 @@ void main() {
     );
     FootingInput input({double? hKN}) => FootingInput(
       code: 'T1',
+      momentsEntered: true,
       type: FootingType.interior,
       puKN: 1000,
       columnBMm: 400,

@@ -21,6 +21,7 @@ const FootingsConfig _config = FootingsConfig(
 
 FootingInput _withMoments(double mx, double my) => FootingInput(
   code: 'ECP',
+  momentsEntered: true,
   type: FootingType.interior,
   puKN: 1000,
   columnBMm: 400,

@@ -56,6 +56,7 @@ void main() {
       <FootingInput>[
         const FootingInput(
           code: 'F1',
+          momentsEntered: true,
           type: FootingType.interior,
           puKN: 1500,
           columnBMm: 400,

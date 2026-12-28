@@ -23,6 +23,7 @@ void main() {
   FootingResult design(double puKN) => FootingsDesign(config, [
         FootingInput(
           code: 'X',
+          momentsEntered: true,
           type: FootingType.interior,
           puKN: puKN,
           columnBMm: 500,
