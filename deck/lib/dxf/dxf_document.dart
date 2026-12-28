@@ -731,6 +731,39 @@ class DxfDocument {
     return b.finish();
   }
 
+  /// How wide a word is, in drawing units, for a text of [heightMm].
+  ///
+  /// A DXF text entity carries a position and not a width, so every layout that
+  /// has to know how much room a word takes - the extent a plate is placed by,
+  /// the index's columns - asks here and not of its own arithmetic. The
+  /// estimate below is 0.7 em a letter, and it is wrong by a factor of two on
+  /// this set's font: a 92-letter key line measured 366 mm on paper and printed
+  /// at 162. A caller that has the font installs [measureText] and the estimate
+  /// is never used; a caller that does not gets a line in the log, because a
+  /// silent estimate is a layout built on a width that is not there.
+  static double widthOfText(String text, double heightMm) {
+    final measure = measureText;
+    if (measure != null) return measure(text, heightMm);
+    if (!_warnedEstimate) {
+      _warnedEstimate = true;
+      // ignore: avoid_print
+      print('extent measured by estimate, not by a font: '
+          'install DxfDocument.measureText');
+    }
+    return text.length * heightMm * 0.7;
+  }
+
+  /// The font-backed measure, installed by whoever has the font. See
+  /// [widthOfText].
+  static double Function(String text, double heightMm)? measureText;
+
+  static bool _warnedEstimate = false;
+
+  /// Whether a caller installed a real measure, and whether the estimate has
+  /// been used since. A test reads this: a plate whose layout ran on the
+  /// estimate is a plate measured by a number nobody took.
+  static bool get usingEstimate => _warnedEstimate && measureText == null;
+
   /// The drawing's own bounding box, for placing it on a set's sheet.
   ({double minX, double minY, double maxX, double maxY}) get extent =>
       _extent();
@@ -798,7 +831,7 @@ class DxfDocument {
           // right-aligned note grows leftwards, and a drawing measured by its
           // anchor claims a width it does not take and then runs off the paper
           // it is placed on.
-          final w = text.length * heightMm * 0.7;
+          final w = widthOfText(text, heightMm);
           final left = switch (align) {
             DxfAlign.right => at.x - w,
             DxfAlign.centre => at.x - w / 2,
@@ -832,7 +865,7 @@ class DxfDocument {
           // places a caption against the box the lines make writes it across
           // the number: the words are part of the drawing's extent.
           final label = textOverride ?? dimText(measuredMm);
-          final lw = label.length * textHeightMm * 0.7;
+          final lw = widthOfText(label, textHeightMm);
           take(lineMidX - lw / 2, lineMidY);
           take(lineMidX + lw / 2, lineMidY + textHeightMm * 1.6);
       }

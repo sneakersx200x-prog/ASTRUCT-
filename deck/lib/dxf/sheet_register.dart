@@ -339,13 +339,11 @@ class SheetRegister {
     // to, and a mark a man has to travel to is a mark he matches to the wrong
     // row. Number, then the two names, then the state, each one air behind the
     // widest word it holds.
-    // One advance for both scripts, and it is measured, not guessed: the index
-    // rows print at 0.33 em a letter in this font (read off the plate's own
-    // text layer, 4118 units for a 52-letter row of 240-unit letters). The
-    // guess that stood here was 0.62 for Latin and 1.0 for Arabic - twice the
-    // truth - so the state column was laid out a third of a sheet past the last
-    // name and 20% of the paper stood empty between them.
-    double widthOf(String s, double h) => s.runes.length * h * 0.36;
+    // The width comes from the document's one measure, never from an advance
+    // guessed here: the index rows print at 0.33 em a letter in this font, and
+    // the guess that stood here - 0.62 for Latin and 1.0 for Arabic - laid the
+    // state column a third of a sheet past the last name.
+    double widthOf(String s, double h) => DxfDocument.widthOfText(s, h);
     final titleX = plates
             .map((p) => widthOf(p.number, textHeightMm))
             .reduce(math.max) +
