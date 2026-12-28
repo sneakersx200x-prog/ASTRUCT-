@@ -8,6 +8,7 @@
 import 'dart:math' as math;
 
 import 'sheet_marks.dart';
+import 'sheet_text_widths.dart';
 
 export 'sheet_marks.dart';
 
@@ -139,7 +140,7 @@ class SlabSectionGeometry {
         y: y,
         sizeMm: 2.5,
         align: SheetLabelAlign.centreLeft,
-        maxWidthMm: leaderStartMm - 3,
+        maxWidthMm: labelTextWidthMm(call, 2.5),
       ));
       labels.add(SheetLabel(
         face,
@@ -147,7 +148,7 @@ class SlabSectionGeometry {
         y: y + 4.6,
         sizeMm: 2.5,
         align: SheetLabelAlign.centreLeft,
-        maxWidthMm: leaderStartMm - 3,
+        maxWidthMm: labelTextWidthMm(face, 2.5),
       ));
     }
 
@@ -170,7 +171,7 @@ class SlabSectionGeometry {
       y: coverY,
       sizeMm: 2.5,
       align: SheetLabelAlign.centreLeft,
-      maxWidthMm: leaderStartMm - 3,
+      maxWidthMm: labelTextWidthMm('c = ${coverMm.round()}', 2.5),
     ));
 
     return SlabSectionGeometry._(marks, labels, 1 / den, soffit);
