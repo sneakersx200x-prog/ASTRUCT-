@@ -21,7 +21,7 @@ void main() {
     ..sort((a, b) => a.path.compareTo(b.path));
 
   String hashOf(String path, String note) =>
-      _sha1('$path|$note');
+      _noteKey('$path|$note');
 
   test('every clause-citing note is tracked', () {
     final untracked = <String>[];
@@ -64,7 +64,11 @@ void main() {
 }
 
 /// A small, stable digest: the inventory only needs equality, not security.
-String _sha1(String s) {
+/// The key a note is tracked by: 12 hex characters, not a SHA1. It is an FNV-1a
+/// pass mixed with a second multiply, short because the inventory is read by
+/// eye. A real SHA1 here would produce a different key for every note and the
+/// whole inventory would read as stale.
+String _noteKey(String s) {
   var h1 = 0x811c9dc5, h2 = 0x1000193;
   for (final c in s.codeUnits) {
     h1 = (h1 ^ c) * 0x01000193 & 0xffffffff;
