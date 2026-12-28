@@ -14,8 +14,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/foundation/bearing_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -182,8 +184,24 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   _row(context, t, pads.results[i], out.inputs[i]),
               ],
             ),
-          )
-        else if (config == null && out.inputs.isNotEmpty)
+          ),
+        if (pads != null && pads.results.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 18),
+          SectionCard(
+            title: tr('Bearing under the loaded area'),
+            subtitle: '${pads.results.length}',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < pads.results.length; i++)
+                  _bearingRow(context, t, pads.results[i], out.inputs[i]),
+              ],
+            ),
+          ),
+        ],
+        // Not `else`: the collection literal above is an if-element, and an
+        // else after it would bind to the wrong if.
+        if (pads == null && config == null && out.inputs.isNotEmpty)
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('A field the design needs is empty'),
@@ -262,6 +280,68 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ],
         ),
       );
+
+  /// The bearing of the column on its pad, from the clause's own numbers: the
+  /// loaded area is the column's, the spread is the pad's depth at 1:2, and the
+  /// surface that resists is the pad's own top.
+  Widget _bearingRow(
+    BuildContext context,
+    AppTokens t,
+    FootingResult r,
+    FootingInput f,
+  ) {
+    final double? fcu = _value(3);
+    if (fcu == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          '${r.code}: ${tr('not computed')}',
+          style: ts(context, size: 12, color: t.amber),
+        ),
+      );
+    }
+    final Check c = bearingCheck(
+      fcuNPerMm2: fcu,
+      gammaC: 1.5,
+      a1Mm2: f.columnBMm * f.columnHMm,
+      a2Mm2: bearingA2FromSpread(
+        widthMm: f.columnBMm,
+        lengthMm: f.columnHMm,
+        depthMm: r.thicknessMm,
+        resistingSurfaceMm2: r.sizeBM * r.sizeLM,
+      ),
+      demandN: r.puKN * 1000,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            flex: 3,
+            child: Text(r.code, style: ts(context, size: 12)),
+          ),
+          Expanded(
+            flex: 6,
+            child: Text(
+              '${c.value.toStringAsFixed(0)} / ${c.limit.toStringAsFixed(0)} ${c.unit}',
+              style: ts(context, size: 12, weight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Text(
+              c.verdict == CheckVerdict.pass ? tr('within') : tr('over'),
+              style: ts(
+                context,
+                size: 11,
+                color: c.verdict == CheckVerdict.pass ? t.green : t.rose,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _row(
     BuildContext context,

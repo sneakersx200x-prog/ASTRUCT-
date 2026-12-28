@@ -74,6 +74,8 @@ const Map<String, String> _ar = {
   'Moment capacity': 'مقاومة العزم',
   'Biaxial cross-check': 'فحص مزدوج الوجاهة',
   'within': 'داخل الحد',
+  'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
+  'over': 'خارج الحد',
   'floors': 'أدوار',
   'The design': 'التصميم',
   'Effective length factor ke': 'معامل الطول الفعال ke',
