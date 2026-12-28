@@ -11,6 +11,13 @@ import 'dart:typed_data';
 
 import '../plate_kernel.dart';
 
+/// The language a plate's own words are printed in.
+///
+/// Arabic is the default, not English: the engineer this is drawn for reads
+/// Arabic, and English on a sheet is a choice somebody makes, not the fall
+/// behind it. A screen that wants English passes it.
+enum PlateLanguage { arabic, english }
+
 /// One beam as the app's model states it. Millimetres throughout.
 class BeamRow {
   const BeamRow({
@@ -153,6 +160,7 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     String? typicalMark,
+    PlateLanguage language = PlateLanguage.arabic,
   }) {
     final refusals = <String>[
       for (final r in rows)
@@ -220,9 +228,11 @@ class PlateBridge {
             revision: revision,
           ),
           notes: <String>[
-            'All dimensions in millimetres.',
-            'The typical beam is ${typical.mark}; every other row is read '
-                'from the table.',
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'الكمرة النموذجية ${typical.mark}؛ وكل صف تاني بيتقري من الجدول.'
+                : 'The typical beam is ${typical.mark}; every other row is '
+                    'read from the table.',
           ],
         ),
       ],
@@ -235,6 +245,7 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     List<String> drawMarks = const <String>[],
+    PlateLanguage language = PlateLanguage.arabic,
   }) {
     final refusals = <String>[
       for (final r in rows)
@@ -308,9 +319,12 @@ class PlateBridge {
             revision: revision,
           ),
           notes: <String>[
-            'All dimensions in millimetres.',
-            'The sections drawn are ${draw.map((c) => c.mark).join(", ")}; '
-                'every other row is read from the table.',
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'القطاعات المرسومة ${draw.map((c) => c.mark).join(", ")}؛ '
+                    'وكل صف تاني بيتقري من الجدول.'
+                : 'The sections drawn are ${draw.map((c) => c.mark).join(", ")}; '
+                    'every other row is read from the table.',
           ],
         ),
       ],
@@ -322,6 +336,7 @@ class PlateBridge {
     required SlabRow row,
     required String sheetNo,
     String revision = 'A',
+    PlateLanguage language = PlateLanguage.arabic,
   }) {
     if (row.missing.isNotEmpty) {
       return BridgeResult(
@@ -353,9 +368,12 @@ class PlateBridge {
             revision: revision,
           ),
           notes: <String>[
-            'All dimensions in millimetres.',
+            _allDimensions(language),
             if (row.supports.isEmpty)
-              'Supports are not in the model: the slab is drawn without them.',
+              language == PlateLanguage.arabic
+                  ? 'الرتكازات مش في الموديل: البلاطة مرسومة من غيرها.'
+                  : 'Supports are not in the model: the slab is drawn '
+                      'without them.',
           ],
         ),
       ],
@@ -363,6 +381,11 @@ class PlateBridge {
   }
 
   String _calls(List<BeamBarSet> bars) => bars.map((b) => b.call).join(' + ');
+
+  String _allDimensions(PlateLanguage language) =>
+      language == PlateLanguage.arabic
+          ? 'كل الأبعاد بالملليمتر.'
+          : 'All dimensions in millimetres.';
 }
 
 /// One plate the bridge can build at any scale the layout tries.
@@ -381,6 +404,7 @@ class BridgePlate {
 
   PlateRequest at(double denominator) => PlateRequest(
         views: viewsAt(denominator),
+        viewsAt: viewsAt,
         block: block,
         notes: notes,
       );

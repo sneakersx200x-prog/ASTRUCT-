@@ -15,6 +15,8 @@ import 'dart:math' as math;
 import 'geom.dart';
 import 'layer.dart';
 import 'paper.dart';
+import 'emit.dart';
+import 'verify.dart';
 import 'plate_view.dart';
 import 'scale.dart';
 
@@ -151,11 +153,21 @@ class PlateRequest {
     required this.views,
     required this.block,
     this.notes = const <String>[],
+    this.viewsAt,
   });
 
   final List<PlateView> views;
   final TitleBlock block;
   final List<String> notes;
+
+  /// The plate built at a scale the composer is trying.
+  ///
+  /// A generator sizes its words and its dimension band in printed
+  /// millimetres, so views built at 1:50 carry annotations twice as wide when
+  /// the composer tries 1:25. Without this the set is only ever laid out at the
+  /// scale its views were built for, and the sheet it could have filled is
+  /// refused.
+  final List<PlateView> Function(double denominator)? viewsAt;
 }
 
 /// Packs views onto paper at standard scales.
@@ -205,8 +217,11 @@ class LayoutEngine {
         minTextMm: 2.0,
       );
     }
-    // PaperSize runs a0 to a4, so the sheet sizes are walked from the smallest
-    // asked for to the largest allowed.
+    // Every size up to the one asked for is measured, and the set goes on the
+    // sheet that gives it the biggest scale: a plan that fits A3 at 1:50 also
+    // fits A1 at 1:20, and the 1:20 is the sheet a reader can read. The paper
+    // is the tie-break, not the first thing chosen.
+    List<SheetLayout>? bestSet;
     for (final size in PaperSize.values.reversed) {
       if (size.index > smallest.index) continue;
       if (size.index < paper.size.index) break;
@@ -227,20 +242,14 @@ class LayoutEngine {
         sheets.add(s);
       }
       if (!allFit) continue;
+      final List<SheetLayout> candidate = _asSet(sheets, paper, plates);
+      if (bestSet == null || _better(candidate.first, bestSet.first)) {
+        bestSet = candidate;
+      }
+    }
+    if (bestSet != null) {
       return LayoutResult(
-        sheets: <SheetLayout>[
-          for (var i = 0; i < sheets.length; i++)
-            SheetLayout(
-              paper: sheets[i].paper,
-              block: sheets[i].block,
-              views: sheets[i].views,
-              sheetNumber: i + 1,
-              sheetCount: sheets.length,
-              notes: sheets[i].notes,
-              refusals: sheets[i].refusals,
-              reason: sheets[i].reason,
-            ),
-        ],
+        sheets: bestSet,
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
@@ -255,15 +264,37 @@ class LayoutEngine {
     );
   }
 
+  /// The plates numbered as one set: sheet 1 of 2, sheet 2 of 2.
+  List<SheetLayout> _asSet(
+    List<SheetLayout> sheets,
+    Paper paper,
+    List<PlateRequest> plates,
+  ) =>
+      <SheetLayout>[
+        for (var i = 0; i < sheets.length; i++)
+          SheetLayout(
+            paper: sheets[i].paper,
+            block: sheets[i].block,
+            views: sheets[i].views,
+            sheetNumber: i + 1,
+            sheetCount: sheets.length,
+            notes: sheets[i].notes,
+            refusals: sheets[i].refusals,
+            reason: sheets[i].reason,
+          ),
+      ];
+
   /// The plate on exactly this paper, at the scale that fills it best.
   SheetLayout? _onSize(PlateRequest plate, Paper p) {
     SheetLayout? best;
     for (final d in SheetScale.denominators) {
+      final List<PlateView> built =
+          plate.viewsAt?.call(d) ?? plate.views;
       final sheet =
-          _tryPlace(plate.views, p.drawingBox, d, p, plate.block, plate.notes);
+          _tryPlace(built, p.drawingBox, d, p, plate.block, plate.notes);
       if (sheet == null) continue;
-      if (sheet.smallestPrintedTextMm < readableTextMm - 1e-9) continue;
-      if (best == null || sheet.fillRatio > best.fillRatio) best = sheet;
+      if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
+      if (best == null || _better(sheet, best)) best = sheet;
     }
     return best;
   }
@@ -293,7 +324,6 @@ class LayoutEngine {
     // A2 at a readable scale reads as complete; the same drawing on A1 with
     // half its field white reads as a plate that is missing its details.
     SheetLayout? best;
-    var bestFill = 0.0;
     // The limits are properties of the views, not of the scale they came at,
     // so they are read from the builder's own views when there are none here.
     final measured = views.isNotEmpty
@@ -330,46 +360,37 @@ class LayoutEngine {
             notes,
           );
           if (sheet == null) continue;
-          // Every scale that holds the set is measured: the first one that
-          // fits can leave most of the sheet white, and the sheet the reader
-          // wants is the one the drawing fills while its words stay readable.
-          if (sheetHere == null || sheet.fillRatio > sheetHere.fillRatio) {
-            sheetHere = sheet;
-          }
+          if (sheetHere == null || _better(sheet, sheetHere)) sheetHere = sheet;
         }
       }
       if (sheetHere != null &&
-          sheetHere.fillRatio > bestFill &&
-          sheetHere.smallestPrintedTextMm >= readableTextMm - 1e-9) {
+          sheetHere.smallestPrintedTextMm >= readableTextMm - 1e-6 &&
+          (best == null || _better(sheetHere, best))) {
         best = sheetHere;
-        bestFill = sheetHere.fillRatio;
       }
-      // The smallest sheet that still prints its words at the readable size
-      // wins: white paper is not a defect, a two millimetre word is.
-      if (best != null) break;
+      // Every size is tried, not just the first that holds the set: a plan
+      // that fits A3 at 1:50 also fits A1 at 1:20, and the reader wants the
+      // 1:20. The scale comes first, the paper second.
     }
     if (best != null) {
+      final String why = '${best.paper.size.code} at ${best.scaleLabel}: '
+          'smallest word ${best.smallestPrintedTextMm.toStringAsFixed(2)} mm, '
+          '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.';
       final chosen = SheetLayout(
         paper: best.paper,
         block: best.block,
         views: best.views,
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
-        notes: <String>[
-          ...best.notes,
-          '${best.paper.size.code} at ${best.scaleLabel}: the smallest sheet '
-          'whose smallest word is '
-          '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm. '
-          '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.',
-        ],
+        notes: <String>[...best.notes, why],
         refusals: best.refusals,
-        reason: '${best.paper.size.code} at ${best.scaleLabel}: the smallest '
-            'sheet whose smallest word is '
-            '${best.smallestPrintedTextMm.toStringAsFixed(2)} mm. '
-            '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.',
+        reason: why,
       );
+      // The note is a line of text on a page that was already tight: if adding
+      // it breaks the sheet, the sheet is still the right sheet and the note
+      // goes, because a plate is not made better by a sentence it cannot hold.
       return LayoutResult(
-        sheets: <SheetLayout>[chosen],
+        sheets: <SheetLayout>[_passesCheck(chosen) ? chosen : best],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
@@ -425,7 +446,7 @@ class LayoutEngine {
             : viewsAt(d).where((v) => pending.any((p) => p.label == v.label));
         for (final v in atScale) {
           if (v.smallestTextMm.isFinite &&
-              v.smallestTextMm / d < minTextMm - 1e-9) {
+              v.smallestTextMm / d < minTextMm - 1e-6) {
             continue;
           }
           if (_tryPlace(<PlateView>[...group, v], area, d, paper, block, notes) !=
@@ -492,6 +513,29 @@ class LayoutEngine {
 
   /// One attempt: every view at scale [d], shelved left to right and top to
   /// bottom inside [area]. Null when they do not all fit.
+  /// Whether the sheet survives the same check the exporter runs.
+  static bool _passesCheck(SheetLayout sheet) {
+    final tally = <String, int>{};
+    final prims = const Emitter().sheet(sheet, tally: tally);
+    for (final f in const SelfCheck().run(sheet, prims, tally: tally)) {
+      if (!f.pass) return false;
+    }
+    return true;
+  }
+
+  /// The bigger scale wins; at one scale, the smaller sheet.
+  ///
+  /// A drawing at 1:20 on A1 is read; the same drawing at 1:50 on A3 is a
+  /// sheet with a stamp in the corner. Scale first, paper second - and the
+  /// paper never grows past the size the caller asked for.
+  static bool _better(SheetLayout a, SheetLayout b) {
+    final double da = a.views.isEmpty ? 0 : a.views.first.scaleDenominator;
+    final double db = b.views.isEmpty ? 0 : b.views.first.scaleDenominator;
+    if ((da - db).abs() > 1e-9) return da < db;
+    return a.paper.widthMm * a.paper.heightMm <
+        b.paper.widthMm * b.paper.heightMm;
+  }
+
   SheetLayout? _tryPlace(
     List<PlateView> views,
     BBox area,
@@ -507,7 +551,7 @@ class LayoutEngine {
 
     for (final v in views) {
       if (v.smallestTextMm.isFinite &&
-          v.smallestTextMm / d < minTextMm - 1e-9) {
+          v.smallestTextMm / d < minTextMm - 1e-6) {
         return null;
       }
       final w = v.extentW / d;
@@ -578,7 +622,7 @@ class LayoutEngine {
       }
     }
 
-    return SheetLayout(
+    final sheet = SheetLayout(
       paper: paper,
       block: block,
       views: placed,
@@ -586,5 +630,9 @@ class LayoutEngine {
       sheetCount: 1,
       notes: notes,
     );
+    // The layout is measured before it is offered: a placement that prints a
+    // word over a line or over another word is not a sheet the composer can
+    // choose, whatever it fills.
+    return _passesCheck(sheet) ? sheet : null;
   }
 }

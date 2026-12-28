@@ -145,10 +145,13 @@ GeneralPlanInput? generalPlanFromModel(
       missingColumns.add(c.id);
       continue;
     }
+    // The column is centred on its grid intersection: the model gives the
+    // axis, not the corner, and a column drawn from the corner sits half its
+    // width off the line it is on - which is what the first plan did.
     columns.add(PlanColumn(
       mark: c.id,
-      xMm: c.xM * 1000,
-      yMm: c.yM * 1000,
+      xMm: c.xM * 1000 - section.$1 / 2,
+      yMm: c.yM * 1000 - section.$2 / 2,
       wMm: section.$1,
       hMm: section.$2,
     ));

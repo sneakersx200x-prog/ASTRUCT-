@@ -119,12 +119,17 @@ class GeneralPlan {
     final bubble = _model(5.5);
     // The dimension chain sits between the plan and the axis bubbles: a bubble
     // inside the chain is a name with a dimension line through it.
-    final chain = small * 16;
+    // The band outside the plan is set in printed millimetres, and it is kept
+    // tight: a chain at 16 printed millimetres and an overall at 28 pushed the
+    // drawing's own box to twice the drawing, which cost the sheet a scale -
+    // a plan that fits at 1:20 was printed at 1:50 because the annotation
+    // around it was wider than the building.
+    final chain = small * 6;
     // The order from the plan outwards: the chain, the overall size, then the
     // axis bubbles. A bubble inside a dimension line is a name with a line
     // through it.
-    final overall = chain + small * 12;
-    final out = overall + small * 12;
+    final overall = chain + small * 5;
+    final out = overall + small * 4;
 
     for (final l in input.xLines) {
       final x = l.atMm - _x0;
