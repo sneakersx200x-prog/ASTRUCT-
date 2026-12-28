@@ -51,14 +51,14 @@ void main() {
     // to come, while a generator draws it, lies to the reader who opens it.
     for (final String n in <String>[
       'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09', 'S-10',
-      'S-12', 'S-03a', 'S-03a-c', 'S-07',
+      'S-12', 'S-03a', 'S-03a-c', 'S-07', 'S-00', 'S-01',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.built,
           reason: '$n has a generator in this kernel');
     }
     // And the ones nothing draws are not marked built.
     for (final String n in <String>[
-      'S-00', 'S-01', 'S-02', 'S-03b', 'S-11',
+      'S-02', 'S-03b', 'S-11',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
           reason: '$n has no generator');

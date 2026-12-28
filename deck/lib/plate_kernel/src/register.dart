@@ -80,14 +80,17 @@ class PlateRegister {
       number: 'S-00',
       title: 'Cover and index',
       titleAr: 'الغلاف والفهرس',
-      state: PlateState.todo,
-      measuredPaper: 'A1',
+      state: PlateState.built,
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
     ),
     PlateEntry(
       number: 'S-01',
       title: 'General notes',
       titleAr: 'ملاحظات عامة',
-      state: PlateState.todo,
+      state: PlateState.built,
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
     ),
     PlateEntry(
       number: 'S-02',
@@ -122,8 +125,8 @@ class PlateRegister {
       // The schedule composes (A4, not to scale, 28 per cent) and the detail it
       // belongs to composes too, so the pair come in together.
       state: PlateState.built,
-      measuredPaper: 'MEASURE',
-      measuredScale: 'NOT TO SCALE',
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
     ),
     PlateEntry(
       number: 'S-03b',

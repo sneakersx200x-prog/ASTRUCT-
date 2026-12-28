@@ -567,6 +567,7 @@ class LayoutEngine {
         notes: <String>[...best.notes, why],
         refusals: best.refusals,
         reason: why,
+        notToScale: best.notToScale,
       );
       // The note is a line of text on a page that was already tight: if adding
       // it breaks the sheet, the sheet is still the right sheet and the note
@@ -914,6 +915,12 @@ class LayoutEngine {
       }
     }
 
+    // A sheet either carries scaled drawings or does not. A not-to-scale
+    // drawing beside a scaled one prints one scale in the block and is wrong
+    // about one of them, so the mix is refused rather than composed.
+    final bool anyNts = views.any((v) => v.notToScale);
+    final bool allNts = views.every((v) => v.notToScale);
+    if (anyNts && !allNts) return null;
     final sheet = SheetLayout(
       paper: paper,
       block: block,
@@ -922,6 +929,7 @@ class LayoutEngine {
       sheetCount: 1,
       sheetLabel: block.sheetNo,
       notes: notes,
+      notToScale: allNts,
     );
     // The layout is measured before it is offered: a placement that prints a
     // word over a line or over another word is not a sheet the composer can
