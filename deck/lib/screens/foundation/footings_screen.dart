@@ -132,7 +132,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // screen is where he sees it.
       coverOverrideMm: _value(2),
       // The columns above the pads, on the cover the tables produced for them.
-      columnCoverMm: columnCoverFrom(ProjectInputs(project: context.app.project)),
+      columnCoverMm: durabilityCoverFrom(ProjectInputs(project: context.app.project)),
       correctedCover: true,
       fcu: _value(3),
       fy: _value(4),

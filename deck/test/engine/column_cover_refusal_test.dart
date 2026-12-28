@@ -30,7 +30,7 @@ void main() {
 
   test('the reader takes the number the tables produced, not a field on a screen', () {
     final Project bare = Project(name: 'bare');
-    expect(columnCoverFrom(ProjectInputs(project: bare)), isNull,
+    expect(durabilityCoverFrom(ProjectInputs(project: bare)), isNull,
         reason: 'a project with no durability value handed the engine a cover');
     final Project read = Project(
       name: 'read',
@@ -38,6 +38,6 @@ void main() {
         'cover': <String, dynamic>{'durability': 40.0},
       },
     );
-    expect(columnCoverFrom(ProjectInputs(project: read)), 40);
+    expect(durabilityCoverFrom(ProjectInputs(project: read)), 40);
   });
 }

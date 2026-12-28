@@ -99,14 +99,14 @@ class CoverReadiness {
 /// The beam's cover, from the cover module the cover card writes.
 CoverInputs coverInputs(ProjectInputs i) => coverReadiness(i).covers;
 
-/// The cover the tables produced for this project's columns, or null when they
-/// have produced none.
+/// The cover the tables produced for this project, or null when they have
+/// produced none.
 ///
 /// The number is the durability reader's, not a field on a screen: the cover is
 /// produced from the exposure class, the member and the condition, and a manual
 /// 25 mm is a cover for another building. Zero in the project means the tables
 /// have not been read yet, and null is what the engine refuses on.
-double? columnCoverFrom(ProjectInputs inputs) {
+double? durabilityCoverFrom(ProjectInputs inputs) {
   final double read = coverInputs(inputs).durabilityCoverMm;
   return read > 0 ? read : null;
 }
