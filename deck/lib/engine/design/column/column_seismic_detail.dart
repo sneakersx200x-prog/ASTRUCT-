@@ -54,7 +54,8 @@ enum ColumnSeismicVerdict {
 class ColumnSeismicRow {
   const ColumnSeismicRow({
     required this.requirementKey,
-    required this.measured,
+    required this.measuredValue,
+    this.measuredStateKey,
     required this.source,
     required this.verdict,
     this.note = '',
@@ -68,8 +69,15 @@ class ColumnSeismicRow {
   /// screen keeps working and reads in English. A key cannot drift.
   final String requirementKey;
 
-  /// The number on this column, or what is missing and why.
-  final String measured;
+  /// The number on this column, and nothing else: digits, units and the code's
+  /// own symbols. A number and a unit are a value, not text - the unit table
+  /// already carries the words - so this is never translated.
+  final String measuredValue;
+
+  /// The state, when the state is words rather than a number: not stated, not
+  /// computed, not applicable, not triggered. A key, because 'not computed' left
+  /// in English on an Arabic page is the defect this file exists to stop.
+  final String? measuredStateKey;
 
   /// The clause and the printed page, e.g. 'cl 6-8-2-2-3 (أ), p.6-84'.
   final String source;
@@ -165,7 +173,7 @@ String _governorInEnglish(String governedBy) => switch (governedBy) {
 List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ColumnSeismicRow(
     requirementKey: 'column_seismic.fcu_min',
-    measured: 'f_cu = ${_mm(fcuMpa)} N/mm2',
+    measuredValue: 'f_cu = ${_mm(fcuMpa)} N/mm2',
     // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
     // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
     // print the clause is not the clause's page, so no page is written here.
@@ -176,9 +184,8 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ),
   const ColumnSeismicRow(
     requirementKey: 'column_seismic.no_plain_bars',
-    measured:
-        'not stated: the project does not say whether its longitudinal '
-        'steel is ribbed',
+    measuredStateKey: 'column_seismic.m_not_stated_ribbed',
+        measuredValue: '',
     // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
     // of 6-8-1-2 and runs that clause's items و, ز, ح and ط. A page that does not
     // print the clause is not the clause's page, so no page is written here.
@@ -187,9 +194,8 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ),
   const ColumnSeismicRow(
     requirementKey: 'column_seismic.effective_stiffness',
-    measured:
-        'not applicable: the frame analysis this screen designs on takes the '
-        'gross section, and no effective stiffness is applied',
+    measuredStateKey: 'column_seismic.m_not_applicable_gross',
+    measuredValue: '',
     // One row, one clause. This row is 6-1-7 and nothing else: p.6-80 names it in a
     // sentence, and a page that names a clause is not a page that prints it.
     source: 'cl 6-1-7 (unverified: no page read carries its heading)',
@@ -283,8 +289,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.tie_spacing_s0',
-        measured:
-            's0 = ${_mm(s0.s0Mm)} mm, set by '
+        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}; the row carries '
             '${_mm(tieEndMm)} mm',
         source: 'cl 6-8-2-2-3 (أ), p.6-84',
@@ -299,9 +304,8 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       const ColumnSeismicRow(
         requirementKey: 'column_seismic.first_tie',
-        measured:
-            'not computed: the tie detail counts the ties and does not place '
-            'the first one',
+        measuredStateKey: 'column_seismic.m_not_computed_first_tie',
+        measuredValue: '',
         source: 'cl 6-8-2-2-3 (أ), p.6-84',
         verdict: ColumnSeismicVerdict.notRead,
       ),
@@ -309,8 +313,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.tie_spacing_outside',
-        measured:
-            '2 × ${_mm(s0.s0Mm)} = ${_mm(2 * s0.s0Mm)} mm, so '
+        measuredValue: '2 × ${_mm(s0.s0Mm)} = ${_mm(2 * s0.s0Mm)} mm, so '
             '${_mm(elsewhere)} mm; the row carries ${_mm(tieMidMm)} mm',
         source: 'cl 6-8-2-2-3, p.6-84',
         verdict: tieMidMm <= elsewhere + 0.5
@@ -321,8 +324,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.critical_region',
-        measured:
-            'max(${_mm(clearHeightMm)}/6 = ${_mm(clearHeightMm / 6)}, '
+        measuredValue: 'max(${_mm(clearHeightMm)}/6 = ${_mm(clearHeightMm / 6)}, '
             '${_mm(math.max(bMm, hMm))}, 500) = ${_mm(region)} mm; the row '
             'confines ${_mm(confineLengthMm)} mm',
         // p.6-80 was read and does not carry the heading of 6-8-1-3: it opens mid-item
@@ -338,8 +340,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.three_bars_face',
-        measured:
-            '$leastBars on the leanest face (${barsOnFaceB} and '
+        measuredValue: '$leastBars on the leanest face (${barsOnFaceB} and '
             '${barsOnFaceH} on the two)',
         source: 'cl 6-8-2-2-3, p.6-84',
         verdict: leastBars >= 3
@@ -350,9 +351,8 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       const ColumnSeismicRow(
         requirementKey: 'column_seismic.column_shear_signs',
-        measured:
-            'not computed: the engine sizes the ties from the spacing rules '
-            'and takes no shear with a reversed sign of the moment',
+        measuredStateKey: 'column_seismic.m_not_computed_reversed_shear',
+        measuredValue: '',
         source: 'cl 6-8-2-2-3, p.6-84',
         verdict: ColumnSeismicVerdict.notRead,
       ),
@@ -363,7 +363,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.min_dimension_300',
-        measured: '${_mm(leastSide)} mm',
+        measuredValue: '${_mm(leastSide)} mm',
         source: 'cl 6-8-2-3-2 (أ), p.6-87',
         verdict: leastSide + 0.5 >= 300
             ? ColumnSeismicVerdict.pass
@@ -373,8 +373,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.dimension_ratio_040',
-        measured:
-            '${_mm(leastSide)} / ${_mm(math.max(bMm, hMm))} = '
+        measuredValue: '${_mm(leastSide)} / ${_mm(math.max(bMm, hMm))} = '
             '${ratio.toStringAsFixed(2)}',
         source: 'cl 6-8-2-3-2 (أ), p.6-87',
         verdict: ratio + _epsilon >= 0.40
@@ -391,9 +390,8 @@ ColumnSeismicDetail columnSeismicDetail({
       rows.add(
         const ColumnSeismicRow(
           requirementKey: 'column_seismic.beam_direction_dimension',
-          measured:
-              'not stated: the largest beam bar through this joint is not on '
-              'this screen',
+          measuredStateKey: 'column_seismic.m_not_stated_beam_bar',
+        measuredValue: '',
           source: 'cl 6-8-2-3-2 (ب), p.6-87',
           verdict: ColumnSeismicVerdict.notStated,
         ),
@@ -403,10 +401,9 @@ ColumnSeismicDetail columnSeismicDetail({
       rows.add(
         ColumnSeismicRow(
           requirementKey: 'column_seismic.beam_direction_dimension',
-          measured:
+          measuredValue:
               '20 × ${_mm(throughBar)} = ${_mm(need)} mm against '
-              '${_mm(leastSide)} mm; beams run both ways here, so the smaller '
-              'side is the one checked',
+              '${_mm(leastSide)} mm',
           source: 'cl 6-8-2-3-2 (ب), p.6-87',
           verdict: leastSide + 0.5 >= need
               ? ColumnSeismicVerdict.pass
@@ -417,9 +414,8 @@ ColumnSeismicDetail columnSeismicDetail({
     final trigger = 0.04 * bMm * hMm * fcuMpa / 1000;
     final strongColumn = ColumnSeismicRow(
       requirementKey: 'column_seismic.strong_column_ratio',
-      measured:
-          'not computed: this screen does not hold the moments either '
-          'side of the joint',
+      measuredStateKey: 'column_seismic.m_not_computed_joint_moments',
+      measuredValue: '',
       source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
       verdict: ColumnSeismicVerdict.notRead,
     );
@@ -427,9 +423,8 @@ ColumnSeismicDetail columnSeismicDetail({
       rows.add(
         ColumnSeismicRow(
           requirementKey: 'column_seismic.strong_column_ratio',
-          measured:
-              'not triggered: P_u = ${_kN(puKN)} kN against 0.04 A_g f_cu = '
-              '${_kN(trigger)} kN',
+          measuredStateKey: 'column_seismic.m_not_triggered',
+        measuredValue: 'P_u = ${_kN(puKN)} kN against 0.04 A_g f_cu = ${_kN(trigger)} kN',
           source: 'cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]',
           verdict: ColumnSeismicVerdict.notApplicable,
         ),
@@ -437,11 +432,9 @@ ColumnSeismicDetail columnSeismicDetail({
     } else if (sumColumnMomentKNm == null || sumBeamMomentKNm == null) {
       rows.add(
         ColumnSeismicRow(
-          requirement: strongColumn.requirement,
-          measured:
-              'triggered: P_u = ${_kN(puKN)} kN is above 0.04 A_g f_cu = '
-              '${_kN(trigger)} kN, and the moments either side of the joint '
-              'are not on this screen',
+          requirementKey: strongColumn.requirementKey,
+          measuredStateKey: 'column_seismic.m_not_computed_joint_moments',
+          measuredValue: '',
           source: strongColumn.source,
           verdict: ColumnSeismicVerdict.notRead,
         ),
@@ -450,9 +443,8 @@ ColumnSeismicDetail columnSeismicDetail({
       final need = 1.2 * sumBeamMomentKNm;
       rows.add(
         ColumnSeismicRow(
-          requirement: strongColumn.requirement,
-          measured:
-              'Σ M_c = ${sumColumnMomentKNm.toStringAsFixed(0)} kN·m against '
+          requirementKey: strongColumn.requirementKey,
+          measuredValue: 'Σ M_c = ${sumColumnMomentKNm.toStringAsFixed(0)} kN·m against '
               '1.2 Σ M_g = ${need.toStringAsFixed(0)} kN·m',
           source: strongColumn.source,
           verdict: sumColumnMomentKNm + 1e-6 >= need
@@ -464,8 +456,7 @@ ColumnSeismicDetail columnSeismicDetail({
     rows.add(
       ColumnSeismicRow(
         requirementKey: 'column_seismic.adequate_tie_spacing',
-        measured:
-            's0 = ${_mm(s0.s0Mm)} mm, set by '
+        measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 '
             '(و); the row carries ${_mm(tieEndMm)} mm',
         source:
@@ -495,3 +486,41 @@ ColumnSeismicDetail columnSeismicDetail({
     general: _generalRows(fcuMpa),
   );
 }
+
+/// The seismic detailing of one column group, from the group the design
+/// produced and the metres the model holds.
+///
+/// [columnSeismicDetail] works in millimetres and in the names the clause uses;
+/// a screen that multiplied metres by 1000 itself would be a conversion written
+/// into a page, and the group's own names for the tie spacing are not the
+/// clause's. Both belong here, once, beside the formula they feed. Nothing in
+/// this function is a new constant: every value is the group's or the project's.
+ColumnSeismicDetail columnSeismicDetailFromGroup({
+  required ColumnGroupResult group,
+  required bool? seismic,
+  required DuctilityLevel? grade,
+  required double fcuMpa,
+  required double fyMpa,
+  double? beamBarDiaMm,
+  double? sumColumnMomentKNm,
+  double? sumBeamMomentKNm,
+}) => columnSeismicDetail(
+  seismic: seismic,
+  grade: grade,
+  bMm: group.bMm,
+  hMm: group.hMm,
+  clearHeightMm: group.clearHeightM * 1000,
+  barDiaMm: group.barDiaMm,
+  stirrupDiaMm: group.stirrupDiaMm,
+  fyMpa: fyMpa,
+  fcuMpa: fcuMpa,
+  puKN: group.puKN,
+  barsOnFaceB: group.barsPerFaceB,
+  barsOnFaceH: group.barsPerFaceH,
+  tieEndMm: group.stirrupEndMm,
+  tieMidMm: group.stirrupMidMm,
+  confineLengthMm: group.confineLengthMm,
+  beamBarDiaMm: beamBarDiaMm,
+  sumColumnMomentKNm: sumColumnMomentKNm,
+  sumBeamMomentKNm: sumBeamMomentKNm,
+);

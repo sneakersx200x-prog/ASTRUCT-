@@ -35,6 +35,13 @@ const Map<String, String> _en = <String, String>{
   'column_seismic.strong_column_ratio': 'where the axial compression is above 0.04 A_g f_cu, the columns at the joint resist Σ M_c ≥ 1.2 Σ M_g',
   'column_seismic.adequate_tie_spacing': 'the tie spacing of a column of adequate ductility',
   'column_seismic.n_adequate_scope': 'item (و) on p.6-87 sends the column\'s tie requirements to the clause it numbers 6-8-2-3-2 - the page itself. The requirements it names are the ones printed in cl 6-8-2-2-3, so that is the rule this row is held to; the print\'s self-reference is recorded here rather than read as a second clause.',
+  'column_seismic.m_not_stated_ribbed': 'not stated: the project does not say whether its longitudinal steel is ribbed',
+  'column_seismic.m_not_applicable_gross': 'not applicable: the frame analysis this screen designs on takes the gross section, and no effective stiffness is applied',
+  'column_seismic.m_not_computed_first_tie': 'not computed: the tie detail counts the ties and does not place the first one',
+  'column_seismic.m_not_computed_reversed_shear': 'not computed: the engine sizes the ties from the spacing rules and takes no shear with a reversed sign of the moment',
+  'column_seismic.m_not_stated_beam_bar': 'not stated: the largest beam bar through this joint is not on this screen',
+  'column_seismic.m_not_computed_joint_moments': 'not computed: the moments either side of the joint are not on this screen',
+  'column_seismic.m_not_triggered': 'not triggered: the axial compression is below the clause\'s threshold, so the joint is not held to it',
 };
 
 const Map<String, String> _ar = <String, String>{
@@ -61,4 +68,11 @@ const Map<String, String> _ar = <String, String>{
   'column_seismic.n_grade_not_stated': 'الأعمدة محددة زلزالية ورتبة لونة الإطار مش محددة: البند ٦-٨-٢-٢-٣ (محدودة) والبند ٦-٨-٢-٣-٢ (كافية) بيطلبوا حاجات مختلفة، والشاشة مش هتختار بند من اتنين بدل القارئ. شاشة الزلازل هي مكان تحديد الرتبة.',
   'column_seismic.n_below_limited': 'الإطار مفصّل بأقل من اللونة المحدودة، فمفيش بند من بنود العمود بينطبق: ٦-٨-٢-٢-٣ مكتوب لإطارات اللونة المحدودة و٦-٨-٢-٣-٢ للكافية. البند ٦-٨-٢-١ ص.٦-٨١ بياخد ٨٥ في المية من R بتاع الرتبة المحدودة للإطار ده، والخصم ده هو اللي التصميم شايله.',
   'column_seismic.n_adequate_scope': 'البند (و) ص.٦-٨٧ بيحوّل متطلبات كانات العمود للبند اللي بيرقّمه ٦-٨-٢-٣-٢ — الصفحة نفسها. المتطلبات اللي بيسّمّيها هي نفسها المطبوعة في ٦-٨-٢-٢-٣، فده البند اللي الصف محاسب عليه؛ والإحالة الذاتية في المطبوع مسجّلة هنا بدل ما تتقرا بند تاني.',
+  'column_seismic.m_not_stated_ribbed': 'مش متحدد: المشروع مابيقولش إذا كان حديده الطولي ملحّم',
+  'column_seismic.m_not_applicable_gross': 'مش منطبق: تحليل الإطار اللي الشاشة بتصمم عليه بياخد القطاع الكامل، ومفيش جساءة فعالة مطبّقة',
+  'column_seismic.m_not_computed_first_tie': 'مش محسوب: تفصيل الكانات بيعدّ الكانات ومابيحددش مكان الأولى',
+  'column_seismic.m_not_computed_reversed_shear': 'مش محسوب: المحرك بيحسب الكانات من قواعد التباعد ومابياخدش قص بإشارة معكوسة للعزم',
+  'column_seismic.m_not_stated_beam_bar': 'مش متحدد: أكبر سيخ كمرة بيدخل الوصلة مش على الشاشة دي',
+  'column_seismic.m_not_computed_joint_moments': 'مش محسوب: العزوم على جنبي الوصلة مش على الشاشة دي',
+  'column_seismic.m_not_triggered': 'مش متحقّق: الضغط المحوري أقل من حد البند، فالوصلة مش محاسب عليها',
 };
