@@ -359,6 +359,34 @@ class LayoutEngine {
       if (p.totalBox.overlaps(tb.expand(1))) return null;
     }
 
+    // Centre what was placed in the field: a set stacked against the top edge
+    // with the lower half of the paper empty reads as a plate that ran out of
+    // content, not as one that was composed.
+    if (placed.isNotEmpty) {
+      var used = placed.first.totalBox;
+      for (final p in placed.skip(1)) {
+        used = used.union(p.totalBox);
+      }
+      final shift = (area.minY + (area.h - used.h) / 2) - used.minY;
+      if (shift.abs() > 0.5) {
+        for (var i = 0; i < placed.length; i++) {
+          final p = placed[i];
+          final box = p.box.translated(Pt(0, shift));
+          placed[i] = PlacedView(
+            view: p.view,
+            scaleDenominator: p.scaleDenominator,
+            box: box,
+            map: PaperMap(
+              origin: box.lowerLeft,
+              modelMin: p.map.modelMin,
+              scale: p.map.scale,
+            ),
+            titleBox: p.titleBox.translated(Pt(0, shift)),
+          );
+        }
+      }
+    }
+
     return SheetLayout(
       paper: paper,
       block: block,

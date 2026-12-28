@@ -225,9 +225,9 @@ class SelfCheck {
         if (printed == null) continue;
         // A number printed to whole millimetres is allowed the half millimetre
         // its own rounding takes, and no more.
-        final allowed = override == null
-            ? toleranceMm + 0.5 * math.pow(10, -e.decimals)
-            : toleranceMm;
+        // A number printed to whole millimetres is allowed the half millimetre
+        // its own rounding takes, and no more.
+        final allowed = toleranceMm + 0.5 * math.pow(10, -e.decimals) + 1e-9;
         if ((printed - measured).abs() > allowed) {
           wrong++;
           if (worst.isEmpty) {

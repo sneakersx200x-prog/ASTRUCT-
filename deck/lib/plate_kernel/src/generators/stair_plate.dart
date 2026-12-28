@@ -436,7 +436,7 @@ class StairPlate {
       offsetMm: -small * 4,
       decimals: 0,
       arrowMm: _model(2.5),
-      textOverride: '${f.runMm.toStringAsFixed(1)} RUN',
+      textOverride: 'RUN ${f.runMm.toStringAsFixed(0)} mm',
     ));
     ents.add(DimE(
       id: Ids.next('secA'),
