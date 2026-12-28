@@ -12,7 +12,6 @@
 // not drawn (plan_source already refuses it), and a footing with no column is
 // left to the footings module to name.
 
-import 'dart:ui' show Offset;
 
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
@@ -68,8 +67,11 @@ BuildingModel? modelFor3D(
 List<WallNode>? wallsOf(PlanSource src) {
   final List<WallNode> out = <WallNode>[];
   for (final PlanWall w in src.walls) {
-    final Offset d = w.b - w.a;
-    if (d.distance < 1e-9) continue;
+    // No dart:ui here: the engine is pure Dart, and a wall's length is
+    // arithmetic on the two points, not a geometry type from the framework.
+    final double dx = w.b.dx - w.a.dx;
+    final double dy = w.b.dy - w.a.dy;
+    if (dx * dx + dy * dy < 1e-18) continue;
     out.add(
       WallNode(
         id: w.id,
