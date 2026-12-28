@@ -240,7 +240,7 @@ class ColumnPlate {
         y += input.tieSpacingMm) {
       ents.add(Seg(
         id: Ids.next('col'),
-        layer: LayerCatalog.mainSteel,
+        layer: LayerCatalog.mesh,
         a: Pt(cover + tr, y),
         b: Pt(_b - cover - tr, y),
       ));
@@ -250,18 +250,23 @@ class ColumnPlate {
     if (h - cover - tr - lastDrawn > 1) {
       ents.add(Seg(
         id: Ids.next('col'),
-        layer: LayerCatalog.mainSteel,
+        layer: LayerCatalog.mesh,
         a: Pt(cover + tr, h - cover - tr),
         b: Pt(_b - cover - tr, h - cover - tr),
       ));
       count++;
     }
 
-    // The bars down the faces, dashed because they are inside the concrete.
-    for (final x in <double>[cover + tr + 8, _b - cover - tr - 8]) {
+    // The bars down each face: continuous and heavy, so the elevation says
+    // where the steel runs. The ties are drawn light against them.
+    final barR = input.bars.isEmpty ? 0.0 : input.bars.first.diameterMm / 2;
+    for (final x in <double>[
+      cover + tr + barR,
+      _b - cover - tr - barR,
+    ]) {
       ents.add(Seg(
         id: Ids.next('col'),
-        layer: LayerCatalog.topSteel,
+        layer: LayerCatalog.mainSteel,
         a: Pt(x, cover),
         b: Pt(x, h - cover),
       ));
@@ -302,6 +307,11 @@ class ColumnPlate {
       heightMm: t,
       align: HAlign.center,
     ));
+    // The main bars are named on the elevation too: the section gives the
+    // count, the elevation gives where they run.
+    for (final b in input.bars) {
+      ents.addAll(_mark(b, Pt(_b * 0.5, -small * 6), t));
+    }
 
     return PlateView(
       label: 'COLUMN ${input.mark} - ELEVATION ($count ties)',

@@ -216,16 +216,6 @@ class SlabPlate {
         ],
         closed: true,
       ));
-      if (sp.label.isNotEmpty) {
-        ents.add(Txt(
-          id: Ids.next('slab'),
-          layer: LayerCatalog.text,
-          text: sp.label,
-          at: Pt(sp.xMm + sp.wMm * 0.5, sp.yMm + sp.hMm * 0.5),
-          heightMm: t,
-          align: HAlign.center,
-        ));
-      }
     }
 
     // The bars, at the spacing the schedule gives, clear of the cover.
@@ -321,6 +311,15 @@ class SlabPlate {
       lookRight: false,
     ));
 
+    // The supports stand outside the panel edge, so a mark in the margin has
+    // to clear them: the pad is the widest support band plus a text line.
+    final supportPad = input.supports.isEmpty
+        ? 0.0
+        : input.supports
+                .expand((s) => <double>[s.wMm, s.hMm])
+                .reduce(math.max) /
+            2;
+
     // The marks, in the middle of each bar field and off the bars themselves.
     final xBars = input.bars.where((b) => b.direction == 'x').toList();
     final yBars = input.bars.where((b) => b.direction == 'y').toList();
@@ -328,7 +327,7 @@ class SlabPlate {
     // names the bars it sits beside and no field goes unnamed.
     for (final b in xBars) {
       final top = b.role.toLowerCase().contains('top');
-      final at = Pt(_s * (top ? 0.72 : 0.3), _l + small * 3);
+      final at = Pt(_s * (top ? 0.72 : 0.3), _l + supportPad + t * 1.2);
       ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
@@ -341,7 +340,7 @@ class SlabPlate {
       ));
     }
     for (final b in yBars) {
-      final at = Pt(_s + small * 3, _l * 0.78);
+      final at = Pt(_s + supportPad + t * 1.2, _l * 0.78);
       ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
@@ -388,6 +387,10 @@ class SlabPlate {
       ),
       elementRef: input.mark,
       notes: <String>[
+        if (input.supports.isNotEmpty)
+          'Supports: ${input.supports.map((s) => s.label).where((l) => l.isNotEmpty).join(", ")}.',
+        if (input.supports.isEmpty)
+          'Supports are not in the model: the slab is drawn without them.',
         if (input.openings.any((o) => !o.hasTrim))
           'Opening trim is a code minimum, not a row of the slab schedule: '
               'two bars of the main diameter on every edge.',

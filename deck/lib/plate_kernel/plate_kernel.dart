@@ -18,6 +18,7 @@ export 'src/export/svg.dart';
 export 'src/generators/beam_plate.dart';
 export 'src/generators/column_plate.dart';
 export 'src/generators/slab_plate.dart';
+export 'src/generators/slab_supports.dart';
 export 'src/generators/stair_plate.dart';
 export 'src/geom.dart';
 export 'src/layer.dart';

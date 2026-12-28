@@ -326,6 +326,23 @@ class BeamPlate {
       heightMm: t,
       align: HAlign.center,
     ));
+    // The mid-span top steel is named where it is drawn, not only in the
+    // section: the bender reads the call, not the line.
+    if (input.topBarsMidspan.isNotEmpty) {
+      final midAt = Pt(_l * 0.5, _d + small * 4);
+      ents.addAll(_mark(input.topBarsMidspan.first, midAt, t));
+      ents.add(Txt(
+        id: Ids.next('beam'),
+        layer: LayerCatalog.text,
+        text: 'TOP MID',
+        at: Pt(
+          midAt.x,
+          midAt.y + _markRadius(input.topBarsMidspan.first, t) + t * 0.8,
+        ),
+        heightMm: t,
+        align: HAlign.center,
+      ));
+    }
     if (input.topBarsSupport.isNotEmpty) {
       final topAt = Pt(_l * 0.86, _d + small * 4);
       ents.addAll(_mark(input.topBarsSupport.first, topAt, t));
