@@ -33,7 +33,7 @@ BuildingModel _model() => BuildingModel(
 );
 
 FootingsDesign _design() => FootingsDesign(
-  const FootingsConfig(qAllow: 250, foundingDepth: 1.5, fcu: 30, fy: 400),
+  const FootingsConfig(qAllow: 250, foundingDepth: 1.5, fcu: 30, fy: 400, serviceRatio: 0.6),
   <FootingInput>[
     const FootingInput(
       code: 'C1',

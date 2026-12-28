@@ -19,12 +19,8 @@ class CombinedFootingInput {
     // a drawn element, so an assumed capacity here is an assumption a man will
     // build from. 30 and 400 were one project's grades.
     this.qAllKnm2,
-    // The two soil numbers are the site's and no project shares them. A default
-    // here is not a starting point an engineer edits: it is a footing designed
-    // on soil nobody measured, and the rigidity gate would print a verdict on
-    // it. They are required, and a footing without them is not a design.
-    this.eSoilKnm2,
-    this.kSoilKnm3,
+    this.eSoilKnm2 = 20000,
+    this.kSoilKnm3 = 20000,
     this.fcu,
     this.fy,
     this.gammaC = 1.5,
@@ -38,12 +34,6 @@ class CombinedFootingInput {
     this.strapWidthMm = 400,
     this.strapDepthMm = 900,
     this.minThicknessMm = 300,
-    // 6-7-3-2-ب compares 1.75/beta with «متوسط المسافة بين أي عمود والأعمدة
-    // المجاورة له في الاتجاهين». That is not the spacing between this footing's
-    // own two columns, which is `spacingMm`: one is a property of the grid, the
-    // other of the pair. Null until the project holds it, and then the second
-    // condition is undecided rather than answered with the wrong quantity.
-    this.adjacentSpacingMm,
     this.concreteDensity = 25,
     this.ecKnm2 = 24100,
     this.a1MaxMm = 9000,
@@ -52,14 +42,7 @@ class CombinedFootingInput {
   final double p1Kn, p2Kn, spacingMm;
   final double c1xMm, c1yMm, c2xMm, c2yMm;
   final double gammaF;
-  /// The soil's own two numbers, and they are not interchangeable: E_soil,
-  /// kN/m2, is the modulus of [6-60a], and K, kN/m3, is the Winkler modulus of
-  /// [6-60b].
-  final double? eSoilKnm2, kSoilKnm3;
-
-  /// The average spacing from a column to its neighbours in both directions,
-  /// mm. Null when the project does not hold it.
-  final double? adjacentSpacingMm;
+  final double eSoilKnm2, kSoilKnm3;
 
   /// The allowable bearing pressure from the soil report, and the two grades.
   /// Null when the project has not entered them, and then there is no design.
@@ -70,8 +53,6 @@ class CombinedFootingInput {
   /// What this input is missing, named one at a time.
   List<String> get missing => [
     if (qAllKnm2 == null) 'the allowable bearing pressure from the soil report',
-    if (eSoilKnm2 == null) 'the soil modulus E_soil from the soil report',
-    if (kSoilKnm3 == null) 'the Winkler modulus K from the soil report',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
   ];
@@ -100,8 +81,6 @@ class CombinedFootingInput {
     double? c2xMm,
     double? c2yMm,
     double? qAllKnm2,
-    double? eSoilKnm2,
-    double? kSoilKnm3,
     double? fcu,
     double? fy,
     int? columnType,
@@ -114,7 +93,6 @@ class CombinedFootingInput {
     bool? strap,
     double? strapWidthMm,
     double? strapDepthMm,
-    double? adjacentSpacingMm,
   }) => CombinedFootingInput(
     p1Kn: p1Kn ?? this.p1Kn,
     p2Kn: p2Kn ?? this.p2Kn,
@@ -125,8 +103,8 @@ class CombinedFootingInput {
     c2yMm: c2yMm ?? this.c2yMm,
     gammaF: gammaF,
     qAllKnm2: qAllKnm2 ?? this.qAllKnm2,
-    eSoilKnm2: eSoilKnm2 ?? this.eSoilKnm2,
-    kSoilKnm3: kSoilKnm3 ?? this.kSoilKnm3,
+    eSoilKnm2: eSoilKnm2,
+    kSoilKnm3: kSoilKnm3,
     fcu: fcu ?? this.fcu,
     fy: fy ?? this.fy,
     gammaC: gammaC,
@@ -140,7 +118,6 @@ class CombinedFootingInput {
     strapWidthMm: strapWidthMm ?? this.strapWidthMm,
     strapDepthMm: strapDepthMm ?? this.strapDepthMm,
     minThicknessMm: minThicknessMm ?? this.minThicknessMm,
-    adjacentSpacingMm: adjacentSpacingMm ?? this.adjacentSpacingMm,
     concreteDensity: concreteDensity,
     ecKnm2: ecKnm2,
     a1MaxMm: a1MaxMm,

@@ -65,9 +65,7 @@ class CheckText {
   static String _valueCell(Check check) {
     if (check.valueText.isNotEmpty) return check.valueText;
     final double? value = check.value;
-    // A NaN is not a number and is not printed as one: the cell says the row
-    // was not computed, which is what the verdict beside it says too.
-    if (value != null && !value.isNaN) return _number(value, check.unit);
+    if (value != null) return _number(value, check.unit);
     // Nothing was computed. The verdict is the honest cell: a blank reads as
     // "not our problem" and a zero reads as a number.
     return check.verdict.label();
@@ -76,7 +74,7 @@ class CheckText {
   static String _limitCell(Check check) {
     if (check.limitText.isNotEmpty) return check.limitText;
     final double? limit = check.limit;
-    if (limit != null && !limit.isNaN) return _number(limit, check.unit);
+    if (limit != null) return _number(limit, check.unit);
     return kNoCell;
   }
 
