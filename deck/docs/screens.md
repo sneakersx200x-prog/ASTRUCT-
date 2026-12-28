@@ -12,8 +12,8 @@
 | 3 | `beams_screen.dart` | 166 | لأ | `designBeamLineWithLoads` | محتاج نقل |
 | 4 | `beam_line_screen.dart` | 210 | لأ | `designBeamLineWithLoads` | محتاج نقل |
 | 5 | `column_screen.dart` | 864 | لأ | `column_engine` | محتاج نقل |
-| 6 | `footing_screen.dart` | 187 | لأ | `footing_engine` | محتاج نقل |
-| 7 | `combined_footing_screen.dart` | 223 | لأ | — (مفيش import محرك) | محتاج نقل + تحديد المحرك |
+| 6 | `footing_screen.dart` | 187 | لأ | `footing_engine` | **مش من نصيبي** — وكيل حمل العمود بيبنيها (`footingsFromColumns`) |
+| 7 | `combined_footing_screen.dart` | 223 | لأ | — (مفيش import محرك) | **مش من نصيبي** — مع وكيل حمل العمود |
 | 8 | `pile_cap_screen.dart` | 216 | لأ | `pile_cap_engine` | محتاج نقل |
 | 9 | `plan_screen.dart` | 507 | لأ | `loads_engine` | محتاج نقل |
 | 10 | `panel_screen.dart` | 218 | لأ | `slab_engine` | محتاج نقل |

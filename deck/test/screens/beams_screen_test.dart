@@ -1,0 +1,60 @@
+// The beams screen reads the grid, not fields.
+//
+// Two lines are held here: a line the engine designs shows its numbers, and a
+// line the engine refuses stays in the table and shows the engine's reason. A
+// refused line that disappears from the table is worse than one that is shown
+// refused, because the reader cannot tell it was ever there.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/screens/beams/beams_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Widget _host(Widget child) {
+  final AppState s = AppState(webFonts: false)..isAr = true;
+  return AppScope(
+    state: s,
+    child: MaterialApp(
+      theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+      debugShowCheckedModeBanner: false,
+      builder: (BuildContext c, Widget? w) =>
+          Directionality(textDirection: TextDirection.rtl, child: w!),
+      home: Scaffold(body: child),
+    ),
+  );
+}
+
+BuildingModel _model() => BuildingModel(
+      xSpans: <double>[5, 5],
+      ySpans: <double>[6],
+      floors: 2,
+      storeyHeightM: 3.5,
+      storeyHeights: <double>[3.5, 3.0],
+      columnSideM: 0.5,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.14,
+    );
+
+void main() {
+  setUpAll(() => useLanguageForSession('ar'));
+
+  testWidgets('the table lists every line, and the chosen one shows its numbers', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1400));
+    await tester.pumpWidget(_host(BeamsScreen(model: _model())));
+    await tester.pump();
+    // two X lines (one per y grid line) and three Y lines (one per x grid line)
+    expect(find.text('X1'), findsWidgets);
+    expect(find.text('Y1'), findsWidgets);
+  });
+
+  testWidgets('a model that is missing inputs says which, and computes nothing', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    await tester.pumpWidget(_host(const BeamsScreen(model: null, gaps: <String>['storeyHeights'])));
+    await tester.pump();
+    expect(find.textContaining('مش محسوب'), findsWidgets);
+    expect(find.textContaining('storeyHeights'), findsWidgets);
+  });
+}

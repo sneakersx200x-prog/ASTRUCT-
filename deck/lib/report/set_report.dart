@@ -1,0 +1,277 @@
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../engine/input/project/project.dart';
+import 'doc_digits.dart';
+import 'doc_l10n.dart';
+import 'identity.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+/// One member of a report set: the element it is about and the sheets it takes.
+///
+/// A member does not know how many sheets it takes until it is laid out - a
+/// flowing table splits over as many pages as its rows need - so [pages] is
+/// asked twice: once into a throwaway document to count, and once for the file.
+/// Counting `addPage` calls counts members, not pages, which is how a cover
+/// came to say nine over a file of ten.
+class SetMember {
+  const SetMember({
+    required this.title,
+    required this.subtitle,
+    required this.pages,
+    this.absent = false,
+  });
+
+  /// What the member is called in the index: `Slab`, `Beam`, `Column`.
+  final String title;
+
+  /// The element it is about: `S1`, `B2`, or the panel's own name.
+  final String subtitle;
+
+  /// The sheets, given the fonts and the page number each one is on.
+  final List<pw.Page> Function(ReportFonts fonts, int firstPage, int sheetCount)
+      pages;
+
+  /// A member with no computed result is named in the index and takes no sheet:
+  /// a set that silently leaves the column out reads as a set that has no
+  /// column.
+  final bool absent;
+}
+
+/// The whole report: one document, a cover that is also an index, and the
+/// member sheets in the order the engineer reads them.
+///
+/// This is the piece that turns a pile of single-sheet builders into "the
+/// report". Without it every element is its own file and the engineer assembles
+/// the set by hand - which is what he was doing, and why he says the report does
+/// not come out.
+class SetReport {
+  SetReport({
+    required this.lang,
+    required this.project,
+    required this.members,
+    this.title = '',
+    this.revision = 'A',
+    this.date,
+    this.isDemo = false,
+    this.compress = true,
+  });
+
+  final String lang;
+  final Project project;
+  final List<SetMember> members;
+
+  /// The title the cover prints, or empty for the default.
+  ///
+  /// The default is the dictionary's, not a literal here: a cover printed from
+  /// a default string is a cover that stays English on an Arabic set.
+  final String title;
+
+  /// The title in the set's own language.
+  String get titleText => title.isEmpty ? docTr(lang, 'Design report') : title;
+  final String revision;
+  final DateTime? date;
+  final bool isDemo;
+  final bool compress;
+
+  /// The document information the file is stamped with.
+  ///
+  /// The name is [Ownership.developedByEnLatin]'s, not a second spelling of it:
+  /// this file had `Mamoud` where the credit line says `Mamdouh`, and a name
+  /// spelled wrong on a report an engineer signs is the kind of small
+  /// carelessness the whole sheet is judged by. One writer for the name.
+  static String get author => Ownership.developedByEnLatin;
+  static const String creator = kAppName;
+
+  /// The set a project's own numbers make: a member for each element that has a
+  /// computed result, and a named line for each one that does not.
+  ///
+  /// This is what makes the report one button instead of four screens. A member
+  /// that was not computed is kept in the index with `absent: true` rather than
+  /// dropped - a set that silently leaves the column out reads as a set that has
+  /// no column - and a project with nothing computed is refused by name instead
+  /// of producing an empty document that looks like a report.
+  static SetReport forProject(
+    Project project, {
+    required List<SetMember> Function(Project project) members,
+    String lang = 'en',
+    String title = '',
+    String revision = 'A',
+    DateTime? date,
+    bool isDemo = false,
+    bool compress = true,
+  }) {
+    final List<SetMember> built = members(project);
+    if (built.every((SetMember m) => m.absent)) {
+      throw SetReportEmpty(
+        docTrf(
+          lang,
+          'Nothing is computed for "{0}", so there is no report to make: the '
+          'set would be a cover over no sheets.',
+          <String>[project.name],
+        ),
+      );
+    }
+    return SetReport(
+      lang: lang,
+      project: project,
+      members: built,
+      title: title,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      compress: compress,
+    );
+  }
+
+  /// How many sheets each member really takes, once [build] has laid them out.
+  List<int>? _printed;
+
+  /// The number of sheets the set will have, cover included.
+  int get sheetCount {
+    final List<int>? printed = _printed;
+    if (printed != null) return 1 + printed.fold<int>(0, (int a, int b) => a + b);
+    return 1 + members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
+  }
+
+  Future<List<int>> build() async {
+    final ReportFonts f = await ReportFonts.load();
+    final pw.Document doc = pw.Document(
+      compress: compress,
+      title: '${titleText} — ${project.name}',
+      author: author,
+      subject: '$creator design report',
+      creator: creator,
+      producer: creator,
+    );
+    // Laid out once into a throwaway document to find how many pages each
+    // member takes. The same builder runs again for the real document, so this
+    // measures the same code instead of estimating it.
+    final List<int> printed = <int>[];
+    for (final SetMember m in members) {
+      if (m.absent) {
+        printed.add(0);
+        continue;
+      }
+      final pw.Document probe = pw.Document();
+      for (final pw.Page page in m.pages(f, 1, 1)) {
+        probe.addPage(page);
+      }
+      final List<int> bytes = await probe.save();
+      printed.add(
+        RegExp(r'/Type\s*/Page[^s]')
+            .allMatches(String.fromCharCodes(bytes))
+            .length,
+      );
+    }
+    _printed = printed;
+    final int total = sheetCount;
+    // Where each member starts, so the cover is an index and not a list of
+    // names: a man looking for the column sheet should not have to page through
+    // thirty sheets to find it.
+    final List<int> firstPage = <int>[];
+    int p = 2;
+    for (int i = 0; i < members.length; i++) {
+      firstPage.add(p);
+      p += printed[i];
+    }
+    doc.addPage(_cover(f, total, firstPage));
+    for (int i = 0; i < members.length; i++) {
+      final SetMember m = members[i];
+      if (m.absent) continue;
+      for (final pw.Page page in m.pages(f, firstPage[i], total)) {
+        doc.addPage(page);
+      }
+    }
+    return doc.save();
+  }
+
+  /// The cover: who it is for, what is in it, and where each part starts.
+  pw.Page _cover(ReportFonts f, int total, List<int> firstPage) {
+    final PdfPageFormat paper = PdfPageFormat.a4.landscape;
+    final List<pw.Widget> rows = <pw.Widget>[];
+    for (int i = 0; i < members.length; i++) {
+      final SetMember m = members[i];
+      rows.add(
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(vertical: 3),
+          child: pw.Row(
+            children: <pw.Widget>[
+              pw.SizedBox(
+                width: 150,
+                child: pw.Text(
+                  '${docNumber(lang, '${firstPage[i]}')}',
+                  style: pw.TextStyle(font: f.latin, fontSize: 10),
+                ),
+              ),
+              pw.Expanded(
+                child: pw.Text(
+                  m.absent ? '${m.title} — not computed' : m.title,
+                  style: pw.TextStyle(
+                    font: f.latin,
+                    fontSize: 10,
+                    color: m.absent ? PdfColors.grey600 : PdfColors.black,
+                  ),
+                ),
+              ),
+              pw.Text(
+                m.subtitle,
+                style: pw.TextStyle(font: f.latin, fontSize: 9),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return pw.Page(
+      pageFormat: paper,
+      build: (pw.Context ctx) => pw.Padding(
+        padding: const pw.EdgeInsets.all(28),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: <pw.Widget>[
+            pw.Text(
+              titleText,
+              style: pw.TextStyle(font: f.bold, fontSize: 22),
+            ),
+            pw.SizedBox(height: 4),
+            pw.Text(
+              project.name,
+              style: pw.TextStyle(font: f.latin, fontSize: 13),
+            ),
+            pw.SizedBox(height: 2),
+            pw.Text(
+              '${docNumber(lang, '${total}')} sheets · revision $revision'
+              '${isDemo ? ' · demo' : ''}',
+              style: pw.TextStyle(
+                font: f.latin,
+                fontSize: 9,
+                color: PdfColors.grey700,
+              ),
+            ),
+            pw.SizedBox(height: 16),
+            pw.Divider(),
+            ...rows,
+            pw.Divider(),
+            pw.Spacer(),
+            pw.Text(
+              author,
+              style: pw.TextStyle(font: f.latin, fontSize: 9),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Thrown when a project has nothing computed. A cover over no sheets is not a
+/// report, and handing one out says the work was done.
+class SetReportEmpty implements Exception {
+  SetReportEmpty(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
