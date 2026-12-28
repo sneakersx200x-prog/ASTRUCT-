@@ -57,8 +57,10 @@ void main() {
   });
 
   // جدول ٢-٢٦، ص.٢-٣٩: the bands are the width's own, and continuity picks the
-  // row inside the band. At two hours: continuous 120 dash, 180 30 mm, 250 and
-  // up 30 mm; simply supported 120 dash, 180 dash, 250 and up 30 mm.
+  // row inside the band. At two hours the page prints: continuous 120 dash,
+  // 180 30 mm, 250 and up 30 mm; simply supported 120 dash, 180 dash, 250 and up
+  // 35 mm. The 35 is the page's, not a rounding of the continuous row: the two
+  // end cases part company at that cell.
   test('a beam reaches two hours only in the band and row that print it', () {
     double beamCover(double width, bool continuous) => CoverInputs(
       beamWidthMm: width,
@@ -70,7 +72,7 @@ void main() {
     expect(beamCover(200, true), 30); // 180 band, continuous row prints 30
     expect(beamCover(200, false), 0); // 180 band, simply supported prints a dash
     expect(beamCover(300, true), 30);
-    expect(beamCover(300, false), 30);
+    expect(beamCover(300, false), 35); // simply supported, 250 band, 2 h
   });
 
   // A dash in جدول ٢-٢٦ is not a missing number, it is a refusal: the section

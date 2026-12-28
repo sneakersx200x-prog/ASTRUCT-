@@ -19,6 +19,8 @@
 // at 25 mm for lightweight insulating plaster. So 25 mm of concrete plus 25 mm
 // of cement plaster reaches the 40 mm the column table asks for.
 
+import 'cover_tables.dart';
+
 enum PlasterType {
   none,
   cementMortar,
@@ -350,31 +352,43 @@ class CoverInputs {
   // 3 h 40 against 30, 4 h 50 against 40.
   /// The slab row of جدول ٢-٢٥ by period, in mm. Siliceous needs more cover
   /// than carbonate or medium weight at every period after the first.
+  /// جدول ٢-٢٥ (slab, p 2-39), from the table: the row is the aggregate and
+  /// whether the slab is prestressed, the column is the period. The numbers are
+  /// the page's, not a second transcription beside it.
   double get _slabFireCoverMm {
-    final siliceous = aggregate == AggregateType.siliceous;
-    return switch (fireHours) {
-      1 => 20,
-      1.5 => siliceous ? 25 : 20,
-      2 => siliceous ? 30 : 25,
-      3 => siliceous ? 40 : 30,
-      4 => siliceous ? 50 : 40,
-      _ => 0,
-    };
+    final String stone =
+        aggregate == AggregateType.siliceous ? 'ركام سيليسي' : 'ركام كربوناتي أو متوسط الوزن';
+    final String kind = prestressed ? 'خرسانة سابقة الإجهاد' : 'خرسانة مسلحة';
+    return fireCoverFor(
+      member: 'slab',
+      hours: fireHours,
+      condition: '$stone - $kind',
+    ).mm ??
+        0;
   }
 
-  // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
-  // 180 continuous or 250 simply supported. The 120 mm width row's 2 h cell is
-  // a dash, so no cover reaches 2 h at that width.
+  // جدول ٢-٢٦ (beam, p 2-39), read from the table itself: the row is chosen by
+  // the end case and the width band, and a printed dash answers nothing - the
+  // width does not reach the rating, so no cover is returned rather than a
+  // number borrowed from the row above.
   double get _beamFireCoverMm =>
-      fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
+      beamFireCover(
+        hours: fireHours,
+        widthMm: beamWidthMm,
+        continuous: beamContinuous,
+      ).mm ??
+      0;
 
-  // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
-  double get _columnFireCoverMm => switch (fireHours) {
-    2 => 40,
-    3 => 45,
-    4 => 50,
-    _ => 0,
-  };
+  // جدول 2-28 (column, p 2-41), from the table: 20 at half an hour, 25 at one,
+  // 35 at one and a half, 40 at two, 45 at three, 50 at four. The page prints
+  // all six and the code used to read three of them.
+  double get _columnFireCoverMm =>
+      fireCoverFor(
+        member: 'column',
+        hours: fireHours,
+        condition: 'كل أنواع الركام',
+      ).mm ??
+      0;
 
   String get _slabTableText => fireHours == 2
       ? 'cl 2-4-4-3-2-1, $periodText h'
