@@ -26,6 +26,7 @@ import '../../state/app_state.dart';
 import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/beam_interaction_chart.dart';
 import '../../widgets/beam_section_drawing.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
@@ -781,6 +782,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final BeamFlexureCurve top =
         BeamFlexureCurve.of(line.design, line.inputs, top: true);
     final BeamShearCurve shear = BeamShearCurve.of(line.design, line.inputs);
+    final BeamPoint pb = bottom.pointFor(line.design);
     final double atSpacing = shear.capacityKN(line.design.stirrupSpacingMm);
     final bool shearCarried = atSpacing + 1e-9 >= line.design.shearKN;
 
@@ -813,6 +815,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
             style: ts(context, size: 12.5,
                 weight: FontWeight.w600, color: shearCarried ? t.green : t.fail),
           ),
+        ),
+        const SizedBox(height: 12),
+        // The two charts, from the same two curves the table above prints: the
+        // samples are the engine's functions, and the painter only maps them.
+        BeamFlexureChart(curve: bottom, point: pb),
+        const SizedBox(height: 10),
+        BeamShearChart(
+          curve: shear,
+          spacingMm: line.design.stirrupSpacingMm,
+          demandKN: line.design.shearKN,
         ),
       ],
     );

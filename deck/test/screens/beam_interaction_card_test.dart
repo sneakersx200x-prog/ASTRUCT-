@@ -17,6 +17,7 @@ import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/beams/beams_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/widgets/beam_interaction_chart.dart';
 
 BuildingModel _model() => BuildingModel(
   xSpans: <double>[5, 5],
@@ -109,6 +110,20 @@ void main() {
       ])),
       findsOneWidget,
     );
+
+    // The two charts are on the page, and their samples are the engine's own
+    // functions - a chart that drifts from the curve above it fails here.
+    expect(find.byType(BeamFlexureChart), findsOneWidget);
+    expect(find.byType(BeamShearChart), findsOneWidget);
+    final List<Offset> flex = flexureSamples(bottom);
+    expect(flex.length, greaterThan(2));
+    expect(flex.first.dy, closeTo(bottom.momentKNm(bottom.asMinMm2), 1e-9),
+        reason: 'the first sample is not the curve at the minimum steel');
+    expect(flex.last.dy, closeTo(bottom.maxMomentKNm, 1e-9),
+        reason: 'the last sample is not the section full');
+    final List<Offset> shr = shearSamples(shear);
+    expect(shr.first.dy, closeTo(shear.capacityKN(75), 1e-9));
+    expect(shr.last.dy, closeTo(shear.capacityKN(300), 1e-9));
 
     // And the verdict the page shows is the engine's own: carries is a getter
     // on the point, not a comparison written into the screen.
