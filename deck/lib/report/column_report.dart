@@ -9,16 +9,73 @@ import '../engine/design/column/circular_column.dart';
 import '../engine/design/column/column_engine.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/tools/bar_schedule.dart';
+import '../painters/column_section_geometry.dart';
 import '../painters/column_section_painter.dart';
-import '../theme/tokens.dart';
-import 'bar_shape.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
+import 'drawing_palette.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import 'sheet_drawing_page.dart';
 
-/// The height the section is drawn for, in points: 46 mm of paper.
-const double _columnSectionPaperHeight = 46 / 25.4 * 72;
+/// The room the section takes on the sheet: it is a drawing, so it is drawn at
+/// the height the sheet gives it up to 150 mm of paper, never a 46 mm picture
+/// in the corner of an empty A3.
+const double _columnSectionMaxHeight = 150 / 25.4 * 72;
+const double _columnSectionMinHeight = 60 / 25.4 * 72;
+
+/// The height the section is drawn for, in points: the sheet's room, capped,
+/// and never below the size the numbers on it need.
+double _columnSectionDrawnHeight(double room) {
+  final double want =
+      room < _columnSectionMaxHeight ? room : _columnSectionMaxHeight;
+  return want < _columnSectionMinHeight ? _columnSectionMinHeight : want;
+}
+
+/// The section as the page draws it: the marks its own geometry builds, drawn
+/// by the one drawing backend, so a bar is in the same place on the page as in
+/// the picture and the numbers print at paper size whatever the room is.
+pw.Widget _sectionWidget({
+  required ReportFonts f,
+  required double height,
+  required double bMm,
+  required double hMm,
+  required int barCount,
+  required double coverMm,
+  required double barDiaMm,
+  required double tieDiaMm,
+  ColumnShape shape = ColumnShape.rectangular,
+}) {
+  final double heightMm = _columnSectionDrawnHeight(height) / ptPerMm;
+  final double widthMm = ColumnSectionGeometry.widthMmFor(
+    paperH: heightMm,
+    bMm: bMm,
+    hMm: hMm,
+    shape: shape,
+  );
+  final ColumnSectionGeometry g = ColumnSectionGeometry.build(
+    paperW: widthMm,
+    paperH: heightMm,
+    bMm: bMm,
+    hMm: hMm,
+    barCount: barCount,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    tieDiaMm: tieDiaMm,
+    shape: shape,
+  );
+  return sheetDrawing(
+    marks: g.marks,
+    labels: g.labels,
+    fonts: f,
+    widthMm: widthMm,
+    heightMm: heightMm,
+    // The tie is a link: the sheet's own legend says a link is blue, and a
+    // drawing whose colours the legend does not explain asks the reader to
+    // guess.
+    ink: const <SheetInk, PdfColor>{SheetInk.thin: DrawingPalette.links},
+  );
+}
 
 /// One column as a sheet: the load it carries, the section that came out of the
 /// sizing loop, the steel, the ties, and the two capacity checks - every number
@@ -198,7 +255,6 @@ class ColumnSheet {
     bool isDemo = false,
     int sheetNumber = 1,
     int sheetCount = 1,
-    Uint8List? sectionPng,
   }) {
     return ReportShell.page(
       f: f,
@@ -223,9 +279,9 @@ class ColumnSheet {
         child: pw.Column(
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
-            if (sectionPng == null)
+            if (sizeRefusal(group) != null)
               pw.Text(
-                docTr(lang, sizeRefusal(group) ?? 'NO SECTION'),
+                docTr(lang, sizeRefusal(group)!),
                 style: pw.TextStyle(
                   font: f.latin,
                   fontSize: 9,
@@ -233,12 +289,15 @@ class ColumnSheet {
                 ),
               )
             else
-            pw.Image(
-              pw.MemoryImage(sectionPng!),
-              height: height < _columnSectionPaperHeight
-                  ? height
-                  : _columnSectionPaperHeight,
-              fit: pw.BoxFit.contain,
+            _sectionWidget(
+              f: f,
+              height: height,
+              bMm: group.bMm,
+              hMm: group.hMm,
+              barCount: group.barCount,
+              coverMm: coverMm,
+              barDiaMm: group.barDiaMm,
+              tieDiaMm: group.stirrupDiaMm,
             ),
             pw.SizedBox(height: 6),
             // The bar call in the sheet's own text, from the same function the
@@ -346,7 +405,7 @@ class ColumnSheet {
         'report.',
       ),
       documentTitle: docTr(lang, member),
-      minDrawingHeight: sectionPng == null ? 0 : 150,
+      minDrawingHeight: sizeRefusal(group) == null ? 150 : 0,
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
     );
@@ -464,16 +523,6 @@ class ColumnSheet {
       creator: kAppName,
       producer: kAppName,
     );
-    final Uint8List? png = await ColumnSectionPainter.png(
-      bMm: input.diameterMm,
-      hMm: input.diameterMm,
-      barCount: input.bars,
-      coverMm: input.coverMm,
-      barDiaMm: input.barDiaMm,
-      tieDiaMm: input.linkDiaMm,
-      shape: ColumnShape.circular,
-      t: AppTokens.light,
-    );
     doc.addPage(ReportShell.page(
       f: f,
       lang: lang,
@@ -494,7 +543,7 @@ class ColumnSheet {
         child: pw.Column(
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
-            if (png == null)
+            if (input.diameterMm <= 0 || input.bars <= 0)
               pw.Text(
                 docTr(lang, 'NO SECTION: the diameter or the bars are not '
                     'entered, so the sheet has no section to draw.'),
@@ -502,12 +551,16 @@ class ColumnSheet {
                     font: f.latin, fontSize: 9, color: PdfColors.black),
               )
             else
-              pw.Image(
-                pw.MemoryImage(png),
-                height: height < _columnSectionPaperHeight
-                    ? height
-                    : _columnSectionPaperHeight,
-                fit: pw.BoxFit.contain,
+              _sectionWidget(
+                f: f,
+                height: height,
+                bMm: input.diameterMm,
+                hMm: input.diameterMm,
+                barCount: input.bars,
+                coverMm: input.coverMm,
+                barDiaMm: input.barDiaMm,
+                tieDiaMm: input.linkDiaMm,
+                shape: ColumnShape.circular,
               ),
             pw.SizedBox(height: 6),
             pw.Text(
@@ -542,7 +595,7 @@ class ColumnSheet {
         'number stands in its place.',
       ),
       documentTitle: docTr(lang, member),
-      minDrawingHeight: png == null ? 0 : 150,
+      minDrawingHeight: input.diameterMm > 0 && input.bars > 0 ? 150 : 0,
     ));
     return doc.save();
   }
@@ -575,18 +628,6 @@ class ColumnSheet {
       revision: revision,
       date: date,
       isDemo: isDemo,
-      sectionPng: await ColumnSectionPainter.png(
-        bMm: group.bMm,
-        hMm: group.hMm,
-        barCount: group.barCount,
-        coverMm: coverMm,
-        barDiaMm: group.barDiaMm,
-        tieDiaMm: group.stirrupDiaMm,
-        tieEndMm: group.stirrupEndMm,
-        tieMidMm: group.stirrupMidMm,
-        confineLengthMm: group.confineLengthMm,
-        t: AppTokens.light,
-      ),
     ));
     return doc.save();
   }

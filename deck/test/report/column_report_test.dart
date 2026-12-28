@@ -4,7 +4,8 @@
 // The column could be designed and not reported - `ColumnsDesign` sizes a group
 // and nothing put it on paper. The test holds every printed number against the
 // group it came from, and holds the drawing against the same group: one circle
-// per bar the engine designed, and the section as an image at paper resolution.
+// per bar the engine designed, drawn as the page's own marks - a section that
+// prints at A1 must not soften at A1.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -15,11 +16,13 @@ import 'package:astruct/engine/design/column/circular_column.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/painters/column_section_geometry.dart';
 import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/report/column_report.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
+import '../support/pdf_streams.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -233,22 +236,60 @@ void main() {
     );
   });
 
-  test('the section is a PNG at the size it prints', () async {
-    final Uint8List? png = await ColumnSectionPainter.png(
+  test('the section is marks in paper millimetres, at the size it prints', () {
+    // The section used to be a PNG on the sheet: a picture that softens when
+    // the sheet is printed at A1, and a second layout beside the painter's.
+    // The geometry is the one list of marks the page draws, so what it says
+    // here is what the sheet says.
+    const double paperH = 150;
+    final double paperW = ColumnSectionGeometry.widthMmFor(
+      paperH: paperH,
+      bMm: group.bMm,
+      hMm: group.hMm,
+      shape: ColumnShape.rectangular,
+    );
+    final ColumnSectionGeometry g = ColumnSectionGeometry.build(
+      paperW: paperW,
+      paperH: paperH,
       bMm: group.bMm,
       hMm: group.hMm,
       barCount: group.barCount,
       coverMm: config.coverMm,
       barDiaMm: group.barDiaMm,
       tieDiaMm: group.stirrupDiaMm,
-      t: AppTokens.light,
     );
-    expect(png, isNotNull);
-    expect(png!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
-    final ByteData v = ByteData.sublistView(png);
-    expect(v.getUint32(20), 543); // 46 mm at 300 dpi
-    expect(v.getUint32(16), inInclusiveRange(100, 700));
-    outputFile('column-section.png').writeAsBytesSync(png);
+    expect(g.scale, greaterThan(0));
+    // One filled dot per bar the engine designed, and nothing else filled.
+    final List<SheetCircle> bars =
+        g.marks.whereType<SheetCircle>().where((c) => c.filled).toList();
+    expect(bars.length, group.barCount);
+    // A square column: the concrete and the tie are two rectangles, and no
+    // circle is left over from the round layout.
+    expect(g.marks.whereType<SheetRect>().length, 2,
+        reason: 'the concrete and the tie at the cover');
+    expect(g.marks.whereType<SheetCircle>().where((c) => !c.filled), isEmpty);
+    // The concrete, the tie and the dots are all on the paper.
+    for (final SheetMark m in g.marks) {
+      switch (m) {
+        case SheetRect():
+          expect(m.x, greaterThanOrEqualTo(0));
+          expect(m.y, greaterThanOrEqualTo(0));
+          expect(m.x + m.w, lessThanOrEqualTo(paperW + 1e-9));
+          expect(m.y + m.h, lessThanOrEqualTo(paperH + 1e-9));
+        case SheetCircle():
+          expect(m.cx - m.r, greaterThanOrEqualTo(-1e-9));
+          expect(m.cx + m.r, lessThanOrEqualTo(paperW + 1e-9));
+          expect(m.cy - m.r, greaterThanOrEqualTo(-1e-9));
+          expect(m.cy + m.r, lessThanOrEqualTo(paperH + 1e-9));
+        case SheetLine():
+          break;
+      }
+    }
+    // The two dimensions are the group's own sizes, and they are labels: a
+    // drawing that shows a shape with no numbers is not a drawing.
+    final List<String> texts = g.labels.map((l) => l.text).toList();
+    expect(texts, contains('${group.bMm.round()}'));
+    expect(texts, contains('${group.hMm.round()}'));
   });
 
   test('a circular column gets its own sheet, and says what was not computed',
@@ -294,7 +335,10 @@ void main() {
       input: input,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
+    expect(imageCount(bytes), 0, reason: 'the section is drawn, not pasted');
+    // A circle, a tie inside it and one dot per bar: path operators, and the
+    // diameter as a label rather than a picture of one.
+    expect(lineOperators(bytes), greaterThan(20));
     outputFile('column-circular-sample.pdf').writeAsBytesSync(bytes);
   });
 
@@ -337,7 +381,9 @@ void main() {
       coverMm: config.coverMm,
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    expect(String.fromCharCodes(bytes).contains('/Subtype/Image'), isTrue);
+    expect(imageCount(bytes), 0, reason: 'the section is drawn, not pasted');
+    expect(lineOperators(bytes), greaterThan(50),
+        reason: 'the concrete, the tie, the bars and the dimensions are paths');
     outputFile('column-sheet-sample.pdf').writeAsBytesSync(bytes);
   });
 }

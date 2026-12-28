@@ -7,7 +7,6 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 
 import '../theme/tokens.dart';
 import 'draw_leader.dart';
-import 'text_direction.dart';
 
 /// The section a column is drawn as. A circular column drawn on the rectangular
 /// painter comes out a square, and a square column reads as a design that was
@@ -115,16 +114,43 @@ class ColumnSectionPainter extends CustomPainter {
   /// Where the bars go, in the section's own millimetres, y downwards from the
   /// top. Round the tie for a rectangle, round a circle inside it for a round
   /// column; the count is the design's, never a layout this painter chose.
-  List<Offset> barPositions() {
-    if (isEmpty) return const <Offset>[];
+  ///
+  /// The places are a static function because the page draws the same section
+  /// from marks ([ColumnSectionGeometry]) and a bar placed twice, once for the
+  /// picture and once for the page, is two drawings of one column.
+  List<Offset> barPositions() => <Offset>[
+        for (final (double x, double y) in positionsFor(
+          shape: shape,
+          bMm: bMm,
+          hMm: hMm,
+          barCount: barCount,
+          coverMm: coverMm,
+          tieDiaMm: tieDiaMm,
+          barDiaMm: barDiaMm,
+        ))
+          Offset(x, y),
+      ];
+
+  /// The bars' places for a section of these numbers, in the section's own
+  /// millimetres.
+  static List<(double, double)> positionsFor({
+    required ColumnShape shape,
+    required double bMm,
+    required double hMm,
+    required int barCount,
+    required double coverMm,
+    required double tieDiaMm,
+    required double barDiaMm,
+  }) {
+    if (bMm <= 0 || hMm <= 0 || barCount <= 0) return const <(double, double)>[];
     final double inset = coverMm + tieDiaMm + barDiaMm / 2;
     if (shape == ColumnShape.circular) {
       final double radius = math.max(bMm / 2 - inset, 0);
       final double cx = bMm / 2;
       final double cy = hMm / 2;
-      return <Offset>[
+      return <(double, double)>[
         for (var i = 0; i < barCount; i++)
-          Offset(
+          (
             cx + radius * math.cos(2 * math.pi * i / barCount - math.pi / 2),
             cy + radius * math.sin(2 * math.pi * i / barCount - math.pi / 2),
           ),
@@ -133,19 +159,19 @@ class ColumnSectionPainter extends CustomPainter {
     final double w = math.max(bMm - 2 * inset, 0);
     final double d = math.max(hMm - 2 * inset, 0);
     final double perimeter = 2 * (w + d);
-    if (perimeter <= 0) return const <Offset>[];
-    final List<Offset> out = <Offset>[];
+    if (perimeter <= 0) return const <(double, double)>[];
+    final List<(double, double)> out = <(double, double)>[];
     for (var i = 0; i < barCount; i++) {
       double s = perimeter * i / barCount;
       if (s <= w) {
-        out.add(Offset(inset + s, hMm - inset)); // bottom face, left to right
+        out.add((inset + s, hMm - inset)); // bottom face, left to right
       } else if ((s -= w) <= d) {
-        out.add(Offset(bMm - inset, hMm - inset - s)); // right face, upwards
+        out.add((bMm - inset, hMm - inset - s)); // right face, upwards
       } else if ((s -= d) <= w) {
-        out.add(Offset(bMm - inset - s, inset)); // top face, right to left
+        out.add((bMm - inset - s, inset)); // top face, right to left
       } else {
         s -= w;
-        out.add(Offset(inset, inset + s)); // left face, downwards
+        out.add((inset, inset + s)); // left face, downwards
       }
     }
     return out;
