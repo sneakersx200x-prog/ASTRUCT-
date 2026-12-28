@@ -32,6 +32,7 @@ import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
 import '../../input/tools/bar_spacing.dart';
+import '../../input/tools/slab_two_way_alpha_beta.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
 ///
@@ -556,10 +557,22 @@ TwoWayDesign? designTwoWaySolid({
 
   final caseNumber = _caseByContinuity[n * 3 + o];
   // columns: 2 = beta- short, 3 = beta+ short, 4 = beta- long, 5 = beta+ long
-  final bMinusShort = _coefficient(caseNumber, ratio, 2);
   final bPlusShort = _coefficient(caseNumber, ratio, 3);
-  final bMinusLong = _coefficient(caseNumber, ratio, 4);
   final bPlusLong = _coefficient(caseNumber, ratio, 5);
+  // The support moments are the code's own, from table (6-1) p.6-8 and Eqs
+  // [6-7b] and [6-7c]: the same magnitude as the span moment, taken negative at
+  // the support the slab runs over, with the divisor set by how many ends are
+  // continuous (10 for one, 12 for two). A span simply supported at both ends
+  // has no support moment at all.
+  //
+  // Before this the support moments came from a nine-case coefficient table
+  // whose source was never identified, and whose interior case - all four edges
+  // continuous, the most restrained panel in the building - printed zero in its
+  // negative column. Every interior panel therefore had no top steel by moment,
+  // and the check that compares the top steel with the requirement could not
+  // fail because the requirement was zero.
+  final codeAlpha = twoWayAlphaFor(ratio);
+  final codeBeta = twoWayBetaFor(ratio);
   final mPosShortTable = 1.25 * bPlusShort * wuKnm2 * s * s;
   // 6-2-1-2-3 item 8, printed p.6-6 (PDF 197, footer +191) - بند ٨ ص.٦-٦:
   // the workbook's 0.75 on the support moments is a reduction, and
@@ -573,9 +586,11 @@ TwoWayDesign? designTwoWaySolid({
     monolithic: monolithic,
   );
   final negFactor = negativeReduction.factor;
-  final mNegShort = negFactor * bMinusShort * wuKnm2 * s * s;
+  final mNegShort =
+      n == 0 ? 0.0 : negFactor * codeAlpha.value * wuKnm2 * s * s / twoWayDivisor(n);
   final mPosLongTable = 1.25 * bPlusLong * wuKnm2 * s * s;
-  final mNegLong = negFactor * bMinusLong * wuKnm2 * s * s;
+  final mNegLong =
+      o == 0 ? 0.0 : negFactor * codeBeta.value * wuKnm2 * l * l / twoWayDivisor(o);
   // The design takes the larger of the two routes. The table is not trusted
   // (its source is unidentified) and the code route is not known to be the
   // whole of it, so the element that carries the floors is not given less steel

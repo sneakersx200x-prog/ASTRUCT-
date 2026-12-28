@@ -46,16 +46,46 @@ void main() {
     expect(bent.rule, contains('bent up'));
   });
 
-  test('the top bars stay when the engine computed no top moment to replace', () {
+  test('the bent bars replace the top steel where they cover the requirement', () {
     final TwoWayDesign d = _design();
-    expect(d.asNegShort, 0,
-        reason: 'this engine computes no top moment for the panel');
+    // Table 6-1 at r = 1.2: alpha 0.45; a support moment of alpha w s^2 / 12.
+    expect(d.mNegShort, closeTo(0.45 * 11.5 * 25 / 12, 0.01));
+    expect(d.asNegShort, greaterThan(0),
+        reason: 'an interior panel has a support moment; it used to be zero');
+    final List<SlabBarRow> rows =
+        slabBarSchedule(d, fcu: 25).whereType<SlabBarRow>().toList();
+    final SlabBarRow b2 = rows.firstWhere((SlabBarRow r) => r.mark == 'B2');
+    // Half the bottom steel is 10 @ 125 -> 314 mm2/m at the support, against
+    // 267 required, so the bent bars carry it and the separate top bars go.
+    expect(b2.number, 0);
+    expect(b2.rule, contains('covered by the bent-up bars'));
+  });
+
+  test('a span simply supported at both ends has no support moment, and the top bars stay',
+      () {
+    final TwoWayDesign d = designTwoWaySolid(
+      shortSpan: 5.0,
+      longSpan: 6.0,
+      wuKnm2: 11.5,
+      wDeadKnm2: 8.5,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 420,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 0,
+      longContinuity: 0,
+      thicknessOverrideMm: 140,
+      adjacentSpanMm: 5000,
+    )!;
+    expect(d.mNegShort, 0);
+    expect(d.asNegShort, 0);
     final List<SlabBarRow> rows =
         slabBarSchedule(d, fcu: 25).whereType<SlabBarRow>().toList();
     final SlabBarRow b2 = rows.firstWhere((SlabBarRow r) => r.mark == 'B2');
     expect(b2.number, greaterThan(0),
-        reason: 'a zero requirement is not "no steel needed" - the top bars his '
-            'sheet draws are there for the moment the engine does not compute');
+        reason: 'a zero requirement here is a real zero - no continuity, no '
+            'support moment - and the top bars are his sheet rule, not a replacement');
   });
 
   test('no clause, no bent bars: the bottom line is one row again', () {
