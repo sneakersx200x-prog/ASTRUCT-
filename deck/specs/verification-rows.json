@@ -1088,8 +1088,8 @@
     "clause": "6-2-1-2-3 item 9",
     "page": "6-7",
     "evidence": "CODE",
-    "noteEn": "Above 160 mm the clause asks for a top mesh of 20 per cent of the main steel in each direction, with five 8 mm bars a metre as the floor, and the greater of the two governs. The requirement is computed per direction, and the verdict compares it with the bar line the engineer calls.",
-    "fillInEn": "No field: the mesh's bar line has no input on the slab screen yet, so nothing is compared and the verdict is cannotBeChecked with that reason named."
+    "noteEn": "Above 160 mm the clause asks for a top mesh of 20 per cent of the main steel in each direction, with five 8 mm bars a metre as the floor, and the greater of the two governs. The requirement is computed per direction, and the verdict compares it with the bar line the engineer calls. The requirement is a number on the row - the steel the clause asks for in each direction - and the verdict is the comparison with the line the engineer called, which the plate also prints.",
+    "fillInEn": "To compute it, call the mesh's bar line on the slab screen: its diameter and spacing are written to the project under `topMeshDia` / `topMeshSpacing` and read back by `slabFromProject`. A blank field is absent, not a zero - the plate prints a dash and the verdict is cannotBeChecked with that reason named - and a called line is compared with the requirement, which is the number on this row."
   },
   {
     "element": "slabs",
