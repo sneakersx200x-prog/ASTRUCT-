@@ -62,6 +62,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The desk or chair he held his finger on.
   String? _selectedItem;
 
+  /// Whether a wall being drawn is held square to the one it starts from.
+  ///
+  /// On by default, because a plan is made of right angles and a wall that is
+  /// 1.5 degrees off square is a mistake nobody can see. Off, the wall follows
+  /// the finger and the angle is what it is - a balcony, a stair, a site that is
+  /// not a rectangle. Without this switch there was no way to draw an angle at
+  /// all: the snap took every wall to 0/90/180/270 and the angle the chip
+  /// printed was always one of four.
+  bool _squareSnap = true;
+
   /// True while the measuring tool is out.
   bool _measuring = false;
 
@@ -103,19 +113,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       };
 
   /// The dictionary key of a kind: `wc` is not a word any translator should see
-  /// shouted, and the key table is where a word belongs.
-  static const Map<String, String> _kindKeys = <String, String>{
-    'desk': 'Desk',
-    'chair': 'Chair',
-    'bed': 'Bed',
-    'sofa': 'Sofa',
-    'wardrobe': 'Wardrobe',
-    'table': 'Dining table',
-    'counter': 'Kitchen counter',
-    'sink': 'Sink',
-    'wc': 'WC',
-    'bathtub': 'Bathtub',
-  };
+  /// shouted, and the key table is where a word belongs. It lives in
+  /// `plan_source.dart` because the canvas prints the same word the sheet does.
 
   /// Bumped whenever the sheet opens or closes, so the drawing is fitted to the
   /// space it has now: a wall that was on screen before the sheet opened must not
@@ -238,8 +237,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// A desk or a chair, at the middle of what he is looking at. It is a row in
   /// `plan`/`items`, and no engine reads that key: furniture carries no load and
   /// is counted in nothing.
-  void _addItem(String kind) {
-    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
+  void _addItem(String kind) {    final (String prefix, double w, double d) = _furniture[kind] ?? ('X', 0.6, 0.6);
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
@@ -249,6 +247,63 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       kPlanModule,
       kItemRowsKey,
       withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
+    );
+    setState(() {});
+  }
+
+  /// A whole room in one press: four walls, and a door in the wall he walks in
+  /// through.
+  ///
+  /// 4.00 by 3.50 m - a bedroom - centred on what he is looking at. It is four
+  /// rows in `walls` the moment it lands, the same rows the walls screen prints
+  /// and the 3D builds, so it can be pulled about straight afterwards. A room
+  /// with no way in is a room nobody can use, so the door is cut in the first
+  /// wall, 0.80 m from its start.
+  void _addRoom() {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final Offset at = _canvas.currentState?.centre ?? Offset.zero;
+    const double w = 4.00, d = 3.50;
+    final Offset o = Offset(at.dx - w / 2, at.dy - d / 2);
+    final Offset c2 = o + const Offset(w, 0);
+    final Offset c3 = o + const Offset(w, d);
+    final Offset c4 = o + const Offset(0, d);
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final List<Map<String, dynamic>> made = <Map<String, dynamic>>[];
+    for (final (Offset from, Offset to) in <(Offset, Offset)>[
+      (o, c2),
+      (c2, c3),
+      (c3, c4),
+      (c4, o),
+    ]) {
+      made.add(
+        wallRow(
+          id: nextWallId(<Map<String, dynamic>>[...rows, ...made]),
+          a: from,
+          b: to,
+          heightMm: _storeyMm,
+        ),
+      );
+    }
+    _remember(rows);
+    app.writeValue(kWallModule, kWallRowsKey, <Map<String, dynamic>>[...rows, ...made]);
+    final List<Map<String, dynamic>> openings = openingRows(p);
+    app.writeValue(
+      kWallModule,
+      kOpeningRowsKey,
+      <Map<String, dynamic>>[
+        ...openings,
+        <String, dynamic>{
+          'id': 'O${openings.length + 1}',
+          'wallId': made.first['id'],
+          'from': 0.80,
+          'width': 0.90,
+          'height': 2.10,
+          'sill': 0,
+          'kind': 'door',
+        },
+      ],
     );
     setState(() {});
   }
@@ -658,6 +713,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 cutMode: _trimming || _extending,
                 onCutTap: (String id, Offset at) => _trimming ? _trimToBoundary(id, at) : _extendToBoundary(id, at),
                 overlappingItems: _clashing(src),
+                settings: SnapSettings(ortho: _squareSnap),
                 label: ts(context, size: 12),
                 refitToken: _refit,
               ),
@@ -743,6 +799,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               child: count,
             ),
           ),
+          IconButton(
+            tooltip: _squareSnap
+                ? tr('Square walls: tap to draw any angle')
+                : tr('Any angle: tap to hold walls square'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() => _squareSnap = !_squareSnap),
+            icon: Icon(
+              _squareSnap ? Icons.crop_square : Icons.polyline,
+              size: 18,
+              color: _squareSnap ? t.blue : t.muted,
+            ),
+          ),
           if (_selectedItem != null)
             IconButton(
               tooltip: tr('Turn it a quarter turn'),
@@ -766,6 +834,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _addOpening(widthM: 0.9, heightM: 2.1, sillM: 0, kind: 'door');
                 case 'window':
                   _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
+                case 'room':
+                  _addRoom();
                 default:
                   _addItem(v);
               }
@@ -774,8 +844,10 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
               PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
               const PopupMenuDivider(),
+              PopupMenuItem<String>(value: 'room', child: Text(tr('A whole room'))),
+              const PopupMenuDivider(),
               for (final String kind in _furniture.keys)
-                PopupMenuItem<String>(value: kind, child: Text(tr(_kindKeys[kind] ?? kind))),
+                PopupMenuItem<String>(value: kind, child: Text(tr(kindKey(kind)))),
             ],
           ),
           if (_selected != null)
@@ -1049,7 +1121,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                       ? '${tr('in a wall or a door swing')} · '
                       : touching
                       ? '${tr('against a wall')} · '
-                      : ''}${tr(_kindKeys[it.kind] ?? it.kind)} · ${tr('drawn, not designed')}',
+                      : ''}${tr(kindKey(it.kind))} · ${tr('drawn, not designed')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ts(context, size: 10, color: t.muted),

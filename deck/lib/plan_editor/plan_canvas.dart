@@ -88,6 +88,14 @@ class PlanView {
 
 /// The canvas widget. Its state is reachable so the page's own DONE button can
 /// end a chain: the drawing and the bar above it are one tool, not two.
+/// The name a piece of furniture carries on the drawing: the word for what it
+/// is, in the language the plan is being read in - never the row's id.
+///
+/// `B1`, `C1` and `K1` are names a table uses to point at a row. On a plan they
+/// read as structural marks: `C1` beside a column is the column's name, and a
+/// chair labelled `C1` is a chair pretending to be one.
+String itemName(PlanItem it) => tr(kindKey(it.kind));
+
 class PlanCanvas extends StatefulWidget {
   const PlanCanvas({
     super.key,
@@ -789,6 +797,7 @@ class PlanCanvasPainter extends CustomPainter {
     }
     if (showDimensions) {
       _dimensions(canvas);
+      _angles(canvas);
       _balloonList(canvas, size);
     }
     _measure(canvas, size);
@@ -1019,25 +1028,86 @@ class PlanCanvasPainter extends CustomPainter {
             : t.violet.op(0.85),
     );
     canvas.restore();
+    // The name on the piece is the word for what it is, in the language the
+    // plan is read in - not the row's id. A plan that says `BT1` names nothing:
+    // the man reading it has to go to a table to find out that he is looking at
+    // a bathtub, and `C1` beside a column reads as a column.
+    final String name = itemName(it);
+    final TextDirection dir = _arabic(name) ? TextDirection.rtl : TextDirection.ltr;
     // The name stays inside the piece it names. A label wider than the block it
     // belongs to is a label that sits on the wall beside it, and a plan whose
     // names are outside their own furniture cannot be read.
     final double room = math.min(w, d) - 3;
+    TextPainter? inside;
     for (final double size in <double>[10, 8]) {
       final TextPainter tp = TextPainter(
         text: TextSpan(
-          text: it.id,
+          text: name,
           style: label.copyWith(fontSize: size, color: t.violet, fontWeight: FontWeight.w600),
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: dir,
         maxLines: 1,
       )..layout();
       if (tp.width <= room) {
-        tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+        inside = tp;
         break;
       }
     }
+    if (inside != null) {
+      inside.paint(canvas, c - Offset(inside.width / 2, inside.height / 2));
+      return;
+    }
+    // A piece too small to hold its own name keeps the name just outside it: a
+    // bathroom that says nothing is a rectangle nobody can name, and a name
+    // shrunk until it fits is the same as no name.
+    final TextPainter out = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: label.copyWith(fontSize: 9, color: t.violet, fontWeight: FontWeight.w600),
+      ),
+      textDirection: dir,
+      maxLines: 1,
+    )..layout();
+    // Below it, then above it, then beside it: the side with the room. A piece
+    // pushed up against a wall has no space below it, and a name written on the
+    // wall is a name on the one part of the plan that is not empty.
+    final List<Offset> tries = <Offset>[
+      Offset(0, d / 2 + 2),
+      Offset(0, -d / 2 - out.height - 2),
+      Offset(w / 2 + 4, -out.height / 2),
+      Offset(-w / 2 - out.width - 4, -out.height / 2),
+    ];
+    bool onAWall(Rect box) {
+      final Offset m = view.toModel(box.center);
+      for (final PlanWall w in source.walls) {
+        final Offset q = nearestOnSegment(m, w.a, w.b);
+        if ((q - m).distance <= w.thicknessM / 2 + 0.05) return true;
+      }
+      return false;
+    }
+
+    for (final Offset spot in tries) {
+      final Offset at = c + spot;
+      final Rect box = Rect.fromLTWH(
+        at.dx - out.width / 2 - 3,
+        at.dy,
+        out.width + 6,
+        out.height + 2,
+      );
+      if (!_free(box) || onAWall(box)) continue;
+      _taken.add(box);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(box, const Radius.circular(3)),
+        Paint()..color = t.bg.op(0.92),
+      );
+      out.paint(canvas, Offset(at.dx - out.width / 2, at.dy + 1));
+      return;
+    }
   }
+
+  /// Whether a word is written in Arabic, so the painter lays it out right to
+  /// left. The dictionary decides the word; the drawing only decides the run.
+  static bool _arabic(String s) => RegExp('[\u0600-\u06FF]').hasMatch(s);
 
   /// The dimension chains: one per wall, outside the room it bounds, broken at
   /// every jamb in that wall, and the wall's own length on a second line.
@@ -1223,6 +1293,80 @@ class PlanCanvasPainter extends CustomPainter {
     tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
     canvas.restore();
     return true;
+  }
+
+  /// The angle a wall was drawn at, fixed on the drawing.
+  ///
+  /// A square wall carries no number: 0, 90, 180 and 270 are what a plan is made
+  /// of, and printing them on every wall would bury the one that is not. A wall
+  /// at 37 degrees is the one that has to be told twice - once while the finger
+  /// is down and the chip says it, and once on the paper after the finger is up.
+  void _angles(Canvas canvas) {
+    for (final PlanWall w in source.walls) {
+      final double deg = segmentAngleDeg(w.a, w.b);
+      if (squareAngle(deg)) continue;
+      final Offset o = view.toScreen(w.a);
+      final Offset e = view.toScreen(w.b);
+      final double span = (e - o).distance;
+      if (span < 26) continue;
+      final double r = math.min(26.0, span * 0.5);
+      final double sweep = math.atan2(e.dy - o.dy, e.dx - o.dx);
+      // The ray the angle is read from: east, which is where a bearing starts.
+      canvas.drawLine(
+        o,
+        o + Offset(r + 5, 0),
+        Paint()
+          ..color = t.muted.op(0.45)
+          ..strokeWidth = 0.9,
+      );
+      canvas.drawArc(
+        Rect.fromCircle(center: o, radius: r),
+        0,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = t.amber.op(0.9),
+      );
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: '${angleText(deg)}\u00b0',
+          style: label.copyWith(fontSize: 10, color: t.amber, fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      // The number goes where nothing else is written, and it is tried from
+      // several places before giving up. An arc with no number on it is a mark
+      // that means nothing, so a wall whose angle cannot be written is a wall
+      // left unlabelled rather than a wall with a bare arc beside it.
+      Offset? at;
+      Rect? box;
+      for (final double f in <double>[0.5, 0.32, 0.7]) {
+        for (final double rad in <double>[r + 13, r + 26, r + 40]) {
+          final Offset cand = o + Offset(math.cos(sweep * f), math.sin(sweep * f)) * rad;
+          final Rect b = Rect.fromLTWH(
+            cand.dx - tp.width / 2 - 3,
+            cand.dy - tp.height / 2 - 1,
+            tp.width + 6,
+            tp.height + 2,
+          );
+          if (!_free(b)) continue;
+          at = cand;
+          box = b;
+          break;
+        }
+        if (at != null) break;
+      }
+      if (at == null || box == null) continue;
+      _taken.add(box);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(box, const Radius.circular(3)),
+        Paint()..color = t.surface.op(0.92),
+      );
+      tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
+    }
   }
 
   /// The measurement: the two points, the line between them, and the reading.
@@ -1413,6 +1557,27 @@ class PlanCanvasPainter extends CustomPainter {
         trf('this wall is now as long as {0} ({1} m)', <String>[h.targetId ?? '', lengthText(h.lengthM!)]),
         t.amber,
       ));
+    }
+    // Close to the wall opposite, but not on it: the room he thinks is square is
+    // not, and the drawing says how far out it is before he lifts his finger.
+    // Nothing is corrected - the length he drew stays the length he drew, and a
+    // wall quietly stretched to 5.00 would be the app changing his number.
+    if (h.kind != SnapKind.equalRun) {
+      final NearRunMatch? near = nearEqualRun(
+        anchor: a,
+        to: c,
+        runs: <PlanRunM>[for (final PlanWall w in source.walls) PlanRunM(w.id, w.a, w.b)],
+      );
+      if (near != null) {
+        lines.add((
+          trf('close to {0} ({1} m) - {2} m out', <String>[
+            near.run.id,
+            lengthText(near.lengthM),
+            lengthText(near.gapM),
+          ]),
+          t.amber,
+        ));
+      }
     }
 
     var y = 14.0;
