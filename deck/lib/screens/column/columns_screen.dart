@@ -491,6 +491,21 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               _line(context, t, tr('Concrete'),
                   '${d.concreteM3.toStringAsFixed(2)} m³'),
               _line(context, t, tr('Steel'), '${d.steelT.toStringAsFixed(3)} t'),
+              // The number moved, and the reason travels with it. A reader who
+              // sees the steel grow with no sentence beside it assumes a bug;
+              // the sentence is the count of groups whose moment is now the
+              // frame's rather than half of it.
+              if (d.groups.any((ColumnGroupResult g) =>
+                  (g.sheetMxKNm - g.mxKNm).abs() > 1e-6 ||
+                  (g.sheetMyKNm - g.myKNm).abs() > 1e-6))
+                _line(
+                  context,
+                  t,
+                  tr('Why the steel is what it is'),
+                  '${tr('the moment is the frame\'s, not half of it')} · '
+                      '${d.groups.where((ColumnGroupResult g) => (g.sheetMxKNm - g.mxKNm).abs() > 1e-6 || (g.sheetMyKNm - g.myKNm).abs() > 1e-6).length} '
+                      '${tr('groups differ from the sheet')}',
+                ),
             ],
           ),
         ),
