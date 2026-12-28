@@ -30,6 +30,19 @@ Project _project({bool seismicFrame = true, bool stateIt = true}) => Project(
           'beamWidthM': 0.25,
           'slabThicknessM': 0.14,
         },
+        // The building's loads: without them no beam line carries a moment,
+        // the frame analysis reaches no column, and the screen has no design to
+        // detail. A project of 0 columns proves nothing about the card.
+        'loads': <String, dynamic>{
+          'gConc': 25.0,
+          'finishes': 1.995,
+          'plaster': 0.4,
+          'partitions': 1.0,
+          'extra': 0.0,
+          'roofFinishes': 2.0,
+          'live': 2.0,
+          'roofLive': 2.0,
+        },
         'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0},
         'column': <String, dynamic>{'ke': 1.0},
         if (stateIt)
@@ -50,7 +63,10 @@ Project _project({bool seismicFrame = true, bool stateIt = true}) => Project(
     );
 
 Future<void> _pump(WidgetTester tester, Project p) async {
-  await tester.binding.setSurfaceSize(const Size(400, 2000));
+  // Tall enough that the whole detailing block is laid out: the rows below the
+  // heading are built only when they are on screen, and a row that was never
+  // laid out is not a row the page refused to print.
+  await tester.binding.setSurfaceSize(const Size(400, 4000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final AppState state = AppState(webFonts: false);
   addTearDown(state.dispose);

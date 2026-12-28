@@ -293,7 +293,7 @@ ColumnSeismicDetail columnSeismicDetail({
       ColumnSeismicRow(
         requirementKey: 'column_seismic.tie_spacing_s0',
         measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, '
-            '${_mm(tieEndMm)} mm on the row',
+            'the row carries ${_mm(tieEndMm)} mm',
         measuredStateKey: _governorKey(s0.governedBy),
         source: 'cl 6-8-2-2-3 (أ), p.6-84',
         verdict: tieEndMm <= s0.s0Mm + 0.5
@@ -457,7 +457,7 @@ ColumnSeismicDetail columnSeismicDetail({
       ColumnSeismicRow(
         requirementKey: 'column_seismic.adequate_tie_spacing',
         measuredValue: 's0 = ${_mm(s0.s0Mm)} mm, '
-            '${_mm(tieEndMm)} mm on the row',
+            'the row carries ${_mm(tieEndMm)} mm',
         measuredStateKey: _governorKey(s0.governedBy),
         source:
             'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
