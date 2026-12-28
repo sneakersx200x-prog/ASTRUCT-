@@ -109,10 +109,13 @@ class ColumnSectionGeometry {
     if (shape == ColumnShape.circular) {
       // One diameter, under the circle: a line through the section crosses the
       // bars and reads as geometry that is not there.
-      addDimH(marks, labels, ox, ox + w, oy + h, 'Ø${bMm.round()}');
+      addDimH(marks, labels, ox, ox + w, oy + h, 'Ø${bMm.round()}',
+          paperW: paperW, paperH: paperH);
     } else {
-      addDimH(marks, labels, ox, ox + w, oy + h, '${bMm.round()}');
-      addDimV(marks, labels, oy, oy + h, ox + w, '${hMm.round()}');
+      addDimH(marks, labels, ox, ox + w, oy + h, '${bMm.round()}',
+          paperW: paperW, paperH: paperH);
+      addDimV(marks, labels, oy, oy + h, ox + w, '${hMm.round()}',
+          paperW: paperW);
     }
     return ColumnSectionGeometry._(marks, labels, scale);
   }

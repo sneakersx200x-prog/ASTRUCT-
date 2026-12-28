@@ -122,7 +122,8 @@ class SlabSectionGeometry {
     ));
 
     // The thickness, at the right break.
-    addDimV(marks, labels, y0, soffit, x1, 't = ${t.round()}');
+    addDimV(marks, labels, y0, soffit, x1, 't = ${t.round()}',
+        paperW: paperW);
 
     // The bar marks: one line per layer, in a column outside the strip, each
     // on a leader that ends at the layer it names. Inside the strip there is

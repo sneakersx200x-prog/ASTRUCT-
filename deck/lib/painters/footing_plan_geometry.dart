@@ -108,8 +108,9 @@ class FootingPlanGeometry {
     ));
 
     // The pad's two sides.
-    addDimH(marks, labels, ox, ox + w, oy + h, labelB);
-    addDimV(marks, labels, oy, oy + h, ox + w, labelL);
+    addDimH(marks, labels, ox, ox + w, oy + h, labelB,
+        paperW: paperW, paperH: paperH);
+    addDimV(marks, labels, oy, oy + h, ox + w, labelL, paperW: paperW);
 
     return FootingPlanGeometry._(marks, labels, scale);
   }
