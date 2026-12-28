@@ -246,6 +246,35 @@ class GeneralPlan {
 
     // The pads first: a footing plan is read for where the concrete is, and a
     // pad drawn over its column hides the column mark rather than the pad.
+    //
+    // Each pad carries a small square inside it and nothing else: a number
+    // written across the pad lands on the column or on a grid centre line at
+    // one scale or another, and a plate whose numbers lie on lines is not a
+    // plate. The call goes on the end of a leader that leaves the grid
+    // downwards, and the leaders run straight down from different columns, so
+    // no two of them cross.
+    final double gridTop = input.yLines.isEmpty
+        ? 0
+        : input.yLines.last.atMm - _y0;
+    // The call-outs sit in rows of their own below the grid, one row per row of
+    // pads: four pads on one grid line share one x, and twelve call-outs on one
+    // line would be twelve words on top of each other.
+    final List<double> padRows = <double>[
+      for (final PlanFooting f in input.footings) f.yMm,
+    ]..sort((double a, double b) => b.compareTo(a));
+    final Map<double, int> rowOf = <double, int>{};
+    for (final double y in padRows) {
+      rowOf.putIfAbsent(y, () => rowOf.length);
+    }
+    // The call-outs go above the grid: the dimension strings and the grid
+    // bubbles are along the bottom and the left, and a leader that runs down
+    // through them puts its line through the very numbers the plan is read by.
+    final double tallestPad = input.footings.isEmpty
+        ? 0
+        : input.footings
+            .map((PlanFooting f) => f.hMm)
+            .reduce((double a, double b) => a > b ? a : b);
+    final double callOutY = gridTop + tallestPad / 2 + _model(10);
     for (final f in input.footings) {
       final double x0 = f.xMm - f.wMm / 2 - _x0;
       final double y0 = f.yMm - f.hMm / 2 - _y0;
@@ -260,19 +289,44 @@ class GeneralPlan {
         ],
         closed: true,
       ));
-      // The mark sits above the pad, not on it: the column is drawn in the
-      // middle of its own footing and the grid dimensions run along the bottom,
-      // so a word written inside the pad is a word on a line at one scale or
-      // another. The pad's size is on the footing schedule, which is where a
-      // reader looks it up.
+      // The tag: a small square in the pad's upper corner, clear of the column
+      // in the middle and of the pad's own edge.
+      final double sq = _model(3.0);
+      final double sx = x0 + f.wMm - sq * 2.2;
+      final double sy = y0 + f.hMm - sq * 2.2;
+      ents.add(Poly(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.mainSteel,
+        points: <Pt>[
+          Pt(sx, sy),
+          Pt(sx + sq, sy),
+          Pt(sx + sq, sy + sq),
+          Pt(sx, sy + sq),
+        ],
+        closed: true,
+      ));
+      final double midX = x0 + f.wMm / 2;
+      final double yText = callOutY + _model(4.5) * (rowOf[f.yMm] ?? 0);
+      ents.add(Seg(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.dims,
+        a: Pt(midX, y0 + f.hMm),
+        b: Pt(midX, yText),
+      ));
+      ents.add(Seg(
+        id: Ids.next('ga'),
+        layer: LayerCatalog.dims,
+        a: Pt(midX, yText),
+        b: Pt(midX + _model(3.0), yText),
+      ));
       if (f.mark.isNotEmpty) {
         ents.add(Txt(
           id: Ids.next('ga'),
           layer: LayerCatalog.text,
-          text: f.mark,
-          at: Pt(x0 + f.wMm / 2, y0 + f.hMm + small * 1.2),
+          text: f.note.isEmpty ? f.mark : '${f.mark} ${f.note}',
+          at: Pt(midX + _model(4.0), yText),
           heightMm: t,
-          align: HAlign.center,
+          valign: VAlign.middle,
         ));
       }
     }
