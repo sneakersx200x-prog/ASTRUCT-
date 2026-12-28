@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'package:astruct/l10n/l10n.dart';
 
 import './wall_bars.dart';
+import './wall_clauses.dart';
 
 enum StepBasis { code, assumption, arithmetic }
 
@@ -818,6 +819,19 @@ class WallInput {
   final double? verticalSpacingMm; // 6-8-3-3-1 (ب)
   final double? horizontalBarMm; // 6-8-3-3-2 (ب)
   final double? horizontalSpacingMm; // 6-8-3-3-2 (ب)
+
+  // The tie beam of cl 6-8-3-7, printed p.6-93 with items on p.6-94. The beam
+  // is a separate element from the wall and carries its own numbers: the clear
+  // span, the total depth, and the diagonal steel the clause details. All
+  // optional, because a blank one has to make the row ask for it - a default
+  // span or depth would answer a question about a beam nobody described.
+  final double? couplingClearSpanMm;
+  final double? couplingTotalDepthMm;
+  final int? couplingDiagonalBarsPerSet;
+  final double? couplingDiagonalSetAreaMm2;
+  final double? couplingDiagonalAngleDeg;
+  final double? couplingBeamWidthMm;
+  final double? couplingEffectiveDepthMm;
   const WallInput({
     required this.t,
     required this.hw,
@@ -845,6 +859,13 @@ class WallInput {
     this.verticalSpacingMm,
     this.horizontalBarMm,
     this.horizontalSpacingMm,
+    this.couplingClearSpanMm,
+    this.couplingTotalDepthMm,
+    this.couplingDiagonalBarsPerSet,
+    this.couplingDiagonalSetAreaMm2,
+    this.couplingDiagonalAngleDeg,
+    this.couplingBeamWidthMm,
+    this.couplingEffectiveDepthMm,
   });
 }
 
@@ -1608,37 +1629,123 @@ class WallsEngine {
       ),
     );
 
-    // 6-8-3-6, printed p.6-93: an element that is not part of the seismic
-    // resisting system is not exempt. The clause asks for a minimum ductility,
-    // a design for the moments and shears produced by the lateral
-    // displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-3, so a plastic
-    // hinge can form in it. This engine designs the in-plane forces and the
-    // 6-5 minimums; it designs none of the three.
+    // 6-8-3-6, printed p.6-93: an element that was not taken as part of the
+    // seismic-resisting system is not exempt. The clause asks for a minimum
+    // ductility, a design for the moments and shears the lateral displacement
+    // produces, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1 so a plastic
+    // hinge can form.
+    //
+    // **It prints no number for any of the three**, so the row is a state and
+    // not a value: محقق / غير محقق / مش محدد, plus مش منطبق for a wall the
+    // clause is not about. A number here would be read as a computed check, and
+    // there is nothing to compute - which is the whole point of the state.
+    //
+    // The ties are 6-8-2-2-2 or 6-8-2-2-2-1 (the page prints (8-6-2-2-2), the
+    // 2025 print's reversed digits). Neither clause has been read here, so even
+    // the tie demand is named and not checked.
+    final nonSeismic = NonSeismicElement.of(seismicWall: i.seismicWall);
+    final demands = nonSeismic.demands.map((d) => '• $d').join(' · ');
     out.add(
-      StepValue.notComputed(
-        'non_seismic_element',
-        'cl 6-8-3-6, p.6-93 not computed: where the wall is stated as not part '
-            'of the seismic resisting system the clause still holds - a minimum '
-            'ductility, a design for the moments and shears from the lateral '
-            'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-3. This '
-            'engine designs the in-plane forces and the 6-5 minimums only.',
-      ),
+      nonSeismic.state == ClauseState.undetermined
+          ? StepValue.notComputed(
+              'non_seismic_element',
+              '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                  'محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل ولا لأ، '
+                  'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: $demands',
+            )
+          : StepValue.computed(
+              'non_seismic_element',
+              i.seismicWall == true
+                  ? '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                        'الحائط متقال إنه جزء من النظام المقاوم للزلازل، والبند بيتكلم عن '
+                        'العناصر اللي ما اتحسبتش كجزء من النظام — فمش على الحائط ده.'
+                  : '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                        'الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، والبند بيطلب عليه: '
+                        '$demands · والتلاتة دول مش حسابات، والمحرك ده مابيتحققش منهم، '
+                        'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. '
+                        'وكانات 6-8-2-2-2 و6-8-2-2-2-1 نفسهم لسه ما اتقروش، فحتى شرط الكانة '
+                        'بيتسمّى ومش بيتفحص.',
+              StepBasis.code,
+            ),
     );
 
-    // 6-8-3-7, printed p.6-93: a tie beam between coupled shear walls. Clear
-    // span over total depth 4 or more follows 6-8-2-3-1; 2 or less takes two
-    // crossing sets of symmetric diagonal steel about mid-span, figure 6-44.
-    // Items ج and د are on p.6-94 and are not quoted here.
-    out.add(
-      StepValue.notComputed(
-        'coupling_beams',
-        'cl 6-8-3-7, p.6-93 not computed: each wall is designed on its own and '
-            'no tie beam span, total depth or diagonal steel is entered. At a '
-            'clear span over total depth of 4 or more the beam follows '
-            '6-8-2-3-1; at 2 or less it takes two crossing sets of symmetric '
-            'diagonal steel about mid-span, figure 6-44.',
-      ),
+    // 6-8-3-7, printed p.6-93 with items ج and د on p.6-94: the tie beam
+    // between coupled shear walls. Clear span over total depth 4 or more
+    // follows **6-8-3-1** - the page prints 6-8-3-1, and the row that stood
+    // here said 6-8-2-3-1; at 2 or less the beam takes two crossing sets of
+    // symmetric diagonal steel about mid-span, figure 6-44; between the two the
+    // beam may take either route, item ج.
+    //
+    // The beam is not the wall, and this engine designs walls: the row answers
+    // the clause's question (which route the ratio puts the beam on) and, on
+    // the diagonal route, checks the two numbers the clause does print - the
+    // four bars in each set, and q_u of equation 6-66 - while naming the two
+    // demands that are detailing and not arithmetic (the ties of 6-8-2-2-3 and
+    // the tension development length into the wall).
+    final coupling = CouplingBeam.of(
+      clearSpanMm: i.couplingClearSpanMm,
+      totalDepthMm: i.couplingTotalDepthMm,
+      diagonalBarsPerSet: i.couplingDiagonalBarsPerSet,
+      diagonalSetAreaMm2: i.couplingDiagonalSetAreaMm2,
+      angleDeg: i.couplingDiagonalAngleDeg,
+      beamWidthMm: i.couplingBeamWidthMm,
+      effectiveDepthMm: i.couplingEffectiveDepthMm,
+      fy: i.fy,
+      fcu: i.fcu,
+      gammaC: gamC,
     );
+    if (coupling.route == CouplingRoute.undetermined) {
+      out.add(
+        StepValue.notComputed(
+          'coupling_beams',
+          'محتاج: ${coupling.missing.join(' · ')} — 6-8-3-7 p.6-93 بيقسم الكمرات '
+              'الرابطة بنسبة البحر الخالص للسمك: 4 فأكثر → 6-8-3-1، و2 فأقل → مجموعتين '
+              'قطريتين متقاطعتين (شكل 6-44)، واللي بينهم يجوز له الاتنين (بند ج، ص.6-94). '
+              'والحائط بيتصمم لوحده، فبيانات الكمرة الرابطة مش داخلة معاه.',
+        ),
+      );
+    } else {
+      final ratio = fmt(coupling.ratio!, 2);
+      final String branch = switch (coupling.route) {
+        CouplingRoute.beams =>
+          'نسبة البحر الخالص للسمك = $ratio ≥ ٤ → الكمرة الرابطة تفي باشتراطات '
+              'البند 6-8-3-1 (بند الكمرات). والمحرك ده بيصمم الحائط، فالكمرة نفسها '
+              'مش مصممة هنا — الفرع هو اللي محسوب.',
+        CouplingRoute.either =>
+          'نسبة البحر الخالص للسمك = $ratio بين ٢ و٤ → يجوز إنها تفي بـ6-8-3-1 '
+              'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.6-94). الاختيار هندسي، '
+              'والسطر بيقول الفرعين ومش بيختار.',
+        CouplingRoute.diagonal =>
+          'نسبة البحر الخالص للسمك = $ratio ≤ ٢ → مجموعتين متقاطعتين من التسليح '
+              'القطري المتماثل حول منتصف البحر (شكل 6-44).',
+        CouplingRoute.undetermined => '',
+      };
+      final String diagonal;
+      if (coupling.route == CouplingRoute.beams) {
+        diagonal = '';
+      } else {
+        final bars = coupling.barsOk == null
+            ? 'وكل مجموعة ≥ ٤ أسياخ (د): محتاج عدد الأسياخ في المجموعة'
+            : 'وكل مجموعة ≥ ٤ أسياخ (د): ${fmt(coupling.barsPerSet!.toDouble(), 0)} '
+                  'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
+        final q = coupling.qU == null
+            ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
+            : 'وq_u = (2A_sd / (b·d)) f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
+                  'مقابل الحد 0.7√(f_cu/γ_c) = ${fmt(coupling.qCap!, 2)} ن/مم² — '
+                  '${coupling.qOk! ? "مقبول" : "مرفوض"}';
+        diagonal =
+            ' · $bars · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3، والأسياخ تمتد جوه '
+            'الحائط بطول التماسك في الشد (د) — الشرطين دول تفصيل ومش حساب، فبيتسمّوا '
+            'ومش بيتفحصوا · $q';
+      }
+      out.add(
+        StepValue.computed(
+          'coupling_beams',
+          '6-8-3-7 p.6-93: $branch$diagonal',
+          StepBasis.code,
+        ),
+      );
+    }
 
     // 6-5-3-6, printed p.6-64: the in-plane shear of a wall. The RC Design
     // Suite `Walls` sheet records that this clause is written for unreinforced

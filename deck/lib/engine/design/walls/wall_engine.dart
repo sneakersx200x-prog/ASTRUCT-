@@ -32,6 +32,13 @@ import './wall_interaction.dart';
 // minimum would be two truths about one wall.
 import 'walls_engine.dart'
     show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
+// The two clauses whose answer is a state and not a number - 6-8-3-6 and
+// 6-8-3-7 - are computed in one place, so the step engine and this one cannot
+// answer one clause two ways.
+import './wall_clauses.dart';
+// gamma_c of the resistance equations, 1.50, the constant the development
+// length and the rest of the code already use.
+import '../../input/tools/development_length.dart' show kGammaC;
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
@@ -90,6 +97,19 @@ class WallInput {
     /// The drawing's layer this row sits on. Null on a row typed on the walls
     /// screen, which has no drawing to put it on.
     this.layer,
+
+    /// The tie beam of cl 6-8-3-7 (printed p.6-93, items on p.6-94). The beam
+    /// is a different element from the wall and carries its own numbers: the
+    /// clear span, the total depth, and the diagonal steel the clause details.
+    /// All null until typed, and the row asks for what is missing rather than
+    /// assuming a span or a depth nobody entered.
+    this.couplingClearSpanMm,
+    this.couplingTotalDepthMm,
+    this.couplingDiagonalBarsPerSet,
+    this.couplingDiagonalSetAreaMm2,
+    this.couplingDiagonalAngleDeg,
+    this.couplingBeamWidthMm,
+    this.couplingEffectiveDepthMm,
   });
 
   /// "W1", "W2" ... the wall's own name.
@@ -203,6 +223,21 @@ class WallInput {
 
   /// The drawing's layer this wall is on, by the drawing's own name.
   final String? layer;
+
+  /// The tie beam's clear span and total depth, mm: the two numbers whose
+  /// ratio cl 6-8-3-7 divides tie beams by.
+  final double? couplingClearSpanMm;
+  final double? couplingTotalDepthMm;
+
+  /// The diagonal steel of one set, item د: how many bars, the area of the set,
+  /// and the angle of the bars to the beam's axis.
+  final int? couplingDiagonalBarsPerSet;
+  final double? couplingDiagonalSetAreaMm2;
+  final double? couplingDiagonalAngleDeg;
+
+  /// The beam's width and effective depth, mm - the b and d of equation 6-66.
+  final double? couplingBeamWidthMm;
+  final double? couplingEffectiveDepthMm;
 }
 
 /// The design constants the sheet reads from other sheets.
@@ -1004,6 +1039,109 @@ WallDesign designWall(WallInput w, WallConfig c) {
     }
   }
 
+  // 6-8-3-6, printed p.6-93: the clause prints no number, so its row is a
+  // state and not a value - محقق / غير محقق / مش محدد, and مش منطبق for a wall
+  // the clause is not about. A number here would be read as a computed check,
+  // and the row says in words that it is a condition.
+  final nonSeismic = NonSeismicElement.of(seismicWall: w.seismicWall);
+  final (nonSeismicEn, nonSeismicAr) = switch (nonSeismic.state) {
+    ClauseState.notApplicable => (
+      'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of '
+          'the seismic-resisting system, and the clause is about the elements '
+          'that were not. A condition, not a computation.',
+      'الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-8-3-6 '
+          'بيتكلم عن العناصر اللي ما اتحسبتش كجزء من النظام. شرط، مش حساب.',
+    ),
+    ClauseState.undetermined => (
+      'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall '
+          'is part of the seismic-resisting system, so it is not known whether '
+          'the clause is about this wall at all. The clause asks for a minimum '
+          'ductility, a design for the moments and shears from the lateral '
+          'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A '
+          'condition, not a computation.',
+      'الحالة: مش محدد — محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل، '
+          'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: '
+          'أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة الجانبية أو تفاصيل '
+          'تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. '
+          'شرط، مش حساب.',
+    ),
+    ClauseState.met => (
+      'cl 6-8-3-6, p.6-93: state MET.',
+      'الحالة: محقق.',
+    ),
+    ClauseState.notMet => (
+      'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside '
+          'the seismic-resisting system, and the clause still asks it for a '
+          'minimum ductility, a design for the moments and shears the lateral '
+          'displacement produces (or detailing that lets a plastic hinge form), '
+          'and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is '
+          'arithmetic and this engine checks none of them, so "not verified" is '
+          'about the engine, not a defect it found in the wall. A condition, not '
+          'a computation.',
+      'الحالة: غير محقق — الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، '
+          'والبند بيطلب عليه: أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة '
+          'الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو '
+          '6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، '
+          'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. شرط، مش حساب.',
+    ),
+  };
+
+  // 6-8-3-7, printed p.6-93 with ج and د on p.6-94: the tie beam between coupled
+  // shear walls. The ratio of clear span to total depth decides the route, and
+  // on the diagonal route the clause prints two numbers this can check - four
+  // bars in each set, and q_u of equation 6-66.
+  final coupling = CouplingBeam.of(
+    clearSpanMm: w.couplingClearSpanMm,
+    totalDepthMm: w.couplingTotalDepthMm,
+    diagonalBarsPerSet: w.couplingDiagonalBarsPerSet,
+    diagonalSetAreaMm2: w.couplingDiagonalSetAreaMm2,
+    angleDeg: w.couplingDiagonalAngleDeg,
+    beamWidthMm: w.couplingBeamWidthMm,
+    effectiveDepthMm: w.couplingEffectiveDepthMm,
+    fy: c.fy,
+    fcu: c.fcu,
+    gammaC: kGammaC,
+  );
+  final couplingRatio = coupling.ratio?.toStringAsFixed(2);
+  final couplingBranchEn = switch (coupling.route) {
+    CouplingRoute.beams =>
+      'clear span / total depth = $couplingRatio >= 4, so the beam satisfies 6-8-3-1',
+    CouplingRoute.either =>
+      'clear span / total depth = $couplingRatio is between 2 and 4, so the beam '
+          'may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)',
+    CouplingRoute.diagonal =>
+      'clear span / total depth = $couplingRatio <= 2, so the beam takes two '
+          'crossing sets of symmetric diagonal steel about mid-span, figure 6-44',
+    CouplingRoute.undetermined => 'the clear span and the total depth are not held',
+  };
+  final couplingBranchAr = switch (coupling.route) {
+    CouplingRoute.beams =>
+      'نسبة البحر الخالص للسمك = $couplingRatio ≥ ٤ → الكمرة الرابطة تفي '
+          'باشتراطات البند 6-8-3-1',
+    CouplingRoute.either =>
+      'نسبة البحر الخالص للسمك = $couplingRatio بين ٢ و٤ → يجوز 6-8-3-1 أو '
+          'المجموعتين القطريتين (بند ج، ص.6-94)',
+    CouplingRoute.diagonal =>
+      'نسبة البحر الخالص للسمك = $couplingRatio ≤ ٢ → مجموعتين متقاطعتين من '
+          'التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
+    CouplingRoute.undetermined =>
+      'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
+  };
+  final couplingDetailEn = coupling.route == CouplingRoute.beams
+      ? 'the beam itself is not designed by this engine'
+      : 'each set not fewer than 4 bars'
+            '${coupling.barsOk == null ? ' (the count is not held)' : ' (${coupling.barsPerSet} bars, ${coupling.barsOk! ? 'met' : 'not met'})'}'
+            '; ties per 6-8-2-2-3 and the bars run into the wall by the tension '
+            'development length, both detailing and not arithmetic'
+            '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'}'}';
+  final couplingDetailAr = coupling.route == CouplingRoute.beams
+      ? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
+      : 'وكل مجموعة ≥ ٤ أسياخ (د)'
+            '${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
+            ' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
+            'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
+            '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
+
   final checks = <Check>[
     Check(
       id: 'slenderness',
@@ -1378,6 +1516,60 @@ WallDesign designWall(WallInput w, WallConfig c) {
           'the critical region and 0.1 per cent outside it, bar 12 mm'),
       fillInEn: endSteelMm2 == null ? 'enter the end bars' : '',
       fillInAr: endSteelMm2 == null ? tr('enter the end bars') : '',
+    ),
+    // 6-8-3-6, printed p.6-93: a condition, not a number. The verdict carries
+    // the state, and `qualitative` keeps a screen from drawing it as a value.
+    Check(
+      id: 'non_seismic_element',
+      elementId: 'walls',
+      nameKey: 'Elements outside the seismic-resisting system',
+      verdict: switch (nonSeismic.state) {
+        ClauseState.notApplicable => CheckVerdict.notApplicable,
+        ClauseState.undetermined => CheckVerdict.notComputed,
+        ClauseState.met => CheckVerdict.pass,
+        ClauseState.notMet => CheckVerdict.review,
+      },
+      source: const SourceRef.code('6-8-3-6', page: '6-93'),
+      noteEn: nonSeismicEn,
+      noteAr: nonSeismicAr,
+      qualitative: true,
+      fillInEn: nonSeismic.state == ClauseState.undetermined
+          ? 'say whether the wall is part of the seismic-resisting system'
+          : '',
+      fillInAr: nonSeismic.state == ClauseState.undetermined
+          ? 'قول إذا كان الحائط جزء من النظام المقاوم للزلازل'
+          : '',
+    ),
+    // 6-8-3-7, printed p.6-93 and p.6-94: the ratio decides the route, and the
+    // two printed numbers of the diagonal route are checked where entered.
+    Check(
+      id: 'coupling_beams',
+      elementId: 'walls',
+      nameKey: 'Tie beams between coupled shear walls',
+      verdict: switch (coupling.route) {
+        CouplingRoute.undetermined => CheckVerdict.notComputed,
+        // The route is decided and the beam is 6-8-3-1's; this engine does not
+        // design tie beams, and the row says so instead of calling it a pass.
+        CouplingRoute.beams => CheckVerdict.notChecked,
+        CouplingRoute.either => CheckVerdict.review,
+        CouplingRoute.diagonal =>
+          coupling.barsOk == null || coupling.qOk == null
+              ? CheckVerdict.notComputed
+              : (coupling.barsOk! && coupling.qOk!
+                    ? CheckVerdict.pass
+                    : CheckVerdict.fail),
+      },
+      source: const SourceRef.code('6-8-3-7', page: '6-93 و 6-94'),
+      value: coupling.qU,
+      limit: coupling.qCap,
+      unit: 'N/mm2',
+      atMost: true,
+      noteEn: 'cl 6-8-3-7: $couplingBranchEn; $couplingDetailEn',
+      noteAr: '6-8-3-7: $couplingBranchAr · $couplingDetailAr',
+      fillInEn: coupling.missing.isEmpty ? '' : 'enter ${coupling.missing.join(', ')}',
+      fillInAr: coupling.missing.isEmpty
+          ? ''
+          : 'ادخل ${coupling.missing.join(' · ')}',
     ),
   ];
 
