@@ -48,7 +48,7 @@ void main() {
     expect(d.results, isNotEmpty);
     expect(d.results.length, d.inputs.length);
     for (final r in d.results) {
-      expect(r.maxGrossPressure, lessThanOrEqualTo(250));
+      expect(r.maxGrossPressure!, lessThanOrEqualTo(250));
       expect(r.sizeBM, greaterThan(0));
     }
   });

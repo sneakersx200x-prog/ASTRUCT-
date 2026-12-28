@@ -293,6 +293,18 @@ class FootingsConfig {
 }
 
 /// One footing: the column it carries, from the columns module.
+/// The refusal when the resultant leaves the kern.
+///
+/// 6-7-2-1, p.6-69, allows a linear pressure distribution over the whole base
+/// when the load is eccentric. That distribution has a tension side as soon as
+/// 6 ex/B + 6 ey/L passes one, and soil takes no tension: the base lifts off,
+/// the contact area shrinks and the real pressure is no longer linear over B
+/// and L. The code we hold prints no rule for the lifted case, so this engine
+/// computes no pressure for it and says why. A negative minimum pressure would
+/// otherwise be printed as a pressure, and read as one.
+const String footingOutsideKern =
+    'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.';
+
 class FootingInput {
   const FootingInput({
     required this.code,
@@ -455,6 +467,8 @@ class FootingResult {
     required this.maxGrossPressure,
     required this.minGrossPressure,
     required this.utilisation,
+    required this.pressureFactor,
+    this.kernRefusal,
     required this.availableEmbedmentMm,
     required this.dowelCompressionMm,
     required this.dowelTensionMm,
@@ -642,9 +656,18 @@ class FootingResult {
   final double punchQcupNmm2;
   final String punchGovernedBy;
 
-  final double maxGrossPressure;
-  final double minGrossPressure;
-  final double utilisation;
+  /// Null when the resultant is outside the kern: the distribution these two
+  /// are the ends of does not exist there, and a number would be read as one.
+  final double? maxGrossPressure;
+  final double? minGrossPressure;
+  final double? utilisation;
+
+  /// 6 ex/B + 6 ey/L. Above one the base is not wholly in compression, and
+  /// [kernRefusal] carries the sentence that says so.
+  final double pressureFactor;
+
+  /// The sentence the row is read with when the resultant is outside the kern.
+  final String? kernRefusal;
 
   /// The sentence this row is read with when the two moments behind it were
   /// never entered, or null when they were.
@@ -723,8 +746,10 @@ class FootingResult {
 
   double get footingBarMm => 16;
 
-  bool get fullContact => minGrossPressure >= -1e-6;
-  bool get pressureWithinAllowable => utilisation <= 1.0001;
+  bool get fullContact =>
+      kernRefusal == null && (minGrossPressure ?? 0) >= -1e-6;
+  bool get pressureWithinAllowable =>
+      utilisation != null && utilisation! <= 1.0001;
 
   /// The item ج floor of cl. 4-2-5-1, p 4-51: 40 phi of the bar, or 300 mm,
   /// whichever is greater, for a ribbed bar in compression as well as in
@@ -845,7 +870,8 @@ class FootingsDesign {
   double get worstUtilisation {
     final computed = [
       for (final r in results)
-        if (r.momentsNotComputed == null) r.utilisation,
+        if (r.momentsNotComputed == null && r.utilisation != null)
+          r.utilisation!,
     ];
     return computed.isEmpty ? 0 : computed.reduce(math.max);
   }
@@ -1228,6 +1254,9 @@ class FootingsDesign {
         c.concreteDensity * thickness / 1000 +
         c.soilDensity * (c.foundingDepth! - thickness / 1000);
     final pressureFactor = 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL;
+    // 6 ex/B + 6 ey/L > 1 is the kern passed: the whole-base compression the
+    // clause assumes has ended, and neither end of the line is a pressure.
+    final outsideKern = pressureFactor > 1 + 1e-9;
     final minGross =
         service / (sizeB * sizeL) * (1 - pressureFactor) + selfWeight;
     final maxGross =
@@ -1296,9 +1325,11 @@ class FootingsDesign {
       punchQbNmm2: qb,
       punchQcupNmm2: qcupPunch,
       punchGovernedBy: governedBy,
-      maxGrossPressure: maxGross,
-      minGrossPressure: minGross,
-      utilisation: maxGross / c.qAllow!,
+      maxGrossPressure: outsideKern ? null : maxGross,
+      minGrossPressure: outsideKern ? null : minGross,
+      utilisation: outsideKern ? null : maxGross / c.qAllow!,
+      pressureFactor: pressureFactor,
+      kernRefusal: outsideKern ? footingOutsideKern : null,
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
