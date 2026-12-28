@@ -483,7 +483,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           Row(
             children: <Widget>[
               for (final (String text, int flex) in <(String, int)>[
-                (r.code, 2),
+                (r.code, 3),
                 (n(r.puKN), 3),
                 (f.momentsEntered ? n(f.mxKNm) : '—', 3),
                 (f.momentsEntered ? n(f.myKNm) : '—', 3),
@@ -562,9 +562,9 @@ class _FootingsScreenState extends State<FootingsScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               '${tr(r.bearing.nameKey)} 4-2-4-1: '
-              '${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
+              '\u2066${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
               '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
-              '${(r.bearing.limit ?? 0).toStringAsFixed(0)} kN',
+              '${(r.bearing.limit ?? 0).toStringAsFixed(0)} kN\u2069',
               style: ts(
                 context,
                 size: 10.5,
