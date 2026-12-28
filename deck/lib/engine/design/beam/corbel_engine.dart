@@ -1,11 +1,11 @@
-// A corbel: the short cantilever of 4-2-2-5, ص.4-33..4-35.
+// A corbel: the short cantilever of 4-2-2-5, ص.4-34..4-35.
 //
 // The clause, in the order it prints:
 //   1. what counts as a corbel - a <= d, N_u <= Q_u, and a height at mid-length
-//      not less than half the height at the face (شكل 4-16-أ), ص.4-33
+//      not less than half the height at the face (شكل 4-16-أ), ص.4-34
 //   2. two routes - strut and tie of 6-11 for any corbel, and the same route up
-//      to a <= 2d under the conditions of item 4, ص.4-33
-//   3. the capacity is the least of four, ص.4-33
+//      to a <= 2d under the conditions of item 4, ص.4-34
+//   3. the capacity is the least of four, ص.4-34
 //   4. the steel: Eqs [4-49] and [4-50], M_u [4-51], A_n [4-52] with the
 //      0.20 Q_u floor, friction shear [4-48-ب], and A_h [4-53], pp.4-34..4-35
 //
@@ -211,7 +211,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       unit: 'mm',
       atMost: true,
       verdict: i.geometry.isCorbel ? CheckVerdict.pass : CheckVerdict.notApplicable,
-      source: const SourceRef.code('4-2-2-5', page: '4-33'),
+      source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn: i.geometry.isCorbel
           ? 'a <= d and the mid-length height is at least half the face height'
           : 'outside the clause: a > d or the taper is steeper than the clause '
@@ -231,7 +231,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       unit: 'N',
       atMost: true,
       verdict: i.nuN <= i.quN ? CheckVerdict.pass : CheckVerdict.notApplicable,
-      source: const SourceRef.code('4-2-2-5', page: '4-33'),
+      source: const SourceRef.code('4-2-2-5', page: '4-34'),
       noteEn: 'the clause applies where N_u <= Q_u',
       noteAr: 'the clause applies where N_u <= Q_u',
     ),
