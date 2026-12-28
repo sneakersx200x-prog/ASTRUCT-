@@ -111,6 +111,53 @@ void main() {
         worstQ = q;
       }
     }
+    // The three totals, side by side: what the columns carry, what the beam
+    // lines deliver, and what was put on the beams. If the first and the third
+    // do not agree the frame is losing or inventing load; if the second and the
+    // third do not agree, the two-line method is not the frame.
+    var sumAxial = 0.0;
+    for (final ColumnNode c in m.columns) {
+      final double? a = e.columnAxialsKN['${c.id}@0'];
+      if (a != null) sumAxial += a;
+    }
+    var sumApplied = 0.0;
+    for (final BeamLine line in m.beamLines) {
+      final BeamLineDesign? d2 =
+          designBeamLineWithLoads(m, line, fcu: 30, fy: 400);
+      if (d2 == null) continue;
+      for (final b in line.beams) {
+        sumApplied += d2.frameLoadKNm * b.spanM * m.floors;
+      }
+    }
+    var sumLines = 0.0;
+    for (var li = 0; li < d.locations.length && li < m.columns.length; li++) {
+      final ColumnNode c = m.columns[li];
+      final BeamLine? xl = m.beamLines
+          .cast<BeamLine?>()
+          .firstWhere((l) => l != null && l.name == 'X${c.j + 1}', orElse: () => null);
+      final BeamLine? yl = m.beamLines
+          .cast<BeamLine?>()
+          .firstWhere((l) => l != null && l.name == 'Y${c.i + 1}', orElse: () => null);
+      if (xl == null || yl == null) continue;
+      final BeamLineDesign? xd2 = designBeamLineWithLoads(m, xl, fcu: 30, fy: 400);
+      final BeamLineDesign? yd2 = designBeamLineWithLoads(m, yl, fcu: 30, fy: 400);
+      if (xd2 == null || yd2 == null) continue;
+      final int? xi2 = xl.supportIndexOf(c);
+      final int? yi2 = yl.supportIndexOf(c);
+      if (xi2 == null || yi2 == null) continue;
+      final List<double> ex2 = reactionEnvelope(xl, xd2.frameLoadKNm);
+      final List<double> ey2 = reactionEnvelope(yl, yd2.frameLoadKNm);
+      if (xi2 >= ex2.length || yi2 >= ey2.length) continue;
+      sumLines += ex2[xi2] + ey2[yi2];
+    }
+    // ignore: avoid_print
+    print('TOTALS: columns ${sumAxial.toStringAsFixed(1)} kN | '
+        'beam lines per floor ${sumLines.toStringAsFixed(1)} kN '
+        '(x${m.floors} = ${(sumLines * m.floors).toStringAsFixed(1)}) | '
+        'applied ${sumApplied.toStringAsFixed(1)} kN | '
+        'columns-applied ${(sumAxial - sumApplied).toStringAsFixed(1)} | '
+        'lines-applied ${(sumLines * m.floors - sumApplied).toStringAsFixed(1)} '
+        '(${((sumLines * m.floors - sumApplied) / sumApplied * 100).toStringAsFixed(1)}%)');
     // ignore: avoid_print
     print('FRAME P vs Q: joints off by more than 1 kN: $frameOff of $joints, '
         'worst $frameWhere (${frameWorst.toStringAsFixed(1)} kN)');
