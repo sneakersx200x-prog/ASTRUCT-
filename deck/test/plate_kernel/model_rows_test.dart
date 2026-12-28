@@ -138,9 +138,7 @@ void generalPlanTests() {
       columnSectionsMm: <String, (double, double)>{
         for (final ColumnNode c in bare.columns) c.id: (400, 600),
       },
-      beamWidthMmPerLine: <String, double>{
-        for (final BeamLine l in bare.beamLines) l.name: 300,
-      },
+      beamWidthM: 0.3,
     );
     final List<String> refusals = <String>[];
     final GeneralPlanInput? plan =
@@ -168,9 +166,7 @@ void generalPlanTests() {
       columnSectionsMm: <String, (double, double)>{
         for (final ColumnNode c in bare.columns) c.id: (400, 600),
       },
-      beamWidthMmPerLine: <String, double>{
-        for (final BeamLine l in bare.beamLines) l.name: 300,
-      },
+      beamWidthM: 0.3,
     );
     final GeneralPlanInput plan =
         generalPlanFromModel(m, title: 'GA', refusals: <String>[])!;
@@ -204,9 +200,7 @@ void generalPlanTests() {
         for (int i = 0; i < cols.length; i++)
           cols[i].id: i.isEven ? (400, 600) : (600, 600),
       },
-      beamWidthMmPerLine: <String, double>{
-        for (final BeamLine l in bare.beamLines) l.name: 300,
-      },
+      beamWidthM: 0.3,
     );
     final GeneralPlanInput plan =
         generalPlanFromModel(m, title: 'GA', refusals: <String>[])!;
