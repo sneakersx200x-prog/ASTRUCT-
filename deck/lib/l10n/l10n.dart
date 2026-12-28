@@ -5128,7 +5128,7 @@ const Map<String, String> _ar = {
   'nothing to note': 'مفيش ملاحظة',
   'w/c held to the durability ceiling': 'نسبة المياه للأسمنت متمسكة بسقف الدوام',
   'cement held to the minimum': 'الأسمنت متمسك بالحد الأدنى',
-  'cement above 450 kg/m3': 'الأسمنت فوق 450 كجم/م³',
+  'cement above 450 kg/m3': 'الأسمنت فوق 450 كجم/م‎³',
   'aggregate volume small': 'حجم الركام صغير',
   'aggregate volume large': 'حجم الركام كبير',
   'sand percentage must be between 0 and 100': 'نسبة الرمل لازم تكون بين 0 و100',
@@ -5231,7 +5231,7 @@ const Map<String, String> _units = {
   'cm': 'سم',
   'm': 'م',
   'kg': 'كجم',
-  'kg/m3': 'كجم/م³',
+  'kg/m3': 'كجم/م‎³',
   'ton': 'طن',
   // A squared unit is a letter and a sign: the sign is a European Number and
   // is pulled onto the letter beside it without the mark, so «م²» prints as a
