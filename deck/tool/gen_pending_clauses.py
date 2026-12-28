@@ -47,7 +47,14 @@ def pending_numbers(root):
             # "4-2-5-1 | المدخلات Inputs!I466". Only the part before the bar is
             # a clause number; the rest is a sheet reference, and a sheet cell
             # is not a clause. Keeping it put "Inputs!A908" in a set of numbers.
-            pending.append(s.split("|")[0].strip())
+            number = s.split("|")[0].strip()
+            # An ECP clause number has at least three groups: 6-8-1, 6-2-1-2-3.
+            # A two-group number is a table (table 6-16) or an equation (Eq 6-62),
+            # not a clause, and marking it as one tells a screen to asterisk a
+            # number that has no clause behind it.
+            if len(number.split("-")) < 3:
+                continue
+            pending.append(number)
     return pending
 
 

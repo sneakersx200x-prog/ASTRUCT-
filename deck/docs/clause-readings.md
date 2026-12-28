@@ -405,3 +405,5 @@ it takes from the clause, and what it does not:
   a rectangle, so a flanged section past its limit keeps the refusal, and a
   section whose two faces need more than 4 per cent of its gross area is refused
   as unbuildable rather than returned with a caveat.
+| 6-8-1 | ص.٦-٧٨ | ١-٨-٦ | «تعريف العناصر الإنشائية» — الكمرة، العمود، الإطارات، حوائط القص، وحد 0.04 Ag fcu بين الكمرة والعمود | الرقم من قائمة المحتويات (ص.٦-٧٨) والقراءة اللي على الصفحة كانت لـ`6-8-1-1`/`6-8-1-2` على ص.٦-٧٨/٦-٧٩؛ صفحة `6-8-1` نفسه لسه محتاجة قراءة | contents-ch6.tsv row 117 |
+| 6-6-3 | ؟ | ؟ | «6-6-3» — بيستشهد بيه موديول الزلازل ومش في قائمة المحتويات ومش في السجل قبل كده | **الصفحة مش معروفة:** الرقم ده مش في قائمة المحتويات في الـtsv، ومحدش قرا صفحته. مسجّل هنا عشان الحارس يشوف العنوان اللي الكود بيستخدمه — **والقراءة لسه مطلوبة** | code citation, page unread |
