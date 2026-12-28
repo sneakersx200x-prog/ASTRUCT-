@@ -30,8 +30,11 @@ void main() {
     // changes the first; a nav item added without a page changes the second;
     // either way this test says which, instead of the card quietly printing a
     // fraction over a list nobody re-read.
-    expect(Nav.all.length, 16, reason: 'the nav holds sixteen items');
-    expect(routedPageCount, 8, reason: 'eight of them have a page');
+    // The tie beams screen arrived with its nav item and its route in the same
+    // change, so both numbers moved together: seventeen items, nine with a
+    // page. A number moved alone is the fault this test is here for.
+    expect(Nav.all.length, 17, reason: 'the nav holds seventeen items');
+    expect(routedPageCount, 9, reason: 'nine of them have a page');
     expect(routedPageCount, lessThanOrEqualTo(Nav.all.length));
   });
 

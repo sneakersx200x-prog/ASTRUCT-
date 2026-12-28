@@ -241,7 +241,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                   '${design.sheetSteelKg.toStringAsFixed(1)} kg',
                   tr(
                     'the sheet\'s 100 kg/m3: an estimate, not a design '
-                    '(«تقديري», BOQ B30 OPEN)',
+                    '(estimated, BOQ B30 OPEN)',
                   ),
                 ),
                 _summary(

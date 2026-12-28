@@ -36,7 +36,7 @@ const Map<String, String> _ar = {
   'Clear length': 'الطول الصافي',
   'between the footing faces, not the grid': 'بين أوجه القواعد، مش خط الشبكة',
   'Sheet rate, estimate': 'معدل الشيت — تقديري',
-  'the sheet\'s 100 kg/m3: an estimate, not a design («تقديري», BOQ B30 OPEN)': 'معدل الشيت 100 كجم/م³: تقدير مش تصميم («تقديري»، وBOQ B30 بيسيب توزيع الأقطار OPEN)',
+  'the sheet\'s 100 kg/m3: an estimate, not a design (estimated, BOQ B30 OPEN)': 'معدل الشيت 100 كجم/م³: تقدير مش تصميم («تقديري»، وBOQ B30 بيسيب توزيع الأقطار OPEN)',
   'Designed steel': 'الحديد المصمَّم',
   'The difference': 'الفرق',
   'the estimate less the design: the sheet never sized a bar here, so the gap is the rate, not an error in the member': 'التقدير ناقص التصميم: الشيت عمره ما قاس سيخ هنا، فالفرق هو المعدل، مش خطأ في العنصر',
