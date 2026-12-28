@@ -71,6 +71,14 @@ class _RefusingFiles implements ProjectFiles {
   Future<void> delete(String name) async {}
 }
 
+/// A bounded pump: `pumpAndSettle` waits for every frame to stop, and a text
+/// field's blinking cursor never stops, so a page with a focused field would
+/// hold the test for its ten-minute timeout instead of failing.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 120));
+}
+
 void main() {
   late AppState state;
 
@@ -84,17 +92,17 @@ void main() {
   testWidgets('the water section keeps the wall thickness he types',
       (WidgetTester tester) async {
     await tester.pumpWidget(_page(state, const TankScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     await tester.enterText(find.byKey(const ValueKey<String>('tank-t')), '900');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(state.project!.maybeNumber('tank', 't'), 900,
         reason: 'the thickness did not reach the project');
 
     // Built again from nothing, as leaving the page and coming back does.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_page(state, const TankScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     final TextField field =
         tester.widget<TextField>(find.byKey(const ValueKey<String>('tank-t')));
@@ -104,16 +112,16 @@ void main() {
   testWidgets('the portal frame keeps the span he types',
       (WidgetTester tester) async {
     await tester.pumpWidget(_page(state, const PortalFrameScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     await tester.enterText(find.byKey(const ValueKey<String>('pf-span')), '7.5');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(state.project!.maybeNumber('portalFrame', 'span'), 7.5,
         reason: 'the span did not reach the project');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_page(state, const PortalFrameScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     final TextField field =
         tester.widget<TextField>(find.byKey(const ValueKey<String>('pf-span')));
@@ -124,13 +132,13 @@ void main() {
   testWidgets('an emptied field is withdrawn, not read as zero',
       (WidgetTester tester) async {
     await tester.pumpWidget(_page(state, const TankScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.enterText(find.byKey(const ValueKey<String>('tank-rho')), '0.4');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(state.project!.maybeNumber('tank', 'rho'), 0.4);
 
     await tester.enterText(find.byKey(const ValueKey<String>('tank-rho')), '');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(state.project!.has('tank', 'rho'), isFalse,
         reason: 'an emptied field is an input withdrawn, not a zero');
   });
@@ -147,9 +155,9 @@ void main() {
     refusing.openProject(_project());
 
     await tester.pumpWidget(_page(refusing, const TankScreen()));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.enterText(find.byKey(const ValueKey<String>('tank-t')), '900');
-    await tester.pumpAndSettle();
+    await _settle(tester);
 
     expect(refusing.lastSave, isNotNull,
         reason: 'the write went to a store the app does not hold');
