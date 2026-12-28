@@ -108,6 +108,8 @@ void main() {
     expect(refusals.first, 'X1: no depth in the design');
   });
 
+  generalPlanTests();
+
   test('the rows feed the bridge and come out as a sheet', () {
     final List<BeamRow> rows = beamRowsFromModel(
       model(),
@@ -119,5 +121,52 @@ void main() {
     final ExportResult out = const PlateExporter().write(built.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
     expect(out.pdfs.single.length, greaterThan(2000));
+  });
+}
+
+// The general arrangement comes from the model too: every column is one the
+// model holds, every beam a span between two of them.
+void generalPlanTests() {
+  test('the plan is the model\'s own grid and members', () {
+    // The sections and the line widths key off the ids the model itself makes,
+    // so the model is built twice: once to read its ids, once with them sized.
+    final BuildingModel bare = model();
+    final BuildingModel m = BuildingModel(
+      xSpans: <double>[6.0, 4.0],
+      ySpans: <double>[5.0],
+      floors: 1,
+      storeyHeightM: 3.2,
+      columnSectionsMm: <String, (double, double)>{
+        for (final ColumnNode c in bare.columns) c.id: (400, 600),
+      },
+      beamWidthMmPerLine: <String, double>{
+        for (final BeamLine l in bare.beamLines) l.name: 300,
+      },
+    );
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan =
+        generalPlanFromModel(m, title: 'GENERAL ARRANGEMENT', refusals: refusals);
+    expect(plan, isNotNull, reason: refusals.join('\n'));
+    expect(plan!.xLines.length, 3);
+    expect(plan.yLines.length, 2);
+    expect(plan.columns.length, m.columns.length);
+    // Every beam on the plan is a span the model holds, with its own length.
+    final Set<double> lengths = <double>{
+      for (final PlanBeam b in plan.beams)
+        (b.x1Mm - b.x0Mm) + (b.y1Mm - b.y0Mm),
+    };
+    expect(lengths.contains(6000), isTrue);
+    expect(lengths.contains(4000), isTrue);
+    expect(lengths.contains(5000), isTrue);
+  });
+
+  test('a column with no size in the model is named, not drawn at a guess', () {
+    final BuildingModel m = model();
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan =
+        generalPlanFromModel(m, title: 'GENERAL ARRANGEMENT', refusals: refusals);
+    expect(plan, isNull);
+    expect(refusals.first, contains('have no size in the model'));
+    expect(refusals.last, contains('no column with a size'));
   });
 }
