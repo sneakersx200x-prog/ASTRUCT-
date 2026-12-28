@@ -54,7 +54,16 @@ Future<ReleaseCheck> checkForLatestRelease({ReleaseFetcher? fetch}) async {
       return ReleaseCheck.failed(fetched.failure ?? CheckFailure.noNetwork);
     }
     final info = ReleaseInfo.fromLatestReleaseJson(body);
-    if (info == null) return const ReleaseCheck.failed(CheckFailure.malformed);
+    if (info == null) {
+      // The feed answered and the app cannot use the answer. A release published
+      // without its APK is not a broken feed, and the log has to say which of
+      // the two it was.
+      return ReleaseCheck.failed(
+        latestReleaseHasNoApk(body)
+            ? CheckFailure.noAsset
+            : CheckFailure.malformed,
+      );
+    }
     return ReleaseCheck.ok(info);
   } catch (_) {
     return const ReleaseCheck.failed(CheckFailure.malformed);

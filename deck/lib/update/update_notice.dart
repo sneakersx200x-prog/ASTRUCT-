@@ -12,6 +12,7 @@ import '../theme/tokens.dart';
 import 'apk_download.dart';
 import 'download_report.dart';
 import 'install_apk.dart';
+import 'release_check.dart';
 import 'release_manifest.dart';
 import 'update_gate.dart';
 
@@ -517,5 +518,45 @@ Future<void> showUpdateNotice(
       openSettings: openSettings,
       openPage: openPage,
     ),
+  );
+}
+
+/// What a failed check says, in the reader's language.
+///
+/// The reason is the phone's own word for what happened (see [CheckFailure]);
+/// this turns it into the few a person can act on. An unknown reason still gets
+/// a sentence: "the app does not know why" is the truth, and it is better than a
+/// blank.
+String failureWord(String? reason, {required bool ar}) => uiText(
+  switch (reason) {
+    CheckFailure.noNetwork => 'no connection',
+    CheckFailure.timeout => 'the server did not answer in time',
+    CheckFailure.notFound => 'the releases page is not there',
+    CheckFailure.server => 'the server answered with an error',
+    CheckFailure.malformed => 'the answer was not one the app can read',
+    CheckFailure.noAsset => 'the release is published without its file',
+    CheckFailure.unsupported => 'this build cannot ask',
+    CheckFailure.noVersion => 'the app could not read its own version',
+    _ => 'the reason is not known',
+  },
+  ar: ar,
+);
+
+/// The one line the app says when it could not find out whether there is an
+/// update.
+///
+/// Silence has to mean "you are on the newest build", so a failed check cannot
+/// be silent too. It says what it could not do, why, and which build he is on,
+/// and it leaves by itself: it is news, not a task, so there is no button to
+/// press. [UpdateGate] decides when this is said, once per streak.
+void showUpdateCheckFailed(BuildContext context, String reason) {
+  final bool ar = context.isAr;
+  final String sentence = uiTextf(
+    'Could not check for updates: {0} · you are on {1}',
+    <String>[failureWord(reason, ar: ar), installedStamp],
+    ar: ar,
+  );
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(content: Text(sentence), duration: const Duration(seconds: 9)),
   );
 }

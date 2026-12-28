@@ -106,6 +106,25 @@ class CheckLog {
     }
   }
 
+  /// Every line, oldest first, so a caller can see a streak and not only the
+  /// newest answer.
+  static Future<List<LastCheck>> readAll({String? intoPath}) async {
+    final dir = await _dir(intoPath: intoPath);
+    if (dir == null) return const <LastCheck>[];
+    try {
+      final file = File('${dir.path}/$fileName');
+      if (!await file.exists()) return const <LastCheck>[];
+      final out = <LastCheck>[];
+      for (final l in await file.readAsLines()) {
+        final one = parse(l);
+        if (one != null) out.add(one);
+      }
+      return out;
+    } catch (_) {
+      return const <LastCheck>[];
+    }
+  }
+
   /// Reads one line: `2026-12-23T18:55:04.120Z ok 1.15.0 app`.
   static LastCheck? parse(String line) {
     final parts = line.trim().split(RegExp(r'\s+'));
