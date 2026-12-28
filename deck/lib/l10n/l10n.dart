@@ -45,6 +45,14 @@ const Map<String, String> _ar = {
   // The tie beams: the sheet's own section inputs and the member this build
   // adds. The estimate and the design are printed side by side, and the two
   // sentences say which is which.
+  // The beam line's own refusals, dotted like the rest of the engine's keys.
+  'beams.no_span':
+      '{0} واقف على {1} من أعمدة الشبكة، فمفيش بحر بين اتنين يتصمم. الخط موجود على الرسمة ومش شايل حاجة في الدور ده: إدّيه عمود تاني أو شيله من الشبكة.',
+  'beams.no_panel':
+      'فيه بحر على {0} مالوش بلاطة جنبه، فمفيش حصة حمل تتاخد منه. البحر ده بيتصمم على وزنه لو ادّيناه صفر، فالخط رافض بدل ما يخترع رقم.',
+  'beams.cantilever_two_way':
+      'كابولي: الحمل = wu × عرض تحميل {0} م، مش حافة بلاطة، والبلاطة اللي فوقه شغالة في اتجاهين. التوزيع اللي الخط ده شايله هو بتاع الاتجاه الواحد، فالبَرُوز متساب في REVIEW.',
+  'beams.cantilever_width': 'عرض تحميل الكابولي',
   'Tie beams': 'كمرات الربط',
   'Ties': 'كمرات الربط',
   'The ties': 'كمرات الربط',

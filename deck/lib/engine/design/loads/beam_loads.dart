@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -23,10 +25,52 @@ class BeamLineLoads {
     required this.momentKNm,
     required this.shearKNm,
     required this.fromPanels,
+    this.cantileverWidthM = const <double>[],
+    this.cantileverApproximate = false,
   });
   final List<double> momentKNm;
   final List<double> shearKNm;
   final bool fromPanels;
+
+  /// The tributary width each span's cantilever load was built from, in metres,
+  /// one entry per span and zero for a span supported at both ends.
+  ///
+  /// A cantilever's slab sits over the beam and not beside it, so the panel
+  /// share has nothing to give it: the load is wu x this width. The row prints
+  /// the width, because a load built on a width is a different statement from a
+  /// load read off a panel edge.
+  final List<double> cantileverWidthM;
+
+  /// True when a panel over a cantilever spans two ways, which makes the
+  /// tributary-width load an approximation rather than the rule.
+  final bool cantileverApproximate;
+}
+
+/// True when a panel lying over [beam] spans two ways.
+///
+/// The panel rule treats a panel twice as long as it is wide as spanning one
+/// way; the same boundary decides whether the cantilever's tributary-width load
+/// is the rule or an approximation of it.
+bool _panelOverIsTwoWay(
+  List<SlabPanelGeometry> panels,
+  BeamLine line,
+  BeamNode beam,
+) {
+  if (line.supports.isEmpty) return false;
+  final alongX = line.alongX;
+  final at = alongX ? line.supports.last.yM : line.supports.last.xM;
+  for (final p in panels) {
+    final inside = alongX
+        ? (at >= p.y0 - 1e-9 && at <= p.y1 + 1e-9)
+        : (at >= p.x0 - 1e-9 && at <= p.x1 + 1e-9);
+    if (!inside) continue;
+    final lo = alongX ? p.x0 : p.y0;
+    final hi = alongX ? p.x1 : p.y1;
+    if (hi <= beam.startM + 1e-9 || lo >= beam.endM - 1e-9) continue;
+    final s = p.shortM;
+    if (s > 1e-9 && p.longM / s < 2) return true;
+  }
+  return false;
 }
 
 /// The equivalent loads on every span of one beam line, in kN/m.
@@ -58,12 +102,27 @@ BeamLineLoads? computeBeamLineLoads(
     spans: [for (final b in line.beams) (b.startM, b.endM)],
   );
   if (shares.length != line.beams.length) return null;
+  final panels = model.slabPanelsOn(line.fromFloor);
   final moment = <double>[];
   final shear = <double>[];
+  final widths = <double>[];
   var usedPanels = false;
+  var approximate = false;
   for (var k = 0; k < line.beams.length; k++) {
     final share = shares[k];
     if (share.fromPanels) usedPanels = true;
+    final beam = line.beams[k];
+    // A cantilever: the panel sits over the beam, not beside it, so the share
+    // is absent by construction. Its load is wu x the line's tributary width.
+    if (beam.endIsFree) {
+      final w = wu * beam.tributaryWidthM;
+      moment.add(w);
+      shear.add(w);
+      widths.add(beam.tributaryWidthM);
+      if (_panelOverIsTwoWay(panels, line, beam)) approximate = true;
+      continue;
+    }
+    widths.add(0);
     moment.add(share.momentKnm ?? 0.0);
     shear.add(share.shearKnm ?? 0.0);
   }
@@ -71,6 +130,8 @@ BeamLineLoads? computeBeamLineLoads(
     momentKNm: moment,
     shearKNm: shear,
     fromPanels: usedPanels,
+    cantileverWidthM: widths,
+    cantileverApproximate: approximate,
   );
 }
 
@@ -107,6 +168,8 @@ class BeamLineDesign {
     this.redistributionFraction = 0,
     this.redistributionCappedBySection = false,
     this.combinationId,
+    this.cantileverWidthM = 0,
+    this.cantileverApproximate = false,
   });
 
   /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
@@ -138,6 +201,15 @@ class BeamLineDesign {
   final String? redistributionNote;
   final double redistributionFraction;
   final bool redistributionCappedBySection;
+
+  /// The tributary width the cantilever's load was built from, metres, zero when
+  /// the line has no cantilever. Printed on the row: a load built on a width is
+  /// not a load read off a panel edge.
+  final double cantileverWidthM;
+
+  /// True when the panel over the cantilever spans two ways, which holds the
+  /// row in REVIEW: the one-way distribution is what this line carries.
+  final bool cantileverApproximate;
 
   /// True when the section's ratio, not the default, set the fraction.
   bool get redistributionApplied => redistributionNote != null;
@@ -214,6 +286,16 @@ String? beamLineRefusal(
   double? fcu,
   double? fy,
 }) {
+  // A line with fewer than two columns has no span at all, and a design that
+  // reads the first of an empty list is a crash and not a refusal. Named by the
+  // line: a site boundary or a hole can leave a grid line standing on one
+  // column, and the reader needs to know which line to look at.
+  if (line.beams.isEmpty) {
+    return trf('beams.no_span', [
+      line.plainName,
+      line.supports.length.toString(),
+    ]);
+  }
   // The model carries the inputs it was built with; there is no default to
   // forget, because a model cannot be built without one.
   final inputs = model.inputs;
@@ -318,6 +400,9 @@ BeamLineDesign? designBeamLineWithLoads(
   final designLoad = designLoadOverride ?? model.designLoadKnm2;
   final slab = computeBeamLineLoads(model, line, designLoad);
   if (designLoad == null || slab == null) return null;
+  // No span, no design. The caller's refusal names it already; this is the
+  // second gate for a caller that reached the design without asking.
+  if (line.beams.isEmpty) return null;
 
   // His Loads C37: the live fraction of the factored slab load, 0.2490. It
   // splits the panel reduction into the dead part and the live part so the
@@ -353,7 +438,11 @@ BeamLineDesign? designBeamLineWithLoads(
     }
     r = ContinuousBeam([
       for (var i = 0; i < line.beams.length; i++)
-        BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
+        BeamSpan(
+          lengthM: line.beams[i].spanM,
+          wKnm: w[i],
+          freeEnd: line.beams[i].endIsFree,
+        ),
     ]).solve();
     // The live load is patterned: every span loaded, alternate spans, and each
     // span on its own, with the dead load on all of them. The section is
@@ -373,6 +462,7 @@ BeamLineDesign? designBeamLineWithLoads(
         for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
       ],
       columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     final shearEnvelope = envelopeBeam(
       lengthsM: [for (final b in line.beams) b.spanM],
@@ -384,6 +474,7 @@ BeamLineDesign? designBeamLineWithLoads(
         for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL,
       ],
       columnWidthM: columnWidthM,
+      freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     usedInputs = BeamDesignInputs(
       // The grades the project holds, passed in rather than taken from the
@@ -412,6 +503,12 @@ BeamLineDesign? designBeamLineWithLoads(
       // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
       // does not hold.
       coverMm: coverInputs(inputs).beamMm,
+      // The cantilever's load was built on a width, and a two-way panel over it
+      // is the case that width is an approximation for. Carried into the design
+      // so the row holds REVIEW and prints the width.
+      cantileverApproximate: slab.cantileverApproximate,
+      cantileverWidthM:
+          slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
       widthMm: model.beamWidthM * 1000,
       flangeWidthMm: flangeWidthMmFor(model, line),
       // The clause's own b_e, so the design can bound the AQ8 width with it.
@@ -488,6 +585,9 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributionNote: envelope.redistributionNote,
     redistributionFraction: envelope.redistributionFraction,
     redistributionCappedBySection: envelope.redistributionCappedBySection,
+    cantileverWidthM:
+        slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
+    cantileverApproximate: slab.cantileverApproximate,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
     frameLoadKNm: slab.shearKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,

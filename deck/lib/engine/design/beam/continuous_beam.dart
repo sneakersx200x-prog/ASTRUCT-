@@ -22,8 +22,29 @@ class BeamSpan {
     required this.lengthM,
     required this.wKnm,
     this.pointLoads = const <PointLoad>[],
+    this.freeEnd = false,
   });
   final double lengthM;
+
+  /// True when this span's far end carries no support.
+  ///
+  /// A cantilever's root moment is not solved for, it is known: w L^2 / 2, plus
+  /// P a for a point load a from the root. It enters the three-moment chain as
+  /// a fixed end moment at the support the span hangs from. Only the last span
+  /// of a member can be free, and a free span is never a member's only span
+  /// with a support at both ends.
+  final bool freeEnd;
+
+  /// The moment this span puts on the support it hangs from, kN.m, hogging
+  /// positive. Zero for a span supported at both ends.
+  double get rootMomentKnm {
+    if (!freeEnd) return 0;
+    var m = wKnm * lengthM * lengthM / 2;
+    for (final p in pointLoads) {
+      m += p.kn * p.atM;
+    }
+    return m;
+  }
 
   /// Uniformly distributed load over the whole span, kN/m. Positive downward.
   final double wKnm;
@@ -110,14 +131,21 @@ class ContinuousBeam {
   List<double> supportMoments() {
     final n = spans.length;
     final m = List<double>.filled(n + 1, 0);
-    if (n <= 1) return m;
-    // Unknowns are the interior supports 1..n-1; the two ends are pinned.
-    final size = n - 1;
+    if (n == 0) return m;
+    // A free far end is a known moment at the support the span hangs from, not
+    // an unknown: w L^2 / 2 hogging, which is negative in this file's sign
+    // convention. The three-moment chain then ends one support earlier.
+    final freeEnd = spans.last.freeEnd;
+    if (freeEnd) m[n - 1] = -spans.last.rootMomentKnm;
+    // Unknowns are the interior supports 1..n-1; the two ends are pinned, and
+    // with a free end the last of them is known instead.
+    final size = freeEnd ? n - 2 : n - 1;
+    if (size <= 0) return m;
     final lower = List<double>.filled(size, 0);
     final diag = List<double>.filled(size, 0);
     final upper = List<double>.filled(size, 0);
     final rhs = List<double>.filled(size, 0);
-    for (var i = 1; i <= n - 1; i++) {
+    for (var i = 1; i <= size; i++) {
       final left = spans[i - 1];
       final right = spans[i];
       final row = i - 1;
@@ -130,6 +158,9 @@ class ContinuousBeam {
               (right.m0Area() * right.lengthM - right.m0FirstMoment()) /
                   right.lengthM);
     }
+    // The known moment at the far support is the M_{i+1} term of the last
+    // unknown support's equation, so it moves to the right-hand side.
+    if (freeEnd) rhs[size - 1] -= spans[size].lengthM * m[n - 1];
     // Thomas algorithm.
     for (var i = 1; i < size; i++) {
       final f = lower[i] / diag[i - 1];

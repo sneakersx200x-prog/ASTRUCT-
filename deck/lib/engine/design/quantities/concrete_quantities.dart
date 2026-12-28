@@ -351,8 +351,17 @@ ConcretePart beamPart(
     var length = 0.0;
     for (final b in line.beams) {
       // Between column faces: the column at each end already counts its own
-      // section over its full height.
-      length += math.max(0.0, b.spanM - model.columnSideM);
+      // section over its full height. A span with a free end has a column at
+      // one end only, so half a column is deducted: a cantilever was measured
+      // short by a whole column that does not stand under it.
+      //
+      // This line only bites once a line carries a cantilever, and a cantilever
+      // line is designed on wu x its tributary width (beam_loads.dart). Until
+      // that load path exists the measure has no cantilever span to deduct for,
+      // and this branch is dead rather than wrong.
+      final endDeduction =
+          b.endIsFree ? model.columnSideM / 2 : model.columnSideM;
+      length += math.max(0.0, b.spanM - endDeduction);
     }
     volume += widthM * belowSlab * length * line.floorsOf(model.floors);
   }
