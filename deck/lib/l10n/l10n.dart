@@ -5378,6 +5378,7 @@ const Map<String, String> _ar = {
   'the element designs do not return their checks yet':
       'تصميمات العناصر لسه مابترجّعش فحوصاتها',
   'no element design has run': 'مفيش تصميم عناصر اتعمل',
+  '{0} not in the ring: {1}': '{0} مش في الدونات: {1}',
   'the factors are entered, and the footing has no horizontal load or '
       'overturning moment to check: nothing on the path writes them':
       'المعاملات مدخلة، والقاعدة ملهاش حمل أفقي ولا عزم انقلاب تتفحص بيه: '

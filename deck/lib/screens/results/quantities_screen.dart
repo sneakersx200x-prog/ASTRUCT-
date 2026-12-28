@@ -858,6 +858,23 @@ class _ChartSection extends StatelessWidget {
                 ),
               ],
             ),
+          // The ring draws the parts that have a volume, and its centre is
+          // their sum. A reader takes that number for the building's concrete,
+          // so the parts it left out are named under it: a share of a total
+          // that is not the total is a share of the wrong thing.
+          if (measured.length < parts.length) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(
+              trf('{0} not in the ring: {1}', <String>[
+                '${parts.length - measured.length}',
+                parts
+                    .where((ConcretePart p) => p.volumeM3 == null)
+                    .map((ConcretePart p) => p.label)
+                    .join(' · '),
+              ]),
+              style: ts(context, size: 11, color: t.warn, height: 1.4),
+            ),
+          ],
         ],
       ),
     );

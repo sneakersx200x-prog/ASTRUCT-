@@ -208,6 +208,26 @@ void main() {
         reason: 'missing from the table: ${said.length} named');
   });
 
+  testWidgets('a part the ring leaves out is named under the ring',
+      (WidgetTester t) async {
+    final AppState state = AppState(
+      isAr: true,
+      themeMode: ThemeMode.light,
+      webFonts: false,
+      store: ProjectStore(files: _MemoryFiles()),
+    );
+    final Project p = _project();
+    // No allowable bearing pressure: the footings refuse, so the ring has a
+    // part it cannot draw.
+    p.setValue('footings', 'qAllow', null);
+    state.openProject(p);
+    await _pump(t, state);
+    expect(find.textContaining('مش في الدونات'), findsWidgets,
+        reason: 'the ring draws the measured parts and its centre is their sum; '
+            'the part it left out has to be named or the total reads as the '
+            'building');
+  });
+
   testWidgets('no board: the page says so instead of drawing a table of zeroes',
       (WidgetTester t) async {
     final AppState state = AppState(
