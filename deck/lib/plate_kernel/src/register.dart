@@ -151,8 +151,13 @@ class PlateRegister {
       title: 'Stair plan and section',
       titleAr: 'بلان وقطاع السلم',
       state: PlateState.built,
-      paper: 'A3',
-      scale: '1:50',
+      // Measured, not chosen: the plate's four views need 538 x 297 mm at
+      // 1:20, which is 77 per cent of an A2 and 53 per cent of the height of
+      // an A1. On A3 the plate cannot hold 1:20 at all - it comes back as two
+      // sheets whose smallest word is 2.0 mm - so the register said a paper
+      // the drawing cannot be read on.
+      paper: 'A2',
+      scale: '1:20',
     ),
     PlateEntry(
       number: 'S-11',
