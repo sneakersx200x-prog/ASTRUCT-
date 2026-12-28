@@ -70,11 +70,13 @@ class _LoadsScreenState extends State<LoadsScreen> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final double? g = _at('ld_g');
-    final double? ts = _at('ld_t');
+    // Not `ts`: that name is the style helper, and a local double called ts
+    // turns every `ts(context, ...)` below it into a call on a number.
+    final double? slabThickness = _at('ld_t');
 
     final List<String> missing = <String>[
       if (g == null) 'Density of the concrete',
-      if (ts == null) 'Slab thickness',
+      if (slabThickness == null) 'Slab thickness',
       if (_at('ld_fin') == null) 'Finishes',
       if (_at('ld_plas') == null) 'Soffit plaster',
       if (_at('ld_part') == null) 'Partitions',
@@ -84,11 +86,16 @@ class _LoadsScreenState extends State<LoadsScreen> {
       if (_at('ld_rlive') == null) 'Live load on the roof',
     ];
 
-    final LoadsResult? r = missing.isEmpty
+    // The chain runs only when nothing is missing, and both numbers are then
+    // not null: the two locals are read once here so the compiler can see it
+    // without a `!` on either.
+    final double? gConc = g;
+    final double? tSlab = slabThickness;
+    final LoadsResult? r = (missing.isEmpty && gConc != null && tSlab != null)
         ? computeLoads(
             LoadsInputs(
-              gConc: g!,
-              tSlab: ts!,
+              gConc: gConc,
+              tSlab: tSlab,
               finishes: _at('ld_fin'),
               plaster: _at('ld_plas'),
               partitions: _at('ld_part'),
