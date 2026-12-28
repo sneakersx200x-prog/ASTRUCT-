@@ -479,6 +479,18 @@ class _FootingsScreenState extends State<FootingsScreen> {
                     style: ts(context, size: 10.5, color: t.rose),
                   ),
                 ),
+          // Which combination the size came from. A footing the earthquake is
+          // holding up is a different footing from one the gravity load holds,
+          // and the row does not leave the reader to guess which it is.
+          if (r.governingCombination.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${tr('the governing combination')}: '
+                '${tr(r.governingCombination)}',
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
           if (r.momentsNotComputed != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),

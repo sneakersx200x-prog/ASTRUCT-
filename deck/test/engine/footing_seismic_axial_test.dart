@@ -312,4 +312,43 @@ void main() {
       contains('are computed on the horizontal load'),
     );
   });
+
+  test('the row says which combination sized it', () {
+    // Both combinations are sized and the row names the one it stands on. With
+    // one moment a smaller axial is a smaller pressure, so gravity wins on
+    // pressure; the seismic combination wins as soon as it is the one that puts
+    // the resultant outside the kern, which is what 0.90 D - E_v does.
+    final gravity = FootingsDesign(_config, <FootingInput>[
+      const FootingInput(
+        code: 'G-G1',
+        type: FootingType.interior,
+        puKN: 1000,
+        deadKN: 800,
+        columnBMm: 500,
+        columnHMm: 500,
+        mxKNm: 60,
+        myKNm: 0,
+        seismicAxialKN: 700,
+      ),
+    ]).results.first;
+    expect(gravity.governingCombination, 'gravity');
+    expect(gravity.designAxialKN, 1000);
+
+    final seismic = FootingsDesign(_config, <FootingInput>[
+      const FootingInput(
+        code: 'S-G1',
+        type: FootingType.interior,
+        puKN: 1000,
+        deadKN: 800,
+        columnBMm: 500,
+        columnHMm: 500,
+        mxKNm: 200,
+        myKNm: 0,
+        seismicAxialKN: 250,
+      ),
+    ]).results.first;
+    expect(seismic.governingCombination, '0.90 D - E_v');
+    expect(seismic.designAxialKN, 250);
+    expect(seismic.kernRefusal, isNotNull);
+  });
 }

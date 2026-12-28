@@ -378,6 +378,21 @@ class FootingInput {
   final bool momentsEntered;
 }
 
+/// One combination the footing stands under: its own axial, and the two moments
+/// that come with it.
+///
+/// The axial is not a property of the column - it is a property of the
+/// combination. Gravity gives the column's factored load; 0.90 D - E_v gives a
+/// smaller one, and a footing sized on gravity alone is a footing that has never
+/// stood in the combination the earthquake puts it in.
+class _FootingActions {
+  const _FootingActions(this.name, this.n, this.mx, this.my);
+  final String name;
+  final double n;
+  final double mx;
+  final double my;
+}
+
 /// One designed footing: the row of the sheet.
 /// Eq [6-59], printed p.6-70 (PDF 261): the short-direction steel of a footing
 /// is not spread evenly. The central band carries
@@ -479,6 +494,7 @@ class FootingResult {
     this.punchQbNmm2 = 0,
     this.punchQcupNmm2 = 0,
     this.punchGovernedBy = '',
+    this.designAxialKN,
     required this.maxGrossPressure,
     required this.minGrossPressure,
     required this.utilisation,
@@ -514,6 +530,15 @@ class FootingResult {
   /// The two equilibrium checks of 8-8-2-4 at this footing, or null when the
   /// footing was designed without a lateral case.
   final FootingEquilibrium? equilibrium;
+
+  /// The combination this row was sized on, named: 'gravity', or
+  /// '0.90 D - E_v'. A footing sized on the second is a footing the earthquake
+  /// is holding up, and the row has to say so.
+  String governingCombination = '';
+
+  /// The axial of that combination, kN. [puKN] is still the column's own load;
+  /// this is the number the size came from.
+  final double? designAxialKN;
 
   final String code;
   final FootingType type;
@@ -908,8 +933,58 @@ class FootingsDesign {
   /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
   /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
+    // Every combination this footing stands under, each sized on its own axial,
+    // and the worst of them is the footing. Gravity and 0.90 D - E_v carry the
+    // same base moment today because the lateral moments are not in the model
+    // yet; with one moment a smaller axial is a smaller pressure, so the
+    // seismic combination moves the kern and the uplift rather than the
+    // pressure - and the row says which of the two it was sized on, so when the
+    // lateral moments arrive the answer is already on the sheet.
+    FootingResult? worst;
+    String worstName = '';
+    for (final _FootingActions a in _combinationsOf(f)) {
+      final FootingResult r = _designOne(f, a);
+      if (worst == null || _worseThan(r, worst)) {
+        worst = r;
+        worstName = a.name;
+      }
+    }
+    worst!.governingCombination = worstName;
+    return worst;
+  }
+
+  /// The combinations this footing is checked in.
+  ///
+  /// A combination whose axial is not positive is not a footing under load: it
+  /// is uplift, which the equilibrium rows report in their own sentence, and it
+  /// is not a size.
+  List<_FootingActions> _combinationsOf(FootingInput f) => <_FootingActions>[
+    _FootingActions('gravity', f.puKN, f.mxKNm, f.myKNm),
+    if (f.seismicAxialKN != null && f.seismicAxialKN! > 0)
+      _FootingActions('0.90 D - E_v', f.seismicAxialKN!, f.mxKNm, f.myKNm),
+  ];
+
+  /// Whether [a] is the worse footing: outside the kern first, then the larger
+  /// footing, then the higher utilisation.
+  ///
+  /// The size and not the utilisation: each combination is sized to the same
+  /// allowable, so the one that needs the bigger pad is the one that governs,
+  /// and a smaller pad rounded up to the next 50 mm can read as the higher
+  /// utilisation while standing on less concrete. The utilisation is the
+  /// tiebreak for two combinations that land on the same size.
+  bool _worseThan(FootingResult a, FootingResult b) {
+    final bool aKern = a.kernRefusal != null;
+    final bool bKern = b.kernRefusal != null;
+    if (aKern != bKern) return aKern;
+    final double aArea = a.sizeBM * a.sizeLM;
+    final double bArea = b.sizeBM * b.sizeLM;
+    if ((aArea - bArea).abs() > 1e-9) return aArea > bArea;
+    return (a.utilisation ?? 0) > (b.utilisation ?? 0);
+  }
+
+  FootingResult _designOne(FootingInput f, _FootingActions a) {
     if (!config.iterateSizing) {
-      final r = _designAt(f, config.assumedThicknessM);
+      final r = _designAt(f, config.assumedThicknessM, a);
       if (!f.momentsEntered) {
         r.momentsNotComputed =
             'not computed: the moments are not entered, so the eccentricity '
@@ -918,13 +993,13 @@ class FootingsDesign {
       return r;
     }
     var thicknessM = config.assumedThicknessM;
-    var result = _designAt(f, thicknessM);
+    var result = _designAt(f, thicknessM, a);
     var passes = 1;
     while (passes < 8) {
       final adopted = result.thicknessMm / 1000;
       if ((adopted - thicknessM).abs() < 0.0005) break;
       thicknessM = adopted;
-      result = _designAt(f, thicknessM);
+      result = _designAt(f, thicknessM, a);
       passes++;
     }
     result.sizingPasses = passes;
@@ -936,16 +1011,20 @@ class FootingsDesign {
     return result;
   }
 
-  FootingResult _designAt(FootingInput f, double thicknessM) {
+  FootingResult _designAt(
+    FootingInput f,
+    double thicknessM,
+    _FootingActions a,
+  ) {
     final c = config;
     final bM = f.columnBMm / 1000;
     final hM = f.columnHMm / 1000;
 
     // Service load is the factored load over one global ratio, as the sheet
     // does it, not a sum of service actions.
-    final service = f.puKN / c.serviceRatio!;
-    final ex = f.puKN == 0 ? 0.0 : f.mxKNm / f.puKN;
-    final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
+    final service = a.n / c.serviceRatio!;
+    final ex = a.n == 0 ? 0.0 : a.mx / a.n;
+    final ey = a.n == 0 ? 0.0 : a.my / a.n;
 
     final netAllowable =
         c.qAllow! -
@@ -973,7 +1052,7 @@ class FootingsDesign {
     final sizeL = _ceilTo(sizeB * ratio, 0.05);
 
     final maxPressure =
-        f.puKN /
+        a.n /
         (sizeB * sizeL) *
         (1 + 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL);
     final cantB = (sizeB - bM) / 2;
@@ -1340,6 +1419,7 @@ class FootingsDesign {
       punchQbNmm2: qb,
       punchQcupNmm2: qcupPunch,
       punchGovernedBy: governedBy,
+      designAxialKN: a.n,
       maxGrossPressure: outsideKern ? null : maxGross,
       minGrossPressure: outsideKern ? null : minGross,
       utilisation: outsideKern ? null : maxGross / c.qAllow!,
