@@ -163,6 +163,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
       ductility: _ductility,
       storeys: rows.storeys,
       storeyRowsGap: rows.gap,
+      storeyRowsGapEn: rows.gapEn,
       storeysDropped: rows.dropped,
       planLengthM: _n(_planL),
       planWidthM: _n(_planB),
@@ -752,15 +753,21 @@ class _StoreyRow {
 /// The rows, read the way the project decoder reads them: a row with a number
 /// missing is a gap with its own name, never a zero.
 class _StoreysRead {
-  const _StoreysRead(this.storeys, this.gap, this.dropped);
+  const _StoreysRead(this.storeys, this.gap, this.gapEn, this.dropped);
   final List<SeismicStorey> storeys;
   final String? gap;
+
+  /// The same sentence in English. The plate prints one of the two, and it is
+  /// built here so the sheet does not have to translate a sentence the screen
+  /// made up.
+  final String? gapEn;
   final List<List<double?>> dropped;
 }
 
 _StoreysRead _readStoreys(List<_StoreyRow> rows) {
   final List<SeismicStorey> out = <SeismicStorey>[];
   final List<String> gaps = <String>[];
+  final List<String> gapsEn = <String>[];
   final List<List<double?>> dropped = <List<double?>>[];
   for (int k = 0; k < rows.length; k++) {
     final _StoreyRow r = rows[k];
@@ -773,13 +780,15 @@ _StoreysRead _readStoreys(List<_StoreyRow> rows) {
         r.live.text.trim().isEmpty &&
         r.drift.text.trim().isEmpty;
     if (empty) continue;
-    final List<String> missing = <String>[
-      if (h == null) 'المنسوب',
-      if (d == null) 'الحمل الميت',
-      if (l == null) 'الحمل الحي',
+    final List<StoreyField> missing = <StoreyField>[
+      if (h == null) StoreyField.level,
+      if (d == null) StoreyField.dead,
+      if (l == null) StoreyField.live,
     ];
     if (missing.isNotEmpty) {
-      gaps.add('صف ${k + 1}: ${missing.join(' و')} مش مدخل');
+      final ({String ar, String en}) line = storeyRowGap(k + 1, missing);
+      gaps.add(line.ar);
+      gapsEn.add(line.en);
       dropped.add(<double?>[h, d, l, parseNumber(r.drift.text)]);
       continue;
     }
@@ -795,6 +804,7 @@ _StoreysRead _readStoreys(List<_StoreyRow> rows) {
   return _StoreysRead(
     out,
     gaps.isEmpty ? null : storeyGapReason(gaps.join(' · ')),
+    gapsEn.isEmpty ? null : storeyGapReasonEn(gapsEn.join(' · ')),
     dropped,
   );
 }

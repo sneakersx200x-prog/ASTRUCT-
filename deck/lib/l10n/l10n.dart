@@ -5069,6 +5069,13 @@ const Map<String, String> _ar = {
   'finding the app documents folder': 'البحث عن مجلد مستندات التطبيق',
   'making the reports folder': 'إنشاء مجلد التقارير',
   'writing the PDF': 'كتابة ملف PDF',
+  'The seismic storey table has an incomplete row ({0}). A missing number is not zero: zero reduces the weight and the base shear without showing it, so the run stops until it is written — and if zero is meant, write it.':
+      'جدول الأحمال الزلزالية فيه صف مش مكتمل ({0}). الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.',
+  'storey {0}: incomplete': 'صف {0}: ناقص',
+  'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
+  'the storey level': 'المنسوب',
+  'dead load': 'الحمل الميت',
+  'live load': 'الحمل الحي',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
@@ -5468,6 +5475,17 @@ String trf(String en, List<String> args) {
   return isArabic ? ltrRefs(s) : s;
 }
 
+/// The rule this function exists for: **a sentence composed once, stored, and
+/// printed later must not be built in the page's language.**
+///
+/// A gate that stops a run builds its line when the run stops, and the plate
+/// prints it minutes or days later, in a language chosen when the sheet is
+/// made. A line built with [trf] is frozen in whatever language the page was in
+/// at that moment, so an English plate prints an Arabic refusal - and the
+/// reader sees a sentence he cannot read beside a number he must trust. Every
+/// engine that stores text for a plate to print afterwards builds both sides
+/// here: [arf] for the Arabic, [enf] for the English, and the plate picks.
+///
 /// The Arabic twin of a key, with its slots filled, whatever the page's
 /// language is now.
 ///

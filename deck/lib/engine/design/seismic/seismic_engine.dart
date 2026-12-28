@@ -1057,7 +1057,9 @@ extension SeismicRun on SeismicActions {
     need('storeys', i.storeys.isNotEmpty);
     // The gap sentence is this run's own - it names the row and the number -
     // so it is the printed line here and not the register's.
-    need('storeyRowsGap', i.storeyRowsGap == null, printed: i.storeyRowsGap);
+    // One line on purpose: the register test reads `need('<key>'` off the
+    // source, and a key split across lines is a gate it cannot see.
+    need('storeyRowsGap', i.storeyRowsGap == null, printed: i.storeyRowsGap, printedEn: i.storeyRowsGapEn);
     need('regularInPlan', i.regularInPlan != null);
     need('regularInElevation', i.regularInElevation != null);
     if (i.periodSource == PeriodSource.analysis) {

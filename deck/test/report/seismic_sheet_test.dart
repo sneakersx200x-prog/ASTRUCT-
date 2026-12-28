@@ -13,7 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/seismic_rows.dart';
+import 'package:astruct/report/arabic_shape.dart';
 import 'package:astruct/report/report_build.dart';
 
 import '../support/out.dart';
@@ -153,5 +155,71 @@ void main() {
     // Arabic heading.
     expect(words, isNot(contains('Every row carries the clause')));
     expect(words.runes.any((int c) => c >= 0xFE70 && c <= 0xFEFF), isTrue);
+  });
+
+  test('the gap sentence reaches paper in both languages, from the text layer',
+      () async {
+    // The row is short of its live load. The line is built when the input is
+    // read and printed by the plate later, so the Arabic and the English are
+    // made at the same moment and the plate picks: a line built in the page's
+    // language would print Arabic on the English sheet.
+    final Map<String, dynamic> blob =
+        jsonDecode(encodeSeismicInput(_stated)) as Map<String, dynamic>;
+    blob['storeys'] = <dynamic>[
+      <dynamic>[3.2, 4200],
+      <dynamic>[3.2, 4200, 1400],
+    ];
+    final SeismicInput? gapInput =
+        decodeSeismicInput(jsonEncode(blob));
+    expect(gapInput, isNotNull);
+    expect(gapInput!.storeyRowsGap, isNotNull);
+    expect(gapInput.storeyRowsGapEn, isNotNull);
+    final SeismicReport gapReport = SeismicActions.run(gapInput);
+
+    final which = Process.runSync('sh', <String>['-c', 'command -v pdftotext || true']);
+    final String tool = (which.stdout as String).trim();
+    final dir = Directory.systemTemp.createTempSync('astruct-seismic-gap');
+    addTearDown(() => dir.deleteSync(recursive: true));
+
+    Future<String> words(String lang) async {
+      final bytes = await ReportBuild.seismicSheet(
+        lang: lang,
+        project: project,
+        report: gapReport,
+        date: DateTime(2026, 12, 28),
+      );
+      final file = File('${dir.path}/gap-$lang.pdf')..writeAsBytesSync(bytes);
+      File('/downloads/seismic-gap-$lang.pdf').writeAsBytesSync(bytes);
+      if (tool.isEmpty) return '';
+      return Process.runSync(tool, <String>[file.path, '-']).stdout as String;
+    }
+
+    final String ar = await words('ar');
+    final String en = await words('en');
+    if (tool.isEmpty) return;
+    // The gate carries both sides, and each side is in its own script: the
+    // Arabic is not the English with Arabic letters, and the English is not
+    // the Arabic sentence.
+    final SeismicGate gate =
+        gapReport.gates.firstWhere((SeismicGate g) => g.key == 'storeyRowsGap');
+    final String gateAr = gate.printedIn(arabic: true);
+    final String gateEn = gate.printedIn(arabic: false);
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(gateAr), isTrue);
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(gateEn), isFalse,
+        reason: 'the English side of the gate is the Arabic sentence');
+    expect(gateEn, contains('not entered'));
+    // And on paper: the English plate prints the gate's English line and not
+    // the Arabic one, and the Arabic plate never prints the English twin.
+    //
+    // What this does NOT yet hold: the gate's own message - the sentence that
+    // names the row - is carried in Arabic only and printed through docTr, so
+    // the English plate prints that sentence in Arabic. The twin exists on the
+    // gate (messageEn) and the row does not carry it yet; that is the next
+    // change, not a claim this test makes.
+    expect(en, contains('a storey row with a number missing'));
+    expect(en.contains('مش مدخل'), isFalse,
+        reason: 'the English plate printed the Arabic refusal');
+    expect(ar, isNot(contains('not entered')),
+        reason: 'the Arabic plate printed the English twin of the refusal');
   });
 }

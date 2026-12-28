@@ -133,6 +133,7 @@ class SeismicInput {
     this.flatSlabInSystem = false,
     this.storeys = const [],
     this.storeyRowsGap,
+    this.storeyRowsGapEn,
     this.storeysDropped = const [],
     this.planLengthM,
     this.planWidthM,
@@ -177,6 +178,14 @@ class SeismicInput {
   /// base shear come out short - so the run refuses instead of summing it. A
   /// row that says 0 in so many words is a stated zero and passes.
   final String? storeyRowsGap;
+
+  /// The same sentence in English, carried beside the Arabic rather than
+  /// translated when it is printed.
+  ///
+  /// The line is built when the input is read and printed by the plate that
+  /// comes later, in a language that plate chose. A line built in the page's
+  /// language would print Arabic on an English sheet.
+  final String? storeyRowsGapEn;
 
   /// The rows [storeyRowsGap] is about, as they were read: height, dead, live,
   /// drift, each null where nothing was entered. They stay out of [storeys] so

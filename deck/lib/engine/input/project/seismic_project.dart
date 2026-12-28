@@ -11,6 +11,8 @@
 
 import 'dart:convert';
 
+import '../../../l10n/l10n.dart';
+
 import 'seismic_inputs.dart';
 
 /// The module name in the project file.
@@ -68,20 +70,69 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
 /// The input back, or null when the project holds none - or holds one whose
 /// period source was never chosen, because then there is no T1 to print and a
 /// sheet without T1 is not a seismic design.
+/// Which of a storey row's three numbers is missing.
+enum StoreyField { level, dead, live }
+
+/// The row's sentence, in both languages, from the fields that are missing.
+///
+/// Built here and not at the print site because the row is read once and
+/// printed by a plate that runs later: both sides are made now, and the plate
+/// picks. See the rule at [arf].
+({String ar, String en}) storeyRowGap(int row, List<StoreyField> missing) {
+  String name(StoreyField f, {required bool arabic}) {
+    final String key = switch (f) {
+      StoreyField.level => 'the storey level',
+      StoreyField.dead => 'dead load',
+      StoreyField.live => 'live load',
+    };
+    return arabic ? arf(key, const <String>[]) : enf(key, const <String>[]);
+  }
+
+  final String joinerAr = arf(' and ', const <String>[]);
+  final String joinerEn = enf(' and ', const <String>[]);
+  return (
+    ar: arf('storey {0}: {1} not entered', <String>[
+      '$row',
+      missing.map((StoreyField f) => name(f, arabic: true)).join(joinerAr),
+    ]),
+    en: enf('storey {0}: {1} not entered', <String>[
+      '$row',
+      missing.map((StoreyField f) => name(f, arabic: false)).join(joinerEn),
+    ]),
+  );
+}
+
+/// The English twin of [storeyGapReason].
+String storeyGapReasonEn(String detail) => enf(
+  'The seismic storey table has an incomplete row ({0}). A missing number is '
+  'not zero: zero reduces the weight and the base shear without showing it, so '
+  'the run stops until it is written — and if zero is meant, write it.',
+  <String>[detail],
+);
+
 /// The sentence a storey table gets when a row is half entered.
-String storeyGapReason(String detail) =>
-    'جدول الأحمال الزلزالية فيه صف مش مكتمل ($detail). '
-    'الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، '
-    'فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.';
+///
+/// The Arabic is a key in the dictionary and not a literal here: an engine file
+/// that carries Arabic is a file whose sentences cannot be found, counted or
+/// corrected from one place. [arf] is the Arabic twin whatever the page's
+/// language is now, because this sentence is stored in the input and printed
+/// later by the gate that stopped the run.
+String storeyGapReason(String detail) => arf(
+  'The seismic storey table has an incomplete row ({0}). A missing number is '
+  'not zero: zero reduces the weight and the base shear without showing it, so '
+  'the run stops until it is written — and if zero is meant, write it.',
+  <String>[detail],
+);
 
 /// The storey table read row by row. A row whose height, dead load or live load
 /// is not a number is a gap, not a zero: a dead load of zero is a storey that
 /// does not exist, and it would go into the weight and the base shear
 /// unchallenged. A row that says 0 in so many words reads as 0.
 class _StoreyRows {
-  const _StoreyRows(this.read, this.gap, this.dropped);
+  const _StoreyRows(this.read, this.gap, this.gapEn, this.dropped);
   final List<SeismicStorey> read;
   final String? gap;
+  final String? gapEn;
   final List<List<double?>> dropped;
 }
 
@@ -89,12 +140,15 @@ _StoreyRows _readStoreys(Object? raw) {
   final rows = raw is List ? raw : const [];
   final out = <SeismicStorey>[];
   final gaps = <String>[];
+  final gapsEn = <String>[];
   final dropped = <List<double?>>[];
   for (var k = 0; k < rows.length; k++) {
     final row = rows[k];
     final n = k + 1;
     if (row is! List || row.length < 3) {
-      gaps.add('صف $n: ناقص');
+      final ({String ar, String en}) short = storeyRowGap(n, const []);
+      gaps.add(short.ar);
+      gapsEn.add(short.en);
       dropped.add([
         if (row is List) _d(row.elementAtOrNull(0)),
         if (row is List) _d(row.elementAtOrNull(1)),
@@ -106,13 +160,15 @@ _StoreyRows _readStoreys(Object? raw) {
     final h = _d(row[0]);
     final d = _d(row[1]);
     final l = _d(row[2]);
-    final missing = <String>[
-      if (h == null) 'المنسوب',
-      if (d == null) 'الحمل الميت',
-      if (l == null) 'الحمل الحي',
+    final missing = <StoreyField>[
+      if (h == null) StoreyField.level,
+      if (d == null) StoreyField.dead,
+      if (l == null) StoreyField.live,
     ];
     if (missing.isNotEmpty) {
-      gaps.add('صف $n: ${missing.join(' و')} مش مدخل');
+      final ({String ar, String en}) line = storeyRowGap(n, missing);
+      gaps.add(line.ar);
+      gapsEn.add(line.en);
       dropped.add([h, d, l, row.length > 3 ? _d(row[3]) : null]);
       continue;
     }
@@ -128,6 +184,7 @@ _StoreyRows _readStoreys(Object? raw) {
   return _StoreyRows(
     out,
     gaps.isEmpty ? null : storeyGapReason(gaps.join(' · ')),
+    gapsEn.isEmpty ? null : storeyGapReasonEn(gapsEn.join(' · ')),
     dropped,
   );
 }
@@ -159,6 +216,7 @@ SeismicInput? decodeSeismicInput(String? raw) {
     flatSlabInSystem: _b(m['flatSlab']) ?? false,
     storeys: storeys.read,
     storeyRowsGap: storeys.gap,
+    storeyRowsGapEn: storeys.gapEn,
     storeysDropped: storeys.dropped,
     planLengthM: _d(m['planL']),
     planWidthM: _d(m['planB']),
