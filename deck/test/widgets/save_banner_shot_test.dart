@@ -40,7 +40,7 @@ void main() {
   setUpAll(_loadFonts);
   final GlobalKey shot = GlobalKey();
 
-  testWidgets('a save that failed, with the details open',
+  testWidgets('a save that failed, and the sentence he can act on',
       (WidgetTester tester) async {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
@@ -72,8 +72,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('تفاصيل'));
     await tester.pumpAndSettle();
 
     final Directory out = Directory('/downloads');

@@ -46,20 +46,37 @@ void main() {
     expect(find.textContaining('Saved'), findsNothing);
   });
 
-  testWidgets('the message never shows a path on the phone',
+  testWidgets('nothing machine-shaped reaches the screen: no path, no ENOSPC',
       (WidgetTester tester) async {
     await pumpWith(
       tester,
       const SaveResult.failed(
-        StorageFailure('save Villa 04', internalPath, 'ENOSPC: no space left'),
+        StorageFailure(
+          'save Villa 04',
+          internalPath,
+          "FileSystemException: no space left on device, path = '$internalPath'",
+        ),
       ),
     );
     expect(find.textContaining('/data/user/0'), findsNothing);
+    expect(find.textContaining('ENOSPC'), findsNothing);
+    expect(find.textContaining('FileSystemException'), findsNothing);
+    // And no disclosure hiding it one tap away: the raw cause lives in the
+    // fault record, not behind a link on his screen.
+    expect(find.text('Details'), findsNothing);
+    // What is left is the sentence he can act on.
+    expect(find.text('No space left on the phone. Free some space, then save again.'),
+        findsOneWidget);
+  });
 
-    await tester.tap(find.text('Details'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('/data/user/0'), findsNothing);
-    expect(find.textContaining('ENOSPC'), findsOneWidget);
+  test('the raw cause is kept for the fault record', () {
+    const StorageFailure f = StorageFailure(
+      'save Villa 04',
+      '/data/user/0/x/projects',
+      'ENOSPC: no space left on device',
+    );
+    expect(f.forLog(), contains('ENOSPC'));
+    expect(f.forLog(), contains('/data/user/0/x/projects'));
   });
 
   testWidgets('a permission failure reads differently from a full disk',
@@ -82,25 +99,24 @@ void main() {
     expect(find.text('Details'), findsNothing);
   });
 
-  testWidgets('a path inside the platform\'s own exception is taken out too',
+  testWidgets('a permission failure reads differently from a full disk',
       (WidgetTester tester) async {
-    // The OS writes its exception with the path in it. Dropping the path from
-    // our own sentence is not enough: the line on his screen is the exception's
-    // own words, and a folder he cannot act on does not belong there either.
     await pumpWith(
       tester,
       const SaveResult.failed(
-        StorageFailure(
-          'save Villa 04',
-          internalPath,
-          "FileSystemException: no space left on device, path = '$internalPath'",
-        ),
+        StorageFailure('save Villa 04', internalPath, 'EACCES: permission denied'),
       ),
     );
-    await tester.tap(find.text('Details'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('/data/user/0'), findsNothing);
-    expect(find.textContaining('path = <hidden>'), findsOneWidget);
-    expect(find.textContaining('no space left'), findsOneWidget);
+    expect(find.text('The app is not allowed to write to that folder.'),
+        findsOneWidget);
+    expect(find.textContaining('no space'), findsNothing);
   });
+
+  testWidgets('a save that worked says when, and does not talk about failure',
+      (WidgetTester tester) async {
+    await pumpWith(tester, SaveResult.saved(DateTime(2026, 12, 28, 11, 20)));
+    expect(find.textContaining('Saved'), findsOneWidget);
+    expect(find.text('Details'), findsNothing);
+  });
+
 }

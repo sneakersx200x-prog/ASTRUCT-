@@ -179,7 +179,7 @@ const Map<String, String> _ar = {
   'Concrete mix': 'الخلطة الخرسانية',
   'Code tables': 'جداول الكود',
   'Details': 'تفاصيل',
-  'Hide details': 'اخفي التفاصيل',
+  'Hide details': 'إخفِ التفاصيل',
   'No space left on the phone. Free some space, then save again.':
       'مفيش مساحة على الموبايل. فضّي شوية مساحة وجرّب تحفظ تاني.',
   'The app is not allowed to write to that folder.': 'التطبيق مش مسموح له يكتب في المجلد ده.',

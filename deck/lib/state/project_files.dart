@@ -69,42 +69,18 @@ class StorageFailure implements Exception {
         StorageCause.unknown => 'The save did not complete.',
       });
 
-  /// The technical line, for the reader who asks: the step and the platform's
-  /// own words, unchanged.
+  /// The whole line, for the fault record and for nobody's screen.
   ///
-  /// The path is deliberately not here. A phone's own folder path is not
-  /// something he can act on, and printing it on screen turns a sentence about
-  /// a full disk into a line of machine text. It is kept in [forLog], which the
-  /// fault report carries and the screen never shows.
-  String details() => trf(
-        'Could not {0}. Reason: {1}',
-        <String>[step, withoutPaths(cause)],
-      );
-
-  /// The whole line, path included, for the fault record.
+  /// It carries the step, the folder the app chose and the platform's own words,
+  /// because that is what fixes it. None of it goes on the phone: he already
+  /// read "no space left on the phone" in the headline, and "ENOSPC" beside it
+  /// is the same news in a language he did not ask for.
   String forLog() => 'StorageFailure($step): $path: $cause';
 
   /// One sentence a person can act on, in the reader's language. The words are
   /// the dictionary's, so the guard that keeps Arabic out of the source sees
   /// them there and not here.
   String sentence() => headline();
-}
-
-/// The platform's own words with the machine's paths taken out.
-///
-/// The OS writes its exception as "FileSystemException: ..., path = '/data/
-/// user/0/.../projects'". Dropping the path from our own template is not enough:
-/// the sentence a person reads must not carry a folder he cannot act on, and a
-/// diagnostic line is still a line on his screen.
-String withoutPaths(String cause) {
-  var out = cause.replaceAll(
-    RegExp(r"path\s*=\s*'[^']*'"),
-    'path = <hidden>',
-  );
-  out = out.replaceAll(RegExp(r'path\s*=\s*"[^"]*"'), 'path = <hidden>');
-  // A bare absolute path, with or without a file after it.
-  out = out.replaceAll(RegExp(r'(?<![\w:])/[\w.\-]+(?:/[\w.\-]+)*'), '<path>');
-  return out;
 }
 
 /// The operations the store needs from whatever is holding the files. The app
