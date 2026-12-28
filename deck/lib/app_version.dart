@@ -9,7 +9,7 @@
 /// The version, without the pubspec's "+build": "1.0.0".
 const String kAppVersion = '1.0.0';
 
-/// The build number the pubspec carries after "+": 44.
+/// The build number the pubspec carries after "+": 47.
 const int kAppBuild = 47;
 
 /// "v1.0.0 (build 41)": the one expression the update notice and the fault

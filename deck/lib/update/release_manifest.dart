@@ -115,6 +115,35 @@ class ReleaseInfo {
   }
 }
 
+/// A release that is there but carries no file the app can install.
+///
+/// The feed answered, so this is not a broken feed: it is a release that was
+/// published without its APK, and saying so is the difference between "the
+/// server is down" and "whoever published forgot the file".
+bool latestReleaseHasNoApk(String body) {
+  Object? decoded;
+  try {
+    decoded = jsonDecode(body);
+  } on FormatException {
+    return false;
+  }
+  if (decoded is! Map) return false;
+  final tag = decoded['tag_name'];
+  if (tag is! String || parseVersion(tag) == null) return false;
+  final assets = decoded['assets'];
+  if (assets is! List) return false;
+  for (final asset in assets) {
+    if (asset is! Map) continue;
+    final name = asset['name'];
+    final url = asset['browser_download_url'];
+    if (name is! String || url is! String) continue;
+    if (name.toLowerCase().endsWith('.apk') && url.startsWith('https://')) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /// The dotted version a tag carries: "v1.12.3", "1.12.3+13", "v1.2.3-30-train"
 /// and "deck-1.0-41" give [1, 12, 3] / [1, 2, 3] / [1, 0]. Null when there is
 /// no version in it at all.

@@ -30,6 +30,13 @@ class CheckFailure {
   /// An answer arrived and it was not the release the app can read.
   static const String malformed = 'malformed';
 
+  /// The release is published without the file the app installs.
+  ///
+  /// Its own reason, not [malformed]: the feed is not broken, the release is
+  /// incomplete, and a log that blames the feed sends the next reader to the
+  /// wrong place.
+  static const String noAsset = 'noasset';
+
   /// This build has no network stack to ask with.
   static const String unsupported = 'unsupported';
 

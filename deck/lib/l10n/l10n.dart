@@ -5883,6 +5883,17 @@ const Map<String, String> _system = {
   'The release file is not there.': 'ملف النسخة مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The file could not be written.': 'الملف مااتكتبش.',
+  'Could not check for updates: {0} · you are on {1}':
+      'مش قادر أتأكد من التحديث: {0} · إنت على {1}',
+  'no connection': 'مفيش اتصال',
+  'the server did not answer in time': 'السيرفر ماردّش في الوقت',
+  'the releases page is not there': 'صفحة الإصدارات مش موجودة',
+  'the server answered with an error': 'السيرفر رد بخطأ',
+  'the answer was not one the app can read': 'الرد مش حاجة التطبيق يفهمها',
+  'the release is published without its file': 'الإصدار منشور من غير ملف',
+  'this build cannot ask': 'النسخة دي مابتسألش',
+  'the app could not read its own version': 'التطبيق مش عارف نسخته',
+  'the reason is not known': 'السبب مش معروف',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
 };
 
