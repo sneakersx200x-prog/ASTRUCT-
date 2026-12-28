@@ -1,35 +1,47 @@
-// Table 6-9-ب conditions the unbraced slenderness cap on the load ratio.
+// The rectangular column's cap is table 6-8's, and the load ratio does not
+// change it.
 //
-// The engine gave every unbraced column 23, whatever its load. The table prints
-// 23 where P_u,applied/P_u is at most 0.30 and 20 where it is at most 0.50 - so
-// a column at 0.45 load was allowed a slenderness the table does not allow it.
+// Table 6-9-b prints 28 / 20 / 23 conditioned on the load ratio, but it is the
+// table for CIRCULAR columns (p.6-44): reading those numbers onto a rectangular
+// column would be applying another column's exception. The relaxation that does
+// apply is table 6-9-a's 35 / 25, and only under its own two conditions.
 // The numbers are written here rather than read from the code they guard.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 
 void main() {
-  test('unbraced: 23 under a third of the capacity, 20 above it', () {
-    expect(
-      slendernessVerdict(lambda: 22, braced: false, eOverT: 0.02, loadRatio: 0.25)
-          .maxLimit,
-      23,
-    );
-    expect(
-      slendernessVerdict(lambda: 22, braced: false, eOverT: 0.02, loadRatio: 0.45)
-          .maxLimit,
-      20,
-    );
+  test('unbraced: 23 whatever the load ratio', () {
+    for (final double ratio in <double>[0.25, 0.45, 0.49]) {
+      expect(
+        slendernessVerdict(
+          lambda: 22,
+          braced: false,
+          eOverT: 0.02,
+          loadRatio: ratio,
+        ).maxLimit,
+        23,
+        reason: 'ratio $ratio: table 6-8 has no condition on the load',
+      );
+    }
   });
 
-  test('a column the table refuses is refused, not carried as slender', () {
-    final SlendernessVerdict v = slendernessVerdict(
-      lambda: 22,
+  test('table 6-9-a lifts the cap only under both of its conditions', () {
+    final SlendernessVerdict lifted = slendernessVerdict(
+      lambda: 24,
       braced: false,
-      eOverT: 0.20,
+      eOverT: 0.02,
       loadRatio: 0.45,
     );
-    expect(v.refused, isTrue, reason: '22 is over the 20 the table prints here');
+    expect(lifted.allowedLimit, 25, reason: 'the exception of 6-9-a');
+    final SlendernessVerdict notLifted = slendernessVerdict(
+      lambda: 24,
+      braced: false,
+      eOverT: 0.02,
+      loadRatio: 0.55,
+    );
+    expect(notLifted.refused, isTrue,
+        reason: 'the ratio is over 0.50, so 6-9-a does not reach it');
   });
 
   test('braced keeps its own cap', () {

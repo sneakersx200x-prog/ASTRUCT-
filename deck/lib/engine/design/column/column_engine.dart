@@ -787,14 +787,12 @@ SlendernessVerdict slendernessVerdict({
   required double loadRatio,
 }) {
   final shortLimit = braced ? 15.0 : 10.0;
-  // Table 6-9-ب conditions the unbraced cap on the load ratio: 23 where the
-  // applied load is at most 0.30 of the capacity, 20 where it is at most 0.50.
-  // A single 23 for every unbraced column let a column at 0.45 load carry a
-  // slenderness the table does not allow it. The braced cap is the other
-  // table's 30 and is not conditioned here - flagged, not guessed.
-  final double maxLimit = braced
-      ? 30.0
-      : (loadRatio <= 0.30 + 1e-9 ? 23.0 : 20.0);
+  // The cap is table 6-8 on p.6-43: 30 braced, 23 unbraced, and it is the same
+  // for every load ratio. Table 6-9-b on p.6-44, whose 28 / 20 / 23 are
+  // conditioned on the load ratio, is the table for CIRCULAR columns - reading
+  // its numbers onto a rectangular one is reading another column's exception.
+  // The relaxation that does apply here is table 6-9-a, applied below.
+  final double maxLimit = braced ? 30.0 : 23.0;
   if (lambda <= shortLimit) {
     return SlendernessVerdict(
       ratio: lambda,
