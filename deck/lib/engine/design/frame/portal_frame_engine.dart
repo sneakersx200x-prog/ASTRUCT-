@@ -10,8 +10,8 @@
 //
 //   1. The analysis. One 2D frame, solved by lib/frame_solver.dart - the same
 //      direct-stiffness solver the building's line frames use, not a second
-//      one. Its output is checked against the closed-form slope-deflection
-//      answer for a symmetric portal in test/portal_frame_test.dart.
+//      one. Its output is checked against a hand solution of the same portal,
+//      two unknowns written out, in test/engine/portal_frame_closed_form_test.dart.
 //   2. The members. The beam and the column are designed by the app's own
 //      engines (lib/beam_engine.dart, lib/column_interaction.dart), so a
 //      number on this screen is the same number the beam screen and the column
