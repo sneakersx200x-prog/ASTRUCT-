@@ -175,7 +175,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final ColumnsDesign? design = widget.design ??
         (model != null
             ? modelColumnDesign(model, engineConfig)
-            : (widget.config == null ? null : workbookDesign(widget.config!)));
+            : (widget.config == null ? null : workbookReferenceDesign(widget.config!)));
 
     final bool section = _mode == _Mode.section;
     // A config given by a test is the whole config, grades and ends included:

@@ -79,7 +79,7 @@ void main() {
     useLanguageForSession('ar');
 
     // The engine's own numbers, before the page is judged on them.
-    final ColumnsDesign design = workbookDesign(_config);
+    final ColumnsDesign design = workbookReferenceDesign(_config);
     final List<ColumnGroupResult> groups =
         design.groups.where((ColumnGroupResult g) => g.active).toList();
     var rows = 0;

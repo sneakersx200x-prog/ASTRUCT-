@@ -1906,17 +1906,25 @@ SectionCheck checkSection({
       ],
     );
   }
-  final ColumnsDesign plain = workbookDesign(config);
+  final ColumnsDesign plain = workbookReferenceDesign(config);
   final Map<String, double> overrides = <String, double>{};
   for (final ColumnGroupResult g in plain.groups) {
     if (!g.active) continue;
     overrides['${g.code}:b'] = bMm;
     overrides['${g.code}:h'] = hMm;
   }
-  return SectionCheck(design: workbookDesign(config, overrides));
+  return SectionCheck(design: workbookReferenceDesign(config, overrides));
 }
 
-ColumnsDesign workbookDesign([
+/// The columns of his workbook, copied cell by cell - a **reference for
+/// comparison and for tests, not a design from the analysis**.
+///
+/// Every number below is a frozen spreadsheet cell (`sourceCells` names which),
+/// so a column built here carries the forces of the sheet's building, not of the
+/// project open in front of the engineer. It is reachable from the screen's
+/// section mode through [checkSection], which is the one place that has to be
+/// decided: a section entered by hand is checked against these forces today.
+ColumnsDesign workbookReferenceDesign([
   ColumnsConfig config = const ColumnsConfig(),
   Map<String, double> overrides = const {},
 ]) =>

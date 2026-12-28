@@ -22,7 +22,7 @@ const ColumnsConfig _config = ColumnsConfig(
 
 void main() {
   test('every row the columns page prints has a dictionary key', () {
-    final ColumnsDesign design = workbookDesign(_config);
+    final ColumnsDesign design = workbookReferenceDesign(_config);
     final Set<String> missing = <String>{};
     var rows = 0;
     for (final ColumnGroupResult g in design.groups) {
