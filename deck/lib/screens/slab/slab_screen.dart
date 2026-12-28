@@ -211,6 +211,8 @@ class _SlabScreenState extends State<SlabScreen> {
         const SlabDeflectionCard(),
         const SizedBox(height: 18),
         SlabTwoWayCard(model: context.app.model),
+        const SizedBox(height: 18),
+        const RibbedSlabCard(),
       ],
     );
   }

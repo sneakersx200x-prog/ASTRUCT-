@@ -10,7 +10,9 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/slab/slab_deflection.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/tools/slab_ribbed_two_way_tables.dart';
 import '../../engine/design/slab/slab_panel_continuity.dart';
+import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/slab/slab_schedule.dart';
 import '../../engine/design/slab/slab_self_weight.dart';
 import '../../engine/design/slab/slab_two_way.dart';
@@ -572,6 +574,118 @@ class _SlabTwoWayCardState extends State<SlabTwoWayCard> {
               'The steel of the panel',
               '${scheduleKg.toStringAsFixed(1)} kg',
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Which table a two-way ribbed panel's α and β come from, and what they are.
+///
+/// `ribbed_slab` decides the case first and the numbers second: a complete
+/// compression flange with a live load over 5 kN/m2 goes to table (6-3), which
+/// is the flat slab's minimum thickness table and carries no α/β at all. The
+/// card prints the clause, the case in words, whether a table exists, and the
+/// two coefficients when one does - a panel with no table is not a panel with
+/// zero coefficients.
+class RibbedSlabCard extends StatefulWidget {
+  const RibbedSlabCard({super.key});
+
+  @override
+  State<RibbedSlabCard> createState() => _RibbedSlabCardState();
+}
+
+class _RibbedSlabCardState extends State<RibbedSlabCard> {
+  final List<EngineField> _fields = <EngineField>[
+    EngineField('rb_wl', 'Live load on the panel', 'kN/m2'),
+    EngineField(
+      'rb_flange',
+      'Compression flange complete, 1 or 0',
+      '',
+      '1',
+    ),
+    EngineField('rb_r', 'Long span over short span', ''),
+  ];
+
+  @override
+  void dispose() {
+    for (final EngineField f in _fields) {
+      f.c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _at(String key) =>
+      _fields.firstWhere((EngineField f) => f.key == key).value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final double? wl = _at('rb_wl');
+    final double? flange = _at('rb_flange');
+    final double? r = _at('rb_r');
+
+    final RibbedTwoWayBranch? branch = (wl == null || flange == null)
+        ? null
+        : ribbedTwoWayBranch(
+            liveLoadKnm2: wl,
+            flangeComplete: flange.round() == 1,
+          );
+    final TwoWayAlphaBeta? ab = (branch == null || r == null)
+        ? null
+        : ribbedTwoWayAlphaBeta(
+            r: r,
+            liveLoadKnm2: wl!,
+            flangeComplete: flange!.round() == 1,
+          );
+
+    return SectionCard(
+      title: tr('A two-way ribbed panel'),
+      subtitle: tr('which table, and what it gives, cl 6-2-2-3'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final EngineField f in _fields)
+            engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+          const SizedBox(height: 8),
+          if (branch == null)
+            Text(
+              tr('a field the calculation needs is empty'),
+              style: ts(context, size: 12, color: t.amber),
+            )
+          else ...<Widget>[
+            engineLine(context, t, 'The clause', branch.clause),
+            engineLine(context, t, 'The case', branch.caseInWords),
+            engineLine(
+              context,
+              t,
+              'The code prints a table for it',
+              branch.hasTable ? tr('yes') : tr('no'),
+            ),
+            if (branch.refusal != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2, bottom: 4),
+                child: Text(
+                  tr(branch.refusal!),
+                  style: ts(context, size: 11, color: t.rose),
+                ),
+              ),
+            if (ab != null) ...<Widget>[
+              engineLine(
+                context,
+                t,
+                'alpha',
+                ab.alpha.toStringAsFixed(4),
+              ),
+              engineLine(context, t, 'beta', ab.beta.toStringAsFixed(4)),
+              engineLine(
+                context,
+                t,
+                'Read between two printed rows',
+                ab.interpolated ? tr('yes') : tr('no'),
+              ),
+            ],
           ],
         ],
       ),
