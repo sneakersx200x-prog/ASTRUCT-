@@ -30,6 +30,7 @@ class FrameGeometry {
     required this.governingTerm,
     required this.note,
     required this.noteEn,
+    this.noteArgs = const <String>[],
   });
 
   final bool ok;
@@ -47,7 +48,15 @@ class FrameGeometry {
   /// when the row is drawn: the Arabic is the clause's own wording and the
   /// English is a twin, so a screen set to English never prints an Arabic
   /// judgement inside an English line.
+  ///
+  /// Both are the dictionary's keys, not sentences: the row's own numbers go in
+  /// [noteArgs], in the order the sentence's slots want them. A note that
+  /// carried its Arabic here would be an Arabic sentence in an engine file, and
+  /// a note that built its numbers in here could not be translated at all.
   final String noteEn;
+
+  /// The numbers the note's template fills, in order.
+  final List<String> noteArgs;
 }
 
 /// Condition (ب): beam width not more than the lesser of (column width + beam

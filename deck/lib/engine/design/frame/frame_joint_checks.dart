@@ -50,6 +50,7 @@ class FrameJointCheck {
     required this.note,
     this.textEn,
     this.noteEn,
+    this.noteArgs = const <String>[],
     this.value,
     this.limit,
     this.unit = '',
@@ -65,6 +66,12 @@ class FrameJointCheck {
   final String? textEn;
   final String? noteEn;
 
+  /// The numbers a note's template fills, in order. A note that is one sentence
+  /// with no number in it leaves this empty; a note that says "540 against 600"
+  /// carries the two numbers here and the sentence in the dictionary, so the
+  /// engine holds no Arabic and the page reads the sentence in its language.
+  final List<String> noteArgs;
+
   /// The sentence in the page's language.
   ///
   /// [text] is the dictionary's English key, not an Arabic sentence: the
@@ -75,8 +82,9 @@ class FrameJointCheck {
   String textIn({required bool arabic}) =>
       arabic ? tr(text) : (textEn ?? text);
 
-  String noteIn({required bool arabic}) =>
-      arabic ? tr(note) : (noteEn ?? note);
+  String noteIn({required bool arabic}) => arabic
+      ? trf(note, noteArgs)
+      : trf(noteEn ?? note, noteArgs);
 
   /// Stable key, so a test and a screen can name the same row.
   final String key;
@@ -536,6 +544,7 @@ List<FrameJointCheck> frameElementChecks({
                 : FrameJointCheckState.failed),
       note: offset.note,
       noteEn: offset.noteEn,
+      noteArgs: offset.noteArgs,
       clause: clause,
       page: page,
     ),
@@ -553,6 +562,7 @@ List<FrameJointCheck> frameElementChecks({
           : FrameJointCheckState.failed,
       note: width.note,
       noteEn: width.noteEn,
+      noteArgs: width.noteArgs,
       clause: clause,
       page: page,
     ),
