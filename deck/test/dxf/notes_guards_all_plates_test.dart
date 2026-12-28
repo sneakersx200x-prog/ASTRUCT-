@@ -16,16 +16,25 @@ import 'package:astruct/dxf/sheet_register.dart';
 void main() {
   final plates = SheetRegister.plates;
 
-  test('every plate that is drawn names a paper the frame can be built on', () {
-    expect(plates, isNotEmpty);
+  test('every plate names a paper, and the ones that do not are marked', () {
+    // All fourteen are counted, not the twelve that have a paper: a guard that
+    // leaves two plates outside its count is green on a set that is short two
+    // sheets, and says nothing. The two are marked with their reason, and the
+    // count is printed, so the mark cannot quietly become a habit.
+    const marked = <String, String>{
+      'S-07': 'the beam plan waits on the beam design binding to the model',
+      'S-08': 'the beam details wait on the same binding',
+    };
     final missing = [
       for (final p in plates)
-        if (p.drawnBy != null && SheetRegister.sheetPaperOf(p.number) == null)
-          p.number,
+        if (SheetRegister.sheetPaperOf(p.number) == null) p.number,
     ];
-    expect(missing, isEmpty,
-        reason: 'drawn and with no paper, so no frame and no notes: '
-            '${missing.join(', ')}');
+    expect(missing..sort(), equals(marked.keys.toList()..sort()),
+        reason: 'a plate with no paper and no mark is a sheet nobody can print, '
+            'and a marked plate that now has a paper must lose its mark');
+    // ignore: avoid_print
+    print('${marked.length} of ${plates.length} marked: '
+        '${marked.entries.map((e) => '${e.key} - ${e.value}').join('; ')}');
   });
 
   test('the notes stand on the right of every Arabic plate', () {

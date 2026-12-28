@@ -98,6 +98,7 @@ class SheetRegister {
       scale: SheetFrame.noScale,
       paperActual: 'A1',
       scaleActual: 'N/A',
+      composed: true,
     ),
     PlateEntry(
       number: 'S-01',

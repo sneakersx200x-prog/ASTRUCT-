@@ -296,4 +296,43 @@ void main() {
               '${p.scaleActual}');
     }
   });
+
+  // S-00 is a plate of the set: it prints on the register's sheet, inside the
+  // set's frame, and states no scale - a cover with a scale is a cover a reader
+  // looks for a drawing on.
+  test('S-00 is composed on the register\'s sheet', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final entry = SheetRegister.byNumber('S-00')!;
+    final paper = SheetRegister.sheetPaperOf('S-00')!;
+    final view = SheetRegister.coverSheet(
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+    );
+    final title = SheetFrame.arabicOf('COVER AND INDEX') ?? 'COVER AND INDEX';
+    final frame = SheetFrame(
+      paper: paper,
+      title: title,
+      number: 'S-00',
+      scale: SheetFrame.noScale,
+      project: 'Test building',
+      date: DateTime(2026, 12, 28),
+      level: 'GROUND',
+      language: SheetLanguage.arabic,
+      scheduleColumnMm: 0,
+      notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+    );
+    final composer = SheetComposer(frame: frame)
+      ..place(view, label: title, scale: null);
+    final doc = composer.build();
+    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
+    final bytes = await PlatePage.pdf(doc);
+    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
+    File('${out.path}/S-00.pdf').writeAsBytesSync(bytes);
+    // ignore: avoid_print
+    print('S-00 plate: ${paper.widthMm}x${paper.heightMm} at '
+        '${SheetFrame.noScale}, fill ${(composer.fillLong * 100).toStringAsFixed(0)}% '
+        'x ${(composer.fillShort * 100).toStringAsFixed(0)}%');
+    expect(entry.composed, isTrue,
+        reason: 'the register does not say the cover is composed');
+  });
 }
