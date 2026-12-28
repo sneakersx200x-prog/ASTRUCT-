@@ -1547,6 +1547,8 @@
 #               the quarter-of-the-thickness floor on the rib width. Cited as a
 #               page in the waffle row, read by the citation owner with the rest
 #               of the ribbed-slab group.
+#               REMOVED from the pending list 2026-12-28: it is a page, so it
+#               does not belong in a list of clauses. Nothing cites it as one.
 #   4-3-2-4      the chapter-4 index's number for the page the pile cap's crack
 #               width row cites, named on that row as one of the two candidates
 #               while the number is in doubt. No page read under it.
@@ -1554,6 +1556,8 @@
 #               row will use once the column above the joint is in the model.
 #               The equation is printed with 6-8-2-3-2 on p.6-87, which is the
 #               clause the row cites; this is the equation number, not a clause.
+#               REMOVED from the pending list 2026-12-28: it is an equation
+#               number, so it does not belong in a list of clauses.
 #   6-7-3-1      the HEADING was read on p.6-73 (PDF 264) and the body was not,
 #   6-7-3-2      nor was the body of 6-7-3-2 on p.6-74. The verification tab
 #               cites both for the combined footing's rigidity and says on the
@@ -1572,8 +1576,6 @@
 6-6-2-4
 6-7-3-1
 6-7-3-2
-6-16
-6-62
 
 # verified - read on printed p.4-5 (PDF 85) in the 2025 copy, 2026-12-25: the
 #   page prints «4-2-1-2-4-ب- القطاعات ذات التسليح التوازني Balanced Section»
