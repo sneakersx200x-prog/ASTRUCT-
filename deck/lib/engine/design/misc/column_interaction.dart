@@ -771,8 +771,13 @@ class BiaxialContour {
   /// The check exactly as the design path runs it: the same beta, the same
   /// major axis, the same two capacities. A chart built from this cannot
   /// disagree with the row it came from.
-  factory BiaxialContour.of(ColumnGroupResult row, ColumnsConfig config) {
-    final dPrime = config.coverMm + config.stirrupDiaMm + row.barDiaMm / 2;
+  /// Null when the config has no cover. A row exists only where a design ran,
+  /// and a design runs only on a cover the tables produced - so this is the
+  /// shape of "there is no contour to draw", not a contour of zero.
+  static BiaxialContour? of(ColumnGroupResult row, ColumnsConfig config) {
+    final double? cover = config.coverMm;
+    if (cover == null) return null;
+    final dPrime = cover + config.stirrupDiaMm + row.barDiaMm / 2;
     final depthX = row.bMm - 2 * dPrime;
     final depthY = row.hMm - 2 * dPrime;
     final beta = math.min(
