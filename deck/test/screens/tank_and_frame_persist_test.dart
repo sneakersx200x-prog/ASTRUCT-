@@ -81,13 +81,21 @@ Future<void> _settle(WidgetTester tester) async {
 
 void main() {
   late AppState state;
+  late Directory dir;
 
-  setUp(() {
+  // Made here, not inside a test: a `testWidgets` body runs in a fake-async
+  // zone, and a real file-system future never completes there, so a temp folder
+  // made in the body holds the test until its ten-minute timeout.
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('astruct-screen-');
     state = AppState(isAr: false, webFonts: false);
     state.openProject(_project());
   });
 
-  tearDown(() => state.dispose());
+  tearDown(() async {
+    state.dispose();
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  });
 
   testWidgets('the water section keeps the wall thickness he types',
       (WidgetTester tester) async {
@@ -145,10 +153,6 @@ void main() {
 
   testWidgets('a save that fails reaches the app, not a store of its own',
       (WidgetTester tester) async {
-    final Directory dir = await Directory.systemTemp.createTemp('tank-save-');
-    addTearDown(() {
-      if (dir.existsSync()) dir.deleteSync(recursive: true);
-    });
     final AppState refusing =
         AppState(isAr: false, webFonts: false, store: ProjectStore(files: _RefusingFiles(dir)));
     addTearDown(refusing.dispose);
