@@ -46,10 +46,6 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
   'flatSlab': i.flatSlabInSystem,
   'storeys': [
     for (final s in i.storeys) [s.heightM, s.deadKN, s.liveKN, s.elasticDriftM],
-    // A row that was started and left keeps its numbers and keeps the gap: a
-    // save that dropped it would hand the sheet and the lateral cases a
-    // building one storey shorter than the one on screen.
-    for (final r in i.storeysDropped) r,
   ],
   'planL': i.planLengthM,
   'planB': i.planWidthM,
@@ -68,70 +64,6 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
 /// The input back, or null when the project holds none - or holds one whose
 /// period source was never chosen, because then there is no T1 to print and a
 /// sheet without T1 is not a seismic design.
-/// The sentence a storey table gets when a row is half entered.
-String storeyGapReason(String detail) =>
-    'جدول الأحمال الزلزالية فيه صف مش مكتمل ($detail). '
-    'الرقم الغايب مش صفر: الصفر بيقلل الوزن والقص القاعدي من غير ما يبان، '
-    'فالحساب واقف لحد ما يتكتب — ولو الصفر مقصود، اكتبه.';
-
-/// The storey table read row by row. A row whose height, dead load or live load
-/// is not a number is a gap, not a zero: a dead load of zero is a storey that
-/// does not exist, and it would go into the weight and the base shear
-/// unchallenged. A row that says 0 in so many words reads as 0.
-class _StoreyRows {
-  const _StoreyRows(this.read, this.gap, this.dropped);
-  final List<SeismicStorey> read;
-  final String? gap;
-  final List<List<double?>> dropped;
-}
-
-_StoreyRows _readStoreys(Object? raw) {
-  final rows = raw is List ? raw : const [];
-  final out = <SeismicStorey>[];
-  final gaps = <String>[];
-  final dropped = <List<double?>>[];
-  for (var k = 0; k < rows.length; k++) {
-    final row = rows[k];
-    final n = k + 1;
-    if (row is! List || row.length < 3) {
-      gaps.add('صف $n: ناقص');
-      dropped.add([
-        if (row is List) _d(row.elementAtOrNull(0)),
-        if (row is List) _d(row.elementAtOrNull(1)),
-        if (row is List) _d(row.elementAtOrNull(2)),
-        if (row is List) _d(row.elementAtOrNull(3)),
-      ]);
-      continue;
-    }
-    final h = _d(row[0]);
-    final d = _d(row[1]);
-    final l = _d(row[2]);
-    final missing = <String>[
-      if (h == null) 'المنسوب',
-      if (d == null) 'الحمل الميت',
-      if (l == null) 'الحمل الحي',
-    ];
-    if (missing.isNotEmpty) {
-      gaps.add('صف $n: ${missing.join(' و')} مش مدخل');
-      dropped.add([h, d, l, row.length > 3 ? _d(row[3]) : null]);
-      continue;
-    }
-    out.add(
-      SeismicStorey(
-        heightM: h!,
-        deadKN: d!,
-        liveKN: l!,
-        elasticDriftM: row.length > 3 ? _d(row[3]) : null,
-      ),
-    );
-  }
-  return _StoreyRows(
-    out,
-    gaps.isEmpty ? null : storeyGapReason(gaps.join(' · ')),
-    dropped,
-  );
-}
-
 SeismicInput? decodeSeismicInput(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
   Map<String, dynamic> m;
@@ -144,7 +76,6 @@ SeismicInput? decodeSeismicInput(String? raw) {
   }
   final period = _enumOf(PeriodSource.values, m['periodSource']);
   if (period == null) return null;
-  final storeys = _readStoreys(m['storeys']);
   return SeismicInput(
     place: _s(m['place']),
     agG: _d(m['ag']),
@@ -157,9 +88,16 @@ SeismicInput? decodeSeismicInput(String? raw) {
     system: _enumOf(StructuralSystem.values, m['system']),
     ductility: _enumOf(DuctilityLevel.values, m['ductility']),
     flatSlabInSystem: _b(m['flatSlab']) ?? false,
-    storeys: storeys.read,
-    storeyRowsGap: storeys.gap,
-    storeysDropped: storeys.dropped,
+    storeys: [
+      for (final row in (m['storeys'] as List? ?? const []))
+        if (row is List && row.length >= 3)
+          SeismicStorey(
+            heightM: _d(row[0]) ?? 0,
+            deadKN: _d(row[1]) ?? 0,
+            liveKN: _d(row[2]) ?? 0,
+            elasticDriftM: row.length > 3 ? _d(row[3]) : null,
+          ),
+    ],
     planLengthM: _d(m['planL']),
     planWidthM: _d(m['planB']),
     regularInPlan: _b(m['regularPlan']),

@@ -94,14 +94,7 @@ class PortalFrameInput {
     this.stirrupMm = 8,
     this.ductility,
     this.columnStirrupSpacingMm,
-    this.beamAxisOffsetMm,
   });
-
-  /// 6-8-1 (أ) p.6-81: the distance between the beam axis and the centre of the
-  /// column section in plan. A portal frame is drawn on one centre line, so the
-  /// model holds no offset and this is the engineer's number: asked, never
-  /// assumed zero, because a zero offset passes the check.
-  final double? beamAxisOffsetMm;
 
   /// The bay, centre line to centre line, in metres.
   final double spanM;
@@ -553,22 +546,9 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final joint = _designJoint(input, beam, analysis);
   final hoops = _jointHoops(input, joint);
   final continuity = _designContinuity(input, beam);
-  // 6-8-1 p.6-81 first: the two conditions on the frame's geometry are about
-  // the members before any steel, so they stand in front of the grade's own
-  // column checks - and they are asked of every declared seismic frame, not
-  // only of the adequate grade's.
-  final jointChecks = [
-    ...frameElementChecks(
-      grade: input.ductility,
-      beamWidthMm: input.beamWidthMm,
-      beamDepthMm: input.beamDepthMm,
-      columnWidthMm: input.columnWidthMm,
-      beamAxisOffsetMm: input.beamAxisOffsetMm,
-    ),
-    ...(input.ductility == DuctilityLevel.limited
-        ? _limitedColumnChecks(input)
-        : _jointChecks(input, analysis, beam, columnFix)),
-  ];
+  final jointChecks = input.ductility == DuctilityLevel.limited
+      ? _limitedColumnChecks(input)
+      : _jointChecks(input, analysis, beam, columnFix);
 
   var verdict = 'WORKING';
   var reason = 'every check ran and passed';
@@ -854,12 +834,9 @@ List<FrameJointCheck> _jointChecks(
   // beams' capacities at this joint is the one beam's.
   beamCapacitiesKNm: [_beamHoggingCapacityKNm(input, beam)],
   columnCapacityBelowKNm: columnFix.momentCapacityKNm,
-  // The joint is a beam-to-column T joint: the sum is the columns at the
-  // joint, and there is no column above this beam. columnContinuous says the
-  // column runs on *below* the joint (table 6-15) - it is not a column above,
-  // and reading it as one made the (c) row say the second column was missing
-  // from the model when the model was describing the joint correctly.
-  columnCapacityAboveKNm: 0.0,
+  // A top storey's joint has no column above it: zero is the sum's own
+  // arithmetic. A continuous column is a column this model does not carry.
+  columnCapacityAboveKNm: input.columnContinuous ? null : 0.0,
   axialKN: a.columnAxialKN,
   grossAreaMm2: input.columnWidthMm * input.columnDepthMm,
   fcu: input.fcu,

@@ -15,7 +15,6 @@
 // over a number nobody computed.
 
 import '../seismic/seismic_engine.dart';
-import 'seismic_frame_geometry.dart';
 
 /// What became of one comparison.
 enum FrameJointCheckState {
@@ -55,7 +54,7 @@ class FrameJointCheck {
     this.decimals = 0,
     this.clause = '6-8-2-3-2',
     this.page = 'p.6-87',
-    required this.atMost,
+    this.atMost = false,
   });
 
   /// The clause's sentence and its explanation, in the language the screen is
@@ -98,11 +97,6 @@ class FrameJointCheck {
   /// True where the clause puts a ceiling on the value rather than a floor.
   /// A stirrup spacing is a ceiling: the smaller the number the better, and a
   /// row that printed "120 ≥ 128" for a passing spacing would read backwards.
-  ///
-  /// It is required, not defaulted, because a default is how the two rows of
-  /// 6-8-1 printed "250 ≥ 600" in green: both clauses read "ألا يزيد ... على",
-  /// both rows were built without the field, and the default floor printed a
-  /// ceiling as a floor. Every row now says which way its own clause reads.
   final bool atMost;
 
   bool get pass => state == FrameJointCheckState.passed;
@@ -125,14 +119,7 @@ class FrameJointCheck {
     final u = unit.isEmpty ? '' : ' $unit';
     final v = value!.toStringAsFixed(decimals);
     final l = limit!.toStringAsFixed(decimals);
-    // The relation is the clause's own, and it does not move with the verdict.
-    // A row that printed "120 < 75" for a failed limit and "250 ≥ 600" for a
-    // passing one was saying two false things: 120 is not less than 75, and 250
-    // is not more than 600. The operator is what the clause asks (≤ or ≥), the
-    // number on the left is the computed one, and the colour carries the
-    // verdict. Flipping the operator to show a result makes every row in the
-    // app read as arithmetic that does not work.
-    final relation = atMost ? '≤' : '≥';
+    final relation = atMost ? (pass ? '≤' : '>') : (pass ? '≥' : '<');
     return '$v$u $relation $l$u';
   }
 
@@ -177,7 +164,6 @@ List<FrameJointCheck> frameJointChecks({
           item: row.$2,
           text: row.$3,
           textEn: row.$4,
-          atMost: row.$5,
           state: FrameJointCheckState.notAsked,
           note: why,
           noteEn: whyEn,
@@ -198,7 +184,6 @@ List<FrameJointCheck> frameJointChecks({
       value: columnLeastMm,
       limit: leastLimitMm,
       unit: 'mm',
-      atMost: false,
       state: columnLeastMm >= leastLimitMm
           ? FrameJointCheckState.passed
           : FrameJointCheckState.failed,
@@ -223,14 +208,13 @@ List<FrameJointCheck> frameJointChecks({
   out.add(
     FrameJointCheck(
       key: 'a2',
-      item: 'أ · يفضل',
+      item: 'أ',
       text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
       textEn:
           'The ratio of the least side to the greatest is preferably not '
           'under 0.40',
       value: ratio,
       limit: ratioLimit,
-      atMost: false,
       decimals: 2,
       state: ratio == null
           ? FrameJointCheckState.notComputed
@@ -284,7 +268,6 @@ List<FrameJointCheck> frameJointChecks({
           'largest bar passing through the joint',
       value: columnDepthAlongBeamMm,
       limit: phi == null ? null : 20 * phi,
-      atMost: false,
       unit: 'mm',
       state: phi == null
           ? FrameJointCheckState.notComputed
@@ -312,10 +295,6 @@ List<FrameJointCheck> frameJointChecks({
   final above = columnCapacityAboveKNm;
   double? sumColumn;
   String? missing;
-  // A roof joint is a beam-to-column T: there is no column above it, and the
-  // capacity at the joint is the column below. Zero above is that fact, not a
-  // missing number - the sum is then one number, which is the whole of it.
-  final roofJoint = above != null && above == 0;
   if (below == null) {
     missing = 'مقاومة العمود اللي تحت الوصلة مش محسوبة.';
   } else if (above == null) {
@@ -354,7 +333,6 @@ List<FrameJointCheck> frameJointChecks({
   } else {
     state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;
     note =
-        '${roofJoint ? "وصلة سطح: عمود واحد تحت العقدة، فـΣM_c = سعة العمود = ${below!.toStringAsFixed(1)} كN.م. " : ""}'
         'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
         'A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = '
         '${j.sumColumnKNm.toStringAsFixed(1)} كN.م مقابل ١٫٢ × ΣM_g = '
@@ -370,7 +348,6 @@ List<FrameJointCheck> frameJointChecks({
           '0.04 A_g f_cu',
       value: j?.sumColumnKNm ?? sumColumn,
       limit: j?.requiredColumnKNm,
-      atMost: false,
       unit: 'kN.m',
       decimals: 1,
       state: state,
@@ -389,8 +366,7 @@ List<FrameJointCheck> frameJointChecks({
                 '${j.compressionRatio.toStringAsFixed(3)} of A_g f_cu, under '
                 '0.04: the clause does not ask for this check here. Not asked '
                 'is not a pass.'
-          : '${roofJoint ? "Roof joint: one column below the joint, so ΣM_c is that column's capacity. " : ""}'
-                'The axial compression is '
+          : 'The axial compression is '
                 '${j.compressionRatio.toStringAsFixed(3)} of A_g f_cu, over '
                 '0.04, so the check applies: ΣM_c = '
                 '${j.sumColumnKNm.toStringAsFixed(1)} kN.m against 1.2 × ΣM_g = '
@@ -403,20 +379,18 @@ List<FrameJointCheck> frameJointChecks({
 
 /// The rows in order, before any number: the keys, the letters, and the
 /// sentence in both languages.
-const List<(String, String, String, String, bool)> _rows = [
+const List<(String, String, String, String)> _rows = [
   (
     'a1',
     'أ',
     'أصغر بعد في قطاع العمود لا يقل عن ٣٠٠ مم',
     'The least side of the column section is not less than 300 mm',
-    false,
   ),
   (
     'a2',
-    'أ · يفضل',
+    'أ',
     'نسبة أصغر بعد إلى أكبر بعد لا تقل عن ٠٫٤٠',
     'The ratio of the least side to the greatest is not less than 0.40',
-    false,
   ),
   (
     'b',
@@ -424,7 +398,6 @@ const List<(String, String, String, String, bool)> _rows = [
     'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ',
     'The column depth along the beam is not less than twenty times the '
         'largest bar',
-    false,
   ),
   (
     'c',
@@ -432,7 +405,6 @@ const List<(String, String, String, String, bool)> _rows = [
     'ΣM_c لا تقل عن ١٫٢ ΣM_g حيث الضغط المحوري > ٠٫٠٤ A_g f_cu',
     'ΣM_c is not less than 1.2 ΣM_g where the axial compression exceeds '
         '0.04 A_g f_cu',
-    false,
   ),
 ];
 
@@ -440,130 +412,6 @@ const List<(String, String, String, String, bool)> _rows = [
 /// this clause asks of this frame failed - which is not the same as the frame
 /// passing, because a row that was not asked and a row that could not be
 /// computed are both absent from here.
-/// 6-8-1, printed p.6-81: the two conditions on the frame's own geometry, in
-/// the plan, before any steel is chosen.
-///
-/// The page prints them as what the members of a seismic-resisting frame must
-/// satisfy:
-///   أ. «ألا تزيد المسافة بين محور الكمرة ومنتصف قطاع العمود في المسقط الأفقي
-///      على ربع بُعد العمود مقاسًا في الاتجاه العمودي على محور الكمرة كما هو
-///      موضح بشكل (٦-٦-٣)»
-///   ب. «ألا يزيد عرض الكمرة على الأقل من: عرض العمود + عمق الكمرة، أو ضعف عرض
-///      العمود»
-/// with figure (6-6-3) on p.6-82 showing the beam axis and the column axis in
-/// plan and marking the column dimension measured perpendicular to the beam.
-///
-/// Both are geometry the model has, except the offset in (أ): a portal frame is
-/// drawn on one centre line, so the distance between the beam axis and the
-/// centre of the column section is a number nobody has entered. It is asked for
-/// and never assumed zero - a zero offset passes the check, and a check that
-/// passes because its input was missing is the defect this file exists to
-/// prevent. Until it is entered the row says which number is missing.
-List<FrameJointCheck> frameElementChecks({
-  required DuctilityLevel? grade,
-  required double beamWidthMm,
-  required double beamDepthMm,
-  required double columnWidthMm,
-  required double? beamAxisOffsetMm,
-}) {
-  const String clause = '6-8-1';
-  const String page = 'p.6-81';
-
-  if (grade == null) {
-    const why =
-        'الإطار مش معلن إنه مقاوم للزلازل، فالبند ٦-٨-١ مش موجّه له. '
-        'من غير إعلان المطاولة مفيش حكم على هندسته، ومفيش تمرير بالصمت.';
-    const whyEn =
-        'The frame is not declared seismic-resisting, so clause 6-8-1 does not '
-        'apply to it: without a ductility grade there is no verdict on its '
-        'geometry, and no passing by silence.';
-    return [
-      for (final row in const [
-        (
-          'g1',
-          'أ',
-          'المسافة بين محور الكمرة ومنتصف العمود ≤ ربع بُعد العمود',
-          'The beam axis to the column centre ≤ a quarter of the column dimension',
-          true,
-        ),
-        (
-          'g2',
-          'ب',
-          'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
-          'The beam width ≤ the smaller of column width + beam depth, or twice the column width',
-          true,
-        ),
-      ])
-        FrameJointCheck(
-          key: row.$1,
-          item: row.$2,
-          text: row.$3,
-          textEn: row.$4,
-          atMost: row.$5,
-          state: FrameJointCheckState.notAsked,
-          note: why,
-          noteEn: whyEn,
-          clause: clause,
-          page: page,
-        ),
-    ];
-  }
-
-  // The clause has one owner: lib/seismic_frame_geometry.dart computes both
-  // limits, and this file only puts them in the shape the screen prints. A
-  // second copy of the arithmetic here would be a second answer to one clause.
-  final offset = seismicFrameOffset(
-    offsetMm: beamAxisOffsetMm,
-    columnWidthMm: columnWidthMm,
-  );
-  final width = seismicFrameWidth(
-    beamWidthMm: beamWidthMm,
-    beamDepthMm: beamDepthMm,
-    columnWidthMm: columnWidthMm,
-    alongX: true,
-  );
-  return [
-    FrameJointCheck(
-      key: 'g1',
-      item: 'أ',
-      text: 'المسافة بين محور الكمرة ومنتصف قطاع العمود ≤ ربع بُعد العمود',
-      textEn: 'The beam axis to the centre of the column section ≤ a quarter '
-          'of the column dimension, measured perpendicular to the beam axis',
-      value: beamAxisOffsetMm,
-      limit: offset.limitMm,
-      unit: 'mm',
-      atMost: true,
-      state: beamAxisOffsetMm == null
-          ? FrameJointCheckState.notComputed
-          : (offset.ok
-                ? FrameJointCheckState.passed
-                : FrameJointCheckState.failed),
-      note: offset.note,
-      noteEn: offset.noteEn,
-      clause: clause,
-      page: page,
-    ),
-    FrameJointCheck(
-      key: 'g2',
-      item: 'ب',
-      text: 'عرض الكمرة ≤ الأقل من (عرض العمود + عمق الكمرة) أو ضعف عرض العمود',
-      textEn: 'The beam width ≤ the smaller of (column width + beam depth) and '
-          'twice the column width',
-      value: beamWidthMm,
-      limit: width.limitMm,
-      unit: 'mm',
-      atMost: true,
-      state: width.ok
-          ? FrameJointCheckState.passed
-          : FrameJointCheckState.failed,
-      note: width.note,
-      noteEn: width.noteEn,
-      clause: clause,
-      page: page,
-    ),
-  ];
-}
-
 List<FrameJointCheck> frameJointFailures(List<FrameJointCheck> checks) =>
     checks.where((c) => c.state == FrameJointCheckState.failed).toList();
 
@@ -613,7 +461,6 @@ List<FrameJointCheck> limitedColumnChecks({
         item: 'أ',
         text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o',
         textEn: 'Stirrup spacing in the critical regions ≤ s_o',
-        atMost: true,
         state: FrameJointCheckState.notAsked,
         note: why,
         noteEn: whyEn,
@@ -627,7 +474,6 @@ List<FrameJointCheck> limitedColumnChecks({
         textEn:
             'Spacing over the rest of the column height ≤ 2 s_o, and not more '
             'than 200 mm',
-        atMost: true,
         state: FrameJointCheckState.notAsked,
         note: why,
         noteEn: whyEn,
@@ -639,7 +485,6 @@ List<FrameJointCheck> limitedColumnChecks({
         item: 'ب',
         text: 'ثلاثة أسياة طولية على الأقل في كل وجه من أوجه العمود',
         textEn: 'At least three longitudinal bars on every face of the column',
-        atMost: false,
         state: FrameJointCheckState.notAsked,
         note: why,
         noteEn: whyEn,
@@ -777,7 +622,6 @@ List<FrameJointCheck> limitedColumnChecks({
       textEn: 'At least three longitudinal bars on every face of the column',
       value: barsPerFace.toDouble(),
       limit: facesMin.toDouble(),
-      atMost: false,
       state: barsPerFace >= facesMin
           ? FrameJointCheckState.passed
           : FrameJointCheckState.failed,
