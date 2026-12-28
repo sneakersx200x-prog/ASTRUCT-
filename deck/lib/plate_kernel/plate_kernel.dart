@@ -10,6 +10,7 @@
 ///  * the self-check ([verify]) which measures the drawing that came out.
 library;
 
+export 'bridge/plate_bridge.dart';
 export 'src/emit.dart';
 export 'src/entity.dart';
 export 'src/export/dxf.dart';
