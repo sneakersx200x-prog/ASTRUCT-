@@ -339,18 +339,13 @@ class SheetRegister {
     // to, and a mark a man has to travel to is a mark he matches to the wrong
     // row. Number, then the two names, then the state, each one air behind the
     // widest word it holds.
-    // An Arabic letter prints wider than a Latin one in this font, and an
-    // underestimate is not air lost: the last column runs past the rule, the
-    // drawing's extent grows past the table, and the whole block is placed
-    // left of centre with its label still in the middle of the sheet.
-    double widthOf(String s, double h) {
-      var w = 0.0;
-      for (final r in s.runes) {
-        final arabic = r >= 0x0600 && r <= 0x06FF;
-        w += h * (arabic ? 1.0 : 0.62);
-      }
-      return w;
-    }
+    // One advance for both scripts, and it is measured, not guessed: the index
+    // rows print at 0.33 em a letter in this font (read off the plate's own
+    // text layer, 4118 units for a 52-letter row of 240-unit letters). The
+    // guess that stood here was 0.62 for Latin and 1.0 for Arabic - twice the
+    // truth - so the state column was laid out a third of a sheet past the last
+    // name and 20% of the paper stood empty between them.
+    double widthOf(String s, double h) => s.runes.length * h * 0.36;
     final titleX = plates
             .map((p) => widthOf(p.number, textHeightMm))
             .reduce(math.max) +
@@ -358,7 +353,7 @@ class SheetRegister {
     final nameW = plates
         .map((p) => widthOf(rowName(p), textHeightMm))
         .reduce(math.max);
-    final markX = titleX + nameW + textHeightMm * 2.2;
+    final markX = titleX + nameW + textHeightMm * 1.2;
     final markW = plates
         .map((p) => widthOf(stateMark(p), textHeightMm * 0.85))
         .reduce(math.max);
