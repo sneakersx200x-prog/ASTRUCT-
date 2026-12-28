@@ -24,6 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_thickness_path.dart';
+import './slab_bar_size.dart';
 import './slab_curtailment.dart';
 import './slab_support_bottom_steel.dart';
 import './slab_top_mesh.dart';
@@ -399,10 +400,23 @@ class SlabBarChoice {
 
 /// The bar for [requiredMm2], or the refusal with its numbers.
 SlabBarChoice chooseBar(double requiredMm2) {
-  final largest = kSlabBars.last;
+  // بند ٨ of 6-2-1-2-3: a deformed bar below 8 mm is not a main bar this clause
+  // allows, so the list the chooser walks is the list that clears the floor.
+  // Today kSlabBars starts at 10 mm and nothing is filtered; the filter is here
+  // so that an edit to that constant cannot put a 6 mm deformed bar in a slab.
+  final bars = slabBarsAllowedByClause(
+    diameters: kSlabBars,
+    form: SlabBarForm.deformed,
+  );
+  if (bars.isEmpty) {
+    throw StateError(
+      'no bar in kSlabBars clears the بند ٨ floor for a deformed bar',
+    );
+  }
+  final largest = bars.last;
   final largestArea = math.pi * largest * largest / 4;
   final mostProvided = 1000 / kSlabMinSpacingMm * largestArea;
-  for (final d in kSlabBars) {
+  for (final d in bars) {
     final area = math.pi * d * d / 4;
     if (requiredMm2 <= 0)
       return SlabBarChoice(

@@ -1118,6 +1118,19 @@
     "fillInEn": null
   },
   {
+    "element": "slabs",
+    "id": "bar_diameter",
+    "nameEn": "Smallest main bar diameter",
+    "nameAr": "أصغر قطر لسيخ رئيسي",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 8",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Six millimetres for a straight bar and eight for a deformed one, with welded mesh and precast units named as the two places a smaller bar is allowed. The chooser walks a list the floor has already filtered, and this app's own list starts at 10 mm.",
+    "fillInEn": null
+  },
+  {
     "element": "columns",
     "id": "axial",
     "nameEn": "Axial capacity",
