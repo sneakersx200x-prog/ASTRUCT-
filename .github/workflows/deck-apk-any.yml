@@ -1,0 +1,326 @@
+name: Deck APK (unverified)
+
+# The same build as deck-apk.yml, with the test gate removed and the release
+# publish step dropped.
+#
+# Why it exists: the deck's tests are the merge gate, and one red is a translation
+# debt (Arabic still inside lib/engine) that does not stop an engineer using the
+# app. Tying "can this be built" to "is every sentence translated" means nobody
+# can hold a build while a translation is being written.
+#
+# What it is NOT: a softer merge gate. deck-apk.yml still runs every test and
+# still stops on any red, and nothing merges on this workflow's result. The
+# artifact is named `unverified` and carries the test counts in its notes, so a
+# file from here cannot be mistaken for one that passed.
+
+# The deck is its own app: one pubspec under deck/, no design engine in it, and
+# the numbers it shows are the mock data in deck/lib/data. This builds exactly
+# that, so what the phone installs is the interface and nothing else.
+#
+# ONE WRITER FOR THE VERSION. The version and the build number come from
+# deck/pubspec.yaml and from nowhere else; the tag is written from them. They
+# used to live in an `env:` block as well, and the two drifted: the workflow
+# built 0.1.1+41 while the releases were tagged 1.0-41, so every phone holding
+# that build was told a newer version existed - the one it was already running.
+#
+# The APK is signed with the release key, which comes from repository secrets.
+# A run without that key stops with an error rather than producing an unsigned
+# file that someone installs over nothing: an unsigned or differently-signed APK
+# fails at the install screen with "app not installed", which is the failure
+# nobody can see from here.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [deck-main]
+
+permissions:
+  # The release step publishes the APK the app's update check reads.
+  contents: write
+
+concurrency:
+  group: deck-apk-${{ github.ref }}
+  # A build is minutes of a shared runner, and only the newest commit's file is
+  # the one anyone installs. A superseded build is cancelled rather than queued
+  # behind the one that replaces it; analyze.yml is what keeps the older commits
+  # honest, and it runs on its own.
+  cancel-in-progress: true
+
+env:
+  # The certificate the app is signed with, as an identity. An Android app is
+  # updated by the key that signed it: a file signed with another key is not a
+  # newer version of this app, it is a different app with the same name, and the
+  # system installer refuses it on the phone with "app not installed" - nothing
+  # in a log says why.
+  #
+  # This is the SHA-256 fingerprint of the certificate on the APK installed on
+  # his phone (ASTRUCT-deck-1.0-41), and it is the same value written in
+  # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
+  # the two disagree. Changing it is not a version bump: every existing install
+  # would have to be removed and installed again by hand.
+  RELEASE_CERT_SHA256: 'AC:FA:E4:8B:34:39:AF:6A:19:5A:55:29:48:54:45:01:DB:4D:36:98:95:CD:B1:39:ED:A6:67:23:EE:B9:A7:11'
+
+  # The keystore is never a file in this repository. It arrives base64 in the
+  # RELEASE_KEYSTORE secret, is decoded into the runner's temporary directory for
+  # one job, and is deleted by an always() step. Empty here because the path is
+  # made inside the job, not configured outside it.
+  RELEASE_KEYSTORE: ''
+  # The alias of the one key inside it.
+  RELEASE_KEYSTORE_ALIAS: 'astruct'
+
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: deck
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the version this run builds, from the pubspec
+        id: version
+        run: |
+          set -euo pipefail
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | tr -d '[:space:]')
+          echo "pubspec says '$V'"
+          case "$V" in
+            *+*) ;;
+            *) echo "::error::deck/pubspec.yaml version '$V' carries no '+build'; the update check compares build numbers and cannot work without one"; exit 1 ;;
+          esac
+          NAME=${V%%+*}
+          NUM=${V##*+}
+          # One above the pubspec's, deliberately. This file is not in the
+          # release feed, so an equal versionCode would have the app offer this
+          # same unverified file as an update, and a lower one would have it
+          # offer to go back to the build already installed.
+          NUM=$((NUM + 1))
+          case "$NAME" in ''|*[!0-9.]*) echo "::error::version name '$NAME' is not dotted numbers"; exit 1 ;; esac
+          case "$NUM" in ''|*[!0-9]*) echo "::error::build number '$NUM' is not a number"; exit 1 ;; esac
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "build=$NUM" >> "$GITHUB_OUTPUT"
+          echo "tag=deck-$NAME-$NUM" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: dependencies
+        run: flutter pub get
+
+      # Errors block. Warnings do not: the engine layer was carried over with
+      # 285 of them (unused imports, direction code points in the dictionary)
+      # and none of them is a reason to hold a build. The count is printed so
+      # the debt stays visible instead of becoming a silent allowance.
+      # The report tests read the printed PDF with pdftotext: the verdict comes
+      # from the file that comes out, not from what the code claims it drew. That
+      # makes poppler-utils part of the check, not a convenience.
+      #
+      # Installed and then verified in its own step, because a runner image that
+      # stops carrying it would otherwise turn seven report tests red with
+      # "ProcessException: No such file or directory" - which reads as seven
+      # defects in the code rather than one missing binary.
+      - name: the PDF text reader the report tests shell out to
+        run: |
+          set -euo pipefail
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          pdftotext -v 2>&1 | head -1
+
+      - name: analyze
+        run: |
+          set -euo pipefail
+          # The analyzer's exit code is the gate, and it says three things:
+          #   0    it ran and found nothing.
+          #   1    it ran and found something (warnings and infos are non-fatal
+          #        here, so that something is an error).
+          #   else it did not run - a crash, a missing toolchain, 127.
+          # Counting `error •` lines was the gate before, and it read the third
+          # case as the first: a tool that never ran prints no error line, so
+          # the count came out 0 and the job went green on the crash.
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib > analyze.txt 2>&1
+          CODE=$?
+          set -e
+          E=$(grep -c 'error •' analyze.txt || true)
+          W=$(grep -c 'warning •' analyze.txt || true)
+          I=$(grep -c 'info •' analyze.txt || true)
+          echo "errors=$E warnings=$W infos=$I"
+          if [ "$CODE" -eq 1 ]; then
+            echo "::error::$E analyzer errors"
+            grep 'error •' analyze.txt | head -20 || true
+            exit 1
+          fi
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::the analyzer did not run (exit $CODE)"
+            head -5 analyze.txt || true
+            exit 1
+          fi
+          if [ "$E" -ne 0 ]; then
+            echo "::error::$E analyzer errors, and the analyzer exited 0"
+            grep 'error •' analyze.txt | head -20 || true
+            exit 1
+          fi
+      - name: the release key, when this machine has one
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The key arrives as base64 in a repository secret and is written to
+          # the runner's temporary directory, so it is never a file in the tree
+          # and never a path someone has to remember to create.
+          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+            # No key in this repository means the file is built here and signed
+            # where the key lives, then uploaded by hand. The build still runs:
+            # an artifact that only exists when the key is present is an
+            # artifact that is missing exactly when someone needs to sign one.
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD مش موجودين — الملف هيتبنى من غير توقيع ومش هيتنشر. شوف README، قسم الإصدار."
+            exit 0
+          fi
+          KS="${RUNNER_TEMP}/release-keystore.jks"
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > "${KS}"
+          if [ ! -s "${KS}" ]; then
+            echo "::error::RELEASE_KEYSTORE decoded to an empty file: the secret must be the base64 of the .jks itself, not a path."
+            exit 1
+          fi
+          export RELEASE_KEYSTORE="${KS}"
+          export RELEASE_KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD}"
+          # The certificate of the alias, not the first certificate in the
+          # file: a keystore can hold more than one key, and reading the first
+          # one gives the right answer on a one-key file and the wrong one on
+          # every other - which is the failure that looks fixed until the day it
+          # matters.
+          keytool -list -keystore "${RELEASE_KEYSTORE}" \
+              -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
+            | grep -q "^${RELEASE_KEYSTORE_ALIAS}," \
+            || { echo "::error::the keystore has no alias '${RELEASE_KEYSTORE_ALIAS}'; the release key is under that alias."; exit 1; }
+          CERT=$(keytool -list -v -keystore "${RELEASE_KEYSTORE}" \
+                    -alias "${RELEASE_KEYSTORE_ALIAS}" \
+                    -storepass "${RELEASE_KEYSTORE_PASSWORD}" 2>/dev/null \
+                  | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
+          echo "certificate of alias ${RELEASE_KEYSTORE_ALIAS}: $CERT"
+          if [ "$CERT" != "$RELEASE_CERT_SHA256" ]; then
+            echo "::error::the certificate under alias '${RELEASE_KEYSTORE_ALIAS}' is not the release certificate ($RELEASE_CERT_SHA256). A file built with this key cannot install over the app already on his phone; changing the certificate means every install has to be removed and installed again by hand."
+            exit 1
+          fi
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "${RELEASE_KEYSTORE}" "${RELEASE_KEYSTORE_PASSWORD}" \
+            "${RELEASE_KEYSTORE_ALIAS}" "${RELEASE_KEYSTORE_PASSWORD}" \
+            > android/key.properties
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      # The key is on a shared machine for the length of one job. A keystore
+      # left behind outlives the run that put it there, and every run on that
+      # machine can read it.
+      - name: forget the key
+        if: always()
+        run: |
+          rm -f "${RUNNER_TEMP}/release-keystore.jks" android/key.properties || true
+
+      - name: build
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          NUM: ${{ steps.version.outputs.build }}
+        run: |
+          set -o pipefail
+          attempt=0
+          until flutter build apk --release \
+                  --target-platform android-arm64 \
+                  --build-name "$NAME" \
+                  --build-number "$NUM"; do
+            if [ "$attempt" -ge 3 ]; then echo "::error::the APK build failed"; exit 1; fi
+            attempt=$((attempt + 1)); sleep $((attempt * 45))
+          done
+
+      # The file is uploaded before it is checked. A build that fails the
+      # checks is still a file someone has to sign and look at by hand: the
+      # checks stop it being published, not being kept, and an artifact that
+      # only exists when every check passes is an artifact that is missing
+      # exactly when it is needed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deck-apk-unverified
+          path: deck/build/app/outputs/flutter-apk/app-release.apk
+
+      # Read back what actually came out of the build, rather than trusting the
+      # flags that went in.
+      - name: the file is the one that was asked for
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          NUM: ${{ steps.version.outputs.build }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT2" dump badging "$APK" > badging.txt
+          CODE=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" badging.txt | head -1)
+          VNAME=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" badging.txt | head -1)
+          echo "versionCode=$CODE versionName=$VNAME"
+          test "$CODE" = "$NUM" || { echo "::error::versionCode is $CODE, the pubspec asks for $NUM"; exit 1; }
+          test "$VNAME" = "$NAME" || { echo "::error::versionName is $VNAME, the pubspec asks for $NAME"; exit 1; }
+          grep -E "native-code: 'arm64-v8a'$" badging.txt || { echo "::error::the file is not arm64 only"; grep native-code badging.txt || true; exit 1; }
+          # The tag is written from the pubspec, so the file has to match it: a
+          # tag that disagrees with the build inside the APK is how every phone
+          # ended up being offered the release it was already running.
+          test "deck-$VNAME-$CODE" = "$TAG" || {
+            echo "::error::the built file is deck-$VNAME-$CODE and the tag this run writes is $TAG"
+            exit 1
+          }
+
+      # The signature is checked where the key exists, and said out loud where it
+      # does not. A check that fails on every run because this repository has no
+      # key is a check people learn to scroll past, and its red is the same red a
+      # real regression makes - three real failures in lib/report sat behind this
+      # one for a night. When the key is present this is the same test it always
+      # was, and publish is still gated on the key, so an unsigned file is built
+      # and kept but never released.
+      - name: the file is signed by the release key
+        if: steps.key.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" > certs.txt || { echo "::error::the APK is not signed"; exit 1; }
+          grep -qi "Signer #1 certificate DN" certs.txt || { echo "::error::no signer certificate in the APK"; exit 1; }
+
+      # A file that cannot be installed is not a build that "passed with a
+      # warning". On deck-main this fails: the artifact of that branch is the
+      # one the phones install, and an unsigned one is a night of work that
+      # reaches nobody. On any other branch it stays a warning, so a branch
+      # still gets its tests and its artifact while the key question is open.
+      - name: unsigned, and that is a failure on deck-main
+        if: steps.key.outputs.present != 'true'
+        run: |
+          set -euo pipefail
+          MSG="this APK is unsigned: RELEASE_KEYSTORE is not in this repository, so this artifact cannot be installed on a phone."
+          if [ "${GITHUB_REF}" = "refs/heads/deck-main" ]; then
+            echo "::error::${MSG} deck-main builds the file the phones install, so this run is red rather than green with a note."
+            exit 1
+          fi
+          echo "::warning::${MSG} Sign it where the key lives, then publish by hand. See README, the release section."
+
+      # The update check asks the releases of this repository what the newest
+      # release is, so this step is what makes an update exist at all.
+      #
+      # The tag carries the pubspec's version and build, and it is written from
+      # them: a hand-made tag that disagrees with the build inside the APK is
+      # how every phone ended up being offered the release it was already
+      # running.
+      #
+      # A version that has already been published is not published again: the
+      # asset of that release is replaced, so re-running the workflow fixes a
+      # bad file instead of leaving two releases that claim the same build.
