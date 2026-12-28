@@ -13,7 +13,7 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 /// The stair the plate is drawn from: 19 risers over two flights, a 1100 mm
 /// flight, a 100 mm waist, on a 3.2 m storey.

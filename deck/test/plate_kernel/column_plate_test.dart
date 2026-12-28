@@ -1,6 +1,6 @@
 // The column plate, tested on the drawing it produces.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const col = ColumnPlateInput(
   mark: 'C1',

@@ -1,6 +1,6 @@
 import 'package:astruct/plate_kernel/bridge/plate_bridge.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 BeamRow beam({String mark = 'B1', double depth = 600}) => BeamRow(
       mark: mark,

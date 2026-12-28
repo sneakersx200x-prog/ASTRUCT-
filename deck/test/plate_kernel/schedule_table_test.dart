@@ -1,6 +1,6 @@
 // The schedule table, tested on the drawing it produces.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const rows = <List<String>>[
   ['C1', '400x600', '8Ø20', '3Ø8@200', '40'],

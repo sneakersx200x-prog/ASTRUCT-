@@ -4,7 +4,7 @@
 // every assertion measures the drawing: the bars that were drawn, the marks
 // that name them, the cover in the section, and the sheet the kernel chose.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 const slab = SlabPlateInput(
   mark: 'S1',

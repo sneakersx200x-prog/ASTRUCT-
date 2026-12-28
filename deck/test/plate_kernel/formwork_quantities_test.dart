@@ -1,6 +1,6 @@
 // The formwork table is the drawing's own numbers multiplied out.
 import 'package:astruct/plate_kernel/plate_kernel.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a side area is the length times the depth above the slab', () {

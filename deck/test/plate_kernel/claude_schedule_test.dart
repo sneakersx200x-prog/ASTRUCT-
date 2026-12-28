@@ -8,7 +8,7 @@
 import 'package:astruct/plate_kernel/claude/bar_schedule_table.dart';
 import 'package:astruct/plate_kernel/src/entity.dart';
 import 'package:astruct/plate_kernel/src/geom.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 BarRow row(int mark, String shape, {double cut = 4261, int count = 14}) => BarRow(
   mark: mark,
