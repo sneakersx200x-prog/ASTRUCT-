@@ -102,7 +102,7 @@ void main() {
     // so in a word: the old index printed nothing for it, and a blank column
     // reads as "not started" to one man and "finished" to the next.
     for (final p in SheetRegister.plates.where((p) => p.composed)) {
-      expect(SheetRegister.stateMark(p), anyOf('تم', 'ناقصة'),
+      expect(SheetRegister.stateMark(p), anyOf('تم', 'لم تكتمل'),
           reason: 'a composed plate says it is composed, and says so when it is '
               'short of what it promises');
     }
@@ -119,12 +119,18 @@ void main() {
     // as one long sentence ran wider than the table and took the block off the
     // middle of the sheet.
     final texts = read.texts.map((t) => t.text).join(' | ');
-    expect(texts.contains('لسه'), isTrue,
+    // Formal Arabic: the cover goes to a site engineer and a contractor, and a
+    // colloquial line on a construction document reads as a draft.
+    expect(texts.contains('لم تُنشأ'), isTrue,
         reason: 'the marks have no key under the heading');
-    expect(texts.contains('بدأت وما كملتش'), isTrue,
-        reason: 'the key does not say what ناقصة means');
-    expect(texts.contains('الرسمة موجودة واللوحة لأ'), isTrue,
-        reason: 'the key does not say what مرسومة مش متكوّمة means');
+    expect(texts.contains('بُدئت ولم تنتهِ'), isTrue,
+        reason: 'the key does not say what لم تكتمل means');
+    expect(texts.contains('الرسمة موجودة واللوحة لا'), isTrue,
+        reason: 'the key does not say what لم تُجمَّع means');
+    for (final colloquial in ['لسه', 'مش متكوّمة', 'ما كملتش', 'ناقصة']) {
+      expect(texts.contains(colloquial), isFalse,
+          reason: '$colloquial is how the app talks, not how the sheet reads');
+    }
   });
 
   // A title is what a man reads before anything else in the set, and a wrong

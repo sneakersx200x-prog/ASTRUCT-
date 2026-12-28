@@ -339,9 +339,13 @@ class SheetRegister {
   /// exists instead of what is missing is the fault this whole register exists
   /// to stop.
   static String stateMark(PlateEntry p) {
-    if (p.drawnBy == null) return 'لسه';
-    if (!p.composed) return 'مرسومة مش متكوّمة';
-    if (p.state == PlateState.partial) return 'ناقصة';
+    // Formal Arabic, because this is printed: a plate goes to a site engineer
+    // and a contractor, and a colloquial line on a construction document reads
+    // as a draft. The app's own words may stay as the man speaks them; the
+    // paper's may not.
+    if (p.drawnBy == null) return 'لم تُنشأ';
+    if (!p.composed) return 'لم تُجمَّع';
+    if (p.state == PlateState.partial) return 'لم تكتمل';
     return 'تم';
   }
 
@@ -388,7 +392,19 @@ class SheetRegister {
     final markW = plates
         .map((p) => widthOf(stateMark(p), textHeightMm * 0.85))
         .reduce(math.max);
-    final ruleRight = markX + markW + textHeightMm * 0.6;
+    // The rule covers the table, and the table is as wide as its widest word:
+    // a key line that runs past the rule makes the block's extent wider than
+    // its table, and a block centred on that extent stands left of the middle
+    // of the sheet.
+    const keyLines = [
+      'لم تُنشأ: لا رسمة بعد',
+      'لم تُجمَّع: الرسمة موجودة واللوحة لا',
+      'لم تكتمل: بُدئت ولم تنتهِ',
+    ];
+    final keyW = keyLines
+        .map((k) => widthOf(k, textHeightMm * 0.9))
+        .reduce(math.max);
+    final ruleRight = math.max(markX + markW + textHeightMm * 0.6, keyW);
 
     var y = 7000.0;
     doc.text(project, x: 0, y: y, heightMm: textHeightMm * 1.6, layer: 'title');
@@ -405,11 +421,7 @@ class SheetRegister {
     // as one line it ran wider than the table under it, and the block - centred
     // on its own widest ink - stood 40 mm left of the middle of the sheet with
     // the key reaching past the table's rule.
-    for (final line in const [
-      'لسه: مش متعملة',
-      'مرسومة مش متكوّمة: الرسمة موجودة واللوحة لأ',
-      'ناقصة: بدأت وما كملتش',
-    ]) {
+    for (final line in keyLines) {
       doc.text(line,
           x: 0, y: y, heightMm: textHeightMm * 0.9, layer: 'text');
       y -= textHeightMm * 1.05;
