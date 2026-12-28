@@ -12,14 +12,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/report/identity.dart';
 
 void main() {
-  test('no report writer spells the name out', () {
+  /// Strings that contain the name but do not print it: a repository path, a
+  /// user agent, a file schema. They are named here, one by one, so that a new
+  /// one has to be argued for instead of slipping in.
+  const Map<String, String> notTheName = <String, String>{
+    'lib/update/release_source.dart': 'the repository URL',
+    'lib/update/apk_download_io.dart': 'the update check user agent',
+    'lib/update/release_source_io.dart': 'the update check user agent',
+    'lib/diagnostics/feedback_entry.dart': 'the feedback file schema',
+  };
+
+  test('nothing in the app spells the name out', () {
+    // Every place that prints the name, not only the reports: a guard that
+    // watches one folder and believes it watches the product is a guard on one
+    // screen. The DXF header and the plate's title block print it too, and they
+    // are not in lib/report.
     final List<String> offenders = <String>[];
-    for (final FileSystemEntity e
-        in Directory('lib/report').listSync(recursive: true)) {
+    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       if (e.path.endsWith('identity.dart')) continue;
+      if (notTheName.containsKey(e.path)) continue;
       final String text = e.readAsStringSync();
-      // The literal, in quotes, anywhere but the constant's own file.
       if (RegExp("'$kAppName'").hasMatch(text)) offenders.add(e.path);
     }
     expect(offenders, isEmpty,
