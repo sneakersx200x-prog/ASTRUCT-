@@ -12,6 +12,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/screens/loads/loads_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 Project _project({bool withLoads = true}) => Project(
   name: 'L',
@@ -93,10 +94,10 @@ void main() {
     await tester.pumpWidget(_host(state));
     await tester.pump();
 
-    expect(find.textContaining('not computed'), findsWidgets);
+    expect(find.textContaining(tr('not computed')), findsWidgets);
     // No row carries a unit while nothing is computed: a unit beside a missing
     // number reads as an answer in kN/m2.
-    expect(find.text('kN/m2'), findsNothing);
+    expect(find.text(unitOf('kN/m2')), findsNothing);
     expect(find.text('Loads!C34'), findsNothing);
   });
 }
