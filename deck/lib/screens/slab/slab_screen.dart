@@ -150,8 +150,17 @@ class _SlabScreenState extends State<SlabScreen> {
     );
   }
 
-  /// The cover's durability leg: the exposure class the tables are read for,
-  /// and the value the engineer reads off the table for this member.
+  /// The cover's durability leg: the exposure class, and the value read off the
+  /// table for this member.
+  ///
+  /// The number is an **override of a cell**, not a second copy of the class.
+  /// Tables 2-1 to 2-3 give a range per exposure class and the cell inside it
+  /// is (class x member x condition); the class alone does not pick the number,
+  /// which is what the engine's own comment says and why the page asks for it.
+  /// The tables are not transcribed in this tree yet, so the engineer reads the
+  /// printed copy and types the cell here. When `docs/reference/cover-tables.tsv`
+  /// lands, the value is computed from the class and this field becomes the
+  /// optional override it looks like.
   ExposureClass _exposure = ExposureClass.carbonation;
   final TextEditingController _durability = TextEditingController();
 
