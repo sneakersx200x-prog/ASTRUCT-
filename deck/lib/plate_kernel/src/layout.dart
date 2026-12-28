@@ -368,14 +368,21 @@ class LayoutEngine {
     // Split: the largest scale that carries the most of what is left, sheet by
     // sheet, until every view is placed.
     final sheets = <SheetLayout>[];
-    final pending = List<PlateView>.of(views);
+    final pending = List<PlateView>.of(views.isEmpty && viewsAt != null
+        ? viewsAt(SheetScale.denominators.first)
+        : views);
     var guard = 0;
     while (pending.isNotEmpty && guard++ < 30) {
       double? chosen;
       var bestGroup = <PlateView>[];
       for (final d in SheetScale.denominators) {
         final group = <PlateView>[];
-        for (final v in pending) {
+        // With a builder, the group is measured on the views drawn at this
+        // scale, not on the ones drawn for another.
+        final atScale = viewsAt == null
+            ? pending
+            : viewsAt(d).where((v) => pending.any((p) => p.label == v.label));
+        for (final v in atScale) {
           if (v.smallestTextMm.isFinite &&
               v.smallestTextMm / d < minTextMm - 1e-9) {
             continue;
@@ -407,8 +414,18 @@ class LayoutEngine {
           minTextMm: minTextMm,
         );
       }
-      final sheet =
-          _tryPlace(bestGroup, area, chosen, paper, block, notes)!;
+      final sheet = _tryPlace(
+        viewsAt == null
+            ? bestGroup
+            : viewsAt(chosen)
+                .where((v) => bestGroup.any((b) => b.label == v.label))
+                .toList(),
+        area,
+        chosen,
+        paper,
+        block,
+        notes,
+      )!;
       sheets.add(sheet);
       pending.removeWhere(bestGroup.contains);
     }
