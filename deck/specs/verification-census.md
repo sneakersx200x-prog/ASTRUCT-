@@ -38,8 +38,8 @@ gaps.
 | `pile_caps/strut_and_tie` | NOT COMPUTED | الشديلة STRUT AND TIE | **CLOSED AS A DECISION** - the code prints no strut or node stress limit: no input settles it, see specs/silent-clauses.md |
 | `ribbed/bearing` | NOT COMPUTED | Bearing length | **NEEDS A SCREEN** - no ribbed slab screen |
 | `waffle/bearing` | NOT COMPUTED | Bearing length | **NEEDS A SCREEN** - no waffle screen |
-| `slabs/durability_cover` | NOT COMPUTED | Concrete cover against the durability cover required | **NEEDS A CHOICE** - the exposure class is chosen on a cover screen that is not routed |
-| `slabs/cover_verdict` | NOT COMPUTED | Cover in place against the greater of durability and fire | **NEEDS A CHOICE** - same: the greater of durability and fire follows from the exposure class |
+| `slabs/durability_cover` | NOT COMPUTED | Concrete cover against the durability cover required | **WIRED TODAY** - the project's cover card already holds it; the slab screen now passes it |
+| `slabs/cover_verdict` | NOT COMPUTED | Cover in place against the greater of durability and fire | **WIRED TODAY** - the comparison is made once the card's durability leg reaches the engine |
 | `slabs/spacing_ceiling` | NOT CHECKED BY THE ENGINE | Slab bar spacing ceiling | **ENGINE GAP** - the app holds a 250 mm cap where the clause prints 200 |
 | `portal_frame/joint_c` | NOT COMPUTED | (ج) Sum of the column capacities against 1.2 times the beams | **NEEDS THE MODEL** - the column above the joint is not in the model |
 | `panelled/b1_steel_min` | NOT CHECKED BY THE ENGINE | B1, short direction - minimum tensile steel | **ENGINE GAP** - flexure alone, nothing compared against mu_min |
@@ -101,3 +101,22 @@ the row reads REVIEW. That is the same missing choice that puts
 
 Both are model gaps, not check gaps: the check is written and waits on geometry
 the model cannot hold yet.
+
+## The cover in place is a field that exists, in two places
+
+`lib/engine/input/covers/cover_inputs.dart` holds the cover used per element -
+`slabMm`, `beamMm`, `columnMm`, `footingMm` - with the plaster equivalent, the
+aggregate type, the fire period and the exposure class, and `CoverForElement`
+computes the governing value itself (`governingCoverMm` = the greater of the
+fire and durability minimums). It is fed from the project by
+`coverInputs(ProjectInputs)`, and the beams and the stairs already read it.
+
+`slab_engine.dart` carries a second cover chain of its own: `requiredCover`
+from the fire band, `durabilityCoverMm` optional, `governingCover` the greater
+of the two. Its durability leg was never handed over, so the verdict read
+REVIEW on a project that had chosen its exposure class.
+
+Two homes for one number is the pattern that put three homes on the slab's
+thickness. This one is wired, not merged: the slab screen now passes the card's
+durability value, and the row makes its comparison. Merging the two chains is a
+separate decision, and it is recorded here rather than taken.

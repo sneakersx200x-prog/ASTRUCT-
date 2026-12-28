@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
@@ -75,12 +77,22 @@ class _SlabScreenState extends State<SlabScreen> {
 
   SlabInputs? get _inputs {
     if (_missing.isNotEmpty) return null;
+    // The durability leg comes from the project's cover card, which already
+    // holds it: without it the sheet's cov_s = MAX(durability, fire) has one
+    // leg unknown, so the cover verdict reads REVIEW on a project that has
+    // chosen its exposure class. This is a wire, not a rule: the value is the
+    // card's own.
+    final CoverInputs covers = coverInputs(
+      ProjectInputs(project: widget.project),
+    );
+    final double durability = covers.slab.durabilityMinimumMm;
     return SlabInputs(
       fcu: _value(0)!,
       fy: _value(1)!,
       cover: _value(2)!,
       barDiameter: _value(3)!,
       thickness: _value(4)!,
+      durabilityCoverMm: durability > 0 ? durability : null,
     );
   }
 
