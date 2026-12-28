@@ -443,17 +443,31 @@ class ColumnsConfig {
 
   /// The same effective length with the joint stiffness stated: the general
   /// route of p.6-44 instead of the tables.
+  ///
+  /// A factor the engineer stated still wins: the sheet's own route is
+  /// `Inputs!C106`, and a computed alpha that overrode it would put the app
+  /// back at numbers the engineer had already decided.
   EffectiveLength effectiveLengthWith({
     required double? alphaTop,
     required double? alphaBottom,
-  }) =>
-      effectiveLengthRatio(
+  }) {
+    final double? ke = keManual;
+    if (ke != null) {
+      return effectiveLengthManual(
+        ke: ke,
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+      );
+    }
+    return effectiveLengthRatio(
         braced: isBraced,
         top: topEndCase,
         bottom: bottomEndCase,
         alphaTop: alphaTop,
         alphaBottom: alphaBottom,
       );
+  }
 
   /// The sentence a row carries when the stated factor sits below the table
   /// this building's bracing state reads, or null when it does not.
