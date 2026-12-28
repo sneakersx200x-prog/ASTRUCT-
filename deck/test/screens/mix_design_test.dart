@@ -4,7 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/quantities/material_takeoff.dart';
 import 'package:astruct/engine/design/quantities/mix_design.dart';
+import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/quantities/quantities_screen.dart';
@@ -86,6 +88,48 @@ void main() {
       find.text('${mix.sandKgM3.toStringAsFixed(0)} kg/m3'),
       findsOneWidget,
       reason: 'the sand the engine computed is not on the card',
+    );
+
+    // The material bill multiplies the same mix by the volumes, so the two
+    // cannot be two mixes.
+    for (final (String key, String value) in <(String, String)>[
+      ('tk_conc', '100'),
+      ('tk_mort', '20'),
+      ('tk_plast', '40'),
+      ('tk_floor', '10'),
+      ('tk_sfill', '15'),
+      ('tk_wext', '30'),
+      ('tk_wint', '12'),
+    ]) {
+      await tester.enterText(find.byKey(ValueKey<String>(key)), value);
+    }
+    await tester.pump();
+
+    final MaterialTakeoff t = MaterialTakeoff.compute(
+      MaterialTakeoffInputs(
+        mix: mix,
+        concreteVolumeM3: 100,
+        mortarVolumeM3: 20,
+        plasterVolumeM3: 40,
+        floorMortarVolumeM3: 10,
+        sandFillVolumeM3: 15,
+        externalWallVolumeM3: 30,
+        internalWallVolumeM3: 12,
+        masonryMortar: MortarMix.oneToFour,
+        plasterMortar: MortarMix.oneToFour,
+        externalBrick: BrickType.all.first,
+        internalBrick: BrickType.all.first,
+      ),
+    );
+    expect(
+      find.text(t.cementBags.toStringAsFixed(0)),
+      findsOneWidget,
+      reason: 'the cement bags the bill counts are not on the card',
+    );
+    expect(
+      find.text('${t.bricksTotal.toStringAsFixed(0)}'),
+      findsOneWidget,
+      reason: 'the bricks the bill counts are not on the card',
     );
   });
 }

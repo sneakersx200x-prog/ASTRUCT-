@@ -10,7 +10,9 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/concrete_quantities.dart';
+import '../../engine/design/quantities/material_takeoff.dart';
 import '../../engine/design/quantities/mix_design.dart';
+import '../../engine/input/materials/material_tables.dart';
 import '../../engine/input/materials/mix_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
@@ -182,16 +184,35 @@ class _MixDesignCardState extends State<MixDesignCard> {
     EngineField('mx_adm', 'Admixture as a percentage of the cement', '%'),
   ];
 
+  /// The volumes the material bill multiplies. They are typed because their
+  /// own sources - the walls' rows - have no reader yet, and a volume taken from
+  /// a screen nobody opens is a volume nobody checked.
+  final List<EngineField> _takeoff = <EngineField>[
+    EngineField('tk_conc', 'Concrete volume, including its waste', 'm3'),
+    EngineField('tk_mort', 'Mortar inside the brickwork', 'm3'),
+    EngineField('tk_plast', 'Plaster, wet', 'm3'),
+    EngineField('tk_floor', 'Bedding mortar under the floor tiles', 'm3'),
+    EngineField('tk_sfill', 'Sand under the floor slabs', 'm3'),
+    EngineField('tk_wext', 'External walls', 'm3'),
+    EngineField('tk_wint', 'Internal walls', 'm3'),
+    EngineField('tk_mm', 'Masonry mortar, 1:3 = 1, 1:4 = 2, 1:6 = 3', '', '2'),
+    EngineField('tk_pm', 'Plaster mortar, 1:3 = 1, 1:4 = 2, 1:6 = 3', '', '2'),
+    EngineField('tk_eb', 'External brick, 1 to 3', '', '1'),
+    EngineField('tk_ib', 'Internal brick, 1 to 3', '', '1'),
+  ];
+
   @override
   void dispose() {
-    for (final EngineField f in _fields) {
+    for (final EngineField f in <EngineField>[..._fields, ..._takeoff]) {
       f.c.dispose();
     }
     super.dispose();
   }
 
   double? _at(String key) =>
-      _fields.firstWhere((EngineField f) => f.key == key).value;
+      <EngineField>[..._fields, ..._takeoff]
+          .firstWhere((EngineField f) => f.key == key)
+          .value;
 
   @override
   Widget build(BuildContext context) {
@@ -253,6 +274,38 @@ class _MixDesignCardState extends State<MixDesignCard> {
           )
         : null;
 
+    final List<String> takeoffMissing = <String>[
+      if (_at('tk_conc') == null) 'Concrete volume, including its waste',
+      if (_at('tk_mort') == null) 'Mortar inside the brickwork',
+      if (_at('tk_plast') == null) 'Plaster, wet',
+      if (_at('tk_floor') == null) 'Bedding mortar under the floor tiles',
+      if (_at('tk_sfill') == null) 'Sand under the floor slabs',
+      if (_at('tk_wext') == null) 'External walls',
+      if (_at('tk_wint') == null) 'Internal walls',
+    ];
+    final MaterialTakeoff? takeoff = (mix == null || takeoffMissing.isNotEmpty)
+        ? null
+        : MaterialTakeoff.compute(
+            MaterialTakeoffInputs(
+              mix: mix,
+              concreteVolumeM3: _at('tk_conc')!,
+              mortarVolumeM3: _at('tk_mort')!,
+              plasterVolumeM3: _at('tk_plast')!,
+              floorMortarVolumeM3: _at('tk_floor')!,
+              sandFillVolumeM3: _at('tk_sfill')!,
+              externalWallVolumeM3: _at('tk_wext')!,
+              internalWallVolumeM3: _at('tk_wint')!,
+              masonryMortar: MortarMix.all[
+                  ((_at('tk_mm') ?? 2).round().clamp(1, MortarMix.all.length)) - 1],
+              plasterMortar: MortarMix.all[
+                  ((_at('tk_pm') ?? 2).round().clamp(1, MortarMix.all.length)) - 1],
+              externalBrick: BrickType.all[
+                  ((_at('tk_eb') ?? 1).round().clamp(1, BrickType.all.length)) - 1],
+              internalBrick: BrickType.all[
+                  ((_at('tk_ib') ?? 1).round().clamp(1, BrickType.all.length)) - 1],
+            ),
+          );
+
     return SectionCard(
       title: tr('The concrete mix'),
       subtitle: tr('per cubic metre, from the Mix sheet'),
@@ -310,6 +363,60 @@ class _MixDesignCardState extends State<MixDesignCard> {
               'The cement bags in a cubic metre',
               mix.bagsPerM3.toStringAsFixed(2),
             ),
+            const Divider(height: 20),
+            for (final EngineField f in _takeoff)
+              engineFieldRow(context, t, f, onChanged: () => setState(() {})),
+            const SizedBox(height: 8),
+            if (takeoff == null)
+              Text(
+                '${tr('the material bill is not computed')}: '
+                '${takeoffMissing.map(tr).join(' · ')}',
+                style: ts(context, size: 12, color: t.amber),
+              )
+            else ...<Widget>[
+              engineLine(
+                context,
+                t,
+                'Cement in the concrete',
+                '${takeoff.cementConcreteT.toStringAsFixed(2)} t',
+              ),
+              engineLine(
+                context,
+                t,
+                'Cement in the masonry and the plaster',
+                '${(takeoff.cementMasonryT + takeoff.cementPlasterT).toStringAsFixed(2)} t',
+              ),
+              engineLine(
+                context,
+                t,
+                'The cement bags',
+                takeoff.cementBags.toStringAsFixed(0),
+              ),
+              engineLine(
+                context,
+                t,
+                'The sand',
+                '${takeoff.sandTotalM3.toStringAsFixed(2)} m3',
+              ),
+              engineLine(
+                context,
+                t,
+                'The gravel',
+                '${takeoff.gravelM3.toStringAsFixed(2)} m3',
+              ),
+              engineLine(
+                context,
+                t,
+                'The water',
+                '${takeoff.waterM3.toStringAsFixed(2)} m3',
+              ),
+              engineLine(
+                context,
+                t,
+                'The bricks',
+                takeoff.bricksTotal.toStringAsFixed(0),
+              ),
+            ],
           ],
         ],
       ),
