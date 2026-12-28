@@ -34,7 +34,6 @@
 
 import 'dart:math' as math;
 
-import '../../../l10n/l10n.dart';
 import '../../input/tools/bar_spacing.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';

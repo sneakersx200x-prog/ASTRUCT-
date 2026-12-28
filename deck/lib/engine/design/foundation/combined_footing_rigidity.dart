@@ -31,7 +31,6 @@
 // that reports "rigid" through this condition alone is reporting the soil.
 import 'dart:math' as math;
 
-import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 

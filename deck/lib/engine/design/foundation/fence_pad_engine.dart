@@ -14,7 +14,6 @@
 // 6-1 to 6-11) and not 7 (7-1 to 7-6). So the layer is sized, and its row says
 // in words that the code is silent and that this is site practice - it is not
 // dressed as a code value and it is not left without a word either.
-import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 

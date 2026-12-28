@@ -16,7 +16,6 @@
 // What this file is not: the strut-and-tie route of 4-2-2-7-2. That route is
 // strut_and_tie/strut_and_tie_engine (6-11, pp.6-103..6-110), called by whoever
 // chooses it; 6-3-2-3 on ص.6-41 only permits it and cites the minimums.
-import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
