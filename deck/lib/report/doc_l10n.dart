@@ -54,7 +54,7 @@ String? docSentenceArabic(String en) {
   var i = 0;
   return ar.replaceAllMapped(
     RegExp(r'\{\}'),
-    (m) => i < numbers.length ? numbers[i++] : '{}',
+    (m) => i < numbers.length ? numbers[i++] : '',
   );
 }
 
@@ -75,7 +75,11 @@ bool docTrThrowOnMissing = true;
 
 String docTr(String lang, String en) {
   if (!DocLang.isArabic(lang)) return en;
-  final String? ar = docArabicOf(en);
+  // The lookup cuts the numbers to {} first: a sheet writes "Ø12 @ 280 mm" and
+  // the dictionary carries "Ø{} @ {} mm", and asking for the literal sentence
+  // would miss every row whose words are its own but whose numbers are the
+  // engine's.
+  final String? ar = docSentenceArabic(en);
   if (ar != null) return ar;
   // A code is not a sentence: `M+`, `q`, `qcu` are symbols the sheet prints as
   // they are, and asking the dictionary for them would report every formula on
@@ -276,7 +280,32 @@ const Map<String, String> docAr = {
   // which were English under an Arabic heading.
   // A bar call is a code, not a sentence: the numbers are the count, the
   // diameter and the spacing, and the form stays the same in both languages.
+  'Ø{} @ {} mm': 'Ø{} @ {} mm',
   '{} Ø{} @{}': '{} Ø{} @{}',
+  // The beam sheet's.
+  'Design moment  M': 'عزم التصميم  M',
+  'Steel required  As+': 'التسليح السفلي المطلوب  As+',
+  'Steel required  As-': 'التسليح العلوي المطلوب  As-',
+  'Minimum steel  As min': 'الحد الأدنى للتسليح  As min',
+  'Moment capacity  Mu': 'مقاومة العزم  Mu',
+  'Design shear  Q': 'قوة القص  Q',
+  'Concrete stress  q': 'إجهاد الخرسانة  q',
+  'Stirrups': 'الكانات',
+  'Section': 'القطاع',
+  'FLEXURE': 'الانحناء',
+  'SHEAR': 'القص',
+  "the span's own moment": 'عزم البحر نفسه',
+  'sagging, from M': 'سفلي، من العزم M',
+  'hogging, over the supports': 'علوي، فوق الركائز',
+  'ECP 203-2025, the smaller of the two rules': 'ECP 203-2025، الأصغر من القاعدتين',
+  'the section as detailed, against Mu lim {}': 'القطاع المنفَّذ، مقابل Mu lim {}',
+  'at the face of the support': 'عند وش الركيزة',
+  'against q cu {} and q u,max {}': 'مقابل q cu {} و q u,max {}',
+  'spacing required, against a maximum of {} mm':
+      'التقسيط المطلوب، مقابل حد أقصى {} مم',
+  'ARITHMETIC ONLY': 'حساب فقط',
+  'no section to draw. Enter the section and print again.':
+      'مفيش قطاع يترسم. أدخل القطاع واطبع تاني.',
   'Pad': 'القاعدة',
   'Code': 'كود',
   'QUANTITY': 'كميات',
@@ -769,7 +798,7 @@ const Map<String, String> docAr = {
   'shear stress: V over b d gives {}, the design says {}':
       'إجهاد القص: V على b d بيدي {}، والتصميم بيقول {}',
   'ECP {}{} · reinforced concrete beam · one line':
-      'الكود المصري {}{} · كمرة خرسانة مسلحة · خط واحد',
+      'الكود المصري {} · كمرة خرسانة مسلحة · خط واحد',
   'This row is not a design': 'السطر ده مش تصميم',
   'LOADS AND SECTION': 'الأحمال والقطاع',
   'Design moment  M+': 'عزم التصميم  M+',
@@ -1456,7 +1485,6 @@ const Map<String, String> docAr = {
   'Panel': 'بلاطة',
   'SLABS': 'البلاطات',
   'STEEL': 'الحديد',
-  'Section': 'القطاع',
   'Slenderness': 'النحافة',
   'Soil': 'التربة',
   'State': 'الحالة',
@@ -1553,7 +1581,6 @@ const Map<String, String> docAr = {
   'not reached': 'لم يُبلغ',
   'inputs': 'المدخلات',
   'long / short': 'طويل / قصير',
-  'ARITHMETIC ONLY': 'حساب فقط',
   'SAFE': 'آمن',
   'NOT SAFE': 'غير آمن',
   'Project': 'المشروع',

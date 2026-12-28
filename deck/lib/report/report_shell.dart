@@ -825,7 +825,10 @@ class ReportShell {
                 label,
                 value,
                 unit,
-                '$source · Ø${diaMm.round()} · '
+                // The sentence is translated before the bar's own numbers are
+                // appended: the dictionary holds "sagging, from M", not that
+                // sentence with a diameter and a weight stuck on its end.
+                '${docTr(lang, source)} · Ø${diaMm.round()} · '
                     '${barKgPerMeter(diaMm).toStringAsFixed(3)} kg/m',
                 tag,
                 sourceKind: sourceKind,
