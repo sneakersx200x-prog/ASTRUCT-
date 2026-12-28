@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/columns_from_project.dart';
 import '../../engine/input/project/project.dart';
