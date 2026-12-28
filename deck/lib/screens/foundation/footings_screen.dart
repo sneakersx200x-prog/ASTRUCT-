@@ -327,20 +327,17 @@ class _FootingsScreenState extends State<FootingsScreen> {
         c.limit != null &&
         !c.value!.isNaN &&
         !c.limit!.isNaN;
-    final String verdictText = !comparable
-        ? '${c.verdict.mark} ${tr('not computed')}'
-        : c.verdict == CheckVerdict.pass
-        ? tr('within')
-        : c.verdict == CheckVerdict.fail
-        ? tr('over')
-        : c.verdict.label();
-    final Color verdictColour = !comparable
-        ? t.amber
-        : c.verdict == CheckVerdict.pass
-        ? t.green
-        : c.verdict == CheckVerdict.fail
-        ? t.rose
-        : t.amber;
+    // A switch, not a comparison: every state is named, and a state this page
+    // has no word for prints the engine's own word rather than falling into
+    // "over" the way a `pass ? within : over` ternary does.
+    final (String verdictText, Color verdictColour) = switch (c.verdict) {
+      CheckVerdict.pass => (tr('within'), t.green),
+      CheckVerdict.fail => (tr('over'), t.rose),
+      final CheckVerdict other => (
+        '${other.mark} ${other.label()}',
+        t.amber,
+      ),
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
