@@ -13,6 +13,7 @@ import '../widgets/save_banner.dart';
 import 'bottom_nav.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
+import 'routes.dart';
 
 /// Responsive frame: sidebar (280) / rail (76) / bottom bar, top bar, page.
 class AppShell extends StatelessWidget {
@@ -34,17 +35,9 @@ class AppShell extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey<String>(app.navId),
-        child: app.navId == 'projects'
-            ? const ProjectsScreen()
-            : app.navId == 'dashboard'
-            ? const DashboardScreen()
-            : app.navId == 'inputs'
-            ? const InputsScreen()
-            : app.navId == 'slabs'
-            ? const SlabScreen()
-            : app.navId == 'flat_slab'
-            ? const FlatSlabScreen()
-            : PlaceholderScreen(item: Nav.byId(app.navId)),
+        child:
+            screenFor(app.navId) ??
+            PlaceholderScreen(item: Nav.byId(app.navId)),
       ),
     );
 

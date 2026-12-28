@@ -43,51 +43,68 @@ class CheckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme theme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        // A phone is 360 wide: the verdict column and the gaps shrink with the
+        // page, because a row that overflows on the narrow screen is a row that
+        // prints an error stripe where the number should be.
+        final bool narrow = c.maxWidth < 420;
+        final double gap = narrow ? 8 : 16;
+        final double verdictWidth = narrow ? 76 : 104;
+        final double noteIndent = narrow ? 10 : 24;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(flex: 6, child: Text(_iso(name))),
-              const SizedBox(width: 16),
-              Expanded(
-                flex: 4,
-                child: Text(
-                  _iso(value),
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(flex: 6, child: Text(_iso(name))),
+                  SizedBox(width: gap),
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      _iso(value),
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontFeatures: <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: gap),
+                  SizedBox(
+                    width: verdictWidth,
+                    child: Text(
+                      _iso(verdict),
+                      textAlign: TextAlign.end,
+                      style: verdictColor == null
+                          ? null
+                          : TextStyle(color: verdictColor),
+                    ),
+                  ),
+                ],
+              ),
+              if (note != null)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: 4,
+                    right: noteIndent,
+                    left: noteIndent,
+                  ),
+                  child: Text(
+                    _iso(note!),
+                    textAlign: TextAlign.right,
+                    style: theme.bodySmall,
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              // A column, not a word at the end of a line: a pass and a failure
-              // start at the same place down the page and the eye can run it.
-              SizedBox(
-                width: 104,
-                child: Text(
-                  _iso(verdict),
-                  textAlign: TextAlign.end,
-                  style: verdictColor == null ? null : TextStyle(color: verdictColor),
-                ),
-              ),
             ],
           ),
-          if (note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, right: 24, left: 24),
-              child: Text(
-                _iso(note!),
-                textAlign: TextAlign.right,
-                style: theme.bodySmall,
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

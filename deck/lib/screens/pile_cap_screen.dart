@@ -163,8 +163,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
                         for (final s in ExposureSection.values)
                           DropdownMenuItem<double?>(
                             value: s.wMaxMm,
+                            // The field above says what these are, so the
+                            // item is the number and the width: the word
+                            // "section" on every line is what overflowed the
+                            // dropdown on a 360 phone.
                             child: Text(
-                              '${_ar('Section')} ${s.number} \u00b7 '
+                              '${s.number} \u00b7 '
                               '${s.wMaxMm.toStringAsFixed(2)} mm',
                             ),
                           ),
@@ -228,12 +232,20 @@ class _PileCapScreenState extends State<PileCapScreen> {
     final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
       fontWeight: FontWeight.w600,
     );
-    return Padding(
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        // The header sits on the same three columns as the rows, so it takes the
+        // same widths: a header that does not shrink overflows the phone before
+        // the rows do.
+        final bool narrow = c.maxWidth < 420;
+        final double gap = narrow ? 8 : 16;
+        final double verdictWidth = narrow ? 76 : 104;
+        return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Row(
         children: <Widget>[
           Expanded(flex: 6, child: Text(_ar('CHECK'), style: style)),
-          const SizedBox(width: 16),
+          SizedBox(width: gap),
           Expanded(
             flex: 4,
             child: Text(
@@ -243,9 +255,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
               style: style,
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: gap),
           SizedBox(
-            width: 104,
+            width: verdictWidth,
             child: Text(
               _ar('VERDICT'),
               textAlign: TextAlign.end,
@@ -254,6 +266,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 
