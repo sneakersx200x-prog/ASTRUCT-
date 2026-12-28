@@ -28,8 +28,22 @@ class SeismicGate {
     required this.page,
     required this.printed,
     required this.message,
+    this.printedEn,
+    this.messageEn,
     this.codeRefusal = true,
   });
+
+  /// The same two lines in English, written beside the Arabic rather than
+  /// translated when the gate is drawn: an English page that printed the Arabic
+  /// message printed a paragraph it could not read.
+  final String? printedEn;
+  final String? messageEn;
+
+  String printedIn({required bool arabic}) =>
+      arabic ? printed : (printedEn ?? printed);
+
+  String messageIn({required bool arabic}) =>
+      arabic ? message : (messageEn ?? message);
 
   /// The clause as the print numbers it.
   final String clause;
@@ -931,6 +945,9 @@ extension SeismicRun on SeismicActions {
           clause: '8-4-2-5',
           page: 'p.126',
           printed: 'الطيف التصميمي غير كافٍ لمنشآت ذات قواعد مطاطية أو مخمدات',
+          printedEn:
+              'The design spectrum is not sufficient for a base-isolated or '
+              'damped structure',
           message:
               'المنشأ فيه عزل قاعدي أو مخمدات — الباب الثامن مش بيغطيه، '
               'ومفيش حساب بطيف مش معمول للحالة دي.',
@@ -941,23 +958,52 @@ extension SeismicRun on SeismicActions {
 
     // Every required input, named with the clause that asks it. A missing one
     // is not filled with a default: the run says which question is open.
-    void need(bool present, String what, String clause, String page) {
+    void need(
+      bool present,
+      String what,
+      String clause,
+      String page, {
+      String? whatEn,
+    }) {
       if (present) return;
       gates.add(
         SeismicGate(
           clause: clause,
           page: page,
           printed: what,
+          printedEn: whatEn,
           message: 'مُدخل ناقص: $what — مفيش رقم بيتحسب من غيره.',
+          messageEn: whatEn == null
+              ? null
+              : 'Missing input: $whatEn — no number is computed without it.',
           codeRefusal: false,
         ),
       );
     }
 
-    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123');
-    need(i.spectralType != null, 'نوع الطيف (1) أو (2)', '8-4-2-1-3', 'p.120');
-    need(i.importance != null, 'مجموعة الأهمية', 'table 8-9', 'p.149');
-    need(i.system != null, 'النظام الإنشائي', 'table 8-8', 'p.155');
+    need(i.soil != null, 'فئة التربة', '8-4-2-2', 'p.123',
+        whatEn: 'the soil class');
+    need(
+      i.spectralType != null,
+      'نوع الطيف (1) أو (2)',
+      '8-4-2-1-3',
+      'p.120',
+      whatEn: 'the spectrum type, (1) or (2)',
+    );
+    need(
+      i.importance != null,
+      'مجموعة الأهمية',
+      'table 8-9',
+      'p.149',
+      whatEn: 'the importance group',
+    );
+    need(
+      i.system != null,
+      'النظام الإنشائي',
+      'table 8-8',
+      'p.155',
+      whatEn: 'the structural system',
+    );
     if (i.system != null && i.system!.hasDuctilityLevels) {
       need(
         i.ductility != null,
@@ -972,8 +1018,26 @@ extension SeismicRun on SeismicActions {
       'table 8-7',
       'p.134',
     );
-    need(i.storeys.isNotEmpty, 'أدوار المبنى بأحمالها', '8-7-1', 'p.134');
-    need(i.regularInPlan != null, 'انتظام المسقط الأفقي', '8-6-3-2', 'p.129');
+    need(
+      i.storeys.isNotEmpty,
+      'أدوار المبنى بأحمالها',
+      '8-7-1',
+      'p.134',
+      whatEn: 'the storeys with their loads',
+    );
+    need(
+      i.storeyRowsGap == null,
+      i.storeyRowsGap ?? '',
+      '8-7-1',
+      'p.134',
+    );
+    need(
+      i.regularInPlan != null,
+      'انتظام المسقط الأفقي',
+      '8-6-3-2',
+      'p.129',
+      whatEn: 'regularity in plan',
+    );
     need(
       i.regularInElevation != null,
       'انتظام المسقط الرأسي',
@@ -1006,6 +1070,8 @@ extension SeismicRun on SeismicActions {
           clause: '8-4-2-6',
           page: 'p.126',
           printed: 'الزمن الدوري يجب أن يحقق كتلة مشاركة أكبر من 90٪',
+          printedEn:
+              'The period must come with a participating mass above 90 %',
           message:
               'الكتلة المشاركة ${_pct(massRatio)} — أقل من 90٪ المطلوبة. '
               'الزمن الدوري ده مش مقبول، وكل اللي بعده غلط مهما كان صح.',
@@ -1024,6 +1090,9 @@ extension SeismicRun on SeismicActions {
           clause: '8-7-3-2-1',
           page: 'p.136',
           printed: 'الطريقة المبسطة مسموحة للمنتظم في المسقطين فقط',
+          printedEn:
+              'The simplified method is permitted only for a building regular in '
+              'both plans',
           message:
               'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
               'والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. '
@@ -1107,6 +1176,8 @@ extension SeismicRun on SeismicActions {
           clause: '8-4-1-1',
           page: 'p.116',
           printed: 'المناطق الزلزالية — جدول (8-2-a) وخريطة شكل (8-1) p.118',
+          printedEn:
+              'Seismic zones — table (8-2-a) and the map, figure (8-1) p.118',
           message:
               'المدينة مش في جدول (8-2-b) p.119، ومفيش a_g مدخلة. '
               'الخريطة (شكل 8-1 p.118) كنتورات بالسنتيمتر/ث² ومش مرقمنة هنا، '
@@ -1149,7 +1220,12 @@ extension SeismicRun on SeismicActions {
           clause: 'table 8-8',
           page: 'p.155',
           printed: 'R للإطارات المقاومة للعزوم: 7.0 كافية · 5.0 محدودة',
+          printedEn:
+              'R for moment-resisting frames: 7.0 adequate · 5.0 limited',
           message: 'مستوى المطاولة مش متحدد، وR مفيش رقم من غيره.',
+          messageEn:
+              'The ductility level is not chosen, and R has no number without '
+              'it.',
           codeRefusal: false,
         ),
       );
@@ -1184,6 +1260,7 @@ extension SeismicRun on SeismicActions {
             clause: '8-b-2',
             page: 'p.156',
             printed: 'المعادلة (B-1) للمنشآت حتى ارتفاع 60 متراً',
+            printedEn: 'Equation (B-1) for structures up to 60 m high',
             message:
                 'الارتفاع ${_n(heightM, 1)} م — أكبر من 60 م، فـ(B-1) مش مسموحة. '
                 'محتاج زمن من تحليل (B-2 أو حاسب) بسقف 1.2 × ${_n(codeT, 4)} ث.',
@@ -1200,6 +1277,8 @@ extension SeismicRun on SeismicActions {
             clause: '8-b-3',
             page: 'p.157',
             printed: 'T من التحليل يجب ألا يزيد عن 1.2 × قيمة (B-1)',
+            printedEn:
+                'The period from an analysis may not exceed 1.2 × the (B-1) value',
             message:
                 'الزمن من التحليل ${_n(ta, 4)} ث أكبر من السقف '
                 '1.2 × ${_n(codeT, 4)} = ${_n(1.2 * codeT, 4)} ث — مرفوض بالنp.',
@@ -1217,6 +1296,7 @@ extension SeismicRun on SeismicActions {
           clause: '8-4-2-5',
           page: 'p.126',
           printed: 'آخر معادلة للطيف تنتهي عند T ≤ 4 ثانية',
+          printedEn: "The spectrum's last equation ends at T ≤ 4 s",
           message:
               'T = ${_n(t1, 3)} ث — الكود مابيديش معادلة بعد 4 ثواني. '
               'محتاج تحليل ديناميكي زمني (8-4-3 p.126).',
@@ -1272,6 +1352,7 @@ extension SeismicRun on SeismicActions {
           clause: '8-7-3-2-1',
           page: 'p.136',
           printed: 'T₁ ≤ 4T_C أو T₁ ≤ 2.0 ثانية',
+          printedEn: 'T₁ ≤ 4T_C, or T₁ ≤ 2.0 s',
           message:
               'T₁ = ${_n(t1, 3)} ث > 4T_C = ${_n(4 * factors.tc, 3)} ث '
               'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
@@ -1417,6 +1498,7 @@ extension SeismicRun on SeismicActions {
           clause: '8-8-2-2',
           page: 'p.150',
           printed: 'θ = P_tot d_r / (V_tot h) لكل الأدوار',
+          printedEn: 'θ = P_tot d_r / (V_tot h) at every storey',
           message:
               'الإزاحة المرنة لكل دور (d_e) مش مدخلة، فـθ مش محسوب. '
               'الحد ده هو اللي بيقول إذا كان المنشأ مسموح أصلاً (θ > 0.30 ممنوع)، '
@@ -1434,6 +1516,7 @@ extension SeismicRun on SeismicActions {
           clause: '8-8-2-2',
           page: 'p.151',
           printed: 'غير مسموح أن يزيد المعامل θ عن 0.30',
+          printedEn: 'θ is not permitted to exceed 0.30',
           message:
               'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
               'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.',
@@ -1447,6 +1530,8 @@ extension SeismicRun on SeismicActions {
           clause: '8-8-2-2',
           page: 'p.151',
           printed: 'في حالة 0.20 < θ ≤ 0.30 يجب التحليل بطريقة (P-Δ)',
+          printedEn:
+              'For 0.20 < θ ≤ 0.30 the analysis must be a (P-Δ) analysis',
           message:
               'θ = ${_n(thetaMax, 3)} > 0.20 في الدور $thetaLevel — الكود بيطلب '
               'تحليل (P-Δ) كامل، والمعامل التقريبي 1/(1−θ) مسموح للنطاق '
