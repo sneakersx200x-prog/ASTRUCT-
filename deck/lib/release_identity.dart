@@ -16,5 +16,5 @@
 // already exists has to be removed and installed again by hand, and the update
 // check will never reach those phones.
 const String kReleaseCertSha256 =
-    'AC:FA:E4:8B:34:39:AF:6A:19:5A:55:29:48:54:45:01:'
-    'DB:4D:36:98:95:CD:B1:39:ED:A6:67:23:EE:B9:A7:11';
+    '7E:F6:F8:5B:32:52:B6:F3:8F:71:DD:71:D7:20:D2:4D:'
+    '3B:83:7E:94:47:88:73:87:2D:3D:D8:57:6B:39:11:3E';
