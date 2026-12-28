@@ -207,6 +207,14 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'Global stability': 'الاستقرار العام',
+  'Clause': 'البند',
+  'Overturning factor': 'معامل الانقلاب',
+  'Sliding factor': 'معامل الانزلاق',
+  // Seismic sheet: where the two factors come from and what they are
+  // compared with. The composition is the clause's, not the app's.
+  'The factors are the engine\'s own: the overturning factor is the resisting moment over the overturning moment under 0.90D + S, and the sliding factor is the friction over the horizontal force. Both are compared with the limit clause 8-8-2-4 states, printed page 151.':
+      'المعاملان من المحرك نفسه: معامل الانقلاب هو عزم المقاومة على عزم الانقلاب تحت 0.90D + S، ومعامل الانزلاق هو الاحتكاك على القوة الأفقية. ويقارن كل منهما بالحد الذي ينص عليه البند 8-8-2-4، المطبوع صفحة 151.',
   'SECTION {0}': 'قطاع {0}',
   'ELEVATION  {0}': 'مسقط  {0}',
   'SECTION': 'قطاع',

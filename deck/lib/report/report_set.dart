@@ -7,6 +7,7 @@ import 'doc_l10n.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
+import 'seismic_report.dart';
 import 'set_report.dart';
 
 /// The one entry point that turns a project into a document.
@@ -65,6 +66,23 @@ class ReportSet {
           absent: true,
           reason: e.value,
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+        ),
+      );
+    }
+    if (read.seismic != null) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Seismic'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            SeismicSheet.page(
+              f: fonts,
+              lang: lang,
+              project: project,
+              report: read.seismic!,
+              date: date,
+            ),
+          ],
         ),
       );
     }

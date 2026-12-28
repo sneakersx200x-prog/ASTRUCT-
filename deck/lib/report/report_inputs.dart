@@ -1,4 +1,6 @@
+import '../engine/design/seismic/seismic_engine.dart';
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/input/project/seismic_project.dart';
 import '../engine/input/project/project.dart';
 
 /// What a project holds, read into the engines' own inputs.
@@ -17,6 +19,7 @@ class ReportInputs {
   const ReportInputs({
     this.slab,
     this.panel,
+    this.seismic,
     this.absent = const <String, String>{},
   });
 
@@ -26,6 +29,13 @@ class ReportInputs {
   /// The panel those numbers design, or null when the project does not say
   /// which panel it is.
   final PanelResult? panel;
+
+  /// The seismic run, when the project holds the input the engine ran on.
+  ///
+  /// The seismic module stores the input the card ran, encoded: the same input
+  /// the card computed from, so the sheet prints the run the engineer saw and
+  /// not a second one made from a guess.
+  final SeismicReport? seismic;
 
   /// Module name to the reason it could not be read, in the sheet's words.
   final Map<String, String> absent;
@@ -59,11 +69,31 @@ class ReportInputs {
 
   static ReportInputs of(Project project) {
     final _SlabRead slab = _slabFromProject(project);
+    final SeismicReport? seismic = _seismicFromProject(project);
     return ReportInputs(
       slab: slab.inputs,
       panel: slab.panel,
-      absent: <String, String>{if (slab.why != null) 'slab': slab.why!},
+      seismic: seismic,
+      absent: <String, String>{
+        if (slab.why != null && slab.why!.isNotEmpty) 'slab': slab.why!,
+        if (seismic == null && (project.modules[kSeismicModule]?.isNotEmpty ?? false))
+          // sheet: deliberately English - a reason in the index for the
+          // engineer, not a label on the drawing.
+          kSeismicModule: 'the seismic screen has saved no input the engine ran',
+      },
     );
+  }
+
+  /// The seismic run, from the input the card stored.
+  ///
+  /// The card encodes the input it ran under [kSeismicInputKey]; decoding it and
+  /// running it again is the same run, not a second design. No input, no run:
+  /// a seismic sheet made from defaults would print factors nobody computed.
+  static SeismicReport? _seismicFromProject(Project project) {
+    final Object? raw = project.modules[kSeismicModule]?[kSeismicInputKey];
+    final SeismicInput? input = decodeSeismicInput(raw is String ? raw : null);
+    if (input == null) return null;
+    return SeismicRun.run(input);
   }
 
   /// The slab, read in one place.

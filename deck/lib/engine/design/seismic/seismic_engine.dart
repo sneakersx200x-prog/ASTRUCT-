@@ -20,6 +20,7 @@ import 'dart:math' as math;
 import '../../input/tools/seismic_zones.dart';
 import './seismic_detailing.dart';
 import '../../input/project/seismic_inputs.dart';
+import '../../results/source_ref.dart';
 export '../../input/project/seismic_inputs.dart';
 
 class SeismicGate {
@@ -791,6 +792,16 @@ class SeismicCheck {
   final bool atLeast;
 
   bool get pass => atLeast ? value >= limit : value <= limit;
+
+  /// The clause and page this check is held to, as one source.
+  ///
+  /// The sheet prints the reference from here and never types a clause of its
+  /// own: a number on paper carries its source or it carries nothing. The page
+  /// is passed without its "p." prefix, which [SourceRef.label] prints itself.
+  SourceRef get source => SourceRef.code(
+        clause,
+        page: page.replaceFirst(RegExp(r'^p\.\s*'), ''),
+      );
 }
 
 /// Stage 5: the seismic action an element carries, behind an input that is null
