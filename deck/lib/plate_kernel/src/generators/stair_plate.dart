@@ -81,6 +81,9 @@ class StairPlate {
 
   /// Printed heights, in millimetres on the paper.
   static const double textMm = 2.5;
+  /// The smallest word the plate prints. Two millimetres is under the rule:
+  /// raising it to 2.5 moves the slope label onto a dimension line at 1:20,
+  /// which is the fault to fix before the floor can rise.
   static const double smallMm = 2.0;
   static const double titleMm = 3.5;
 
@@ -723,7 +726,7 @@ class StairPlate {
       layer: LayerCatalog.title,
       text: 'BAR SCHEDULE - STAIR $mark',
       at: Pt(0, rowH * 0.8),
-      heightMm: _model(2.5),
+      heightMm: _model(2.0),
     ));
 
     return PlateView(
