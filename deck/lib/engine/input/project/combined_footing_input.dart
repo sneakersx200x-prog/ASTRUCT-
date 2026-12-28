@@ -34,6 +34,12 @@ class CombinedFootingInput {
     this.strapWidthMm = 400,
     this.strapDepthMm = 900,
     this.minThicknessMm = 300,
+    // 6-7-3-2-ب compares 1.75/beta with «متوسط المسافة بين أي عمود والأعمدة
+    // المجاورة له في الاتجاهين». That is not the spacing between this footing's
+    // own two columns, which is `spacingMm`: one is a property of the grid, the
+    // other of the pair. Null until the project holds it, and then the second
+    // condition is undecided rather than answered with the wrong quantity.
+    this.adjacentSpacingMm,
     this.concreteDensity = 25,
     this.ecKnm2 = 24100,
     this.a1MaxMm = 9000,
@@ -43,6 +49,10 @@ class CombinedFootingInput {
   final double c1xMm, c1yMm, c2xMm, c2yMm;
   final double gammaF;
   final double eSoilKnm2, kSoilKnm3;
+
+  /// The average spacing from a column to its neighbours in both directions,
+  /// mm. Null when the project does not hold it.
+  final double? adjacentSpacingMm;
 
   /// The allowable bearing pressure from the soil report, and the two grades.
   /// Null when the project has not entered them, and then there is no design.
@@ -93,6 +103,7 @@ class CombinedFootingInput {
     bool? strap,
     double? strapWidthMm,
     double? strapDepthMm,
+    double? adjacentSpacingMm,
   }) => CombinedFootingInput(
     p1Kn: p1Kn ?? this.p1Kn,
     p2Kn: p2Kn ?? this.p2Kn,
@@ -118,6 +129,7 @@ class CombinedFootingInput {
     strapWidthMm: strapWidthMm ?? this.strapWidthMm,
     strapDepthMm: strapDepthMm ?? this.strapDepthMm,
     minThicknessMm: minThicknessMm ?? this.minThicknessMm,
+    adjacentSpacingMm: adjacentSpacingMm ?? this.adjacentSpacingMm,
     concreteDensity: concreteDensity,
     ecKnm2: ecKnm2,
     a1MaxMm: a1MaxMm,

@@ -20,13 +20,14 @@ final RegExp _invents = RegExp(
   r'verdict\s*[!=]=\s*CheckVerdict\.(pass|fail)\s*\?',
 );
 
-/// Comparisons that are not a label and are allowed to stay.
-///
-/// Each is a question about a list of rows, or a filter, and none of them
-/// decides what a single row says.
-const Set<String> _allowed = <String>{
-  // The worst state of a set, ranked; the loop variable is compared, not pass.
-  'lib/screens/flat_slab_screen.dart',
+/// The files this guard lets through, each with the reason it is not the
+/// pattern. A file is added here by name and by argument, never by silence.
+const Map<String, String> _allowed = <String, String>{
+  'lib/screens/flat_slab_screen.dart':
+      'it compares a LIST of rows, not a row: _worst ranks fail, review and '
+      'not computed to pick the page's headline, and the other hit filters '
+      'the rows whose verdict is not computed. Neither writes a word for a '
+      'single row, and both print the verdict's own label.',
 };
 
 void main() {
@@ -38,7 +39,7 @@ void main() {
     ]) {
       for (final FileSystemEntity e in dir.listSync(recursive: true)) {
         if (e is! File || !e.path.endsWith('.dart')) continue;
-        if (_allowed.contains(e.path)) continue;
+        if (_allowed.containsKey(e.path)) continue;
         final List<String> lines = e.readAsLinesSync();
         for (var i = 0; i < lines.length; i++) {
           if (_invents.hasMatch(lines[i])) {
