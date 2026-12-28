@@ -5241,6 +5241,20 @@ String arOf(String en) => _ar[en] ?? en;
 // engine's own language would print English on an Arabic phone.
 // ---------------------------------------------------------------------------
 const Map<String, String> _system = {
+  'Export all projects': 'صدّر كل المشاريع',
+  'Import projects': 'استورد مشاريع',
+  'There is no project to export.': 'مفيش مشروع يتصدّر.',
+  '{0} projects saved in Downloads/ASTRUCT.': 'عدد المشاريع اللي اتحفظت في مجلد التنزيلات: {0}',
+  '{0} projects handed to the share sheet.': 'عدد المشاريع اللي اترفعت للمشاركة: {0}',
+  'The file could not be written. Nothing was exported.': 'الملف مااتكتبش. مفيش حاجة اتصدّرت.',
+  'The file could not be read.': 'الملف مااتقراش.',
+  'This is not a project file: {0}': 'ده مش ملف مشاريع: {0}',
+  '{0} added, {1} replaced, {2} came in under a new name.': 'اتضاف: {0} · اتبّدل: {1} · دخل باسم تاني: {2}',
+  'Replace projects on this phone?': 'أستبدل مشاريع على الموبايل؟',
+  '{0} projects on this phone have the same id and would be replaced.': 'هتتبدّل مشاريع موجودة على الموبايل بنفس الهوية: {0}',
+  '{0} of those files are older than the copy on the phone.': 'ومنهم أقدم من النسخة اللي على الموبايل: {0}',
+  '{0} have the same name as another project and would come in as a second copy.': 'وهيدخلوا نسخة تانية لأن الاسم مستخدم: {0}',
+  'Replace': 'استبدال',
   'Last check': 'آخر فحص',
   'never run': 'لسه ما اتعملش',
   'no update': 'مفيش تحديث',

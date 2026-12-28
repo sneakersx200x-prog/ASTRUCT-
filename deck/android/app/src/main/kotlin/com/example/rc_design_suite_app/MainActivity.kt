@@ -56,6 +56,17 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "installApk" -> installApk(call.argument<String>("path"), result)
                     "certificateOf" -> certificateOf(call.argument<String>("path"), result)
+                    "saveExport" -> saveExport(
+                        call.argument<String>("name"),
+                        call.argument<String>("text"),
+                        result,
+                    )
+                    "shareExport" -> shareExport(
+                        call.argument<String>("name"),
+                        call.argument<String>("text"),
+                        result,
+                    )
+                    "pickExport" -> pickExport(result)
                     "openInstallSettings" -> openInstallSettings(result)
                     "openUrl" -> openUrl(call.argument<String>("url"), result)
                     "notificationsEnabled" -> notificationsEnabled(result)
@@ -165,6 +176,120 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Where an export lands: the phone's own Downloads folder, in a folder with
+    // the app's name, through MediaStore. No storage permission is needed for
+    // this on Android 10 and later, which is what makes it the right route: the
+    // file is his, in the place he looks for downloads, and the app asks for
+    // nothing to put it there.
+    private fun saveExport(name: String?, text: String?, result: MethodChannel.Result) {
+        if (name.isNullOrEmpty() || text == null) {
+            result.error("write", "no name or no text", null)
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // Before Android 10 the public Downloads folder needs a storage
+            // permission this app does not ask for. The answer is not a silent
+            // failure: the caller offers the share sheet instead.
+            result.success("unsupported")
+            return
+        }
+        try {
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                put(
+                    android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                    android.os.Environment.DIRECTORY_DOWNLOADS + "/ASTRUCT",
+                )
+            }
+            val uri = contentResolver.insert(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                values,
+            )
+            if (uri == null) {
+                result.success("write")
+                return
+            }
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(text.toByteArray(Charsets.UTF_8))
+                out.flush()
+            } ?: run {
+                result.success("write")
+                return
+            }
+            result.success("saved")
+        } catch (e: Exception) {
+            result.success("write")
+        }
+    }
+
+    // The other way out: the file goes into the app's cache and the system's
+    // share sheet decides where it lands - Drive, Files, WhatsApp, a cable.
+    private fun shareExport(name: String?, text: String?, result: MethodChannel.Result) {
+        if (name.isNullOrEmpty() || text == null) {
+            result.error("write", "no name or no text", null)
+            return
+        }
+        try {
+            val dir = File(cacheDir, "exports")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, name)
+            file.writeText(text, Charsets.UTF_8)
+            val uri = Uri.parse("content://$packageName.exportprovider/${file.name}")
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/json"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, name)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(intent, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            result.success("shared")
+        } catch (e: Exception) {
+            result.success("write")
+        }
+    }
+
+    // Reading one back. The picker is the system's, so the app never sees the
+    // phone's file list and never asks for a permission to read it.
+    private fun pickExport(result: MethodChannel.Result) {
+        if (pendingPick != null) {
+            result.error("busy", "a file picker is already open", null)
+            return
+        }
+        pendingPick = result
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            startActivityForResult(intent, PICK_EXPORT)
+        } catch (e: Exception) {
+            pendingPick = null
+            result.error("unreadable", e.message ?: "no file picker", null)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_EXPORT) return
+        val waiting = pendingPick ?: return
+        pendingPick = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            // Cancelled: not an error, and not an empty project either.
+            waiting.success(null)
+            return
+        }
+        try {
+            val text = contentResolver.openInputStream(uri)?.use {
+                it.readBytes().toString(Charsets.UTF_8)
+            }
+            waiting.success(text)
+        } catch (e: Exception) {
+            waiting.error("unreadable", e.message ?: "the file could not be read", null)
+        }
+    }
+
     // Whether Android will actually show the update notification. The settings
     // screen says so when it will not, because a refused permission cannot be
     // asked for twice.
@@ -217,7 +342,11 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /// The file picker's request code, and the call waiting for its answer.
+    private var pendingPick: MethodChannel.Result? = null
+
     companion object {
+        private const val PICK_EXPORT = 21
         // The background check reads this before it posts: a notification on top
         // of the app that is showing him the same version is noise, and the
         // notice inside the app already says it.

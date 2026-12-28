@@ -49,6 +49,13 @@
             android:authorities="${applicationId}.apkprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <!-- The same door, for the project exports: the engineer picks where the
+             file goes, and it leaves through here as a content:// URI. -->
+        <provider
+            android:name=".ExportProvider"
+            android:authorities="${applicationId}.exportprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <!-- The check that runs with the app closed. BOOT_COMPLETED is a
              protected broadcast: only the system can send it, which is why this
              receiver may be exported. -->
