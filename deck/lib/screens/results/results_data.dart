@@ -14,6 +14,7 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/model/footings_for_3d.dart' show kFootingsModule;
 import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/results/footing_seismic.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
@@ -267,10 +268,15 @@ class ResultsData {
         bottomEndCase: endCase,
       );
       columns = modelColumnDesign(model, columnsConfig);
+      // The footings take the project's own seismic run: Ev and the use the
+      // combination needs, from the same run the seismic page prints. A project
+      // that never entered that page has no case, and its footings carry no
+      // seismic axial rather than a number nobody stated.
       footings = footingsForModel(
         model,
         config: _footingsConfig(project, grades) ??
             FootingsConfig(fcu: grades.fcu, fy: grades.fy),
+        seismic: footingSeismicOf(project),
       );
       // One schedule for the building, from deck-main's own engine: its slab
       // steel is the panels' (`schedule.slabSteelKg`), so the board is given the

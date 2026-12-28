@@ -3,7 +3,10 @@
 //
 // The two numbers that judge the wiring: a corner column and an interior column
 // must not land on the same axial, and the shares must add back to Ev exactly.
-// And with no dead, or no use, there is no number - not a zero.
+// And with no dead, or no use, or no Ev, there is no number - not a zero.
+//
+// The Ev is not typed in by the footing: it comes from the project's own
+// seismic run, the same run the seismic page prints.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
@@ -12,6 +15,8 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
+import 'package:astruct/engine/results/footing_seismic.dart';
 
 const _config = FootingsConfig(
   qAllow: 250,
@@ -21,33 +26,62 @@ const _config = FootingsConfig(
   serviceRatio: 1.4,
 );
 
+const SeismicInput _stated = SeismicInput(
+  place: 'القاهرة',
+  spectralType: SpectralType.type1,
+  soil: SoilClass.c,
+  importance: ImportanceGroup.ii,
+  use: BuildingUse.residential,
+  system: StructuralSystem.momentFrames,
+  ductility: DuctilityLevel.limited,
+  storeys: <SeismicStorey>[
+    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+    SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.007),
+    SeismicStorey(heightM: 3.2, deadKN: 3900, liveKN: 900, elasticDriftM: 0.009),
+  ],
+  planLengthM: 24,
+  planWidthM: 14,
+  regularInPlan: true,
+  regularInElevation: true,
+  frictionCoefficient: 0.55,
+  requiredOverturningFactor: 1.5,
+  requiredSlidingFactor: 1.5,
+);
+
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
-BuildingModel _model() {
-  final project = Project(name: 'footing seismic');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
+BuildingModel _model({Project? project}) {
+  final Project p = project ?? Project(name: 'footing seismic');
+  if (project == null) {
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+  }
   return BuildingModel(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,
     inputs: ProjectInputs(
-      project: project,
+      project: p,
       beamWidthMm: 250,
       columnLeastDimensionMm: 500,
     ),
   );
 }
 
+FootingsDesign _footings(BuildingModel model, FootingSeismic? seismic) =>
+    footingsForModel(
+      model,
+      config: _config,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+      seismic: seismic,
+    );
+
 void main() {
   final model = _model();
   const ev = 200.0;
-  final withCase = footingsForModel(
+  final withCase = _footings(
     model,
-    config: _config,
-    topEndCase: ColumnEndCase.one,
-    bottomEndCase: ColumnEndCase.one,
-    seismicEvKN: ev,
-    use: BuildingUse.residential,
+    const FootingSeismic(evKN: ev, use: BuildingUse.residential),
   );
 
   test('the footings carry a dead at the base', () {
@@ -89,29 +123,86 @@ void main() {
   });
 
   test('no use, no number', () {
-    final noUse = footingsForModel(
-      model,
-      config: _config,
-      topEndCase: ColumnEndCase.one,
-      bottomEndCase: ColumnEndCase.one,
-      seismicEvKN: ev,
-    );
+    final noUse = _footings(model, const FootingSeismic(evKN: ev, use: null));
     for (final i in noUse.inputs) {
       expect(i.seismicAxialKN, isNull, reason: i.code);
     }
   });
 
   test('no Ev, no number', () {
-    final noEv = footingsForModel(
+    final noEv = _footings(
       model,
-      config: _config,
-      topEndCase: ColumnEndCase.one,
-      bottomEndCase: ColumnEndCase.one,
-      use: BuildingUse.residential,
+      const FootingSeismic(evKN: null, use: BuildingUse.residential),
     );
     for (final i in noEv.inputs) {
       expect(i.seismicAxialKN, isNull, reason: i.code);
       expect(i.deadKN, isNotNull, reason: 'the dead is still a recorded fact');
     }
+  });
+
+  test('no seismic case at all, no number', () {
+    for (final i in _footings(model, null).inputs) {
+      expect(i.seismicAxialKN, isNull, reason: i.code);
+    }
+  });
+
+  test('the project that never had a seismic input gives no case', () {
+    expect(footingSeismicOf(Project(name: 'never stated')), isNull);
+  });
+
+  test('the project with a stated run gives its own Ev and its own use', () {
+    final p = Project(name: 'stated')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(_stated),
+      };
+    final FootingSeismic? s = footingSeismicOf(p);
+    expect(s, isNotNull);
+    expect(s!.use, BuildingUse.residential);
+    expect(s.evKN, isNotNull, reason: s.reason ?? '');
+    expect(s.evKN!, greaterThan(0));
+    expect(s.designBaseShearKN, isNotNull);
+    expect(s.hasEv, isTrue);
+  });
+
+  test('the footings of a stated project come out with a seismic axial', () {
+    final p = Project(name: 'stated')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(_stated),
+      };
+    final design = _footings(_model(project: p), footingSeismicOf(p));
+    expect(design.inputs, isNotEmpty);
+    final corner = design.inputs.firstWhere(
+      (i) => i.type == FootingType.corner,
+    );
+    expect(corner.seismicAxialKN, isNotNull);
+    expect(corner.deadKN, isNotNull);
+  });
+
+  test('a run that stops gives a reason, not a zero', () {
+    const SeismicInput partial = SeismicInput(
+      place: 'القاهرة',
+      spectralType: SpectralType.type1,
+      importance: ImportanceGroup.ii,
+      use: BuildingUse.residential,
+      system: StructuralSystem.momentFrames,
+      ductility: DuctilityLevel.limited,
+      storeys: <SeismicStorey>[
+        SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+      ],
+      planLengthM: 24,
+      planWidthM: 14,
+      regularInPlan: true,
+      regularInElevation: true,
+    );
+    final p = Project(name: 'refused')
+      ..modules[kSeismicModule] = <String, dynamic>{
+        kSeismicInputKey: encodeSeismicInput(partial),
+      };
+    final FootingSeismic? s = footingSeismicOf(p);
+    expect(s, isNotNull, reason: 'the page was filled, so the case exists');
+    expect(s!.evKN, isNull, reason: 'no soil class, so no spectrum');
+    expect(s.reason, isNotNull);
+    expect(s.reason, isNotEmpty);
+    expect(s.hasEv, isFalse);
   });
 }

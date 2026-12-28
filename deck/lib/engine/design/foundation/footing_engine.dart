@@ -18,6 +18,7 @@ import '../../input/tools/k_limits.dart';
 import '../../input/tools/bar_spacing.dart';
 import 'footing_seismic.dart';
 import '../seismic/seismic_engine.dart';
+import '../../results/footing_seismic.dart';
 
 enum FootingType {
   interior(1),
@@ -1830,12 +1831,11 @@ FootingsDesign footingsForModel(
   // project that has one gets the same sections here as on the column screen,
   // because the two are one design and not two.
   List<LateralCase> lateralCases = const [],
-  // The vertical seismic action on the whole building, kN, positive upward, and
-  // the use the combination's alpha depends on (203 3-5, p.3-3). Both are
-  // asked, never defaulted: without them the footing's seismic axial is null and
-  // the equilibrium rows name the input that is missing.
-  double? seismicEvKN,
-  BuildingUse? use,
+  // The seismic numbers the footings take: Ev and the building use, from the
+  // project's own run (see results/footing_seismic.dart). Asked, never
+  // defaulted: without it the footing's seismic axial is null and the
+  // equilibrium rows name the input that is missing.
+  FootingSeismic? seismic,
 }) {
   // The footings stand on the columns, and the columns are designed on the
   // project's grades. This used to call modelColumnDesign with its default
@@ -1940,9 +1940,10 @@ FootingsDesign footingsForModel(
 
   for (final r in pending) {
     final double? dead = r.deadKN;
+    final double? evKN = seismic?.evKN;
     double? axial;
-    if (dead != null && seismicEvKN != null) {
-      final share = deadTotal > 0 ? seismicEvKN * dead / deadTotal : 0.0;
+    if (dead != null && evKN != null) {
+      final share = deadTotal > 0 ? evKN * dead / deadTotal : 0.0;
       // 0.90 D + S, eq (3-9) p.3-4, through the one combination the app
       // already carries. The vertical action is carried down the columns in
       // proportion to the dead each one brings, so S here is -Ev x dead/D_total
@@ -1951,7 +1952,7 @@ FootingsDesign footingsForModel(
         deadKN: dead,
         liveKN: 0,
         seismicKN: -share,
-        use: use,
+        use: seismic?.use,
       )?.stabilisingCombination;
     }
     inputs.add(
