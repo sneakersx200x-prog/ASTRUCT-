@@ -215,6 +215,27 @@ void main() {
     }
   }
 
+  // The footings, detail and schedule: one detail sheet carrying every pad
+  // size at 1:20, and the schedule on its own sheet, not to scale.
+  final List<String> footingRefusals = <String>[];
+  final List<FootingPlateInput> footingInputs =
+      footingInputsForModel(building, project, refusals: footingRefusals);
+  for (final String r in footingRefusals) {
+    print('   refused: $r');
+  }
+  if (footingInputs.isNotEmpty) {
+    final BridgeResult built =
+        bridge.footingSheet(footings: footingInputs, sheetNo: 'S-03a');
+    if (!built.ok) {
+      print('S-03a: the bridge refused the building: ${built.message}');
+    } else {
+      for (final BridgePlate plate in built.plates) {
+        report('${plate.block.sheetNo} FOOTING DETAILS', plate.viewsAt,
+            note: '${footingInputs.length} pads, the building');
+      }
+    }
+  }
+
   // The columns the design reached, on the building's own model.
   final List<String> columnRefusals = <String>[];
   final List<ColumnRow> columnRows =
