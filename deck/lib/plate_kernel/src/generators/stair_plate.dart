@@ -294,6 +294,10 @@ class StairPlate {
     // Marks on the plan: the distribution bars and the landing bars.
     ents.addAll(_barMark('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.25), t));
     ents.addAll(_barMark('S1A', Pt(-landing * 0.5, totalW * 0.5), t));
+    // S4 and S5 are landing steel, and the landing is on the plan: a schedule
+    // row nobody can find on a drawing is a row the fixer skips.
+    ents.addAll(_barMark('S4', Pt(-landing * 0.5, totalW * 0.22), t));
+    ents.addAll(_barMark('S5', Pt(-landing * 0.5, totalW * 0.78), t));
     if (flights.length > 1) {
       ents.addAll(_barMark('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7), t));
     }
@@ -626,7 +630,10 @@ class StairPlate {
         id: Ids.next('secB'),
         layer: LayerCatalog.mainSteel,
         center: Pt(x, input.coverMm + input.barMm / 2),
-        radiusMm: input.barMm / 2,
+        // A 12 mm bar at 1:20 is 0.6 mm: drawn at its true radius it is a
+        // dot the reader takes for a speck of the hatch. The section states
+        // the bars, so they are drawn at a size that says 'bar'.
+        radiusMm: math.max(input.barMm / 2, _model(0.75)),
       ));
       x += spacing;
     }
@@ -651,6 +658,23 @@ class StairPlate {
     // read; here the width is the dimension the cross section owns, and a second
     // number crowded against the bars is a number with a line through it.
     ents.addAll(_barMark('S3', Pt(w * 0.5, th + small * 2.5), t));
+    // The cover, measured on the section that shows it: from the soffit to the
+    // first bar. A section that draws bars without saying how far they sit
+    // from the face leaves the fixer a bar to place by eye.
+    ents.add(Txt(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.text,
+      text: 'COVER ${input.coverMm.toStringAsFixed(0)}',
+      at: Pt(-small * 3, th * 0.5),
+      heightMm: t,
+      align: HAlign.right,
+    ));
+    ents.add(Seg(
+      id: Ids.next('secB'),
+      layer: LayerCatalog.dims,
+      a: Pt(-small * 2, th * 0.5),
+      b: Pt(input.coverMm * 0.5, input.coverMm * 0.5 + 0.01),
+    ));
 
     return PlateView(
       label: 'STAIR $mark - SECTION $letter-$letter  (CROSS)',
