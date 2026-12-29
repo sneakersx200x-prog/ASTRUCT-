@@ -849,9 +849,9 @@ RibbedShear? ribbedShearFor({
     reactionIncrease: reactionFactor,
     shearIncrease: shearFactor,
     basis: continuous || endSpan
-        ? '6-1 (د), printed p.6-1: reaction at the first support +10%, shear at '
+        ? '6-1 (d), printed p.6-1: reaction at the first support +10%, shear at '
             'the face of the first interior support of an end span +20%'
-        : 'no increase: the panel is stated simply supported, and 6-1 (د) is '
+        : 'no increase: the panel is stated simply supported, and 6-1 (d) is '
             'about continuous slabs',
   );
 }

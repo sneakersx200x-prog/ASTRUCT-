@@ -472,8 +472,8 @@ class _SlabScreenState extends State<SlabScreen> {
         sh.reactionPerRibKN.toStringAsFixed(2),
         'kN',
         sh.reactionIncrease > 1.0
-            ? tr('6-1 (د) p.6-1: +10% at the first support')
-            : tr('no increase: the panel is stated simply supported'),
+            ? tr('6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%')
+            : tr('no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs'),
         Verification.definition,
         '',
       ));
@@ -482,8 +482,8 @@ class _SlabScreenState extends State<SlabScreen> {
         sh.shearAtDKnm.toStringAsFixed(2),
         'kN',
         sh.shearIncrease > 1.0
-            ? tr('6-1 (د) p.6-1: +20% at the face of the first interior support')
-            : tr('no increase: 6-1 (د) is about continuous slabs'),
+            ? tr('6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%')
+            : tr('no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs'),
         Verification.definition,
         '',
       ));

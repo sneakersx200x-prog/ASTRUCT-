@@ -758,7 +758,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                       ? null
                       : fieldText(p.maybeNumber('cover', 'beam')),
                   unit: 'mm',
-                  detail: tr('Set when the project is made'),
+                  detail: tr('set by the element and the cover it needs'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-column-cover'),

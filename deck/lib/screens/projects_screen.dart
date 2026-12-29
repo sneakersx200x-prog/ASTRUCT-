@@ -23,7 +23,6 @@ import '../state/project_files.dart';
 import '../state/project_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
-import '../widgets/save_banner.dart';
 import '../widgets/section_card.dart';
 
 class ProjectsScreen extends StatefulWidget {
@@ -269,7 +268,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const SaveBanner(),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
