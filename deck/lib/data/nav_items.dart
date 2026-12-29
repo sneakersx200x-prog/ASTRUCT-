@@ -19,6 +19,9 @@ class Nav {
     NavGroup('Workspace', _ar('Workspace'), <NavItem>[
       NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
+      // The assistant: a chat inside the app, offline, answering from the
+      // project's own numbers.
+      NavItem('stailo', Icons.support_agent, 'Eng Stailo', 'Eng Stailo'),
       NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
       NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),

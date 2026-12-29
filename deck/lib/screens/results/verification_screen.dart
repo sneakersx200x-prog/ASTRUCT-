@@ -22,6 +22,8 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/pressable.dart';
+import '../../assistant/stailo_chat.dart';
 
 /// The page's own order: a failure first, then a row that could not be
 /// computed, then the states that are not a verdict on the element, and a pass
@@ -265,7 +267,12 @@ class VerificationList extends StatelessWidget {
         for (final ElementCheck row in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: CheckTile(row: row),
+            // A row is the door to its own sheet: the name, the clause, the
+            // page, the arithmetic and the verdict, from the row itself.
+            child: Pressable(
+              onTap: () => showWhySheet(context, row),
+              child: CheckTile(row: row),
+            ),
           ),
       ],
     );

@@ -20,8 +20,7 @@ import '../screens/results/verification_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
-import '../screens/stair/stair_screen.dart';
-import '../screens/walls/walls_screen.dart';
+import '../screens/stair/stair_screen.dart';import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
@@ -29,6 +28,7 @@ import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../screens/wind/wind_screen.dart';
 import '../splash/splash_screen.dart';
+import '../assistant/stailo_chat.dart';
 
 /// Which nav id opens which screen, in one place.
 ///
@@ -47,6 +47,9 @@ bool navIdRouted(String navId) => screenFor(navId) != null;
 
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
+  // Stailo: the assistant's chat. A page like any other, so the nav, the
+  // sidebar and the 360 test all reach it without a second list.
+  'stailo' => const StailoScreen(),
   // The modules page: the phone's way to every row the sidebar carries. A tab
   // that opens it needs this line, and without it the tab opened the
   // placeholder - a page that lists every screen, unreachable itself.
