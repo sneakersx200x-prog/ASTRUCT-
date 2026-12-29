@@ -134,7 +134,10 @@ void main() {
         paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         number: 'S-02',
-        scale: 'as noted',
+        // The scale the plate is drawn at, not 'as noted': one view at one
+        // scale is a plate that can state its own ratio, and the register
+        // already says 1:50 for S-02.
+        scale: '1:50',
         language: SheetLanguage.arabic,
       ),
     );
@@ -167,7 +170,7 @@ void main() {
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
-    File('${out.path}/S-03-plan.pdf').writeAsBytesSync(bytes);
+    File('${out.path}/S-02-plan.pdf').writeAsBytesSync(bytes);
   });
 
   test('each pad is drawn at its own size, and the sizes differ', () {
@@ -178,7 +181,8 @@ void main() {
     for (final p in placed.pads) {
       final cx = p.xM * 1000;
       final cy = p.yM * 1000;
-      final rect = polys.where((q) {
+      // Two rectangles share a pad's centre: the pad, and the column inside it.
+      final atCentre = polys.where((q) {
         final xs = q.points.map((e) => e.x);
         final ys = q.points.map((e) => e.y);
         final rx = (xs.reduce((a, b) => a < b ? a : b) +
@@ -189,17 +193,44 @@ void main() {
             2;
         return (rx - cx).abs() < 1 && (ry - cy).abs() < 1;
       }).toList();
+      ({double w, double l}) sizeOf(DxfPolyline q) {
+        final xs = q.points.map((e) => e.x).toList();
+        final ys = q.points.map((e) => e.y).toList();
+        return (
+          w: xs.reduce((a, b) => a > b ? a : b) -
+              xs.reduce((a, b) => a < b ? a : b),
+          l: ys.reduce((a, b) => a > b ? a : b) -
+              ys.reduce((a, b) => a < b ? a : b),
+        );
+      }
+
+      final rect = atCentre
+          .where((q) => (sizeOf(q).w - p.widthM * 1000).abs() < 0.5)
+          .toList();
       expect(rect, hasLength(1), reason: '${p.id} is not drawn once');
-      final xs = rect.first.points.map((e) => e.x).toList();
-      final ys = rect.first.points.map((e) => e.y).toList();
-      final w = xs.reduce((a, b) => a > b ? a : b) -
-          xs.reduce((a, b) => a < b ? a : b);
-      final l = ys.reduce((a, b) => a > b ? a : b) -
-          ys.reduce((a, b) => a < b ? a : b);
+      final w = sizeOf(rect.first).w;
+      final l = sizeOf(rect.first).l;
       expect(w, closeTo(p.widthM * 1000, 0.5),
           reason: '${p.id} is drawn at another width than it was designed');
       expect(l, closeTo(p.lengthM * 1000, 0.5),
           reason: '${p.id} is drawn at another length than it was designed');
+
+      // And the column it stands under is on it, at its own section, inside the
+      // pad: a pad with no column on it does not say where the column goes.
+      final cb = p.columnBMm;
+      final ch = p.columnHMm;
+      expect(cb, isNotNull, reason: '${p.id} was designed with no column section');
+      expect(ch, isNotNull, reason: '${p.id} was designed with no column section');
+      final column = atCentre
+          .where((q) =>
+              (sizeOf(q).w - cb!).abs() < 0.5 && (sizeOf(q).l - ch!).abs() < 0.5)
+          .toList();
+      expect(column, hasLength(1),
+          reason: '${p.id} does not show the column it stands under');
+      expect(cb!, lessThan(p.widthM * 1000),
+          reason: 'the column is not inside ${p.id}');
+      expect(ch!, lessThan(p.lengthM * 1000),
+          reason: 'the column is not inside ${p.id}');
     }
 
     // And the sizes on the plan are not one size: a plan that draws a 1.9 m pad
@@ -250,6 +281,68 @@ void main() {
     for (final n in ['1', '2', '3', '4', 'A', 'B', 'C']) {
       expect(read.texts.where((t) => t.text.trim() == n), isNotEmpty,
           reason: 'axis $n is not on the plan');
+    }
+  });
+
+  test('the title block English line keeps its label first', () {
+    // The English line sits in a right-to-left paragraph on an Arabic plate,
+    // and the bidi moved the colon to the front of it: the block printed
+    // ':Level'. The run is isolated now, and this reads the written sheet.
+    final frame = SheetFrame(
+      paper: SheetPaper.a1,
+      title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
+      number: 'S-02',
+      scale: '1:50',
+      project: 'Building A',
+      date: DateTime(2026, 12, 27),
+      level: 'FOUNDATION -1.500',
+      language: SheetLanguage.arabic,
+    );
+    final doc = DxfDocument(title: 'frame', paperWidthMm: 841, paperHeightMm: 594);
+    frame.draw(doc);
+    final lines = [
+      for (final t in readDxf(doc.toDxf()).texts)
+        if (t.text.contains('Level')) t.text,
+    ];
+    expect(lines, isNotEmpty, reason: 'the block prints no level line');
+    for (final line in lines) {
+      final stripped = line.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+      expect(stripped.startsWith('Level:'), isTrue,
+          reason: 'the label does not come first: $stripped');
+      // And the isolation is in the string that was written, not only in the
+      // one the reader sees: without the marks the paragraph decides again.
+      expect(line.startsWith('\u2066'), isTrue,
+          reason: 'the English run is not isolated: $line');
+    }
+  });
+
+  test('the axes carry their distances, in millimetres', () {
+    // The sheet's note says every dimension is in millimetres. A plan with no
+    // distance between two axes is a plan nobody sets out from.
+    final plan = FoundationPlanDxf(model: m, pads: placed.pads);
+    final dims = plan.build(sheet: false).entities.whereType<DxfDimension>();
+    double span(DxfDimension d) => d.axis == DxfDimAxis.x
+        ? (d.b.x - d.a.x).abs()
+        : (d.b.y - d.a.y).abs();
+    final horizontal = [
+      for (final d in dims)
+        if (d.axis == DxfDimAxis.x) span(d),
+    ];
+    final vertical = [
+      for (final d in dims)
+        if (d.axis == DxfDimAxis.y) span(d),
+    ];
+    // Three bays of 5 m and the overall 15, along X; two of 6 and the overall
+    // 12, along Y - beside the pads' own dimensions, which are not these.
+    expect(horizontal.where((s) => (s - 5000).abs() < 0.5), hasLength(3));
+    expect(horizontal.where((s) => (s - 15000).abs() < 0.5), hasLength(1));
+    expect(vertical.where((s) => (s - 6000).abs() < 0.5), hasLength(2));
+    expect(vertical.where((s) => (s - 12000).abs() < 0.5), hasLength(1));
+    // And the numbers are written on the sheet, not only in the entity list.
+    final read = readDxf(plan.build().toDxf());
+    for (final n in ['5000', '6000', '15000', '12000']) {
+      expect(read.texts.where((t) => t.text.trim() == n), isNotEmpty,
+          reason: 'the $n dimension is not written on the sheet');
     }
   });
 

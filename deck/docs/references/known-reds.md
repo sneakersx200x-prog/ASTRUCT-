@@ -18,12 +18,10 @@ the fonts of the machine that drew it. Excluded from `analyze.yml` and
 
 ## 2. Real defects, open (2)
 
-| test | file | what it says |
-| --- | --- | --- |
-| `the app dictionary is somebody else's debt, and it is counted` | `test/report/latin_digits_test.dart` | the dictionary carries Latin-digit debt the counter does not match |
-| `the beam section and the footing plan keep the same margin` | `test/report/sheet_drawing_page_test.dart` | two sheets draw the same margin differently |
-
-Both were red before this session's work and are red on `30c6355db` too.
+The app dictionary's Latin-digit debt (`test/report/latin_digits_test.dart`) and
+the two margins on the footing plan (`test/report/sheet_drawing_page_test.dart`).
+Both were red before this session's work and are red on `30c6355db` too. They are
+in the one table in section 4 with their owners and are not counted twice here.
 
 ## 3. Stale tests that measure something that changed (0 left)
 
@@ -36,8 +34,8 @@ where it can be typed and deleted` and `the page with the sheet open: the rows,
 and the drawing above them` (`test/screens/plan_editor_shot_test.dart`). Those
 three files on `59c9160f2` are `+13 -0`, so the rows came off this list.
 
-## 4. The five open reds, with an owner each (nine on `59c9160f2`; four fixed
-on `fix/footing-plan-refusal`, 29 December 2026)
+## 4. The seven open reds, with an owner each (nine listed on `59c9160f2`,
+two more found on `ac7c482f0`; four fixed on `fix/footing-plan-refusal`)
 
 Nothing below is a debt this file is keeping for comfort: each one names the
 side that is wrong and the person who owns that side. A row that sits here for a
@@ -50,6 +48,8 @@ month is a row nobody was given.
 | `every clause-citing note is tracked` (`test/engine/clause_promises_test.dart`) | 394 occurrences, 366 distinct, 356 tracked: ten citations arrived with no inventory row | the authors of the notes that cite them (the stair takeoff and the footings notes), and the clause-index pass that owns the inventory |
 | `every clause the code cites is registered, read, or on the drift list` (`test/engine/clause_register_guard_test.dart`) | `4-2-5-4` is cited in `lib` and is in neither the register nor the drift list | the stair lap work: it cites the lap clause and needs the register row, not a drift entry |
 | `the ink sits where the numbers say, and no further` (`test/painters/ink_anchor_test.dart`) | Manrope's `450` has a right side bearing of 0.0 where the test pins 0.30 within 0.20: a right-anchored word sits a different distance from its anchor | the font and shaper side. Red before any of today's bundles, so the question is which is wrong: the pinned 0.30 or the face |
+| `every literal tr() key is in the dictionary` (`test/engine/l10n_key_guard_test.dart`) | the same stair keys section 6 lists - `Concrete, stair`, `Steel, stair`, `Formwork, stair` and one `stair_detailing` sentence - caught by a second guard that the stair agent's row there does not name | the stair agent: one fix closes both rows, because the keys are the same keys |
+| `the details print their own page` (`test/dxf/column_details_test.dart`) | the column details sheet composes at `1:10` where the test pins `1:5` | the column-details writer, or the pin's author: which of the two is wrong is not settled here. Measured red on `ac7c482f0` and on the tree with this branch's changes stashed |
 
 ### Fixed on `fix/footing-plan-refusal`, 29 December 2026
 
@@ -80,16 +80,6 @@ written down for each:
   results and no row when the config was short: 12 inputs, 0 results, 0 skipped.
   It now records one `all` row carrying the same sentence as `refusal`, so the
   table, the bill and the plan say which input is missing.
-
-### Two reds that were not in this file
-
-Measured on `ac7c482f0`, and again on the tree with this branch's changes
-stashed, so neither is this branch's:
-
-| test | what it says |
-| --- | --- |
-| `every literal tr() key is in the dictionary` (`test/engine/l10n_key_guard_test.dart`) | the same stair keys section 6 lists - `Concrete, stair`, `Steel, stair`, `Formwork, stair` and one `stair_detailing` sentence - caught by a second guard that the stair agent's row does not name |
-| `the details print their own page` (`test/dxf/column_details_test.dart`) | the column details sheet composes at `1:10` where the test pins `1:5` |
 
 ## 5. Clause-register debt, accepted with a size (2)
 

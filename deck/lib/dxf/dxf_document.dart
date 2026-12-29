@@ -1430,7 +1430,13 @@ class _DxfBuilder {
       final dx = to.x - from.x, dy = to.y - from.y;
       final len = math.sqrt(dx * dx + dy * dy);
       if (len == 0) return;
-      final overshoot = 8.0;
+      // Proportional to the arrow, not a fixed 8 mm: a dimension drawn at 1:50
+      // carries an arrow of 0.8 mm, and a fixed 8 mm overshoot is a 400 mm tail
+      // on a 2 m pad. The same arithmetic put a dimension's number a metre off
+      // its own line on the foundation plan (the fixed 20 mm below), because
+      // every fixed length in this file is a length of the drawing it was
+      // authored in and not of the sheet it is printed on.
+      final overshoot = arrow * 0.2;
       out.add(
         DxfLine(
           from,
@@ -1489,8 +1495,8 @@ class _DxfBuilder {
       DxfText(
         label,
         at: DxfPoint(
-          mid.x + side.x * (textH * 1.05 + 20),
-          mid.y + side.y * (textH * 1.05 + 20),
+          mid.x + side.x * (textH * 1.25),
+          mid.y + side.y * (textH * 1.25),
         ),
         heightMm: textH,
         layer: dim.layer,
