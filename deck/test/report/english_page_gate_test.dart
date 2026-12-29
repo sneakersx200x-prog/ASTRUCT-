@@ -166,6 +166,8 @@ void main() {
     final ColumnsDesign design = ColumnsDesign(config, <ColumnLocation>[
       const ColumnLocation(
         id: 1,
+        xIndex: 0,
+        yIndex: 0,
         type: ColumnType.interior,
         reactionKN: 1500,
         deadKN: null,

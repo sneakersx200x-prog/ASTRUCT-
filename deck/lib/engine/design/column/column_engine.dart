@@ -841,6 +841,8 @@ class ColumnsConfig {
 class ColumnLocation {
   const ColumnLocation({
     required this.id,
+    required this.xIndex,
+    required this.yIndex,
     required this.type,
     required this.reactionKN,
     required this.deadKN,
@@ -852,9 +854,18 @@ class ColumnLocation {
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
-  });
+  }) : assert(xIndex >= 0, 'a column stands on a grid line'),
+       assert(yIndex >= 0, 'a column stands on a grid line');
 
   final int id;
+
+  /// Where the column stands in the model's own grid: the index of its line in
+  /// X and in Y. A column's position in the grid is its identity on the plan,
+  /// so it is stated here rather than inferred from the order the design
+  /// happens to list columns in - the first column a frame does not reach
+  /// would break any order-based link.
+  final int xIndex, yIndex;
+
   final ColumnType type;
   final double reactionKN;
 
@@ -2634,6 +2645,8 @@ ColumnsDesign workbookReferenceDesign(
     ColumnsDesign(config, [
       ColumnLocation(
         id: 1,
+        xIndex: 0,
+        yIndex: 0,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
@@ -2644,6 +2657,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 2,
+        xIndex: 0,
+        yIndex: 1,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
@@ -2654,6 +2669,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 3,
+        xIndex: 0,
+        yIndex: 2,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
@@ -2664,6 +2681,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 8,
+        xIndex: 1,
+        yIndex: 0,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
@@ -2674,6 +2693,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 9,
+        xIndex: 1,
+        yIndex: 1,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
@@ -2684,6 +2705,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 10,
+        xIndex: 1,
+        yIndex: 2,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
@@ -2694,6 +2717,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 15,
+        xIndex: 2,
+        yIndex: 0,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
@@ -2704,6 +2729,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 16,
+        xIndex: 2,
+        yIndex: 1,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
@@ -2714,6 +2741,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 17,
+        xIndex: 2,
+        yIndex: 2,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
@@ -2724,6 +2753,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 22,
+        xIndex: 3,
+        yIndex: 0,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
@@ -2734,6 +2765,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 23,
+        xIndex: 3,
+        yIndex: 1,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
@@ -2744,6 +2777,8 @@ ColumnsDesign workbookReferenceDesign(
       ),
       ColumnLocation(
         id: 24,
+        xIndex: 3,
+        yIndex: 2,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
@@ -2993,6 +3028,8 @@ ColumnsDesign modelColumnDesign(
     locations.add(
       ColumnLocation(
         id: k + 1,
+        xIndex: c.i,
+        yIndex: c.j,
         type: ColumnType.of(type),
         // The per-floor reaction the two frames hand this column, averaged over
         // the bands it stands in: each panel's load is split between the two

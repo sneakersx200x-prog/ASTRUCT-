@@ -28,6 +28,8 @@ ColumnsConfig _config({required ColumnEndCase bottom, bool? baseMomentDesigned})
 ColumnsDesign _design(ColumnsConfig c) => ColumnsDesign(c, <ColumnLocation>[
       ColumnLocation(
         id: 1,
+        xIndex: 0,
+        yIndex: 0,
         type: ColumnType.interior,
         reactionKN: 900,
         deadKN: null,

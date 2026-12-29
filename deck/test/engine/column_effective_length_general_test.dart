@@ -109,6 +109,8 @@ void main() {
       <ColumnLocation>[
         ColumnLocation(
           id: 1,
+        xIndex: 0,
+        yIndex: 0,
           type: ColumnType.interior,
           reactionKN: 800,
           deadKN: null,

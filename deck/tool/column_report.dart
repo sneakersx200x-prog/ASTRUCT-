@@ -123,9 +123,17 @@ void main(List<String> args) {
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
       );
+  // One column, so the building this case describes has one axis in each
+  // direction and one crossing: index 0 on both is that crossing, not a
+  // default. The case has no model behind it - it is a column put on paper to
+  // compare one ratio with another - and a position is still stated because a
+  // column with no place in a grid is a column the drawing cannot name.
+  const int onlyAxis = 0;
   ColumnsDesign tallDesign(ColumnsConfig cfg) => ColumnsDesign(cfg, <ColumnLocation>[
         ColumnLocation(
           id: 1,
+          xIndex: onlyAxis,
+          yIndex: onlyAxis,
           type: ColumnType.interior,
           reactionKN: 900,
           deadKN: null,

@@ -8,6 +8,8 @@
 
 import 'dart:math' as math;
 
+import 'axis_names.dart';
+
 import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../../input/project/site_geometry.dart';
@@ -887,6 +889,16 @@ class BuildingModel {
     }
     return _columns = out;
   }
+
+  /// What the plan calls the X axis at [i]: 1, 2, 3.
+  String xLabel(int i) => xAxisName(i);
+
+  /// What the plan calls the Y axis at [j]: A, B, C.
+  String yLabel(int j) => yAxisName(j);
+
+  /// The crossing a member stands on, written the way the sheet writes it:
+  /// `B-2`. The card, the sheet and the 3D all take it from here.
+  String crossingAt(int xIndex, int yIndex) => axisCrossing(xIndex, yIndex);
 
   List<ColumnNode>? _columns;
 

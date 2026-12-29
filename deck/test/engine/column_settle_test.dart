@@ -46,6 +46,8 @@ ColumnsDesign _design({int cap = 6, double reactionKN = 2000}) => ColumnsDesign(
   [
     ColumnLocation(
       id: 1,
+        xIndex: 0,
+        yIndex: 0,
       type: ColumnType.interior,
       reactionKN: reactionKN,
         deadKN: null,

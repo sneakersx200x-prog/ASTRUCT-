@@ -29,6 +29,8 @@ ColumnsDesign _design(
   <ColumnLocation>[
     ColumnLocation(
       id: 8,
+        xIndex: 0,
+        yIndex: 0,
       type: type,
       reactionKN: reactionKN,
       deadKN: null,

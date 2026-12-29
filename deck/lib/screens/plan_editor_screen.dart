@@ -16,7 +16,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../dxf/column_plan_dxf.dart';
+import '../engine/design/column/column_engine.dart';
+import '../engine/design/loads/beam_loads.dart';
+import '../engine/design/schedule/bar_schedules.dart';
+import '../engine/input/tools/bar_schedule.dart';
+import '../engine/design/column/columns_config_of.dart';
+import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/project/project_inputs.dart';
+import '../engine/results/lateral_cases.dart';
+import '../painters/column_section_painter.dart';
+import '../widgets/beam_section_drawing.dart';
 import '../l10n/l10n.dart';
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_geometry.dart';
@@ -24,6 +35,7 @@ import '../plan_editor/plan_source.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../widgets/bidi_text.dart';
 
 /// A number off a row, and 0 for anything that is not one. A row is JSON that a
 /// person or an older version of the app wrote, so it can hold a string, a null
@@ -61,6 +73,20 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   /// The desk or chair he held his finger on.
   String? _selectedItem;
+
+  /// The structural member he held his finger on, named the way the 3D names
+  /// it: `col:i,j`, `beam:x:i,j`, `beam:y:i,j`. The plan and the 3D make the
+  /// same key from the model, so neither has to know what the other selected.
+  String? _selectedMember;
+
+  /// The column design the open member's section is drawn from. Null until a
+  /// member is opened, and null when the project does not hold the grades: a
+  /// section drawn on a default grade is a section nobody designed.
+  ColumnsDesign? _memberDesign;
+
+  /// The beam design of the line whose span is open, kept so the card does not
+  /// re-solve the line on every frame.
+  final Map<String, BeamLineDesign> _lineDesigns = <String, BeamLineDesign>{};
 
   /// Whether a wall being drawn is held square to the one it starts from.
   ///
@@ -714,6 +740,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _selected = null;
                 }),
                 onItemMoved: _moveItem,
+                structure: context.app.model,
+                onMemberTap: (String id) => setState(() {
+                  _selectedMember = id;
+                  _selected = null;
+                  _selectedItem = null;
+                }),
                 measuring: _measuring,
                 angleMode: _angleMode,
                 cutMode: _trimming || _extending,
@@ -724,6 +756,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 refitToken: _refit,
               ),
             ),
+            if (_selectedMember != null) _memberCard(t, context.app),
             _sheet(t, src),
           ],
         ),
@@ -1196,6 +1229,412 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// A desk or a chair in the sheet: the same row the drawing reads, with its
   /// position and its angle typed where they can be typed, and a delete that
   /// takes it off the drawing because it takes the row away.
+  /// The section of the member he held, drawn from the model's own design.
+  ///
+  /// A section drawn without its bars is a rectangle: it says the column is
+  /// this big and nothing about what holds it up. So the card draws the
+  /// section the engine designed for this column - its cover, its bars, its
+  /// tie - and prints the code the schedule keys it by, so a number on the
+  /// drawing can be found in the schedule instead of being taken on trust.
+  Widget _memberCard(AppTokens t, AppState app) {
+    final String key = _selectedMember!;
+    final List<String> parts = key.split(':');
+    final BuildingModel? m = app.model;
+
+    ColumnNode? node;
+    if (parts.length == 2 && parts.first == 'col') {
+      final List<String> ij = parts[1].split(',');
+      final int i = int.parse(ij[0]);
+      final int j = int.parse(ij[1]);
+      for (final ColumnNode c in m?.columns ?? const <ColumnNode>[]) {
+        if (c.i == i && c.j == j) {
+          node = c;
+          break;
+        }
+      }
+    }
+
+    // The design is run once, on the first member opened: it is the whole
+    // building's column design, and a card that reran it on every tap would
+    // make the drawing page wait for a solve it already has.
+    if (_memberDesign == null && m != null && app.project != null) {
+      final ProjectInputs inputs = ProjectInputs(
+        project: app.project,
+        beamWidthMm: (m.beamWidthM > 0 ? m.beamWidthM : 0.25) * 1000,
+        columnLeastDimensionMm: (m.columnSideM > 0 ? m.columnSideM : 0.3) * 1000,
+      );
+      final MaterialsReadiness grades = materialsReadiness(inputs);
+      final ColumnsConfig c = columnsConfigOf(
+        model: m,
+        project: app.project,
+        fcu: grades.fcu,
+        fy: grades.fy,
+      );
+      if (c.missing.isEmpty) {
+        _memberDesign =
+            modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c);
+      }
+    }
+    final ColumnsDesign? design = _memberDesign;
+    ColumnGroupResult? group;
+    if (design != null && node != null) {
+      group = ColumnPlanDxf(model: m!, groups: design.groups).groupFor(node);
+    }
+
+    final Widget body;
+    if (parts.length == 3 && parts.first == 'beam') {
+      return _beamCard(t, app, parts);
+    }
+    if (node == null) {
+      body = Text(
+        '${tr('Not drawn')}: ${tr('this member is not a column of the model')}',
+        style: ts(context, size: 11, color: t.amber),
+      );
+    } else if (group == null || design == null) {
+      body = Text(
+        '${tr('Not drawn')}: ${tr('the column has no section yet')}',
+        style: ts(context, size: 11, color: t.amber),
+      );
+    } else {
+      final ColumnsConfig cfg = design.config;
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            height: 120,
+            child: AspectRatio(
+              aspectRatio: group.bMm / group.hMm,
+              child: CustomPaint(
+                painter: ColumnSectionPainter(
+                  bMm: group.bMm,
+                  hMm: group.hMm,
+                  barCount: group.barCount,
+                  coverMm: cfg.coverMm,
+                  barDiaMm: group.barDiaMm,
+                  tieDiaMm: cfg.stirrupDiaMm,
+                  // The call is printed beside the section: drawn under it as
+                  // well, the bar call lands on the dimension line and the two
+                  // numbers are written on top of each other.
+                  withBarCall: false,
+                  t: t,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(group.code,
+                    style: ts(context, size: 12, weight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                // The lines are set through BidiText: a Latin equation inside
+                // an Arabic paragraph is laid out from the right and the
+                // numbers come out in the wrong order without it.
+                BidiText(
+                  '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm'
+                  ' · ${group.barCount}Ø${group.barDiaMm.toStringAsFixed(0)}',
+                  style: ts(context, size: 11),
+                ),
+                const SizedBox(height: 2),
+                // The diameter is half of what a tie is: the spacing is the
+                // number the site ties to, and a section that states the
+                // diameter and leaves the spacing out cannot be built from.
+                BidiText(
+                  'Ø${cfg.stirrupDiaMm.toStringAsFixed(0)} @ ${group.stirrupMidMm.toStringAsFixed(0)}',
+                  style: ts(context, size: 11),
+                ),
+                BidiText(
+                  '${tr('at the ends')} Ø${cfg.stirrupDiaMm.toStringAsFixed(0)} @ ${group.stirrupEndMm.toStringAsFixed(0)}',
+                  style: ts(context, size: 11),
+                ),
+                const SizedBox(height: 2),
+                BidiText(
+                  '${tr('cover')}: ${cfg.coverMm.toStringAsFixed(0)} mm',
+                  style: ts(context, size: 10, color: t.muted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('from the column design'),
+                  style: ts(context, size: 9, color: t.muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  node == null
+                      ? key
+                      : '${node.id} · ${m?.crossingAt(node.i, node.j) ?? ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 11, weight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: tr('Close the section'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _selectedMember = null),
+                icon: Icon(Icons.close, size: 16, color: t.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          body,
+        ],
+      ),
+    );
+  }
+
+  /// The section of a beam span, drawn from the schedule's own row.
+  ///
+  /// The bars are not laid out again here. `beamElementSchedules` is what the
+  /// sheet is built from, and a card that counted its own bars would be a
+  /// second opinion about the same beam: the day the two disagree, the drawing
+  /// the man on site holds is the one nobody checked.
+  /// Where a span sits, in the names a plan uses: the line it stands on and the
+  /// two axes it runs between. `X1 · A` says which line; `A-1 → A-2` says where
+  /// on it, and a beam with no place on the line is a beam a man has to hunt.
+  String _beamTitle(BuildingModel? m, BeamLine line, int spanIndex) {
+    final String on = line.alongX
+        ? (m?.yLabel(line.gridIndex) ?? '')
+        : (m?.xLabel(line.gridIndex) ?? '');
+    if (m == null || spanIndex >= line.beams.length) {
+      return '${line.plainName} · $on';
+    }
+    final BeamNode span = line.beams[spanIndex];
+    final List<double> along = line.alongX ? m.xLines : m.yLines;
+    final int from = _nearestAxis(along, span.startM);
+    final int to = _nearestAxis(along, span.startM + span.spanM);
+    final String a = line.alongX ? m.xLabel(from) : m.yLabel(from);
+    final String b = line.alongX ? m.xLabel(to) : m.yLabel(to);
+    return '${line.plainName} · $on-$a → $on-$b';
+  }
+
+  /// The axis index a span's end falls on, so the card names the two axes it
+  /// runs between instead of a position in metres the plan never prints.
+  static int _nearestAxis(List<double> lines, double at) {
+    int best = 0;
+    for (int i = 1; i < lines.length; i++) {
+      if ((lines[i] - at).abs() < (lines[best] - at).abs()) best = i;
+    }
+    return best;
+  }
+
+  Widget _beamCard(AppTokens t, AppState app, List<String> parts) {
+    final BuildingModel? m = app.model;
+    final Project? project = app.project;
+    final String axis = parts[1];
+    final List<String> ij = parts[2].split(',');
+    final int i = int.parse(ij[0]);
+    final int j = int.parse(ij[1]);
+
+    BeamLine? line;
+    for (final BeamLine l in m?.beamLines ?? const <BeamLine>[]) {
+      // `beam:x:i` is a beam standing ON the X line i, so it runs along Y;
+      // `beam:y:j` stands on the Y line and runs along X.
+      final bool sameAxis = axis == 'y' ? l.alongX : !l.alongX;
+      if (sameAxis && l.gridIndex == i) {
+        line = l;
+        break;
+      }
+    }
+
+    final Widget body;
+    if (m == null || project == null || line == null || j >= line.beams.length) {
+      body = Text(
+        '${tr('Not drawn')}: ${tr('this member is not a beam of the model')}',
+        style: ts(context, size: 11, color: t.amber),
+      );
+    } else {
+      // The aggregate the in-row clear spacing is checked against. The screen
+      // that asks for it writes it; a project that never answered gets a card
+      // that says so, not a beam drawn on a size nobody chose.
+      final double aggregateMm =
+          project.maybeNumber('cover', 'aggregateSize') ?? 0;
+      final BuildingModel mm = m;
+      if (aggregateMm <= 0) {
+        body = Text(
+          '${tr('Not drawn')}: ${tr('the aggregate size is not entered')}',
+          style: ts(context, size: 11, color: t.amber),
+        );
+      } else {
+        final ProjectInputs inputs = ProjectInputs(
+          project: project,
+          beamWidthMm: (mm.beamWidthM > 0 ? mm.beamWidthM : 0.25) * 1000,
+          columnLeastDimensionMm: (mm.columnSideM > 0 ? mm.columnSideM : 0.3) * 1000,
+        );
+        final MaterialsReadiness grades = materialsReadiness(inputs);
+        final BeamLine beamLine = line;
+        final BeamLineDesign? lineDesign = _lineDesigns[beamLine.name] ??
+            (grades.fcu == null || grades.fy == null
+                ? null
+                : designBeamLineWithLoads(
+                    mm,
+                    beamLine,
+                    fcu: grades.fcu!,
+                    fy: grades.fy!,
+                  ));
+        if (lineDesign == null) {
+          body = Text(
+            '${tr('Not drawn')}: ${tr('the grades are not stated')}',
+            style: ts(context, size: 11, color: t.amber),
+          );
+        } else {
+          _lineDesigns[beamLine.name] = lineDesign;
+          final double coverMm = lineDesign.inputs.coverMm;
+          final List<ElementSchedule> elements = beamElementSchedules(
+            mm,
+            beamLine,
+            lineDesign,
+            project: project,
+            coverMm: coverMm,
+            nominalMaxAggMm: aggregateMm,
+          );
+          final ElementSchedule? element =
+              j < elements.length ? elements[j] : null;
+          BarScheduleRow? bottom;
+          BarScheduleRow? top;
+          for (final BarScheduleRow r in element?.rows ?? const <BarScheduleRow>[]) {
+            if (r.role == 'bottom') bottom = r;
+            if (r.role == 'top over the support') top = r;
+          }
+          final double depthMm = lineDesign.design.depthMm;
+          final double widthMm = lineDesign.inputs.widthMm > 0
+              ? lineDesign.inputs.widthMm
+              : mm.beamWidthM * 1000;
+          if (element == null || bottom == null || depthMm <= 0) {
+            body = Text(
+              '${tr('Not drawn')}: ${tr('the beam has no section yet')}',
+              style: ts(context, size: 11, color: t.amber),
+            );
+          } else {
+            final double stirrupMm = lineDesign.design.stirrupBarMm > 0
+                ? lineDesign.design.stirrupBarMm
+                : lineDesign.inputs.stirrupMm;
+            // The drawing takes the card's whole width: its bar calls are set
+            // beside the section, and a drawing squeezed into half a card has
+            // its steel written off the edge.
+            body = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(element.code,
+                              style: ts(context, size: 12, weight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          BidiText(
+                            '${widthMm.toStringAsFixed(0)} × ${depthMm.toStringAsFixed(0)} mm',
+                            style: ts(context, size: 11),
+                          ),
+                          BidiText(
+                            '${bottom.count}Ø${bottom.diameterMm.toStringAsFixed(0)} ${tr('bottom')}'
+                            ' · ${top?.count ?? 2}Ø${(top?.diameterMm ?? bottom.diameterMm).toStringAsFixed(0)} ${tr('top')}',
+                            style: ts(context, size: 11),
+                          ),
+                          BidiText(
+                            'Ø${stirrupMm.toStringAsFixed(0)} @ ${lineDesign.design.stirrupSpacingMm.toStringAsFixed(0)}',
+                            style: ts(context, size: 11),
+                          ),
+                          const SizedBox(height: 2),
+                          BidiText(
+                            '${tr('cover')}: ${coverMm.toStringAsFixed(0)} mm · '
+                            '${tr('aggregate')}: ${aggregateMm.toStringAsFixed(0)} mm',
+                            style: ts(context, size: 10, color: t.muted),
+                          ),
+                          BidiText(
+                            tr('from the beam schedule'),
+                            style: ts(context, size: 9, color: t.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Center(
+                  child: BeamSectionDrawing(
+                    widthMm: widthMm,
+                    depthMm: depthMm,
+                    coverMm: coverMm,
+                    barDiaMm: bottom.diameterMm,
+                    barCount: bottom.count,
+                    topBarCount: top?.count ?? 2,
+                    topBarDiaMm: top?.diameterMm,
+                    stirrupDiaMm: stirrupMm,
+                    stirrupSpacingMm: lineDesign.design.stirrupSpacingMm > 0
+                        ? lineDesign.design.stirrupSpacingMm
+                        : null,
+                    maxHeightDp: 150,
+                    maxWidthDp: 330,
+                  ),
+                ),
+              ],
+            );
+          }
+        }
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: t.surfaceAlt,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  line == null ? _selectedMember! : _beamTitle(m, line, j),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(context, size: 11, weight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                tooltip: tr('Close the section'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _selectedMember = null),
+                icon: Icon(Icons.close, size: 16, color: t.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          body,
+        ],
+      ),
+    );
+  }
+
   Widget _itemCard(AppTokens t, PlanItem it, bool clashing, bool touching) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),

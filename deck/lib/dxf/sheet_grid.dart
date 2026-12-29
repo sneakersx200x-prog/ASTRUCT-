@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../engine/design/model/axis_names.dart';
 import 'dxf_document.dart';
 
 /// The axes of a plan, drawn once for every plan in the set.
@@ -42,8 +43,10 @@ class SheetGrid {
   /// How far past the last axis the lines run, in units.
   final double overshootMm;
 
-  /// The number an axis carries: 1, 2, 3 along x; A, B, C along y.
-  static String numberAt(int i) => '${i + 1}';
+  /// The number an axis carries: 1, 2, 3 along x; A, B, C along y. The names
+  /// live in `axis_names.dart`, because the plan's card names the same axis and
+  /// two implementations of one grid is how a card and a sheet disagree.
+  static String numberAt(int i) => xAxisName(i);
 
   /// The letter an axis carries: A..Z, then AA, AB, .. AZ, BA, .. ZZ, AAA.
   ///
@@ -52,16 +55,8 @@ class SheetGrid {
   /// the round to the letter, so axis 27 printed 'A1' - a name that reads as a
   /// grid tag or a plate number, and a name that is not the one the tag on the
   /// column beside it says.
-  static String letterAt(int i) {
-    if (i < 0) return '';
-    var n = i;
-    var out = '';
-    do {
-      out = String.fromCharCode(65 + n % 26) + out;
-      n = n ~/ 26 - 1;
-    } while (n >= 0);
-    return out;
-  }
+  static String letterAt(int i) => yAxisName(i);
+
 
   /// How far the axes run past the plan's own edge, in units: a fixed distance,
   /// not a share of the sheet.

@@ -31,6 +31,8 @@ ColumnsDesign _design({double reactionKN = 300, double mxKNm = 40}) =>
       [
         ColumnLocation(
           id: 1,
+        xIndex: 0,
+        yIndex: 0,
           type: ColumnType.interior,
           reactionKN: reactionKN,
         deadKN: null,

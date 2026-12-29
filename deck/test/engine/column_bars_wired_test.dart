@@ -35,6 +35,8 @@ ColumnsConfig _config() => ColumnsConfig(coverMm: testCoverMm,
 ColumnGroupResult _group() => ColumnsDesign(_config(), <ColumnLocation>[
       ColumnLocation(
         id: 1,
+        xIndex: 0,
+        yIndex: 0,
         type: ColumnType.interior,
         reactionKN: 200,
         deadKN: null,

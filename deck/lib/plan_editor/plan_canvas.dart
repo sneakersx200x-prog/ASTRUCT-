@@ -135,6 +135,7 @@ class PlanCanvas extends StatefulWidget {
     this.onCutTap,
     this.readOnly = false,
     this.structure,
+    this.onMemberTap,
   });
 
   final PlanSource source;
@@ -154,6 +155,11 @@ class PlanCanvas extends StatefulWidget {
   /// columns at their crossings and the beams between them, from the model's
   /// own geometry. Null on the drawing page, which draws walls.
   final BuildingModel? structure;
+
+  /// A structural member was named: `col:i,j`, `beam:x:i,j`, `beam:y:i,j`. The
+  /// key is built from the model alone, so the 3D can make the same key without
+  /// knowing anything about this screen's state.
+  final void Function(String memberId)? onMemberTap;
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
@@ -375,6 +381,49 @@ class PlanCanvasState extends State<PlanCanvas> {
 
   /// The wall under [p]: a point inside its band, widened by half the snap's
   /// tolerance, so a finger on the edge of a wall still means the wall.
+  /// The member under [p], in model metres. A finger needs a target bigger than
+  /// the ink, so the reach is the drawn width or 8 px, whichever is larger.
+  String? _memberAt(Offset p) {
+    final BuildingModel? m = widget.structure;
+    if (m == null) return null;
+    final List<double> xs = m.xLines;
+    final List<double> ys = m.yLines;
+    if (xs.length < 2 || ys.length < 2) return null;
+    final double side = m.columnSideM > 0 ? m.columnSideM : 0.3;
+    final double reach = math.max(side / 2, 8 / _view.pxPerM);
+    for (int i = 0; i < xs.length; i++) {
+      for (int j = 0; j < ys.length; j++) {
+        if ((p - Offset(xs[i], ys[j])).distance <= reach) return 'col:$i,$j';
+      }
+    }
+    final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
+    final double reachB = math.max(bw / 2, 8 / _view.pxPerM);
+    for (int i = 0; i < xs.length; i++) {
+      if ((p.dx - xs[i]).abs() <= reachB &&
+          p.dy >= ys.first &&
+          p.dy <= ys.last) {
+        return 'beam:x:$i,${_spanIndex(ys, p.dy)}';
+      }
+    }
+    for (int j = 0; j < ys.length; j++) {
+      if ((p.dy - ys[j]).abs() <= reachB &&
+          p.dx >= xs.first &&
+          p.dx <= xs.last) {
+        return 'beam:y:${_spanIndex(xs, p.dx)},$j';
+      }
+    }
+    return null;
+  }
+
+  /// Which bay a point falls in along [lines], so a beam is named by the bay it
+  /// spans rather than by a fraction of the line.
+  static int _spanIndex(List<double> lines, double v) {
+    for (int k = 0; k + 1 < lines.length; k++) {
+      if (v >= lines[k] && v <= lines[k + 1]) return k;
+    }
+    return 0;
+  }
+
   String? _wallAt(Offset p) {
     final double pad = widget.settings.tolerancePx / (_view.pxPerM <= 0 ? 1 : _view.pxPerM) / 2;
     for (final PlanWall w in widget.source.walls) {
@@ -754,7 +803,13 @@ class PlanCanvasState extends State<PlanCanvas> {
               return;
             }
             final String? id = _wallAt(at);
-            if (id == null) return;
+            if (id == null) {
+              // Third in line: the furniture and the wall keep the press they
+              // had, and a member is named only when neither of them took it.
+              final String? member = _memberAt(at);
+              if (member != null) widget.onMemberTap?.call(member);
+              return;
+            }
             _held = true;
             // Holding a wall ends the run being drawn: the finger is naming a
             // wall, not adding to one.

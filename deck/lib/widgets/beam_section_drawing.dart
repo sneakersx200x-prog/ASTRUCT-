@@ -25,6 +25,7 @@ class BeamSectionDrawing extends StatelessWidget {
     required this.barDiaMm,
     required this.barCount,
     this.topBarCount = 2,
+    this.topBarDiaMm,
     this.stirrupDiaMm = 8,
     this.stirrupLegs = 2,
     this.stirrupSpacingMm,
@@ -38,6 +39,11 @@ class BeamSectionDrawing extends StatelessWidget {
   final double barDiaMm;
   final int barCount;
   final int topBarCount;
+
+  /// The top bars' diameter, when it is not the bottom's. A beam is designed
+  /// with one diameter a face, and a section that prints the bottom diameter
+  /// beside the top count states steel that was never chosen.
+  final double? topBarDiaMm;
   final double stirrupDiaMm;
   final int stirrupLegs;
   final double? stirrupSpacingMm;
@@ -75,7 +81,7 @@ class BeamSectionDrawing extends StatelessWidget {
         ink: t.text,
         faint: t.faint,
         bottomLabel: '$barCount Ø${_n(barDiaMm)} ${tr('bottom')}',
-        topLabel: '$topBarCount Ø${_n(barDiaMm)} ${tr('top')}',
+        topLabel: '$topBarCount Ø${_n(topBarDiaMm ?? barDiaMm)} ${tr('top')}',
         coverLabel: tr('cover'),
         labelStyle: ts(context, size: 9),
         stirrupLabel:

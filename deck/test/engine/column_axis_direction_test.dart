@@ -39,6 +39,8 @@ ColumnsDesign _design(ColumnsConfig c, {double reactionKN = 900}) =>
     ColumnsDesign(c, <ColumnLocation>[
       ColumnLocation(
         id: 1,
+        xIndex: 0,
+        yIndex: 0,
         type: ColumnType.interior,
         reactionKN: reactionKN,
         deadKN: null,
