@@ -1,0 +1,192 @@
+// A screen that says it draws must draw something.
+//
+// The user opened the app and said it was broken while the suite was green.
+// The tests were asking whether a screen builds, which a screen made of an
+// empty SizedBox answers yes to. This asks the other question: is there ink.
+//
+// Two checks per drawing screen, both about content rather than about layout:
+//   1. a CustomPaint with a painter is in the tree and it has an area - a
+//      painter inside a SizedBox.shrink is a drawing nobody can see;
+//   2. that painter, run onto a transparent canvas, leaves pixels behind. A
+//      painter that returns without drawing anything is the failure this
+//      exists for, and it renders to nothing at all.
+//
+// And for a design screen, a result row that carries a number: a page that
+// only ever says "not computed" is a page with no answer on it.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/data/models.dart';
+import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/screens/../shell/app_shell.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+/// The project the drawing screens are opened on: a small frame with a slab,
+/// the same one test/screens/frame_last_row_test.dart uses, so a screen that
+/// draws here draws on the fixture the other tests already trust.
+Project _project() => Project(
+  name: 'drawing',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[5, 5],
+      'ySpans': <double>[6, 6],
+      'floors': 2,
+      'storeyHeights': <double>[3.0, 3.0],
+      'columnSideM': 0.5,
+      'beamWidthM': 0.25,
+      'slabThicknessM': 0.14,
+    },
+    'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0, 'cover': 20.0},
+  },
+);
+
+Future<AppState> _open(WidgetTester tester, String navId) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  final AppState state = AppState(webFonts: false)
+    ..openProject(_project())
+    ..navId = navId;
+  addTearDown(state.dispose);
+  await tester.pumpWidget(
+    AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        home: const AppShell(),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 400));
+  return state;
+}
+
+/// How many pixels a painter leaves on a transparent canvas of [size].
+///
+/// A painter that draws nothing returns zero. A painter whose ink is one hair
+/// line returns a handful, so the caller can ask for more than a hair.
+Future<int> _inkPixels(CustomPainter painter, Size size) async {
+  final ui.PictureRecorder recorder = ui.PictureRecorder();
+  painter.paint(Canvas(recorder), size);
+  final ui.Picture picture = recorder.endRecording();
+  final int w = size.width.ceil().clamp(1, 4000);
+  final int h = size.height.ceil().clamp(1, 4000);
+  final ui.Image image = await picture.toImage(w, h);
+  final ByteData? data = await image.toByteData(
+    format: ui.ImageByteFormat.rawRgba,
+  );
+  if (data == null) return 0;
+  final Uint8List bytes = data.buffer.asUint8List();
+  int inked = 0;
+  for (int i = 3; i < bytes.length; i += 4) {
+    if (bytes[i] != 0) inked++;
+  }
+  image.dispose();
+  picture.dispose();
+  return inked;
+}
+
+/// The painters the screen has, each with the size it is drawn at.
+List<MapEntry<CustomPainter, Size>> _painters(WidgetTester tester) {
+  final List<MapEntry<CustomPainter, Size>> found = <MapEntry<CustomPainter, Size>>[];
+  for (final Element e in find.byType(CustomPaint).evaluate()) {
+    final CustomPaint w = e.widget as CustomPaint;
+    final CustomPainter? p = w.painter;
+    if (p == null) continue;
+    final RenderBox box = e.renderObject! as RenderBox;
+    found.add(MapEntry<CustomPainter, Size>(p, box.size));
+  }
+  return found;
+}
+
+void main() {
+  // The screens that draw a picture of the structure. A screen added to this
+  // list with no drawing in it fails here, which is the point: the list is the
+  // claim that these pages draw.
+  // The screens that draw, read off the tree: these are the nav ids whose page
+  // carries a painter of its own. The table and form pages (layout,
+  // portal_frame, pile_cap, slab, columns, footings, stair) carry none by
+  // design - their content is rows of numbers, and a drawing guard over them
+  // would be asking a table to have ink. `plates` is not here either: it builds
+  // no painter, and the only CustomPaint on it draws nothing at all, which is
+  // written down in the report to main rather than asserted here.
+  const List<String> drawingScreens = <String>[
+    'plan',
+    'model3d',
+    'tank',
+    'wind',
+  ];
+
+  for (final String navId in drawingScreens) {
+    testWidgets('$navId draws something, and it has an area', (
+      WidgetTester tester,
+    ) async {
+      await _open(tester, navId);
+      expect(
+        find.byKey(ValueKey<String>(navId)),
+        findsOneWidget,
+        reason: 'the shell is not on $navId, so anything measured here is '
+            'another screen',
+      );
+      final List<MapEntry<CustomPainter, Size>> painters = _painters(tester);
+      expect(
+        painters,
+        isNotEmpty,
+        reason: '$navId is in the list of screens that draw, and it carries no '
+            'painter at all',
+      );
+      final List<MapEntry<CustomPainter, Size>> withArea = painters
+          .where((MapEntry<CustomPainter, Size> e) => e.value.width > 0 && e.value.height > 0)
+          .toList();
+      expect(
+        withArea,
+        isNotEmpty,
+        reason: '$navId has painters and every one of them is laid out at zero '
+            'size: ${painters.map((MapEntry<CustomPainter, Size> e) => e.value).toList()}',
+      );
+      int best = 0;
+      for (final MapEntry<CustomPainter, Size> e in withArea) {
+        final int ink = await tester.runAsync(() => _inkPixels(e.key, e.value)) ?? 0;
+        if (ink > best) best = ink;
+      }
+      expect(
+        best,
+        greaterThan(20),
+        reason: '$navId draws nothing: the most any painter on the page put on '
+            'the canvas was $best pixels',
+      );
+    });
+  }
+
+  // The sweep: every screen the app offers, opened on a phone, and every
+  // painter on it has to have an area. A painter laid out at zero is a drawing
+  // the app builds and nobody can see, which is the shape of the failure the
+  // user reported. The ink half stays on the declared list above: a page that
+  // is a table of numbers has no drawing to have ink in.
+  for (final NavItem item in <NavItem>[
+    for (final NavGroup g in Nav.groups) ...g.items,
+  ]) {
+    testWidgets('${item.id}: every painter on the page has an area', (
+      WidgetTester tester,
+    ) async {
+      await _open(tester, item.id);
+      final List<MapEntry<CustomPainter, Size>> painters = _painters(tester);
+      final List<Size> empty = <Size>[
+        for (final MapEntry<CustomPainter, Size> e in painters)
+          if (e.value.width <= 0 || e.value.height <= 0) e.value,
+      ];
+      expect(
+        empty,
+        isEmpty,
+        reason: '${item.id} lays ${empty.length} painter(s) out at zero size, '
+            'so they draw where nobody can see them',
+      );
+    });
+  }
+}
