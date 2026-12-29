@@ -399,8 +399,8 @@ class _InputsScreenState extends State<InputsScreen> {
         DropdownButtonFormField<String>(
           initialValue: projectExposureSection(context.app.project)?.name ?? '',
           isDense: true,
-          decoration: const InputDecoration(
-            labelText: 'فئة التعرض لجدول 4-11',
+          decoration: InputDecoration(
+            labelText: tr('Exposure section, Table 4-11'),
             isDense: true,
           ),
           items: <DropdownMenuItem<String>>[
@@ -411,7 +411,11 @@ class _InputsScreenState extends State<InputsScreen> {
             for (final ExposureSection s in ExposureSection.values)
               DropdownMenuItem<String>(
                 value: s.name,
-                child: Text('${s.number} · ${s.wMaxMm.toStringAsFixed(2)} mm'),
+                // One Latin run, isolated: without it the page's direction
+                // lays «2 · 0.20 mm» out as «mm 0.20 · 2».
+                child: Text(
+                  ltrIsolate('${s.number} · ${s.wMaxMm.toStringAsFixed(2)} mm'),
+                ),
               ),
           ],
           onChanged: (String? v) => context.app
