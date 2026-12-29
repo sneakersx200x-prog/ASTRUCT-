@@ -16,6 +16,7 @@ import '../../input/tools/flange_width.dart';
 import '../beam/continuous_beam.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
+import '../torsion/torsion_input.dart';
 import 'combination_engine.dart';
 
 // The slab load a beam carries: his Beams sheet's P and Q, which live in one
@@ -179,6 +180,7 @@ class BeamLineDesign {
     this.combinationId,
     this.cantileverWidthM = 0,
     this.cantileverApproximate = false,
+    this.torsion,
   });
 
   /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
@@ -225,6 +227,14 @@ class BeamLineDesign {
 
   final BeamDesign design;
   final ContinuousBeamResult result;
+
+  /// The torsion design this line was made with, or null when it carries no
+  /// torque.
+  ///
+  /// Carried on the line's own result rather than recomputed by whoever needs
+  /// it: the schedule, the PDF and the screen each reading the torque and
+  /// designing it again is three answers to one question, and the three drift.
+  final TorsionDesign? torsion;
 
   /// The inputs the design was actually made with, so a report prints the
   /// cover and the bars the section was measured with and not a copy.
@@ -352,6 +362,18 @@ String? beamLineRefusalKey(
   if (computeBeamLineLoads(model, line, model.designLoadKnm2) == null) {
     return 'beams.no_panel';
   }
+  // A torque the line carries with no type named. The engine refuses to choose
+  // between compatibility and equilibrium - the two give different steel for
+  // the same torque - so the line has no section and the screen has to say
+  // which of the reasons it is. Without this the line printed «Not computed»
+  // and the reader went looking for a missing grade that was there.
+  final BeamTorsionInput? torsion = readBeamTorsion(
+    model.inputs.project,
+    line.name,
+  );
+  if (torsion != null && torsion.tKNm > 0 && torsion.type == null) {
+    return 'beams.torsion_type';
+  }
   return null;
 }
 
@@ -399,6 +421,22 @@ BeamLineDesign? designBeamLineWithLoads(
   String? combinationId,
 }) {
   final inputs = model.inputs;
+  // The torque this line carries, read from the line's own stored entry when
+  // the caller named none. The engine could always design torsion and every
+  // caller passed nothing, so `torsionKNm` stayed null on every line, the
+  // torsion design never ran, and a beam carrying a cantilever's torque read
+  // exactly like a beam carrying none. One read here, so the screen, the
+  // schedule, the frame pass and the report all design the same torque: a
+  // second place to read it is a second answer.
+  //
+  // An entry that is absent stays null - not zero. Zero is a torque somebody
+  // stated, and the design of a zero torque is the design of no torsion; null
+  // is a question the screen answers with the sentence for "not entered".
+  final BeamTorsionInput? storedTorsion = torsionKnm == null && torsionType == null
+      ? readBeamTorsion(inputs.project, line.name)
+      : null;
+  final double? lineTorsionKNm = torsionKnm ?? storedTorsion?.tKNm;
+  final TorsionType? lineTorsionType = torsionType ?? storedTorsion?.type;
   // The column the beam bears on, in metres: the model's own unless the caller
   // states another.
   //
@@ -642,8 +680,8 @@ BeamLineDesign? designBeamLineWithLoads(
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
       ductility: ductility,
-      torsionKNm: torsionKnm,
-      torsionType: torsionType,
+      torsionKNm: lineTorsionKNm,
+      torsionType: lineTorsionType,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
       // The design moment is the redistributed one: the envelope carries both
       // sets, and the reinforcement is sized on the redistributed set, with the
@@ -693,6 +731,7 @@ BeamLineDesign? designBeamLineWithLoads(
   return BeamLineDesign(
     design: d,
     result: r,
+    torsion: d.result?.torsion,
     inputs: usedInputs,
     elasticMomentKNm: envelope.maxAbsMomentKNm,
     redistributedMomentKNm: envelope.designAbsMomentKNm,

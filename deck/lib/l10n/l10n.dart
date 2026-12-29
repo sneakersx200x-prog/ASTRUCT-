@@ -632,6 +632,8 @@ const Map<String, String> _ar = {
       '{0} واقف على {1} من أعمدة الشبكة، فمفيش بحر بين اتنين يتصمم. الخط موجود على الرسمة ومش شايل حاجة في الدور ده: إديه عمود تاني أو شيله من الشبكة.',
   'beams.no_panel':
       'فيه بحر على {0} مالوش بلاطة جنبه، فمفيش حصة حمل تتاخد منه. البحر ده بيتصمم على وزنه لو اديناه صفر، فالخط رافض بدل ما يخترع رقم.',
+  'beams.torsion_type':
+      'الخط ده شايل فتل {0} وفيه مفيش نوع محدد للفتل. فتل التوافق بيقلل العزم لعزم التشقق، وفتل الاتزان بيشيله كله، والاتنين بيدّوا تسليح مختلف لنفس العزم: المحرك مش بيختار مكانك، فالخط رافض لحد ما النوع يتحدد.',
   'beams.cantilever_two_way':
       'كابولي: الحمل = wu × عرض تحميل {0} م، مش حافة بلاطة، والبلاطة اللي فوقه شغالة في اتجاهين. التوزيع اللي الخط ده شايله هو بتاع الاتجاه الواحد، فالبروز متساب في REVIEW.',
   'beams.cantilever_width': 'عرض تحميل الكابولي',
@@ -7111,6 +7113,12 @@ const Map<String, String> _en = {
       'the span on {0} has no slab beside it, so there is no load share to '
       'take from it. This span is designed on its own weight if we give it '
       'zero, so the line refuses instead of inventing a number',
+  'beams.torsion_type':
+      'this line carries {0} kN.m of torsion and no torsion type is named. '
+      'Compatibility torsion reduces the torque to the cracking value and '
+      'equilibrium torsion carries it whole, and the two give different steel '
+      'for the same torque: the engine does not choose for you, so the line '
+      'refuses until the type is named',
   'beams.cantilever_two_way':
       'cantilever: the load is wu × a {0} m load width, not a slab edge, and '
       'the slab above it works in two directions. The distribution this line '

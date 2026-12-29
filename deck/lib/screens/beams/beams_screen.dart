@@ -12,6 +12,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../engine/results/check.dart';
@@ -22,6 +23,9 @@ import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 import '../../engine/input/project/crack_section.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/design/torsion/torsion_engine.dart';
+import '../../engine/design/torsion/torsion_input.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -89,9 +93,18 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final BeamLine line = lines[_selected];
     final BeamLineDesign? design = designBeamLineWithLoads(model, line);
     final String? refusalKey = design == null ? beamLineRefusalKey(model, line) : null;
+    // The placeholders a refusal carries are its own: the grade refusal names
+    // the grades the project is missing, and the torsion one names the torque
+    // the line is carrying. Filling both with the grades put a list of missing
+    // grades in the middle of a sentence about torsion.
+    final BeamTorsionInput? storedTorsion =
+        readBeamTorsion(app.project, line.name);
+    final String refusalArg = refusalKey == 'beams.torsion_type'
+        ? (storedTorsion == null ? '—' : storedTorsion.tKNm.toStringAsFixed(1))
+        : _missingGrades(model);
     final String? refusal = refusalKey == null
         ? null
-        : tr(refusalKey).replaceAll('{0}', _missingGrades(model)).replaceAll('{1}', '—');
+        : tr(refusalKey).replaceAll('{0}', refusalArg).replaceAll('{1}', '—');
 
     return DesignScreen(
       titleEn: 'Beams',
@@ -220,6 +233,20 @@ class _BeamsScreenState extends State<BeamsScreen> {
                       ),
                   ],
                 ),
+        ),
+        SectionCard(
+          title: tr('Torsion'),
+          subtitle: tr('clause 4-2-3, p.4-43'),
+          // The three states, each with its own sentence: a torque nobody
+          // entered, a zero somebody stated, and a torque that is designed.
+          // The card used to hold none of them - the engine designed every
+          // beam for a torque of zero and said nothing, so a beam carrying a
+          // cantilever's torque and a beam carrying none printed the same page.
+          child: _TorsionCard(
+            project: app.project,
+            lineName: line.name,
+            onSaved: () => setState(() {}),
+          ),
         ),
         SectionCard(
           title: tr('Beam width'),
@@ -391,6 +418,162 @@ class _BeamsScreenState extends State<BeamsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// The torque a line carries, and which of the three states it is in.
+///
+/// The entry lives in the project's `torsion` module under the line's name, so
+/// it is saved with the project and survives a reload. Clearing the field
+/// removes the entry rather than writing a zero: "nobody entered a torque" and
+/// "the torque is zero" are two different facts and the sentence below says
+/// which one the line is holding.
+class _TorsionCard extends StatefulWidget {
+  const _TorsionCard({
+    required this.project,
+    required this.lineName,
+    this.onSaved,
+  });
+
+  final Project? project;
+  final String lineName;
+  final VoidCallback? onSaved;
+
+  @override
+  State<_TorsionCard> createState() => _TorsionCardState();
+}
+
+class _TorsionCardState extends State<_TorsionCard> {
+  late final TextEditingController _c = TextEditingController(
+    text: _plain(readBeamTorsion(widget.project, widget.lineName)?.tKNm),
+  );
+
+  static String _plain(double? v) => v == null
+      ? ''
+      : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final Project? p = widget.project;
+    if (p == null) return;
+    context.app.noteValueWritten();
+    ProjectStore().save(p);
+    widget.onSaved?.call();
+  }
+
+  void _write(String raw) {
+    final Project? p = widget.project;
+    setState(() {});
+    if (p == null) return;
+    final String text = raw.trim().replaceAll(',', '.');
+    if (text.isEmpty) {
+      clearBeamTorsion(p, widget.lineName);
+    } else {
+      final double? typed = double.tryParse(text);
+      if (typed == null) return;
+      // The type is kept: a torque that changes does not change which kind of
+      // torsion it is, and clearing it here would send a designed torque back
+      // to REVIEW on every keystroke.
+      writeBeamTorsion(
+        p,
+        widget.lineName,
+        BeamTorsionInput(
+          tKNm: typed,
+          type: readBeamTorsion(p, widget.lineName)?.type,
+        ),
+      );
+    }
+    _save();
+  }
+
+  void _setType(TorsionType? v) {
+    final Project? p = widget.project;
+    if (p == null) return;
+    final BeamTorsionInput? now = readBeamTorsion(p, widget.lineName);
+    if (now == null) return;
+    writeBeamTorsion(
+      p,
+      widget.lineName,
+      BeamTorsionInput(tKNm: now.tKNm, type: v),
+    );
+    _save();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final BeamTorsionInput? v = readBeamTorsion(widget.project, widget.lineName);
+    final bool hasTorque = v != null && v.tKNm > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(child: Text(tr('Torque T'), style: ts(context, size: 12.5))),
+            SizedBox(
+              width: 96,
+              child: TextField(
+                key: const ValueKey<String>('beams-torsion'),
+                controller: _c,
+                textAlign: TextAlign.center,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: ts(context, size: 13.5, weight: FontWeight.w600),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.only(top: 4, bottom: 10),
+                  hintText: tr('not defined'),
+                  hintStyle: ts(context, size: 11, color: t.amber),
+                ),
+                onChanged: _write,
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 40,
+              child: Text('kN.m', style: ts(context, size: 11, color: t.faint)),
+            ),
+          ],
+        ),
+        if (hasTorque) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(tr('Which torsion'), style: ts(context, size: 12.5)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (TorsionType? type, String label) in <(TorsionType?, String)>[
+                (TorsionType.compatibility, 'Compatibility'),
+                (TorsionType.equilibrium, 'Equilibrium'),
+              ])
+                ChoiceChip(
+                  key: ValueKey<String>('beams-torsion-${type!.name}'),
+                  label: Text(tr(label)),
+                  selected: v.type == type,
+                  onSelected: (_) => _setType(type),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 8),
+        Text(
+          tr(torsionInputLine(v)),
+          style: ts(
+            context,
+            size: 11.5,
+            color: v == null || v.needsType ? t.amber : t.muted,
+          ),
+        ),
+      ],
     );
   }
 }

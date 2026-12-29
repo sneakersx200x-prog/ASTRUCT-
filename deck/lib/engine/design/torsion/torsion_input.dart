@@ -75,6 +75,16 @@ void writeBeamTorsion(Project p, String lineName, BeamTorsionInput v) {
   m[lineName] = v.toJson();
 }
 
+/// Remove the line's torque entry.
+///
+/// An empty field is not a torque of zero: it is the entry going away, and the
+/// line goes back to "not entered" - which the screen prints as its own state
+/// and the engine designs as no torsion. Writing a zero there instead would
+/// turn a cleared field into a statement the engineer never made.
+void clearBeamTorsion(Project p, String lineName) {
+  p.modules[kTorsionModule]?.remove(lineName);
+}
+
 /// What the screen says about the torsion input.
 ///
 /// Three states, and none of them is a bare zero: an absent input, a torque
