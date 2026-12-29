@@ -455,8 +455,35 @@ class SheetComposer {
       // top of a cell that is taller than it leaves one white band at the foot
       // the height of a second drawing, and a reader looks for what is missing
       // there. Two margins of half that read as a margin.
-      final blockH = placedH + frame.u(labelBlockMm);
-      final bottom = top - (slotH - blockH) / 2 - frame.u(labelBlockMm) - placedH;
+      // The drawing's *ink* is centred, not its bounding box.
+      //
+      // A plan carries its levels and its notes under the grid, so the box is
+      // far taller than the drawing: centring the box put 81 mm of white over
+      // the plan and 17 mm under it on S-02, and a sheet like that reads as hung
+      // from the ceiling however sound the arithmetic is. The ink is the
+      // geometry - lines, pads, circles, dimensions - and the words hang off it
+      // into the margin the centring leaves.
+      final ink = _inkExtent(v.drawing);
+      final slotCentre = top - slotH / 2;
+      final double bottom;
+      if (ink != null) {
+        final inkCentre = (ink.minY + ink.maxY) / 2 * f;
+        // Clamped to the slot: the ink is smaller than the box, so centring it
+        // can push the box's own top past the sheet's - which is how S-06 was
+        // placed above the drawing area the first time this ran.
+        final lo = top - slotH;
+        final hi = top - placedH;
+        final wanted = slotCentre - inkCentre;
+        // When centring the ink would push the box out of its slot, the box is
+        // what gets centred: a drawing pinned to the top of a cell it does not
+        // fill is worse than one centred by its box, and both are better than
+        // one drawn above the sheet.
+        bottom = wanted < lo || wanted > hi
+            ? top - (slotH - placedH) / 2 - placedH
+            : wanted;
+      } else {
+        bottom = top - (slotH - placedH) / 2 - placedH;
+      }
 
       // The element's words are the element's own size - authored for the scale
       // it was drawn at - so they are re-set to the plate's. Proportionally, not
@@ -969,6 +996,40 @@ class SheetComposer {
   /// The ink a string takes, from the count of its characters: a control mark
   /// is not ink, and Arabic letters join, so they are set wider per character
   /// than Latin ones at the same height.
+  /// The box the drawing's geometry occupies, in its own units, or null when
+  /// it has none. Words are left out on purpose: a plan's notes and levels are
+  /// not what a reader centres on, and counting them puts the drawing low.
+  static ({double minY, double maxY})? _inkExtent(DxfDocument d) {
+    double? lo, hi;
+    void y(double v) {
+      if (lo == null || v < lo!) lo = v;
+      if (hi == null || v > hi!) hi = v;
+    }
+
+    for (final e in d.entities) {
+      if (e is DxfText) continue;
+      if (e is DxfPolyline) {
+        for (final p in e.points) {
+          y(p.y);
+        }
+      } else if (e is DxfLine) {
+        y(e.a.y);
+        y(e.b.y);
+      } else if (e is DxfCircle) {
+        y(e.centre.y - e.radiusMm);
+        y(e.centre.y + e.radiusMm);
+      } else if (e is DxfArc) {
+        y(e.centre.y - e.radiusMm);
+        y(e.centre.y + e.radiusMm);
+      } else if (e is DxfDimension) {
+        y(e.a.y);
+        y(e.b.y);
+      }
+    }
+    if (lo == null || hi == null) return null;
+    return (minY: lo!, maxY: hi!);
+  }
+
   static double _inkMm(String s, double heightMm) {
     final inked = withoutIsolates(s);
     final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(inked);

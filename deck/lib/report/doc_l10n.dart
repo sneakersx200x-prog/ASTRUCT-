@@ -1465,6 +1465,13 @@ const Map<String, String> docAr = {
   'Scale 1:{0} on A4 · dimensions in mm':
       'مقياس 1:{0} على A4 · الأبعاد بـ mm',
   'Date': 'التاريخ',
+  'NOTES': 'ملاحظات',
+  'Notes': 'ملاحظات',
+  'Level': 'المنسوب',
+  'Scale': 'المقياس',
+  'Rev': 'الإصدار',
+  'FOUNDATION LEVEL': 'منسوب التأسيس',
+  'FOUNDATION PLAN': 'مسقط القواعد',
   'Section through the panel, drawn at the scale printed beside it: the thickness and cover it was designed for, and the bars its steel area works out to at the entered diameter.':
       'قطاع في البلاطة، مرسوم بالمقياس المكتوب إلى جانبه: السماكة والغطاء اللذان صُممت عليهما، والأسياخ التي تخرج مساحة حديدها عند القطر المدخل.',
   'Ø{0} @ {1} c/c (bottom)': 'Ø{0} @ {1} c/c سفلي',

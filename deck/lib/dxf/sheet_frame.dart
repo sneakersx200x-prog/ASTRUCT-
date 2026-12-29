@@ -386,20 +386,24 @@ class SheetFrame {
     void value(String s, double x, double rowTop, {String? ar}) {
       final a = _bothLanguages ? (ar ?? arabicOf(s)) : null;
       if (a != null) {
-        // The Arabic sits on the row's upper line and the English on the lower
-        // one, both measured from the row's own height so neither line crosses
-        // the rule under it: 0.36 of the row for the Arabic's baseline, 0.84 for
-        // the English's, and the English's top stays inside the row.
+        // One label, in the plate's language, and the value under it.
+        //
+        // The cell used to hold the Arabic label over the English label *and*
+        // its value - 'المشروع' over 'Project: Building A' - which is two
+        // labels in two languages in one cell and reads as neither. The value
+        // itself is not translated: a sheet number, a ratio, a date and a
+        // project's own name are Latin by nature, and an Arabic label over
+        // 'Building A' is a cell a reader takes in at a glance.
         final rowMm = rowH / u(1);
         doc.text(SheetFrame.isolateLatin(a),
             x: x,
             y: rowTop - u(rowMm * 0.36),
             heightMm: u(rowMm * 0.30),
             layer: textLayer);
-        doc.text(SheetFrame.isolateLatin(s),
+        doc.text(SheetFrame.isolateLatin(_valueOnly(s)),
             x: x,
             y: rowTop - u(rowMm * 0.84),
-            heightMm: u(rowMm * 0.19),
+            heightMm: u(rowMm * 0.24),
             layer: textLayer);
       } else {
         doc.text(SheetFrame.isolateLatin(s),
@@ -437,11 +441,9 @@ class SheetFrame {
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
-      doc.text(SheetFrame.isolateLatin('Sheet $number'),
-          x: left + u(3),
-          y: rowsTop - rowH * 2 - u(rowMm * 0.84),
-          heightMm: u(rowMm * 0.19),
-          layer: textLayer);
+      // No English line under the Arabic label: the number is already on the
+      // row's upper line beside it, and 'Sheet S-02' under 'ورقة' is the same
+      // cell saying the label twice in two languages.
     } else {
       value('Sheet $number', left + u(3), rowsTop - rowH * 2);
     }
@@ -470,15 +472,13 @@ class SheetFrame {
           y: rowsTop - rowH * 3 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
+      // The value on the row's lower line, the label alone above it: the
+      // English line the cell used to carry under the Arabic one said 'Date'
+      // a second time, in the language the plate is not written in.
       doc.text(SheetFrame.isolateLatin(_dateOnly()),
-          x: mid + u(24),
-          y: rowsTop - rowH * 3 - u(rowMm * 0.36),
-          heightMm: u(rowMm * 0.30),
-          layer: textLayer);
-      doc.text(SheetFrame.isolateLatin(_dateLine()),
           x: mid + u(3),
           y: rowsTop - rowH * 3 - u(rowMm * 0.84),
-          heightMm: u(rowMm * 0.19),
+          heightMm: u(rowMm * 0.24),
           layer: textLayer);
     } else {
       value(_dateLine(), mid + u(3), rowsTop - rowH * 3);
@@ -535,15 +535,26 @@ class SheetFrame {
     ];
   }
 
+  /// The value alone, out of the one-line form the block was handed: 'Sheet
+  /// S-02' is a label and a value, and the cell prints them on two lines in one
+  /// language, so the value is what is left when the label goes.
+  static String _valueOnly(String s) {
+    final i = s.indexOf(': ');
+    if (i >= 0) return s.substring(i + 2).trim();
+    final m = RegExp(r'^[A-Za-z]+\s+').firstMatch(s);
+    return m == null ? s : s.substring(m.end).trim();
+  }
+
   void _notes(DxfDocument doc) {
     if (notes.isEmpty) return;
     final left = _m + u(4);
     final top = _m + u(_blockMm) + notesHeightMm;
     final notesAr = _bothLanguages ? arabicOf('NOTES') : null;
     if (notesAr != null) {
+      // One heading, in the plate's language: a section headed 'NOTES' over
+      // 'ملاحظات' is the same word twice in two languages, and the second one
+      // is the one a reader has to skip.
       doc.text(notesAr, x: left, y: top - u(5), heightMm: u(4), layer: textLayer);
-      doc.text('NOTES',
-          x: left, y: top - u(9.4), heightMm: u(2.4), layer: textLayer);
     } else {
       doc.text('NOTES',
           x: left, y: top - u(4), heightMm: u(4), layer: textLayer);
