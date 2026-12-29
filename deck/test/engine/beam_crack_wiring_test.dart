@@ -10,6 +10,7 @@ import 'package:astruct/engine/design/beam/beam_crack.dart';
 import 'package:astruct/engine/design/beam/beam_design.dart';
 import 'package:astruct/engine/design/beam/continuous_beam.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
+import '../fixtures/cover_fixture.dart';
 
 /// One 6 m span at 20 kN/m, solved.
 ContinuousBeamResult _span() =>
@@ -23,6 +24,7 @@ BeamDesign _design({
 }) => designBeamLine(
   _span(),
   BeamDesignInputs(
+    coverMm: testCoverMm,
     fcu: fcu,
     fy: 400,
     exposureSection: section,

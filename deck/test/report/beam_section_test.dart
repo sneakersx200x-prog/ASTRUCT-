@@ -16,11 +16,12 @@ import 'package:astruct/painters/beam_section_painter.dart';
 import 'package:astruct/report/beam_report.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
+import '../fixtures/cover_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+  final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
   final ContinuousBeamResult result =
       ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)]).solve();
   final BeamDesign design = designBeamLine(result, inputs);

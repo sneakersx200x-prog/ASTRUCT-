@@ -35,7 +35,10 @@ class BeamDesignInputs {
     // 30/400 is a beam for another building that prints a plausible number.
     required this.fcu,
     required this.fy,
-    this.coverMm = 25,
+    // Required, not defaulted: a cover is a number the project holds, and a
+    // default here is a beam designed and drawn 5 or 15 mm shallow while the
+    // screen shows the project's own cover.
+    required this.coverMm,
     this.bottomBarMm = 16,
     this.topBarMm = 16,
     this.stirrupMm = 8,

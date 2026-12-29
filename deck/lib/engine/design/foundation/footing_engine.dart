@@ -1,6 +1,7 @@
 import '../model/building_model.dart';
 import '../column/column_engine.dart';
 import '../column/effective_length.dart';
+import '../column/columns_config_of.dart';
 import '../misc/frame3_for_model.dart';
 import '../../input/tools/development_length.dart';
 import '../../input/covers/cover_table.dart'
@@ -2245,6 +2246,15 @@ FootingsDesign footingsForModel(
       ColumnsConfig(
         fcu: config.fcu,
         fy: config.fy,
+        // The cover the footing's columns are designed at: the project's own,
+        // raised to its section and fire period by the same reader the column
+        // screen uses.
+        coverMm: columnsConfigOf(
+          model: model,
+          project: model.inputs.project,
+          fcu: config.fcu,
+          fy: config.fy,
+        ).coverMm,
         seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
         topEndCase: topEndCase,
         bottomEndCase: bottomEndCase,

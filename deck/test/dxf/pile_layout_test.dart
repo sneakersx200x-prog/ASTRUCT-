@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/dxf/dxf_document.dart' show DxfCircle, DxfPolyline;
 
 import 'dxf_guard.dart' show DxfText, readDxf;
+import '../fixtures/cover_fixture.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
@@ -57,7 +58,7 @@ Project _grounded() {
 }
 
 void main() {
-  const columns = ColumnsConfig(
+  const columns = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

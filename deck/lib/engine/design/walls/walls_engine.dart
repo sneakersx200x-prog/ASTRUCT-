@@ -840,7 +840,15 @@ class WallInput {
   final double? couplingDiagonalAngleDeg;
   final double? couplingBeamWidthMm;
   final double? couplingEffectiveDepthMm;
+
+  /// The cover the wall is designed with, mm. Null when the project holds
+  /// none.
+  final double? coverMm;
   const WallInput({
+    /// The cover the wall is designed with, mm, from the project's own number
+    /// raised to جدول (٤-١٣). Null when the project holds none, and then the
+    /// cover row says so instead of comparing against a constant.
+    this.coverMm,
     required this.t,
     required this.hw,
     required this.lw,
@@ -895,8 +903,11 @@ class WallsEngine {
   static const gamC = 1.5; // γc — the sheet's gam_c
   static const gamS = 1.15; // γs
   // The sheet's clear cover for walls, cov_w: AH10 = 41 = cov_w + d_cs + d_c/2
-  // with d_cs = 8 and d_c = 16, so cov_w = 25 mm.
-  static const clearCover = 25.0;
+  // with d_cs = 8 and d_c = 16, so cov_w = 25 mm. It is a transcription of the
+  // sheet's own cell, not the project's cover: the cover rows compare the wall
+  // it is designed with (WallInput.coverMm), and this constant is what the
+  // sheet prints.
+  static const sheetCoverMm = 25.0;
 
   // The seismic minimums of a shear wall, cl 6-8-3-3 printed p.6-91. One
   // constant per printed number, so the sentence that prints a number and the
@@ -1548,14 +1559,19 @@ class WallsEngine {
         fcu: i.fcu,
         largestBarMm: i.verticalBarMm ?? 0,
       );
-      final ok = clearCover >= req.requiredMm;
+      // The wall is checked against the cover it is designed with, not against
+      // the sheet's own 25: that constant is a transcription of cell AH10
+      // (cov_w = 41 - 8 - 8), and comparing every project to it passed a
+      // section-4 wall that needs 35 and failed a section-1 wall that needs 20.
+      final double? designed = i.coverMm;
+      final bool ok = designed != null && designed >= req.requiredMm;
       final barLine = req.barGoverns
           ? ' · وأكبر سيخ ${fmt(req.barMm, 0)} مم هو اللي حكم، مش خانة الجدول'
           : '';
       out.add(
         StepValue.computed(
           'cover',
-          'الغطاء المطلوب للقسم ${ar(section.number.toString())} = ${fmt(req.requiredMm, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
+          'الغطاء المطلوب للقسم ${ar(section.number.toString())} = ${fmt(req.requiredMm, 0)} مم مقابل ${designed == null ? "غطا مش مدخل" : "${fmt(designed, 0)} مم"} — ${ok ? "مقبول" : "مرفوض"}'
               ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25)'
               '$barLine'
               ' · والشيت cov_w = 25 مم، من AH10 = 41 = cov_w + d_cs + d_c/2'
@@ -1610,12 +1626,13 @@ class WallsEngine {
         );
       } else {
         final tOk = i.t >= tReq;
-        final cOk = clearCover >= cReq;
+        final double? designedFire = i.coverMm;
+        final bool cOk = designedFire != null && designedFire >= cReq;
         out.add(
           StepValue.computed(
             'fire',
             'المدة ${durAr[fm]}: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} ${tOk ? "✓" : "✗"}'
-                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
+                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${designedFire == null ? "غطا مش مدخل" : fmt(designedFire, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
                 ' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 (p.2-41)',
             StepBasis.code,
           ),

@@ -101,7 +101,7 @@ ColumnsConfig columnsConfigOf({
       section: projectExposureSection(project),
       column: CoverColumn.general,
       fcu: fcu ?? 0,
-      largestBarMm: const ColumnsConfig().barDiaMm,
+      largestBarMm: ColumnsConfig.defaultBarDiaMm,
       fireMm: designFireMm(inputs, 'column'),
     ).mm,
     nFloors: model?.floors ?? 5,

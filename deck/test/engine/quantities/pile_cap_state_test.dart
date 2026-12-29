@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/quantity_reasons.dart';
+import '../../fixtures/cover_fixture.dart';
 
 BuildingModel _model() => BuildingModel(
   xSpans: const <double>[4],
@@ -28,7 +29,7 @@ BuildingModel _model() => BuildingModel(
 ConcreteQuantities _quantities({bool? pileCapInProject}) =>
     ConcreteQuantities.of(
       model: _model(),
-      columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+      columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
       footings: FootingsDesign(
         const FootingsConfig(),
         const <FootingInput>[],

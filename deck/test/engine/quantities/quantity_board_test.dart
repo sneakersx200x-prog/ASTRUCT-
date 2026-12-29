@@ -29,6 +29,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../../fixtures/cover_fixture.dart';
 
 const MixInputs hisBlock = MixInputs(
   fcuMpa: 30,
@@ -271,7 +272,7 @@ qAllow: 250,
       final empty = QuantityBoard.of(
         model: smallModel(),
         columns: ColumnsDesign(
-          const ColumnsConfig(),
+          const ColumnsConfig(coverMm: testCoverMm, ),
           const <ColumnLocation>[],
         ),
         footings: FootingsDesign(const FootingsConfig(
@@ -347,7 +348,7 @@ qAllow: 250,
   test('every reason the bill gives has an Arabic entry', () {
     final QuantityBoard empty = QuantityBoard.of(
       model: smallModel(),
-      columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+      columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
       footings: FootingsDesign(
         const FootingsConfig(soilDensity: 18, concreteDensity: 25),
         const <FootingInput>[],

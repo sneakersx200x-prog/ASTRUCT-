@@ -304,7 +304,10 @@ double ribbedPanelSteelKg(RibbedPanel panel) => ribbedSlabBarSchedule(panel)
 
 ElementSchedule ribbedElementSchedule(
   RibbedPanel panel, {
-  double coverMm = 25,
+  /// Required: the cover the panel was designed with. The panel's own inputs
+  /// carry it, and a default here counted the bars to a cover the design never
+  /// used.
+  required double coverMm,
   String code = '',
 }) {
   final RibbedPanelDesign d = panel.design;
@@ -384,7 +387,9 @@ List<ElementSchedule> beamElementSchedules(
   /// the caller hands it in: a schedule built from a number nobody passed is a
   /// schedule for another building.
   required Project project,
-  double coverMm = 25,
+  /// Required: the cover the beam is detailed at - the design's own
+  /// `inputs.coverMm`, which every caller passes.
+  required double coverMm,
 
   /// The nominal maximum aggregate, mm, that the in-row clear spacing is
   /// checked against: cl. 7-3-3-1 item ب on printed p.7-6 asks for

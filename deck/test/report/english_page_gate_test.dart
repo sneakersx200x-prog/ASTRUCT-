@@ -19,6 +19,7 @@ import 'package:astruct/report/footing_report.dart';
 import 'package:astruct/report/report_build.dart';
 
 import '../support/out.dart';
+import '../fixtures/cover_fixture.dart';
 
 /// The mirror of the Arabic-page gate: no Arabic on an English page.
 ///
@@ -156,7 +157,7 @@ void main() {
   });
 
   test('the column sheet: no Arabic on the English plate', () async {
-    const ColumnsConfig config = ColumnsConfig(
+    const ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -228,7 +229,7 @@ void main() {
   });
 
   test('the beam sheet: no Arabic on the English plate', () async {
-    final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+    final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
     final ContinuousBeamResult result =
         ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)]).solve();
     final BeamDesign design = designBeamLine(result, inputs);

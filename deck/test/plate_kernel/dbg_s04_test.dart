@@ -8,6 +8,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/bridge/pile_rows.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../fixtures/cover_fixture.dart';
 
 Project _grounded() {
   final p = Project(name: 'g');
@@ -29,7 +30,7 @@ Project _grounded() {
 
 void main() {
   test('dbg s04 ink', () {
-    const columns = ColumnsConfig(fcu: 30, fy: 400, topEndCase: ColumnEndCase.two, bottomEndCase: ColumnEndCase.two);
+    const columns = ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400, topEndCase: ColumnEndCase.two, bottomEndCase: ColumnEndCase.two);
     final model = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
     final design = workbookReferenceDesign(columns);
     final caps = pileCapsFromColumns(design, config: pileDesignConfigOf(_grounded()), model: model);

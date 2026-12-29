@@ -12,8 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/tools/column_bars.dart';
+import '../fixtures/cover_fixture.dart';
 
-ColumnsConfig _config() => ColumnsConfig(
+ColumnsConfig _config() => ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       hGroundM: 3.1,

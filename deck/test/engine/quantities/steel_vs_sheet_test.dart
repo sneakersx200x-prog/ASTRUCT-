@@ -34,6 +34,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../../fixtures/cover_fixture.dart';
 
 /// The sheet's bill, cell by cell.
 const double kSheetSlabs = 8649.14; // BOQ!D20
@@ -62,7 +63,7 @@ void main() {
       columnLeastDimensionMm: 400,
     ),
   );
-  final columns = modelColumnDesign(model, const <LateralCase>[], const ColumnsConfig(
+  final columns = modelColumnDesign(model, const <LateralCase>[], const ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       nFloors: 5,

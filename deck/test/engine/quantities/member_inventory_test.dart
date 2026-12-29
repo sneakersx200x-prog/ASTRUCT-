@@ -14,6 +14,7 @@ import 'package:astruct/engine/design/quantities/member_inventory.dart';
 import 'package:astruct/engine/design/quantities/quantity_board.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import '../../fixtures/cover_fixture.dart';
 
 BuildingModel _model() => BuildingModel(
   xSpans: const <double>[4],
@@ -26,7 +27,7 @@ BuildingModel _model() => BuildingModel(
 
 QuantityBoard _board({bool? pileCapInProject}) => QuantityBoard.of(
   model: _model(),
-  columns: ColumnsDesign(const ColumnsConfig(), const <ColumnLocation>[]),
+  columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
   footings: FootingsDesign(const FootingsConfig(), const <FootingInput>[]),
   schedule: const BarSchedule(rows: <ScheduleRow>[], note: ''),
   pileCapInProject: pileCapInProject,

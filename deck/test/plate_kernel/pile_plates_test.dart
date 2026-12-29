@@ -16,6 +16,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/bridge/pile_rows.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../fixtures/cover_fixture.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
@@ -51,7 +52,7 @@ Project _grounded() {
 }
 
 void main() {
-  const columns = ColumnsConfig(
+  const columns = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

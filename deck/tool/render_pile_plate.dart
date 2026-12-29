@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/bridge/pile_rows.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import '../test/fixtures/cover_fixture.dart';
 
 void main() {
   final p = Project(name: 'render');
@@ -31,7 +32,7 @@ void main() {
   p.setValue('footings', 'cover', 75.0);
   p.setValue('pileCap', 'aggregate', 20.0);
 
-  const columns = ColumnsConfig(
+  const columns = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

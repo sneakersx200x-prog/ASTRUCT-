@@ -9,9 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../fixtures/cover_fixture.dart';
 
 ColumnsConfig _config({required ColumnEndCase bottom, bool? baseMomentDesigned}) =>
-    ColumnsConfig(
+    ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       hGroundM: 6.0,
@@ -91,7 +92,7 @@ void main() {
     // 0.80 at the top is under the page's floor of 1 (a fully fixed end), so
     // 6-34b takes 2 + 0.3 x 1 = 2.30, not 2 + 0.3 x 0.8 = 2.24. The number is
     // the page's, and the engineer is told his 0.80 was not used as typed.
-    final ColumnsConfig c = ColumnsConfig(
+    final ColumnsConfig c = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       hGroundM: 6.0,
@@ -112,7 +113,7 @@ void main() {
   });
 
   test('alpha inside the page range is used as typed, with no note', () {
-    final ColumnsConfig c = ColumnsConfig(
+    final ColumnsConfig c = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       hGroundM: 6.0,
@@ -140,7 +141,7 @@ void main() {
     // buildings (item 3, p.6-45) and the equations are for the pairs the tables
     // do not print, so the table's cell is the answer and the route is printed
     // beside it for the engineer to see.
-    final ColumnsConfig c = ColumnsConfig(
+    final ColumnsConfig c = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       hGroundM: 6.0,

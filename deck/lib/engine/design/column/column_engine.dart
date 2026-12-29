@@ -197,6 +197,11 @@ double columnLapPerBarM({
 
 
 class ColumnsConfig {
+  /// The column's main bar, mm: the constructor's own default, named on the
+  /// class so a reader that needs the bar does not build a whole config to
+  /// find it, and so the default has one source rather than two.
+  static const double defaultBarDiaMm = 16;
+
   const ColumnsConfig({
     // No defaults. As ∝ 1/fy and the section's capacity with sqrt(fcu), so a
     // column designed on the engine's own 30/400 is a column for another
@@ -204,8 +209,11 @@ class ColumnsConfig {
     // project had no grade.
     this.fcu,
     this.fy,
-    this.coverMm = 25,
-    this.barDiaMm = 16,
+    /// Required: the cover the column is designed and drawn at. A default here
+    /// was a column 5 or 15 mm shallow while the screen showed the project's
+    /// own cover.
+    required this.coverMm,
+    this.barDiaMm = defaultBarDiaMm,
     this.stirrupDiaMm = 8,
     this.nFloors = 5,
     this.floorsPerGroup = 3,
@@ -2347,7 +2355,7 @@ class ColumnConvergence {
 ColumnConvergence convergeColumnDesign(
   BuildingModel model,
   List<LateralCase> lateralCases, {
-  ColumnsConfig config = const ColumnsConfig(),
+  required ColumnsConfig config,
   int maxPasses = 6,
   Map<String, double> overrides = const {},
   String? lateralReason,
@@ -2488,7 +2496,7 @@ SectionCheck checkSection({
   // name - a section checked against the workbook's frozen reactions is a
   // section checked against another building, which is what it used to do.
   ColumnsDesign Function(Map<String, double> overrides)? designWith,
-  ColumnsConfig config = const ColumnsConfig(),
+  required ColumnsConfig config,
 }) {
   if (bMm == null) {
     return SectionCheck(
@@ -2539,8 +2547,8 @@ SectionCheck checkSection({
 /// project open in front of the engineer. It is reachable from the screen's
 /// section mode through [checkSection], which is the one place that has to be
 /// decided: a section entered by hand is checked against these forces today.
-ColumnsDesign workbookReferenceDesign([
-  ColumnsConfig config = const ColumnsConfig(),
+ColumnsDesign workbookReferenceDesign(
+  ColumnsConfig config, [
   Map<String, double> overrides = const {},
 ]) =>
     ColumnsDesign(config, [
@@ -2683,8 +2691,8 @@ ColumnsDesign modelColumnDesign(
   // direction, and seismic where the project is seismic. Required, not an
   // empty default: a caller that forgets them designs every column on gravity
   // and the design looks complete, so the compiler asks instead of the reader.
-  List<LateralCase> lateralCases, [
-  ColumnsConfig config = const ColumnsConfig(),
+  List<LateralCase> lateralCases,
+  ColumnsConfig config, [
   Map<String, double> overrides = const {},
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,

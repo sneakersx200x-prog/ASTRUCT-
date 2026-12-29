@@ -19,6 +19,7 @@ import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import '../../fixtures/cover_fixture.dart';
 
 void main() {
   test('the concrete total is the sum of its parts, and the stair is one line',
@@ -48,7 +49,7 @@ void main() {
     final columns = modelColumnDesign(
       model,
       const <LateralCase>[],
-      const ColumnsConfig(
+      const ColumnsConfig(coverMm: testCoverMm, 
         fcu: 30,
         fy: 400,
         nFloors: 5,

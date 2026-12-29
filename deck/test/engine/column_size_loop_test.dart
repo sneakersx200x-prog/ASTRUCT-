@@ -11,9 +11,10 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/tools/outcome.dart';
 import 'package:astruct/engine/results/check.dart';
+import '../fixtures/cover_fixture.dart';
 
 ColumnsDesign _design({double reactionKN = 2000}) => ColumnsDesign(
-  const ColumnsConfig(
+  const ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 420,
     nFloors: 5,

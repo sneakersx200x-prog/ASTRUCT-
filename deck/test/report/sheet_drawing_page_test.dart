@@ -29,6 +29,7 @@ import 'package:astruct/report/report_build.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/sheet_drawing_page.dart';
 import '../support/out.dart';
+import '../fixtures/cover_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -65,7 +66,7 @@ void main() {
       paperW: paperW,
       paperH: paperH,
       thicknessMm: 180,
-      coverMm: 25,
+      coverMm: testCoverMm,
       barDiaMm: 12,
       spacingPosMm: 280,
       spacingNegMm: 280,
@@ -203,7 +204,7 @@ void main() {
       bMm: 800,
       hMm: 800,
       barCount: 34,
-      coverMm: 25,
+      coverMm: testCoverMm,
       barDiaMm: 16,
       tieDiaMm: 8,
     );
@@ -254,7 +255,7 @@ void main() {
     // property of a drawing, and a property tested on two of four is a
     // property nobody can rely on.
     final ReportFonts f = await ReportFonts.load();
-    final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+    final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
     final ContinuousBeamResult result =
         ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)])
             .solve();
@@ -305,7 +306,7 @@ void main() {
       bMm: 800,
       hMm: 800,
       barCount: 34,
-      coverMm: 25,
+      coverMm: testCoverMm,
       barDiaMm: 16,
       tieDiaMm: 8,
     );
@@ -315,7 +316,7 @@ void main() {
       paperW: 212,
       paperH: 41,
       thicknessMm: 180,
-      coverMm: 25,
+      coverMm: testCoverMm,
       barDiaMm: 12,
       spacingPosMm: 280,
       spacingNegMm: 280,

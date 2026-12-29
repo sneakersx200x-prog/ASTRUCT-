@@ -39,8 +39,9 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import '../fixtures/cover_fixture.dart';
 
-const _columns = ColumnsConfig(
+const _columns = ColumnsConfig(coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   nFloors: 5,

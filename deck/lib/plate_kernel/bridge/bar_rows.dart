@@ -23,6 +23,10 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
+import '../../engine/input/project/crack_section.dart';
+import '../../engine/input/covers/cover_inputs.dart';
+import '../../engine/input/covers/cover_table.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../plate_kernel.dart';
 
@@ -179,9 +183,10 @@ List<BarRow> barRowsForModel(
   for (final RibbedPanel panel in ribbedPanels.panels) {
     final ElementSchedule s = ribbedElementSchedule(
       panel,
-      coverMm: (project.value<num>('cover', 'slab')?.toDouble() ?? 0) > 0
-          ? project.value<num>('cover', 'slab')!.toDouble()
-          : 25,
+      // The cover the panel was designed with, from the panel's own inputs:
+      // not the project key, and not a 25 the panel may never have been
+      // designed at.
+      coverMm: panel.inputs.coverMm,
     );
     rows.addAll(_rowsOf(s, refusals: refusals));
   }

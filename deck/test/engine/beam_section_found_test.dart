@@ -9,13 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/beam/beam_design.dart';
 import 'package:astruct/engine/design/beam/continuous_beam.dart';
+import '../fixtures/cover_fixture.dart';
 
 BeamDesign _beam({required double spanM}) {
   final result = ContinuousBeam([
     BeamSpan(lengthM: spanM, wKnm: 30.0),
     BeamSpan(lengthM: spanM, wKnm: 30.0),
   ]).solve();
-  return designBeamLine(result, const BeamDesignInputs(fcu: 30, fy: 400));
+  return designBeamLine(result, const BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400));
 }
 
 void main() {

@@ -16,11 +16,12 @@ import 'package:astruct/engine/design/beam/continuous_beam.dart';
 import 'package:astruct/engine/design/beam/panelled_beams.dart';
 import 'package:astruct/engine/input/tools/stirrup_legs.dart';
 import 'package:astruct/engine/results/check.dart';
+import '../fixtures/cover_fixture.dart';
 
 /// The section search's answer for a beam at 6 m carrying 40 kN/m.
 double _mainEngineLegs({double widthMm = 500}) => designBeamLine(
   ContinuousBeam([BeamSpan(lengthM: 6, wKnm: 40)]).solve(),
-  BeamDesignInputs(fcu: 30, fy: 420, widthMm: widthMm),
+  BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 420, widthMm: widthMm),
 )!.stirrupLegs;
 
 PanelledBeamDesign _panelled({
@@ -37,7 +38,7 @@ PanelledBeamDesign _panelled({
   slabThicknessMm: 140,
   beamWidthMm: beamWidthMm,
   beamDepthMm: beamDepthMm,
-  coverMm: 25,
+  coverMm: testCoverMm,
   barMm: 20,
   fcu: 30,
   fy: 420,
@@ -74,7 +75,7 @@ void main() {
     expect(panel, isNot(2));
     final heavy = designBeamLine(
       ContinuousBeam([BeamSpan(lengthM: 8, wKnm: 160)]).solve(),
-      const BeamDesignInputs(fcu: 30, fy: 420, widthMm: 500),
+      const BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 420, widthMm: 500),
     )!;
     expect(heavy.widthMm, greaterThanOrEqualTo(400));
     expect(heavy.stirrupLegs, stirrupLegsForWidth(heavy.widthMm));

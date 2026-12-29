@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/element_fields.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../fixtures/cover_fixture.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
@@ -102,7 +103,7 @@ void main() {
   });
 
   test('a cap is designed from the project block, with no typed capacity', () {
-    const columns = ColumnsConfig(
+    const columns = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

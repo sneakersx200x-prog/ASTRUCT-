@@ -14,6 +14,7 @@ import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/report/plate_page.dart';
 
 import 'dxf_guard.dart' hide DxfText;
+import '../fixtures/cover_fixture.dart';
 
 // The column details are where the schedule is used from: every section on the
 // plate carries a code, and every code is a row. A section with no row is a
@@ -22,7 +23,7 @@ import 'dxf_guard.dart' hide DxfText;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const config = ColumnsConfig(
+  const config = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     nFloors: 5,

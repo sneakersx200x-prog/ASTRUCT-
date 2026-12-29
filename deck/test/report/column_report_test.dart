@@ -26,11 +26,12 @@ import 'package:astruct/report/report_shell.dart';
 import 'package:astruct/theme/tokens.dart';
 import '../support/out.dart';
 import '../support/pdf_streams.dart';
+import '../fixtures/cover_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final ColumnsConfig config = ColumnsConfig(
+  final ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

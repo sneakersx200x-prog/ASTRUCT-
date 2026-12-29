@@ -16,6 +16,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/bridge/reference_building.dart';
+import '../test/fixtures/cover_fixture.dart';
 
 String f(double v, int d) => v.toStringAsFixed(d);
 
@@ -106,7 +107,7 @@ void main(List<String> args) {
 
   // The case the fix bites: one interior column, N 900 kN applied per floor,
   // Mx 300 / My 150 kNm, storey 6.00 m, deepest beam 300 mm, case 1 both ends.
-  ColumnsConfig tallConfig(BraceState x, BraceState y) => ColumnsConfig(
+  ColumnsConfig tallConfig(BraceState x, BraceState y) => ColumnsConfig(coverMm: testCoverMm, 
         fcu: 30,
         fy: 420,
         hGroundM: 6.0,

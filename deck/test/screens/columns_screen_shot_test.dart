@@ -22,6 +22,7 @@ import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/screens/column/columns_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import '../fixtures/cover_fixture.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -39,7 +40,7 @@ Future<void> _fonts() async {
   }
 }
 
-const ColumnsConfig _config = ColumnsConfig(
+const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
   fcu: 30,
   fy: 420,
   topEndCase: ColumnEndCase.one,

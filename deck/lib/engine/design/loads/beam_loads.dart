@@ -437,7 +437,20 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
+  // The cover the project holds, raised to its section and its fire period: the
+  // beam is designed and drawn at this number, so it cannot be a default.
+  var usedInputs = BeamDesignInputs(
+    fcu: gradeFcu,
+    fy: gradeFy,
+    coverMm: designCover(
+      typedMm: coverInputs(inputs).beamMm,
+      section: projectExposureSection(inputs.project),
+      column: CoverColumn.general,
+      fcu: gradeFcu,
+      largestBarMm: 16,
+      fireMm: designFireMm(inputs, 'beam'),
+    ).mm,
+  );
   late BeamDesign d;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import '../fixtures/cover_fixture.dart';
 
 EffectiveLength _ratio({
   required bool braced,
@@ -28,7 +29,7 @@ ColumnsDesign _design({
   ColumnEndCase? bottom = ColumnEndCase.one,
   double reactionKN = 2000,
 }) => ColumnsDesign(
-  ColumnsConfig(
+  ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     nFloors: 5,

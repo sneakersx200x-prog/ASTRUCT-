@@ -7,6 +7,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import '../fixtures/cover_fixture.dart';
 
 BuildingModel _model() {
   final Project project = Project(name: 'column dead');
@@ -24,7 +25,7 @@ BuildingModel _model() {
   );
 }
 
-const ColumnsConfig _config = ColumnsConfig(
+const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   nFloors: 3,
@@ -74,7 +75,7 @@ void main() {
   });
 
   test('the workbook reference holds no split, and says so', () {
-    final ColumnsDesign w = workbookReferenceDesign(const ColumnsConfig());
+    final ColumnsDesign w = workbookReferenceDesign(const ColumnsConfig(coverMm: testCoverMm, ));
     expect(w.locations, isNotEmpty);
     for (final ColumnLocation l in w.locations) {
       expect(l.deadKN, isNull,

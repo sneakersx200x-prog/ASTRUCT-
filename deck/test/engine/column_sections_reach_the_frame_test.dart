@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import '../fixtures/cover_fixture.dart';
 
 BuildingModel _model({Map<String, (double, double)> sections = const {}}) {
   final Project p = Project(name: 'sections');
@@ -107,7 +108,7 @@ void main() {
     final ColumnsDesign design = modelColumnDesign(
       model,
       const <LateralCase>[_case],
-      const ColumnsConfig(fcu: 30, fy: 400),
+      const ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400),
     );
     final Map<String, (double, double)> sections = columnSectionsOf(design);
     if (sections.isEmpty) return; // the config refuses before a design exists

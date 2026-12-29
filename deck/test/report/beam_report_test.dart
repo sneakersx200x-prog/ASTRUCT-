@@ -13,11 +13,12 @@ import 'package:astruct/engine/design/beam/continuous_beam.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/beam_report.dart';
 import '../support/out.dart';
+import '../fixtures/cover_fixture.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+  final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
   final ContinuousBeamResult result =
       ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)]).solve();
   final BeamDesign design = designBeamLine(result, inputs);
@@ -41,7 +42,7 @@ void main() {
     // before the dimensions are entered. It used to print "250 x 0 mm" over an
     // empty box. Now the sheet says why there is no drawing.
     final BeamDesignInputs none =
-        BeamDesignInputs(fcu: 30, fy: 400, widthMm: 0);
+        BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400, widthMm: 0);
     final BeamDesign d = designBeamLine(result, none);
     expect(beamSizeRefusal(none, d), isNotNull);
     final List<int> bytes = await BeamSheet.pdf(

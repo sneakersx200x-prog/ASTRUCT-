@@ -3,6 +3,7 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
+import '../fixtures/cover_fixture.dart';
 
 void main() {
   test('probe locations', () {
@@ -33,7 +34,7 @@ void main() {
       },
     ));
     final m = s.model!;
-    final d = modelColumnDesign(m, const [], const ColumnsConfig(fcu: 30, fy: 420));
+    final d = modelColumnDesign(m, const [], const ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 420));
     final l = d.locations.first;
     // ignore: avoid_print
     print('locations ${d.locations.length} groups ${d.groups.length} | '

@@ -4,6 +4,7 @@ import 'package:astruct/dxf/column_dxf.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import '../fixtures/cover_fixture.dart';
 
 /// The column's shop drawing, built from the column engine and read back as a
 /// DXF.
@@ -17,7 +18,7 @@ void main() {
   // effective length H0/H is read from the pair of ends off table 6-1 or 6-2,
   // and with neither stated the engine refuses the column and sizes no group.
   // A fixture that leaves them out is a fixture the engine is right to refuse.
-  final config = ColumnsConfig(
+  final config = ColumnsConfig(coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

@@ -21,6 +21,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/report/beam_report.dart';
 import 'package:astruct/report/report_action.dart';
 import 'package:astruct/report/slab_export_button.dart';
+import '../test/fixtures/cover_fixture.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,7 @@ void main() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });
 
-    final BeamDesignInputs inputs = BeamDesignInputs(fcu: 30, fy: 400);
+    final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
     final ContinuousBeamResult result =
         ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)])
             .solve();
