@@ -176,6 +176,8 @@ class ColumnsConfig {
     this.hTypicalM = 3.0,
     this.beamMaxDepthMm = 700,
     this.brace = BraceState.unknown,
+    this.braceX = BraceState.unknown,
+    this.braceY = BraceState.unknown,
     this.braceWallsConcrete = false,
     this.braceSymmetric = false,
     this.braceNoLargeOpenings = false,
@@ -283,6 +285,14 @@ class ColumnsConfig {
   /// because the tighter limit is the safe direction and the other one is not.
   final BraceState brace;
 
+  /// The bracing in each horizontal direction, as the project answered it.
+  /// A building is braced by the walls that carry the horizontal force in that
+  /// direction, and it can have them in one direction and not the other - so
+  /// the question is asked twice and the answer is kept twice. [brace] above
+  /// is the caller stating the building outright, and it wins over both.
+  final BraceState braceX;
+  final BraceState braceY;
+
   /// The five things cl 6-4-2 asks for before a building counts as braced: the
   /// concrete walls that carry every horizontal force, continuous through the
   /// height and tied to the foundations, and the four conditions - a roughly
@@ -342,11 +352,41 @@ class ColumnsConfig {
   List<BraceCondition> get braceUnconfirmed =>
       braceChecklist.where((c) => !c.confirmed).toList();
 
-  /// The state the limits are taken from: what the caller declared, or braced
-  /// only when every condition is confirmed. Anything else stays unknown.
-  BraceState get braceResolved => brace != BraceState.unknown
-      ? brace
-      : (braceAllConfirmed ? BraceState.braced : BraceState.unknown);
+  /// The bracing in X, from the caller's outright statement or the project's
+  /// own answer for that direction.
+  ///
+  /// "Braced" is a claim about five conditions of cl 6-4-2, and a direction
+  /// stated braced without them confirmed is not braced: it is still unknown,
+  /// which is the state the checklist exists to keep it in. Unbraced needs no
+  /// checklist - a building without the walls is unbraced whether or not
+  /// anyone has looked at the four conditions.
+  BraceState get braceXResolved => _direction(brace, braceX);
+
+  /// The bracing in Y, the same way.
+  BraceState get braceYResolved => _direction(brace, braceY);
+
+  BraceState _direction(BraceState outright, BraceState stated) {
+    final BraceState s = outright != BraceState.unknown ? outright : stated;
+    if (s == BraceState.braced && !braceAllConfirmed) return BraceState.unknown;
+    return s;
+  }
+
+  /// The state the limits are taken from: braced only when BOTH directions are
+  /// braced, unknown when either direction is unknown, and unbraced when
+  /// either is unbraced. One H0 is used about both axes today, so the pair is
+  /// reduced to the one that governs - the longer, unbraced one.
+  BraceState get braceResolved {
+    if (brace != BraceState.unknown) return brace;
+    final BraceState x = braceXResolved;
+    final BraceState y = braceYResolved;
+    if (x == BraceState.unknown || y == BraceState.unknown) {
+      return BraceState.unknown;
+    }
+    if (x == BraceState.unbraced || y == BraceState.unbraced) {
+      return BraceState.unbraced;
+    }
+    return BraceState.braced;
+  }
 
   /// The old two-state flag, kept so the wall screen and the tests that set it
   /// keep working. [brace] decides; this only fills it when the caller sets it.
@@ -431,13 +471,35 @@ class ColumnsConfig {
       braceResolved == BraceState.braced ||
       (braceResolved == BraceState.unknown && braced);
 
-  /// The sentence a card shows when the bracing was not established.
-  String? get braceNote => braceResolved == BraceState.unknown
-      ? 'assumed unbraced: the four conditions of cl 6-4-2 and the concrete '
-            'walls that carry every horizontal force were not confirmed, so the '
-            'tighter slenderness limit is used. A braced building limited as '
-            'unbraced is designed heavier, never lighter'
-      : null;
+  /// The sentence a row carries about the bracing: what was not stated, or why
+  /// one state is being used for two directions.
+  ///
+  /// A row that says only "unbraced" tells an engineer who knows his building
+  /// has walls in X that the app is wrong. The row says which direction was not
+  /// stated, and when the two directions differ it says which one the column
+  /// was designed on and that the other could be shorter.
+  String? get braceNote {
+    final BraceState x = braceXResolved;
+    final BraceState y = braceYResolved;
+    if (x == BraceState.unknown || y == BraceState.unknown) {
+      final List<String> missing = <String>[
+        if (x == BraceState.unknown) 'X',
+        if (y == BraceState.unknown) 'Y',
+      ];
+      return 'bracing not stated in direction ${missing.join(' and ')}: say '
+          'whether the building is braced in that direction (concrete walls '
+          'carrying every horizontal force, and the four conditions of cl '
+          '6-4-2, p.6-41), and the column is not designed until you do';
+    }
+    if (x != y) {
+      final String on =
+          braceResolved == BraceState.braced ? 'braced' : 'unbraced';
+      return 'braced in X: ${x.name}, braced in Y: ${y.name} - designed on the '
+          '$on state, because one H0 is used about both axes today. The other '
+          'direction could be shorter.';
+    }
+    return null;
+  }
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
@@ -1109,6 +1171,11 @@ double columnMinSteelMm2({
   );
 }
 
+/// The section grid: the step every column side is rounded on, up and down.
+/// One constant, because the sizing loop walks the grid and the rounding
+/// that puts a size on it have to be the same step.
+const double _sizeStepMm = 50;
+
 double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
 double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
@@ -1344,9 +1411,9 @@ class ColumnsDesign {
       );
       final b = math.max(
         c.minDimMm,
-        _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50),
+        _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), _sizeStepMm),
       );
-      final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, 50));
+      final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, _sizeStepMm));
       return (b, h);
     }
 
@@ -1376,8 +1443,8 @@ class ColumnsDesign {
       // leave no trace: the count was stored and nothing read it.
       while (n < 40) {
         final s = sizeFrom(t, factor, b, h, ex, ey, lam);
-        final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, 50));
-        final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, 50));
+        final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, _sizeStepMm));
+        final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, _sizeStepMm));
         n++;
         if (nb == b && nh == h) break;
         b = nb;
@@ -1385,14 +1452,23 @@ class ColumnsDesign {
       }
       // The mean of a size and the size one grid step above it floors back to
       // the same size, so the damped step can rest one step under its own
-      // demand. That gap is closed here, once, by taking the size the demand
-      // asks for at the size the loop rested on. It is taken, not iterated: a
-      // mean step through it would put the loop back into the oscillation this
+      // demand. That gap is closed here, once, by walking the grid up until
+      // the section meets its own demand. It is taken, not iterated: a mean
+      // step through it would put the loop back into the oscillation this
       // replaced.
+      //
+      // One grid step at a time, not a jump to what the demand asks for at the
+      // resting size. A larger side takes the second-order term down and lifts
+      // the minimum eccentricity, so the demand FALLS as the section grows: the
+      // size the demand asks for at 550 mm can be 650 mm while 600 mm already
+      // carries its own demand. Jumping to it built the 650 and left 50 mm of
+      // concrete and steel with no demand behind them - the section is the
+      // smallest grid size that carries itself, and that is what the row
+      // publishes.
       var up = sizeFrom(t, factor, b, h, ex, ey, lam);
       while ((up.$1 > b + 1e-9 || up.$2 > h + 1e-9) && n < 44) {
-        b = math.max(b, up.$1);
-        h = math.max(h, up.$2);
+        b = b + _sizeStepMm;
+        h = h + _sizeStepMm;
         tookCarryStep = true;
         n++;
         up = sizeFrom(t, factor, b, h, ex, ey, lam);
@@ -1466,10 +1542,18 @@ class ColumnsDesign {
         final eyi = share * loc.myKNm * 1000 / t;
         var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
         var guard = 0;
-        while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 8) {
-          ap[i] = math.max(ap[i], up.$1);
-          aq[i] = math.max(aq[i], up.$2);
+        // The same grid walk as the sizing loop, on the corrected load: one
+        // step at a time, so the section is the smallest that carries its own
+        // corrected demand and not the size that demand named at a smaller
+        // side. The steps taken here are the row's steps: a section grown on
+        // its own self weight was grown by this loop, and a row that reported
+        // the first loop's count reported a size it had already left.
+        while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 40) {
+          ap[i] = ap[i] + _sizeStepMm;
+          aq[i] = aq[i] + _sizeStepMm;
           moved = true;
+          carried[i] = true;
+          steps[i] = steps[i] + 1;
           guard++;
           up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
         }
@@ -1519,6 +1603,16 @@ class ColumnsDesign {
         ap[i] = held.toDouble();
         aq[i] = held.toDouble();
       }
+    }
+
+    // The size the engine publishes is the size the row is built at. `an`/`ao`
+    // are the sizing loop's resting size, and the stacking rule, the self-weight
+    // settle and an override can all move the row above it: a card that printed
+    // the resting size beside the section actually adopted showed a demand the
+    // section it described did not have - computed 600, built 650.
+    for (var i = 0; i < ng; i++) {
+      an[i] = ap[i];
+      ao[i] = aq[i];
     }
 
     final rows = <ColumnGroupResult>[];

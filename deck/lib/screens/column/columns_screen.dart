@@ -312,6 +312,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         _card(context, t, tr('Review'), tr(c.keMark!)),
         const SizedBox(height: 14),
       ],
+      // The bracing the design was read on: which direction was not stated, or
+      // which of the two directions the one H0 came from. The engine has
+      // carried the sentence since the bracing was made a question; nothing
+      // printed it, so a column designed on the unbraced table said nothing
+      // about it on the page the engineer reads.
+      if (c.braceNote != null) ...<Widget>[
+        _card(context, t, tr('Bracing'), tr(c.braceNote!)),
+        const SizedBox(height: 14),
+      ],
       if (d.effectiveLengthRefused) ...<Widget>[
         _card(context, t, tr('Not computed'),
             tr(c.effectiveLength.refusalKey ?? kEffectiveLengthUnstated)),

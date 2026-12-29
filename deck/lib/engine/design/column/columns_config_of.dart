@@ -25,6 +25,29 @@ import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'effective_length.dart';
 
+/// The bracing state the project states for its columns, cl 6-4-2 on p.6-41.
+///
+/// The project answers it per direction, because a building is braced by the
+/// walls that carry the horizontal force in that direction and may have them in
+/// one direction and not the other. Two keys, `model.columnBraceX` and
+/// `model.columnBraceY`, each 1 for braced and 2 for unbraced; absent is
+/// "nobody said", and nobody said is not unbraced.
+///
+/// One column is designed biaxially on one H0, so the two answers are reduced
+/// to the one that governs: braced only when BOTH directions are braced, and
+/// unknown when either direction is unknown. A building braced in X and not in
+/// Y is an unbraced column, which is the tighter table and the longer H0 -
+/// designing it on the braced ratio of the direction it is braced in would
+/// shorten the column in the direction that has nothing holding it.
+BraceState columnBraceOf(Project? p) {
+  final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
+  final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
+  if (x == null || y == null) return BraceState.unknown;
+  if (x == 2 || y == 2) return BraceState.unbraced;
+  if (x == 1 && y == 1) return BraceState.braced;
+  return BraceState.unknown;
+}
+
 /// The building's own column config: one set of grades, one cover, one floor
 /// count, one pair of heights, one pair of ends.
 ///
@@ -77,6 +100,12 @@ ColumnsConfig columnsConfigOf({
     // nobody stated is refused, not designed on a guessed slenderness.
     topEndCase: endCase,
     bottomEndCase: endCase,
+    // The bracing is the project's own answer, per direction and reduced to
+    // the one that governs. It used to be passed by nobody at all: every
+    // config took `BraceState.unknown`, every column was read from the
+    // unbraced table, and with ends (1,1) that is 1.20 - the loosest cell of
+    // the looser table, on a building nobody had said was unbraced.
+    brace: columnBraceOf(project),
   );
 }
 

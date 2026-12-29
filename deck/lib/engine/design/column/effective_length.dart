@@ -2,30 +2,44 @@
 // column is its clear height times a ratio, and the ratio is read from one of
 // two printed tables by the end condition at each end.
 //
-// Table (6-1-1), the number read on the page, «نسبة (H0/H) للأعمدة في المباني المقيدة» prints three columns -
-// the bottom end case 1, 2, 3 - against rows for the top end case 1, 2, 3:
-//   1: 0.75 / 0.80 / 0.90    2: 0.80 / 0.85 / 0.95    3: 0.90 / 0.95 / 1.00
+// The printed tables are جدول (٦-١٠-١-أ) «نسبة (H0/H) للأعمدة في المباني
+// المقيدة» and جدول (٦-١٠-١-ب) «نسبة (H0/H) للأعمدة في المباني غير المقيدة»,
+// both on ص.٦-٤٥ (PDF 236), under cl 6-4-5-1 point 3. The app used to call them
+// table 6-1 and table 6-2 and carried the unbraced one as "unverified, the
+// second caption was not read at 900 dpi". Both tables were read off the page
+// on 29 Dec 2026 at 300 dpi, and all eighteen cells and all five dashes below
+// are what the print shows:
 //
-// Table (6-2), unverified (the second caption was not read at 900 dpi), «نسبة (H0/H) للأعمدة في المباني غير المقيدة» prints the same
-// three columns against four top rows:
-//   1: 1.20 / 1.30 / 1.60    2: 1.30 / 1.50 / 1.80
-//   3: 1.60 / 1.80 / --      4: 2.20 / -- / --
+// جدول (٦-١٠-١-أ), braced - columns are the bottom end case 1, 2, 3:
+//   top 1: 0.75 / 0.80 / 0.90    top 2: 0.80 / 0.85 / 0.95
+//   top 3: 0.90 / 0.95 / 1.00
 //
-// The dash is a verdict, not a missing number. Table 6-2 prints no ratio for
-// top 3 with bottom 3, top 4 with bottom 2 and top 4 with bottom 3, so a column
-// with that pair of ends is refused rather than given a number the paper does
-// not print. Table 6-1 stops at case 3, so a case-4 end in a braced building is
-// not in that table either.
+// جدول (٦-١٠-١-ب), unbraced - the same three columns against four top rows:
+//   top 1: 1.20 / 1.30 / 1.60    top 2: 1.30 / 1.50 / 1.80
+//   top 3: 1.60 / 1.80 / --      top 4: 2.20 / -- / --
 //
-// Clause 3 of the same page defines the four cases:
-//   case 1: the end rests on a base not designed for moment; a footing designed
-//           for moment counts as case 1
+// The dash is a verdict, not a missing number. جدول (٦-١٠-١-ب) prints no ratio
+// for top 3 with bottom 3, top 4 with bottom 2 and top 4 with bottom 3, so a
+// column with that pair of ends is refused rather than given a number the paper
+// does not print. جدول (٦-١٠-١-أ) stops at case 3, so a case-4 end in a braced
+// building is not in that table either.
+//
+// The four cases, printed above the two tables on the same page:
+//   case 1: the end rests on a base NOT designed to resist moments
 //   case 2: the end is cast monolithically with beams or slabs whose depth is
-//           not less than the column side in the direction of analysis
+//           not less than the column side in the direction of analysis - and
+//           the page adds that an end on footings counts as THIS case when the
+//           footings are designed to carry moments
 //   case 3: the end is connected to members not designed to prevent rotation
 //           but which give some restraint
 //   case 4: the end is not restrained against sway or rotation, as a cantilever
 //           column
+//
+// The footing sentence was carried the wrong way round here - "a footing
+// designed for moment counts as case 1" - and it is case 2 on the page. The
+// difference is a cell: a column on a moment-designed footing reads (2,1), not
+// (1,1), which is 1.30 instead of 1.20 unbraced and 0.80 instead of 0.75
+// braced.
 //
 // The same clause prints the general route as well - Eq [6-33a/b] braced and
 // Eq [6-34a/b] unbraced, with alpha from Eq [6-35] over the stiffness of the
@@ -37,8 +51,12 @@ import '../../input/project/project.dart';
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
 enum ColumnEndCase {
-  one(1, 'case 1: base not designed for moment'),
-  two(2, 'case 2: monolithic with beams or slabs of the column side'),
+  one(1, 'case 1: base not designed to resist moments'),
+  two(
+    2,
+    'case 2: monolithic with beams or slabs at least the column side deep; '
+        'a footing designed for moments counts here',
+  ),
   three(3, 'case 3: members not designed to prevent rotation'),
   four(4, 'case 4: not restrained against sway or rotation');
 
@@ -191,27 +209,28 @@ const Map<ColumnEndCase, Map<ColumnEndCase, double?>> _unbraced = {
 
 const String kEffectiveLengthUnstated =
     'The end condition at the top and at the bottom of the column are not '
-    'declared, so the effective length H0 has no ratio to take: table 6-1 '
-    '(braced) and table 6-2 (unbraced) on p.6-45 both read it from that pair, '
-    'and no column is designed until the project states both.';
+    'declared, so the effective length H0 has no ratio to take: table 6-10-1-a '
+    '(braced) and table 6-10-1-b (unbraced) on p.6-45 both read it from that '
+    'pair, and no column is designed until the project states both.';
 
 const String kEffectiveLengthDash =
-    'Table 6-2 prints a dash for top end case {0} with bottom end case {1}: '
-    'the paper gives no H0/H for that pair, so the column is refused rather '
-    'than designed on a ratio it does not print.';
+    '— no H0/H for this pair: table 6-10-1-b prints a dash for top end case '
+    '{0} with bottom end case {1}, so the column is refused rather than '
+    'designed on a ratio the paper does not print.';
 
 const String kEffectiveLengthTopNotInTable =
-    'Table 6-1 (braced buildings) prints end cases 1 to 3 only, and this '
+    'Table 6-10-1-a (braced buildings) prints end cases 1 to 3 only, and this '
     'column states case 4 at its top end: the ratio is not in that table, so '
     'no H0 is taken from it.';
 
 const String kEffectiveLengthBottomNotInTable =
-    'Table 6-1 and table 6-2 both print the bottom end case as 1 to 3 only, '
+    'Tables 6-10-1-a and 6-10-1-b both print the bottom end case as 1 to 3 only, '
     'and this column states case 4 at its bottom end: the ratio is not in '
     'either table, so no H0 is taken from it.';
 
-const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
-const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
+const String kEffectiveLengthTableBraced = 'table 6-10-1-a, p.6-45 (braced)';
+const String kEffectiveLengthTableUnbraced =
+    'table 6-10-1-b, p.6-45 (unbraced)';
 
 /// The lowest ratio the table for this bracing state prints, so a stated factor
 /// can be compared with it without a second copy of the numbers.

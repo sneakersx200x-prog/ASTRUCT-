@@ -23,6 +23,22 @@ const Map<String, String> _ar = {
   'not entered: the soil card holds no bearing pressure': 'مش متسجل: كارت التربة مافيهوش قدرة تحمل',
   'the bearing pressure from the footings field of an older project: the ground has no layers, so nothing derives it': 'قدرة التحمل من خانة القواعد في مشروع قديم: الأرض مافيهاش طبقات، فمفيش حاجة بتستنبطها',
   'no layer carries a q_all, so the typed pressure decides - and it is the footings field of an older project': 'مفيش طبقة فيها قدرة تحمل مسموحة، فالرقم المكتوب هو اللي بيحكم — وهو من خانة القواعد في مشروع قديم',
+  // The columns page: the heading of the bracing card, and the two sentences
+  // the engineer stops at when the effective length has no ratio. Table numbers
+  // stay Latin inside the Arabic - 6-10-1-a is a clause number, not a word.
+  'Bracing': 'التقييد',
+  'The end condition at the top and at the bottom of the column are not '
+    'declared, so the effective length H0 has no ratio to take: table 6-10-1-a '
+    '(braced) and table 6-10-1-b (unbraced) on p.6-45 both read it from that '
+    'pair, and no column is designed until the project states both.':
+      'حالة الطرف العلوي والسفلي مش مسجلة، فمفيش نسبة ياخدها الطول الفعّال. '
+      'جدول 6-10-1-a للمقيدة وجدول 6-10-1-b لغير المقيدة في ص.6-45، والعمود '
+      'مش متصمم لحد ما تحدد الاتنين.',
+  '— no H0/H for this pair: table 6-10-1-b prints a dash for top end case '
+    '{0} with bottom end case {1}, so the column is refused rather than '
+    'designed on a ratio the paper does not print.':
+      '— مفيش نسبة H0/H للزوج ده: جدول 6-10-1-b مطبوع فيه شرطة للحالة {0} فوق '
+      'والحالة {1} تحت، فالعمود مرفوض بدل ما يتصمم على نسبة الورق مش طابعها.',
   'not recorded':
       'مش متسجّل',
   'WIND ON THE STOREYS':
