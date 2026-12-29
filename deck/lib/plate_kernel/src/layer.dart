@@ -122,6 +122,12 @@ class LayerCatalog {
   static const String tread = 'tread';
   static const String mesh = 'mesh';
 
+  /// The shrinkage and temperature mesh: a second layer of bars over the main
+  /// steel, drawn dashed. It lies at a different depth from the bars it covers,
+  /// so on a plan the two would fall on the same line: the dash is what makes
+  /// the reader see two fields instead of one line drawn twice.
+  static const String shrinkage = 'shrinkage';
+
   /// Steel above the cut: drawn dashed, so the bender reads top and bottom
   /// apart at a glance instead of reading a grid.
   static const String topSteel = 'topSteel';
@@ -134,8 +140,8 @@ class LayerCatalog {
   static const String grid = 'grid';
 
   static const List<String> names = <String>[
-    outline, hidden, center, mainSteel, tread, mesh, topSteel, dims, text,
-    title, hatch, rebar, section, grid,
+    outline, hidden, center, mainSteel, tread, mesh, shrinkage, topSteel, dims,
+    text, title, hatch, rebar, section, grid,
   ];
 
   /// Concrete and its visible edges; the heaviest pen on the sheet.
@@ -182,6 +188,12 @@ class LayerCatalog {
       aciColor: 3,
       weightMm: LineWeight.w018,
       lineType: LineType.continuous,
+    ),
+    Layer(
+      name: shrinkage,
+      aciColor: 6,
+      weightMm: LineWeight.w018,
+      lineType: LineType.dashed,
     ),
     Layer(
       name: topSteel,

@@ -24,6 +24,8 @@ class SlabBarLine {
     required this.direction,
     required this.role,
     this.isMinimum = false,
+    this.providedMm2PerMetre,
+    this.requiredMm2PerMetre,
   });
 
   final String mark;
@@ -37,6 +39,20 @@ class SlabBarLine {
   /// True when this line is the code minimum the plate drew because the
   /// schedule had no row for it, not a number from the schedule.
   final bool isMinimum;
+
+  /// The steel this line places over one metre of width, mm2/m, when the
+  /// engine computed it. Null for a line whose area is not held: a zero would
+  /// read as a field that places nothing.
+  final double? providedMm2PerMetre;
+
+  /// What the clause asks for over the same metre, mm2/m. Carried beside the
+  /// placed steel so the plate can print the two together: an area printed on
+  /// its own says a bar was placed, not that it was enough.
+  final double? requiredMm2PerMetre;
+
+  /// The shrinkage and temperature mesh, which is a layer of its own over the
+  /// main steel rather than a fourth bar field of it.
+  bool get isShrinkage => role.toLowerCase().contains('shrink');
 }
 
 /// What the plate needs, taken from the engine.
@@ -375,33 +391,44 @@ class SlabPlate {
                 .reduce(math.max) /
             2;
 
-    // The marks, in the middle of each bar field and off the bars themselves.
+    // The marks, in the margin of each bar field and off the bars themselves.
     final xBars = input.bars.where((b) => b.direction == 'x').toList();
     final yBars = input.bars.where((b) => b.direction == 'y').toList();
-    // One mark per field, each in the margin its field runs to, so the mark
-    // names the bars it sits beside and no field goes unnamed.
-    for (final b in xBars) {
-      final top = b.role.toLowerCase().contains('top');
-      final at = Pt(_s * (top ? 0.72 : 0.3), _l + supportPad + t * 1.2);
+    // One mark per field, each in the margin its field runs to, spread along
+    // that margin so no two marks land on one point. The panel carries four
+    // bar fields and the shrinkage mesh adds two more: placed by a role word,
+    // the two bottom fields of a direction would print on top of each other
+    // and one of them would be a field nobody can see.
+    for (var i = 0; i < xBars.length; i++) {
+      final b = xBars[i];
+      final at = Pt(
+        _s * (i + 1) / (xBars.length + 1),
+        _l + supportPad + t * 1.2,
+      );
       ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: '${_roleWord(b.role)} \u00D8${b.diameterMm.toStringAsFixed(0)}'
-            '@${b.spacingMm.toStringAsFixed(0)}',
+        text: _fieldLabel(b),
         at: Pt(at.x, at.y + _markRadius(b, t) + t * 0.8),
         heightMm: t,
         align: HAlign.center,
       ));
     }
-    for (final b in yBars) {
-      final at = Pt(_s + supportPad + t * 1.2, _l * 0.78);
+    for (var i = 0; i < yBars.length; i++) {
+      final b = yBars[i];
+      // The marks in the right margin keep clear of the section cut, which is
+      // taken across the middle of the long span: a mark set on the cut line
+      // is a word on a line, and the sheet check refuses the whole plate for it.
+      final double f = yBars.length == 1
+          ? 0.62
+          : 0.58 + 0.38 * i / (yBars.length - 1);
+      final at = Pt(_s + supportPad + t * 1.2, _l * f);
       ents.addAll(_mark(b, at, t, markOnly: true));
       ents.add(Txt(
         id: Ids.next('slab'),
         layer: LayerCatalog.text,
-        text: '${_roleWord(b.role)} \u00D8${b.diameterMm.toStringAsFixed(0)}'
-            '@${b.spacingMm.toStringAsFixed(0)}',
+        text: _fieldLabel(b),
         at: Pt(at.x + _markRadius(b, t) + t * 0.6, at.y - t * 0.5),
         heightMm: t,
       ));
@@ -452,12 +479,41 @@ class SlabPlate {
         if (input.bars.any((b) => b.role.toLowerCase().contains('top')))
           'Top bars are shown over the full span: support positions are not '
               'in the model.',
+        if (input.bars.any((b) => b.isShrinkage)) _shrinkageNote(),
       ],
       layerSet: LayerCatalog.standard,
     );
   }
 
   // ---------------------------------------------------------------- section
+
+  /// The mesh's own sentence: what it places, what the clause asks for, and the
+  /// one thing the drawing does not state.
+  ///
+  /// The area is the reason this layer exists at all. A plan that draws a mesh
+  /// and never says what it places is a plan that cannot be told apart from one
+  /// where the mesh fell short, and the clause's number is the only thing that
+  /// turns a bar into a verdict.
+  String _shrinkageNote() {
+    final SlabBarLine mesh =
+        input.bars.firstWhere((b) => b.isShrinkage);
+    final double? placed = mesh.providedMm2PerMetre;
+    final double? required = mesh.requiredMm2PerMetre;
+    final String area = switch ((placed, required)) {
+      (null, _) => 'its area is not in the model',
+      (final double p, null) =>
+        '${p.toStringAsFixed(0)} mm2/m placed, the requirement is not in the '
+            'model',
+      (final double p, final double r) =>
+        '${p.toStringAsFixed(0)} mm2/m against the ${r.toStringAsFixed(0)} '
+            'mm2/m the clause asks for',
+    };
+    return 'Shrinkage and temperature mesh '
+        '\u00D8${mesh.diameterMm.toStringAsFixed(0)}'
+        '@${mesh.spacingMm.toStringAsFixed(0)} both ways: $area. Its level in '
+        'the depth is not in the model, so it is drawn in plan and not in the '
+        'section.';
+  }
 
   PlateView section() {
     final ents = <Ent>[];
@@ -483,7 +539,9 @@ class SlabPlate {
     // reader can see and the call-out carries the diameter: a section whose
     // steel cannot be seen is a rectangle, whatever it says underneath.
     final dot = _model(0.75);
-    for (final b in input.bars.where((b) => b.direction == 'x')) {
+    for (final b in input.bars.where(
+      (b) => b.direction == 'x' && !b.isShrinkage,
+    )) {
       final top = b.role.toLowerCase().contains('top');
       final y = top
           ? _t - input.coverMm - b.diameterMm / 2
@@ -614,9 +672,11 @@ class SlabPlate {
   }
 
   /// Top steel is dashed, bottom main steel is the heaviest line on the plan,
-  /// and the distribution steel is the lightest: three fields that read apart.
+  /// the distribution steel is the lightest, and the shrinkage mesh has a layer
+  /// of its own so it reads as the second layer of bars it is.
   String _layerFor(String role) {
     final r = role.toLowerCase();
+    if (r.contains('shrink')) return LayerCatalog.shrinkage;
     if (r.contains('top')) return LayerCatalog.topSteel;
     if (r.contains('distrib') || r.contains('secondary')) {
       return LayerCatalog.mesh;
@@ -651,10 +711,20 @@ class SlabPlate {
   /// The word the bender reads beside a mark.
   String _roleWord(String role) {
     final r = role.toLowerCase();
+    if (r.contains('shrink')) return 'MESH';
     if (r.contains('top')) return 'TOP';
     if (r.contains('distrib') || r.contains('secondary')) return 'DIST';
     return 'BOT';
   }
+
+  /// The call beside a field's mark: its word, its bar and its spacing.
+  ///
+  /// The mesh's call stays this short on purpose: its area against the
+  /// clause's is a sentence, not a call, and it is printed with the notes
+  /// where a reader can take it in without measuring a margin.
+  String _fieldLabel(SlabBarLine b) =>
+      '${_roleWord(b.role)} \u00D8${b.diameterMm.toStringAsFixed(0)}'
+      '@${b.spacingMm.toStringAsFixed(0)}';
 
   /// The circle a mark needs to hold its own call, in model mm.
   double _markRadius(SlabBarLine bar, double textMm) {
