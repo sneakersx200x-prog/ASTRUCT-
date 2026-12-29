@@ -16,6 +16,7 @@ import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
 import 'inputs/floors_section.dart';
+import 'inputs/materials_section.dart';
 import 'inputs/soil_section.dart';
 import 'inputs/walls_section.dart';
 import '../data/models.dart';
@@ -242,6 +243,14 @@ class _InputsScreenState extends State<InputsScreen> {
               WallsSection(
                 project: inputs.project,
                 onChanged: () => setState(() {}),
+              ),
+              const SizedBox(height: 18),
+              MaterialsSection(
+                project: inputs.project,
+                onChanged: () {
+                  context.app.noteValueWritten();
+                  setState(() {});
+                },
               ),
               const SizedBox(height: 18),
               Text(
