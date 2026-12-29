@@ -651,9 +651,16 @@ class _FamilyTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(
-                row.valueText,
-                style: ts(context, size: 15, weight: FontWeight.w700, color: t.text),
+              // The value and its unit are one number and cannot be broken
+              // apart, but a long one still has to fit the card: at 6 px over
+              // the row went off the screen and the unit was cut. Flexible
+              // keeps the pair together and lets it shrink instead.
+              Flexible(
+                child: Text(
+                  row.valueText,
+                  style:
+                      ts(context, size: 15, weight: FontWeight.w700, color: t.text),
+                ),
               ),
               if (row.unit.isNotEmpty) ...<Widget>[
                 const SizedBox(width: 4),
