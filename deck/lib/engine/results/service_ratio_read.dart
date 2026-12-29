@@ -131,6 +131,19 @@ ServiceRatioRead serviceRatioReadOf(Project? p) {
       capped: loads!.capped,
     );
   }
+  // No loads to divide by, and the engineer typed a ratio: that number is the
+  // design's ratio. The override flag decides who wins when a computed ratio
+  // exists - it is not a condition on using the typed number when nothing is
+  // computed. Without this a project holding a typed ratio and no loads reads
+  // "no ratio", which is the state for a number nobody entered.
+  if (typed != null && typed > 0) {
+    return ServiceRatioRead(
+      ratio: typed,
+      computed: null,
+      source: ServiceRatioSource.override,
+      capped: false,
+    );
+  }
   return const ServiceRatioRead(
     ratio: null,
     computed: null,
