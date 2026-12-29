@@ -88,8 +88,7 @@ class SoilSection extends StatelessWidget {
       ),
     );
     if (next == null) return;
-    p.modules['soil'] ??= <String, dynamic>{};
-    p.modules['soil']![f.key] = next;
+    p.setValue('soil', f.key, next);
     final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
     final SaveResult r = await writer(p);
     if (r.ok) onChanged?.call();

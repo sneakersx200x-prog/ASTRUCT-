@@ -6,6 +6,12 @@
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
   '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends
+  // A pass on the factor with the resultant outside the kern: the sentence
+  // that says the factor does not check the pressure at the toe.
+  '64372cb080d3', // footing_seismic.dart
+  // The reduced-area method: the sentence that names it as a method and
+  // not a clause, and the pass note beside a kern-crossing result.
+  '52826034eba5', // footing_engine.dart
   // The overturning limit is the project's input, not a number the clause
   // prints: the check cites the clause for the check, and the factor is
   // entered. Registered with the sentence that says so.
@@ -407,19 +413,104 @@ const Set<String> kClauseNoteHashes = {
   // entry that no note produces reads as a promise the code still makes.
   '16a7f80d8ac1', // stair_deflection.dart
   'd5f0a3015603', // stair_deflection.dart
-  'b5af84baae5e', // stair_deflection.dart
-  '1d4d40bc8bda', // stair_deflection.dart
+  'ec7a3f2e8d4f', // stair_deflection.dart
+  '552921c472e3', // stair_deflection.dart
   '6210d14991d9', // stair_detailing.dart
-  '6c6107cb0514', // stair_detailing.dart
+  'b3e677472453', // stair_detailing.dart
   '85eebdabfc31', // stair_detailing.dart
-  '17915a6a6cb7', // stair_detailing.dart
-  'b0f9ed82fcd1', // stair_detailing.dart
+  '786099d2bfdd', // stair_detailing.dart
+  '8dcfdf2e91c6', // stair_detailing.dart
   '95d73dc1b3a6', // stair_detailing.dart
-  '0e6b51e4a808', // stair_detailing.dart
+  'f86319e82b3d', // stair_detailing.dart
   '8445fdb5b10f', // stair_detailing.dart
   '0e4be5a76912', // stair_takeoff.dart
 
 };
+
+/// Promises that are registered debt: the note is cited, and a line here says
+/// who is to verify it and why it is not verified yet.
+///
+/// The register has three states, not two, and a promise is always in exactly
+/// one of them:
+///
+/// * **verified** - [kTestedClauseNoteHashes], and the test that asserts it is
+///   named beside the hash.
+/// * **registered debt** - here, with the owner and the reason it is still open.
+/// * **unowned** - cited in the code and in none of the two above. The count is
+///   held by `kUnownedCeiling` and may only fall: a new promise must arrive
+///   either with a test or with an owner, never bare.
+const Map<String, ({String who, String why})> kRegisteredDebt = {
+  // The stair notes. Every one of them is a sentence the sheet prints beside a
+  // deflection or a take-off number, and none is asserted by a test yet: the
+  // stair's deflection test checks the arithmetic, not the wording that cites
+  // the clause. The owner is the stair module; the reason is that the wording
+  // has not been read against printed 4-62/4-63 and 4-57 to 4-59 yet.
+  '16a7f80d8ac1': (
+    who: 'stair_deflection.dart',
+    why: 'the sentence cites Eq [4-73]; the deflection test asserts the number, '
+        'not the wording',
+  ),
+  'd5f0a3015603': (
+    who: 'stair_deflection.dart',
+    why: 'Eq [4-77] is cited in a sentence no test reads',
+  ),
+  'ec7a3f2e8d4f': (
+    who: 'stair_deflection.dart',
+    why: 'the L/360 limit of cl. 4-3-1-2 item (ب) is printed, and nobody has '
+        'read the sentence against printed 4-63',
+  ),
+  '552921c472e3': (
+    who: 'stair_deflection.dart',
+    why: 'the Arabic page prints the same limit; the Arabic wording is unread',
+  ),
+  '6210d14991d9': (
+    who: 'stair_detailing.dart',
+    why: 'Eq [4-73] cited in a detailing sentence, unread',
+  ),
+  'b3e677472453': (
+    who: 'stair_detailing.dart',
+    why: 'the L/360 sentence of cl. 4-3-1-2 item (ب), unread',
+  ),
+  '85eebdabfc31': (
+    who: 'stair_detailing.dart',
+    why: 'printed 4-63 and Eq [4-77] cited in one sentence, unread',
+  ),
+  '786099d2bfdd': (
+    who: 'stair_detailing.dart',
+    why: 'the Arabic wording of the same sentence, unread',
+  ),
+  '8dcfdf2e91c6': (
+    who: 'stair_detailing.dart',
+    why: '4-3-1-3-1-2 and Eq [4-73] to [4-76] cited together with cl. 4-3-1-2, '
+        'unread',
+  ),
+  '95d73dc1b3a6': (
+    who: 'stair_detailing.dart',
+    why: 'L/360 for the live load with Eq [4-77], unread',
+  ),
+  'f86319e82b3d': (
+    who: 'stair_detailing.dart',
+    why: 'the same L/360 limit of cl. 4-3-1-2 stated for the live load alone, '
+        'unread',
+  ),
+  '8445fdb5b10f': (
+    who: 'stair_detailing.dart',
+    why: 'Eq [4-77] defined as delta_s = delta_D+L - delta_D, unread',
+  ),
+  '0e4be5a76912': (
+    who: 'stair_takeoff.dart',
+    why: 'item 4-2-5-4 and table (4-9) are cited for the take-off number on '
+        'printed 4-57 to 4-59, and no test reads the sentence that cites them',
+  ),
+};
+
+/// Promises that are cited, untested, and owned by nobody.
+///
+/// The number is a ceiling, not a target: it may fall and it may not rise. A
+/// promise added to the code has to arrive with a test or with an owner in
+/// [kRegisteredDebt], so the bare count cannot grow while the debt is worked
+/// down. 385 promises, 14 asserted, 13 registered with an owner: 358 bare.
+const int kUnownedCeiling = 358;
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {

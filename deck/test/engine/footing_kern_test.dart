@@ -47,19 +47,42 @@ void main() {
     expect(r.minGrossPressure!, greaterThanOrEqualTo(0));
   });
 
-  test('outside the kern: no pressure at all, and the refusal says why', () {
+  test('outside the kern: the pressure is on the contact that is left', () {
     final d = FootingsDesign(_config, [_withMoments(600, 600)]);
     final r = d.results.single;
     // 6 ex/B + 6 ey/L is over one however the base is sized: the moment is
     // larger than the footing can absorb by growth alone.
     expect(r.pressureFactor, greaterThan(1));
-    expect(r.kernRefusal, footingOutsideKern);
-    // The number that used to be printed, and would have been read as one.
+    // The print we hold has no rule for the lifted case, and a pad outside the
+    // kern does not stop existing because the paper is silent. The pressure is
+    // computed on B' = B - 2e and L' = L - 2e, the row names the method, and it
+    // reads REVIEW - a method is not a clause and never earns a PASS.
+    expect(r.kernRefusal, footingReducedAreaMethod);
+    expect(r.bearingNeedsReview, isTrue);
+    expect(r.reducedContactAreaM2, isNotNull);
+    expect(r.reducedContactAreaM2! < r.sizeBM * r.sizeLM, isTrue,
+        reason: 'the contact left must be smaller than the whole base');
+    expect(r.maxGrossPressure, isNotNull);
+    expect(r.utilisation, isNotNull);
+    // 4.05 m square, e = 0.60 m each way: contact 2.85 x 2.85 = 8.12 m2, and
+    // 1000 / 1.4 = 714.3 kN over it.
+    expect(r.reducedContactAreaM2!.toStringAsFixed(2), '8.12');
+    // The minimum is still not printed: on a reduced contact there is one
+    // pressure, and a minimum would be the line the full base would have had.
     expect(r.minGrossPressure, isNull);
+    expect(r.fullContact, isFalse);
+  });
+
+  test('no contact left: a refusal, not a pressure on nothing', () {
+    // e is past half the base: B' and L' are zero or negative, there is no
+    // contact to carry anything, and a number here would be a fiction.
+    final d = FootingsDesign(_config, [_withMoments(50000, 50000)]);
+    final r = d.results.single;
+    expect(r.kernRefusal, footingOutsideKern);
+    expect(r.reducedContactAreaM2, isNull);
     expect(r.maxGrossPressure, isNull);
     expect(r.utilisation, isNull);
-    expect(r.fullContact, isFalse);
-    expect(r.pressureWithinAllowable, isFalse);
+    expect(r.bearingNeedsReview, isFalse);
   });
 
   test('a refused row does not govern the family utilisation', () {

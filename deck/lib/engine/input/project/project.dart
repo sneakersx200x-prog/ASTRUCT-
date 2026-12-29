@@ -147,12 +147,23 @@ class Project {
   void clear(String module, String key) {
     modules[module]?.remove(key);
     modified = DateTime.now();
+    writeCount++;
   }
 
   void setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
     modified = DateTime.now();
+    writeCount++;
   }
+
+  /// How many times this project's values have been written in this session.
+  ///
+  /// A stamp, not data: it is not saved and it means nothing across sessions.
+  /// It exists so a reader that caches an expensive result can key the cache on
+  /// the values themselves instead of on a notifier some writer has to remember
+  /// to bump - a cache keyed on a remembered bump goes stale the first time a
+  /// screen writes the project directly, which four screens did.
+  int writeCount = 0;
 
   Map<String, dynamic> toJson() => {
     'schema': kSchemaVersion,

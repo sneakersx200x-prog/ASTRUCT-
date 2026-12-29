@@ -176,6 +176,38 @@ FootingEquilibrium footingEquilibrium({
       ? null
       : axialKN + padWeightKN + soilWeightKN;
 
+  // A pass on the factor is a statement about the whole footing turning over,
+  // not about the soil under it. When the resultant sits outside the kern the
+  // base is in partial contact, the pressure at the toe is not the pressure
+  // this engine computes (it refuses that state), and a green mark beside
+  // e/B = 0.324 reads as "the soil is fine". So the row says what the factor
+  // checked and what it did not.
+  final double? eOverB = (resisting != null &&
+          overturningMomentKNm != null &&
+          footingBM != null &&
+          footingBM != 0)
+      ? overturningMomentKNm! / resisting! / footingBM!
+      : null;
+  final bool outsideKern = eOverB != null && eOverB > 1 / 6 + 1e-9;
+  final String kernNoteEn = outsideKern
+      ? enf(
+          'passes on the factor alone, and the resultant is outside the kern '
+          '(e/B = {0}, above 1/6): the factor asks whether the footing turns '
+          'over, not whether the soil at the toe can carry the pressure, and '
+          'that pressure is not computed for the lifted case (6-7-2-1, p.6-69)',
+          <String>[eOverB.toStringAsFixed(3)],
+        )
+      : '';
+  final String kernNoteAr = outsideKern
+      ? arf(
+          'passes on the factor alone, and the resultant is outside the kern '
+          '(e/B = {0}, above 1/6): the factor asks whether the footing turns '
+          'over, not whether the soil at the toe can carry the pressure, and '
+          'that pressure is not computed for the lifted case (6-7-2-1, p.6-69)',
+          <String>[eOverB.toStringAsFixed(3)],
+        )
+      : '';
+
   final Check sliding = (slidingMissing.isNotEmpty || resisting == null)
       ? notComputed('Sliding at the footing, 8-8-2-4', slidingMissing)
       : _check(
@@ -183,6 +215,8 @@ FootingEquilibrium footingEquilibrium({
           capacity: frictionCoefficient! * resisting,
           demand: requiredSlidingFactor! * horizontalKN!,
           unit: 'kN',
+          noteEn: kernNoteEn,
+          noteAr: kernNoteAr,
         );
   final Check overturning = (overturningMissing.isNotEmpty || resisting == null)
       ? notComputed('Overturning at the footing, 8-8-2-4', overturningMissing)
@@ -191,6 +225,8 @@ FootingEquilibrium footingEquilibrium({
           capacity: resisting * footingBM! / 2,
           demand: requiredOverturningFactor! * overturningMomentKNm!,
           unit: 'kN·m',
+          noteEn: kernNoteEn,
+          noteAr: kernNoteAr,
         );
 
   if (uplift) {
@@ -235,6 +271,8 @@ Check _check({
   required double capacity,
   required double demand,
   required String unit,
+  String noteEn = '',
+  String noteAr = '',
 }) {
   // A demand of zero is not a comparison: nothing is being asked of the
   // footing, and a green mark on it would be a verdict on a question nobody
@@ -249,6 +287,8 @@ Check _check({
     value: capacity,
     limit: demand,
     unit: unit,
+    noteEn: noteEn,
+    noteAr: noteAr,
   );
 }
 

@@ -85,10 +85,14 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     });
     if (p == null) return;
     if (v == null) {
-      p.modules[widget.module]?.remove(widget.keyName);
+      p.clear(widget.module, widget.keyName);
     } else {
       p.setValue(widget.module, widget.keyName, v);
     }
+    // Every page that caches a design keys on the project's write stamp, and
+    // this one tells them to look again: a number typed here is a footing or a
+    // slab sized again on the next page.
+    AppScope.of(context).noteValueWritten();
     final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
     writer(p);
     widget.onSaved?.call();

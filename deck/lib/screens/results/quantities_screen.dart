@@ -50,7 +50,15 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
   /// them again. A value written into the project bumps `valueRevision`, and
   /// that is the key: the page follows an input the moment it changes.
   ResultsData _dataFor(AppState app) {
-    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    // The project's own write stamp is part of the key: a screen that writes a
+    // value and forgets to notify still cannot leave this page showing a design
+    // of the project as it was. The notifier says when to look; the stamp says
+    // whether anything changed.
+    final int key = Object.hash(
+      app.revision.value,
+      app.valueRevision.value,
+      app.project?.writeCount ?? 0,
+    );
     if (_data == null || _key != key) {
       _data = ResultsData.read(app);
       _key = key;

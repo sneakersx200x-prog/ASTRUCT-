@@ -212,6 +212,14 @@ class AppState extends ChangeNotifier {
     return saveProject(p);
   }
 
+  /// Says that the open project's values changed without going through
+  /// [writeValue] - a screen that writes a value and saves it itself. It exists
+  /// so such a screen has one line to add instead of touching a notifier, and
+  /// so the pages that cache an expensive design hear about the write.
+  void noteValueWritten() {
+    valueRevision.value++;
+  }
+
   /// The building the open project holds, read from its own saved geometry.
   ///
   /// Null when the project holds no geometry: a model made of the app's
