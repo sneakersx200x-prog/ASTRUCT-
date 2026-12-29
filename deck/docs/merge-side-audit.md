@@ -5,6 +5,15 @@ The record of every file both sides changed in a merge on this branch, and the s
 it was right, written beside it. `THEIRS` and `MIXED` took their work. Regenerate this file with the
 script in the commit that added it rather than editing it by hand.
 
+## The reasons, for every file the merges kept ours
+
+- `deck/lib/l10n/l10n.dart` — their branches were cut from `d05a74b7` and never saw the plates, the rules delta or the stair work; their file is 128 keys behind, so taking it drops keys and a key-level union does not compile. Kept ours five times; their dictionary changes are re-run on this tree by their owner.
+- `deck/lib/engine/design/walls/wall_engine.dart` — their side still printed the coupling sentence in English inside the engine, so taking theirs puts seven Arabic lines back and raises the ceiling in the same commit.
+- `deck/lib/engine/design/stair/stair_deflection.dart`, `stair_detailing.dart`, `deck/lib/engine/input/loads/live_load_table.dart`, `deck/test/engine/clause_promises_test.dart` — the stair guard stack is the newer conversion; their side still carries the Arabic inline.
+- `deck/test/engine/clause_promise_inventory.dart` — kept ours three times, which is why eight entries now have no note behind them: five from `wall_engine` after the coupling conversion and three from `strut_and_tie_engine`, `beam_engine` and `pile_cap_engine`. The inventory is rebuilt from the tree by its owner.
+- `deck/lib/plate_kernel/plate_kernel.dart`, `deck/lib/screens/inputs/walls_section.dart`, `deck/lib/screens/inputs_screen.dart` — the plates bundle is the later rewrite of the same files.
+- `deck/lib/engine/results/project_reading.dart`, `deck/specs/findings.md`, `deck/docs/references/clause-state.tsv` — our side carries the entries the other side had already deleted.
+
 ## c7fa62806 — Merge remote-tracking branch 'refs/remotes/aggO/tip' into integ/round
 
 - `THEIRS` — deck/lib/dxf/sheet_register.dart
