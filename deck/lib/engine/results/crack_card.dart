@@ -1,10 +1,12 @@
 // The crack width card, as rows: the width, the limit, the state, and where
 // each of the two numbers came from.
 //
-// cl. 4-3-2 «حالات حدود التشريخ» [[tag:page-from-register:4-66]], the equations
-// [4-83] to [4-85] printed on p.4-67, and the limit from Table 4-12 on p.4-69. Two numbers, two homes, and
-// a row that prints one of them without the other is a number the reader has to
-// go and look up.
+// cl. 4-3-2 «حالات حدود التشريخ» [[tag:page-from-register:4-66]], and the
+// equations [4-83] to [4-85] on p.4-67 [[tag:page-from-register:4-67]].
+// The limit is Table 4-12, p.4-69 [[tag:no-page:]] - the table has no clause
+// row in the register, so its page is debt and says so.
+// Two numbers, two homes, and a row that prints one of them without the other
+// is a number the reader has to go and look up.
 //
 // Four states, not two:
 //   pass          the width is inside the limit
