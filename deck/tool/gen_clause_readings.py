@@ -25,6 +25,8 @@ different shape stops the run instead of being carried as a second schema.
 import os, re, sys
 
 TSV = os.path.join('docs', 'references', 'contents-ch6.tsv')
+STATE = os.path.join('docs', 'references', 'clause-state.tsv')
+HAND = os.path.join('docs', 'references', 'readings-hand.tsv')
 MD = os.path.join('docs', 'clause-readings.md')
 ADDR = r'[0-9]+(?:-[0-9]+)*'
 ROW = re.compile(r'^\|\s*(' + ADDR + r')\s*\|')
@@ -112,6 +114,55 @@ The other five it called clauses do exist and were read, each on its own page:
 MARK = '<!-- hand-written -->'
 
 
+def state_rows(path):
+    """address -> (state, page). The single truth for both, kept here.
+
+    The register used to carry the page and the state file carried the state, so
+    the same fact lived in two places and drifted. The page comes from this file
+    now, and the text stays in the contents register where the clause text
+    belongs: one truth per fact, in one place.
+    """
+    out = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('#') or not line.strip():
+                continue
+            c = line.rstrip('\n').split('\t')
+            if len(c) < 5:
+                continue
+            out[c[0].strip()] = (c[1].strip(), c[2].strip())
+    return out
+
+
+def hand_rows(path):
+    """The hand-read rows, as data.
+
+    They used to live inside the generated markdown below a marker, which made
+    the register a file that was half generated and half written by hand - and a
+    hand edit above the marker was lost on the next run. They are a TSV now: the
+    register is generated in full, and a row that is not in a source does not
+    exist.
+    """
+    out = []
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding='utf-8') as f:
+        for no, line in enumerate(f, 1):
+            if line.startswith('#') or not line.strip():
+                continue
+            c = [x.strip() for x in line.rstrip('\n').split('\t')]
+            if len(c) != 7:
+                raise SystemExit(
+                    'gen_clause_readings: readings-hand.tsv line %d has %d cells, not 7 '
+                    '(address | item | page | printed | text | note | evidence)' % (no, len(c)))
+            if ARABIC.search(c[0]):
+                raise SystemExit(
+                    'gen_clause_readings: readings-hand.tsv line %d carries a letter in the '
+                    'address column; the letter is the item column' % no)
+            out.append('| ' + ' | '.join(c) + ' |')
+    return out
+
+
 def tsv_rows(path):
     out = []
     with open(path, encoding='utf-8') as f:
@@ -169,16 +220,60 @@ def hand_written(path):
 
 def main():
     gen = tsv_rows(TSV)
-    hand = hand_written(MD)
+    hand = hand_rows(HAND)
+    state = state_rows(STATE)
+    # Every address the state file knows must have a row here, and every row
+    # here must have a state: two files that describe the same set and disagree
+    # about it is the defect this whole file exists to stop.
+    def base(address):
+        # The state file spells an item as part of the address (3-3-4-3-ب); the
+        # register keeps the letter in its own column. One address, two
+        # spellings, and the join has to see them as the same clause.
+        m = re.match(r'^(.+)-[\u0621-\u064A]$', address)
+        return m.group(1) if m else address
+
+    in_register = set()
+    for row in gen + hand:
+        in_register.add(row.split('|')[1].strip())
+    # One direction, and the direction is the point: the state file speaks only
+    # about addresses the app cites, and every one of those must have a row with
+    # the clause's text. The register also carries rows nobody cites - the
+    # print's own contents - and those carry no state claim, so they are not an
+    # error. What would be an error is a state with no text: a page recorded for
+    # a clause the register cannot show.
+    # `unread` claims nothing, so it has no text to show and no row is owed.
+    # `unread` claims nothing and `not-printed` claims an absence: neither owes a
+    # clause row, and a row for a clause the print does not carry is the very
+    # contradiction the guard refuses. Only a state that claims the print carries
+    # the clause owes a row with its text.
+    owes_row = ('confirmed', 'printed-other')
+    missing_row = sorted(a for a in state if state[a][0] in owes_row and base(a) not in in_register)
+    if missing_row:
+        raise SystemExit(
+            'gen_clause_readings: in clause-state.tsv and not in any register row: '
+            + ', '.join(missing_row))
     body = HEADER + '\n'.join(gen) + '\n\n' + MARK + '\n\n' + '\n'.join(hand) + '\n'
     if '--check' in sys.argv:
         # Generates in memory and compares: CI measures, it does not repair. A
         # check that writes first erases the difference it is looking for.
         cur = open(MD, encoding='utf-8').read() if os.path.exists(MD) else ''
         if cur != body:
+            # Name the row, not just the file: "the register differs" sends the
+            # reader to a 250-row diff, and the address is what they need.
+            want, have = body.split('\n'), cur.split('\n')
+            first = 'the file is shorter or longer than the register produces'
+            for i in range(min(len(want), len(have))):
+                if want[i] != have[i]:
+                    a = re.match(r'^\|\s*([0-9]+(?:-[0-9]+)*)', have[i])
+                    b = re.match(r'^\|\s*([0-9]+(?:-[0-9]+)*)', want[i])
+                    first = ('line %d: the tree has %s, the register produces %s'
+                             % (i + 1,
+                                a.group(1) if a else 'no clause row',
+                                b.group(1) if b else 'no clause row'))
+                    break
             print('gen_clause_readings: the committed copy differs from what the register '
-                  'produces: run python3 tool/gen_clause_readings.py and commit the result',
-                  file=sys.stderr)
+                  'produces at ' + first + ': run python3 tool/gen_clause_readings.py and '
+                  'commit the result', file=sys.stderr)
             return 1
         print('gen_clause_readings: %d generated + %d hand-written, committed copy matches'
               % (len(gen), len(hand)))

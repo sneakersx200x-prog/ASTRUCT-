@@ -184,14 +184,20 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   ),
   const ColumnSeismicRow(
     requirement:
-        'the effective stiffness (effective moment of inertia) of the '
-        'seismic system is taken as cl 6-1-7 states',
+        'the effective stiffness of the seismic system is taken from the '
+        'effective moments of inertia the analysis clause prints',
     measured:
-        'not applicable: the frame analysis this screen designs on takes the '
-        'gross section, and no effective stiffness is applied',
-    // One row, one clause. This row is 6-1-7 and nothing else: p.6-80 names it in a
-    // sentence, and a page that names a clause is not a page that prints it.
-    source: 'cl 6-1-7 (unverified: no page read carries its heading)',
+        'not applied: the frame analysis this screen designs on takes the gross '
+        'section for both members, and no effective stiffness is applied',
+    // This row used to cite «6-1-7». There is no 6-1-7: chapter 6's first
+    // section, 6-1 «اعتبارات عامة», carries lettered items أ to ي and no
+    // numbered children, which is what pp.6-1 and 6-2 print. The rule the row
+    // wants is item ي: effective moments of inertia for a cracked-section
+    // analysis - columns 0.7 I_g uncracked and 0.5 I_g cracked on p.6-1, and on
+    // p.6-2 shear walls 0.7 and 0.35, beams 0.5, flat slabs 0.25. The row stays
+    // `notApplicable` because the engine applies none of them, and now it says
+    // that instead of naming a clause the print does not carry.
+    source: '6-1 item ي, pp.6-1 and 6-2 (6-1-7 is not printed)',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];

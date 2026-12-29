@@ -24,7 +24,6 @@ const Set<String> kPendingClauses = {
   '4-3-2-3',
   '4-3-4',
   '6-1-4-5',
-  '6-1-7',
   '6-10-3',
   '6-10-6',
   '6-2-1-3-6',
@@ -86,7 +85,7 @@ const Set<String> kPrintedOther = {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 4;
+const int kCitedNotPrintedSize = 5;
 
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2's five 2-4-4-3-2-x came off this list on 29 December: they are
@@ -99,4 +98,8 @@ const List<String> kCitedNotPrinted = <String>[
   '3-3-4-3-ب',
   '3-5-3',
   '3-5-3-10',
+  // Cited by the column seismic detail screen as «6-1-7». Chapter 6's section
+  // 6-1 «اعتبارات عامة» prints lettered items أ to ي on pp.6-1 and 6-2 and no
+  // numbered children, so 6-1-7 is not in the print. The rule is item ي.
+  '6-1-7',
 ];
