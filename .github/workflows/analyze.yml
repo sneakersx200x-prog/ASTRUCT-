@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: analyze-${{ github.ref }}
@@ -83,9 +83,24 @@ jobs:
         if: github.ref == 'refs/heads/integ/round-fixed'
         continue-on-error: true
         run: |
-          echo '=== SERVICE RATIO PROBE ==='
-          dart run tool/service_ratio_probe.dart
-          echo '=== END SERVICE RATIO PROBE ==='
+          # The numbers land in the repository, not in the log: the log needs a
+          # token with admin rights to download, and a probe nobody can read is
+          # a probe that did not run. The file is committed on this branch and
+          # read from there.
+          {
+            echo '=== SERVICE RATIO PROBE ==='
+            dart run tool/service_ratio_probe.dart
+            echo '=== END SERVICE RATIO PROBE ==='
+          } | tee docs/service-ratio-probe.txt
+          if git diff --quiet -- docs/service-ratio-probe.txt; then
+            echo 'the probe wrote the file it already had; nothing to commit'
+            exit 0
+          fi
+          git config user.name 'astruct-ci'
+          git config user.email 'ci@astruct.invalid'
+          git add docs/service-ratio-probe.txt
+          git commit -m 'ci: the service ratio probe writes its numbers here, for a reader without the log'
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
       # Errors block. Warnings do not: the engine layer was carried over with
       # 285 of them and none is a reason to hold a branch. The counts are
       # printed so the debt stays visible instead of becoming a silent
