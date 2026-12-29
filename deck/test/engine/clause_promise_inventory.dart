@@ -16,7 +16,7 @@ const Set<String> kClauseNoteHashes = {
   // prints: the check cites the clause for the check, and the factor is
   // entered. Registered with the sentence that says so.
   'c5e4dc7308b0', // seismic_engine.dart
-  '7cb6ccd36322', // seismic_engine.dart
+  '314e4e245ab7', // seismic_engine.dart
   '3994f382387b', // seismic_engine.dart
   'bb11f0bee9b2', // slab_clause_checks.dart - item 5 of 6-2-1-2-3, bottom steel at the supports
   '0d04105e2cf4', // slab_clause_checks.dart - item 3 of 6-2-1-2-3, the curtailment
@@ -53,7 +53,7 @@ const Set<String> kClauseNoteHashes = {
   'ccb80a203229', // bar_schedules.dart
   'f1fac80f8904', // bar_schedules.dart
   '0096687145a6', // wall_engine.dart
-  '2d915b556f75', // combination_engine.dart
+  '0098491c3553', // combination_engine.dart
   '00de04e24a72', // ribbed_slab.dart
   '01597e59cf5f', // beam_engine.dart
   '018fee5b4f59', // stair_shear.dart
@@ -66,10 +66,10 @@ const Set<String> kClauseNoteHashes = {
   '09137e9a0941', // column_engine.dart
   '0aa98267db3f', // beam_engine.dart
   '0aed729e52ab', // portal_frame_engine.dart
-  '365756f823e7', // combination_engine.dart
+  '0afe357d8654', // combination_engine.dart
   '0b12efab8810', // column_seismic_detail.dart
   '0cf41233c072', // flat_slab.dart
-  '2998c3acb887', // combination_engine.dart
+  '0d87d091e2e7', // combination_engine.dart
   '0e1f57131025', // corbel_engine.dart
   '0ec2f6683283', // stair_detailing.dart
   '10736737cc5e', // seismic_engine.dart
@@ -92,8 +92,8 @@ const Set<String> kClauseNoteHashes = {
   '1d7d6a4753ee', // slab_thickness_path.dart
   '1db20fdd8993', // layout_engine.dart
   '1f3b77b4aa49', // pile_cap_engine.dart
-  '8774fd3d13bb', // seismic_detailing.dart
-  '52b16868e7af', // slab_top_mesh.dart
+  '20f40a72e8f5', // seismic_detailing.dart
+  '22fdc4ff97d3', // slab_top_mesh.dart
   '24668d539aa6', // beam_engine.dart
   '259023dcb0aa', // seismic_engine.dart
   '25b089831d5c', // beam_engine.dart
@@ -124,7 +124,7 @@ const Set<String> kClauseNoteHashes = {
   '377e8faed1de', // stair_detailing.dart
   '3a152b9df621', // flat_slab.dart
   '3aa137323a91', // wall_engine.dart
-  'f0243c19169c', // combination_engine.dart
+  '3c21a16049d9', // combination_engine.dart
   '3d96abeb4207', // slab_thickness_path.dart
   '3d9ba1064646', // wall_engine.dart
   '3ea6120def16', // panelled_beams.dart
@@ -147,7 +147,7 @@ const Set<String> kClauseNoteHashes = {
   '4c43c7bcb47d', // seismic_detailing.dart
   '4c639a937797', // corbel_engine.dart
   '4d451aa5a5e6', // beam_engine.dart
-  '17e9bc451dba', // frame_joint_checks.dart
+  '4e7aecd411b5', // frame_joint_checks.dart
   '4ed20e918773', // column_seismic_detail.dart
   '501f528733c3', // pile_cap_engine.dart
   '50ccc8fd34ba', // wall_engine.dart
@@ -179,13 +179,13 @@ const Set<String> kClauseNoteHashes = {
   '6ccaaf020b35', // walls_engine.dart
   '6d508b2b4e6e', // stair_engine.dart
   '6de8433cd8bf', // walls_engine.dart
-  '2a4ec50076f0', // stair_detailing.dart
+  '6f1eb3751369', // stair_detailing.dart
   '6f57bcaaed8b', // strut_and_tie_engine.dart
   '6fc7b6fd1b56', // torsion_engine.dart
   '6ffed3bb83fb', // wind_engine.dart
   '71f10924cd53', // panelled_beams.dart
   '72ff486ad437', // walls_engine.dart
-  'a60147756f17', // stair_detailing.dart
+  '73f1b8264f54', // stair_detailing.dart
   '749465cf349a', // footing_engine.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
@@ -258,7 +258,7 @@ const Set<String> kClauseNoteHashes = {
   'b94e4d26fcd1', // doubly_reinforced.dart
   'ba98f6beffda', // walls_engine.dart
   'bb564a5a801a', // wind_special.dart
-  'a74485cce81c', // combination_engine.dart
+  'bbb69b67f530', // combination_engine.dart
   'bc8417a1dd90', // stair_detailing.dart
   'bcb370622b9b', // column_interaction.dart
   'bcbadfd80f71', // slab_engine.dart
@@ -311,7 +311,7 @@ const Set<String> kClauseNoteHashes = {
   'eefc28e509ba', // doubly_reinforced.dart
   'ef1041837c2a', // stair_detailing.dart
   'ef15cde1850d', // beam_engine.dart
-  'cad19cf5bade', // seismic_detailing.dart
+  'f06fc36da879', // seismic_detailing.dart
   'f08c05da44e5', // stair_deflection.dart
   'f12ccad40c32', // panelled_beams.dart
   'f297427fde01', // flat_slab.dart
@@ -347,7 +347,7 @@ const Set<String> kClauseNoteHashes = {
   'bba885a41230', // wall_engine.dart
   'f864e4d78933', // wall_engine.dart
   'fb811bf7071d', // wall_engine.dart
-  '6f27ea62a39b', // wall_engine.dart
+  'f369c9b52d4f', // wall_engine.dart
   'be2698b1e2cf', // wall_engine.dart
   'a4eb1337f217', // wall_engine.dart
   '09bc717605e4', // wall_engine.dart
@@ -357,23 +357,23 @@ const Set<String> kClauseNoteHashes = {
   // The seismic engine and the frame geometry: every note that cites 8-x or
   // 6-8-2. Added by hand with the notes themselves, because the tool that
   // generates this list is not in this repository.
-  'bdb976c010a3', // seismic_engine.dart
+  '0d50c77feee4', // seismic_engine.dart
   '17a2fcd7bb40', // seismic_engine.dart
   '24b5d3e8cc59', // seismic_frame_geometry.dart
   '2ac8b8c2cbfa', // seismic_frame_geometry.dart
-  'a5c8eab49fb0', // seismic_engine.dart
+  '3eaddb41d3d3', // seismic_engine.dart
   '4eee651fb97b', // seismic_engine.dart
   '64a2928f516f', // seismic_engine.dart
   '82e4fe37c3e4', // seismic_frame_geometry.dart
   '8b590788f9b6', // seismic_frame_geometry.dart
-  'a239fcb36d48', // seismic_engine.dart
-  'b518b2b29641', // seismic_engine.dart
-  'e0d40e4c1a49', // seismic_engine.dart
+  '8ef7274c836d', // seismic_engine.dart
+  '983bdf3b03f5', // seismic_engine.dart
+  'a0aa9af38a5e', // seismic_engine.dart
   'af5e8e98debf', // seismic_frame_geometry.dart
   'b94917526e6d', // seismic_engine.dart
   'd5ded4ae0a74', // seismic_frame_geometry.dart
   'efa3b5342888', // seismic_engine.dart
-  'f1d89d07328d', // seismic_engine.dart
+  'f589f2f6f9fa', // seismic_engine.dart
 
   // The footing equilibrium checks: 8-8-2-4 p.151. Both are also in the
   // tested set below: footing_equilibrium_test.dart asserts them with numbers.
@@ -425,17 +425,6 @@ const Set<String> kClauseNoteHashes = {
   '8445fdb5b10f', // stair_detailing.dart
   '0e4be5a76912', // stair_takeoff.dart
 
-  // The slab's clause rows of 6-2-1-2-3 (ECP 203-2025, printed 6-6/6-7). The
-  // four row names say the clause they hold the panel to, and the item-2 note
-  // says both the run the clause asks for and the lap 4-2-5-4-1 puts on it.
-  // They are promises: the rows print beside a number, and the number is what
-  // the clause decided.
-  'f3e6f1671175', // slab_clause_checks.dart - top mesh, long, item 9
-  'b0ff8d8d55c0', // slab_clause_checks.dart - top mesh, short, item 9
-  '5756ec5df321', // slab_clause_checks.dart - bottom steel at supports, long, item 5
-  '81628987bbb9', // slab_clause_checks.dart - bottom steel at supports, short, item 5
-  '0089fce85cdf', // slab_clause_checks.dart - the item-2 note, English
-  '748832781b58', // slab_clause_checks.dart - the item-2 note, Arabic
 };
 
 /// Promises that are registered debt: the note is cited, and a line here says
@@ -456,46 +445,59 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   // stair's deflection test checks the arithmetic, not the wording that cites
   // the clause. The owner is the stair module; the reason is that the wording
   // has not been read against printed 4-62/4-63 and 4-57 to 4-59 yet.
+  '16a7f80d8ac1': (
     who: 'stair_deflection.dart',
     why: 'the sentence cites Eq [4-73]; the deflection test asserts the number, '
         'not the wording',
   ),
+  'd5f0a3015603': (
     who: 'stair_deflection.dart',
     why: 'Eq [4-77] is cited in a sentence no test reads',
   ),
+  'ec7a3f2e8d4f': (
     who: 'stair_deflection.dart',
     why: 'the L/360 limit of cl. 4-3-1-2 item (ب) is printed, and nobody has '
         'read the sentence against printed 4-63',
   ),
+  '552921c472e3': (
     who: 'stair_deflection.dart',
     why: 'the Arabic page prints the same limit; the Arabic wording is unread',
   ),
+  '6210d14991d9': (
     who: 'stair_detailing.dart',
     why: 'Eq [4-73] cited in a detailing sentence, unread',
   ),
+  'b3e677472453': (
     who: 'stair_detailing.dart',
     why: 'the L/360 sentence of cl. 4-3-1-2 item (ب), unread',
   ),
+  '85eebdabfc31': (
     who: 'stair_detailing.dart',
     why: 'printed 4-63 and Eq [4-77] cited in one sentence, unread',
   ),
+  '786099d2bfdd': (
     who: 'stair_detailing.dart',
     why: 'the Arabic wording of the same sentence, unread',
   ),
+  '8dcfdf2e91c6': (
     who: 'stair_detailing.dart',
     why: '4-3-1-3-1-2 and Eq [4-73] to [4-76] cited together with cl. 4-3-1-2, '
         'unread',
   ),
+  '95d73dc1b3a6': (
     who: 'stair_detailing.dart',
     why: 'L/360 for the live load with Eq [4-77], unread',
   ),
+  'f86319e82b3d': (
     who: 'stair_detailing.dart',
     why: 'the same L/360 limit of cl. 4-3-1-2 stated for the live load alone, '
         'unread',
   ),
+  '8445fdb5b10f': (
     who: 'stair_detailing.dart',
     why: 'Eq [4-77] defined as delta_s = delta_D+L - delta_D, unread',
   ),
+  '0e4be5a76912': (
     who: 'stair_takeoff.dart',
     why: 'item 4-2-5-4 and table (4-9) are cited for the take-off number on '
         'printed 4-57 to 4-59, and no test reads the sentence that cites them',
@@ -516,9 +518,23 @@ const Set<String> kTestedClauseNoteHashes = {
   // with numbers behind them. footing_equilibrium_test.dart asserts both, with
   // the division printed - sliding 550 against 150, overturning against its
   // required factor - so they belong here and not in the note set.
+  '29225ee32d8e', // footing_seismic.dart
+  '0d7b37ee32e8', // footing_seismic.dart
+  '0e1f57131025',
+  '4b58dda3f83b',
+  '4c639a937797',
+  '595944acc488',
+  '79a83fad315d',
+  'f4c471c46a77',
+  'ff8f097322c4',
   // The bar schedule's notes with a number in them, asserted by
   // test/engine/clause_bar_schedule_test.dart against the clause arithmetic
   // done by hand: the clear gap 7-3-3-1, the 40 phi floor 4-2-5-1, the bond
   // length 4-2-5-3-أ, the splice 1.3 L_d on 4-2-5-4-1 item c, and the 640 mm
   // floor that is 40 phi at the bar that carries it.
+  '0b654cdea59e',
+  'f1fac80f8904',
+  '21ab97733368',
+  '91e31da0c9be',
+  'ccb80a203229',
 };
