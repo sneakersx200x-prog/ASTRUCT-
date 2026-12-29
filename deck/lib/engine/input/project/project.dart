@@ -220,6 +220,7 @@ class Project {
 /// per storey, so the old value is repeated for every storey the project has:
 /// nothing is invented and nothing is lost, the building is the one it was.
 void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
+  _moveLegacySoilKeys(modules);
   if (schema >= 2) return;
   final model = modules['model'];
   if (model == null) return;
@@ -234,6 +235,33 @@ void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
   final height = (model['storeyHeightM'] as num?)?.toDouble();
   if (floors == null || height == null) return;
   model['storeyHeights'] = List<double>.filled(floors < 1 ? 1 : floors, height);
+}
+
+/// The soil numbers had a home each on the footings card before the soil card
+/// became their one home: `footings/qAllow`, `footings/foundingDepth` and
+/// `footings/soilDensity`. Nothing writes them any more. A project saved then
+/// still carries them, and a key nothing writes that something still reads is
+/// a trap: the next reader sizes a pad on a number the engineer is not looking
+/// at.
+///
+/// So they are moved where the design reads them and taken out of the file, at
+/// the one moment the file is opened. The soil card's number wins when a
+/// project carries both - it is the one the engineer saw.
+void _moveLegacySoilKeys(Map<String, Map<String, dynamic>> modules) {
+  final footings = modules['footings'];
+  if (footings == null) return;
+  const Map<String, String> moves = <String, String>{
+    'qAllow': 'bearing',
+    'foundingDepth': 'foundingDepth',
+    'soilDensity': 'unitWeight',
+  };
+  Map<String, dynamic>? soil;
+  for (final MapEntry<String, String> e in moves.entries) {
+    final value = footings.remove(e.key);
+    if (value == null) continue;
+    soil ??= modules.putIfAbsent('soil', () => <String, dynamic>{});
+    soil.putIfAbsent(e.value, () => value);
+  }
 }
 
 /// A new project's identity: the clock in microseconds plus a counter, so two

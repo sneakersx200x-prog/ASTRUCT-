@@ -102,19 +102,44 @@ void main() {
     expect(r.utilisation! * 175, closeTo(r.maxGrossPressure!, 1e-9));
   });
 
-  test('a project saved before the move still designs on its own number, and '
-      'says it is the old field', () {
-    final Project p = _project(legacyBearing: 250);
+  test('a project saved before the move has its number moved at the one moment '
+      'the file is opened, and the old key taken out', () {
+    // The old key is not read any more. A key nothing writes that something
+    // still reads is a trap for the next reader, so the file is converted when
+    // it is opened: the number lands where the design reads it and the old home
+    // is gone. This is the promise the old read used to keep, kept once instead
+    // of on every read.
+    final Project p = Project.fromJson(<String, dynamic>{
+      'schema': 3,
+      'name': 'old',
+      'modules': <String, dynamic>{
+        'soil': <String, dynamic>{},
+        'footings': <String, dynamic>{'qAllow': 250, 'cover': 50},
+      },
+    });
 
+    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey), isNull,
+        reason: 'the old home is taken out of the file');
+    expect(p.maybeNumber(kSoilModule, kSoilBearingKey), 250,
+        reason: 'the number the engineer entered is where the design reads it');
     expect(typedBearingOf(p).value, 250);
-    expect(typedBearingOf(p).source, BearingSource.legacy,
-        reason: 'the old footings key is read, and named as the old key: a '
-            'project saved before the soil card wrote this must not lose its '
-            'design to a migration');
     expect(bearingKpaOf(p).kpa, 250);
-    expect(bearingKpaOf(p).note, contains('older project'),
-        reason: 'the row says where it came from, so a design on the old field '
-            'never reads as a design on the soil card');
+  });
+
+  test('a project that holds both keeps the soil card and drops the old key', () {
+    final Project p = Project.fromJson(<String, dynamic>{
+      'schema': 3,
+      'name': 'both',
+      'modules': <String, dynamic>{
+        'soil': <String, dynamic>{'bearing': 175},
+        'footings': <String, dynamic>{'qAllow': 200},
+      },
+    });
+    expect(p.maybeNumber(kSoilModule, kSoilBearingKey), 175,
+        reason: 'two keys with two numbers is the bug this test exists for: '
+            'the one the engineer sees on the soil card is the one that wins');
+    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey), isNull);
+    expect(typedBearingOf(p).source, BearingSource.soil);
   });
 
   test('a project that holds both reads the soil card, and the soil card takes '
@@ -157,13 +182,28 @@ void main() {
             'card reads it and says where it came from');
   });
 
-  testWidgets('the soil card reads the old field too, and says the same '
-      'sentence the footings card says', (WidgetTester tester) async {
+  testWidgets('the soil card shows the number an old project carried, and it '
+      'is the card\'s own number now', (WidgetTester tester) async {
     // The two cards on one project must not show a number and a dash for the
-    // same value: the footings card said 'from the footings field of an older
-    // project' while the soil card, which reads its own key only, showed an
-    // empty cell.
-    final Project p = _project(legacyBearing: 250);
+    // same value. They do not, and not because both read an old key: the old
+    // key is moved into the card's own key when the file is opened, so the card
+    // shows the number as its own and no note about an older field is needed.
+    final Project p = Project.fromJson(<String, dynamic>{
+      'schema': 3,
+      'name': 'old',
+      'modules': <String, dynamic>{
+        'soil': <String, dynamic>{'foundingDepth': 1.5},
+        'footings': <String, dynamic>{
+          'qAllow': 250,
+          'cover': 50,
+          'fcu': 35,
+          'fy': 420,
+          'serviceRatio': 1.4,
+          'soilDensity': 18,
+          'concreteDensity': 25,
+        },
+      },
+    });
     final AppState state = AppState(isAr: false, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(p);
@@ -181,13 +221,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('250'), findsOneWidget,
-        reason: 'the number the design runs on is the number this card shows, '
-            'even when it still lives in the older field');
+        reason: 'the number the design runs on is the number this card shows');
     expect(
       find.text(tr('from the footings field of an older project')),
-      findsOneWidget,
-      reason: 'and it says where it came from, in the same words the footings '
-          'card uses',
+      findsNothing,
+      reason: 'the number is the card\'s own after the move: there is no '
+          'older field left to name',
     );
   });
 
