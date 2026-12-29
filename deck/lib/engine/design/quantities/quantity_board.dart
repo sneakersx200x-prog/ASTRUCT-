@@ -136,6 +136,18 @@ class QuantitySection {
   /// The sum of the parts. The total line is this number, not a second one.
   double get partsSum => parts.fold<double>(0.0, (a, l) => a + l.counted);
 
+  /// How many parts this section could measure, of how many it holds.
+  int get measuredCount => parts.where((QuantityLine l) => l.measured).length;
+  int get partCount => parts.length;
+
+  /// The sum of the parts, or null when no part was measured.
+  ///
+  /// A sum over parts that were never computed is zero, and a zero on a bill
+  /// says "this building has no steel" - a measurement that did not happen,
+  /// printed as one. A section with nothing measured has no total at all, and
+  /// the card that prints it says "not computed" instead of a figure.
+  double? get partsSumOrNull => measuredCount == 0 ? null : partsSum;
+
   /// The lines this section could not measure.
   List<QuantityLine> get notMeasured =>
       parts.where((l) => !l.measured).toList(growable: false);
@@ -219,6 +231,18 @@ class QuantityBoard {
   /// This is the one concrete figure in the app. The materials takeoff and the
   /// cost card are given this number; neither re-derives one.
   double get concreteM3 => _section('concrete').partsSum;
+
+  /// A section's total, or null when it measured nothing: the figure a card
+  /// prints only when there is a design behind it.
+  double? sectionTotal(String id) => _section(id).partsSumOrNull;
+
+  /// The parts a section measured and the parts it holds, for the sentence
+  /// that says a figure is the sum of some of the building and not of all of
+  /// it: "2 of 6 members measured".
+  ({int measured, int of}) sectionCounts(String id) {
+    final QuantitySection s = _section(id);
+    return (measured: s.measuredCount, of: s.partCount);
+  }
 
   /// The reinforcement total, kg: the sum of the parts of its section.
   double get steelKg => _section('steel').partsSum;

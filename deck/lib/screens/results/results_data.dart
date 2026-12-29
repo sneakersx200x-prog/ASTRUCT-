@@ -343,8 +343,11 @@ class ResultsData {
   }) {
     final String notDesigned = why ?? tr('no member has been designed yet');
 
-    final double? concrete = board?.concreteM3;
-    final double? steelKg = board?.steelKg;
+    // Null when the section measured nothing: a card that prints 0.00 for a
+    // building whose members were never designed is a card that says the
+    // building has no steel, and that is a measurement that did not happen.
+    final double? concrete = board?.sectionTotal('concrete');
+    final double? steelKg = board?.sectionTotal('steel');
     final takeoff = materials?.takeoff;
 
     // The members the bill could not measure, named: the card says which
@@ -358,7 +361,9 @@ class ResultsData {
           .map((QuantityLine l) => l.label)
           .toList();
       if (unmeasured.isNotEmpty) {
-        concreteMissing = trf('not designed: {0}', <String>[unmeasured.join(' · ')]);
+        final ({int measured, int of}) n = board.sectionCounts('concrete');
+        concreteMissing = trf('{0} of {1} measured, the rest not designed: {2}',
+            <String>['${n.measured}', '${n.of}', unmeasured.join(' · ')]);
       }
       final List<String> unmeasuredSteel = board
           .sectionById('steel')!
@@ -366,7 +371,9 @@ class ResultsData {
           .map((QuantityLine l) => l.label)
           .toList();
       if (unmeasuredSteel.isNotEmpty) {
-        steelMissing = trf('not designed: {0}', <String>[unmeasuredSteel.join(' · ')]);
+        final ({int measured, int of}) n = board.sectionCounts('steel');
+        steelMissing = trf('{0} of {1} measured, the rest not designed: {2}',
+            <String>['${n.measured}', '${n.of}', unmeasuredSteel.join(' · ')]);
       }
     }
 

@@ -1776,6 +1776,8 @@ const Map<String, String> _ar = {
   // Where a missing number is entered: the pill that names the cause is a tap
   // away from the field, and these are the words it carries.
   'Set the column ends': 'حدّد نهايات الأعمدة',
+  '{0} of {1} measured, the rest not designed: {2}':
+      '{0} من {1} متقاسين، والباقي مش متصمم: {2}',
   'Enter the bearing pressure': 'اكتب قدرة التحمل',
   'Open the tie beams': 'افتح كمرات الربط',
   'Open the pile cap': 'افتح القاعدة الخازوقية',
