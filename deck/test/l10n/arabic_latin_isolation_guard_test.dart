@@ -19,7 +19,76 @@ final RegExp _bracketedLatin =
     RegExp(r'\([^)]{0,80}[A-Za-z][^)]{0,80}\)|\[[^\]]{0,80}[A-Za-z][^\]]{0,80}\]');
 final RegExp _literal = RegExp(r"'([^'\\\n]{4,400})'");
 
+
+/// The units and symbols the dictionary prints as they are. Written out, not
+/// hidden in a pattern: a reader who sees this list knows that a new symbol
+/// has to be added here, and a reader who does not see it would think the
+/// guard was guessing.
+const Set<String> kSymbols = <String>{
+  'mm', 'cm', 'm', 'km', 'MPa', 'kPa', 'kN', 'kg', 't', 'm2', 'm3', 'mm2',
+  'mm3', 'deg', 'kNm', 'kN.m', 'kg/m3', 'kN/m2', 'N/mm2',
+};
+
+/// A symbol, a reference or a code: the Latin this project keeps Latin.
+bool _isSymbolic(String run) {
+  final String t = run.trim();
+  if (t.isEmpty) return true;
+  if (kSymbols.contains(t)) return true;
+  // A_creq, f_cu, P_u, mm2: an identifier with an underscore in it.
+  if (t.contains('_')) return true;
+  // 6-8-3-3-1, p.6-91, S-08a, B-B, X1, RB1, 4Ø16, 2Ø8@200: a code, a reference
+  // or a bar mark - it carries a digit, a dash, a dot or a diameter sign.
+  if (RegExp(r'[0-9]').hasMatch(t)) return true;
+  if (RegExp(r'[.\-@Ø×/]').hasMatch(t)) return true;
+  // X1, RB1, MPa, A_s - and, by the same rule, a short English word: `the`,
+  // `not`, `for` are four letters or fewer and pass as symbols. That is a
+  // hole in the threshold, written here so nobody reads this guard as
+  // catching every word: a lone `not` on an Arabic page is not caught.
+  if (t.length <= 4) return true;
+  return false;
+}
+
+/// Does this string print an English word?
+///
+/// What it measures: English words written into a string the reader sees.
+/// What it does not measure: a variable that holds English. `labelEn` reads
+/// exactly like `labelAr` from the source, and no source guard can tell them
+/// apart - the tree guard covers that, on the screens it walks.
+bool _printsEnglish(String bare) {
+  for (final RegExpMatch m in RegExp(r'[A-Za-z][A-Za-z0-9_.\-]*').allMatches(bare)) {
+    if (!_isSymbolic(m.group(0)!)) return true;
+  }
+  return false;
+}
+
 void main() {
+
+  test('a symbol is not English, and a sentence is', () {
+    // The symbols and references this project keeps Latin. None of these is a
+    // word on the page, and a guard that counted them would ask for a hundred
+    // healthy lines to change.
+    for (final String s in <String>[
+      'A_creq', 'f_cu', 'P_u', 'M_max', 'A_s',
+      '6-8-3-3-1 (ب) p.6-91',
+      'mm', 'cm', 'm', 'MPa', 'kN', 'kg', 'm3', 'mm2',
+      'Ø12', '4Ø16', '2Ø8@200',
+      'X1', 'S-08a', 'B-B', 'RB1',
+    ]) {
+      expect(_printsEnglish('نص عربي $s هنا'), isFalse,
+          reason: '$s is a symbol or a reference, not English');
+    }
+    // The English the reader would meet on an Arabic page.
+    for (final String s in <String>[
+      '7 of 7 beam lines have no designed depth',
+      'the columns have no stated ends',
+      'not computed',
+      'the allowable bearing pressure is not entered',
+    ]) {
+      expect(_printsEnglish('نص عربي $s هنا'), isTrue,
+          reason: '"$s" is English on an Arabic page');
+    }
+  });
+
   test('a bracketed Latin group in an Arabic string is isolated', () {
     var offences = 0;
     var tier2 = 0;
@@ -81,7 +150,7 @@ void main() {
                   .join();
               return inside.isEmpty ? '\u2063' : inside;
             });
-        if (_arabic.hasMatch(bare) && RegExp(r'[A-Za-z]').hasMatch(bare)) {
+        if (_arabic.hasMatch(bare) && _printsEnglish(bare)) {
           undecidable++;
         }
       }
@@ -119,7 +188,7 @@ void main() {
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
     const int kTier2Cap = 0;
-    const int kUndecidableCap = 202;
+    const int kUndecidableCap = 53;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '
         'tier2=$tier2 cap=$kTier2Cap '
