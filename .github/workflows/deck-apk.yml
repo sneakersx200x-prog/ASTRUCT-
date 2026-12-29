@@ -179,25 +179,29 @@ jobs:
       # that is missing instead of failing at the signing step with
       # "Cannot recover key", which names nothing.
       #
-      # This step only answers one question: is there a key in this repository at
-      # all. No secret here is not an error, and it says so in words: a run that
-      # built an unsigned file and stopped would look like a green build to
-      # anyone reading the badge, and an unsigned APK installs over nothing.
-      - name: the release key, when this machine has one
+      # This step answers one question: is the whole key in this repository.
+      # All four secrets or the run stops. An unsigned APK is not a smaller
+      # release: it cannot install over the app on a phone, and a run that
+      # builds one and goes green tells everyone the build worked when the
+      # thing that reaches a phone does not exist. The tests above have already
+      # run, so the count is in the log either way.
+      - name: the release key is in this repository
         id: key
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE }}
           KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.RELEASE_KEYSTORE_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "${KEYSTORE_B64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
-            # No key in this repository means the file is built here and signed
-            # where the key lives, then uploaded by hand. The build still runs:
-            # an artifact that only exists when the key is present is an
-            # artifact that is missing exactly when someone needs to sign one.
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::RELEASE_KEYSTORE / RELEASE_KEYSTORE_PASSWORD are not in this repository: the APK is built unsigned and is not published. deck/docs/release.md lists the four secrets and what each one is."
-            exit 0
+          MISSING=""
+          [ -n "${KEYSTORE_B64:-}" ] || MISSING="$MISSING RELEASE_KEYSTORE"
+          [ -n "${KEYSTORE_PASSWORD:-}" ] || MISSING="$MISSING RELEASE_KEYSTORE_PASSWORD"
+          [ -n "${KEYSTORE_ALIAS:-}" ] || MISSING="$MISSING RELEASE_KEYSTORE_ALIAS"
+          [ -n "${KEY_PASSWORD:-}" ] || MISSING="$MISSING RELEASE_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "::error::the release key is not in this repository. Missing:$MISSING. The four secrets are listed in deck/docs/release.md; nothing is built and nothing is uploaded without them, because an unsigned APK installs over nothing."
+            exit 1
           fi
           echo "present=true" >> "$GITHUB_OUTPUT"
 
@@ -224,21 +228,13 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ "$PRESENT" = "true" ]; then
-            sh tool/release.sh
-          else
-            sh tool/release.sh --unsigned
-          fi
+          sh tool/release.sh
 
       # The file is uploaded before it is checked. A build that fails the
       # checks is still a file someone has to sign and look at by hand: the
       # checks stop it being published, not being kept, and an artifact that
       # only exists when every check passes is an artifact that is missing
       # exactly when it is needed.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: deck-apk
-          path: deck/build/app/outputs/flutter-apk/app-release.apk
 
       # Read back what actually came out of the build, rather than trusting the
       # flags that went in.
@@ -274,7 +270,6 @@ jobs:
       # was, and publish is still gated on the key, so an unsigned file is built
       # and kept but never released.
       - name: the file is signed by the release key
-        if: steps.key.outputs.present == 'true'
         run: |
           set -euo pipefail
           # The same check the build ran, from the same file: the expected
@@ -283,6 +278,11 @@ jobs:
           # then refuse at launch.
           sh tool/release.sh --verify-only build/app/outputs/flutter-apk/app-release.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deck-apk
+          path: deck/build/app/outputs/flutter-apk/app-release.apk
+
       # A file that cannot be installed is not a release. It is also not a
       # failure: the release is signed where the key lives and published from
       # there (deck/docs/release.md, the local path), so an unsigned artifact
@@ -290,11 +290,6 @@ jobs:
       # here would put a cross on every push to deck-main and say nothing about
       # the tree. The one thing this must not be is silent: publish is gated on
       # the key, so an unsigned file can never reach a phone through it.
-      - name: unsigned, and that is expected
-        if: steps.key.outputs.present != 'true'
-        run: |
-          set -euo pipefail
-          echo "::warning::this APK is unsigned: there is no release key in this repository. It is the artifact the local release signs - deck/docs/release.md, --sign-only - and it is never published from here."
 
       # The update check asks the releases of this repository what the newest
       # release is, so this step is what makes an update exist at all.

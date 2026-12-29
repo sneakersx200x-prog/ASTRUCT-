@@ -1,8 +1,11 @@
 # Releasing the deck
 
-The release is built here and signed here. GitHub builds an unsigned artifact;
-the signature comes from the key, which is not in the repository and is not in
-GitHub's secrets either. The steps below are the whole release.
+The release is built here and signed here. The key is not in the repository.
+GitHub has no key either, so its APK workflow stops before it builds anything:
+four secrets, all four or none, and the run fails naming the ones it is missing.
+An unsigned APK is not a smaller release — it installs over nothing, and a run
+that produced one and went green said the build worked when the file that
+reaches a phone did not exist. The steps below are the whole release.
 
 ```sh
 # 1. the keystore, out of the private File, into a directory only you can read
@@ -131,11 +134,11 @@ previous one.
 ## GitHub as the second path
 
 `.github/workflows/deck-apk.yml`, on a push to `deck-main` or by hand: the index
-guard, analyze, `flutter test`, then `deck/tool/release.sh`. With no key in the
-repository it builds the APK unsigned and uploads it — that artifact is the
-input to the local signing above, and the run says so instead of failing, because
-an unsigned artifact from here is expected, not a broken tree. Nothing is
-published without the key.
+guard, analyze, `flutter test`, then `deck/tool/release.sh`. It needs all four
+secrets; with any one missing the run stops at the key step, names what is
+missing, and builds nothing. The tests have already run by then, so the count is
+in the log whether the key is there or not. Nothing is uploaded before the
+signature is read back, and nothing is published without it.
 
 If the four variables above are ever added as repository secrets
 (`RELEASE_KEYSTORE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEYSTORE_ALIAS`,
