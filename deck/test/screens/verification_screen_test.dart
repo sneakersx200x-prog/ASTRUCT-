@@ -229,6 +229,51 @@ void main() {
         matchesGoldenFile('goldens/verification_tab_ar_full_2.png'));
   });
 
+  testWidgets('the source line says the clause once, and the page in its own isolate',
+      (WidgetTester tester) async {
+    // Field moved: the source line under a row. The row's own name already says
+    // the clause, so the line under it says the book and the page and nothing
+    // twice. The page is isolated where it sits: a hyphen between two digits is
+    // neutral, so "6-7" in an Arabic paragraph printed "7-6" as soon as the
+    // Latin clause that used to anchor the line was gone.
+    useLanguageForSession('ar');
+    final TwoWayDesign d = designTwoWaySolid(
+      shortSpan: 4.0,
+      longSpan: 5.0,
+      wuKnm2: 12.0,
+      wDeadKnm2: 6.0,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 400,
+      coverMm: 25,
+      barMm: 12,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: 180,
+    )!;
+    final Check top = slabClauseChecks(d, elementId: 'S1')
+        .firstWhere((Check c) => c.id == 'top_mesh_short');
+    await tester.binding.setSurfaceSize(const Size(390, 340));
+    await tester.pumpWidget(_host(Column(children: <Widget>[
+      CheckTile(
+        row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: top),
+      ),
+    ]), isAr: true));
+    await tester.pumpAndSettle();
+    final List<String> lines = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((Text t) => t.data ?? '')
+        .toList();
+    final String source =
+        lines.firstWhere((String l) => l.contains('ECP 203-2025'));
+    expect(source, isNot(contains('item 9')),
+        reason: 'the name already says the clause');
+    expect(source, isNot(contains('6-2-1-2-3')),
+        reason: 'the clause is in the row name, not twice');
+    expect(source, contains('\u20666-7\u2069'),
+        reason: 'the page in its own isolate, so it cannot read backwards');
+  });
+
   testWidgets('the page opens, and says why when there is no project',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));

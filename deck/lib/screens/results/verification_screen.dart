@@ -196,7 +196,12 @@ String _sourceLine(Check check, CheckText text) {
   return <String>[
     src.edition,
     if (rest.isNotEmpty) rest,
-    if (src.page.isNotEmpty) '${tr('p.')} ${src.page}',
+    // The page is isolated where it sits, not the line it sits in: a hyphen
+    // between two digits is neutral, so in an Arabic paragraph "6-7" printed
+    // "7-6" the moment the Latin clause that used to anchor it left the line.
+    // The mark belongs to the number, so the number reads the same in any
+    // sentence that later puts it somewhere else.
+    if (src.page.isNotEmpty) '${tr('p.')} \u2066${src.page}\u2069',
   ].join('  ·  ');
 }
 
