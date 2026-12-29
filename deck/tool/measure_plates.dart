@@ -244,6 +244,21 @@ void main() {
   // none and the design needs coefficients the app does not hold yet. The
   // numbers below are the sample's, not a building's.
   final List<String> wallRefusals = <String>[];
+  // The sample building carries the wall coefficients the app does not hold
+  // yet, so the sample is honest about where its numbers came from: they are
+  // this file's, not a building's.
+  final Project wallSample = Project(name: 'WALL SAMPLE', modules: <String, Map<String, dynamic>>{
+    'slab': <String, dynamic>{'fcu': 30, 'fy': 400},
+    'walls': <String, dynamic>{
+      'ka': 1.0,
+      'cbd': 1.0,
+      'verticalBarMm': 12,
+      'verticalSpacingMm': 200,
+      'horizontalBarMm': 10,
+      'horizontalSpacingMm': 200,
+      'rhoPct': 0.4,
+    },
+  });
   final List<WallPlateInput> walls = wallPlateInputsFor(
     walls: const <WallNode>[
       WallNode(
@@ -251,16 +266,7 @@ void main() {
       WallNode(
           id: 'W2', x0: 5, y0: 0, x1: 5, y1: 6, thicknessM: 0.25, heightM: 3.1),
     ],
-    inputs: const WallDesignInputs(
-      fcu: 30,
-      fy: 400,
-      fcd: 13.4,
-      dc: 16,
-      dcs: 8,
-      ka: 1.0,
-      cbd: 1.0,
-      coverMm: 25,
-    ),
+    inputs: wallsInputsOf(wallSample, plannedReferenceBuilding(project)),
     refusals: wallRefusals,
   );
   for (final String r in wallRefusals) {

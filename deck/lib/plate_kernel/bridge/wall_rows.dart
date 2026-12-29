@@ -8,54 +8,10 @@
 // building. A missing input refuses by name, and the refusal says which.
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../plate_kernel.dart';
-
-/// The inputs a wall design needs, every one of them nullable.
-///
-/// Null is not zero. A wall designed on a zero k_a carries no moment, and a
-/// sheet printed from it says the wall is fine - so a null refuses and a zero
-/// is the engineer's own zero.
-class WallDesignInputs {
-  const WallDesignInputs({
-    this.fcu,
-    this.fy,
-    this.fcd,
-    this.dc,
-    this.dcs,
-    this.ka,
-    this.cbd,
-    this.coverMm,
-  });
-
-  final double? fcu, fy, fcd, dc, dcs, ka, cbd, coverMm;
-
-  /// What is missing, by name, in the order the config asks for it.
-  List<String> get missing => <String>[
-        if (fcu == null) 'fcu',
-        if (fy == null) 'fy',
-        if (fcd == null) 'fcd',
-        if (dc == null) 'dc',
-        if (dcs == null) 'dcs',
-        if (ka == null) 'ka',
-        if (cbd == null) 'cbd',
-        if (coverMm == null) 'cover',
-      ];
-
-  bool get complete => missing.isEmpty;
-
-  WallConfig toConfig() => WallConfig(
-        fcu: fcu!,
-        fy: fy!,
-        fcd: fcd!,
-        dc: dc!,
-        dcs: dcs!,
-        ka: ka!,
-        cbd: cbd!,
-        cover: coverMm!,
-      );
-}
 
 /// The wall plates' inputs, from the model's walls and a complete config.
 ///
@@ -64,7 +20,7 @@ class WallDesignInputs {
 /// it has.
 List<WallPlateInput> wallPlateInputsFor({
   required List<WallNode> walls,
-  required WallDesignInputs inputs,
+  required WallInputsOfProject inputs,
   List<String>? refusals,
 }) {
   if (walls.isEmpty) {
@@ -91,8 +47,22 @@ List<WallPlateInput> wallPlateInputsFor({
         t: w.thicknessM * 1000,
         length: _lengthMm(w),
         height: w.heightM * 1000,
+        barDiaMm: inputs.verticalBarMm,
+        barSpacingMm: inputs.verticalSpacingMm,
+        hBarDiaMm: inputs.horizontalBarMm,
+        hBarSpacingMm: inputs.horizontalSpacingMm,
+        rhoPct: inputs.rhoPct,
       ),
-  ], inputs.toConfig());
+  ], WallConfig(
+    fcu: inputs.fcu!,
+    fy: inputs.fy!,
+    fcd: inputs.fcd!,
+    dc: inputs.dc!,
+    dcs: inputs.dcs!,
+    ka: inputs.ka!,
+    cbd: inputs.cbd!,
+    cover: inputs.coverMm!,
+  ));
   if (designed is Refused<List<WallDesign>>) {
     refusals?.add('The walls are not computed: ${designed.detail}');
     return const <WallPlateInput>[];
