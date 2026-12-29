@@ -30,7 +30,7 @@ export '../../input/project/seismic_inputs.dart';
 const String _stabilityFallbackEn =
     'Overturning and sliding are computed on 0.90D alone: the vertical '
     'component was not formed (no spectrum type or no ground acceleration). '
-    '8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than '
+    '8-8-2-4 p.152 asks for 0.90D - E_v, and the number here is higher than '
     'that one.';
 
 class SeismicGate {
@@ -229,7 +229,7 @@ class SeismicStoreyForce {
   final double? theta;
 }
 
-/// The two global checks of clause 8-8-2-4 p.151, under the 8-5 combinations.
+/// The two global checks of clause 8-8-2-4 p.152, under the 8-5 combinations.
 class StabilityCheck {
   const StabilityCheck({
     required this.overturningKNm,
@@ -1649,7 +1649,7 @@ extension SeismicRun on SeismicActions {
     final foundationR = math.max(0.60 * r, 1.0);
     const pileR = 1.0;
 
-    // 12 — overturning and sliding, 8-8-2-4 p.151, under the 8-5 combinations:
+    // 12 — overturning and sliding, 8-8-2-4 p.152, under the 8-5 combinations:
     // the destabilising case is 0.90 D + S (203 eq 3-9 p.3-4), so the resisting
     // weight is 0.90 of the dead load and no live load.
     StabilityCheck? stability;
@@ -1657,9 +1657,9 @@ extension SeismicRun on SeismicActions {
     if (b == null) {
       note(
           'الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة \u2066(B)\u2069 مش مدخل. '
-          'البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
+          'البند 8-8-2-4 p.152 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخرجات مش نجاح.',
           en: 'Overturning and sliding are not computed: the plan dimension in the direction '
-              'of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for both '
+              'of the force (B) is not entered. Clause 8-8-2-4 p.152 asks for both '
               'checks under the combinations of 8-5, so this is a gap in the output and '
               'not a pass.');
     } else {
@@ -1732,10 +1732,10 @@ extension SeismicRun on SeismicActions {
                 'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
                 'of ${_n(rm, 1)} kN·m (0.90D + S) = a factor of '
                 '${_n(stability.overturningFactor, 2)} against the limit ${_n(ro, 2)}. '
-                'The factor is the project\'s input: 8-8-2-4 p.151 asks for the '
+                'The factor is the project\'s input: 8-8-2-4 p.152 asks for the '
                 'check and prints no factor.',
             clause: '8-8-2-4',
-            page: 'p.151',
+            page: 'p.152',
             value: ro == 0 ? 0 : stability.overturningFactor,
             limit: ro,
             atLeast: true,
@@ -1751,15 +1751,15 @@ extension SeismicRun on SeismicActions {
                 'الانزلاق: قوة أفقية ${_n(sliding, 1)} \u2066kN\u2069 مقابل احتكاك '
                 '${_n(friction, 1)} kN (μ = ${_n(i.frictionCoefficient!, 2)}) '
                 '= معامل ${_n(stability.slidingFactor, 2)} والحد ${_n(rs, 2)} '
-                '(8-8-2-4 p.151)',
+                '(8-8-2-4 p.152)',
             textEn:
                 'Sliding: the horizontal force ${_n(sliding, 1)} kN against a '
                 'friction of ${_n(friction, 1)} kN '
                 '(μ = ${_n(i.frictionCoefficient!, 2)}) = a factor of '
                 '${_n(stability.slidingFactor, 2)} against the limit '
-                '${_n(rs, 2)} (8-8-2-4 p.151)',
+                '${_n(rs, 2)} (8-8-2-4 p.152)',
             clause: '8-8-2-4',
-            page: 'p.151',
+            page: 'p.152',
             value: rs == 0 ? 0 : stability.slidingFactor,
             limit: rs,
             atLeast: true,

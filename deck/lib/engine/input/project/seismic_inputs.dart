@@ -229,7 +229,7 @@ class SeismicInput {
   final bool baseIsolated;
 
   /// Sliding: the friction coefficient between the base and the soil. The code
-  /// asks for the check (8-8-2-4 p.151) and does not print a value.
+  /// asks for the check (8-8-2-4 p.152) and does not print a value.
   final double? frictionCoefficient;
 
   /// The acceptance factors. The code requires equilibrium under the 8-5

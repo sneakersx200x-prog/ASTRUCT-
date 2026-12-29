@@ -176,7 +176,7 @@ List<WallDesign> wallDesignsForModel({
 
 /// The share of the storey shear each wall takes, by its own stiffness.
 ///
-/// ECP 201-2012 8-7-3-2-3 item 5, p.138 sends the storey forces to the elements
+/// ECP 201-2012 8-7-3-2-3 item 5, p.137 sends the storey forces to the elements
 /// that resist them «حسب جساءتها الفعلية» - by their actual stiffness - and
 /// 8-7-3-2-4 amplifies the element at the edge of the plan for the torsion. An
 /// equal share is not the conservative choice: it drops the torsion, and it

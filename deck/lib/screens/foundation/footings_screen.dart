@@ -469,7 +469,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
         const SizedBox(height: 18),
         SectionCard(
           title: tr('Sliding and overturning'),
-          subtitle: tr('ECP 201-2012 8-8-2-4, p.151'),
+          subtitle: tr('ECP 201-2012 8-8-2-4, p.152'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

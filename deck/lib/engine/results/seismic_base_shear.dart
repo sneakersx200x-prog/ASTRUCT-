@@ -131,7 +131,7 @@ GridLines? gridLinesOf(BuildingModel model) {
 /// footings one frame stands on.
 ///
 /// NOT WIRED, and not to be wired as it stands. The equal share this function
-/// forms is rejected by the code: ECP 201-2012 8-7-3-2-3 item 5, p.138 -
+/// forms is rejected by the code: ECP 201-2012 8-7-3-2-3 item 5, p.137 -
 /// «توزع القوى الأفقية ... على عناصر مقاومة الأحمال الأفقية حسب جساءتها
 /// الفعلية» - distributes the storey forces by the elements' actual stiffness,
 /// and 8-7-3-2-4, p.138-139 adds the torsional amplification

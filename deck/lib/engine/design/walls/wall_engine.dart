@@ -1264,12 +1264,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
       : (w.qUOverridden
           ? _pair(
               'entered by the engineer, and it governs over the analysis\'s '
-              'share of the storey shear (8-7-3-2-3 item 5, p.138)',
+              'share of the storey shear (8-7-3-2-3 item 5, p.137)',
             )
           : _pairf(
               'the wall\'s share of the shear at storey {0} - the forces at and '
               'above it - divided over the walls of that storey by their own '
-              'stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of '
+              'stiffness (8-7-3-2-3 item 5, p.137) with the torsional factor of '
               '8-7-3-2-4, Eq 8-20',
               <String>['${(w.qUShare?.level ?? 0) + 1}'],
             ));

@@ -1,6 +1,6 @@
 // The two equilibrium checks of the seismic chapter, at the footing.
 //
-// 8-8-2-4 on printed p.151 of ECP 201 (2012 print, PDF 176) says the building
+// 8-8-2-4 on printed p.152 of ECP 201 (2012 print, PDF 177) says the building
 // must be in equilibrium under the 8-5 load combinations, "especially for
 // overturning and sliding". It prints no numerical factor: the factors are the
 // engineer's, and they are inputs here for that reason - a number the code does
@@ -17,7 +17,7 @@ import '../../results/source_ref.dart';
 
 /// The clause these two checks come from, as the print numbers it.
 const SourceRef kEquilibriumSource =
-    SourceRef.code201('8-8-2-4', page: 'p.151');
+    SourceRef.code201('8-8-2-4', page: 'p.152');
 
 /// The footing's own equilibrium, from numbers that are stated or absent.
 class FootingEquilibrium {
@@ -120,13 +120,13 @@ FootingEquilibrium footingEquilibrium({
 
   // The horizontal load is named with the two clauses that decide how it is
   // distributed, because it is not a number the footing can form for itself:
-  // ECP 201-2012 8-7-3-2-3 item 5, p.138 distributes the storey forces over the
+  // ECP 201-2012 8-7-3-2-3 item 5, p.137 distributes the storey forces over the
   // lateral elements by their actual stiffness, and 8-7-3-2-4, p.138-139 adds
   // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
   // equal share drops the torsion and is on the unsafe side, so the row says
   // what is missing and why it is not there yet.
   const String horizontalKey =
-      'the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsion of '
+      'the horizontal load (by stiffness, 8-7-3-2-3 p.137, with the torsion of '
       '8-7-3-2-4 p.138-139)';
   final List<String> slidingMissing = <String>[
     if (axialKN == null) 'the axial',
@@ -314,7 +314,7 @@ String footingEquilibriumLine(Iterable<FootingEquilibrium?> rows) {
   return enf(
     'Sliding and overturning at the footing are not computed yet: they need the '
     'horizontal load, distributed over the lateral elements by their stiffness '
-    '(8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-3-2-4, '
+    '(8-7-3-2-3 item 5, p.137) with the torsional amplification of 8-7-3-2-4, '
     'p.138-139, and that load is not wired to the footing.',
     const <String>[],
   );

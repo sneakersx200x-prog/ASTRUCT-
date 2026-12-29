@@ -1024,7 +1024,7 @@ const String kWallNotInTheFrameNote =
 /// One element's share of one storey's lateral force: its own stiffness, and
 /// the force that stiffness takes.
 ///
-/// 8-7-3-2-3 item 5, p.138. The page prints the rule and the frame prints the
+/// 8-7-3-2-3 item 5, p.137. The page prints the rule and the frame prints the
 /// number: an element with twice the stiffness of its neighbour takes twice the
 /// force, and the row that shows only the force leaves the reader unable to
 /// check it.

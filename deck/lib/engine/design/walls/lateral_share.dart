@@ -1,6 +1,6 @@
 // The share of the lateral force one wall takes, by its own stiffness.
 //
-// ECP 201-2012 8-7-3-2-3 item 5, p.138: «توزع القوى الأفقية ... على عناصر
+// ECP 201-2012 8-7-3-2-3 item 5, p.137: «توزع القوى الأفقية ... على عناصر
 // مقاومة الأحمال الأفقية حسب جساءتها الفعلية» - the storey forces are
 // distributed over the elements that resist them by their actual stiffness, not
 // by their count. 8-7-3-2-4, p.138-139 adds the torsional amplification

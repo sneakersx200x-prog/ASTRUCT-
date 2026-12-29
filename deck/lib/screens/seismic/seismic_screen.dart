@@ -455,7 +455,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
           SectionCard(
             title: tr('THE SHARE OF EACH ELEMENT'),
             subtitle: tr(
-              '8-7-3-2-3 item 5, p.138: the storey force over the elements by '
+              '8-7-3-2-3 item 5, p.137: the storey force over the elements by '
               'their own stiffness, not equally',
             ),
             child: _elementShares(context, t),

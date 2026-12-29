@@ -772,9 +772,9 @@ const Map<String, String> _ar = {
   'no pile is in the model, so the bearing at the pile head is not computed: 4-2-4-1': 'مفيش خازوق في الموديل، فالارتكاز عند راس الخازوق مش محسوب: 4-2-4-1',
   'gravity': 'الجاذبية',
   '0.90 D - E_v': '0.90 D − Ev',
-  'ECP 201-2012 8-8-2-4, p.151': 'كود 201-2012، 8-8-2-4، ص151',
+  'ECP 201-2012 8-8-2-4, p.152': 'كود 201-2012، 8-8-2-4، ص152',
   'Sliding and overturning at the footing are computed on the horizontal load distributed over the lateral elements by their stiffness, with the torsional amplification of 8-7-3-2-4, p.138-139.': 'الانزلاق والانقلاب عند القاعدة محسوبين على الحمل الأفقي الموزع على العناصر الجانبية بجساءتها، مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
-  'Sliding and overturning at the footing are not computed yet: they need the horizontal load, distributed over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-3-2-4, p.138-139, and that load is not wired to the footing.': 'الانزلاق والانقلاب عند القاعدة مش محسوبين لسه: محتاجين الحمل الأفقي موزع على العناصر الجانبية بجساءتها (8-7-3-2-3 بند 5، ص138) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139، والحمل ده مش موصل بالقاعدة.',
+  'Sliding and overturning at the footing are not computed yet: they need the horizontal load, distributed over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.137) with the torsional amplification of 8-7-3-2-4, p.138-139, and that load is not wired to the footing.': 'الانزلاق والانقلاب عند القاعدة مش محسوبين لسه: محتاجين الحمل الأفقي موزع على العناصر الجانبية بجساءتها (8-7-3-2-3 بند 5، ص137) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139، والحمل ده مش موصل بالقاعدة.',
   'The footings are not measured from the columns':
       'القواعد مش مقاسة من الأعمدة',
   'A field the design needs is empty': 'فيه حقل التصميم محتاجه فاضي',
@@ -1807,7 +1807,7 @@ const Map<String, String> _ar = {
   // Each Latin run is isolated: inside an Arabic line 'ECP 201/2012' reads as
   // '2012/ECP' and the clause number loses its dashes, so the card names the
   // wrong book in the wrong order.
-  'The loads code ECP 201/2012 · cl 8-8-2-4 · p.151': 'كود الأحمال \u2066ECP 201/2012\u2069 · بند \u20668-8-2-4\u2069 · ص.\u2066151\u2069',
+  'The loads code ECP 201/2012 · cl 8-8-2-4 · p.152': 'كود الأحمال \u2066ECP 201/2012\u2069 · بند \u20668-8-2-4\u2069 · ص.\u2066151\u2069',
   'ECP 201, the loads code, has no 2025 print in the references this app reads: the clause is cited from the 2012 print, p.151': 'كود الأحمال \u2066ECP 201\u2069 مفيش منه طبعة \u20682025\u2069 في المراجع اللي التطبيق بيقرا منها: البند مستشهد بيه من طبعة \u20682012\u2069، ص.\u2066151\u2069',
   'Steel, by family': 'الحديد، بالعائلات',
   'Family': 'العائلة',
@@ -6090,8 +6090,8 @@ const Map<String, String> _ar = {
   'Plan width': 'عرض المسقط',
   'THE GATES': 'البوابات',
   'THE SHARE OF EACH ELEMENT': 'نصيب كل عنصر من القوة',
-  '8-7-3-2-3 item 5, p.138: the storey force over the elements by their own stiffness, not equally':
-      'البند 8-7-3-2-3 فقرة (5) ص.138: القوة الأفقية للدور تتوزع على العناصر حسب جساءتها الفعلية، مش بالتساوي',
+  '8-7-3-2-3 item 5, p.137: the storey force over the elements by their own stiffness, not equally':
+      'البند 8-7-3-2-3 فقرة (5) ص.137: القوة الأفقية للدور تتوزع على العناصر حسب جساءتها الفعلية، مش بالتساوي',
   'No building is open': 'مفيش مبنى مفتوح',
   'The concrete and steel grades are not entered': 'رتبة الخرسانة ورتبة الحديد مش مدخلة',
   'The seismic run produced no case': 'تشغيل الزلازل مطلعش حالة',
@@ -6327,16 +6327,16 @@ const Map<String, String> _ar = {
   'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
   // The stability note's fallback: the check ran on 0.90D alone because the
   // vertical component could not be formed. seismic_engine.dart prints it.
-  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than that one.':
-      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكونة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
+  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.152 asks for 0.90D - E_v, and the number here is higher than that one.':
+      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكونة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.152 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
   'the storey level': 'المنسوب',
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',
   'not computed: {0} not stated': 'مش محسوب: {0} مش مدخل',
   'the horizontal load': 'الحمل الأفقي',
-  'the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsion of '
+  'the horizontal load (by stiffness, 8-7-3-2-3 p.137, with the torsion of '
       '8-7-3-2-4 p.138-139)':
-      'الحمل الأفقي (بالجساءة، \u20668-7-3-2-3\u2069 ص138، مع التواء \u20668-7-3-2-4\u2069 ص\u2066138-139\u2069)',
+      'الحمل الأفقي (بالجساءة، \u20668-7-3-2-3\u2069 ص137، مع التواء \u20668-7-3-2-4\u2069 ص\u2066138-139\u2069)',
   'the friction coefficient': 'معامل الاحتكاك',
   'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
   'the overturning moment': 'عزم الإقلاب',
@@ -6935,15 +6935,15 @@ const Map<String, String> _ar = {
       'قوة القص على الحائط، نصيبه من قوة الدور',
   'not computed: the project holds no seismic run with a base shear, and no Q_u is entered':
       'مش محسوب: المشروع مافيهوش تحليل زلازالي بقوة قص أساس، ومفيش قوة قص مدخلة',
-  'entered by the engineer, and it governs over the analysis\'s share of the storey shear (8-7-3-2-3 item 5, p.138)':
+  'entered by the engineer, and it governs over the analysis\'s share of the storey shear (8-7-3-2-3 item 5, p.137)':
       'مدخل من المهندس، وهو الحاكم على نصيب التحليل من قوة الدور — 8-7-3-2-3 بند 5، ص.138',
-  'the wall\'s share of the storey shear, divided over the walls by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
+  'the wall\'s share of the storey shear, divided over the walls by their own stiffness (8-7-3-2-3 item 5, p.137) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة الدور، موزعة على الحوائط بجساءتها هي — 8-7-3-2-3 بند 5، ص.138 — مع معامل اللي 8-7-3-2-4، معادلة 8-20',
   'your override': 'رقمك انت',
   'computed from the storey shear': 'محسوب من قوة الدور',
   'Q_u: the analysis computes it, and a number typed here is your override':
       'قوة القص: التحليل بيحسبها. الرقم اللي تكتبه هنا هو اللي بيتحسب.',
-  'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
+  'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.137) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة القص في الدور ⁦{0}⁩ — القوى عند الدور ده وفوقه — موزعة على حوائط الدور ده بجساءتها هي، 8-7-3-2-3 بند 5 ص.138، مع معامل اللي 8-7-3-2-4، معادلة 8-20',
 
   'Section too small': 'المقطع صغير',
