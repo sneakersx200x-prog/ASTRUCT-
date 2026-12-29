@@ -140,12 +140,18 @@ class BridgeResult {
 }
 
 /// The headings a beam schedule prints, in printed millimetres.
+/// The beam schedule's columns.
+///
+/// TOP is two columns, not one: a beam carries support steel over its supports
+/// and may carry none at mid-span, and a single TOP column printed the support
+/// steel under a heading the section read as the span's.
 const beamScheduleColumns = <ScheduleColumn>[
-  ScheduleColumn('MARK', 20),
-  ScheduleColumn('SIZE', 24),
-  ScheduleColumn('TOP', 40),
-  ScheduleColumn('BOTTOM', 40),
-  ScheduleColumn('STIRRUPS', 34),
+  ScheduleColumn('MARK', 18),
+  ScheduleColumn('SIZE', 22),
+  ScheduleColumn('TOP AT SUPPORT', 34),
+  ScheduleColumn('TOP AT SPAN', 28),
+  ScheduleColumn('BOTTOM', 30),
+  ScheduleColumn('STIRRUPS', 26),
 ];
 
 const columnScheduleColumns = <ScheduleColumn>[
@@ -226,7 +232,8 @@ class PlateBridge {
         <String>[
           r.mark,
           '${r.widthMm.round()}x${r.depthMm.round()}',
-          _calls(r.topBarsSupport),
+          _calls(r.topBarsSupport).isEmpty ? 'NONE' : _calls(r.topBarsSupport),
+          _calls(r.topBarsMidspan).isEmpty ? 'NONE' : _calls(r.topBarsMidspan),
           _calls(r.bottomBars),
           '${r.stirrupLegs}\u00D8${r.stirrupDiameterMm.round()}'
               '@${r.stirrupSpacingMm.round()}',

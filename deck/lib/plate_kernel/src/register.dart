@@ -247,6 +247,23 @@ class PlateRegister {
       measuredPaper: 'A2',
       measuredScale: '1:50',
     ),
+    // One slab, one plate. S-09 is the building's plan; this is the plate a
+    // single panel is drawn on, and it needs its own number because
+    // [PlateRegister.refusalFor] refuses a number the register does not hold -
+    // a plate that borrowed S-09 would either duplicate it or be refused.
+    //
+    // Measured, not chosen: the plate of one 5 x 6 m panel, 180 mm thick, at
+    // 1:20 prints its smallest word at 2.50 mm on A1 at a 59 per cent fill, its
+    // four views (plan, section, detail, bar schedule) on one sheet. A2 holds
+    // the same views on two sheets at 49 per cent, A3 on two at 25 per cent.
+    PlateEntry(
+      number: 'S-09b',
+      title: 'Slab plate - one panel',
+      titleAr: 'لوحة بلاطة - بلاطة واحدة',
+      state: PlateState.built,
+      measuredPaper: 'A1',
+      measuredScale: '1:20',
+    ),
     PlateEntry(
       number: 'S-10',
       title: 'Stair plan and section',

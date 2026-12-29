@@ -12,6 +12,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'entity.dart';
 import 'geom.dart';
 import 'layer.dart';
 import 'paper.dart';
@@ -40,6 +41,39 @@ class PlacedView {
   final BBox titleBox;
 
   final PaperMap map;
+
+  /// The length of every drawn line in this view, times the width it prints at.
+  ///
+  /// The box measure counts a slab plan's whole footprint as ink, so a plan
+  /// that is mostly white paper reads as a full sheet; this counts the lines.
+  double get lineInkMm2 {
+    var ink = 0.0;
+    const double weightMm = 0.25; // the thinnest printed line the plates use
+    for (final e in view.view.entities) {
+      if (e.layer == LayerCatalog.text) continue;
+      if (e.layer == LayerCatalog.dims) continue;
+      final double mm = switch (e) {
+        Seg s => s.length,
+        Poly p => _polyLength(p),
+        CircleE c => 2 * math.pi * c.radiusMm,
+        ArcE a => (a.endDeg - a.startDeg).abs() / 360 * 2 * math.pi * a.radiusMm,
+        _ => 0.0,
+      };
+      ink += (mm / scaleDenominator) * weightMm;
+    }
+    return ink;
+  }
+
+  double _polyLength(Poly p) {
+    var mm = 0.0;
+    for (var i = 1; i < p.points.length; i++) {
+      mm += p.points[i - 1].dist(p.points[i]);
+    }
+    if (p.closed && p.points.length > 2) {
+      mm += p.points.last.dist(p.points.first);
+    }
+    return mm;
+  }
 
   /// The printed height of the smallest word in this view.
   double get smallestPrintedTextMm => view.smallestTextMm / scaleDenominator;
@@ -142,6 +176,40 @@ class SheetLayout {
       used += v.inkAreaMm2;
     }
     return used / area;
+  }
+
+  /// The share of the drawing area the placed views take, box and all.
+  ///
+  /// This is the number that answers "how much of the sheet do the drawings
+  /// use", and the only one of the three that moves when a view is added: the
+  /// slab plate's four views take 59 per cent of an A1 and 49 per cent of an
+  /// A2. A paper chosen on a measure that ignores added views is chosen blind.
+  double get viewCoverage {
+    final area = paper.drawingBox.w * paper.drawingBox.h;
+    if (area <= 0) return 0;
+    BBox? used;
+    for (final v in views) {
+      used = used == null ? v.box : used.union(v.box);
+    }
+    if (used == null) return 0;
+    return (used.w * used.h) / area;
+  }
+
+  /// The share of the drawing area the printed lines actually cover.
+  ///
+  /// Length of every drawn line times the width it prints at. A different
+  /// question from [viewCoverage] and a much smaller number - 1.3 per cent for
+  /// the same slab plate - because a drawing is thin lines on white paper. It
+  /// is the honest answer to "how full is this sheet" in a report, and the
+  /// wrong number to choose a paper on.
+  double get inkFill {
+    final area = paper.drawingBox.w * paper.drawingBox.h;
+    if (area <= 0) return 0;
+    var ink = 0.0;
+    for (final v in views) {
+      ink += v.lineInkMm2;
+    }
+    return ink / area;
   }
 
   double get smallestPrintedTextMm {
@@ -471,11 +539,19 @@ class LayoutEngine {
       var placedCount = 0;
       for (var take = pending.length; take >= 1; take--) {
         for (final d in SheetScale.denominators) {
-          // The first `take` views, whatever the plate builds at this scale:
-          // the builder may ignore the denominator (a schedule does), and
-          // taking its whole answer was how the split never split.
+          // The next `take` views from where the last sheet stopped, whatever
+          // the plate builds at this scale: the builder may ignore the
+          // denominator (a schedule does), and taking the head of the list
+          // every time was how the split printed the first view on every sheet.
           final built = plate.viewsAt?.call(d) ?? pending;
-          final group = built.take(take).toList();
+          // `pending` is what is left; `built` is the whole plate again at this
+          // scale. So the group starts where the placed views end: the number
+          // already on paper is the plate's own length less what is left. Taking
+          // the head of `built` every time was how the split printed the first
+          // view on every sheet.
+          final int already = built.length - pending.length;
+          final group = built.skip(already < 0 ? 0 : already).take(take).toList();
+          if (group.isEmpty) continue;
           final attempt = _tryPlace(
             group,
             p.drawingBox,

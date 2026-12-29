@@ -69,29 +69,13 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       return const <BeamRow>[];
     }
     _lines = model.beamLines.length;
-    final List<BeamRow> rows = beamRowsFromModel(
+    // The rows are the kernel's, not this page's: the report prints the same
+    // set, and a row mapper in a screen state is a mapper the second caller
+    // cannot reach. One builder, two callers.
+    final List<BeamRow> rows = beamRowsForModel(
       model,
       refusals: refusals,
-      reason: (BeamLine line) {
-        final String? key = beamLineRefusalKey(model, line);
-        return key == null ? tr('Not computed') : tr(key);
-      },
-      section: (BeamLine line) {
-        final BeamLineDesign? design = designBeamLineWithLoads(model, line);
-        if (design == null) return null;
-        return BeamSection(
-          widthMm: design.design.widthMm,
-          depthMm: design.design.depthMm,
-          coverMm: design.inputs.coverMm,
-          bottomBarMm: design.inputs.bottomBarMm,
-          bottomCount: _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
-          topBarMm: design.inputs.topBarMm,
-          topCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
-          stirrupMm: design.design.stirrupBarMm,
-          stirrupSpacingMm: design.design.stirrupSpacingMm,
-          stirrupLegs: design.design.stirrupLegs.toInt(),
-        );
-      },
+      tr: (String key) => tr(key),
     );
     _spans = rows.length;
     return rows;

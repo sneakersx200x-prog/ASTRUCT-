@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,11 +78,22 @@ void main() {
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
-    expect(out.pdfs.single.length, greaterThan(2000));
-    expect(out.dxfs.single, contains('SECTION'));
+    // Two sheets, not one: the sections moved to 1:5, so the plate that used to
+    // hold the schedule, the elevation and both sections on one sheet is now
+    // S-08a (schedule and elevation) and S-08b (the sections). The exporter
+    // writes one PDF per composed sheet, so `.single` here held the old paper
+    // rather than the rule.
+    expect(out.pdfs.length, 2);
+    for (final Uint8List pdf in out.pdfs) {
+      expect(pdf.length, greaterThan(2000));
+    }
+    expect(out.dxfs, isNotEmpty);
+    expect(out.dxfs.first, contains('SECTION'));
     // The sheet says what it is: paper, scale, fill, smallest printed text.
-    expect(out.lines.single, contains('1:'));
-    expect(out.lines.single, contains('smallest 2.5'));
+    for (final String line in out.lines) {
+      expect(line, contains('1:'));
+      expect(line, contains('smallest 2.5'));
+    }
   });
 
   test('an empty plate list is refused, not exported', () {

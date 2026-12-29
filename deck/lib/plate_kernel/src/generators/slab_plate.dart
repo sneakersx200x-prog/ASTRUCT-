@@ -12,6 +12,7 @@ import '../entity.dart';
 import '../geom.dart';
 import '../layer.dart';
 import '../plate_view.dart';
+import 'schedule_table.dart';
 
 /// One bar line as the plate draws it: a mark, a diameter, a spacing and the
 /// direction it runs.
@@ -168,11 +169,65 @@ class SlabPlate {
   double get _l => input.longSpanMm;
   double _model(double printedMm) => printedMm * scaleDenominator;
 
+  /// The bar schedule's columns.
+  static const List<ScheduleColumn> slabScheduleColumns = <ScheduleColumn>[
+    ScheduleColumn('MARK', 16),
+    ScheduleColumn('BAR', 18),
+    ScheduleColumn('SPACING', 22),
+    ScheduleColumn('RUN', 16),
+    ScheduleColumn('LENGTH', 22),
+    ScheduleColumn('COUNT', 18),
+  ];
+
   List<PlateView> views() => <PlateView>[
     plan(),
     section(),
     detail(),
+    schedule(),
   ];
+
+  /// The bars as a table: diameter, spacing, run, length and count.
+  ///
+  /// A plate that carries only the plan leaves the bender counting bars off a
+  /// drawing at 1:20, and it leaves most of the sheet white. The table is the
+  /// same numbers the plan's lines are drawn from, read as a list.
+  ///
+  /// The run is the panel dimension the bar crosses: `x` bars run along the
+  /// short span, `y` bars along the long one, which is the convention the plan
+  /// draws them on. The count is the spacing across the other direction, plus
+  /// the bar at the edge.
+  PlateView schedule() {
+    final rows = <List<String>>[
+      for (final SlabBarLine b in input.bars)
+        <String>[
+          b.mark,
+          '\u00D8${b.diameterMm.toStringAsFixed(0)}',
+          '${b.spacingMm.toStringAsFixed(0)}',
+          b.direction.toUpperCase(),
+          _barRunMm(b).toStringAsFixed(0),
+          _barCount(b).toString(),
+        ],
+    ];
+    return ScheduleTable(
+      title: 'SLAB BAR SCHEDULE',
+      columns: slabScheduleColumns,
+      rows: rows,
+      scaleDenominator: scaleDenominator,
+      note: input.bars.isEmpty
+          ? 'No bars in the model: the schedule is empty, not missing.'
+          : 'Lengths in millimetres, from the panel the plate draws.',
+    ).view();
+  }
+
+  double _barRunMm(SlabBarLine b) =>
+      b.direction.toLowerCase() == 'x' ? input.shortSpanMm : input.longSpanMm;
+
+  int _barCount(SlabBarLine b) {
+    final double across =
+        b.direction.toLowerCase() == 'x' ? input.longSpanMm : input.shortSpanMm;
+    if (b.spacingMm <= 0) return 0;
+    return (across / b.spacingMm).floor() + 1;
+  }
 
   // ------------------------------------------------------------------- plan
 

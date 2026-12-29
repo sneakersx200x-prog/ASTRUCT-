@@ -73,6 +73,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // rather than claiming the project has none: the column design had every
     // number in it while this page said "the project holds no designs".
     final ProjectReading? reading = _reading(p);
+    // The building, for the plate set: a project with a model has shop
+    // drawings whether or not a slab design was saved.
+    final BuildingModel? model = context.app.model;
+    final bool platesReady = model != null && model.beamLines.isNotEmpty;
     final bool columnsReady =
         reading?.columns?.groups.any((ColumnGroupResult g) => g.active) ??
             false;
@@ -129,11 +133,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   context,
                   t,
                   title: tr('Shop drawings'),
-                  present: false,
-                  reason: tr('no plate set has been laid out for this project, '
-                      'and this build hands the set no pages from the composer'),
-                  step: tr('No step here: the wiring is missing in this build, '
-                      'not in the project'),
+                  present: platesReady,
+                  reason: platesReady
+                      ? tr('the beams plate set, from the same model the plates '
+                          'page draws: the schedule and the elevation on one '
+                          'sheet, the sections on the next')
+                      : tr('the project holds no building model yet, so there '
+                          'is no plate set to draw'),
+                  step: platesReady
+                      ? null
+                      : tr('Step: open the building and add a beam line'),
                 ),
                 // One member per family. "Columns and footings" in one row
                 // answered for the columns and said nothing about the
@@ -183,7 +192,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 SlabExportButton(
                   member: 'Report',
                   projectName: p.name,
-                  enabled: slabReady,
+                  enabled: slabReady || platesReady,
                   label: tr('Make the report'),
                   build: () => ReportSet.build(
                     project: p,
@@ -193,6 +202,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     // panel's load and the sheets that print it come from one
                     // run and not from a stored copy.
                     model: context.app.model,
+                    plates: platesReady
+                        ? (fonts) => ReportSet.platePages(
+                              model: model!,
+                              fonts: fonts,
+                            )
+                        : null,
                   ),
                 )
               else

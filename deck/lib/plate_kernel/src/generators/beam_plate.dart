@@ -90,6 +90,21 @@ class BeamPlateInput {
 
   bool get supportKnown => supportWidthMm > 0;
 
+  /// The top bars the elevation draws across the mid-span cut.
+  ///
+  /// The support steel runs the length the schedule gives it and stops. A bar
+  /// with no length is a bar the model does not curtail, and the elevation
+  /// draws it over the full span - so it passes through the mid-span cut, and
+  /// the section that cuts there has to show it. Read from the same field the
+  /// elevation reads: the section and the drawing of the same beam disagreed,
+  /// the drawing showing two bars through the cut and the section saying
+  /// "none".
+  List<BeamBarSet> get topBarsAtMidspan => <BeamBarSet>[
+    for (final BeamBarSet b in topBarsSupport)
+      if (b.lengthMm <= 0) b,
+    ...topBarsMidspan,
+  ];
+
   /// The width a section draws: the clear width between the stirrups.
   double get innerWidthMm => widthMm - 2 * coverMm - 2 * stirrupDiameterMm;
 
@@ -102,11 +117,19 @@ class BeamPlate {
   const BeamPlate({
     required this.input,
     this.scaleDenominator = 20,
+    this.sectionScale = 5,
     this.printedTextMm = 2.5,
   });
 
   final BeamPlateInput input;
   final double scaleDenominator;
+
+  /// The scale the sections are drawn at, their own and not the elevation's.
+  ///
+  /// A 250 x 600 section at the elevation's 1:10 is 25 mm of paper: a detail
+  /// nobody can measure off, which is what a section is for. The sections are
+  /// details and print at their own scale, written under each one.
+  final double sectionScale;
   final double printedTextMm;
 
   double get _w => input.widthMm;
@@ -278,11 +301,11 @@ class BeamPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(_l, 0),
-      offsetMm: -small * 5,
+      offsetMm: -small * 11,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
-      labelAtFraction: 0.62,
+      labelAtFraction: 0.5,
     ));
     ents.add(DimE(
       id: Ids.next('beam'),
@@ -294,7 +317,7 @@ class BeamPlate {
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
-      labelAtFraction: 0.35,
+      labelAtFraction: 0.5,
     ));
 
     // The stirrup call, above the beam, with its own mark.
@@ -407,7 +430,7 @@ class BeamPlate {
 
   PlateView sectionMidspan() => _section(
         name: 'SECTION B-B',
-        top: input.topBarsMidspan,
+        top: input.topBarsAtMidspan,
         cut: 'B-B',
         cutAtSupport: false,
       );
@@ -419,8 +442,11 @@ class BeamPlate {
     required bool cutAtSupport,
   }) {
     final ents = <Ent>[];
-    final t = _model(printedTextMm);
-    final small = _model(2.0);
+    // The section's own millimetres: a paper millimetre is [sectionScale]
+    // model millimetres here, not the elevation's.
+    double model(double printedMm) => printedMm * sectionScale;
+    final t = model(printedTextMm);
+    final small = model(2.0);
     final cover = input.coverMm;
     final sr = input.stirrupDiameterMm / 2;
 
@@ -448,7 +474,7 @@ class BeamPlate {
     // each row as many circles as its count.
     // A 16 mm bar is 0.8 mm at 1:20: the section draws it as a dot a reader
     // can see, and the call-out above the section carries the diameter.
-    final dot = _model(0.75);
+    final dot = model(0.75);
     void row(List<BeamBarSet> sets, {required bool isTop}) {
       for (final s in sets) {
         final y = isTop
@@ -499,9 +525,13 @@ class BeamPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(_w, 0),
-      offsetMm: -small * 3,
+      // The dimension line stands 8 mm clear of the concrete on paper, the way
+      // a working drawing sets it, so the number on it has paper of its own and
+      // never lands on a bar. An offset of a few millimetres put the text on the
+      // steel and the plate's own check refused the sheet.
+      offsetMm: -model(8),
       decimals: 0,
-      arrowMm: _model(2.5),
+      arrowMm: model(2.5),
       labelOutside: true,
       labelAtFraction: 0.5,
     ));
@@ -511,19 +541,22 @@ class BeamPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(0, _d),
-      offsetMm: -small * 3,
+      offsetMm: -model(8),
       decimals: 0,
-      arrowMm: _model(2.5),
+      arrowMm: model(2.5),
       labelOutside: true,
-      labelAtFraction: 0.62,
+      labelAtFraction: 0.5,
     ));
 
-    // The bars named beside the section, clear of its own geometry.
-    var k = 0;
+    // The bars named beside the section, clear of its own geometry and clear of
+    // each other. A fixed step put the second call inside the first: a mark's
+    // radius is the width of its own call, and two calls of the same bar are
+    // not two marks of the same size - each one advances by the mark before it.
+    var x = _w + small * 3;
     for (final s in <BeamBarSet>[...top, ...input.bottomBars]) {
-      final at = Pt(_w + small * (3 + 6.0 * k), _d * 0.5);
-      ents.addAll(_mark(s, at, t));
-      k++;
+      final r = _markRadius(s, t);
+      ents.addAll(_mark(s, Pt(x + r, _d * 0.5), t));
+      x += 2 * r + small * 6;
     }
 
     return PlateView(
@@ -531,7 +564,7 @@ class BeamPlate {
       view: View(
         name: name,
         title: name,
-        scaleDenominator: scaleDenominator,
+        scaleDenominator: sectionScale,
         entities: ents,
       ),
       elementRef: input.mark,
@@ -539,6 +572,14 @@ class BeamPlate {
       notes: <String>[
         if (!cutAtSupport && top.isEmpty)
           'No top steel at mid-span in the schedule.',
+        // The bars at this cut are the support steel, drawn through because the
+        // model does not say where they stop. Said on the section, where a
+        // bender reads it, and in the words the elevation already uses.
+        if (!cutAtSupport &&
+            input.topBarsMidspan.isEmpty &&
+            input.topBarsSupport.any((BeamBarSet b) => b.lengthMm <= 0))
+          'The top steel at mid-span is the support steel, drawn through: bar '
+              'curtailment is not in the model.',
       ],
       layerSet: LayerCatalog.standard,
     );

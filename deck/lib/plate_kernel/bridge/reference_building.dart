@@ -256,8 +256,10 @@ List<ColumnRow> columnRowsForModel(
             ColumnBarSet(
               mark: '1',
               diameterMm: g.barDiaMm,
-              count:
-                  barCountFor(g.steelPct / 100 * g.bMm * g.hMm, g.barDiaMm),
+              // The engine's own count: the design lays the cage out and
+              // carries the count and the area it provides. Counting again from
+              // the percentage printed 5Ø16 where the design says 4Ø16.
+              count: g.barCount,
               role: 'main',
             ),
           ],

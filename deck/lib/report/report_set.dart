@@ -10,6 +10,7 @@ import '../engine/input/project/project.dart';
 import '../engine/results/project_reading.dart';
 import 'doc_l10n.dart';
 import 'column_report.dart';
+import 'plate_pages.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
@@ -196,5 +197,15 @@ class ReportSet {
   /// drawings, and this is the one place they hang off - [build]'s `plates`
   /// parameter. A plate set is part of the project's report and not a second
   /// button with its own idea of what the project holds.
-  static List<pw.Page> platePages() => <pw.Page>[];
+  static List<pw.Page> platePages({
+    required BuildingModel model,
+    required ReportFonts fonts,
+    List<String>? refusals,
+  }) =>
+      beamPlatePages(
+        model: model,
+        latin: fonts.latin,
+        arabic: fonts.arabic,
+        refusals: refusals,
+      );
 }
