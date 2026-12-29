@@ -36,9 +36,13 @@ class SectionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              // A title that does not fit wraps to a second line: the card is
+              // as wide as the screen, and a name cut with «…» says less than
+              // the same name on two lines. The ellipsis stays as the last
+              // resort, past two lines.
               Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: ts(context, size: 14.5, weight: FontWeight.w600, height: 1.25),
               ),
@@ -47,8 +51,12 @@ class SectionCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    // No line cap: the subtitle is where a card says what is
+                    // missing or what it is waiting for, and that list is a
+                    // sentence. Cut at any number of lines it loses the last
+                    // names, which are the ones the reader has to go and fill;
+                    // the card grows instead.
+                    softWrap: true,
                     style: ts(context, size: 12, color: t.muted, height: 1.3),
                   ),
                 ),

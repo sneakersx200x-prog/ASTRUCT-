@@ -777,6 +777,9 @@ const Map<String, String> _ar = {
       'الصفحة دي لسه مش هتتطبع. المشروع مش كاتب:',
   'The bars are cut from this page, so nothing is printed until these are entered.':
       'الحديد بيتقطع من الصفحة دي، فمفيش طباعة لحد ما دي تتكتب.',
+  'Crack width': 'عرض الشرخ',
+  'clause 4-3-2, eq [4-83], printed p.4-67':
+      'البند \u20684-3-2\u2069، معادلة \u2068[4-83]\u2069، في الصفحة المطبوعة \u20684-67\u2069',
   'exposure class': 'فئة التعرض',
   'aggregate type': 'نوع الركام',
   'slab cover': 'غطاء البلاطة',
@@ -1792,7 +1795,6 @@ const Map<String, String> _ar = {
   'fy (MPa)': 'fy، ميجا باسكال',
   'Aggregate (mm)': 'أقصى مقاس ركام، مم',
   'Exposure section': 'قسم التعرض',
-  'Not set': 'مش محدد',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
   '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '٦-٢-٥-٢-ب، ص.٦-١٨: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و٢٠٠ مم',
   '6-2-5-6, p.6-24: three rows of panels at least in both directions': '٦-٢-٥-٦، ص.٦-٢٤: تلات صفوف بلاطات على الأقل في الاتجاهين',
@@ -4767,8 +4769,14 @@ const Map<String, String> _ar = {
       'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
   'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'Exposure section, Table 4-11': 'فئة التعرض لجدول 4-11',
+  'the limit the crack width is held to': 'الحد اللي بيتقارن بيه عرض الشرخ',
+  'Change in inputs': 'غيّرها في المدخلات',
+  'Not set': 'مش محدد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+  'no crack: the section is at or below its cracking moment (M_cr/M >= 1), so no width was computed; {0}':
+      'مفيش شرخ: القطاع عند عزم التشقق أو أقل منه \u2066(M_cr/M >= 1)\u2069، فعرض الشرخ مش محتسب؛ الحد {0}',
   // The two sentences a source carries when the code is silent. They print on
   // a card and in a report, so they live here and the engine passes the key.
   'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':
@@ -5150,7 +5158,7 @@ const Map<String, String> _ar = {
   'groups': 'مجموعات',
   'settled': 'استقرت',
   'not settled': 'ماستقرتش',
-  'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
+  'beam.refusal.grades': 'رتب الخرسانة والحديد مش مدخلة {0}، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها.',
   'beam.refusal.loads': 'الأحمال مش مدخلة، فمفيش حمل يتصمم عليه الخط.',
   'CODE-VERIFIED': 'متحقق من الكود',
   'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0}، مم',

@@ -5,6 +5,8 @@ import '../engine/input/covers/cover_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
+import '../engine/input/project/crack_section.dart';
+import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -99,7 +101,10 @@ class _InputsScreenState extends State<InputsScreen> {
 
         final AggregateResult beam = computeAggregate(
           AggregateInputs(
-            nominalMaxMm: inputs.number('cover', 'aggregateSize', 20),
+            // No call-site default: a size the project does not hold reaches
+            // the engine as "not entered", and the checks on it are REVIEW.
+            nominalMaxMm: inputs.maybeNumber('cover', 'aggregateSize') ?? 0,
+            sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
             kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthMm,
@@ -130,7 +135,9 @@ class _InputsScreenState extends State<InputsScreen> {
               const SizedBox(height: 18),
               SectionCard(
                 title: 'فحوص الركام',
-                subtitle: 'الركام الاسمي ${_num(inputs.number('cover', 'aggregateSize', 20))} مم',
+                subtitle: inputs.maybeNumber('cover', 'aggregateSize') == null
+                    ? 'المقاس الاسمي للركام مش مُدخل — الفحوص مش محسوبة'
+                    : 'الركام الاسمي ${_num(inputs.maybeNumber('cover', 'aggregateSize')!)} مم',
                 child: _checksTable(context, t, beam),
               ),
               const SizedBox(height: 18),
@@ -138,8 +145,12 @@ class _InputsScreenState extends State<InputsScreen> {
                 title: 'الغطاء',
                 subtitle: covers.complete
                     ? 'كل قيم الغطاء موجودة في المشروع'
-                    : 'ناقص: ${covers.unset.join(' · ')}',
-                child: _coverTable(context, t, covers.covers, governing),
+                    // The names come from the engine in English, as keys; the
+                    // card prints them in the reader's language, the same way
+                    // every other label on the screen arrives.
+                    : 'ناقص: ${covers.unset.map(tr).join(' · ')}',
+                child: _coverTable(context, t, covers.covers, governing,
+                    complete: covers.complete),
               ),
               const SizedBox(height: 18),
               SoilSection(
@@ -298,40 +309,46 @@ class _InputsScreenState extends State<InputsScreen> {
   Widget _checksTable(BuildContext context, AppTokens t, AggregateResult beam) {
     final List<Widget> rows = <Widget>[];
     for (final AggregateCheck c in beam.checks) {
+      // The reason is the sentence the reader came for, so it gets the card's
+      // whole width on its own line. Beside the title and the pair it was
+      // squeezed into a column two words wide: «المقاس الاسمي للركام مش مُدخل،
+      // فمفيش مقاس يتقارن بالحد 38 مم» came out as seven lines.
       rows.add(
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _chip(c.state),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(c.title, style: ts(context, size: 13)),
-                    const SizedBox(height: 2),
-                    Text(
-                      c.reason,
-                      style: ts(context, size: 11.5, color: t.muted),
-                    ),
-                  ],
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _chip(c.state),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(c.title, style: ts(context, size: 13)),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              const SizedBox(height: 5),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: <Widget>[
                   Text(
                     c.missingInput || c.limitMm == null ? '—' : _pair(c),
                     style: ts(context, size: 12.5),
                   ),
-                  const SizedBox(height: 2),
-                  Text('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${c.clause} · ${c.page}',
+                    style: ts(context, size: 10.5, color: t.faint),
+                  ),
                 ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                c.reason,
+                style: ts(context, size: 11.5, color: t.muted, height: 1.45),
               ),
             ],
           ),
@@ -345,8 +362,9 @@ class _InputsScreenState extends State<InputsScreen> {
     BuildContext context,
     AppTokens t,
     CoverInputs c,
-    GoverningCover g,
-  ) {
+    GoverningCover g, {
+    bool complete = true,
+  }) {
     Widget row(String what, String value, {bool governs = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -360,11 +378,45 @@ class _InputsScreenState extends State<InputsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        row('بلاطة', '${_num(c.slabMm)} مم'),
-        row('كمرة', '${_num(c.beamMm)} مم', governs: g.governing == 'الحريق'),
-        row('عمود', '${_num(c.columnMm)} مم'),
-        row('قاعدة', '${_num(c.footingMm)} مم'),
-        row('مدة الحريق', '${_num(c.fireHours)} ساعة'),
+        // A cover the project has not set is not a cover. The card's subtitle
+        // names what is missing; the rows print a dash, not the app's opening
+        // numbers dressed as the engineer's.
+        row('بلاطة', complete ? '${_num(c.slabMm)} مم' : '—'),
+        row(
+          'كمرة',
+          complete ? '${_num(c.beamMm)} مم' : '—',
+          governs: complete && g.governing == 'الحريق',
+        ),
+        row('عمود', complete ? '${_num(c.columnMm)} مم' : '—'),
+        row('قاعدة', complete ? '${_num(c.footingMm)} مم' : '—'),
+        row('مدة الحريق', complete ? '${_num(c.fireHours)} ساعة' : '—'),
+        const SizedBox(height: 12),
+        // The exposure section of Table 4-11: the classification the crack
+        // width is held to. It is a property of the environment, so it lives
+        // here once and every beam reads it - not a dropdown on each beam.
+        // It is not the carbonation class above, and it is not derived from a
+        // cover: the two are different tables of the code.
+        DropdownButtonFormField<String>(
+          initialValue: projectExposureSection(context.app.project)?.name ?? '',
+          isDense: true,
+          decoration: const InputDecoration(
+            labelText: 'فئة التعرض لجدول 4-11',
+            isDense: true,
+          ),
+          items: <DropdownMenuItem<String>>[
+            const DropdownMenuItem<String>(
+              value: '',
+              child: Text('مش محدد'),
+            ),
+            for (final ExposureSection s in ExposureSection.values)
+              DropdownMenuItem<String>(
+                value: s.name,
+                child: Text('${s.number} · ${s.wMaxMm.toStringAsFixed(2)} mm'),
+              ),
+          ],
+          onChanged: (String? v) => context.app
+              .writeValue('cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v),
+        ),
       ],
     );
   }

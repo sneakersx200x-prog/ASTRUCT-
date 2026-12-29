@@ -165,11 +165,18 @@ class AggregateInputs {
     this.largestBarMm = 0,
     this.bundle = false,
     this.bundleEquivalentMm = 0,
+    this.sizeEntered = true,
   });
 
   /// The user's own value. The app ships no default grade, because the code
   /// prints none.
   final double nominalMaxMm;
+
+  /// False when the project holds no aggregate size and [nominalMaxMm] is only
+  /// the number the caller had to pass. A check on a size nobody entered is
+  /// not a pass and not a fail: every size limit becomes REVIEW with its
+  /// reason, and the screen says the size is not entered.
+  final bool sizeEntered;
   final AggregateType kind;
   final AggregateMember member;
   final bool prestressed;
@@ -494,6 +501,33 @@ AggregateResult computeAggregate(AggregateInputs i) {
                   '${_iso(_mm(req.requiredMm))} مم. ${req.note}',
       ),
     );
+  }
+
+  // A size nobody entered decides nothing. Every limit that compares the size
+  // becomes REVIEW with its own reason: the number the caller had to pass is
+  // not printed as if the engineer had entered it, and no check on it passes.
+  if (!i.sizeEntered) {
+    final notEntered = <AggregateCheck>[
+      for (final c in checks)
+        AggregateCheck(
+          id: c.id,
+          title: c.title,
+          actualMm: 0,
+          limitMm: c.limitMm,
+          clause: c.clause,
+          page: c.page,
+          state: CheckState.review,
+          missingInput: true,
+          atMost: c.atMost,
+          reason: c.limitMm == null
+              ? 'المقاس الاسمي للركام مش مُدخل، فالحد مش محسوب'
+              : 'المقاس الاسمي للركام مش مُدخل، فمفيش مقاس يتقارن بالحد '
+                    '${_iso(_mm(c.limitMm!))} مم',
+        ),
+    ];
+    checks
+      ..clear()
+      ..addAll(notEntered);
   }
 
   return AggregateResult(

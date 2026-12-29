@@ -224,6 +224,14 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
 /// The sentence a row prints: the value, the limit, the clause, and whether a
 /// reading in it is unsettled.
 String crackLine(CrackWidthResult r) {
+  // A width with no limit is not a pass: the limit is what makes the width a
+  // check. A zero limit is not a limit either - it would compare as one and
+  // print a member as failed on a number nobody set.
+  if (r.wMaxMm <= 0) {
+    return 'REVIEW | crack width ${r.wkMm.toStringAsFixed(3)} mm with no limit '
+        'to compare it against (cl. 4-3-2, Table 4-12 w_kmax p.4-69 is the '
+        'limit, and it is not set)';
+  }
   final verdict = r.passes ? 'PASS' : 'FAIL';
   final scan = r.assumedFromScan
       ? ' [reading of p.4-67 assumed from the scan]'

@@ -1710,7 +1710,7 @@ extension SeismicRun on SeismicActions {
         'spectrum',
         'S = ${_n(factors.s, 3)} · T_B = ${_n(factors.tb, 2)} · '
             'T_C = ${_n(factors.tc, 2)} · T_D = ${_n(factors.td, 2)} — '
-            'النوع (${type == SpectralType.type1 ? "1" : "2"}) وفئة ${soil.name.toUpperCase()} '
+            'النوع \u2066(${type == SpectralType.type1 ? "1" : "2"})\u2069 وفئة ${soil.name.toUpperCase()} '
             '(جدول 8-3 p.123)',
         clause: '8-4-2-2',
         page: 'p.123',
@@ -1728,7 +1728,7 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'sd',
-        'S_d(T₁) = ${_g(sd.sd)} — المعادلة (${sd.branch}) p.126'
+        'S_d(T₁) = ${_g(sd.sd)} — المعادلة \u2066(${sd.branch})\u2069 p.126'
             '${sd.floorApplied ? " · الأرضية 0.20 a_g γ_I حاكمة (القيمة قبلها ${_g(sd.beforeFloor)})" : ""}',
         clause: '8-4-2-5',
         page: 'p.126',

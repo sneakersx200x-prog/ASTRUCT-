@@ -96,6 +96,11 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
             style: ts(context, size: 13.5, weight: FontWeight.w600, color: empty ? t.amber : null),
             decoration: InputDecoration(
               isDense: true,
+              // The field's underline is drawn at the baseline plus the font's
+              // descent, and an Arabic hint at 1.5 has descenders below it: the
+              // line ran through «مش محدد» and read as a dash inside the word.
+              // The padding puts the rule under the text where it belongs.
+              contentPadding: const EdgeInsets.only(top: 4, bottom: 10),
               hintText: tr('not defined'),
               hintStyle: ts(context, size: 11, color: t.amber),
             ),

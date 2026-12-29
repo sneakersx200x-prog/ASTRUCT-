@@ -7,7 +7,6 @@
 // the reader cannot tell it was ever there.
 import 'package:flutter/material.dart';
 
-import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -15,10 +14,14 @@ import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../engine/results/check.dart';
+import '../../engine/results/crack_card.dart';
 import '../../widgets/beam_section_drawing.dart';
+import '../../widgets/check_row.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/crack_section.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -131,6 +134,66 @@ class _BeamsScreenState extends State<BeamsScreen> {
               scaleDenominator: 10,
             ),
       sections: <Widget>[
+        // The crack width the design already computes, and printed nowhere:
+        // the number, the limit it is held to, and where each of the two came
+        // from. A computed check with no row is a check the engineer never saw.
+        // Where the crack width's limit comes from, shown here and changed
+        // there: the section is a property of the building's environment, so
+        // it is one field on the project, and this screen only reads it. The
+        // key goes to the place it is set.
+        SectionCard(
+          title: tr('Exposure section, Table 4-11'),
+          subtitle: tr('the limit the crack width is held to'),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  projectExposureSection(app.project) == null
+                      ? tr('Not set')
+                      : '${projectExposureSection(app.project)!.number} · '
+                            '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                  style: ts(context, size: 12.5),
+                ),
+              ),
+              TextButton(
+                onPressed: () => app.setNav('inputs'),
+                child: Text(tr('Change in inputs')),
+              ),
+            ],
+          ),
+        ),
+        SectionCard(
+          title: tr('Crack width'),
+          subtitle: tr('clause 4-3-2, eq [4-83], printed p.4-67'),
+          child: design == null
+              ? Text(
+                  refusal ?? tr('Not computed'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    for (final Check c in crackCardChecksOrRefusal(design.design.crack))
+                      CheckRow(
+                        name: tr(c.nameKey),
+                        // No number where none was computed: a zero beside
+                        // «not computed» is read as the result.
+                        value: c.value == null
+                            ? ''
+                            : '${c.value!.toStringAsFixed(3)}'
+                                  '${c.limit == null ? '' : ' / ${c.limit!.toStringAsFixed(2)}'}'
+                                  ' ${c.unit}',
+                        verdict: c.verdict.label(),
+                        verdictColor: c.verdict.isFailure
+                            ? t.rose
+                            : c.verdict == CheckVerdict.review
+                            ? t.warn
+                            : null,
+                        note: c.note(),
+                      ),
+                  ],
+                ),
+        ),
         SectionCard(
           title: tr('Beam width'),
           subtitle: tr('the width the design starts from'),
@@ -219,7 +282,18 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   String _missingGrades(BuildingModel model) {
     final m = materialsReadiness(model.inputs);
-    return <String>[if (m.fcu == null) 'f_cu', if (m.fy == null) 'f_y'].join(' · ');
+    // Each identifier is isolated: inside an Arabic sentence the bidi
+    // algorithm lays out a Latin run by the line's direction, and the bracket
+    // after «(f_cu · f_y)» came out on the wrong side of it.
+    // The whole group is one Latin run: isolated name by name, the brackets
+    // around them still laid out by the Arabic line, and the pair came out with
+    // its closing bracket after the first name. The brackets move in here, so
+    // the isolate covers them too.
+    final names = <String>[
+      if (m.fcu == null) 'f_cu',
+      if (m.fy == null) 'f_y',
+    ];
+    return ltrIsolate('(${names.join(' · ')})');
   }
 
   Widget _row(BuildContext context, AppTokens t, String label, double value, String unit) {
