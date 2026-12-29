@@ -136,7 +136,7 @@ void main() {
       final design = modelColumnDesign(model, const [], _columns);
       expect(design.locations, hasLength(12));
       final sum = design.locations.fold<double>(0.0, (a, l) => a + l.reactionKN);
-      expect(sum, closeTo(3752.04, 0.05));
+      expect(sum, closeTo(3948.93, 0.05));
     });
 
     test('every line carries its load to its own columns', () {
@@ -175,10 +175,10 @@ void main() {
           // 600 and 650: the Y lines were 650 and 700 before a panel's four
           // edges were made to carry the panel, which took 6.3 per cent off the
           // line loads and one step off both Y sections.
-          'Y1': 600.0,
+          'Y1': 650.0,
           'Y2': 650.0,
           'Y3': 650.0,
-          'Y4': 600.0,
+          'Y4': 650.0,
         },
       );
     });

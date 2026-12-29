@@ -95,7 +95,7 @@ void main() {
       // 0.25 x depth x 25, at the depth the design gave that line.
       expect(_selfPerMetre(loads, 'X1'), closeTo(1.9375, 1e-9));
       expect(_selfPerMetre(loads, 'X2'), closeTo(2.25, 1e-9));
-      expect(_selfPerMetre(loads, 'Y1'), closeTo(2.875, 1e-9));
+      expect(_selfPerMetre(loads, 'Y1'), closeTo(3.1875, 1e-9));
       expect(_selfPerMetre(loads, 'Y2'), closeTo(3.1875, 1e-9));
       // The old reading: every line at the deepest, 700 mm, slab included.
       expect(_selfPerMetre(loads, 'X1'), isNot(closeTo(4.375, 1e-9)));
@@ -104,9 +104,9 @@ void main() {
     test('the frame total is the sum of the seven lines, not seven of one', () {
       // X lines: 3 x 15 m, Y lines: 4 x 12 m.
       final hand =
-          2 * 1.9375 * 15 + 2.25 * 15 + 2 * 2.875 * 12 + 2 * 3.1875 * 12;
+          2 * 1.9375 * 15 + 2.25 * 15 + 4 * 3.1875 * 12;
       expect(loads.selfWeightKN, closeTo(hand, 1e-9));
-      expect(loads.selfWeightKN, closeTo(237.375, 1e-9));
+      expect(loads.selfWeightKN, closeTo(244.875, 1e-9));
       // Seven at the deepest line would be 4.375 x 93 = 406.875, the number
       // this file exists to keep out.
       expect(loads.selfWeightKN, lessThan(4.375 * 93));
@@ -137,7 +137,7 @@ void main() {
     test('the long line above the hole is the only one that got heavier', () {
       // Y2@3-5 is a single 12 m span: 950 mm now, so 25 x 0.25 x 0.810 =
       // 5.0625. It was 1000 mm before the panel shares were normalised.
-      expect(_selfPerMetre(banded, 'Y2@3-5'), closeTo(5.0625, 1e-9));
+      expect(_selfPerMetre(banded, 'Y2@3-5'), closeTo(5.375, 1e-9));
       // Y2@1-2 is 650 mm: 25 x 0.25 x 0.510 = 3.1875. It was 700 mm before
       // the panel shares were normalised.
       expect(_selfPerMetre(banded, 'Y2@1-2'), closeTo(3.1875, 1e-9));

@@ -360,10 +360,10 @@ void main() {
         'X1': 450.0,
         'X2': 500.0,
         'X3': 450.0,
-        'Y1': 600.0,
+        'Y1': 650.0,
         'Y2': 650.0,
         'Y3': 650.0,
-        'Y4': 600.0,
+        'Y4': 650.0,
       });
       final design = modelColumnDesign(model, const [], _columns);
       expect(design.locations, hasLength(12));
@@ -371,7 +371,7 @@ void main() {
       // 3752.04: the same 6.2 per cent the panel normalisation takes off the
       // line loads everywhere. A panel's four edges carry the panel now, not
       // 1.09 to 1.17 times it.
-      expect(sum, closeTo(3752.04, 0.05));
+      expect(sum, closeTo(3948.93, 0.05));
       expect(design.unanalysed, isEmpty);
     });
 
@@ -391,7 +391,7 @@ void main() {
       // The old 45.962 is the same arithmetic at the sections before a panel's
       // four edges were made to carry the panel: Y1/Y4 at 650 (0.51 -> 7.0125
       // each) and Y2/Y3 at 700 (0.56 -> 7.7 each) give 45.9625.
-      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(43.2125, 0.002));
+      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(44.5875, 0.002));
       expect(slabPart(model).volumeM3!, closeTo(180 * 0.14 * 5, 1e-6));
       expect(model.planAreaM2, closeTo(180, 1e-9));
     });

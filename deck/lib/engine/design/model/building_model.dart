@@ -373,13 +373,12 @@ class BuildingModel {
        // designed from it inherits whichever one its author happened to read.
        designLoadConflict =
            designLoadKnm2 != null &&
-               (loads ?? LoadModel.reference()).factoredKnm2 != null &&
-               (designLoadKnm2 - (loads ?? LoadModel.reference()).factoredKnm2!)
-                       .abs() >
-                   1e-6
+               (loads ?? LoadModel.reference()).governingKnm2 != null &&
+               (designLoadKnm2 - (loads ?? LoadModel.reference()).governingKnm2!).abs() > 1e-6
            ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
                  'loads give '
-                 '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
+                 '${(loads ?? LoadModel.reference()).governingKnm2!.toStringAsFixed(3)} '
+                 '(${(loads ?? LoadModel.reference()).gravityCombinations!.governing.line})'
            : null;
 
   /// A copy of this building with the named fields replaced.
@@ -443,11 +442,17 @@ class BuildingModel {
   final List<double> xSpans;
   final List<double> ySpans;
 
-  /// The design areal load the columns carry: the loads' own factored result,
-  /// never a stored number. Null while a load is missing, or while the model
-  /// was given a design load its loads do not produce.
+  /// The design areal load every gravity member carries: the governing gravity
+  /// combination of the loads, never a stored number and never the smaller
+  /// equation. Null while a load is missing, or while the model was given a
+  /// design load its loads do not produce.
+  ///
+  /// It used to be `loads.factoredKnm2`, which is (3-1) alone. (3-2) governs on
+  /// the reference building - 1.50 (D + L) = 13.342 against 12.853 - so every
+  /// member designed from this getter was designed on the smaller of the two
+  /// equations the code produces.
   double? get designLoadKnm2 =>
-      designLoadConflict != null ? null : loads.factoredKnm2;
+      designLoadConflict != null ? null : loads.governingKnm2;
 
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {
@@ -552,7 +557,12 @@ class BuildingModel {
   double get wallLoadKNm => loads.wallKnm;
 
   /// His dead-load factor, Tables C9, from the load model and nowhere else.
-  double get deadFactor => loads.deadFactor;
+  /// The dead-load factor of the equation the building is designed under - 1.40
+  /// under (3-1), 1.50 under (3-2). Read where an element adds dead weight of
+  /// its own: the beam's self weight and the wall on its line are dead, and they
+  /// are factored by the same equation that factors the slab.
+  double get deadFactor =>
+      loads.governingDeadFactor ?? loads.deadFactor;
 
   /// The sections the drawing uses, and his to set. They open on the numbers
   /// from his own workbook - his column schedule gives 500 x 500 for the lower

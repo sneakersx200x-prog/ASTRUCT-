@@ -88,7 +88,10 @@ SlabPanels slabPanelsForModel(
   final loads = model.loads;
   final dead = loads.totalDeadKnm2;
   final live = loads.liveKnm2;
-  final wu = loads.factoredKnm2;
+  // The governing gravity equation, not (3-1): the slab is designed on the
+  // largest of the two equations the code produces for these loads. It used to
+  // read `factoredKnm2`, which is 1.40 D + 1.60 L and nothing else.
+  final wu = loads.governingKnm2;
   if (dead == null) missing.add('the dead load (finishes, plaster, partitions, extra)');
   if (live == null) missing.add('the live load');
   if (wu == null) missing.add('the design load');
