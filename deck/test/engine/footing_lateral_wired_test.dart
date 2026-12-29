@@ -111,9 +111,15 @@ qAllow: 250,
     // outside the kern (e/B above 1/6), so the base is in partial contact even
     // though both factors pass: the number is pinned here so a later change to
     // the weights or the moment cannot move it silently.
+    //
+    // Moved on 29 December from 1.168 to 1.192, and the reason is in the run:
+    // the vertical seismic force E_v had been computed with the drift nu
+    // (0.40) where table (8-4) prints eta_v = 0.70 for reinforced concrete, so
+    // N = 0.90 D - E_v was 170 kN too large and the resultant sat 24 mm
+    // closer to the centre. The pin follows the corrected force.
     expect(e.eccentricityM, isNotNull);
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.168');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.324');
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.192');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.331');
 
     expect(e.computed, isTrue, reason: 'both checks must compute');
     expect(e.horizontalKN, isNotNull);
