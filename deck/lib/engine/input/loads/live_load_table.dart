@@ -21,6 +21,8 @@
 //
 // Pure Dart: no Flutter, no file.
 
+import 'package:astruct/l10n/l10n.dart';
+
 /// How a row's load is stated.
 enum LiveLoadKind {
   /// One number, kN/m2.
@@ -41,20 +43,17 @@ class LiveLoadRow {
   const LiveLoadRow({
     required this.id,
     required this.en,
-    required this.ar,
     required this.page,
     required this.kind,
     this.value,
     this.min,
     this.max,
     this.noteEn,
-    this.noteAr,
   });
 
   /// Stable key, written into the project and never shown.
   final String id;
   final String en;
-  final String ar;
 
   /// The printed page the row was read on, so the screen can print it beside the
   /// number.
@@ -68,7 +67,16 @@ class LiveLoadRow {
   final double? min, max;
 
   final String? noteEn;
-  final String? noteAr;
+
+  /// The row's Arabic, read from the dictionary by its English key: a sentence
+  /// typed here as well would be a second copy that drifts from the first.
+  String get ar => arf(en, const <String>[]);
+
+  /// The note's Arabic, the same way, or null when the row has no note.
+  String? get noteAr {
+    final String? n = noteEn;
+    return n == null ? null : arf(n, const <String>[]);
+  }
 
   /// The floor the entered value may not go under, when the row has one.
   double? get floorKnm2 => kind == LiveLoadKind.single || kind == LiveLoadKind.atLeast
@@ -106,16 +114,15 @@ class LiveLoadTable {
 
   static const String sourceEn =
       'ECP 201/2011, table (4-1), printed p.31-32';
-  static const String sourceAr = 'الكود المصري 201/2011، جدول (4-1)، ص.31-32';
+  /// The Arabic of [sourceEn], from the dictionary: the key is the
+  /// English, and the sentence beside it is the entry, not a copy.
+  static String get sourceAr => arf(sourceEn, const <String>[]);
 
   static const String footnoteEn =
       'For roofs, both the uniform and the concentrated cases of the actual '
       'loads are taken, so that the greatest effect on the structural elements '
       'is covered.';
-  static const String footnoteAr =
-      'عند حساب الأحمال على الأسقف، يتم أخذ حالات التحميل لكل من الأحمال '
-      'المنتظمة والمركزة الناتجة عن الأحمال الفعلية بحيث تعطى أقصى تأثير على '
-      'العناصر الإنشائية.';
+  static String get footnoteAr => arf(footnoteEn, const <String>[]);
 
   /// أ- الأسطح النهائية, printed p.31. The row that applies is chosen by the
   /// slope: tan(alpha) = 0.60 is the break in the table, and whether the roof can
@@ -124,7 +131,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.flat.unreachable.flexible',
       en: 'Roof, horizontal, not accessible: flexible',
-      ar: 'سطح أفقي لا يمكن الوصول إليه: مرن',
       page: 'p.31',
       kind: LiveLoadKind.single,
       value: 0.6,
@@ -132,7 +138,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.flat.unreachable.rigid',
       en: 'Roof, horizontal, not accessible: rigid',
-      ar: 'سطح أفقي لا يمكن الوصول إليه: جاسئ',
       page: 'p.31',
       kind: LiveLoadKind.single,
       value: 1.0,
@@ -140,18 +145,15 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.sloped.to06.unreachable.flexible',
       en: 'Roof, slope up to tan a = 0.60, not accessible: flexible',
-      ar: 'سطح ميل حتى ظا أ = 0.60 وغير مستخدم: مرن',
       page: 'p.31',
       kind: LiveLoadKind.range,
       min: 0.20,
       max: 0.60,
       noteEn: 'The table gives the range and leaves the value to the engineer.',
-      noteAr: 'الجدول بيدي المدى ويسيب القيمة للمهندس.',
     ),
     LiveLoadRow(
       id: 'roof.sloped.to06.unreachable.rigid',
       en: 'Roof, slope up to tan a = 0.60, not accessible: rigid',
-      ar: 'سطح ميل حتى ظا أ = 0.60 وغير مستخدم: جاسئ',
       page: 'p.31',
       kind: LiveLoadKind.range,
       min: 0.50,
@@ -160,7 +162,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.sloped.over06.unreachable.flexible',
       en: 'Roof, slope over tan a = 0.60, not accessible: flexible',
-      ar: 'سطح ميل أكبر من ظا أ = 0.60 وغير مستخدم: مرن',
       page: 'p.31',
       kind: LiveLoadKind.single,
       value: 0.20,
@@ -168,7 +169,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.sloped.over06.unreachable.rigid',
       en: 'Roof, slope over tan a = 0.60, not accessible: rigid',
-      ar: 'سطح ميل أكبر من ظا أ = 0.60 وغير مستخدم: جاسئ',
       page: 'p.31',
       kind: LiveLoadKind.single,
       value: 0.50,
@@ -176,29 +176,24 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'roof.flat.accessible',
       en: 'Roof, horizontal, accessible',
-      ar: 'سطح أفقي يمكن الوصول إليه (مستخدم)',
       page: 'p.31',
       kind: LiveLoadKind.atLeast,
       value: 2.0,
       noteEn: 'The table allows the prevailing live load of the repeated floor '
           'instead, where that is greater.',
-      noteAr: 'الجدول بيسمح بحمل الدور المتكرر الغالب بدلها لو كان أكبر.',
     ),
     LiveLoadRow(
       id: 'roof.sloped.to06.accessible',
       en: 'Roof, slope up to tan a = 0.60, accessible',
-      ar: 'سطح ميل حتى ظا أ = 0.60 ويمكن الوصول إليه (مستخدم)',
       page: 'p.31',
       kind: LiveLoadKind.range,
       min: 0.50,
       max: 2.0,
       noteEn: 'Determined by the slope, per the table.',
-      noteAr: 'تحدد تبعًا للميل، حسب الجدول.',
     ),
     LiveLoadRow(
       id: 'roof.sloped.over06.accessible',
       en: 'Roof, slope over tan a = 0.60, accessible',
-      ar: 'سطح ميل أكبر من ظا أ = 0.60 ويمكن الوصول إليه',
       page: 'p.31',
       kind: LiveLoadKind.single,
       value: 0.50,
@@ -210,7 +205,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'residential.rooms',
       en: 'Residential: rooms',
-      ar: 'مباني سكنية: غرف سكنية',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 2.0,
@@ -218,7 +212,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'residential.stairs.kitchens.baths',
       en: 'Residential: stairs, kitchens, bathrooms',
-      ar: 'مباني سكنية: سلالم، مطابخ، حمامات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 3.0,
@@ -226,7 +219,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'residential.balconies',
       en: 'Residential: balconies',
-      ar: 'مباني سكنية: بلكونات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 3.0,
@@ -238,7 +230,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'admin.offices',
       en: 'Administrative: office rooms',
-      ar: 'مباني إدارية: غرف مكاتب',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 2.5,
@@ -246,18 +237,15 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'admin.file.rooms',
       en: 'Administrative: file rooms in offices',
-      ar: 'مباني إدارية: غرف حفظ الملفات في المكاتب',
       page: 'p.32',
       kind: LiveLoadKind.perMetreHeight,
       value: 2.0,
       noteEn: '2 kN/m2 per metre of storage height: not a load until the height '
           'is given.',
-      noteAr: '٢ كن/م² لكل متر ارتفاع تخزين: مش حمل قبل ما الارتفاع يتحدد.',
     ),
     LiveLoadRow(
       id: 'admin.archive',
       en: 'Administrative: archive',
-      ar: 'مباني إدارية: أرشيف',
       page: 'p.32',
       kind: LiveLoadKind.range,
       min: 5.0,
@@ -266,7 +254,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'admin.stairs',
       en: 'Administrative: stairs',
-      ar: 'مباني إدارية: سلالم',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -274,7 +261,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'admin.balconies',
       en: 'Administrative: balconies',
-      ar: 'مباني إدارية: بلكونات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -286,7 +272,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.patient.rooms',
       en: 'Hospitals: patient treatment rooms',
-      ar: 'مستشفيات: غرف علاج المرضى',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 2.5,
@@ -294,7 +279,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.wards',
       en: 'Hospitals: patient wards',
-      ar: 'مستشفيات: عنابر علاج المرضى',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 2.5,
@@ -302,7 +286,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.operating',
       en: 'Hospitals: operating rooms',
-      ar: 'مستشفيات: غرف الجراحة',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -310,7 +293,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.xray',
       en: 'Hospitals: X-ray rooms',
-      ar: 'مستشفيات: غرف الأشعة',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -318,7 +300,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.stairs.corridors',
       en: 'Hospitals: stairs and corridors',
-      ar: 'مستشفيات: سلالم وطرقات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -326,7 +307,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'hospital.balconies',
       en: 'Hospitals: balconies',
-      ar: 'مستشفيات: بلكونات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -338,7 +318,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.classrooms',
       en: 'Schools and universities: classrooms',
-      ar: 'مدارس وجامعات: فصول',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 3.0,
@@ -346,7 +325,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.labs',
       en: 'Schools and universities: laboratories',
-      ar: 'مدارس وجامعات: معامل',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -354,7 +332,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.gyms',
       en: 'Schools and universities: gymnasiums',
-      ar: 'مدارس وجامعات: صالات رياضية',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 5.0,
@@ -362,7 +339,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.book.stacks',
       en: 'Schools and universities: book rooms with shelves and aisles',
-      ar: 'مدارس وجامعات: غرف حفظ الكتب ذات أرفف وممرات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 10.0,
@@ -370,17 +346,14 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.book.store',
       en: 'Schools and universities: book storage rooms',
-      ar: 'مدارس وجامعات: غرف تخزين الكتب',
       page: 'p.32',
       kind: LiveLoadKind.perMetreHeight,
       value: 4.0,
       noteEn: '4 kN/m2 per metre of height: not a load until the height is given.',
-      noteAr: '٤ كن/م² لكل متر ارتفاع: مش حمل قبل ما الارتفاع يتحدد.',
     ),
     LiveLoadRow(
       id: 'school.lecture.halls',
       en: 'Schools and universities: lecture halls',
-      ar: 'مدارس وجامعات: مدرجات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,
@@ -388,7 +361,6 @@ class LiveLoadTable {
     LiveLoadRow(
       id: 'school.stairs.corridors',
       en: 'Schools and universities: stairs and corridors',
-      ar: 'مدارس وجامعات: سلالم وطرقات',
       page: 'p.32',
       kind: LiveLoadKind.atLeast,
       value: 4.0,

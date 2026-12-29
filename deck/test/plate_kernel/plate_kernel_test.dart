@@ -47,6 +47,10 @@ import 'package:flutter_test/flutter_test.dart';
     loading: StairLoading.static,
     finishesKnm2: 1.5,
     liveKnm2: 3.0,
+    // The stair is held at the landing, and a stair that does not say how is
+    // refused by the engine: without this the fixture is a refused stair and
+    // every test below measures an empty plate instead of a drawing.
+    landingSupport: LandingSupport.beam,
   );
   final detail =
       StairDetailer.detail(spaceInput: spaceInput, base: input, space: space);
@@ -176,6 +180,59 @@ void main() {
       for (final v in sheet.views) {
         expect(SheetScale.isStandard(v.scaleDenominator), isTrue);
       }
+    });
+
+    test('a refused stair prints the reason, and does not throw', () {
+      // The engine refuses a stair that does not say how it is held at the
+      // landing, and a refused stair has no flights: the generator used to call
+      // `flights.first` on an empty list and take the whole plate set down with
+      // `Bad state: No element`. A refused member prints a sheet that says why.
+      final refusedInput = StairInput(
+        goingMm: f.input.goingMm,
+        riserMm: f.input.riserMm,
+        goingsPerFlight: f.input.goingsPerFlight,
+        flightWidthM: f.input.flightWidthM,
+        centrelineMm: f.input.centrelineMm,
+        thicknessMm: f.input.thicknessMm,
+        fcu: 30,
+        fy: 420,
+        coverMm: 25,
+        barMm: 12,
+        bearingMm: 200,
+        restraint: StairRestraint.simplySupported,
+        loading: StairLoading.static,
+        finishesKnm2: 1.5,
+        liveKnm2: 3.0,
+      );
+      final refused = StairDetailer.detail(
+        spaceInput: const StairSpaceInput(
+          openingLengthMm: 3900,
+          openingWidthMm: 2400,
+          unitsPerFloor: 2,
+          stairWidthMm: 1100,
+          waistMm: 100,
+          finishesMm: 30,
+          landingThicknessMm: 100,
+        ),
+        base: refusedInput,
+        space: f.space,
+      );
+      expect(refused.refused, isTrue);
+      final refusedViews = StairPlate(
+        mark: 'ST1',
+        input: refusedInput,
+        detail: refused,
+        space: f.space,
+        projectName: 'ST1',
+      ).views();
+      expect(refusedViews.length, 1);
+      expect(refusedViews.first.label, contains('NOT DRAWN'));
+      final words = refusedViews.first.view.entities
+          .whereType<Txt>()
+          .map((e) => e.text)
+          .join(' ');
+      expect(words, isNotEmpty);
+      expect(words.toLowerCase(), contains('not detailed'));
     });
 
     test('a drawing too big for the paper is refused, not shrunk', () {

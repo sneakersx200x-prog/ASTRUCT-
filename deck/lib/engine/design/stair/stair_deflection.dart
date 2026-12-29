@@ -37,13 +37,15 @@ library;
 import 'dart:math' as math;
 
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../slab/slab_deflection.dart';
 import './stair_engine.dart';
 
 /// A number and its unit kept left to right inside an Arabic sentence.
 String _iso(String v) => '\u2066$v\u2069';
 
-/// The limit cl. 4-3-1-3-2 item (ب) sets on the instantaneous deflection under
+/// The limit cl. 4-3-1-2 item (ب) sets on the instantaneous deflection under
 /// the live load alone: L/360, on printed 4-63. Eq [4-77] defines the quantity
 /// it governs as the deflection under dead plus live minus the deflection under
 /// dead alone - which is not the immediate deflection under all loads, and not
@@ -98,22 +100,31 @@ class StairDeflectionExemption {
 
   /// The numbers in the words the sheet prints, so the row cannot show a verdict
   /// without the two quantities it came from.
-  String get line =>
-      'span/h = ${ratio.toStringAsFixed(1)} against '
-      '${allowedRatio.toStringAsFixed(1)} '
-      '(${tableRatio.toStringAsFixed(0)} from table 4-10 '
-      '${steelFactor == 1.0 ? '' : '÷ (0.40 + f_y/700) = '
-          '${steelFactor.toStringAsFixed(3)} '})'
-      '${applies ? '' : ', table 4-10 does not apply to this span'}';
+  /// The exemption sentence, one key read twice, for the same reason the
+  /// deflection sentence above is: no Arabic composed in the engine.
+  static const String _exempt =
+      'span/h = {0} against {1} ({2} from table 4-10 {3}){4}';
+  static const String _notApplies = ', table 4-10 does not apply to this span';
 
-  /// The same sentence in Arabic, so the row is not half a language.
-  String get lineAr =>
-      'span/h = ${_iso(ratio.toStringAsFixed(1))} مقابل '
-      '${_iso(allowedRatio.toStringAsFixed(1))} '
-      '(${_iso(tableRatio.toStringAsFixed(0))} من جدول 4-10'
-      '${steelFactor == 1.0 ? '' : ' ÷ (0.40 + f_y/700) = '
-          '${_iso(steelFactor.toStringAsFixed(3))}'})'
-      '${applies ? '' : '، وجدول 4-10 مش بينطبق على البحر ده'}';
+  List<String> _exemptArgs({required bool ar}) {
+    String n(String v) => ar ? _iso(v) : v;
+    final String steel = steelFactor == 1.0
+        ? ''
+        : (ar
+            ? ' ÷ (0.40 + f_y/700) = ${_iso(steelFactor.toStringAsFixed(3))}'
+            : '÷ (0.40 + f_y/700) = ${steelFactor.toStringAsFixed(3)} ');
+    return <String>[
+      n(ratio.toStringAsFixed(1)),
+      n(allowedRatio.toStringAsFixed(1)),
+      n(tableRatio.toStringAsFixed(0)),
+      steel,
+      applies ? '' : (ar ? arf(_notApplies, const <String>[]) : _notApplies),
+    ];
+  }
+
+  String get line => enf(_exempt, _exemptArgs(ar: false));
+
+  String get lineAr => arf(_exempt, _exemptArgs(ar: true));
 }
 
 /// Table 4-10 on printed 4-65, read on the total depth.
@@ -193,7 +204,7 @@ class StairDeflectionCalculation {
   /// L/250, Eq [4-74], or L/450, Eq [4-75], for a cantilever.
   final DeflectionLimit limit;
 
-  /// L/360, cl. 4-3-1-3-2 item (ب), on printed 4-63.
+  /// L/360, cl. 4-3-1-2 item (ب), on printed 4-63.
   final DeflectionLimit liveLimit;
 
   /// mu-prime = A_s' / (b d), the compression steel ratio Eq [4-73] asks for.
@@ -227,66 +238,75 @@ class StairDeflectionCalculation {
   /// The sustained live load, kN/m2.
   double get wSustainedKnm2 => sustainedShare * wLiveKnm2;
 
-  String get line =>
-      'delta ${deltaTotalMm.toStringAsFixed(1)} mm against '
-      '${allowedMm.toStringAsFixed(1)} mm (L/${limit.divisor.toStringAsFixed(0)}, '
-      'Eq [${limit.eq}]). The terms: w = ${wDeadKnm2.toStringAsFixed(2)} dead + '
-      '${wLiveKnm2.toStringAsFixed(2)} live, of which '
-      '${(sustainedShare * 100).toStringAsFixed(0)}% is sustained; I_g = '
-      '${(igMm4 / 1e6).toStringAsFixed(1)}e6, I_cr = '
-      '${(icrMm4 / 1e6).toStringAsFixed(1)}e6, M_cr = '
-      '${(mCrNmm / 1e6).toStringAsFixed(1)} kNm, M_a = '
-      '${(maNmm / 1e6).toStringAsFixed(1)} kNm, I_e = '
-      '${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4; immediate under all loads '
-      '${deltaTotalImmediateMm.toStringAsFixed(1)} mm, immediate under the '
-      'sustained part ${deltaSustainedImmediateMm.toStringAsFixed(1)} mm, '
-      'alpha = ${alpha.toStringAsFixed(2)} (Eq [4-73], xi = 2.00, mu-prime = '
-      '${muDash.toStringAsFixed(4)} '
-      '${muDashStated ? 'from A_s-prime = ${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m' : 'as a stated assumption: no compression steel is given at mid-span, and at mu-prime = 0.01 alpha would be 1.33'}), so '
-      '${deltaTotalImmediateMm.toStringAsFixed(1)} + '
-      '(${alpha.toStringAsFixed(2)} - 1) x '
-      '${deltaSustainedImmediateMm.toStringAsFixed(1)} = '
-      '${deltaTotalMm.toStringAsFixed(1)} mm. '
-      'The live-load part of Eq [4-77] is the total immediate less the dead-only '
-      'immediate: ${deltaTotalImmediateMm.toStringAsFixed(1)} - '
-      '${deltaDeadImmediateMm.toStringAsFixed(1)} = '
-      '${deltaLiveMm.toStringAsFixed(1)} mm against '
-      '${liveAllowedMm.toStringAsFixed(1)} mm (L/360, cl. 4-3-1-3-2 item (ب) on '
-      'printed 4-63), and it ${liveOk ? 'holds' : 'fails'}. Both limits are '
-      'checks: the heavier one passing alone does not carry the lighter.';
+  /// The deflection sentence, as one key.
+  ///
+  /// The engine holds the English key and the dictionary holds the Arabic
+  /// twin, so no sentence in one language is composed here: the numbers are
+  /// the key's slots, filled in the order it names them, and the two getters
+  /// below are the same key read twice.
+  static const String _sentence =
+      'delta {0} against {1} (L/{2}, Eq [{3}]). The terms: w = {4} dead + '
+      '{5} live, of which {6}% is sustained; I_g = {7}, I_cr = {8}, M_cr = '
+      '{9}, M_a = {10}, I_e = {11}; immediate under all loads {12}, immediate '
+      'under the sustained part {13}, alpha = {14} (Eq [4-73], xi = 2.00, '
+      'mu-prime = {15} {16}), so {17} + ({18} - 1) x {19} = {20}. The '
+      'live-load part of Eq [4-77] is the total immediate less the dead-only '
+      'immediate: {21} - {22} = {23} against {24} (L/360, cl. 4-3-1-2 item '
+      '(ب) on printed 4-63), and it {25}. Both limits are checks: the heavier '
+      'one passing alone does not carry the lighter.';
 
-  /// The same calculation in Arabic: the numbers are the same ones, and the
-  /// sentence is written as the Arabic sentence, not translated word by word.
-  String get lineAr =>
-      'الترخيم ${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')} مقابل '
-      '${_iso('${allowedMm.toStringAsFixed(1)} mm')} '
-      '(L/${_iso(limit.divisor.toStringAsFixed(0))}، المعادلة '
-      '[${_iso(limit.eq)}]). الحدود: w = ${_iso(wDeadKnm2.toStringAsFixed(2))} '
-      'حمل ميت + ${_iso(wLiveKnm2.toStringAsFixed(2))} حمل حي، منهم '
-      '${_iso((sustainedShare * 100).toStringAsFixed(0))}٪ مستمر؛ '
-      'I_g = ${_iso('${(igMm4 / 1e6).toStringAsFixed(1)}e6')}، '
-      'و I_cr = ${_iso('${(icrMm4 / 1e6).toStringAsFixed(1)}e6')}، '
-      'و M_cr = ${_iso('${(mCrNmm / 1e6).toStringAsFixed(1)} kNm')}، '
-      'و M_a = ${_iso('${(maNmm / 1e6).toStringAsFixed(1)} kNm')}، '
-      'و I_e = ${_iso('${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4')}؛ '
-      'الترخيم الفوري تحت كل الأحمال '
-      '${_iso('${deltaTotalImmediateMm.toStringAsFixed(1)} mm')}، والفوري تحت '
-      'الجزء المستمر ${_iso('${deltaSustainedImmediateMm.toStringAsFixed(1)} mm')}، '
-      'و alpha = ${_iso(alpha.toStringAsFixed(2))} (المعادلة [4-73]، '
-      'xi = 2.00، و mu-prime = ${_iso(muDash.toStringAsFixed(4))} '
-      '${muDashStated ? 'من A_s-prime = ${_iso('${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m')}' : 'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33'})، يعني '
-      '${_iso(deltaTotalImmediateMm.toStringAsFixed(1))} + '
-      '(${_iso(alpha.toStringAsFixed(2))} - 1) × '
-      '${_iso(deltaSustainedImmediateMm.toStringAsFixed(1))} = '
-      '${_iso('${deltaTotalMm.toStringAsFixed(1)} mm')}. '
-      'والجزء بتاع الحمل الحي من المعادلة [4-77] هو الفوري الكلي ناقص الفوري '
-      'تحت الحمل الميت لوحده: ${_iso(deltaTotalImmediateMm.toStringAsFixed(1))} - '
-      '${_iso(deltaDeadImmediateMm.toStringAsFixed(1))} = '
-      '${_iso('${deltaLiveMm.toStringAsFixed(1)} mm')} مقابل '
-      '${_iso('${liveAllowedMm.toStringAsFixed(1)} mm')} '
-      '(L/360، البند 4-3-1-3-2 فقرة (ب) على ص.4-63)، و'
-      '${liveOk ? 'بيمسك' : 'بيفشل'}. الاتنين فحصين: عدّي الأشد لوحده مش بيغطي '
-      'على الأقل.';
+  /// mu-prime's own sentence: a key of its own, because it is a sentence and
+  /// not a number, and a slot is never translated after the fact.
+  static const String _muAssumed =
+      'as a stated assumption: no compression steel is given at mid-span, and '
+      'at mu-prime = 0.01 alpha would be 1.33';
+  static const String _muStated = 'from A_s-prime = {0}';
+
+  List<String> _sentenceArgs({required bool ar}) {
+    String n(String v) => ar ? _iso(v) : v;
+    final String muNote = muDashStated
+        ? (ar
+            ? arf(_muStated, <String>[
+                n('${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m'),
+              ])
+            : enf(_muStated, <String>[
+                n('${asPrimeMm2PerM!.toStringAsFixed(0)} mm2/m'),
+              ]))
+        : (ar ? arf(_muAssumed, const <String>[]) : _muAssumed);
+    final String verdict = liveOk ? 'holds' : 'fails';
+    return <String>[
+      n('${deltaTotalMm.toStringAsFixed(1)} mm'),
+      n('${allowedMm.toStringAsFixed(1)} mm'),
+      n(limit.divisor.toStringAsFixed(0)),
+      n(limit.eq),
+      n(wDeadKnm2.toStringAsFixed(2)),
+      n(wLiveKnm2.toStringAsFixed(2)),
+      n((sustainedShare * 100).toStringAsFixed(0)),
+      n('${(igMm4 / 1e6).toStringAsFixed(1)}e6'),
+      n('${(icrMm4 / 1e6).toStringAsFixed(1)}e6'),
+      n('${(mCrNmm / 1e6).toStringAsFixed(1)} kNm'),
+      n('${(maNmm / 1e6).toStringAsFixed(1)} kNm'),
+      n('${(ieMm4 / 1e6).toStringAsFixed(1)}e6 mm4'),
+      n('${deltaTotalImmediateMm.toStringAsFixed(1)} mm'),
+      n('${deltaSustainedImmediateMm.toStringAsFixed(1)} mm'),
+      n(alpha.toStringAsFixed(2)),
+      n(muDash.toStringAsFixed(4)),
+      muNote,
+      n(deltaTotalImmediateMm.toStringAsFixed(1)),
+      n(alpha.toStringAsFixed(2)),
+      n(deltaSustainedImmediateMm.toStringAsFixed(1)),
+      n('${deltaTotalMm.toStringAsFixed(1)} mm'),
+      n(deltaTotalImmediateMm.toStringAsFixed(1)),
+      n(deltaDeadImmediateMm.toStringAsFixed(1)),
+      n('${deltaLiveMm.toStringAsFixed(1)} mm'),
+      n('${liveAllowedMm.toStringAsFixed(1)} mm'),
+      ar ? arf(verdict, const <String>[]) : verdict,
+    ];
+  }
+
+  String get line => enf(_sentence, _sentenceArgs(ar: false));
+
+  String get lineAr => arf(_sentence, _sentenceArgs(ar: true));
 }
 
 /// The cl. 4-3-1-3-1 calculation for a flight, or null when an input it needs is

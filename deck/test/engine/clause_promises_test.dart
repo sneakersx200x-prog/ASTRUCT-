@@ -76,7 +76,12 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    expect(open.length, 342);
+    // 352 on this tree: 366 distinct notes, 14 of them asserted. The stair's
+    // thirteen notes arrived with the stair branch and none of them is a
+    // claim with a number behind it yet, so all thirteen are debt. The three
+    // entries the unit change orphaned are gone from the inventory rather
+    // than left as debt for text that no longer exists.
+    expect(open.length, 352);
   });
 }
 

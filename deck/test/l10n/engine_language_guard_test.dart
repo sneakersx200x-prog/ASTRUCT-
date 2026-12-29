@@ -71,7 +71,13 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/slab/slab_engine.dart': 12,
   'lib/engine/design/slab/slab_thickness_path.dart': 2,
   'lib/engine/design/slab/slab_top_mesh.dart': 6,
-  'lib/engine/design/stair/stair_deflection.dart': 18,
+  // The stair's deflection sentences were Arabic in the engine and are keys
+  // now: the deflection sentence and the table 4-10 exemption sentence, each
+  // one key with its numbers as slots, and the Arabic in the dictionary beside
+  // it. The conversion was measured, not eyeballed - the sentence printed by
+  // the probe is byte for byte what it was in both languages, with the same
+  // bidi marks around the same numbers, before the count was touched.
+  'lib/engine/design/stair/stair_deflection.dart': 0,
   'lib/engine/design/stair/stair_detailing.dart': 150,
   'lib/engine/design/stair/stair_engine.dart': 3,
   'lib/engine/design/stair/stair_shear.dart': 19,
@@ -80,7 +86,11 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/walls/wall_engine.dart': 33,
   'lib/engine/design/walls/walls_engine.dart': 180,
   'lib/engine/input/covers/cover_inputs.dart': 9,
-  'lib/engine/input/loads/live_load_table.dart': 39,
+  // Table (4-1) carries one sentence per row, in English, and the Arabic is
+  // the dictionary's entry for that key. Converted row by row with the table's
+  // own probe printing both languages before and after: the two outputs are
+  // identical, thirty rows, the source line and the footnote.
+  'lib/engine/input/loads/live_load_table.dart': 0,
   'lib/engine/input/project/case_contract.dart': 6,
   'lib/engine/input/project/project.dart': 1,
   'lib/engine/input/project/seismic_inputs.dart': 11,

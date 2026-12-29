@@ -164,7 +164,6 @@ const Set<String> kClauseNoteHashes = {
   '72ff486ad437', // walls_engine.dart
   '73f1b8264f54', // stair_detailing.dart
   '749465cf349a', // footing_engine.dart
-  '75ac15659306', // stair_deflection.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
   '782d8395a1bc', // panelled_beams.dart
@@ -268,7 +267,6 @@ const Set<String> kClauseNoteHashes = {
   'da3dc29b2975', // seismic_engine.dart
   'da80b114faa7', // ribbed_slab.dart
   'db0c8b95b30b', // seismic_engine.dart
-  'db75ac9eb69d', // stair_detailing.dart
   'dc340c5773e7', // ribbed_slab.dart
   'dd2d322ff849', // column_seismic_detail.dart
   'dec7f3afdc33', // slab_two_way.dart
@@ -370,7 +368,6 @@ const Set<String> kClauseNoteHashes = {
   '86ecc8862b97', // stair_detailing.dart
   '8cc988b9c09a', // stair_detailing.dart
   '9018b93ffab7', // stair_detailing.dart
-  '9a6935e7c6ac', // stair_detailing.dart
 
   // The cover verdict's note was rewritten once more: the comparison is cover
   // against the greater of the durability table and Table 2-x, and the row says
@@ -388,6 +385,44 @@ const Set<String> kClauseNoteHashes = {
   '5d11a381ccf1',
   'f84fc62cf3bf',
   '1d5f70185f1f',
+
+  // The stair's deflection and takeoff notes. The harness caught them before
+  // this: 394 occurrences, 366 distinct, none of these thirteen tracked.
+  //
+  // The pages below are the read record's, not the sentences' own claim.
+  // docs/references/ch4-page-reads.tsv lines 87-88 read printed 4-63 at
+  // 600 dpi and print L/250 (Eq [4-74]), L/450 (Eq [4-75]), L/360 (Eq [4-76])
+  // and Eq [4-77] for delta_L = delta_D+L - delta_D, all of them under the
+  // limits clause 4-3-1-2, item (ب). docs/references/ecp203-readings.md reads
+  // Eq [4-73] alpha = xi / (1 + 50 mu') on 4-3-1-3-1-2, printed 4-62, with
+  // xi = 2.00 after five years, and records that the register's earlier
+  // attachment of [4-73] to 4-3-1-3-2 was the error: 4-3-1-3-2 is on 4-66 and
+  // its own equation is [4-82].
+  //
+  // Six of these notes named the limit clause 4-3-1-3-2, which is the
+  // register's old mistake carried forward: the sentence is printed in the
+  // report, so a wrong clause id there sends the engineer to the wrong page.
+  // Corrected to 4-3-1-2 item (ب) on printed 4-63 in the English sentence and
+  // its Arabic twin, with the register row in docs/clause-readings.md that
+  // records the correction. The numbers (L/360, [4-76], [4-77]) are untouched;
+  // only the clause id moved. The hashes below are the corrected notes'.
+  '16a7f80d8ac1', // stair_deflection.dart - Eq [4-73], xi = 2.00, mu'
+  'd5f0a3015603', // stair_deflection.dart - Eq [4-77] live-load part
+  'ec7a3f2e8d4f', // stair_deflection.dart - L/360, 4-3-1-2 (ب) p.4-63
+  '552921c472e3', // stair_deflection.dart - the Arabic twin of that sentence
+  '6210d14991d9', // stair_detailing.dart - Eq [4-73], xi = 2.00
+  'b3e677472453', // stair_detailing.dart - L/360, item (ب) p.4-63
+  '85eebdabfc31', // stair_detailing.dart - (ب) p.4-63, Eq [4-77]
+  '786099d2bfdd', // stair_detailing.dart - the Arabic twin of that sentence
+  '8dcfdf2e91c6', // stair_detailing.dart - 4-3-1-3-1-2 p.4-62, [4-73] to [4-76]
+  '95d73dc1b3a6', // stair_detailing.dart - item (ب) p.4-63, L/360 and [4-77]
+  'f86319e82b3d', // stair_detailing.dart - L/360 under the live load
+  '8445fdb5b10f', // stair_detailing.dart - [4-77], delta_s = delta_D+L - delta_D
+  // The lap lengths: contents-ch4.tsv lines 63-64 put 4-2-5-4 on 4-57 and
+  // 4-2-5-4-2 on 4-59, so the range in the sentence is the contents' and not a
+  // read page. The table it names, (4-9), is the development-length table
+  // (docs/architecture-target.md line 921); the page it sits on is unread.
+  '0e4be5a76912', // stair_takeoff.dart - 4-2-5-4 p.4-57 to 4-59, table (4-9)
 };
 
 /// Notes whose effect a test asserts today.
