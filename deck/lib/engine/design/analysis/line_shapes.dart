@@ -2,6 +2,7 @@
 // configuration of the same model the free-drawing screen builds: nodes,
 // members, supports and loads. There is no second solver for a beam.
 
+import './closed_form.dart' as closed_form;
 import './line_solver.dart';
 
 enum LineShapeKind {
@@ -37,6 +38,13 @@ class LineShape {
   final int sectionMember;
   final double sectionM;
   final bool isTruss;
+
+  /// Why this shape has no closed-form answer, or null when it has one.
+  ///
+  /// The picker shows this line instead of an empty check box. A shape with no
+  /// closed form is not a shape with nothing to say: it is a shape this engine
+  /// checks another way, and the reader is told which.
+  String? get closedFormRefusal => closed_form.closedFormRefusal(kind);
 
   /// Whether the reader has moved a support away from the arrangement the
   /// shape ships with. A closed-form answer is written for one arrangement, and
