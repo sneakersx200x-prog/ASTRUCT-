@@ -998,6 +998,85 @@ class RibSteel {
   final String basis;
 }
 
+/// Whether the bars a rib asks for fit across the rib, and how many do.
+///
+/// A rib is not a beam: it has no links, its bars sit between two faces with
+/// the cover on each, and they are laid in ONE row - a second row in a 240 mm
+/// rib leaves no concrete under it and the clause designs the rib as a
+/// T-section in one row. So the width the bars can use is b - 2c, and a count
+/// that does not fit it is a rib that cannot be built, not a bar to schedule.
+class RibBarFit {
+  const RibBarFit({
+    required this.barsRequired,
+    required this.barsPerLayer,
+    required this.usableMm,
+    required this.gapMm,
+    required this.widthMm,
+    required this.coverMm,
+    required this.barMm,
+    required this.areaMm2,
+  });
+
+  /// The bars the steel area needs, at [barMm].
+  final int barsRequired;
+
+  /// The bars that fit across the rib in one row.
+  final int barsPerLayer;
+
+  /// The width the bars can use, b - 2c.
+  final double usableMm;
+
+  /// The clear gap the code asks between two of them.
+  final double gapMm;
+  final double widthMm, coverMm, barMm;
+
+  /// The area the count was made for, mm2.
+  final double areaMm2;
+
+  bool get fits => barsRequired <= barsPerLayer;
+
+  /// The rib width the count would need, mm: the bars, the gaps between them,
+  /// and the cover on each side. The number the refusal asks the engineer for.
+  double get widthRequiredMm => barsRequired <= 0
+      ? widthMm
+      : barsRequired * barMm + (barsRequired - 1) * gapMm + 2 * coverMm;
+}
+
+/// The bars of [areaMm2] laid across a rib of [widthMm], in one row.
+///
+/// The clear gap is the code's own, cl. 7-3-3-1 item ب printed p.7-6: the
+/// greater of the bar's diameter and 25 mm - the same gap the schedules check,
+/// read through [spacingRequirement] so a rib and a beam cannot ask for two
+/// different pours. The aggregate is not entered in the slab's inputs, so the
+/// gap here is the bar's diameter with 25 mm as the floor, which is the rule
+/// without the aggregate's term and never smaller than the rule with it.
+RibBarFit ribBarFitFor({
+  required double areaMm2,
+  required double widthMm,
+  required double coverMm,
+  required double barMm,
+}) {
+  final double gap = math.max(25.0, barMm);
+  final double barArea = math.pi * barMm * barMm / 4;
+  final bool areaOk = areaMm2 > 0 && areaMm2.isFinite;
+  final bool barOk = barMm > 0 && barMm.isFinite;
+  final int bars = areaOk && barOk ? (areaMm2 / barArea).ceil() : 0;
+  final double usable = widthMm - 2 * coverMm;
+  final int perLayer = barOk && usable > 0
+      ? ((usable + gap) / (barMm + gap)).floor()
+      : 0;
+  return RibBarFit(
+    barsRequired: bars,
+    barsPerLayer: perLayer,
+    usableMm: usable,
+    gapMm: gap,
+    widthMm: widthMm,
+    coverMm: coverMm,
+    barMm: barMm,
+    areaMm2: areaMm2,
+  );
+}
+
 /// The steel of a rib at one section.
 ///
 /// The moment per metre becomes a moment per rib through the rib's tributary
@@ -1510,6 +1589,9 @@ class RibbedPanelDesign {
     required this.topping,
     required this.transverse,
     required this.oneWay,
+    this.longRib,
+    this.ribFit,
+    this.longRibFit,
     required this.bayRatio,
     required this.thicknessWaiver,
     this.spanCheck,
@@ -1563,6 +1645,16 @@ class RibbedPanelDesign {
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
+
+  /// The rib in the LONG direction of a two-way panel, designed from beta of the
+  /// same table the short direction's alpha comes from. Null for a one-way
+  /// panel, which has no ribs that way at all.
+  final RibSteel? longRib;
+
+  /// Whether the steel each rib asks for fits across the rib's width, in one
+  /// row. Null when the rib itself was not designed.
+  final RibBarFit? ribFit;
+  final RibBarFit? longRibFit;
   final RibbedTwoWayMoments? moments;
   final RibSteel? rib;
   final ToppingSteel? topping;
@@ -1592,6 +1684,9 @@ class RibbedPanelDesign {
       rib == null ||
       topping == null ||
       transverse == null ||
+      (!oneWay && longRib == null) ||
+      (ribFit != null && !ribFit!.fits) ||
+      (longRibFit != null && !longRibFit!.fits) ||
       refusalReason.isNotEmpty;
 
   /// Everything the sheet must say above the numbers, in the order it matters:
@@ -1607,11 +1702,11 @@ class RibbedPanelDesign {
           'direction\'s, and the long direction has no ribs. A two-way ribbed '
           'panel is the branch of 6-2-2-3, and the long direction\'s steel is '
           'not designed in this app.',
-    if (twoWayByRatio && !oneWay)
-      'the bay is two-way by 6-2-1-2 p.6-4 and this design reads the branch of '
-          '6-2-2-3, but only the short direction carries ribs and steel: the '
-          'long direction\'s moment is computed and nothing is designed from '
-          'it.',
+    if (!oneWay && longRib != null)
+      'the bay is two-way by 6-2-1-2 p.6-4, so the panel carries ribs in both '
+          'directions: the short way is designed from alpha and the long way '
+          'from beta of the table 6-2-2-3 names, and each direction carries its '
+          'own steel.',
     thicknessWaiver.caveat,
     if (spanCheck != null) spanCheck!.caveat,
     if (topping != null && topping!.missing.isNotEmpty) topping!.missing,
@@ -1663,12 +1758,52 @@ class RibbedPanelDesign {
           '${kRibbedBearingMm.toStringAsFixed(0)} mm, so the panel is not '
           'designed on this one.';
     }
+    // The table the case needs comes first: a panel with no alpha/beta has no
+    // two-way design at all, and "no long rib" would name the symptom instead
+    // of the reason.
+    if (branch != null && !branch!.hasTable) {
+      return '${branch!.clause}: ${branch!.refusal ?? ''}';
+    }
+    // The bars have to get into the rib. A count that does not fit the width
+    // is not a number to print: the rib on site takes the bars someone can put
+    // in it, and the sheet would be asking for a rib nobody can build.
+    String? tightRib(RibBarFit? f, String who) {
+      if (f == null || f.fits) return null;
+      return '$who ${f.barsRequired} bars of '
+          '${f.barMm.toStringAsFixed(0)} mm (${f.areaMm2.toStringAsFixed(0)} '
+          'mm2), and only ${f.barsPerLayer} fit across a '
+          '${f.widthMm.toStringAsFixed(0)} mm rib with '
+          '${f.coverMm.toStringAsFixed(0)} mm cover each side: '
+          '${f.barsRequired} bars and the ${f.gapMm.toStringAsFixed(0)} mm gap '
+          'between them need '
+          '${(f.barsRequired * f.barMm + (f.barsRequired - 1) * f.gapMm).toStringAsFixed(0)} '
+          'mm of the ${f.usableMm.toStringAsFixed(0)} mm the cover leaves. The '
+          'rib must be at least ${f.widthRequiredMm.ceil()} mm wide, or the '
+          'design changed - a rib that cannot hold its bars is refused rather '
+          'than scheduled.';
+    }
+
+    final String? tight = tightRib(ribFit, 'The rib asks') ??
+        tightRib(longRibFit, 'The rib in the long direction asks');
+    if (tight != null) return tight;
+    if (!oneWay && longRib == null) {
+      if (moments == null) {
+        return 'The panel is called two-way and the alpha/beta tables print no '
+            'row for it: tables 6-2-a and 6-2-b cover a long-to-short ratio of '
+            '1.00 to 2.00, and this panel is outside that range. A panel whose '
+            'long side is more than twice its short side is a one-way panel by '
+            '6-2-1-2 p.6-4, and this one was handed in as two-way, so it is '
+            'refused rather than designed one way behind the caller\'s back.';
+      }
+      return 'The panel is two-way by its bay ratio and has no rib in the long '
+          'direction: a two-way ribbed panel carries ribs both ways, and a '
+          'number for one direction only is half a design.';
+    }
     if (rib != null && topping != null && transverse != null) return '';
     if (rib != null && topping != null && transverse == null) {
       return 'The transverse rib cannot be sized: the main rib it copies has no '
           'steel, because the panel itself was not designed.';
     }
-    if (branch != null && !branch!.hasTable) return branch!.refusal ?? '';
     return 'The panel has no design: a dimension or a material it needs is '
         'missing or not positive.';
   }
@@ -1783,6 +1918,38 @@ RibbedPanelDesign ribbedPanelDesign({
           fy: fy,
         )
       : null;
+  // The long direction of a two-way panel: beta of the same table, on the long
+  // span, with the same section. A ribbed panel with ribs one way only is a
+  // one-way panel whatever the bay ratio, and this is null for it.
+  final longRib = oneWay || moments == null
+      ? null
+      : ribSteelFor(
+          momentKNmPerM: moments.mLongKNmPerM.abs(),
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+          fcu: fcu,
+          fy: fy,
+        );
+  // Whether those bars fit across the rib, in one row.
+  final ribFit = rib == null
+      ? null
+      : ribBarFitFor(
+          areaMm2: rib.asRequiredMm2,
+          widthMm: dimensions.ribWidthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+        );
+  final longRibFit = longRib == null
+      ? null
+      : ribBarFitFor(
+          areaMm2: longRib.asRequiredMm2,
+          widthMm: dimensions.ribWidthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+        );
   // The support moment: the case the entered support state gives, and none
   // when the state is not entered. A panel whose support is unknown has no
   // support moment, and the screen names the missing field rather than
@@ -1865,6 +2032,21 @@ RibbedPanelDesign ribbedPanelDesign({
     topping: topping,
     transverse: rib == null
         ? null
+        : !oneWay
+        ? const TransverseRib(
+            count: 0,
+            bottomSteelMm2: 0,
+            topSteelMm2: 0,
+            widthMm: 0,
+            depthMm: 0,
+            caveat: '6-2-2-2 pp.6-14 and 6-15 is the ONE-WAY ribbed slab: its '
+                'transverse rib stands in for the ribs a one-way panel does not '
+                'have the other way. A two-way panel has main ribs in both '
+                'directions, designed from the alpha and beta of 6-2-2-3, so no '
+                'transverse rib is asked for and none is counted.',
+            spanM: 0,
+            spanLabel: 'not applicable: a two-way panel has ribs both ways',
+          )
         : transverseRibFor(
             mainRib: rib,
             mainRibWidthMm: dimensions.ribWidthMm,
@@ -1882,6 +2064,9 @@ RibbedPanelDesign ribbedPanelDesign({
                 : 'the long span, which is the way the main ribs run',
           ),
     oneWay: oneWay,
+    longRib: longRib,
+    ribFit: ribFit,
+    longRibFit: longRibFit,
     bayRatio: shortSpanM <= 0 ? 0 : longSpanM / shortSpanM,
     thicknessWaiver: thicknessWaiver,
     spanCheck: spanCheck,

@@ -212,7 +212,11 @@ RibbedPanelDesign ribbedDesignFrom(RibbedInputs i) => ribbedPanelDesign(
       barMm: i.barMm,
       fcu: i.fcu,
       fy: i.fy,
-      oneWay: true,
+      // 6-2-1-2 p.6-4: one way when the long side is more than twice the short
+      // one. The workbook designs every ribbed panel one way whatever the
+      // ratio; the app takes the ratio, because a one-way design on a two-way
+      // bay is half a panel.
+      oneWay: i.longSpanM > 2 * i.shortSpanM,
       support: i.support,
       // 6-2-1-1-1: without these two the design span is the clear span, and the
       // clear span is the smaller of the two numbers the clause names.

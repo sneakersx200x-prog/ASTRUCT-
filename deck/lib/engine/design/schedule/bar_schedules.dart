@@ -219,6 +219,42 @@ List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
     ));
   }
 
+  // The long direction of a two-way panel: same section, same pitch, and the
+  // bar the long direction's moment asks for. Its marks are -LB1 so a two-way
+  // panel's schedule cannot be read as a one-way panel's with a different
+  // number in it.
+  if (!d.oneWay) {
+    final RibSteel? longRib = d.longRib;
+    final int ribsLong = pitchMm <= 0 ? 0 : (longMm / pitchMm).floor() + 1;
+    final double areaLong = longRib?.asRequiredMm2 ?? 0;
+    final int barsLong =
+        areaLong > 0 && areaLong.isFinite ? (areaLong / barArea).ceil() : 0;
+    if (barsLong == 0 || ribsLong == 0) {
+      rows.add(SlabNotDesignedRow(
+        mark: '$id-LB1',
+        requiredMm2: areaLong,
+        providedMm2: 0,
+        shortfallMm2: areaLong,
+        reason: 'the long direction\'s rib bars are not counted: the two-way '
+            'design gave no bar for them',
+      ));
+    } else {
+      rows.add(SlabBarRow(
+        mark: '$id-LB1',
+        role: 'rib bottom, long direction',
+        bar: line(barMm, pitchMm),
+        shape: BarShape.hookedBoth,
+        number: barsLong * ribsLong,
+        perStrip: barsLong,
+        strips: ribsLong,
+        cutMm: runningCut(longMm),
+        rule: 'span + 2 x 0.75 Ld; the long direction of a two-way panel, from '
+            'beta of the table 6-2-2-3 names',
+        ruleSource: '6-2-2-3, p.6-15',
+      ));
+    }
+  }
+
   final ToppingSteel? top = d.topping;
   void meshRow(String mark, String role, double areaPerM, double acrossMm,
       double runMm) {

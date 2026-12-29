@@ -82,25 +82,29 @@ void main() {
       barMm: 12,
       fcu: 30,
       fy: 420,
-      oneWay: true,
+      // The workbook designs every ribbed panel one way whatever its shape.
+      // The app takes the ratio of 6-2-1-2 p.6-4: this bay is 1.27 on the
+      // clear spans, so the panel is two-way and the direct call has to say so
+      // for the two to be the same design.
+      oneWay: one.inputs.longSpanM > 2 * one.inputs.shortSpanM,
     );
+    expect(one.design.oneWay, isFalse,
+        reason: 'a 3.75 x 4.75 m bay is two-way by 6-2-1-2 p.6-4');
     expect(one.design.rib!.asRequiredMm2.toStringAsFixed(3),
         direct.rib!.asRequiredMm2.toStringAsFixed(3));
     expect(one.design.topping!.asFlexureMm2PerM.toStringAsFixed(3),
         direct.topping!.asFlexureMm2PerM.toStringAsFixed(3));
     expect(one.design.curtailment!.developmentMm.toStringAsFixed(3),
         direct.curtailment!.developmentMm.toStringAsFixed(3));
-    // The transverse rib count is read on the panel's own span, which is the
-    // clear span between the beams - not the 4.00 m bay the moments are taken
-    // on. Same clause, different number in, so the count is compared against
-    // the clause's function on the span the model actually used.
+    // 6-2-2-2's transverse ribs stand in for the ribs a one-way panel does not
+    // have the other way. This panel has them, so it is asked for none - and
+    // the caveat says which clause is being set aside and why, rather than
+    // leaving an empty row that reads as missing steel.
+    expect(one.design.transverse!.count, 0);
     expect(
-      one.design.transverse!.count,
-      transverseRibsFor(
-        liveLoadKnm2: m.loads.liveKnm2!,
-        spanM: one.inputs.shortSpanM,
-      ).count,
-    );
+        one.design.caveats
+            .any((String c) => c.contains('6-2-2-2') && c.contains('ONE-WAY')),
+        isTrue);
   });
 
   test('a waffle project designs the same panels as a waffle', () {
@@ -163,6 +167,38 @@ void main() {
     // A ribbed building's slabs are ribbed: the solid panel rows would count a
     // slab that is not in the building.
     expect(rows.where((BarRow r) => r.mark == 'B1'), isEmpty);
+  });
+
+  test('a two-way panel carries a long-direction rib in the schedule and no '
+      'transverse rib', () {
+    final p = _project(type: 1);
+    final m = _model(p);
+    final RibbedPanel one = ribbedPanelsForModel(m).panels.first;
+    expect(one.design.oneWay, isFalse);
+    final List<BarRow> rows = barRowsForModel(m, p);
+
+    // The second direction is a real row, not a note: its mark is -LB1 so a
+    // two-way panel's schedule cannot be read as a one-way panel's with a
+    // different number in it.
+    final BarRow lb1 = rows.firstWhere((BarRow r) => r.mark.endsWith('-LB1'),
+        orElse: () => throw StateError('no long-direction rib row: '
+            '${rows.map((BarRow r) => r.mark).toList()}'));
+    final int ribsLong = (one.inputs.longSpanM * 1000 /
+                (one.design.dimensions.clearSpaceMm +
+                    one.design.dimensions.ribWidthMm))
+            .floor() +
+        1;
+    final int perRib =
+        (one.design.longRib!.asRequiredMm2 / (math.pi * 12 * 12 / 4)).ceil();
+    expect(lb1.count, perRib * ribsLong);
+    expect(lb1.diameterMm, 12);
+    expect(lb1.cutLengthMm, greaterThan(one.inputs.longSpanM * 1000),
+        reason: 'the long rib runs the long span');
+    expect(lb1.uncounted, isNull);
+
+    // 6-2-2-2's transverse rib belongs to the one-way slab, so a two-way panel
+    // is asked for none and the row is absent rather than empty.
+    expect(rows.where((BarRow r) => r.mark.endsWith('-TR1')), isEmpty);
   });
 
   test('a topping with no bar of its own is not counted, and says so', () {
