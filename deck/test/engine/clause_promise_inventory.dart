@@ -850,14 +850,10 @@ const Set<String> kClauseNoteHashes = {
   '3f785855ea16',
   // walls_engine.dart: 6-8-3-3-2 (ج) \u2066p.6\u2069-91: واجبة — الرأسي الموزع ${fmt(rho...
   '360487ac9412',
-  // wall_engine.dart: share of the storey shear (8-7-3-2-3 item 5, p.138)
-  '250c0f1f33fc',
   // wall_engine.dart: cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and
   '8ce9f3b7d220',
   // wall_engine.dart: an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts
   'cb1f044543f9',
-  // wall_engine.dart: stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of
-  'fe3c38acfd36',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

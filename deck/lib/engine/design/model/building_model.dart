@@ -172,7 +172,6 @@ class WallNode {
     required this.y1,
     required this.thicknessM,
     required this.heightM,
-    this.level = 0,
     this.qUKn,
     this.puKn,
     this.m2Knm,
@@ -187,12 +186,6 @@ class WallNode {
   final double x0, y0, x1, y1;
   final double thicknessM;
   final double heightM;
-
-  /// The storey the wall stands on, 0 for the ground storey. The plan draws a
-  /// wall on a level and the model kept only its place in plan: a wall on the
-  /// fifth storey then took the ground storey's shear, which is a design for a
-  /// building that does not exist.
-  final int level;
 
   /// The loads the analysis puts on this wall, and whether it is part of the
   /// seismic-resisting system. Null is nobody having entered them - not a zero:
@@ -218,22 +211,20 @@ class WallNode {
     double? m2Knm,
     double? m1Knm,
     bool? seismicWall,
-  }) =>
-      WallNode(
-        id: id,
-        x0: x0,
-        y0: y0,
-        x1: x1,
-        y1: y1,
-        thicknessM: thicknessM,
-        heightM: heightM,
-        level: level,
-        qUKn: qUKn ?? this.qUKn,
-        puKn: puKn ?? this.puKn,
-        m2Knm: m2Knm ?? this.m2Knm,
-        m1Knm: m1Knm ?? this.m1Knm,
-        seismicWall: seismicWall ?? this.seismicWall,
-      );
+  }) => WallNode(
+    id: id,
+    x0: x0,
+    y0: y0,
+    x1: x1,
+    y1: y1,
+    thicknessM: thicknessM,
+    heightM: heightM,
+    qUKn: qUKn ?? this.qUKn,
+    puKn: puKn ?? this.puKn,
+    m2Knm: m2Knm ?? this.m2Knm,
+    m1Knm: m1Knm ?? this.m1Knm,
+    seismicWall: seismicWall ?? this.seismicWall,
+  );
 }
 
 /// A footing the project holds: where it sits in plan, and the footprint and
@@ -317,33 +308,33 @@ class BuildingOpening {
   /// The hole as geometry: the polygon the area and the column tests read. The
   /// stored points are pairs so the project file carries no class of ours.
   List<SitePoint> get polygon => [
-        for (final p in points) SitePoint(p.$1, p.$2),
-      ];
+    for (final p in points) SitePoint(p.$1, p.$2),
+  ];
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'points': [
-          for (final p in points) [p.$1, p.$2],
-        ],
-        'fromFloor': fromFloor,
-        'toFloor': toFloor,
-        'kind': kind.name,
-      };
+    'id': id,
+    'points': [
+      for (final p in points) [p.$1, p.$2],
+    ],
+    'fromFloor': fromFloor,
+    'toFloor': toFloor,
+    'kind': kind.name,
+  };
 
   static BuildingOpening fromJson(Map<String, dynamic> j) => BuildingOpening(
-        id: j['id'] as String,
-        points: [
-          for (final p in (j['points'] as List))
-            (((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()),
-        ],
-        fromFloor: (j['fromFloor'] as num).toInt(),
-        toFloor: (j['toFloor'] as num?)?.toInt(),
-        kind: switch (j['kind']) {
-          'stair' => OpeningKind.stair,
-          'shaft' => OpeningKind.shaft,
-          _ => OpeningKind.lightwell,
-        },
-      );
+    id: j['id'] as String,
+    points: [
+      for (final p in (j['points'] as List))
+        (((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()),
+    ],
+    fromFloor: (j['fromFloor'] as num).toInt(),
+    toFloor: (j['toFloor'] as num?)?.toInt(),
+    kind: switch (j['kind']) {
+      'stair' => OpeningKind.stair,
+      'shaft' => OpeningKind.shaft,
+      _ => OpeningKind.lightwell,
+    },
+  );
 }
 
 /// A member the plan drew: the run it makes between two columns.
@@ -405,7 +396,6 @@ class BuildingModel {
     // a day: every model built with `designLoadKnm2: 35` refused, passes 0,
     // cycles empty, and the loop was fine all along. Pass a LoadModel.
     double? designLoadKnm2,
-
     /// The roof's slope as tan(alpha), from the project's geometry. One stored
     /// value; [roofSlopeDegrees] is the one place it is turned into degrees, so
     /// no engine converts it again.
@@ -429,23 +419,23 @@ class BuildingModel {
     this.drawnColumns,
     this.drawnBeams,
     this.inputs = const ProjectInputs.empty(),
-  })  : xSpans = xSpans ?? const [5, 5, 5],
-        ySpans = ySpans ?? const [6, 6],
-        loads = loads ?? LoadModel.reference(),
-        // A design load handed in beside the loads is checked against them, not
-        // stored beside them. A model that holds a number and a set of loads
-        // that disagree is two answers to one question, and the element
-        // designed from it inherits whichever one its author happened to read.
-        designLoadConflict = designLoadKnm2 != null &&
-                (loads ?? LoadModel.reference()).factoredKnm2 != null &&
-                (designLoadKnm2 -
-                            (loads ?? LoadModel.reference()).factoredKnm2!)
-                        .abs() >
-                    1e-6
-            ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
-                'loads give '
-                '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
-            : null;
+  }) : xSpans = xSpans ?? const [5, 5, 5],
+       ySpans = ySpans ?? const [6, 6],
+       loads = loads ?? LoadModel.reference(),
+       // A design load handed in beside the loads is checked against them, not
+       // stored beside them. A model that holds a number and a set of loads
+       // that disagree is two answers to one question, and the element
+       // designed from it inherits whichever one its author happened to read.
+       designLoadConflict =
+           designLoadKnm2 != null &&
+               (loads ?? LoadModel.reference()).factoredKnm2 != null &&
+               (designLoadKnm2 - (loads ?? LoadModel.reference()).factoredKnm2!)
+                       .abs() >
+                   1e-6
+           ? 'it was given ${designLoadKnm2.toStringAsFixed(3)} kN/m2 and its '
+                 'loads give '
+                 '${(loads ?? LoadModel.reference()).factoredKnm2!.toStringAsFixed(3)}'
+           : null;
 
   /// A copy of this building with the named fields replaced.
   ///
@@ -601,8 +591,8 @@ class BuildingModel {
   /// The holes in plan, without their floors: what the geometry reads. A hole
   /// is a shape here, and which floors it takes out is [openings]' own answer.
   List<List<SitePoint>> get openingPolygons => [
-        for (final o in openings) o.polygon,
-      ];
+    for (final o in openings) o.polygon,
+  ];
 
   /// The columns the plan placed by hand, with their cells. Null when the
   /// drawing placed none, and then the grid's own columns are the whole list.
@@ -662,7 +652,7 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final line_ = designBeamLineWithLoads(this, line);
+      final line_ = designBeamLineWithLoads(this, line );
       if (line_ == null) continue;
       final d = line_.design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;
@@ -915,9 +905,9 @@ class BuildingModel {
   /// The columns that stand on [floor]. A beam on that floor rests on one of
   /// these and on nothing else, which is what a support list is.
   List<ColumnNode> columnsOn(int floor) => [
-        for (final c in columns)
-          if (c.standsOn(floor)) c,
-      ];
+    for (final c in columns)
+      if (c.standsOn(floor)) c,
+  ];
 
   /// The columns that stand on the ground: the ones with a footing under them.
   List<ColumnNode> get columnsOnBase => columnsOn(1);
@@ -953,9 +943,9 @@ class BuildingModel {
 
   /// The holes that pierce [floor], as plan polygons.
   List<List<SitePoint>> _openingsOn(int floor) => [
-        for (final o in openings)
-          if (o.covers(floor) && floor <= floors) o.polygon,
-      ];
+    for (final o in openings)
+      if (o.covers(floor) && floor <= floors) o.polygon,
+  ];
 
   List<SitePoint> _boundaryOf(SiteGeometry? g) =>
       g?.buildable ??
@@ -1044,16 +1034,17 @@ class BuildingModel {
   /// hole in it hands the rule the fraction of its bay that still has slab, so
   /// its edge shares carry the panel's own load and not a load over the hole.
   List<SlabPanelGeometry> slabPanelsOn(int floor) => [
-        for (final p in panelsOn(floor))
-          SlabPanelGeometry(
-            x0: p.x0,
-            x1: p.x1,
-            y0: p.y0,
-            y1: p.y1,
-            loadFraction:
-                p.areaM2 <= 0 ? 1.0 : (p.loadAreaM2 / p.areaM2).clamp(0.0, 1.0),
-          ),
-      ];
+    for (final p in panelsOn(floor))
+      SlabPanelGeometry(
+        x0: p.x0,
+        x1: p.x1,
+        y0: p.y0,
+        y1: p.y1,
+        loadFraction: p.areaM2 <= 0
+            ? 1.0
+            : (p.loadAreaM2 / p.areaM2).clamp(0.0, 1.0),
+      ),
+  ];
 
   /// The beams of the building, one entry per set of spans that is built.
   ///
@@ -1110,9 +1101,9 @@ class BuildingModel {
   /// drawing of that floor reads. Each entry is stated as that floor's own, so
   /// a caller that asks how many floors an entry covers is told one.
   List<BeamLine> beamLinesOn(int floor) => [
-        for (final l in _linesOn(floor))
-          l.copyWith(fromFloor: floor, toFloor: floor),
-      ];
+    for (final l in _linesOn(floor))
+      l.copyWith(fromFloor: floor, toFloor: floor),
+  ];
 
   /// The line as it is built on [floor]: the entry whose band covers it. Null
   /// when the model has no such line, which a caller reports rather than
@@ -1129,9 +1120,9 @@ class BuildingModel {
   /// Every entry for one line: one for a line whose spans are the same on every
   /// floor, one per band for a line whose spans are not.
   List<BeamLine> beamLinesNamed(String lineName) => [
-        for (final l in beamLines)
-          if (l.plainName == lineName) l,
-      ];
+    for (final l in beamLines)
+      if (l.plainName == lineName) l,
+  ];
 
   List<BeamLine> _linesOn(int floor) {
     final cols = columnsOn(floor);
@@ -1253,8 +1244,8 @@ class BuildingModel {
   /// The beams as one list, line by line: the shape the screens that walk
   /// every member read.
   List<BeamNode> get beams => [
-        for (final line in beamLines) ...line.beams,
-      ];
+    for (final line in beamLines) ...line.beams,
+  ];
 
   /// The line with this name, or null when the model has no such line. A
   /// caller that reads a line by name gets nothing rather than another line's
@@ -1327,16 +1318,16 @@ class BeamLine {
   }
 
   BeamLine copyWith({String? name, int? fromFloor, int? toFloor}) => BeamLine(
-        name: name ?? this.name,
-        lineName: lineName ?? this.name,
-        axis: axis,
-        beams: beams,
-        supports: supports,
-        alongX: alongX,
-        gridIndex: gridIndex,
-        fromFloor: fromFloor ?? this.fromFloor,
-        toFloor: toFloor ?? this.toFloor,
-      );
+    name: name ?? this.name,
+    lineName: lineName ?? this.name,
+    axis: axis,
+    beams: beams,
+    supports: supports,
+    alongX: alongX,
+    gridIndex: gridIndex,
+    fromFloor: fromFloor ?? this.fromFloor,
+    toFloor: toFloor ?? this.toFloor,
+  );
 
   /// The columns under this line, in increasing distance along it.
   final List<ColumnNode> supports;

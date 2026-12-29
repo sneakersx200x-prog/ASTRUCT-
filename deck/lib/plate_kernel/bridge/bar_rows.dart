@@ -205,7 +205,6 @@ List<BarRow> barRowsForModel(
           walls: wallNodes,
           inputs: wallsInputsOf(project, model),
           refusals: refusals,
-          project: project,
         );
   for (final WallDesign d in wallDesigns) {
     rows.addAll(_rowsOf(wallElementSchedule(d), refusals: refusals));

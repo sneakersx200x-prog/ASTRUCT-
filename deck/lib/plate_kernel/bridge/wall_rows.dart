@@ -8,14 +8,7 @@
 // building. A missing input refuses by name, and the refusal says which.
 
 import '../../engine/design/model/building_model.dart';
-import '../../engine/design/walls/lateral_share.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
-import '../../engine/input/project/project.dart';
-import '../../engine/input/project/seismic_project.dart'
-    show decodeSeismicInput, kSeismicInputKey, kSeismicModule;
-import '../../engine/design/seismic/seismic_engine.dart'
-    show SeismicReport, SeismicStoreyForce;
-import '../../engine/results/seismic_base_shear.dart';
 import '../../engine/input/project/plan_topology.dart';
 import '../../engine/input/tools/development_length.dart';
 import '../../engine/input/tools/outcome.dart';
@@ -32,11 +25,6 @@ List<WallDesign> wallDesignsForModel({
   required List<WallNode> walls,
   required WallInputsOfProject inputs,
   List<String>? refusals,
-  // The project, when the caller has it: its own seismic run is what says how
-  // much horizontal force the walls of this storey share, and a wall's share of
-  // it is the Q_u the shear check of 6-8-3-5 needs. Null leaves Q_u to the
-  // engineer's number, and the row says the analysis gave none.
-  Project? project,
 }) {
   if (walls.isEmpty) {
     refusals?.add('The model holds no wall, so there is no wall plate');
@@ -87,18 +75,6 @@ List<WallDesign> wallDesignsForModel({
       ],
   };
 
-  // The walls' shares of the storey shear, by stiffness, from the project's own
-  // base shear. A project with no seismic run gives no share, and every wall's
-  // Q_u then stays whatever the engineer entered - never a zero.
-  final WallLoads Function(String) loadsOf = inputs.loadsOf;
-  final Map<String, LateralShare> shares = wallShearShares(
-    walls: walls,
-    storeyShearKN:
-        project == null ? const <int, double>{} : storeyShearKNOf(project),
-    fcuMpa: inputs.fcu,
-    separateModels: project == null ? false : _separateModels(project),
-  );
-
   final Outcome<List<WallDesign>> designed = designWalls(
     <WallInput>[
       for (final WallNode w in walls) ...<WallInput>[
@@ -117,21 +93,14 @@ List<WallDesign> wallDesignsForModel({
           hBarSpacingMm: inputs.horizontalSpacingMm,
           rhoPct: inputs.rhoPct,
           exposureSection: inputs.exposureSection,
-          // The wall's own loads: the project's, and the model's when the
-          // caller handed a node that already carries them. Null stays null:
-          // the engine's row then says the shear was not entered rather than
+          // The wall's own loads, as the model holds them. Null stays null: the
+          // engine's row then says the shear was not entered rather than
           // comparing it with a zero.
-          //
-          // Q_u is one number. The engineer's, when he entered one, and the
-          // analysis's share of the storey shear otherwise; the share travels
-          // beside it so the card can print both and the arithmetic uses one.
-          qU: loadsOf(w.id).qUKn ?? w.qUKn ?? shares[w.id]?.qUKn,
-          qUShare: shares[w.id],
-          qUOverridden: loadsOf(w.id).qUKn != null || w.qUKn != null,
-          puKn: loadsOf(w.id).puKn ?? w.puKn,
-          m2Knm: loadsOf(w.id).m2Knm ?? w.m2Knm,
-          m1Knm: loadsOf(w.id).m1Knm ?? w.m1Knm,
-          seismicWall: loadsOf(w.id).seismicWall ?? w.seismicWall,
+          qU: w.qUKn,
+          puKn: w.puKn,
+          m2Knm: w.m2Knm,
+          m1Knm: w.m1Knm,
+          seismicWall: w.seismicWall,
           // The concentrated bars are a count at each end, and the clause sets
           // their area; the count itself comes from the wall's length, not from
           // a number typed beside it.
@@ -169,159 +138,6 @@ List<WallDesign> wallDesignsForModel({
   return (designed as Settled<List<WallDesign>>).value;
 }
 
-/// The share of the storey shear each wall takes, by its own stiffness.
-///
-/// ECP 201-2012 8-7-3-2-3 item 5, p.138 sends the storey forces to the elements
-/// that resist them «حسب جساءتها الفعلية» - by their actual stiffness - and
-/// 8-7-3-2-4 amplifies the element at the edge of the plan for the torsion. An
-/// equal share is not the conservative choice: it drops the torsion, and it
-/// hands a 2 m wall the same force as a 4 m one.
-///
-/// The force is the project's own design base shear, which is the bottom
-/// storey's shear - the sum of the storey forces - and so the largest shear a
-/// wall of this plan is designed for. An upper storey carries less, and a wall
-/// designed on the base shear is designed above its demand rather than below
-/// it; the row that prints the number says which force it came from.
-///
-/// The walls that resist are the ones the model marks as part of the
-/// seismic-resisting system. When no wall is marked, every wall is in the
-/// division - the plan has nothing else to carry the shear - and the caller's
-/// row says so rather than leaving the reader to assume a set.
-///
-/// Empty when the force is not held or no wall can be divided: no share, and
-/// never a share of zero.
-Map<String, LateralShare> wallShearShares({
-  required List<WallNode> walls,
-
-  /// The shear at each storey, by level, 0 for the ground storey: the sum of
-  /// the forces at and above it. Empty is no seismic run, and then no wall has
-  /// a share.
-  required Map<int, double> storeyShearKN,
-  required double? fcuMpa,
-  bool separateModels = false,
-}) {
-  if (storeyShearKN.isEmpty || walls.isEmpty) {
-    return const <String, LateralShare>{};
-  }
-  final bool anyStated = walls.any((WallNode w) => w.seismicWall == true);
-  final List<WallNode> resisting = anyStated
-      ? <WallNode>[
-          for (final WallNode w in walls)
-            if (w.seismicWall == true) w
-        ]
-      : walls;
-  if (resisting.isEmpty) return const <String, LateralShare>{};
-
-  final Map<String, LateralShare> out = <String, LateralShare>{};
-  // One storey at a time, and one direction at a time inside it: the walls on a
-  // storey share that storey's shear, and a wall parallel to the force resists
-  // it while the wall across it does not. A wall on a storey the run does not
-  // carry gets no share, and its row says so.
-  final Set<int> levelSet = <int>{
-    for (final WallNode w in resisting) w.level,
-  };
-  final List<int> levels = levelSet.toList()..sort();
-  for (final int level in levels) {
-    final double? storeyShear = storeyShearKN[level];
-    if (storeyShear == null || storeyShear <= 0) continue;
-    final List<WallNode> onLevel = <WallNode>[
-      for (final WallNode w in resisting)
-        if (w.level == level) w,
-    ];
-    for (final bool alongX in <bool>[true, false]) {
-      final List<WallNode> run = <WallNode>[
-        for (final WallNode w in onLevel)
-          if (_parallelToX(w) == alongX) w,
-      ];
-      if (run.isEmpty) continue;
-      final List<LateralWall> lateral = <LateralWall>[
-        for (final WallNode w in run)
-          LateralWall(
-            id: w.id,
-            thicknessMm: w.thicknessM * 1000,
-            lengthMm: _lengthMm(w),
-            heightMm: w.heightM * 1000,
-            // Across the force, not along it: the torsional lever arm of a wall
-            // resisting a force in X is its distance in Y. This is the reading
-            // that is not confirmed against the printed clause - see
-            // docs/references/seismic-201-readings.md - and it is the one that
-            // errs on the high side.
-            centrePerpM: alongX ? (w.y0 + w.y1) / 2 : (w.x0 + w.x1) / 2,
-          ),
-      ];
-      final LateralDivision? division = divideLateralForce(
-        baseShearKN: storeyShear,
-        fcuMpa: fcuMpa,
-        walls: lateral,
-        // The plan's extent and the centre of stiffness are the storey's own
-        // walls': a plan that steps in with height has a different extent on each.
-        planExtentM: _planExtentM(onLevel, alongX: alongX),
-        centreOfStiffnessM: centreOfStiffnessM(walls: lateral, fcuMpa: fcuMpa),
-        separateModels: separateModels,
-        level: level,
-      );
-      if (division == null) continue;
-      for (final LateralShare share in division.walls) {
-        out[share.id] = share;
-      }
-    }
-  }
-  return out;
-}
-
-/// The shear at each storey of the project's own seismic run, by level, 0 for
-/// the ground storey.
-///
-/// The shear at a storey is the sum of the forces at and above it - the engine's
-/// own [SeismicStoreyForce.shearKN], whose levels are 1-based - so the ground
-/// storey's shear is the base shear and every storey above it carries less. A
-/// project with no run gives an empty map, and then no wall is designed on a
-/// share nobody computed.
-Map<int, double> storeyShearKNOf(Project project) {
-  final SeismicReport? report = seismicReportOf(project);
-  final List<SeismicStoreyForce>? forces = report?.values?.forces;
-  if (forces == null) return const <int, double>{};
-  return <int, double>{
-    for (final SeismicStoreyForce f in forces) f.level - 1: f.shearKN,
-  };
-}
-
-/// True when the wall runs along X, which is the direction whose force it
-/// resists. A wall that is neither - a diagonal the plan editor should not have
-/// drawn - is taken by its longer side rather than dropped.
-bool _parallelToX(WallNode w) => (w.y1 - w.y0).abs() < (w.x1 - w.x0).abs();
-
-/// The plan's extent across the force, m, from the walls the model holds.
-///
-/// Across the force because that is the direction the torsional lever arm is
-/// measured in, and it is the walls' own extent rather than a number nobody
-/// entered: a smaller extent gives a larger factor, so reading it off the plan
-/// is the safe side of a missing input.
-double? _planExtentM(List<WallNode> walls, {required bool alongX}) {
-  double? lo;
-  double? hi;
-  for (final WallNode w in walls) {
-    for (final double v in <double>[
-      alongX ? w.y0 : w.x0,
-      alongX ? w.y1 : w.x1,
-    ]) {
-      if (lo == null || v < lo) lo = v;
-      if (hi == null || v > hi) hi = v;
-    }
-  }
-  if (lo == null || hi == null) return null;
-  final double extent = hi - lo;
-  return extent > 0 ? extent : null;
-}
-
-/// cl 8-7-3-2-4 item 4, p.139: 1.2 instead of 0.6 where the two directions are
-/// modelled separately. It is the seismic input's own flag; a project that
-/// never set it is not the separate-models case.
-bool _separateModels(Project project) {
-  final String? raw = project.value<String>(kSeismicModule, kSeismicInputKey);
-  return decodeSeismicInput(raw)?.separateModels ?? false;
-}
-
 /// The wall plates' inputs, from the model's walls and a complete config.
 ///
 /// Every refusal names the wall and the number it is waiting for: a set that
@@ -336,18 +152,13 @@ List<WallPlateInput> wallPlateInputsFor({
   // line gets no name rather than a guessed one.
   List<GridLine> xLines = const <GridLine>[],
   List<GridLine> yLines = const <GridLine>[],
-  Project? project,
 }) {
   if (walls.isEmpty) {
     refusals?.add('The model holds no wall, so there is no wall plate');
     return const <WallPlateInput>[];
   }
-  final List<WallDesign> designs = wallDesignsForModel(
-    walls: walls,
-    inputs: inputs,
-    refusals: refusals,
-    project: project,
-  );
+  final List<WallDesign> designs =
+      wallDesignsForModel(walls: walls, inputs: inputs, refusals: refusals);
   if (designs.isEmpty) return const <WallPlateInput>[];
 
   // The lap: the engine's development length for this bar, and the splice rule

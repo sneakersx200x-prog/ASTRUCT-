@@ -77,6 +77,15 @@ class _WallsScreenState extends State<WallsScreen> {
     };
   }
 
+  bool? _seismic(Project? p, String wallId) {
+    final Map<String, dynamic>? loads =
+        (p?.modules['walls']?['loads'] as Map?)?.cast<String, dynamic>();
+    final Map<String, dynamic>? one =
+        (loads?[wallId] as Map?)?.cast<String, dynamic>();
+    final Object? v = one?['seismic'];
+    return v is bool ? v : null;
+  }
+
   Future<void> _write(
     BuildContext context,
     Project p,
@@ -227,13 +236,15 @@ class _WallsScreenState extends State<WallsScreen> {
     }
 
     final Project? project = app.project;
-    // The plan's walls as the model holds them, and no loads pasted on here:
-    // the loads come from the project through `wallsInputsOf`, which is the one
-    // reader the page, the plate and the bar schedule share. A second paste at
-    // this screen is how the plate came to design a wall for no shear while the
-    // page showed one.
     final List<WallNode> walls = <WallNode>[
-      for (final WallNode w in model.walls ?? const <WallNode>[]) w,
+      for (final WallNode w in model.walls ?? const <WallNode>[])
+        w.withLoads(
+          qUKn: _loads(project, w.id)['qU'],
+          puKn: _loads(project, w.id)['pu'],
+          m2Knm: _loads(project, w.id)['m2'],
+          m1Knm: _loads(project, w.id)['m1'],
+          seismicWall: _seismic(project, w.id),
+        ),
     ];
 
     if (walls.isEmpty) {
@@ -277,7 +288,6 @@ class _WallsScreenState extends State<WallsScreen> {
       walls: walls,
       inputs: inputs,
       refusals: refusals,
-      project: project,
     );
 
     return ListView(
@@ -350,24 +360,15 @@ class _WallsScreenState extends State<WallsScreen> {
     WallNode node,
     Project? project,
   ) {
-    // Q_u is computed now, and this field is the override: it says so, and it
-    // says who wrote the number that is in it. A typed number and the
-    // analysis's share are both on the card, and the design uses one of them.
-    final String qUHint = d.input.qU == null
-        ? tr('not computed')
-        : (d.input.qUOverridden
-            ? tr('your override')
-            : tr('computed from the storey shear'));
     final List<(String, String, double?, String, String, String)> loads =
         <(String, String, double?, String, String, String)>[
       (
         'qU',
-        tr('Q_u: the analysis computes it, and a number typed here is your '
-            'override'),
+        tr('Q_u, from the frame analysis'),
         d.input.qU,
         'kN',
-        '8-7-3-2-3',
-        qUHint,
+        '6-8-3-5',
+        tr('from the frame analysis'),
       ),
       ('pu', tr('P_u'), d.input.puKn, 'kN', '6-5', ''),
       ('m2', tr('M2'), d.input.m2Knm, 'kN·m', '6-5', ''),
@@ -426,20 +427,6 @@ class _WallsScreenState extends State<WallsScreen> {
                             Text(
                               hint,
                               style: TextStyle(color: t.faint, fontSize: 11),
-                            ),
-                          // An override does not hide the analysis: the number
-                          // the engineer's governs over is printed under it, so
-                          // he can see what he is overriding.
-                          if (key == 'qU' &&
-                              d.input.qUOverridden &&
-                              d.input.qUShare != null)
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                '${d.input.qUShare!.qUKn.toStringAsFixed(1)} kN '
-                                '${tr('computed')}',
-                                style: TextStyle(color: t.faint, fontSize: 11),
-                              ),
                             ),
                         ],
                       ),

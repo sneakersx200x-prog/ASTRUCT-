@@ -39,7 +39,6 @@ class WallInputsOfProject {
     required this.rhoPct,
     required this.exposureSection,
     this.designByWall = const <String, WallDesignInputs>{},
-    this.loadsByWall = const <String, WallLoads>{},
   });
 
   final double? fcu, fy, fcd, dc, dcs, ka, cbd, coverMm;
@@ -63,21 +62,9 @@ class WallInputsOfProject {
   /// building nobody chose.
   final Map<String, WallDesignInputs> designByWall;
 
-  /// The loads the analysis puts on each wall, by wall id.
-  ///
-  /// They are read here rather than on the [WallNode] because the project is
-  /// where the walls page writes them, and the page, the plate and the bar
-  /// schedule each built their own wall list before this: the plate and the
-  /// schedule carried no loads at all, so the same wall was designed for shear
-  /// on one screen and for none on another. One reader, one answer.
-  final Map<String, WallLoads> loadsByWall;
-
   /// One wall's design inputs, or the empty set for a wall with none entered.
   WallDesignInputs designOf(String wallId) =>
       designByWall[wallId] ?? const WallDesignInputs();
-
-  /// One wall's loads, or the empty set for a wall nobody has loaded.
-  WallLoads loadsOf(String wallId) => loadsByWall[wallId] ?? const WallLoads();
 
   /// What is missing, by name, in the order the design reads it.
   List<String> get missing => <String>[
@@ -156,62 +143,7 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
         project?.value<num>('walls', 'horizontalSpacingMm')?.toDouble(),
     rhoPct: project?.value<num>('walls', 'rhoPct')?.toDouble(),
     designByWall: _designByWall(project),
-    loadsByWall: _loadsByWall(project),
   );
-}
-
-/// The loads the walls page wrote for each wall, by wall id.
-///
-/// A wall with no entry has no loads, which is not a zero: the row that needs
-/// the shear says it was not entered rather than comparing it with nothing.
-Map<String, WallLoads> _loadsByWall(Project? project) {
-  final Object? raw = project?.modules['walls']?['loads'];
-  if (raw is! Map) return const <String, WallLoads>{};
-  final Map<String, WallLoads> out = <String, WallLoads>{};
-  for (final MapEntry<Object?, Object?> e in raw.entries) {
-    if (e.value is! Map) continue;
-    final Map<String, dynamic> one = (e.value as Map).cast<String, dynamic>();
-    double? d(Object? v) => (v as num?)?.toDouble();
-    final Object? seismic = one['seismic'];
-    out['${e.key}'] = WallLoads(
-      qUKn: d(one['qU']),
-      puKn: d(one['pu']),
-      m2Knm: d(one['m2']),
-      m1Knm: d(one['m1']),
-      seismicWall: seismic is bool ? seismic : null,
-    );
-  }
-  return out;
-}
-
-/// What the analysis puts on one wall, as the project holds it.
-///
-/// Every field is null until it is entered, and null is not zero: a wall with
-/// no shear entered is a wall whose shear check has nothing to compare, not a
-/// wall with no shear.
-class WallLoads {
-  const WallLoads({
-    this.qUKn,
-    this.puKn,
-    this.m2Knm,
-    this.m1Knm,
-    this.seismicWall,
-  });
-
-  final double? qUKn;
-  final double? puKn;
-  final double? m2Knm;
-  final double? m1Knm;
-
-  /// cl 6-8-1: null when nobody has said, which is not the same as false.
-  final bool? seismicWall;
-
-  bool get isEmpty =>
-      qUKn == null &&
-      puKn == null &&
-      m2Knm == null &&
-      m1Knm == null &&
-      seismicWall == null;
 }
 
 /// The wall-level design inputs the project holds, by wall id. A wall with none

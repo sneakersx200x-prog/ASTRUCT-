@@ -41,10 +41,6 @@ import 'walls_engine.dart'
 // 6-8-3-7 - are computed in one place, so the step engine and this one cannot
 // answer one clause two ways.
 import './wall_clauses.dart';
-// The share of the storey shear the analysis gives this wall, when the caller
-// could compute one. The row prints where the number in [WallInput.qU] came
-// from, and the engine never computes a second share of its own.
-import './lateral_share.dart' show LateralShare;
 // gamma_c of the resistance equations, 1.50, the constant the development
 // length and the rest of the code already use.
 import '../../input/tools/development_length.dart' show kGammaC;
@@ -54,15 +50,6 @@ import '../../input/tools/crack_width.dart' show ExposureSection;
 /// the Arabic is the dictionary's entry for it, so the engine carries one
 /// sentence and the dictionary carries the pair.
 (String, String) _pair(String en) => (en, arf(en, const <String>[]));
-
-/// The same pair, with the sentence's slots filled in both languages.
-(String, String) _pairf(String en, List<String> args) {
-  var out = en;
-  for (var i = 0; i < args.length; i++) {
-    out = out.replaceAll('{$i}', args[i]);
-  }
-  return (out, arf(en, args));
-}
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
 /// How one end of a wall meets the plan, as the topology read it.
@@ -100,8 +87,6 @@ class WallInput {
     this.bracing,
     this.support,
     this.qU,
-    this.qUShare,
-    this.qUOverridden = false,
     this.exposureSection,
     this.fireMin,
     this.rhoPct,
@@ -202,22 +187,9 @@ class WallInput {
   /// compare the two; the case is a property of the wall, not of the number.
   final double? lf;
 
-  /// Design shear qU (kN): one number and one writer.
-  ///
-  /// It is the analysis's share of the storey shear when the caller computed
-  /// one, and the engineer's number when he typed one over it - and the two are
-  /// not added, averaged or kept side by side in the arithmetic. Which of the
-  /// two wrote it is [qUOverridden], and what the analysis holds is [qUShare],
-  /// so the row can print both and the design can use one.
+  /// Design shear qU (kN), from the analysis. His sheet's wall tab has no such
+  /// column, so it is a new input, not a port, and it stays null until typed.
   final double? qU;
-
-  /// The analysis's share of the storey shear for this wall, when the caller
-  /// could compute it. Null is the division not made, which is not a share of
-  /// zero.
-  final LateralShare? qUShare;
-
-  /// True when [qU] is the engineer's number and not the analysis's.
-  final bool qUOverridden;
 
   /// The project's exposure section, جدول (٤-١١) p.4-68, whose cover
   /// جدول (٤-١٣) p.4-72 gives. Null until chosen: the sheet's cover is
@@ -1245,28 +1217,6 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'are 6-38 and 6-39, p.6-46)';
   }
 
-  // The Q_u row's sentence: who wrote the number, and by what route the
-  // analysis got it. No number is typed in either sentence - the row carries
-  // the number in its value column - so the dictionary holds one sentence per
-  // case and the engine holds no Arabic of its own.
-  final (String qUNoteEn, String qUNoteAr) = w.qU == null
-      ? _pair(
-          'not computed: the project holds no seismic run with a base shear, '
-          'and no Q_u is entered',
-        )
-      : (w.qUOverridden
-          ? _pair(
-              'entered by the engineer, and it governs over the analysis\'s '
-              'share of the storey shear (8-7-3-2-3 item 5, p.138)',
-            )
-          : _pairf(
-              'the wall\'s share of the shear at storey {0} - the forces at and '
-              'above it - divided over the walls of that storey by their own '
-              'stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of '
-              '8-7-3-2-4, Eq 8-20',
-              <String>['${(w.qUShare?.level ?? 0) + 1}'],
-            ));
-
   // The wall's verdicts as `Check`, the one shape every screen reads.
   //
   // They were free text: 'OK ...', 'FAIL ...', 'REVIEW: ...' in a string, which
@@ -1752,23 +1702,6 @@ WallDesign designWall(WallInput w, WallConfig c) {
       fillInAr: endSteelOutMm2 == null && asProvided != null
           ? tr('enter the concentrated bars at the ends')
           : (asProvided == null ? tr('enter rho %') : ''),
-    ),
-    // Where Q_u came from. The number is one - the analysis's share of the
-    // storey shear, or the engineer's override of it - and a card that printed
-    // a computed number over a typed one would be telling the reader that his
-    // own number was not used, which is the quiet way a design stops being his.
-    Check(
-      id: 'q_u',
-      elementId: 'walls',
-      nameKey: 'Q_u, the wall\'s share of the storey shear',
-      verdict: w.qU == null ? CheckVerdict.notComputed : CheckVerdict.pass,
-      source: const SourceRef.code('8-7-3-2-3', page: '138'),
-      value: w.qU,
-      unit: 'kN',
-      noteEn: qUNoteEn,
-      noteAr: qUNoteAr,
-      fillInEn: w.qU == null ? 'enter Q_u from the analysis' : '',
-      fillInAr: w.qU == null ? tr('enter Q_u from the analysis') : '',
     ),
     // 6-8-3-5 / Eq 6-65, printed p.6-92. A state and a number: with no Q_u the
     // wall is not designed for shear and the row says so, because a screen that

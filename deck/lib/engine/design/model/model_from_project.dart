@@ -12,6 +12,7 @@
 // not drawn (plan_source already refuses it), and a footing with no column is
 // left to the footings module to name.
 
+
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
 import 'building_model.dart';
@@ -28,8 +29,7 @@ BuildingModel? modelFor3D(
   if (p == null) return null;
   final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
   final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
-  final List<double> heights =
-      p.numbers('model', 'storeyHeights', const <double>[]);
+  final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
   final double? floors = p.maybeNumber('model', 'floors');
   final double? columnSide = p.maybeNumber('model', 'columnSideM');
   final double? beamWidth = p.maybeNumber('model', 'beamWidthM');
@@ -81,7 +81,6 @@ List<WallNode>? wallsOf(PlanSource src) {
         y1: w.b.dy,
         thicknessM: w.thicknessM,
         heightM: w.heightM,
-        level: w.level,
       ),
     );
   }
