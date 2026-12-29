@@ -13,12 +13,16 @@ import 'package:astruct/engine/input/tools/crack_width.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/crack_card.dart';
 
-CrackWidthResult _width({required double wk, required double wMax}) =>
+CrackWidthResult _width({
+  required double wk,
+  required double wMax,
+  double epsSm = 0.0009,
+}) =>
     CrackWidthResult(
       wkMm: wk,
       wMaxMm: wMax,
       sRmMm: 120,
-      epsSm: 0.0009,
+      epsSm: epsSm,
       rhoR: 0.02,
       rhoRho: 0.02,
       beta: 1.70,
@@ -30,6 +34,25 @@ CrackWidthResult _width({required double wk, required double wMax}) =>
 
 void main() {
   _lineTests();
+
+  // The card said «عدّى» beside 0.000 / 0.30 mm: the section never cracked, so
+  // the engine computed a zero, and the row printed that zero as if it were a
+  // width. A reader takes it for a measurement and for a member that passed
+  // one. The engine's own line already refuses to print it; the row now agrees.
+  test('an uncracked section passes with no width printed, and says why', () {
+    final c = crackCardChecks(
+      BeamCrackResult(
+        width: _width(wk: 0, wMax: 0.30, epsSm: 0),
+        ecMpa: 24000,
+        ecSource: BeamCrackEcSource.code,
+      ),
+    ).single;
+    expect(c.verdict, CheckVerdict.pass);
+    expect(c.value, isNull, reason: 'a zero width is not a width');
+    expect(c.limit, isNull);
+    expect(c.noteEn, contains('no crack'));
+    expect(c.noteEn, contains('0.30 mm'));
+  });
 
   test('a width inside its limit passes, with both numbers and the clause', () {
     final c = crackCardChecks(

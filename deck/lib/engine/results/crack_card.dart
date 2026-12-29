@@ -31,6 +31,12 @@ const String kCrackPage = '4-67';
 const String kCrackLimitNote =
     'the limit is Table 4-12, p.4-69: w_kmax for the exposure section';
 
+/// Said when the section did not crack: the width is a computed zero, not a
+/// measurement, so the row prints no number and says why. {0} is the limit.
+const String kCrackUncrackedNote =
+    'no crack: the section is at or below its cracking moment (M_cr/M >= 1), so '
+    'no width was computed; {0}';
+
 /// Said when a width came back with no limit at all.
 const String kCrackNoLimitNote =
     'the engine returned a width with no limit to compare it against, so '
@@ -110,6 +116,34 @@ List<Check> crackCardChecks(
         elementId: elementId,
         noteEn: kCrackNoLimitNote,
         noteAr: tr(kCrackNoLimitNote),
+        source: const SourceRef.code(kCrackClause, page: kCrackPage),
+      ),
+    ];
+  }
+
+  // A zero width is not a width: the section is at or below its cracking
+  // moment, so eps_sm and the width are computed zeroes and nothing was
+  // measured. The line says so (`crackLine`), and the row has to agree with
+  // it: 0.000 mm beside a 0.30 mm limit is a number a reader takes for a
+  // measurement and a member that passed one. The verdict still passes - an
+  // uncracked section passes the check - but the number is absent and the
+  // reason and the limit are in the note.
+  if (width.uncracked) {
+    return <Check>[
+      Check(
+        nameKey: 'Crack width',
+        verdict: CheckVerdict.pass,
+        value: null,
+        limit: null,
+        unit: 'mm',
+        id: id,
+        elementId: elementId,
+        noteEn:
+            '${kCrackUncrackedNote}the limit is ${width.wMaxMm.toStringAsFixed(2)} mm',
+        noteAr: tr(kCrackUncrackedNote).replaceAll(
+          '{0}',
+          ltrIsolate('${width.wMaxMm.toStringAsFixed(2)} mm'),
+        ),
         source: const SourceRef.code(kCrackClause, page: kCrackPage),
       ),
     ];

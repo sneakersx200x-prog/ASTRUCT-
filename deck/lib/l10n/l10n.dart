@@ -4687,6 +4687,8 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
+  'no crack: the section is at or below its cracking moment (M_cr/M >= 1), so no width was computed; {0}':
+      'مفيش شرخ: القطاع عند عزم التشقق أو أقل منه \u2066(M_cr/M >= 1)\u2069، فعرض الشرخ مش محتسب؛ الحد {0}',
   // The two sentences a source carries when the code is silent. They print on
   // a card and in a report, so they live here and the engine passes the key.
   'the code is silent on a plain-concrete layer: chapters 1-9 were mapped and none is about plain concrete. Sized as site practice, not as a code check':

@@ -114,29 +114,36 @@ class CheckRow extends StatelessWidget {
                   ],
                 ],
               ),
-              if (stackValue)
+              if (stackValue || stackVerdict)
                 Padding(
                   padding: EdgeInsets.only(top: 2, right: noteIndent),
-                  child: Text(
-                    _iso(value),
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(
-                      fontFeatures: <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
-                  ),
-                ),
-              if (stackVerdict)
-                Padding(
-                  padding: EdgeInsets.only(top: 2, right: noteIndent),
-                  child: Text(
-                    _iso(verdict),
-                    textAlign: TextAlign.right,
-                    style: verdictColor == null
-                        ? null
-                        : TextStyle(color: verdictColor),
+                  child: Row(
+                    // The page's own direction, not the card body's: the body
+                    // lays numbers out left to right, and a stacked line
+                    // starting at the left of an Arabic card reads as a
+                    // stray word rather than as the row's answer.
+                    textDirection: Directionality.of(context),
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: <Widget>[
+                      if (stackValue)
+                        Text(
+                          _iso(value),
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            fontFeatures: <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      if (stackValue && stackVerdict) SizedBox(width: gap),
+                      if (stackVerdict)
+                        Text(
+                          _iso(verdict),
+                          style: verdictColor == null
+                              ? null
+                              : TextStyle(color: verdictColor),
+                        ),
+                    ],
                   ),
                 ),
               if (note != null)
