@@ -309,7 +309,7 @@ class BeamSheet {
               'against w_kmax '
                   '${docNumber(lang, design.crack!.width!.wMaxMm.toStringAsFixed(2))} mm'
                   '${inputs.exposureSection == null ? '' : ', section ${docNumber(lang, inputs.exposureSection!.number.toString())}'}'
-                  ' (جدول 4-12, p.4-69)',
+                  '${docTr(lang, " (table 4-12, p.4-69)")}',
               design.crack!.width!.wkMm <= design.crack!.width!.wMaxMm
                   ? 'PASS'
                   : 'FAIL',
