@@ -105,7 +105,7 @@ class SheetField {
   /// in by guess.
   final String? value;
 
-  String get line => '$label: ${value ?? 'not stated'}';
+  String get line => '\u2066$label: ${value ?? 'not stated'}\u2069';
 }
 
 /// The sheet around the drawing.
