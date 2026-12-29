@@ -114,32 +114,46 @@ void main() {
       expect(row.note, contains('0.150'), reason: 'the percentage that governs');
     });
 
-    test('the floor is what the row holds the provided steel to, and a light '
-        'cap is failed by it', () {
-      // The row compares the clause's minimum per metre with the steel the cap
-      // actually carries per metre. A heavily loaded cap clears the floor; a
-      // light one on a deep section does not, and that is the case a row that
-      // only printed the constant would never show.
-      // The row's first number is what the clause requires of the section and
-      // its second is what the cap carries - a requirement and a provision, not
-      // a demand and a capacity. On a 1500 mm cap at 6000 kN the clause asks
-      // 2250 mm2/m and the bottom steel provides 1148, so the row is over the
-      // limit: the cap does not carry the clause minimum. It used to be read
-      // the other way round because the fields were named for the opposite.
-      final PileCapResult heavy = designPileCap(_cap())!;
-      final CapCheck heavyRow = _row(heavy, 'MINIMUM TENSILE STEEL');
-      expect(heavyRow.demand, greaterThan(2000), reason: 'the clause floor');
-      expect(heavyRow.capacity, lessThan(heavyRow.demand!),
-          reason: 'the bottom steel does not reach the floor on this cap');
-      expect(heavyRow.verdict, CapVerdict.overLimit);
-
-      final PileCapResult light = designPileCap(
-        _cap(thicknessMm: 1500, columnMm: 1500).copyWith(puKn: 400),
+    test('the floor decides the bar count on a cap whose moment asks for none', () {
+      // One pile, a cap 790 square and 450 thick, a 450 column, and a moment
+      // small enough that the flexure asks for no steel at all. The mat still
+      // has to carry the clause minimum, and the arithmetic is all on this
+      // line:
+      //   0.15 % of Ac, cl 6-7-1 item 2: 0.0015 * 1000 * 450 = 675 mm2/m
+      //   over the strip it runs in: 675 * 790 / 1000       = 533.25 mm2
+      //   phi 20 is 314.16 mm2, so the count is ceil(533.25/314.16) = 2 bars
+      //   provided: 2 * 314.16 = 628.32 mm2 over 0.79 m = 795.3 mm2/m
+      // Before this the bar count came from the flexure alone, which was zero,
+      // so the cap carried no steel and then failed the clear spacing, the
+      // crack width and the minimum it never had.
+      final PileCapResult r = designPileCap(
+        const PileCapInput(
+          lengthMm: 790,
+          widthMm: 790,
+          thicknessMm: 450,
+          coverMm: 75,
+          columnXMm: 450,
+          columnYMm: 450,
+          puKn: 1041.06,
+          mxKnm: 62.51,
+          myKnm: 100.33,
+          psKn: 717.97,
+          pileDiameterMm: 600,
+          pileCapacityKn: 734.09,
+          pileCount: 1,
+          fcu: 30,
+          fy: 400,
+          maxAggregateMm: 20,
+        ),
       )!;
-      final CapCheck failed = _row(light, 'MINIMUM TENSILE STEEL');
-      expect(failed.verdict, CapVerdict.overLimit,
-          reason: 'the clause floor governs, not the flexure');
-      expect(failed.demand, greaterThan(failed.capacity!));
+      expect(r.asFlexure, 0, reason: 'the moment asks for no bottom steel');
+      expect(r.asMin, closeTo(675, 0.5));
+      expect(r.barCount, 2);
+      expect(r.asProvidedPerM, closeTo(795.3, 0.5));
+      final CapCheck row = _row(r, 'MINIMUM TENSILE STEEL');
+      expect(row.demand, closeTo(675, 0.5));
+      expect(row.capacity, closeTo(795.3, 0.5));
+      expect(row.verdict, CapVerdict.withinLimit);
     });
 
     test('the 400 mm floor of item 5 is a row, and it is the one that fails',

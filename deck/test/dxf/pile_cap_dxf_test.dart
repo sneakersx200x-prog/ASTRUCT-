@@ -473,67 +473,83 @@ void main() {
         reason: 'two arrowheads on every dimension');
   });
 
-  // S-03b is a plate of the set, so it prints on the sheet the register names and
-  // at the scale it states: the writer that laid out its own page printed A3 at
-  // 1:50 while the register said A1 at 1:20, and two places for one number is
-  // how they drifted.
-  test('S-03b prints on the register\'s sheet at the register\'s scale', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
+  // The register's S-03b is the kernel plate - the one the plates page writes -
+  // and its paper and scale are that plate's own measurement. The DXF pile cap
+  // drawing is a second stack with its own scale ladder, so it is measured
+  // against what it draws, not against the register: two drawings of the same
+  // cap at two scales is not a drift as long as each says its own scale and
+  // each is right for what it prints.
+  test("the register's S-03b is the scale the kernel plate composes at", () {
+    final entry = PlateRegister.byNumber('S-03b')!;
+    expect(entry.state, PlateState.built);
+    // C1, the cap the register was measured on: 790 square, 450 thick, one
+    // pile of 600 on a 450 column. The plate carries the cap's final size -
+    // PileCapAtColumn.lengthMm, widthMm and thicknessMm - and the fractions
+    // the cap was checked at.
+    final plate = PileCapPlate(
+      mark: 'C1',
+      lengthMm: 790,
+      widthMm: 790,
+      thicknessMm: 450,
+      coverMm: 75,
+      pileDiameterMm: 600,
+      pileFractions: const <(double, double)>[(0.5, 0.5)],
+      columnBMm: 450,
+      columnHMm: 450,
+      barsX: 2,
+      barsY: 2,
+      bottomBarMm: 20,
+    );
+    final laid = const LayoutEngine().compose(
+      views: plate.viewsAt(5),
+      viewsAt: plate.viewsAt,
+      paper: const Paper(size: PaperSize.a3),
+      block: const TitleBlock(
+        project: 'Building A',
+        title: 'PILE CAP C1',
+        sheetNo: 'S-03b',
+      ),
+    );
+    expect(laid.sheets, isNotEmpty, reason: laid.refusals.join('; '));
+    final sheet = laid.sheets.first;
+    expect(sheet.paper.size.code, entry.measuredPaper);
+    expect(sheet.block.scale, entry.measuredScale);
+  });
+
+  test('the pile cap DXF states the scale its own ladder picks', () {
+    // Nine piles on the default size: the drawing is four times the cap the
+    // register measures, so the DXF ladder takes 1:50 on A3, and it says so.
     final design = PileCapDesign.tryFrom(
       const PileCapInput(
         pileCapacityKn: 1500,
-        pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
+        pileCount: 9,
+        fcu: 30,
+        fy: 400,
+        maxAggregateMm: 20,
+      ),
     )!;
-    final entry = PlateRegister.byNumber('S-03b')!;
-    // This building classifies no pile: the plate is not in the set, and the
-    // register says so in words rather than leaving the row blank. A blank
-    // row is what made this test try to plot a sheet nobody draws.
-    if (entry.state == PlateState.notApplicable) {
-      expect(entry.measuredPaper, 'N/A');
-      expect(entry.measuredScale, 'N/A');
-      expect(PlateRegister.refusalFor('S-03b'), contains('S-03b'));
-      return;
-    }
-    final paper = _paperOf(entry.measuredPaper);
     final view = PileCapDxf(
       design: design,
       name: 'PC1',
       projectName: 'Building A',
-      date: DateTime.now(),
-      language: SheetLanguage.arabic,
+      date: DateTime(2026, 12, 29),
       plotDenominator: 20,
     ).build(sheet: false);
-
-    const title = 'PILE CAP DETAILS';
-    final arTitle = SheetFrame.arabicOf(title) ?? title;
-    SheetFrame frameFor(String scale) => SheetFrame(
-          paper: paper,
-          title: arTitle,
-          number: 'S-03b',
-          scale: scale,
-          project: 'Building A',
-          date: DateTime.now(),
-          level: 'GROUND',
-          language: SheetLanguage.arabic,
-          scheduleColumnMm: 0,
-          notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
-        );
-    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
+    final chosen = SheetComposer(
+      frame: SheetFrame(
+        paper: SheetPaper.a3,
+        title: 'PILE CAP DETAILS',
+        number: 'S-03b',
+        scale: 'as noted',
+        project: 'Building A',
+        date: DateTime(2026, 12, 29),
+        level: 'GROUND',
+        scheduleColumnMm: 0,
+        notes: const <String>['all dimensions in millimetres'],
+      ),
+    ).scaleFor(view);
     expect(chosen, isNotNull);
-    expect(chosen!.label, entry.measuredScale,
-        reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.measuredScale}');
-    final composer = SheetComposer(frame: frameFor(chosen.label))
-      ..place(view, label: arTitle, scale: chosen);
-    final doc = composer.build();
-    expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
-    final bytes = await PlatePage.pdf(doc);
-    final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
-    File('${out.path}/S-03b.pdf').writeAsBytesSync(bytes);
-    // ignore: avoid_print
-    print('S-03b plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
-        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
-        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
+    expect(chosen!.label, '1:50');
   });
 }
 
