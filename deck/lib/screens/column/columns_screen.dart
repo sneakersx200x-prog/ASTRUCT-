@@ -560,6 +560,27 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                     maxWidth: 80),
               ],
             ),
+            const SizedBox(height: 6),
+            // Which assumption governed, in the answer's own words. The frame
+            // reads this cell and the effective length reads it too, and an
+            // unanswered cell is not a third answer: the frame takes it as no
+            // while the effective length takes the end case, so the sentence
+            // has to say that the two do not agree until it is answered.
+            Text(
+              tr(base == true
+                  ? 'the frame holds the base against rotation: the ground '
+                      'column takes a share of V h at the base, and the '
+                      'effective length reads the tables'
+                  : base == false
+                      ? 'the frame leaves the base free to rotate: the ground '
+                          'column takes the whole V h at its top, and the '
+                          'effective length takes alpha 10 at the base'
+                      : 'not answered: the frame reads this as no, so the '
+                          'base is free to rotate and the ground column takes '
+                          'the whole V h, while the effective length reads the '
+                          'end case. Answer it so the two agree'),
+              style: ts(context, size: 11),
+            ),
           ],
         ),
       ),

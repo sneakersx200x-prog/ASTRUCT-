@@ -3404,6 +3404,17 @@ const Map<String, String> _ar = {
   'tables 6-10-1-a and 6-10-1-b, p.6-45: the ratio follows the two ends, the top end in the rows and the bottom end in the columns':
       'الجدولين ⁦6-10-1-a⁩ و⁦6-10-1-b⁩، ص.⁦6-45⁩: النسبة بتتبع الطرفين، الطرف العلوي في الصفوف والطرف السفلي في الأعمدة',
   'footing designed for moments?': 'الأساس مصمم للعزم؟',
+  'the frame holds the base against rotation: the ground column takes a '
+          'share of V h at the base, and the effective length reads the tables':
+      'الإطار بيقيد دوران القاعدة: العمود الأرضي بياخد جزء من ⁦V·h⁩ عند القاعدة، والطول الفعّال بيمشي على الجداول',
+  'the frame leaves the base free to rotate: the ground column takes the '
+          'whole V h at its top, and the effective length takes alpha 10 at '
+          'the base':
+      'الإطار بيسيب القاعدة تدور: العمود الأرضي بياخد ⁦V·h⁩ كله عند طرفه العلوي، والطول الفعّال بياخد ⁦α = 10⁩ عند القاعدة',
+  'not answered: the frame reads this as no, so the base is free to rotate '
+          'and the ground column takes the whole V h, while the effective '
+          'length reads the end case. Answer it so the two agree':
+      'مش متجاوب: الإطار بيقراها «لا»، فالقاعدة بتدور والعمود بياخد ⁦V·h⁩ كله، والطول الفعّال بيمشي على حالة النهاية. جاوب عشان الاتنين يتفقوا',
   'case 1: monolithic with beams or slabs at least the column side deep':
       'حالة ⁦1⁩: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها لا يقل عن بعد العمود في اتجاه التحليل',
   'case 2: monolithic with beams or slabs shallower than the column':
