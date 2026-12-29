@@ -47,7 +47,14 @@ class SlabSectionGeometry {
   /// The pitch of the mark column: the type's own size plus air. A fixed
   /// pitch is what puts one layer's face on the next layer's call when the
   /// two layers are a cover apart.
-  static double markPitchMm(double textSizeMm) => math.max(4.6, textSizeMm * 1.55);
+  /// The pitch of the mark column: the type's own size plus air, measured on
+  /// the box a reader sees rather than on the type size.
+  ///
+  /// The Arabic face of a layer - «علوي» - sets a box about 5.5 mm tall at this
+  /// size, against 3.5 mm for the Latin call beside it: a pitch of 4.6 mm put
+  /// the bottom layer's call 2.5 pt inside the top layer's face. The number is
+  /// the taller of the two boxes, and the column grows with it.
+  static double markPitchMm(double textSizeMm) => math.max(6.0, textSizeMm * 1.9);
 
   /// The paper height the mark column needs - two calls, two faces, the cover
   /// and the air under them - so a caller sizes the page to its own type
@@ -205,7 +212,11 @@ class SlabSectionGeometry {
         y: callY,
         sizeMm: textSizeMm,
         align: SheetLabelAlign.centreLeft,
-        maxWidthMm: labelTextWidthMm(call, textSizeMm),
+        // One line, wide enough for the call: 'Ø12 @ 280 c/c' is longer than
+        // the column's own pitch, and a call that wrapped grew downward and
+        // printed itself over the face of its own layer.
+        maxWidthMm: math.max(
+            labelTextWidthMm(call, textSizeMm), jogX - 4.5 - 1.0),
       ));
       labels.add(SheetLabel(
         face,
