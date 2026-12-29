@@ -78,7 +78,13 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // the same string twice. Same trade as the stair detailing, and the count
   // only comes down.
   'lib/engine/design/slab/slab_clause_checks.dart': 62,
-  'lib/engine/design/stair/stair_deflection.dart': 18,
+  // The stair's deflection sentences were Arabic in the engine and are keys
+  // now: the deflection sentence and the table 4-10 exemption sentence, each
+  // one key with its numbers as slots, and the Arabic in the dictionary beside
+  // it. The conversion was measured, not eyeballed - the sentence printed by
+  // the probe is byte for byte what it was in both languages, with the same
+  // bidi marks around the same numbers, before the count was touched.
+  'lib/engine/design/stair/stair_deflection.dart': 0,
   'lib/engine/design/stair/stair_detailing.dart': 150,
   'lib/engine/design/stair/stair_engine.dart': 3,
   'lib/engine/design/stair/stair_shear.dart': 19,

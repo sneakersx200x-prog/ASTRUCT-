@@ -2988,6 +2988,20 @@ const Map<String, String> _ar = {
   'the dead load': 'الحمل الدائم',
   'the live load': 'الحمل الحي',
   ' and ': ' و',
+  // The stair's deflection sentence: one key, and the Arabic beside it. The
+  // engine holds the key; the sentence the report prints in Arabic is this
+  // entry and not a second composition of the same numbers.
+  'delta {0} against {1} (L/{2}, Eq [{3}]). The terms: w = {4} dead + {5} live, of which {6}% is sustained; I_g = {7}, I_cr = {8}, M_cr = {9}, M_a = {10}, I_e = {11}; immediate under all loads {12}, immediate under the sustained part {13}, alpha = {14} (Eq [4-73], xi = 2.00, mu-prime = {15} {16}), so {17} + ({18} - 1) x {19} = {20}. The live-load part of Eq [4-77] is the total immediate less the dead-only immediate: {21} - {22} = {23} against {24} (L/360, cl. 4-3-1-2 item (ب) on printed 4-63), and it {25}. Both limits are checks: the heavier one passing alone does not carry the lighter.':
+      'الترخيم {0} مقابل {1} (L/{2}، المعادلة [{3}]). الحدود: w = {4} حمل ميت + {5} حمل حي، منهم {6}٪ مستمر؛ I_g = {7}، و I_cr = {8}، و M_cr = {9}، و M_a = {10}، و I_e = {11}؛ الترخيم الفوري تحت كل الأحمال {12}، والفوري تحت الجزء المستمر {13}، و alpha = {14} (المعادلة [4-73]، xi = 2.00، و mu-prime = {15} {16})، يعني {17} + ({18} - 1) × {19} = {20}. والجزء بتاع الحمل الحي من المعادلة [4-77] هو الفوري الكلي ناقص الفوري تحت الحمل الميت لوحده: {21} - {22} = {23} مقابل {24} (L/360، البند 4-3-1-2 فقرة (ب) على ص.4-63)، و{25}. الاتنين فحصين: عدّي الأشد لوحده مش بيغطي على الأقل.',
+  'from A_s-prime = {0}': 'من A_s-prime = {0}',
+  'as a stated assumption: no compression steel is given at mid-span, and at mu-prime = 0.01 alpha would be 1.33':
+      'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33',
+  'holds': 'بيمسك',
+  'span/h = {0} against {1} ({2} from table 4-10 {3}){4}':
+      'span/h = {0} مقابل {1} ({2} من جدول 4-10{3}){4}',
+  ', table 4-10 does not apply to this span':
+      '، وجدول 4-10 مش بينطبق على البحر ده',
+  'fails': 'بيفشل',
   'The storeys and their loads': 'أدوار المبنى بأحمالها',
   'Storey {0} is started and its {1} is not entered.':
       'الدور {0} مبدوء و{1} مش مدخل.',
