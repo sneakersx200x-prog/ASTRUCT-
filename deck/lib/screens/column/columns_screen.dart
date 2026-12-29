@@ -249,7 +249,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           subtitle: section
               ? tr('The engine sizes the section, or you do and the rows judge it')
               : '${engineConfig.nFloors} ${tr('floors')} · '
-                  '${design?.activeColumns ?? 0} ${tr('columns')}',
+                  '${(design?.activeColumns ?? 0) == 0 ? tr('0 columns') : '${design!.activeColumns} ${tr('columns')}'}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

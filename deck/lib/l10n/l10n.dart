@@ -3298,6 +3298,9 @@ const Map<String, String> _ar = {
       'المقطع بيتقارن بالمشروع، ومفيش مشروع مفتوح',
   'The section every element is sized from': 'القطاع اللي كل عنصر بيتصمم عليه',
   'The numbers every design below is built on': 'الأرقام اللي كل تصميم تحت بيتبني عليها',
+  'Set when the project is made, and on the grid editor':
+      'بيتحدد وقت إنشاء المشروع وفي محرر الشبكة',
+  '0 columns': '0 أعمدة',
   'Set when the project is made': 'بيتحدد وقت إنشاء المشروع',
   'Max bay': 'أكبر باكية',
   'EVERY COLUMN': 'كل عمود',
