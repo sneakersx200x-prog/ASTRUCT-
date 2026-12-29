@@ -47,11 +47,37 @@ class CheckFailure {
 /// The answer to "what is the newest release", with the reason when there is
 /// none.
 class ReleaseCheck {
-  const ReleaseCheck.ok(ReleaseInfo this.release) : failure = null;
-  const ReleaseCheck.failed(String this.failure) : release = null;
+  const ReleaseCheck.ok(ReleaseInfo this.release)
+    : failure = null,
+      noRelease = false;
+
+  const ReleaseCheck.failed(String this.failure)
+    : release = null,
+      failure = this.failure,
+      noRelease = false;
+
+  /// The feed answered, and there is no published release to install.
+  ///
+  /// Its own answer, not a failure. `releases/latest` answers 404 while the
+  /// repository holds only prereleases, which is the normal state between
+  /// rounds: nothing is wrong with the app, the feed or the phone, there is
+  /// simply nothing published yet. Counting it as a failure would say "could
+  /// not check" on his phone about a phone that checked fine.
+  const ReleaseCheck.noRelease()
+    : release = null,
+      failure = null,
+      noRelease = true;
 
   final ReleaseInfo? release;
   final String? failure;
 
+  /// True when the feed answered and named no release.
+  final bool noRelease;
+
   bool get isOk => release != null;
+
+  /// True when the check did not find out what the newest release is. A feed
+  /// that answered "nothing published" did find out, and that is the difference
+  /// this flag exists for.
+  bool get isFailure => failure != null;
 }

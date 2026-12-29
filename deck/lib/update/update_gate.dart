@@ -46,8 +46,9 @@ class CheckOutcome {
   final ReleaseCheck result;
   final UpdateOffer? offer;
 
-  /// True when the check did not find out what the newest release is.
-  bool get failed => result.release == null;
+  /// True when the check did not find out what the newest release is. A feed
+  /// that answered "nothing published" did find out, so it is not this.
+  bool get failed => result.isFailure;
 
   /// Why it did not, when it did not. See [CheckFailure].
   String? get failure => result.failure;
@@ -242,6 +243,13 @@ class UpdateGate {
     // notice is about to take the app away.
     await CheckLog.record(result, intoPath: logPath);
     final latest = result.release;
+    if (latest == null && result.noRelease) {
+      // The feed answered and nothing is published: the check log has the line,
+      // and there is no fault to record. A fault record for a repository that
+      // has not published yet would cry wolf on every launch between rounds.
+      AppLog.add('update check: ${CheckLog.noReleaseDetail}');
+      return CheckOutcome(result, null);
+    }
     if (latest == null) {
       // A check that found nothing is not a fault, but a check that keeps
       // finding nothing is the one failure nobody can see: "no update ever

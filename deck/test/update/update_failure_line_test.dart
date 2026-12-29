@@ -6,6 +6,7 @@
 // stays on an old build with nobody knowing.
 import 'dart:io';
 
+import 'package:astruct/diagnostics/crash_log.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/update/check_log.dart';
 import 'package:astruct/update/release_check.dart';
@@ -171,6 +172,70 @@ void main() {
         failureWord(CheckFailure.noAsset, ar: true),
         'الإصدار منشور من غير ملف',
       );
+    });
+  });
+
+  group('a feed with nothing published', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('update-none-test');
+      CrashLog.overridePath = '${dir.path}/faults.txt';
+    });
+
+    tearDown(() {
+      CrashLog.overridePath = null;
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+
+    test('a 404 from releases/latest is "no release", not a failure', () async {
+      final ReleaseCheck check = await checkForLatestRelease(
+        fetch: (String url, Duration timeout) async =>
+            const FetchBody.failed(CheckFailure.notFound),
+      );
+      expect(check.noRelease, isTrue);
+      expect(check.isFailure, isFalse,
+          reason: 'a repository holding only prereleases answers 404');
+      expect(check.release, isNull);
+    });
+
+    test('it is recorded as a fact, and nothing is said on screen', () async {
+      final CheckOutcome? outcome = await UpdateGate.checkWithAnswer(
+        logPath: dir.path,
+        ask: () async => const ReleaseCheck.noRelease(),
+      );
+      expect(outcome, isNotNull);
+      expect(outcome!.failed, isFalse, reason: 'this is not a failed check');
+      expect(outcome.offer, isNull);
+
+      final List<LastCheck> log = await CheckLog.readAll(intoPath: dir.path);
+      expect(log, hasLength(1));
+      expect(log.single.ok, isTrue);
+      expect(log.single.noRelease, isTrue);
+      expect(log.single.failure, isNull);
+      expect(UpdateGate.failureLineDue(log), isFalse,
+          reason: 'silence means "you are on the newest build"');
+      expect(
+        CrashLog.recent.where((CrashEntry e) => e.kind == 'update'),
+        isEmpty,
+        reason: 'nothing is published is not a fault',
+      );
+    });
+
+    test('once a day, not once a launch', () async {
+      var asked = 0;
+      Future<ReleaseCheck> ask() async {
+        asked++;
+        return const ReleaseCheck.noRelease();
+      }
+
+      await UpdateGate.checkWithAnswer(logPath: dir.path, ask: ask);
+      final CheckOutcome? second =
+          await UpdateGate.checkWithAnswer(logPath: dir.path, ask: ask);
+
+      expect(second, isNull, reason: 'the day is spent by the first answer');
+      expect(asked, 1);
+      expect(await CheckLog.readAll(intoPath: dir.path), hasLength(1));
     });
   });
 

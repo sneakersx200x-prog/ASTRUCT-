@@ -13,6 +13,7 @@ class LastCheck {
     this.version,
     this.failure,
     this.source,
+    this.noRelease = false,
   });
 
   /// Local time, so the line in Settings reads as his own clock.
@@ -24,6 +25,10 @@ class LastCheck {
 
   /// Why it did not, when it failed. See [CheckFailure].
   final String? failure;
+
+  /// The feed answered and nothing is published. Not a failure: the check
+  /// worked, there is simply no release to install yet.
+  final bool noRelease;
 
   /// 'app' for the check inside the app, 'bg' for the one the alarm makes.
   final String? source;
@@ -40,6 +45,10 @@ class CheckLog {
   const CheckLog._();
 
   static const String fileName = 'last_check.txt';
+
+  /// The detail a line carries when the feed answered and nothing is published.
+  /// It reads as a fact, not as a fault: "no release", not "failed".
+  static const String noReleaseDetail = 'norelease';
 
   /// How many lines are kept. The file is a trail, not a history.
   static const int keep = 20;
@@ -62,8 +71,10 @@ class CheckLog {
     String source = 'app',
     String? intoPath,
   }) async {
-    final ok = result.isOk;
-    final detail = result.release?.stamp ?? result.failure ?? 'unknown';
+    final ok = !result.isFailure;
+    final detail = result.release?.stamp ??
+        result.failure ??
+        (result.noRelease ? noReleaseDetail : 'unknown');
     final line =
         '${DateTime.now().toUtc().toIso8601String()} ${ok ? 'ok' : 'fail'} '
         '$detail $source';
@@ -133,12 +144,14 @@ class CheckLog {
     if (at == null) return null;
     final ok = parts[1] == 'ok';
     final detail = parts[2];
+    final nothingPublished = ok && detail == noReleaseDetail;
     return LastCheck(
       at: at.toLocal(),
       ok: ok,
-      version: ok ? detail : null,
+      version: ok && !nothingPublished ? detail : null,
       failure: ok ? null : detail,
       source: parts.length > 3 ? parts[3] : null,
+      noRelease: nothingPublished,
     );
   }
 }
