@@ -18,6 +18,7 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'Nominal maximum aggregate': 'أقصى مقاس اسمي للركام',
   // Six literals the deck handed to tr() with no entry behind them. They were
   // on the screen in English inside an Arabic page, and a key with no entry is
   // the quiet way that happens.

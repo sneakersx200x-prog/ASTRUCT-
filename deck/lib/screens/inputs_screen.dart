@@ -11,6 +11,7 @@ import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../widgets/model_size_field.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
@@ -167,7 +168,29 @@ class _InputsScreenState extends State<InputsScreen> {
                 subtitle: inputs.maybeNumber('cover', 'aggregateSize') == null
                     ? 'المقاس الاسمي للركام مش مُدخل — الفحوص مش محسوبة'
                     : 'الركام الاسمي ${_num(inputs.maybeNumber('cover', 'aggregateSize')!)} مم',
-                child: _checksTable(context, t, beam),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    // The size the four checks compare against, typed where its
+                    // verdicts are read. `cover/aggregateSize` was read by this
+                    // card and by the cover engine, and no screen in the app
+                    // wrote it: `sizeEntered` was always false, the engine
+                    // turned every check to REVIEW, and the card could never
+                    // print a verdict on any project.
+                    ModelSizeField(
+                      key: const ValueKey<String>('inputs-aggregate-size'),
+                      label: tr('Nominal maximum aggregate'),
+                      module: 'cover',
+                      keyName: 'aggregateSize',
+                      factor: 1,
+                      project: inputs.project,
+                      save: (Project p) => context.app.saveProject(p),
+                      onSaved: () => setState(() {}),
+                    ),
+                    const SizedBox(height: 10),
+                    _checksTable(context, t, beam),
+                  ],
+                ),
               ),
               const SizedBox(height: 18),
               SectionCard(
