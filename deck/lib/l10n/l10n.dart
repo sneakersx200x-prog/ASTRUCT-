@@ -2176,7 +2176,7 @@ const Map<String, String> _ar = {
   'BAR': 'السيخ',
   'CUT': 'طول القص',
   'not counted': 'غير معدود',
-  'steel {0} kg': 'الحديد {0} kg',
+  'steel {0} kg': 'الحديد {0} كجم',
   'horizontal, each face': 'أفقي، كل وش',
   'The 2025 print has no design clause for stairs: the flight is a one-way solid slab':
       'طبعة ٢٠٢٥ مالهاش بند تصميم للسلالم: القلبة بلاطة صلبة باتجاه واحد',

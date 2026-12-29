@@ -830,7 +830,11 @@ class SheetComposer {
     var x = 0.0;
     for (var i = 0; i < 4; i++) {
       out.add(x);
-      x += widest[i] + 2.5;
+      // 4.5, not 2.5: at 2.5 the bar cell and the cut cell of a footing row
+      // printed as one field - 'Ø16@200 2284' - and a reader takes a spacing
+      // and a bar length for one number. A gutter is the space a column needs
+      // to end in.
+      x += widest[i] + 4.5;
     }
     return out;
   }

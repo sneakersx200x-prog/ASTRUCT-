@@ -149,8 +149,11 @@ class FoundationPlanDxf {
     // distances are the pads' sizes is a plan a man cannot set out, and the
     // note on the sheet says every dimension is in millimetres - which is a
     // promise this is the only place that keeps.
-    final below = minY - grid.axisRoomMm * 1.4;
-    final leftOf = minX - grid.axisRoomMm * 1.4;
+    // Outside the bubbles, not across them: the grid draws its axis bubbles at
+    // the ends of the axes, and a chain at 1.4 of the room ran through them -
+    // the numbers sat on the circles. 2.2 clears a bubble's centre and radius.
+    final below = minY - grid.axisRoomMm * 2.2;
+    final leftOf = minX - grid.axisRoomMm * 2.2;
     for (var i = 0; i + 1 < xs.length; i++) {
       doc.dimension(
         a: DxfPoint(xs[i], minY),
@@ -166,7 +169,7 @@ class FoundationPlanDxf {
       a: DxfPoint(xs.first, minY),
       b: DxfPoint(xs.last, minY),
       axis: DxfDimAxis.x,
-      lineAtMm: below - grid.axisRoomMm * 0.8,
+      lineAtMm: below - grid.axisRoomMm * 0.9,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,
@@ -186,7 +189,7 @@ class FoundationPlanDxf {
       a: DxfPoint(minX, ys.first),
       b: DxfPoint(minX, ys.last),
       axis: DxfDimAxis.y,
-      lineAtMm: leftOf - grid.axisRoomMm * 0.8,
+      lineAtMm: leftOf - grid.axisRoomMm * 0.9,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,
