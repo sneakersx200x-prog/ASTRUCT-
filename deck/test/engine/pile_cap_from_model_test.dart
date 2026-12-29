@@ -308,7 +308,18 @@ void main() {
     final review = out.caps.where((PileCapAtColumn c) => c.needsReview).length;
     final failed = out.caps.where((PileCapAtColumn c) => c.fails).length;
     expect(closed + review + failed, out.caps.length);
-    expect(failed, 0);
+    // Two, and by name. The strut and node rows did not exist before the pile
+    // cap patch, and the page said the print carried no limit for the node at
+    // all - so "no cap fails" was true of a check that never ran. With the rows
+    // real, C9 and C16 are over the limit at the node under the column
+    // (2634 kN against 2513 on a 500x500 column). That is the answer, not a
+    // regression: the two caps are named here so the next reader cannot make
+    // the number zero again without deleting a name.
+    expect(failed, 2);
+    expect(
+      out.caps.where((PileCapAtColumn c) => c.fails).map((PileCapAtColumn c) => c.column).toList()..sort(),
+      <String>['C16', 'C9'],
+    );
     expect(closed, greaterThan(0));
     // Every cap whose rows are all within closes, and none of them sits at the
     // old ceiling: the loop stopped where the section was enough.
