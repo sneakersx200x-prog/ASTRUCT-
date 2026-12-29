@@ -95,7 +95,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-02',
       title: 'Foundation plan',
-      titleAr: 'بلان الأساسات',
+      titleAr: 'مخطط الأساسات',
       // The pads are drawn with a small square in each and a leader out of the
       // grid to the call: a number written inside a pad lands on the column or
       // on a grid centre line at one scale or another, and the plate's own
@@ -155,7 +155,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-05',
       title: 'Column plan',
-      titleAr: 'بلان الأعمدة',
+      titleAr: 'مخطط الأعمدة',
       state: PlateState.built,
       // Measured on the reference building: 12 columns on the grid, with the
       // 24 design groups in the schedule. At 1:50 - the scale a plan is read at
@@ -187,7 +187,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-07',
       title: 'Beam plan',
-      titleAr: 'بلان الكمرات',
+      titleAr: 'مخطط الكمرات',
       state: PlateState.built,
       measuredPaper: 'A2',
       measuredScale: '1:100',
@@ -236,7 +236,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-09',
       title: 'Slab plan',
-      titleAr: 'بلان البلاطات',
+      titleAr: 'مخطط البلاطات',
       state: PlateState.built,
       // Measured on the reference building: six panels, 5 x 6 m, 130 mm at the
       // edges and 120 inside. The smallest sheet that holds the plan as one
@@ -250,7 +250,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-10',
       title: 'Stair plan and section',
-      titleAr: 'بلان وقطاع السلم',
+      titleAr: 'مخطط وقطاع السلم',
       state: PlateState.built,
       // Measured, not chosen: the plate's four views need 538 x 297 mm at
       // 1:20, which is 77 per cent of an A2 and 53 per cent of the height of

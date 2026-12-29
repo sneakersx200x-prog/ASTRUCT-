@@ -74,7 +74,7 @@ class FoundationPlanDxf {
 
   DxfDocument build({bool sheet = false}) {
     final doc = DxfDocument(
-      title: 'FOUNDATION PLAN',
+      title: language.say('FOUNDATION PLAN'),
       paperWidthMm: 841,
       paperHeightMm: 594,
     );

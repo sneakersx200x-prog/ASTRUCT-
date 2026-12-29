@@ -493,7 +493,7 @@ class PlateBridge {
     if (plan.columns.isEmpty) {
       return BridgeResult(refusals: <String>[
         language == PlateLanguage.arabic
-            ? 'المسقط مافيهوش عمود، فمفيش بلان'
+            ? 'المسقط مافيهوش عمود، فمفيش مخطط'
             : 'The plan carries no column, so there is no column plan',
       ]);
     }
@@ -573,7 +573,7 @@ class PlateBridge {
     if (rows.isEmpty) {
       return BridgeResult(refusals: <String>[
         language == PlateLanguage.arabic
-            ? 'مفيش بلاطة مصممة، فمفيش بلان'
+            ? 'مفيش بلاطة مصممة، فمفيش مخطط'
             : 'No panel was designed, so there is no slab plan',
       ]);
     }

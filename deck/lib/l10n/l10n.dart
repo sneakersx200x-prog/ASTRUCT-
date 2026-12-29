@@ -2844,8 +2844,15 @@ const Map<String, String> _ar = {
   'BARS: {0} Ø{1} @ {2}   ({3} of {4} bars drawn for clarity)':
       'الأسياخ: {0} Ø{1} كل {2}   ({3} من {4} سيخ مرسوم للوضوح)',
   'As provided = {0} mm2/m': 'المتاح = {0} mm2/m',
-  'FOUNDATION PLAN': 'بلان الأساسات',
-  'COLUMN PLAN': 'بلان الأعمدة',
+  'FOUNDATION PLAN': 'مخطط الأساسات',
+  // Two sentences the foundation plan's own `language.say` reaches for and the
+  // dictionary did not answer, so an Arabic sheet printed them in English. The
+  // sheet guard counts a label the dictionary answers as translated where it is
+  // printed, and counted this one as debt.
+  'the design placed no footing and gave no reason':
+      'التصميم مطلعش ولا قاعدة ولا قال السبب',
+  'NO FOOTINGS ARE DRAWN ON THIS PLAN': 'مفيش قواعد مرسومة على المخطط ده',
+  'COLUMN PLAN': 'مخطط الأعمدة',
   'All columns are square to the axes: the model states no rotation':
       'كل الأعمدة موازية للمحاور: الموديل مبيقولش أي دوران',
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':
@@ -6413,8 +6420,8 @@ const Map<String, String> _ar = {
   'Drawn': 'اترسم',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
-  'Every span is drawn from its own length and its line design. The pile layout and one cap detail per cap size come from the caps the engine designed. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. بلان الخوازيق وتفصيلة قاعدة لكل مقاس بتيجي من القواعد اللي المحرك صمّمها. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
-  'Pile layout': 'بلان توزيع الخوازيق',
+  'Every span is drawn from its own length and its line design. The pile layout and one cap detail per cap size come from the caps the engine designed. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. مخطط الخوازيق وتفصيلة قاعدة لكل مقاس بتيجي من القواعد اللي المحرك صمّمها. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
+  'Pile layout': 'مخطط توزيع الخوازيق',
   'the spacing is practice: ECP 203 has no pile clause': 'التباعد ده ممارسة: الكود 203 ملهوش بند خوازيق',
   "the schedule weighs its rows, not each member: this member's steel is inside the line for its kind":
       'جدول التسليح بيوزن صفوفه، مش كل عضو لوحده: حديد العضو ده داخل في سطر نوعه',
