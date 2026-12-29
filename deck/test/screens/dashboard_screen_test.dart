@@ -8,9 +8,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/data/models.dart';
+import 'package:astruct/data/nav_items.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/dashboard_screen.dart';
+import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
@@ -84,21 +87,33 @@ void main() {
     expect(find.text('Not computed'), findsNothing);
   });
 
-  // The list used to print two states: connected, and "Not connected" beside a
-  // row that opened nothing. That row is the third state the nav no longer has:
-  // a screen this build does not carry says so, and it does not open. The test
-  // follows the words the card prints, and the counter is what the reader reads
-  // first: the number of screens this build offers, not the number of rows.
-  testWidgets('a screen this build does not carry says so, and the counter '
-      'counts what it offers', (WidgetTester tester) async {
+  // The card lists the rows the sidebar carries, and counts them.
+  //
+  // It listed `kScreens` - the old tree's twenty-one names - and printed
+  // "13 / 21 connected - 8 Not in this build" on the first screen a reader
+  // opens, while the sidebar beside it held rows that all open a page. The words
+  // "Not in this build" were true of a name this app has no row for ('settings',
+  // 'design_system') and false of a page that exists ('footings', printed
+  // missing because the old list spells it 'footing'). The card asks the nav
+  // now, so a row that opens nothing is a row that is not in the nav at all.
+  testWidgets('the card lists and counts the rows the sidebar carries',
+      (WidgetTester tester) async {
     final AppState app = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    expect(find.text('Not in this build'), findsWidgets);
-    expect(find.text('Connected'), findsWidgets);
+    final int rows = Nav.all.length;
+    final int routed = Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
+    expect(find.textContaining('$routed / $rows'), findsOneWidget);
+    expect(find.text('Connected'), findsNWidgets(rows));
+    expect(find.text('Not in this build'), findsNothing,
+        reason: 'every row of this nav opens a page');
     expect(find.text('Not connected'), findsNothing,
         reason: 'a row that opens nothing is not "not connected" - it is a '
             'screen this build does not carry, and the nav does not offer it');
+    for (final NavItem i in Nav.all) {
+      expect(find.text(i.label(false)), findsOneWidget,
+          reason: '${i.id} is a row of the sidebar and not on the card');
+    }
   });
 }

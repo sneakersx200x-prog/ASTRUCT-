@@ -58,6 +58,16 @@ class Nav {
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),
+      // The verification tab: every check the designs made, failures first. It
+      // was written and routed ('checks' in routes.dart) and named in no
+      // sidebar row, so the results it holds had no door - a reader asking
+      // where the results are was asking a fair question.
+      //
+      // The label is the page's own title ('Verification', التحقق), so the row
+      // and the page it opens carry one name. 'Results' was the other candidate
+      // and it is taken: the dictionary already carries it as النتائج for the
+      // slab page's results card, and one key holds one Arabic.
+      NavItem('checks', Icons.fact_check_outlined, 'Verification', _ar('Verification')),
       // The plate sheets, beside the results board: the drawings the numbers on
       // that page are built from.
       NavItem('plates', Icons.architecture, 'Plate sheets', _ar('Plate sheets')),

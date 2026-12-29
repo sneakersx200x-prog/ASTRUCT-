@@ -6,6 +6,8 @@
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
+import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../shell/routes.dart';
@@ -26,10 +28,16 @@ class ScreenEntry {
   bool get connected => screenFor(id) != null;
 }
 
-/// The nineteen screens of the old tree, in the workbook's order - the same
-/// nineteen docs/screens.md lists, so the counter's denominator is the list and
-/// not a number typed beside it. Connected means the screen exists here and
-/// calls an engine that returns what it prints.
+/// The old tree's twenty-one names, in the workbook's order - the list
+/// docs/screens.md holds, kept because `test/shell/routes_test.dart` walks it to
+/// hold each name to what the router does with it.
+///
+/// It is NOT the app's counter, and it must not become one again: it carries
+/// names this app has no row for ('beam_line', 'settings', 'design_system') and
+/// one spelled differently from the row that exists ('footing' against
+/// 'footings'), so counting it printed "13 / 21 connected · 8 Not in this
+/// build" on the first screen a reader opens while the sidebar beside it held
+/// twenty-five rows that all open a page. The counter asks [Nav.all].
 const List<ScreenEntry> kScreens = <ScreenEntry>[
   ScreenEntry('projects', 'Projects'),
   ScreenEntry('inputs', 'Inputs'),
@@ -62,15 +70,19 @@ class DashboardScreen extends StatelessWidget {
     final AppTokens t = context.tokens;
     final AppState app = context.app;
     final Project? p = app.project;
-    // One set, counted once. The rows below are kScreens, so the fraction and
-    // the "not in this build" count are both about those rows: a numerator, a
-    // denominator that says what it counts, and a label that agrees with the
-    // list under it. It used to count the nav - sixteen of sixteen, a fraction
-    // that could never be anything but one - and print that beside a count of
-    // the old tree's missing rows, so the two numbers described different sets
-    // and the line read as a contradiction.
-    final int connected = kScreens.where((ScreenEntry e) => e.connected).length;
-    final int absent = kScreens.length - connected;
+    // The nav's own rows, asked one by one. This card counted `kScreens` - the
+    // old tree's twenty-one names, several of which are not rows of this app
+    // and one of which ('footing') is spelled differently from the row that
+    // exists ('footings') - so the first screen a reader opens said
+    // "13 / 21 connected · 8 Not in this build" while the sidebar beside it
+    // held twenty-five rows that all open a page. He read that as an app with
+    // nothing in it, and he was right to: a counter that measures a parallel
+    // list is a number about a file, not about the app.
+    //
+    // Every number below is a fact about the rows the reader can press.
+    final List<NavItem> rows = Nav.all;
+    final int connected = rows.where((NavItem i) => navIdRouted(i.id)).length;
+    final int absent = rows.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -94,29 +106,48 @@ class DashboardScreen extends StatelessWidget {
         SectionCard(
           title: tr('Screens'),
           subtitle: absent == 0
-              ? '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')}'
-              : '\u2066$connected / ${kScreens.length}\u2069 ${tr('connected')} · '
+              ? '\u2066$connected / ${rows.length}\u2069 ${tr('connected')}'
+              : '\u2066$connected / ${rows.length}\u2069 ${tr('connected')} · '
                   '$absent ${tr('Not in this build')}',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (final ScreenEntry e in kScreens)
+              // The rows the sidebar carries, by group, in the order it shows
+              // them. A page that is written and not offered here is a page the
+              // reader will not find; a row printed here that the sidebar does
+              // not carry is the same lie in the other direction.
+              for (final NavGroup g in Nav.groups) ...<Widget>[
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(child: Text(tr(e.labelEn), style: ts(context, size: 13))),
-                      Text(
-                        e.connected ? tr('Connected') : tr('Not in this build'),
-                        style: ts(
-                          context,
-                          size: 11,
-                          color: e.connected ? t.green : t.faint,
-                        ),
-                      ),
-                    ],
+                  padding: const EdgeInsets.only(top: 8, bottom: 2),
+                  child: Text(
+                    g.label(app.isAr).toUpperCase(),
+                    style: ts(context,
+                        size: 10.5, weight: FontWeight.w600, color: t.faint),
                   ),
                 ),
+                for (final NavItem item in g.items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(item.label(app.isAr),
+                              style: ts(context, size: 13)),
+                        ),
+                        Text(
+                          navIdRouted(item.id)
+                              ? tr('Connected')
+                              : tr('Not in this build'),
+                          style: ts(
+                            context,
+                            size: 11,
+                            color: navIdRouted(item.id) ? t.green : t.faint,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
