@@ -207,7 +207,11 @@ class UpdateGate {
     if (!checkDue(await CheckLog.read(intoPath: logPath), now())) return null;
     _running = true;
     try {
-      return await _run(ask ?? checkForLatestRelease, logPath: logPath);
+      return await _run(
+        ask ?? checkForLatestRelease,
+        logPath: logPath,
+        clock: clock,
+      );
     } finally {
       _running = false;
       _lastFinishedAt = now();
@@ -237,11 +241,12 @@ class UpdateGate {
   static Future<CheckOutcome> _run(
     ReleaseCheckFn ask, {
     String? logPath,
+    DateTime Function()? clock,
   }) async {
     final result = await ask();
     // Written before anything is shown, so the trail exists even when the
     // notice is about to take the app away.
-    await CheckLog.record(result, intoPath: logPath);
+    await CheckLog.record(result, intoPath: logPath, clock: clock);
     final latest = result.release;
     if (latest == null && result.noRelease) {
       // The feed answered and nothing is published: the check log has the line,

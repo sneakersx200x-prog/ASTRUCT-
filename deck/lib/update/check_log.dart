@@ -70,13 +70,18 @@ class CheckLog {
     ReleaseCheck result, {
     String source = 'app',
     String? intoPath,
+    DateTime Function()? clock,
   }) async {
     final ok = !result.isFailure;
     final detail = result.release?.stamp ??
         result.failure ??
         (result.noRelease ? noReleaseDetail : 'unknown');
+    // The stamp comes from the caller's clock when it has one. A test that
+    // simulates a day has to write a day's stamps, or the budget it is proving
+    // is measured against the wall clock instead of against its own clock.
+    final DateTime at = (clock ?? DateTime.now)();
     final line =
-        '${DateTime.now().toUtc().toIso8601String()} ${ok ? 'ok' : 'fail'} '
+        '${at.toUtc().toIso8601String()} ${ok ? 'ok' : 'fail'} '
         '$detail $source';
     // The log always gets the line, even when the file cannot be written: a
     // phone plugged into a computer can read this one.
