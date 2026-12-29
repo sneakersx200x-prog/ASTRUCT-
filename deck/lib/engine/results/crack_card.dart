@@ -134,7 +134,10 @@ List<Check> crackCardChecks(
         nameKey: 'Crack width',
         verdict: CheckVerdict.pass,
         value: null,
-        limit: null,
+        // The limit stays on the row: it exists, it is the table's, and a row
+        // that passes with no limit is a pass nobody can check. Only the width
+        // is absent, because a zero width is not a measurement.
+        limit: width.wMaxMm,
         unit: 'mm',
         id: id,
         elementId: elementId,

@@ -49,7 +49,7 @@ void main() {
     ).single;
     expect(c.verdict, CheckVerdict.pass);
     expect(c.value, isNull, reason: 'a zero width is not a width');
-    expect(c.limit, isNull);
+    expect(c.limit, 0.30);
     expect(c.noteEn, contains('no crack'));
     expect(c.noteEn, contains('0.30 mm'));
   });
