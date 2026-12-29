@@ -167,8 +167,51 @@ class WallPlate {
         heightMm: t,
         align: HAlign.left,
       ));
-      // And the starters themselves, below the floor line: the bars this
-      // storey laps onto. They come out of the slab under it.
+      // The floor the wall stands on: a line, the slab under it, and the
+      // starters coming out of that slab. A comb of bars hanging in the air is
+      // a detail the fixer cannot set out from.
+      ents.add(Seg(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.outline,
+        a: Pt(-small * 6, 0),
+        b: Pt(_l + small * 6, 0),
+      ));
+      final double slabDepth = small * 10;
+      final slab = <Pt>[
+        Pt(-small * 6, -lap - slabDepth),
+        Pt(_l + small * 6, -lap - slabDepth),
+        Pt(_l + small * 6, -lap),
+        Pt(-small * 6, -lap),
+      ];
+      ents.add(Poly(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.outline,
+        points: slab,
+        closed: true,
+      ));
+      ents.add(HatchE(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.hatch,
+        boundary: slab,
+        pattern: HatchPattern.concrete45,
+        spacingMm: 1.2,
+      ));
+      ents.add(Txt(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.text,
+        text: 'FLOOR LEVEL',
+        at: Pt(-small * 7, small * 2),
+        heightMm: t,
+        align: HAlign.right,
+      ));
+      ents.add(Txt(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.text,
+        text: 'SLAB BELOW - SCHEMATIC',
+        at: Pt(-small * 7, -lap - slabDepth - small * 3),
+        heightMm: t,
+        align: HAlign.right,
+      ));
       if (vMesh != null) {
         for (var p = firstBar; p <= _l - from + 0.01; p += vMesh.spacingMm) {
           ents.add(Seg(
@@ -178,6 +221,20 @@ class WallPlate {
             b: Pt(p, 0),
           ));
         }
+        // The starters' length, on the paper: the same lap the splice zone
+        // states, measured where the bars are.
+        ents.add(DimE(
+          id: Ids.next('wall'),
+          layer: LayerCatalog.dims,
+          dimKind: DimKind.aligned,
+          p1: Pt(_l + small * 3, -lap),
+          p2: Pt(_l + small * 3, 0),
+          offsetMm: small * 4,
+          decimals: 0,
+          arrowMm: _model(1.2),
+          labelOutside: true,
+          labelAtFraction: 0.5,
+        ));
       }
     }
 
@@ -311,18 +368,53 @@ class WallPlate {
     // see: a 10 mm bar is 0.5 mm at 1:20.
     final dot = _model(0.75);
     final vertical = input.meshes.where((m) => m.direction == 'vertical');
-    var face = 0;
+    // Two curtains, one against each face. The old loop counted the faces it
+    // had drawn and stopped after the first, so a wall whose steel is 'each'
+    // face printed one line of dots and the section read as a single curtain -
+    // which is a different wall, and a weaker one.
     for (final m in vertical) {
-      final x = face == 0 ? cover + m.diameterMm / 2 : _t - cover - m.diameterMm / 2;
-      for (var y = cover + m.diameterMm / 2; y <= _h - cover; y += m.spacingMm) {
-        ents.add(CircleE(
+      final List<double> xs = switch (m.face) {
+        'near' => <double>[cover + m.diameterMm / 2],
+        'far' => <double>[_t - cover - m.diameterMm / 2],
+        _ => <double>[
+            cover + m.diameterMm / 2,
+            _t - cover - m.diameterMm / 2,
+          ],
+      };
+      for (final double x in xs) {
+        for (var y = cover + m.diameterMm / 2;
+            y <= _h - cover;
+            y += m.spacingMm) {
+          ents.add(CircleE(
+            id: Ids.next('sec'),
+            layer: LayerCatalog.mainSteel,
+            center: Pt(x, y),
+            radiusMm: math.max(m.diameterMm / 2, dot),
+          ));
+        }
+      }
+    }
+
+    // The links that hold the two curtains apart and at the thickness: drawn
+    // at the vertical bars' own spacing, which is the design's number, not a
+    // number this file made up.
+    final double? vSpace = vertical.isEmpty ? null : vertical.first.spacingMm;
+    if (vSpace != null && vSpace > 0) {
+      for (var y = cover + vSpace; y < _h - cover; y += vSpace) {
+        ents.add(Seg(
           id: Ids.next('sec'),
-          layer: LayerCatalog.mainSteel,
-          center: Pt(x, y),
-          radiusMm: math.max(m.diameterMm / 2, dot),
+          layer: LayerCatalog.mesh,
+          a: Pt(cover, y),
+          b: Pt(_t - cover, y),
         ));
       }
-      if (m.face == 'each') face++;
+      ents.add(Txt(
+        id: Ids.next('sec'),
+        layer: LayerCatalog.text,
+        text: 'LINKS AT ${vSpace.toStringAsFixed(0)} VERTICAL',
+        at: Pt(_t + small * 4, _h * 0.35),
+        heightMm: t,
+      ));
     }
 
     ents.add(DimE(

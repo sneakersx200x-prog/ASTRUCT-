@@ -59,6 +59,48 @@ void main() {
     expect(notes, contains('LINKED THROUGH THE WALL THICKNESS'));
   });
 
+  // A section with one curtain is a different wall, and a weaker one. The
+  // bars are drawn on both faces and the links run between them.
+  test('the section draws both curtains and the links between them', () {
+    final PlateView v = const WallPlate(input: _wall).section();
+    final Iterable<CircleE> bars = v.view.entities.whereType<CircleE>();
+    final double near = 25 + 12 / 2;
+    final double far = 250 - 25 - 12 / 2;
+    expect(bars.where((CircleE c) => (c.center.x - near).abs() < 0.01).length,
+        greaterThan(10));
+    expect(bars.where((CircleE c) => (c.center.x - far).abs() < 0.01).length,
+        greaterThan(10),
+        reason: 'the second curtain is the one the old loop stopped short of');
+    final Iterable<Seg> links =
+        v.view.entities.whereType<Seg>().where((Seg s) => s.a.y == s.b.y);
+    expect(links, isNotEmpty, reason: 'the two curtains are linked through the '
+        'thickness, not left as two lines of dots');
+  });
+
+  // And a wall whose steel is on one face only draws one curtain: the fix is
+  // in the face, not in a loop that always draws two.
+  test('a single-face wall draws a single curtain', () {
+    const WallPlateInput oneFace = WallPlateInput(
+      mark: 'W7',
+      lengthMm: 4000,
+      heightMm: 3000,
+      thicknessMm: 200,
+      coverMm: 25,
+      meshes: <WallMesh>[
+        WallMesh(
+            mark: 'V',
+            diameterMm: 12,
+            spacingMm: 150,
+            direction: 'vertical',
+            face: 'near'),
+      ],
+    );
+    final PlateView v = const WallPlate(input: oneFace).section();
+    final Iterable<CircleE> bars = v.view.entities.whereType<CircleE>();
+    expect(bars.every((CircleE c) => c.center.x < 100), isTrue,
+        reason: 'nothing is drawn on the far face');
+  });
+
   // A design that has not given a lap prints no lap: an invented splice length
   // is a bar cut wrong on site.
   test('no lap in the design means no lap on the plate', () {
