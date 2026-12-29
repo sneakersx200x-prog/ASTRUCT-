@@ -400,7 +400,7 @@ class StairPlate {
       return sp <= 0 ? 200 : sp;
     }
 
-    final double sp1 = spacingOf('S1A');
+    final double sp1 = spacingOf('S4A');
     final double sp4 = spacingOf('S4');
     final double firstBay = run1 * 0.12;
     // A landing's mesh is shown by its extent and its mark, not bar by bar: at
@@ -420,7 +420,7 @@ class StairPlate {
     final double bayX = s4Xs.length >= 2 ? (s4Xs[0] + s4Xs[1]) / 2 : -landing * 0.5;
     final double bayX2 = s4Xs.length >= 3 ? (s4Xs[1] + s4Xs[2]) / 2 : bayX;
     final Map<String, Pt> markAt = <String, Pt>{
-      'S1A': Pt(bayX, sp1 * 4.5),
+      'S4A': Pt(bayX, sp1 * 4.5),
       'S4': Pt(bayX2, sp1 * 2.5),
       'S5': Pt(bayX, sp1 * 7),
     };
@@ -500,7 +500,10 @@ class StairPlate {
       }
     }
 
-    // S1A: the landing's bottom bars, running out of the landing into the
+    // S4A: the landing's bottom bars that run along the flight, out of the
+    // landing and past the kink. The design names them apart from S4, the bars
+    // across the flights, and a schedule row that names a mark the drawing
+    // never calls is a row the fixer cannot place.
     // flight. Drawn into the first bay so the reader sees them carry on.
     for (final double y in s1aYs) {
       bar(Pt(-landing, y), Pt(firstBay, y));
@@ -545,7 +548,7 @@ class StairPlate {
       ents.addAll(_barMark(tag, circle, t));
     }
 
-    markOnBar('S1A', Pt(bayX, s1aYs.isEmpty ? sp1 : s1aYs.last), markAt['S1A']!);
+    markOnBar('S4A', Pt(bayX, s1aYs.isEmpty ? sp1 : s1aYs.last), markAt['S4A']!);
     markOnBar('S4', Pt(s4Xs.isEmpty ? -landing : s4Xs.first, markAt['S4']!.y),
         markAt['S4']!);
     markOnBar('S5', Pt(bayX, f1.widthMm), markAt['S5']!);

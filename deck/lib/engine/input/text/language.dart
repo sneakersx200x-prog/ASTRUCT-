@@ -28,3 +28,14 @@ void useLanguageForSession(String code) => _override = code == 'ar' ? 'ar' : 'en
 /// Hands the language back to the app, so a test that set it cannot leak into
 /// the next one.
 void clearLanguageOverride() => _override = null;
+
+/// The text as a file format can carry it.
+///
+/// LRI and PDI are instructions to a text engine, not characters: they hold a
+/// Latin run in its own order inside a right-to-left line, and the PDF prints
+/// them that way. A DXF string, a measured width and a writer that draws its
+/// own boxes cannot: the mark has no glyph, and a reader that meets a control
+/// code inside a string gives back nothing. One function, so the four places
+/// that have to drop them drop the same thing.
+String withoutIsolates(String s) =>
+    s.replaceAll(RegExp(r'[\u2066-\u2069]'), '');

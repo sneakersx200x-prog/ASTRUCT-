@@ -285,7 +285,16 @@ void main() {
   test('S-12: the general bar schedule is not to scale, and says so', () {
     final List<String> refusals = <String>[];
     final List<BarRow> rows = barRowsForModel(model, project, refusals: refusals);
-    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    // The schedule now reads the walls, the footings and the stair as well as
+    // the three it read before. This project enters no storey height, so the
+    // stair has no design to count and the schedule says so by name: a general
+    // schedule that leaves the stair out in silence is a schedule that says the
+    // building has no stair.
+    expect(
+      refusals.every((String r) => r.startsWith('ST1-1:')),
+      isTrue,
+      reason: refusals.join('\n'),
+    );
     expect(rows.length, greaterThan(150));
 
     final BridgeResult built = const PlateBridge()
