@@ -753,11 +753,21 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-slab-cover'),
                   label: 'Slab cover',
-                  value: p.maybeNumber('slab', 'cover') == null
+                  // The slab's cover is `cover/slab`: the key the slab engine
+                  // reads (`slab_panels_for_model.dart:108`) and the key the
+                  // inputs page writes (`inputs_screen.dart:754`). This row read
+                  // `slab/cover`, which no engine in the tree reads and no page
+                  // writes - so the row printed a number the design never saw,
+                  // and the design said the cover was missing while this page
+                  // printed 25 mm.
+                  value: p.maybeNumber('cover', 'slab') == null
                       ? null
-                      : fieldText(p.maybeNumber('slab', 'cover')),
+                      : fieldText(p.maybeNumber('cover', 'slab')),
                   unit: 'mm',
-                  onTap: () => app.setNav('slab'),
+                  // The cover is entered on the inputs page's cover card, not in
+                  // the slab module: the row sent the reader to a page that
+                  // cannot change it.
+                  onTap: () => app.setNav('inputs'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-beam-cover'),
