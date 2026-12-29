@@ -182,11 +182,16 @@ class ColumnSectionPainter extends CustomPainter {
     return out;
   }
 
-  static TextStyle _dimStyle(String family, double unit, double textPx) =>
+  static TextStyle _dimStyle(
+    String family,
+    double unit,
+    double textPx,
+    Color color,
+  ) =>
       TextStyle(
         fontFamily: family,
         fontSize: textPx,
-        color: const Color(0xFF000000),
+        color: color,
         height: 1.0,
       );
 
@@ -270,13 +275,23 @@ class ColumnSectionPainter extends CustomPainter {
     final double h = hMm * scale;
     final Offset o = Offset(padPx + (boxW - w) / 2, padPx);
 
-    // The printed palette: red for the main bars, blue for the ties, black for
-    // the outline and the dimensions, the three the page's legend names.
+    // The printed palette: red for the main bars, blue for the ties, the
+    // page's own ink for the outline and the dimensions.
+    //
+    // On paper the ink is the sheet's near-black, because the sheet is white
+    // and that is what a drawing is printed in. On a screen it is the theme's
+    // text colour: this card is drawn on the dark surface (0xFF111113) and the
+    // sheet's near-black (0xFF11161C) against it is a contrast of 1.04 to 1 -
+    // the outline and both dimension lines were drawn, correctly placed, and
+    // invisible. The bars and the tie stayed visible because they carry their
+    // own colours, which is why the drawing looked like a section with no
+    // dimensions instead of a section with no ink.
+    final Color inkColor = screen ? t.text : const Color(0xFF11161C);
     final Paint ink = Paint()..color = const Color(0xFFC62828);
     final Paint line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = screen ? 1.4 : math.max(0.5 * ppm, 0.30 * ppm)
-      ..color = const Color(0xFF11161C);
+      ..color = inkColor;
     final Paint light = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = screen ? 1.0 : math.max(0.35 * ppm, 0.18 * ppm)
@@ -302,8 +317,8 @@ class ColumnSectionPainter extends CustomPainter {
       canvas.drawCircle(Offset(o.dx + p.dx * scale, o.dy + p.dy * scale), r, ink);
     }
 
-    final Paint dimInk = Paint()..color = const Color(0xFF11161C);
-    final TextStyle dimStyle = _dimStyle(fontFamily, unit, textPx);
+    final Paint dimInk = Paint()..color = inkColor;
+    final TextStyle dimStyle = _dimStyle(fontFamily, unit, textPx, inkColor);
     if (shape == ColumnShape.circular) {
       // One diameter, dimensioned under the circle: a line through the section
       // crosses the bars and reads as geometry that is not there.
@@ -336,7 +351,7 @@ class ColumnSectionPainter extends CustomPainter {
         fontFamily: fontFamily,
         fontSize: screen ? 11 : 2.6 * ppm,
         height: 1.0,
-        color: const Color(0xFF000000),
+        color: screen ? t.text : const Color(0xFF000000),
       ),
       align: Alignment.topCenter,
       maxWidth: size.width - 2 * padPx,

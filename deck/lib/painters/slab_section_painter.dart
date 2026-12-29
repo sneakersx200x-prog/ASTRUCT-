@@ -61,7 +61,7 @@ class SlabSectionPainter extends CustomPainter {
         ..strokeWidth = screen
             ? math.max(sheetWeightMm(m.ink) * ppm, 1.0)
             : sheetWeightMm(m.ink) * ppm
-        ..color = _ink(m.ink)
+        ..color = _ink(m.ink, screen: screen)
         ..strokeCap = StrokeCap.butt;
       switch (m) {
         case SheetLine():
@@ -82,7 +82,7 @@ class SlabSectionPainter extends CustomPainter {
             m.filled
                 ? (Paint()
                   ..style = PaintingStyle.fill
-                  ..color = _ink(m.ink))
+                  ..color = _ink(m.ink, screen: screen))
                 : p,
           );
       }
@@ -142,7 +142,7 @@ class SlabSectionPainter extends CustomPainter {
           fontFamily: 'Inter',
           fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
           fontSize: fontPx,
-          color: const Color(0xFF11161C),
+          color: screen ? t.text : const Color(0xFF11161C),
           height: 1.0,
         ),
         align: switch (l.align) {
@@ -156,15 +156,27 @@ class SlabSectionPainter extends CustomPainter {
         // it, so the lane is widened with it: a dimension cut to "2..." is a
         // number nobody can read.
         maxWidth: lane,
-        background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
+        // The clearing behind a number is the paper's white on paper and the
+        // card's own surface on a screen: a white patch under a light label is
+        // the same invisible label the ink change was made to fix.
+        background: l.clearBehind
+            ? (screen ? t.surface : const Color(0xFFFFFFFF))
+            : null,
       );
     }
   }
 
-  /// Steel is green, the outline is black, a rule is grey: the colours the
-  /// page's own legend names, not a choice made here.
-  static Color _ink(SheetInk ink) => switch (ink) {
-        SheetInk.outline => const Color(0xFF11161C),
+  /// Steel is green, the outline is the page's ink, a rule is grey: the colours
+  /// the page's own legend names, not a choice made here.
+  ///
+  /// The outline is the one that is not a fixed colour. On paper it is the
+  /// sheet's near-black, because the sheet is white. On a screen the card is the
+  /// dark surface (0xFF111113) and that near-black against it is a contrast of
+  /// 1.04 to 1: the outline, the labels and the dimension numbers were drawn in
+  /// their right places and were invisible, while the steel and the bars stayed
+  /// visible because they carry their own colours.
+  Color _ink(SheetInk ink, {required bool screen}) => switch (ink) {
+        SheetInk.outline => screen ? t.text : const Color(0xFF11161C),
         SheetInk.mesh => const Color(0xFF2E7D32),
         SheetInk.band => const Color(0xFF666666),
         SheetInk.hatch => const Color(0xFF999999),

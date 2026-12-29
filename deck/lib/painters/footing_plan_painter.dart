@@ -148,7 +148,7 @@ class FootingPlanPainter extends CustomPainter {
         ..strokeWidth = screen
             ? math.max(sheetWeightMm(m.ink) * ppm, 1.0)
             : sheetWeightMm(m.ink) * ppm
-        ..color = _ink(m.ink)
+        ..color = _ink(m.ink, screen: screen)
         ..strokeCap = StrokeCap.butt;
       switch (m) {
         case SheetLine():
@@ -169,7 +169,7 @@ class FootingPlanPainter extends CustomPainter {
             m.filled
                 ? (Paint()
                   ..style = PaintingStyle.fill
-                  ..color = _ink(m.ink))
+                  ..color = _ink(m.ink, screen: screen))
                 : p,
           );
       }
@@ -181,7 +181,10 @@ class FootingPlanPainter extends CustomPainter {
         fontSize: screen
             ? math.max(l.sizeMm * ppm, screenLabelPx)
             : l.sizeMm * ppm,
-        color: const Color(0xFF11161C),
+        // The sheet's near-black on paper; the card's text colour on a screen,
+        // where that near-black is 1.04 to 1 against the dark surface and the
+        // footing's outline and numbers were drawn and invisible.
+        color: screen ? t.text : const Color(0xFF11161C),
         height: 1.0,
       );
       drawSheetText(
@@ -202,15 +205,17 @@ class FootingPlanPainter extends CustomPainter {
         maxWidth: screen
             ? math.max(l.maxWidthMm * ppm, screenLabelPx * 5)
             : l.maxWidthMm * ppm,
-        background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
+        background: l.clearBehind
+            ? (screen ? t.surface : const Color(0xFFFFFFFF))
+            : null,
       );
     }
   }
 
   /// The colour of an ink. Meaning, not taste: steel is green, a spacing rule is
   /// grey, the hatch is lighter than the outline it sits in.
-  static Color _ink(SheetInk ink) => switch (ink) {
-        SheetInk.outline => const Color(0xFF11161C),
+  Color _ink(SheetInk ink, {required bool screen}) => switch (ink) {
+        SheetInk.outline => screen ? t.text : const Color(0xFF11161C),
         SheetInk.mesh => const Color(0xFF2E7D32),
         SheetInk.band => const Color(0xFF666666),
         SheetInk.hatch => const Color(0xFF999999),

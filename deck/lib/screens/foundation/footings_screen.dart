@@ -106,8 +106,15 @@ class _FootingsScreenState extends State<FootingsScreen> {
     super.dispose();
   }
 
-  /// True once the fields have been read back from the project.
-  bool _loaded = false;
+  /// The project the fields were read back from, or null before the first
+  /// read.
+  ///
+  /// It used to be a `bool`, and a page whose first build happened before the
+  /// project was open set it and never read the project again: the footings
+  /// page then showed seven empty fields for the life of the screen. A flag
+  /// that says "loaded" has to say what it loaded from, or a project that
+  /// arrives late is a project this page never sees.
+  Project? _loadedFor;
 
   /// How many lines of the bill wait on the footings design, for the sentence
   /// under the bearing pressure. Read once, when the page opens: it is a
@@ -135,11 +142,10 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // controller alone handed nothing on. A field the project has not got is
     // left on the field's own start, which is either null (his to enter) or the
     // table value the app states.
-    if (_loaded) return;
-    _loaded = true;
     final AppState app = context.app;
     final Project? p = app.project;
-    if (p == null) return;
+    if (p == null || identical(_loadedFor, p)) return;
+    _loadedFor = p;
     if (!bearingKpaOf(p).known) {
       // The page says what the missing number costs, in lines of the bill, so
       // the engineer knows what he is unblocking before he finds the number.
@@ -296,7 +302,21 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final AppState app = context.app;
     final Project? project = app.project;
     final BuildingModel? model = app.model;
-    final ColumnsDesign? design = widget.design;
+    // The design the page reads: what a test handed it, else the project's own
+    // columns, computed here with the same call the columns page makes
+    // (`columns_screen.dart:210`). The route opens this page with no design at
+    // all (`routes.dart`), so before this the footings page told every reader
+    // "the column design did not run" and drew nothing - a page whose only
+    // input was a screen he had to open first. A design is a fact about the
+    // open project, not something one page passes to another.
+    final ColumnsDesign? design = widget.design ??
+        (model != null
+            ? modelColumnDesign(
+                model,
+                lateralCasesOf(project, model: model).cases,
+                columnsConfigOf(model: model, project: project, fcu: null, fy: null),
+              )
+            : null);
     // Why there is no model, when the project has one that cannot be built: a
     // missing span or floor count is the reason the page has nothing to show,
     // and "the column design did not run" would send the reader to the wrong
