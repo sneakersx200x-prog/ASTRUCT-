@@ -2767,6 +2767,17 @@ const Map<String, String> _ar = {
   'OVER LIMIT': 'تجاوز الحد',
   'NOT COMPUTED': 'غير محسوب',
   'NOT APPLICABLE': 'لا يسري',
+  'STRUT': 'العضادة',
+  'NODE AT COLUMN': 'العقدة عند العمود',
+  'NODE AT PILE': 'العقدة عند الخازوق',
+  'No strut on this cap: the pile stands under the column, so there is no arm between the column face and the pile for a strut to run down, and the load goes into the pile in bearing.': 'مفيش عضادة في الهامة دي: الخازوق واقف تحت العمود، فمفيش ذراع بين وش العمود والخازوق تنزل عليها عضادة، والحمل بينزل للخازوق مباشرة بالارتكاز.',
+  'cl 6-11-3-4 on printed p.6-107, Eq [6-69] and [6-71]: \u2066F_c = f_cd × A_c\u2069 with \u2066f_cd = 0.67 beta_s f_cu / gamma_c\u2069, \u2066beta_s = {0}\u2069 for a bottle-shaped strut at an angle to the cracks, and \u2066A_c = {1} mm²\u2069, the pile diameter by the cap width. The model is this app\'s, and it is named here so it can be argued with.': 'بند 6-11-3-4، ص.6-107، معادلة [6-69] و[6-71]: \u2066F_c = f_cd × A_c\u2069، و\u2066f_cd = 0.67 × beta_s × f_cu / gamma_c\u2069، و\u2066beta_s = {0}\u2069 لعضادة على شكل زجاجة مايلة على الشروخ، و\u2066A_c = {1} مم²\u2069، وهي قطر الخازوق في عرض الهامة. والموديل ده اختيار التطبيق، ومكتوب هنا عشان يتناقش.',
+  'cl 6-11-4-2 on printed p.6-110, Eq [6-73] and [6-74]: \u2066F_cn = A_cn × f_cd\u2069 with \u2066beta_n = {0}\u2069 for a C-C-T node, over the column\'s own area of {1} mm².': 'بند 6-11-4-2، ص.6-110، معادلة [6-73] و[6-74]: \u2066F_cn = A_cn × f_cd\u2069، و\u2066beta_n = {0}\u2069 لعقدة C-C-T، على مساحة العمود نفسها {1} مم².',
+  'cl 6-11-4-2 on printed p.6-110: the same node clause over the pile\'s area of {0} mm², with the most loaded pile of the group as its demand.': 'بند 6-11-4-2، ص.6-110: نفس بند العقدة على مساحة الخازوق {0} مم²، والحمل هو أكبر خازوق في المجموعة.',
+  'The node is over on the column\'s own section, not the cap\'s: A_cn is the column area, so a longer or thicker cap does not change this number. The column is what needs re-designing, or the node checking at its own section, before the cap is called sound.': 'العقدة تجاوزت على قطاع العمود نفسه، مش على الهامة: \u2066A_cn\u2069 هي مساحة العمود، فمش هيتغير الرقم لو الهامة طالت أو تِخنت. العمود هو اللي محتاج إعادة تصميم، أو العقدة تتحسب على قطاعها، قبل ما الهامة تتسمى سليمة.',
+  'THE CODE DOES NOT COVER THIS CASE': 'الكود لا يغطي الحالة',
+  'THE CODE DOES NOT COVER {0} CHECK(S) ON THIS CAP':
+      'الكود لا يغطي {0} فحصاً على هذه الهامة',
   // The CheckVerdict enum carries its own Arabic pair, but the screens that
   // print a verdict through tr() read the English side, and this entry was
   // missing while the enum's Arabic sat unused. A reader on the Arabic sheet

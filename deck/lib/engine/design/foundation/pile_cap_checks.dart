@@ -23,6 +23,9 @@ CheckVerdict checkVerdictOfCap(CapVerdict verdict) => switch (verdict) {
   CapVerdict.overLimit => CheckVerdict.fail,
   CapVerdict.notComputed => CheckVerdict.notComputed,
   CapVerdict.notApplicable => CheckVerdict.notApplicable,
+  // The printed edition says nothing about this case: the app is not the one
+  // that is short here, and the seven-word vocabulary already has the word.
+  CapVerdict.notCovered => CheckVerdict.silent,
   CapVerdict.review => CheckVerdict.review,
 };
 

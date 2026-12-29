@@ -6,6 +6,8 @@ import '../../input/tools/spacing_requirement.dart';
 import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
+import '../strut_and_tie/strut_and_tie_engine.dart';
+
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
 /// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
@@ -660,6 +662,46 @@ class PileCapDesign {
     tensionKn = pileLoadMaxKn / tanTheta;
     compressionKn = pileLoadMaxKn / math.sin(thetaDeg * math.pi / 180);
 
+    // cl 6-11-3-4 on printed p.6-107 (Eq [6-69], [6-71]) and cl 6-11-4-2 on
+    // p.6-110 (Eq [6-73]): the strut's capacity is f_cd A_c at beta_s 0.60 for
+    // a bottle-shaped strut at an angle to the cracks, and each node's is
+    // A_cn f_cd at beta_n 0.8 for C-C-T. The demands are statics: the inclined
+    // force, the column's own factored load, and the most loaded pile.
+    strutBetaS = StrutShape.bottleInclinedToCracks.betaS;
+    nodeBetaN = NodeType.cct.betaN;
+    strutAreaMm2 = i.pileDiameterMm * i.widthMm;
+    nodeColumnAreaMm2 = i.columnXMm * i.columnYMm;
+    nodePileAreaMm2 =
+        3.14159265358979 * i.pileDiameterMm * i.pileDiameterMm / 4;
+    strutCapacityKn =
+        strutCapacity(
+          fcuNPerMm2: i.fcu!,
+          shape: StrutShape.bottleInclinedToCracks,
+          acMm2: strutAreaMm2,
+          fcdAtNode: nodeConcreteStress(
+            fcuNPerMm2: i.fcu!,
+            nodeType: NodeType.cct,
+          ),
+        ) /
+        1000;
+    nodeColumnCapacityKn =
+        nodeCapacity(
+          fcuNPerMm2: i.fcu!,
+          nodeType: NodeType.cct,
+          acnMm2: nodeColumnAreaMm2,
+        ) /
+        1000;
+    nodePileCapacityKn =
+        nodeCapacity(
+          fcuNPerMm2: i.fcu!,
+          nodeType: NodeType.cct,
+          acnMm2: nodePileAreaMm2,
+        ) /
+        1000;
+    strutDemandKn = compressionKn;
+    nodeColumnDemandKn = i.puKn;
+    nodePileDemandKn = pileLoadMaxKn;
+
     // Bearing, his C161 to C165.
     bearingArea = i.columnXMm * i.columnYMm;
     bearingFactor = math.min(
@@ -840,6 +882,16 @@ class PileCapDesign {
 
   late final double strutArmX, strutArmY, strutArm, tanTheta, thetaDeg;
   late final double tensionKn, compressionKn;
+
+  // The strut and the two nodes, from the strut-and-tie engine the deck
+  // already had. The model is the app's and the row says so: one strut from the
+  // column face to the pile face, bottle-shaped at an angle to the cracks; the
+  // column node C-C-T over the column's own area, the pile node C-C-T over the
+  // pile's area.
+  late final double strutBetaS, nodeBetaN, strutAreaMm2;
+  late final double nodeColumnAreaMm2, nodePileAreaMm2;
+  late final double strutCapacityKn, nodeColumnCapacityKn, nodePileCapacityKn;
+  late final double strutDemandKn, nodeColumnDemandKn, nodePileDemandKn;
 
   late final double bearingArea, bearingFactor, bearingCapacityKn, bearingRatio;
   late final double fBu,
@@ -1092,6 +1144,11 @@ enum CapVerdict {
   /// Computed, and the answer is a question for the detail rather than a
   /// verdict on the section: a bar that has to be bent is not a failed cap.
   review,
+
+  /// The code does not cover the case. Not a pass, not a failure and not a gap
+  /// in the app: a printed edition that says nothing about the load path the
+  /// row would have to follow, so the engineer decides and the app says so.
+  notCovered,
 }
 
 /// One row of the screen's check list: a demand against a capacity, the unit
@@ -1258,8 +1315,22 @@ class PileCapResult {
 
   /// FAIL when anything is over, REVIEW while anything is uncomputed, PASS
   /// only when every check on the list is computed and within.
+  /// The rows whose case the printed edition does not cover.
+  int get notCoveredCount => checks
+      .where((CapCheck c) => c.verdict == CapVerdict.notCovered)
+      .length;
+
   String get overall {
     if (overLimit > 0) return tr('FAIL: a check is over its limit');
+    // The code's silence is not the app's gap and it is not a pass: it is the
+    // one case where the engineer has to answer, so it is counted before the
+    // cap can be called closed.
+    if (notCoveredCount > 0) {
+      return trf(
+        'THE CODE DOES NOT COVER {0} CHECK(S) ON THIS CAP',
+        <String>['$notCoveredCount'],
+      );
+    }
     if (notComputed > 0) {
       return trf('REVIEW: {0} check(s) not computed, so the cap is not closed', <
         String
@@ -1562,22 +1633,100 @@ PileCapResult? designPileCap(PileCapInput input) {
                 ],
               ),
       ),
+      // cl 6-11-3-4 on printed p.6-107 and cl 6-11-4-2 on p.6-110 print the
+      // strut and the node rules, and the row that used to say this edition
+      // printed none of them stopped the reader looking. The model is the
+      // app's, and it is named on the row so it can be argued with.
+      d.strutArm <= 0
+          ? CapCheck(
+              name: tr('STRUT'),
+              verdict: CapVerdict.notApplicable,
+              unit: 'kN',
+              note: tr(
+                'No strut on this cap: the pile stands under the column, so '
+                'there is no arm between the column face and the pile for a '
+                'strut to run down, and the load goes into the pile in bearing.',
+              ),
+            )
+          : CapCheck(
+              name: tr('STRUT'),
+              verdict: d.strutCapacityKn <= 0
+                  ? CapVerdict.notComputed
+                  : (d.strutDemandKn <= d.strutCapacityKn
+                        ? CapVerdict.withinLimit
+                        : CapVerdict.overLimit),
+              demand: d.strutDemandKn,
+              capacity: d.strutCapacityKn,
+              unit: 'kN',
+              // Every formula sits in its own LTR isolate: in an Arabic line
+              // the bidi algorithm turns "F_c = f_cd x A_c" into
+              // "A_c x f_cd = F_c", and a reader who trusts the row computes
+              // the wrong number.
+              note: trf(
+                'cl 6-11-3-4 on printed p.6-107, Eq [6-69] and [6-71]: '
+                '\u2066F_c = f_cd × A_c\u2069 with '
+                '\u2066f_cd = 0.67 beta_s f_cu / gamma_c\u2069, '
+                '\u2066beta_s = {0}\u2069 for a bottle-shaped strut at an '
+                'angle to the cracks, and \u2066A_c = {1} mm²\u2069, the pile '
+                'diameter by the cap width. The model is this app\'s, and it '
+                'is named here so it can be argued with.',
+                <String>[
+                  d.strutBetaS.toStringAsFixed(2),
+                  d.strutAreaMm2.toStringAsFixed(0),
+                ],
+              ),
+            ),
       CapCheck(
-        name: tr('STRUT AND TIE'),
-        verdict: CapVerdict.notComputed,
-        unit: '-',
-        // cl 6-7-2-4 (printed p.6-73): the pile cap is designed by the strut
-        // and tie model, and item 3 of it says the method may be used for
-        // footings and caps under cl 6-1. What the clause permits is the MODEL;
-        // it prints no strut or node stress limit, so the row cannot compute
-        // one and says so. It used to cite 6-7-4-4, which is the same digits
-        // read the wrong way round: the print is Arabic and its clause numbers
-        // render right to left, so the clause number appears reversed on the page.
-        // The sentence is in the dictionary under its English key: a note that
-        // never went through tr() printed English on the Arabic page, and the
-        // Arabic it was already written in was never read by anyone.
-        note: tr(
-          'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.',
+        name: tr('NODE AT COLUMN'),
+        verdict: d.nodeColumnCapacityKn <= 0
+            ? CapVerdict.notComputed
+            : (d.nodeColumnDemandKn <= d.nodeColumnCapacityKn
+                  ? CapVerdict.withinLimit
+                  : CapVerdict.overLimit),
+        demand: d.nodeColumnDemandKn,
+        capacity: d.nodeColumnCapacityKn,
+        unit: 'kN',
+        note: trf(
+                  'cl 6-11-4-2 on printed p.6-110, Eq [6-73] and [6-74]: '
+                  '\u2066F_cn = A_cn × f_cd\u2069 with '
+                  '\u2066beta_n = {0}\u2069 for a C-C-T node, over the '
+                  'column\'s own area of {1} mm².',
+                  <String>[
+                    d.nodeBetaN.toStringAsFixed(1),
+                    d.nodeColumnAreaMm2.toStringAsFixed(0),
+                  ],
+                ) +
+                // When the node is over, the row says whose section failed:
+                // A_cn is the column's own area, so no cap dimension changes
+                // this number, and a reader told only "over" would go and
+                // thicken a cap that cannot answer it.
+                (d.nodeColumnCapacityKn > 0 &&
+                        d.nodeColumnDemandKn > d.nodeColumnCapacityKn
+                    ? ' ' +
+                        tr(
+                          'The node is over on the column\'s own section, not '
+                          'the cap\'s: A_cn is the column area, so a longer or '
+                          'thicker cap does not change this number. The column '
+                          'is what needs re-designing, or the node checking at '
+                          'its own section, before the cap is called sound.',
+                        )
+                    : ''),
+      ),
+      CapCheck(
+        name: tr('NODE AT PILE'),
+        verdict: d.nodePileCapacityKn <= 0
+            ? CapVerdict.notComputed
+            : (d.nodePileDemandKn <= d.nodePileCapacityKn
+                  ? CapVerdict.withinLimit
+                  : CapVerdict.overLimit),
+        demand: d.nodePileDemandKn,
+        capacity: d.nodePileCapacityKn,
+        unit: 'kN',
+        note: trf(
+          'cl 6-11-4-2 on printed p.6-110: the same node clause over the '
+          'pile\'s area of {0} mm², with the most loaded pile of the group as '
+          'its demand.',
+          <String>[d.nodePileAreaMm2.toStringAsFixed(0)],
         ),
       ),
       check(
