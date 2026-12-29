@@ -41,6 +41,7 @@ flutter:
     # The registers the readings were written into, shipped as they are rather
     # than copied into Dart: the code tables page parses these three files at
     # launch, so a row has one home and a copy cannot drift from it.
+    - docs/references/pdf-page-map.tsv
     - docs/references/table-page-map.tsv
     - docs/clause-readings.md
     - docs/references/ch4-page-reads.tsv

@@ -3,7 +3,7 @@
 // prints 6-41 on PDF 232 and 6-55 on PDF 246, then repeats two page numbers.
 // Any reader who adds a fixed offset is wrong from that point on.
 //
-// docs/references/table-page-map.tsv answers "which PDF page is printed 6-43"
+// docs/references/pdf-page-map.tsv answers "which PDF page is printed 6-43"
 // for every page. This test keeps it honest:
 //   * every PDF page has exactly one row, so a page cannot silently disappear;
 //   * a derived row is the printed page before it plus one, never a guess;
@@ -20,8 +20,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 const _pageCount = 445;
-const _map = 'docs/references/table-page-map.tsv';
-const _anchors = 'docs/references/table-page-map-anchors.tsv';
+const _map = 'docs/references/pdf-page-map.tsv';
+const _anchors = 'docs/references/pdf-page-map-anchors.tsv';
 
 class _Table {
   _Table(this.header, this.rows, this.col);
