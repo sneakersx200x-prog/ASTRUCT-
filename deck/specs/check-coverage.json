@@ -160,7 +160,10 @@
       "spacing_ceiling",
       "top_mesh",
       "bottom_at_supports",
-      "curtailment"
+      "curtailment",
+      "bar_extension",
+      "min_bar_diameter",
+      "mesh_route"
     ]
   },
   "columns": {

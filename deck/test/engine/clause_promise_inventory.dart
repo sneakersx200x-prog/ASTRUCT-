@@ -14,6 +14,17 @@ const Set<String> kClauseNoteHashes = {
   '3994f382387b', // seismic_engine.dart
   'bb11f0bee9b2', // slab_clause_checks.dart - item 5 of 6-2-1-2-3, bottom steel at the supports
   '0d04105e2cf4', // slab_clause_checks.dart - item 3 of 6-2-1-2-3, the curtailment
+  'd66fa6c472ae', // slab_clause_checks.dart - item 2, the extension past the tension zone
+  '10aa4049c261', // slab_clause_checks.dart - item 2 with 4-2-5-4-1, the clause pair
+  '2cb45c96a220', // slab_clause_checks.dart - item 2, where the lap length was read
+  '8f452951a778', // slab_clause_checks.dart - item 8, the smallest main bar
+  '832d6f9a82f2', // slab_clause_checks.dart - item 6, the welded mesh route
+  '0688f5e72c05', // slab_clause_checks.dart
+  '5639feb8892e', // slab_clause_checks.dart
+  '5c91da34a20a', // slab_clause_checks.dart
+  '898976eb3309', // slab_clause_checks.dart
+  'd149cc02ec50', // slab_clause_checks.dart
+  'f924ed42fb4f', // slab_clause_checks.dart
   'a61973700806', // slab_clause_checks.dart - item 9 of 6-2-1-2-3, the top mesh
   'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
   '136d9e9c2424', // footing_seismic.dart

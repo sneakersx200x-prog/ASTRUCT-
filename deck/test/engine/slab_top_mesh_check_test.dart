@@ -226,4 +226,93 @@ void main() {
     expect(unusual.noteEn, contains('not ordinary'));
   });
 
+  // ---- items 2, 6 and 8 ---------------------------------------------------
+
+  test('item 2: under review by default, and compared when the zone end is held',
+      () {
+    // Field moved: `extensionBeyondTensionZoneMm`, left null. The schedule does
+    // not compute where a tension zone ends, so the row must say it is under
+    // review and name what it waits on - not FAIL on the schedule's 0.75 Ld,
+    // which is the workbook's hooked-bar check threshold and not an extension.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check waiting = slabClauseChecks(d, mainBarMm: 12)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(waiting.verdict, CheckVerdict.review);
+    expect(waiting.hasFillIn, isTrue);
+    expect(waiting.fillInEn, startsWith('Why it is under review'));
+    expect(waiting.source.page, contains('4-57'));
+    expect(waiting.value, isNull, reason: 'no number was held, so no value');
+
+    // Field moved: `extensionBeyondTensionZoneMm`, now the lap the row itself
+    // states. The comparison runs and passes at the lap.
+    final Check atLap = slabClauseChecks(
+      d,
+      mainBarMm: 12,
+      extensionBeyondTensionZoneMm: waiting.limit,
+    ).firstWhere((Check c) => c.id == 'bar_extension');
+    expect(atLap.verdict, CheckVerdict.pass);
+    expect(atLap.value, closeTo(waiting.limit!, 1e-6));
+
+    // Field moved: the same field, one millimetre under the lap. A held number
+    // under the lap is a real failure, and the row says which number broke.
+    final Check short = slabClauseChecks(
+      d,
+      mainBarMm: 12,
+      extensionBeyondTensionZoneMm: waiting.limit! - 1,
+    ).firstWhere((Check c) => c.id == 'bar_extension');
+    expect(short.verdict, CheckVerdict.fail);
+    expect(short.noteEn, contains('4-2-5'));
+  });
+
+  test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
+    // Field moved: `mainBarMm`, from 12 down to 5. A 5 mm main bar is under
+    // both floors.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check five = slabClauseChecks(d, mainBarMm: 5)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(five.verdict, CheckVerdict.fail);
+    expect(five.limit, 6);
+
+    // Field moved: `bentUpBars`, true. The floor rises to 8 mm, so a 7 mm bar
+    // that passed as a straight bar fails as a bent-up one.
+    final Check sevenStraight = slabClauseChecks(d, mainBarMm: 7)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(sevenStraight.verdict, CheckVerdict.pass);
+    final Check sevenBent = slabClauseChecks(d, mainBarMm: 7, bentUpBars: true)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(sevenBent.verdict, CheckVerdict.fail);
+    expect(sevenBent.limit, 8);
+
+    // Field moved: `mesh`, true. The item exempts mesh, so the floor does not
+    // reach a 5 mm mesh bar.
+    final Check mesh = slabClauseChecks(d, mainBarMm: 5, mesh: true)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(mesh.verdict, CheckVerdict.notApplicable);
+  });
+
+  test('item 6: the mesh route, and the bar route it does not reach', () {
+    // Field moved: `mesh`, from false (the app places bars) to true. With bars
+    // the row says the item does not reach the slab; with mesh it is judged by
+    // item 5's third.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check bars = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'mesh_route');
+    expect(bars.verdict, CheckVerdict.notApplicable);
+
+    final Check meshFull = slabClauseChecks(d, mesh: true)
+        .firstWhere((Check c) => c.id == 'mesh_route');
+    expect(meshFull.verdict, CheckVerdict.pass,
+        reason: 'the whole positive area reaches the supports');
+
+    // Field moved: `bottomAtSupportsShortMm2PerM` on the mesh route, down to
+    // under a third - which is what item 6 holds the mesh to.
+    final Check meshCut = slabClauseChecks(
+      d,
+      mesh: true,
+      bottomAtSupportsShortMm2PerM: d.asPosShort / 3 - 1,
+    ).firstWhere((Check c) => c.id == 'mesh_route');
+    expect(meshCut.verdict, CheckVerdict.fail);
+    expect(meshCut.source.reference, '6-2-1-2-3 item 6');
+  });
+
 }

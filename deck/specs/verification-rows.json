@@ -1537,5 +1537,44 @@
     "evidence": "CODE",
     "noteEn": "The item permits half the main steel to be cut at a fifth of the clear span from the support face, running a quarter of the larger span into the adjacent one, where the spans are within 20 % and the loading is ordinary. It permits a cut; it does not ask for one, and the schedule draws the whole bottom mat through - so there is no cut to judge and the row says that instead of passing one. The three conditions are written and tested, and the row refuses a cut that breaks any of them the day a curtailment is drawn. Read from PDF 198 and recorded in specs/findings.md #33.",
     "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "bar_extension",
+    "nameEn": "Bar extension past the tension zone, item 2 of 6-2-1-2-3",
+    "nameAr": "امتداد السيخ بعد منطقة الشد، البند ٢ من ٦-٢-١-٢-٣",
+    "verdict": "REVIEW",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 2, with 4-2-5-4-1 item ب",
+    "page": "6-7, 4-57",
+    "evidence": "CODE",
+    "noteEn": "The clause holds a bar's run past the end of its tension zone to the lap length of 4-2-5, which 4-2-5-4-1 item ب on printed 4-57 puts at L_b. It names no face: «أسياخ التسليح» over «مناطق الشد» reaches every bar whose tension zone ends inside the span, top or bottom, and the register carries no narrower reading. The row is under review because the schedule does not compute where a tension zone ends: it draws span + 2 x 0.75 Ld for a bottom bar (Bars!I46) and span/4 + 0.15 m past the support axis for a top one (Bars!I42), and neither is measured from a zone end. The 0.75 is the workbook's hooked-bar check threshold, not an extension - lib/engine/input/tools/ld_rule.dart records the port of Bars!L39 to L41 and the check in Bars!N39 to N41, where at or above Ld is sufficient, at or above 0.75 Ld the bar needs its hook, and below that it is short - so comparing it to a lap would compare a hook credit to an extension. Read from PDF 198 and recorded in specs/findings.md #34.",
+    "fillInEn": "Why it is under review: the schedule draws fixed cut rules and does not compute where a bar's tension zone ends, so the distance from that end to the end of the bar is not held."
+  },
+  {
+    "element": "slabs",
+    "id": "min_bar_diameter",
+    "nameEn": "Smallest main bar diameter, item 8 of 6-2-1-2-3",
+    "nameAr": "أصغر قطر للسيخ الرئيسي، البند ٨ من ٦-٢-١-٢-٣",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 8",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Six millimetres for a straight main bar and eight for a bent-up one, with welded mesh and precast units exempt. The row reads the bar the schedule chose and the floor the item prints; the exemptions are the row's own not-applicable state rather than a silent pass. Read from PDF 198 and recorded in specs/findings.md #36.",
+    "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "mesh_route",
+    "nameEn": "Welded mesh route, item 6 of 6-2-1-2-3",
+    "nameAr": "مسار الشبك الملحوم، البند ٦ من ٦-٢-١-٢-٣",
+    "verdict": "NOT APPLICABLE",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 6",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Where welded mesh is used, the item holds it to the paragraph above it - a third of the positive steel reaching the supports. The app reinforces slabs with bars and has no mesh route, so the row says the clause does not reach this slab rather than passing a route that does not exist; the rule is written and tested for the day one does. Read from PDF 198 and recorded in specs/findings.md #35.",
+    "fillInEn": null
   }
 ]

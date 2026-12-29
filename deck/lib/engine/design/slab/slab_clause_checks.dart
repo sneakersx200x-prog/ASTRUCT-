@@ -13,6 +13,7 @@
 // that follow.
 // ---------------------------------------------------------------------------
 
+import '../../input/tools/development_length.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import 'slab_top_mesh.dart';
@@ -256,9 +257,255 @@ Check slabCurtailmentCheck({
   );
 }
 
+/// Item 2 of 6-2-1-2-3, printed 6-7 (PDF 198):
+///
+///   «يتم رص أسياخ التسليح بحيث تغطي كافة مناطق الشد، وتمتد بعد نهايتها مسافة
+///    تساوي الطول اللازم للرباط طبقاً للبند (4-2-5).»
+///
+/// Recorded in `specs/findings.md` #34, which is the page read this row cites.
+///
+/// What the sentence governs: «أسياخ التسليح» without naming a face, and
+/// «مناطق الشد» - the tension zones. So it reaches every bar whose tension zone
+/// ends inside the span, top or bottom, and the register carries no narrower
+/// reading than that. It is NOT a rule about the bottom bars at a support: the
+/// item above it (item 5) is the one that speaks about the support.
+///
+/// What it measures: the run past the END OF THE TENSION ZONE, held to the lap
+/// length of 4-2-5. 4-2-5-4-1 item ب on printed 4-57 puts a tension lap at L_b
+/// (the 4-2-5-4-1 row of `docs/references/ecp203-readings.md`), at 1.3 L_b
+/// where more than half the bars are spliced at a section or the bars sit
+/// closer than twice the required lap.
+///
+/// Why the row is REVIEW and not a pass or a fail: the schedule does not
+/// compute where a bar's tension zone ends. It draws two fixed cut rules -
+/// `span + 2 x 0.75 Ld` for a bottom bar (his Bars!I46) and `span/4 + 0.15 m
+/// past the support axis` for a top one (his Bars!I42) - and neither of them is
+/// a tension-zone end. The 0.75 in the first is the workbook's own hooked-bar
+/// CHECK threshold, not an extension: `lib/engine/input/tools/ld_rule.dart`
+/// records the port of Bars!L39 to L41 and the check in Bars!N39 to N41, where
+/// at or above Ld is sufficient, at or above 0.75 Ld the bar needs its hook,
+/// and below that it is short. Comparing that 0.75 to a lap would be comparing
+/// a hook credit to an extension, which is how a row turns a wrong number into
+/// a red mark on a drawing nobody changed.
+///
+/// So the row asks for the one number that would settle it - the distance from
+/// the end of the tension zone to the end of the bar, as the analysis gives it -
+/// and says so until it is held. Pass [extensionBeyondTensionZoneMm] and the
+/// comparison runs; leave it null and the row stays under review.
+Check slabBarExtensionCheck({
+  required double barMm,
+  required double fy,
+  required double fcu,
+  required double? extensionBeyondTensionZoneMm,
+  bool moreThanHalfSpliced = false,
+  bool barsCloserThanTwiceLap = false,
+  String elementId = '',
+}) {
+  final double ld = developmentLengthMm(
+    phiMm: barMm,
+    fy: fy,
+    fcu: fcu,
+    surface: BarSurface.deformed,
+    end: BarEnd.straight,
+    tension: true,
+  );
+  final double lap = tensionLapMm(
+    ldMm: ld,
+    lessThanTwiceRequired: barsCloserThanTwiceLap,
+    moreThanHalfSpliced: moreThanHalfSpliced,
+  );
+  const SourceRef source = SourceRef.code(
+    '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',
+    page: '6-7, 4-57',
+    note: 'item 2 read from PDF 198 (specs/findings.md #34); the lap length '
+        'from the 4-2-5-4-1 row of docs/references/ecp203-readings.md',
+  );
+
+  if (extensionBeyondTensionZoneMm == null) {
+    return Check(
+      id: 'bar_extension',
+      elementId: elementId,
+      nameKey: 'Bar extension past the tension zone, item 2 of 6-2-1-2-3',
+      verdict: CheckVerdict.review,
+      source: source,
+      limit: lap,
+      unit: 'mm',
+      fillInEn: 'Why it is under review: the schedule draws fixed cut rules and '
+          'does not compute where a bar\'s tension zone ends, so the distance '
+          'from that end to the end of the bar is not held',
+      fillInAr: 'ليه تحت المراجعة: الجدول بيرسم أطوال قطع ثابتة ومبيحسبش فين '
+          'بتنتهي منطقة الشد، فالمسافة من نهايتها لنهاية السيخ مش معلومة',
+      noteEn: 'The clause holds the run past the end of a tension zone to the lap '
+          'length of 4-2-5, which is ${_mm(lap)} mm on a ${_mm(barMm)} mm bar '
+          '(L_b = ${_mm(ld)} mm). The schedule draws span + 2 x 0.75 Ld for a '
+          'bottom bar and span/4 + 0.15 m for a top one, and neither is measured '
+          'from a tension-zone end. The 0.75 is the workbook\'s hooked-bar check '
+          'threshold (Bars!N39 to N41, ported in ld_rule.dart), not an '
+          'extension, so it is not compared to the lap here: the comparison '
+          'needs the zone end first. Read from PDF 198 and recorded in '
+          'specs/findings.md #34.',
+      noteAr: 'البند بيحكم الامتداد بعد نهاية منطقة الشد بطول الرباط من 4-2-5، '
+          'وهو ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم (L_b = ${_mm(ld)} مم). '
+          'الجدول بيرسم البحر + 2 × ٠٫٧٥ Ld للسفلي وربع البحر + ٠٫١٥ م للعلوي، '
+          'ومفيش واحد منهم بيتقاس من نهاية منطقة شد. والـ٠٫٧٥ دي حد فحص الكعب في '
+          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد، فمش '
+          'بتتقارن بالرباط هنا: المقارنة محتاجة نهاية المنطقة الأول.',
+      evidence: CheckEvidence.code,
+    );
+  }
+
+  final bool ok = extensionBeyondTensionZoneMm + 1e-6 >= lap;
+  return Check(
+    id: 'bar_extension',
+    elementId: elementId,
+    nameKey: 'Bar extension past the tension zone, item 2 of 6-2-1-2-3',
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: extensionBeyondTensionZoneMm,
+    limit: lap,
+    unit: 'mm',
+    noteEn: ok
+        ? 'the bar runs ${_mm(extensionBeyondTensionZoneMm)} mm past the end of '
+            'its tension zone against the ${_mm(lap)} mm tension lap 4-2-5 puts '
+            'on a ${_mm(barMm)} mm bar (L_b = ${_mm(ld)} mm)'
+        : 'the bar runs ${_mm(extensionBeyondTensionZoneMm)} mm past the end of '
+            'its tension zone, and the lap 4-2-5 puts on a ${_mm(barMm)} mm '
+            'deformed bar in tension is ${_mm(lap)} mm (L_b = ${_mm(ld)} mm)',
+    noteAr: ok
+        ? 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد '
+            'مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 '
+            '(L_b = ${_mm(ld)} مم)'
+        : 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد، '
+            'والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(lap)} مم '
+            '(L_b = ${_mm(ld)} مم)',
+    evidence: CheckEvidence.code,
+  );
+}
+
+/// Item 8 of 6-2-1-2-3, printed 6-7 (PDF 198):
+///
+///   «أصغر قطر للأسياخ الرئيسية هو ٦ مم للأسياخ المستقيمة و٨ مم للأسياخ المكمسة»،
+///   مع استثناء الشبك والوحدات سابقة الصب.
+///
+/// Recorded in `specs/findings.md` #36.
+Check slabMinBarDiameterCheck({
+  required double barMm,
+  bool bentUp = false,
+  bool mesh = false,
+  bool precast = false,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code(
+    '6-2-1-2-3 item 8',
+    page: '6-7',
+    note: 'read from PDF 198; recorded in specs/findings.md #36',
+  );
+  if (mesh || precast) {
+    return Check(
+      id: 'min_bar_diameter',
+      elementId: elementId,
+      nameKey: 'Smallest main bar diameter, item 8 of 6-2-1-2-3',
+      verdict: CheckVerdict.notApplicable,
+      source: source,
+      unit: 'mm',
+      noteEn: mesh
+          ? 'the item exempts welded mesh reinforcement, and this slab is '
+              'reinforced with mesh'
+          : 'the item exempts precast units, and this slab is one',
+      noteAr: mesh
+          ? 'البند بيستثني شبك التسليح، والبلاطة دي مسلحة بشبك'
+          : 'البند بيستثني الوحدات سابقة الصب، والبلاطة دي واحدة منها',
+      evidence: CheckEvidence.code,
+    );
+  }
+  final double floor = bentUp ? 8 : 6;
+  final bool ok = barMm + 1e-9 >= floor;
+  return Check(
+    id: 'min_bar_diameter',
+    elementId: elementId,
+    nameKey: 'Smallest main bar diameter, item 8 of 6-2-1-2-3',
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: barMm,
+    limit: floor,
+    unit: 'mm',
+    noteEn: ok
+        ? 'a ${_mm(barMm)} mm main bar against the ${_mm(floor)} mm floor for '
+            '${bentUp ? 'bent-up' : 'straight'} bars'
+        : 'a ${_mm(barMm)} mm main bar is under the ${_mm(floor)} mm the item puts '
+            'on ${bentUp ? 'bent-up' : 'straight'} bars',
+    noteAr: ok
+        ? 'سيخ رئيسي ${_mm(barMm)} مم مقابل أرضية ${_mm(floor)} مم للأسياخ '
+            '${bentUp ? 'المكمسة' : 'المستقيمة'}'
+        : 'السيخ الرئيسي ${_mm(barMm)} مم أقل من أرضية ${_mm(floor)} مم اللي البند '
+            'بيحطها للأسياخ ${bentUp ? 'المكمسة' : 'المستقيمة'}',
+    evidence: CheckEvidence.code,
+  );
+}
+
+/// Item 6 of 6-2-1-2-3, printed 6-7 (PDF 198):
+///
+///   «في حالة استعمال شبك التسليح فإنه يجب الالتزام بالشرط الوارد في الفقرة السابقة.»
+///
+/// Recorded in `specs/findings.md` #35. The previous paragraph is item 5: a
+/// third of the positive steel has to reach the supports. The app places bars
+/// and no mesh, so the row says the clause does not reach this slab - and the
+/// day a mesh route exists it is judged by the same third rather than by a
+/// second rule invented here.
+Check slabMeshRouteCheck({
+  required bool usesMesh,
+  required double positiveMm2PerM,
+  required double atSupportsMm2PerM,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code(
+    '6-2-1-2-3 item 6',
+    page: '6-7',
+    note: 'read from PDF 198; recorded in specs/findings.md #35',
+  );
+  if (!usesMesh) {
+    return Check(
+      id: 'mesh_route',
+      elementId: elementId,
+      nameKey: 'Welded mesh route, item 6 of 6-2-1-2-3',
+      verdict: CheckVerdict.notApplicable,
+      source: source,
+      unit: 'mm²/m',
+      noteEn: 'this slab is reinforced with bars, not welded mesh, so the item '
+          'does not reach it',
+      noteAr: 'البلاطة دي مسلحة بأسياخ مش بشبك ملحوم، فالبند مش واصل لها',
+      evidence: CheckEvidence.code,
+    );
+  }
+  final double third = positiveMm2PerM / 3;
+  final bool ok = atSupportsMm2PerM + 1e-6 >= third;
+  return Check(
+    id: 'mesh_route',
+    elementId: elementId,
+    nameKey: 'Welded mesh route, item 6 of 6-2-1-2-3',
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: atSupportsMm2PerM,
+    limit: third,
+    unit: 'mm²/m',
+    noteEn: ok
+        ? 'the mesh carries ${_mm(atSupportsMm2PerM)} mm²/m to the supports '
+            'against the ${_mm(third)} mm²/m third that item 5 asks'
+        : 'the mesh carries ${_mm(atSupportsMm2PerM)} mm²/m to the supports, and '
+            'item 6 holds it to item 5: a third of the ${_mm(positiveMm2PerM)} mm²/m '
+            'positive steel, which is ${_mm(third)} mm²/m',
+    noteAr: ok
+        ? 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز مقابل التلث '
+            '${_mm(third)} مم²/م اللي البند ٥ بيطلبه'
+        : 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز، والبند ٦ بيربطه '
+            'بالبند ٥: تلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م يعني ${_mm(third)} مم²/م',
+    evidence: CheckEvidence.code,
+  );
+}
+
 /// Every check of 6-2-1-2-3 the panel's design can answer today.
 ///
-/// Items 9, 5 and 3 so far. Items 2, 6 and 8 are named in the queue in
+/// Items 9, 5, 3, 2, 8 and 6 so far, which is the whole of the clause's are named in the queue in
 /// `specs/findings.md` #33-#36 and are not silently missing from this list -
 /// they are absent because the design does not compute them yet, and the
 /// register is where that is written.
@@ -268,6 +515,13 @@ List<Check> slabClauseChecks(
   double topMeshLongMm2PerM = 0,
   double? bottomAtSupportsShortMm2PerM,
   double? bottomAtSupportsLongMm2PerM,
+  double? extensionBeyondTensionZoneMm,
+  double mainBarMm = 12,
+  bool moreThanHalfSpliced = false,
+  bool barsCloserThanTwiceLap = false,
+  bool bentUpBars = false,
+  bool mesh = false,
+  bool precast = false,
   double curtailedFraction = 0,
   double? cutFromSupportFaceMm,
   double? extensionIntoAdjacentMm,
@@ -275,6 +529,35 @@ List<Check> slabClauseChecks(
   String elementId = '',
 }) {
   final List<Check> out = <Check>[];
+  // Item 2: the extension past the tension zone against the lap 4-2-5 puts on
+  // the bar. The schedule does not compute where a tension zone ends, so the
+  // row is under review until a caller holds that number - it is not given the
+  // schedule's 0.75 Ld, which is the workbook's hooked-bar check threshold and
+  // not an extension.
+  out.add(slabBarExtensionCheck(
+    barMm: mainBarMm,
+    fy: design.fy,
+    fcu: design.fcu,
+    extensionBeyondTensionZoneMm: extensionBeyondTensionZoneMm,
+    moreThanHalfSpliced: moreThanHalfSpliced,
+    barsCloserThanTwiceLap: barsCloserThanTwiceLap,
+    elementId: elementId,
+  ));
+  // Item 8: the smallest main bar.
+  out.add(slabMinBarDiameterCheck(
+    barMm: mainBarMm,
+    bentUp: bentUpBars,
+    mesh: mesh,
+    precast: precast,
+    elementId: elementId,
+  ));
+  // Item 6: the mesh route, held to item 5's third.
+  out.add(slabMeshRouteCheck(
+    usesMesh: mesh,
+    positiveMm2PerM: design.asPosShort,
+    atSupportsMm2PerM: bottomAtSupportsShortMm2PerM ?? design.asPosShort,
+    elementId: elementId,
+  ));
   // Item 3: a curtailment is the engineer's, so the design reports none until
   // one is drawn. The row is NOT APPLICABLE today and refuses a bad cut the day
   // one exists.
