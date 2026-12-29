@@ -240,22 +240,35 @@ class StairPlate {
       a: Pt(f1.goingMm * 0.6, yUp),
       b: Pt(run1 - f1.goingMm * 0.6, yUp),
     ));
+    // The head is a fixed size on the paper, not a share of a going: at
+    // 0.8 of a 293 mm going it printed 23 mm long and read as a bar of ink
+    // with a point on it.
+    final double headMm = _model(5);
+    final double halfMm = _model(1.6);
     ents.add(SolidE(
       id: Ids.next('plan'),
       layer: LayerCatalog.center,
       points: <Pt>[
         Pt(run1 - f1.goingMm * 0.6, yUp),
-        Pt(run1 - f1.goingMm * 1.4, yUp - small * 0.6),
-        Pt(run1 - f1.goingMm * 1.4, yUp + small * 0.6),
+        Pt(run1 - f1.goingMm * 0.6 + headMm, yUp - halfMm),
+        Pt(run1 - f1.goingMm * 0.6 + headMm, yUp + halfMm),
       ],
     ));
     ents.add(Txt(
       id: Ids.next('plan'),
       layer: LayerCatalog.text,
       text: 'UP ${f1.risers}R',
-      // Above the flight, in the gap: a word set inside the strip is a word
-      // with a tread line through it, and the self-check refuses the sheet.
-      at: Pt(run1 * 0.35, f1.widthMm + small * 1.6),
+      // In the gap between the flights, centred in it: a word set inside the
+      // strip has a tread line through it, and a word taller than the gap
+      // reaches the flight edge on the other side. Both are a sheet the
+      // self-check refuses.
+      // Inside the flight, in a bay between two treads: a word that runs
+      // across a tread is a word with a line through it, and the gap between
+      // the flights is not tall enough to hold a line of text.
+      at: Pt(
+          (run1 * 0.35 / f1.goingMm).floorToDouble() * f1.goingMm +
+              (f1.goingMm - TextMetrics.widthMm('UP ${f1.risers}R', t)) / 2,
+          yUp + small * 1.2),
       heightMm: t,
     ));
     // The second flight is climbed the other way, so its arrow runs the other
@@ -274,8 +287,8 @@ class StairPlate {
         layer: LayerCatalog.center,
         points: <Pt>[
           Pt(f2.goingMm * 0.6, y2),
-          Pt(f2.goingMm * 1.4, y2 - small * 0.6),
-          Pt(f2.goingMm * 1.4, y2 + small * 0.6),
+          Pt(f2.goingMm * 0.6 - headMm, y2 - halfMm),
+          Pt(f2.goingMm * 0.6 - headMm, y2 + halfMm),
         ],
       ));
       // The count is in the section's own title; here the arrow says the
@@ -292,7 +305,9 @@ class StairPlate {
       // A third of the way across, not the middle: the middle is the walk
       // line, and the arrow that says which way the flight climbs is drawn
       // there. A cut line laid on the arrow prints a black bar over it.
-      a: Pt(-small * 6, f1.y0 + f1.widthMm * 0.32),
+      // The cut runs from outside the outline: its letter is the far end of
+      // the line, and a letter set inside the landing lands on its bars.
+      a: Pt(-landing - small * 4, f1.y0 + f1.widthMm * 0.32),
       b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.32),
       letter: 'A',
       arrowMm: _model(6),
@@ -302,7 +317,7 @@ class StairPlate {
       ents.add(SectionCutE(
         id: Ids.next('plan'),
         layer: LayerCatalog.section,
-        a: Pt(-small * 6, f2.y0 + f2.widthMm * 0.32),
+        a: Pt(-landing - small * 4, f2.y0 + f2.widthMm * 0.32),
         b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.32),
         letter: 'B',
         arrowMm: _model(6),
@@ -320,53 +335,196 @@ class StairPlate {
       lookRight: true,
     ));
 
-    // Marks on the plan, each on a leader that ends on the bar it names: a
-    // circle floating in the empty part of the sheet says there is steel
-    // somewhere, and the fixer has to guess where.
-    void markOn(String tag, Pt target, double atY) {
+    // The steel the plan names, drawn before it is called: a mark whose
+    // leader ends in the empty part of a landing points at nothing, and the
+    // fixer cannot tell which bar it means. Every bar a mark calls is drawn
+    // here, at the spacing the schedule gives it, and the leader ends on it.
+    final Map<String, StairBarMark> byTag = <String, StairBarMark>{
+      for (final m in detail.marks) m.mark: m,
+    };
+    double spacingOf(String tag) {
+      final StairBarMark? m = byTag[tag];
+      final double sp = m?.spacingMm ?? 200;
+      return sp <= 0 ? 200 : sp;
+    }
+
+    final double sp1 = spacingOf('S1A');
+    final double sp4 = spacingOf('S4');
+    final double firstBay = run1 * 0.12;
+    final List<double> s1aYs = <double>[
+      for (var y = sp1; y < f1.widthMm - 1; y += sp1) y,
+    ];
+    final List<double> s4Xs = <double>[
+      for (var x = -landing + sp4; x < -1; x += sp4) x,
+    ];
+    final double s3X = run1 * 0.25;
+
+    // Where each mark's circle sits. It stands in a bay of the mesh, clear of
+    // every bar, and a leader reaches from it to the bar it calls.
+    final double bayX = s4Xs.length >= 2 ? (s4Xs[0] + s4Xs[1]) / 2 : -landing * 0.5;
+    final double bayX2 = s4Xs.length >= 3 ? (s4Xs[1] + s4Xs[2]) / 2 : bayX;
+    final Map<String, Pt> markAt = <String, Pt>{
+      'S1A': Pt(bayX, sp1 * 4.5),
+      'S4': Pt(bayX2, sp1 * 1.5),
+      'S5': Pt(bayX, sp1 * 7),
+    };
+
+    // A bar is interrupted where its mark stands: a circle with a bar's line
+    // through it is a call nobody can read.
+    double radiusOf(String tag) {
+      final int? n = markNumbers[tag];
+      final StairBarMark? m = byTag[tag];
+      if (n == null || m == null) return t;
+      return math.max(
+        t * 0.9,
+        TextMetrics.widthMm('$n\u00D8${m.diameterMm.toStringAsFixed(0)}', t * 0.95) /
+                2 +
+            t * 0.5,
+      );
+    }
+
+    bool hits(Pt a, Pt b, Pt c, double r) {
+      final double gap = r + small * 0.5;
+      if ((a.y - b.y).abs() < 1e-6) {
+        if ((c.y - a.y).abs() > gap) return false;
+        return c.x > math.min(a.x, b.x) - gap && c.x < math.max(a.x, b.x) + gap;
+      }
+      if ((a.x - b.x).abs() < 1e-6) {
+        if ((c.x - a.x).abs() > gap) return false;
+        return c.y > math.min(a.y, b.y) - gap && c.y < math.max(a.y, b.y) + gap;
+      }
+      return false;
+    }
+
+    void bar(Pt a, Pt b) {
+      final List<(Pt, Pt)> pieces = <(Pt, Pt)>[(a, b)];
+      final bool horizontal = (a.y - b.y).abs() < 1e-6;
+      for (final MapEntry<String, Pt> e in markAt.entries) {
+        final double r = radiusOf(e.key);
+        final List<(Pt, Pt)> next = <(Pt, Pt)>[];
+        for (final (Pt p, Pt q) in pieces) {
+          if (!hits(p, q, e.value, r)) {
+            next.add((p, q));
+            continue;
+          }
+          final double gap = r + small * 0.5;
+          if (horizontal) {
+            final double dir = q.x > p.x ? 1 : -1;
+            final double cut1 = e.value.x - dir * gap;
+            final double cut2 = e.value.x + dir * gap;
+            if ((cut1 - p.x) * dir > 0) {
+              next.add((p, Pt(cut1, p.y)));
+            }
+            if ((q.x - cut2) * dir > 0) {
+              next.add((Pt(cut2, q.y), q));
+            }
+          } else {
+            final double dir = q.y > p.y ? 1 : -1;
+            final double cut1 = e.value.y - dir * gap;
+            final double cut2 = e.value.y + dir * gap;
+            if ((cut1 - p.y) * dir > 0) {
+              next.add((p, Pt(p.x, cut1)));
+            }
+            if ((q.y - cut2) * dir > 0) {
+              next.add((Pt(q.x, cut2), q));
+            }
+          }
+        }
+        pieces
+          ..clear()
+          ..addAll(next);
+      }
+      for (final (Pt p, Pt q) in pieces) {
+        ents.add(Seg(
+          id: Ids.next('bar'),
+          layer: LayerCatalog.rebar,
+          a: p,
+          b: q,
+        ));
+      }
+    }
+
+    // S1A: the landing's bottom bars, running out of the landing into the
+    // flight. Drawn into the first bay so the reader sees them carry on.
+    for (final double y in s1aYs) {
+      bar(Pt(-landing, y), Pt(firstBay, y));
+    }
+    // S4: the landing's bottom steel, both ways.
+    for (final double x in s4Xs) {
+      bar(Pt(x, 0), Pt(x, totalW));
+    }
+    for (var y = f1.widthMm + space.flightGapMm + sp4; y < totalW - 1; y += sp4) {
+      bar(Pt(-landing, y), Pt(0, y));
+    }
+    // S5: the top bars over the flight edge, laid across the landing.
+    for (final double y in <double>[
+      f1.widthMm,
+      f1.widthMm + space.flightGapMm,
+    ]) {
+      bar(Pt(-landing, y), Pt(0, y));
+    }
+    // S3: distribution across the flight, drawn once, where the mark calls it.
+    bar(Pt(s3X, f1.y0), Pt(s3X, f1.y0 + f1.widthMm));
+    if (flights.length > 1) {
+      bar(Pt(run2 * 0.7, f2.y0), Pt(run2 * 0.7, f2.y0 + f2.widthMm));
+    }
+
+    void markOnBar(String tag, Pt barPoint, Pt circle) {
+      // The leader starts on the circle's edge, not at its centre: a leader
+      // drawn from the centre runs through the mark's own words.
+      final double r = radiusOf(tag);
+      final double dx = barPoint.x - circle.x;
+      final double dy = barPoint.y - circle.y;
+      final double len = math.sqrt(dx * dx + dy * dy);
+      final Pt from = len < 1e-9
+          ? circle
+          : Pt(circle.x + dx * r / len, circle.y + dy * r / len);
       ents.add(LeaderE(
         id: Ids.next('lead'),
         layer: LayerCatalog.dims,
-        points: <Pt>[Pt(target.x, atY), target],
+        points: <Pt>[from, barPoint],
       ));
-      // The circle stands beside the leader's end, not on it: a mark whose
-      // own words are crossed by the leader is a call nobody can read.
-      ents.addAll(_barMark(tag, Pt(target.x + small * 9, atY), t));
+      ents.addAll(_barMark(tag, circle, t));
     }
 
-    // Inside the plan, not in the margin above it: a mark in the margin is a
-    // mark on a different drawing, and its leader crosses whatever it passes
-    // on the way in - the opening dimension, here.
-    final double leadOut = small * 5;
-    void markInside(String tag, Pt at) {
-      ents.add(LeaderE(
-        id: Ids.next('lead'),
-        layer: LayerCatalog.dims,
-        points: <Pt>[Pt(at.x + leadOut, at.y), at],
-      ));
-      ents.addAll(_barMark(tag, Pt(at.x + leadOut * 2, at.y), t));
+    markOnBar('S1A', Pt(bayX, s1aYs.isEmpty ? sp1 : s1aYs.last), markAt['S1A']!);
+    markOnBar('S4', Pt(s4Xs.isEmpty ? -landing : s4Xs.first, markAt['S4']!.y),
+        markAt['S4']!);
+    markOnBar('S5', Pt(bayX, f1.widthMm), markAt['S5']!);
+    markOnBar('S3', Pt(s3X, f1.y0 + f1.widthMm * 0.8),
+        Pt(s3X + small * 6, f1.y0 + f1.widthMm * 0.8));
+    if (flights.length > 1) {
+      markOnBar('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.8),
+          Pt(run2 * 0.7 + small * 6, f2.y0 + f2.widthMm * 0.8));
     }
-
-    markInside('S1A', Pt(-landing * 0.5, totalW * 0.5));
-    // S4 and S5 are landing steel, and the landing is on the plan: a schedule
-    // row nobody can find on a drawing is a row the fixer skips.
-    markInside('S4', Pt(-landing * 0.5, totalW * 0.18));
-    markInside('S5', Pt(-landing * 0.5, totalW * 0.82));
-    markInside('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.3));
 
     // The level the flight starts from, on the plan as well as the section: a
     // plan that gives no level leaves the site to work out which floor it is.
+    // Below the outline, clear of the landing's bars.
     ents.add(Txt(
       id: Ids.next('plan'),
       layer: LayerCatalog.text,
       text: '${f1.baseLevelMm < -0.5 ? '-' : '+'}'
           '${(f1.baseLevelMm.abs() / 1000).toStringAsFixed(3)} FLOOR LEVEL',
-      at: Pt(-landing + small * 2, small * 2),
+      at: Pt(-landing, -small * 5),
       heightMm: t,
     ));
-    if (flights.length > 1) {
-      markInside('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7));
+
+    // A break line along the well: the two flights of a half-turn stair share
+    // their tread positions, and without a break between them the plan reads
+    // as one grid rather than two flights.
+    final double breakY = f1.widthMm + space.flightGapMm / 2;
+    final double zig = small * 0.8;
+    final List<Pt> breakPts = <Pt>[];
+    for (var x = -landing; x <= run1 + landing; x += small * 4) {
+      breakPts.add(Pt(x, breakY + (breakPts.length.isEven ? zig : -zig)));
     }
+    ents.add(Poly(
+      id: Ids.next('break'),
+      layer: LayerCatalog.section,
+      points: breakPts,
+      closed: false,
+    ));
 
     // The landing is dimensioned, not left to subtraction: a drawing where a
     // reader has to take 4984 - 2638 - 1173 is a drawing that will be read
@@ -375,11 +533,12 @@ class StairPlate {
       id: Ids.next('plan'),
       layer: LayerCatalog.dims,
       dimKind: DimKind.aligned,
-      p1: Pt(-landing, totalW),
-      p2: Pt(0, totalW),
-      // Inside the plan, under its top edge: a dimension above the outline
-      // makes the drawing taller, and the plate is measured on that box.
-      offsetMm: -small * 4,
+      p1: Pt(-landing, 0),
+      p2: Pt(0, 0),
+      // In the chain under the plan, beside the run and the opening: a
+      // dimension drawn inside the landing is a dimension with the landing's
+      // own bars through it.
+      offsetMm: -small * 3,
       decimals: 0,
       arrowMm: _model(2.5),
     ));

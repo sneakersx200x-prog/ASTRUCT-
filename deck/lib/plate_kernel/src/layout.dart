@@ -201,6 +201,21 @@ class PlateRequest {
 }
 
 /// Packs views onto paper at standard scales.
+/// A view's real footprint on the paper, in paper millimetres, measured from
+/// its declared box corner: [left] and [bottom] are negative when the ink
+/// reaches past that corner.
+class _InkBox {
+  const _InkBox(this.left, this.bottom, this.w, this.h);
+  final double left;
+  final double bottom;
+  final double w;
+  final double h;
+}
+
+/// Measured ink, kept per view and scale: a composer tries the same views at
+/// the same scale in several arrangements and the measurement does not change.
+final Map<String, _InkBox> _inkMemo = <String, _InkBox>{};
+
 class LayoutEngine {
   const LayoutEngine({
     this.minTextMm = 2.0,
@@ -890,6 +905,66 @@ class LayoutEngine {
   double _bandMm(PlateView v, double widthMm) =>
       titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
 
+  /// The box a view really covers on the paper.
+  ///
+  /// The composer used to pack by `extentW`/`extentH` - the view's geometry
+  /// plus a fixed 8 mm margin - and the drawing's ink is not inside that
+  /// margin: a dimension arc, the point of an arrow, a word set wider than its
+  /// own height all reach past it. Two views packed by boxes that do not hold
+  /// their ink print on each other, and the self-check refuses the sheet, so
+  /// the plate goes to pieces onto a second sheet for a collision that the
+  /// boxes said could not happen. Here the view is emitted once and measured,
+  /// which is the only measure of what lands on the paper.
+  _InkBox _inkOf(PlateView v, double d) {
+    final String key = '${identityHashCode(v)}@$d';
+    final _InkBox? hit = _inkMemo[key];
+    if (hit != null) return hit;
+    final double declaredW = v.extentW / d;
+    final double declaredH = v.extentH / d;
+    final BBox b = v.view.bounds;
+    final double pad = v.padMm;
+    final PlacedView probe = PlacedView(
+      view: v,
+      scaleDenominator: d,
+      box: BBox(0, 0, declaredW, declaredH),
+      map: PaperMap(
+        origin: Pt(0, 0),
+        modelMin: b.lowerLeft - Pt(pad, pad),
+        scale: d,
+      ),
+      titleBox: BBox(0, -1, declaredW, 0),
+    );
+    var minX = 0.0;
+    var maxX = declaredW;
+    var minY = 0.0;
+    var maxY = declaredH;
+    void take(Pt q) {
+      if (q.x < minX) minX = q.x;
+      if (q.x > maxX) maxX = q.x;
+      if (q.y < minY) minY = q.y;
+      if (q.y > maxY) maxY = q.y;
+    }
+
+    for (final Prim p in const Emitter().view(probe)) {
+      for (final Pt q in p.pts) {
+        take(q);
+      }
+      if (p.center != null) {
+        final Pt c = p.center!;
+        take(Pt(c.x - p.radiusMm, c.y - p.radiusMm));
+        take(Pt(c.x + p.radiusMm, c.y + p.radiusMm));
+      }
+      if (p.at != null && (p.text ?? '').isNotEmpty) {
+        final double tw = TextMetrics.widthMm(p.text!, p.heightMm);
+        take(p.at!);
+        take(Pt(p.at!.x + tw, p.at!.y + p.heightMm));
+      }
+    }
+    final _InkBox ink = _InkBox(minX, minY, maxX - minX, maxY - minY);
+    _inkMemo[key] = ink;
+    return ink;
+  }
+
   SheetLayout? _tryPlace(
     List<PlateView> views,
     BBox area,
@@ -930,8 +1005,9 @@ class LayoutEngine {
             v.smallestTextMm / d < minTextMm - 1e-6) {
           return null;
         }
-        final vw = v.extentW / d;
-        final vh = v.extentH / d + titleGapMm + _bandMm(v, vw);
+        final _InkBox ink = _inkOf(v, d);
+        final vw = ink.w;
+        final vh = ink.h + titleGapMm + _bandMm(v, vw);
         if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
@@ -979,9 +1055,22 @@ class LayoutEngine {
       for (final int i in rows[r]) {
         var innerX = x;
         for (final PlateView v in groups[i]) {
-          final w = v.extentW / d;
-          final h = v.extentH / d;
-          final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
+          final _InkBox ink = _inkOf(v, d);
+          final w = ink.w;
+          final h = ink.h;
+          // The rows are spaced by the ink, and the view's own box is hung on
+          // it: the box still carries the margin the view asks for, but the
+          // margin of one drawing may sit beside the margin of the next - it
+          // is empty paper, not drawing.
+          final double boxW = v.extentW / d;
+          final double boxH = v.extentH / d;
+          final Pt corner = Pt(innerX - ink.left, rowTop - h - ink.bottom);
+          final box = BBox(
+            corner.x,
+            corner.y,
+            corner.x + boxW,
+            corner.y + boxH,
+          );
           final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v, w),
               innerX + w, rowTop - h - titleGapMm);
           placed.add(
@@ -990,7 +1079,7 @@ class LayoutEngine {
               scaleDenominator: d,
               box: box,
               map: PaperMap(
-                origin: box.lowerLeft,
+                origin: corner,
                 modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
                 scale: d,
               ),
