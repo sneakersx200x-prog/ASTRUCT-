@@ -15,10 +15,14 @@ import 'package:astruct/shell/routes.dart';
 /// The nav ids this build does not carry, with the reason for each. The list
 /// may only shrink: a page that lands leaves the list in the same commit that
 /// routes it.
-const Set<String> kUnroutedNavIds = <String>{
-  'reports', // reports: not ported
-  'tables', // code tables: not ported
-};
+/// Empty since the reports page and the code tables page landed: those two
+/// rows were the last ones in the sidebar that opened nothing, and both open a
+/// page now (lib/screens/reports/reports_screen.dart and
+/// lib/screens/tables/tables_screen.dart, routed in lib/shell/routes.dart). The
+/// list stays as the place a row goes back to if a page is withdrawn - the
+/// counter reading 25 and having to grow to 27 would have been a number moved
+/// to make a test pass, and the invariant below is what says so.
+const Set<String> kUnroutedNavIds = <String>{};
 
 void main() {
   test('the counter is the routes over the nav, not a number beside them', () {
@@ -52,7 +56,14 @@ void main() {
     }
   });
 
-  test('a nav id this build does not carry opens nothing', () {
+  test('an id this build does not carry opens nothing', () {
+    // The list above is empty today, so this asks the question directly with an
+    // id no build can carry. A name that happens to be absent from the router
+    // would stop testing the day somebody routes it; this one cannot be routed
+    // by accident.
+    const String impossible = 'no_such_screen_in_this_build';
+    expect(navIdRouted(impossible), isFalse);
+    expect(screenFor(impossible), isNull);
     for (final String id in kUnroutedNavIds) {
       expect(
         navIdRouted(id),
