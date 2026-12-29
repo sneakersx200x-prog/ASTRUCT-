@@ -310,7 +310,10 @@ class _InputsScreenState extends State<InputsScreen> {
     final Widget a = _figure(
       context,
       t,
-      label: 'أقصى مقاس اسمي للركام',
+      // The number under this label is the code's ceiling, not the size the
+      // engineer typed: the checks table below prints the entry. Two quantities
+      // under one name read as one value with two answers.
+      label: 'أقصى مقاس مسموح للركام',
       value: limit == null ? '—' : _num(limit),
       unit: 'مم',
       source: governs == null
