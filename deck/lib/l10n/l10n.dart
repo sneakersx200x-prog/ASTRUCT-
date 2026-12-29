@@ -5973,7 +5973,8 @@ String ltrIsolate(String text) => '\u2066$text\u2069';
 /// digits alone the page reads 6-7 in any sentence that holds it.
 String pageRef(String page) {
   final String digits =
-      latinDigits(page.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), ''));
+      latinDigits(page.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), '').trim())
+          .replaceFirst(RegExp(r'^[-\s]+'), '');
   return isArabic ? 'ص.${ltrIsolate(digits)}' : 'p.$digits';
 }
 

@@ -43,6 +43,13 @@ void main() {
     expect(pageRef('ص.٦-٧'), 'ص.\u20666-7\u2069',
         reason: 'the prefix the guides carry is stripped, not doubled');
     expect(pageRef('p.4-72'), 'ص.\u20664-72\u2069');
+    // The page is a number, never a number with a dash in front of it. A
+    // citation that came through with a stray separator printed a sheet as
+    // «ص.-6-73», and the golden caught it before any test did.
+    expect(pageRef('6-73'), 'ص.\u20666-73\u2069');
+    expect(pageRef('-6-73'), 'ص.\u20666-73\u2069',
+        reason: 'a leading separator is not part of the address');
+    expect(pageRef(' -6-73 '), 'ص.\u20666-73\u2069');
     useLanguageForSession('en');
     expect(pageRef('6-7'), 'p.6-7');
     expect(pageRef('ص.٦-٧'), 'p.6-7',
