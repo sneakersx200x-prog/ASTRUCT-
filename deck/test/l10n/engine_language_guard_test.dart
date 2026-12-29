@@ -71,6 +71,10 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/slab/slab_engine.dart': 12,
   'lib/engine/design/slab/slab_thickness_path.dart': 2,
   'lib/engine/design/slab/slab_top_mesh.dart': 6,
+  // The two Arabic lines are the quoted items of 6-2-1-2-3 the checks stand on,
+  // the same shape slab_top_mesh.dart carries its own item in. The notes the
+  // rows print are English keys; the screen translates them.
+  'lib/engine/design/slab/slab_clause_checks.dart': 2,
   'lib/engine/design/stair/stair_deflection.dart': 18,
   'lib/engine/design/stair/stair_detailing.dart': 150,
   'lib/engine/design/stair/stair_engine.dart': 3,

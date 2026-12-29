@@ -99,6 +99,7 @@ class TwoWayDesign {
     required this.qcu,
     this.fcu = 0,
     this.fy = 0,
+    this.barMm = 0,
     this.wuKnm2 = 0,
     this.shearShare = 0,
     this.shearFactor = 1,
@@ -142,6 +143,11 @@ class TwoWayDesign {
   /// needs them (the lap length of 4-2-5 needs f_y and f_cu) reads them off the
   /// design instead of being handed a second copy that can drift.
   final double fcu, fy;
+
+  /// The main bar the effective depth was taken with, mm. Carried for the same
+  /// reason the grades are: a clause check that needs the bar reads it off the
+  /// design rather than from a second copy.
+  final double barMm;
 
   final double muLim, muLimLong, qu, qcu;
 
@@ -627,6 +633,7 @@ TwoWayDesign? designTwoWaySolid({
     asMinPerMetreMm2: asMinPerMetreMm2,
     fcu: fcu,
     fy: fy,
+    barMm: barMm,
     muLim: muLim,
     muLimLong: muLimLong,
     qu: qu,

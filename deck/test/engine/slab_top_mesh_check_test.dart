@@ -264,6 +264,38 @@ void main() {
     expect(short.noteEn, contains('4-2-5'));
   });
 
+  test('item 2: the zone end is the one input, and it decides the row', () {
+    // Field moved: `tensionZoneEndMm`, from null to a number. The drawn run
+    // past the support is 0.75 of the workbook's Ld for the design's own bar
+    // (12 mm at fcu 25: Ld 660, so 495 mm); the extension the clause measures
+    // is what is left of that past the zone.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check waiting = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(waiting.verdict, CheckVerdict.review);
+    final double drawn = 495.0;
+    final double lap = waiting.limit!;
+
+    // A zone that ends 40 mm from the support face leaves 455 mm: under the lap.
+    final Check short = slabClauseChecks(d, tensionZoneEndMm: 40)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(short.value, closeTo(drawn - 40, 1e-6));
+    expect(short.verdict, lap > drawn - 40 ? CheckVerdict.fail : CheckVerdict.pass);
+
+    // Field moved: the zone end, out to exactly the drawn run less the lap. At
+    // that point the extension is the lap and the row passes.
+    final Check atLap = slabClauseChecks(d, tensionZoneEndMm: drawn - lap)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(atLap.value, closeTo(lap, 1e-6));
+    expect(atLap.verdict, CheckVerdict.pass);
+
+    // Field moved: one millimetre further out, so the extension is one under
+    // the lap - the row that a single number closes, and reopens.
+    final Check under = slabClauseChecks(d, tensionZoneEndMm: drawn - lap + 1)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(under.verdict, CheckVerdict.fail);
+  });
+
   test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
     // Field moved: `mainBarMm`, from 12 down to 5. A 5 mm main bar is under
     // both floors.
