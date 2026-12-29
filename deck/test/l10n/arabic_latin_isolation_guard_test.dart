@@ -22,8 +22,11 @@ final RegExp _literal = RegExp(r"'([^'\\\n]{4,400})'");
 void main() {
   test('a bracketed Latin group in an Arabic string is isolated', () {
     var offences = 0;
+    var tier2 = 0;
     var undecidable = 0;
     final worst = <String, int>{};
+    final group = RegExp(r'\(([^)]{0,80})\)|\[([^\]]{0,80})\]');
+    final separator = RegExp(r'[·,;/]');
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
@@ -38,17 +41,35 @@ void main() {
       for (final m in _literal.allMatches(src)) {
         final lit = m.group(1)!;
         if (!_arabic.hasMatch(lit)) continue;
-        if (!_bracketedLatin.hasMatch(lit.replaceAll(_isolated, ''))) continue;
-        offences++;
-        worst[f.path] = (worst[f.path] ?? 0) + 1;
+        final bare = lit.replaceAll(_isolated, '');
+        for (final g in group.allMatches(bare)) {
+          final inner = (g.group(1) ?? g.group(2) ?? '').trim();
+          if (!RegExp(r'[A-Za-z]').hasMatch(inner)) continue;
+          offences++;
+          worst[f.path] = (worst[f.path] ?? 0) + 1;
+          // The tier that reads wrong: two or more Latin tokens with a
+          // separator between them, and no Arabic inside the group. One token
+          // has nothing to reorder, and a group holding Arabic is not a Latin
+          // run at all.
+          final tokens = inner
+              .split(separator)
+              .where((x) => RegExp(r'[A-Za-z]').hasMatch(x))
+              .toList();
+          if (!_arabic.hasMatch(inner) && tokens.length >= 2) tier2++;
+        }
       }
     }
     // Measured on this tree. The cap may only go down: a new un-isolated group
     // fails here until someone looks at it.
-    const int kOffenceCap = 354;
+    // Groups, not literals: one sentence can carry two of them.
+    const int kOffenceCap = 465;
+    // The tier that reads wrong today. It only goes down, and it goes down in
+    // the same commit that fixes one.
+    const int kTier2Cap = 30;
     const int kUndecidableCap = 363;
     // ignore: avoid_print
-    print('isolation guard: offences=$offences cap=$kOffenceCap '
+    print('isolation guard: groups=$offences cap=$kOffenceCap '
+        'tier2=$tier2 cap=$kTier2Cap '
         'undecidable=$undecidable cap=$kUndecidableCap');
     final top = worst.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -57,6 +78,7 @@ void main() {
       print('  ${e.value}  ${e.key}');
     }
     expect(undecidable, lessThanOrEqualTo(kUndecidableCap));
+    expect(tier2, lessThanOrEqualTo(kTier2Cap));
     expect(offences, lessThanOrEqualTo(kOffenceCap));
   });
 }
