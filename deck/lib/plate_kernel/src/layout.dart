@@ -563,6 +563,10 @@ class LayoutEngine {
       // that fits A3 at 1:50 also fits A1 at 1:20, and the reader wants the
       // 1:20. The scale comes first, the paper second.
     }
+    // A sheet with nothing drawn on it has no fill to report: printing "0 per
+    // cent used" on a refused plate reads as a defect in the drawing rather
+    // than a member that was not drawn.
+    final reportFill = best != null && best.fillRatio > 0.001;
     if (best != null) {
       final String why = best.block.language == PlateLanguage.arabic
           ? '${best.paper.size.code} على ${best.scaleLabel}: أصغر كلمة '
@@ -584,7 +588,7 @@ class LayoutEngine {
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
         sheetLabel: best.sheetLabel,
-        notes: <String>[...best.notes, why],
+        notes: <String>[...best.notes, if (reportFill) why],
         refusals: best.refusals,
         reason: why,
         notToScale: best.notToScale,

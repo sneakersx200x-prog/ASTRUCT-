@@ -135,13 +135,74 @@ class StairPlate {
     return out;
   }
 
-  List<PlateView> views() => <PlateView>[
-    _plan(),
-    _longitudinal(flights.first, 'A'),
-    if (flights.length > 1) _longitudinal(flights[1], 'B'),
-    _cross('C'),
-    schedule(),
-  ];
+  /// The plate's views, or the reason there is no plate.
+  ///
+  /// A refused stair has no flights, no marks and no geometry: every list on
+  /// the detail is empty rather than absent, and `flights.first` on an empty
+  /// list threw `Bad state: No element` out of the generator. A plate that
+  /// cannot be drawn says why - the refusal the engine already wrote - instead
+  /// of taking the whole set down with it.
+  List<PlateView> views() => detail.refused || flights.isEmpty
+      ? <PlateView>[_refusalView()]
+      : <PlateView>[
+          _plan(),
+          _longitudinal(flights.first, 'A'),
+          if (flights.length > 1) _longitudinal(flights[1], 'B'),
+          _cross('C'),
+          schedule(),
+        ];
+
+  /// The refusal sentence broken into lines that fit a sheet's width.
+  ///
+  /// 90 characters at a 2.5 mm text height is about 112 mm of paper: inside the
+  /// frame on A4 portrait and on A3, with room for the title block under it.
+  List<String> get _refusalLines {
+    final text = detail.refusal ??
+        'The stair is refused and the detail gives no reason.';
+    final words = text.split(RegExp(r'\s+'));
+    final out = <String>[];
+    var line = '';
+    for (final w in words) {
+      final candidate = line.isEmpty ? w : '$line $w';
+      if (candidate.length > 90 && line.isNotEmpty) {
+        out.add(line);
+        line = w;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line.isNotEmpty) out.add(line);
+    return out;
+  }
+
+  /// One view that carries the refusal, so a refused stair still prints a
+  /// sheet with a reason on it rather than an empty frame.
+  PlateView _refusalView() {
+    final t = _model(textMm);
+    return PlateView(
+      label: 'STAIR $mark - NOT DRAWN',
+      view: View(
+        name: 'stair-refusal',
+        title: 'STAIR $mark',
+        scaleDenominator: scaleDenominator,
+        entities: <Ent>[
+          // Wrapped, because a refusal printed as one unwrapped line runs off
+          // the paper and the reason is the whole point of the sheet: a plate
+          // that says "not drawn" without a readable reason is a blank plate
+          // with a title on it.
+          for (var i = 0; i < _refusalLines.length; i++)
+            Txt(
+              id: Ids.next('refusal'),
+              layer: LayerCatalog.text,
+              text: _refusalLines[i],
+              at: Pt(0, -i * t * 1.6),
+              heightMm: t,
+            ),
+        ],
+      ),
+      elementRef: mark,
+    );
+  }
 
   // ---------------------------------------------------------------- the plan
 

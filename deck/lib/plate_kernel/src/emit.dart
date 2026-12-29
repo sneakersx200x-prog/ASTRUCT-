@@ -498,20 +498,24 @@ class Emitter {
         heightMm: 2.8,
         valign: VAlign.top,
       ),
-      Prim.text(
-        layer: LayerCatalog.text,
-        // A view that is not to scale says so under itself: the block already
-        // prints it for the sheet, and a view label reading 1:5 under a table
-        // is the one place the plate would contradict its own block.
-        text: placed.view.notToScale
-            ? (language == PlateLanguage.arabic
-                ? 'بدون مقياس'
-                : kNotToScale)
-            : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
-        at: Pt(b.minX, b.minY + 1.2),
-        heightMm: 2.5,
-        valign: VAlign.bottom,
-      ),
+      // A view that draws nothing has no scale to print: "SCALE 1:5" under
+      // "NOT DRAWN" reads as a drawing at 1:5 that came out empty, which is a
+      // worse thing to tell a reader than no scale at all.
+      if (placed.view.view.entities.any((e) => e is! Txt))
+        Prim.text(
+          layer: LayerCatalog.text,
+          // A view that is not to scale says so under itself: the block already
+          // prints it for the sheet, and a view label reading 1:5 under a table
+          // is the one place the plate would contradict its own block.
+          text: placed.view.notToScale
+              ? (language == PlateLanguage.arabic
+                  ? 'بدون مقياس'
+                  : kNotToScale)
+              : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
+          at: Pt(b.minX, b.minY + 1.2),
+          heightMm: 2.5,
+          valign: VAlign.bottom,
+        ),
       Prim.line(
         layer: LayerCatalog.title,
         weightMm: LineWeight.w018,

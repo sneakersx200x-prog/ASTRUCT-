@@ -38,6 +38,7 @@ export 'src/generators/slab_plate.dart';
 export 'src/generators/wall_plate.dart';
 export 'src/generators/slab_supports.dart';
 export 'src/generators/stair_plate.dart';
+export 'src/generators/stair_plate_notes.dart';
 export 'src/geom.dart';
 export 'src/layer.dart';
 export 'src/layout.dart';
