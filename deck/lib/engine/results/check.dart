@@ -216,7 +216,14 @@ class Check {
           ? (fillInAr.isNotEmpty ? fillInAr : fillInEn)
           : (fillInEn.isNotEmpty ? fillInEn : fillInAr);
 
-  String note() => currentLanguage == 'ar' ? noteAr : noteEn;
+  /// The note in the page's language. An Arabic page with no Arabic note falls
+  /// back to the English one rather than to a blank line: a row that prints
+  /// nothing under its verdict reads as a row with nothing to say, and 43 of
+  /// the engine's checks held no Arabic note when this line was written. The
+  /// same fallback [fillIn] already had, for the same reason.
+  String note() => currentLanguage == 'ar'
+      ? (noteAr.isNotEmpty ? noteAr : noteEn)
+      : noteEn;
 
   /// How much of the allowance the value uses, in one direction of reading:
   /// 1.0 is exactly at the limit and anything above 1.0 is over it, for a floor
