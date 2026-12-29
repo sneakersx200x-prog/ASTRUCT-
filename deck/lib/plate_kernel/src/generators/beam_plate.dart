@@ -99,11 +99,11 @@ class BeamPlateInput {
   /// elevation reads: the section and the drawing of the same beam disagreed,
   /// the drawing showing two bars through the cut and the section saying
   /// "none".
-  List<BeamBarSet> get topBarsAtMidspan => <BeamBarSet>[
-    for (final BeamBarSet b in topBarsSupport)
-      if (b.lengthMm <= 0) b,
-    ...topBarsMidspan,
-  ];
+  /// The top steel a mid-span section draws: the mid-span bars, and nothing
+  /// else. A support set the model does not curtail used to be drawn through
+  /// and added here, which put three bars in section B-B that the schedule did
+  /// not name at mid-span.
+  List<BeamBarSet> get topBarsAtMidspan => topBarsMidspan;
 
   /// The width a section draws: the clear width between the stirrups.
   double get innerWidthMm => widthMm - 2 * coverMm - 2 * stirrupDiameterMm;
@@ -228,14 +228,11 @@ class BeamPlate {
             b: Pt(x0 + s.lengthMm - cover, y + s.diameterMm),
           ));
         }
-      } else {
-        ents.add(Seg(
-          id: Ids.next('beam'),
-          layer: LayerCatalog.topSteel,
-          a: Pt(cover, y),
-          b: Pt(_l - cover, y),
-        ));
       }
+      // A support set with no length in the model draws no line across the
+      // span. Drawing it through was a guess at a curtailment nobody stated,
+      // and a bender reads the line, not the note under it: the drawing showed
+      // top steel over the whole span while the schedule said TOP AT SPAN NONE.
     }
     var midY = _d - cover - stirrupR;
     for (final s in input.topBarsMidspan) {
