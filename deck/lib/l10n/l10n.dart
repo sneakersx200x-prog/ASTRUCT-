@@ -3185,11 +3185,11 @@ const Map<String, String> _ar = {
   'the column design returns numbers, not checks':
       'تصميم العمود بيرجّع أرقام، مش فحوصات',
   'Column end case': 'حالة نهاية العمود',
-  'Table 6-1: the effective length follows the ends, not a guess': 'جدول ٦-١: الطول الفعال بيتبع حالات النهاية، مش تخمين',
-  'case 1: base not designed for moment': 'حالة ١: القاعدة غير مصممة للعزم',
-  'case 2: monolithic with beams or slabs of the column side': 'حالة ٢: مونوليث مع كمرات أو بلاطات بعرض العمود',
-  'case 3: members not designed to prevent rotation': 'حالة ٣: العناصر غير مصممة لمنع الدوران',
-  'case 4: not restrained against sway or rotation': 'حالة ٤: غير مقيدة ضد الانسياب أو الدوران',
+  'Table 6-1: the effective length follows the ends, not a guess': 'جدول 6-1: الطول الفعال بيتبع حالات النهاية، مش تخمين',
+  'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
+  'case 2: monolithic with beams or slabs of the column side': 'حالة 2: مونوليث مع كمرات أو بلاطات بعرض العمود',
+  'case 3: members not designed to prevent rotation': 'حالة 3: العناصر غير مصممة لمنع الدوران',
+  'case 4: not restrained against sway or rotation': 'حالة 4: غير مقيدة ضد الانسياب أو الدوران',
   'the column ends are not stated, so there is no effective length and no column is designed':
       'حالات نهاية العمود مش محددة، فمفيش طول فعال ومفيش عمود بيتصمم',
   'the section is checked against the project, and no project is open':
@@ -5704,7 +5704,7 @@ const Map<String, String> _ar = {
   'THE GATES': 'البوابات',
   'THE SHARE OF EACH ELEMENT': 'نصيب كل عنصر من القوة',
   '8-7-3-2-3 item 5, p.138: the storey force over the elements by their own stiffness, not equally':
-      'البند 8-7-3-2-3 فقرة (٥) ص.138: القوة الأفقية للدور تتوزع على العناصر حسب جساءتها الفعلية، مش بالتساوي',
+      'البند 8-7-3-2-3 فقرة (5) ص.138: القوة الأفقية للدور تتوزع على العناصر حسب جساءتها الفعلية، مش بالتساوي',
   'No building is open': 'مفيش مبنى مفتوح',
   'The concrete and steel grades are not entered': 'رتبة الخرسانة ورتبة الحديد مش مدخلة',
   'The seismic run produced no case': 'تشغيل الزلازل مطلعش حالة',
@@ -5712,7 +5712,7 @@ const Map<String, String> _ar = {
   'a wall\'s stiffness is not in this distribution: it is not a member of the frame, and a share handed to it would leave the frame carrying 0.1 % of the force with nothing designed for the other 99.9 %. The frame takes the whole force, which is conservative for the frame, and the wall is not designed':
       'جساءة الحيطة مش داخلة التوزيع ده: الحيطة مش عضو في الإطار، ولو أديناها نصيب، الإطار هيشيل 0.1% من القوة ومفيش حاجة متصممة على الـ99.9% الباقية. الإطار بياخد القوة كلها، وده محافظ للإطار، والحيطة مش متصممة',
   'delta = 1 + 0.6 [x/Le] is not applied: the space frame adds the accidental torsion M_ti = e_ai F_i of 8-7-3-2-4 item 1, and item 2 offers delta only where no more accurate method is available':
-      'معامل التكبير δ = 1 + 0.6 [x/Le] مش مطبَّق: النموذج الفراغي بيضيف عزم اللي الإضافي M_ti = e_ai·F_i من البند 8-7-3-2-4 فقرة (١)، وفقرة (٢) بتسمح بـδ بس لما مفيش طريقة أدق متاحة',
+      'معامل التكبير δ = 1 + 0.6 [x/Le] مش مطبَّق: النموذج الفراغي بيضيف عزم اللي الإضافي M_ti = e_ai·F_i من البند 8-7-3-2-4 فقرة (1)، وفقرة (2) بتسمح بـδ بس لما مفيش طريقة أدق متاحة',
   'asked, and it did not stop the run': 'عدّت',
   'the run stopped above it, so it was not asked': 'مش متسألة',
   'height': 'ارتفاع',
