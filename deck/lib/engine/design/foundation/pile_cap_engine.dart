@@ -1631,8 +1631,11 @@ PileCapResult? designPileCap(PileCapInput input) {
                 ? tr('is under it')
                 : tr('is the larger of the two'),
             d.minimumGovernsBars ? tr('the minimum') : tr('the flexure'),
-            d.flexureAsPerMetre.toStringAsFixed(0),
-            d.asMinPerMetre.toStringAsFixed(0),
+            // One decimal, both of them: a cap whose moment asks 2250.4
+            // against a minimum of 2250 printed "2250 against 2250" and then
+            // said the flexure set the bars, which reads as a mistake.
+            d.flexureAsPerMetre.toStringAsFixed(1),
+            d.asMinPerMetre.toStringAsFixed(1),
           ],
         ),
       ),
