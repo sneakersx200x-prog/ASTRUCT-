@@ -124,6 +124,28 @@ class RibbedDimensions {
   /// Every limit this panel does not meet. Empty means it meets all of them.
   List<RibLimitFailure> failures() {
     final out = <RibLimitFailure>[];
+    // Before any comparison: a dimension that is zero, negative, infinite or
+    // NaN is not a dimension, and every comparison below answers false for a
+    // NaN - so the panel would pass every limit it cannot even be measured
+    // against.
+    for (final (String what, double v) in <(String, double)>[
+      ('the clear space between ribs', ribSpacingMm),
+      ('the rib width', ribWidthMm),
+      ('the topping', toppingMm),
+      ('the overall depth', depthMm),
+    ]) {
+      if (!(v > 0) || !v.isFinite) {
+        out.add(
+          RibLimitFailure(
+            clause: '6-2-2-1 p.6-14',
+            what: what,
+            required: 'a finite number greater than zero',
+            given: v,
+            unit: 'mm',
+          ),
+        );
+      }
+    }
     final clause = kind == RibbedKind.ribbed
         ? '6-2-2-1 p.6-14'
         : '6-2-3 p.6-15';
@@ -503,7 +525,12 @@ RibCurtailment? ribCurtailment({
   // infinity, and `(infinity / barArea).ceil()` throws before any row is built.
   // The panel is refused by refusalReason instead; nothing here is counted from
   // a number that does not exist.
-  if (!asRequiredMm2.isFinite || asRequiredMm2 <= 0 || barMm <= 0 || spanMm <= 0) {
+  if (!(asRequiredMm2 > 0) ||
+      !(barMm > 0) ||
+      !(spanMm > 0) ||
+      !asRequiredMm2.isFinite ||
+      !barMm.isFinite ||
+      !spanMm.isFinite) {
     return null;
   }
   final barArea = math.pi * barMm * barMm / 4;
@@ -723,7 +750,14 @@ RibbedSpanCheck? ribbedSpanCheck({
   required double depthMm,
   List<double> columnWidthsMm = const [],
 }) {
-  if (clearSpanM <= 0 || ccSpanM <= 0 || depthMm <= 0) return null;
+  if (!(clearSpanM > 0) ||
+      !(ccSpanM > 0) ||
+      !(depthMm > 0) ||
+      !clearSpanM.isFinite ||
+      !ccSpanM.isFinite ||
+      !depthMm.isFinite) {
+    return null;
+  }
   final impossible = clearSpanM > ccSpanM + 1e-9;
   double? fromWidths;
   var inconsistent = false;
@@ -849,9 +883,30 @@ RibbedShear? ribbedShearFor({
   required double fcu,
   required RibbedSupportState? support,
 }) {
+  // The stress below is divided by `ribWidthMm * d`, so the guard is on those
+  // two, not on the pitch: a zero rib width left `pitchM` positive and the
+  // division by zero came out as an infinity in the row.
+  if (!(wuKnm2 > 0) ||
+      !(clearSpaceMm >= 0) ||
+      !(ribWidthMm > 0) ||
+      !(spanM > 0) ||
+      !(depthMm > 0) ||
+      !(coverMm >= 0) ||
+      !(barMm > 0) ||
+      !(fcu > 0) ||
+      !wuKnm2.isFinite ||
+      !clearSpaceMm.isFinite ||
+      !ribWidthMm.isFinite ||
+      !spanM.isFinite ||
+      !depthMm.isFinite ||
+      !coverMm.isFinite ||
+      !barMm.isFinite ||
+      !fcu.isFinite) {
+    return null;
+  }
   final double pitchM = (clearSpaceMm + ribWidthMm) / 1000;
   final double d = depthMm - coverMm - barMm / 2;
-  if (wuKnm2 <= 0 || pitchM <= 0 || spanM <= 0 || d <= 0 || fcu <= 0) return null;
+  if (!(pitchM > 0) || !(d > 0)) return null;
   final double wPerRib = wuKnm2 * pitchM;
   final double atFace = wPerRib * spanM / 2;
   // The critical section is d from the face.
@@ -930,17 +985,27 @@ RibSteel? ribSteelFor({
   required double fcu,
   required double fy,
 }) {
-  if (ribSpacingM <= 0 ||
-      ribWidthMm <= 0 ||
-      depthMm <= 0 ||
-      coverMm < 0 ||
-      barMm <= 0 ||
-      fcu <= 0 ||
-      fy <= 0) {
+  // `!(x > 0)` and not `x <= 0`: a NaN input passes every `<= 0` test and then
+  // travels into the arithmetic as a NaN row. A guard that lets the value it
+  // guards against through is not a guard.
+  if (!(ribSpacingM > 0) ||
+      !(ribWidthMm > 0) ||
+      !(depthMm > 0) ||
+      !(coverMm >= 0) ||
+      !(barMm > 0) ||
+      !(fcu > 0) ||
+      !(fy > 0) ||
+      !ribSpacingM.isFinite ||
+      !ribWidthMm.isFinite ||
+      !depthMm.isFinite ||
+      !coverMm.isFinite ||
+      !barMm.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
     return null;
   }
   final d = depthMm - coverMm - barMm / 2;
-  if (d <= 0) return null;
+  if (!(d > 0)) return null;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final mRib = momentKNmPerM * ribSpacingM;
@@ -1090,6 +1155,7 @@ EffectiveSpan? effectiveSpanMm({
 /// The topping's steel and the distribution mesh of 6-2-2-2 p.6-14.
 class ToppingSteel {
   const ToppingSteel({
+    this.overStressed = false,
     required this.momentKNmPerM,
     required this.asFlexureMm2PerM,
     required this.asMinMm2PerM,
@@ -1102,6 +1168,13 @@ class ToppingSteel {
   /// The moment the topping carries between two ribs, per metre of width.
   final double momentKNmPerM;
   final double asFlexureMm2PerM;
+
+  /// True when the topping cannot carry its moment: the concrete is exhausted
+  /// before the steel yields, so [asFlexureMm2PerM] is infinity and there is no
+  /// area to schedule. A caller that saw only the infinity read it as an area
+  /// that needs a closer mesh, which is a different problem with a different
+  /// answer.
+  final bool overStressed;
 
   /// The floor the topping's own steel is taken against.
   final double asMinMm2PerM;
@@ -1134,15 +1207,24 @@ ToppingSteel? toppingSteelFor({
   required double fy,
   required SlabMomentCase momentCase,
 }) {
-  if (clearBetweenRibsM <= 0 ||
-      toppingMm <= 0 ||
-      barMm <= 0 ||
-      fcu <= 0 ||
-      fy <= 0) {
+  if (!(clearBetweenRibsM > 0) ||
+      !(toppingMm > 0) ||
+      !(coverMm >= 0) ||
+      !(barMm > 0) ||
+      !(wuKnm2 > 0) ||
+      !(fcu > 0) ||
+      !(fy > 0) ||
+      !clearBetweenRibsM.isFinite ||
+      !toppingMm.isFinite ||
+      !coverMm.isFinite ||
+      !barMm.isFinite ||
+      !wuKnm2.isFinite ||
+      !fcu.isFinite ||
+      !fy.isFinite) {
     return null;
   }
   final d = toppingMm - coverMm - barMm / 2;
-  if (d <= 0) return null;
+  if (!(d > 0)) return null;
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final f = slabMomentFactorFor(momentCase);
@@ -1157,6 +1239,7 @@ ToppingSteel? toppingSteelFor({
   return ToppingSteel(
     momentKNmPerM: m,
     asFlexureMm2PerM: over ? double.infinity : asFlex,
+    overStressed: over,
     asMinMm2PerM: asMin,
     governedByMinimum: !over && asFlex <= asMin,
     distributionMeshMm2PerM: 3 * 3.141592653589793 * 3 * 3,
@@ -1476,6 +1559,13 @@ class RibbedPanelDesign {
           'exhausted before the steel yields, so there is no steel area to '
           'report and no bar to schedule. The panel is refused, and the answer '
           'is a deeper rib or a shorter span, not a number.';
+    }
+    if (topping != null && topping!.overStressed) {
+      return 'The topping between two ribs cannot carry its moment at '
+          '${dimensions.toppingMm.toStringAsFixed(0)} mm: the concrete is '
+          'exhausted before the steel yields, so there is no area to schedule '
+          'and no mesh to call. The panel is refused; the answer is a thicker '
+          'topping, not a closer mesh.';
     }
     if (limitFailures.isNotEmpty) {
       final RibLimitFailure f = limitFailures.first;

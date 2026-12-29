@@ -101,11 +101,19 @@ class RibbedInputs {
   ///
   /// A solid panel has no ribbed design at all, so this returns null for 0 and
   /// the caller designs it the way it always did.
-  static RibbedKind? kindFor(num? type) => switch (type?.round() ?? 0) {
+  /// A type that is not a finite number is not a slab type: `.round()` throws on
+  /// infinity and on NaN, and the value is written from a text field through
+  /// `double.tryParse`, which answers NaN and infinity for those words instead
+  /// of null. Null here means "no ribbed panel", and the solid path refuses a
+  /// type it cannot read rather than designing one.
+  static RibbedKind? kindFor(num? type) => switch (_round(type)) {
         1 => RibbedKind.ribbed,
         2 => RibbedKind.waffle,
         _ => null,
       };
+
+  /// [num.round] without the throw: null for a value that is not finite.
+  static int? _round(num? v) => v != null && v.isFinite ? v.round() : null;
 
   /// What the project holds, for a caller that is not a screen with controllers.
   ///
@@ -137,11 +145,20 @@ class RibbedInputs {
     final double? bar = at('barDia');
     final double? fcu = at('fcu');
     final double? fy = at('fy');
+    // `!(v > 0)` rejects NaN, which `v <= 0` let through; and a value that is
+    // not finite is not a dimension either.
     if (<double?>[spacing, width, topping, depth, cover, bar, fcu, fy]
-        .any((double? v) => v == null || v <= 0)) {
+        .any((double? v) => v == null || !(v > 0) || !v.isFinite)) {
       return null;
     }
-    if (shortSpanM <= 0 || longSpanM <= 0 || wuKnm2 <= 0 || liveKnm2 <= 0) {
+    if (!(shortSpanM > 0) ||
+        !(longSpanM > 0) ||
+        !(wuKnm2 > 0) ||
+        !(liveKnm2 > 0) ||
+        !shortSpanM.isFinite ||
+        !longSpanM.isFinite ||
+        !wuKnm2.isFinite ||
+        !liveKnm2.isFinite) {
       return null;
     }
     return RibbedInputs(
@@ -159,7 +176,7 @@ class RibbedInputs {
       fcu: fcu!,
       fy: fy!,
       toppingBarMm: at('toppingBarMm'),
-      support: switch (at('support')?.round()) {
+      support: switch (_round(at('support'))) {
         0 => RibbedSupportState.simplySupported,
         2 => RibbedSupportState.endSpan,
         _ => RibbedSupportState.continuous,
