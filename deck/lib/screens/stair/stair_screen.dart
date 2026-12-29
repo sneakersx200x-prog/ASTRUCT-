@@ -370,10 +370,27 @@ class _StairDrawingCard extends StatelessWidget {
     final double? fcu = model.inputs.maybeNumber('slab', 'fcu');
     final double? fy = model.inputs.maybeNumber('slab', 'fy');
     if (p == null || fcu == null || fy == null) {
-      return Text(
-        '${tr('Not drawn')}: '
-        '${p == null ? tr('No project is open') : tr('the concrete grade f_cu')}',
-        style: TextStyle(color: t.amber, fontSize: 12.5),
+      // A drawing that waits for an input is not a drawing that failed: the
+      // card says what it needs and offers the page that holds it.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            p == null
+                ? tr('needs a project: open one and the stair is drawn')
+                : tr('needs the concrete grade f_cu: enter it on Inputs'),
+            style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            key: const ValueKey<String>('stair-open-inputs'),
+            onPressed: () => context.app.setNav(p == null ? 'projects' : 'inputs'),
+            icon: const Icon(Icons.tune, size: 18),
+            label: Text(p == null
+                ? tr('Open a project')
+                : tr('Enter the concrete grade')),
+          ),
+        ],
       );
     }
     final StairDetail detail =

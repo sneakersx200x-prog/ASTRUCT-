@@ -4365,10 +4365,15 @@ const Map<String, String> _ar = {
   'the stair schedule ({0} rows) on the bay the plan marks, one run per floor, {1} runs': 'جدول مقاسات السلم ⁨{0}⁩ صفوف على الخلية المعلّمة، شحطة لكل دور، ⁨{1}⁩ شحطات',
   'the sheet does not count stair steel in its total: its five steel items carry no stair line': 'الشيت مش بيحسب حديد السلم في إجماليه: بنود الحديد الخمسة فيه مفيهاش بند سلم',
   'tap the bay the stair stands in': 'دوس على الخلية اللي السلم واقف فيها',
+  'needs a project: open one and the stair is drawn':
+      'محتاج مشروع: افتح واحد والسلم بيترسم',
+  'needs the concrete grade f_cu: enter it on Inputs':
+      'محتاج رتبة الخرسانة f_cu: اكتبها في المدخلات',
+  'Enter the concrete grade': 'اكتب رتبة الخرسانة',
   'The support at the landing': 'السند عند منسوب البسطة',
   'what carries the landing': 'اللي شايل بسطة الشحطة',
   'Formwork, stair': 'الشدات، السلم',
-  'the reference details carry a beam there, and a stair carried by nothing is not designed': 'تفاصيل المرجع فيها كمرة هناك دايماً، وسلم مش شايله حاجة مش متصمم',
+  'the reference details carry a beam there, and a stair carried by nothing is not designed': 'المرجع بيحط كمرة عند البسطة، والسلم اللي مش شايله حاجة مبيتصممش',
   'a beam': 'كمرة',
   'a wall': 'حيطة',
   'the landing alone': 'البسطة لوحدها',
