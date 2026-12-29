@@ -73,6 +73,10 @@ void main() {
     // The sheet is the register's, not the one this test would pick: the
     // register is the one place a plate's paper and scale are decided.
     final entry = PlateRegister.byNumber('S-12')!;
+    // Not to scale is the register's word, and the plate prints it. A bar
+    // schedule is a table of bars, not a drawing: a ratio on it is a claim
+    // that somebody can measure off it, and the sheet says nothing of the kind.
+    expect(entry.measuredScale, 'NTS');
     final paper = _paperOf(entry.measuredPaper);
     SheetFrame frameFor(String scale) => SheetFrame(
           paper: paper,
@@ -86,19 +90,24 @@ void main() {
           scheduleColumnMm: 0,
           notes: notes,
         );
-    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
-    expect(chosen, isNotNull);
-    expect(chosen!.label, entry.measuredScale,
-        reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.measuredScale}');
-    final composer = SheetComposer(frame: frameFor(chosen!.label))
-      ..place(view, label: arTitle, scale: chosen);
+    // The fit scale is what the view is laid out at; the plate states none, so
+    // the frame is handed the words and never the number.
+    final fit = SheetComposer(frame: frameFor(SheetFrame.noScale)).scaleFor(view);
+    expect(fit, isNotNull);
+    final composer = SheetComposer(frame: frameFor(SheetFrame.noScale))
+      ..place(view, label: arTitle, scale: fit);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
-    // ignore: avoid_print
-    print('S-12 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
-        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
-        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
+
+    // And the words are printed, with no ratio anywhere on the sheet.
+    final printed = readDxf(doc.toDxf()).texts.map((t) => t.text.trim()).toList();
+    expect(printed, contains('بدون مقياس'));
+    for (final t in printed) {
+      expect(t, isNot(contains('1:')), reason: 'a not-to-scale plate printed a '
+          'ratio: "$t"');
+      expect(t, isNot(contains(fit!.label)),
+          reason: 'the fit scale leaked onto the sheet: "$t"');
+    }
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
