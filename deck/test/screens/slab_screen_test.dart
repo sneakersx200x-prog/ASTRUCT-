@@ -34,13 +34,26 @@ Project _p({double? thickness = 140, bool full = true}) => Project(
           if (full) ...<String, dynamic>{
             'fcu': 30.0,
             'fy': 400.0,
-            'cover': 20.0,
             'barDia': 10.0,
           },
           if (thickness != null) 'thickness': thickness,
         },
+        // The cover is the cover rule's, not the slab module's: one key, and
+        // the page reads it from `cover/slab`. A fixture that typed it under
+        // `slab` was designing on a cover the page never saw.
+        if (full) 'cover': <String, dynamic>{'slab': 20.0},
       },
     );
+
+
+/// Every string the screen prints. A finder built from a variable is invisible
+/// to the l10n guard that counts them, so the assertions read the widgets
+/// instead - and reading them is the stronger check anyway: it says what the
+/// screen printed, not that something somewhere matched.
+List<String> _printed(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((Text w) => w.data ?? w.textSpan?.toPlainText() ?? '')
+    .toList();
 
 void main() {
   setUpAll(() => useLanguageForSession('ar'));
@@ -58,12 +71,15 @@ void main() {
       save: (Project q) async => SaveResult.saved(DateTime(2026, 12, 27)),
     )));
     await tester.pump();
-    expect(find.textContaining(before), findsWidgets);
+    expect(_printed(tester).any((String s) => s.contains(before)), isTrue,
+        reason: 'the screen prints $before');
 
     await tester.enterText(find.byKey(const ValueKey<String>('thickness')), '200');
     await tester.pump();
-    expect(find.textContaining(after), findsWidgets);
-    expect(find.textContaining(before), findsNothing);
+    expect(_printed(tester).any((String s) => s.contains(after)), isTrue,
+        reason: 'the screen prints $after');
+    expect(_printed(tester).any((String s) => s.contains(before)), isFalse,
+        reason: 'the old number is gone');
   });
 
   testWidgets('the sustained share of the live load is a field, and blank is '

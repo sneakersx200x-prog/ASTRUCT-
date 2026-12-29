@@ -96,6 +96,15 @@ Future<void> _pump(WidgetTester tester, ProjectInputs i) async {
   await tester.pump();
 }
 
+
+/// Every string the screen prints. A finder built from a variable is outside
+/// the l10n guard that counts them; reading the widgets is both visible to it
+/// and the stronger assertion - it says what the screen printed.
+List<String> _printed(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((Text w) => w.data ?? w.textSpan?.toPlainText() ?? '')
+    .toList();
+
 void main() {
   testWidgets('the number on screen is the engine answer for that project',
       (WidgetTester tester) async {
@@ -108,7 +117,7 @@ void main() {
 
     final String expected = _engineAnswer(i);
     expect(expected, isNot('—'), reason: 'the engine has to be able to answer');
-    expect(find.text(expected), findsWidgets,
+    expect(_printed(tester).contains(expected), isTrue,
         reason: 'the screen shows $expected for these inputs');
     expect(find.text('المدخلات'), findsOneWidget);
   });
@@ -129,11 +138,13 @@ void main() {
     expect(a, isNot(b), reason: 'two different projects cannot read the same');
 
     await _pump(tester, wide);
-    expect(find.text(a), findsWidgets, reason: 'the wide beam shows $a');
+    expect(_printed(tester).contains(a), isTrue,
+        reason: 'the wide beam shows $a');
 
     await _pump(tester, narrow);
-    expect(find.text(b), findsWidgets, reason: 'the narrow beam shows $b');
-    expect(find.text(a), findsNothing,
+    expect(_printed(tester).contains(b), isTrue,
+        reason: 'the narrow beam shows $b');
+    expect(_printed(tester).contains(a), isFalse,
         reason: 'the number followed the project, it did not stay behind');
   });
 
@@ -201,7 +212,7 @@ void main() {
         reason: 'the checks now have a size to compare against');
     final String expected = _engineAnswer(i);
     expect(expected, isNot('—'));
-    expect(find.text(expected), findsWidgets,
+    expect(_printed(tester).contains(expected), isTrue,
         reason: 'the card prints the engine answer for the typed size, $expected');
   });
 }
