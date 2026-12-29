@@ -127,7 +127,7 @@ jointShearCheck({
     required: required,
     note: ok
         ? 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
-              '${jointFaceAreaMm2.round()} مم² ≥ ٧٥٪ — الكمرة حاصرة'
+              '${jointFaceAreaMm2.round()} مم² ≥ 75٪ — الكمرة حاصرة'
         : 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
               '${jointFaceAreaMm2.round()} مم²، أقل من 75٪ — الكمرة مش حاصرة، '
               'وكج بياخد صف «غير ذلك»',

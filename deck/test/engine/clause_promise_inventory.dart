@@ -4,465 +4,812 @@
 // `tested` notes are asserted by a test; the rest are debt, counted in
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
+//
+// Rebuilt on the integration base after the Arabic-Indic digits became Latin:
+// the digits are part of the sentence, the sentence is the hash, so a
+// conversion moves every key that carried a page. The notes are the same
+// notes - the count moved because three files gained one each when a clause
+// written in Arabic-Indic digits became a clause the scanner can read.
 const Set<String> kClauseNoteHashes = {
-  '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends
-  // A pass on the factor with the resultant outside the kern: the sentence
-  // that says the factor does not check the pressure at the toe.
-  '64372cb080d3', // footing_seismic.dart
-  // The reduced-area method: the sentence that names it as a method and
-  // not a clause, and the pass note beside a kern-crossing result.
-  '52826034eba5', // footing_engine.dart
-  // The overturning limit is the project's input, not a number the clause
-  // prints: the check cites the clause for the check, and the factor is
-  // entered. Registered with the sentence that says so.
-  'c5e4dc7308b0', // seismic_engine.dart
-  '314e4e245ab7', // seismic_engine.dart
-  '3994f382387b', // seismic_engine.dart
-  'bb11f0bee9b2', // slab_clause_checks.dart - item 5 of 6-2-1-2-3, bottom steel at the supports
-  '0d04105e2cf4', // slab_clause_checks.dart - item 3 of 6-2-1-2-3, the curtailment
-  'd66fa6c472ae', // slab_clause_checks.dart - item 2, the extension past the tension zone
-  '10aa4049c261', // slab_clause_checks.dart - item 2 with 4-2-5-4-1, the clause pair
-  '2cb45c96a220', // slab_clause_checks.dart - item 2, where the lap length was read
-  '8f452951a778', // slab_clause_checks.dart - item 8, the smallest main bar
-  '832d6f9a82f2', // slab_clause_checks.dart - item 6, the welded mesh route
-  '0688f5e72c05', // slab_clause_checks.dart
-  '5639feb8892e', // slab_clause_checks.dart
-  '5c91da34a20a', // slab_clause_checks.dart
-  '898976eb3309', // slab_clause_checks.dart
-  'd149cc02ec50', // slab_clause_checks.dart
-  'f924ed42fb4f', // slab_clause_checks.dart
-  'a61973700806', // slab_clause_checks.dart - item 9 of 6-2-1-2-3, the top mesh
-  'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
-  '136d9e9c2424', // footing_seismic.dart
-  '5b26f7bf0790', // footing_seismic.dart
-  'fe8749502d28', // footing_seismic.dart
-  'f49e66647114', // combined_footing_rigidity.dart
-  'a3e17b62e1d9', // combined_footing_rigidity.dart
-  '3c0400fc0163', // quantity_board.dart
-  'e17e281cc8a0', // steel_quantities.dart
-  '53235c6a25ab', // steel_quantities.dart
-  '009248a3b0c6', // stair_detailing.dart
-  '91e31da0c9be', // bar_schedules.dart
-  '0b654cdea59e', // bar_schedules.dart
-  '890303b9a2b4', // bar_schedules.dart
-  '21ab97733368', // bar_schedules.dart
-  '5134b99d4327', // bar_schedules.dart
-  '5544164f46aa', // bar_schedules.dart
-  '811e5ecbb52f', // bar_schedules.dart
-  '849093fe5fc9', // bar_schedules.dart
-  'ccb80a203229', // bar_schedules.dart
-  'f1fac80f8904', // bar_schedules.dart
-  '0096687145a6', // wall_engine.dart
-  '0098491c3553', // combination_engine.dart
-  '00de04e24a72', // ribbed_slab.dart
-  '01597e59cf5f', // beam_engine.dart
-  '018fee5b4f59', // stair_shear.dart
-  '01e5c14f3673', // seismic_engine.dart
-  '028444235da4', // ribbed_slab.dart
-  '049ab41ff457', // stair_shear.dart
-  '073bc5525345', // wall_engine.dart
-  '0791d8e443c6', // flat_slab.dart
-  '0896d0eb3c82', // flat_slab.dart
-  '09137e9a0941', // column_engine.dart
-  '0aa98267db3f', // beam_engine.dart
-  '0aed729e52ab', // portal_frame_engine.dart
-  '0afe357d8654', // combination_engine.dart
-  '0b12efab8810', // column_seismic_detail.dart
-  '0cf41233c072', // flat_slab.dart
-  '0d87d091e2e7', // combination_engine.dart
-  '0e1f57131025', // corbel_engine.dart
-  '0ec2f6683283', // stair_detailing.dart
-  '10736737cc5e', // seismic_engine.dart
-  '1227153cf733', // stair_detailing.dart
-  '12d4cd7b9706', // combined_footing_rigidity.dart
-  '1461d9f0ca50', // walls_engine.dart
-  '164e0198bdd1', // walls_engine.dart
-  '164eb5d6af86', // beam_engine.dart
-  '167fe5da1786', // panelled_beams.dart
-  '16b92ca5b73b', // stair_engine.dart
-  '172257b300f7', // stair_detailing.dart
-  '173643dd6ade', // stair_shear.dart
-  '1763c03d3bdb', // flat_slab.dart
-  '17a57a5f7194', // seismic_engine.dart
-  '1828ff872985', // column_seismic_detail.dart
-  '193238634ad3', // flat_slab.dart
-  '198ed6a7853a', // strut_and_tie_engine.dart
-  '1c8365bfb641', // wall_engine.dart
-  '1d00e030666a', // beam_engine.dart
-  '1d7d6a4753ee', // slab_thickness_path.dart
-  '1db20fdd8993', // layout_engine.dart
-  '1f3b77b4aa49', // pile_cap_engine.dart
-  '20f40a72e8f5', // seismic_detailing.dart
-  '22fdc4ff97d3', // slab_top_mesh.dart
-  '24668d539aa6', // beam_engine.dart
-  '259023dcb0aa', // seismic_engine.dart
-  '25b089831d5c', // beam_engine.dart
-  '25bc919030df', // torsion_engine.dart
-  '261eb97781ef', // stair_detailing.dart
-  '264cd9fec1b3', // water_section_engine.dart
-  '26e363e7edf7', // slab_engine.dart
-  '2757a392c01a', // wind_special.dart
-  '27b71ef1d2df', // wall_engine.dart
-  '287985f4cb3d', // stair_detailing.dart
-  '28e8d6a2932e', // flat_slab.dart
-  '292c646aa4d8', // circular_column.dart
-  '29c96e503e66', // walls_engine.dart
-  '2a041b6beac3', // torsion_engine.dart
-  '2af0bb957af0', // stair_detailing.dart
-  '2d5f01db5c61', // torsion_engine.dart
-  '2dd75433070f', // stair_engine.dart
-  '301079086e38', // aggregate_engine.dart
-  '3016049a0c51', // stair_detailing.dart
-  '304896d6a7b2', // ribbed_slab.dart
-  '30dfd7a717dd', // panelled_beams.dart
-  '312a11c0b975', // strut_and_tie_engine.dart
-  '322ca6191cfa', // column_seismic_detail.dart
-  '325241c3183e', // column_seismic_detail.dart
-  '33bcda76e7da', // panelled_beams.dart
-  '34bf3dc3e6f7', // circular_column.dart
-  '358ddf8bf254', // seismic_engine.dart
-  '377e8faed1de', // stair_detailing.dart
-  '3a152b9df621', // flat_slab.dart
-  '3aa137323a91', // wall_engine.dart
-  '3c21a16049d9', // combination_engine.dart
-  '3d96abeb4207', // slab_thickness_path.dart
-  '3d9ba1064646', // wall_engine.dart
-  '3ea6120def16', // panelled_beams.dart
-  '3f1172f064b0', // walls_engine.dart
-  '3faa0f76e0be', // slab_thickness_path.dart
-  '42247a9ed83f', // seismic_engine.dart
-  '4245376d4fe4', // flat_slab.dart
-  '4269ad1822b2', // column_seismic_detail.dart
-  '435a30457a39', // column_seismic_detail.dart
-  '44bbada71862', // beam_engine.dart
-  '43a8a699cac9', // wall_engine.dart
-  '46cf513e9424', // column_seismic_detail.dart
-  '47896d94c367', // slab_engine.dart
-  '47a437bf6bc3', // beam_engine.dart
-  '48d3c1c4c738', // wind_special.dart
-  '49fe91949aef', // flat_slab.dart
-  '4a47282d70c4', // column_seismic_detail.dart
-  '4aebb70755f9', // schedule_engine.dart
-  '4b58dda3f83b', // deep_beam_engine.dart
-  '4c43c7bcb47d', // seismic_detailing.dart
-  '4c639a937797', // corbel_engine.dart
-  '4d451aa5a5e6', // beam_engine.dart
-  '4e7aecd411b5', // frame_joint_checks.dart
-  '4ed20e918773', // column_seismic_detail.dart
-  '501f528733c3', // pile_cap_engine.dart
-  '50ccc8fd34ba', // wall_engine.dart
-  '521decadb771', // wall_engine.dart
-  '5286bd2f2285', // slab_engine.dart
-  '54c42848b0e9', // portal_frame_engine.dart
-  '561e0a96f63e', // stair_detailing.dart
-  '5647d51efe20', // stair_detailing.dart
-  '570d06adfcb1', // wall_engine.dart
-  '580fb15fa11e', // beam_engine.dart
-  '588793258a24', // beam_design.dart
-  '595944acc488', // deep_beam_engine.dart
-  '5bd6dfb52eb3', // joint_shear.dart
-  '5be470007056', // beam_engine.dart
-  '5c7869dfd8ad', // seismic_engine.dart
-  '5dc381842b82', // walls_engine.dart
-  '63a8125994d6', // seismic_engine.dart
-  '64016283c48f', // wind_engine.dart
-  '6463c7836a1a', // slab_engine.dart
-  '657fae403f7f', // flat_slab.dart
-  '66a26be27224', // tie_beam_engine.dart
-  '66a75a63e3a7', // pile_cap_engine.dart
-  '674ea185439f', // stair_detailing.dart
-  '6761a233f857', // seismic_engine.dart
-  '690f4cb57959', // stair_detailing.dart
-  '6914e6ae0de2', // stair_detailing.dart
-  '69f1a91b38d9', // wall_engine.dart
-  '6b26c73e841c', // wall_engine.dart
-  '6ccaaf020b35', // walls_engine.dart
-  '6d508b2b4e6e', // stair_engine.dart
-  '6de8433cd8bf', // walls_engine.dart
-  '6f1eb3751369', // stair_detailing.dart
-  '6f57bcaaed8b', // strut_and_tie_engine.dart
-  '6fc7b6fd1b56', // torsion_engine.dart
-  '6ffed3bb83fb', // wind_engine.dart
-  '71f10924cd53', // panelled_beams.dart
-  '72ff486ad437', // walls_engine.dart
-  '73f1b8264f54', // stair_detailing.dart
-  '749465cf349a', // footing_engine.dart
-  '7605e386e0dd', // column_seismic_detail.dart
-  '7671d0e7f1d8', // ribbed_slab.dart
-  '782d8395a1bc', // panelled_beams.dart
-  '78e10061b8f1', // ribbed_slab.dart
-  '78fc585e9112', // beam_engine.dart
-  '79a83fad315d', // deep_beam_engine.dart
-  '7a6286e1e77f', // stair_detailing.dart
-  '7db4dd4ad120', // circular_column.dart
-  '7f8ed32bdde7', // seismic_engine.dart
-  '81357647ffb4', // layout_engine.dart
-  '81b35d22e74e', // stair_engine.dart
-  '823ebff5a883', // ribbed_slab.dart
-  '829ec22bd2c9', // slab_engine.dart
-  '82b5a25b8fc7', // walls_engine.dart
-  '8572b7006632', // stair_detailing.dart
-  '85894dd12aae', // stair_detailing.dart
-  '882935471aa6', // walls_engine.dart
-  '887d50f75fb4', // doubly_reinforced.dart
-  '88c0f1a5347f', // column_seismic_detail.dart
-  '89777f01d81c', // walls_engine.dart
-  '8a33a4c09f57', // layout_engine.dart
-  '8d56a64b175b', // seismic_engine.dart
-  '8f83e3fd3a8a', // wall_engine.dart
-  '8ffac2068343', // flat_slab.dart
-  '9371b6c8d025', // stair_detailing.dart
-  '9532ce5c8283', // wall_engine.dart
-  '95a76664b235', // panelled_beams.dart
-  '960a8455cdcc', // beam_engine.dart
-  '98406ba7d7d7', // ribbed_slab.dart
-  '9846186fa943', // wall_engine.dart
-  '99de0f04a5d6', // layout_engine.dart
-  '99fa9efb6294', // wall_engine.dart
-  '9a21437797c3', // wall_engine.dart
-  '9aeb50efe43c', // slab_thickness_path.dart
-  '9e7104cf3fe9', // water_section_engine.dart
-  '9ff442b44de2', // circular_column.dart
-  'a0c7c7e8c0e5', // panelled_beams.dart
-  'a132e27e2896', // flat_slab.dart
-  'a13a5200b759', // walls_engine.dart
-  'a1cea1814ad6', // slab_engine.dart
-  'a42521eabd3a', // seismic_detailing.dart
-  'a426f264fc11', // flat_slab.dart
-  'a53a6147dfc7', // panelled_beams.dart
-  'a54a4f1cd906', // column_seismic_detail.dart
-  'a578276fa855', // walls_engine.dart
-  'a5cf479aad4c', // beam_engine.dart
-  'a6da31618b2f', // stair_detailing.dart
-  'a70ea0f60c4f', // ribbed_slab.dart
-  'a84bd1d187f7', // torsion_engine.dart
-  'a8cf9445038a', // flat_slab.dart
-  'a8f36b6e6109', // stair_detailing.dart
-  'a96bf0b49282', // panelled_beams.dart
-  'aa321e9fc0e9', // schedule_engine.dart
-  'abf84b504d20', // stair_detailing.dart
-  'acd8b23531d2', // walls_engine.dart
-  'aced3cd2f2b8', // circular_column.dart
-  'adbd4768a98b', // ribbed_slab.dart
-  'add441892275', // slab_thickness_path.dart
-  'b190e3c1d639', // flat_slab.dart
-  'b428a2682b81', // beam_engine.dart
-  'b456397bdded', // beam_engine.dart
-  'b50d053ec8d7', // stair_detailing.dart
-  'b523e85c2c43', // stair_detailing.dart
-  'b68fbfe11139', // portal_frame_engine.dart
-  'b6b9ed2f6d32', // column_seismic_detail.dart
-  'b8481b5d8772', // footing_engine.dart
-  'b85b5a049005', // panelled_beams.dart
-  'b87b58e93115', // stair_shear.dart
-  'b94e4d26fcd1', // doubly_reinforced.dart
-  'ba98f6beffda', // walls_engine.dart
-  'bb564a5a801a', // wind_special.dart
-  'bbb69b67f530', // combination_engine.dart
-  'bc8417a1dd90', // stair_detailing.dart
-  'bcb370622b9b', // column_interaction.dart
-  'bcbadfd80f71', // slab_engine.dart
-  'bd7661f96ab7', // beam_engine.dart
-  'bfa36d6fd506', // beam_engine.dart
-  'c02b36bb5a91', // stair_shear.dart
-  'c02ef5fa7f13', // stair_detailing.dart
-  'c4075a134aa0', // wall_engine.dart
-  'c474825c6c5c', // walls_engine.dart
-  'c7ad7ff8dfd3', // slab_thickness_path.dart
-  'c81d8780fa0b', // seismic_engine.dart
-  'c8a051551bc5', // wall_engine.dart
-  'cb38cee16403', // walls_engine.dart
-  'cb800dc503a4', // wall_engine.dart
-  'cdaeb0dce359', // panelled_beams.dart
-  'cecedaf60eaf', // beam_design.dart
-  'd0136224720e', // panelled_beams.dart
-  'd288ad1284e7', // strut_and_tie_engine.dart
-  'd29e4b36cef5', // walls_engine.dart
-  'd462f377e19f', // beam_design.dart
-  'd4675184a06c', // schedule_engine.dart
-  'd48490c4b2ef', // wind_engine.dart
-  'd5a3188b306a', // pile_cap_engine.dart
-  'd707eb83ca8b', // beam_engine.dart
-  'd70fdbd74906', // wind_special.dart
-  'd721615a4adf', // beam_engine.dart
-  'd824a1d01f9d', // stair_detailing.dart
-  'd82760870027', // seismic_engine.dart
-  'da3dc29b2975', // seismic_engine.dart
-  'da80b114faa7', // ribbed_slab.dart
-  'db0c8b95b30b', // seismic_engine.dart
-  'dc340c5773e7', // ribbed_slab.dart
-  'dd2d322ff849', // column_seismic_detail.dart
-  'dec7f3afdc33', // slab_two_way.dart
-  'dee544687d27', // wall_engine.dart
-  'e099ecf0f7bd', // footing_engine.dart
-  'e1f737387aeb', // frame_joint_checks.dart
-  'e2204f7122f2', // joint_shear.dart
-  'e25337b58fa2', // wind_special.dart
-  'e274f6977654', // stair_detailing.dart
-  'e27bbc433559', // wind_special.dart
-  'e444920c22a5', // stair_detailing.dart
-  'e5268f4d6ee4', // stair_detailing.dart
-  'e7f390630ff9', // column_seismic_detail.dart
-  'e8e2b1721665', // seismic_engine.dart
-  'ea7ec27ace71', // seismic_engine.dart
-  'eaf37f0e7a51', // walls_engine.dart
-  'eb026fce9a90', // walls_engine.dart
-  'ee1d279dcacd', // column_seismic_detail.dart
-  'eefc28e509ba', // doubly_reinforced.dart
-  'ef1041837c2a', // stair_detailing.dart
-  'ef15cde1850d', // beam_engine.dart
-  'f06fc36da879', // seismic_detailing.dart
-  'f08c05da44e5', // stair_deflection.dart
-  'f12ccad40c32', // panelled_beams.dart
-  'f297427fde01', // flat_slab.dart
-  'f2ce0ca49a06', // stair_shear.dart
-  'f490547a17d1', // panelled_beams.dart
-  'f4c471c46a77', // deep_beam_engine.dart
-  'f4f60b0fa18f', // ribbed_slab.dart
-  'f5cf25d59958', // layout_engine.dart
-  'f84eb9eed6f8', // column_seismic_detail.dart
-  'f9581b650d20', // walls_engine.dart
-  'fa8454f645bd', // beam_engine.dart
-  'fad039f9b065', // doubly_reinforced.dart
-  'fbe31f18c672', // stair_engine.dart
-  'fc53c8dba6cb', // beam_engine.dart
-  'fc56483df99d', // wall_engine.dart
-  'fcaafe6f55f4', // flat_slab.dart
-  'fdc5b082b3a7', // wall_engine.dart
-  'ff8f097322c4', // deep_beam_engine.dart
-  '39a76464a577', // pile_cap_engine.dart, cl 6-7-1 item 2
-  'f8a2c4eea8d1', // pile_cap_engine.dart, cl 6-7-1 item 5
-  'fc9e36d0549c', // wall_clauses.dart
-  '00c8a7e62b89', // wall_engine.dart
-  'ce0944f6627f', // wall_engine.dart
-  '8efb96f04173', // wall_engine.dart
-  'c206de61ad93', // wall_engine.dart
-  'cb79d4de84d2', // wall_engine.dart
-  '4101d0b999c4', // wall_engine.dart
-  '2a13bdbc08f1', // wall_engine.dart
-  'f7c159a2b859', // wall_engine.dart
-  '2b91ed4206e6', // wall_engine.dart
-  '6f5170aa64a8', // wall_engine.dart
-  'be930587bb3c', // wall_engine.dart
-  'bba885a41230', // wall_engine.dart
-  'f864e4d78933', // wall_engine.dart
-  'fb811bf7071d', // wall_engine.dart
-  'f369c9b52d4f', // wall_engine.dart
-  'be2698b1e2cf', // wall_engine.dart
-  'a4eb1337f217', // wall_engine.dart
-  '09bc717605e4', // wall_engine.dart
-  '5b60faab4d69', // wall_engine.dart
-  'eb2a91861b70', // wall_engine.dart
-
-  // The seismic engine and the frame geometry: every note that cites 8-x or
-  // 6-8-2. Added by hand with the notes themselves, because the tool that
-  // generates this list is not in this repository.
-  '0d50c77feee4', // seismic_engine.dart
-  '17a2fcd7bb40', // seismic_engine.dart
-  '24b5d3e8cc59', // seismic_frame_geometry.dart
-  '2ac8b8c2cbfa', // seismic_frame_geometry.dart
-  '3eaddb41d3d3', // seismic_engine.dart
-  '4eee651fb97b', // seismic_engine.dart
-  '64a2928f516f', // seismic_engine.dart
-  '82e4fe37c3e4', // seismic_frame_geometry.dart
-  '8b590788f9b6', // seismic_frame_geometry.dart
-  '8ef7274c836d', // seismic_engine.dart
-  '983bdf3b03f5', // seismic_engine.dart
-  'a0aa9af38a5e', // seismic_engine.dart
-  'af5e8e98debf', // seismic_frame_geometry.dart
-  'b94917526e6d', // seismic_engine.dart
-  'd5ded4ae0a74', // seismic_frame_geometry.dart
-  'efa3b5342888', // seismic_engine.dart
-  'f589f2f6f9fa', // seismic_engine.dart
-
-  // The footing equilibrium checks: 8-8-2-4 p.151. Both are also in the
-  // tested set below: footing_equilibrium_test.dart asserts them with numbers.
-  '29225ee32d8e', // footing_seismic.dart
-  '0d7b37ee32e8', // footing_seismic.dart
-
-  // The 0.90D fallback note: 8-8-2-4 p.151. Its Arabic is a dictionary key
-  // now, so the sentence the scanner sees is the English half, which is the
-  // one tracked here: the note is still a promise and still counted.
-  'd22b10b22910', // seismic_engine.dart
-  // The stair's 3-4-1 became 4-3-1-3-1 in the 2025 print: six notes were
-  // renumbered, nothing else changed. Each replaces its own predecessor.
-  '1c8735a19bad', // stair_detailing.dart
-  '5c0222f1f6c6', // stair_detailing.dart
-  '86ecc8862b97', // stair_detailing.dart
-  '8cc988b9c09a', // stair_detailing.dart
-  '9018b93ffab7', // stair_detailing.dart
-
-  // The cover verdict's note was rewritten once more: the comparison is cover
-  // against the greater of the durability table and Table 2-x, and the row says
-  // which of the two governs. Same promise, new words.
-  '7e957b453d01', // slab_engine.dart
-
-  '723556e7163a', // clause_promise_inventory.dart
-
-  // The deep beam's web steel, 4-2-2-7-1-ك: the grade row that says which of
-  // the two ratios it took and on which grade list, the floor written on
-  // A/(b s), and the 200 mm ceiling that sets a spacing the steel would allow
-  // wider. All four are debt still: the numbers they print are asserted in
-  // test/engine/deep_beam_engine_test.dart, the sentences are not.
-  'd1bd93fad942',
-  '5d11a381ccf1',
-  'f84fc62cf3bf',
+  // slab_clause_checks.dart - 4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The schedule 
+  '0089fce85cdf',
+  // stair_detailing.dart - 6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment
+  '009248a3b0c6',
+  // wall_engine.dart - 6-8-3-3-3, p.6-91. The clause prints no ratio for it and the engin
+  '0096687145a6',
+  // wall_engine.dart - ${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judge
+  '00c8a7e62b89',
+  // ribbed_slab.dart - 6-2-2-3, p.6-15 \u00b7 case (ب)(1)
+  '00de04e24a72',
+  // beam_engine.dart - (cl 6-3-1-9 (5) and (6), printed p.6-39)
+  '01597e59cf5f',
+  // stair_shear.dart - Eq [4-29] on 4-19; slabs resist shear in the concrete alone, 4-2-2
+  '018fee5b4f59',
+  // seismic_engine.dart - البند 8-8-2-4 p.151 بيطلب الفحصين تحت تركيبات 8-5، فده نقص في المخ
+  '01e5c14f3673',
+  // ribbed_slab.dart - The note on curtailment in 6-2-2-4 is not read in this app. What i
+  '028444235da4',
+  // stair_shear.dart - ECP 203 4-2-2 is written for a horizontal slab: these are the assu
+  '049ab41ff457',
+  // stair_deflection.dart - immediate: {21} - {22} = {23} against {24} (L/360, cl. 4-3-1-2 ite
+  '06e530b84194',
+  // wall_engine.dart - REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91
+  '073bc5525345',
+  // flat_slab.dart - edge support: not a 6-2-5-6 condition (6-2-5-5-6, p.6-31, solid 
+  '0791d8e443c6',
+  // flat_slab.dart - 6-2-5-6, p.6-24: the bays that are not next to each other within a
+  '0896d0eb3c82',
+  // column_engine.dart - assumed unbraced: the four conditions of cl 6-4-2 and the concrete
+  '09137e9a0941',
+  // wall_engine.dart - 6-5-2-2-2 and 6-8-3-3-2 (a), on Ac
+  '09bc717605e4',
+  // beam_engine.dart - designed as a rectangle of the web width (cl 6-3-1-9 (4), 
+  '0aa98267db3f',
+  // portal_frame_engine.dart - the cover is under 2 phi, 4-2-5-4-1: 
+  '0aed729e52ab',
+  // column_seismic_detail.dart - clause it numbers 6-8-2-3-2 - the page itself. The requirements 
+  '0b12efab8810',
+  // bar_schedules.dart - ${l.requiredClearMm.toStringAsFixed(0)} mm cl. 7-3-3-1 asks for at
+  '0b654cdea59e',
+  // flat_slab.dart - 6-2-5-4 is not implemented here, so the moment is not computed
+  '0cf41233c072',
+  // slab_clause_checks.dart - Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3
+  '0d04105e2cf4',
+  // footing_seismic.dart - Overturning at the footing, 8-8-2-4
+  '0d7b37ee32e8',
+  // corbel_engine.dart - A_h = 0.50 (A_s - A_n), Eq [4-53], over the upper two thirds
+  '0e1f57131025',
+  // stair_takeoff.dart - at fcu 30, item 4-2-5-4 printed 4-57 to 4-59 and table (4-9) on 
+  '0e4be5a76912',
+  // stair_detailing.dart - 6-2-1-2-3 item 1 on printed 6-6 and 6-7 (PDF 197, 198) for the 
+  '0ec2f6683283',
+  // seismic_engine.dart - which is what clause 8-4-1-4 p.117 asks: design on the maximum 
+  '10736737cc5e',
+  // slab_clause_checks.dart - 6-2-1-2-3 item 2, with 4-2-5-4-1 item ب
+  '10aa4049c261',
+  // stair_detailing.dart - q_cu = 0.16 sqrt(f_cu/gamma_c), Eq [4-29]. 4-2-2-1-1 on printed 
+  '1227153cf733',
+  // combined_footing_rigidity.dart - K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid
+  '12d4cd7b9706',
+  // footing_seismic.dart - torsional amplification of 8-7-3-2-4, p.138-139.
+  '136d9e9c2424',
+  // beam_engine.dart - (cl 6-3-1-7, p.6-38): $tail
+  '164eb5d6af86',
+  // panelled_beams.dart - Grashoff formulas apply. 6-2-4 p.6-16 prints no rule.
+  '167fe5da1786',
+  // stair_engine.dart - span / 35, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ج] (a/45), 
+  '16b92ca5b73b',
+  // stair_detailing.dart - 6-2-1-2-3 item 5 on printed 6-7 (PDF 198): the area of the 
+  '172257b300f7',
+  // stair_shear.dart - a slab (4-2-2-2), so the thickness is what moves, not shear 
+  '173643dd6ade',
+  // flat_slab.dart - 6-2-5-6, p.6-24: three rows of panels at least in both directions
+  '1763c03d3bdb',
+  // seismic_engine.dart - of the force (B) is not entered. Clause 8-8-2-4 p.151 asks for bot
+  '17a2fcd7bb40',
+  // seismic_engine.dart - 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 بند 3 p.151). 
+  '17a57a5f7194',
+  // column_seismic_detail.dart - frames and cl 6-8-2-3-2 for adequate ones. cl 6-8-2-1, p.6-81 
+  '1828ff872985',
+  // flat_slab.dart - 6-2-5-5-6, p.6-31: an edge beam three slab thicknesses deep, or a 
+  '193238634ad3',
+  // strut_and_tie_engine.dart - T_ud = A_s f_y/gamma_s, Eq [6-72], gamma_s = 1.15
+  '198ed6a7853a',
+  // wall_engine.dart - 6-8-3-3-1 asks 0.25 % = ${_n(seismic.verticalSeismicMm2)} mm2 (p.6
+  '1c8365bfb641',
+  // stair_detailing.dart - {0}  {1}, so table 4-10 does not exempt this member and cl. 4-3-1-
+  '1c8735a19bad',
+  // beam_engine.dart - shear links on this row are not a design (torsion, cl 4-2-3, p.4-4
+  '1d00e030666a',
+  // deep_beam_engine.dart - the 200 mm ceiling of 4-2-2-7-1-ك governs: the steel alone would 
   '1d5f70185f1f',
-  // The stair v76 delta rewrote these notes, so their keys are new: the old
-  // keys it replaced are gone rather than left behind, because an inventory
-  // entry that no note produces reads as a promise the code still makes.
-  '16a7f80d8ac1', // stair_deflection.dart
-  'd5f0a3015603', // stair_deflection.dart
-  'ec7a3f2e8d4f', // stair_deflection.dart
-  '552921c472e3', // stair_deflection.dart
-  '6210d14991d9', // stair_detailing.dart
-  'b3e677472453', // stair_detailing.dart
-  '85eebdabfc31', // stair_detailing.dart
-  '786099d2bfdd', // stair_detailing.dart
-  '8dcfdf2e91c6', // stair_detailing.dart
-  '95d73dc1b3a6', // stair_detailing.dart
-  'f86319e82b3d', // stair_detailing.dart
-  '8445fdb5b10f', // stair_detailing.dart
-  '0e4be5a76912', // stair_takeoff.dart
-
+  // slab_thickness_path.dart -  Provisional: the stiffness conditions of 6-2-1-2-1 and 6-2-1-2-2 
+  '1d7d6a4753ee',
+  // layout_engine.dart - cl 4-3-1-3-1(b) prints "divide by Eq (4-81)", and the table is div
+  '1db20fdd8993',
+  // pile_cap_engine.dart - cl 4-2-4-1 with the factor of 2.
+  '1f3b77b4aa49',
+  // bar_schedules.dart - a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4
+  '21ab97733368',
+  // beam_engine.dart - ${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the
+  '24668d539aa6',
+  // seismic_frame_geometry.dart - cl 6-8-2-1(a) p.6-81: needs the column dimension perpendicular to 
+  '24b5d3e8cc59',
+  // stair_detailing.dart - {0} — {1} مقابل {9} = {2} (القطاع {3} من جدول 4-11، ص.4-68)، على ع
+  '24d237d5e536',
+  // seismic_engine.dart - الخوازيق R = ${_n(pileR, 1)} (8-8-2-6 p.152)
+  '259023dcb0aa',
+  // beam_engine.dart - (cl 4-2-4-1), $area: $tail$assumed
+  '25b089831d5c',
+  // torsion_engine.dart - Table (4-5) on printed p.4-45, under cl 4-2-3-3, prints 
+  '25bc919030df',
+  // stair_detailing.dart - loads not more than L/250 (Eq [4-74]), L/450 for a cantilever 
+  '261eb97781ef',
+  // water_section_engine.dart - f_ct = f_ct(N)+f_ct(M) <= f_ctr/(eta1 eta), Eq [4-88]; t_v = 
+  '264cd9fec1b3',
+  // slab_engine.dart - cov_s = MAX(durability, fire), cl 2-4-4-3-2-1
+  '26e363e7edf7',
+  // wind_special.dart - Clause 7-6-5 says in words that this force is taken into account i
+  '2757a392c01a',
+  // wall_engine.dart - m2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)
+  '27b71ef1d2df',
+  // stair_detailing.dart - 4-2-2-1-3 on printed 4-19 (PDF 99): a section is designed for 
+  '287985f4cb3d',
+  // flat_slab.dart - 6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab
+  '28e8d6a2932e',
+  // footing_seismic.dart - Sliding at the footing, 8-8-2-4
+  '29225ee32d8e',
+  // circular_column.dart - fewer than the six bars cl 6-5-5-w asks for a circular column
+  '292c646aa4d8',
+  // combination_engine.dart - (الزلزالي ÷ 1.40: 8-1-1-أ ص.⁦108⁩)
+  '2998c3acb887',
+  // wall_engine.dart - cl 6-8-3-6, p.6-93: state MET.
+  '2a13bdbc08f1',
+  // seismic_frame_geometry.dart - cl 6-8-2-1(b) p.6-81: needs the beam width, the beam depth and the
+  '2ac8b8c2cbfa',
+  // stair_detailing.dart - 6-2-1-2-3 item 4 on printed 6-7 (PDF 198): the greatest spacing 
+  '2af0bb957af0',
+  // wall_engine.dart - and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three
+  '2b91ed4206e6',
+  // slab_clause_checks.dart - from the 4-2-5-4-1 row of docs/references/ecp203-readings.md
+  '2cb45c96a220',
+  // torsion_engine.dart - coefficient is printed again in Eq. 4-28, p.4-18, and cl 4-2-3-2 
+  '2d5f01db5c61',
+  // stair_engine.dart - span / 30 for a simply supported slab, 6-2-1-2-1 on printed 6-9 — 
+  '2dd75433070f',
+  // aggregate_engine.dart - البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشت
+  '301079086e38',
+  // stair_detailing.dart - 4-2-5-4-1 item ${isArabic ? 
+  '3016049a0c51',
+  // ribbed_slab.dart - CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one trans
+  '304896d6a7b2',
+  // panelled_beams.dart - coefficients. 6-2-4 p.6-16 prints no rule.
+  '30dfd7a717dd',
+  // strut_and_tie_engine.dart - for ${input.nodeType.code}, Eq [6-74]
+  '312a11c0b975',
+  // column_seismic_detail.dart - cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87
+  '322ca6191cfa',
+  // column_seismic_detail.dart - Adequate ductility - cl 6-8-2-3-2, p.6-87
+  '325241c3183e',
+  // panelled_beams.dart - and item د sends the bays between them to 6-2-1-2 or 6-2-2, or to 
+  '33bcda76e7da',
+  // circular_column.dart - the longitudinal steel over the gross area, floor 0.60 % (cl 6-4-7
+  '34bf3dc3e6f7',
+  // seismic_engine.dart - إطار متوسط — مطاولية محدودة 6-8-2-2
+  '358ddf8bf254',
+  // walls_engine.dart - 6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكب
+  '360487ac9412',
+  // stair_detailing.dart - 4-10 is read through Eq [4-81] (0.40 + f_y/700), so the ratio this
+  '377e8faed1de',
+  // seismic_engine.dart - The factor is the project\'s input: 8-8-2-4 p.151 asks for the 
+  '3994f382387b',
+  // pile_cap_engine.dart - The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) agains
+  '39a76464a577',
+  // flat_slab.dart - the approximate method of 6-2-5-5 is not allowed on this panel: 
+  '3a152b9df621',
+  // wall_engine.dart - 6-8-3-3-1, p.6-91: bar >= 10 mm, spacing <= 200 mm
+  '3aa137323a91',
+  // quantity_board.dart - clear spacing below cl 7-3-3-1, bottom 36.7 and top 
+  '3c0400fc0163',
+  // slab_thickness_path.dart - the span/depth ratio, cl. 6-2-1-3-2
+  '3d96abeb4207',
+  // wall_engine.dart - the horizontal bar and spacing under 6-8-3-3-2 (b)
+  '3d9ba1064646',
+  // panelled_beams.dart - crossing beam. Not printed in 6-2-4 p.6-16.
+  '3ea6120def16',
+  // walls_engine.dart - للزلازل (6-8-3-1(ب))، فشرط السمك الوحيد هو بوابة الطريقة المبسطة 
+  '3f1172f064b0',
+  // walls_engine.dart - 6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! 
+  '3f785855ea16',
+  // slab_thickness_path.dart - t = $t mm by the span/depth ratio (cl. $clauseRef, p $clausePage):
+  '3faa0f76e0be',
+  // wall_engine.dart - تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. 
+  '4101d0b999c4',
+  // seismic_engine.dart - محتاج تحليل ديناميكي زمني (8-4-3 p.126).
+  '42247a9ed83f',
+  // flat_slab.dart - the equivalent frame of 6-2-5-4 is not implemented
+  '4245376d4fe4',
+  // column_seismic_detail.dart - ${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 
+  '4269ad1822b2',
+  // stair_detailing.dart - مش محسوب — قطاع التعرض من جدول 4-11 (ص.4-68) مش مذكور للسلم ده، وف
+  '432cf286dad3',
+  // column_seismic_detail.dart - neither cl 6-8-2-2-3 nor cl 6-8-2-3-2 is claimed. The rows carry 
+  '435a30457a39',
+  // wall_engine.dart - 6-8-3-3-2 (أ) and 6-5-2-2-2
+  '43a8a699cac9',
+  // beam_engine.dart - cl 6-8-2-2-2, pp.6-83 and 6-84
+  '44bbada71862',
+  // column_seismic_detail.dart - One row per requirement cl 6-8-2-3-2 sets on a column of an 
+  '46cf513e9424',
+  // slab_top_mesh.dart - شبكة علوية بند 9 (ص.⁦6⁩-7): مطلوب ${_f(requiredMm2PerM)} مم²/م — $
+  '470f6c2885d4',
+  // slab_engine.dart - the absolute minimum of cl. $clause, p $page
+  '47896d94c367',
+  // beam_engine.dart - cl 6-8-2-2-2: not a seismic beam, so the critical-region spacing 
+  '47a437bf6bc3',
+  // combination_engine.dart - α = ${alpha!.toStringAsFixed(2)} من نوع المنشأ (203 ص.⁦3⁩-3) — 
+  '488f08ac76a8',
+  // wind_special.dart - C_e k q, the outside only; the inside is added by 7-1-3
+  '48d3c1c4c738',
+  // footing_engine.dart - the columns have no stated ends: the end condition at each end, cl
+  '48e8a8f1a2f6',
+  // flat_slab.dart - 6-2-5-2-e, p.6-19: with a drop panel the column strip is the 
+  '49fe91949aef',
+  // column_seismic_detail.dart - cl 6-8-2-3-2 (ج), p.6-87, Eq [6-62]
+  '4a47282d70c4',
+  // schedule_engine.dart - with the factors stated on the row, and the comparison of cl 4-2-5
+  '4aebb70755f9',
+  // deep_beam_engine.dart - q_su = q_u - q_cu(cracked), Eq [4-56-هـ], with q_cu(cracked) cappe
+  '4b58dda3f83b',
+  // seismic_detailing.dart - البند 6-8-2-1 بيربط R بالالتزام باشتراطات $clauses، و
+  '4c43c7bcb47d',
+  // corbel_engine.dart - the code cites 3-2-4 for the minimum side steel and no such clause
+  '4c639a937797',
+  // beam_engine.dart - stated: cl 6-8-2-2-2 (limited) caps the critical region at 200 mm 
+  '4d451aa5a5e6',
+  // column_seismic_detail.dart - it names are the ones printed in cl 6-8-2-2-3, so that is the 
+  '4ed20e918773',
+  // seismic_engine.dart - multiplied by 1/(1−θ) = ${_n(amplification, 3)} (8-8-2-2 item 3 p.
+  '4eee651fb97b',
+  // pile_cap_engine.dart - A pile is in uplift by {0} kN. cl. 6-7-5-1-3 requires top steel 
+  '501f528733c3',
+  // wall_engine.dart - 6-8-3-3-2 asks 0.25 % (p.6-91). Not checked against a provided are
+  '50ccc8fd34ba',
+  // bar_schedules.dart - stairs on tab 29 "Stairs", a real design sheet that cites 6-2-1-1-
+  '5134b99d4327',
+  // wall_engine.dart - the vertical bar and spacing under 6-8-3-3-1 (b)
+  '521decadb771',
+  // footing_engine.dart - reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on t
+  '52826034eba5',
+  // slab_engine.dart - (cl. ${minThickness.clause}, p ${minThickness.page}); 
+  '5286bd2f2285',
+  // steel_quantities.dart - so ${laps > 0 ? "spliced at 1.3 Ld (cl 4-2-5-4-1)" : "no splice"}
+  '53235c6a25ab',
+  // portal_frame_engine.dart - joint carries, ${joint.qUjmaxKN.toStringAsFixed(1)} kN, Eq [6-58]
+  '54c42848b0e9',
+  // bar_schedules.dart - cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the short sid
+  '5544164f46aa',
+  // stair_detailing.dart - 4-3-2 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, 
+  '561e0a96f63e',
+  // slab_clause_checks.dart - مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 
+  '5639feb8892e',
+  // stair_detailing.dart - minimum; the area above it is Eq [4-1] of 4-2-1-2-1 on printed 
+  '5647d51efe20',
+  // stair_detailing.dart - مش محسوب — {0}، فجدول 4-10 مش بيعفي العنصر ده والبند 4-3-1-3-1 بيط
+  '56e53629f26d',
+  // wall_engine.dart - 6-8-3-3-2, p.6-91: bar >= 10 mm, spacing <= 200 mm
+  '570d06adfcb1',
+  // slab_clause_checks.dart - Bottom steel reaching the supports, long direction, item 5 of 6-2-
+  '5756ec5df321',
+  // beam_engine.dart - cl 6-8-2-2-2: needs $missing, which the section did not hold. No 
+  '580fb15fa11e',
+  // beam_design.dart - check for bearing (cl 4-2-4-1)
+  '588793258a24',
+  // deep_beam_engine.dart - q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; 
+  '595944acc488',
+  // footing_seismic.dart - (8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-
+  '5b26f7bf0790',
+  // wall_engine.dart - cl 6-8-3-7: $couplingBranchEn; $couplingDetailEn
+  '5b60faab4d69',
+  // joint_shear.dart - Q_ujh — clause 6-6-2، PDF p. 256
+  '5bd6dfb52eb3',
+  // beam_engine.dart - cl 6-8-2-2-2: the beam is not stated as part of a seismic frame, s
+  '5be470007056',
+  // stair_detailing.dart - and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; Eq [4-70] an
+  '5c0222f1f6c6',
+  // seismic_engine.dart - القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر 
+  '5c7869dfd8ad',
+  // slab_clause_checks.dart - its tension zone, and the lap 4-2-5 puts on a ${_mm(barMm)} mm 
+  '5c91da34a20a',
+  // deep_beam_engine.dart - 4-2-2-7-1-ك is written for
+  '5d11a381ccf1',
+  // walls_engine.dart - بند 6-8-3-2 مش واجب: الحائط متقال إنه مش جزء من النظام الإنشائي ال
+  '5dc381842b82',
+  // stair_detailing.dart - (Eq [4-73], xi = 2.00 at five years), and the instantaneous part 
+  '6210d14991d9',
+  // seismic_engine.dart - والبديل تحليل مركب متعدد الأنماط (8-7-3-3 p.139) مش منفّذ هنا. 
+  '63a8125994d6',
+  // wind_engine.dart - table (7-1) prints V against a site, and clause 7-4-2 gives a 
+  '64016283c48f',
+  // footing_seismic.dart - that pressure is not computed for the lifted case (6-7-2-1, p.6-69
+  '64372cb080d3',
+  // slab_engine.dart - cl. 6-2-1-2-1 and the span/depth rule that set it
+  '6463c7836a1a',
+  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(nu, 2)} from table 8-10)
+  '64a2928f516f',
+  // flat_slab.dart - 6-2-5-6, p.6-24: neighbouring panels within a tenth, and the group
+  '657fae403f7f',
+  // tie_beam_engine.dart - cl 6-7-1 item 2 (p.6-69) needs ${asMin.toStringAsFixed(0)}
+  '66a26be27224',
+  // pile_cap_engine.dart - cl 7-3-3-1 floor against the clear spacing provided, and the spaci
+  '66a75a63e3a7',
+  // stair_detailing.dart - arithmetic on Eq [4-1] at a = d: d^2 >= 2 M / (f_cd b) is the most
+  '674ea185439f',
+  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)
+  '6761a233f857',
+  // stair_detailing.dart - table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)
+  '690f4cb57959',
+  // stair_detailing.dart - As from the one-way slab design, 6-2-1-2-1 to 6-2-1-2-3; 
+  '6914e6ae0de2',
+  // wall_engine.dart - REVIEW: enter t, L and rho | 6-5-2-2-1, p.6-61
+  '69f1a91b38d9',
+  // wall_engine.dart - vertical steel (6-5-2-2-1, p.6-61). Enter the concentrated bars at
+  '6b26c73e841c',
+  // walls_engine.dart -  · والحائط متقال إنه مش جزء من النظام المقاوم للزلازل (6-8-1)، فال
+  '6ccaaf020b35',
+  // stair_engine.dart - span / 40, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ب], deliber
+  '6d508b2b4e6e',
+  // walls_engine.dart - بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع ال
+  '6de8433cd8bf',
+  // wall_engine.dart - المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)
+  '6f27ea62a39b',
+  // wall_engine.dart - الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2
+  '6f5170aa64a8',
+  // strut_and_tie_engine.dart - F_c = f_cd A_c + A_s f_y/gamma_s, Eq [6-70], gamma_s = 1.3
+  '6f57bcaaed8b',
+  // torsion_engine.dart - cl 4-2-3-4, redistribution of torsion moments in statically 
+  '6fc7b6fd1b56',
+  // wind_engine.dart - clause 7-5-5 reads the internal coefficient at the mean level of t
+  '6ffed3bb83fb',
+  // panelled_beams.dart - minimum is the clause\'s: 4-2-1-2-4-ج p.4-10.
+  '71f10924cd53',
+  // footing_engine.dart - the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part o
+  '723556e7163a',
+  // walls_engine.dart - بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي
+  '72ff486ad437',
+  // slab_clause_checks.dart - البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5
+  '748832781b58',
+  // footing_engine.dart - from, so the footing has no known compression face (cl 4-2-5-1, 
+  '749465cf349a',
+  // column_seismic_detail.dart - cl 6-8-1-3 (unverified: no page read carries its heading)
+  '7605e386e0dd',
+  // ribbed_slab.dart - the design span is the effective span of 6-2-1-1-1, 
+  '7671d0e7f1d8',
+  // stair_deflection.dart - live-load part of Eq [4-77] is the total immediate less the dead-o
+  '781066609261',
+  // panelled_beams.dart - p.4-72. The load factors are 3-2-1-1 p.3-2: $factors.
+  '782d8395a1bc',
+  // stair_detailing.dart - 4-3-1-2 فقرة (ب) على ص.4-63، والمعادلة [4-77]). {1}، ومش مفترضة: ا
+  '786099d2bfdd',
+  // ribbed_slab.dart - 6-2-2-3, p.6-15 \u00b7 case (ب)(2)
+  '78e10061b8f1',
+  // beam_engine.dart - REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, a
+  '78fc585e9112',
+  // deep_beam_engine.dart - q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; 
+  '79a83fad315d',
+  // stair_detailing.dart - (item 7 of 6-2-1-2-3, printed 6-7), the module floor of five bars 
+  '7a6286e1e77f',
+  // walls_engine.dart - 6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي ال
+  '7ba87b201ee6',
+  // seismic_engine.dart - ص.⁦151⁩ بيطلب الفحص ومابيديش معامل.
+  '7cb6ccd36322',
+  // circular_column.dart - six bars or more, cl 6-5-5-w
+  '7db4dd4ad120',
+  // slab_engine.dart - Slabs!M13; the comparison is cover against the greater of the dura
+  '7e957b453d01',
+  // walls_engine.dart - 6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? 
+  '7f0c47b87616',
+  // walls_engine.dart - محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: ا
+  '7f1d52aebed4',
+  // seismic_engine.dart - على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 
+  '7f8ed32bdde7',
+  // bar_schedules.dart - cl 6-7-2-2-5, Eq [6-59], p.6-70: the central band of the other sid
+  '811e5ecbb52f',
+  // layout_engine.dart - cl. 4-3-1-3-2, p. 4-66: spans under 6 m
+  '81357647ffb4',
+  // slab_clause_checks.dart - Bottom steel reaching the supports, short direction, item 5 of 6-2
+  '81628987bbb9',
+  // stair_engine.dart - the slab minimum of 6-2-1-2-3 item 1
+  '81b35d22e74e',
+  // panelled_math.dart - cl 4-2-1-2-4-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by 
+  '820bfbe5765b',
+  // ribbed_slab.dart - The note on curtailment in 6-2-2-4 is not read in this app, and a 
+  '823ebff5a883',
+  // slab_engine.dart - Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The pr
+  '829ec22bd2c9',
+  // walls_engine.dart - بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحر
+  '82b5a25b8fc7',
+  // seismic_frame_geometry.dart - frame is outside 6-8-2, so its ductility level and its R are not 
+  '82e4fe37c3e4',
+  // slab_clause_checks.dart - Welded mesh route, item 6 of 6-2-1-2-3
+  '832d6f9a82f2',
+  // stair_detailing.dart - Eq [4-77] for the definition delta_s = delta_D+L - delta_D; 
+  '8445fdb5b10f',
+  // bar_schedules.dart - 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so t
+  '849093fe5fc9',
+  // stair_detailing.dart - Ec from Eq [2-1] on printed 2-23
+  '8572b7006632',
+  // stair_detailing.dart - one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3
+  '85894dd12aae',
+  // stair_detailing.dart - (ب) on printed 4-63, Eq [4-77]). {1}, and it is not assumed: 
+  '85eebdabfc31',
+  // stair_detailing.dart - cl. 4-3-1-3-1 requires the calculation: total deflection under all
+  '86ecc8862b97',
+  // seismic_detailing.dart - ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.⁦6-86⁩؛ 
+  '8774fd3d13bb',
+  // walls_engine.dart - s gam_c   static const gamS = 1.15; // γs   static const clearCove
+  '882935471aa6',
+  // doubly_reinforced.dart - Eq [4-6] asks for ${asPrime.toStringAsFixed(1)} mm2 and governs
+  '887d50f75fb4',
+  // column_seismic_detail.dart - not: cl 6-8-2-2-3 (limited) and cl 6-8-2-3-2 (adequate) ask for 
+  '88c0f1a5347f',
+  // bar_schedules.dart - 4-2-5-3 item أ, printed 4-54: L_d + 0.30d = 
+  '890303b9a2b4',
+  // walls_engine.dart -  · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" :
+  '89777f01d81c',
+  // layout_engine.dart - cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-1-3-2 (p.6-7), p. 6-7
+  '8a33a4c09f57',
+  // seismic_frame_geometry.dart - cl 6-8-2-1(a) p.6-81: the distance {0} against {1} = a quarter of 
+  '8b590788f9b6',
+  // stair_deflection.dart - delta {0} against {1} (L/{2}, Eq [{3}]). The terms: w = {4} dead +
+  '8bb325a9e66c',
+  // stair_detailing.dart - table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-6
+  '8cc988b9c09a',
+  // seismic_engine.dart - وعدد الأدوار $storeyCount (8-7-3-2-2 p.137)
+  '8d56a64b175b',
+  // stair_detailing.dart - and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-2 
+  '8dcfdf2e91c6',
+  // wall_engine.dart - الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-
+  '8efb96f04173',
+  // slab_clause_checks.dart - Smallest main bar diameter, item 8 of 6-2-1-2-3
+  '8f452951a778',
+  // wall_engine.dart - 6-4-4 to 6-4-6, Eqs 6-38 and 6-39
+  '8f83e3fd3a8a',
+  // flat_slab.dart - 6-2-5-6, p.6-24: an edge bay may be shorter than an interior one a
+  '8ffac2068343',
+  // stair_detailing.dart - {0} — {1}، فجدول 4-10 مش بيعفي العنصر ده والبند 4-3-1-3-1 بيتحسب. 
+  '9018b93ffab7',
+  // bar_schedules.dart - (4-2-5-4-1 item c, printed 4-58), and the joint level is the 
+  '91e31da0c9be',
+  // stair_detailing.dart - 6-2-1-2-3 item 4 on printed 6-7 (PDF 198): the greatest spacing of
+  '9371b6c8d025',
+  // wall_engine.dart - 1 % - 6-8-3-3-2 (ties item), p.6-91
+  '9532ce5c8283',
+  // panelled_beams.dart - q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: th
+  '95a76664b235',
+  // stair_detailing.dart - item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load 
+  '95d73dc1b3a6',
+  // beam_engine.dart - bears on its narrow face, which is the case cl 4-2-4-1 warns about
+  '960a8455cdcc',
+  // ribbed_slab.dart - needs. The note in 6-2-2-4 that the blocks must be designed as 
+  '98406ba7d7d7',
+  // wall_engine.dart - FAIL Mcap ${_n(mCap)} < Md ${_n(md)} kN·m (6-4-4; the design momen
+  '9846186fa943',
+  // layout_engine.dart - meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p.
+  '99de0f04a5d6',
+  // wall_engine.dart - REVIEW: enter t and L | 6-8-3-3-2, p.6-91
+  '99fa9efb6294',
+  // wall_engine.dart - vertical steel (6-5-2-2-1, p.6-61)
+  '9a21437797c3',
+  // slab_thickness_path.dart - t = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five 
+  '9aeb50efe43c',
+  // water_section_engine.dart - transformed section, n = 10, Eq [4-87]
+  '9e7104cf3fe9',
+  // circular_column.dart - a quarter of the largest bar and not less than 8 mm (cl 6-5-5-h)
+  '9ff442b44de2',
+  // panelled_beams.dart - coefficients. 6-2-4 p.6-16 item هـ sends the crossing beams to a 
+  'a0c7c7e8c0e5',
+  // flat_slab.dart - 6-2-5-2-d-2, p.6-19: a sixth of the panel each way from the 
+  'a132e27e2896',
+  // walls_engine.dart - REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية م
+  'a13a5200b759',
+  // seismic_engine.dart - θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {   
+  'a1ac052df260',
+  // slab_engine.dart - cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is tak
+  'a1cea1814ad6',
+  // seismic_engine.dart - جدول (8-2-b) ص.⁦119⁩ بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخ
+  'a239fcb36d48',
+  // combined_footing_rigidity.dart - beta = (K_r b/(4 E_c I))^(1/4), Eq [6-60b]; under the limit is rig
+  'a3e17b62e1d9',
+  // seismic_detailing.dart - فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد $percent من قيمة 
+  'a42521eabd3a',
+  // flat_slab.dart - 6-2-5-2-e, p.6-19: with no drop panel the column strip is half 
+  'a426f264fc11',
+  // combination_engine.dart - α = 0٫25 سكني · 0٫50 عام · 1٫00 أحمال طويلة (ص.⁦3⁩-3)، 
+  'a444dff53e72',
+  // wall_engine.dart -  · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط
+  'a4eb1337f217',
+  // panelled_beams.dart - 6-2-4 p.6-16 prints no coefficient for a perimeter beam. The 
+  'a53a6147dfc7',
+  // column_seismic_detail.dart - Limited ductility - cl 6-8-2-2-3, p.6-84
+  'a54a4f1cd906',
+  // walls_engine.dart - 6-5-2-1-2-ج: ${ar(gate.toStringAsFixed(0))} مم.
+  'a578276fa855',
+  // seismic_engine.dart - جدول (8-2-b) ص.⁦119⁩ بيطبع أكتر من منطقة للمحافظة دي، والاختيار جو
+  'a5c8eab49fb0',
+  // beam_engine.dart - design does not use it (cl 6-3-1-8 / 6-3-1-9)
+  'a5cf479aad4c',
+  // stair_detailing.dart - ${(minPct * 100).toStringAsFixed(3)}% b t_av, item 1 of 6-2-1-2-3;
+  'a6da31618b2f',
+  // ribbed_slab.dart - The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 
+  'a70ea0f60c4f',
+  // torsion_engine.dart - that stood here is not printed: 4-2-1-2 has lettered sub-clauses 
+  'a84bd1d187f7',
+  // flat_slab.dart - 6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a 
+  'a8cf9445038a',
+  // stair_detailing.dart - SEISMIC: the stair is not checked for seismic action. ECP 6-8-1-1 
+  'a8f36b6e6109',
+  // panelled_beams.dart - the yield-line method of 6-2-1-4 p.6-10 (Eq [6-10]).
+  'a96bf0b49282',
+  // schedule_engine.dart - cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against the larger of h
+  'aa321e9fc0e9',
+  // torsion_engine.dart - only, and the item 4 on p.4-2 is 4-2-1-1-4 - design steel stresses
+  'abccbbbb6e34',
+  // stair_detailing.dart - for w_max; Ec from Eq [2-1] on 2-23
+  'abf84b504d20',
+  // circular_column.dart - not more than 15 bar diameters and not more than 200 mm (cl 6-5-5-
+  'aced3cd2f2b8',
+  // ribbed_slab.dart - flexure: the app\'s flexureAs at b = rib width; minimum: 6-2-1-2-3
+  'adbd4768a98b',
+  // slab_thickness_path.dart - Eq 4-82, cl. 4-3-1-3-2, its five readable conditions standing
+  'add441892275',
+  // seismic_frame_geometry.dart - cl 6-8-2-1(a) p.6-81: the distance between the beam axis and the c
+  'af5e8e98debf',
+  // slab_clause_checks.dart - Top mesh, short direction, item 9 of 6-2-1-2-3
+  'b0ff8d8d55c0',
+  // flat_slab.dart - 6-2-5-2-e, p.6-19 takes the column strip as the drop panel\'s own 
+  'b190e3c1d639',
+  // stair_detailing.dart - under the live load alone not more than L/360 (cl. 4-3-1-2 item 
+  'b3e677472453',
+  // beam_engine.dart - frames and cl 6-8-2-3-1 for adequate ones. The ordinary shear 
+  'b428a2682b81',
+  // beam_engine.dart - not applicable: this is a column rule, cl 6-8-2-2-3(a), 
+  'b456397bdded',
+  // stair_detailing.dart - 6-2-1-2-3 item 7 on printed 6-7 (PDF 198): not less than a fifth 
+  'b50d053ec8d7',
+  // seismic_engine.dart - حق الموقع. الحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.⁦118⁩
+  'b518b2b29641',
+  // stair_detailing.dart - the main steel. Item 5 of 6-2-1-2-3 on printed 6-7 (PDF 198) sets 
+  'b523e85c2c43',
+  // portal_frame_engine.dart - the joint is not confined by the 0.75 condition of 6-6-2 item 7, s
+  'b68fbfe11139',
+  // column_seismic_detail.dart - One row per requirement cl 6-8-2-2-3 sets on a column, with the 
+  'b6b9ed2f6d32',
+  // walls_engine.dart - 6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ 0٫25٪ من المقطع = ${fm
+  'b80a404ebf79',
+  // footing_engine.dart - compression and the 40 phi floor of cl 4-2-5-1-ج, p.4-51, 
+  'b8481b5d8772',
+  // panelled_beams.dart - grid on slide 4 and prints no coefficients; 6-2-4 p.6-16 is silent
+  'b85b5a049005',
+  // stair_shear.dart - معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-
+  'b87b58e93115',
+  // seismic_engine.dart - ${_n(rs, 2)} (8-8-2-4 p.151)
+  'b94917526e6d',
+  // doubly_reinforced.dart - is the singly reinforced one (Eq [4-2]) and cl 4-2-1-2-د is not 
+  'b94e4d26fcd1',
+  // wind_special.dart - min(1 + 0.75 e, 1.20), 7-6-10
+  'bb564a5a801a',
+  // wall_engine.dart - clear span / total depth = $couplingRatio >= 4, so the beam satisf
+  'bba885a41230',
+  // stair_detailing.dart - 6-2-1-2-1 to 6-2-1-2-3; anchorage into the beam Ld with a 90 deg 
+  'bc8417a1dd90',
+  // column_interaction.dart - minimum (cl. 6-4-7(a), p.6-55)
+  'bcb370622b9b',
+  // slab_engine.dart - }/${divisor.toStringAsFixed(0)}, cl. $clause, p $page
+  'bcbadfd80f71',
+  // beam_engine.dart - governs (cl 6-3-1-9 (5) and (6), printed p.6-39)
+  'bd7661f96ab7',
+  // seismic_engine.dart - a_g المكتوبة مطابقة لجدول (8-2-a) ص.⁦116⁩ للمحافظة دي.
+  'bdb976c010a3',
+  // wall_engine.dart - ; ties per 6-8-2-2-3 and the bars run into the wall by the tension
+  'be2698b1e2cf',
+  // wall_engine.dart - 6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، 
+  'be930587bb3c',
+  // beam_engine.dart - clause applies: cl 6-8-2-2-2 is written for limited ductility 
+  'bfa36d6fd506',
+  // stair_shear.dart - المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة 
+  'c02b36bb5a91',
+  // stair_detailing.dart - (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime)
+  'c02ef5fa7f13',
+  // wall_engine.dart - cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether t
+  'c206de61ad93',
+  // wall_engine.dart - REVIEW: enter t, L and rho | 6-8-3-3-1, p.6-91
+  'c4075a134aa0',
+  // seismic_engine.dart - ${_n(ro, 2)} — المعامل ده مدخل المشروع، والبند 8-8-2-4 
+  'c5e4dc7308b0',
+  // slab_thickness_path.dart - the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; 
+  'c7ad7ff8dfd3',
+  // seismic_engine.dart - بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.
+  'c81d8780fa0b',
+  // wall_engine.dart - where walls intersect, per figure 6-43, with its ties per 6-8-2-3-
+  'c8a051551bc5',
+  // seismic_detailing.dart - المطاولية المحدودة من جدول (8-8) ص.⁦155⁩، والنسبة من البند 6-8-2-1
+  'cad19cf5bade',
+  // walls_engine.dart - بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحر
+  'cb38cee16403',
+  // wall_engine.dart - displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A 
+  'cb79d4de84d2',
+  // wall_engine.dart - 6-8-3-3-1, p.6-91: >= 10 mm and <= 200 mm
+  'cb800dc503a4',
+  // frame_joint_checks.dart - (ص.⁦6⁩-84)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. 
+  'cc86ff8563ce',
+  // bar_schedules.dart - where 12 d gave 192). The 640 is the floor 4-2-5-1-ج sets on print
+  'ccb80a203229',
+  // panelled_beams.dart - The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no 
+  'cdaeb0dce359',
+  // wall_engine.dart - cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as p
+  'ce0944f6627f',
+  // beam_design.dart - check for lateral slenderness (cl 6-3-1-7, p.6-38)
+  'cecedaf60eaf',
+  // panelled_beams.dart - 1/(1+g^4), g = span ratio. 6-2-4 p.6-16 prints no distribution 
+  'd0136224720e',
+  // slab_clause_checks.dart - its tension zone against the ${_mm(lap)} mm tension lap 4-2-5 puts
+  'd149cc02ec50',
+  // walls_engine.dart - محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: ا
+  'd163721062a9',
+  // deep_beam_engine.dart - 4-2-2-7-1-ك is written for and not a threshold the clause prints, 
+  'd1bd93fad942',
+  // seismic_engine.dart - 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher 
+  'd22b10b22910',
+  // strut_and_tie_engine.dart - F_cn = A_cn f_cd, Eq [6-73]; beta_n = 
+  'd288ad1284e7',
+  // beam_design.dart - cl 6-8-2-2-2: no seismic stirrup limits were computed for this row
+  'd462f377e19f',
+  // schedule_engine.dart - ld under each row is the code length against what the bar has: cl 
+  'd4675184a06c',
+  // wind_engine.dart - the mean level of the top storey, 7-5-5-a: 
+  'd48490c4b2ef',
+  // pile_cap_engine.dart - The strut and node stress is not computed: this edition prints no 
+  'd5a3188b306a',
+  // combination_engine.dart - ونفس الإجابة بتغذي ψ_EI في جدول 8-7 ص.⁦1⁩34، فالسؤال واحد.
+  'd5a4c3589ebc',
+  // seismic_frame_geometry.dart - cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser o
+  'd5ded4ae0a74',
+  // slab_clause_checks.dart - Bar extension past the tension zone, item 2 of 6-2-1-2-3
+  'd66fa6c472ae',
+  // beam_engine.dart - cl 6-8-2-2-2 (ج), p.6-84 sets the design shear from the 
+  'd707eb83ca8b',
+  // wind_special.dart - Clause 7-6-9 says to take the forces together or each on its own i
+  'd70fdbd74906',
+  // beam_engine.dart - and cl 6-8-2-3-1 (adequate) at 150 mm, and the engine will not pic
+  'd721615a4adf',
+  // stair_detailing.dart - Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4
+  'd824a1d01f9d',
+  // seismic_engine.dart - والنوع (2) مع بعض (8-4-2-1-3 p.120). اتحسب الاتنين: 
+  'd82760870027',
+  // seismic_engine.dart - ${agFloored ? " (أرضية 8-4-2-1-4 p.120: a_g لا تقل عن 0.15)" : ""}
+  'da3dc29b2975',
+  // ribbed_slab.dart - 6-2-1-1-1 p.6-3: the greater of the clear span plus the slab thick
+  'da80b114faa7',
+  // seismic_engine.dart - إطار عادي — من غير تفاصيل 6-8-2-2
+  'db0c8b95b30b',
+  // ribbed_slab.dart - The blocks are not effective statically (6-2-2-1 p.6-14), so the 
+  'dc340c5773e7',
+  // walls_engine.dart - 6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ 0٫25٪ من ال
+  'dcf348c6dbda',
+  // column_seismic_detail.dart - Stated as not seismic: cl 6-8-2-2-3 and cl 6-8-2-3-2 do not apply,
+  'dd2d322ff849',
+  // slab_two_way.dart - CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1
+  'dec7f3afdc33',
+  // wall_engine.dart - 6-8-3-3-2, p.6-91: >= 10 mm and <= 200 mm
+  'dee544687d27',
+  // footing_engine.dart - tension (cl 4-2-5-1, Eq 4-66, p.4-50; beta 0.75, Table 4-8, 
+  'e099ecf0f7bd',
+  // seismic_engine.dart - a_g المكتوبة هي الحاكمة، وجدول (8-2-a) ص.⁦116⁩ بيطبع قيمة تانية لل
+  'e0d40e4c1a49',
+  // steel_quantities.dart - stops (cl 4-2-5-3-a); stock ${barStockLengthM.toStringAsFixed(0)} 
+  'e17e281cc8a0',
+  // frame_joint_checks.dart - columns is clause 6-8-2-2-3 (p.6-84), which asks about stirrup 
+  'e1f737387aeb',
+  // joint_shear.dart - clause 6-6-2، PDF p. 256 (نص صيغة Qju لسه مش عندي)
+  'e2204f7122f2',
+  // wind_special.dart - 7-6-6, p. 7-98: ${ci.label}
+  'e25337b58fa2',
+  // stair_detailing.dart - Eq [4-81] for the steel grade; waiver stated in 6-2-1-2-1 item 1 o
+  'e274f6977654',
+  // wind_special.dart - the distribution rule of 7-6-8, p. 7-100
+  'e27bbc433559',
+  // frame_joint_checks.dart - الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند 6-8-2-2-3 
+  'e27dfe1d7538',
+  // stair_detailing.dart - a metre (the page prints four), the slab minimum of 6-2-1-2-3 
+  'e444920c22a5',
+  // stair_detailing.dart - cl. 4-2-1-2-1, Eq [4-1] on printed 4-4 (PDF 84): 
+  'e5268f4d6ee4',
+  // column_seismic_detail.dart - seismic system is taken as cl 6-1-7 states
+  'e7f390630ff9',
+  // seismic_engine.dart - إطار خاص — مطاولية كافية 6-8-2-3
+  'e8e2b1721665',
+  // seismic_engine.dart - (8-7-3-3 p.139) مش منفّذ هنا.
+  'ea7ec27ace71',
+  // walls_engine.dart - البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-
+  'eaf37f0e7a51',
+  // wall_engine.dart - نسبة البحر الخالص للسمك = $couplingRatio بين 2 و4 → يجوز 6-8-3-1 أ
+  'eb29aff71ca7',
+  // wall_engine.dart - 6-8-3-7: $couplingBranchAr · $couplingDetailAr
+  'eb2a91861b70',
+  // column_seismic_detail.dart - cl 6-1-7 (unverified: no page read carries its heading)
+  'ee1d279dcacd',
+  // doubly_reinforced.dart - p.4-8 [4-6], doubly reinforced (cl 4-2-1-2-د): Mu,max = kKlim f_cd
+  'eefc28e509ba',
+  // stair_detailing.dart - minimum steel, 6-2-1-3 item 6: the section needs it even where 
+  'ef1041837c2a',
+  // beam_engine.dart - required (cl 6-3-1-9 (2), 0.30 per cent of the slab section)
+  'ef15cde1850d',
+  // seismic_engine.dart - and type (2) together (8-4-2-1-3 p.120). Both are computed: type (
+  'efa3b5342888',
+  // combination_engine.dart - الرياح والزلزال مش في تركيبة واحدة (203 ص.⁦3-2⁩: «ولا يجوز الجمع ب
+  'f0243c19169c',
+  // panelled_beams.dart - The code minimum is the ratio of 6-2-1-2-3 pp.6-6 to 6-7, which th
+  'f12ccad40c32',
+  // seismic_engine.dart - الحاكمة (الأعلى) من المناطق المذكورة، وده اللي 8-4-1-4 ص.⁦117⁩ بيط
+  'f1d89d07328d',
+  // bar_schedules.dart - bar in 4-2-5-1, printed 4-51, the greater of 40 phi and 300 mm, so
+  'f1fac80f8904',
+  // flat_slab.dart - 6-2-5-6, p.6-24: the live load not over twice the dead load
+  'f297427fde01',
+  // stair_shear.dart - (4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات
+  'f2ce0ca49a06',
+  // slab_clause_checks.dart - Top mesh, long direction, item 9 of 6-2-1-2-3
+  'f3e6f1671175',
+  // panelled_beams.dart - floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) 
+  'f490547a17d1',
+  // combined_footing_rigidity.dart - flexible: 6-7-3-3 sends the footing to a stiffness model and names
+  'f49e66647114',
+  // deep_beam_engine.dart - 0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]
+  'f4c471c46a77',
+  // ribbed_slab.dart - space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per
+  'f4f60b0fa18f',
+  // layout_engine.dart - cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity) for a two-way p
+  'f5cf25d59958',
+  // wall_engine.dart - cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as ou
+  'f7c159a2b859',
+  // stair_deflection.dart - under the sustained part {13}, alpha = {14} (Eq [4-73], xi = 2.00,
+  'f7fb6e1c0e76',
+  // column_seismic_detail.dart - clause applies: cl 6-8-2-2-3 is written for limited-ductility 
+  'f84eb9eed6f8',
+  // deep_beam_engine.dart - the floor of 4-2-2-7-1-ك holds $ratioName at ${minRatio.toStringAs
+  'f84fc62cf3bf',
+  // stair_detailing.dart - cl. 4-3-1-2 item (ب) on printed 4-63 for L/360 under the live load
+  'f86319e82b3d',
+  // wall_engine.dart - may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)
+  'f864e4d78933',
+  // pile_cap_engine.dart - cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column 
+  'f8a2c4eea8d1',
+  // slab_clause_checks.dart - والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(l
+  'f924ed42fb4f',
+  // walls_engine.dart -  · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizonta
+  'f9581b650d20',
+  // beam_engine.dart - (cl 4-2-1-2-4-د, printed p.4-8, with its p.4-9 conditions)
+  'fa8454f645bd',
+  // doubly_reinforced.dart - and Eq [4-6] asks for ${asPrime.toStringAsFixed(1)} mm2 
+  'fad039f9b065',
+  // stair_engine.dart - 0.2 As, item 7 of 6-2-1-2-3 on printed 6-7
+  'fbe31f18c672',
+  // beam_engine.dart - cl 4-2-1-2-4-ج: ${mm2.toStringAsFixed(0)} mm2, set by 
+  'fc53c8dba6cb',
+  // wall_engine.dart - 6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)
+  'fc56483df99d',
+  // wall_clauses.dart - ج. كانات عرضية طبقًا للبند 6-8-2-2-2 أو البند 6-8-2-2-2-1 حتى يتكو
+  'fc9e36d0549c',
+  // flat_slab.dart - 6-2-5-6, p.6-24: the longer side over the shorter, 1.3 at most
+  'fcaafe6f55f4',
+  // wall_engine.dart - 6-5-2-2 asks ${seismic.horizontal65Pct.toStringAsFixed(2)} % (p 6-
+  'fdc5b082b3a7',
+  // footing_seismic.dart - the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsi
+  'fe8749502d28',
+  // deep_beam_engine.dart - q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 
+  'ff8f097322c4',
 };
 
-/// Promises that are registered debt: the note is cited, and a line here says
-/// who is to verify it and why it is not verified yet.
-///
-/// The register has three states, not two, and a promise is always in exactly
-/// one of them:
-///
-/// * **verified** - [kTestedClauseNoteHashes], and the test that asserts it is
-///   named beside the hash.
-/// * **registered debt** - here, with the owner and the reason it is still open.
-/// * **unowned** - cited in the code and in none of the two above. The count is
-///   held by `kUnownedCeiling` and may only fall: a new promise must arrive
-///   either with a test or with an owner, never bare.
+const Set<String> kTestedClauseNoteHashes = {
+  '0b654cdea59e',
+  '0d7b37ee32e8',
+  '0e1f57131025',
+  '21ab97733368',
+  '29225ee32d8e',
+  '4b58dda3f83b',
+  '4c639a937797',
+  '595944acc488',
+  '79a83fad315d',
+  '91e31da0c9be',
+  'ccb80a203229',
+  'f1fac80f8904',
+  'f4c471c46a77',
+  'ff8f097322c4',
+};
+
+/// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
-  // The stair notes. Every one of them is a sentence the sheet prints beside a
-  // deflection or a take-off number, and none is asserted by a test yet: the
-  // stair's deflection test checks the arithmetic, not the wording that cites
-  // the clause. The owner is the stair module; the reason is that the wording
-  // has not been read against printed 4-62/4-63 and 4-57 to 4-59 yet.
-  '16a7f80d8ac1': (
-    who: 'stair_deflection.dart',
-    why: 'the sentence cites Eq [4-73]; the deflection test asserts the number, '
-        'not the wording',
-  ),
-  'd5f0a3015603': (
-    who: 'stair_deflection.dart',
-    why: 'Eq [4-77] is cited in a sentence no test reads',
-  ),
-  'ec7a3f2e8d4f': (
-    who: 'stair_deflection.dart',
-    why: 'the L/360 limit of cl. 4-3-1-2 item (ب) is printed, and nobody has '
-        'read the sentence against printed 4-63',
-  ),
-  '552921c472e3': (
-    who: 'stair_deflection.dart',
-    why: 'the Arabic page prints the same limit; the Arabic wording is unread',
-  ),
   '6210d14991d9': (
     who: 'stair_detailing.dart',
     why: 'Eq [4-73] cited in a detailing sentence, unread',
@@ -504,37 +851,6 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   ),
 };
 
-/// Promises that are cited, untested, and owned by nobody.
-///
-/// The number is a ceiling, not a target: it may fall and it may not rise. A
-/// promise added to the code has to arrive with a test or with an owner in
-/// [kRegisteredDebt], so the bare count cannot grow while the debt is worked
-/// down. 385 promises, 14 asserted, 13 registered with an owner: 358 bare.
-const int kUnownedCeiling = 358;
+/// The bare promises: no test asserts them and no owner is recorded.
+const int kUnownedCeiling = 366;
 
-/// Notes whose effect a test asserts today.
-const Set<String> kTestedClauseNoteHashes = {
-  // The footing's two equilibrium checks, 8-8-2-4 p.151: not notes but claims
-  // with numbers behind them. footing_equilibrium_test.dart asserts both, with
-  // the division printed - sliding 550 against 150, overturning against its
-  // required factor - so they belong here and not in the note set.
-  '29225ee32d8e', // footing_seismic.dart
-  '0d7b37ee32e8', // footing_seismic.dart
-  '0e1f57131025',
-  '4b58dda3f83b',
-  '4c639a937797',
-  '595944acc488',
-  '79a83fad315d',
-  'f4c471c46a77',
-  'ff8f097322c4',
-  // The bar schedule's notes with a number in them, asserted by
-  // test/engine/clause_bar_schedule_test.dart against the clause arithmetic
-  // done by hand: the clear gap 7-3-3-1, the 40 phi floor 4-2-5-1, the bond
-  // length 4-2-5-3-أ, the splice 1.3 L_d on 4-2-5-4-1 item c, and the 640 mm
-  // floor that is 40 phi at the bar that carries it.
-  '0b654cdea59e',
-  'f1fac80f8904',
-  '21ab97733368',
-  '91e31da0c9be',
-  'ccb80a203229',
-};

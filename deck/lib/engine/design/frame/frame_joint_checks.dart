@@ -175,8 +175,8 @@ List<FrameJointCheck> frameJointChecks({
 }) {
   if (grade != DuctilityLevel.adequate) {
     final why = grade == DuctilityLevel.limited
-        ? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند ٦-٨-٢-٢-٣ '
-              '(ص.⁦6⁩-٨٤)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. '
+        ? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند 6-8-2-2-3 '
+              '(ص.⁦6⁩-84)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. '
               'مفيش رقم من طبقة تانية بيتكتب على العمود هنا.'
         : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده: '
               'من غير إعلان المطاولة الكافية مفيش حكم، ومفيش تمرير بالصمت.';
@@ -209,7 +209,7 @@ List<FrameJointCheck> frameJointChecks({
     FrameJointCheck(
       key: 'a1',
       item: 'أ',
-      text: 'أصغر بعد في قطاع العمود لا يقل عن ٣٠٠ مم',
+      text: 'أصغر بعد في قطاع العمود لا يقل عن 300 مم',
       textEn: 'The least side of the column section is not less than 300 mm',
       value: columnLeastMm,
       limit: leastLimitMm,
@@ -240,7 +240,7 @@ List<FrameJointCheck> frameJointChecks({
     FrameJointCheck(
       key: 'a2',
       item: 'أ',
-      text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن ٠٫٤٠',
+      text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0٫40',
       textEn:
           'The ratio of the least side to the greatest is preferably not '
           'under 0.40',
@@ -293,7 +293,7 @@ List<FrameJointCheck> frameJointChecks({
       key: 'b',
       item: 'ب',
       text:
-          'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ ممتد '
+          'بعد العمود في اتجاه الكمرة لا يقل عن 20 مثل قطر أكبر سيخ ممتد '
           'عبر الوصلة',
       textEn:
           'The column depth along the beam is not less than twenty times the '
@@ -310,7 +310,7 @@ List<FrameJointCheck> frameJointChecks({
       note: phi == null
           ? 'قطر أكبر سيخ ممتد عبر الوصلة مش مدخل، فالعشرين ضعف مش محسوبة.'
           : 'بعد العمود ${columnDepthAlongBeamMm.toStringAsFixed(0)} مم مقابل '
-                '٢٠ × ${phi.toStringAsFixed(0)} = '
+                '20 × ${phi.toStringAsFixed(0)} = '
                 '${(20 * phi).toStringAsFixed(0)} مم.',
       noteEn: phi == null
           ? 'The diameter of the largest bar passing through the joint is not '
@@ -365,7 +365,7 @@ List<FrameJointCheck> frameJointChecks({
     state = FrameJointCheckState.notAsked;
     note =
         'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
-        'A_g f_cu، أي أقل من ٠٫٠٤: البند مش بيطلب الشرط ده هنا. '
+        'A_g f_cu، أي أقل من 0٫04: البند مش بيطلب الشرط ده هنا. '
         'ومش طلب مش تمرير.';
   } else {
     state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;
@@ -615,8 +615,8 @@ List<FrameJointCheck> limitedColumnChecks({
 
   if (grade != DuctilityLevel.limited) {
     final why = grade == DuctilityLevel.adequate
-        ? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند ٦-٨-٢-٣-٢ '
-              '(ص.⁦6⁩-٨٧)، ومسافات كاناته أوسع: ٨d_b و٢٤d_b ونصف البعد و١٥٠ مم '
+        ? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند 6-8-2-3-2 '
+              '(ص.⁦6⁩-87)، ومسافات كاناته أوسع: 8d_b و24d_b ونصف البعد و150 مم '
               'من غير شرط على إجهاد الخضوع.'
         : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده.';
     final whyEn = grade == DuctilityLevel.adequate
@@ -641,7 +641,7 @@ List<FrameJointCheck> limitedColumnChecks({
       FrameJointCheck(
         key: 'soRest',
         item: 'أ',
-        text: 'المسافة في باقي ارتفاع العمود ≤ ٢s_o وبحد أقصى ٢٠٠ مم',
+        text: 'المسافة في باقي ارتفاع العمود ≤ 2s_o وبحد أقصى 200 مم',
         textEn:
             'Spacing over the rest of the column height ≤ 2 s_o, and not more '
             'than 200 mm',
@@ -674,22 +674,22 @@ List<FrameJointCheck> limitedColumnChecks({
   if ((fyColumn - 420).abs() < 1e-6) {
     barRow = 8 * smallestColumnBarMm;
     barNote =
-        '٨ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
-        '${barRow.toStringAsFixed(0)} مم لصلب ٤٢٠';
+        '8 × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+        '${barRow.toStringAsFixed(0)} مم لصلب 420';
     barNoteEn =
         '8 × ${smallestColumnBarMm.toStringAsFixed(0)} = '
         '${barRow.toStringAsFixed(0)} mm for 420 steel';
   } else if ((fyColumn - 500).abs() < 1e-6) {
     barRow = 6 * smallestColumnBarMm;
     barNote =
-        '٦ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
-        '${barRow.toStringAsFixed(0)} مم لصلب ٥٠٠';
+        '6 × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+        '${barRow.toStringAsFixed(0)} مم لصلب 500';
     barNoteEn =
         '6 × ${smallestColumnBarMm.toStringAsFixed(0)} = '
         '${barRow.toStringAsFixed(0)} mm for 500 steel';
   } else {
     barNote =
-        'الصفحة بتطبع ٨d_b لصلب إجهاد خضوعه ٤٢٠ ن/مم² و٦d_b لصلب ٥٠٠، '
+        'الصفحة بتطبع 8d_b لصلب إجهاد خضوعه 420 ن/مم² و6d_b لصلب 500، '
         'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ s_o مش محسوبة.';
     barNoteEn =
         'The page prints 8 d_b for 420 N/mm² steel and 6 d_b for 500, and it '
@@ -699,10 +699,10 @@ List<FrameJointCheck> limitedColumnChecks({
 
   final parts = <String>[
     barNote,
-    '٢٤ × ${stirrupDiaMm.toStringAsFixed(0)} = '
+    '24 × ${stirrupDiaMm.toStringAsFixed(0)} = '
         '${(24 * stirrupDiaMm).toStringAsFixed(0)} مم لكانة العمود',
     'نصف أصغر بعد = ${(leastSectionMm / 2).toStringAsFixed(0)} مم',
-    '١٥٠ مم',
+    '150 مم',
   ];
   final partsEn = <String>[
     barNoteEn,
@@ -766,7 +766,7 @@ List<FrameJointCheck> limitedColumnChecks({
     FrameJointCheck(
       key: 'soRest',
       item: 'أ',
-      text: 'المسافة في باقي ارتفاع العمود ≤ ٢s_o وبحد أقصى ٢٠٠ مم',
+      text: 'المسافة في باقي ارتفاع العمود ≤ 2s_o وبحد أقصى 200 مم',
       textEn:
           'Spacing over the rest of the column height ≤ 2 s_o, and not more '
           'than 200 mm',
@@ -777,7 +777,7 @@ List<FrameJointCheck> limitedColumnChecks({
       state: stateOf(restLimit),
       note: restLimit == null
           ? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
-          : '٢s_o = ${(2 * so!).toStringAsFixed(0)} مم، والحد ٢٠٠ مم، '
+          : '2s_o = ${(2 * so!).toStringAsFixed(0)} مم، والحد 200 مم، '
                 'فالحاكم ${restLimit.toStringAsFixed(0)} مم.',
       noteEn: restLimit == null
           ? 'The limit over the rest of the height is built on s_o, and s_o is '
@@ -799,7 +799,7 @@ List<FrameJointCheck> limitedColumnChecks({
       state: barsPerFace >= facesMin
           ? FrameJointCheckState.passed
           : FrameJointCheckState.failed,
-      note: 'الأوجه فيها $barsPerFace سيخ، والحد ٣.',
+      note: 'الأوجه فيها $barsPerFace سيخ، والحد 3.',
       noteEn: 'Each face carries $barsPerFace bars, and the limit is 3.',
       clause: clause,
       page: page,

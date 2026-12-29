@@ -519,7 +519,7 @@ class SeismicActions {
         applies: false,
         caseName: null,
         reason:
-            'البند (٥): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
+            'البند (5): تحليل إستاتيكي غير خطي، فالبند بيسمح بإهمال المركبة '
             'الرأسية. (العربي المطبوع فيه قلب: «غير إستاتيكي خطى»، والإنجليزي '
             'على نفس السطر بيحسم المعنى.)',
       );
@@ -529,7 +529,7 @@ class SeismicActions {
         applies: true,
         caseName: VerticalCase.acceleration,
         reason:
-            'a_vg أكبر من 0.25g، فالبند (١) بيطلب المركبة الرأسية لكل المنشآت.',
+            'a_vg أكبر من 0.25g، فالبند (1) بيطلب المركبة الرأسية لكل المنشآت.',
       );
     }
     if (longestSpanM != null && longestSpanM >= 20.0) {
@@ -537,7 +537,7 @@ class SeismicActions {
         applies: true,
         caseName: VerticalCase.longSpan,
         reason: 'البحر ${longestSpanM.toStringAsFixed(1)} م، والبند بيطلبها '
-            'للعناصر ذات بحور ٢٠.٠ م أو أكثر.',
+            'للعناصر ذات بحور 20.0 م أو أكثر.',
       );
     }
     if (longestCantileverM != null && longestCantileverM > 50.0) {
@@ -545,7 +545,7 @@ class SeismicActions {
         applies: true,
         caseName: VerticalCase.cantilever,
         reason: 'الكابولي ${longestCantileverM.toStringAsFixed(1)} م، والبند '
-            'بيطلبها للكوابيل اللي تزيد على ٥٠.٠ م. الرقم المطبوع ٥٠.٠ م — '
+            'بيطلبها للكوابيل اللي تزيد على 50.0 م. الرقم المطبوع 50.0 م — '
             'راجعه.',
         reviewNumber: true,
       );
@@ -592,8 +592,8 @@ class SeismicActions {
       applies: false,
       caseName: null,
       reason:
-          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من ٢٠.٠ م، '
-          'وأطول كابولي ≤ ٥٠.٠ م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
+          'ولا حالة من الستة اتحققت: a_vg ≤ 0.25g، وأطول بحر أقل من 20.0 م، '
+          'وأطول كابولي ≤ 50.0 م، ومفيش كمرات سابقة الإجهاد ولا حاملة لأعمدة ولا '
           'عزل زلزالي — فالبند مابيطلبش المركبة الرأسية.',
     );
   }

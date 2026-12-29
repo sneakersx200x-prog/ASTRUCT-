@@ -59,13 +59,13 @@ class SlabTopMeshRequirement {
   /// The line the screen prints, with the substitution written out.
   String get line {
     if (!applies) {
-      return 'مفيش شبكة علوية من بند ٩: السمك ${_f(thicknessMm)} مم مش أكبر من ١٦٠ مم';
+      return 'مفيش شبكة علوية من بند 9: السمك ${_f(thicknessMm)} مم مش أكبر من 160 مم';
     }
     final which = fractionGoverns
-        ? '٢٠٪ من الرئيسي ${_f(fractionMm2PerM)} أكبر من أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)}'
-        : 'أرضية ٥ أسياخ ٨ مم/م ${_f(floorMm2PerM)} أكبر من ٢٠٪ من الرئيسي ${_f(fractionMm2PerM)}';
-    return 'شبكة علوية بند ٩ (ص.⁦6⁩-٧): مطلوب ${_f(requiredMm2PerM)} مم²/م — $which '
-        '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > ١٦٠). '
+        ? '20٪ من الرئيسي ${_f(fractionMm2PerM)} أكبر من أرضية 5 أسياخ 8 مم/م ${_f(floorMm2PerM)}'
+        : 'أرضية 5 أسياخ 8 مم/م ${_f(floorMm2PerM)} أكبر من 20٪ من الرئيسي ${_f(fractionMm2PerM)}';
+    return 'شبكة علوية بند 9 (ص.⁦6⁩-7): مطلوب ${_f(requiredMm2PerM)} مم²/م — $which '
+        '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > 160). '
         'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق';
   }
 

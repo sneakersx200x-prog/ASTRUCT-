@@ -1116,13 +1116,13 @@ WallDesign designWall(WallInput w, WallConfig c) {
   };
   final couplingBranchAr = switch (coupling.route) {
     CouplingRoute.beams =>
-      'نسبة البحر الخالص للسمك = $couplingRatio ≥ ٤ → الكمرة الرابطة تفي '
+      'نسبة البحر الخالص للسمك = $couplingRatio ≥ 4 → الكمرة الرابطة تفي '
           'باشتراطات البند 6-8-3-1',
     CouplingRoute.either =>
-      'نسبة البحر الخالص للسمك = $couplingRatio بين ٢ و٤ → يجوز 6-8-3-1 أو '
+      'نسبة البحر الخالص للسمك = $couplingRatio بين 2 و4 → يجوز 6-8-3-1 أو '
           'المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
     CouplingRoute.diagonal =>
-      'نسبة البحر الخالص للسمك = $couplingRatio ≤ ٢ → مجموعتين متقاطعتين من '
+      'نسبة البحر الخالص للسمك = $couplingRatio ≤ 2 → مجموعتين متقاطعتين من '
           'التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
     CouplingRoute.undetermined =>
       'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
@@ -1136,7 +1136,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
             '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'}'}';
   final couplingDetailAr = coupling.route == CouplingRoute.beams
       ? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
-      : 'وكل مجموعة ≥ ٤ أسياخ (د)'
+      : 'وكل مجموعة ≥ 4 أسياخ (د)'
             '${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
             ' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
             'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
