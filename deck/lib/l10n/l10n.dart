@@ -2047,7 +2047,7 @@ const Map<String, String> _ar = {
   'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.': 'المحوري هو الحمل المضخم Pd على قدرة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قسم Pu على القدرة لقرأ أقل وخطأ. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يعرض كذلك.',
   '{0} · group {1}': '{0} · مجموعة {1}',
   "Pu is the beam line's own support reaction at this column, the largest any load pattern puts there, times the beam's reaction correction factor. The joint moments below are the 3D frame's - one space frame for the whole building - and it is what says how each joint shares.": 'Pu هو رد فعل إسناد خط الكمرة عند هذا العمود، أكبر ما يضعه أي نمط أحمال هناك، مضروبا في معامل تصحيح رد الفعل للكمرة. وعزوم العقدة أدناه من الإطار ثلاثي الأبعاد، إطار فراغي واحد للمبنى كله، وهو ما يحدد كيف تتقاسم كل عقدة.',
-  'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.': 'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(max(0.05 b, 20) x Pd / 1000)، وعزم العقدة مضافا إليه حد الرتبة الثانية. والحديد وفحوص القدرة تستخدمه، لا عزم العقدة أعلاه.',
+  'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.': 'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(⁨max(0.05 b, 20⁩) x Pd / 1000)، وعزم العقدة مضافا إليه حد الرتبة الثانية. والحديد وفحوص القدرة تستخدمه، لا عزم العقدة أعلاه.',
 
   // Home and slabs words
   'Analysis': 'التحليل',
@@ -3434,7 +3434,7 @@ const Map<String, String> _ar = {
   'holds': 'بيمسك',
   // The coupled-wall route sentence, one key per route.
   'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1': 'نسبة البحر الخالص للسمك = {0} ≥ 4 → الكمرة الرابطة تفي باشتراطات البند 6-8-3-1',
-  'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)': 'نسبة البحر الخالص للسمك = {0} بين 2 و4 → يجوز 6-8-3-1 أو المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
+  'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (⁨item ج, p.6-94⁩)': 'نسبة البحر الخالص للسمك = {0} بين 2 و4 → يجوز 6-8-3-1 أو المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
   'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44': 'نسبة البحر الخالص للسمك = {0} ≤ 2 → مجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
   'the clear span and the total depth are not held': 'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
   // The wall's 6-8-3-6 row: the state is a sentence, and the English is the
