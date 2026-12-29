@@ -1125,6 +1125,10 @@ const Map<String, String> _ar = {
   'You chose {0} instead of the soil\'s recommendation ({1}) - say why, because this is what is read later.':
       'اخترت {0} بدل توصية التربة ({1}) — اكتب ليه، لأن ده اللي هيتقرا بعدين.',
   'the depth': 'العمق',
+  // The slab's own reading of its two routes. It was English on an Arabic
+  // page: the sentence is the design's reasoning and the reader of the page is
+  // the man who has to sign it.
+  'CODE-VERIFIED: plate coefficients ECP 203-2025 Table 6-1, cl 6-3-1-2 (pp 6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8; his alpha and beta pairs match the table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code route, Eq 4-82 and Eq 6-8, gives {0} and {1} sagging; the table gives {2} and {3}. The design takes the larger, so the sagging steel is {4} and {5} mm²/m, and the hogging steel comes from the table route alone, because the code route gives no support moment of its own.': 'متحقق من الكود: معاملات البلاطة من جدول 6-1 بالكود ECP 203-2025، بند 6-3-1-2، ص.6-8، والمقامات من المعادلة 6-7a/b/c، والصيغ المغلقة من المعادلة 6-8؛ وألفا وبيتا بتوعك مطابقين للجدول. والبند بيحدد الحمل الحي بـ5 kN/m² والموديل هنا على 2. وطريق الكود، معادلة 4-82 ومعادلة 6-8، بيدي {0} و{1} عزم موجب؛ والجدول بيدي {2} و{3}. والتصميم بياخد الأكبر، فحديد البحر {4} و{5} مم²/م، وحديد الركيزة جاي من الجدول لوحده، لأن طريق الكود مش بيدي عزم ركيزة أصلاً.',
   'Allowable bearing pressure from the report': 'قدرة التحمل المسموحة',
   'Pile base': 'قاعدة الخازوق',
   'Down from the footing\'s level': 'من منسوب القاعدة لأسفل',
@@ -2111,6 +2115,8 @@ const Map<String, String> _ar = {
   'Deflection': 'الترخيم',
   'Rebar': 'التسليح',
   'Section': 'القطاع',
+  'Section of the column': 'المقطع',
+  'Bracing, and what it could not read': 'التقييد، واللي مش قادر يقراه',
   'Cut at level': 'القطع عند منسوب',
   'Cuts across the plan, from one side.':
       'بيقطع في المسقط الأفقي، من ناحية واحدة.',

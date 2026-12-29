@@ -366,7 +366,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         _card(
           context,
           t,
-          tr('Bracing'),
+          // Not «Bracing» again: this card is the answer the design could not
+          // read, and a page with two cards of one name reads as a card
+          // printed twice.
+          tr('Bracing, and what it could not read'),
           trf(
             c.braceNoteKey!,
             <String>[for (final String a in c.braceNoteArgs) tr(a)],
@@ -528,17 +531,20 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 },
               ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            // The question and its two answers on one line. A Wrap gave the
+            // sentence the whole row and pushed both answers onto a line of
+            // their own - one under the other in Arabic, side by side in
+            // English, which reads as a layout fault rather than a question.
+            Text(tr('footing designed for moments?'),
+                style: ts(context, size: 12)),
+            const SizedBox(height: 6),
+            Row(
               children: <Widget>[
-                Text(tr('footing designed for moments?'),
-                    style: ts(context, size: 12)),
                 chip('base-moment-yes', 'yes', base == true,
                     () => context.app.writeValue(
                         'column', 'baseMomentDesigned', true),
                     maxWidth: 80),
+                const SizedBox(width: 6),
                 chip('base-moment-no', 'no', base == false,
                     () => context.app.writeValue(
                         'column', 'baseMomentDesigned', false),
@@ -864,7 +870,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           children: <Widget>[
             for (final (String label, int flex) in <(String, int)>[
               ('Code', 3),
-              ('Section', 4),
+              // The page's own word for it: «المقطع», the word the summary
+              // card above uses. «القطاع» is the dictionary's, and one page
+              // saying the same thing two ways is the smaller version of the
+              // defect.
+              ('Section of the column', 4),
               ('As', 3),
               ('Pu', 3),
               ('Md', 3),
@@ -903,7 +913,28 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               ])
                 Expanded(
                   flex: flex,
-                  child: Text(text, style: ts(context, size: 12)),
+                  child: Text(
+                    text,
+                    style: ts(
+                      context,
+                      size: 12,
+                      // A utilisation printed like every other number is a
+                      // number nobody reads: 1.00 at the limit and 0.56 with
+                      // room to spare were the same grey. Above one is over
+                      // the section; from 0.95 it is at the limit, and the row
+                      // says so before the check rows do.
+                      color: text == util.toStringAsFixed(2)
+                          ? (util > 1.0
+                              ? t.rose
+                              : util >= 0.95
+                                  ? t.amber
+                                  : t.text)
+                          : t.text,
+                      weight: text == util.toStringAsFixed(2)
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                    ),
+                  ),
                 ),
             ],
           ),
