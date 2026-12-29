@@ -441,7 +441,11 @@ class BuildingModel {
   /// thickness - and see what the chain does with it. It changes no existing
   /// behaviour: nothing calls it, and the constructor's own checks still run,
   /// including the one that refuses a design load its loads do not produce.
-  BuildingModel copyWith({LoadModel? loads, double? slabThicknessM}) =>
+  BuildingModel copyWith({
+    LoadModel? loads,
+    double? slabThicknessM,
+    Map<String, (double, double)>? columnSectionsMm,
+  }) =>
       BuildingModel(
         xSpans: xSpans,
         ySpans: ySpans,
@@ -455,7 +459,7 @@ class BuildingModel {
         stairI: stairI,
         stairJ: stairJ,
         walls: walls,
-        columnSectionsMm: columnSectionsMm,
+        columnSectionsMm: columnSectionsMm ?? this.columnSectionsMm,
         beamOverhangsM: beamOverhangsM,
         footings: footings,
         site: site,
@@ -518,6 +522,23 @@ class BuildingModel {
   /// only what the screen opens on, and a picture drawn on it is a picture of a
   /// building that was never designed.
   final Map<String, (double, double)> columnSectionsMm;
+
+  /// Whether the project holds a section for any column.
+  ///
+  /// False is a project that has never had a column design run on it, and the
+  /// frame then solves every column on [columnSideM]. That is what the app did
+  /// before it had anywhere to keep the sections, and it is still what it does
+  /// for an old project - so it is a state that has to be **said**, not a
+  /// default that reads like a design: a building solved on one section for
+  /// every column is not a building solved on the sections its table shows.
+  bool get columnSectionsRecorded => columnSectionsMm.isNotEmpty;
+
+  /// The sentence a page prints when it is not, or null when it is.
+  String? get columnSectionsMissing => columnSectionsRecorded
+      ? null
+      : 'the column sections are not recorded: the frame is solved on one '
+          'section, ${columnSideM.toStringAsFixed(2)} m, for every column, and '
+          'the sections the table shows are not the ones this solve used';
 
   /// The width a beam line is measured at, in millimetres: the project's own
   /// beam width, [beamWidthM].

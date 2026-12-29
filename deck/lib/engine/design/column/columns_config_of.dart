@@ -21,6 +21,7 @@ import '../../input/covers/cover_table.dart'
 import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
+import '../misc/frame3_for_model.dart' show LateralCase;
 import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'effective_length.dart';
@@ -59,6 +60,18 @@ ColumnsConfig columnsConfigOf({
   Project? project,
   required double? fcu,
   required double? fy,
+  // The lateral cases the design is to take, and whether the project is
+  // seismic at all. Passed in rather than read from the results layer: the
+  // config asks the caller that already holds the cases, and the caller that
+  // holds none is the one this gate exists for.
+  //
+  // Without these two the gate on [ColumnsConfig.seismicCaseRefusal] could not
+  // fire from the app at all: this function built every config with no
+  // `seismic` on it, so a 64 m building - whose seismic run stops at 8-b-2
+  // p.156, the 60 m limit of the period formula - was designed on gravity and
+  // the table came out complete.
+  bool? seismicProject,
+  List<LateralCase>? lateralCases,
 }) {
   final ProjectInputs inputs = ProjectInputs(
     project: project,
@@ -70,6 +83,9 @@ ColumnsConfig columnsConfigOf({
   return ColumnsConfig(
     fcu: fcu,
     fy: fy,
+    seismic: seismicProject,
+    seismicCaseComputed:
+        lateralCases == null ? null : lateralCases.any((LateralCase c) => c.isSeismic),
     keManual: columnKeManual(inputs),
     // The cover the column is designed with: the cover card's number raised to
     // جدول (٤-١٣) ص.٤-٧٢ for the project's exposure section and to the

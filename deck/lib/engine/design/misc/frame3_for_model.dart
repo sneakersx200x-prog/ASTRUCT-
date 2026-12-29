@@ -182,10 +182,15 @@ ModelFrame3 frame3ForModel(
         }
         side = mm / 1000.0;
       } else {
-        side =
-            (model.columnSectionsMm['C${c.id}']?.$1 ??
-                model.columnSideM * 1000) /
-            1000;
+        // The design writes its sections under `C8#2` - column and storey,
+        // because a column that steps down is two sections and not one - and
+        // this read looked only for `C8`, so a designed building was solved on
+        // the model's single side and never on its own sections. Both keys are
+        // read now, the storey's first: the storey's section is the one that
+        // column stands on.
+        final (double, double)? recorded =
+            _recordedSection(model, c.id, l + 1);
+        side = (recorded?.$1 ?? model.columnSideM * 1000) / 1000;
       }
       final inertia = side * side * side * side / 12;
       row.add(members.length);
@@ -335,6 +340,19 @@ double _sqrt(double v) {
   }
   return x;
 }
+
+/// The section the model records for one column at one storey, or null.
+///
+/// Two key shapes are in the tree: `C8#2` from the design, and the plain id
+/// from an older reader. The id is used as it is - the columns are named `C8`,
+/// not `8`, and a key built as `'C' + id` produced `CC8` and matched nothing,
+/// which is how a designed building came to be solved on one section for every
+/// column.
+(double, double)? _recordedSection(BuildingModel model, String id, int storey) =>
+    model.columnSectionsMm['$id#$storey'] ??
+    model.columnSectionsMm[id] ??
+    model.columnSectionsMm['C$id#$storey'] ??
+    model.columnSectionsMm['C$id'];
 
 /// One column's joint moments at one storey, from the space frame.
 class SpaceColumnMoment {
@@ -812,11 +830,17 @@ List<Frame3Load> lateralLoads(
     final shareStiffness = <double>[];
     for (final k in present) {
       final col = model.columns[k];
+      // One source for the section: the design's map when the caller has one,
+      // the model's recorded sections otherwise, and the model's single side
+      // only for a project that records none - which [columnSectionsMissing]
+      // then says out loud.
       final sideMm = columnSideMmByCode?[columnSectionKey(
             col.id,
             s,
             floorsPerGroup,
           )] ??
+          (model.columnSectionsMm['${col.id}#${s + 1}']?.$1 ??
+              model.columnSectionsMm[col.id]?.$1) ??
           model.columnSideM * 1000;
       final sideM = sideMm / 1000;
       final hStorey = model.storeyHeights != null &&
@@ -1027,6 +1051,8 @@ List<LateralElementShare> lateralShares(
             s,
             floorsPerGroup,
           )] ??
+          (model.columnSectionsMm['${col.id}#${s + 1}']?.$1 ??
+              model.columnSectionsMm[col.id]?.$1) ??
           model.columnSideM * 1000;
       final sideM = sideMm / 1000;
       final hStorey = model.storeyHeights != null &&

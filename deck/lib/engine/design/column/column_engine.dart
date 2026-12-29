@@ -2032,6 +2032,170 @@ const Map<String, (double, double)> _strainCheck = {
   '24|2': (162.666440806, 61.882933506),
 };
 
+/// The section each column stands on, per storey, in the shape
+/// [BuildingModel.columnSectionsMm] carries: `C8#1`, and the plain `C8` for a
+/// reader that has no storey in hand.
+///
+/// The design knows the section of every column at every storey; the frame read
+/// the model's single side instead, because nothing wrote this map. One
+/// function writes it, so the frame, the drawing and the page read one answer.
+Map<String, (double, double)> columnSectionsOf(
+  ColumnsDesign design, {
+  int floorsPerGroup = 3,
+}) {
+  final out = <String, (double, double)>{};
+  for (final ColumnGroupResult g in design.groups) {
+    if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
+    final int dash = g.code.indexOf('-G');
+    if (dash <= 0) continue;
+    final String column = g.code.substring(0, dash);
+    final int band = int.tryParse(g.code.substring(dash + 2)) ?? g.group + 1;
+    final int first = (band - 1) * floorsPerGroup + 1;
+    for (var storey = first; storey < first + floorsPerGroup; storey++) {
+      out['$column#$storey'] = (g.bMm, g.hMm);
+    }
+    out[column] = (g.bMm, g.hMm);
+  }
+  return out;
+}
+
+/// The design a building settles on: the sections the columns come out at,
+/// handed back to the frame that designed them, until they stop moving.
+///
+/// The frame is solved on the sections; the sections are the design of the
+/// moments that solve produced. One pass designs a building whose columns are
+/// all the model's single side, and on the reference building that pass differs
+/// from the settled design in six of twelve columns. The design therefore runs
+/// until the sections stop changing, and [passes] and [settled] say how that
+/// went - a reader looking at a number has to know whether it is a fixed point
+/// or a design that was still moving when the passes ran out.
+class ColumnConvergence {
+  const ColumnConvergence({
+    required this.design,
+    required this.model,
+    required this.sections,
+    required this.passes,
+    required this.settled,
+    required this.maxPasses,
+    required this.lateralCaseCount,
+    this.lateralReason,
+  });
+
+  /// The design at the last pass run.
+  final ColumnsDesign design;
+
+  /// The model the last pass was solved on: it carries the sections, so every
+  /// reader after this one - the footing, the drawing, the page - reads the
+  /// same ones.
+  final BuildingModel model;
+
+  final Map<String, (double, double)> sections;
+
+  /// How many passes ran, counting the first.
+  final int passes;
+
+  /// Whether the sections stopped moving. False is a design that hit the cap
+  /// with a section still changing, and it says so rather than calling the last
+  /// pass the answer.
+  final bool settled;
+
+  final int maxPasses;
+
+  /// The lateral cases the loop ran on. Zero is a design that settled on
+  /// gravity: it converges, and it is not a lateral design.
+  final int lateralCaseCount;
+
+  /// Why there was no lateral case, when there was none.
+  final String? lateralReason;
+
+  /// The sentence the page prints.
+  ///
+  /// 'Settled' is a word that reassures, so it may not be printed over a design
+  /// that never saw a lateral case: a building whose seismic run stopped - a
+  /// 64 m building stops at 8-b-2 p.156, where the code formula for the period
+  /// ends - converges on gravity in two passes and looks finished.
+  String get verdict {
+    if (lateralCaseCount == 0) {
+      return 'settled on gravity alone: no lateral case reached this design, '
+          'so these sections are not a lateral design'
+          '${lateralReason == null ? '' : ' - $lateralReason'}';
+    }
+    return settled
+        ? 'the design settled at pass $passes'
+        : '$maxPasses passes and the sections were still moving: the last pass '
+            'is not a fixed point';
+  }
+}
+
+/// [model] designed on its own sections until they stop moving.
+ColumnConvergence convergeColumnDesign(
+  BuildingModel model,
+  List<LateralCase> lateralCases, {
+  ColumnsConfig config = const ColumnsConfig(),
+  int maxPasses = 6,
+  Map<String, double> overrides = const {},
+  String? lateralReason,
+}) {
+  var current = model;
+  var sections = model.columnSectionsMm;
+  var design = modelColumnDesign(
+    current,
+    lateralCases,
+    config,
+    overrides,
+  );
+  for (var pass = 1; pass < maxPasses; pass++) {
+    final next = columnSectionsOf(design);
+    if (next.isEmpty) {
+      // A design with no groups has no sections to hand back: the pass count
+      // is the answer and the refusal is on the design.
+      return ColumnConvergence(
+        design: design,
+        model: current,
+        sections: sections,
+        passes: pass,
+        settled: true,
+        maxPasses: maxPasses,
+        lateralCaseCount: lateralCases.length,
+        lateralReason: lateralReason,
+      );
+    }
+    final changed = next.keys.any((String k) => sections[k] != next[k]);
+    sections = next;
+    if (!changed) {
+      return ColumnConvergence(
+        design: design,
+        model: current,
+        sections: sections,
+        passes: pass,
+        settled: true,
+        maxPasses: maxPasses,
+        lateralCaseCount: lateralCases.length,
+        lateralReason: lateralReason,
+      );
+    }
+    current = current.copyWith(columnSectionsMm: sections);
+    design = modelColumnDesign(
+      current,
+      lateralCases,
+      config,
+      overrides,
+    );
+  }
+  final next = columnSectionsOf(design);
+  final changed = next.keys.any((String k) => sections[k] != next[k]);
+  return ColumnConvergence(
+    design: design,
+    model: current.copyWith(columnSectionsMm: next.isEmpty ? sections : next),
+    sections: next.isEmpty ? sections : next,
+    passes: maxPasses,
+    settled: !changed,
+    maxPasses: maxPasses,
+    lateralCaseCount: lateralCases.length,
+    lateralReason: lateralReason,
+  );
+}
+
 /// The workbook's current state: 12 active locations, two groups each.
 /// A section the engineer chose, judged at the loads the model carries.
 ///

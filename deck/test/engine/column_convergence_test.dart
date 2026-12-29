@@ -1,0 +1,154 @@
+// The design runs until its sections stop moving.
+//
+// One pass designs a building whose columns are all the model's single side;
+// the frame is then solved on that one section, so the moments belong to a
+// building the table does not show. On the reference building the first pass
+// differs from the settled design in six of twelve columns: C5 600 -> 700,
+// C8 600 -> 650, C6/C9/C10/C11 550 -> 500, C12 500 -> 450.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/seismic/seismic_engine.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
+import 'package:astruct/engine/input/loads/loads_inputs.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
+
+const double _h = 3.2;
+
+void main() {
+  test('the reference building settles, and the passes are counted', () {
+    final Project p = Project(name: 'converge')
+      ..modules['model'] = <String, dynamic>{
+        'xSpans': <double>[5, 5, 5],
+        'ySpans': <double>[6, 6],
+        'floors': 5,
+        'storeyHeights': <double>[_h, _h, _h, _h, _h],
+        'columnSideM': 0.5,
+        'beamWidthM': 0.25,
+        'slabThicknessM': 0.14,
+        'columnEndCase': 1,
+        'brace': 'unbraced',
+      }
+      ..modules['loads'] = <String, dynamic>{
+        'gConc': 25.0,
+        'finishes': 1.995,
+        'plaster': 0.4,
+        'partitions': 1.0,
+        'extra': 0.0,
+        'roofFinishes': 2.0,
+        'live': 2.0,
+        'roofLive': 2.0,
+      };
+    p.setValue('slab', 'fcu', 30);
+    p.setValue('slab', 'fy', 400);
+    const double t = 0.14;
+    final BuildingModel model = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 5,
+      storeyHeightM: _h,
+      storeyHeights: const <double>[_h, _h, _h, _h, _h],
+      columnSideM: 0.5,
+      beamWidthM: 0.25,
+      slabThicknessM: t,
+      loads: LoadModel.of(
+        const LoadsInputs(
+          gConc: 25,
+          tSlab: 140,
+          finishes: 1.995,
+          plaster: 0.4,
+          partitions: 1.0,
+          extra: 0.0,
+          roofFinishes: 2.0,
+          live: 2.0,
+          roofLive: 2.0,
+        ),
+        slabThicknessM: t,
+        wallKnm2: 11.024 / 2.96,
+        wallHeightM: 2.96,
+      ),
+      inputs: ProjectInputs(
+        project: p,
+        beamWidthMm: 250,
+        columnLeastDimensionMm: 500,
+      ),
+    );
+    const double area = 180;
+    final double deadKN = 0.14 * 25 * area +
+        (1.995 + 0.4 + 1.0) * area +
+        93 * 0.25 * 0.5 * 25 +
+        model.columns.length * 0.25 * _h * 25;
+    p.modules[kSeismicModule] = <String, dynamic>{
+      kSeismicInputKey: encodeSeismicInput(
+        SeismicInput(
+          place: 'القاهرة',
+          spectralType: SpectralType.type1,
+          soil: SoilClass.c,
+          importance: ImportanceGroup.ii,
+          use: BuildingUse.residential,
+          system: StructuralSystem.momentFrames,
+          ductility: DuctilityLevel.limited,
+          storeys: <SeismicStorey>[
+            for (var i = 0; i < 5; i++)
+              SeismicStorey(
+                heightM: _h,
+                deadKN: i == 4
+                    ? deadKN - 0.2 * (1.995 + 0.4 + 1.0) * area
+                    : deadKN,
+                liveKN: 2.0 * area,
+                elasticDriftM: 0.004 + 0.001 * i,
+              ),
+          ],
+          planLengthM: 15,
+          planWidthM: 12,
+          regularInPlan: true,
+          regularInElevation: true,
+          frictionCoefficient: 0.55,
+          requiredOverturningFactor: 1.5,
+          requiredSlidingFactor: 1.5,
+        ),
+      ),
+    };
+    final LateralCases lc = lateralCasesOf(p);
+    final ColumnsConfig cfg =
+        columnsConfigOf(model: model, project: p, fcu: 30, fy: 400);
+
+    final ColumnConvergence result =
+        convergeColumnDesign(model, lc.cases, config: cfg);
+    expect(result.settled, isTrue);
+    expect(result.passes, 5, reason: result.verdict);
+    expect(result.verdict, contains('settled at pass 5'));
+    expect(result.model.columnSectionsRecorded, isTrue);
+
+    // The settled sections, against the one pass that starts on 500.
+    final ColumnsDesign onePass = modelColumnDesign(model, lc.cases, cfg);
+    final Map<String, int> before = <String, int>{
+      for (final ColumnGroupResult g in onePass.groups) g.code: g.bMm.toInt(),
+    };
+    final Map<String, int> after = <String, int>{
+      for (final ColumnGroupResult g in result.design.groups)
+        g.code: g.bMm.toInt(),
+    };
+    final int changed =
+        before.keys.where((String k) => before[k] != after[k]).length;
+    expect(changed, greaterThanOrEqualTo(6),
+        reason: 'six of twelve columns move: $before -> $after');
+    expect(after['C5-G1'], 700);
+    expect(after['C8-G1'], 650);
+    expect(after['C12-G1'], 450);
+
+    // A cap the design cannot meet says so instead of calling the last pass
+    // the answer.
+    final ColumnConvergence capped =
+        convergeColumnDesign(model, lc.cases, config: cfg, maxPasses: 2);
+    expect(capped.passes, 2);
+    expect(capped.settled, isFalse);
+    expect(capped.verdict, contains('still moving'));
+  });
+}

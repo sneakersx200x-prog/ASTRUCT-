@@ -33,6 +33,7 @@ import '../input/project/project_inputs.dart';
 import '../design/foundation/tie_beam_engine.dart';
 import '../../l10n/l10n.dart';
 import 'footing_seismic.dart';
+import 'seismic_base_shear.dart';
 import 'lateral_cases.dart';
 
 /// One reading of one project: the designs, the bill and the materials, all
@@ -145,11 +146,18 @@ class ProjectReading {
     final LateralCases lateralCases = lateralCasesOf(project, model: model);
     final FootingSeismic? footingSeismic = footingSeismicOf(project);
     if (grades.complete) {
+      // The cases go into the config, so the design's own gate on a seismic
+      // project with no case can fire. It could not before: every config this
+      // app built carried no `seismic` at all, and a 64 m building - whose
+      // seismic run stops at 8-b-2 p.156, the 60 m limit of the period formula
+      // - was designed on gravity with a table that read complete.
       final ColumnsConfig columnsConfig = columnsConfigOf(
         model: model,
         project: project,
         fcu: grades.fcu,
         fy: grades.fy,
+        seismicProject: seismicReportOf(project) != null,
+        lateralCases: lateralCases.cases,
       );
       columns = modelColumnDesign(model, lateralCases.cases, columnsConfig);
       // One design per beam line, from the same loads the beam's own page
