@@ -40,6 +40,17 @@ class CheckRow extends StatelessWidget {
   /// from reordering into the Arabic beside it.
   static String _iso(String s) => '\u2068$s\u2069';
 
+  /// How wide a line of this text is at the page's own size.
+  static double _widthOf(BuildContext context, String text) {
+    final tp = TextPainter(
+      text: TextSpan(text: _iso(text), style: DefaultTextStyle.of(context).style),
+      textDirection: TextDirection.rtl,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    return tp.width;
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme theme = Theme.of(context).textTheme;
@@ -52,6 +63,14 @@ class CheckRow extends StatelessWidget {
         final double gap = narrow ? 8 : 16;
         final double verdictWidth = narrow ? 76 : 104;
         final double noteIndent = narrow ? 10 : 24;
+        // A verdict longer than its column is not a column: «مش محسوب» at 1.5
+        // on a 360 page broke into one word per line at the far edge, and the
+        // row read as a name on the right and a smear on the left. It takes a
+        // line of its own under the name instead, and so does a value that is
+        // words rather than a number.
+        final bool stackVerdict =
+            _widthOf(context, verdict) > verdictWidth - 2;
+        final bool stackValue = _widthOf(context, value) > c.maxWidth * 0.34;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
@@ -60,34 +79,66 @@ class CheckRow extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Expanded(flex: 6, child: Text(_iso(name))),
-                  SizedBox(width: gap),
                   Expanded(
-                    flex: 4,
-                    child: Text(
-                      _iso(value),
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.end,
-                      style: const TextStyle(
-                        fontFeatures: <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
+                    flex: stackVerdict ? 8 : 6,
+                    child: Text(_iso(name)),
+                  ),
+                  if (!stackValue) ...<Widget>[
+                    SizedBox(width: gap),
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        _iso(value),
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontFeatures: <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: gap),
-                  SizedBox(
-                    width: verdictWidth,
-                    child: Text(
-                      _iso(verdict),
-                      textAlign: TextAlign.end,
-                      style: verdictColor == null
-                          ? null
-                          : TextStyle(color: verdictColor),
+                  ],
+                  if (!stackVerdict) ...<Widget>[
+                    SizedBox(width: gap),
+                    SizedBox(
+                      width: verdictWidth,
+                      child: Text(
+                        _iso(verdict),
+                        textAlign: TextAlign.end,
+                        style: verdictColor == null
+                            ? null
+                            : TextStyle(color: verdictColor),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
+              if (stackValue)
+                Padding(
+                  padding: EdgeInsets.only(top: 2, right: noteIndent),
+                  child: Text(
+                    _iso(value),
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontFeatures: <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                ),
+              if (stackVerdict)
+                Padding(
+                  padding: EdgeInsets.only(top: 2, right: noteIndent),
+                  child: Text(
+                    _iso(verdict),
+                    textAlign: TextAlign.right,
+                    style: verdictColor == null
+                        ? null
+                        : TextStyle(color: verdictColor),
+                  ),
+                ),
               if (note != null)
                 Padding(
                   padding: EdgeInsets.only(
