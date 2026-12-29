@@ -211,9 +211,36 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       );
     }
 
+    // S-03a and its schedule: the pads the engine designed, one plate with a
+    // view per size, and the table on S-03a-c.
+    //
+    // `footingSheet` had no caller at all - the definition and nothing else - so
+    // the app exported the beam sheet and the piles and never asked for the
+    // drawing a site opens first. The refusals are put beside the plates rather
+    // than dropped: a sheet that could not be built is a sheet the engineer has
+    // to know is missing, and a refusal read only in a log is a silent one.
+    final List<String> footingRefusals = <String>[];
+    final BuildingModel? footingModel = app.model;
+    final Project? footingProject = app.project;
+    BridgeResult footingBuilt = const BridgeResult();
+    if (footingModel != null && footingProject != null) {
+      final List<FootingPlateInput> footingInputs = footingInputsForModel(
+        footingModel,
+        footingProject,
+        refusals: footingRefusals,
+      );
+      footingBuilt = footingInputs.isEmpty
+          ? BridgeResult(refusals: footingRefusals)
+          : const PlateBridge().footingSheet(
+              footings: footingInputs,
+              sheetNo: 'S-03a',
+            );
+    }
     final List<String> allRefusals = <String>[
       ...refusals,
       ...built.refusals,
+      ...footingRefusals,
+      ...footingBuilt.refusals,
       ...schedule.refusals,
     ];
     // One set, in the order a reader opens it: the beam sheet, the pile
@@ -223,6 +250,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...built.plates,
       ...pilePlates,
       ...schedule.plates,
+      ...footingBuilt.plates,
     ];
     final ExportResult out = plates.isNotEmpty
         ? const PlateExporter().write(plates)
