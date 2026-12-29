@@ -13,6 +13,9 @@ import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
 
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, CoverRequirement, coverFromTable;
+import '../../input/tools/crack_width.dart' show ExposureSection;
 import './wall_bars.dart';
 import './wall_clauses.dart';
 
@@ -807,7 +810,12 @@ class WallInput {
   /// said the wall is not seismic. The two must not be told apart by the
   /// arithmetic, so null takes the seismic floor and the row says it did.
   final bool? seismicWall;
-  final int? exposureClass; // 1..4, Table 4-13 p.4-72
+  /// The project's exposure section, جدول (٤-١١) p.4-68, whose cover
+  /// جدول (٤-١٣) p.4-72 gives in the walls-and-solid-slabs column. It was an
+  /// int 1..4 - a third four-valued axis beside the section and the chapter-2
+  /// class - and the equal counts let a wrong one pass. Null is a project that
+  /// has not chosen a section, and then no chapter-4 cover is claimed.
+  final ExposureSection? exposureSection;
   final int? fireMin; // minutes, Table 2-29 p.2-41
 
   // The four numbers the seismic minimums of 6-8-3-3 need and a steel
@@ -845,7 +853,7 @@ class WallInput {
     required this.fcu,
     required this.fy,
     this.qU,
-    this.exposureClass,
+    this.exposureSection,
     this.fireMin,
     this.seismicWall,
 
@@ -1492,41 +1500,43 @@ class WallsEngine {
 
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
-    final cls = i.exposureClass;
-    // The walls column of جدول (٤-١٣) ص.4-٧٢, by f_cu, and what the sheet's
-    // constant 25 mm passes. Computed, not written: at f_cu > 25 the column is
-    // 20/20/25/35, so 25 passes classes 1, 2 and 3, where at f_cu <= 25 it is
-    // 20/25/30/40 and 25 passes only classes 1 and 2.
+    // The walls column of جدول (٤-١٣) ص.4-٧٢, read for the project's section
+    // by the one table the whole app shares. The sheet's 25 mm is a constant
+    // with no section behind it, and the row says which sections it would pass
+    // rather than presenting it as a cover the table asked for.
+    final section = i.exposureSection;
     const lowGrade = [20.0, 25.0, 30.0, 40.0]; // f_cu ≤ 25
     const highGrade = [20.0, 20.0, 25.0, 35.0]; // f_cu > 25
     final need = i.fcu <= 25.0 ? lowGrade : highGrade;
     final needList = need.map((v) => fmt(v, 0)).join('/');
     final gradeWord = i.fcu <= 25.0 ? '≤' : '>';
     final passes = [1, 2, 3, 4].where((c) => 25.0 >= need[c - 1]).length;
-    if (cls == null) {
+    if (section == null) {
       out.add(
         StepValue.notComputed(
           'cover',
-          'محتاج: فئة التعرض (1، 2، 3، 4) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد 25 مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList لفئات 1-4',
-        ),
-      );
-    } else if (cls < 1 || cls > 4) {
-      out.add(
-        const StepValue.notComputed(
-          'cover',
-          'فئة التعرض لازم 1 أو 2 أو 3 أو 4 — جدول 4-13 p.4-72',
+          'محتاج: قسم التعرض (1، 2، 3، 4) من جدول 4-11 p.4-68 — جدول 4-13 p.4-72 بيقراه. الشيت بياخد 25 مم ثابت، وده بيعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList للأقسام 1-4',
         ),
       );
     } else {
-      final req = need[cls - 1];
-      final ok = clearCover >= req;
+      final CoverRequirement req = coverFromTable(
+        section: section,
+        column: CoverColumn.wallsAndSolidSlabs,
+        fcu: i.fcu,
+        largestBarMm: i.verticalBarMm ?? 0,
+      );
+      final ok = clearCover >= req.requiredMm;
+      final barLine = req.barGoverns
+          ? ' · وأكبر سيخ ${fmt(req.barMm, 0)} مم هو اللي حكم، مش خانة الجدول'
+          : '';
       out.add(
         StepValue.computed(
           'cover',
-          'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
-              ' · جدول 4-13 للحوائط والبلاطات المصمتة \u2066(fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25)\u2069'
+          'الغطاء المطلوب للقسم ${ar(section.number.toString())} = ${fmt(req.requiredMm, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
+              ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25)'
+              '$barLine'
               ' · والشيت cov_w = 25 مم، من AH10 = 41 = cov_w + d_cs + d_c/2'
-              ' · و25 مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList',
+              ' · و25 مم دي بتعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList للأقسام 1-4',
           StepBasis.code,
         ),
       );

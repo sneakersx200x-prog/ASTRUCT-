@@ -5,6 +5,8 @@
 // screen writes the same keys. A field the engine needs and the project does
 // not hold is named in [missing] rather than filled with a default - a slab
 // designed on a span nobody entered is a slab of another building.
+import '../covers/cover_table.dart' show CoverColumn, designCover;
+import 'crack_section.dart';
 import 'project.dart';
 
 /// The module the slab's own inputs are stored under.
@@ -98,7 +100,20 @@ SlabFromProject slabFromProject(Project? project) {
     longContinuity: edges(SlabKeys.longContinuity),
     fcu: num(SlabKeys.fcu),
     fy: num(SlabKeys.fy),
-    coverMm: num(SlabKeys.cover),
+    // The slab's cover: the typed number raised to جدول (٤-١٣) ص.٤-٧٢ in the
+    // walls-and-solid-slabs column for the project's section. A solid slab is
+    // the member that column names, and the typed 20 or 25 mm alone is a cover
+    // the table allows for some sections and not others.
+    coverMm: switch (num(SlabKeys.cover)) {
+      null => null,
+      final double typed => designCover(
+        typedMm: typed,
+        section: projectExposureSection(project),
+        column: CoverColumn.wallsAndSolidSlabs,
+        fcu: num(SlabKeys.fcu) ?? 0,
+        largestBarMm: num(SlabKeys.barDia) ?? 0,
+      ).mm,
+    },
     barMm: num(SlabKeys.barDia),
     wDeadKnm2: num(SlabKeys.deadLoad),
     wLiveKnm2: num(SlabKeys.liveLoad),

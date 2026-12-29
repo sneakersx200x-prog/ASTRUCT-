@@ -3,6 +3,9 @@ import '../column/column_engine.dart';
 import '../column/effective_length.dart';
 import '../misc/frame3_for_model.dart';
 import '../../input/tools/development_length.dart';
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, CoverRequirement, coverFromTable;
+import '../../input/tools/crack_width.dart' show ExposureSection;
 // Isolated footings, reproducing the Footings sheet of build311.
 //
 // The chain is the workbook's: the column's factored load and moment come in,
@@ -91,7 +94,7 @@ class FootingsConfig {
     // kN/m3 and marks it, and an engine handed no value refuses rather than
     // weighing the pad on a number the caller never stated.
     this.concreteDensity,
-    this.exposureClass = 2,
+    this.exposureSection,
     this.coverOverrideMm,
     this.correctedCover = false,
     this.columnBarMm = 16,
@@ -156,10 +159,15 @@ class FootingsConfig {
   /// the net pressure and the pad weight both come from it.
   final double? concreteDensity;
 
-  /// The exposure class he picks from the geotechnical report: Table 4-11,
-  /// p 4-68 (PDF 148). It is an input and it stays visible on the screen,
-  /// because a cover is not a setting to bury.
-  final int exposureClass;
+  /// The project's exposure section, جدول (٤-١١) p.4-68, read from the one
+  /// field every element reads (`cover/crackSection`).
+  ///
+  /// It used to be an `int exposureClass = 2`: a third axis beside the
+  /// chapter-4 section and the chapter-2 class, four values wide like both of
+  /// them, so a wrong one of the three passed for the right one. Null is a
+  /// project that has not chosen a section, and then no chapter-4 cover is
+  /// claimed: the sheet's 50 mm stands and [coverGoverns] says why.
+  final ExposureSection? exposureSection;
 
   /// A cover typed over the table. Null means the table governs, which is the
   /// normal case.
@@ -193,14 +201,19 @@ class FootingsConfig {
   /// A grade the project has not entered takes the larger cover of each pair:
   /// the table's own direction (weaker concrete, more cover), and the design is
   /// refused before this number is used for anything.
-  double get coverFromTableMm => switch (exposureClass) {
-    1 => _strongerThan25 ? 20 : 25,
-    2 => _strongerThan25 ? 25 : 30,
-    3 => _strongerThan25 ? 30 : 35,
-    _ => _strongerThan25 ? 40 : 45,
-  };
-
-  bool get _strongerThan25 => (fcu ?? 0) > 25;
+  /// Null when the project holds no exposure section: there is no chapter-4
+  /// cell to read, and a number invented for it would be a cover from a table
+  /// nobody opened.
+  CoverRequirement? get coverFromTableMm {
+    final section = exposureSection;
+    if (section == null) return null;
+    return coverFromTable(
+      section: section,
+      column: CoverColumn.general,
+      fcu: fcu ?? 0,
+      largestBarMm: footingBarMm,
+    );
+  }
 
   /// The cover the section is designed with: the exposure table's value, and
   /// never less than the largest bar in it (Table 4-13's second sentence).
@@ -209,22 +222,37 @@ class FootingsConfig {
   /// exposed to a fire, and a fire rating would add 15 mm of concrete to every
   /// pad in the building for a condition it never sees. Fire cover belongs to
   /// the beams, columns, slabs and walls, where it already is.
+  /// The typed cover and the table are both floors: a pad typed at 30 mm in a
+  /// section-3 project is still built at the table's 35, because the cover is
+  /// the greater of what the engineer typed and what جدول (٤-١٣) asks. The
+  /// sheet's 50 mm stays the value when no section is chosen or the corrected
+  /// rule is off.
   double get coverMm {
-    final override = coverOverrideMm;
-    if (override != null) return override;
-    if (!correctedCover) return sheetCoverMm;
-    return coverFromTableMm > footingBarMm ? coverFromTableMm : footingBarMm;
+    final override = coverOverrideMm ?? sheetCoverMm;
+    if (!correctedCover) return override;
+    final table = coverFromTableMm;
+    if (table == null) return override;
+    return math.max(override, table.requiredMm);
   }
 
   /// Which of the three governs, in the words the screen prints.
   String get coverGoverns {
-    if (coverOverrideMm != null) return 'the cover typed over the table';
     if (!correctedCover) return 'his sheet\'s cover, 50 mm';
-    final c = coverMm;
-    if (c == coverFromTableMm) {
-      return 'Table 4-13, p 4-72, general column (class $exposureClass)';
+    final table = coverFromTableMm;
+    if (table == null) {
+      return 'the cover typed, ${(coverOverrideMm ?? sheetCoverMm).toStringAsFixed(0)} mm: '
+          'the exposure section is not chosen, so جدول (٤-١٣) is not read';
     }
-    return 'the largest bar, ${footingBarMm.toStringAsFixed(0)} mm';
+    final typed = coverOverrideMm ?? sheetCoverMm;
+    if (table.requiredMm <= typed) {
+      return 'the cover typed, ${typed.toStringAsFixed(0)} mm, over the table\'s '
+          '${table.tableMm.toStringAsFixed(0)} (section ${table.section.number})';
+    }
+    if (table.barGoverns) {
+      return 'the largest bar, ${footingBarMm.toStringAsFixed(0)} mm, over the table\'s '
+          '${table.tableMm.toStringAsFixed(0)} (section ${table.section.number})';
+    }
+    return 'Table 4-13, p 4-72, general column, section ${table.section.number}';
   }
 
   final double columnBarMm;
@@ -299,7 +327,7 @@ class FootingsConfig {
     leanThicknessMm: leanThicknessMm,
     workingSpaceM: workingSpaceM,
     concreteDensity: concreteDensity,
-    exposureClass: exposureClass,
+    exposureSection: exposureSection,
     coverOverrideMm: coverOverrideMm,
     correctedCover: correctedCover,
     columnBarMm: columnBarMm,

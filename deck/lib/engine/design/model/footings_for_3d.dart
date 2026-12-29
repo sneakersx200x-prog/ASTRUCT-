@@ -10,6 +10,7 @@
 // says which input is missing.
 import '../../input/project/geotech_project.dart';
 import '../../input/project/project.dart';
+import '../../input/project/crack_section.dart';
 import '../column/column_engine.dart';
 import '../column/columns_config_of.dart';
 import '../foundation/footing_engine.dart';
@@ -94,6 +95,10 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       // over the table there, and the same number is read here.
       coverOverrideMm: p.maybeNumber(kFootingsModule, 'cover'),
       correctedCover: true,
+      // جدول (٤-١٣) is read for the project's section, the one field every
+      // element reads. Absent, the typed cover stands and the card says the
+      // section is not chosen.
+      exposureSection: projectExposureSection(p),
       fcu: p.maybeNumber(kFootingsModule, 'fcu'),
       fy: p.maybeNumber(kFootingsModule, 'fy'),
       serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),

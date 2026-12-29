@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/design/aggregate/aggregate_engine.dart';
 import 'package:astruct/engine/input/covers/cover_inputs.dart' show AggregateType;
+import 'package:astruct/engine/input/tools/crack_width.dart'
+    show ExposureSection;
 
 void main() {
   test(
@@ -240,32 +242,52 @@ void main() {
   });
 
   test('both columns of table 4-13, all eight cells, and the bar footnote', () {
-    // جدول (٤-١٣) ص.٤-٧٢ (PDF 152), read at 400 and 600 dpi. Each cell is
-    // general then walls, f_cu <= 25 then > 25:
-    // class 1: 25/20 general, 20/20 walls
-    expect(generalCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 25);
-    expect(generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
-    expect(wallsCodeCover(exposure: 1, fcu: 20, largestBarMm: 12).requiredMm, 20);
-    expect(wallsCodeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
-    // class 2: 30/25 general, 25/20 walls
-    expect(generalCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 30);
-    expect(generalCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 25);
-    expect(wallsCodeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
-    expect(wallsCodeCover(exposure: 2, fcu: 30, largestBarMm: 12).requiredMm, 20);
-    // class 3: 35/30 general, 30/25 walls
-    expect(generalCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 35);
-    expect(generalCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 30);
-    expect(wallsCodeCover(exposure: 3, fcu: 25, largestBarMm: 12).requiredMm, 30);
-    expect(wallsCodeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
-    // class 4: 45/40 general, 40/35 walls
-    expect(generalCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 45);
-    expect(generalCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 40);
-    expect(wallsCodeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
-    expect(wallsCodeCover(exposure: 4, fcu: 40, largestBarMm: 12).requiredMm, 35);
+    // جدول (٤-١٣) ص.٤-٧٢ (PDF 152), read again at 600 dpi on 29 Dec 2026: the
+    // header band says which pair of columns is which, and the four rows print
+    //   general  f_cu <= 25: 25 30 35 45    f_cu > 25: 20 25 30 40
+    //   walls    f_cu <= 25: 20 25 30 40    f_cu > 25: 20 20 25 35
+    // The table is read off the chapter-4 exposure section, not a 1..4 int.
+    CoverRequirement general(ExposureSection s, double fcu, double bar) =>
+        coverFromTable(
+          section: s,
+          column: CoverColumn.general,
+          fcu: fcu,
+          largestBarMm: bar,
+        );
+    CoverRequirement walls(ExposureSection s, double fcu, double bar) =>
+        coverFromTable(
+          section: s,
+          column: CoverColumn.wallsAndSolidSlabs,
+          fcu: fcu,
+          largestBarMm: bar,
+        );
+    // section 1: 25/20 general, 20/20 walls
+    expect(general(ExposureSection.first, 20, 12).requiredMm, 25);
+    expect(general(ExposureSection.first, 30, 12).requiredMm, 20);
+    expect(walls(ExposureSection.first, 20, 12).requiredMm, 20);
+    expect(walls(ExposureSection.first, 30, 12).requiredMm, 20);
+    // section 2: 30/25 general, 25/20 walls
+    expect(general(ExposureSection.second, 25, 12).requiredMm, 30);
+    expect(general(ExposureSection.second, 30, 12).requiredMm, 25);
+    expect(walls(ExposureSection.second, 25, 12).requiredMm, 25);
+    expect(walls(ExposureSection.second, 30, 12).requiredMm, 20);
+    // section 3: 35/30 general, 30/25 walls
+    expect(general(ExposureSection.third, 25, 12).requiredMm, 35);
+    expect(general(ExposureSection.third, 30, 12).requiredMm, 30);
+    expect(walls(ExposureSection.third, 25, 12).requiredMm, 30);
+    expect(walls(ExposureSection.third, 30, 12).requiredMm, 25);
+    // section 4: 45/40 general, 40/35 walls
+    expect(general(ExposureSection.fourth, 20, 12).requiredMm, 45);
+    expect(general(ExposureSection.fourth, 40, 12).requiredMm, 40);
+    expect(walls(ExposureSection.fourth, 20, 12).requiredMm, 40);
+    expect(walls(ExposureSection.fourth, 40, 12).requiredMm, 35);
     // The footnote: 25 mm bar over a 20 mm cell -> 25 governs.
-    final byBar = generalCodeCover(exposure: 1, fcu: 30, largestBarMm: 25);
+    final byBar = general(ExposureSection.first, 30, 25);
     expect(byBar.requiredMm, 25);
     expect(byBar.barGoverns, isTrue);
+    // The section travels with the number: a requirement that cannot say which
+    // section it came from is a number the reader has to trust.
+    expect(byBar.section, ExposureSection.first);
   });
 
   test('the same steel fails at 20 mm aggregate and passes at 10', () {

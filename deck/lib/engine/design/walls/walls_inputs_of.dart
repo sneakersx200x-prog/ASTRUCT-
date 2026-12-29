@@ -6,9 +6,12 @@
 // stays missing - the caller refuses by name rather than designing on a
 // default.
 
-import '../../input/covers/cover_inputs.dart';
 import '../../input/project/project_inputs.dart';
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, designCover;
+import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
+import '../../input/tools/crack_width.dart' show ExposureSection;
 import '../column/column_engine.dart';
 import '../column/columns_config_of.dart';
 import '../model/building_model.dart';
@@ -35,9 +38,15 @@ class WallInputsOfProject {
     required this.horizontalBarMm,
     required this.horizontalSpacingMm,
     required this.rhoPct,
+    required this.exposureSection,
   });
 
   final double? fcu, fy, fcd, dc, dcs, ka, cbd, coverMm;
+
+  /// The project's exposure section, جدول (٤-١١) p.4-68. Null when the project
+  /// holds none, and then the wall's cover row says which input it waits for
+  /// rather than reading a chapter-4 cell nobody chose.
+  final ExposureSection? exposureSection;
   final double? verticalBarMm, verticalSpacingMm;
   final double? horizontalBarMm, horizontalSpacingMm;
 
@@ -85,7 +94,19 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     dcs: columns.stirrupDiaMm,
     ka: project?.value<num>('walls', 'ka')?.toDouble(),
     cbd: project?.value<num>('walls', 'cbd')?.toDouble(),
-    coverMm: coverInputs(inputs).columnMm,
+    // The cover the wall is designed with: the card's number raised to
+    // جدول (٤-١٣) ص.٤-٧٢ in the walls-and-solid-slabs column for the project's
+    // section, and to the wall's vertical bar. The calculator's own cover row
+    // keeps checking the sheet's 25 mm against the same table, so the row still
+    // says when the typed number is short.
+    coverMm: designCover(
+      typedMm: coverInputs(inputs).columnMm,
+      section: projectExposureSection(project),
+      column: CoverColumn.wallsAndSolidSlabs,
+      fcu: fcu ?? 0,
+      largestBarMm: project?.value<num>('walls', 'verticalBarMm')?.toDouble() ?? 0,
+    ).mm,
+    exposureSection: projectExposureSection(project),
     verticalBarMm: project?.value<num>('walls', 'verticalBarMm')?.toDouble(),
     verticalSpacingMm:
         project?.value<num>('walls', 'verticalSpacingMm')?.toDouble(),

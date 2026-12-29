@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart' show ExposureSection;
 
 // t = 250, L = 3000, H = 3500, fcu = 30, fy = 400, fys = 240, cover = 25,
 // Pu = 1500 kN, M = 300 kN m, k = 0.80 (restrained against rotation at both
@@ -37,7 +38,7 @@ const _wall = WallInput(
   bracing: 1,
   support: 1,
   qU: 0,
-  exposureClass: 2,
+  exposureSection: ExposureSection.second,
   fireMin: 0,
   rhoPct: 0.25,
   puKn: 1500,

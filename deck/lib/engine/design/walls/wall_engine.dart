@@ -39,6 +39,7 @@ import './wall_clauses.dart';
 // gamma_c of the resistance equations, 1.50, the constant the development
 // length and the rest of the code already use.
 import '../../input/tools/development_length.dart' show kGammaC;
+import '../../input/tools/crack_width.dart' show ExposureSection;
 
 /// One sentence of the report in both languages: the English is the key, and
 /// the Arabic is the dictionary's entry for it, so the engine carries one
@@ -60,7 +61,7 @@ class WallInput {
     this.bracing,
     this.support,
     this.qU,
-    this.exposureClass,
+    this.exposureSection,
     this.fireMin,
     this.rhoPct,
     this.puKn,
@@ -159,9 +160,10 @@ class WallInput {
   /// column, so it is a new input, not a port, and it stays null until typed.
   final double? qU;
 
-  /// Exposure class 1..4, table 4-13 p.4-72. Null until chosen: the sheet's
-  /// cover is arithmetic with no class behind it.
-  final int? exposureClass;
+  /// The project's exposure section, جدول (٤-١١) p.4-68, whose cover
+  /// جدول (٤-١٣) p.4-72 gives. Null until chosen: the sheet's cover is
+  /// arithmetic with no section behind it.
+  final ExposureSection? exposureSection;
 
   /// Fire rating in minutes, one of 30/60/90/120/180/240, table 2-29 p.2-41.
   /// Null until chosen.

@@ -10,6 +10,7 @@ import '../seismic/seismic_engine.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../torsion/torsion_engine.dart';
 import '../../input/covers/cover_inputs.dart';
+import '../../input/covers/cover_table.dart' show DesignCover;
 import './continuous_beam.dart';
 import './beam_crack.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
@@ -60,6 +61,7 @@ class BeamDesignInputs {
     this.ductility,
     this.mildSteel,
     this.exposureSection,
+    this.designCover,
     this.serviceMomentKnm,
     this.ecMpa,
   });
@@ -205,6 +207,12 @@ class BeamDesignInputs {
   /// four are 0.30, 0.20, 0.15 and 0.10 mm, and picking one for the reader is
   /// picking his exposure for him.
   final ExposureSection? exposureSection;
+
+  /// The cover the section is measured with, and where it came from: the cover
+  /// card's number raised to جدول (٤-١٣) for the project's exposure section, or
+  /// the card's number alone when no section is chosen. Null is a caller that
+  /// did not say, and then [coverMm] is all there is.
+  final DesignCover? designCover;
 
   /// The service moment the section is asked to carry, in kN.m, for the crack
   /// check. Null is not held, and a zero is the same state: nothing that cracks

@@ -54,6 +54,7 @@ List<WallDesign> wallDesignsForModel({
           hBarDiaMm: inputs.horizontalBarMm,
           hBarSpacingMm: inputs.horizontalSpacingMm,
           rhoPct: inputs.rhoPct,
+          exposureSection: inputs.exposureSection,
         ),
     ],
     WallConfig(

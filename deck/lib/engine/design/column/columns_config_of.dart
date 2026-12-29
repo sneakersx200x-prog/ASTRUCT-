@@ -16,6 +16,9 @@
 // So the config is built here, once, from the model and the project, and every
 // path that designs a column takes this one.
 
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, designCover;
+import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
@@ -45,7 +48,18 @@ ColumnsConfig columnsConfigOf({
     fcu: fcu,
     fy: fy,
     keManual: columnKeManual(inputs),
-    coverMm: coverInputs(inputs).columnMm,
+    // The cover the column is designed with: the cover card's number raised to
+    // جدول (٤-١٣) ص.٤-٧٢ for the project's exposure section and to the
+    // column's own bar. 25 mm alone is a cover the table allows for section 1
+    // at f_cu > 25 and for nothing else, so a section-3 building was designed
+    // and drawn 5 mm shallow.
+    coverMm: designCover(
+      typedMm: coverInputs(inputs).columnMm,
+      section: projectExposureSection(project),
+      column: CoverColumn.general,
+      fcu: fcu ?? 0,
+      largestBarMm: const ColumnsConfig().barDiaMm,
+    ).mm,
     nFloors: model?.floors ?? 5,
     hGroundM: heights != null && heights.isNotEmpty ? heights.first : 3.5,
     hTypicalM: heights != null && heights.length > 1 ? heights[1] : 3.0,

@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/walls/wall_bars.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/design/walls/walls_engine.dart' as guide;
+import 'package:astruct/engine/input/tools/crack_width.dart' show ExposureSection;
 
 /// phi 10, phi 12, phi 8: the areas the assertions below are built from.
 const _a10 = 78.53981633974483;
@@ -275,7 +276,7 @@ void main() {
       bracing: 1,
       support: 1,
       qU: 20,
-      exposureClass: 2,
+      exposureSection: ExposureSection.second,
       fireMin: 0,
       rhoPct: 0.3,
       puKn: 500,

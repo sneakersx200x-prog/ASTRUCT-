@@ -15,6 +15,7 @@ import '../design/column/column_engine.dart';
 import '../design/column/columns_config_of.dart';
 import '../design/column/effective_length.dart';
 import '../design/foundation/footing_engine.dart';
+import '../input/project/crack_section.dart';
 import '../design/misc/frame3_for_model.dart';
 import '../design/model/building_model.dart';
 import '../design/model/footings_for_3d.dart' show kFootingsModule;
@@ -291,6 +292,7 @@ ColumnEndCase? columnEndCaseOfProject(Project project) => columnEndCaseOf(projec
       foundingDepth: foundingDepth,
       coverOverrideMm: cover,
       correctedCover: true,
+      exposureSection: projectExposureSection(project),
       fcu: fcu,
       fy: fy,
       serviceRatio: serviceRatio,

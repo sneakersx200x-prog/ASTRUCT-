@@ -7,6 +7,8 @@ import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
 import '../../input/covers/cover_inputs.dart';
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, DesignCover, designCover;
 import '../../input/project/element_fields.dart';
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
@@ -442,6 +444,26 @@ BeamLineDesign? designBeamLineWithLoads(
     redistributedMaxSaggingKNm: 0,
   );
   var self = 0.0;
+  // The cover the beam is designed with: what the cover card holds, raised to
+  // جدول (٤-١٣) ص.٤-٧٢ for the project's exposure section and to the largest
+  // bar in the beam. It used to be the card's 25 mm alone, so a section-2
+  // project designed its beams 5 mm shallow and drew them to a cover the table
+  // does not allow. No section chosen leaves the card's number standing, and
+  // the card says the section is missing rather than a table cell.
+  final DesignCover designCoverOfBeam = designCover(
+    typedMm: coverInputs(inputs).beamMm,
+    section: projectExposureSection(inputs.project),
+    column: CoverColumn.general,
+    fcu: gradeFcu,
+    largestBarMm: math.max(beamBottomBarMm(inputs), beamTopBarMm(inputs)),
+  );
+  // The service load the crack width is checked at, kN/m2: the dead and the
+  // live added with no factors, which is the state the member is in when it
+  // cracks. Null while either is missing.
+  final double? serviceLoadKnm2 = switch ((lm.totalDeadKnm2, lm.liveKnm2)) {
+    (final double dead, final double live) => dead + live,
+    _ => null,
+  };
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
     for (var i = 0; i < line.beams.length; i++) {
@@ -491,6 +513,33 @@ BeamLineDesign? designBeamLineWithLoads(
       columnWidthM: columnWidthM,
       freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
+    // The same envelope on the unfactored loads, for the crack width. The
+    // design moment is the factored one; a width computed from it is a width at
+    // a load the member never sees in service. Nothing held a service moment
+    // for a beam before this, so cl. 4-3-2 refused every beam with «the service
+    // moment is not held» and no width was ever printed.
+    final double? serviceMomentKNm = switch (serviceLoadKnm2) {
+      null => null,
+      final double serviceLoad => () {
+        final deadSlab = computeBeamLineLoads(model, line, lm.totalDeadKnm2!);
+        final liveSlab = computeBeamLineLoads(model, line, lm.liveKnm2!);
+        if (deadSlab == null || liveSlab == null) return null;
+        final e = envelopeBeam(
+          lengthsM: [for (final b in line.beams) b.spanM],
+          wDeadKnm: [
+            for (var i = 0; i < line.beams.length; i++)
+              deadSlab.momentKNm[i] + (wall + self),
+          ],
+          wLiveKnm: [
+            for (var i = 0; i < line.beams.length; i++)
+              liveSlab.momentKNm[i],
+          ],
+          columnWidthM: columnWidthM,
+          freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
+        );
+        return e.maxAbsMomentKNm;
+      }(),
+    };
     usedInputs = BeamDesignInputs(
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
@@ -517,7 +566,9 @@ BeamLineDesign? designBeamLineWithLoads(
       // closed link were built at the engine's own 25 mm, so a project on a
       // 30 mm cover was designed 5 mm shallow and drawn to a cover the card
       // does not hold.
-      coverMm: coverInputs(inputs).beamMm,
+      coverMm: designCoverOfBeam.mm,
+      designCover: designCoverOfBeam,
+      serviceMomentKnm: serviceMomentKNm,
       // The cantilever's load was built on a width, and a two-way panel over it
       // is the case that width is an approximation for. Carried into the design
       // so the row holds REVIEW and prints the width.

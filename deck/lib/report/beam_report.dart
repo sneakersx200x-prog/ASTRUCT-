@@ -273,6 +273,49 @@ class BeamSheet {
             'DESIGN',
           ),
         ]),
+        pw.SizedBox(height: 8),
+        // cl. 4-3-2 and eq [4-83]: the width the section cracks at in service,
+        // against the w_kmax of جدول (٤-١٢) p.4-69 for the project's exposure
+        // section. The sheet carried flexure and shear and no crack row, so a
+        // beam whose crack check refused printed a sheet that looked complete.
+        ReportShell.section(f, lang, 'CRACKING', <pw.Widget>[
+          if (design.crack == null)
+            ReportShell.row(
+              f,
+              lang,
+              'Crack width  w_k',
+              '—',
+              'mm',
+              'the design holds no crack check',
+              'NOT CHECKED',
+            )
+          else if (design.crack!.width == null)
+            ReportShell.row(
+              f,
+              lang,
+              'Crack width  w_k',
+              '—',
+              'mm',
+              design.crack!.refusal?.key ?? 'the check was refused',
+              'NOT CHECKED',
+            )
+          else ...<pw.Widget>[
+            ReportShell.row(
+              f,
+              lang,
+              'Crack width  w_k',
+              docNumber(lang, design.crack!.width!.wkMm.toStringAsFixed(3)),
+              'mm',
+              'against w_kmax '
+                  '${docNumber(lang, design.crack!.width!.wMaxMm.toStringAsFixed(2))} mm'
+                  '${inputs.exposureSection == null ? '' : ', section ${docNumber(lang, inputs.exposureSection!.number.toString())}'}'
+                  ' (جدول 4-12, p.4-69)',
+              design.crack!.width!.wkMm <= design.crack!.width!.wMaxMm
+                  ? 'PASS'
+                  : 'FAIL',
+            ),
+          ],
+        ]),
       ],
       note: docTr(
         lang,

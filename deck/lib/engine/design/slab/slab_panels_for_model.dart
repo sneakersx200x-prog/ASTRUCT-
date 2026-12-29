@@ -14,6 +14,9 @@
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import 'slab_two_way.dart';
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, designCover;
+import '../../input/project/crack_section.dart';
 
 /// One panel's design, with the place it came from.
 class SlabPanel {
@@ -189,9 +192,22 @@ SlabPanels slabPanelsForModel(
   );
 }
 
-/// The cover the slab design reads, for a caller that wants to print it.
-double? slabCoverMm(ProjectInputs inputs) =>
-    inputs.project?.value<num>('cover', 'slab')?.toDouble();
+/// The cover the slab design reads, for a caller that wants to print it: the
+/// typed number raised to جدول (٤-١٣) ص.٤-٧٢ in the walls-and-solid-slabs
+/// column, which is the column a solid slab reads. Same function the slab's own
+/// reader uses, so the printed number and the designed number cannot differ.
+double? slabCoverMm(ProjectInputs inputs) {
+  final double? typed =
+      inputs.project?.value<num>('cover', 'slab')?.toDouble();
+  if (typed == null) return null;
+  return designCover(
+    typedMm: typed,
+    section: projectExposureSection(inputs.project),
+    column: CoverColumn.wallsAndSolidSlabs,
+    fcu: inputs.project?.value<num>('slab', 'fcu')?.toDouble() ?? 0,
+    largestBarMm: inputs.project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
+  ).mm;
+}
 
 /// The bars a slab may be reinforced with, so a screen can say what the design
 /// chose from.

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/input/tools/outcome.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart' show ExposureSection;
 
 const _config = WallConfig(
   fcu: 25,
@@ -31,7 +32,7 @@ const _wall = WallInput(
   bracing: 1,
   support: 1,
   qU: 20,
-  exposureClass: 2,
+  exposureSection: ExposureSection.second,
   fireMin: 0,
   rhoPct: 0.3,
   puKn: 500,

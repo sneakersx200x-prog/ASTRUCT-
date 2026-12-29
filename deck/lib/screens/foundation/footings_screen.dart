@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/input/project/crack_section.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -184,6 +185,9 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // screen is where he sees it.
       coverOverrideMm: _value(2),
       correctedCover: true,
+      // The cover typed above is a floor, and جدول (٤-١٣) is the other: the
+      // pad is built at the greater of the two for the project's section.
+      exposureSection: projectExposureSection(_app?.project),
       fcu: _value(3),
       fy: _value(4),
       serviceRatio: _value(5),
