@@ -81,7 +81,10 @@ void main() {
     test('the cases that must be refused are named, and R01 is first', () {
       final Map<String, dynamic> d = _load();
       final List<dynamic> rejects = d['reject_cases'] as List<dynamic>;
-      expect(rejects.length, 10);
+      // Twelve since the two the engine was solving in silence were named: a
+      // transverse load on a truss member (R11) and an explicit EI = 0 (R12).
+      // The count is the contract, so it moves only when the list does.
+      expect(rejects.length, 12);
       final List<String> ids = <String>[
         for (final dynamic r in rejects) (r as Map<String, dynamic>)['id'] as String,
       ];

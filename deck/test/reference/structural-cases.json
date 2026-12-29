@@ -78,6 +78,18 @@
    "case": "any",
    "input": "negative EI or negative area",
    "reason": "negative stiffness gives a non-positive-definite matrix"
+  },
+  {
+   "id": "R11",
+   "case": "any",
+   "input": "a transverse load on a truss member (hinged at both ends)",
+   "reason": "a truss member carries axial force only; a transverse load on it has no bending stiffness to answer and the two nodes take the load with the member doing nothing"
+  },
+  {
+   "id": "R12",
+   "case": "any",
+   "input": "an explicit EI = 0 on a member that bends",
+   "reason": "a member with no second moment of area cannot bend; the load solves with a deflection the section cannot produce"
   }
  ],
  "cases": [

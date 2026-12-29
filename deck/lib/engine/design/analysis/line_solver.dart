@@ -338,7 +338,39 @@ LineSolution solveLineModel(LineModel model) {
     if (l < _tol) {
       throw UnstableStructure('member ${m + 1} has zero length');
     }
+    // A member with no area carries no axial force, and one with no second
+    // moment of area cannot bend. Both used to solve silently: A = 0 on a
+    // redundant member read as a structure with one member fewer, and I = 0 on
+    // a loaded beam read as a beam that took the load with no deflection. A
+    // truss member is hinged at both ends, so its I is never used and zero
+    // there is honest - the check is for the member that bends.
+    if (mem.areaM2 <= 0) {
+      throw UnstableStructure(
+        'member ${m + 1} has no area: a member with A = 0 carries nothing',
+      );
+    }
+    if (!mem.isTrussMember && mem.inertiaM4 <= 0) {
+      throw UnstableStructure(
+        'member ${m + 1} has no second moment of area: a member with I = 0 '
+        'cannot bend',
+      );
+    }
     elements.add(_Element(mem, l, (b.x - a.x) / l, (b.y - a.y) / l));
+  }
+
+  // A truss member carries axial force only. Every load this solver takes is
+  // transverse - a point force, a uniform or triangular intensity, a couple -
+  // and a transverse load on a hinged-ended member is a load the member has no
+  // bending stiffness to answer: it used to solve, and the answer was the two
+  // nodes' reactions with the member doing nothing.
+  for (final MemberLoad load in model.loads) {
+    if (load.member < 0 || load.member >= model.members.length) continue;
+    if (model.members[load.member].isTrussMember) {
+      throw UnstableStructure(
+        'member ${load.member + 1} is a truss member and carries no transverse '
+        'load',
+      );
+    }
   }
 
   // DOF numbering: 3 per node, all of them, then the held ones are eliminated.
