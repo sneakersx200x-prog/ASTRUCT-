@@ -284,7 +284,7 @@ Set<String> register() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 147;
+const int kDriftSize = 137;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -292,29 +292,21 @@ const List<String> kCitedNotRegistered = <String>[
   // its digit class takes Arabic-Indic digits. They were removed from this
   // list as stale, and the first test then reported them as cited and
   // unregistered - the deletion was the defect, not the entries.
-  '٤-٢-١-٢-٤-ج',
-  '٤-٢-٤-١',
+  '4-2-1-2-4-ج',
   // The same address as the register's 4-2-5-3-a, written with its clause
   // letter in Arabic in the engine's sentence. It is on this list because the
   // register spells the letter in Latin, and the list is where an address that
   // is cited and not registered belongs until one of the two changes.
-  '٤-٢-٥-٣-أ',
-  '٤-٣-٢-٢',
-  '٦-٢-٥-٢-ب',
-  '٦-٢-٥-٢-ه',
-  '٦-٢-٥-٥',
-  '٦-٢-٥-٥-٦',
-  '٦-٢-٥-٦',
-  '٦-٧-٢-٤',
-  '٦-٨-٢-٢-٣',
-  '٦-٨-٢-٣-٢',
+  '4-2-5-3-أ',
+  '4-3-2-2',
+  '6-2-5-2-ب',
+  '6-2-5-2-ه',
   '3-2-4',
   // The same address as 4-3-1-3-1, written with Arabic-Indic digits in the
   // Arabic string of l10n.dart. The register spells it in Latin, so this is a
   // key the register does not have - the same reason ٤-٢-٥-٣-أ is here. It
   // arrived on 2026-12-28 when the deflection citations were repointed from
   // the 202 edition's 3-4-1 to this edition's 4-3-1-3-1.
-  '٤-٣-١-٣-١',
   '4-2-1-2-1',
   '4-2-1-2-4-ج',
   '4-2-1-2-4-د',
