@@ -44,6 +44,10 @@ Consequences of the moment rule: for a **horizontal** member drawn left→right,
 | 12 | Gable frame, pinned bases | Direct stiffness (11 free DOF) | Gravity: M_eave -87.7407 kN·m · δ_ridge 20.990 mm ↓ |
 | 13 | Three-hinged parabolic arch | Statics + unit-load integral over the true arc; polygonal stiffness check | H 100.000 kN, M_quarter -125.000 kN·m, δ_crown 13.321 mm |
 | 14 | Two-hinged parabolic arch | Force method (H redundant) + unit-load integral; polygonal stiffness check | H 77.1053 kN, M_crown 114.473 kN·m, δ_crown 3.357 mm |
+| 15 | Two spans of unequal length (6 + 9 m) | Three-moment theorem + stiffness cross-check | M_B -78.7500 kN·m · R_B 96.8750 kN |
+| 16 | Two-storey single-bay frame | Direct stiffness (12 free DOF) | drift 1st 3.900 mm · drift 2nd 3.745 mm |
+| 17 | Moving loads / influence lines | Exact ordinates (SS beam) + stiffness ILs (continuous) | M_max 150.000 kN·m under P=100 · IL areas reproduce the UDL response |
+| 18 | Propped cantilever - five load types | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · triangular 16.5000 · partial 6.3889 · moment -8.8888 |
 
 ## How these numbers were produced and checked
 
@@ -865,7 +869,242 @@ H = **199.3291 kN** against the funicular value wL²/(8h) = 200.000 kN (the defi
 
 ---
 
-## Appendix A — what is deliberately not in this file
+## Case 15 — Two spans of unequal length (6 + 9 m)
+
+**Model** - two-span continuous beam with **unequal** spans, uniform load on both.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span 1 (A-B) | 6.000 | m |
+| Span 2 (B-C) | 9.000 | m |
+| Uniform load w | 10.000 | kN/m on both spans |
+| EI | 3.0×10⁴ | kN·m² |
+| Supports | pin at A (x=0), rollers at B (x=6) and C (x=15) | - |
+
+**Solution** - three-moment theorem (M_A = M_C = 0):
+
+  M_A·L1 + 2·M_B·(L1+L2) + M_C·L2 = -(w·L1³/4 + w·L2³/4)
+  → **M_B = -(w·L1³ + w·L2³)/(8(L1+L2)) = -78.7500 kN·m**
+
+Reactions (free body of each span, end moments included):
+
+  **R_A = wL1/2 + M_B/L1 = 16.8750 kN**
+  **R_C = wL2/2 + M_B/L2 = 36.2500 kN**
+  **R_B = w(L1+L2) - R_A - R_C = 96.8750 kN**   (check: 150.0000 = 150.0000 ✓)
+
+Section moments M(x) (span 1 from A, span 2 from C):
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V stiffness (kN) |
+|---|---|---|---|
+| 0 | 0 | 0 | 16.8750 |
+| 1.50 | 14.0625 | 14.0625 | 1.8750 |
+| 3.00 | 5.6250 | 5.6250 | -13.1250 |
+| 4.50 | -25.3125 | -25.3125 | -28.1250 |
+| 6.00 | -78.7500 | -78.7500 | -43.1250 |
+| 7.50 | -9.3750 | -9.3750 | 38.7500 |
+| 9.00 | 37.5000 | 37.5000 | 23.7500 |
+| 10.50 | 61.8750 | 61.8750 | 8.7500 |
+| 12.00 | 63.7500 | 63.7500 | -6.2500 |
+| 13.50 | 43.1250 | 43.1250 | -21.2500 |
+| 15.00 | 0 | 0 | -36.2500 |
+
+Maximum positive moment in span 1 = **14.2383 kN·m** at x = 1.6875 m; in span 2 = **65.7031 kN·m** at x = 11.3750 m.
+
+**Second load case - uniform load on the long span only**
+
+  M_B = -w·L2³/(8(L1+L2)) = **-60.7500 kN·m**, R_A = M_B/L1 = **-10.1250 kN** (uplift), R_C = wL2/2 + M_B/L2 = **38.2500 kN**, R_B = **61.8750 kN**
+
+**Verification** - stiffness solution: R_B = 96.8750 kN (both spans loaded) and 61.8750 kN (long span only) against the closed form 96.8750 and 61.8750 kN; every section moment identical to 1e-12.
+
+---
+
+## Case 16 — Two-storey single-bay frame
+
+**Model** - two-storey, single-bay frame, fixed bases, lateral load at both floors and gravity load on both beams.
+
+| Input | Value | Unit |
+|---|---|---|
+| Storey height (each) | 3.500 | m |
+| Bay span | 6.000 | m |
+| EI / EA | 3.0×10⁴ / 2.7×10⁶ | kN·m² / kN |
+| Lateral load at the 1st floor (B) | 20.000 | kN |
+| Lateral load at the roof (E) | 15.000 | kN |
+| Beam load w (both beams) | 12.000 | kN/m |
+| Supports | fixed at A (0,0) and D (6,0) | - |
+
+Nodes: A(0,0), B(0,3.5), C(6,3.5), D(6,0), E(0,7.0), F(6,7.0). Members AB, BC, DC, BE, EF, FC. Free DOF: 12 (u_x, u_y, θ at B, C, E, F).
+
+**Method - direct stiffness** (no closed form exists for a multi-storey frame; the assembled 12×12 reduced system is solved directly)
+
+**Results**
+
+Reactions (global):
+
+| Node | R_x (kN) | R_y (kN) | M_z (kN·m) |
+|---|---|---|---|
+| A (0,0) | -12.9470 | 56.0061 | 34.2058 |
+| D (6,0) | -22.0530 | 87.9939 | 44.8306 |
+
+Member end forces (local; N tension +, M positive = tension on the -y' face):
+
+| Member | End | N (kN) | V (kN) | M (kN·m) |
+|---|---|---|---|---|
+| col AB | i | -56.0061 | 12.9470 | -34.2058 |
+| col AB | j | -56.0061 | 12.9470 | 11.1086 |
+| beam BC | i | 0.0947 | 25.6937 | -1.9831 |
+| beam BC | j | 0.0947 | -46.3063 | -63.8210 |
+| col DC | i | -87.9939 | 22.0530 | -32.3550 |
+| col DC | j | -87.9939 | 22.0530 | 44.8306 |
+| col BE | i | -30.3124 | -7.1477 | 13.0916 |
+| col BE | j | -30.3124 | -7.1477 | -11.9254 |
+| beam EF | i | -22.1477 | 30.3124 | -11.9254 |
+| beam EF | j | -22.1477 | -41.6876 | -46.0510 |
+| col FC | i | -41.6876 | 22.1477 | -46.0510 |
+| col FC | j | -41.6876 | 22.1477 | 31.4660 |
+
+Nodal displacements:
+
+| Node | u_x (mm) | u_y (mm) | θ (rad) |
+|---|---|---|---|
+| B (0,3.5) | 3.900 | -0.073 | -0.001347 |
+| C (6,3.5) | 3.900 | -0.114 | -0.000728 |
+| E (0,7) | 7.645 | -0.112 | -0.001279 |
+| F (6,7) | 7.596 | -0.168 | 0.000123 |
+
+Storey drifts: 1st storey **3.900 mm** (B relative to A), 2nd storey **3.745 mm** (E relative to B).
+
+**Verification** - global equilibrium: ΣF_x = 35.000 kN = H1+H2 ✓, ΣF_y = 144.000 kN = 2·w·L ✓, ΣM about A = 0 ✓; joint equilibrium at B, C, E, F to 1e-12; the reduced system residual K·u - P = 0 to 1e-10.
+
+---
+
+## Case 17 — Moving loads / influence lines
+
+**Model** - a moving unit load on (a) a simply supported beam L = 6.000 m and (b) the two-span continuous beam of Case 6 (6.000 + 6.000 m). Ordinates are the response to a unit downward load at the position shown.
+
+**17a - simply supported beam, exact ordinates**
+
+  IL(R_A) = (L - z)/L   ·   IL(R_B) = z/L
+  IL(V at x = 2.000) = (L - z)/L - 1 for z < 2.000 ,  (L - z)/L for z > 2.000
+  IL(M at x = 3.000) = z/2 for z ≤ 3.000 ,  (L - z)/2 for z ≥ 3.000  (peak L/4 = 1.500 m at z = 3.000)
+
+| z (m) | IL R_A | IL R_B | IL V(x=2) | IL M(x=3) (m) |
+|---|---|---|---|---|
+| 0 | 1.0000 | 0 | 0 | 3.0000 |
+| 0.6 | 0.9000 | 0.1000 | -0.1000 | 2.7000 |
+| 1.2 | 0.8000 | 0.2000 | -0.2000 | 2.4000 |
+| 1.8 | 0.7000 | 0.3000 | -0.3000 | 2.1000 |
+| 2.4 | 0.6000 | 0.4000 | 0.6000 | 1.8000 |
+| 3.0 | 0.5000 | 0.5000 | 0.5000 | 1.5000 |
+| 3.6 | 0.4000 | 0.6000 | 0.4000 | 1.8000 |
+| 4.2 | 0.3000 | 0.7000 | 0.3000 | 2.1000 |
+| 4.8 | 0.2000 | 0.8000 | 0.2000 | 2.4000 |
+| 5.4 | 0.1000 | 0.9000 | 0.1000 | 2.7000 |
+| 6.0 | 0 | 1.0000 | 0 | 3.0000 |
+
+  Moving load P = 100 kN: **M_max at midspan = P·L/4 = 150.000 kN·m** (z = 3.000 m); **V at x=2 ranges from +80.000 to -20.000 kN**.
+
+**17b - two-span continuous beam, influence lines from the stiffness method** (unit load at each node, 10 elements, 11 positions)
+
+| z (m) | IL M_B (kN·m per kN) | IL R_B |
+|---|---|---|
+| 0 | 0 | 0 |
+| 1.2 | -0.2880 | 0.2960 |
+| 2.4 | -0.5040 | 0.5680 |
+| 3.6 | -0.5760 | 0.7920 |
+| 4.8 | -0.4320 | 0.9440 |
+| 6.0 | 0 | 1.0000 |
+| 7.2 | -0.4320 | 0.9440 |
+| 8.4 | -0.5760 | 0.7920 |
+| 9.6 | -0.5040 | 0.5680 |
+| 10.8 | -0.2880 | 0.2960 |
+| 12.0 | 0 | 0 |
+
+**Verification** - the area under an influence line times the load intensity must give the response to a uniform load:
+
+  ∫IL(M_B) dz = -4.4887 m²  →  w × area = 10.000 × -4.4887 = **-44.887 kN·m**  vs the three-moment value **-45.000 kN·m**
+  ∫IL(R_B) dz = 7.4962 m  →  w × area = 10.000 × 7.4962 = **74.962 kN**  vs **75.000 kN**
+
+  (trapezoidal rule on a 0.3 m grid)
+
+---
+
+## Case 18 — Propped cantilever - five load types
+
+**Model** - propped cantilever, fixed at A (x=0), roller at B (x=6.000 m), EI = 3.0×10⁴ kN·m². **All five load types the engine must handle.**
+
+**Method** - force method with R_B as the redundant (exact for any load function):
+
+  R_B = -∫M₀·m dx / ∫m² dx ,  m(x) = -(L - x)  (unit upward load at B),  M_A = M_A^load + R_B·L
+
+**Results**
+
+| Load | R_B from the integral (kN) | R_B closed form (kN) | M_A (kN·m) |
+|---|---|---|---|
+| Point load P = 20 kN at a = 4.000 m | 10.3704 | 10.3704 | -17.7778 |
+| Uniform load w = 10 kN/m | 22.5000 | 22.5000 | -45.0000 |
+| Triangular load 0 at A to 10 kN/m at B | 16.5000 | see note | -21.0000 |
+| Partial UDL 10 kN/m over 2.000-4.000 m | 6.3889 | 6.3889 | -21.6667 |
+| Applied moment M0 = 40 kN·m at a = 4.000 m | -8.8888 | -8.8889 | -13.3330 |
+
+Closed forms: point load P at a → P·a²(3L-a)/(2L³); UDL → 3wL/8; partial UDL a…b → w[L(b³-a³) - (b⁴-a⁴)/4]/(2L³); moment M0 at a → -3M0·a(2L-a)/(2L³), sign following the direction of the applied couple (the +Mz sense used here gives a downward R_B); triangular 0→w → **16.5000 kN = 0.275000·wL**.
+
+**Verification against the stiffness solver** (member loads, 4 nodes)
+
+| Load | R_B from stiffness (kN) |
+|---|---|
+| Point load at 4.000 m | 10.3704 |
+| Uniform load | 22.5000 |
+| Partial UDL 2.000-4.000 m | 6.3889 |
+| Applied moment at 4.000 m | -8.8889 |
+
+All four agree with the closed-form column to 1e-9. The triangular load has no member-load form in the stiffness solver, so it rests on two independent evaluations of the same integral (analytic closed form and Gauss quadrature on 2000 panels).
+
+---
+
+## Appendix A - inputs the engine must reject (the case that breaks it)
+
+A correct number is only half the job: the engine must also refuse the input that has no valid answer. Each row is a degenerate form of the case with the same number.
+
+| Case | Degenerate input | Required behaviour |
+|---|---|---|
+| 8, 9 | a joint with no member, or the same member entered twice | **reject or merge**: a duplicate bar doubles that member's stiffness and silently changes every force. |
+| any | zero-length member (two nodes at the same coordinates) | **reject before assembly**: EA/L and EI/L^3 are infinite. Check L > 0 for every member. |
+| any | a mechanism (beam on one support, four-bar linkage) | **reject**: the stiffness matrix is singular. Do not report a huge displacement as an answer; detect it and name the free node. |
+| any | a degree of freedom with no stiffness (a node whose every attached member end is released) | **reject or constrain it explicitly**. This exact case threw a singular-matrix error in the reference solver on the three-hinged arch until the released rotation was restrained. |
+| 1, 2, 5 | point load applied exactly on a support node | **accept**, but the load goes straight into the reaction: R increases by P and the bending moment does not change. A spurious moment here is a bug. |
+| 1, 2, 5, 6, 7 | a section queried exactly at a point load or a support | M is continuous, V jumps by P. Report both sides or state which side is used; never average. |
+| 5 | applied couple at a **pinned** end | **reject or warn**: a pin cannot supply the balancing moment, so the input contradicts the support. |
+| 3, 4, 7, 18 | load outside the member (a > L, or a partial load with b > L) | **reject**. |
+| 6, 15 | a span of zero length between two supports | **reject**: the three-moment equation divides by the span. |
+| 8 | m + r < 2j | **reject**: it is a mechanism, not a structure. |
+| 9 | a redundant member with A = 0 | **reject**: the member vanishes and the redundancy becomes a mechanism. |
+| 10, 11, 12, 16 | a member of zero length between two rigid joints | **reject**. |
+| 11 | a fixed base faked as a pin plus a tiny rotational stiffness | **warn**: the answer is then a function of the arbitrary number, not of the structure. |
+| 12, 16 | two members collinear at a joint (a 180-degree kink) | **accept but flag**: the joint rotation is then a free parameter. |
+| 13 | a three-hinged arch with zero rise | **reject**: H = P*L/(4h) divides by the rise; a zero rise is a beam, not an arch. |
+| 13, 14 | a load applied exactly at the crown hinge | **accept**: the hinge transmits it, V jumps by P, M stays zero. |
+| 14 | EI = 0 or EA = 0 | **reject**: the compatibility integral divides by EI. |
+| 17 | a moving load placed beyond the end of the beam | **reject** (outside the influence-line domain). |
+| all | negative EI or negative area | **reject**: negative stiffness gives a non-positive-definite matrix and meaningless numbers. |
+
+## Appendix B - what needs a decision from the user
+
+These are **scope decisions**, not technical limits: the engine can be extended to cover them, but each one changes what the app promises and needs its own reference set before it can be trusted.
+
+| Decision | The question for the user | Cost if added |
+|---|---|---|
+| Temperature, shrinkage, support settlement | does the engine report them, or does the app keep them out of scope? | one load case per member + one reference set; settlement also needs a prescribed-displacement DOF |
+| Dynamics and seismic | static only, or mode shapes and response spectrum? | a mass matrix, an eigen-solver and a separate verification set |
+| 3-D frames, torsion, biaxial bending | 2-D only, or full 3-D? | 12 DOF per member, a new element, and every reference case repeated in 3-D |
+| Second order (P-Delta) | does a tall or slender member need it? | an iterative solve; the linear cases here stop being the whole answer |
+| Non-prismatic members (haunched rafters, tapered columns) | are haunches part of the product? | numerical integration of the element stiffness per member |
+| Semi-rigid connections, rotational springs | does the app model connection stiffness? | a spring element and a joint-stiffness input screen |
+| Cables and tension-only members | are they in scope? | a non-linear solve with an element that cannot take compression |
+| Shear deformation (deep members) | is a deep beam or a short span part of the product? | a Timoshenko element; deflections change, so every case here needs a second value |
+
+**Technical limits that are not decisions** - properties of the formulation used for every number in this file: Euler-Bernoulli bending (no shear deformation), linear elastic, small displacements, constant EI and EA along each member, and member loads limited to point, uniform and trapezoidal.
+
+## Appendix C - scope and assumptions of this file
 
 | Item | Why |
 |---|---|
@@ -875,7 +1114,7 @@ H = **199.3291 kN** against the funicular value wL²/(8h) = 200.000 kN (the defi
 | Curved members other than the parabola | the arch integrals assume y = 4hx(L-x)/L²; a circular or segmental arch needs its own integration |
 | Influence lines, moving loads, dynamics | outside the requested scope |
 
-## Appendix B — verification log
+## Appendix D - verification log
 
 | Case | Independent check | Result |
 |---|---|---|
@@ -890,5 +1129,32 @@ H = **199.3291 kN** against the funicular value wL²/(8h) = 200.000 kN (the defi
 | 12 | flat-ridge reduction to the portal frame of case 10 | 0.06 % (axial flexibility) |
 | 13 | statics vs 320-element polygonal model with a crown hinge | H exact; δ converges to 13.3213 mm |
 | 14 | force method vs 320-element polygonal model | H 77.1053 vs 77.1055; δ 3.3574 vs 3.3573 mm |
+| 15 | three-moment theorem vs stiffness, both load cases | agree to 1e-12 |
+| 16 | global equilibrium, joint equilibrium, K.u = P residual | < 1e-10 |
+| 17 | area under the influence line x w = response to the same UDL | -44.887 vs -45.000 kN·m and 74.962 vs 75.000 kN (trapezoid error) |
+| 18 | force method vs stiffness for 4 of the 5 load types | agree to 1e-9; the triangular load rests on two independent evaluations of the same integral |
+
+
+### Bugs this method caught while the file was being written
+
+Recorded because they show what the two-method rule is for, not because they were embarrassing.
+
+| Case | What was wrong | What caught it |
+|---|---|---|
+| 15 | the three-moment coefficient was written /(4(L1+L2)) instead of /(8(L1+L2)); M_B came out -157.50 instead of -78.75 | the direct-stiffness reaction R_B = 96.875 kN did not match the closed form |
+| 17 | the moment at the middle support was evaluated at s = 6.0 m on an element only 1.2 m long (extrapolation), so every IL ordinate was about five times too large | the check that w x (area under the IL) must equal the UDL response |
+| 13 | the reference solver threw a singular matrix on the crown hinge | it exposed a real engine requirement: a released rotation with no stiffness must be constrained or rejected (Appendix A) |
+
+### Automated tests
+
+The same 179 quantities are exported to `test/reference/structural-cases.json` with a comparison script:
+
+```
+test/reference/structural-cases.json   inputs, quantities (name, value, unit, tolerance), method, source
+test/reference/verify.py               compares an engine's results: --selftest | --actual results.json
+test/reference/README.md               how to run it and what to do when a quantity fails
+```
+
+`verify.py --selftest` reports 179 quantities, 179 passed, 0 failed, plus 7 closed-form-vs-stiffness cross-checks. A failure prints the case and the quantity (C10.lateral_sway), never just the word failed.
 
 *Generated from a single computation script; every number in this file is printed by that script, not transcribed by hand.*

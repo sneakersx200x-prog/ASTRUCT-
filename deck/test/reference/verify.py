@@ -1,0 +1,105 @@
+# -*- coding: utf-8 -*-
+"""Compare an engine's results against test/reference/structural-cases.json.
+
+Usage
+  python3 verify.py --selftest
+        recomputes every quantity with the reference solvers and compares, and
+        also cross-checks each closed-form twin (*_closed_form) against its
+        stiffness value at the stated tolerance.
+  python3 verify.py --actual results.json
+        results.json = {"C01": {"R_A": 25.0, ...}, "C02": {...}, ...}
+        (what the engine under test produced)
+  python3 verify.py --json --actual results.json   -> machine-readable summary
+
+Pass rule: abs(actual - ref) <= tol * max(1, abs(ref)), tol from the quantity
+(default 1e-9). A failure always names case and quantity.
+"""
+import json, sys, math, argparse
+
+def load_ref(path):
+    with open(path) as f: return json.load(f)
+
+def close(ref, act, tol):
+    if act is None: return False, None
+    return abs(act-ref) <= tol*max(1.0, abs(ref)), abs(act-ref)
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--ref", default="test/reference/structural-cases.json")
+    ap.add_argument("--actual")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    a=ap.parse_args()
+    ref=load_ref(a.ref)
+    actual={}
+    if a.selftest:
+        sys.path.insert(0, ".")
+        import refdata
+        for c in ref["cases"]:
+            fn=getattr(refdata, "c%d"%int(c["id"][1:]))
+            actual[c["id"]]={q["name"]: q["value"] for q in fn()}
+    elif a.actual:
+        actual=json.load(open(a.actual))
+    else:
+        ap.error("give --selftest or --actual FILE")
+
+    rows=[]; fails=[]
+    for c in ref["cases"]:
+        got=actual.get(c["id"], {})
+        for q in c["quantities"]:
+            ok,diff=close(q["value"], got.get(q["name"]), q["tol"])
+            rows.append(dict(case=c["id"], quantity=q["name"], unit=q["unit"],
+                             expected=q["value"], actual=got.get(q["name"]),
+                             diff=diff, tol=q["tol"], ok=ok))
+            if not ok:
+                fails.append("%s.%s" % (c["id"], q["name"]))
+    # closed-form twins
+    twins=[]
+    for c in ref["cases"]:
+        by={q["name"]: q for q in c["quantities"]}
+        for q in c["quantities"]:
+            if q["name"].endswith("_closed_form"):
+                base=q["name"][:-len("_closed_form")]
+                if base in by:
+                    ok,diff=close(by[base]["value"], q["value"], q["tol"])
+                    twins.append(dict(case=c["id"], pair="%s vs %s"%(base,q["name"]),
+                                      stiffness=by[base]["value"], closed_form=q["value"],
+                                      diff=diff, tol=q["tol"], ok=ok))
+                    if not ok: fails.append("%s.%s(closed-form twin)"%(c["id"],base))
+    rej=[]
+    if isinstance(actual.get("rejects"), dict):
+        for rc in ref.get("reject_cases", []):
+            got=actual["rejects"].get(rc["id"])
+            ok = (got is True)
+            rej.append(dict(id=rc["id"], case=rc["case"], input=rc["input"], got=got, ok=ok))
+            if not ok: fails.append("%s(%s) not rejected" % (rc["id"], rc["case"]))
+    npass=sum(1 for r in rows if r["ok"]); nfail=len(rows)-npass
+    nfail += sum(1 for t in rej if not t["ok"])
+    npass += sum(1 for t in rej if t["ok"])
+    if a.json:
+        print(json.dumps(dict(passed=npass, failed=nfail, total=len(rows),
+                              failures=fails, rows=rows, twins=twins, rejects=rej), indent=1))
+    else:
+        print("%-4s %-34s %20s %20s %12s  %s" % ("case","quantity","expected","actual","diff","result"))
+        for r in rows:
+            act = "None" if r["actual"] is None else "%.10g"%r["actual"]
+            dif = "" if r["diff"] is None else "%.3e"%r["diff"]
+            print("%-4s %-34s %20.10g %20s %12s  %s" % (r["case"], r["quantity"], r["expected"], act, dif,
+                                                        "PASS" if r["ok"] else "FAIL"))
+        if twins:
+            print("\nclosed-form vs stiffness cross-checks")
+            for t in twins:
+                print("%-4s %-52s %12s %12s  %s" % (t["case"], t["pair"],
+                      "%.8g"%t["stiffness"], "%.8g"%t["closed_form"], "PASS" if t["ok"] else "FAIL"))
+        if rej:
+            print("\nrejection tests")
+            for t in rej:
+                print("%-4s %-56s %s" % (t["id"], t["input"][:56], "PASS" if t["ok"] else "FAIL"))
+        print("\n%d checks (%d quantities + %d rejection tests): %d passed, %d failed" % (len(rows)+len(rej), len(rows), len(rej), npass, nfail))
+        if fails:
+            print("FAILED: " + ", ".join(fails))
+            print("(each name is case.quantity; compare that single quantity, not the whole case)")
+    return 0 if nfail==0 else 1
+
+if __name__=="__main__":
+    sys.exit(main())

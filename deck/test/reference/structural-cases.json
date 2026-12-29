@@ -1,0 +1,1427 @@
+{
+ "meta": {
+  "project": "ASTRUCT structural analysis",
+  "units": "kN, m, kN*m, rad",
+  "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
+  "default_tol": 1e-09,
+  "generated": "2026-12-29T21:50:25"
+ },
+ "reject_cases": [
+  {
+   "id": "R01",
+   "case": "C08",
+   "input": "the same member entered twice (same two joints)",
+   "reason": "a duplicate bar doubles that member's stiffness and changes every force in the truss with no error message"
+  },
+  {
+   "id": "R02",
+   "case": "any",
+   "input": "zero-length member (two nodes at the same coordinates)",
+   "reason": "EA/L and EI/L^3 are infinite"
+  },
+  {
+   "id": "R03",
+   "case": "any",
+   "input": "a mechanism (a beam on one support, a four-bar linkage)",
+   "reason": "the stiffness matrix is singular"
+  },
+  {
+   "id": "R04",
+   "case": "C13",
+   "input": "a released rotation at a node with no other stiffness",
+   "reason": "the assembled matrix is singular"
+  },
+  {
+   "id": "R05",
+   "case": "C05",
+   "input": "an applied couple at a pinned end",
+   "reason": "the pin cannot supply the balancing moment"
+  },
+  {
+   "id": "R06",
+   "case": "C18",
+   "input": "a load outside the member (a > L)",
+   "reason": "it is not a load on the member"
+  },
+  {
+   "id": "R07",
+   "case": "C06",
+   "input": "a span of zero length between two supports",
+   "reason": "the three-moment equation divides by the span"
+  },
+  {
+   "id": "R08",
+   "case": "C13",
+   "input": "a three-hinged arch with zero rise",
+   "reason": "H = P*L/(4h) divides by the rise"
+  },
+  {
+   "id": "R09",
+   "case": "C09",
+   "input": "a redundant member with A = 0",
+   "reason": "the member vanishes and the redundancy becomes a mechanism"
+  },
+  {
+   "id": "R10",
+   "case": "any",
+   "input": "negative EI or negative area",
+   "reason": "negative stiffness gives a non-positive-definite matrix"
+  }
+ ],
+ "cases": [
+  {
+   "id": "C01",
+   "name": "Simply supported beam, central point load",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 1",
+   "inputs": {
+    "L_m": 6.0,
+    "P_kN": 50.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 25.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": 25.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_midspan",
+     "value": 75.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_left_of_load",
+     "value": 25.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_right_of_load",
+     "value": -25.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_midspan",
+     "value": -0.0075,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_A",
+     "value": 0.00375,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_1.5",
+     "value": 37.5,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_midspan",
+     "value": -0.007499999999999983,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "name": "Simply supported beam, uniform load",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 2",
+   "inputs": {
+    "L_m": 6.0,
+    "w_kN_m": 10.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_midspan",
+     "value": 45.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_at_support",
+     "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_midspan",
+     "value": -0.005625,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_A",
+     "value": -0.003,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_midspan",
+     "value": -0.005624999999999988,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "name": "Cantilever, tip point load",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 3",
+   "inputs": {
+    "L_m": 3.0,
+    "P_kN": 20.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 20.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_fixity",
+     "value": -60.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "V",
+     "value": 20.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_tip",
+     "value": -0.006,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_tip",
+     "value": -0.003,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_tip",
+     "value": -0.006000000000000035,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "name": "Cantilever, uniform load",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 4",
+   "inputs": {
+    "L_m": 3.0,
+    "w_kN_m": 10.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_fixity",
+     "value": -45.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_tip",
+     "value": -0.003375,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_tip",
+     "value": -0.0015,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_tip",
+     "value": -0.0033750000000000208,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "name": "Simply supported beam, applied end moment",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 5",
+   "inputs": {
+    "L_m": 6.0,
+    "M0_kNm": 40.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 6.666666666666667,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": -6.666666666666667,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_B",
+     "value": 40.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "V",
+     "value": 6.666666666666667,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_max",
+     "value": -0.0030792014356780043,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "x_delta_max",
+     "value": 3.464101615137755,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_A",
+     "value": -0.0013333333333333333,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_B",
+     "value": 0.0026666666666666666,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_max",
+     "value": -0.0030792014356771217,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "name": "Two equal spans, continuous, uniform load",
+   "method": "three-moment theorem + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 6",
+   "inputs": {
+    "L_m": 6.0,
+    "spans": 2,
+    "w_kN_m": 10.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 22.5,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": 75.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_B",
+     "value": -45.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_max_positive",
+     "value": 25.3125,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "x_M_max",
+     "value": 2.25,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_max",
+     "value": -0.002339764533718011,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "x_delta_max",
+     "value": 2.5292109924517607,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_max",
+     "value": -0.0023397645336676065,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "name": "Propped cantilever, uniform load",
+   "method": "closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 7",
+   "inputs": {
+    "L_m": 6.0,
+    "w_kN_m": 10.0,
+    "E_kN_m2": 30000000.0,
+    "I_m4": 0.001,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 37.5,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": 22.5,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_A",
+     "value": -45.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_max_positive",
+     "value": 25.3125,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "x_M_max",
+     "value": 2.25,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_max",
+     "value": 0.0023397645337180114,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "x_delta_max",
+     "value": 3.4707890075482393,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "theta_B",
+     "value": 0.0015,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_delta_max",
+     "value": -0.002339764533667807,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "name": "Statically determinate truss (4-panel Pratt)",
+   "method": "method of joints + stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 8",
+   "inputs": {
+    "panel_m": 3.0,
+    "height_m": 3.0,
+    "span_m": 12.0,
+    "A_m2": 0.002,
+    "E_kN_m2": 30000000.0,
+    "P_kN": 40.0
+   },
+   "quantities": [
+    {
+     "name": "R_Ay",
+     "value": 20.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Ey",
+     "value": 20.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_B1B2",
+     "value": 20.000000000000064,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_B2B3",
+     "value": 20.000000000000064,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_T1T2",
+     "value": -40.00000000000011,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_T2T3",
+     "value": -40.00000000000011,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_vertical_B2T1",
+     "value": 0.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_D1_B1T1",
+     "value": -28.284271247461973,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_D2_T1B3",
+     "value": 28.284271247461966,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_D4_T3B5",
+     "value": -28.284271247461998,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_crown_y",
+     "value": -0.01165685424949241,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_support_E_x",
+     "value": 0.004000000000000014,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "name": "Statically indeterminate truss (cross-braced panel)",
+   "method": "force method + stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 9",
+   "inputs": {
+    "panel_m": 3.0,
+    "A_m2": 0.002,
+    "E_kN_m2": 30000000.0,
+    "P_kN": 30.0
+   },
+   "quantities": [
+    {
+     "name": "R_Ax",
+     "value": -30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Ay",
+     "value": 0.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_By",
+     "value": 0.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_AB",
+     "value": 26.89339828220179,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_BC",
+     "value": -3.1066017177982146,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_CD",
+     "value": -3.106601717798214,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_DA",
+     "value": -3.1066017177982146,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_AC",
+     "value": 4.393398282201787,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_BD",
+     "value": 4.393398282201787,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_B_x",
+     "value": 0.0013446699141100894,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_C_x",
+     "value": 0.0005946699141100893,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_C_y",
+     "value": -0.00015533008588991074,
+     "unit": "m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "name": "Portal frame, pinned bases",
+   "method": "slope-deflection closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 10",
+   "inputs": {
+    "h_m": 4.0,
+    "L_m": 6.0,
+    "w_kN_m": 15.0,
+    "H_kN": 20.0,
+    "E_kN_m2": 30000000.0,
+    "A_m2": 0.09,
+    "I_m4": 0.001
+   },
+   "quantities": [
+    {
+     "name": "gravity_M_beam_end",
+     "value": -31.138875540605476,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_M_beam_end_closed_form",
+     "value": -31.153846153846153,
+     "unit": "kN*m",
+     "tol": 0.005
+    },
+    {
+     "name": "gravity_M_midspan",
+     "value": 36.36112445939452,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_R_Ay",
+     "value": 45.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_R_Ax",
+     "value": 7.784718885151369,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_delta_midspan",
+     "value": -0.0038333353355758447,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_M_col_top",
+     "value": 40.019221528111686,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_M_col_top_closed_form",
+     "value": 40.0,
+     "unit": "kN*m",
+     "tol": 0.005
+    },
+    {
+     "name": "lateral_sway",
+     "value": 0.012481887664801924,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_sway_closed_form",
+     "value": 0.012444444444444445,
+     "unit": "m",
+     "tol": 0.005
+    },
+    {
+     "name": "lateral_R_Dy",
+     "value": 13.333333333333396,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ax",
+     "value": -2.2200864968765543,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ay",
+     "value": 31.666666666666615,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Dy",
+     "value": 58.333333333333385,
+     "unit": "kN",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "name": "Portal frame, fixed bases",
+   "method": "slope-deflection closed form + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 11",
+   "inputs": {
+    "h_m": 4.0,
+    "L_m": 6.0,
+    "w_kN_m": 15.0,
+    "H_kN": 20.0,
+    "E_kN_m2": 30000000.0,
+    "A_m2": 0.09,
+    "I_m4": 0.001
+   },
+   "quantities": [
+    {
+     "name": "gravity_M_beam_end",
+     "value": -33.71055707051032,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_M_beam_end_closed_form",
+     "value": -33.75,
+     "unit": "kN*m",
+     "tol": 0.005
+    },
+    {
+     "name": "gravity_M_col_base",
+     "value": 16.77639267627581,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_M_col_base_closed_form",
+     "value": 16.875,
+     "unit": "kN*m",
+     "tol": 0.01
+    },
+    {
+     "name": "gravity_M_midspan",
+     "value": 33.78944292948968,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_delta_midspan",
+     "value": -0.003447583106090118,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_M_col_base",
+     "value": -24.09369883664374,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_M_col_base_closed_form",
+     "value": -24.0,
+     "unit": "kN*m",
+     "tol": 0.005
+    },
+    {
+     "name": "lateral_M_col_top",
+     "value": 16.015377906635678,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_sway",
+     "value": 0.0028597350903690486,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_sway_closed_form",
+     "value": 0.0028444444444444446,
+     "unit": "m",
+     "tol": 0.01
+    },
+    {
+     "name": "combined_R_Ax",
+     "value": 2.5944682508766768,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ay",
+     "value": 39.671928959052885,
+     "unit": "kN",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "name": "Gable frame, pinned bases",
+   "method": "direct stiffness (11 free DOF)",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 12",
+   "inputs": {
+    "span_m": 12.0,
+    "eave_m": 4.0,
+    "ridge_m": 6.0,
+    "w_kN_m": 10.0,
+    "H_kN": 15.0,
+    "E_kN_m2": 30000000.0,
+    "A_m2": 0.09,
+    "I_m4": 0.001
+   },
+   "quantities": [
+    {
+     "name": "gravity_M_rafter_at_B",
+     "value": -87.74071301702976,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_M_ridge",
+     "value": 48.388930474454725,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_R_Ax",
+     "value": 21.935178254257444,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_R_Ay",
+     "value": 59.99999999999993,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_ux_B",
+     "value": -0.006892296075750181,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "gravity_uy_ridge",
+     "value": -0.020990194673399753,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_M_col_top",
+     "value": -35.58217030347234,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "lateral_ux_B",
+     "value": 0.014323747501386696,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ax",
+     "value": 13.039635678389356,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ay",
+     "value": 54.99999999999991,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ex",
+     "value": -28.039635678389345,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_R_Ey",
+     "value": 64.99999999999986,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "combined_M_rafter_CD_at_D",
+     "value": -112.1585427135573,
+     "unit": "kN*m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "name": "Three-hinged parabolic arch",
+   "method": "statics + unit-load integral",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 13",
+   "inputs": {
+    "L_m": 20.0,
+    "rise_m": 5.0,
+    "P_kN": 100.0,
+    "EI_kNm2": 150000.0,
+    "EA_kN": 3600000.0
+   },
+   "quantities": [
+    {
+     "name": "H",
+     "value": 100.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_A",
+     "value": 50.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_E",
+     "value": 50.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_2.5",
+     "value": -93.75,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_5",
+     "value": -125.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_crown",
+     "value": -4.9999869133898756e-08,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_at_springing",
+     "value": -106.06601717974989,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_at_crown",
+     "value": -100.000000005,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_crown",
+     "value": -0.013321250497208887,
+     "unit": "m",
+     "tol": 0.0001
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "name": "Two-hinged parabolic arch",
+   "method": "force method + unit-load integral",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 14",
+   "inputs": {
+    "L_m": 20.0,
+    "rise_m": 5.0,
+    "P_kN": 100.0,
+    "EI_kNm2": 150000.0,
+    "EA_kN": 3600000.0
+   },
+   "quantities": [
+    {
+     "name": "H",
+     "value": 77.10533743816937,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_A",
+     "value": 50.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_2.5",
+     "value": -43.667925645995496,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_5",
+     "value": -39.14501539313517,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_crown",
+     "value": 114.4733127591532,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_at_springing",
+     "value": -89.87704602849223,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "N_at_crown",
+     "value": -77.10533744316938,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "delta_crown",
+     "value": -0.0033573681875973802,
+     "unit": "m",
+     "tol": 0.0001
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "name": "Two spans of unequal length",
+   "method": "three-moment theorem + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 15",
+   "inputs": {
+    "L1_m": 6.0,
+    "L2_m": 9.0,
+    "w_kN_m": 10.0,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "R_A",
+     "value": 16.875,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_B",
+     "value": 96.875,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_C",
+     "value": 36.25,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_B",
+     "value": -78.75,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_3",
+     "value": 5.625,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_at_x_9",
+     "value": 37.5,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "case2_M_at_B",
+     "value": -60.75,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "case2_R_A",
+     "value": -10.125,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "case2_R_B",
+     "value": 61.875,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "case2_R_C",
+     "value": 38.25,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_R_B",
+     "value": 96.87499999999983,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_R_B_case2",
+     "value": 61.87499999999983,
+     "unit": "kN",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "name": "Two-storey single-bay frame",
+   "method": "direct stiffness (12 free DOF)",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 16",
+   "inputs": {
+    "h_m": 3.5,
+    "L_m": 6.0,
+    "H1_kN": 20.0,
+    "H2_kN": 15.0,
+    "w_kN_m": 12.0,
+    "EI_kNm2": 30000.0,
+    "EA_kN": 2700000.0
+   },
+   "quantities": [
+    {
+     "name": "R_Ax",
+     "value": -12.946968223621088,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Ay",
+     "value": 56.0060741886163,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Az",
+     "value": 34.2058369206605,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Dx",
+     "value": -22.053031776379306,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Dy",
+     "value": 87.99392581138369,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_Dz",
+     "value": 44.830608211039774,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "drift_1st",
+     "value": 0.0038997958013695525,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "drift_2nd",
+     "value": 0.0037453691017961133,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_colAB_base",
+     "value": -34.20583692066051,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_colAB_top",
+     "value": 11.1085518620133,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_beamBC_left",
+     "value": -1.9830597300649373,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_beamBC_right",
+     "value": -63.82096035516285,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_colDC_base",
+     "value": -32.35500300628779,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_beamEF_right",
+     "value": -46.05101721658653,
+     "unit": "kN*m",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C17",
+   "name": "Moving loads / influence lines",
+   "method": "exact ordinates + stiffness ILs",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 17",
+   "inputs": {
+    "L_m": 6.0,
+    "spans": 2,
+    "P_moving_kN": 100.0
+   },
+   "quantities": [
+    {
+     "name": "IL_RA_at_z3",
+     "value": 0.5,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_RB_at_z3",
+     "value": 0.5,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_M3_at_z3",
+     "value": 1.5,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_M3_at_z1.5",
+     "value": 0.75,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_V2_at_z0",
+     "value": 1.0,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_V2_at_z6",
+     "value": -1.0,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "M_max_moving_P100",
+     "value": 150.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_MB_at_z6",
+     "value": 0.0,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_RB_at_z6",
+     "value": 1.0,
+     "unit": "-",
+     "tol": 1e-09
+    }
+   ]
+  },
+  {
+   "id": "C18",
+   "name": "Propped cantilever, five load types",
+   "method": "force method + direct stiffness",
+   "source": "ASTRUCT-structural-reference-cases.md, Case 18",
+   "inputs": {
+    "L_m": 6.0,
+    "P_kN": 20.0,
+    "a_m": 4.0,
+    "w_kN_m": 10.0,
+    "partial_a_m": 2.0,
+    "partial_b_m": 4.0,
+    "M0_kNm": 40.0,
+    "EI_kNm2": 30000.0
+   },
+   "quantities": [
+    {
+     "name": "point_R_B",
+     "value": 10.370370376088598,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "point_M_A",
+     "value": -17.777777743468413,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "udl_R_B",
+     "value": 22.499999999999957,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "udl_M_A",
+     "value": -45.000000000000256,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "tri_R_B",
+     "value": 16.49999999999999,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "tri_M_A",
+     "value": -21.000000000000057,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "partial_R_B",
+     "value": 6.388888888889384,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "partial_M_A",
+     "value": -21.666666666663694,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "moment_R_B",
+     "value": -8.88883997719003,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "moment_M_A",
+     "value": -13.333039863140172,
+     "unit": "kN*m",
+     "tol": 1e-09
+    }
+   ]
+  }
+ ]
+}
