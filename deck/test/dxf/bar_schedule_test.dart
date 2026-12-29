@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/dxf/bar_schedule_dxf.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
-import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -72,8 +72,12 @@ void main() {
     ];
     // The sheet is the register's, not the one this test would pick: the
     // register is the one place a plate's paper and scale are decided.
-    final entry = SheetRegister.byNumber('S-12')!;
-    final paper = SheetRegister.sheetPaperOf('S-12')!;
+    final entry = PlateRegister.byNumber('S-12')!;
+    // Not to scale is the register's word, and the plate prints it. A bar
+    // schedule is a table of bars, not a drawing: a ratio on it is a claim
+    // that somebody can measure off it, and the sheet says nothing of the kind.
+    expect(entry.measuredScale, 'NTS');
+    final paper = _paperOf(entry.measuredPaper);
     SheetFrame frameFor(String scale) => SheetFrame(
           paper: paper,
           title: arTitle,
@@ -86,22 +90,39 @@ void main() {
           scheduleColumnMm: 0,
           notes: notes,
         );
-    final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
-    expect(chosen, isNotNull);
-    expect(chosen!.label, entry.scale,
-        reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.scale}');
-    final composer = SheetComposer(frame: frameFor(chosen!.label))
-      ..place(view, label: arTitle, scale: chosen);
+    // The fit scale is what the view is laid out at; the plate states none, so
+    // the frame is handed the words and never the number.
+    final fit = SheetComposer(frame: frameFor(SheetFrame.noScale)).scaleFor(view);
+    expect(fit, isNotNull);
+    final composer = SheetComposer(frame: frameFor(SheetFrame.noScale))
+      ..place(view, label: arTitle, scale: fit);
     final doc = composer.build();
     expect(composer.problems, isEmpty, reason: composer.problems.join('; '));
-    // ignore: avoid_print
-    print('S-12 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
-        'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
-        '${(composer.fillShort * 100).toStringAsFixed(0)}%');
+
+    // And the words are printed, with no ratio anywhere on the sheet.
+    final printed = readDxf(doc.toDxf()).texts.map((t) => t.text.trim()).toList();
+    expect(printed, contains('بدون مقياس'));
+    for (final t in printed) {
+      expect(t, isNot(contains('1:')), reason: 'a not-to-scale plate printed a '
+          'ratio: "$t"');
+      expect(t, isNot(contains(fit!.label)),
+          reason: 'the fit scale leaked onto the sheet: "$t"');
+    }
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
     File('${out.path}/S-12.pdf').writeAsBytesSync(bytes);
   });
 }
+
+/// The register's paper as the DXF frame wants it. The register holds the
+/// paper as the words printed on the sheet - A1, A2, A3 - and this is the one
+/// place the drawing stack turns them into its own enum.
+SheetPaper _paperOf(String code) => switch (code.trim().toUpperCase()) {
+      'A1' => SheetPaper.a1,
+      'A2' => SheetPaper.a2,
+      'A3' => SheetPaper.a3,
+      'A4' => SheetPaper.a4,
+      _ => throw StateError('the register names a paper this stack cannot plot: '
+          '$code'),
+    };

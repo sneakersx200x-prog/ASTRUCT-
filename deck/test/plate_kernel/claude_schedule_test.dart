@@ -8,9 +8,10 @@
 import 'package:astruct/plate_kernel/claude/bar_schedule_table.dart';
 import 'package:astruct/plate_kernel/src/entity.dart';
 import 'package:astruct/plate_kernel/src/geom.dart';
+import 'package:astruct/plate_kernel/src/layer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-BarRow row(int mark, String shape, {double cut = 4261, int count = 14}) => BarRow(
+BarRow row(String mark, String shape, {double cut = 4261, int count = 14}) => BarRow(
   mark: mark,
   diameterMm: 12,
   count: count,
@@ -46,17 +47,17 @@ BBox frameBox(List<Object> ents) {
 
 void main() {
   test('the frame grows with the rows that are there', () {
-    final two = ScheduleTable(
-      rows: <BarRow>[row(1, 'straight'), row(2, 'straight')],
+    final two = BarScheduleTable(
+      rows: <BarRow>[row('1', 'straight'), row('2', 'straight')],
       title: 'BAR SCHEDULE',
     );
-    final five = ScheduleTable(
+    final five = BarScheduleTable(
       rows: <BarRow>[
-        row(1, 'straight'),
-        row(2, 'straight'),
-        row(3, 'straight'),
-        row(4, 'straight'),
-        row(5, 'straight'),
+        row('1', 'straight'),
+        row('2', 'straight'),
+        row('3', 'straight'),
+        row('4', 'straight'),
+        row('5', 'straight'),
       ],
       title: 'BAR SCHEDULE',
     );
@@ -87,12 +88,12 @@ void main() {
   });
 
   test('a column widens when its longest word widens', () {
-    final short = ScheduleTable(
-      rows: <BarRow>[row(1, 'straight')],
+    final short = BarScheduleTable(
+      rows: <BarRow>[row('1', 'straight')],
       title: 'BAR SCHEDULE',
     );
-    final long = ScheduleTable(
-      rows: <BarRow>[row(1, 'two cranks with hooks and a bend')],
+    final long = BarScheduleTable(
+      rows: <BarRow>[row('1', 'two cranks with hooks and a bend')],
       title: 'BAR SCHEDULE',
     );
     final a = drawnBox(short.entities(at: const Pt(0, 0)));
@@ -101,8 +102,8 @@ void main() {
   });
 
   test('the mass is the steel the rows describe', () {
-    final table = ScheduleTable(
-      rows: <BarRow>[row(1, 'straight', cut: 4261, count: 14)],
+    final table = BarScheduleTable(
+      rows: <BarRow>[row('1', 'straight', cut: 4261, count: 14)],
       title: 'BAR SCHEDULE',
     );
     // 14 bars of 4.261 m at 12 mm: 14 * 4.261 * 144 / 162.
@@ -110,11 +111,11 @@ void main() {
   });
 
   test('no word sits on another word, and none leaves the frame', () {
-    final table = ScheduleTable(
+    final table = BarScheduleTable(
       rows: <BarRow>[
-        row(1, 'two cranks'),
-        row(2, 'straight', cut: 1225),
-        row(3, 'distribution', cut: 1100, count: 56),
+        row('1', 'two cranks'),
+        row('2', 'straight', cut: 1225),
+        row('3', 'distribution', cut: 1100, count: 56),
       ],
       title: 'BAR SCHEDULE - STAIR ST1',
     );
@@ -132,5 +133,114 @@ void main() {
             reason: '"${words[i].text}" over "${words[j].text}"');
       }
     }
+  });
+  _drawingCellTests();
+}
+
+// The bar's own shape, in a cell of the table.
+//
+// The shape belongs to the row, not to the paper: it is drawn in the cell the
+// row owns, so it moves when the table grows and when the table is split over
+// two sheets. The text column keeps printing what it printed.
+void _drawingCellTests() {
+  test('a shape sits in its row cell, and moves with the row', () {
+    // One polyline, the way a bent bar arrives: three legs, one bar.
+    List<Ent> shapeOf(BarRow row) => <Ent>[
+          Poly(
+            id: Ids.next('shape'),
+            layer: LayerCatalog.mainSteel,
+            points: const <Pt>[Pt(0, 0), Pt(30, 0), Pt(30, 10), Pt(60, 10)],
+          ),
+        ];
+    const ({double widthMm, double heightMm}) box =
+        (widthMm: 60, heightMm: 10);
+
+    BarScheduleTable table(List<BarRow> rows) => BarScheduleTable(
+          rows: rows,
+          title: 'BAR SCHEDULE',
+          drawingColumnMm: 24,
+          drawingBoxMm: box,
+          drawingOf: shapeOf,
+        );
+
+    const BarRow first = BarRow(
+      mark: '1',
+      diameterMm: 16,
+      count: 4,
+      cutLengthMm: 5200,
+      shape: 'L',
+      bends: 1,
+      element: 'B1',
+    );
+    const BarRow second = BarRow(
+      mark: '2',
+      diameterMm: 12,
+      count: 6,
+      cutLengthMm: 2400,
+      shape: 'U',
+      bends: 2,
+      element: 'S1',
+    );
+
+    List<Pt> pointsOfOne(BarScheduleTable t) {
+      final List<Object> ents = t.entities(at: const Pt(0, 0));
+      final List<Poly> polys = ents.whereType<Poly>().toList();
+      return polys.first.points;
+    }
+
+    final List<Pt> oneRow = pointsOfOne(table(<BarRow>[first]));
+    final List<Pt> twoRows = pointsOfOne(table(<BarRow>[first, second]));
+    // The first row's shape is where it was: adding a row below does not move
+    // it, because the cell is the row's and not the paper's.
+    expect(twoRows.first.y, closeTo(oneRow.first.y, 1e-6));
+    expect(twoRows.first.x, closeTo(oneRow.first.x, 1e-6));
+
+    // The second row's shape is one band lower, and inside the same column.
+    final List<Object> ents = table(<BarRow>[first, second]).entities(at: const Pt(0, 0));
+    final List<Poly> polys = ents.whereType<Poly>().toList();
+    expect(polys.length, 2, reason: 'one shape per row');
+    final double band = table(<BarRow>[first]).rowBandMm;
+    expect(polys[0].points.first.y - polys[1].points.first.y, closeTo(band, 1e-6));
+    expect(polys[1].points.first.x, closeTo(polys[0].points.first.x, 1e-6));
+  });
+
+  test('the text column keeps its words when a shape column is added', () {
+    const BarRow row = BarRow(
+      mark: '1',
+      diameterMm: 16,
+      count: 4,
+      cutLengthMm: 5200,
+      shape: 'L',
+      bends: 1,
+      element: 'B1',
+    );
+    List<String> words(BarScheduleTable t) => <String>[
+          for (final Object e in t.entities(at: const Pt(0, 0)))
+            if (e is Txt) e.text,
+        ];
+    final List<String> without = words(
+      const BarScheduleTable(rows: <BarRow>[row], title: 'BAR SCHEDULE'),
+    );
+    final List<String> with_ = words(
+      BarScheduleTable(
+        rows: const <BarRow>[row],
+        title: 'BAR SCHEDULE',
+        drawingColumnMm: 24,
+        drawingBoxMm: (widthMm: 60, heightMm: 10),
+        drawingOf: (r) => <Ent>[
+          Poly(
+            id: Ids.next('shape'),
+            layer: LayerCatalog.mainSteel,
+            points: const <Pt>[Pt(0, 0), Pt(60, 0)],
+          ),
+        ],
+      ),
+    );
+    // Every word the table printed before is still printed: a shape column is
+    // added beside the text, it does not replace a column of it.
+    for (final String w in without) {
+      expect(with_, contains(w), reason: 'the shape column removed "$w"');
+    }
+    expect(with_, contains('SKETCH'));
   });
 }

@@ -51,11 +51,28 @@ class PlateView {
     this.detailOf,
     this.layerSet,
     this.minScaleDenominator = 5,
-    this.maxScaleDenominator = 5,
+    this.maxScaleDenominator = 200,
+    this.notToScale = false,
+    this.groupKey,
   });
 
   /// What the plate prints under the view, e.g. `STAIR ST1 - PLAN`.
   final String label;
+
+  /// True for a view that is not drawn to a scale: a schedule, a notes page, a
+  /// key plan. Its geometry is printed millimetres, and the block says so
+  /// instead of printing a scale the drawing does not have.
+  ///
+  /// A sheet either carries scaled drawings or does not: a not-to-scale sheet
+  /// holding one drawing to scale would print a scale for the whole sheet and
+  /// be wrong about the drawing. The composer refuses that mix by name.
+  final bool notToScale;
+
+  /// What this view belongs with, when it is one drawing of a set that reads
+  /// together: a footing's plan and the section cut through it are one thing to
+  /// a reader, and the composer keeps a group in one column, the plan over its
+  /// own section, so the pair is never split across a sheet.
+  final String? groupKey;
 
   final View view;
 
@@ -76,8 +93,15 @@ class PlateView {
   /// the plate at a scale smaller than this, whatever room the sheet has.
   final double minScaleDenominator;
 
-  /// The largest drawing this view is worth. A schedule's typical section at
-  /// 1:5 fills a sheet with one column.
+  /// The largest denominator this view may be drawn at: the smallest the
+  /// drawing may print. A schedule's typical section at 1:5 fills a sheet with
+  /// one column, so a schedule stops there.
+  ///
+  /// The default is the whole standard range, not one scale. Both limits used
+  /// to default to 5, which meant a view that never stated its limits could be
+  /// placed at 1:5 and nowhere else - and the composer, asked for a sheet,
+  /// answered that the plate fitted no standard scale at all. A default that
+  /// silently narrows a choice to one value is a decision nobody made.
   final double maxScaleDenominator;
 
   /// The same view with the scales it may be drawn at.
@@ -90,7 +114,34 @@ class PlateView {
         layerSet: layerSet,
         minScaleDenominator: min ?? minScaleDenominator,
         maxScaleDenominator: max ?? maxScaleDenominator,
+        notToScale: notToScale,
+        groupKey: groupKey,
       );
+
+  /// The notes this view prints, wrapped to a band [widthMm] wide.
+  ///
+  /// The band under a view has to be as tall as the text that lands in it, and
+  /// a line of text is not a line on the paper: a note that runs past the band
+  /// wraps, and a band measured on the number of notes is short by every wrap.
+  /// The wrapping is one function so the composer and the emitter agree on it.
+  List<String> notesWrapped(double widthMm, {double textMm = 2.5}) {
+    final List<String> out = <String>[];
+    for (final String note in notes) {
+      final List<String> words = note.split(' ');
+      var line = '';
+      for (final String word in words) {
+        final String trial = line.isEmpty ? word : '$line $word';
+        if (TextMetrics.widthMm(trial, textMm) > widthMm && line.isNotEmpty) {
+          out.add(line);
+          line = word;
+        } else {
+          line = trial;
+        }
+      }
+      if (line.isNotEmpty) out.add(line);
+    }
+    return out;
+  }
 
   String get name => view.name;
   double get scaleDenominator => view.scaleDenominator;

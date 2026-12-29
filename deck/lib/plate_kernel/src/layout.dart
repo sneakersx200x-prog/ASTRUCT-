@@ -62,6 +62,16 @@ class PlacedView {
       if (e.layer != LayerCatalog.outline) continue;
       ink = ink == null ? e.bounds : ink.union(e.bounds);
     }
+    // A view drawn without an outline layer - a section whose concrete edge is
+    // on the dimension layer, a sketch of lines - has a drawing on it and no
+    // outline to measure. Reporting zero says the sheet is empty while a reader
+    // is looking at a drawing, so the lines it does have are measured instead.
+    if (ink == null) {
+      for (final e in view.view.entities) {
+        if (e.layer == LayerCatalog.text) continue;
+        ink = ink == null ? e.bounds : ink.union(e.bounds);
+      }
+    }
     if (ink == null) return 0;
     return (ink.w / scaleDenominator) * (ink.h / scaleDenominator);
   }
@@ -76,9 +86,11 @@ class SheetLayout {
     required this.views,
     required this.sheetNumber,
     required this.sheetCount,
+    this.sheetLabel = '',
     this.notes = const <String>[],
     this.refusals = const <String>[],
     this.reason = '',
+    this.notToScale = false,
   });
 
   final Paper paper;
@@ -89,10 +101,18 @@ class SheetLayout {
   final int sheetNumber;
   final int sheetCount;
 
+  /// The number printed on the sheet: S-03a, S-10. It comes from the register,
+  /// through the plate's own title block, and never from this sheet's position
+  /// in the list - a plate regenerated in a different order keeps its number.
+  final String sheetLabel;
+
   final List<String> notes;
 
   /// Why this layout is not publishable. Empty means it is.
   final List<String> refusals;
+
+  /// True when the sheet carries no scaled drawing, and prints no scale.
+  final bool notToScale;
 
   /// Why this paper and this scale: printed on the sheet, so the reader can
   /// see the plate was chosen and not merely produced.
@@ -126,6 +146,7 @@ class SheetLayout {
 
   /// The scale printed in the block: one number when every view shares it.
   String get scaleLabel {
+    if (notToScale) return kNotToScale;
     final set = <double>{for (final v in views) v.scaleDenominator};
     if (set.length == 1) return SheetScale.label(set.first);
     return 'AS SHOWN';
@@ -274,15 +295,50 @@ class LayoutEngine {
         for (var i = 0; i < sheets.length; i++)
           SheetLayout(
             paper: sheets[i].paper,
-            block: sheets[i].block,
+            block: sheets[i].block.withSheetNo(
+              sheets[i].block.sheetNo,
+              scaleLabel: sheets[i].scaleLabel,
+            ),
             views: sheets[i].views,
             sheetNumber: i + 1,
             sheetCount: sheets.length,
+            sheetLabel: sheets[i].block.sheetNo,
             notes: sheets[i].notes,
             refusals: sheets[i].refusals,
             reason: sheets[i].reason,
           ),
       ];
+
+  /// The sheet with its register number on it, in the layout and in the block.
+  static SheetLayout _labelled(
+    SheetLayout sheet,
+    String label,
+    int number,
+    int count,
+  ) =>
+      SheetLayout(
+        paper: sheet.paper,
+        block: sheet.block.withSheetNo(label, scaleLabel: sheet.scaleLabel),
+        views: sheet.views,
+        sheetNumber: number,
+        sheetCount: count,
+        sheetLabel: label,
+        notes: sheet.notes,
+        refusals: sheet.refusals,
+        reason: sheet.reason,
+      );
+
+  /// The number a plate's k-th sheet carries.
+  ///
+  /// A plate that needs more than one sheet keeps its own number and takes a
+  /// letter: S-03a and S-03b are one plate in two parts, not the third and the
+  /// fourth plate of the set. A number that already ends in a letter is left
+  /// alone - it was split before it reached here.
+  static String sheetLabelFor(String number, int index, int count) {
+    if (count <= 1 || number.isEmpty) return number;
+    if (RegExp(r'[a-z]$').hasMatch(number)) return number;
+    return '$number${String.fromCharCode(97 + index)}';
+  }
 
   /// The plate on exactly this paper, at the scale that fills it best.
   SheetLayout? _onSize(PlateRequest plate, Paper p) {
@@ -318,6 +374,100 @@ class LayoutEngine {
       );
     }
 
+    // A sheet that carries no scaled drawing: a schedule, a notes page. It is
+    // placed as printed millimetres at 1:1 and the block prints no scale.
+    //
+    // A sheet may not be both: one drawing to scale beside a schedule would
+    // make the block's single scale a claim about the schedule, and a reader
+    // who measures the schedule off it is measuring nothing. The mix is refused
+    // by name, with the views that carry a scale listed.
+    if (views.isNotEmpty && views.any((v) => v.notToScale)) {
+      final List<String> scaled = <String>[
+        for (final v in views)
+          if (!v.notToScale) v.label,
+      ];
+      if (scaled.isNotEmpty) {
+        return LayoutResult(
+          sheets: const <SheetLayout>[],
+          refusals: <String>[
+            'This plate is not to scale and carries ${scaled.length} view(s) '
+                'drawn to one: ${scaled.join(', ')}. A not-to-scale sheet holds '
+                'schedules and notes only.',
+          ],
+          minTextMm: minTextMm,
+        );
+      }
+      // Pages: a schedule longer than a sheet runs to several, and each one
+      // carries its own share of the rows. The sheet takes as many as fit at
+      // printed size, in the order the plate gave them.
+      final List<SheetLayout> sheets = <SheetLayout>[];
+      List<PlateView> pending = views;
+      while (pending.isNotEmpty) {
+        SheetLayout? placedHere;
+        for (var take = pending.length; take >= 1; take--) {
+          final SheetLayout? attempt = _tryPlace(
+            pending.sublist(0, take),
+            paper.drawingBox,
+            1,
+            paper,
+            block,
+            notes,
+          );
+          if (attempt != null) {
+            placedHere = attempt;
+            pending = pending.sublist(take);
+            break;
+          }
+        }
+        if (placedHere != null &&
+            placedHere.smallestPrintedTextMm < readableTextMm - 1e-6) {
+          // The print rule holds on a not-to-scale sheet too: a schedule whose
+          // words print at 2 mm is a schedule nobody reads a mark off, and the
+          // sheet that carries it is not the sheet for this plate.
+          return LayoutResult(
+            sheets: const <SheetLayout>[],
+            refusals: <String>[
+              '${placedHere.paper.size.code} cannot hold this plate at a '
+                  'legible size: its smallest word would print at '
+                  '${placedHere.smallestPrintedTextMm.toStringAsFixed(2)} mm '
+                  'against ${readableTextMm.toStringAsFixed(1)} mm',
+            ],
+            minTextMm: minTextMm,
+          );
+        }
+        if (placedHere == null) {
+          return LayoutResult(
+            sheets: const <SheetLayout>[],
+            refusals: <String>[
+              '${pending.first.label} does not fit ${paper.size.code} as '
+                  'printed millimetres',
+            ],
+            minTextMm: minTextMm,
+          );
+        }
+        sheets.add(placedHere);
+      }
+      return LayoutResult(
+        sheets: <SheetLayout>[
+          for (var i = 0; i < sheets.length; i++)
+            SheetLayout(
+              paper: sheets[i].paper,
+              block: sheets[i].block.withSheetNo(
+                  sheets[i].block.sheetNo,
+                  scaleLabel: kNotToScale),
+              views: sheets[i].views,
+              sheetNumber: i + 1,
+              sheetCount: sheets.length,
+              sheetLabel: sheetLabelFor(sheets[i].block.sheetNo, i, sheets.length),
+              notes: sheets[i].notes,
+              notToScale: true,
+            ),
+        ],
+        refusals: const <String>[],
+        minTextMm: minTextMm,
+      );
+    }
+
     // The sheet is chosen from the content, not the other way round: for every
     // standard size up to the one asked for, take the largest scale that holds
     // the set, and keep the smallest sheet that is actually filled. A plate on
@@ -348,19 +498,60 @@ class LayoutEngine {
           titleBlockHeightMm:
               math.max(paper.titleBlockHeightMm, block.requiredHeightMm),
         );
-        for (final d in SheetScale.denominators) {
-          if (d > floor) break;
-          if (d < ceiling) continue;
-          final sheet = _tryPlace(
-            viewsAt == null ? views : viewsAt(d),
-            p.drawingBox,
-            d,
-            p,
-            block,
-            notes,
-          );
-          if (sheet == null) continue;
-          if (sheetHere == null || _better(sheet, sheetHere)) sheetHere = sheet;
+        // The order the parent asked for: the drawing's own scale first, then
+        // the scales the plate allows, then a refusal with the reason. A view
+        // is drawn in model millimetres at the scale it was built for, and
+        // placing it at another denominator does not redraw it: it measures a
+        // 1:20 pad as if it were 1:5 - a 28 mm drawing read as 111 mm - and
+        // refuses it for room it did not need. So without a builder the own
+        // scale is the only scale there is, and it is tried first. With a
+        // builder the composer redraws the views at each scale, and the range
+        // the plate allows is the range that is open.
+        final List<double> attempts = <double>[];
+        if (viewsAt == null) {
+          for (final PlateView v in measured) {
+            if (!attempts.any((double a) => (a - v.scaleDenominator).abs() <= 1e-9)) {
+              attempts.add(v.scaleDenominator);
+            }
+          }
+        } else {
+          // floor is the largest drawing the plate allows (the smallest
+          // denominator) and ceiling the smallest (the largest denominator):
+          // every standard scale between them is open to it.
+          for (final double d in SheetScale.denominators) {
+            if (d < floor - 1e-9) continue;
+            if (d > ceiling + 1e-9) break;
+            attempts.add(d);
+          }
+        }
+        for (final d in attempts) {
+          final List<PlateView> at = viewsAt == null ? views : viewsAt(d);
+          // More than one arrangement is tried. The rows fill greedily by
+          // default, which puts everything on one line and leaves the sheet
+          // half empty; a plate of five views wants two columns or one, and
+          // which one it wants is a property of the paper it is on, not of the
+          // code. The first arrangement that fits, at the largest scale, wins.
+          final List<int?> arrangements = <int?>[
+            null,
+            2,
+            1,
+          ];
+          for (final int? cols in arrangements) {
+            final sheet = _tryPlace(
+              at,
+              p.drawingBox,
+              d,
+              p,
+              block,
+              notes,
+              maxCols: cols,
+            );
+            if (sheet == null) continue;
+            if (sheetHere == null || _better(sheet, sheetHere)) {
+              sheetHere = sheet;
+            }
+            break;
+          }
         }
       }
       if (sheetHere != null &&
@@ -382,13 +573,21 @@ class LayoutEngine {
               '${(best.fillRatio * 100).toStringAsFixed(0)} per cent used.';
       final chosen = SheetLayout(
         paper: best.paper,
-        block: best.block,
+        // The block prints the scale that was drawn. A whole-plate sheet never
+        // went through the set's numbering, so it kept the block it was given
+        // and printed an empty SCALE row under a 1:20 drawing.
+        block: best.block.withSheetNo(
+          best.block.sheetNo,
+          scaleLabel: best.scaleLabel,
+        ),
         views: best.views,
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
+        sheetLabel: best.sheetLabel,
         notes: <String>[...best.notes, why],
         refusals: best.refusals,
         reason: why,
+        notToScale: best.notToScale,
       );
       // The note is a line of text on a page that was already tight: if adding
       // it breaks the sheet, the sheet is still the right sheet and the note
@@ -407,9 +606,18 @@ class LayoutEngine {
       paper.drawingBox.maxX,
       paper.drawingBox.maxY,
     );
-    for (final v in views) {
+    // The refusal is measured on the views the composer would actually draw.
+    // With a builder those are rebuilt at each scale, and their words are sized
+    // in printed millimetres: measuring the ones handed in - drawn for another
+    // scale - divides a 1:20 word by 200 and refuses a sheet that is fine.
+    final List<PlateView> forReason = viewsAt == null
+        ? views
+        : viewsAt(SheetScale.denominators.last);
+    for (final v in forReason) {
       if (!v.smallestTextMm.isFinite) continue;
-      final printed = v.smallestTextMm / SheetScale.denominators.last;
+      final printed = viewsAt == null
+          ? v.smallestTextMm / SheetScale.denominators.last
+          : v.smallestTextMm;
       if (printed < minTextMm - 1e-9) {
         reasons.add(
           '${v.label}: its smallest word prints '
@@ -419,12 +627,23 @@ class LayoutEngine {
       }
     }
 
+    // A plate with no builder cannot be repacked at another scale, so it is not
+    // split: the composer would be dividing drawings it did not redraw, and a
+    // sheet of a plate drawn for another scale is a sheet nobody can measure
+    // off. It is refused, and the refusal names the paper that would hold it.
     if (!allowSplit) {
       return LayoutResult(
         sheets: const <SheetLayout>[],
         refusals: <String>[
-          'The set does not fit ${paper.size.code} at any standard scale with '
-          'words at ${minTextMm.toStringAsFixed(1)} mm or more',
+          // A view that allows one scale only is not "no standard scale": the
+          // reason has to say which scales were open to it, or the reader goes
+          // looking for a bigger sheet that does not exist.
+          floor == ceiling
+              ? 'The set is drawn at one scale only, '
+                  '${SheetScale.label(floor)}, and it does not fit '
+                  '${paper.size.code}'
+              : 'The set does not fit ${paper.size.code} at any standard scale '
+                  'with words at ${minTextMm.toStringAsFixed(1)} mm or more',
           ...reasons,
         ],
         minTextMm: minTextMm,
@@ -445,17 +664,37 @@ class LayoutEngine {
         final group = <PlateView>[];
         // With a builder, the group is measured on the views drawn at this
         // scale, not on the ones drawn for another.
+        // A view without a builder was drawn at one scale: asking the same
+        // geometry for another is the defect this file was fixed for, so the
+        // split only ever places a view at the scale it was built at.
         final atScale = viewsAt == null
             ? pending
+                .where((v) => (v.scaleDenominator - d).abs() <= 1e-9)
+                .toList()
             : viewsAt(d).where((v) => pending.any((p) => p.label == v.label));
+        // A group goes on the sheet whole or not at all: half a footing - its
+        // section on this sheet and its plan on the next - is the one thing a
+        // reader cannot follow.
+        final units = <List<PlateView>>[];
         for (final v in atScale) {
-          if (v.smallestTextMm.isFinite &&
-              v.smallestTextMm / d < minTextMm - 1e-6) {
+          if (units.isNotEmpty &&
+              v.groupKey != null &&
+              units.last.first.groupKey == v.groupKey) {
+            units.last.add(v);
+          } else {
+            units.add(<PlateView>[v]);
+          }
+        }
+        for (final unit in units) {
+          if (unit.any((v) =>
+              v.smallestTextMm.isFinite &&
+              v.smallestTextMm / d < minTextMm - 1e-6)) {
             continue;
           }
-          if (_tryPlace(<PlateView>[...group, v], area, d, paper, block, notes) !=
+          if (_tryPlace(<PlateView>[...group, ...unit], area, d, paper, block,
+                  notes) !=
               null) {
-            group.add(v);
+            group.addAll(unit);
           }
         }
         if (group.length > bestGroup.length) {
@@ -469,12 +708,15 @@ class LayoutEngine {
         }
       }
       if (chosen == null || bestGroup.isEmpty) {
+        // A plate is all of its views or none of them: sheets already placed
+        // are not a plate with a piece missing, and returning them would let a
+        // composer that could not draw one view report a set that looks drawn.
         return LayoutResult(
-          sheets: sheets,
+          sheets: const <SheetLayout>[],
           refusals: <String>[
             '${pending.first.label} cannot be placed on ${paper.size.code} at '
             'any standard scale with words at '
-            '${minTextMm.toStringAsFixed(1)} mm or more',
+            '${readableTextMm.toStringAsFixed(1)} mm or more',
             ...reasons,
           ],
           minTextMm: minTextMm,
@@ -492,6 +734,23 @@ class LayoutEngine {
         block,
         notes,
       )!;
+      // The readability floor applies to a split sheet as much as to a whole
+      // one. It did not, and a plate asked for on too small a paper came back
+      // as two sheets whose smallest word was 2.0 mm while the composer said
+      // 2.5 - the split path was the one place the rule was not read.
+      if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) {
+        return LayoutResult(
+          sheets: const <SheetLayout>[],
+          refusals: <String>[
+            '${paper.size.code} cannot hold this plate at a legible size: its '
+                'smallest word would print at '
+                '${sheet.smallestPrintedTextMm.toStringAsFixed(2)} mm against '
+                '${readableTextMm.toStringAsFixed(1)} mm. Ask for a larger '
+                'sheet, or fewer views on this one.',
+          ],
+          minTextMm: minTextMm,
+        );
+      }
       sheets.add(sheet);
       pending.removeWhere(
         (p) => bestGroup.any((b) => b.label == p.label),
@@ -501,13 +760,11 @@ class LayoutEngine {
     return LayoutResult(
       sheets: <SheetLayout>[
         for (var i = 0; i < sheets.length; i++)
-          SheetLayout(
-            paper: sheets[i].paper,
-            block: sheets[i].block,
-            views: sheets[i].views,
-            sheetNumber: i + 1,
-            sheetCount: sheets.length,
-            notes: sheets[i].notes,
+          _labelled(
+            sheets[i],
+            sheetLabelFor(sheets[i].block.sheetNo, i, sheets.length),
+            i + 1,
+            sheets.length,
           ),
       ],
       refusals: const <String>[],
@@ -540,57 +797,155 @@ class LayoutEngine {
         b.paper.widthMm * b.paper.heightMm;
   }
 
+  /// The band under a view: its title, its scale, and every line the generator
+  /// wrote about it. A view that carries notes needs a taller band, or the notes
+  /// print over the drawing above.
+  double _bandMm(PlateView v, double widthMm) =>
+      titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
+
   SheetLayout? _tryPlace(
     List<PlateView> views,
     BBox area,
     double d,
     Paper paper,
     TitleBlock block,
-    List<String> notes,
-  ) {
+    List<String> notes, {
+    int? maxCols,
+  }) {
     final placed = <PlacedView>[];
-    var x = area.minX;
-    var y = area.maxY;
-    var shelfHeight = 0.0;
-
-    for (final v in views) {
-      if (v.smallestTextMm.isFinite &&
-          v.smallestTextMm / d < minTextMm - 1e-6) {
-        return null;
+    // Groups, not a shelf. Views that belong together - a footing's plan and
+    // the section cut through it - carry the same group key and are laid out
+    // side by side as one unit, and the units are spread across the sheet with
+    // equal gaps between them, the whole block centred with a margin at the
+    // frame. A row of four small details pushed into the top left corner of an
+    // A1 is a sheet that looks like it ran out of work, however right the
+    // drawings are.
+    final List<List<PlateView>> groups = <List<PlateView>>[];
+    for (final PlateView v in views) {
+      if (groups.isNotEmpty &&
+          v.groupKey != null &&
+          groups.last.first.groupKey == v.groupKey) {
+        groups.last.add(v);
+      } else {
+        groups.add(<PlateView>[v]);
       }
-      final w = v.extentW / d;
-      final h = v.extentH / d;
-      final totalH = h + titleGapMm + titleHeightMm;
-      if (w > area.w + 1e-9 || totalH > area.h + 1e-9) return null;
-      if (x + w > area.maxX + 1e-9) {
-        x = area.minX;
-        y -= shelfHeight + gutterMm;
-        shelfHeight = 0;
-      }
-      if (y - totalH < area.minY - 1e-9) return null;
-
-      final box = BBox(x, y - h, x + w, y);
-      final titleBox =
-          BBox(x, y - h - titleGapMm - titleHeightMm, x + w, y - h - titleGapMm);
-      placed.add(
-        PlacedView(
-          view: v,
-          scaleDenominator: d,
-          box: box,
-          map: PaperMap(
-            origin: box.lowerLeft,
-            modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
-            scale: d,
-          ),
-          titleBox: titleBox,
-        ),
-      );
-      x += w + gutterMm;
-      if (totalH > shelfHeight) shelfHeight = totalH;
     }
 
-    // The title block may not be covered by a view.
+    // Each group's printed size, measured once.
+    final List<double> groupW = <double>[];
+    final List<double> groupH = <double>[];
+    for (final List<PlateView> group in groups) {
+      var w = 0.0;
+      var h = 0.0;
+      for (final PlateView v in group) {
+        if (v.smallestTextMm.isFinite &&
+            v.smallestTextMm / d < minTextMm - 1e-6) {
+          return null;
+        }
+        final vw = v.extentW / d;
+        final vh = v.extentH / d + titleGapMm + _bandMm(v, vw);
+        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
+        w += vw + (w == 0 ? 0 : gutterMm);
+        if (vh > h) h = vh;
+      }
+      if (w > area.w + 1e-9) return null;
+      groupW.add(w);
+      groupH.add(h);
+    }
+
+    // Rows: as many groups as fit side by side, in the order they were given.
+    final List<List<int>> rows = <List<int>>[];
+    final List<double> rowW = <double>[];
+    final List<double> rowH = <double>[];
+    for (var i = 0; i < groups.length; i++) {
+      final double withIt = rows.isEmpty
+          ? groupW[i]
+          : rowW.last + gutterMm + groupW[i];
+      final bool rowFull =
+          maxCols != null && rows.isNotEmpty && rows.last.length >= maxCols;
+      if (rows.isEmpty || withIt > area.w + 1e-9 || rowFull) {
+        rows.add(<int>[i]);
+        rowW.add(groupW[i]);
+        rowH.add(groupH[i]);
+      } else {
+        rows.last.add(i);
+        rowW.last = withIt;
+        if (groupH[i] > rowH.last) rowH.last = groupH[i];
+      }
+    }
+    var totalH = 0.0;
+    for (final double h in rowH) {
+      totalH += h + (totalH == 0 ? 0 : gutterMm);
+    }
+    if (totalH > area.h + 1e-9) return null;
+
+    var rowTop = area.maxY - (area.h - totalH) / 2;
+    for (var r = 0; r < rows.length; r++) {
+      // Equal gaps: between the groups, and between the outermost group and
+      // the edge of the field, so the block sits in the sheet rather than
+      // against a corner.
+      final int n = rows[r].length;
+      final double spare = area.w - rowW[r];
+      final double gap = n > 0 ? spare / (n + 1) : 0;
+      var x = area.minX + gap;
+      for (final int i in rows[r]) {
+        var innerX = x;
+        for (final PlateView v in groups[i]) {
+          final w = v.extentW / d;
+          final h = v.extentH / d;
+          final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
+          final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v, w),
+              innerX + w, rowTop - h - titleGapMm);
+          placed.add(
+            PlacedView(
+              view: v,
+              scaleDenominator: d,
+              box: box,
+              map: PaperMap(
+                origin: box.lowerLeft,
+                modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
+                scale: d,
+              ),
+              titleBox: titleBox,
+            ),
+          );
+          innerX += w + gutterMm;
+        }
+        x += groupW[i] + gap;
+      }
+      rowTop -= rowH[r] + gutterMm;
+    }
+
+    // The title block may not be covered by a view. The field is not a
+    // rectangle - the block takes a bite out of one corner - and a block of
+    // drawings centred in the full height can be walked a fraction of a
+    // millimetre into it. The whole block is lifted clear rather than refused:
+    // refusing a sheet for two tenths of a millimetre is the composer being
+    // wrong about the paper, not the plate being too big for it.
     final tb = paper.titleBlockBox;
+    var lift = 0.0;
+    for (final p in placed) {
+      if (p.totalBox.overlaps(tb.expand(1))) {
+        lift = math.max(lift, tb.maxY + 1.5 - p.totalBox.minY);
+      }
+    }
+    if (lift > 0) {
+      for (var i = 0; i < placed.length; i++) {
+        final p = placed[i];
+        placed[i] = PlacedView(
+          view: p.view,
+          scaleDenominator: p.scaleDenominator,
+          box: p.box.translated(Pt(0, lift)),
+          map: PaperMap(
+            origin: p.box.translated(Pt(0, lift)).lowerLeft,
+            modelMin: p.map.modelMin,
+            scale: p.map.scale,
+          ),
+          titleBox: p.titleBox.translated(Pt(0, lift)),
+        );
+      }
+      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) return null;
+    }
     for (final p in placed) {
       if (p.totalBox.overlaps(tb.expand(1))) return null;
     }
@@ -626,17 +981,33 @@ class LayoutEngine {
       }
     }
 
+    // A sheet either carries scaled drawings or does not. A not-to-scale
+    // drawing beside a scaled one prints one scale in the block and is wrong
+    // about one of them, so the mix is refused rather than composed.
+    final bool anyNts = views.any((v) => v.notToScale);
+    final bool allNts = views.every((v) => v.notToScale);
+    if (anyNts && !allNts) return null;
     final sheet = SheetLayout(
       paper: paper,
       block: block,
       views: placed,
       sheetNumber: 1,
       sheetCount: 1,
+      sheetLabel: block.sheetNo,
       notes: notes,
+      notToScale: allNts,
     );
     // The layout is measured before it is offered: a placement that prints a
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
-    return _passesCheck(sheet) ? sheet : null;
+    if (!_passesCheck(sheet)) {
+      final tally = <String, int>{};
+      final prims = const Emitter().sheet(sheet, tally: tally);
+      final bad = const SelfCheck().run(sheet, prims, tally: tally).where((f) => !f.pass).map((f) => '${f.check}: ${f.detail}').join(' | ');
+      // ignore: avoid_print
+      print('[why] $d $bad');
+      return null;
+    }
+    return sheet;
   }
 }

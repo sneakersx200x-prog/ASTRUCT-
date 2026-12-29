@@ -10,7 +10,11 @@
 /// line with no section is refused by name.
 library;
 
+import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_schedule.dart';
 import '../plate_kernel.dart';
 
 /// What a plate needs to know about one beam line's design, and nothing else.
@@ -166,20 +170,34 @@ GeneralPlanInput? generalPlanFromModel(
   }
 
   final beams = <PlanBeam>[];
+  // One mark per beam, not one per grid line. A beam plan names the member the
+  // schedule and the detail sheet name: every line of the same section carries
+  // the same B number and the same size, and two lines of different sections
+  // carry two. The size is the design's own - the same width and depth the
+  // rebar in that beam was computed from - and never the model's single default
+  // width, which would print one section over four different beams.
+  final Map<String, String> markOfSection = <String, String>{};
   for (final BeamLine line in model.beamLines) {
-    // One width for the building, from the model's own field. The per-line map
-    // this read had no writer anywhere in the app, so every line fell through
-    // to the refusal below and no plan was ever drawn.
-    final double widthMm = model.beamWidthM * 1000;
+    final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+    final double widthMm = design?.design.widthMm ?? model.beamWidthM * 1000;
+    final double depthMm = design?.design.depthMm ?? 0;
     if (widthMm <= 0) {
       refusals?.add('${line.name}: the model states no width for this line');
       continue;
     }
+    final String section = depthMm > 0
+        ? '${widthMm.round()}x${depthMm.round()}'
+        : '${widthMm.round()}';
+    final String mark = markOfSection.putIfAbsent(
+      section,
+      () => 'B${markOfSection.length + 1}',
+    );
     final double atM = line.alongX ? ys[line.gridIndex] : xs[line.gridIndex];
     for (final BeamNode b in line.beams) {
       if (b.spanM <= 0) continue;
       beams.add(PlanBeam(
-        mark: line.name,
+        mark: mark,
+        note: section,
         x0Mm: (line.alongX ? b.startM : atM) * 1000,
         y0Mm: (line.alongX ? atM : b.startM) * 1000,
         x1Mm: (line.alongX ? b.startM + b.spanM : atM) * 1000,
@@ -211,5 +229,112 @@ GeneralPlanInput? generalPlanFromModel(
     columns: columns,
     beams: beams,
     panels: panels,
+  );
+}
+
+/// Every panel of the building as a slab row: its spans from the grid, its
+/// thickness and its bars from the panel's own design.
+///
+/// The design is the engine's ([slabPanelsForModel]), panel by panel, with the
+/// continuity read from whether an edge is shared. A panel the engine refused
+/// is named in [refusals] and left out, never drawn at a stand-in thickness.
+List<SlabRow> slabRowsFromModel(
+  BuildingModel model, {
+  List<String>? refusals,
+}) {
+  final SlabPanels panels = slabPanelsForModel(model);
+  for (final String m in panels.missing) {
+    refusals?.add('The slab design is missing $m');
+  }
+  for (final String r in panels.refused) {
+    refusals?.add(r);
+  }
+  final rows = <SlabRow>[];
+  for (final SlabPanel p in panels.panels) {
+    final List<SlabBarLine> bars = <SlabBarLine>[
+      // A panel the app could not reinforce has a row that is not a bar row;
+      // it is named by the panel's refusal above, not drawn as a bar.
+      for (final SlabScheduleRow b in slabBarSchedule(p.design))
+        if (b is SlabBarRow)
+          SlabBarLine(
+            mark: b.mark,
+            diameterMm: b.bar.diameter,
+            spacingMm: b.bar.spacingMm,
+            direction: b.role.contains('long') ? 'y' : 'x',
+            role: b.role,
+          ),
+    ];
+    rows.add(SlabRow(
+      mark: p.id,
+      shortSpanMm: p.shortSpanM * 1000,
+      longSpanMm: p.longSpanM * 1000,
+      thicknessMm: p.design.thickness,
+      coverMm: slabCoverMm(model.inputs) ?? 0,
+      bars: bars,
+    ));
+  }
+  return rows;
+}
+
+/// The foundation plan: the grid, the columns, and the pad each column carries.
+///
+/// The pad's size and its mark come from the footing design - the same rows the
+/// footing schedule prints - and its place from the column it carries: a
+/// footing is centred under its column, and a pad drawn anywhere else is a pad
+/// in the wrong place. A building with no designed footing has no foundation
+/// plan, and says so.
+GeneralPlanInput? foundationPlanFromModel(
+  BuildingModel model,
+  Project project, {
+  required String title,
+  List<String>? refusals,
+}) {
+  final GeneralPlanInput? base = generalPlanFromModel(
+    model,
+    title: title,
+    refusals: refusals,
+  );
+  if (base == null) return null;
+  final List<String> footingRefusals = <String>[];
+  final List<FootingPlateInput> pads =
+      footingInputsForModel(model, project, refusals: footingRefusals);
+  for (final String r in footingRefusals) {
+    refusals?.add(r);
+  }
+  if (pads.isEmpty) {
+    refusals?.add('No footing was designed, so there is no foundation plan');
+    return null;
+  }
+  // The pad under each column, matched by the design's own row code: 'C1-G1'
+  // is the pad of column C1, and a pad whose column the plan does not hold is
+  // refused by name rather than drawn at the origin.
+  final Map<String, PlanColumn> columns = <String, PlanColumn>{
+    for (final PlanColumn c in base.columns) c.mark: c,
+  };
+  final List<PlanFooting> footings = <PlanFooting>[];
+  for (final FootingPlateInput pad in pads) {
+    final String columnMark = pad.mark.split('-').first;
+    final PlanColumn? column = columns[columnMark];
+    if (column == null) {
+      refusals?.add('${pad.mark}: the plan holds no column ${columnMark}');
+      continue;
+    }
+    footings.add(PlanFooting(
+      mark: pad.mark,
+      xMm: column.xMm + column.wMm / 2,
+      yMm: column.yMm + column.hMm / 2,
+      wMm: pad.lengthMm,
+      hMm: pad.widthMm,
+      note: '${pad.lengthMm.round()}x${pad.widthMm.round()}x'
+          '${pad.thicknessMm.round()}',
+    ));
+  }
+  if (footings.isEmpty) return null;
+  return GeneralPlanInput(
+    title: base.title,
+    xLines: base.xLines,
+    yLines: base.yLines,
+    columns: base.columns,
+    footings: footings,
   );
 }

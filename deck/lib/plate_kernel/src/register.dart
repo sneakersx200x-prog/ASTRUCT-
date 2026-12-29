@@ -1,0 +1,337 @@
+/// The set's plates, as data the kernel carries.
+///
+/// One list, because the numbering has to be one thing. The numbers grew out
+/// of the order the work was done in, which is why a note referred to a plate
+/// before that plate existed. A register read by the plates, by the cover and
+/// by the tests cannot drift from any of them.
+///
+/// It lives here rather than in `lib/dxf/` because that file had no consumer
+/// left: the plates are composed by this kernel, and a register nothing in the
+/// drawing path imports is not a register. The order is the order a reader
+/// reads: cover, notes, foundations and their details, then the members, plan
+/// and details together, and the general bar schedule last.
+library;
+
+/// What a plate is, as far as a reader of the set is concerned.
+enum PlateState {
+  /// A generator in this kernel draws it.
+  built,
+
+  /// Drawn, and short of something it names on its own face.
+  partial,
+
+  /// No generator draws it yet. It is still coming.
+  todo,
+
+  /// The building has nothing for it. It is not coming, and a sheet that never
+  /// arrives because it was never meant to is not a missing sheet - which is
+  /// why it is not [todo]: todo says a reader should wait.
+  notApplicable,
+}
+
+/// One plate of the set.
+class PlateEntry {
+  const PlateEntry({
+    required this.number,
+    required this.title,
+    required this.titleAr,
+    required this.state,
+    this.measuredPaper = '',
+    this.measuredScale = '',
+  });
+
+  /// S-00, S-03a, S-11: the number on the sheet.
+  final String number;
+  final String title;
+  final String titleAr;
+  final PlateState state;
+
+  /// The last measurement of what this plate printed on and at what scale.
+  ///
+  /// A record, not a demand. The paper is what the composer picks from the
+  /// plate's own content at the moment it is drawn - the same content always
+  /// gives the same paper - and the title block prints what was drawn, not
+  /// what is written here. These two fields exist so a reader can see the last
+  /// measured sheet beside the plate's title, and so a test can hold the record
+  /// to the composer and fail when they part.
+  ///
+  /// A paper written here that the content does not fill is not a small error:
+  /// the sheet still prints, and it reads as finished.
+  final String measuredPaper;
+  final String measuredScale;
+
+  /// The ordinal the number carries: S-03a and S-03b are the third plate, in
+  /// two parts, not the third and the fourth.
+  int get ordinal => int.tryParse(
+        RegExp(r'\d+').firstMatch(number)?.group(0) ?? '',
+      ) ??
+      0;
+
+  /// The part letter, or '' when the plate is whole.
+  String get part => RegExp(r'[a-z]$').firstMatch(number)?.group(0) ?? '';
+}
+
+/// The set.
+class PlateRegister {
+  const PlateRegister._();
+
+  static const List<PlateEntry> plates = <PlateEntry>[
+    PlateEntry(
+      number: 'S-00',
+      title: 'Cover and index',
+      titleAr: 'الغلاف والفهرس',
+      state: PlateState.built,
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
+    ),
+    PlateEntry(
+      number: 'S-01',
+      title: 'General notes',
+      titleAr: 'ملاحظات عامة',
+      state: PlateState.built,
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
+    ),
+    PlateEntry(
+      number: 'S-02',
+      title: 'Foundation plan',
+      titleAr: 'بلان الأساسات',
+      // The pads are drawn with a small square in each and a leader out of the
+      // grid to the call: a number written inside a pad lands on the column or
+      // on a grid centre line at one scale or another, and the plate's own
+      // check refuses a drawing whose numbers lie on lines.
+      state: PlateState.built,
+      measuredPaper: 'A1',
+      measuredScale: '1:50',
+    ),
+    PlateEntry(
+      number: 'S-03a',
+      title: 'Combined footing details',
+      titleAr: 'تفاصيل القاعدة المشتركة',
+      // The pads design (12 on the reference building). The detail refused on
+      // every paper until the bridge was fixed: the design states a pad in
+      // metres and the plate draws millimetres, so a 2 m pad was drawn 2 mm and
+      // its smallest word printed at 0.25 mm. Read in millimetres it composes.
+      state: PlateState.built,
+      measuredPaper: 'A1',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-03a-c',
+      title: 'Footing schedule - follows S-03a',
+      titleAr: 'جدول القواعد - تابع لـS-03a',
+      // The schedule composes (A4, not to scale, 28 per cent) and the detail it
+      // belongs to composes too, so the pair come in together.
+      state: PlateState.built,
+      measuredPaper: 'A4',
+      measuredScale: 'NTS',
+    ),
+    PlateEntry(
+      number: 'S-03b',
+      title: 'Pile cap details',
+      titleAr: 'تفاصيل قاعدة الخازوق',
+      // The building has no pile-classified footing, so there is no pile cap
+      // to detail - the same answer as S-04, and the two must not disagree: a
+      // reader who sees the layout marked N/A and its detail marked TO COME
+      // waits for a sheet that is never coming.
+      //
+      // No paper and no scale, said out loud: a blank is not a state, and a
+      // reader (or a test) that turns the words on the sheet into a size
+      // cannot tell a blank from a measurement nobody took.
+      state: PlateState.notApplicable,
+      measuredPaper: 'N/A',
+      measuredScale: 'N/A',
+    ),
+    PlateEntry(
+      number: 'S-04',
+      title: 'Pile layout',
+      titleAr: 'توزيع الخوازيق',
+      state: PlateState.notApplicable,
+      measuredPaper: 'N/A',
+      measuredScale: 'N/A',
+    ),
+    PlateEntry(
+      number: 'S-05',
+      title: 'Column plan',
+      titleAr: 'بلان الأعمدة',
+      state: PlateState.built,
+      // Measured on the reference building: 12 columns on the grid, with the
+      // 24 design groups in the schedule. At 1:50 - the scale a plan is read at
+      // on site - A2 holds it with a 49 per cent fill, so A1 was one size more
+      // paper than the plate needs.
+      measuredPaper: 'A2',
+      // 1:100 on A2: the notes under each view made the band taller, and the
+      // plan at 1:50 no longer holds the sheet it held before.
+      measuredScale: '1:100',
+    ),
+    PlateEntry(
+      number: 'S-06',
+      title: 'Column details',
+      titleAr: 'تفاصيل الأعمدة',
+      state: PlateState.built,
+      // Measured on the reference building, not on one column: the design
+      // reaches 24 groups on 12 columns, and A3 at 1:5 holds all of them as one
+      // sheet with a 34 per cent fill and a 2.50 mm smallest word. A4 was
+      // measured first and was wrong: the composer had placed the views that
+      // fitted and named the rest, and the tool read the sheet it got without
+      // reading the refusal beside it. A4 is refused at every scale.
+      // The notes under each view are printed now, and the band they need made
+      // the sheet taller: three views of a column with their ties, their main
+      // bars and their cover print on A2 at 1:10, and on A3 they would run to
+      // two sheets.
+      measuredPaper: 'A2',
+      measuredScale: '1:10',
+    ),
+    PlateEntry(
+      number: 'S-07',
+      title: 'Beam plan',
+      titleAr: 'بلان الكمرات',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:100',
+    ),
+    PlateEntry(
+      number: 'S-08',
+      title: 'Beam details',
+      titleAr: 'تفاصيل الكمرات',
+      state: PlateState.built,
+      // Measured on the reference building: 17 spans, 4 views. A3 holds them
+      // only by splitting the plate into two sheets, so the answer is A2 at
+      // 1:20 with a 13 per cent fill. This entry carried no measurement at all
+      // before, and an empty record reads as a plate nobody measured.
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    // The beam details of a building are not one sheet: the design gives the
+    // spans more than one section, and a sheet draws one section. The plate's
+    // number keeps the first section and the rest take the same number with a
+    // letter, the way S-03a and S-03b name two footings plates. The papers are
+    // measured on the reference building, one plate at a time.
+    PlateEntry(
+      number: 'S-08b',
+      title: 'Beam details - second section',
+      titleAr: 'تفاصيل الكمرات - مقطع تانٍ',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-08c',
+      title: 'Beam details - third section',
+      titleAr: 'تفاصيل الكمرات - مقطع تالت',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-08d',
+      title: 'Beam details - fourth section',
+      titleAr: 'تفاصيل الكمرات - مقطع رابع',
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-09',
+      title: 'Slab plan',
+      titleAr: 'بلان البلاطات',
+      state: PlateState.built,
+      // Measured on the reference building: six panels, 5 x 6 m, 130 mm at the
+      // edges and 120 inside. The smallest sheet that holds the plan as one
+      // sheet is A3, but at 1:200 - and a slab plan at 1:200 is not a drawing
+      // anybody takes a dimension off on site. A2 at 1:50 is the sheet it is
+      // read from, at a 40 per cent fill: the larger sheet is cheaper than a
+      // plate nobody can use.
+      measuredPaper: 'A2',
+      measuredScale: '1:50',
+    ),
+    PlateEntry(
+      number: 'S-10',
+      title: 'Stair plan and section',
+      titleAr: 'بلان وقطاع السلم',
+      state: PlateState.built,
+      // Measured, not chosen: the plate's four views need 538 x 297 mm at
+      // 1:20, which is 77 per cent of an A2 and 53 per cent of the height of
+      // an A1. On A3 the plate cannot hold 1:20 at all - it comes back as two
+      // sheets whose smallest word is 2.0 mm - so the register said a paper
+      // the drawing cannot be read on.
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-11',
+      title: 'Wall details',
+      titleAr: 'تفاصيل الحوائط',
+      // Two walls of the sample building, designed: the face and the section
+      // of each, at 1:20 on A2. The reference building's model carries no wall,
+      // so this is measured on the sample the tool states.
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:20',
+    ),
+    PlateEntry(
+      number: 'S-12',
+      title: 'General bar schedule',
+      titleAr: 'جدول حديد التسليح العام',
+      // Not to scale: 191 bars of the reference building, paged, and the sheet
+      // prints «بدون مقياس» / NOT TO SCALE. A bar schedule is not a drawing
+      // anybody measures off, and a scale on it would be a claim about a
+      // drawing that does not exist. A1 holds every page on one sheet at a 28
+      // per cent fill with its words at 2.5 mm; A2 needs two sheets.
+      state: PlateState.built,
+      measuredPaper: 'A1',
+      measuredScale: 'NTS',
+    ),
+  ];
+
+  /// The plate a number names, or null when the number is not in the set.
+  static PlateEntry? byNumber(String number) {
+    final n = number.trim();
+    for (final p in plates) {
+      if (p.number == n) return p;
+    }
+    return null;
+  }
+
+  /// Every plate number a sentence mentions, in the order they appear: the
+  /// numbers a note carries, so a test can hold each of them to the register.
+  static List<String> referencesIn(String text) {
+    final out = <String>[];
+    for (final m in RegExp(r'\bS-\d{2}[a-z]?\b').allMatches(text)) {
+      final n = m.group(0)!;
+      if (!out.contains(n)) out.add(n);
+    }
+    return out;
+  }
+
+  /// Why a number cannot be printed on a sheet, or null when it can.
+  ///
+  /// Only the number is checked here.
+  static String? unknownNumber(String number) {
+    final p = byNumber(number);
+    if (p == null) {
+      return '$number is not in the register: no plate carries that number';
+    }
+    return null;
+  }
+
+  /// Why a plate cannot be drawn, or null when it can.
+  ///
+  /// A plate with no content is refused by name. An empty sheet carrying a
+  /// number is worse than no sheet: the reader who receives the set cannot
+  /// tell it is missing.
+  static String? refusalFor(String number) {
+    final p = byNumber(number);
+    if (p == null) return '$number is not in the register: no such plate';
+    switch (p.state) {
+      case PlateState.todo:
+        return '$number ${p.titleAr} has no content yet, so there is no sheet';
+      case PlateState.notApplicable:
+        return '$number ${p.titleAr} does not apply to this building, so there '
+            'is no sheet';
+      case PlateState.built:
+      case PlateState.partial:
+        return null;
+    }
+  }
+}

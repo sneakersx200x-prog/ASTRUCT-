@@ -30,7 +30,7 @@ void main() {
     final GeneralPlanInput plan =
         generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
-        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-01', title: 'GA');
+        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-05', title: 'GA');
     expect(built.ok, isTrue, reason: built.message);
 
     final LayoutResult laid = const LayoutEngine().composeSet(
@@ -71,7 +71,7 @@ void main() {
     final GeneralPlanInput plan =
         generalPlanFromModel(model(), title: 'GA', refusals: <String>[])!;
     final BridgeResult built =
-        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-01', title: 'GA');
+        const PlateBridge().generalPlanSheet(plan: plan, sheetNo: 'S-05', title: 'GA');
     final LayoutResult laid = const LayoutEngine().composeSet(
       plates: <PlateRequest>[built.plates.first.at(25)],
       paper: const Paper(size: PaperSize.a2),

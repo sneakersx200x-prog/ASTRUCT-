@@ -57,7 +57,7 @@ const Paper a1 = Paper(size: PaperSize.a1);
 const TitleBlock block = TitleBlock(
   project: 'ST1 - RESIDENTIAL BUILDING, CAIRO',
   title: 'STAIR ST1 - SHOP DRAWING',
-  sheetNo: 'S-01',
+  sheetNo: 'S-05',
 );
 
 void main() {
@@ -186,19 +186,29 @@ void main() {
       expect(strict.sheets, isEmpty);
     });
 
-    test('a set that does not fit one sheet is split, and every sheet keeps '
-        'its words legible', () {
-      final split = const LayoutEngine()
+    test('a sheet too small for the plate is refused, not split below the '
+        'floor', () {
+      // The readability floor is the same for a split sheet as for a whole one.
+      // It was not: A3 came back as two sheets whose smallest word printed at
+      // 2.0 mm while the composer claimed 2.5, because the split path never
+      // read the rule.
+      final tooSmall = const LayoutEngine()
           .compose(views: views, paper: const Paper(size: PaperSize.a4), block: block);
-      expect(split.ok, isTrue);
-      expect(split.sheets.length, greaterThan(1));
-      for (final s in split.sheets) {
-        expect(s.smallestPrintedTextMm, greaterThanOrEqualTo(2.0));
-        expect(s.views, isNotEmpty);
-      }
-      // Every view is placed exactly once across the set.
+      expect(tooSmall.ok, isFalse);
+      expect(tooSmall.sheets, isEmpty);
+      expect(tooSmall.refusals.first, contains('2.5 mm'),
+          reason: 'the refusal names the floor it could not hold');
+
+      // And the plate does fit, whole, on the sheet that holds it at that
+      // floor: A2 at 1:20, every word at 2.5 mm, nothing split.
+      final fits = const LayoutEngine()
+          .compose(views: views, paper: const Paper(size: PaperSize.a2), block: block);
+      expect(fits.ok, isTrue);
+      expect(fits.sheets.length, 1);
+      expect(fits.sheets.first.smallestPrintedTextMm,
+          greaterThanOrEqualTo(2.5));
       final placed = <String>[
-        for (final s in split.sheets)
+        for (final s in fits.sheets)
           for (final v in s.views) v.view.name,
       ];
       expect(placed.toSet().length, views.length);
@@ -245,6 +255,77 @@ void main() {
       expect(text, contains('BT'));
       expect(text, contains('/BaseFont /Helvetica'));
       expect(Uint8List.fromList(bytes.sublist(0, 5)).toString(), contains('80'));
+    });
+  });
+
+  test('the levels on the section are added up from the risers', () {
+    // Flight 1 stands on the floor and ends at its own risers; flight 2 starts
+    // there. Neither number is typed: both are the flight record's.
+    final FlightGeometry f1 = plate.flights.first;
+    final FlightGeometry f2 = plate.flights.last;
+    expect(f1.baseLevelMm, 0);
+    expect(f1.headLevelMm, closeTo(f1.risers * f1.riserMm, 1e-9));
+    expect(f2.baseLevelMm, closeTo(f1.headLevelMm, 1e-9),
+        reason: 'the second flight starts where the first one ends');
+    expect(f2.headLevelMm,
+        closeTo(f1.headLevelMm + f2.risers * f2.riserMm, 1e-9));
+
+    // And the numbers are on the paper, in metres to three places.
+    List<String> wordsOf(PlateView v) => <String>[
+          for (final Ent e in v.view.entities)
+            if (e is Txt) e.text,
+        ];
+    final List<String> sectionA = wordsOf(
+      plate.views().firstWhere((v) => v.label.contains('A-A')),
+    );
+    expect(sectionA, contains('+0.000'),
+        reason: 'the foot of the first flight is the floor');
+    expect(sectionA, contains('+${(f1.headLevelMm / 1000).toStringAsFixed(3)}'),
+        reason: 'the head of the first flight is its own rise');
+    // The head of the first flight is the foot of the second: one level, two
+    // sections, and they agree because both are added up from the same risers.
+    final List<String> sectionB = wordsOf(
+      plate.views().firstWhere((v) => v.label.contains('B-B')),
+    );
+    expect(sectionB,
+        contains('+${(f2.baseLevelMm / 1000).toStringAsFixed(3)}'));
+  });
+
+  group('the paper', () {
+    test('the same content gives the same paper every time', () {
+      // A paper that changes between two renders is worse than a wrong one:
+      // it makes every comparison between two sheets meaningless.
+      const TitleBlock b = TitleBlock(project: 'P', title: 'STAIR', sheetNo: 'S-10');
+      final picks = <String>{};
+      for (var i = 0; i < 3; i++) {
+        final r = const LayoutEngine().compose(
+          views: plate.views(),
+          paper: const Paper(size: PaperSize.a2),
+          block: b,
+        );
+        picks.add('${r.sheets.first.paper.size.code} ${r.sheets.first.scaleLabel}');
+      }
+      expect(picks.length, 1, reason: 'the composer changed its mind: $picks');
+    });
+
+    test('the title block prints the scale that was drawn, not the one it was '
+        'given', () {
+      // A block that says 1:500 over a drawing at 1:20 is worse than a block
+      // with no scale on it: the reader trusts it and measures off it.
+      const TitleBlock wrong = TitleBlock(
+        project: 'P',
+        title: 'STAIR',
+        sheetNo: 'S-10',
+      );
+      final r = const LayoutEngine().compose(
+        views: plate.views(),
+        paper: const Paper(size: PaperSize.a2),
+        block: wrong,
+      );
+      final sheet = r.sheets.first;
+      expect(sheet.block.fields['SCALE'], sheet.scaleLabel);
+      // And there is no way to pass one: TitleBlock has no scale parameter to
+      // give it, so the second source is gone rather than corrected.
     });
   });
 }

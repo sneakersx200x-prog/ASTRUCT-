@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
-import 'package:astruct/dxf/sheet_register.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:astruct/report/plate_page.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
@@ -484,8 +484,17 @@ void main() {
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
-    final entry = SheetRegister.byNumber('S-03b')!;
-    final paper = SheetRegister.sheetPaperOf('S-03b')!;
+    final entry = PlateRegister.byNumber('S-03b')!;
+    // This building classifies no pile: the plate is not in the set, and the
+    // register says so in words rather than leaving the row blank. A blank
+    // row is what made this test try to plot a sheet nobody draws.
+    if (entry.state == PlateState.notApplicable) {
+      expect(entry.measuredPaper, 'N/A');
+      expect(entry.measuredScale, 'N/A');
+      expect(PlateRegister.refusalFor('S-03b'), contains('S-03b'));
+      return;
+    }
+    final paper = _paperOf(entry.measuredPaper);
     final view = PileCapDxf(
       design: design,
       name: 'PC1',
@@ -511,9 +520,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
-    expect(chosen!.label, entry.scale,
+    expect(chosen!.label, entry.measuredScale,
         reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.scale}');
+            '${entry.measuredScale}');
     final composer = SheetComposer(frame: frameFor(chosen.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
@@ -527,3 +536,15 @@ void main() {
         '${(composer.fillShort * 100).toStringAsFixed(0)}%');
   });
 }
+
+/// The register's paper as the DXF frame wants it. The register holds the
+/// paper as the words printed on the sheet - A1, A2, A3 - and this is the one
+/// place the drawing stack turns them into its own enum.
+SheetPaper _paperOf(String code) => switch (code.trim().toUpperCase()) {
+      'A1' => SheetPaper.a1,
+      'A2' => SheetPaper.a2,
+      'A3' => SheetPaper.a3,
+      'A4' => SheetPaper.a4,
+      _ => throw StateError('the register names a paper this stack cannot plot: '
+          '$code'),
+    };

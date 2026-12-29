@@ -1,0 +1,314 @@
+// The register's paper is a measurement of the building, and this holds it.
+//
+// `measuredPaper` and `measuredScale` are a record, and a record that nothing
+// re-measures drifts: the numbers in the register were read off a stack that
+// drew one element per plate, and a paper that is wrong never complains - the
+// sheet prints and reads as finished. So the plates the building can drive are
+// measured here on the reference building (15 x 12 m, five storeys, 900 m2) and
+// the register is held to the result.
+//
+// The rule being held is the print rule, not a preference: the register's paper
+// and scale must be a size and a scale the plate actually composes at - one
+// sheet, nothing refused, no word under 2.5 mm. The smallest such sheet is the
+// tool's answer, printed for whoever chooses; the register may take a larger
+// one, because a plate at a scale nobody reads on site is a plate that is not
+// used, and 40 per cent of a large sheet costs less than a drawing that cannot
+// be measured off.
+//
+// Two rules for the measuring itself, learned the hard way and written here so
+// the next reader meets them before measuring: read every sheet the composer
+// returns AND every refusal beside it, because a partial set comes back as a
+// sheet carrying only the views that fitted; and offer the plate every standard
+// scale, rebuilding its views at each, because a plate measured only at the
+// scale its views were built at is measured at one scale and reported as if it
+// had no others.
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
+import 'package:astruct/engine/design/loads/beam_loads.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const List<PaperSize> _sizes = <PaperSize>[
+  PaperSize.a4,
+  PaperSize.a3,
+  PaperSize.a2,
+  PaperSize.a1,
+  PaperSize.a0,
+];
+
+int _barCount(double areaMm2, double barMm) {
+  final double one = 3.141592653589793 * barMm * barMm / 4;
+  if (one <= 0) return 1;
+  final int n = (areaMm2 / one).round();
+  return n < 1 ? 1 : n;
+}
+
+/// Every span of every beam line, from the building's own design.
+List<BeamRow> _beamRows(BuildingModel model, List<String> refusals) =>
+    beamRowsFromModel(
+      model,
+      refusals: refusals,
+      reason: (BeamLine line) =>
+          beamLineRefusalKey(model, line) ?? 'the design gave no section',
+      section: (BeamLine line) {
+        final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+        if (design == null) return null;
+        return BeamSection(
+          widthMm: design.design.widthMm,
+          depthMm: design.design.depthMm,
+          coverMm: design.inputs.coverMm,
+          bottomBarMm: design.inputs.bottomBarMm,
+          bottomCount:
+              _barCount(design.design.asPosMm2, design.inputs.bottomBarMm),
+          topBarMm: design.inputs.topBarMm,
+          topCount: _barCount(design.design.asNegMm2, design.inputs.topBarMm),
+          stirrupMm: design.design.stirrupBarMm,
+          stirrupSpacingMm: design.design.stirrupSpacingMm,
+          stirrupLegs: design.design.stirrupLegs.toInt(),
+        );
+      },
+    );
+
+/// Every column group the building's own column design reaches.
+List<ColumnRow> _columnRows(
+    BuildingModel model, Project project, List<String> refusals) {
+  final ColumnsConfig config = columnsConfigOf(
+    model: model,
+    project: project,
+    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
+    fy: project.value<num>('slab', 'fy')?.toDouble(),
+  );
+  final ColumnsDesign design =
+      modelColumnDesign(model, lateralCasesOf(project).cases, config);
+  if (design.refusal != null) refusals.add(design.refusal!);
+  return <ColumnRow>[
+    for (final ColumnGroupResult g in design.groups)
+      if (g.active && g.bMm > 0 && g.hMm > 0)
+        ColumnRow(
+          mark: g.code,
+          widthMm: g.bMm,
+          depthMm: g.hMm,
+          coverMm: config.coverMm,
+          bars: <ColumnBarSet>[
+            ColumnBarSet(
+              mark: '1',
+              diameterMm: g.barDiaMm,
+              count: _barCount(g.steelPct / 100 * g.bMm * g.hMm, g.barDiaMm),
+              role: 'main',
+            ),
+          ],
+          tieDiameterMm: g.stirrupDiaMm,
+          tieSpacingMm: g.stirrupMidMm,
+          tieLegs: 3,
+        ),
+  ];
+}
+
+/// The smallest standard sheet that holds [views] as one sheet with no word
+/// under 2.5 mm, and the scale it drew them at.
+({PaperSize paper, String scale, double fill})? _smallestSheet(
+    List<PlateView> Function(double) build, String sheetNo) {
+  for (final PaperSize size in _sizes) {
+    final LayoutResult r = const LayoutEngine().compose(
+      views: build(20),
+      viewsAt: build,
+      paper: Paper(size: size),
+      block: TitleBlock(project: 'REFERENCE', title: 'MEASURED', sheetNo: sheetNo),
+    );
+    // One sheet, and nothing left over: a partial set carries a sheet that is
+    // missing a view, and its paper is the paper of a plate nobody drew.
+    if (r.sheets.length != 1 || r.refusals.isNotEmpty) continue;
+    final SheetLayout s = r.sheets.first;
+    if (s.smallestPrintedTextMm < 2.5) continue;
+    return (paper: size, scale: s.scaleLabel, fill: s.fillRatio);
+  }
+  return null;
+}
+
+/// The register's own paper and scale, held to a composition of the plate at
+/// that scale.
+///
+/// The views are built at the registered denominator, so the composer cannot
+/// quietly draw the plate at a different scale and still pass: the sheet it
+/// returns must carry the registered scale, be one sheet, and have nothing
+/// refused beside it.
+void _holdsRegister(List<PlateView> Function(double) build, PlateEntry entry) {
+  final PaperSize? size = PaperSize.values
+      .where((PaperSize s) => s.code == entry.measuredPaper)
+      .firstOrNull;
+  expect(size, isNotNull,
+      reason: '${entry.number} is registered on ${entry.measuredPaper}, which '
+          'is not a standard size');
+  final double d = double.parse(entry.measuredScale!.split(':').last);
+  final LayoutResult r = const LayoutEngine().compose(
+    views: build(d),
+    paper: Paper(size: size!),
+    block: TitleBlock(
+        project: 'REFERENCE', title: 'MEASURED', sheetNo: entry.number),
+  );
+  expect(r.refusals, isEmpty,
+      reason: '${entry.number} does not compose on ${entry.measuredPaper} at '
+          '${entry.measuredScale}: ${r.refusals.join('; ')}');
+  expect(r.sheets.length, 1,
+      reason: '${entry.number} takes ${r.sheets.length} sheets on '
+          '${entry.measuredPaper} at ${entry.measuredScale}');
+  expect(r.sheets.first.scaleLabel, entry.measuredScale);
+  expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
+}
+
+/// A not-to-scale plate prints no scale, in either language, and the composer
+/// refuses a sheet that mixes a schedule with a drawing that has one.
+void _holdsNotToScale(
+    List<PlateView> Function(double) build, PlateEntry entry) {
+  expect(entry.measuredScale, 'NTS');
+  final PaperSize size = PaperSize.values
+      .firstWhere((PaperSize s) => s.code == entry.measuredPaper);
+  final LayoutResult r = const LayoutEngine().compose(
+    views: build(20),
+    viewsAt: build,
+    paper: Paper(size: size),
+    block: TitleBlock(project: 'R', title: 'T', sheetNo: entry.number),
+  );
+  expect(r.refusals, isEmpty, reason: r.refusals.join('; '));
+  expect(r.sheets.length, 1);
+  expect(r.sheets.first.scaleLabel, 'NOT TO SCALE');
+  expect(r.sheets.first.block.fields['SCALE'], 'NOT TO SCALE');
+  expect(r.sheets.first.smallestPrintedTextMm, greaterThanOrEqualTo(2.5));
+
+  // The Arabic block says the same thing in Arabic, and prints no number.
+  final LayoutResult ar = const LayoutEngine().compose(
+    views: build(20),
+    viewsAt: build,
+    paper: Paper(size: size),
+    block: TitleBlock(
+      project: 'R',
+      title: 'T',
+      sheetNo: entry.number,
+      language: PlateLanguage.arabic,
+    ),
+  );
+  // The Arabic block carries the Arabic words, and no number anywhere in it.
+  expect(ar.sheets.first.block.fields.values, contains('بدون مقياس'));
+  for (final String v in ar.sheets.first.block.fields.values) {
+    expect(v, isNot(contains('1:')));
+  }
+
+  // And a sheet that carries a drawing to scale beside it is refused by name.
+  final LayoutResult mixed = const LayoutEngine().compose(
+    views: <PlateView>[
+      build(20).first,
+      PlateView(
+        label: 'A DRAWING TO SCALE',
+        view: const View(name: 'd', title: 'd', scaleDenominator: 20, entities: <Ent>[]),
+      ),
+    ],
+    paper: Paper(size: size),
+    block: TitleBlock(project: 'R', title: 'T', sheetNo: entry.number),
+  );
+  expect(mixed.refusals.join(' '), contains('A DRAWING TO SCALE'));
+}
+
+void main() {
+  final Project project = referenceProject();
+  final BuildingModel model = referenceBuilding(project);
+
+  test('the reference building designs its beams and its columns', () {
+    final List<String> refusals = <String>[];
+    final List<BeamRow> beams = _beamRows(model, refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    // 4 lines across the 6 m bays with 2 spans each, 3 lines along the 5 m
+    // bays with 3 spans each: 8 + 9 spans, one row each.
+    expect(beams.length, 17);
+    expect(beams.map((BeamRow b) => b.spanMm).toSet(), <double>{5000, 6000});
+
+    final List<String> columnRefusals = <String>[];
+    final List<ColumnRow> columns = _columnRows(model, project, columnRefusals);
+    expect(columnRefusals, isEmpty, reason: columnRefusals.join('\n'));
+    // Twelve columns, each designed in a group per storey that differs.
+    expect(columns.length, greaterThanOrEqualTo(12));
+  });
+
+  test('every beam detail sheet holds the paper measured on the building',
+      () {
+    final List<BeamRow> rows = _beamRows(model, <String>[]);
+    final BridgeResult built =
+        const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
+    expect(built.ok, isTrue, reason: built.message);
+    // One sheet per section: the building designs four sections, so four
+    // sheets. A building that designs a fifth needs a fifth number in the
+    // register, and this fails by name rather than drawing it as S-08 again.
+    expect(built.plates.length, 4);
+    final List<String> numbers = <String>[
+      for (final BridgePlate p in built.plates) p.block.sheetNo,
+    ];
+    expect(numbers, <String>['S-08', 'S-08b', 'S-08c', 'S-08d']);
+
+    for (final BridgePlate plate in built.plates) {
+      final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;
+      _holdsRegister(plate.viewsAt, entry);
+      // And the smallest sheet it would take is printed beside the answer, so
+      // the record can be read as a choice rather than as a measurement.
+      expect(_smallestSheet(plate.viewsAt, plate.block.sheetNo), isNotNull);
+    }
+  });
+
+  test('S-06: the register holds the building\'s paper, not a sample\'s', () {
+    final List<ColumnRow> rows = _columnRows(model, project, <String>[]);
+    final BridgeResult built =
+        const PlateBridge().columnSheet(rows: rows, sheetNo: 'S-06');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-06')!);
+  });
+
+  test('S-05: the column plan is registered at a sheet it composes on', () {
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan = generalPlanFromModel(
+      plannedReferenceBuilding(project),
+      title: 'COLUMN PLAN',
+      refusals: refusals,
+    );
+    final List<ColumnRow> rows =
+        columnRowsForModel(model, project, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, greaterThanOrEqualTo(12));
+    expect(plan, isNotNull);
+
+    final BridgeResult built = const PlateBridge()
+        .columnPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-05');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-05')!);
+  });
+
+  test('S-12: the general bar schedule is not to scale, and says so', () {
+    final List<String> refusals = <String>[];
+    final List<BarRow> rows = barRowsForModel(model, project, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, greaterThan(150));
+
+    final BridgeResult built = const PlateBridge()
+        .generalScheduleSheet(rows: rows, sheetNo: 'S-12');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsNotToScale(built.plates.first.viewsAt, PlateRegister.byNumber('S-12')!);
+  });
+
+  test('S-09: the slab plan is registered at a sheet it composes on', () {
+    final List<String> refusals = <String>[];
+    final GeneralPlanInput? plan = generalPlanFromModel(
+      plannedReferenceBuilding(project),
+      title: 'SLAB PLAN',
+      refusals: refusals,
+    );
+    final List<SlabRow> rows = slabRowsFromModel(model, refusals: refusals);
+    expect(refusals, isEmpty, reason: refusals.join('\n'));
+    expect(rows.length, 6);
+    expect(plan, isNotNull);
+
+    final BridgeResult built = const PlateBridge()
+        .slabPlanSheet(plan: plan!, rows: rows, sheetNo: 'S-09');
+    expect(built.ok, isTrue, reason: built.message);
+    _holdsRegister(built.plates.first.viewsAt, PlateRegister.byNumber('S-09')!);
+  });
+}

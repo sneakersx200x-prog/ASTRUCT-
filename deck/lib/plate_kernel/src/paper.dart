@@ -1,6 +1,8 @@
 /// Paper, margins and the title block.
 library;
 
+import 'scale.dart';
+
 import 'geom.dart';
 
 /// The sheet sizes a plate may be drawn on, in millimetres.
@@ -38,7 +40,10 @@ enum PlateLanguage { arabic, english }
 /// What the title block prints. A field left null is not printed at all, rather
 /// than printed empty.
 class TitleBlock {
-  const TitleBlock({
+  /// The composer's own copy: the sheet number and the scale it drew at. The
+  /// public constructor has no scale for the same reason this one is private -
+  /// the scale has one source, and it is the drawing.
+  const TitleBlock._withScale({
     required this.project,
     required this.title,
     required this.sheetNo,
@@ -54,15 +59,54 @@ class TitleBlock {
     this.language = PlateLanguage.english,
   });
 
+  const TitleBlock({
+    required this.project,
+    required this.title,
+    required this.sheetNo,
+    this.client,
+    this.consultant,
+    this.subtitle,
+    this.revision,
+    this.date,
+    this.drawn,
+    this.checked,
+    this.notes,
+    this.language = PlateLanguage.english,
+  }) : scale = null;
+
   final String project;
   final String title;
   final String sheetNo;
+
+  /// The same block under a different sheet number: the number a plate carries
+  /// comes from the register, and a plate split over two sheets takes the
+  /// letter with it into its own title block.
+  TitleBlock withSheetNo(String number, {String? scaleLabel}) =>
+      TitleBlock._withScale(
+        project: project,
+        title: title,
+        sheetNo: number,
+        client: client,
+        consultant: consultant,
+        subtitle: subtitle,
+        scale: scaleLabel ?? scale,
+        revision: revision,
+        date: date,
+        drawn: drawn,
+        checked: checked,
+        notes: notes,
+        language: language,
+      );
   final String? client;
   final String? consultant;
   final String? subtitle;
 
-  /// The scale as the block prints it: one scale when the sheet has one, a
-  /// phrase when its views differ.
+  /// The scale as the block prints it.
+  ///
+  /// Set by the composer, from the scale it actually drew at, and by nothing
+  /// else: a caller that could pass one would be a second source, and a block
+  /// saying 1:500 over a drawing at 1:20 is worse than a block with no scale,
+  /// because the reader trusts it and measures off it.
   final String? scale;
   final String? revision;
   final String? date;
@@ -89,7 +133,9 @@ class TitleBlock {
     _label('CLIENT'): client ?? '',
     _label('CONSULTANT'): consultant ?? '',
     _label('DISCIPLINE'): subtitle ?? '',
-    _label('SCALE'): scale ?? '',
+    _label('SCALE'): scale == kNotToScale
+        ? (language == PlateLanguage.arabic ? 'بدون مقياس' : kNotToScale)
+        : scale ?? '',
     _label('REV'): revision ?? '',
     _label('DATE'): date ?? '',
     _label('DRAWN'): drawn ?? '',

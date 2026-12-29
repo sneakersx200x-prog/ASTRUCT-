@@ -144,6 +144,18 @@ class SheetFrame {
   /// so nothing on the plate says a scale it was not drawn at.
   static const String noScale = 'N/A';
 
+  /// What the scale cell prints for this sheet.
+  ///
+  /// A plate with no scale says so in words. 'N/A' in a scale cell reads as a
+  /// field somebody left blank, and a blank beside a drawing is a sheet the
+  /// reader fills in himself - which is how a schedule gets measured off. The
+  /// words are the plate's own language, and they carry no number: a ratio
+  /// printed beside 'NOT TO SCALE' is a scale the sheet says it does not have.
+  String get scaleText {
+    if (scale.trim() != noScale) return scale;
+    return language == SheetLanguage.arabic ? 'بدون مقياس' : 'NOT TO SCALE';
+  }
+
   final String? project;
   final String revision;
   final DateTime? date;
@@ -435,7 +447,13 @@ class SheetFrame {
     // project and the level: a Latin value set inside the Arabic run prints
     // before its own label - 'as noted المقياس' - which reads as a scale of
     // 'as noted' rather than as a scale not yet fixed.
-    value('Scale $scale', mid + u(3), rowsTop - rowH * 2,
+    // 'Scale 1:50' is one Latin run under the Arabic label, which is the
+    // block's own rule. 'Scale بدون مقياس' is not: it sets a Latin word and an
+    // Arabic one in the same run, so on a plate with no scale the Arabic cell
+    // holds the Arabic words alone and nothing beside them.
+    value(_bothLanguages && scale.trim() == noScale
+        ? scaleText
+        : 'Scale $scaleText', mid + u(3), rowsTop - rowH * 2,
         ar: arabicOf('Scale'));
     value('Rev $revision', left + u(3), rowsTop - rowH * 3,
         ar: arabicOf('Rev'));

@@ -143,6 +143,15 @@ const columnScheduleColumns = <ScheduleColumn>[
   ScheduleColumn('COVER', 20),
 ];
 
+/// The headings a footing schedule prints.
+const List<ScheduleColumn> footingScheduleColumns = <ScheduleColumn>[
+  ScheduleColumn('MARK', 18),
+  ScheduleColumn('SIZE mm', 26),
+  ScheduleColumn('THICK', 16),
+  ScheduleColumn('BARS X', 34),
+  ScheduleColumn('BARS Y', 34),
+];
+
 /// Builds the plates the app asks for, refusing by name.
 class PlateBridge {
   const PlateBridge();
@@ -162,13 +171,45 @@ class PlateBridge {
     ];
     if (refusals.isNotEmpty) return BridgeResult(refusals: refusals);
 
-    final typical = typicalMark == null
-        ? rows.first
-        : rows.firstWhere((r) => r.mark == typicalMark,
-            orElse: () => rows.first);
+    // One sheet per section. A building's beams are not one beam: this
+    // reference building designs at 250x450, 250x500 and 250x600, and a sheet
+    // that draws one of them under a schedule listing all three is a sheet a
+    // fixer reads the wrong depth off. A section is read on site on its own,
+    // and nobody carries a second sheet to see a beam's depth.
+    //
+    // The numbers follow the register's convention for a plate with parts: the
+    // first section keeps the plate's number, the rest take it with a letter
+    // (S-08, S-08b, S-08c), the way S-03a and S-03b name two footings plates.
+    // A number the register does not hold is refused here rather than printed
+    // on an empty sheet.
+    final Map<String, List<BeamRow>> bySection = <String, List<BeamRow>>{};
+    for (final BeamRow r in rows) {
+      final String key = '${r.widthMm.round()}x${r.depthMm.round()}';
+      (bySection[key] ??= <BeamRow>[]).add(r);
+    }
+    final List<String> sections = bySection.keys.toList();
+    if (sections.length > 26) {
+      // The letters run out at z, and a plate numbered past the alphabet is a
+      // plate whose number nobody can find in the register.
+      return BridgeResult(refusals: <String>[
+        'The beams come in ${sections.length} sections: the register numbers '
+            'one sheet per section with a letter, and there are 26 of them',
+      ]);
+    }
+    final List<String> numbers = <String>[
+      for (int i = 0; i < sections.length; i++)
+        i == 0 ? sheetNo : '$sheetNo${String.fromCharCode(0x61 + i)}',
+    ];
+    for (final String number in numbers) {
+      final String? refusal = PlateRegister.refusalFor(number);
+      if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    }
 
+    // The schedule lists every span in the building, on every sheet: a sheet
+    // whose table held only its own section would read as the whole schedule,
+    // and the beam marks are what the two sheets share.
     final table = <List<String>>[
-      for (final r in rows)
+      for (final BeamRow r in rows)
         <String>[
           r.mark,
           '${r.widthMm.round()}x${r.depthMm.round()}',
@@ -178,6 +219,38 @@ class PlateBridge {
               '@${r.stirrupSpacingMm.round()}',
         ],
     ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        for (int i = 0; i < sections.length; i++)
+          _beamDetailPlate(
+            number: numbers[i],
+            section: sections[i],
+            group: bySection[sections[i]]!,
+            table: table,
+            revision: revision,
+            typicalMark: typicalMark,
+            language: language,
+          ),
+      ],
+    );
+  }
+
+  /// One beam detail sheet: the building's schedule and the typical beam of
+  /// [section].
+  BridgePlate _beamDetailPlate({
+    required String number,
+    required String section,
+    required List<BeamRow> group,
+    required List<List<String>> table,
+    required String revision,
+    required String? typicalMark,
+    required PlateLanguage language,
+  }) {
+    final typical = typicalMark == null
+        ? group.first
+        : group.firstWhere((r) => r.mark == typicalMark,
+            orElse: () => group.first);
 
     final input = BeamPlateInput(
       mark: typical.mark,
@@ -202,33 +275,30 @@ class PlateBridge {
       topBarsMidspan: typical.topBarsMidspan,
     );
 
-    return BridgeResult(
-      plates: <BridgePlate>[
-        BridgePlate(
-          viewsAt: (d) => <PlateView>[
-            ScheduleTable(
-              title: 'BEAM SCHEDULE',
-              columns: beamScheduleColumns,
-              rows: table,
-              scaleDenominator: d,
-            ).view(),
-            ...BeamPlate(input: input, scaleDenominator: d).views(),
-          ],
-          block: TitleBlock(
-            project: '',
-            title: 'BEAMS - SCHEDULE AND TYPICAL DETAIL',
-            sheetNo: sheetNo,
-            revision: revision,
-            language: language,
-          ),
-          notes: <String>[
-            _allDimensions(language),
-            language == PlateLanguage.arabic
-                ? 'الكمرة النموذجية ${typical.mark}؛ وكل صف تاني بيتقري من الجدول.'
-                : 'The typical beam is ${typical.mark}; every other row is '
-                    'read from the table.',
-          ],
-        ),
+    return BridgePlate(
+      viewsAt: (d) => <PlateView>[
+        ScheduleTable(
+          title: 'BEAM SCHEDULE',
+          columns: beamScheduleColumns,
+          rows: table,
+          scaleDenominator: d,
+        ).view(),
+        ...BeamPlate(input: input, scaleDenominator: d).views(),
+      ],
+      block: TitleBlock(
+        project: '',
+        title: 'BEAMS $section - SCHEDULE AND TYPICAL DETAIL',
+        sheetNo: number,
+        revision: revision,
+        language: language,
+      ),
+      notes: <String>[
+        _allDimensions(language),
+        language == PlateLanguage.arabic
+            ? 'الكمرة النموذجية ${typical.mark} من مقطع $section؛ وباقي '
+                'المقاطع على لوحاتها.'
+            : 'The typical beam is ${typical.mark}, of the $section section; '
+                'the other sections are on their own sheets.',
       ],
     );
   }
@@ -242,6 +312,8 @@ class PlateBridge {
     PlateLanguage language = PlateLanguage.english,
   }) {
     final refusals = <String>[
+      if (PlateRegister.refusalFor(sheetNo) != null)
+        PlateRegister.refusalFor(sheetNo)!,
       for (final r in rows)
         if (r.missing.isNotEmpty)
           'Column ${r.mark}: no ${r.missing.join(', no ')} in the model',
@@ -333,6 +405,10 @@ class PlateBridge {
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
+    final String? number = PlateRegister.refusalFor(sheetNo);
+    if (number != null) {
+      return BridgeResult(refusals: <String>[number]);
+    }
     if (row.missing.isNotEmpty) {
       return BridgeResult(
         refusals: <String>[
@@ -376,6 +452,563 @@ class PlateBridge {
     );
   }
 
+  /// The column plan: the building's grid and columns, and the schedule of
+  /// what each column was designed at.
+  ///
+  /// The plan's marks are the model's column ids and the table's marks are the
+  /// design's rows ('C8-G1' is column C8, group 1), so a reader can find the
+  /// column on the plan and its section in the table. A column the design did
+  /// not reach is a row that is not there; the plan still draws it, because a
+  /// column that exists on site and is missing from the drawing is worse than a
+  /// column with no section written beside it.
+  BridgeResult columnPlanSheet({
+    required GeneralPlanInput plan,
+    required List<ColumnRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (plan.columns.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'المسقط مافيهوش عمود، فمفيش بلان'
+            : 'The plan carries no column, so there is no column plan',
+      ]);
+    }
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش عمود متصمم، فمفيش جدول'
+            : 'No column was designed, so there is no schedule',
+      ]);
+    }
+    final List<String> missing = <String>[
+      for (final ColumnRow r in rows)
+        if (r.missing.isNotEmpty)
+          'Column ${r.mark}: no ${r.missing.join(', no ')} in the design',
+    ];
+    if (missing.isNotEmpty) return BridgeResult(refusals: missing);
+
+    final table = <List<String>>[
+      for (final ColumnRow r in rows)
+        <String>[
+          r.mark,
+          '${r.widthMm.round()}x${r.depthMm.round()}',
+          r.bars
+              .map((ColumnBarSet b) => '${b.count}${b.mark}\u00D8'
+                  '${b.diameterMm.round()}')
+              .join(' + '),
+          '${r.tieLegs}\u00D8${r.tieDiameterMm.round()}'
+              '@${r.tieSpacingMm.round()}',
+          r.coverMm.round().toString(),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => ColumnPlanPlate(
+            plan: plan,
+            rows: table,
+            scaleDenominator: d,
+          ).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'COLUMN PLAN AND SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'علامة العمود على المسقط هي رقمه في الموديل، والصفوف في '
+                    'الجدول لكل مجموعة أدوار.'
+                : 'The mark on the plan is the model\'s column id; the rows are '
+                    'one per column per storey group.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The slab plan: every panel on one plan, and the schedule of them.
+  ///
+  /// The plate draws one panel, and a building is not one panel: the plan of
+  /// six panels read on site is one drawing with six marks and a table saying
+  /// what each mark is. The table is built from the rows, so a panel the design
+  /// refused is a row that is not there rather than a line drawn at a thickness
+  /// nobody chose.
+  BridgeResult slabPlanSheet({
+    required GeneralPlanInput plan,
+    required List<SlabRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش بلاطة مصممة، فمفيش بلان'
+            : 'No panel was designed, so there is no slab plan',
+      ]);
+    }
+    final List<String> missing = <String>[
+      for (final SlabRow r in rows)
+        if (r.missing.isNotEmpty) 'Slab ${r.mark}: no ${r.missing.join(', no ')}',
+    ];
+    if (missing.isNotEmpty) return BridgeResult(refusals: missing);
+
+    final table = <List<String>>[
+      for (final SlabRow r in rows)
+        <String>[
+          r.mark,
+          '${(r.shortSpanMm / 1000).toStringAsFixed(1)}x'
+              '${(r.longSpanMm / 1000).toStringAsFixed(1)}',
+          r.thicknessMm.round().toString(),
+          _slabBars(r, 'bottom'),
+          _slabBars(r, 'top'),
+        ],
+    ];
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => SlabPlanPlate(
+            plan: plan,
+            rows: table,
+            scaleDenominator: d,
+          ).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'SLAB PLAN AND SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'كل بلاطة في المبنى على المسقط، وكل صف في الجدول بلاطة.'
+                : 'Every panel of the building is on the plan, and every row '
+                    'of the table is one panel.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The bars of one face, as the schedule prints them: 'B1 12@150'.
+  String _slabBars(SlabRow row, String face) {
+    final List<String> out = <String>[
+      for (final SlabBarLine b in row.bars)
+        if (b.role.contains(face))
+          '${b.mark} ${b.diameterMm.round()}\u00D8${b.spacingMm.round()}',
+    ];
+    return out.isEmpty ? '-' : out.join(' + ');
+  }
+
+  /// Footing details: one sheet per pad size, with the schedule of every pad.
+  ///
+  /// A building's pads are not one pad: this reference building designs at
+  /// 2.00 x 2.00, 2.45 x 2.40 and 2.50 x 2.50, and a sheet that draws one of
+  /// them under a schedule listing all three is a sheet a fixer sets out the
+  /// wrong pad from. So the pads are grouped by the size the design gave them
+  /// and each group is drawn on its own sheet, numbered the way a plate in parts
+  /// is numbered (S-03a, S-03a-b, S-03a-c).
+  BridgeResult footingSheet({
+    required List<FootingPlateInput> footings,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    if (footings.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش قاعدة متصممة، فمفيش لوحة'
+            : 'No footing was designed, so there is no plate',
+      ]);
+    }
+    final Map<String, List<FootingPlateInput>> bySize =
+        <String, List<FootingPlateInput>>{};
+    for (final FootingPlateInput f in footings) {
+      final String key = '${f.lengthMm.round()}x${f.widthMm.round()}';
+      (bySize[key] ??= <FootingPlateInput>[]).add(f);
+    }
+    final List<String> sizes = bySize.keys.toList();
+    if (sizes.length > 26) {
+      return BridgeResult(refusals: <String>[
+        'The pads come in ${sizes.length} sizes: the register numbers one sheet '
+            'per size with a letter, and there are 26 of them',
+      ]);
+    }
+    for (final String number in <String>[sheetNo]) {
+      final String? refusal = PlateRegister.refusalFor(number);
+      if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    }
+
+    final List<List<String>> table = <List<String>>[
+      for (final FootingPlateInput f in footings)
+        <String>[
+          f.mark,
+          '${f.lengthMm.round()}x${f.widthMm.round()}',
+          f.thicknessMm.round().toString(),
+          f.bars
+              .where((FootingBarLine b) => b.direction == 'x')
+              .map((FootingBarLine b) =>
+                  '${b.diameterMm.round()}\u00D8@${b.spacingMm.round()}')
+              .join(' '),
+          f.bars
+              .where((FootingBarLine b) => b.direction == 'y')
+              .map((FootingBarLine b) =>
+                  '${b.diameterMm.round()}\u00D8@${b.spacingMm.round()}')
+              .join(' '),
+        ],
+    ];
+
+    // The detail and the schedule are two sheets, not one. A pad is drawn at
+    // 1:20; the schedule beside it is a twelve-row table readable at 1:5 and
+    // enormous on the same sheet as a 2 m pad, and the composer places one
+    // scale per sheet. A footing detail at 1:5 would take 400 mm of an 800 mm
+    // sheet, and a plate that cannot be read is not a plate.
+    //
+    // The schedule takes the letter after the sizes, and its title says which
+    // plate it belongs to, so a reader opening the set finds the two together.
+    final String scheduleNumber = '$sheetNo-c';
+    final String? scheduleRefusal = PlateRegister.refusalFor(scheduleNumber);
+    if (scheduleRefusal != null) {
+      return BridgeResult(refusals: <String>[scheduleRefusal]);
+    }
+
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            for (final String size in sizes)
+              for (final PlateView v
+                  in FootingPlate(input: bySize[size]!.first, scaleDenominator: d)
+                      .views())
+                v.withScaleLimits(min: 20, max: 20),
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'FOOTING DETAILS - ${sizes.join(", ")}',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'الجدول على $scheduleNumber.'
+                : 'The schedule is on $scheduleNumber.',
+          ],
+        ),
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView t = ScheduleTable(
+              title: 'FOOTING SCHEDULE',
+              columns: footingScheduleColumns,
+              rows: table,
+              scaleDenominator: 1,
+            ).view();
+            return <PlateView>[
+              PlateView(
+                label: t.label,
+                view: t.view,
+                notes: t.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: 'FOOTING SCHEDULE - follows $sheetNo',
+            sheetNo: scheduleNumber,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الجدول مش على مقياس، وتفاصيل القواعد على $sheetNo.'
+                : 'Not to scale. The footing details are on $sheetNo.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The general bar schedule: every bar in the building, one plate.
+  ///
+  /// Not to scale, and the block says so. The rows are the engine's own, from
+  /// [barRowsForModel], so a bar here and a bar on its element plate carry the
+  /// same mark.
+  BridgeResult generalScheduleSheet({
+    required List<BarRow> rows,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (rows.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش سيخ محسوب في المبنى، فمفيش جدول'
+            : 'No bar in the building has a count, so there is no schedule',
+      ]);
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => GeneralSchedulePlate(rows: rows).viewsAt(d),
+          block: TitleBlock(
+            project: '',
+            title: 'GENERAL BAR SCHEDULE',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الجدول مش على مقياس. العلامات هي علامات المحرّك.'
+                : 'Not to scale. The marks are the engine\'s own.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The wall details: every wall the design computed, its face and its
+  /// section.
+  ///
+  /// The walls arrive designed - the caller hands over [WallPlateInput]s built
+  /// from the design's own bars - so this method has nothing to decide about
+  /// reinforcement. A wall the design could not compute is not here, and the
+  /// bridge says so by name rather than drawing a wall with no steel.
+  BridgeResult wallSheet({
+    required List<WallPlateInput> walls,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (walls.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش حيطة محسوبة، فمفيش لوحة حوائط'
+            : 'No wall was computed, so there is no wall plate',
+      ]);
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            for (final WallPlateInput w in walls)
+              for (final PlateView v
+                  in WallPlate(input: w, scaleDenominator: d).views())
+                PlateView(
+                  label: v.label,
+                  view: v.view,
+                  elementRef: v.elementRef,
+                  notes: v.notes,
+                  minScaleDenominator: 20,
+                  maxScaleDenominator: 20,
+                  groupKey: w.mark,
+                ),
+          ],
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'تفاصيل الحوائط'
+                : 'WALL DETAILS',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'التسليح من تصميم الحوائط، مش من الرسمة.'
+                : 'The steel is the wall design\'s, not the drawing\'s.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The cover: the set's own index, built from the register.
+  ///
+  /// The index lists the plates the set actually carries - the ones the kernel
+  /// draws - with the paper and scale each was measured at. A cover that lists
+  /// a sheet the set does not contain is the same lie as an empty sheet with a
+  /// number on it, so a plate still to come is not on the index.
+  BridgeResult coverSheet({
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    // The index is the set's list, not the list of what is finished: a reader
+    // who counts fourteen sheets on the cover and finds twelve in the pack
+    // cannot tell which two are missing. Every plate of the register is on it,
+    // and the state says whether it is in this issue, still to come, or not
+    // applicable to this building.
+    final List<PlateEntry> all = PlateRegister.plates;
+    final String toCome =
+        language == PlateLanguage.arabic ? 'لسه' : 'TO COME';
+    final String notApplicable = language == PlateLanguage.arabic ? 'لا ينطبق' : 'N/A';
+    final List<List<String>> rows = <List<String>>[
+      for (final PlateEntry p in all)
+        <String>[
+          p.number,
+          language == PlateLanguage.arabic ? p.titleAr : p.title,
+          p.state == PlateState.built ? p.measuredPaper : '',
+          p.state == PlateState.built ? p.measuredScale : '',
+          switch (p.state) {
+            PlateState.built || PlateState.partial => '',
+            PlateState.todo => toCome,
+            PlateState.notApplicable => notApplicable,
+          },
+        ],
+    ];
+    // The table is rebuilt at every scale the composer offers, so its words
+    // are sized in printed millimetres and the composer's division cancels the
+    // generator's multiplication. Built once at 1:1 it would be measured at
+    // 1:5 and refused for words a fifth of their size.
+    PlateView tableAt(double d) => ScheduleTable(
+          title:
+              language == PlateLanguage.arabic ? 'فهرس اللوحات' : 'SHEET INDEX',
+          columns: <ScheduleColumn>[
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'اللوحة' : 'SHEET', 22),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'العنوان' : 'TITLE', 96),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'المقاس' : 'SIZE', 18),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'المقياس' : 'SCALE', 26),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'الحالة' : 'STATE', 24),
+          ],
+          rows: rows,
+          scaleDenominator: d,
+          // Eighteen plates and their states on one cover: the rows are set
+          // tighter than a schedule's so the index holds its sheet, and the
+          // words are still 2.5 mm.
+          rowHeightMm: 6,
+        ).view();
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView table = tableAt(d);
+            return <PlateView>[
+              PlateView(
+                label: table.label,
+                view: table.view,
+                notes: table.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'الغلاف وفهرس اللوحات'
+                : 'COVER AND SHEET INDEX',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الفهرس مش على مقياس. كل لوحة مذكورة بمقاسها اللي اتقاس.'
+                : 'Not to scale. Each plate is listed at the paper it was '
+                    'measured on.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The general notes: the rules a reader needs before reading any sheet.
+  ///
+  /// Every line here is a fact the plates already hold - the units, the cover,
+  /// the grade the design used, the scale rule - and none of them is invented
+  /// for the page. A note that states a number the drawings do not carry is a
+  /// second source for it, and the two drift apart.
+  BridgeResult notesSheet({
+    required String sheetNo,
+    required List<String> notes,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (notes.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش ملاحظات، فمفيش لوحة'
+            : 'There is no note to print, so there is no sheet',
+      ]);
+    }
+    PlateView tableAt(double d) => ScheduleTable(
+          title:
+              language == PlateLanguage.arabic ? 'ملاحظات عامة' : 'GENERAL NOTES',
+          columns: <ScheduleColumn>[
+            ScheduleColumn(language == PlateLanguage.arabic ? 'بند' : 'ITEM', 16),
+            ScheduleColumn(
+                language == PlateLanguage.arabic ? 'الملاحظة' : 'NOTE', 150),
+          ],
+          rows: <List<String>>[
+            for (var i = 0; i < notes.length; i++) <String>['${i + 1}', notes[i]],
+          ],
+          scaleDenominator: d,
+          // A notes page read at arm's length: the rows are set wider apart
+          // than a schedule's, because a note is a sentence read once and not a
+          // number looked up in a column.
+          rowHeightMm: 9,
+        ).view();
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) {
+            final PlateView table = tableAt(d);
+            return <PlateView>[
+              PlateView(
+                label: table.label,
+                view: table.view,
+                notes: table.notes,
+                notToScale: true,
+              ),
+            ];
+          },
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'ملاحظات عامة'
+                : 'GENERAL NOTES',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            language == PlateLanguage.arabic
+                ? 'الملاحظات مش على مقياس.'
+                : 'Not to scale.',
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The general arrangement, from the model's own grid and members.
   BridgeResult generalPlanSheet({
     required GeneralPlanInput plan,
@@ -384,6 +1017,10 @@ class PlateBridge {
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
+    final String? number = PlateRegister.refusalFor(sheetNo);
+    if (number != null) {
+      return BridgeResult(refusals: <String>[number]);
+    }
     if (plan.columns.isEmpty) {
       return BridgeResult(
         refusals: <String>[

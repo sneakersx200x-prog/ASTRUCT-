@@ -74,6 +74,30 @@ class PadsFor3D {
   }
 }
 
+/// The footings config the project states, by name.
+///
+/// One reader for the screen, the 3D and the plates: every one of them sizes a
+/// pad on these eight numbers, and a second copy of this mapping is how two of
+/// them come to disagree about the same pad. A number the project does not hold
+/// is null, and the design refuses by name rather than sizing on a stand-in -
+/// no typical value is filled in here, least of all a zero.
+FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
+      qAllow: p.maybeNumber(kFootingsModule, 'qAllow'),
+      foundingDepth: p.maybeNumber(kFootingsModule, 'foundingDepth'),
+      // The cover he types on the footings screen is the cover: it is taken
+      // over the table there, and the same number is read here.
+      coverOverrideMm: p.maybeNumber(kFootingsModule, 'cover'),
+      correctedCover: true,
+      fcu: p.maybeNumber(kFootingsModule, 'fcu'),
+      fy: p.maybeNumber(kFootingsModule, 'fy'),
+      serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
+      // The two densities are project inputs: no typical value is filled in for
+      // them, and a project that has not entered them gets no design rather
+      // than a pad weighed on someone else's concrete.
+      soilDensity: p.maybeNumber(kFootingsModule, 'soilDensity'),
+      concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
+    );
+
 /// The pads for this model, or none with the reason.
 PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
   if (p == null) {
@@ -83,22 +107,7 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
       notComputed: 'no project is open',
     );
   }
-  final FootingsConfig config = FootingsConfig(
-    qAllow: p.maybeNumber(kFootingsModule, 'qAllow'),
-    foundingDepth: p.maybeNumber(kFootingsModule, 'foundingDepth'),
-    // The cover he types on the footings screen is the cover: it is taken over
-    // the table there, and the same number is read here.
-    coverOverrideMm: p.maybeNumber(kFootingsModule, 'cover'),
-    correctedCover: true,
-    fcu: p.maybeNumber(kFootingsModule, 'fcu'),
-    fy: p.maybeNumber(kFootingsModule, 'fy'),
-    serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
-    // The two densities are project inputs: no typical value is filled
-    // in for them, and a project that has not entered them gets no design
-    // rather than a pad weighed on someone else's concrete.
-    soilDensity: p.maybeNumber(kFootingsModule, 'soilDensity'),
-    concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
-  );
+  final FootingsConfig config = footingsConfigOf(p);
 
   // The config the columns screen designs with, handed over whole: the ends,
   // the cover, the storey heights and the deepest beam all reach the column's

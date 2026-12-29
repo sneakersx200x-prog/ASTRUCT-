@@ -13,6 +13,7 @@ import 'entity.dart';
 import 'geom.dart';
 import 'layer.dart';
 import 'layout.dart';
+import 'paper.dart';
 import 'plate_view.dart';
 import 'scale.dart';
 
@@ -37,6 +38,46 @@ class Prim {
     this.startDeg = 0,
     this.sweepDeg = 0,
   });
+
+  /// The same primitive moved by [d]. A cell drawing is built where its own
+  /// origin is convenient and then placed where the table puts it, so the
+  /// shape travels with the row instead of sitting at a fixed spot on paper.
+  Prim translated(Pt d) => Prim._(
+        kind: kind,
+        layer: layer,
+        weightMm: weightMm,
+        lineType: lineType,
+        pts: <Pt>[for (final p in pts) Pt(p.x + d.x, p.y + d.y)],
+        center: center == null ? null : Pt(center!.x + d.x, center!.y + d.y),
+        radiusMm: radiusMm,
+        text: text,
+        at: at == null ? null : Pt(at!.x + d.x, at!.y + d.y),
+        heightMm: heightMm,
+        align: align,
+        valign: valign,
+        rotationDeg: rotationDeg,
+        startDeg: startDeg,
+        sweepDeg: sweepDeg,
+      );
+
+  /// The same primitive drawn [s] times larger about its own origin.
+  Prim scaled(double s) => Prim._(
+        kind: kind,
+        layer: layer,
+        weightMm: weightMm,
+        lineType: lineType,
+        pts: <Pt>[for (final p in pts) Pt(p.x * s, p.y * s)],
+        center: center == null ? null : Pt(center!.x * s, center!.y * s),
+        radiusMm: radiusMm * s,
+        text: text,
+        at: at == null ? null : Pt(at!.x * s, at!.y * s),
+        heightMm: heightMm * s,
+        align: align,
+        valign: valign,
+        rotationDeg: rotationDeg,
+        startDeg: startDeg,
+        sweepDeg: sweepDeg,
+      );
 
   const Prim.line({
     required String layer,
@@ -170,7 +211,7 @@ class Emitter {
     if (frame) out.addAll(_frame(layout));
     for (final placed in layout.views) {
       out.addAll(view(placed, tally: tally));
-      out.addAll(_viewTitle(placed));
+      out.addAll(_viewTitle(placed, layout.block.language));
     }
     return out;
   }
@@ -445,20 +486,31 @@ class Emitter {
   }
 
   /// The label under a view: what it is, and the scale it is drawn at.
-  List<Prim> _viewTitle(PlacedView placed) {
+  List<Prim> _viewTitle(PlacedView placed, PlateLanguage language) {
     final b = placed.titleBox;
+    // The same wrapping the composer measured the band with.
+    final List<String> lines = placed.view.notesWrapped(b.w);
     return <Prim>[
       Prim.text(
         layer: LayerCatalog.title,
         text: placed.view.label,
-        at: Pt(b.minX, b.minY + b.h * 0.58),
+        at: Pt(b.minX, b.maxY - 2.2),
         heightMm: 2.8,
+        valign: VAlign.top,
       ),
       Prim.text(
         layer: LayerCatalog.text,
-        text: 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
-        at: Pt(b.minX, b.minY + b.h * 0.08),
+        // A view that is not to scale says so under itself: the block already
+        // prints it for the sheet, and a view label reading 1:5 under a table
+        // is the one place the plate would contradict its own block.
+        text: placed.view.notToScale
+            ? (language == PlateLanguage.arabic
+                ? 'بدون مقياس'
+                : kNotToScale)
+            : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
+        at: Pt(b.minX, b.minY + 1.2),
         heightMm: 2.5,
+        valign: VAlign.bottom,
       ),
       Prim.line(
         layer: LayerCatalog.title,
@@ -466,6 +518,18 @@ class Emitter {
         lineType: LineType.continuous,
         pts: <Pt>[Pt(b.minX, b.maxY), Pt(b.maxX, b.maxY)],
       ),
+      // What the view itself has to say: the covers, the levels, the clause a
+      // detail is taken from. A generator hands these over with the drawing and
+      // the emitter dropped them, so every plate printed a title and a scale
+      // and nothing about the thing it draws.
+      for (var i = 0; i < lines.length; i++)
+        Prim.text(
+          layer: LayerCatalog.text,
+          text: lines[i],
+          at: Pt(b.minX, b.maxY - 5.6 - 3.6 * i),
+          heightMm: 2.5,
+          valign: VAlign.top,
+        ),
     ];
   }
 
@@ -497,9 +561,12 @@ class Emitter {
           layer: LayerCatalog.title,
           weightMm: LineWeight.w013,
           lineType: LineType.continuous,
+          // The rule sits under this row's own text, not on the next row's:
+          // at y - 1.6 it touched the top of the value below it, and a scale
+          // of 1:20 printed as -1:20 with the rule running through the one.
           pts: <Pt>[
-            Pt(tb.minX + 32, y - 1.6),
-            Pt(tb.maxX - 3, y - 1.6),
+            Pt(tb.minX + 32, math.max(tb.minY + 1, y - 2.2)),
+            Pt(tb.maxX - 3, math.max(tb.minY + 1, y - 2.2)),
           ],
         ));
       } else {
@@ -515,7 +582,8 @@ class Emitter {
     if (layout.sheetCount > 1) {
       out.add(Prim.text(
         layer: LayerCatalog.title,
-        text: 'SHEET ${layout.sheetNumber} OF ${layout.sheetCount}',
+        text: 'SHEET ${layout.sheetLabel.isEmpty ? '${layout.sheetNumber}' : layout.sheetLabel}'
+            ' OF ${layout.sheetCount}',
         at: Pt(tb.maxX - 3, tb.minY + 3),
         heightMm: 2.5,
         align: HAlign.right,

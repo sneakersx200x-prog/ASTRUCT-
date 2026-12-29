@@ -188,6 +188,7 @@ class FootingPlate {
     ));
 
     return PlateView(
+      groupKey: input.mark,
       label: 'FOOTING ${input.mark} - PLAN',
       view: View(
         name: 'PLAN',
@@ -284,6 +285,7 @@ class FootingPlate {
     }
 
     return PlateView(
+      groupKey: input.mark,
       label: 'FOOTING ${input.mark} - SECTION',
       view: View(
         name: 'SECTION',

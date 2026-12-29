@@ -18,10 +18,17 @@ class BarRow {
     required this.bends,
     required this.element,
     this.spacingMm,
+    this.role,
 
   });
 
-  final int mark;
+  /// The bar's mark, as the engine writes it ('B1', 'S2-3').
+  ///
+  /// A number here would be a second numbering beside the engine's, and the
+  /// same bar would have two names. The first time the two disagree, a plate
+  /// points at a mark the schedule does not hold - which does not read as an
+  /// error, it reads as a table missing a row.
+  final String mark;
   final double diameterMm;
   final int count;
   final double cutLengthMm;
@@ -29,16 +36,26 @@ class BarRow {
   final int bends;
   final String element;
   final double? spacingMm;
+
+  /// What the bar does: main, distribution, suspended, nosing. Null when
+  /// nobody knows, which is not the same as a bar with no job - a blank cell
+  /// reads as a claim, so a caller that does not know prints that it does not.
+  final String? role;
 }
 
 /// A framed bar schedule in real millimetres.
+///
+/// Named for what it is. The kernel has a general table too - a grid of
+/// words, and cells that can hold a drawing - and two classes called
+/// ScheduleTable in one library is a collision every file that wants both has
+/// to work around, and forgets to.
 ///
 /// The optional title band sits above the frame; both lie inside
 /// [widthMm] by [heightMm]. The y axis points up, so the table grows towards
 
 /// negative y from its top-left corner.
-class ScheduleTable {
-  const ScheduleTable({
+class BarScheduleTable {
+  const BarScheduleTable({
     required this.rows,
     required this.title,
     this.rowHeightMm = 6,
@@ -48,6 +65,10 @@ class ScheduleTable {
     this.spacingColumn = true,
     this.elementColumn = true,
     this.showTotals = true,
+    this.drawingColumnMm = 0,
+    this.drawingHeader = 'SKETCH',
+    this.drawingBoxMm,
+    this.drawingOf,
   });
 
   final List<BarRow> rows;
@@ -60,6 +81,35 @@ class ScheduleTable {
   final bool spacingColumn;
   final bool elementColumn;
   final bool showTotals;
+
+  /// Width of the column that carries the bar's own shape, in millimetres.
+  /// Zero means there is no such column and the table is what it was.
+  final double drawingColumnMm;
+
+  /// The word over the drawing column.
+  final String drawingHeader;
+
+  /// The box a drawing is built in: the caller's coordinates run from (0, 0)
+  /// to (widthMm, heightMm) with y up, and the table fits that box inside the
+  /// cell it is given. Null when no drawing is supplied.
+  final ({double widthMm, double heightMm})? drawingBoxMm;
+
+  /// The shape of one bar, in the box [drawingBoxMm] describes.
+  ///
+  /// The shape is not pinned to the paper: it belongs to the row, so it moves
+  /// with the row when the table grows and when it is split over two sheets.
+  /// A caller with no shape returns nothing, and the cell stays empty rather
+  /// than printing a shape nobody drew.
+  ///
+  /// This is the property the column exists for, and it is the one a later
+  /// change is most likely to break while every test still passes: a shape
+  /// placed at a fixed point on the paper looks right on the sheet it was
+  /// tuned on, and is wrong on every other. Any change here that leaves the
+  /// shape in one place while the rows move is not a fix. The test that
+  /// holds it is `test/plate_kernel/claude_schedule_test.dart`: it adds a row
+  /// below the first and asserts the first row's shape has not moved and the
+  /// second row's shape is exactly one row band lower.
+  final List<Ent> Function(BarRow row)? drawingOf;
 
   /// Minimum clearance between a text box and a rule.
   static const double _gapMm = 0.4;
@@ -92,7 +142,8 @@ class ScheduleTable {
 
   /// Overall width: the sum of the measured columns, or the title if wider.
   double get widthMm =>
-      _columnWidths(_columns()).fold(0.0, (sum, w) => sum + w);
+      _columnWidths(_columns()).fold(0.0, (sum, w) => sum + w) +
+      drawingColumnMm;
 
   /// Overall height: title band, header band, one band per row, total band.
   ///
@@ -115,6 +166,7 @@ class ScheduleTable {
   List<Object> entities({required Pt at}) {
     final columns = _columns();
     final widths = _columnWidths(columns);
+    if (drawingColumnMm > 0) widths.add(drawingColumnMm);
 
     final xs = <double>[at.x];
     for (final width in widths) {
@@ -162,8 +214,10 @@ class ScheduleTable {
 
     void band(int index, List<String> cells) {
       final y = (ys[index] + ys[index + 1]) / 2;
-      for (var c = 0; c < columns.length; c++) {
-        final right = columns[c].right;
+      for (var c = 0; c < cells.length; c++) {
+        // A column past the measured ones is the shape column: it prints its
+        // heading and nothing else, and its cells are drawings.
+        final right = c < columns.length && columns[c].right;
         word(
           cells[c],
           LayerCatalog.text,
@@ -191,16 +245,55 @@ class ScheduleTable {
 
     }
 
-    band(0, [for (final column in columns) column.head]);
+    final bool sketches = drawingColumnMm > 0 && drawingOf != null;
+    band(0, <String>[
+      for (final column in columns) column.head,
+      if (sketches) drawingHeader,
+    ]);
     for (var i = 0; i < rows.length; i++) {
-      band(i + 1, [for (final column in columns) column.cell(rows[i])]);
+      band(i + 1, <String>[
+        for (final column in columns) column.cell(rows[i]),
+        if (sketches) '',
+      ]);
     }
     if (showTotals) {
-      band(rows.length + 1, [for (final column in columns) column.total]);
+      band(rows.length + 1, <String>[
+        for (final column in columns) column.total,
+        if (sketches) '',
+      ]);
+    }
+    // The shapes, each inside its own row's cell: the row it belongs to is the
+    // only thing that decides where it goes.
+    if (sketches) {
+      final double cellX = xs[xs.length - 2];
+      final ({double widthMm, double heightMm}) box =
+          drawingBoxMm ?? (widthMm: drawingColumnMm, heightMm: _rowBandMm);
+      for (var i = 0; i < rows.length; i++) {
+        final List<Ent> shape = drawingOf!(rows[i]);
+        if (shape.isEmpty) continue;
+        final double cellW = drawingColumnMm;
+        final double cellH = _rowBandMm;
+        final double scale = math.min(
+          cellW / (box.widthMm <= 0 ? cellW : box.widthMm),
+          cellH / (box.heightMm <= 0 ? cellH : box.heightMm),
+        );
+        // The cell's bottom edge is the lower rule of the row's band.
+        final double bottom = ys[i + 2];
+        final double dx = cellX + (cellW - box.widthMm * scale) / 2;
+        final double dy = bottom + (cellH - box.heightMm * scale) / 2;
+        for (final Ent entity in shape) {
+          final Ent? placed = _place(entity, Pt(dx, dy), scale);
+          if (placed != null) out.add(placed);
+        }
+      }
     }
 
     return out;
   }
+
+  /// One row's height on the paper, so a caller placing a shape in a row can
+  /// size it without measuring the table.
+  double get rowBandMm => _rowBandMm;
 
   double get _padMm => math.max(paddingMm, _gapMm);
 
@@ -298,6 +391,40 @@ class ScheduleTable {
     }
     return widths;
   }
+
+  /// One entity moved and scaled into a cell. The kinds a bar shape is built
+  /// from are handled; anything else is left out rather than drawn in the
+  /// wrong place, and a caller that passes a dimension gets no dimension here.
+  static Ent? _place(Ent entity, Pt origin, double s) => switch (entity) {
+        Seg(:final a, :final b, :final layer) => Seg(
+            id: Ids.next('sk'),
+            layer: layer,
+            a: Pt(origin.x + a.x * s, origin.y + a.y * s),
+            b: Pt(origin.x + b.x * s, origin.y + b.y * s),
+          ),
+        Poly(:final points, :final closed, :final layer) => Poly(
+            id: Ids.next('sk'),
+            layer: layer,
+            points: <Pt>[
+              for (final p in points) Pt(origin.x + p.x * s, origin.y + p.y * s),
+            ],
+            closed: closed,
+          ),
+        CircleE(:final center, :final radiusMm, :final layer) => CircleE(
+            id: Ids.next('sk'),
+            layer: layer,
+            center: Pt(origin.x + center.x * s, origin.y + center.y * s),
+            radiusMm: radiusMm * s,
+          ),
+        Txt(:final text, :final at, :final heightMm, :final layer) => Txt(
+            id: Ids.next('sk'),
+            layer: layer,
+            text: text,
+            at: Pt(origin.x + at.x * s, origin.y + at.y * s),
+            heightMm: heightMm * s,
+          ),
+        _ => null,
+      };
 
   static double _textWidth(String text, double heightMm) {
     var units = 0;

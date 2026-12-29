@@ -1,6 +1,13 @@
 /// The scales a plate may be drawn at.
 library;
 
+/// The scale a sheet prints when it is not drawn to one.
+///
+/// A schedule, a notes page, a key plan: its geometry is printed millimetres
+/// and there is no model length behind it to divide. Printing a scale on it is a
+/// claim about a drawing that does not exist.
+const String kNotToScale = 'NOT TO SCALE';
+
 /// A standard scale, held as its denominator: 25 is 1:25.
 ///
 /// The list is fixed. A plate is drawn at one of these and never at the ratio a

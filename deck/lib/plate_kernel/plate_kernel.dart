@@ -10,21 +10,30 @@
 ///  * the self-check ([verify]) which measures the drawing that came out.
 library;
 
+export 'bridge/bar_rows.dart';
+export 'bridge/footing_rows.dart';
 export 'bridge/model_rows.dart';
 export 'bridge/plate_marks.dart';
 export 'bridge/plate_bridge.dart';
+export 'bridge/reference_building.dart';
+export 'bridge/wall_rows.dart';
+export '../../engine/design/walls/walls_inputs_of.dart';
 export 'src/emit.dart';
 export 'src/entity.dart';
 export 'src/export/dxf.dart';
 export 'src/export/pdf.dart';
 export 'src/export/svg.dart';
 export 'src/generators/beam_plate.dart';
+export 'src/generators/column_plan_plate.dart';
 export 'src/generators/column_plate.dart';
 export 'src/generators/footing_plate.dart';
+export 'claude/bar_schedule_table.dart';
 export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
 export 'src/generators/formwork_quantities.dart';
 export 'src/generators/general_plan.dart';
+export 'src/generators/general_schedule_plate.dart';
+export 'src/generators/slab_plan_plate.dart';
 export 'src/generators/slab_plate.dart';
 export 'src/generators/wall_plate.dart';
 export 'src/generators/slab_supports.dart';
@@ -33,6 +42,7 @@ export 'src/geom.dart';
 export 'src/layer.dart';
 export 'src/layout.dart';
 export 'src/paper.dart';
+export 'src/register.dart';
 export 'src/plate_view.dart';
 export 'src/scale.dart';
 export 'src/verify.dart';
