@@ -421,32 +421,45 @@ class ColumnsConfig {
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
-  /// H0/H, from the pair of end cases, by the table the building is in.
+  /// H0/H: the factor the engineer stated, or else the pair of end cases read
+  /// by the table the building is in.
   ///
-  /// A factor the workbook states by hand (`Inputs!C106`) is **not** the
-  /// design. It is one number for the whole building, and table 6-1-1's lightest
-  /// cell is the case pair (1,1) - so a stated 1.20 on an unbraced building is
-  /// every column designed on the lightest possibility the table prints, with
-  /// case 4 at 2.20 beside it. The stated factor stays as a comparison
-  /// ([keComparison]) and the end cases decide.
-  EffectiveLength get effectiveLength => effectiveLengthRatio(
+  /// A stated factor (`Inputs!C106`) is the design. It is the engineer's number
+  /// for this building, and the table is the default it replaces. What the table
+  /// says is not hidden: [keMark] puts it on the same row, by name, whenever the
+  /// table is the more conservative of the two - "the table gives 1.20 and you
+  /// entered 1.00". A design that follows the stated number while the row says
+  /// nothing about the table is a design the reader cannot check.
+  EffectiveLength get effectiveLength {
+    final double? ke = keManual;
+    if (ke != null) {
+      return effectiveLengthManual(
+        ke: ke,
         braced: isBraced,
         top: topEndCase,
         bottom: bottomEndCase,
-        alphaTop: alphaTop,
-        alphaBottom: alphaBottom,
       );
-
-  /// The sheet's own number, kept beside the design rather than over it. Null
-  /// when nothing is stated.
-  EffectiveLength? get keComparison {
-    final double? ke = keManual;
-    if (ke == null) return null;
-    return effectiveLengthManual(
-      ke: ke,
+    }
+    return effectiveLengthRatio(
       braced: isBraced,
       top: topEndCase,
       bottom: bottomEndCase,
+      alphaTop: alphaTop,
+      alphaBottom: alphaBottom,
+    );
+  }
+
+  /// What the table or the equation says for these ends, beside the design when
+  /// the engineer stated a factor of his own. Null when nothing is stated,
+  /// because then the design already is this number.
+  EffectiveLength? get keComparison {
+    if (keManual == null) return null;
+    return effectiveLengthRatio(
+      braced: isBraced,
+      top: topEndCase,
+      bottom: bottomEndCase,
+      alphaTop: alphaTop,
+      alphaBottom: alphaBottom,
     );
   }
 
@@ -457,6 +470,15 @@ class ColumnsConfig {
     required double? alphaTop,
     required double? alphaBottom,
   }) {
+    final double? ke = keManual;
+    if (ke != null) {
+      return effectiveLengthManual(
+        ke: ke,
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+      );
+    }
     return effectiveLengthRatio(
         braced: isBraced,
         top: topEndCase,
@@ -574,6 +596,7 @@ class ColumnLocation {
     required this.id,
     required this.type,
     required this.reactionKN,
+    this.deadKN,
     required this.baseDeadKN,
     required this.mxKNm,
     required this.myKNm,
@@ -605,12 +628,15 @@ class ColumnLocation {
   /// Null when the source holds one reaction and no split - the workbook's
   /// cells do. Null is "not held", and a check that needs it says so; the
   /// sheet's total is not the dead load and is not passed off as one.
-  /// The base dead load, under deck-main's name for it. `deadKN` below is the
-  /// same number under the name the tie-beam and footing work gave it.
-  final double? baseDeadKN;
+  /// The dead load one storey of this column carries, kN. The column's own
+  /// design reads this: a column is designed storey by storey.
+  final double? deadKN;
 
-  /// The base dead load under the name this branch's code reads it by.
-  double? get deadKN => baseDeadKN;
+  /// The dead load the base carries, kN: the per-storey one times the storeys
+  /// the column stands through. The footing stands under the whole column, not
+  /// under its bottom storey, so it reads this - and the two are not the same
+  /// number under two names.
+  final double? baseDeadKN;
   final double mxKNm;
   final double myKNm;
 
@@ -2152,6 +2178,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 1,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
@@ -2161,6 +2188,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 2,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
@@ -2170,6 +2198,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 3,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
@@ -2179,6 +2208,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 8,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
@@ -2188,6 +2218,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 9,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
@@ -2197,6 +2228,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 10,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
@@ -2206,6 +2238,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 15,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
@@ -2215,6 +2248,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 16,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
@@ -2224,6 +2258,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 17,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
@@ -2233,6 +2268,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 22,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
@@ -2242,6 +2278,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 23,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
@@ -2251,6 +2288,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 24,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
+        deadKN: null,
         baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
@@ -2642,7 +2680,8 @@ ColumnsDesign modelColumnDesign(
         // times the storeys the column stands on, and the design accumulates
         // from it with the column's own floor count.
         reactionKN: baseReaction / columnFloors,
-        baseDeadKN: baseDead / columnFloors,
+        deadKN: baseDead / columnFloors,
+        baseDeadKN: baseDead,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xMoments,
