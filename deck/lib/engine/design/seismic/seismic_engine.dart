@@ -1154,8 +1154,8 @@ extension SeismicRun on SeismicActions {
         // the screen translates the sentence and the numbers ride on their own
         // line, left to right, so a bidi run cannot reorder them.
         note(
-          'جدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواه '
-          'حق الموقع. الحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
+          'جدول (8-2-b) ص.⁦119⁩ بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواه '
+          'حق الموقع. الحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.⁦118⁩).',
           en: 'Table (8-2-b) p.119 prints more than one zone for this governorate, '
               'and the choice inside it is the site\'s. The calculation here is on '
               'the a_g typed from the map (figure 8-1 p.118).',
@@ -1166,7 +1166,7 @@ extension SeismicRun on SeismicActions {
         );
       } else if (table != null && (table - ag!).abs() > 0.000001) {
         note(
-          'a_g المكتوبة هي الحاكمة، وجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة '
+          'a_g المكتوبة هي الحاكمة، وجدول (8-2-a) ص.⁦116⁩ بيطبع قيمة تانية للمحافظة '
           'دي. الاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراية الموقع، '
           'والجدول قيمة المحافظة.',
           en: 'The a_g typed in governs, and table (8-2-a) p.116 prints a different '
@@ -1180,7 +1180,7 @@ extension SeismicRun on SeismicActions {
         );
       } else {
         note(
-          'a_g المكتوبة مطابقة لجدول (8-2-a) ص.116 للمحافظة دي.',
+          'a_g المكتوبة مطابقة لجدول (8-2-a) ص.⁦116⁩ للمحافظة دي.',
           en: 'The a_g typed matches table (8-2-a) p.116 for this governorate.',
         );
         note('a_g = ${_g(ag!)} · \u2066${entry.governorate}\u2069');
@@ -1189,8 +1189,8 @@ extension SeismicRun on SeismicActions {
       ag = entry.agG;
       if (entry.multiZone && ag != null) {
         note(
-          'جدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد '
-          'الحاكمة (الأعلى) من المناطق المذكورة، وده اللي 8-4-1-4 ص.117 بيطلبه: '
+          'جدول (8-2-b) ص.⁦119⁩ بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد '
+          'الحاكمة (الأعلى) من المناطق المذكورة، وده اللي 8-4-1-4 ص.⁦117⁩ بيطلبه: '
           'التصميم على أقصى عجلة أرضية تصميمية. ولو الموقع في المنطقة الأقل، '
           'اكتب a_g بتاعته من الخريطة وهي اللي بتحكم.',
           en: 'Table (8-2-b) p.119 prints more than one zone for this governorate, '
@@ -1664,7 +1664,7 @@ extension SeismicRun on SeismicActions {
                 'الانقلاب: عزم القلب ${_n(otm, 1)} kN.m مقابل مقاومة '
                 '${_n(rm, 1)} kN.m (0.90D + S) = معامل ${_n(stability.overturningFactor, 2)} والحد '
                 '${_n(ro, 2)} — المعامل ده مدخل المشروع، والبند 8-8-2-4 '
-                'ص.151 بيطلب الفحص ومابيديش معامل.',
+                'ص.⁦151⁩ بيطلب الفحص ومابيديش معامل.',
             textEn:
                 'Overturning: the moment ${_n(otm, 1)} kN·m against a resistance '
                 'of ${_n(rm, 1)} kN·m (0.90D + S) = a factor of '

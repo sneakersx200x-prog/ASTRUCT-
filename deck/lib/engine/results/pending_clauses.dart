@@ -90,14 +90,14 @@ const Set<String> kPrintedOther = {
 const int kCitedNotPrintedSize = 9;
 
 const List<String> kCitedNotPrinted = <String>[
-  // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
+  // Chapter 2, each read on its page: ص.2-٢٣ (PDF ٥١) and ص.2-٤٦ (PDF ٧٤).
   '2-4-4-3-2-1',
   '2-4-4-3-2-2',
   '2-4-4-3-2-3',
   '2-4-4-3-2-4',
   '2-4-4-3-2-5',
   // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
-  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦.
+  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.3-٦.
   '3-2-1-1-3',
   '3-3-4-3-ب',
   '3-5-3',

@@ -4,6 +4,8 @@
 // that number as a number, so nothing could be checked, counted or cited. This
 // is the shape the generator emits behind --numbers, and the card renders it.
 
+import 'package:astruct/l10n/l10n.dart';
+
 /// What kind of number this is.
 enum NumberKind {
   /// Printed in the code or the sheet: it can be cited to a page.
@@ -53,5 +55,5 @@ class GuideNumber {
   final String file;
 
   /// The clause and page as one string, for the card.
-  String get cite => '$clause · ص.$page';
+  String get cite => '$clause · ${pageRef(page)}';
 }

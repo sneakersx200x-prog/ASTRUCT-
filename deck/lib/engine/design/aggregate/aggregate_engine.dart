@@ -595,7 +595,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         ),
       );
     case AggregateMember.wall:
-      // جدول ٢-٢٩، ص.٢-٤١: three rows by reinforcement ratio and a cover row,
+      // جدول ٢-٢٩، ص.2-٤١: three rows by reinforcement ratio and a cover row,
       // read in full; the wall's own row is `wallFireRow` below.
       return AggregateFireEffect(
         table: 'جدول 2-29',
@@ -1026,7 +1026,7 @@ class CoverRequirement {
   bool get barGoverns => barMm > tableMm;
 }
 
-/// جدول (٤-١٣) ص.٤-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
+/// جدول (٤-١٣) ص.4-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
 /// 600 dpi from PDF 152. Two column pairs, and each is a separate function:
 ///
 ///   general column — «عام لجميع العناصر عدا الحوائط والبلاطات المصمتة»:
@@ -1052,7 +1052,7 @@ CoverRequirement generalCodeCover({
       above25: const [20.0, 25.0, 30.0, 40.0],
     );
 
-/// The walls and solid slabs column of جدول (٤-١٣) ص.٤-٧٢. See
+/// The walls and solid slabs column of جدول (٤-١٣) ص.4-٧٢. See
 /// [generalCodeCover] for the table as printed.
 CoverRequirement wallsCodeCover({
   required int exposure,
@@ -1116,7 +1116,7 @@ ColumnDimensionCheck columnDimensionCheck({
   required AggregateType kind,
   required double fireHours,
 }) {
-  // جدول ٢-٢٨، ص.٢-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
+  // جدول ٢-٢٨، ص.2-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
   // ساعات، والصفوف ثلاثة. الصفوف كلها مطبوعة، فمفيش صف بيرجع «مش مقروء».
   const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
   const carbonate = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
@@ -1156,7 +1156,7 @@ ColumnDimensionCheck columnDimensionCheck({
   );
 }
 
-/// جدول ٢-٢٩، ص.٢-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
+/// جدول ٢-٢٩، ص.2-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
 /// وزمن التحمل للحريق.
 ///
 /// الأعمدة ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤ ساعات:

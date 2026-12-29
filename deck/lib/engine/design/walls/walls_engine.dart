@@ -1302,9 +1302,9 @@ class WallsEngine {
             // One line per requirement, each with its own value and the area it
             // was multiplied by. Merged into one line, a reader cannot tell
             // which of the three failed.
-            '\n• نسبة الحالة — $caseName (جدول 6-14، ص.6-62): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
-            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.6-62): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
-            '\n• الأرضية العامة (6-5-2-2-1، ص.6-61): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            '\n• نسبة الحالة — $caseName (جدول 6-14، ص.⁦6-62⁩): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.⁦6-62⁩): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
+            '\n• الأرضية العامة (6-5-2-2-1، ص.⁦6-61⁩): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
             '\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
         StepBasis.code,
       ),
@@ -1493,7 +1493,7 @@ class WallsEngine {
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
     final cls = i.exposureClass;
-    // The walls column of جدول (٤-١٣) ص.٤-٧٢, by f_cu, and what the sheet's
+    // The walls column of جدول (٤-١٣) ص.4-٧٢, by f_cu, and what the sheet's
     // constant 25 mm passes. Computed, not written: at f_cu > 25 the column is
     // 20/20/25/35, so 25 passes classes 1, 2 and 3, where at f_cu <= 25 it is
     // 20/25/30/40 and 25 passes only classes 1 and 2.
@@ -1615,9 +1615,9 @@ class WallsEngine {
       ),
     );
 
-    // ١٥ب — الحد الأدنى الزلزالي للتسليح، 6-8-3-3 على ص.٦-٩١: ستة سطور، سطر
+    // ١٥ب — الحد الأدنى الزلزالي للتسليح، 6-8-3-3 على ص.6-٩١: ستة سطور، سطر
     // لكل شرط، والسطر الأول بيحكم بينه وبين 6-5. البند ده مش بديل عن 6-5:
-    // 6-8-3-1 (ب) على ص.٦-٩٠ بيسمح باستخدام 6-5 جوه حدود 6-8، فالحيط
+    // 6-8-3-1 (ب) على ص.6-٩٠ بيسمح باستخدام 6-5 جوه حدود 6-8، فالحيط
     // بيتصمم بـ6-5 وبيشيل الحد الزلزالي، والأكبر بيحكم. الأرقام بتاعة 6-5
     // اللي فوق زي ما هي — مفيش سطر هنا بيشيلها ولا بيضعّفها.
     out.addAll(
@@ -1700,7 +1700,7 @@ class WallsEngine {
           'coupling_beams',
           'محتاج: ${coupling.missing.join(' · ')} — 6-8-3-7 p.6-93 بيقسم الكمرات '
               'الرابطة بنسبة البحر الخالص للسمك: 4 فأكثر → 6-8-3-1، و2 فأقل → مجموعتين '
-              'قطريتين متقاطعتين (شكل 6-44)، واللي بينهم يجوز له الاتنين (بند ج، ص.6-94). '
+              'قطريتين متقاطعتين (شكل 6-44)، واللي بينهم يجوز له الاتنين (بند ج، ص.⁦6-94⁩). '
               'والحائط بيتصمم لوحده، فبيانات الكمرة الرابطة مش داخلة معاه.',
         ),
       );
@@ -1713,7 +1713,7 @@ class WallsEngine {
               'مش مصممة هنا — الفرع هو اللي محسوب.',
         CouplingRoute.either =>
           'نسبة البحر الخالص للسمك = $ratio بين ٢ و٤ → يجوز إنها تفي بـ6-8-3-1 '
-              'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.6-94). الاختيار هندسي، '
+              'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.⁦6-94⁩). الاختيار هندسي، '
               'والسطر بيقول الفرعين ومش بيختار.',
         CouplingRoute.diagonal =>
           'نسبة البحر الخالص للسمك = $ratio ≤ ٢ → مجموعتين متقاطعتين من التسليح '

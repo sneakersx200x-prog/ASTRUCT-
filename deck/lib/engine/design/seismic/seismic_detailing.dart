@@ -187,7 +187,7 @@ const DetailingClause adequateBeamClause = DetailingClause(
       text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
       state: DetailingState.missing,
       note:
-          'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.6-86؛ '
+          'ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.⁦6-86⁩؛ '
           'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
     ),
     DetailingItem(
@@ -328,7 +328,7 @@ String detailingReason(DuctilityLevel level) {
       '${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
       'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد $percent من قيمة '
       'المطاولية المحدودة.\n$equation\n'
-      'المطاولية المحدودة من جدول (8-8) ص.155، والنسبة من البند 6-8-2-1 ص.6-81.';
+      'المطاولية المحدودة من جدول (8-8) ص.⁦155⁩، والنسبة من البند 6-8-2-1 ص.⁦6-81⁩.';
 }
 
 /// 6-7-5-1, printed p.6-77: the footings of a building under seismic action.
