@@ -499,7 +499,13 @@ RibCurtailment? ribCurtailment({
   required bool oneWay,
   required bool continuous,
 }) {
-  if (asRequiredMm2 <= 0 || barMm <= 0 || spanMm <= 0) return null;
+  // A rib that cannot carry its moment has no steel area: flexureAs returns
+  // infinity, and `(infinity / barArea).ceil()` throws before any row is built.
+  // The panel is refused by refusalReason instead; nothing here is counted from
+  // a number that does not exist.
+  if (!asRequiredMm2.isFinite || asRequiredMm2 <= 0 || barMm <= 0 || spanMm <= 0) {
+    return null;
+  }
   final barArea = math.pi * barMm * barMm / 4;
   final bars = (asRequiredMm2 / barArea).ceil();
   if (bars <= 0) return null;
@@ -1462,6 +1468,15 @@ class RibbedPanelDesign {
 
   /// Why it is refused, in words for the screen. Empty when it is not.
   String get refusalReason {
+    // The rib itself cannot carry the moment. This comes before every "the
+    // parts are here" branch: a rib with no steel area is not a designed panel,
+    // and its infinity must not reach a row, a schedule or a .ceil().
+    if (rib != null && rib!.overStressed) {
+      return 'The rib cannot carry the moment at this depth: the concrete is '
+          'exhausted before the steel yields, so there is no steel area to '
+          'report and no bar to schedule. The panel is refused, and the answer '
+          'is a deeper rib or a shorter span, not a number.';
+    }
     if (limitFailures.isNotEmpty) {
       final RibLimitFailure f = limitFailures.first;
       return '$f. The panel is refused rather than designed: the dimensions of '
