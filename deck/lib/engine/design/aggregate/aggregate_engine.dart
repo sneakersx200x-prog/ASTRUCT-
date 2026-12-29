@@ -112,7 +112,14 @@ class AggregateCheck {
     required this.reason,
     required this.atMost,
     this.missingInput = false,
+    this.prestressed,
   });
+
+  /// Which concrete the row is about, when the row is about one: true for
+  /// prestressed, false for reinforced, null where the sentence does not name
+  /// it. The word itself is the screen's, so the same row reads in either
+  /// language.
+  final bool? prestressed;
 
   final String id;
 
@@ -319,11 +326,14 @@ AggregateResult computeAggregate(AggregateInputs i) {
       clause: kAggregateClause,
       page: kAggregatePage,
       state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
+      // The sentence stops at «للخرسانة» and the word for the concrete is the
+      // screen's: the engine says which one (`prestressed`), the reader's
+      // language says what to call it. An engine that picks the word is an
+      // engine the other language cannot use.
       reason: i.nominalMaxMm <= cap
-          ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
-                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
-          : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
-                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
+          ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة'
+          : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة',
+      prestressed: i.prestressed,
     ),
   );
 
@@ -1010,14 +1020,18 @@ class CoverRequirement {
     required this.barMm,
     required this.requiredMm,
     required this.exposure,
-    required this.note,
   });
 
   final double tableMm;
   final double barMm;
   final double requiredMm;
   final int exposure;
-  final String note;
+
+  /// The bar diameter the cover was raised to, when the bar and not the table
+  /// governs. The sentence around it belongs to the screen: nothing prints a
+  /// note from here, and a sentence built where nobody reads it is a sentence
+  /// in one language that no page can translate.
+  double? get raisedToBarMm => barMm > tableMm ? barMm : null;
 
   static const String clause = 'جدول 4-13';
   static const String page = 'p.4-72';
@@ -1083,10 +1097,6 @@ CoverRequirement _codeCoverFrom({
     barMm: largestBarMm,
     requiredMm: required,
     exposure: e,
-    note:
-        'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
-        '${_mm(table)} مم من الجدول'
-        '${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
   );
 }
 

@@ -40,7 +40,7 @@ import 'arabic_scan.dart';
 ///
 /// The tree holds 1273 Arabic lines in `lib/engine`, across 50 files.
 const Map<String, int> _arabicCeilings = <String, int>{
-  'lib/engine/design/aggregate/aggregate_engine.dart': 101,
+  'lib/engine/design/aggregate/aggregate_engine.dart': 96,
   'lib/engine/design/beam/beam_design.dart': 2,
   'lib/engine/design/beam/beam_engine.dart': 2,
   'lib/engine/design/beam/panelled_beams.dart': 2,

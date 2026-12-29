@@ -1,8 +1,8 @@
 // The crack width card, as rows: the width, the limit, the state, and where
 // each of the two numbers came from.
 //
-// cl. 4-3-2 «حالات حدود التشريخ», the equations [4-83] to [4-85] printed on
-// p.4-67, and the limit from Table 4-12 on p.4-69. Two numbers, two homes, and
+// cl. 4-3-2 «حالات حدود التشريخ» [[tag:page-from-register:4-66]], the equations
+// [4-83] to [4-85] printed on p.4-67, and the limit from Table 4-12 on p.4-69. Two numbers, two homes, and
 // a row that prints one of them without the other is a number the reader has to
 // go and look up.
 //
@@ -23,7 +23,7 @@ import 'check.dart';
 import 'source_ref.dart';
 
 /// The clause the check stands on, and the page the equations are printed on.
-const String kCrackClause = '4-3-2';
+const String kCrackClause = '4-3-2'; // [[tag:page-from-register:4-66]]
 const String kCrackPage = '4-67';
 
 /// Where the limit comes from. The clause says a width shall not exceed

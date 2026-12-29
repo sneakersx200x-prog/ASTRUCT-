@@ -4690,6 +4690,8 @@ const Map<String, String> _ar = {
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
   'Section {0}': 'القسم {0}',
   'the limit {0}': 'الحد {0}',
+  'prestressed': 'سابقة الإجهاد',
+  'reinforced': 'المسلحة',
   'Exposure section, Table 4-11':
       'فئة التعرض لجدول \u20664-11\u2069',
   'the limit the crack width is held to': 'الحد اللي بيتقارن بيه عرض الشرخ',
