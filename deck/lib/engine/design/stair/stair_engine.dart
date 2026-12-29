@@ -7,6 +7,7 @@
 // here invents a clause of its own.
 import 'dart:math' as math;
 
+import '../loads/gravity_combination.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
 
 import '../../input/covers/cover_inputs.dart';
@@ -652,7 +653,15 @@ class StairEngine {
       StairType.sawTooth => 24 * (t / 1000) * stepLengthMm / i.goingMm,
     };
     final dead = selfWeight + i.finishesKnm2;
-    final wu = 1.4 * dead + 1.6 * i.liveKnm2;
+    // The governing gravity combination of Table 3-1, not (3-1) written by
+    // hand: on a flight of stairs the dead is the heavier of the two, so (3-2)
+    // 1.50 (D + L) governs, and this line used to design every flight on the
+    // smaller equation.
+    final GravityCombination gravity = governingGravityCombination(
+      deadKnm2: dead,
+      liveKnm2: i.liveKnm2,
+    );
+    final wu = gravity.knm2;
     final coeffAllowed = i.liveKnm2 <= dead && i.goingsPerFlight > 0;
 
     // The moment of a horizontal strip of the flight: w L^2 / 8 on the plan
