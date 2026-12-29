@@ -11,6 +11,8 @@
 import '../../input/tools/bar_schedule.dart';
 import '../../input/tools/ld_code.dart';
 import '../slab/slab_schedule.dart';
+import 'bar_schedules.dart' show ribbedSlabBarSchedule;
+import '../slab/slab_ribbed_for_model.dart';
 import '../slab/slab_two_way.dart';
 import '../../input/tools/ld_rule.dart';
 import '../loads/beam_loads.dart';
@@ -229,11 +231,17 @@ BarSchedule scheduleWithPanels(
 BarSchedule scheduleForModel(
   BuildingModel model, {
   List<({String id, TwoWayDesign design})> panels = const [],
+  /// The ribbed panels, when the project's slabs are ribbed. Their rows are the
+  /// same rows the general schedule prints and the screen sums: one list, so
+  /// the table and the bill cannot be two totals.
+  List<RibbedPanel> ribbed = const <RibbedPanel>[],
 }) {
   final rows = <ScheduleRow>[];
   final slabMarks = <SlabMark>[
     for (final p in panels)
       for (final r in slabBarSchedule(p.design)) SlabMark(panel: p.id, row: r),
+    for (final p in ribbed)
+      for (final r in ribbedSlabBarSchedule(p)) SlabMark(panel: p.id, row: r),
   ];
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(

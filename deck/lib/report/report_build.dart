@@ -5,10 +5,12 @@ import 'package:pdf/widgets.dart' as pw;
 import '../engine/design/seismic/seismic_engine.dart';
 import 'identity.dart';
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/design/slab/slab_ribbed_for_model.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
 import 'report_fonts.dart';
 import 'seismic_report.dart';
+import 'ribbed_slab_report.dart';
 import 'slab_report.dart';
 
 /// Turning a writer's page into a file.
@@ -80,6 +82,27 @@ class ReportBuild {
         lang: lang,
         project: project,
         inputs: inputs,
+        panel: panel,
+        member: member,
+        revision: revision,
+        isDemo: isDemo,
+        date: date,
+      ).page(f);
+
+  /// The ribbed panel's sheet, from the design the building holds.
+  static pw.Page ribbedSlabSheetPage({
+    required String lang,
+    required Project project,
+    required RibbedPanel panel,
+    required ReportFonts f,
+    String? member,
+    String revision = 'A',
+    bool isDemo = false,
+    DateTime? date,
+  }) =>
+      RibbedSlabReport(
+        lang: lang,
+        project: project,
         panel: panel,
         member: member,
         revision: revision,

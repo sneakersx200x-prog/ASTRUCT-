@@ -17,9 +17,6 @@ const String kSlabModule = 'slab';
 class SlabKeys {
   const SlabKeys._();
 
-  static const String span = 'spanM';
-  static const String otherSpan = 'otherSpanM';
-  static const String wu = 'wu';
   static const String shortContinuity = 'shortContinuity';
   static const String longContinuity = 'longContinuity';
   static const String fcu = 'fcu';
@@ -34,9 +31,6 @@ class SlabKeys {
 /// What the project holds for one slab panel.
 class SlabFromProject {
   const SlabFromProject({
-    required this.spanM,
-    required this.otherSpanM,
-    required this.wuKnm2,
     required this.shortContinuity,
     required this.longContinuity,
     required this.fcu,
@@ -48,9 +42,6 @@ class SlabFromProject {
     this.thicknessMm,
   });
 
-  final double? spanM;
-  final double? otherSpanM;
-  final double? wuKnm2;
   final int shortContinuity;
   final int longContinuity;
   final double? fcu;
@@ -71,9 +62,6 @@ class SlabFromProject {
   /// The continuity is not on this list: a panel with no continuous edge is a
   /// real panel, and 0 is its number, not a value nobody entered.
   List<String> get missing => <String>[
-    if (spanM == null) 'the short span',
-    if (otherSpanM == null) 'the long span',
-    if (wuKnm2 == null) 'the design load',
     if (fcu == null) 'the concrete grade',
     if (fy == null) 'the steel grade',
     if (coverMm == null) 'the clear cover',
@@ -93,9 +81,6 @@ SlabFromProject slabFromProject(Project? project) {
   }
 
   return SlabFromProject(
-    spanM: num(SlabKeys.span),
-    otherSpanM: num(SlabKeys.otherSpan),
-    wuKnm2: num(SlabKeys.wu),
     shortContinuity: edges(SlabKeys.shortContinuity),
     longContinuity: edges(SlabKeys.longContinuity),
     fcu: num(SlabKeys.fcu),

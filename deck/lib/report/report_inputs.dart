@@ -1,4 +1,5 @@
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
 
 /// What a project holds, read into the engines' own inputs.
@@ -68,8 +69,13 @@ class ReportInputs {
       project.maybeNumber(slabModule, 'continuity') ??
       project.maybeNumber(slabModule, 'shortContinuity');
 
-  static ReportInputs of(Project project) {
-    final _SlabRead slab = _slabFromProject(project);
+  /// [model], when the caller has it, is where the panel's design load comes
+  /// from. The slab's own `wu` key was a copy of the building's load written by
+  /// a screen, and a copy is a second source: the report reads the load the
+  /// building carries, and falls back to the stored key only for a project with
+  /// no model to ask.
+  static ReportInputs of(Project project, {BuildingModel? model}) {
+    final _SlabRead slab = _slabFromProject(project, model: model);
     return ReportInputs(
       slab: slab.inputs,
       panel: slab.panel,
@@ -89,7 +95,7 @@ class ReportInputs {
   /// with a second set of refusals. When that function exists this body becomes
   /// `return _SlabRead.from(slabFromProject(project));` and nothing else here
   /// changes.
-  static _SlabRead _slabFromProject(Project project) {
+  static _SlabRead _slabFromProject(Project project, {BuildingModel? model}) {
     // The five the section is made of, then the four the panel is designed
     // from. They are two steps and not one: a project with a section and no
     // span has a slab the sheet can name and a panel nobody can design, and
@@ -139,10 +145,18 @@ class ReportInputs {
     // 2.0 default inside deflectionWaiver, so a slab carrying 6 kN/m2 took the
     // table's exemption while the page says the table stops at 5.
     final double? liveKnm2 = project.maybeNumber('loads', 'live');
+    // The design load: the building's own, when the caller has the model. The
+    // stored key is a copy some screen wrote, and a copy that nobody refreshes
+    // is a number from another day.
+    final double? wu =
+        model?.loads.factoredKnm2 ?? project.maybeNumber(slabModule, 'wu');
+    if (wu == null) {
+      return _SlabRead(inputs: inputs, why: 'the design load');
+    }
     final PanelResult panel = designOneWayPanel(
       spanM: project.maybeNumber(slabModule, 'spanM')!,
       otherSpanM: project.maybeNumber(slabModule, 'otherSpanM')!,
-      wu: project.maybeNumber(slabModule, 'wu')!,
+      wu: wu,
       fcu: inputs.fcu,
       fy: inputs.fy,
       thickness: inputs.thickness,

@@ -3,14 +3,21 @@
 // The fields start empty when the project holds nothing. A blank field is not a
 // zero: the engine is not called until all five are held, and the screen says
 // which ones are missing instead of designing on a number nobody typed.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../engine/design/slab/ribbed_slab.dart';
+import '../../engine/design/schedule/bar_schedules.dart' show ribbedPanelSteelKg;
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/ribbed_section_painter.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
 import '../../theme/text.dart';
@@ -109,7 +116,411 @@ class _SlabScreenState extends State<SlabScreen> {
       for (final SlabField f in kSlabFields)
         TextEditingController(text: _text(_read(f.key))),
     ];
+    _ribSpacing.text = _text(_read('ribSpacingMm'));
+    _ribWidth.text = _text(_read('ribWidthMm'));
+    _topping.text = _text(_read('toppingMm'));
+    _ribDepth.text = _text(_read('ribDepthMm'));
+    _toppingBar.text = _text(_read('toppingBarMm'));
     _loadCover();
+  }
+
+  /// The panel's type: 0 solid, 1 ribbed (hordi), 2 waffle.
+  ///
+  /// A number in the project and three chips on the page: the type decides
+  /// which fields the page shows and which engine designs it, so it is read
+  /// from the project like every other input and never from a page field.
+  int get _type => _project?.maybeNumber('slab', 'type')?.round() ?? 0;
+
+  void _setType(int v) {
+    final Project? p = _project;
+    if (p == null) return;
+    p.setValue('slab', 'type', v.toDouble());
+    context.app.noteValueWritten();
+    _save(p);
+    setState(() {});
+  }
+
+  /// How the panel's ends are held: 0 simply supported, 1 continuous, 2 end
+  /// span. The engine has carried this state since it was written and no screen
+  /// ever sent it, so every ribbed panel was designed as continuous without
+  /// saying so.
+  int get _support => (_project?.maybeNumber('slab', 'support')?.round()) ?? 1;
+
+  void _setSupport(int v) {
+    final Project? p = _project;
+    if (p == null) return;
+    p.setValue('slab', 'support', v.toDouble());
+    context.app.noteValueWritten();
+    _save(p);
+    setState(() {});
+  }
+
+  double? _rib(String key) {
+    final String raw = switch (key) {
+      'ribSpacingMm' => _ribSpacing.text,
+      'ribWidthMm' => _ribWidth.text,
+      'toppingMm' => _topping.text,
+      'ribDepthMm' => _ribDepth.text,
+      'toppingBarMm' => _toppingBar.text,
+      _ => '',
+    };
+    return double.tryParse(raw.trim().replaceAll(',', '.'));
+  }
+
+  void _writeRib(String key, String raw) {
+    final Project? p = _project;
+    setState(() {});
+    if (p == null) return;
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.clear('slab', key);
+    } else {
+      p.setValue('slab', key, v);
+    }
+    context.app.noteValueWritten();
+    _save(p);
+  }
+
+  /// The ribbed panel, designed by the engine that was written for it and
+  /// never called: `ribbedPanelDesign` takes the shape, the spans, the load and
+  /// the grades, and hands back the rib's steel, the topping, the sub-slab
+  /// between the ribs and the span check. One direction, which is the case the
+  /// hordi slab is built for.
+  /// The building's ribbed panels, from the model: the page designs the panel
+  /// the building holds, not a panel of its own. A panel typed here and not in
+  /// the building is a slab nobody pours, and its steel is not in the bill.
+  List<RibbedPanel> get _modelPanels {
+    final BuildingModel? m = context.app.model;
+    if (m == null) return const <RibbedPanel>[];
+    return ribbedPanelsForModel(m).panels;
+  }
+
+  /// Which panel the page shows. -1 until the list is known, so the first
+  /// build picks the worst one instead of the first in the list.
+  int _panelIndex = -1;
+
+  RibbedPanel? get _selectedPanel {
+    final List<RibbedPanel> panels = _modelPanels;
+    if (panels.isEmpty) return null;
+    if (_panelIndex < 0) return panels[_worstPanel(panels)];
+    return panels[_panelIndex.clamp(0, panels.length - 1)];
+  }
+
+  /// The widest bay: the panel an engineer opens the page to see.
+  int _worstPanel(List<RibbedPanel> panels) {
+    int worst = 0;
+    for (int i = 1; i < panels.length; i++) {
+      final RibbedInputs a = panels[i].inputs;
+      final RibbedInputs b = panels[worst].inputs;
+      if (a.shortSpanM > b.shortSpanM + 1e-9 ||
+          (a.shortSpanM == b.shortSpanM && a.longSpanM > b.longSpanM)) {
+        worst = i;
+      }
+    }
+    return worst;
+  }
+
+  /// The inputs the ribbed design was built from, when they are all there.
+  RibbedInputs? get _ribbedInputs {
+    final RibbedKind? kind = RibbedInputs.kindFor(_type);
+    if (kind == null) return null;
+    final double? e = _rib('ribSpacingMm');
+    final double? b = _rib('ribWidthMm');
+    final double? ts = _rib('toppingMm');
+    final double? t = _rib('ribDepthMm');
+    final double? short = _byKey('spanM');
+    final double? long = _byKey('otherSpanM');
+    final double? wu = _byKey('wu');
+    final double? live = _byKey('wLive');
+    if (<double?>[e, b, ts, t, short, long, wu, live].any((double? v) => v == null)) {
+      return null;
+    }
+    return RibbedInputs(
+      kind: kind,
+      spacingMm: e!,
+      ribWidthMm: b!,
+      toppingMm: ts!,
+      depthMm: t!,
+      shortSpanM: short!,
+      longSpanM: long!,
+      wuKnm2: wu!,
+      liveKnm2: live!,
+      coverMm: _byKey('cover')!,
+      barMm: _byKey('barDia')!,
+      fcu: _byKey('fcu')!,
+      fy: _byKey('fy')!,
+      toppingBarMm: _rib('toppingBarMm'),
+    );
+  }
+
+  RibbedPanelDesign? get _ribbed => _selectedPanel?.design;
+
+  /// What a ribbed panel still waits for, by the name on the page.
+  List<String> get _ribbedMissing {
+    final List<String> out = <String>[];
+    if (_rib('ribSpacingMm') == null) {
+      out.add(tr(_type == 2 ? 'Rib spacing S, centres' : 'Clear space between ribs e'));
+    }
+    if (_rib('ribWidthMm') == null) out.add(tr('Rib width b'));
+    if (_rib('toppingMm') == null) out.add(tr('Topping ts'));
+    if (_rib('ribDepthMm') == null) out.add(tr('Overall depth t'));
+    if (_byKey('spanM') == null) out.add(tr('Short span'));
+    if (_byKey('otherSpanM') == null) out.add(tr('Long span'));
+    if (_byKey('wu') == null) out.add(tr('Design load wu'));
+    if (_byKey('wLive') == null) out.add(tr('Live part of the load'));
+    return out;
+  }
+
+  /// The ribbed panel's rows, in the same table the solid panel uses.
+  List<Computed> get _ribbedRows {
+    final RibbedPanelDesign? d = _ribbed;
+    if (d == null) return const <Computed>[];
+    final List<Computed> rows = <Computed>[];
+    for (final RibLimitFailure f in d.limitFailures) {
+      rows.add(Computed(
+        '${f.clause} · ${f.what}',
+        '${f.given.toStringAsFixed(0)} / ${f.required}',
+        f.unit,
+        '',
+        Verification.invalid,
+        '',
+      ));
+    }
+    final RibbedSpanCheck? sc = d.spanCheck;
+    if (sc != null) {
+      rows.add(Computed(
+        '${tr('Effective span')} · ${tr(sc.governedBy)}',
+        sc.effectiveSpanM.toStringAsFixed(3),
+        'm',
+        '',
+        sc.impossible ? Verification.invalid : Verification.definition,
+        '',
+      ));
+    }
+    final RibSteel? rib = d.rib;
+    if (rib != null) {
+      rows.add(Computed(
+        tr('Rib steel · required / minimum'),
+        '${rib.asRequiredMm2.toStringAsFixed(0)} / ${rib.asMinMm2.toStringAsFixed(0)}',
+        'mm2',
+        tr('required: the app\'s own flexure formula · minimum: 6-2-1-2-3'),
+        // The minimum governing is a normal design, not a question: a review
+        // flag on a healthy row teaches the reader to ignore the flag.
+        Verification.definition,
+        rib.governedByMinimum ? 'the minimum steel governs this rib' : '',
+      ));
+    }
+    final ToppingSteel? top = d.topping;
+    if (top != null) {
+      rows.add(Computed(
+        tr('Topping steel · flexure / minimum'),
+        '${top.asFlexureMm2PerM.toStringAsFixed(0)} / ${top.asMinMm2PerM.toStringAsFixed(0)}',
+        'mm2/m',
+        tr('flexure: the app\'s own formula · minimum: 6-2-1-2-3'),
+        Verification.definition,
+        top.governedByMinimum
+            ? tr('the minimum governs; the flexure value is below it')
+            : top.basis,
+      ));
+      rows.add(Computed(tr('Distribution mesh'), top.distributionMeshMm2PerM.toStringAsFixed(0),
+          'mm2/m', '', Verification.definition, ''));
+      // The bars those areas turn into, from the same function the schedule
+      // reads: the page and the table are one number.
+      for (final (String label, double area) in <(String, double)>[
+        ('Topping mesh · short way',
+            math.max(top.asFlexureMm2PerM, top.asMinMm2PerM)),
+        ('Topping mesh · long way', top.distributionMeshMm2PerM),
+      ]) {
+        final ToppingMesh mesh = toppingMeshFor(
+          areaPerM: area,
+          toppingBarMm: _rib('toppingBarMm'),
+        );
+        rows.add(Computed(
+          tr(label),
+          mesh.counted ? mesh.spacingMm!.toStringAsFixed(0) : '—',
+          mesh.counted ? 'mm' : '',
+          mesh.counted
+              ? 'T${mesh.barMm!.toStringAsFixed(0)} · ${tr('capped at 200 mm by 6-2-1-3-4-a p.6-9')}'
+              : tr(mesh.refusal!),
+          mesh.counted ? Verification.codeVerified : Verification.review,
+          '',
+        ));
+      }
+    }
+    final HollowBlockSubSlab? sub = d.subSlab;
+    if (sub != null) {
+      rows.add(Computed(
+        tr('Sub-slab steel · minimum'),
+        sub.steelMm2PerM.toStringAsFixed(0),
+        'mm2/m',
+        tr('a minimum, not a design: 6-2-1-2-3 on the topping section; the '
+            'blocks carry nothing, 6-2-2-1 p.6-14'),
+        Verification.definition,
+        sub.caveat,
+      ));
+    }
+    final RibCurtailment? cur = d.curtailment;
+    if (cur != null) {
+      rows.add(Computed(
+        tr('Rib bars · count / running to the support'),
+        '${cur.barsRequired} / ${cur.barsToSupport}',
+        '',
+        cur.cutOffFromFaceMm == null
+            ? tr('the count is arithmetic · where the bars that do not run on '
+                'may stop is not known here, so no cut-off is claimed, and the '
+                'clause that says how many continue (6-2-2-4) is not read')
+            : trf('the count is arithmetic · the {0} that do not run on may '
+                'stop at {1} mm from the face, where the moment passes what '
+                'the others carry plus Ld · how many run to the support is the '
+                'app\'s own decision until 6-2-2-4 is read', <String>[
+                '${cur.barsRequired - cur.barsToSupport}',
+                cur.cutOffFromFaceMm!.toStringAsFixed(0),
+              ]),
+        cur.cutOffFromFaceMm == null
+            ? Verification.review
+            : Verification.definition,
+        cur.caveat,
+      ));
+      rows.add(Computed(
+        tr('Rib bars · development length'),
+        cur.developmentMm.toStringAsFixed(0),
+        'mm',
+        tr('span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code '
+            'clause; the curtailment note in 6-2-2-4 is not read in this app'),
+        Verification.definition,
+        '',
+      ));
+      // Where the bars that do not run on may stop: the engine walks the
+      // moment out from the face, so a null here is a fact about the panel
+      // (its moment along the span is not known), not a missing input.
+      rows.add(Computed(
+        tr('Rib bars · may stop at'),
+        cur.cutOffFromFaceMm?.toStringAsFixed(0) ?? '—',
+        cur.cutOffFromFaceMm == null ? '' : 'mm',
+        cur.cutOffFromFaceMm == null
+            ? tr('the moment along the span is not known here, so no cut-off point is claimed')
+            : tr('from the face of the support, past the development length'),
+        cur.cutOffFromFaceMm == null ? Verification.review : Verification.definition,
+        '',
+      ));
+    }
+    // The panel's steel, kg: the same rows the schedule prints and the bill
+    // counts, summed here so the page and the table are one number.
+    final RibbedInputs? inputs = _selectedPanel?.inputs;
+    if (inputs != null) {
+      rows.add(Computed(
+        tr('Ribbed panel steel'),
+        ribbedPanelSteelKg(RibbedPanel(
+                id: 'S1', i: 0, j: 0, inputs: inputs, design: d))
+            .toStringAsFixed(1),
+        'kg',
+        tr('the sum of the panel\'s own schedule rows'),
+        Verification.definition,
+        '',
+      ));
+    }
+    // The support state and what it costs: the hogging moment and the top
+    // steel when the engine has them, and the shear with the clause's two
+    // increases.
+    rows.add(Computed(
+      tr('Ends held'),
+      tr(switch (d.support) {
+        RibbedSupportState.simplySupported => 'Simply supported',
+        RibbedSupportState.endSpan => 'End span',
+        _ => 'Continuous',
+      }),
+      '',
+      tr('the panel\'s own state, and the state every row below was designed on'),
+      Verification.definition,
+      '',
+    ));
+    if (d.support != RibbedSupportState.simplySupported) {
+      rows.add(Computed(
+        tr('Support moment'),
+        d.hoggingKNmPerM == null ? '—' : d.hoggingKNmPerM!.toStringAsFixed(2),
+        d.hoggingKNmPerM == null ? '' : 'kN.m/m',
+        d.topSteel == null
+            ? tr('not computed: the engine gave no support moment for this panel')
+            : tr('the hogging case of the support state, Eq [6-2] p.6-5'),
+        d.topSteel == null ? Verification.review : Verification.codeVerified,
+        '',
+      ));
+      rows.add(Computed(
+        tr('Top steel over the support'),
+        d.topSteel == null ? '—' : d.topSteel!.asRequiredMm2.toStringAsFixed(0),
+        d.topSteel == null ? '' : 'mm2',
+        d.topSteel == null
+            ? tr('no top steel is claimed while the support moment is not computed')
+            : tr('from the support moment; minimum: 6-2-1-2-3'),
+        d.topSteel == null ? Verification.review : Verification.definition,
+        '',
+      ));
+    }
+    final RibbedShear? sh = ribbedShearFor(
+      wuKnm2: d.dimensions.depthMm > 0 ? _byKey('wu') ?? 0 : 0,
+      clearSpaceMm: d.dimensions.clearSpaceMm,
+      ribWidthMm: d.dimensions.ribWidthMm,
+      spanM: _selectedPanel?.inputs.shortSpanM ?? 0,
+      depthMm: d.dimensions.depthMm,
+      coverMm: _byKey('cover') ?? 0,
+      fcu: _byKey('fcu') ?? 0,
+      support: d.support,
+    );
+    if (sh != null) {
+      rows.add(Computed(
+        tr('Reaction per rib'),
+        sh.reactionPerRibKN.toStringAsFixed(2),
+        'kN',
+        sh.reactionIncrease > 1.0
+            ? tr('6-1 (د) p.6-1: +10% at the first support')
+            : tr('no increase: the panel is stated simply supported'),
+        Verification.definition,
+        '',
+      ));
+      rows.add(Computed(
+        tr('Shear at d from the face'),
+        sh.shearAtDKnm.toStringAsFixed(2),
+        'kN',
+        sh.shearIncrease > 1.0
+            ? tr('6-1 (د) p.6-1: +20% at the face of the first interior support')
+            : tr('no increase: 6-1 (د) is about continuous slabs'),
+        Verification.definition,
+        '',
+      ));
+      rows.add(Computed(
+        tr('Shear stress / limit'),
+        '${sh.stressNmm2.toStringAsFixed(3)} / ${sh.qcuNmm2.toStringAsFixed(3)}',
+        'N/mm2',
+        tr('limit 0.16 sqrt(fcu/gamma_c), cl. 6-2-1-2-4'),
+        sh.ok ? Verification.codeVerified : Verification.invalid,
+        '',
+      ));
+    }
+    final TransverseRib? trv = d.transverse;
+    if (trv != null) {
+      rows.add(Computed(
+        tr('Transverse ribs'),
+        '${trv.count}',
+        tr('rib'),
+        tr('CODE 6-2-2-2 pp.6-14, 6-15: one rib at mid-span at 3 kN/m2 or less; '
+            'above it one rib for 4.00-7.00 m and three over 7.00 m'),
+        Verification.codeVerified,
+        '',
+      ));
+      rows.add(Computed(
+        tr('Transverse rib steel · bottom / top'),
+        '${trv.bottomSteelMm2.toStringAsFixed(0)} / ${trv.topSteelMm2.toStringAsFixed(0)}',
+        'mm2',
+        trf('the same section as the main rib, {0} mm wide by {1} mm deep',
+            <String>[
+              trv.widthMm.toStringAsFixed(0),
+              trv.depthMm.toStringAsFixed(0),
+            ]),
+        Verification.definition,
+        '',
+      ));
+    }
+    return rows;
   }
 
   static String _text(double? v) =>
@@ -121,10 +532,57 @@ class _SlabScreenState extends State<SlabScreen> {
       c.dispose();
     }
     _durability.dispose();
+    _ribSpacing.dispose();
+    _ribWidth.dispose();
+    _topping.dispose();
+    _ribDepth.dispose();
+    _toppingBar.dispose();
     super.dispose();
   }
 
-  double? _value(int i) => double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
+  /// The design load and its live part are the model's, not this page's.
+  ///
+  /// They used to be two fields here and a separate set on the loads screen: a
+  /// slab designed on one load and billed on another. There is one source now,
+  /// and it is the loads the building carries.
+  double? get _modelWu => context.app.model?.loads.factoredKnm2;
+  double? get _modelLive => context.app.model?.loads.liveKnm2;
+
+  /// The fields that are read-outs of the model rather than typed here.
+  ///
+  /// The two loads are the building's. When the panel is ribbed, its two spans
+  /// are the building's too: the page designs the panel the building holds, so
+  /// a span typed here would be a second building.
+  Set<int> get _modelFields => _type == 0
+      ? const <int>{7, 11}
+      : const <int>{5, 6, 7, 11};
+
+  /// The fields the ribbed path does not read: a one-way ribbed panel has no
+  /// two-way continuity to state.
+  Set<int> get _hiddenFields =>
+      _type == 0 ? const <int>{} : const <int>{8, 9};
+
+  /// A field by its name, not by its place in the list.
+  ///
+  /// The list is a list of fields, and reading it by position is how the live
+  /// load came to be the dead load: one field inserted anywhere above it moved
+  /// every number under it. A name cannot move.
+  double? _byKey(String key) {
+    final int i = kSlabFields.indexWhere((SlabField f) => f.key == key);
+    if (i < 0) return null;
+    return _value(i);
+  }
+
+  double? _value(int i) {
+    if (i == 5) return _selectedPanel?.inputs.shortSpanM ?? _typed(i);
+    if (i == 6) return _selectedPanel?.inputs.longSpanM ?? _typed(i);
+    if (i == 7) return _modelWu;
+    if (i == 11) return _modelLive;
+    return _typed(i);
+  }
+
+  double? _typed(int i) =>
+      double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
@@ -147,11 +605,11 @@ class _SlabScreenState extends State<SlabScreen> {
     );
     final double durability = covers.slab.durabilityMinimumMm;
     return SlabInputs(
-      fcu: _value(0)!,
-      fy: _value(1)!,
-      cover: _value(2)!,
-      barDiameter: _value(3)!,
-      thickness: _value(4)!,
+      fcu: _byKey('fcu')!,
+      fy: _byKey('fy')!,
+      cover: _byKey('cover')!,
+      barDiameter: _byKey('barDia')!,
+      thickness: _byKey('thickness')!,
       durabilityCoverMm: durability > 0 ? durability : null,
     );
   }
@@ -169,6 +627,17 @@ class _SlabScreenState extends State<SlabScreen> {
   /// optional override it looks like.
   ExposureClass _exposure = ExposureClass.carbonation;
   final TextEditingController _durability = TextEditingController();
+
+  /// The ribbed panel's own numbers. They are the panel's shape, not the
+  /// section's: e (or S), the rib width, the topping and the overall depth.
+  final TextEditingController _ribSpacing = TextEditingController();
+  final TextEditingController _ribWidth = TextEditingController();
+  final TextEditingController _topping = TextEditingController();
+  final TextEditingController _ribDepth = TextEditingController();
+  /// The topping's own bar. The mesh in the topping is not the rib's bar: a
+  /// 90 mm2/m fabric at a 12 mm rib bar lands at 1256 mm centres, which is a
+  /// number nobody builds.
+  final TextEditingController _toppingBar = TextEditingController();
 
   static const String _coverModule = 'cover';
 
@@ -225,7 +694,31 @@ class _SlabScreenState extends State<SlabScreen> {
       final bool narrow = box.maxWidth < 320;
       final Widget label =
           Text(tr(kSlabFields[i].labelEn), style: ts(context, size: 13));
-      final Widget input = Row(
+      // The two load fields are read-outs: the number is the building's, and a
+      // field here that wrote its own copy is how the page and the bill came to
+      // design two different slabs.
+      final Widget input = _modelFields.contains(i)
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 110,
+                  child: Text(
+                    _value(i)?.toStringAsFixed(2) ?? tr('Not entered'),
+                    key: ValueKey<String>('${kSlabFields[i].key}-readout'),
+                    textAlign: TextAlign.center,
+                    style: ts(context, size: 14, weight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                SizedBox(
+                  width: 42,
+                  child: Text(kSlabFields[i].unit,
+                      style: ts(context, size: 11, color: t.muted)),
+                ),
+              ],
+            )
+          : Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           SizedBox(
@@ -295,7 +788,10 @@ class _SlabScreenState extends State<SlabScreen> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final SlabInputs? inputs = _inputs;
-    final List<Computed> rows = inputs == null ? const <Computed>[] : inputs.results;
+    final bool ribbed = _type != 0;
+    final List<Computed> rows = ribbed
+        ? _ribbedRows
+        : (inputs == null ? const <Computed>[] : inputs.results);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -306,7 +802,139 @@ class _SlabScreenState extends State<SlabScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               for (int i = 0; i < kSlabFields.length; i++)
-                _fieldCell(context, t, i),
+                if (!_hiddenFields.contains(i)) _fieldCell(context, t, i),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        // What kind of panel this is. The type is the project's, and it decides
+        // which fields the page shows and which engine designs it: a solid
+        // panel has five numbers, a ribbed one has a shape as well.
+        SectionCard(
+          title: tr('Panel type'),
+          subtitle: ribbed
+              ? tr('a ribbed panel: the ribs, the topping and the block between')
+              : tr('a solid panel: the section, and nothing else'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  for (final (int v, String key) in <(int, String)>[
+                    (0, 'Solid'),
+                    (1, 'Ribbed (hordi)'),
+                    (2, 'Waffle'),
+                  ])
+                    ChoiceChip(
+                      key: ValueKey<String>('slab-type-$v'),
+                      label: Text(tr(key)),
+                      selected: _type == v,
+                      onSelected: (_) => _setType(v),
+                    ),
+                ],
+              ),
+              if (ribbed) ...<Widget>[
+                const SizedBox(height: 10),
+                // The panels the building holds. The page designs one of them,
+                // and it opens on the worst one - the widest bay - because that
+                // is the panel an engineer looks at first.
+                Text(tr('How the ends are held'), style: ts(context, size: 13)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    for (final (int v, String key) in <(int, String)>[
+                      (0, 'Simply supported'),
+                      (1, 'Continuous'),
+                      (2, 'End span'),
+                    ])
+                      ChoiceChip(
+                        key: ValueKey<String>('slab-support-$v'),
+                        label: Text(tr(key)),
+                        selected: _support == v,
+                        onSelected: (_) => _setSupport(v),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (_modelPanels.isNotEmpty) ...<Widget>[
+                  Text(tr('The building\'s panels'), style: ts(context, size: 13)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: <Widget>[
+                      for (int i = 0; i < _modelPanels.length; i++)
+                        ChoiceChip(
+                          key: ValueKey<String>('slab-panel-$i'),
+                          label: Text(
+                            '${_modelPanels[i].id} · '
+                            '${_modelPanels[i].inputs.shortSpanM.toStringAsFixed(1)}'
+                            '×${_modelPanels[i].inputs.longSpanM.toStringAsFixed(1)}',
+                          ),
+                          // -1 means the page has not chosen yet: the chip
+                          // that is in force is the worst panel's, and it must
+                          // look chosen or the reader cannot tell which panel
+                          // the numbers under it belong to.
+                          selected: _panelIndex < 0
+                              ? i == _worstPanel(_modelPanels)
+                              : _panelIndex == i,
+                          onSelected: (_) => setState(() => _panelIndex = i),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                // The spacing means two different things, and the engine says
+                // so in its own comment: the clear space e for a ribbed panel,
+                // the centre spacing S for a waffle. The label changes with the
+                // type, because one number with two meanings is a trap.
+                for (final (String key, String label, String unit) in <(String, String, String)>[
+                  ('ribSpacingMm', _type == 2 ? 'Rib spacing S, centres' : 'Clear space between ribs e', 'mm'),
+                  ('ribWidthMm', 'Rib width b', 'mm'),
+                  ('toppingMm', 'Topping ts', 'mm'),
+                  ('ribDepthMm', 'Overall depth t', 'mm'),
+                  ('toppingBarMm', 'Topping bar db', 'mm'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(child: Text(tr(label), style: ts(context, size: 13))),
+                        SizedBox(
+                          width: 110,
+                          child: TextField(
+                            key: ValueKey<String>(key),
+                            controller: switch (key) {
+                              'ribSpacingMm' => _ribSpacing,
+                              'ribWidthMm' => _ribWidth,
+                              'toppingMm' => _topping,
+                              'toppingBarMm' => _toppingBar,
+                              _ => _ribDepth,
+                            },
+                            textAlign: TextAlign.center,
+                            keyboardType:
+                                const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+                            ],
+                            style: ts(context, size: 14, weight: FontWeight.w600),
+                            decoration: const InputDecoration(isDense: true),
+                            onChanged: (String v) => _writeRib(key, v),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          width: 42,
+                          child: Text(unit, style: ts(context, size: 11, color: t.muted)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
@@ -333,7 +961,8 @@ class _SlabScreenState extends State<SlabScreen> {
                 children: <Widget>[
                   for (final ExposureClass e in ExposureClass.values)
                     ChoiceChip(
-                      label: Text('${tr(e.label)} · ${e.printedRange}'),
+                      labelStyle: ts(context, size: 13),
+                      label: Text('${tr(e.label)} · ${_arabicRange(e.printedRange)}'),
                       selected: _exposure == e,
                       onSelected: (_) => _setExposure(e),
                     ),
@@ -373,16 +1002,16 @@ class _SlabScreenState extends State<SlabScreen> {
         const SizedBox(height: 18),
         SectionCard(
           title: tr('Results'),
-          subtitle: inputs == null
+          subtitle: (ribbed ? rows.isEmpty : inputs == null)
               ? tr('Not computed')
               : tr('Each row with its own cell'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (inputs == null)
+              if (ribbed ? rows.isEmpty : inputs == null)
                 Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
-                  '${_missing.map((SlabField f) => tr(f.labelEn)).join(' · ')}',
+                  '${(ribbed ? _ribbedMissing : _missing.map((SlabField f) => tr(f.labelEn)).toList()).join(' · ')}',
                   style: ts(context, size: 12.5, color: t.amber),
                 )
               else
@@ -416,7 +1045,7 @@ class _SlabScreenState extends State<SlabScreen> {
                             ),
                             if (r.state != Verification.definition)
                               Text(
-                                r.state.name.toUpperCase(),
+                                tr(r.state.label),
                                 style: ts(context, size: 9.5, color: _stateColor(t, r.state)),
                               ),
                           ],
@@ -424,12 +1053,68 @@ class _SlabScreenState extends State<SlabScreen> {
                       ],
                     ),
                   ),
+              // A waffle is a different slab from a one-way ribbed one: its
+              // ribs cross in both directions and its moments come from the
+              // coefficient table. Until that table is read, the numbers above
+              // are the one-way ribbed ones, and the page says so rather than
+              // letting the name stand for a calculation that never ran.
+              if (_type == 2 && rows.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    tr('The waffle is still designed on the one-way ribbed path; '
+                        'the coefficient table is not read yet.'),
+                    style: ts(context, size: 12, color: t.amber),
+                  ),
+                ),
             ],
           ),
         ),
+        // The section, from the same four numbers the fields carry: the one
+        // thing a ribbed page was missing is a picture of what it just
+        // designed. A waffle's section is not the one-way ribbed one, so it
+        // gets the sentence instead of a drawing that would be wrong.
+        if (ribbed)
+          const SizedBox(height: 18),
+        if (ribbed)
+          SectionCard(
+            title: tr('The section'),
+            subtitle: tr('The same numbers as the fields, drawn to the bay'),
+            child: _type == 1 && _rib('ribWidthMm') != null && _rib('ribSpacingMm') != null &&
+                    _rib('toppingMm') != null && _rib('ribDepthMm') != null &&
+                    _byKey('spanM') != null && _byKey('spanM')! > 0
+                ? SizedBox(
+                    height: 190,
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: RibbedSectionPainter(
+                        kind: RibbedKind.ribbed,
+                        clearSpaceMm: _rib('ribSpacingMm')!,
+                        ribWidthMm: _rib('ribWidthMm')!,
+                        toppingMm: _rib('toppingMm')!,
+                        depthMm: _rib('ribDepthMm')!,
+                        spanM: _byKey('spanM')!,
+                        tokens: t,
+                        arabic: true,
+                      ),
+                    ),
+                  )
+                : Text(
+                    tr('The waffle is not drawn yet: its section is not the '
+                        'one-way ribbed one.'),
+                    style: ts(context, size: 12.5, color: t.amber),
+                  ),
+          ),
       ],
     );
   }
+
+  /// The table's own cell, with its "to" said in Arabic.
+  ///
+  /// The digits stay exactly as the table prints them: the cell is
+  /// `20 to 40 (50) mm`, and the reader must be able to find that cell. Only the
+  /// one English word in it changes.
+  String _arabicRange(String cell) => cell.replaceAll(' to ', ' إلى ');
 
   /// The Arabic half of an engine label. The engine carries both languages in
   /// one string; the screen is Arabic, so it prints one.

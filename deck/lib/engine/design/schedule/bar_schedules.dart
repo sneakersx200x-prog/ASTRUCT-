@@ -28,6 +28,8 @@ import '../../input/project/project_inputs.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../slab/slab_engine.dart';
 import '../slab/slab_schedule.dart';
+import '../slab/ribbed_slab.dart';
+import '../slab/slab_ribbed_for_model.dart';
 import '../slab/slab_two_way.dart';
 import '../walls/wall_engine.dart';
 import '../torsion/torsion_engine.dart';
@@ -140,6 +142,223 @@ ElementSchedule slabElementSchedule(
     notes: const [
       'The top marks are two strips, one at each support the bars serve, so the '
           'count of a top row is the strip count times two.',
+    ],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Ribbed slab panel
+// ---------------------------------------------------------------------------
+
+/// One ribbed panel's bars, from the design the panel already carries.
+///
+/// Nothing is designed here. The rib's steel is [RibSteel]'s required area, the
+/// bars per rib are the count the curtailment step already made, the topping's
+/// spacing comes from [ToppingSteel]'s required area per metre, and the
+/// transverse ribs are [TransverseRib]'s own count and steel. The diameter is
+/// the one the engineer typed in the slab page's bar field, and the cut length
+/// is the app's one rule for a bar that runs a span, the same rule the two-way
+/// slab schedule uses: span + 2 x 0.75 L_d.
+///
+/// A row the design cannot count is written as uncounted with the reason, never
+/// as a zero and never as a number this file made up.
+/// One ribbed panel's bars in the schedule's own row type, so the bill, the
+/// plate and the table all weigh the same rows.
+///
+/// This is the source: [ribbedElementSchedule] is this list, printed, and the
+/// bill reads it as slab marks. Two lists would be two totals.
+List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
+  final RibbedPanelDesign d = panel.design;
+  final RibbedInputs i = panel.inputs;
+  final String id = panel.id;
+  final double shortMm = i.shortSpanM * 1000;
+  final double longMm = i.longSpanM * 1000;
+  final double barMm = i.barMm;
+  final double barArea = math.pi * barMm * barMm / 4;
+  final double pitchMm = d.dimensions.clearSpaceMm + d.dimensions.ribWidthMm;
+  final int ribs = pitchMm <= 0 ? 0 : (shortMm / pitchMm).floor() + 1;
+
+  final double ld = anchorageLengthMm(barMm: barMm, fcu: i.fcu);
+  final double embed = 0.75 * ld;
+  double runningCut(double spanMm) => spanMm + 2 * embed;
+
+  BarLine line(double dia, double spacing) => BarLine(
+        diameter: dia,
+        spacingMm: spacing,
+        providedMm2: spacing <= 0 ? 0 : 1000 * (math.pi * dia * dia / 4) / spacing,
+      );
+
+  final List<SlabScheduleRow> rows = <SlabScheduleRow>[];
+  final RibCurtailment? cur = d.curtailment;
+  if (cur == null || ribs == 0) {
+    rows.add(SlabNotDesignedRow(
+      mark: '$id-RB1',
+      requiredMm2: 0,
+      providedMm2: 0,
+      shortfallMm2: 0,
+      reason: cur == null
+          ? 'the rib bars are not counted: the design gave no bar count for '
+              'this rib'
+          : 'the rib bars are not counted: the panel has no complete rib '
+              'across its span',
+    ));
+  } else {
+    final int number = cur.barsRequired * ribs;
+    rows.add(SlabBarRow(
+      mark: '$id-RB1',
+      role: 'rib bottom',
+      bar: line(barMm, pitchMm),
+      shape: BarShape.hookedBoth,
+      number: number,
+      perStrip: cur.barsRequired,
+      strips: ribs,
+      cutMm: runningCut(shortMm),
+      rule: 'span + 2 x 0.75 Ld; ${cur.barsToSupport} of ${cur.barsRequired} '
+          'run to the support',
+      ruleSource: 'Bars!I46, L39',
+    ));
+  }
+
+  final ToppingSteel? top = d.topping;
+  void meshRow(String mark, String role, double areaPerM, double acrossMm,
+      double runMm) {
+    final ToppingMesh mesh =
+        toppingMeshFor(areaPerM: areaPerM, toppingBarMm: i.toppingBarMm);
+    if (!mesh.counted) {
+      rows.add(SlabNotDesignedRow(
+        mark: mark,
+        requiredMm2: areaPerM,
+        providedMm2: 0,
+        shortfallMm2: areaPerM,
+        reason: 'the topping mesh is not counted: ${mesh.refusal}',
+      ));
+      return;
+    }
+    final double bar = mesh.barMm!;
+    final double spacing = mesh.spacingMm!;
+    final int number = (acrossMm / spacing).floor() + 1;
+    rows.add(SlabBarRow(
+      mark: mark,
+      role: role,
+      bar: line(bar, spacing),
+      shape: BarShape.straight,
+      number: number,
+      perStrip: number,
+      strips: 1,
+      cutMm: runningCut(runMm),
+      rule: 'T${bar.toStringAsFixed(0)} @ ${spacing.toStringAsFixed(0)} mm from '
+          '${areaPerM.toStringAsFixed(0)} mm2/m, capped at '
+          '${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-a p.6-9',
+      ruleSource: '6-2-1-3-4-a, p.6-9',
+    ));
+  }
+
+  if (top != null) {
+    meshRow('$id-RT1', 'topping, short way',
+        math.max(top.asFlexureMm2PerM, top.asMinMm2PerM), longMm, shortMm);
+    meshRow('$id-RT2', 'topping, long way',
+        top.distributionMeshMm2PerM, shortMm, longMm);
+  }
+
+  final TransverseRib? trv = d.transverse;
+  if (trv != null && trv.count > 0) {
+    int barsFor(double area) => area <= 0 ? 0 : (area / barArea).ceil();
+    for (final (String mark, String role, double area) in <(String, String, double)>[
+      ('$id-TR1', 'transverse rib bottom', trv.bottomSteelMm2),
+      ('$id-TR2', 'transverse rib top', trv.topSteelMm2),
+    ]) {
+      final int per = barsFor(area);
+      if (per <= 0) {
+        rows.add(SlabNotDesignedRow(
+          mark: mark,
+          requiredMm2: area,
+          providedMm2: 0,
+          shortfallMm2: area,
+          reason: 'the transverse rib bars are not counted: the design gave '
+              '${area.toStringAsFixed(0)} mm2 for them, which is no bar at '
+              '${barMm.toStringAsFixed(0)} mm',
+        ));
+        continue;
+      }
+      rows.add(SlabBarRow(
+        mark: mark,
+        role: role,
+        bar: line(barMm, 0),
+        shape: BarShape.hookedBoth,
+        number: per * trv.count,
+        perStrip: per,
+        strips: trv.count,
+        cutMm: runningCut(longMm),
+        rule: 'span + 2 x 0.75 Ld; ${trv.count} transverse ribs, '
+            '${area.toStringAsFixed(0)} mm2 each',
+        ruleSource: 'Bars!I46, L39',
+      ));
+    }
+  }
+  return rows;
+}
+
+/// The weight of one ribbed panel's steel, kg: the sum of its own rows.
+double ribbedPanelSteelKg(RibbedPanel panel) => ribbedSlabBarSchedule(panel)
+    .fold<double>(0, (double a, SlabScheduleRow r) => a + r.weightKg);
+
+ElementSchedule ribbedElementSchedule(
+  RibbedPanel panel, {
+  double coverMm = 25,
+  String code = '',
+}) {
+  final RibbedPanelDesign d = panel.design;
+  final RibbedInputs i = panel.inputs;
+  final String id = code.isEmpty ? panel.id : code;
+  final double pitchMm = d.dimensions.clearSpaceMm + d.dimensions.ribWidthMm;
+
+  // The rows are the panel's own schedule, printed: one list, so the bill and
+  // the table cannot disagree about a bar.
+  final List<BarScheduleRow> rows = <BarScheduleRow>[];
+  for (final SlabScheduleRow r in ribbedSlabBarSchedule(panel)) {
+    if (r is SlabBarRow) {
+      rows.add(BarScheduleRow(
+        mark: id.isEmpty ? r.mark : r.mark.replaceFirst(panel.id, id),
+        role: r.role,
+        diameterMm: r.bar.diameter,
+        spacingMm: r.bar.spacingMm,
+        shape: switch (r.shape) {
+          BarShape.straight => ScheduleShape.straight,
+          BarShape.hookedOne => ScheduleShape.hookedOne,
+          BarShape.hookedBoth => ScheduleShape.hookedBoth,
+        },
+        cutMm: r.cutMm,
+        count: r.number,
+        rule: '${r.rule} (${r.ruleSource})',
+      ));
+    } else if (r is SlabNotDesignedRow) {
+      rows.add(BarScheduleRow.uncounted(
+        mark: r.mark,
+        role: '',
+        cannotCount: r.reason.isEmpty
+            ? 'the design gave no bar for this row'
+            : r.reason,
+      ));
+    }
+  }
+
+  return ElementSchedule(
+    code: id,
+    kind: 'Ribbed slab',
+    basis: trf('per panel, {0} × {1} m, {2} mm deep, ribs at {3} mm',
+        <String>[
+          i.shortSpanM.toStringAsFixed(2),
+          i.longSpanM.toStringAsFixed(2),
+          i.depthMm.toStringAsFixed(0),
+          pitchMm.toStringAsFixed(0),
+        ]),
+    rows: rows,
+    notes: <String>[
+      'The topping rows are the panel\'s own bars at the spacing their area '
+          'gives; the area each row came from is printed in its rule, per metre.',
+      'The cut length is the span plus the hooked embedment at each end - the '
+          'same rule the two-way slab schedule uses. The bearing and the end '
+          'detail are not read in this app.',
     ],
   );
 }

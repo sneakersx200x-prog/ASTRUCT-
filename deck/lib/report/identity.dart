@@ -10,8 +10,17 @@ const String kAppTagline = 'Integrated RC Design & Quantity Takeoff';
 class Ownership {
   const Ownership._();
 
+  /// His line, split at the code. The code is a number and the sentence is
+  /// Arabic: shaped together, the shaper put the number's digits in reverse
+  /// ("52022085: كود"). The sentence is shaped and the number is printed after
+  /// it, in its own direction.
+  static const String copyrightArText =
+      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود:';
+
+  static const String copyrightArCode = '52022085';
+
   static const String copyrightAr =
-      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085';
+      '$copyrightArText $copyrightArCode';
 
   static const String productLine = '$kAppName · RC Design Suite';
 

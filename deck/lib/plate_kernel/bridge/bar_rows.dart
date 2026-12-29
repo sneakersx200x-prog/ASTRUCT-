@@ -17,6 +17,7 @@ import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
+import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import '../../engine/design/schedule/bar_schedules.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/walls/wall_engine.dart';
@@ -108,7 +109,12 @@ List<BarRow> barRowsForModel(
     }
   }
 
-  // Slabs: one schedule per panel.
+  // Slabs: one schedule per panel - and a ribbed project's panels are ribbed,
+  // so the two-way panel schedule would count a solid slab that is not in the
+  // building. The type decides which of the two schedules the panels get.
+  final RibbedPanels ribbedPanels = ribbedPanelsForModel(model);
+  final bool ribbedProject =
+      RibbedInputs.kindFor(project.value<num>('slab', 'type')) != null;
   final SlabPanels panels = slabPanelsForModel(model);
   for (final String m in panels.missing) {
     refusals?.add('The slab design is missing $m');
@@ -117,7 +123,31 @@ List<BarRow> barRowsForModel(
     refusals?.add(r);
   }
   for (final SlabPanel panel in panels.panels) {
+    if (ribbedProject) break;
     rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id)));
+  }
+
+  // The ribbed panels, from the design the model holds. A panel that could not
+  // be designed is named, and a row that could not be counted is named too: a
+  // schedule that prints nothing where a bar should be reads as a building
+  // with no steel there.
+  for (final String m in ribbedPanels.missing) {
+    refusals?.add('The ribbed slab design is missing $m');
+  }
+  for (final String r in ribbedPanels.refused) {
+    refusals?.add(r);
+  }
+  for (final RibbedPanel panel in ribbedPanels.panels) {
+    final ElementSchedule s = ribbedElementSchedule(
+      panel,
+      coverMm: (project.value<num>('cover', 'slab')?.toDouble() ?? 0) > 0
+          ? project.value<num>('cover', 'slab')!.toDouble()
+          : 25,
+    );
+    rows.addAll(_rowsOf(s));
+    for (final BarScheduleRow r in s.rows) {
+      if (r.cannotCount.isNotEmpty) refusals?.add('${r.mark}: ${r.cannotCount}');
+    }
   }
 
   // Walls: one schedule per wall the design reached. The designs are the wall

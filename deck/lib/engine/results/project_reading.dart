@@ -24,6 +24,7 @@ import '../design/quantities/concrete_rows.dart';
 import '../design/quantities/project_materials.dart';
 import '../design/quantities/quantity_board.dart';
 import '../design/schedule/schedule_engine.dart';
+import '../design/slab/slab_ribbed_for_model.dart';
 import '../design/slab/slab_panels_for_model.dart';
 import '../design/slab/slab_two_way.dart';
 import '../input/materials/material_inputs.dart';
@@ -191,7 +192,14 @@ class ProjectReading {
           <({String id, TwoWayDesign design})>[
             for (final SlabPanel p in slabPanels.panels) (id: p.id, design: p.design),
           ];
-      schedule = scheduleForModel(model, panels: panelList);
+      schedule = scheduleForModel(
+        model,
+        panels: panelList,
+        // The ribbed panels are the slabs this project has when its type is
+        // ribbed: a schedule that leaves them out prints a bill with no steel
+        // where the ribbed slab's steel is.
+        ribbed: ribbedPanelsForModel(model).panels,
+      );
       // The ties, designed from the pads this reading already has: a family the
       // sheet prints a row for and the bill named without counting.
       final TieBeamDesign ties = tieBeamsForModel(

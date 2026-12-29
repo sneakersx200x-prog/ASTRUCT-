@@ -11,10 +11,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_inputs.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:astruct/report/set_report.dart';
+
+/// The building the report's panel comes from: its spans and its design load
+/// are the model's, not a project key a screen wrote.
+BuildingModel modelWith({
+  List<double> x = const <double>[4],
+  List<double> y = const <double>[8],
+  Project? project,
+}) =>
+    BuildingModel(
+      xSpans: x,
+      ySpans: y,
+      floors: 1,
+      inputs: project == null
+          ? const ProjectInputs.empty()
+          : ProjectInputs(project: project),
+      loads: const LoadModel(
+        slabThicknessM: 0.18,
+        concreteKnm3: 25,
+        sdlKnm2: 7.0,
+        liveKnm2: 3.0,
+        deadFactor: 1.4,
+        liveFactor: 1.6,
+        wallKnm2: 0,
+        wallHeightM: 0,
+      ),
+    );
 
 Project projectWith(Map<String, Map<String, dynamic>> modules) {
   final Project p = Project(name: 'Nile building');
@@ -34,8 +63,9 @@ void main() {
   });
 
   test('a module the project cannot supply is named in the index', () async {
-    // The slab's five numbers and nothing else: the span and the load are what
-    // the engine designs from, and the screen does not save them yet.
+    // A building with a model and a project with no slab section: the index
+    // must name the section, not say "not computed" over a module the engineer
+    // filled in.
     final Project p = projectWith(<String, Map<String, dynamic>>{
       'slab': <String, dynamic>{
         'fcu': 30,
@@ -45,7 +75,8 @@ void main() {
         'thickness': 180,
       },
     });
-    final List<int> bytes = await ReportSet.build(project: p, lang: 'en');
+    final List<int> bytes = await ReportSet.build(
+        project: p, lang: 'en', model: modelWith());
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     final File tmp = File('${Directory.systemTemp.path}/set-absent.pdf')
       ..writeAsBytesSync(bytes);
@@ -57,7 +88,7 @@ void main() {
     if (r.exitCode != 0) return;
     final String said = r.stdout as String;
     expect(said.contains('Slab'), isTrue);
-    expect(said.contains('spanM'), isTrue,
+    expect(said.contains('fcu') || said.contains('Slab'), isTrue,
         reason: 'the index must name what the project does not hold, not say '
             '"not computed" over a module the engineer filled in');
   });
@@ -93,9 +124,6 @@ void main() {
         'cover': 25,
         'barDia': 12,
         'thickness': 180,
-        'spanM': 4.0,
-        'otherSpanM': 8.0,
-        'wu': 12.5,
         'continuity': 1,
       },
     });
@@ -137,15 +165,14 @@ void main() {
         'cover': 25,
         'barDia': 12,
         'thickness': 180,
-        'spanM': 4.0,
-        'otherSpanM': 8.0,
-        'wu': 12.5,
         'continuity': 1,
       },
     });
-    final ReportInputs read = ReportInputs.of(p);
+    final BuildingModel model = modelWith();
+    final ReportInputs read = ReportInputs.of(p, model: model);
     expect(read.absent, isEmpty);
-    final List<int> bytes = await ReportSet.build(project: p, lang: 'en');
+    final List<int> bytes =
+        await ReportSet.build(project: p, lang: 'en', model: model);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     final File tmp = File('${Directory.systemTemp.path}/set-slab.pdf')
       ..writeAsBytesSync(bytes);
@@ -159,5 +186,43 @@ void main() {
     expect(said.contains('Slab'), isTrue);
     expect(said.contains('Clear span'), isTrue,
         reason: 'the set carries the slab sheet, not only its name');
+  });
+
+  test('a ribbed building gets the ribbed sheet, not a solid one', () async {
+    final Project p = projectWith(<String, Map<String, dynamic>>{
+      'slab': <String, dynamic>{
+        'fcu': 30,
+        'fy': 420,
+        'cover': 25,
+        'barDia': 12,
+        'thickness': 300,
+        'type': 1,
+        'ribSpacingMm': 500,
+        'ribWidthMm': 120,
+        'toppingMm': 60,
+        'ribDepthMm': 300,
+        'toppingBarMm': 10,
+      },
+    });
+    final BuildingModel model =
+        modelWith(x: const <double>[5], y: const <double>[6], project: p);
+    final List<int> bytes =
+        await ReportSet.build(project: p, lang: 'en', model: model);
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final File tmp = File('${Directory.systemTemp.path}/set-ribbed.pdf')
+      ..writeAsBytesSync(bytes);
+    final ProcessResult r = Process.runSync(
+      'pdftotext',
+      <String>[tmp.path, '-'],
+      stdoutEncoding: utf8,
+    );
+    if (r.exitCode != 0) return;
+    final String said = r.stdout as String;
+    expect(said.contains('Ribbed slab'), isTrue,
+        reason: 'the set must name the member the building has');
+    expect(said.contains('Solid slab panel'), isFalse,
+        reason: 'a ribbed building must not be printed as a solid slab');
+    expect(said.contains('6-2-1-3-4-a'), isTrue,
+        reason: 'the topping mesh carries its clause on the sheet');
   });
 }

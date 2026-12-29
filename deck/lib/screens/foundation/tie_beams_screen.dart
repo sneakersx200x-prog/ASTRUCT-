@@ -117,6 +117,15 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     super.dispose();
   }
 
+  /// A field by its name, not by its place in the list. A number inserted
+  /// anywhere above a field moves every field under it, and the screen goes on
+  /// printing plausible numbers for another member's inputs.
+  double? _byKey(String key) {
+    final int i = kTieBeamFields.indexWhere((TieBeamField f) => f.key == key);
+    if (i < 0) return null;
+    return _value(i);
+  }
+
   double? _value(int i) =>
       double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
@@ -131,11 +140,11 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
   TieBeamConfig? get _config {
     if (_missing.isNotEmpty) return null;
     return TieBeamConfig(
-      widthMm: _value(0)!,
-      depthMm: _value(1)!,
-      coverMm: _value(2)!,
-      fcu: _value(3),
-      fy: _value(4),
+      widthMm: _byKey('width')!,
+      depthMm: _byKey('depth')!,
+      coverMm: _byKey('cover')!,
+      fcu: _byKey('fcu'),
+      fy: _byKey('fy'),
     );
   }
 

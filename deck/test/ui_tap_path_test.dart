@@ -1,0 +1,228 @@
+// The path the user walks with his thumb, and nothing else.
+//
+// Every step here is a tap on a widget that is on the screen: the bottom bar's
+// own labels, the project list's own row, the sheet's own button. Nothing calls
+// `setNav`, nothing hands the app a model, nothing writes a key. If a screen is
+// unreachable by tapping, this test is the one that says so.
+//
+//   flutter test test/ui_tap_path_test.dart --update-goldens
+@Tags(<String>['golden'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/shell/app_shell.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/state/project_files.dart';
+import 'package:astruct/state/project_store.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Future<void> _fonts() async {
+  const Map<String, String> faces = <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final MapEntry<String, String> e in faces.entries) {
+    final File f = File(e.value);
+    if (!f.existsSync()) continue;
+    final FontLoader l = FontLoader(e.key);
+    l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+    if (e.key == 'Roboto') {
+      final File ar = File('assets/fonts/IBMPlexSansArabic-Regular.ttf');
+      if (ar.existsSync()) {
+        l.addFont(Future<ByteData>.value(ByteData.sublistView(ar.readAsBytesSync())));
+      }
+    }
+    await l.load();
+  }
+}
+
+String ar(String en) => translations[en] ?? en;
+
+void log(String s) => print('UITAP $s');
+
+void main() {
+  setUpAll(_fonts);
+
+  testWidgets('projects to results, by tapping only, 360 wide, Arabic',
+      (WidgetTester t) async {
+    final Directory dir = Directory('/tmp/uitap-projects');
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    dir.createSync(recursive: true);
+
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+
+    final ProjectStore store = ProjectStore(files: IoProjectFiles(dir));
+    final AppState state = AppState(
+      isAr: true,
+      themeMode: ThemeMode.light,
+      webFonts: false,
+      store: store,
+    );
+    addTearDown(state.dispose);
+
+    await t.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        home: const AppShell(),
+      ),
+    ));
+    await t.pump(const Duration(milliseconds: 500));
+
+    Future<void> realWait([int rounds = 8]) async {
+      for (int i = 0; i < rounds; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+        await t.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    List<String> texts() => find
+        .descendant(of: find.byType(AppShell), matching: find.byType(Text))
+        .evaluate()
+        .map((Element e) => (e.widget as Text).data ?? '')
+        .where((String s) => s.trim().isNotEmpty)
+        .toList();
+
+    Future<void> shoot(String name) async {
+      await t.pump(const Duration(milliseconds: 150));
+      await expectLater(
+          find.byType(AppShell), matchesGoldenFile('uitap/$name.png'));
+    }
+
+    Future<void> tapLabel(String label, String step) async {
+      final Finder f = find.text(label);
+      final int n = f.evaluate().length;
+      if (n == 0) {
+        log('$step: NO WIDGET says "$label"');
+        return;
+      }
+      // A row below the fold cannot be tapped: the hit test lands outside the
+      // viewport and the tap goes nowhere. Scroll it into view first.
+      try {
+        await t.ensureVisible(f.last);
+        await t.pump(const Duration(milliseconds: 120));
+      } catch (_) {
+        // No scrollable ancestor: the label is already on the page.
+      }
+      await t.tap(f.last);
+      await t.pump();
+      await realWait(6);
+      await t.pump(const Duration(milliseconds: 300));
+      final Object? ex = t.takeException();
+      log('$step: tapped "$label" (found $n) exception=$ex');
+      log('$step texts: ${texts().take(18).join(" | ")}');
+    }
+
+    // 1. The projects tab, tapped from wherever the app opened.
+    await tapLabel('المشاريع', 'projects');
+    await shoot('01_projects');
+
+    // 2. New project, from the page's own button.
+    await tapLabel(ar('New project'), 'new-project');
+    await shoot('02_new_project_sheet');
+
+    // 3. The name, then the sheet's own create button.
+    await t.enterText(find.byType(TextField).first, 'مبنى سكني نموذجي');
+    await t.pump();
+    await tapLabel(ar('Create'), 'create');
+    await realWait(30);
+    await t.pump(const Duration(milliseconds: 400));
+    await shoot('03_after_create');
+    log('after create texts: ${texts().take(20).join(" | ")}');
+
+    // 4. The project's row, tapped.
+    await tapLabel('مبنى سكني نموذجي', 'open-project');
+    await realWait(10);
+    await shoot('04_after_open');
+
+    // 5. Each tab, by its own label.
+    await tapLabel('النتائج', 'results');
+    await shoot('05_results');
+    await tapLabel('التصميم', 'design');
+    await shoot('06_design');
+    await tapLabel('المدخلات', 'inputs');
+    await shoot('07_inputs');
+    await tapLabel('الكميات', 'quantities');
+    await shoot('08_quantities');
+
+    // 6. Back to the results tab, now that the project has been opened from the
+    //    list rather than handed over.
+    await tapLabel('النتائج', 'results-again');
+    await shoot('09_results_again');
+
+    // 7. The grades are what the quantities are waiting for, and the slab page
+    //    is where a thumb enters them. Everything here is a tap and a typed
+    //    field, in the order the user would do it.
+    await tapLabel('التصميم', 'design-2');
+    await tapLabel('البلاطات', 'slab-page');
+    await realWait(8);
+    await shoot('10_slab_page');
+    for (final MapEntry<String, String> v in <String, String>{
+      'fcu': '30',
+      'fy': '420',
+      'cover': '25',
+      'barDia': '12',
+      'thickness': '140',
+    }.entries) {
+      final Finder f = find.byKey(ValueKey<String>(v.key));
+      if (f.evaluate().isEmpty) {
+        log('slab field ${v.key}: NOT ON THE PAGE');
+        continue;
+      }
+      await t.enterText(f.first, v.value);
+      await t.pump();
+      await realWait(4);
+    }
+    await t.pump(const Duration(milliseconds: 400));
+    await shoot('11_slab_typed');
+    log('slab after typing: ${texts().take(14).join(" | ")}');
+
+    await tapLabel('النتائج', 'results-after-grades');
+    await shoot('12_results_after_grades');
+    // The board sits under the project's card: scroll to it.
+    await t.drag(find.byType(ListView).first, const Offset(0, -420));
+    await t.pump();
+    await realWait(3);
+    await shoot('12b_results_board');
+    log('board texts: ${texts().take(24).join(" | ")}');
+    await tapLabel('الكميات', 'quantities-after-grades');
+    await shoot('13_quantities_after_grades');
+
+    // 8. A design that runs, so the board has rows to print: the columns' end
+    //    case is the one door the checks are waiting on.
+    await tapLabel('التصميم', 'design-3');
+    await tapLabel('الأعمدة', 'columns-page');
+    await realWait(8);
+    await shoot('14_columns_page');
+    final Finder endCase = find.byKey(const ValueKey<String>('end-case-2'));
+    if (endCase.evaluate().isEmpty) {
+      log('end-case-2: NOT ON THE COLUMNS PAGE');
+    } else {
+      try {
+        await t.ensureVisible(endCase.first);
+      } catch (_) {}
+      await t.tap(endCase.first);
+      await t.pump();
+      await realWait(10);
+      log('end-case-2 tapped, exception=${t.takeException()}');
+      await shoot('15_columns_after_end_case');
+    }
+    await tapLabel('النتائج', 'results-with-checks');
+    await t.drag(find.byType(ListView).first, const Offset(0, -420));
+    await t.pump();
+    await realWait(4);
+    await shoot('16_results_board_filled');
+    log('filled board texts: ${texts().skip(18).take(22).join(" | ")}');
+  });
+}

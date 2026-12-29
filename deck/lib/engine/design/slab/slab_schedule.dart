@@ -110,7 +110,12 @@ class SlabNotDesignedRow extends SlabScheduleRow {
     required this.requiredMm2,
     required this.providedMm2,
     required this.shortfallMm2,
+    this.reason = '',
   });
+
+  /// Why there is no bar, in words, when the caller knows. Empty for the solid
+  /// panel's refusal, which carries its numbers instead.
+  final String reason;
 
   @override
   final String mark;

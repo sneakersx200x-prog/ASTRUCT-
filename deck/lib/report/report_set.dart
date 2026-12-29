@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/column/column_engine.dart';
+import '../engine/design/foundation/footing_engine.dart';
+import '../engine/design/model/building_model.dart';
+import '../engine/design/slab/slab_ribbed_for_model.dart';
 import '../engine/input/project/project.dart';
 import '../engine/results/project_reading.dart';
 import 'doc_l10n.dart';
@@ -42,10 +45,41 @@ class ReportSet {
     /// nothing is solved twice, and the pages are the same design the screens
     /// showed.
     ProjectReading? reading,
+    /// The building the project describes, when the caller has it. The slab
+    /// panel's design load comes from here: the stored key is a copy, and a
+    /// copy nobody refreshes is a number from another day.
+    BuildingModel? model,
   }) async {
-    final ReportInputs read = inputs ?? ReportInputs.of(project);
+    final ReportInputs read = inputs ?? ReportInputs.of(project, model: model);
     final List<SetMember> members = <SetMember>[];
-    if (read.slab != null && read.panel != null) {
+    // A ribbed building's slabs are ribbed: the one-way solid sheet would print
+    // a member that is not in the building, and its title was the only place
+    // that said so.
+    final RibbedPanels ribbed = model == null
+        ? const RibbedPanels(
+            panels: <RibbedPanel>[],
+            missing: <String>[],
+            refused: <String>[],
+          )
+        : ribbedPanelsForModel(model);
+    for (final RibbedPanel panel in ribbed.panels) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Ribbed slab'),
+          subtitle: '${project.name} · ${panel.id}',
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            ReportBuild.ribbedSlabSheetPage(
+              lang: lang,
+              project: project,
+              panel: panel,
+              f: fonts,
+              date: date,
+            ),
+          ],
+        ),
+      );
+    }
+    if (ribbed.panels.isEmpty && read.slab != null && read.panel != null) {
       members.add(
         SetMember(
           title: docTr(lang, 'Slab'),

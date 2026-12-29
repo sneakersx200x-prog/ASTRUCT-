@@ -16,6 +16,7 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
+import 'results/results_panel.dart';
 
 /// A screen and whether it is wired to an engine yet.
 class ScreenEntry {
@@ -108,6 +109,10 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (p != null) ...<Widget>[
+          const SizedBox(height: 14),
+          const ResultsPanel(),
+        ],
       ],
     );
   }

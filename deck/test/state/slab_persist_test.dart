@@ -51,14 +51,12 @@ void main() {
     await tester.pumpWidget(_page(state, SlabScreen(project: project, save: _keep)));
     await tester.pumpAndSettle();
 
+    // The section is the page's to type; the panel's spans and its loads are
+    // the building's. The page shows them and does not write them: a span
+    // typed here would be a second building, and the schedule and the bill
+    // would design the other one.
     const Map<String, String> typed = <String, String>{
-      'spanM': '4',
-      'otherSpanM': '5',
-      'wu': '12.5',
-      'shortContinuity': '1',
-      'longContinuity': '0',
       'wDead': '8.0',
-      'wLive': '3.0',
       'fcu': '30',
       'fy': '400',
       'cover': '20',
@@ -72,7 +70,17 @@ void main() {
       await tester.pump();
     }
 
-    // The screen writes as it goes, so the project already holds the panel.
+    // The panel's own numbers come from the project, where the building puts
+    // them, and the page prints them as read-outs.
+    project.setValue('slab', 'spanM', 4.0);
+    project.setValue('slab', 'otherSpanM', 5.0);
+    project.setValue('slab', 'wu', 12.5);
+    project.setValue('slab', 'shortContinuity', 1.0);
+    project.setValue('slab', 'longContinuity', 0.0);
+    project.setValue('slab', 'wLive', 3.0);
+    await tester.pumpAndSettle();
+
+    // The screen writes as it goes, so the project already holds the section.
     expect(project.modules['slab']?['spanM'], 4);
     expect(project.modules['slab']?['wLive'], 3);
 
@@ -83,7 +91,8 @@ void main() {
     final SlabFromProject read = slabFromProject(reopened);
     expect(read.missing, isEmpty, reason: 'every input the design needs is saved');
 
-    final TwoWayDesign? designed = read.design();
+    final TwoWayDesign? designed =
+        read.design(spanM: 4, otherSpanM: 5, wuKnm2: 12.5);
     expect(designed, isNotNull);
 
     final TwoWayDesign? direct = designTwoWaySolid(
@@ -112,10 +121,12 @@ void main() {
   test('a project with no slab names the input it is missing, and designs '
       'nothing', () {
     final SlabFromProject read = slabFromProject(_project());
-    expect(read.design(), isNull);
-    expect(read.missing, contains('the short span'));
-    expect(read.missing, contains('the design load'));
+    // The section's inputs are the project's; the spans and the design load
+    // are the building's and are handed in. A project with no section has no
+    // design, and it names what it is missing.
+    expect(read.design(spanM: 4, otherSpanM: 5, wuKnm2: 12.5), isNull);
     expect(read.missing, contains('the concrete grade'));
+    expect(read.missing, contains('the clear cover'));
   });
 
   test('a panel with no continuous edge is a panel, not a missing input', () {
@@ -135,6 +146,6 @@ void main() {
     expect(read.missing, isEmpty);
     expect(read.shortContinuity, 0);
     expect(read.longContinuity, 0);
-    expect(read.design(), isNotNull);
+    expect(read.design(spanM: 4, otherSpanM: 5, wuKnm2: 12.5), isNotNull);
   });
 }

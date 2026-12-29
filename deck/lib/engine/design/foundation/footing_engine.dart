@@ -542,6 +542,7 @@ footingBandSteel({
 
 class FootingResult {
   FootingResult({
+    required this.barDiaMm,
     required this.code,
     required this.type,
     required this.puKN,
@@ -896,7 +897,15 @@ class FootingResult {
 
   bool get dowelBent => dowelTailMm > 0;
 
-  double get footingBarMm => 16;
+  /// The bar the design counted its spacing with, mm.
+  ///
+  /// This was `=> 16`: a number in the result class that the design never
+  /// read, while the design itself counted on `FootingsConfig.footingBarMm`.
+  /// Two sixteens that agreed by luck are two numbers; the sheet draws the
+  /// one the design used, and this field is it.
+  final double barDiaMm;
+
+  double get footingBarMm => barDiaMm;
 
   bool get fullContact =>
       kernRefusal == null && (minGrossPressure ?? 0) >= -1e-6;
@@ -1573,6 +1582,7 @@ class FootingsDesign {
         : service / reducedArea + selfWeight;
 
     return FootingResult(
+      barDiaMm: c.footingBarMm,
       equilibrium: footingEquilibrium(
         axialKN: f.seismicAxialKN,
         padWeightKN: padWeightKN,

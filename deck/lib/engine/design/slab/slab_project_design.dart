@@ -16,7 +16,18 @@ import 'slab_two_way.dart';
 /// stored count is the fallback, not a default: a panel with no continuous edge
 /// is a real panel and 0 is its number.
 extension SlabProjectDesign on SlabFromProject {
-  TwoWayDesign? design({int? shortContinuity, int? longContinuity}) {
+  /// The panel's spans and its design load are the building's, so a caller
+  /// that has a panel design does not read them off the project: this takes
+  /// them as parameters. They used to be two project keys that a screen wrote
+  /// and nothing refreshed - a second source for a number the model already
+  /// held.
+  TwoWayDesign? design({
+    required double spanM,
+    required double otherSpanM,
+    required double wuKnm2,
+    int? shortContinuity,
+    int? longContinuity,
+  }) {
     // Read once into locals so the compiler can see the null checks below: a
     // `!` on each field would say the same thing without proving it.
     final double? s = spanM;

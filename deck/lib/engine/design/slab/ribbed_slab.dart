@@ -774,6 +774,88 @@ TransverseRibs transverseRibsFor({
   return const TransverseRibs(count: 1, basis: basis);
 }
 
+/// One rib's shear at the support, with the two increases of 6-1 (د).
+///
+/// The clause, printed p.6-1: continuity may be neglected for the reactions of
+/// continuous slabs within 10 % on spans and loads, **with the reaction at the
+/// first support raised by 10 % and the shear at the face of the first interior
+/// support of an end span raised by 20 %.** Those two are the clause's numbers,
+/// not this file's, and they apply to a continuous or end-span panel and to
+/// nothing else.
+class RibbedShear {
+  const RibbedShear({
+    required this.reactionPerRibKN,
+    required this.shearAtFaceKN,
+    required this.shearAtDKnm,
+    required this.stressNmm2,
+    required this.qcuNmm2,
+    required this.reactionIncrease,
+    required this.shearIncrease,
+    required this.basis,
+  });
+
+  /// The reaction one rib puts on its support, kN, after the clause's increase.
+  final double reactionPerRibKN;
+  final double shearAtFaceKN;
+
+  /// The shear at d from the face of the support, kN: the section the check is
+  /// taken at.
+  final double shearAtDKnm;
+
+  /// That shear as a stress on the rib's own width, N/mm2.
+  final double stressNmm2;
+
+  /// The concrete's own limit, 0.16 sqrt(fcu/gamma_c), N/mm2 - the same limit
+  /// the solid slab's sheet prints, cl. 6-2-1-2-4.
+  final double qcuNmm2;
+
+  /// The factors the clause added, 1.0 when it did not apply.
+  final double reactionIncrease;
+  final double shearIncrease;
+
+  final String basis;
+
+  bool get ok => stressNmm2 <= qcuNmm2;
+}
+
+RibbedShear? ribbedShearFor({
+  required double wuKnm2,
+  required double clearSpaceMm,
+  required double ribWidthMm,
+  required double spanM,
+  required double depthMm,
+  required double coverMm,
+  required double fcu,
+  required RibbedSupportState? support,
+}) {
+  final double pitchM = (clearSpaceMm + ribWidthMm) / 1000;
+  final double d = depthMm - coverMm;
+  if (wuKnm2 <= 0 || pitchM <= 0 || spanM <= 0 || d <= 0 || fcu <= 0) return null;
+  final double wPerRib = wuKnm2 * pitchM;
+  final double atFace = wPerRib * spanM / 2;
+  // The critical section is d from the face.
+  final double atD = atFace - wPerRib * (d / 1000);
+  final bool continuous = support == RibbedSupportState.continuous;
+  final bool endSpan = support == RibbedSupportState.endSpan;
+  final double reactionFactor = continuous || endSpan ? 1.10 : 1.0;
+  final double shearFactor = endSpan ? 1.20 : 1.0;
+  final double stress = (atD * shearFactor * 1000) / (ribWidthMm * d);
+  return RibbedShear(
+    reactionPerRibKN: atFace * reactionFactor,
+    shearAtFaceKN: atFace * shearFactor,
+    shearAtDKnm: atD * shearFactor,
+    stressNmm2: stress,
+    qcuNmm2: 0.16 * math.sqrt(fcu / 1.5),
+    reactionIncrease: reactionFactor,
+    shearIncrease: shearFactor,
+    basis: continuous || endSpan
+        ? '6-1 (د), printed p.6-1: reaction at the first support +10%, shear at '
+            'the face of the first interior support of an end span +20%'
+        : 'no increase: the panel is stated simply supported, and 6-1 (د) is '
+            'about continuous slabs',
+  );
+}
+
 /// The steel of one rib, and whether the minimum governs it.
 class RibSteel {
   const RibSteel({

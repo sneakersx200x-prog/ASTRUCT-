@@ -23,6 +23,9 @@ enum BarReading { bar, none, notComputed }
 /// be lost: it is his name and his code. It is positioned in the page box, not
 /// carried by the flow, and [page] keeps its height clear at the end of the
 /// flow so nothing can run under it.
+bool _isArabic(String lang) =>
+    lang.toLowerCase().startsWith('ar');
+
 class ReportShell {
   /// Every string this shell sets in the Latin style, with the place it came
   /// from: the check on the strip.
@@ -1019,18 +1022,17 @@ class ReportShell {
     children: [
       pw.Container(height: 0.5, color: rule),
       pw.SizedBox(height: 4),
-      // His line is Arabic and the pdf writer lays text out left to right, so
-      // it goes through the same shaper every other Arabic sentence on the
-      // sheet does. Set raw inside a right-to-left Directionality it printed
-      // with its letters unjoined and its words in the wrong order: "52022085
-      // :دوك — فلخ" instead of his own name.
-      pw.Text(shapeArabic(Ownership.copyrightAr), style: f.ar(7.2)),
-      // The Latin line, in Latin. [Ownership.developedByEn] follows the
-      // reader's language, and in an Arabic build it came back as his Arabic
-      // sentence a second time - printed left to right in the Latin face, which
-      // laid the words out backwards and turned his own name into a second,
-      // unreadable one. A line in a Latin style is a Latin line.
-      pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
+      // One credit line, in the sheet's own language. Both lines used to print
+      // on every page: an English sheet carried an Arabic footer under it, and
+      // his code appeared twice on one sheet - once reversed by the shaper and
+      // once as the Latin line's ID.
+      if (_isArabic(lang))
+        pw.Text(
+          '${shapeArabic(Ownership.copyrightArText)} ${Ownership.copyrightArCode}',
+          style: f.ar(7.2),
+        )
+      else
+        pw.Text(Ownership.developedByEnLatin, style: f.t(6.8, color: muted)),
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
       // The palette, on every page of every report: a PDF drawing has no layer
       // table to say what a colour means, so the sheet says it.
