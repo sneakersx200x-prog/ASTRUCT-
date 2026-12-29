@@ -122,7 +122,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
     // A load typed here is a footing sized again: the pages that cache a design
     // are told, so the number on them is this project's and not the last read.
     context.app.noteValueWritten();
-    _save(p);
+    // The app's one store, so a failure lands in AppState.lastSave and the
+    // shell's banner says so.
+    (widget.save ?? context.app.saveProject)(p);
   }
 
   @override

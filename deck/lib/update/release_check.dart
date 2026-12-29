@@ -53,7 +53,6 @@ class ReleaseCheck {
 
   const ReleaseCheck.failed(String this.failure)
     : release = null,
-      failure = this.failure,
       noRelease = false;
 
   /// The feed answered, and there is no published release to install.
