@@ -329,13 +329,32 @@ void main() {
     // The list of drawings is collected from the code, not written here: every
     // `*_geometry.dart` under lib/painters is a drawing, and a drawing the
     // guard does not know about fails the test instead of passing unexamined.
+    // A file that is named `_geometry.dart` but draws no sheet: the tank's
+    // stress diagram is a figure on a screen, it has no marks and no labels,
+    // and there is nothing here to put on a page. The list is written down so
+    // the rule stays "every sheet drawing is checked" instead of "every file
+    // with this suffix is a drawing" - and a name here that no longer exists
+    // fails, so the exemption cannot outlive its reason.
+    const Map<String, String> notOnASheet = <String, String>{
+      'water_section_geometry.dart':
+          'the tank stress diagram: a screen figure with no marks or labels',
+    };
     final List<String> geometryFiles = Directory('lib/painters')
         .listSync()
         .whereType<File>()
         .map((File f) => f.uri.pathSegments.last)
         .where((String n) => n.endsWith('_geometry.dart'))
+        .where((String n) => !notOnASheet.containsKey(n))
         .toList()
       ..sort();
+    for (final String exempt in notOnASheet.keys) {
+      expect(File('lib/painters/$exempt').existsSync(), isTrue,
+          reason: '$exempt is exempted and does not exist any more');
+      final String source = File('lib/painters/$exempt').readAsStringSync();
+      expect(source.contains('List<SheetMark>') || source.contains('SheetLabel'),
+          isFalse,
+          reason: '$exempt draws on a sheet after all, so it is not exempt');
+    }
     final Map<String, (double, double, List<SheetMark>, List<SheetLabel>)>
         drawn = <String, (double, double, List<SheetMark>, List<SheetLabel>)>{
       'beam_section_geometry.dart': (beamW, beamH, beam.marks, beam.labels),
