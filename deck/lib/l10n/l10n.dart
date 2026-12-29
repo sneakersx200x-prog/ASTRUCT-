@@ -37,7 +37,7 @@ const Map<String, String> _ar = {
   'Strip width b (mm)': 'عرض الشريط b، مم',
   'Wall thickness t (mm)': 'سمك الحائط t، مم',
   'Moment M_w (kN.m)': 'العزم M_w (kN.m)',
-  'Axial force N_w (kN)': 'القوة المحورية N_w (kN)',
+  'Axial force N_w (kN)': 'القوة المحورية N_w (⁦kN⁩)',
   'Provided steel ratio (%)': 'نسبة التسليح الموجودة (٪)',
   'Tensile stress in the section': 'إجهاد الشد في المقطع',
   'Minimum steel of sections 3 and 4': 'أدنى تسليح للقسمين الثالث والرابع',
@@ -617,7 +617,7 @@ const Map<String, String> _ar = {
   'Geotech and foundations': 'الجسات والأساسات',
   'Ground level (m)': 'منسوب سطح الأرض (م)',
   'Groundwater level (m)': 'منسوب المياه الجوفية (م)',
-  'K (sand) - zero means the type factor': 'K (رمل) — صفر يعني معامل النوع',
+  'K (sand) - zero means the type factor': 'K — رمل — — صفر يعني معامل النوع',
   'Kept with the project': 'محفوظ مع المشروع',
   'Layer level (m)': 'منسوب الطبقة (م)',
   'Layer level: the ground level is not entered':
@@ -666,7 +666,7 @@ const Map<String, String> _ar = {
   'Who gave q_all': 'مين اللي أعطى q_all',
   'Your choice, and above the water level': 'من اختيارك، وفوق منسوب المياه',
   'alpha (clay) - zero means the type factor':
-      'α (طفلة) — صفر يعني معامل النوع',
+      'α — طفلة — — صفر يعني معامل النوع',
   'assumed - not from a report': 'افتراض — مش من تقرير',
   'entered by the engineer': 'مدخلة بإيد المهندس',
   'from': 'من',
@@ -4496,7 +4496,7 @@ const Map<String, String> _ar = {
       'عمق الكمرة وعمق العمود بيتحسبوا من النسبة، وتقدر تثبتهم أو تغيرهم.',
   'Hall frame - the type from the soil, the depth from the ratio':
       'إطار القاعة — النوع من التربة، والعمق من النسبة',
-  'weak (clay)': 'ضعيفة (طفلة)',
+  'weak (clay)': 'ضعيفة — طفلة —',
   'no data': 'مفيش بيانات',
   'stiff': 'صلبة',
   'The lecture picks for {0} and a span of {1} m: {2} - {3} ({4})':
