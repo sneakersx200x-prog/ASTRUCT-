@@ -1017,28 +1017,6 @@ class StairDetailer {
       ),
     );
 
-    // ---- S1A: the upper landing's bottom bars, straight into the flight ----
-    // The other half of the same rule. At a concave kink the two bars cross
-    // rather than bend: the flight's bars run into the landing (S1) and the
-    // landing's bars run into the flight (S1A), and each passes the corner by
-    // Ld, so the two lengths overlap and the corner is tied without a bend.
-    marks.add(
-      StairBarMark(
-        mark: 'S1A',
-        role: 'upper landing bottom, straight into the flight',
-        diameterMm: base.barMm,
-        spacingMm: spacingMain,
-        count: mainCount * flightCount,
-        cutLengthMm: legTop + math.min(ld, landing),
-        shape: 'straight',
-        position: 'bottom',
-        areaPerMetre: asMain,
-        source:
-            'the landing side of the concave kink; Ld past the corner, '
-            'Eq 4-66 (4-50); detailing practice',
-      ),
-    );
-
     // ---- S2: hogging over each support, at the top -------------------------
     // The flight is restrained by the landing at each end, so the moment there
     // is negative and the steel is at the top face.
@@ -1120,19 +1098,43 @@ class StairDetailer {
       capMm: 200,
     );
     final landingBars = (landing / spacingLanding).ceil() + 1;
+    // The two directions are two marks, because they are two cut lengths: the
+    // bars running across the flights stop at the landing's edge, and the ones
+    // running along the flight pass the concave kink by L_d, which is what ties
+    // the corner. They were one row plus a separate S1A, and S1A counted the
+    // landing's bottom steel a second time - and, on the upper flight, the floor
+    // landing's bottom steel that the slab family already counts. The floor
+    // landing's bottom steel is the floor slab's: it is counted in the slabs,
+    // not here.
     marks.add(
       StairBarMark(
         mark: 'S4',
-        role: 'landing bottom, both ways',
+        role: 'landing bottom, across the flights',
         diameterMm: base.barMm,
         spacingMm: spacingLanding,
-        count: landingBars * 2 * landings,
+        count: landingBars * landings,
         cutLengthMm: landing + 2 * base.bearingMm,
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(base.barMm, spacingLanding),
         source: tr(
           'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3',
+        ),
+      ),
+    );
+    marks.add(
+      StairBarMark(
+        mark: 'S4A',
+        role: 'landing bottom, along the flight, L_d past the kink',
+        diameterMm: base.barMm,
+        spacingMm: spacingLanding,
+        count: landingBars * landings,
+        cutLengthMm: landing + 2 * base.bearingMm + ld,
+        shape: 'straight',
+        position: 'bottom',
+        areaPerMetre: _areaFor(base.barMm, spacingLanding),
+        source: tr(
+          'the landing side of the concave kink: L_d into the flight, Eq 4-66 (4-50), detailing practice',
         ),
       ),
     );

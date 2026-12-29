@@ -204,6 +204,11 @@ class AppState extends ChangeNotifier {
     }
     p.setValue(module, key, value);
     valueRevision.value++;
+    // The screen shows what was just written before the disk answers. It used
+    // to wait for the save, so a page whose number comes from the project kept
+    // printing the old value until the write landed - and in a test, or on a
+    // slow phone, that is the rest of the session.
+    notifyListeners();
     return saveProject(p);
   }
 
@@ -286,16 +291,25 @@ class AppState extends ChangeNotifier {
       // stored, read by nobody, and the wind refused every project. Null when
       // the project holds no slope - a roof nobody stated is not a flat roof.
       roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
-      // The project itself travels with the model: the slab's own cover, the
-      // grades and the loads are read through `model.inputs.project` by the
-      // engines that design from a model alone, and a model handed no project
-      // designs a slab on no cover and a beam on no grade - every one of them
-      // refusing by name for a value the project holds.
+      // The project's own inputs, carried into the model: the slab's own
+      // cover, the grades and the loads are read through `model.inputs.project`
+      // by the engines that design from a model alone, and a model handed no
+      // project designs a slab on no cover and a beam on no grade - every one
+      // of them refusing by name for a value the project holds. A model without
+      // its inputs is not a smaller building, it is a building whose members
+      // silently vanish from the bill.
       inputs: ProjectInputs(
         project: p,
         beamWidthMm: p.maybeNumber('model', 'beamWidthM')! * 1000,
         columnLeastDimensionMm: p.maybeNumber('model', 'columnSideM')! * 1000,
       ),
+      // The bay the plan marks for the stair. The model carried the field and
+      // this builder never read it, so a project that had marked a bay opened
+      // with none - the same defect as a field nothing writes, one step later:
+      // a field written and never read. Null when the project marks none, and
+      // the stair then prints a dash and says the plan marks no bay.
+      stairI: p.maybeNumber('model', 'stairI')?.round(),
+      stairJ: p.maybeNumber('model', 'stairJ')?.round(),
     );
   }
 

@@ -102,6 +102,15 @@ SlabPanels slabPanelsForModel(
   }
 
   final bar = barMm ?? kSlabBars.first;
+  // The thickness the man entered is the slab's thickness, not a suggestion.
+  // The engine used to design its own (the deflection route's 125 mm rounded
+  // to 130) while the concrete, the schedule and the bill all read the model's
+  // 140: one slab with two thicknesses, and the steel was the one that lost.
+  // The entered number governs from here, and the clause's requirement is
+  // still computed and printed beside it - a slab thinner than the route asks
+  // for is designed at the requirement and says so, never quietly thinner.
+  final double? enteredMm =
+      thicknessOverrideMm ?? model.slabThicknessM * 1000;
   final panels = <SlabPanel>[];
   final xs = model.xLines, ys = model.yLines;
   final nx = model.xSpans.length, ny = model.ySpans.length;
@@ -127,10 +136,34 @@ SlabPanels slabPanelsForModel(
         barMm: bar,
         shortContinuity: xIsShort ? xContinuous : yContinuous,
         longContinuity: xIsShort ? yContinuous : xContinuous,
-        thicknessOverrideMm: thicknessOverrideMm,
+        // The clause's own thickness first: the entered value is applied
+        // below only when it is the thicker of the two.
+        thicknessOverrideMm: null,
       );
       final id = 'S${panels.length + 1}';
-      if (design == null) {
+      // The entered thickness, when it is thicker than the clause's: the
+      // panel is designed at the slab the man is actually pouring. A design
+      // below the clause's requirement is not made here - the requirement wins
+      // and the card prints both numbers.
+      final TwoWayDesign? atEntered = design == null ||
+              enteredMm == null ||
+              enteredMm <= design.thickness
+          ? design
+          : designTwoWaySolid(
+              shortSpan: shortSpan,
+              longSpan: longSpan,
+              wuKnm2: wu!,
+              wDeadKnm2: dead!,
+              wLiveKnm2: live!,
+              fcu: fcu!,
+              fy: fy!,
+              coverMm: cover!,
+              barMm: bar,
+              shortContinuity: xIsShort ? xContinuous : yContinuous,
+              longContinuity: xIsShort ? yContinuous : xContinuous,
+              thicknessOverrideMm: enteredMm,
+            );
+      if (atEntered == null) {
         refused.add(
           '$id (${(xs[i]).toStringAsFixed(1)},${(ys[j]).toStringAsFixed(1)}): '
           'the engine refused the panel',
@@ -144,7 +177,7 @@ SlabPanels slabPanelsForModel(
           j: j,
           shortSpanM: shortSpan,
           longSpanM: longSpan,
-          design: design,
+          design: atEntered,
         ),
       );
     }

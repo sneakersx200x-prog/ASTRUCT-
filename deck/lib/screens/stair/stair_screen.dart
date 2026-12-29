@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+
+import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/design/quantities/stair_quantities.dart';
+import '../../l10n/l10n.dart';
+import '../../state/app_state.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/section_card.dart';
+
+/// The stair: the bay it stands in, the stair that bay allows, and what it
+/// holds.
+///
+/// The page exists because the stair was the one member with no reader. Its
+/// geometry was solved in `stair_space.dart`, its bay was a pair of grid
+/// indices on the model, and nothing in the app could mark the bay - so the
+/// stair counted nothing and no screen said why.
+///
+/// The grid is the page's input, not its decoration: a stair is a place in the
+/// building, and "row 3, column 2" is not a place an engineer says. He taps the
+/// bay he means. With no bay marked the page prints a dash and the reason, and
+/// never a stair the app placed: a cell the app chose would put a stair he
+/// never placed into his bill.
+class StairScreen extends StatelessWidget {
+  const StairScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final BuildingModel? model = app.model;
+
+    if (model == null) {
+      final List<String> gaps = app.modelGaps;
+      return ListView(
+        padding: const EdgeInsets.all(20),
+        children: <Widget>[
+          SectionCard(
+            title: tr('Stair'),
+            child: Text(
+              gaps.isEmpty
+                  ? tr('the project holds no grid yet')
+                  : '${tr('the project holds no grid yet')}: ${gaps.join(', ')}',
+              style: TextStyle(color: t.muted),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final StairQuantity stair = stairQuantityFor(model);
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: <Widget>[
+        SectionCard(
+          title: tr('Stair'),
+          subtitle: tr('tap the bay the stair stands in'),
+          child: _BayGrid(model: model, app: app),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: tr('The stair this bay allows'),
+          child: stair.volumeM3 == null
+              ? _dash(t, stair.missing ?? tr('no stair bay is marked'))
+              : _numbers(t, stair),
+        ),
+      ],
+    );
+  }
+
+  Widget _dash(AppTokens t, String reason) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text('—', style: TextStyle(color: t.faint, fontSize: 18)),
+      const SizedBox(width: 10),
+      Expanded(child: Text(reason, style: TextStyle(color: t.muted))),
+    ],
+  );
+
+  Widget _numbers(AppTokens t, StairQuantity stair) {
+    final List<(String, String)> rows = <(String, String)>[
+      (tr('Risers'), stair.risersPerFlight.join(' + ')),
+      (tr('Riser'), '${stair.riserMm.toStringAsFixed(0)} mm'),
+      (tr('Going'), '${stair.treadMm.toStringAsFixed(0)} mm'),
+      (tr('Width'), '${stair.widthMm.toStringAsFixed(0)} mm'),
+      (tr('Slope'), '${stair.slopeDeg.toStringAsFixed(1)}°'),
+      (tr('Mid landing'), '${stair.midLandingMm.toStringAsFixed(0)} mm'),
+      (tr('One run'), '${stair.perRunM3.toStringAsFixed(2)} m3'),
+      (tr('Runs'), '${stair.runs}'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final (String label, String value) in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: <Widget>[
+                Expanded(child: Text(label, style: TextStyle(color: t.muted))),
+                // A number and its unit read left to right inside an Arabic
+                // line. Without this the row printed "m3 1.63" and "mm 163",
+                // which is the same defect as a scrambled header.
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(value, style: TextStyle(color: t.text)),
+                ),
+              ],
+            ),
+          ),
+        const Divider(height: 22),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                tr('Concrete'),
+                style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '${stair.volumeM3!.toStringAsFixed(2)} m3',
+                style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          stair.source,
+          style: TextStyle(color: t.faint, fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
+
+/// The plan's grid, one cell per bay, the marked bay filled.
+class _BayGrid extends StatelessWidget {
+  const _BayGrid({required this.model, required this.app});
+
+  final BuildingModel model;
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final int nx = model.xSpans.length;
+    final int ny = model.ySpans.length;
+    if (nx == 0 || ny == 0) {
+      return Text(tr('the project holds no grid yet'),
+          style: TextStyle(color: t.muted));
+    }
+    final double totalX = model.xSpans.fold<double>(0, (double a, double b) => a + b);
+    final double totalY = model.ySpans.fold<double>(0, (double a, double b) => a + b);
+
+    // One scale for both axes: the plan is drawn as a plan, not stretched to
+    // fill the card. A grid drawn 20% tall makes a bay look like a room, and the
+    // reader taps the cell he sees instead of the cell the building has.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final double scale = c.maxWidth / totalX;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(
+              width: totalX * scale,
+              height: totalY * scale,
+              child: Column(
+                children: <Widget>[
+                  for (int j = ny - 1; j >= 0; j--)
+                    SizedBox(
+                      height: model.ySpans[j] * scale,
+                      child: Row(
+                        children: <Widget>[
+                          for (int i = 0; i < nx; i++)
+                            SizedBox(
+                              width: model.xSpans[i] * scale,
+                              child: _Cell(
+                                key: ValueKey<String>('stair-bay-$i-$j'),
+                                marked: model.stairI == i && model.stairJ == j,
+                                onTap: () {
+                                  // One save for the pair: a project that holds
+                                  // the column and not the row would be a
+                                  // half-marked bay, and the model reads it as
+                                  // no bay at all.
+                                  final Project? p = app.project;
+                                  if (p == null) return;
+                                  p.setValue('model', 'stairJ', j);
+                                  app.writeValue('model', 'stairI', i);
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '${totalX.toStringAsFixed(1)} × ${totalY.toStringAsFixed(1)} m',
+                style: TextStyle(color: t.faint, fontSize: 12),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One bay. Every cell has an edge, marked or not: the grid is the page's only
+/// input, and a cell the reader cannot see is a cell he cannot press.
+class _Cell extends StatelessWidget {
+  const _Cell({super.key, required this.marked, required this.onTap});
+
+  final bool marked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: Material(
+        color: marked ? t.blue.withValues(alpha: 0.20) : t.surfaceAlt,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            color: marked ? t.blue : t.borderStrong,
+            width: marked ? 1.6 : 1.0,
+          ),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: Center(
+            child: Text(
+              marked ? tr('stair') : '',
+              style: TextStyle(color: t.blue, fontSize: 12),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

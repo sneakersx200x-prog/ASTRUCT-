@@ -35,8 +35,27 @@ import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
 import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
+import 'quantity_reasons.dart';
+import 'stair_quantities.dart';
 
 /// One element's concrete: the number, or why there is none.
+/// Why the footings are not designed, in the design's own words: the input it
+/// waits for, named, so the blinding's row and the blocker pill carry a cause
+/// the reader can act on rather than "no footing has been designed".
+String footingGapClause(FootingsDesign f) {
+  final String? why = f.refusal;
+  if (why == null || why.trim().isEmpty) return 'no footing has been designed';
+  final int semi = why.indexOf(';');
+  final String first = semi >= 0 ? why.substring(0, semi) : why;
+  final int comma = first.indexOf(',');
+  final int colon = first.indexOf(':');
+  int cut = first.length;
+  if (comma >= 0) cut = comma;
+  if (colon >= 0 && colon < cut) cut = colon;
+  final String clause = first.substring(0, cut).trim();
+  return clause.isEmpty ? 'no footing has been designed' : clause;
+}
+
 class ConcretePart {
   const ConcretePart({
     required this.id,
@@ -45,6 +64,7 @@ class ConcretePart {
     required this.volumeM3,
     required this.source,
     this.missing,
+    this.missingId,
   });
 
   /// A stable key, so a screen or a test can name the part it means.
@@ -63,6 +83,11 @@ class ConcretePart {
 
   /// Why there is no number, when there is none.
   final String? missing;
+
+  /// The state's stable id, from `quantity_reasons.dart`. Every part with no
+  /// number names its state, so two readers of one fact cannot write it two
+  /// ways: they print the same sentence from the same id.
+  final String? missingId;
 
   bool get designed => volumeM3 != null;
 
@@ -102,6 +127,11 @@ class ConcreteQuantities {
     required FootingsDesign footings,
     PileCapDesign? pileCap,
     TieBeamDesign? tieBeams,
+    // Whether this project has a pile cap at all. Null when the caller does not
+    // say, and then a missing cap is a missing design - the safe reading. False
+    // is a statement about the building: its foundation is the footings, so
+    // there is no cap to count and nothing to go looking for.
+    bool? pileCapInProject,
   }) {
     final parts = <ConcretePart>[];
 
@@ -114,9 +144,18 @@ class ConcreteQuantities {
         source:
             'the ${footings.results.length} footings on the Footings pages, '
             'summed from their own designs',
+        // The design's own refusal when it has one: the sentence here named the
+        // bearing pressure for every refusal, so a project missing the soil
+        // density was told to look at a number it had already entered.
         missing: footings.results.isEmpty
-            ? 'no footing has been designed: the columns it stands on have no '
-                  'design yet, or the bearing pressure is not entered'
+            ? (footings.refusal ??
+                  'no footing has been designed: the columns it stands on have '
+                      'no design yet, or the bearing pressure is not entered')
+            : null,
+        missingId: footings.results.isEmpty
+            ? (footings.refusal == null
+                  ? 'footings.not_designed'
+                  : 'footings.refused')
             : null,
       ),
     );
@@ -133,6 +172,7 @@ class ConcreteQuantities {
         missing: footings.results.isEmpty
             ? 'no footing has been designed, so there is no blinding under one'
             : null,
+        missingId: footings.results.isEmpty ? 'blinding.not_designed' : null,
       ),
     );
 
@@ -149,6 +189,7 @@ class ConcreteQuantities {
             ? 'no column has been designed: the project has no grades, or the '
                   'frame did not reach a column'
             : null,
+        missingId: columns.groups.isEmpty ? 'columns.not_designed' : null,
       ),
     );
 
@@ -166,15 +207,45 @@ class ConcreteQuantities {
         label: tr('Pile cap'),
         unit: 'm3',
         volumeM3: pileCap?.concreteM3,
-        source: pileCap == null
-            ? 'not designed'
-            : 'the cap on the Pile cap page: '
+        source: pileCap != null
+            ? 'the cap on the Pile cap page: '
                   '${pileCap.i.lengthMm.toStringAsFixed(0)} × '
                   '${pileCap.i.widthMm.toStringAsFixed(0)} × '
-                  '${pileCap.i.thicknessMm.toStringAsFixed(0)} mm',
-        missing: pileCap == null
+                  '${pileCap.i.thicknessMm.toStringAsFixed(0)} mm'
+            : (pileCapInProject ?? true)
+            ? 'the Pile cap page has no cap for this project'
+            : 'the foundation is the footings on the Footings page',
+        missing: pileCap != null
+            ? null
+            : (pileCapInProject ?? true)
             ? 'the project has set no cap, so no concrete is counted for one'
-            : null,
+            : 'the foundation here is the footings on the Footings page: this '
+                  'building has no pile cap',
+        missingId: pileCap != null
+            ? null
+            : (pileCapInProject ?? true)
+            ? 'pile_cap.not_set'
+            : 'pile_cap.not_in_building',
+      ),
+    );
+
+    final stair = stairQuantityFor(model);
+    parts.add(
+      ConcretePart(
+        id: 'stair',
+        label: tr('Stair'),
+        unit: 'm3',
+        volumeM3: stair.volumeM3,
+        source: stair.source,
+        missing: stair.missing,
+        // The stair's states are the solver's own: no bay marked, or a bay the
+        // stair does not fit. The sentence carries its numbers, the id names the
+        // state.
+        missingId: stair.missing == null
+            ? null
+            : (stair.risersPerFlight.isEmpty
+                  ? 'stair.no_cell_marked'
+                  : 'stair.does_not_fit'),
       ),
     );
 
@@ -210,6 +281,7 @@ class ConcreteQuantities {
         volumeM3: null,
         source: 'the tie beams between neighbouring footings',
         missing: 'no tie-beam design has run for this project',
+        missingId: 'tie_beams.not_designed',
       );
     }
     if (!tieBeams.designed) {
@@ -226,6 +298,24 @@ class ConcreteQuantities {
             : tieBeams.refused.first.$2,
       );
     }
+    // A design that ran and produced no run is not a zero: there are no ties,
+    // and a tie beam of 0.000 m3 in a bill reads as a measured member that
+    // happens to be empty. The bill printed 0.000 beside a stair that printed a
+    // dash and its reason, and the two were the same state.
+    if (tieBeams.runs.isEmpty || tieBeams.concreteM3 <= 0) {
+      return ConcretePart(
+        id: 'tie_beams',
+        label: tr('Tie beams'),
+        unit: 'm3',
+        volumeM3: null,
+        source: 'the tie beams between neighbouring footings',
+        missing:
+            'the design produced no run: no two footings face each other closely '
+            'enough for a tie between them',
+        missingId: 'tie_beams.no_run',
+      );
+    }
+
     final c = tieBeams.config;
     return ConcretePart(
       id: 'tie_beams',
@@ -266,6 +356,7 @@ ConcretePart slabPart(BuildingModel model) {
       missing: t <= 0
           ? 'the slab thickness is not set'
           : 'the plan has no area yet',
+      missingId: t <= 0 ? 'slab.no_thickness' : 'slab.no_area',
     );
   }
   // The hole is taken out of the floors it pierces and of no others: an
@@ -304,8 +395,17 @@ ConcretePart slabPart(BuildingModel model) {
   );
 }
 
-/// The beam part: width × the depth below the slab × the clear length between
-/// column faces, over every floor.
+/// The beam part: width × the beam's depth × the clear length between column
+/// faces, over every floor.
+///
+/// The depth is the beam's **whole** section, which is the sheet's own measure:
+/// the strip the beam shares with the slab is counted in the slab and in the
+/// beam as well. The two methods disagree by exactly that strip, so the part
+/// says which one it printed; the other measure is a comparison line beside it
+/// and is never added to the total.
+///
+/// [fullSection] false gives the depth below the slab: the measure that counts
+/// each cubic metre once.
 ///
 /// [depthMmPerLine] is the depth the design produced for each line, by name.
 /// A line with no entry has no section, so the beams are not measured at all
@@ -313,8 +413,9 @@ ConcretePart slabPart(BuildingModel model) {
 /// happened to be sized would print a total that looks complete.
 ConcretePart beamPart(
   BuildingModel model,
-  Map<String, double> depthMmPerLine,
-) {
+  Map<String, double> depthMmPerLine, {
+  bool fullSection = true,
+}) {
   final lines = model.beamLines;
   final unsized =
       lines.where((l) => !depthMmPerLine.containsKey(l.name)).toList();
@@ -326,6 +427,7 @@ ConcretePart beamPart(
       volumeM3: null,
       source: 'the beam lines at their designed sections',
       missing: 'the model has no beam line',
+      missingId: 'beams.no_line',
     );
   }
   if (unsized.isNotEmpty) {
@@ -338,15 +440,18 @@ ConcretePart beamPart(
       missing:
           '${unsized.length} of ${lines.length} beam lines have no designed '
           'depth, so no beam is measured: ${unsized.map((l) => l.name).join(", ")}',
+      missingId: 'beams.no_section',
     );
   }
   final t = model.slabThicknessM;
   var volume = 0.0;
   for (final line in lines) {
     final depthM = depthMmPerLine[line.name]! / 1000;
+    // One width, from the one place the model keeps it: the per-line map this
+    // side read was never written, and requiring it dropped every beam.
     final widthM = model.beamWidthMm / 1000;
-    final belowSlab = depthM - t;
-    if (belowSlab <= 0 || widthM <= 0) continue;
+    final measuredDepth = fullSection ? depthM : depthM - t;
+    if (measuredDepth <= 0 || widthM <= 0) continue;
     var length = 0.0;
     for (final b in line.beams) {
       // Between column faces: the column at each end already counts its own
@@ -362,17 +467,22 @@ ConcretePart beamPart(
           b.endIsFree ? model.columnSideM / 2 : model.columnSideM;
       length += math.max(0.0, b.spanM - endDeduction);
     }
-    volume += widthM * belowSlab * length * line.floorsOf(model.floors);
+    volume += widthM * measuredDepth * length * line.floorsOf(model.floors);
   }
   return ConcretePart(
     id: 'beams',
     label: tr('Beams'),
     unit: 'm3',
     volumeM3: volume,
-    source:
-        'width x the depth below the ${(t * 1000).toStringAsFixed(0)} mm slab '
-        'x the clear length between column faces, over every floor each line '
-        'is built on = ${volume.toStringAsFixed(3)} m3',
+    source: fullSection
+        ? 'width x the whole depth, the sheet way: the strip the beam shares '
+              'with the ${(t * 1000).toStringAsFixed(0)} mm slab is counted in '
+              'the slab and here as well x the clear length between column '
+              'faces, over every floor each line is built on = '
+              '${volume.toStringAsFixed(3)} m3'
+        : 'width x the depth below the ${(t * 1000).toStringAsFixed(0)} mm slab '
+              'x the clear length between column faces, over every floor each '
+              'line is built on = ${volume.toStringAsFixed(3)} m3',
   );
 }
 

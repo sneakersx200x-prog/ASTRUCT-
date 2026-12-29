@@ -35,7 +35,13 @@ import '../../widgets/section_card.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
-  const FootingField(this.key, this.labelEn, this.unit, this.start);
+  const FootingField(
+    this.key,
+    this.labelEn,
+    this.unit,
+    this.start, {
+    this.reference = false,
+  });
 
   final String key;
   final String labelEn;
@@ -47,6 +53,11 @@ class FootingField {
   final double? start;
 
   bool get hasDefault => start != null;
+
+  /// True when [start] is a **reference value**, not this project's: it stands
+  /// in so the screen can design, and it says so on the field. A number that
+  /// enters a design without a mark is a number the engineer thinks he entered.
+  final bool reference;
 }
 
 const List<FootingField> kFootingFields = <FootingField>[
@@ -56,11 +67,18 @@ const List<FootingField> kFootingFields = <FootingField>[
   FootingField('fcu', 'Concrete fcu', 'MPa', 30),
   FootingField('fy', 'Steel fy', 'MPa', 400),
   FootingField('serviceRatio', 'Service / factored', '', null),
-  // The two densities are the project's, and they open empty: the net
-  // pressure and the two weights the equilibrium checks resist with both
-  // come from them, and 18 / 25 were standing in for a soil report.
-  FootingField('soilDensity', 'Soil density', 'kN/m3', null),
-  FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
+  // The two densities open on a reference value, marked as one: the net
+  // pressure and the two weights the equilibrium checks resist with both come
+  // from them, so a project that has not read its soil report can still be
+  // designed - and the field says which number is standing in for the report.
+  FootingField('soilDensity', 'Soil density', 'kN/m3', 18, reference: true),
+  FootingField(
+    'concreteDensity',
+    'Concrete density',
+    'kN/m3',
+    25,
+    reference: true,
+  ),
 ];
 
 class FootingsScreen extends StatefulWidget {
@@ -256,7 +274,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
         const SizedBox(height: 18),
         SectionCard(
           title: tr('Sliding and overturning'),
-          subtitle: tr('ECP 201-2012 8-8-2-4, p.151'),
+          // The book is named, not just the edition: this is the loads code,
+          // and the footing's own concrete clauses come from 203-2025. An
+          // engineer told only "2012" hunts in the wrong print for the rest of
+          // the page.
+          subtitle: tr('The loads code ECP 201/2012 · cl 8-8-2-4 · p.151'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -276,6 +298,19 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   style: ts(context, size: 12.5, color: t.rose),
                 ),
               ],
+              // Which print the clause was read on, and why it is not a 2025
+              // print: the loads code has no 2025 edition in the app's
+              // references, so this is not "the 2025 code is silent" - it is
+              // the current print of a different book, and the page says so
+              // instead of leaving the reader to hunt in the concrete code.
+              const SizedBox(height: 8),
+              Text(
+                tr(
+                  'ECP 201, the loads code, has no 2025 print in the references '
+                  'this app reads: the clause is cited from the 2012 print, p.151',
+                ),
+                style: ts(context, size: 11, color: t.muted, height: 1.35),
+              ),
             ],
           ),
         ),
@@ -398,11 +433,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final FootingField f = kFootingFields[i];
     final Widget row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
         children: <Widget>[
           Expanded(child: Text(tr(f.labelEn), style: ts(context, size: 13))),
-          if (f.hasDefault)
-            Text(tr('default'), style: ts(context, size: 9.5, color: t.faint)),
           const SizedBox(width: 8),
           SizedBox(
             width: 96,
@@ -431,9 +467,36 @@ class _FootingsScreenState extends State<FootingsScreen> {
           ),
           const SizedBox(width: 6),
           SizedBox(
-            width: 46,
-            child: Text(f.unit, style: ts(context, size: 11, color: t.muted)),
+            width: 40,
+            child: Text(
+              f.unit,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(context, size: 11, color: t.muted),
+            ),
           ),
+        ],
+          ),
+          // The mark is a line of its own, not a word squeezed beside the
+          // field: on a 360 phone the word was what overflowed, and a mark
+          // that ellipses to "refe..." is a mark the reader cannot read. The
+          // same line carries the sentence it stands for.
+          if (f.reference && _onReference(i))
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tr('a reference value - replace it with the soil report'),
+                style: ts(context, size: 10, color: t.warn),
+              ),
+            )
+          else if (f.hasDefault && !f.reference)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tr('default'),
+                style: ts(context, size: 10, color: t.faint),
+              ),
+            ),
         ],
       ),
     );
@@ -458,6 +521,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
         ),
       ],
     );
+  }
+
+  /// The field still holds the reference value it opened on. The mark is shown
+  /// only then: a value the engineer replaced is his own and carries no mark.
+  bool _onReference(int i) {
+    final FootingField f = kFootingFields[i];
+    if (!f.reference) return false;
+    final String typed = _c[i].text.trim().replaceAll(',', '.');
+    if (typed.isEmpty) return false;
+    return double.tryParse(typed) == f.start;
   }
 
   Widget _header(BuildContext context, AppTokens t) => Padding(

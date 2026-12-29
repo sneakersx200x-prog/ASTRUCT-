@@ -14,8 +14,10 @@ import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
 import '../foundation/pile_cap_engine.dart';
+import '../foundation/tie_beam_engine.dart';
 import '../layout/layout_engine.dart' show polygonArea;
 import '../model/building_model.dart';
+import 'stair_quantities.dart';
 
 /// One member's concrete: what it is, its section, its length or area, and the
 /// volume the part above it is the sum of.
@@ -27,13 +29,16 @@ class ConcreteRow {
     required this.section,
     this.volumeM3,
     this.missing,
+    this.missingId,
     this.lengthM,
     this.areaM2,
     this.count = 1,
     this.note,
     this.measuredWidthM,
     this.measuredDepthM,
-  });
+  }) : assert(volumeM3 != null || missingId != null,
+            'a row with no volume must name its state: a member that prints '
+            'nothing is a member the reader never asks about');
 
   /// Stable, so a screen or a test can name the member it means.
   final String id;
@@ -85,6 +90,11 @@ class ConcreteRow {
   /// row's volume is its section times its length.
   final double? measuredWidthM;
   final double? measuredDepthM;
+
+  /// The state's id, from `quantity_reasons.dart`. Required when [volumeM3] is
+  /// null, so a reader prints the dictionary's sentence for it instead of
+  /// choosing words of its own.
+  final String? missingId;
 }
 
 /// The concrete of one part, member by member.
@@ -150,6 +160,13 @@ List<ConcreteRow> beamRows(
   BuildingModel model,
   Map<String, double> depthMmPerLine, {
   bool fullSection = false,
+  // The width each line was designed to, when the design that chose it lives
+  // outside the model. The model holds no width per line of its own: the beam
+  // engine picks one per line at design time, and nothing carried it back. A
+  // caller that has run that design passes its answer here, and a line still
+  // without a width gets no row - the fallback stays absent, because one width
+  // for every line is a number for a building that was not designed.
+  Map<String, double>? designedWidthMmPerLine,
 }) {
   final t = model.slabThicknessM;
   if (t <= 0 || model.floors < 1) return const [];
@@ -158,7 +175,9 @@ List<ConcreteRow> beamRows(
     final depthMm = depthMmPerLine[line.name];
     if (depthMm == null) continue;
     // The width the bill's beam part measures with, from the one place the
-    // model keeps it.
+    // model keeps it. The per-line map this side used to require is gone: it
+    // was never written by anything, and requiring it dropped every beam from
+    // the bill while the part above went on measuring them.
     final widthMm = model.beamWidthMm;
     if (widthMm <= 0) continue;
     final belowSlab = fullSection ? depthMm / 1000 : depthMm / 1000 - t;
@@ -224,15 +243,93 @@ List<ConcreteRow> footingRows(FootingsDesign footings) => [
   ],
 ];
 
-/// The cap, when the project has set one.
-List<ConcreteRow> pileCapRows(PileCapDesign? cap) => cap == null
+/// The stair, run by run. A part with a volume and no rows under it is the
+/// exception a reader cannot check: the total carries a number he cannot walk
+/// back to a member. The stair is measured per run - the flight that leads up
+/// from each floor - so it lists the same way every other part does.
+List<ConcreteRow> stairRows(BuildingModel model) {
+  final StairQuantity stair = stairQuantityFor(model);
+  if (stair.volumeM3 == null || stair.perRunM3 <= 0) {
+    // No stair, and the row says which state: a member the page never mentions
+    // is a member the reader thinks the building does not have.
+    return <ConcreteRow>[
+      ConcreteRow(
+        id: 'stair',
+        partId: 'stair',
+        member: tr('Stair'),
+        section: '',
+        missing: stair.missing ?? tr('the stair is not laid out'),
+        missingId: stair.risersPerFlight.isEmpty
+            ? 'stair.no_cell_marked'
+            : 'stair.does_not_fit',
+      ),
+    ];
+  }
+  return <ConcreteRow>[
+    for (var i = 0; i < stair.runs; i++)
+      ConcreteRow(
+        id: 'stair_${i + 1}',
+        partId: 'stair',
+        member: '${tr('Stair')} ${i + 1}',
+        section: '${stair.waistMm.toStringAsFixed(0)} mm',
+        volumeM3: stair.perRunM3,
+      ),
+  ];
+}
+
+/// The ties, run by run: the bill carried their total with no line under it.
+List<ConcreteRow> tieBeamRows(TieBeamDesign? tieBeams) {
+  if (tieBeams == null || !tieBeams.designed) {
+    return <ConcreteRow>[
+      ConcreteRow(
+        id: 'tie_beams',
+        partId: 'tie_beams',
+        member: tr('Tie beams'),
+        section: '',
+        missing: tieBeams == null
+            ? 'no tie-beam design has run for this project'
+            : 'the tie-beam design is refused, so there is no tie to list',
+        missingId: tieBeams == null
+            ? 'tie_beams.not_designed'
+            : (tieBeams.runs.isEmpty ? 'tie_beams.no_run' : 'tie_beams.not_designed'),
+      ),
+    ];
+  }
+  return <ConcreteRow>[
+    for (final r in tieBeams.runs)
+      ConcreteRow(
+        id: 'tie_${r.id}',
+        partId: 'tie_beams',
+        member: '${tr('Tie beam')} ${r.fromColumn}-${r.toColumn}',
+        section:
+            '${r.widthMm.toStringAsFixed(0)} × ${r.depthMm.toStringAsFixed(0)} mm',
+        lengthM: r.clearLengthM,
+        volumeM3: r.concreteM3,
+      ),
+  ];
+}
+
+/// The cap, when the project has set one; and when it has not, the row that
+/// says which kind of absence this is.
+///
+/// [inProject] is the caller's answer to "does this building have a cap at
+/// all". Null when the caller does not know, and then a missing cap is a
+/// missing design - the safe reading.
+List<ConcreteRow> pileCapRows(PileCapDesign? cap, {bool? inProject}) =>
+    cap == null
     ? <ConcreteRow>[
         ConcreteRow(
           id: 'pile_cap',
           partId: 'pile_cap',
           member: tr('Pile cap'),
           section: '',
-          missing: tr('the project has set no cap, so no concrete is counted for one'),
+          missing: tr((inProject ?? true)
+              ? 'the project has set no cap, so no concrete is counted for one'
+              : 'the foundation here is the footings on the Footings page: this '
+                    'building has no pile cap'),
+          missingId: (inProject ?? true)
+              ? 'pile_cap.not_set'
+              : 'pile_cap.not_in_building',
         ),
       ]
     : [

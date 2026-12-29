@@ -131,7 +131,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.textContaining('8-7-3-2-3'), findsWidgets,
+    // Two states, and both must name the clause that decides the row: when the
+    // horizontal load is not wired the row says so with 8-7-3-2-3, and when it
+    // is (this base wires the lateral cases) the row is computed and names
+    // 8-7-3-2-4 for the torsion. A row that names neither is the defect.
+    final bool namesDistribution =
+        find.textContaining('8-7-3-2-3').evaluate().isNotEmpty;
+    final bool namesTorsion =
+        find.textContaining('8-7-3-2-4').evaluate().isNotEmpty;
+    expect(namesDistribution || namesTorsion, isTrue,
         reason: 'the sliding row must name the clause that decides it');
     expect(find.textContaining('8-8-2-4'), findsWidgets);
 

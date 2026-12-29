@@ -20,6 +20,30 @@ import 'package:astruct/l10n/l10n.dart';
 import 'dart:math' as math;
 
 /// One line of the schedule.
+/// One group of bars on a row: what the fixer bends, and what the quantity
+/// needs to cut it at its real length.
+class ScheduleBarGroup {
+  const ScheduleBarGroup({
+    required this.position,
+    required this.count,
+    required this.diameterMm,
+    required this.lengthM,
+    required this.netKg,
+  });
+
+  /// 'bottom', 'top continuous', 'extra top over the support'.
+  final String position;
+  final int count;
+  final double diameterMm;
+
+  /// The length the design chose the bar at, before any anchorage or lap.
+  final double lengthM;
+
+  /// The weight of the group as the schedule prints it, kg, with no anchorage
+  /// and no lap.
+  final double netKg;
+}
+
 class ScheduleRow {
   const ScheduleRow({
     required this.mark,
@@ -38,6 +62,11 @@ class ScheduleRow {
     required this.ldRequiredMm,
     required this.ldLeftMm,
     required this.anchorage,
+    this.bars = const <ScheduleBarGroup>[],
+    this.stirrupKg = 0,
+    this.spanCount = 0,
+    this.spanM = 0,
+    this.clearSpacingMm,
   });
 
   /// His mark: the line's name, as his sheet's ID column carries it.
@@ -91,6 +120,25 @@ class ScheduleRow {
   /// needs, and says the verdict is pending. No table number is printed: the one
   /// his note carries is not an anchorage table in the edition he designs to.
   final String anchorage;
+
+  /// The bar groups the row chose, so the quantity can cut each bar at its real
+  /// length: net, plus anchorage, plus any lap, per group.
+  final List<ScheduleBarGroup> bars;
+
+  /// The stirrup weight of ONE span, kg, from the beam's own tie. The schedule
+  /// used to say the stirrups were outside its total; this is the number that
+  /// was outside it.
+  final double stirrupKg;
+
+  /// How many spans the row stands for, and the longest of them, m.
+  final int spanCount;
+  final double spanM;
+
+  /// The clear spacing between the bars of the tightest zone on this row, mm,
+  /// or null when every zone holds fewer than two bars and there is no spacing
+  /// to measure. It is the number cl 7-3-3-1 is about, computed once here so a
+  /// screen and a check row print the same figure.
+  final double? clearSpacingMm;
 }
 
 /// The whole schedule, with its totals and the sentence about what is missing.
@@ -262,17 +310,65 @@ BarSchedule scheduleForModel(
     final topLabels = extra == null
         ? continuous.label
         : '${continuous.label} + ${extra.label}';
+    // The clear spacing the top zone actually has, at the layers the engine
+    // splits it into, against the two minimums in play: the engine's larger of
+    // the bar and 25 mm, and the sheet's 30 mm. Printed only where the two
+    // disagree about this zone, because a spacing that passes both says
+    // nothing, and the sheet's own beam schedule is withheld on exactly this
+    // check (Bars!A38).
+    final topZoneClearMm = () {
+      if (topCount < 2) return null;
+      final clear = r.widthMm - 2 * 25 - 2 * hisBeamStirrupMm;
+      final dia = topGroups.map((g) => g.$2).reduce(math.max);
+      final gap = dia > 25 ? dia : 25.0;
+      final perLayer = ((clear + gap) / (dia + gap)).floor();
+      if (perLayer <= 0) return null;
+      final layers = (topCount / perLayer).ceil();
+      final inLayer = (topCount / layers).ceil();
+      if (inLayer < 2) return null;
+      return (clear - inLayer * dia) / (inLayer - 1);
+    }();
+    final clearNote = topZoneClearMm != null && topZoneClearMm < 30
+        ? 'the top zone has ${topZoneClearMm.toStringAsFixed(1)} mm clear '
+              'between bars: the engine checks the larger of the bar and 25 mm, '
+              'the sheet checks 30 mm, and which of the two governs is being '
+              'read from the code; '
+        : '';
     final topZoneNote = topLayers <= 1
         ? ''
         : '$topCount top bars ($topLabels) need $topLayers layers '
               'in a ${r.widthMm.toStringAsFixed(0)} mm web; ';
 
-    // The stirrup weight is not carried on BeamDesign, so the row counts the
-    // bars it can see and says the stirrups are outside its total rather than
-    // inventing a number for them.
+    // The stirrup weight is the beam's own tie, carried on BeamDesign from
+    // BeamResult: the row used to say the stirrups were outside its total, and
+    // this is the number that was outside it.
     final steelKg =
         (bottom.weightKg + continuous.weightKg + (extra?.weightKg ?? 0)) *
         spanCount;
+    final barGroups = <ScheduleBarGroup>[
+      ScheduleBarGroup(
+        position: 'bottom',
+        count: bottom.count,
+        diameterMm: bottom.diameterMm,
+        lengthM: spanM,
+        netKg: bottom.weightKg,
+      ),
+      ScheduleBarGroup(
+        position: 'top continuous',
+        count: continuous.count,
+        diameterMm: continuous.diameterMm,
+        lengthM: spanM,
+        netKg: continuous.weightKg,
+      ),
+      if (extra != null)
+        ScheduleBarGroup(
+          position: 'extra top over the support',
+          count: extra.count,
+          diameterMm: extra.diameterMm,
+          lengthM: 0.6 * spanM,
+          netKg: extra.weightKg,
+        ),
+    ];
     // A count that will not fit one layer in the web is said in words on the
     // row, the way his sheet widens the count rather than the diameter. The
     // clear width is the section less the two covers and the two stirrups, and
@@ -353,8 +449,9 @@ BarSchedule scheduleForModel(
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
         status:
-            '${layerNote(bottom)}$topZoneNote${layerNote(continuous)}'
-            '${extra == null ? '' : layerNote(extra)}${r.shearLine}',
+            '${layerNote(bottom)}$topZoneNote$clearNote'
+            '${layerNote(continuous)}${extra == null ? '' : layerNote(extra)}'
+            '${r.shearLine}',
         ldBottomMm: ldBottom,
         ldTopMm: ldTop,
         availableMm: available,
@@ -363,6 +460,11 @@ BarSchedule scheduleForModel(
         // not the code's alone.
         ldRequiredMm: math.max(ldBottom, simple.right),
         ldLeftMm: simple.left,
+        bars: List<ScheduleBarGroup>.unmodifiable(barGroups),
+        stirrupKg: r.stirrupKg,
+        spanCount: spanCount,
+        spanM: spanM,
+        clearSpacingMm: topZoneClearMm,
         anchorage: trf(
           'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against the larger of his ladder {1} mm and the code ld + 0.30d = {2} mm, so {3} mm, {4}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
           [

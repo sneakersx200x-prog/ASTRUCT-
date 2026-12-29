@@ -1,0 +1,265 @@
+// The steel the app counts against the steel the workbook prints, row by row.
+//
+// The sheet's own bill (build280) carries five rows and a waste line:
+//
+//   slabs      8,649.14   BOQ!D20
+//   beams      6,009.09
+//   columns    3,940.90
+//   footings   1,544.96
+//   tie beams    622.50
+//   net       20,766.59
+//   +8 %       1,661.33   Tables!C81
+//   total     22,427.92   BOQ!E32
+//
+// Every difference below is a difference of measure or of design, and each one
+// is named. A number that agreed by accident would be worth nothing here, so
+// the test asserts the mechanism: the slab row is the sheet's area formula, the
+// beams carry the links the sheet's row does not, and the column lap is one a
+// bar over the group where the sheet laps every floor.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart' show LateralCase;
+import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/foundation/tie_beam_engine.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/quantities/quantity_board.dart';
+import 'package:astruct/engine/design/quantities/steel_quantities.dart';
+import 'package:astruct/engine/design/schedule/schedule_engine.dart';
+import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
+import 'package:astruct/engine/design/slab/slab_two_way.dart';
+import 'package:astruct/engine/input/materials/material_tables.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/text/language.dart';
+
+/// The sheet's bill, cell by cell.
+const double kSheetSlabs = 8649.14; // BOQ!D20
+const double kSheetBeams = 6009.09;
+const double kSheetColumns = 3940.90;
+const double kSheetFootings = 1544.96;
+const double kSheetTieBeams = 622.50;
+const double kSheetNet = 20766.59;
+const double kSheetTotal = 22427.92; // BOQ!E32
+
+void main() {
+  setUp(() => currentLanguage = 'ar');
+
+  final Project project = Project(name: '15x12');
+  project.setValue('slab', 'fcu', 30);
+  project.setValue('slab', 'fy', 400);
+  project.setValue('cover', 'slab', 20);
+  final model = BuildingModel(
+    xSpans: const <double>[5, 5, 5],
+    ySpans: const <double>[6, 6],
+    floors: 5,
+    columnSideM: 0.4,
+    inputs: ProjectInputs(
+      project: project,
+      beamWidthMm: 250,
+      columnLeastDimensionMm: 400,
+    ),
+  );
+  final columns = modelColumnDesign(model, const <LateralCase>[], const ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      nFloors: 5,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    ),
+  );
+  final footings = footingsForModel(
+    model,
+    config: const FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.44496908375492,
+    // The two densities the footings screen opens with, marked there as
+    // reference values: a design built here states them, the way the
+    // screen states them, and the pad weight and the overburden are then
+    // the same numbers the app designs on.
+    soilDensity: 18,
+    concreteDensity: 25,
+    ),
+    topEndCase: ColumnEndCase.one,
+    bottomEndCase: ColumnEndCase.one,
+    lateralCases: const <LateralCase>[],
+  );
+  final panels = slabPanelsForModel(model);
+  final schedule = scheduleForModel(
+    model,
+    panels: panels.panels.map((p) => p.forSchedule).toList(),
+  );
+  final ties = tieBeamsForModel(
+    model,
+    footings,
+    config: const TieBeamConfig(fcu: 30, fy: 400),
+  );
+  final List<({String id, TwoWayDesign design})> panelList =
+      <({String id, TwoWayDesign design})>[
+        for (final p in panels.panels) (id: p.id, design: p.design),
+      ];
+  final board = QuantityBoard.of(
+    model: model,
+    columns: columns,
+    footings: footings,
+    schedule: schedule,
+    tieBeams: ties,
+    panels: panelList,
+  );
+  final steel = SteelQuantities.of(
+    model: model,
+    columns: columns,
+    footings: footings,
+    schedule: schedule,
+    tieBeams: ties,
+    fy: 400,
+    storeys: model.floors,
+    panels: panelList,
+  );
+
+  double family(String element) {
+    for (final t in steel.byElement) {
+      if (t.element == element) return t.measuredKg;
+    }
+    return 0;
+  }
+
+  test('the sheet\'s own arithmetic closes: net, allowance, total', () {
+    final net =
+        kSheetSlabs +
+        kSheetBeams +
+        kSheetColumns +
+        kSheetFootings +
+        kSheetTieBeams;
+    expect(net, closeTo(kSheetNet, 0.02));
+    expect(
+      kSheetNet * (1 + steelWastePercentFromSheet / 100),
+      closeTo(kSheetTotal, 0.02),
+    );
+  });
+
+  test('every family the sheet has a row for is a line in the bill', () {
+    for (final element in <String>[
+      'Slabs',
+      'Beams',
+      'Columns',
+      'Footings',
+      'Tie beams',
+    ]) {
+      expect(family(element), greaterThan(0), reason: element);
+    }
+  });
+
+  test('the slab row is the sheet\'s formula, and the cut lengths are beside it',
+      () {
+    final slabs = steel.sheetMethod.single;
+    expect(family('Slabs'), closeTo(slabs.sheetMethodKg, 1e-6));
+    expect(slabs.executionKg, greaterThan(slabs.sheetMethodKg));
+    // The same formula, the same panels, the same thickness the sheet drew:
+    // the two numbers are within a per cent of each other, and what is left is
+    // the sheet's own bar areas against the app's. This is the guard that the
+    // slab is designed at one thickness - the 140 the model carries - and not
+    // at the clause's 130 while the concrete reads 140.
+    expect(family('Slabs'), closeTo(kSheetSlabs, kSheetSlabs * 0.01));
+  });
+
+  test('the beam row carries the links and the anchorage the sheet has none of',
+      () {
+    final beams = steel.byElement.firstWhere((t) => t.element == 'Beams');
+    expect(beams.stirrupsKg, greaterThan(0));
+    expect(beams.anchorageKg, greaterThan(0));
+    expect(beams.mainKg, closeTo(kSheetBeams, kSheetBeams * 0.2));
+    expect(beams.measuredKg, greaterThan(kSheetBeams));
+  });
+
+  test('the column row laps at every floor, as the sheet does', () {
+    final cols = steel.byElement.firstWhere((t) => t.element == 'Columns');
+    expect(cols.lapsKg, greaterThan(0));
+    // The sheet adds 0.6 m a bar a floor; the engine laps at every floor too,
+    // at its own 1.04 m. The count now agrees with the sheet, so the two rows
+    // are within a few per cent and the difference is the length.
+    expect(cols.measuredKg, closeTo(kSheetColumns, kSheetColumns * 0.05));
+  });
+
+  test('the bill prints the sheet\'s row beside each family, never added', () {
+    final section = board.sectionById('steel')!;
+    final comparisons = section.comparisons;
+    final byId = <String, QuantityLine>{for (final l in comparisons) l.id: l};
+    expect(byId['steel_slabs_sheet']!.amount, closeTo(kSheetSlabs, 1e-9));
+    expect(byId['steel_beams_sheet']!.amount, closeTo(kSheetBeams, 1e-9));
+    expect(byId['steel_columns_sheet']!.amount, closeTo(kSheetColumns, 1e-9));
+    expect(byId['steel_footings_sheet']!.amount, closeTo(kSheetFootings, 1e-9));
+    expect(byId['steel_tie_beams_sheet']!.amount, closeTo(kSheetTieBeams, 1e-9));
+    expect(section.partsSum, closeTo(board.steelKg, 1e-9));
+    for (final c in comparisons) {
+      expect(section.parts.contains(c), isFalse, reason: c.id);
+    }
+  });
+
+  test('the allowance is one line at the foot, at the sheet\'s 8 per cent', () {
+    final section = board.sectionById('steel')!;
+    final waste = section.parts.firstWhere((l) => l.id == 'steel_waste');
+    expect(waste.amount, closeTo(steel.measuredKg * 0.08, 1e-6));
+    final total = section.totalLine!;
+    expect(total.amount, closeTo(steel.totalKg, 1e-9));
+  });
+
+  test('the row-by-row table, printed', () {
+    final rows = <String>[];
+    void line(String name, double app, double sheet) {
+      rows.add(
+        '$name: app ${app.toStringAsFixed(2)} · sheet ${sheet.toStringAsFixed(2)}'
+        ' · difference ${(app - sheet).toStringAsFixed(2)}',
+      );
+    }
+
+    line('Slabs', family('Slabs'), kSheetSlabs);
+    line('Beams', family('Beams'), kSheetBeams);
+    line('Columns', family('Columns'), kSheetColumns);
+    line('Footings', family('Footings'), kSheetFootings);
+    line('Tie beams', family('Tie beams'), kSheetTieBeams);
+    line('Net', steel.measuredKg, kSheetNet);
+    line('Waste', steel.kgOf(SteelItem.waste), kSheetTotal - kSheetNet);
+    line('Total', steel.totalKg, kSheetTotal);
+    // ignore: avoid_print
+    print(rows.join('\n'));
+    expect(rows.length, 8);
+  });
+
+  test('the stair is a family of its own, and the total carries it', () {
+    project.setValue('model', 'storeyHeightM', model.storeyHeightM);
+    final marked = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 5,
+      columnSideM: 0.4,
+      stairI: 0,
+      stairJ: 0,
+      inputs: model.inputs,
+    );
+    final withStair = SteelQuantities.of(
+      model: marked,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
+      tieBeams: ties,
+      fy: 400,
+      storeys: marked.floors,
+      panels: panelList,
+    );
+    final stairKg = withStair.byElement
+        .where((t) => t.element == 'Stair')
+        .fold<double>(0.0, (a, t) => a + t.measuredKg);
+    expect(stairKg, greaterThan(0));
+    // The total carries it, and carries the allowance on it.
+    expect(withStair.totalKg, greaterThan(steel.totalKg));
+    expect(
+      withStair.totalKg - steel.totalKg,
+      closeTo(stairKg * (1 + steelWastePercentFromSheet / 100), 0.5),
+    );
+  });
+}

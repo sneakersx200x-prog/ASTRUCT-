@@ -16,7 +16,11 @@ import 'package:astruct/l10n/l10n.dart';
 import 'concrete_quantities.dart';
 
 /// Where one member stands.
-enum MemberState { counted, short, notRepresented }
+///
+/// [notInBuilding] is not a gap: the building has no such member, so there is
+/// no number to look for. It is separate from [notRepresented], which is a
+/// member the building has and the model cannot hold.
+enum MemberState { counted, short, notInBuilding, notRepresented }
 
 /// One member of the building, and what the model has of it.
 class MemberEntry {
@@ -57,13 +61,20 @@ class MemberInventory {
   List<MemberEntry> get notRepresented =>
       entries.where((e) => e.state == MemberState.notRepresented).toList();
 
+  /// Members the building does not have. Listed so a reader is not left looking
+  /// for them, and counted nowhere.
+  List<MemberEntry> get notInBuilding =>
+      entries.where((e) => e.state == MemberState.notInBuilding).toList();
+
   /// The three numbers, in the order the bill prints them: counted, short, not
   /// represented. One number would hide the members this list exists for.
   String get summary => tpl(
-    'counted: ${counted.length} members · short: ${short.length} · not '
-        'represented in the model: ${notRepresented.length}',
-    'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · غير ممثَّل في '
-        'الموديل: ${notRepresented.length}',
+    'counted: ${counted.length} members · short: ${short.length} · not in this '
+        'building: ${notInBuilding.length} · not represented in the model: '
+        '${notRepresented.length}',
+    'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · مش في المبنى: '
+        '${notInBuilding.length} · غير ممثَّل في الموديل: '
+        '${notRepresented.length}',
     const [],
   );
 
@@ -78,25 +89,54 @@ class MemberInventory {
   );
 }
 
+/// One floor's share of the slab measure, which is what the roof is: the slabs
+/// already count it as their top floor.
+double? _oneFloorOfSlabs(ConcretePart? slabs, int floors) {
+  final v = slabs?.volumeM3;
+  if (v == null || floors < 1) return null;
+  return v / floors;
+}
+
 /// The building's members against the concrete measure.
 ///
 /// The counted and the short ones come from the measure itself - a member is
 /// counted because it produced a number, and short because it produced a
 /// reason. The members the model cannot represent are listed here by hand, on
 /// purpose: a list of what is missing cannot be derived from what is present.
-MemberInventory memberInventoryOf(ConcreteQuantities concrete) {
+MemberInventory memberInventoryOf(
+  ConcreteQuantities concrete, {
+  // The ties, when the board has designed them. The list used to say the model
+  // has no element for a tie beam, which was true of the model and false of the
+  // bill: the ties are designed from the pads and counted. A member the list
+  // calls absent while the total carries it is the same lie in the other
+  // direction.
+  double? tieBeamsM3,
+  bool tieBeamsDesigned = false,
+  String? tieBeamsReason,
+  // The floors the slab measure was multiplied by, so the roof's share of it is
+  // one floor and not a second volume.
+  int floors = 0,
+}) {
   final parts = <String, ConcretePart>{
     for (final p in concrete.parts) p.id: p,
   };
   MemberEntry from(String id, String label) {
     final p = parts[id];
     final designed = p?.designed ?? false;
+    // A part that says the building has no such member is not a gap: nothing is
+    // missing, and a reader told "short" goes looking for a number that does
+    // not exist.
+    final absent = p?.missingId == 'pile_cap.not_in_building';
     return MemberEntry(
       id: id,
       // The part's own label, already in the reader's language; the name here
       // is only for a member the measure does not carry.
       label: p?.label ?? tr(label),
-      state: designed ? MemberState.counted : MemberState.short,
+      state: designed
+          ? MemberState.counted
+          : absent
+          ? MemberState.notInBuilding
+          : MemberState.short,
       amountM3: designed ? p!.volumeM3 : null,
       reason: designed ? null : p?.missing,
     );
@@ -123,25 +163,58 @@ MemberInventory memberInventoryOf(ConcreteQuantities concrete) {
     from('slabs', 'Slabs'),
     from('footings_lean', 'Footings, plain (lean)'),
     from('pile_cap', 'Pile cap'),
-    // The stair is in the model as a cell and is designed by
-    // `lib/engine/design/stair/`, but nothing builds a stair from the model and
-    // no stair reaches the bill: in the model, not counted.
-    MemberEntry(
-      id: 'stairs',
-      label: tr('Stair'),
-      state: MemberState.short,
-      reason: tpl(
-        'the model holds the stair cell and the engine designs a flight, but '
-            'no stair is built from the model and none reaches the bill',
-        'الموديل فيه خلية السلم والمحرك يصمّم قلبة، لكن لا سلم يُبنى من الموديل '
-            'ولا يصل إلى الحصر',
-        const [],
-      ),
-    ),
+    // The stair, from the bill itself: counted when the plan marks a bay, and
+    // short with the part's own reason when it does not. This list used to say
+    // the stair was not counted and gave a reason that was true of the model
+    // and false of the bill once the stair was measured - a member called
+    // absent while the total carries it is the same lie in the other direction.
+    from('stair', 'Stair'),
     // Members the model has no element for. Named, not measured: a bill that
     // computes something the model does not hold is an invented bill.
+    // The roof's slab is the top floor's, at the same thickness: counted, and
+    // said so, because a roof poured thicker than the floors is a number the
+    // model cannot hold.
+    MemberEntry(
+      id: 'roof_slab',
+      label: tr('Roof slab'),
+      state: MemberState.counted,
+      // One floor's share of the slab measure: the roof is the top of the slabs
+      // this bill counts, so its number is that share and not a second volume.
+      // A "counted" entry with no number is the same lie as a zero.
+      amountM3: _oneFloorOfSlabs(parts['slabs'], floors),
+      reason: tr(
+        'inside the slabs: the top floor is counted as a slab at the same '
+        'thickness, and the model holds no separate roof',
+      ),
+    ),
+    // The holes are taken out of the slab measure on the floors they pierce, so
+    // they are counted as a deduction and not as a member.
+    MemberEntry(
+      id: 'openings',
+      label: tr('Openings'),
+      state: MemberState.counted,
+      reason: tr('deducted from the slab of every floor they pierce'),
+    ),
+    MemberEntry(
+      id: 'tie_beams',
+      label: tr('Tie beams'),
+      state: tieBeamsDesigned
+          ? MemberState.counted
+          : MemberState.notRepresented,
+      amountM3: tieBeamsDesigned ? tieBeamsM3 : null,
+      reason: tieBeamsDesigned
+          ? tr(
+              'designed from the pads: the bars, the links and the concrete are '
+              'on the bill',
+            )
+          : tr(
+              tieBeamsReason ??
+                  'the model has no element for it, so nothing about it is '
+                      'counted here',
+            ),
+    ),
     for (final absent in const <(String, String)>[
-      ('tie_beams', 'Tie beams'),
+      ('drops', 'Drops (meydat)'),
       ('parapet', 'Parapet'),
       ('water_tank', 'Water tank'),
       ('lift_shaft', 'Lift shaft'),

@@ -460,7 +460,78 @@ class _BillSection extends StatelessWidget {
               if (p.volumeM3 == null) p.id,
           },
         ),
+        // What moves the total, under the total it moves: three levers, each
+        // measured on this building. A reader who has just read the bill asks
+        // exactly this next, and answering it beside the number is the
+        // difference between a bill he accepts and a bill he can steer.
+        if (board!.sectionById('concrete_sensitivity') != null) ...<Widget>[
+          const SizedBox(height: 18),
+          _SensitivityBlock(section: board!.sectionById('concrete_sensitivity')),
+        ],
       ],
+    );
+  }
+}
+
+/// What moves the concrete total, on this building: the three levers an
+/// engineer actually turns, each measured from the bill's own rows.
+class _SensitivityBlock extends StatelessWidget {
+  const _SensitivityBlock({Key? key, required this.section}) : super(key: key);
+
+  final QuantitySection? section;
+
+  @override
+  Widget build(BuildContext context) {
+    final QuantitySection? s = section;
+    if (s == null || s.lines.isEmpty) return const SizedBox.shrink();
+    final AppTokens t = context.tokens;
+    return Container(
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text(
+              s.heading,
+              style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
+            ),
+          ),
+          for (final QuantityLine l in s.lines)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l.label,
+                          style: ts(context, size: 11.5, weight: FontWeight.w600, color: t.text),
+                        ),
+                        Text(
+                          l.source,
+                          style: ts(context, size: 10.5, color: t.muted, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    l.amount == null ? '—' : l.amount!.toStringAsFixed(3),
+                    style: ts(context, size: 11.5, weight: FontWeight.w700, color: t.text),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }

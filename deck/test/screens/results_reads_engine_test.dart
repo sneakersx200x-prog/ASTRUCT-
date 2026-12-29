@@ -254,8 +254,6 @@ void main() {
       'frame_joints',
       'stairs',
       'pile_cap',
-      'clear_spacing',
-      'deflections',
       'ribbed_spans',
       'stability',
     ]) {

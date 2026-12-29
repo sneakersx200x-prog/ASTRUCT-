@@ -38,7 +38,7 @@ void main() {
 
   test('the two marks at the top kink each pass it by L_d', () {
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
-    final s1a = d.marks.firstWhere((m) => m.mark == 'S1A');
+    final s1a = d.marks.firstWhere((m) => m.mark == 'S4A');
     final ld = d.ldMm;
 
     // S1: the flight bar, straight into the top landing, L_d past the kink.
