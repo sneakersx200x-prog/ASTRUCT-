@@ -193,7 +193,7 @@ class StairPlate {
         final x = mirrored ? f.runMm - i * f.goingMm : i * f.goingMm;
         ents.add(Seg(
           id: Ids.next('plan'),
-          layer: LayerCatalog.outline,
+          layer: LayerCatalog.tread,
           a: Pt(x, y0),
           b: Pt(x, y0 + f.widthMm),
         ));
@@ -307,7 +307,7 @@ class StairPlate {
       // there. A cut line laid on the arrow prints a black bar over it.
       // The cut runs from outside the outline: its letter is the far end of
       // the line, and a letter set inside the landing lands on its bars.
-      a: Pt(-landing - small * 4, f1.y0 + f1.widthMm * 0.32),
+      a: Pt(-landing - small, f1.y0 + f1.widthMm * 0.32),
       b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.32),
       letter: 'A',
       arrowMm: _model(6),
@@ -317,7 +317,7 @@ class StairPlate {
       ents.add(SectionCutE(
         id: Ids.next('plan'),
         layer: LayerCatalog.section,
-        a: Pt(-landing - small * 4, f2.y0 + f2.widthMm * 0.32),
+        a: Pt(-landing - small, f2.y0 + f2.widthMm * 0.32),
         b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.32),
         letter: 'B',
         arrowMm: _model(6),
@@ -437,7 +437,7 @@ class StairPlate {
       for (final (Pt p, Pt q) in pieces) {
         ents.add(Seg(
           id: Ids.next('bar'),
-          layer: LayerCatalog.rebar,
+          layer: LayerCatalog.mesh,
           a: p,
           b: q,
         ));
@@ -516,7 +516,9 @@ class StairPlate {
     final double breakY = f1.widthMm + space.flightGapMm / 2;
     final double zig = small * 0.8;
     final List<Pt> breakPts = <Pt>[];
-    for (var x = -landing; x <= run1 + landing; x += small * 4) {
+    // Across the flights, not across the landings: a break line that runs into
+    // the landing breaks the landing, which is not two drawings.
+    for (var x = 0.0; x <= math.min(run1, run2); x += small * 4) {
       breakPts.add(Pt(x, breakY + (breakPts.length.isEven ? zig : -zig)));
     }
     ents.add(Poly(
@@ -564,6 +566,21 @@ class StairPlate {
       decimals: 0,
       arrowMm: _model(2.5),
     ));
+    // The other axis. The plan carried its length and not its width: a reader
+    // had 4984 across the top and nothing down the side, so the well and the
+    // two flights had no number anywhere on the drawing. One chain, on the
+    // side the landing leaves free.
+    ents.add(DimE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(-landing, 0),
+      p2: Pt(-landing, totalW),
+      offsetMm: -small * 5,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
+
     // The overall width, taken round the outside above the plan: a number
     // between two edges inside a drawing is a number with a line through it.
     ents.add(DimE(
@@ -782,8 +799,10 @@ class StairPlate {
     ents.addAll(_barMark('N1', Pt(f.goingMm * 0.4, f.riserMm * 3.4), t));
 
     return PlateView(
+      // In words: "10R / 9G" reads as "10R / 90" at 2.5 mm, and a title that
+      // prints a number the drawing does not have is worse than a long one.
       label: 'STAIR $mark - SECTION $letter-$letter  (FLIGHT ${f.index}: '
-          '${f.risers}R / ${f.goings}G)',
+          '${f.risers} RISERS / ${f.goings} GOINGS)',
       view: View(
         name: 'SECTION $letter-$letter',
         title: 'SECTION $letter-$letter',

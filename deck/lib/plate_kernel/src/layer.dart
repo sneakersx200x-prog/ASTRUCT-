@@ -115,6 +115,11 @@ class LayerCatalog {
   static const String hidden = 'hidden';
   static const String center = 'center';
   static const String mainSteel = 'mainSteel';
+
+  /// The tread lines of a stair plan. Lighter than the flight's own edges: a
+  /// tread at the same pen as the edge makes the flight read as a grid of
+  /// equal lines instead of a strip with two edges and steps inside it.
+  static const String tread = 'tread';
   static const String mesh = 'mesh';
 
   /// Steel above the cut: drawn dashed, so the bender reads top and bottom
@@ -129,8 +134,8 @@ class LayerCatalog {
   static const String grid = 'grid';
 
   static const List<String> names = <String>[
-    outline, hidden, center, mainSteel, mesh, topSteel, dims, text, title,
-    hatch, rebar, section, grid,
+    outline, hidden, center, mainSteel, tread, mesh, topSteel, dims, text,
+    title, hatch, rebar, section, grid,
   ];
 
   /// Concrete and its visible edges; the heaviest pen on the sheet.
@@ -164,6 +169,12 @@ class LayerCatalog {
       name: mainSteel,
       aciColor: 1,
       weightMm: LineWeight.w035,
+      lineType: LineType.continuous,
+    ),
+    Layer(
+      name: tread,
+      aciColor: 8,
+      weightMm: LineWeight.w018,
       lineType: LineType.continuous,
     ),
     Layer(
