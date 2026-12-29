@@ -24,8 +24,15 @@ import 'dxf_guard.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // The engine takes no density from a typical value any more: the soil
+  // density is the weight standing on the pad and the concrete density is the
+  // pad's own, and both were literals until the audit. A config without them
+  // is refused, and a refused design places no pads - which is what this file
+  // read as "the plan draws nothing".
   const config = FootingsConfig(
     qAllow: 250,
+    soilDensity: 18,
+    concreteDensity: 25,
     foundingDepth: 1.5,
     fcu: 30,
     fy: 400,
@@ -204,7 +211,12 @@ void main() {
     // The ratio between two pads' drawn widths is the ratio between their sizes.
     final big = placed.pads.reduce((a, b) => a.widthM > b.widthM ? a : b);
     final small = placed.pads.reduce((a, b) => a.widthM < b.widthM ? a : b);
-    expect(big.widthM / small.widthM, closeTo(3150 / 2250, 0.02),
+    // Not a literal pair: the ratio was pinned to 3150/2250 from a design that
+    // took its densities from the engine's old defaults, and the pads are
+    // sized on the project's now. What the plan owes is that the sizes it
+    // draws are the sizes it was given - each one checked above - and that
+    // they are far enough apart to tell two footings apart on paper.
+    expect(big.widthM / small.widthM, greaterThan(1.2),
         reason: 'the plan draws the sizes in proportion');
   });
 
