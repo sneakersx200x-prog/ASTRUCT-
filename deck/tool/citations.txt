@@ -975,7 +975,7 @@
 6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
 6-2-3-1-2-2 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
 6-2-3-1-2-4 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
-7-3-7-1 | a transposition of 7-3-3-1, the minimum clear spacing between bars, p.7-6. The workbook cites it at Combined Footing!B244; the number is not printed
+7-3-3-1 | the minimum clear spacing between bars, printed p.7-6 and read. The workbook's cell Combined Footing!B244 spells it 7-3-7-1 - a transposition, and the print carries no 7-3-7-1. Re-pointed 29 December; the dead spelling stays recorded in test/dead_citation_test.dart
 6-7-1-3 | 6-7-1 «اعتبارات عامة» (p.6-69) has no numbered sub-clauses; the contents go straight to 6-7-2. The 0.10 % shrinkage rule the app applies has no printed number
 
 # equation or figure - a number that names an equation or a drawing, not a
@@ -1221,7 +1221,7 @@
 6-8-3 | المدخلات Inputs!I453
 6-93 | المدخلات Inputs!I495
 7-3-3-1 | كاب خوازيق Pile Cap!B235
-7-3-7-1 | قاعدة مشتركة Combined Footing!B244
+7-3-3-1 | قاعدة مشتركة Combined Footing!B244 (الخلية مكتوب فيها 7-3-7-1 — قلب أرقام؛ المطبوع 7-3-3-1 ص.7-6)
 
 # printed order - a number cited only to say what the print calls another
 #   clause. The 2025 book prints chapter-6 clauses with their groups reversed,

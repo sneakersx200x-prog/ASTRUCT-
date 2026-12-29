@@ -44,6 +44,7 @@ library;
 import 'dart:math' as math;
 
 import '../../input/tools/k_limits.dart';
+import '../../input/tools/spacing_requirement.dart';
 import '../../input/tools/stirrup_legs.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
@@ -272,7 +273,7 @@ class PanelledBeamDesign {
   /// The steel the moment alone asks for, before the minimum is compared.
   final double asFlexMm2;
 
-  /// The minimum of cl ٤-٢-١-٢-٤-ج p.4-10 for this section, mm2.
+  /// The minimum of cl 4-2-1-2-4-ج p.4-10 for this section, mm2.
   final double asMinMm2;
 
   /// True when the minimum, not the moment, set [asMm2].
@@ -439,7 +440,7 @@ PanelledBeamDesign? panelledBeamFor({
         beamDepthMm -
         coverMm -
         linkMm -
-        (layers > 1 ? chosen + clearBetweenLayersMm / 2 : chosen / 2);
+        (layers > 1 ? chosen + clearBetweenLayersMm(chosen) / 2 : chosen / 2);
     final nextFlex = panelledFlexureAs(designMoment, nextD, fcd, fyd, b: flange);
     final nextMin = minAt(nextD, nextFlex);
     final nextAs = panelledMaxOf2(nextFlex, nextMin.mm2);
@@ -571,8 +572,33 @@ PanelledBeamDesign? panelledBeamFor({
   );
 }
 
-/// The clear distance between two layers of beam bars, in mm.
-const double clearBetweenLayersMm = 25;
+/// The clear gap the bars of a beam keep, from cl. 7-3-3-1, printed p.7-6.
+///
+/// The clause asks for the greater of the bar's own diameter and 1.5 x the
+/// nominal maximum aggregate, and [spacingRequirement] is its one reader. This
+/// file laid its bars out at a flat 25 mm, which is under the clause as soon as
+/// the bar is bigger than 25 mm: a 32 mm bar at 25 mm clear is a section whose
+/// steel cannot be poured, and a section that cannot be poured is not a section.
+///
+/// [nominalMaxAggMm] is the project's aggregate. This engine's inputs do not
+/// carry one yet, so the callers here pass zero and only the bar's own term
+/// applies - the aggregate term is the caller's to pass, and until it is passed
+/// the gap is the bar's diameter, never less. The 25 mm floor stays because it
+/// is this app's practice and it is stricter than the clause for small bars.
+double clearGapMm(double barDiaMm, double nominalMaxAggMm) {
+  final fromClause = nominalMaxAggMm > 0
+      ? spacingRequirement(
+          barDiaMm: barDiaMm,
+          nominalMaxAggMm: nominalMaxAggMm,
+        ).requiredMm
+      : barDiaMm;
+  return math.max(25.0, fromClause);
+}
+
+/// The clear distance between two layers of beam bars, in mm: the same gap as
+/// between neighbours, because the clause draws no line between the two.
+double clearBetweenLayersMm(double barDiaMm, [double nominalMaxAggMm = 0]) =>
+    clearGapMm(barDiaMm, nominalMaxAggMm);
 
 /// How many layers the bars of [asMm2] need inside the width, one or two.
 int barLayersFor(
@@ -581,12 +607,14 @@ int barLayersFor(
   required double coverMm,
   double linkMm = 8,
   double barMm = 22,
+  double nominalMaxAggMm = 0,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0 || widthMm <= 0) return 1;
   final area = math.pi * barMm * barMm / 4;
   final count = (asMm2 / area).ceil();
-  final usable = widthMm - 2 * coverMm - 2 * linkMm + 25;
-  final perLayer = (usable / (barMm + 25)).floor();
+  final gap = clearGapMm(barMm, nominalMaxAggMm);
+  final usable = widthMm - 2 * coverMm - 2 * linkMm + gap;
+  final perLayer = (usable / (barMm + gap)).floor();
   if (perLayer < 1) return 2;
   return (count / perLayer).ceil() > 1 ? 2 : 1;
 }
@@ -602,10 +630,10 @@ String barsFor(
   double widthMm = 0,
   double coverMm = 0,
   double linkMm = 8,
+  double nominalMaxAggMm = 0,
 }) {
   if (asMm2.isNaN || asMm2.isInfinite || asMm2 <= 0) return 'not designed';
   const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
-  const clearBetween = 25.0;
   for (final dia in diameters) {
     final area = math.pi * dia * dia / 4;
     final count = (asMm2 / area).ceil();
@@ -613,6 +641,7 @@ String barsFor(
       if (count <= 8) return '$count phi ${dia.toStringAsFixed(0)}';
       continue;
     }
+    final clearBetween = clearGapMm(dia, nominalMaxAggMm);
     final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
     final perLayer = (usable / (dia + clearBetween)).floor();
     if (perLayer < 1) continue;
@@ -814,6 +843,7 @@ double? barDiameterFor(
   required double widthMm,
   required double coverMm,
   double linkMm = 8,
+  double nominalMaxAggMm = 0,
 }) {
   if (asMm2.isNaN ||
       asMm2.isInfinite ||
@@ -826,10 +856,10 @@ double? barDiameterFor(
     return null;
   }
   const diameters = [16.0, 18.0, 20.0, 22.0, 25.0];
-  const clearBetween = 25.0;
   for (final dia in diameters) {
     final area = math.pi * dia * dia / 4;
     final count = (asMm2 / area).ceil();
+    final clearBetween = clearGapMm(dia, nominalMaxAggMm);
     final usable = widthMm - 2 * coverMm - 2 * linkMm + clearBetween;
     final perLayer = (usable / (dia + clearBetween)).floor();
     if (perLayer < 1) continue;

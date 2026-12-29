@@ -89,6 +89,9 @@ const List<BeamClause> beamGuideClauses = [
   BeamClause('6-8-2-3-1', 'غير مثبتة'),
   BeamClause('6-3-1-6', 'ص.⁦6⁩-38'),
   BeamClause('6-2-1-2-3', 'غير مثبتة'),
-  BeamClause('6-11-3-2-2', 'غير مثبتة'),
-  BeamClause('6-11-3-3', 'غير مثبتة'),
+  // The print sets the strut's clauses as 6-11-3-4 (ص.6-107) and 6-11-3-5
+  // (ص.6-108); 6-11-3-2-2 and 6-11-3-3 were this tree's spelling, not the
+  // book's. Both pages are read - see strut_and_tie_engine.dart's header.
+  BeamClause('6-11-3-4', 'ص.٦-١٠٧'),
+  BeamClause('6-11-3-5', 'ص.٦-١٠٨'),
 ];

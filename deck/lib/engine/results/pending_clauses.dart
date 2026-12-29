@@ -8,6 +8,7 @@
 /// print. A screen marks one with an asterisk and says under the block what
 /// the asterisk means, because a citation nobody read is not a source.
 const Set<String> kPendingClauses = {
+  '4-2-1-2-ج',
   '4-2-2-1-4',
   '4-2-2-1-5',
   '4-2-3-1',
