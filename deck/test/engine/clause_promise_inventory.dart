@@ -204,7 +204,6 @@ const Set<String> kClauseNoteHashes = {
   // slab_thickness_path.dart - t = $t mm by the span/depth ratio (cl. $clauseRef, p $clausePage):
   '3faa0f76e0be',
   // wall_engine.dart - تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. 
-  '4101d0b999c4',
   // seismic_engine.dart - محتاج تحليل ديناميكي زمني (8-4-3 p.126).
   '42247a9ed83f',
   // flat_slab.dart - the equivalent frame of 6-2-5-4 is not implemented
@@ -342,9 +341,7 @@ const Set<String> kClauseNoteHashes = {
   // walls_engine.dart - بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع ال
   '6de8433cd8bf',
   // wall_engine.dart - المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)
-  '6f27ea62a39b',
   // wall_engine.dart - الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2
-  '6f5170aa64a8',
   // strut_and_tie_engine.dart - F_c = f_cd A_c + A_s f_y/gamma_s, Eq [6-70], gamma_s = 1.3
   '6f57bcaaed8b',
   // torsion_engine.dart - cl 4-2-3-4, redistribution of torsion moments in statically 
@@ -450,7 +447,6 @@ const Set<String> kClauseNoteHashes = {
   // stair_detailing.dart - and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-2 
   '8dcfdf2e91c6',
   // wall_engine.dart - الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-
-  '8efb96f04173',
   // slab_clause_checks.dart - Smallest main bar diameter, item 8 of 6-2-1-2-3
   '8f452951a778',
   // wall_engine.dart - 6-4-4 to 6-4-6, Eqs 6-38 and 6-39
@@ -580,7 +576,6 @@ const Set<String> kClauseNoteHashes = {
   // wind_special.dart - min(1 + 0.75 e, 1.20), 7-6-10
   'bb564a5a801a',
   // wall_engine.dart - clear span / total depth = $couplingRatio >= 4, so the beam satisf
-  'bba885a41230',
   // stair_detailing.dart - 6-2-1-2-1 to 6-2-1-2-3; anchorage into the beam Ld with a 90 deg 
   'bc8417a1dd90',
   // column_interaction.dart - minimum (cl. 6-4-7(a), p.6-55)
@@ -594,7 +589,6 @@ const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - ; ties per 6-8-2-2-3 and the bars run into the wall by the tension
   'be2698b1e2cf',
   // wall_engine.dart - 6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، 
-  'be930587bb3c',
   // beam_engine.dart - clause applies: cl 6-8-2-2-2 is written for limited ductility 
   'bfa36d6fd506',
   // stair_shear.dart - المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة 
@@ -714,7 +708,6 @@ const Set<String> kClauseNoteHashes = {
   // walls_engine.dart - البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-
   'eaf37f0e7a51',
   // wall_engine.dart - نسبة البحر الخالص للسمك = $couplingRatio بين 2 و4 → يجوز 6-8-3-1 أ
-  'eb29aff71ca7',
   // wall_engine.dart - 6-8-3-7: $couplingBranchAr · $couplingDetailAr
   'eb2a91861b70',
   // column_seismic_detail.dart - cl 6-1-7 (unverified: no page read carries its heading)
@@ -762,7 +755,6 @@ const Set<String> kClauseNoteHashes = {
   // stair_detailing.dart - cl. 4-3-1-2 item (ب) on printed 4-63 for L/360 under the live load
   'f86319e82b3d',
   // wall_engine.dart - may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)
-  'f864e4d78933',
   // pile_cap_engine.dart - cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column 
   'f8a2c4eea8d1',
   // slab_clause_checks.dart - والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(l
@@ -789,6 +781,15 @@ const Set<String> kClauseNoteHashes = {
   'fe8749502d28',
   // deep_beam_engine.dart - q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 
   'ff8f097322c4',
+  // The wall's coupling-route sentence is a template now: the note moved from
+  // an interpolated literal to a key with slots, so the two lines the guard
+  // reads are different lines. The sentence the report prints is unchanged -
+  // the probe prints it in both languages before and after and the two outputs
+  // are identical - and the Arabic of the states that moved into the dictionary
+  // is no longer in lib/engine at all, which is why those rows are gone rather
+  // than re-hashed.
+  '893fd4d6336f', // wall_engine.dart - the coupling route, between 2 and 4
+  'e121664e7715', // wall_engine.dart - the coupling route, 4 and above
 };
 
 const Set<String> kTestedClauseNoteHashes = {
