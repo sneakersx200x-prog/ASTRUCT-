@@ -1,3 +1,6 @@
+import 'bidi.dart';
+
+export 'bidi.dart';
 // What one check prints, taken off the model rather than rebuilt by a screen.
 //
 // A screen that prints a row should not decide for itself what an empty cell
@@ -25,7 +28,7 @@ class CheckText {
   });
 
   factory CheckText.of(Check check) => CheckText(
-    name: check.name(),
+    name: isolateClauseNumbers(check.name()),
     value: _valueCell(check),
     hasValue: _hasValue(check),
     limit: _limitCell(check),

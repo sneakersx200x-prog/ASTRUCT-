@@ -6336,7 +6336,7 @@ const Map<String, String> _ar = {
   'the horizontal load': 'الحمل الأفقي',
   'the horizontal load (by stiffness, 8-7-3-2-3 p.138, with the torsion of '
       '8-7-3-2-4 p.138-139)':
-      'الحمل الأفقي (بالجساءة، 8-7-3-2-3 ص138، مع التواء 8-7-3-2-4 ص138-139)',
+      'الحمل الأفقي (بالجساءة، \u20668-7-3-2-3\u2069 ص138، مع التواء \u20668-7-3-2-4\u2069 ص\u2066138-139\u2069)',
   'the friction coefficient': 'معامل الاحتكاك',
   'the required sliding factor': 'معامل الأمان المطلوب للانزلاق',
   'the overturning moment': 'عزم الإقلاب',
@@ -7011,6 +7011,9 @@ const Map<String, String> _ar = {
   'M at the largest': 'العزم عند أكبر قيمة',
   'Simple beam, triangular load, peak at A': 'كمرة بسيطة، حمل مثلثي، القمة عند A',
   'Simple beam, triangular load, peak at B': 'كمرة بسيطة، حمل مثلثي، القمة عند B',
+  'without laps {0} · with laps {1}': 'من غير وصلات {0} · بوصلات {1}',
+  'the workbook prints {0}': 'الشيت بيطبع {0}',
+  'the workbook laps {0} m in compression, the app {1} m in tension (cl. 4-2-5-4-1, p.4-58) — the difference {2} kg': 'الشيت بيحسب وصلة ضغط {0} م، والتطبيق وصلة شد {1} م، بند 4-2-5-4-1 ص.4-58 — الفرق {2} كجم',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

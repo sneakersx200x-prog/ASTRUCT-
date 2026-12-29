@@ -13,6 +13,7 @@
 // This is the fact, not the drawing: the screen renders it, and the engine
 // never imports a widget to say where a number came from.
 import 'package:astruct/l10n/l10n.dart';
+import 'bidi.dart';
 import '../input/text/language.dart';
 
 bool get _arabic => currentLanguage == 'ar';
@@ -304,6 +305,12 @@ class SourceRef {
 
   /// The reference as it is printed under a number.
   String get label {
+    // The page and the edition print inside an Arabic row, and `201-2012` in
+    // that row turned around to `2012-201`.
+    return isolateClauseNumbers(_label);
+  }
+
+  String get _label {
     switch (kind) {
       case SourceKind.code:
         return page.isEmpty

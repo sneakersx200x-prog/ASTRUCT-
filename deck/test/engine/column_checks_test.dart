@@ -64,6 +64,10 @@ void main() {
         'bending_x',
         'bending_y',
         'steel_min',
+        // The clear spacing between the bars: the row the column's own picture
+        // draws, between the minimum steel and the ratio. It reached the engine
+        // and no spec, so this file and the two beside it reported it missing.
+        'bar_spacing',
         'steel_pct',
         'slenderness',
       ],
@@ -142,7 +146,13 @@ void main() {
       final CheckText printed = CheckText.of(check);
       expect(printed.value, isNotEmpty, reason: row.id);
       expect(printed.limit, isNotEmpty, reason: row.id);
-      expect(printed.source, contains('ECP 203-2025'), reason: row.id);
+      // The book and its edition, with the edition isolated as one run so an
+      // Arabic row cannot turn `203-2025` around. The marks are not content:
+      // the source is compared without them, and the isolation is asserted on
+      // its own below.
+      expect(_bare(printed.source), contains('ECP 203-2025'), reason: row.id);
+      expect(printed.source, contains('\u2066203-2025\u2069'),
+          reason: '${row.id}: the edition is one isolated run');
       useLanguageForSession('ar');
       expect(check.name(), spec['nameAr'], reason: '${row.id} in Arabic');
       clearLanguageOverride();
@@ -167,3 +177,6 @@ void main() {
     expect(slender.atMost, isTrue, reason: 'a limit is a ceiling here');
   });
 }
+
+/// The text without the bidi isolation marks, for comparisons about content.
+String _bare(String s) => s.replaceAll('\u2066', '').replaceAll('\u2069', '');
