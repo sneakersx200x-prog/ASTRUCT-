@@ -49,6 +49,9 @@ class Nav {
       // The seismic page and the portal frame, with the ids routes.dart opens.
       // A screen with no row is a screen nobody presses, and the counter would
       // count a page no reader can reach.
+      // The wind chapter, beside the seismic one: the two are the lateral
+      // loads, and the code never adds them together.
+      NavItem('wind', Icons.air, 'Wind', _ar('Wind')),
       NavItem('seismic', Icons.waves, 'Seismic', _ar('Seismic')),
       NavItem('portal_frame', Icons.account_tree_outlined, 'Portal frame',
           _ar('Portal frame')),

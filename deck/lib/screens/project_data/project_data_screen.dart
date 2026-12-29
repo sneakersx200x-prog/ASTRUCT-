@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../../engine/results/wind_base.dart';
+import '../../design/sheet_value.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
@@ -378,6 +380,15 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
           ),
         ),
         const SizedBox(height: 12),
+        // The wind the project carries, or the word for its absence.
+        //
+        // The chapter's inputs live on the wind page and not here: they are the
+        // chapter's own questions, and this page holds what every element
+        // shares. What it owes the reader is whether the project has a wind
+        // design at all, and the way to it - a project with no wind page is a
+        // project whose lateral load is missing, and that is worth one row.
+        _WindCard(project: p),
+        const SizedBox(height: 12),
         Text(
           tr('A number that decides every element is entered here. A number that belongs to one element is entered on that element\'s screen.'),
           style: ts(context, size: 11.5, color: t.faint),
@@ -408,6 +419,71 @@ class _TextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// The project's wind design, in one row: what it has, or the word for what it
+/// does not.
+class _WindCard extends StatelessWidget {
+  const _WindCard({required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final WindRun wind = windRunOf(project);
+    final String subtitle = wind.neverOpened
+        ? '${tr('missing')}: ${tr('the wind page has no input for this project')}'
+        : wind.hasNumbers
+            ? tr('the chapter\'s own numbers, entered on the wind page')
+            : '${tr('not computed')}: ${wind.refusals.length} ${tr('inputs are still missing')}';
+    return SectionCard(
+      title: tr('Wind'),
+      subtitle: subtitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (wind.hasNumbers) ...<Widget>[
+            SheetValue(
+              label: tr('The basic wind speed'),
+              value: wind.path!.vMps.toStringAsFixed(0),
+              unit: 'm/s',
+              source: ltrIsolate(wind.path!.vReading.source),
+            ),
+            SheetValue(
+              label: tr('The velocity pressure'),
+              value: wind.qKnm2!.toStringAsFixed(2),
+              unit: 'kN/m2',
+              source: tr('Eq. (7-4), p. 7-85: q = 0.5 x 1.25 x V^2 x C_t x C_s'),
+            ),
+            SheetValue(
+              label: tr('The total force'),
+              value: wind.totalForceKn!.toStringAsFixed(1),
+              unit: 'kN',
+              source: tr('the two external faces, times the exposed area'),
+            ),
+          ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Pressable(
+              onTap: () => context.app.setNav('wind'),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.air, size: 16, color: t.blue),
+                  const SizedBox(width: 6),
+                  Text(
+                    tr('Open the wind page'),
+                    style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.blue),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

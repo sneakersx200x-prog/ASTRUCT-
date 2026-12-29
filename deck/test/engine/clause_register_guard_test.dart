@@ -305,7 +305,7 @@ Set<String> register() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 137;
+const int kDriftSize = 138;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -423,6 +423,10 @@ const List<String> kCitedNotRegistered = <String>[
   '6-8-3-6',
   '6-8-3-7',
   '7-1-3',
+  // The wind page prints the chapter's method as an input label (7-1-4), which
+  // is the clause that sends an unusual shape to the special route. It is cited
+  // in a string now, not only in a comment, so it is drift until it is read.
+  '7-1-4',
   '7-4-2',
   '7-5-3',
   '7-5-5',

@@ -18,6 +18,271 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'The roof': 'السقف',
+  // The wind page's neighbours: the row on the project page and the
+  // wind-against-earthquake card on the seismic page.
+  'the wind page has no input for this project':
+      'صفحة الرياح مفيهاش مدخلات للمشروع ده',
+  'the chapter\'s own numbers, entered on the wind page':
+      'أرقام الباب نفسه، مدخلة في صفحة الرياح',
+  'inputs are still missing':
+      'مدخلات لسه ناقصة',
+  'Open the wind page':
+      'افتح صفحة الرياح',
+  'the two external faces, times the exposed area':
+      'الوشين الخارجيين في المساحة المعرضة',
+  'WIND AGAINST THE EARTHQUAKE':
+      'الرياح في مقابل الزلزال',
+  'ECP 203 3-2-1-1 item 4: the two are never added, and the larger governs':
+      'الكود 203 بند 3-2-1-1 فقرة 4: الاتنين مايتجمعوش، والأكبر هو اللي بيحكم',
+  'no wind design for this project':
+      'مفيش تصميم رياح للمشروع ده',
+  'the wind page has no numbers yet':
+      'صفحة الرياح لسه مالهاش أرقام',
+  'the two are equal':
+      'الاتنين متساويين',
+  'the earthquake governs':
+      'الزلزال هو اللي بيحكم',
+  'the wind governs':
+      'الرياح هي اللي بتحكم',
+  'The design base shear, 203 3-5':
+      'قص القاعدة التصميمي، 203 بند 3-5',
+  'The wind total force, 201 chapter 7':
+      'القوة الكلية للرياح، 201 الباب السابع',
+  'the run above, after the P-Delta amplification':
+      'الحساب اللي فوق، بعد تكبير تأثير انبعاج الدور',
+  'the wind page\'s own total, the two external faces':
+      'إجمالي صفحة الرياح، الوشين الخارجيين',
+  'The governing lateral load, 203 3-2-1-1 item 4':
+      'الحمل الجانبي الحاكم، 203 بند 3-2-1-1 فقرة 4',
+  'The seismic weight is the dead load and the live share, and the wind is not mass: the clause never adds the two, it takes the larger. A design that added them would design for a storm and an earthquake at the same moment.':
+      'الوزن الزلزالي هو الحمل الميت ونسبة من الحي، والرياح مش كتلة: البند مابيجمعش الاتنين، بياخد الأكبر. التصميم اللي بيجمعهم بيصمم لعاصفة وزلزال في نفس اللحظة.',
+  // The wind page, part two: the refusals by code, the notes each face
+  // carries, and the three sentences the run prints beside its numbers.
+  'Composite':
+      'مركّب',
+  'the design method is not chosen, so nothing below it is computed':
+      'طريقة التصميم مش مختارة، فمفيش حاجة تحتها بتتحسب',
+  'the special route of 7-1-4 reads the hourly mean wind speed at the nearest weather station, which this page does not offer':
+      'المسار الخاص في بند 7-1-4 بياخد متوسط سرعة الرياح بالساعة من أقرب محطة أرصاد، والصفحة دي مش بتقدمه',
+  'the basic wind speed is not entered: table (7-1) prints V against a site':
+      'السرعة الأساسية للرياح مش مدخلة، وجدول 7-1 بيطبع السرعة مقابل الموقع',
+  'the ground topography is not entered: table (7-2) reads C_t from it':
+      'تضاريس الأرض مش مدخلة، وجدول 7-2 بياخد معامل التضاريس منها',
+  'the exposure is not entered: table (7-3) reads k from it':
+      'التعرض مش مدخل، وجدول 7-3 بياخد معامل التعرض منه',
+  'the building height is not entered':
+      'ارتفاع المبنى مش مدخل',
+  'the plan dimensions are not entered':
+      'أبعاد المسطح مش مدخلة',
+  'the wind direction is not entered':
+      'اتجاه الرياح مش مدخل',
+  'where most of the openings are is not entered, so C_i has no row':
+      'مكان أغلب الفتحات مش مدخل، فمعامل الضغط الداخلي مالوش صف',
+  'the roof shape is not entered':
+      'شكل السقف مش مدخل',
+  'the roof slope is not entered':
+      'ميل السقف مش مدخل',
+  'which of the three several-bay cases the roof is is not entered':
+      'حالة البحر المتعدد اللي عليها السقف مش مدخلة',
+  'the height the internal k is read at is not entered':
+      'الارتفاع اللي بيتقرا عنده معامل الضغط الداخلي مش مدخل',
+  'C_s is not entered, and the annex equation that would compute it is not implemented: its spectrum is printed with an exponent this app cannot defend':
+      'معامل المنشأ مش مدخل، ومعادلة الملحق اللي بتحسبه مش منفذة، لأن طيفها مطبوع بأس التطبيق مش قادر يدافع عنه',
+  'C_s is zero or less, which would delete the wind':
+      'معامل المنشأ صفر أو أقل، وده بيشيل الرياح',
+  'the height is above the 240 m table (7-3) stops at':
+      'الارتفاع فوق 240 متر اللي جدول 7-3 بيقف عندها',
+  'the internal height is above the 240 m table (7-3) stops at':
+      'الارتفاع الداخلي فوق 240 متر اللي جدول 7-3 بيقف عندها',
+  'table (7-5) has no row for this opening case on a several-bay roof':
+      'جدول 7-5 مفيهوش صف لحالة الفتحات دي على سقف بحر متعدد',
+  'figure (7-2a) p. 7-90':
+      'شكل 7-2أ، صفحة 7-90',
+  'the two faces parallel to the wind, not -0.50: a reader who uses the leeward value for a side face under-reads the suction by 28 percent':
+      'الوشين الموازيين للرياح، مش سالب 0.50: اللي بياخد قيمة الوش اللي ورا الرياح للوش الجانبي بيقلل الشفط 28 بالمئة',
+  'the largest suction on the building, and the figure draws it rather than tabulating it':
+      'أكبر شفط على المبنى، والشكل بيرسمه مش بيجدوله',
+  'the windward slope: the load is taken once as suction and once as pressure and the design is on the worse':
+      'الميل المواجه للرياح: الحمل بيتاخد مرة شفط ومرة ضغط والتصميم على الأوحش',
+  'the leeward slope is a constant -0.50 and is not a function of the slope':
+      'الميل اللي ورا الرياح ثابت سالب 0.50 ومش دالة في الميل',
+  'figure (7-4) p. 7-94: the roof that rises with the wind reads C_e from figure (7-3b) and is taken both ways':
+      'شكل 7-4، صفحة 7-94: السقف اللي بيطلع مع الرياح بياخد معامله من شكل 7-3ب وبيتاخد بالاتجاهين',
+  'a constant on the figure, not a function of the slope: the same slope gives -0.80 here and a curve on a roof that rises with the wind':
+      'ثابت على الشكل مش دالة في الميل: نفس الميل بيدي سالب 0.80 هنا ومنحنى على سقف بيطلع مع الرياح',
+  'figure (7-6) p. 7-95: the first bay is the only one that varies':
+      'شكل 7-6، صفحة 7-95: البحر الأول هو الوحيد اللي بيتغير',
+  'a constant -0.50 whatever the bays are and whatever their slope: a reader who designs every bay on the first one overloads the inner bays':
+      'ثابت سالب 0.50 مهما كانت البحور ومهما كان ميلها: اللي بيصمم كل بحر على الأول بيحمل على البحور الداخلية زيادة',
+  'The internal pressure cancels in the total force on a closed building and does not cancel on a single surface. That is why the net on each face is computed with its own sign and the total is computed from the two external faces.':
+      'الضغط الداخلي بيلغي نفسه في القوة الكلية على مبنى مقفول ومابيلغيش نفسه على وش واحد. عشان كده الصافي على كل وش بيتحسب بإشارته والقوة الكلية بتتحسب من الوشين الخارجيين.',
+  'Every number on this page is in kN and kN/m2. Chapter 7 is in kilonewtons throughout; the 1 kgf = 10 N simplification of annex 2-4 belongs to another chapter and is not used here.':
+      'كل رقم في الصفحة دي بالكيلونيوتن وبالكيلونيوتن على المتر المربع. الباب السابع كله بالكيلونيوتن، وتبسيط الكيلوجرام للنيوتن في الملحق 2-4 بتاع باب تاني ومش مستخدم هنا.',
+  'Clause 7-1 item 5, p. 7-82: whatever method a design uses, wind tunnel, dynamic analysis or this one, its effect on the building is never less than the load this code gives. The floor is on the total effect, not on one coefficient.':
+      'بند 7-1 فقرة 5، صفحة 7-82: أي طريقة تصميم، نفق رياح أو تحليل ديناميكي أو الطريقة دي، تأثيرها على المبنى مابيبقاش أقل من الحمل اللي الكود بيديه. الحد الأدنى على التأثير الكلي مش على معامل واحد.',
+  'the total force is read from the two external faces, not from a C_f: the chapter prints a total-force coefficient for a fence, a chimney, a tower and a canopy, and none for an ordinary building':
+      'القوة الكلية بتتقرا من الوشين الخارجيين مش من معامل قوة كلي: الباب بيطبع معامل قوة كلي لسور ومدخنة وبرج ومظلة، ومفيش واحد لمبنى عادي',
+  'entered below 1.00, and the annex floor raises it to 1.00':
+      'اتدخل أقل من 1.00، وحد الملحق بيرفعه لـ 1.00',
+  'entered by the engineer; the annex equation is not implemented here':
+      'اتدخل بمعرفة المهندس، ومعادلة الملحق مش منفذة هنا',
+  'entered directly on this page':
+      'اتدخل مباشرة في الصفحة دي',
+  // The wind page: the chapter's own words, from the speed to the pressure on
+  // each face. The Arabic is the dictionary's, not the screen's.
+  'ECP 201-2025 chapter 7: from the basic wind speed to the pressure on each face':
+      'الكود المصري 201 لسنة 2025، الباب السابع: من السرعة الأساسية للرياح للضغط على كل وش',
+  'The design method, 7-1-4':
+      'طريقة التصميم، بند 7-1-4',
+  'An ordinary building':
+      'مبنى عادي',
+  'A structure on the special route':
+      'منشأ على المسار الخاص',
+  'The exposure, table (7-3)':
+      'التعرض، جدول 7-3',
+  'A, open and exposed':
+      'أ، مكشوف ومفتوح',
+  'B, villages and small-town suburbs':
+      'ب، قرى وضواحي مدن صغيرة',
+  'C, the centres of large cities':
+      'ج، وسط المدن الكبيرة',
+  'The ground, table (7-2)':
+      'تضاريس الأرض، جدول 7-2',
+  'Flat, slope not over 5 percent':
+      'مستوية، الميل مش أكتر من خمسة بالمئة',
+  'Uneven, 5 to 10 percent':
+      'غير مستوية، ميل من خمسة لعشرة بالمئة',
+  'Uneven, 10 to 15 percent':
+      'غير مستوية، ميل من عشرة لخمستاشر بالمئة',
+  'Uneven, 15 to 20 percent':
+      'غير مستوية، ميل من خمستاشر لعشرين بالمئة',
+  'Uneven, over 20 percent':
+      'غير مستوية، ميل أكتر من عشرين بالمئة',
+  'Foothills of mountains and plateaus':
+      'سفوح الجبال والهضاب',
+  'Mountain peaks and the tops of cliffs':
+      'قمم الجبال وأعالي الجروف',
+  'The building height':
+      'ارتفاع المبنى',
+  'The building level above the ground':
+      'منسوب المبنى فوق الأرض',
+  'The plan length':
+      'طول المسطح',
+  'The plan width':
+      'عرض المسطح',
+  'Which face the wind strikes':
+      'الوش اللي الرياح بتضربه',
+  'The long face':
+      'الوش الطويل',
+  'The short face':
+      'الوش القصير',
+  'The roof shape, figure (7-2a)':
+      'شكل السقف، شكل 7-2أ',
+  'Walls and a flat roof':
+      'حوائط وسقف مستوي',
+  'Pitched on both sides':
+      'جمالون على الناحيتين',
+  'Rising away from the wind':
+      'بيطلع بعيد عن الرياح',
+  'Falling away from the wind':
+      'بينزل بعيد عن الرياح',
+  'One roof over several bays':
+      'سقف واحد على كذا بحر',
+  'Which several-bay case, figure (7-6)':
+      'أنهي حالة من حالات البحر المتعدد، شكل 7-6',
+  'Rising with the wind':
+      'بيطلع مع اتجاه الرياح',
+  'Falling with the wind':
+      'بينزل مع اتجاه الرياح',
+  'The roof slope':
+      'ميل السقف',
+  'Where most of the openings are, table (7-4)':
+      'أغلب الفتحات فين، جدول 7-4',
+  'On the windward face':
+      'في الوش المواجه للرياح',
+  'On the leeward face':
+      'في الوش اللي ورا الرياح',
+  'On the two faces parallel to the wind':
+      'في الوشين الموازيين للرياح',
+  'Spread over all four faces':
+      'موزعة على الأربع أوجه',
+  'On the windward and leeward faces':
+      'في الوش المواجه واللي ورا الرياح',
+  'C_s, the structure coefficient, annex 7-A':
+      'معامل المنشأ، الملحق 7-أ',
+  'the annex prints 1.00 for three classes of building; it is entered, not assumed':
+      'الملحق بيطبع 1.00 لتلات أنواع من المباني، والقيمة بتتدخل مش بتفترض',
+  'The material, for the annex':
+      'المادة، للملحق',
+  'The height the internal pressure is read at, 7-5-5':
+      'الارتفاع اللي بيتقرا عنده الضغط الداخلي، بند 7-5-5',
+  'entered directly; the storey mean and the openings mean are the chapter\'s other two routes':
+      'بيتدخل مباشرة، ومتوسط الدور ومتوسط الفتحات هما المسارين التانيين في الباب',
+  'The storeys are separated, 7-5-5-a':
+      'الأدوار منفصلة، بند 7-5-5',
+  'A lattice tower, annex 7-A case 2':
+      'برج شبكي، الملحق 7-أ الحالة التانية',
+  'every number with the page it was read from':
+      'كل رقم مع الصفحة اللي اتقرا منها',
+  'THE FACES':
+      'الأوجه',
+  'the outside pressure, the inside one, and the net the face is designed for':
+      'الضغط الخارجي والداخلي والصافي اللي الوش بيتصمم عليه',
+  'THE ELEVATION':
+      'المسقط الرأسي',
+  'the face the wind strikes, and the one it leaves':
+      'الوش اللي الرياح بتضربه والوش اللي بتسيبه',
+  'The velocity pressure':
+      'ضغط السرعة',
+  'The exposure coefficient':
+      'معامل التعرض',
+  'The total force':
+      'القوة الكلية',
+  'The exposed area':
+      'المساحة المعرضة',
+  'The structure coefficient':
+      'معامل المنشأ',
+  'The site, table (7-1)':
+      'الموقع، جدول 7-1',
+  'the speed the table prints for that site; a location it does not list reads the nearest one it does, 7-4-2':
+      'السرعة اللي الجدول بيطبعها للموقع ده، والموقع اللي مش في الجدول بياخد أقرب موقع موجود، بند 7-4-2',
+  'The ground topography coefficient':
+      'معامل تضاريس الأرض',
+  'Eq. (7-4), p. 7-85: q = 0.5 x 1.25 x V^2 x C_t x C_s':
+      'معادلة 7-4، صفحة 7-85',
+  'The exposure coefficient at the height':
+      'معامل التعرض عند الارتفاع',
+  'The exposure coefficient for the internal pressure':
+      'معامل التعرض للضغط الداخلي',
+  'The area the wind acts on':
+      'المساحة اللي الرياح بتأثر عليها',
+  'the width across the wind times the height':
+      'العرض المقابل للرياح في الارتفاع',
+  'The total force on the building':
+      'القوة الكلية على المبنى',
+  'into the face':
+      'لداخل الوش',
+  'away from the face':
+      'لبرا الوش',
+  'C_e {0} · C_i {1} · {2}':
+      'معامل الخارج {0} · معامل الداخل {1} · {2}',
+  'The windward face':
+      'الوش المواجه للرياح',
+  'The leeward face':
+      'الوش اللي ورا الرياح',
+  'The side faces':
+      'الأوجه الجانبية',
+  'The roof, the bays after the first':
+      'السقف، البحور اللي بعد الأول',
+  'windward':
+      'مواجه',
+  'leeward':
+      'ورا الرياح',
+  'the drawing needs the height and the width across the wind':
+      'الرسمة محتاجة الارتفاع والعرض المقابل للرياح',
+  'H {0} m · B {1} m across the wind':
+      'الارتفاع {0} م · العرض المقابل للرياح {1} م',
   'the project holds no saved design, so there is no sheet for the cover to index':
       'المشروع مش حافظ تصميم، فمفيش ورقة الفهرس يعرضها',
   'Step: open Slabs, enter the five numbers and the panel, and the report is built from them':

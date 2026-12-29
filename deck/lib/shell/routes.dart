@@ -26,6 +26,7 @@ import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
 import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
+import '../screens/wind/wind_screen.dart';
 import '../splash/splash_screen.dart';
 
 /// Which nav id opens which screen, in one place.
@@ -113,6 +114,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // the defect this map exists to prevent, and a screen written without a row
   // here is the same defect one step later.
   'seismic' => const SeismicScreen(),
+  // The wind chapter: the engine has computed it since it was written and no
+  // page asked it. A screen written and not routed is a screen nobody opens,
+  // and this is the map that answers "what does this id open".
+  'wind' => const WindScreen(),
   'portal_frame' => const PortalFrameScreen(),
   // The cold-start gate is a screen like any other, and the counter lists it as
   // one: an id that opens it keeps the counter's answer true instead of

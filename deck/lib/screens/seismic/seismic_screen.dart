@@ -12,10 +12,14 @@ import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/results/project_reading.dart';
+import '../../engine/results/wind_base.dart';
 import '../../engine/input/project/seismic_project.dart';
 import '../../engine/results/seismic_base_shear.dart';
 import '../../engine/input/tools/number_input.dart';
+import '../../design/sheet_value.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
@@ -209,6 +213,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
     final SeismicInput input = _input;
     final SeismicReport report = SeismicActions.run(input);
     final SeismicValues? v = report.values;
@@ -359,6 +364,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('WIND AGAINST THE EARTHQUAKE'),
+            subtitle: tr('ECP 203 3-2-1-1 item 4: the two are never added, and the larger governs'),
+            child: _lateralComparison(context, t, v),
+          ),
           SectionCard(
             // Every gate, not the one that fired. The run stops at the first
             // open gate and hands back only that one, so a page that printed
@@ -666,6 +677,78 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final String a = c.value.toStringAsFixed(2);
     final String b = c.limit.toStringAsFixed(2);
     return '${sym(a)} ${c.atLeast ? '≥' : '≤'} ${sym(b)}';
+  }
+
+  /// The wind the project carries against the earthquake it carries.
+  ///
+  /// ECP 203 §3-2-1-1 (ب) item 4, p. 3-3 closes «ولا يجوز الجمع بين حالتي أحمال
+  /// الرياح والزلازل»: the wind combination (3-4) and the seismic one (3-5) are
+  /// alternatives, and the larger of the two effects governs. So the wind is not
+  /// added to the seismic weight - it is not mass - and it is not added to the
+  /// base shear. What it does is set the floor the lateral design must not fall
+  /// under, and that comparison is what this card prints.
+  ///
+  /// Both numbers are the project's own: the base shear from the run above, the
+  /// wind force from the wind page's blob. A page that printed the larger of a
+  /// number and a zero would print the earthquake every time and call it a
+  /// comparison, so a missing wind design says so instead.
+  Widget _lateralComparison(
+    BuildContext context,
+    AppTokens t,
+    SeismicValues? v,
+  ) {
+    final Project? project = context.app.project;
+    final WindRun wind = windRunOf(project);
+    final double? seismic = v?.designBaseShearKN;
+    final double? windKN = wind.totalForceKn;
+    final String dash = '—';
+
+    String windState() {
+      if (wind.neverOpened) return tr('no wind design for this project');
+      if (!wind.hasNumbers) return tr('the wind page has no numbers yet');
+      return windKN!.toStringAsFixed(1);
+    }
+
+    final bool both = seismic != null && windKN != null;
+    final double? governing =
+        both ? SeismicActions.governingLateral(seismicKN: seismic, windKN: windKN) : null;
+    final String verdict = !both
+        ? tr('not computed')
+        : (seismic - windKN).abs() < 1e-9
+            ? tr('the two are equal')
+            : governing == seismic
+                ? tr('the earthquake governs')
+                : tr('the wind governs');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SheetValue(
+          label: tr('The design base shear, 203 3-5'),
+          value: seismic == null ? dash : seismic.toStringAsFixed(1),
+          unit: 'kN',
+          source: tr('the run above, after the P-Delta amplification'),
+        ),
+        SheetValue(
+          label: tr('The wind total force, 201 chapter 7'),
+          value: windState(),
+          unit: windKN == null ? '' : 'kN',
+          source: tr('the wind page\'s own total, the two external faces'),
+          valueColor: windKN == null ? t.amber : null,
+        ),
+        SheetValue(
+          label: tr('The governing lateral load, 203 3-2-1-1 item 4'),
+          value: governing == null ? dash : governing.toStringAsFixed(1),
+          unit: governing == null ? '' : 'kN',
+          source: verdict,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          tr('The seismic weight is the dead load and the live share, and the wind is not mass: the clause never adds the two, it takes the larger. A design that added them would design for a storm and an earthquake at the same moment.'),
+          style: ts(context, size: 11.5, color: t.muted),
+        ),
+      ],
+    );
   }
 
   Widget _answerStrip(
