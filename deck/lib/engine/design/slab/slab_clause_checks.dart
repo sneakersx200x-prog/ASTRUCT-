@@ -63,7 +63,8 @@ Check slabTopMeshCheck({
       atMost: false,
       noteEn: 'the clause reaches slabs thicker than 160 mm, and this one is '
           '${_mm(thicknessMm)} mm, so no top mesh is asked for',
-      noteAr: '',
+      noteAr: 'البند بيوصل للبلاطات الأسمك من ١٦٠ مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
+          'فمفيش شبكة علوية مطلوبة',
       evidence: CheckEvidence.code,
     );
   }
@@ -89,7 +90,14 @@ Check slabTopMeshCheck({
             '20 % of the ${_mm(requirement.mainMm2PerM)} mm²/m main steel is '
             '${_mm(requirement.fractionMm2PerM)} mm²/m, and the floor is '
             '${_mm(requirement.floorMm2PerM)} mm²/m',
-    noteAr: '',
+    noteAr: ok
+        ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
+            'المطلوبة في الاتجاه $dir (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
+        : 'البلاطة ${_mm(thicknessMm)} مم، فالبند ٩ بيطلب ${_mm(required)} مم²/م شبكة '
+            'علوية في الاتجاه $dir، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
+            '${requirement.fractionGoverns ? 'الحاكم نسبة الـ٢٠٪' : 'الحاكم أرضية ٥ أسياخ ٨ مم/م'}: '
+            '٢٠٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
+            'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
     evidence: CheckEvidence.code,
   );
 }
@@ -140,7 +148,11 @@ Check slabBottomAtSupportsCheck({
         : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports, '
             'and the clause asks for a third of the ${_mm(positiveMm2PerM)} mm²/m '
             'positive steel at midspan, which is ${_mm(third)} mm²/m',
-    noteAr: '',
+    noteAr: ok
+        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز مقابل أرضية '
+            '${_mm(third)} مم²/م: ثلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر'
+        : 'واصل للركائز ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
+            'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );
 }
@@ -190,7 +202,8 @@ Check slabCurtailmentCheck({
       unit: 'mm',
       noteEn: 'no bar is curtailed: the schedule draws the whole bottom mat '
           'through, so there is no cut for the clause to permit or refuse',
-      noteAr: '',
+      noteAr: 'مفيش كمس: الجدول بيرسم الحديد السفلي كله، فمفيش قطع البند يسمح بيه '
+          'أو يرفضه',
       evidence: CheckEvidence.code,
     );
   }
@@ -235,7 +248,12 @@ Check slabCurtailmentCheck({
             'against the quarter (${_mm(quarter)} mm), with the spans '
             '${(spanGap * 100).toStringAsFixed(1)} % apart'
         : 'the curtailment breaks the item: ${broken.join('; ')}',
-    noteAr: '',
+    noteAr: ok
+        ? 'يجوز كمس نصف الحديد الرئيسي على ${_mm(cutFromSupportFaceMm)} مم من وجه '
+            'الركيزة، بعد خُمس البحر الخالص (${_mm(fifth)} مم)، وممتد '
+            '${_mm(extensionIntoAdjacentMm)} مم في البحر المجاور مقابل الربع '
+            '(${_mm(quarter)} مم)، وفرق البحرين ${(spanGap * 100).toStringAsFixed(1)}٪'
+        : 'الكمس بيخالف البند: ${broken.join('؛ ')}',
     evidence: CheckEvidence.code,
   );
 }
@@ -330,7 +348,12 @@ Check slabBarExtensionCheck({
           'Neither is an extension past a tension zone, so neither is compared '
           'to the lap here: the comparison needs the zone end first. Read from '
           'PDF 198 and recorded in specs/findings.md #34.',
-      noteAr: '',
+      noteAr: 'البند بيحكم الامتداد بعد نهاية منطقة الشد بطول الرباط من 4-2-5، '
+          'وهو ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم (L_b = ${_mm(ld)} مم). '
+          'الجدول بيرسم البحر + 2 × ٠٫٧٥ Ld للسفلي وربع البحر + ٠٫١٥ م للعلوي، '
+          'ومفيش واحد منهم بيتقاس من نهاية منطقة شد. والـ٠٫٧٥ دي حد فحص الكعب في '
+          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد. ونفس الـ٠٫٧٥ مستعملة مرتين في الشيت والاتنين مش نفس الحاجة: في Bars!N39 إلى N41 هي عتبة فحص (عند ٠٫٧٥ Ld أو أكتر السيخ محتاج كعبه)، وفي Bars!I46 هي طول قطع (البحر + 2 × ٠٫٧٥ Ld). العتبة بتقرر إذا كان السيخ مثبت، وطول القطع هو طول السيخ، ومفيش واحد منهم امتداد بعد منطقة شد، فمش '
+          'بتتقارن بالرباط هنا: المقارنة محتاجة نهاية المنطقة الأول.',
       evidence: CheckEvidence.code,
     );
   }
@@ -352,7 +375,13 @@ Check slabBarExtensionCheck({
         : 'the bar runs ${_mm(extensionBeyondTensionZoneMm)} mm past the end of '
             'its tension zone, and the lap 4-2-5 puts on a ${_mm(barMm)} mm '
             'deformed bar in tension is ${_mm(lap)} mm (L_b = ${_mm(ld)} mm)',
-    noteAr: '',
+    noteAr: ok
+        ? 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد '
+            'مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 '
+            '(L_b = ${_mm(ld)} مم)'
+        : 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد، '
+            'والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(lap)} مم '
+            '(L_b = ${_mm(ld)} مم)',
     evidence: CheckEvidence.code,
   );
 }
@@ -387,7 +416,9 @@ Check slabMinBarDiameterCheck({
           ? 'the item exempts welded mesh reinforcement, and this slab is '
               'reinforced with mesh'
           : 'the item exempts precast units, and this slab is one',
-      noteAr: '',
+      noteAr: mesh
+          ? 'البند بيستثني شبك التسليح، والبلاطة دي مسلحة بشبك'
+          : 'البند بيستثني الوحدات سابقة الصب، والبلاطة دي واحدة منها',
       evidence: CheckEvidence.code,
     );
   }
@@ -407,7 +438,11 @@ Check slabMinBarDiameterCheck({
             '${bentUp ? 'bent-up' : 'straight'} bars'
         : 'a ${_mm(barMm)} mm main bar is under the ${_mm(floor)} mm the item puts '
             'on ${bentUp ? 'bent-up' : 'straight'} bars',
-    noteAr: '',
+    noteAr: ok
+        ? 'سيخ رئيسي ${_mm(barMm)} مم مقابل أرضية ${_mm(floor)} مم للأسياخ '
+            '${bentUp ? 'المكمسة' : 'المستقيمة'}'
+        : 'السيخ الرئيسي ${_mm(barMm)} مم أقل من أرضية ${_mm(floor)} مم اللي البند '
+            'بيحطها للأسياخ ${bentUp ? 'المكمسة' : 'المستقيمة'}',
     evidence: CheckEvidence.code,
   );
 }
@@ -442,7 +477,7 @@ Check slabMeshRouteCheck({
       unit: 'mm²/m',
       noteEn: 'this slab is reinforced with bars, not welded mesh, so the item '
           'does not reach it',
-      noteAr: '',
+      noteAr: 'البلاطة دي مسلحة بأسياخ مش بشبك ملحوم، فالبند مش واصل لها',
       evidence: CheckEvidence.code,
     );
   }
@@ -463,7 +498,11 @@ Check slabMeshRouteCheck({
         : 'the mesh carries ${_mm(atSupportsMm2PerM)} mm²/m to the supports, and '
             'item 6 holds it to item 5: a third of the ${_mm(positiveMm2PerM)} mm²/m '
             'positive steel, which is ${_mm(third)} mm²/m',
-    noteAr: '',
+    noteAr: ok
+        ? 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز مقابل التلث '
+            '${_mm(third)} مم²/م اللي البند ٥ بيطلبه'
+        : 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز، والبند ٦ بيربطه '
+            'بالبند ٥: تلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );
 }

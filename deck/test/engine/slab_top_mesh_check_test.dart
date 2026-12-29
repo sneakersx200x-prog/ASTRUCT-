@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/slab/slab_clause_checks.dart';
 import 'package:astruct/engine/design/slab/slab_top_mesh.dart';
 import 'package:astruct/engine/design/slab/slab_two_way.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/source_ref.dart';
 
@@ -33,6 +34,8 @@ TwoWayDesign _panel({double thicknessMm = 180}) => designTwoWaySolid(
     )!;
 
 void main() {
+  tearDown(clearLanguageOverride);
+
   test('a 180 mm panel with no top mesh placed fails item 9 in both directions',
       () {
     // Field moved: nothing but the thickness override (180). No top mesh is
@@ -345,6 +348,31 @@ void main() {
     ).firstWhere((Check c) => c.id == 'mesh_route');
     expect(meshCut.verdict, CheckVerdict.fail);
     expect(meshCut.source.reference, '6-2-1-2-3 item 6');
+  });
+
+  test('the note prints Arabic on an Arabic screen, English on an English one',
+      () {
+    // Field moved: the language. The same row is read in both, and the Arabic
+    // one is what an Arabic phone prints - not an empty line and not the
+    // English sentence.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check row = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'top_mesh_short');
+
+    useLanguageForSession('en');
+    expect(row.note(), contains('mm²/m'));
+
+    useLanguageForSession('ar');
+    // ignore: avoid_print
+    print('AR NOTE: ${row.note()}');
+    final Check item2 = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    // ignore: avoid_print
+    print('AR NOTE item 2: ${item2.note()}');
+    expect(item2.note(), contains('Bars!I46'));
+    expect(row.note(), contains('مم²/م'));
+    expect(row.note(), isNot(contains('mm²/m')));
+    expect(row.note(), isNotEmpty);
   });
 
 }
