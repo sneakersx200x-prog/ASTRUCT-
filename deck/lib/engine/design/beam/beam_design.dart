@@ -59,7 +59,7 @@ class BeamDesignInputs {
     this.momentOverrideKNm,
     this.hoggingOverrideKNm,
     this.saggingOverrideKNm,
-    this.torsionKNm = 0,
+    this.torsionKNm,
     this.torsionType,
     this.torsionWallMm = 0,
     this.torsionLongBarMm = 16,
@@ -192,7 +192,9 @@ class BeamDesignInputs {
   /// The torsion this beam carries, kN.m, and which kind it is. The section is
   /// chosen with it, not designed first and checked after: a section that cannot
   /// carry the torsion is not a candidate at all.
-  final double torsionKNm;
+  /// The torque the line carries, kNm. Null is "not entered", which is not
+  /// zero: zero is a stated decision and null is nobody having said.
+  final double? torsionKNm;
   final TorsionType? torsionType;
 
   /// A hollow section's wall thickness, mm. Zero is a solid section.
@@ -691,7 +693,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
         // A section that cannot carry the torsion is not a candidate.
-        if (inp.torsionKNm > 0 &&
+        if ((inp.torsionKNm ?? 0) > 0 &&
             (r.torsion == null ||
                 r.torsion!.refused ||
                 r.torsion!.steel == null)) {

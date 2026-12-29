@@ -407,14 +407,36 @@ class BeamResult {
 /// design. One copy, read by the engine, the screen and the report: a second
 /// copy would be a second source for the same verdict.
 String? torsionReviewLine({
-  required double torsionKnm,
+  required double? torsionKnm,
   TorsionDesign? torsion,
 }) {
-  if (torsionKnm <= 0 || torsion?.steel != null) return null;
+  // Only a REVIEW belongs in the review slot: a beam whose steel does not fit
+  // is a bigger fact than a torque nobody entered, and the first version of
+  // this change put the torsion note there and pushed it out.
+  if (torsionKnm == null || torsionKnm == 0) return null;
+  if (torsion?.steel != null) return null;
   return 'REVIEW | torsion: the beam carries '
       '${torsionKnm.toStringAsFixed(1)} kNm and no torsion steel was '
       'designed. No stirrup spacing is designed for this section, and the '
       'shear links on this row are not a design (torsion, cl 4-2-3, p.4-43)';
+}
+
+/// What the row says about the torque itself, in the three states.
+///
+/// Empty when a torque is entered and designed: a designed torsion needs no
+/// sentence. `torsionKnm <= 0` used to return null for "not entered" and
+/// "stated zero" together, so a beam carrying a cantilever's real torsion read
+/// exactly like a beam without any.
+String torsionStateLine({required double? torsionKnm}) {
+  if (torsionKnm == null) {
+    return 'NOT ENTERED | torsion: no torque is entered for this beam, so the '
+        'design carries no torsion steel and claims none (cl 4-2-3, p.4-43)';
+  }
+  if (torsionKnm == 0) {
+    return 'STATED | torsion: 0.0 kNm, stated for this beam. No torsion steel '
+        'is designed, and the zero is his statement, not an absence';
+  }
+  return '';
 }
 
 String? _firstUnmet(List<FlangeCondition> c, {bool skipThinFlange = false}) {
@@ -838,7 +860,10 @@ BeamResult designBeam({
   /// The flange (slab) thickness over this beam, mm. 0 means it was not held,
   /// and then the conditions of cl 6-3-1-9 that need it are not claimed.
   double flangeThicknessMm = 0,
-  double torsionKnm = 0,
+  /// The torque this beam carries, kNm. **Null is "not entered"** and is not
+  /// the same as zero: a zero is the engineer stating there is no torque, and a
+  /// null is nobody having said anything. Both used to arrive here as 0.
+  double? torsionKnm,
   TorsionType? torsionType,
   double torsionStirrupBar = 0,
   double torsionLongBarMm = 16,
@@ -1319,7 +1344,7 @@ BeamResult designBeam({
       : shearSpacing;
   // Torsion, when the beam has any. The type is the caller's: an unnamed type
   // comes back as a refusal, never as a default.
-  final torsion = torsionKnm > 0 || torsionType != null
+  final torsion = (torsionKnm ?? 0) > 0 || torsionType != null
       ? designTorsion(
           TorsionInputs(
             widthMm: width,
@@ -1330,7 +1355,7 @@ BeamResult designBeam({
             fcu: fcu,
             fy: fy,
             fys: fys,
-            torsionKNm: torsionKnm,
+            torsionKNm: torsionKnm ?? 0,
             shearStressMpa: q,
             shearConcreteMpa: qcu,
             type: torsionType,
@@ -1352,13 +1377,13 @@ BeamResult designBeam({
   // the engine could not design. The row says so, and nothing on it reads as a
   // result.
   final torsionReview = torsionReviewLine(
-    torsionKnm: torsionKnm,
+    torsionKnm: torsionKnm ?? 0,
     torsion: torsion,
   );
   // A torsion design with no steel is a section this engine could not design,
   // so the spacing is null and not zero: a zero is a number a person reads as
   // "no links needed here", which is the opposite of the truth.
-  final double? sSupport = torsionKnm > 0
+  final double? sSupport = (torsionKnm ?? 0) > 0
       ? (torsion?.steel == null
             ? null
             : maxOf2(
@@ -1458,7 +1483,7 @@ BeamResult designBeam({
         ? 'q_u ≤ q_cu (Eq 4-29): the concrete alone carries the shear'
         : 'q_u > q_cu (Eq 4-29): the concrete is cracked, and the stirrups '
               'carry the excess, q_su = q_u − q_cu (Eq 4-33)',
-    torsionKnm > 0
+    (torsionKnm ?? 0) > 0
         ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
               '${torsion.reason}'
         : 's عند الركيزة | s at support '

@@ -387,7 +387,7 @@ BeamLineDesign? designBeamLineWithLoads(
   /// always design torsion; no caller ever passed it, so every line was
   /// designed for a torque of zero and read as sound. The type has no default:
   /// an unnamed type comes back as a refusal, never as compatibility.
-  double torsionKnm = 0,
+  double? torsionKnm,
   TorsionType? torsionType,
 
   /// The factored load to design against, kN/m2, when the caller is running the
@@ -871,7 +871,7 @@ BeamLineCombinations? designBeamLineOnCombinations(
   double? fy,
   bool? seismicBeam,
   DuctilityLevel? ductility,
-  double torsionKnm = 0,
+  double? torsionKnm,
   TorsionType? torsionType,
 }) {
   final lm = model.loads;
