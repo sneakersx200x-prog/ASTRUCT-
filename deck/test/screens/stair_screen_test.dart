@@ -51,6 +51,20 @@ Project _project({int? stairI, int? stairJ, String? landingSupport = 'beam'}) =>
       'fcu': 30,
       'fy': 420,
     },
+    // The cover module. A project with no cover module at all is a project
+    // that has not been started, not one that is missing a cover: the page
+    // refuses it, and rightly. The fixture carried none, so the picture it
+    // recorded was a drawing the product no longer makes - the golden was
+    // green against a project the app cannot design. The fire period and the
+    // environment are what a real project holds, and with them the page draws
+    // a stair whose cover is the tables' 60 mm.
+    'cover': <String, dynamic>{
+      'fireHours': 2,
+      'aggregate': 'carbonate',
+      'prestressed': 'no',
+      'exposure': 'carbonation',
+      'durabilityCondition': 'chlorides_wet_dry_cycles',
+    },
     'model': <String, dynamic>{
       'xSpans': <double>[4, 4],
       'ySpans': <double>[5],

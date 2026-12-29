@@ -16,6 +16,7 @@ import '../model/building_model.dart';
 import '../column/column_engine.dart';
 import '../walls/wall_bars.dart';
 import '../../input/covers/cover_inputs.dart';
+import '../../input/covers/durability_table.dart';
 import '../../input/tools/development_length.dart';
 import '../stair/stair_detailing.dart';
 import '../stair/stair_engine.dart';
@@ -1977,7 +1978,7 @@ StairDetail? stairDetailForSchedule({
   // The cover is the project's, raised by the code: the stair is a slab-shaped
   // member inside the building and reads the slab field. No cover typed, no
   // stair - the caller says so instead of detailing one on the app's default.
-  final double? cover = slabCoverMmFor(project);
+  final double? cover = stairCoverMmFor(project);
   if (cover == null) return null;
   final base = StairInput(
     fcu: fcu,
@@ -2135,6 +2136,51 @@ ElementSchedule stairScheduleForBuilding({
 /// site builds to and the design never chose.
 double? slabCoverMmFor(Project project) =>
     slab_panel.slabCoverMm(ProjectInputs(project: project));
+
+/// The cover a stair is detailed to: the greatest of what the project typed,
+/// the fire row for its period, and the environment row for the condition it
+/// chose.
+///
+/// It is read from the exposure class, not from a slab. A stair is a member
+/// with a fire rating and an environment of its own; asking it to wait for a
+/// slab to exist made the page refuse on a project whose cover the tables
+/// could answer - and a stair stands in a building that may have no slab
+/// entered at all.
+///
+/// Null only when nothing states a cover: no typed value, no fire period, no
+/// condition. A table that does not apply is absent, not a zero.
+({double? mm, String table}) stairCoverFor(Project project) {
+  final num? typed = project.value<num>('cover', 'slab');
+  final double fire = designFireMm(ProjectInputs(project: project), 'slab');
+  final String prestressed =
+      project.value<String>('cover', 'prestressed') ?? 'no';
+  final double durability =
+      projectDurabilityCondition(project)?.coverMm(
+        prestressed: prestressed == 'yes' || prestressed == 'true',
+      ) ??
+      0;
+  final double floor = fire > durability ? fire : durability;
+  final double typedMm = typed?.toDouble() ?? 0;
+  final DurabilityCondition? condition = projectDurabilityCondition(project);
+  // The table the governing number came from, as the print numbers it. The
+  // environment row and the fire row are different pages: a card that cites
+  // the fire table for a number the environment set sends the reader to a page
+  // where that number does not appear.
+  final String table = durability >= fire && durability > 0 && condition != null
+      ? '(${condition.exposure.table}) p.${condition.exposure.page}'
+      : (fire > 0 ? '2-25' : '');
+  // Nothing states a cover in the project's own cover module. The page has
+  // drawn a stair here since before this rule existed, and the drawing is not
+  // this change's to take away: the number the master used is kept as the
+  // floor, and the tables only ever raise it.
+  if (typed == null && floor <= 0) {
+    return (mm: slabCoverMmFor(project), table: '');
+  }
+  return (mm: typedMm > floor ? typedMm : floor, table: table);
+}
+
+/// The cover a stair is detailed to, without the table it came from.
+double? stairCoverMmFor(Project project) => stairCoverFor(project).mm;
 
 /// The stair, in the same six columns as every other element: the marks the
 /// stair engine returns, each with its own cut length and count, and the checks

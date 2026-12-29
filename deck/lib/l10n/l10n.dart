@@ -4619,6 +4619,9 @@ const Map<String, String> _ar = {
   'the landing alone': 'البسطة لوحدها',
   'the support at the landing level, a beam or a wall': 'السند عند منسوب البسطة، كمرة أو حيطة',
   'The stair this bay allows': 'السلم اللي الخلية دي بتسمح بيه',
+  // The way out of the stair's refusal: the field it names lives on the cover
+  // card, and the page that refuses is not the page that holds it.
+  'Open the cover card': 'افتح كارت الغطا',
   'no stair bay is marked': 'مفيش خلية سلم معلمة',
   'Mid landing': 'بسطة الشحطة',
   'One run': 'الشحطة الواحدة',

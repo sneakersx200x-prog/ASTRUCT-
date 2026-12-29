@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/schedule/bar_schedules.dart'
-    show landingSupportOf, stairDetailForSchedule;
+    show landingSupportOf, stairCoverFor, stairDetailForSchedule;
 import '../../engine/design/stair/stair_detailing.dart' show StairDetail;
 import '../../engine/design/stair/stair_drawings.dart'
     show StairDrawing, StairSheets;
@@ -77,7 +77,11 @@ class StairScreen extends StatelessWidget {
           title: tr('The stair this bay allows'),
           child: stair.volumeM3 == null
               ? _dash(t, stair.missing ?? tr('no stair bay is marked'))
-              : _numbers(t, stair),
+              : _numbers(
+                  t,
+                  stair,
+                  app.project == null ? null : stairCoverFor(app.project!),
+                ),
         ),
         const SizedBox(height: 16),
         SectionCard(
@@ -98,7 +102,15 @@ class StairScreen extends StatelessWidget {
     ],
   );
 
-  Widget _numbers(AppTokens t, StairQuantity stair) {
+  /// The cover the stair is detailed to. The card printed the numbers a stair
+  /// has and never the cover they were computed with, so a stair detailed to
+  /// the environment's 60 read the same as one detailed to the 25 that was
+  /// typed: the engineer could not see which table he was building to.
+  Widget _numbers(
+    AppTokens t,
+    StairQuantity stair,
+    ({double? mm, String table})? cover,
+  ) {
     final List<(String, String)> rows = <(String, String)>[
       (tr('Risers'), stair.risersPerFlight.join(' + ')),
       (tr('Riser'), '${stair.riserMm.toStringAsFixed(0)} mm'),
@@ -108,6 +120,12 @@ class StairScreen extends StatelessWidget {
       (tr('Mid landing'), '${stair.midLandingMm.toStringAsFixed(0)} mm'),
       (tr('One run'), '${stair.perRunM3.toStringAsFixed(2)} m3'),
       (tr('Runs'), '${stair.runs}'),
+      if (cover != null && cover.mm != null && cover.mm! > 0)
+        (
+          tr('Cover'),
+          '${cover.mm!.toStringAsFixed(0)} mm'
+              '${cover.table.isEmpty ? '' : ' - ${cover.table}'}',
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,14 +134,19 @@ class StairScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(child: Text(label, style: TextStyle(color: t.muted))),
+                Flexible(child: Text(label, style: TextStyle(color: t.muted))),
+                const SizedBox(width: 12),
                 // A number and its unit read left to right inside an Arabic
                 // line. Without this the row printed "m3 1.63" and "mm 163",
                 // which is the same defect as a scrambled header.
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(value, style: TextStyle(color: t.text)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 60),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(value, style: TextStyle(color: t.text)),
+                  ),
                 ),
               ],
             ),
@@ -467,9 +490,24 @@ class _StairDrawingCard extends StatelessWidget {
       spaceInput: room,
     );
     if (detail == null) {
-      return Text(
-        '${tr('Not drawn')}: ${tr('the project has not typed a slab cover, and the stair is detailed to it')}',
-        style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
+      // A refusal that names the missing field and gives the way to it. The
+      // page said what was missing and has no field of its own, so the reader
+      // was told a thing he could not do from where he stood.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            '${tr('Not drawn')}: ${tr('the project has not typed a slab cover, and the stair is detailed to it')}',
+            style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            key: const ValueKey<String>('stair-open-cover'),
+            onPressed: () => context.app.setNav('inputs'),
+            icon: const Icon(Icons.tune, size: 18),
+            label: Text(tr('Open the cover card')),
+          ),
+        ],
       );
     }
     if (detail.refused) {
