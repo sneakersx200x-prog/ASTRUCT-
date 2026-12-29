@@ -1524,5 +1524,18 @@
     "evidence": "CODE",
     "noteEn": "The area of bottom steel extended to the supports against a third of the positive steel at midspan, in each direction. The schedule carries the whole bottom mat through - a bottom bar is the span plus two 0.75 Ld hooks - so the area at the support is the positive area and the row passes on the drawing, not by assumption. It is the floor under item 3's curtailment: the day half the main steel is cut, this is what refuses a cut that leaves under a third. Read from PDF 198 and recorded in specs/findings.md #32.",
     "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "curtailment",
+    "nameEn": "Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3",
+    "nameAr": "الكمس عند خُمس البحر الخالص، البند ٣ من ٦-٢-١-٢-٣",
+    "verdict": "NOT APPLICABLE",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 3",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The item permits half the main steel to be cut at a fifth of the clear span from the support face, running a quarter of the larger span into the adjacent one, where the spans are within 20 % and the loading is ordinary. It permits a cut; it does not ask for one, and the schedule draws the whole bottom mat through - so there is no cut to judge and the row says that instead of passing one. The three conditions are written and tested, and the row refuses a cut that breaks any of them the day a curtailment is drawn. Read from PDF 198 and recorded in specs/findings.md #33.",
+    "fillInEn": null
   }
 ]

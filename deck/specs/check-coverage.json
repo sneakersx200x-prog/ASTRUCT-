@@ -159,7 +159,8 @@
       "cover_verdict",
       "spacing_ceiling",
       "top_mesh",
-      "bottom_at_supports"
+      "bottom_at_supports",
+      "curtailment"
     ]
   },
   "columns": {

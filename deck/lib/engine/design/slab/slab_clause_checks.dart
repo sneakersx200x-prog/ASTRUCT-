@@ -155,9 +155,110 @@ Check slabBottomAtSupportsCheck({
   );
 }
 
+
+/// Item 3 of 6-2-1-2-3, printed 6-7 (PDF 198):
+///
+///   «يمكن أن يكمس نصف التسليح الرئيسي عند خُمس البحر الخالص من وجه الركائز…
+///    ويمتد في البحر المجاور إلى مسافة تساوي ربع أكبر البحرين»، بشرط ألا يزيد
+///    فرق أطوال البحرين على ٢٠٪ وظروف تحميل عادية.
+///
+/// Recorded in `specs/findings.md` #33. The item PERMITS a curtailment; it does
+/// not require one, and the app as it stands draws the whole bottom mat
+/// through. So the row's honest state today is NOT APPLICABLE - nothing is cut -
+/// and the function is here so that the day a curtailment is drawn, the three
+/// conditions are already written and refuse a cut the page does not allow.
+///
+/// The three conditions the page prints:
+///  * the cut is at a fifth of the CLEAR span from the face of the support;
+///  * the bar runs on into the adjacent span for a quarter of the larger of the
+///    two spans;
+///  * the two spans differ by no more than 20 %, and the loading is ordinary.
+///
+/// A curtailment that breaks any of them is a FAIL with the number that broke.
+Check slabCurtailmentCheck({
+  required double clearSpanMm,
+  required double adjacentSpanMm,
+  required double cutFromSupportFaceMm,
+  required double extensionIntoAdjacentMm,
+  required double curtailedFraction,
+  bool ordinaryLoading = true,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code(
+    '6-2-1-2-3 item 3',
+    page: '6-7',
+    note: 'read from PDF 198; recorded in specs/findings.md #33',
+  );
+
+  if (curtailedFraction <= 0) {
+    return Check(
+      id: 'curtailment',
+      elementId: elementId,
+      nameKey: 'Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3',
+      verdict: CheckVerdict.notApplicable,
+      source: source,
+      unit: 'mm',
+      noteEn: 'no bar is curtailed: the schedule draws the whole bottom mat '
+          'through, so there is no cut for the clause to permit or refuse',
+      noteAr: 'مفيش كمس: الجدول بيرسم الحديد السفلي كله، فمفيش قطع البند يسمح بيه '
+          'أو يرفضه',
+      evidence: CheckEvidence.code,
+    );
+  }
+
+  final double fifth = clearSpanMm / 5;
+  final double quarter = (clearSpanMm > adjacentSpanMm ? clearSpanMm : adjacentSpanMm) / 4;
+  final double spanGap = clearSpanMm > 0
+      ? (clearSpanMm - adjacentSpanMm).abs() / clearSpanMm
+      : double.infinity;
+
+  final List<String> broken = <String>[];
+  if (cutFromSupportFaceMm + 1e-6 < fifth) {
+    broken.add('the cut is ${_mm(cutFromSupportFaceMm)} mm from the support face, '
+        'and the fifth of the ${_mm(clearSpanMm)} mm clear span is ${_mm(fifth)} mm');
+  }
+  if (extensionIntoAdjacentMm + 1e-6 < quarter) {
+    broken.add('the bar runs ${_mm(extensionIntoAdjacentMm)} mm into the adjacent '
+        'span, and a quarter of the larger span is ${_mm(quarter)} mm');
+  }
+  if (spanGap > 0.2 + 1e-9) {
+    broken.add('the two spans differ by ${(spanGap * 100).toStringAsFixed(1)} %, '
+        'above the 20 % the item allows');
+  }
+  if (!ordinaryLoading) {
+    broken.add('the loading is not ordinary, which the item requires');
+  }
+
+  final bool ok = broken.isEmpty;
+  return Check(
+    id: 'curtailment',
+    elementId: elementId,
+    nameKey: 'Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3',
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: cutFromSupportFaceMm,
+    limit: fifth,
+    unit: 'mm',
+    noteEn: ok
+        ? 'half the main steel may be cut at ${_mm(cutFromSupportFaceMm)} mm from '
+            'the support face, past the fifth of the clear span (${_mm(fifth)} mm), '
+            'running ${_mm(extensionIntoAdjacentMm)} mm into the adjacent span '
+            'against the quarter (${_mm(quarter)} mm), with the spans '
+            '${(spanGap * 100).toStringAsFixed(1)} % apart'
+        : 'the curtailment breaks the item: ${broken.join('; ')}',
+    noteAr: ok
+        ? 'يجوز كمس نصف الحديد الرئيسي على ${_mm(cutFromSupportFaceMm)} مم من وجه '
+            'الركيزة، بعد خُمس البحر الخالص (${_mm(fifth)} مم)، وممتد '
+            '${_mm(extensionIntoAdjacentMm)} مم في البحر المجاور مقابل الربع '
+            '(${_mm(quarter)} مم)، وفرق البحرين ${(spanGap * 100).toStringAsFixed(1)}٪'
+        : 'الكمس بيخالف البند: ${broken.join('؛ ')}',
+    evidence: CheckEvidence.code,
+  );
+}
+
 /// Every check of 6-2-1-2-3 the panel's design can answer today.
 ///
-/// Items 9 and 5 so far. Items 3, 2, 6 and 8 are named in the queue in
+/// Items 9, 5 and 3 so far. Items 2, 6 and 8 are named in the queue in
 /// `specs/findings.md` #33-#36 and are not silently missing from this list -
 /// they are absent because the design does not compute them yet, and the
 /// register is where that is written.
@@ -167,9 +268,25 @@ List<Check> slabClauseChecks(
   double topMeshLongMm2PerM = 0,
   double? bottomAtSupportsShortMm2PerM,
   double? bottomAtSupportsLongMm2PerM,
+  double curtailedFraction = 0,
+  double? cutFromSupportFaceMm,
+  double? extensionIntoAdjacentMm,
+  bool ordinaryLoading = true,
   String elementId = '',
 }) {
   final List<Check> out = <Check>[];
+  // Item 3: a curtailment is the engineer's, so the design reports none until
+  // one is drawn. The row is NOT APPLICABLE today and refuses a bad cut the day
+  // one exists.
+  out.add(slabCurtailmentCheck(
+    clearSpanMm: design.shortSpan * 1000,
+    adjacentSpanMm: design.longSpan * 1000,
+    cutFromSupportFaceMm: cutFromSupportFaceMm ?? 0,
+    extensionIntoAdjacentMm: extensionIntoAdjacentMm ?? 0,
+    curtailedFraction: curtailedFraction,
+    ordinaryLoading: ordinaryLoading,
+    elementId: elementId,
+  ));
   final SlabTopMeshRequirement? shortMesh = design.topMeshShort;
   final SlabTopMeshRequirement? longMesh = design.topMeshLong;
   if (shortMesh != null) {

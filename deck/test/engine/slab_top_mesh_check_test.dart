@@ -144,4 +144,86 @@ void main() {
     expect(cut.source.reference, '6-2-1-2-3 item 5');
     expect(cut.source.page, '6-7');
   });
+
+  // ---- item 3 -------------------------------------------------------------
+
+  test('item 3: nothing curtailed is not applicable, and a bad cut is refused',
+      () {
+    // Field moved: `curtailedFraction`, from 0 (what the schedule draws today -
+    // the whole bottom mat) to half the main steel, which is what the item
+    // permits. The row must say "nothing is cut" rather than pass a cut that
+    // does not exist.
+    // Spans 4.0 and 4.5 m: 11.1 % apart, inside the 20 % the item allows. The
+    // 5.0 m panel the other tests use is 25 % apart, and item 3 refuses a cut
+    // on it outright - which is the assertion further down.
+    final TwoWayDesign d = designTwoWaySolid(
+      shortSpan: 4.0,
+      longSpan: 4.5,
+      wuKnm2: 12.0,
+      wDeadKnm2: 6.0,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 400,
+      coverMm: 25,
+      barMm: 12,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: 180,
+    )!;
+    final Check none = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'curtailment');
+    expect(none.verdict, CheckVerdict.notApplicable);
+    expect(none.source.reference, '6-2-1-2-3 item 3');
+    expect(none.source.page, '6-7');
+
+    // Field moved: the cut's distance from the support face, to a fifth of the
+    // clear span - the item's own number, computed here rather than typed.
+    final double clearMm = d.shortSpan * 1000;
+    final double fifth = clearMm / 5;
+    final double quarter = (d.shortSpan > d.longSpan ? d.shortSpan : d.longSpan) * 1000 / 4;
+    final Check good = slabClauseChecks(
+      d,
+      curtailedFraction: 0.5,
+      cutFromSupportFaceMm: fifth,
+      extensionIntoAdjacentMm: quarter,
+    ).firstWhere((Check c) => c.id == 'curtailment');
+    expect(good.verdict, CheckVerdict.pass);
+    expect(good.limit, closeTo(fifth, 1e-6));
+
+    // Field moved: the cut point, one millimetre nearer the support than the
+    // fifth. A cut inside the fifth is the defect the item exists to stop.
+    final Check early = slabClauseChecks(
+      d,
+      curtailedFraction: 0.5,
+      cutFromSupportFaceMm: fifth - 1,
+      extensionIntoAdjacentMm: quarter,
+    ).firstWhere((Check c) => c.id == 'curtailment');
+    expect(early.verdict, CheckVerdict.fail);
+    expect(early.noteEn, contains('fifth'));
+
+    // Field moved: `ordinaryLoading`, false. The item permits the cut under
+    // ordinary loading only.
+    // Field moved: the panel back to 4.0 x 5.0 m, 25 % apart. The item allows
+    // the cut only where the spans are within 20 %.
+    final TwoWayDesign wide = _panel(thicknessMm: 180);
+    final Check wideGap = slabClauseChecks(
+      wide,
+      curtailedFraction: 0.5,
+      cutFromSupportFaceMm: wide.shortSpan * 1000 / 5,
+      extensionIntoAdjacentMm: wide.longSpan * 1000 / 4,
+    ).firstWhere((Check c) => c.id == 'curtailment');
+    expect(wideGap.verdict, CheckVerdict.fail);
+    expect(wideGap.noteEn, contains('20 %'));
+
+    final Check unusual = slabClauseChecks(
+      d,
+      curtailedFraction: 0.5,
+      cutFromSupportFaceMm: fifth,
+      extensionIntoAdjacentMm: quarter,
+      ordinaryLoading: false,
+    ).firstWhere((Check c) => c.id == 'curtailment');
+    expect(unusual.verdict, CheckVerdict.fail);
+    expect(unusual.noteEn, contains('not ordinary'));
+  });
+
 }
