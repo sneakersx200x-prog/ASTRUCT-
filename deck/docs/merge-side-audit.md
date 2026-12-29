@@ -233,3 +233,18 @@ script in the commit that added it rather than editing it by hand.
 `python3 tool/gen_clause_readings.py --check` fails when a generated file is stale, which is the only way to know the fix went in at the source.
 
 Four layers in this project each believed it was the source: a register generated from a register generated from a register is a wrong number that enters at the bottom and arrives at the top looking like a fact.
+
+## Every ceiling, measured
+
+The rule: a ceiling is written from a count taken on the tree, never from a number in someone's head, and a ceiling with no commit saying where it came from is deleted.
+
+Measured on `5b7be9fba`, the tree this round started from, with the guard's own rule (comments skipped, a clause item's letter allowed): 48 of 52 ceilings matched the file exactly. Four were wider than the file they guard, which is the dangerous direction because a wide ceiling lets a leak through without a red:
+
+| ceiling | real | slack | file |
+|---|---|---|---|
+| 62 | 45 | 17 | `lib/engine/design/slab/slab_clause_checks.dart` |
+| 10 | 8 | 2 | `lib/engine/design/quantities/member_inventory.dart` |
+| 123 | 122 | 1 | `lib/engine/design/seismic/seismic_engine.dart` |
+| 1 | 0 | 1 | `lib/engine/design/beam/panelled_math.dart` |
+
+At the head of this branch the same measurement shows 11 files with slack and two over their ceiling: `aggregate_engine` 101/98 and `seismic_detailing` 81/65. Both of those were exact on `5b7be9fba`, so the growth is this round's work and belongs to the files' owners.
