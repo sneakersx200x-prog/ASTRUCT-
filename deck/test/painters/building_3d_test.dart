@@ -312,6 +312,36 @@ void main() {
             'the nearest element');
   });
 
+  test('the plate is drawn to the outer face of the perimeter beam', () {
+    final BuildingModel m = _withFootings(_model());
+    final List<B3Box> boxes = buildBuildingBoxes(m);
+    final double overhang = m.beamWidthMm / 2000;
+
+    // The beam is drawn centred on the grid line, so half of it lies outside the
+    // line. The plate has to reach that half, or the building shows a ledge of
+    // beam round every roof.
+    final B3Box edgeBeam =
+        boxes.firstWhere((B3Box b) => b.kind == 'beam' && b.y0 < 0);
+    expect(edgeBeam.y0, lessThan(0),
+        reason: 'the beam is centred on the grid line and half of it is outside');
+
+    final B3Box slab = boxes.firstWhere((B3Box b) => b.kind == 'slab');
+    expect(slab.y0, closeTo(edgeBeam.y0, 1e-6),
+        reason: 'the plate stops on the outer face of the beam, not on the '
+            'grid line: beam face at ${edgeBeam.y0}, plate at ${slab.y0}');
+    expect(slab.x0, closeTo(-overhang, 1e-6),
+        reason: 'and the same on the other three sides');
+    expect(slab.x1, closeTo(m.widthM + overhang, 1e-6));
+    expect(slab.y1, closeTo(m.depthM + overhang, 1e-6));
+
+    // Drawing only: the model's own footprint is what the bill measures, and it
+    // does not move. A plate that grew in the take-off would be a wrong number
+    // for a right picture.
+    expect(BuildingPlan(m).footprint.x0, 0);
+    expect(BuildingPlan(m).footprint.x1, m.widthM);
+    expect(BuildingPlan(m).footprint.y1, m.depthM);
+  });
+
   test('a footing with no column is not drawn, and it is the model that says so', () {
     final BuildingModel m = _model();
     // A pad naming a column the model does not have: it stays in the model and

@@ -446,8 +446,39 @@ List<B3Box> buildBuildingBoxes(
         final r = plan.footprint;
         pieces.addAll(void_ == null ? [r] : _withHole(r, void_));
       }
+      // The plate is drawn to the outer face of the perimeter beam, not to the
+      // grid line the beam sits on. The grid line is the structural centreline:
+      // the beam is drawn centred on it, so half a beam width of the beam lies
+      // outside the line, and a plate that stopped on the line left every
+      // perimeter beam showing 12.5 cm of itself past the slab - a ledge round
+      // the roof that reads as a slab too small rather than as a beam.
+      //
+      // What this measures: the outside face of the perimeter beam, from the
+      // beam width the model carries. What it does not measure: the slab's area
+      // in the bill, which stays on the grid lines - the workbook the engine is
+      // checked against is computed that way, and a plate that grew in the
+      // take-off to match a picture would be a wrong number for a right
+      // drawing. The overhang is drawing only.
+      //
+      // An edge is perimeter when the ground just outside it is not in the plan.
+      // That covers the rectangle, the notch and the setback in one rule, and it
+      // leaves the stair void alone: the ground beside a void edge is still
+      // inside the plan, so the landing keeps the opening it needs.
+      final double overhang = model.beamWidthMm / 2000;
+      PlanRect toOuterFace(PlanRect r) {
+        const double probe = 0.01;
+        double x0 = r.x0, x1 = r.x1, y0 = r.y0, y1 = r.y1;
+        final double ym = (r.y0 + r.y1) / 2;
+        final double xm = (r.x0 + r.x1) / 2;
+        if (!plan.inPlan(r.x0 - probe, ym)) x0 = r.x0 - overhang;
+        if (!plan.inPlan(r.x1 + probe, ym)) x1 = r.x1 + overhang;
+        if (!plan.inPlan(xm, r.y0 - probe)) y0 = r.y0 - overhang;
+        if (!plan.inPlan(xm, r.y1 + probe)) y1 = r.y1 + overhang;
+        return PlanRect(x0, y0, x1, y1);
+      }
+
       for (var pi = 0; pi < pieces.length; pi++) {
-        final piece = pieces[pi];
+        final PlanRect piece = toOuterFace(pieces[pi]);
         out.add(
           B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top,
               // A plate is one floor's plate, so the storey is in its name:
