@@ -982,10 +982,17 @@ class _FootingsScreenState extends State<FootingsScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: BidiText(
-                '${tr(r.bearing.nameKey)} 4-2-4-1: '
-                '${r.bearing.value!.toStringAsFixed(0)} kN '
+                // The demand first and named, the capacity second and named,
+                // the clause after them and not inside the sum. Two bare
+                // numbers with a sign between them read backwards on an Arabic
+                // line - the capacity came first and a passing footing read as
+                // a failing one - and the engine's numbers are newtons while
+                // the row said kN, which is the same defect one digit over.
+                '${tr(r.bearing.nameKey)}: '
+                '${trf('the demand is {0} kN', <String>[((r.bearing.value ?? 0) / 1000).toStringAsFixed(0)])} '
                 '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
-                '${r.bearing.limit!.toStringAsFixed(0)} kN',
+                '${trf('the capacity is {0} kN', <String>[((r.bearing.limit ?? 0) / 1000).toStringAsFixed(0)])}'
+                ' · ${r.bearing.source.reference}',
                 style: ts(
                   context,
                   size: 10.5,
