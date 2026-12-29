@@ -7,6 +7,8 @@ import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/input/project/soil_inputs.dart' show setSoilNumber;
+import '../engine/input/project/footings_inputs.dart'
+    show kFootingsModule, kServiceRatioKey, kServiceRatioOverrideKey;
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
 import 'project_files.dart';
@@ -286,6 +288,30 @@ class AppState extends ChangeNotifier {
       return saveProject();
     }
     setSoilNumber(p, key, value);
+    valueRevision.value++;
+    notifyListeners();
+    return saveProject(p);
+  }
+
+  /// States the service ratio as the engineer's own number, or takes the
+  /// statement back.
+  ///
+  /// The number and the flag that makes it win over the loads are written in
+  /// one step: a stored ratio that beats the computed one with no flag is the
+  /// defect this override exists to replace. Clearing the field clears both, and
+  /// the loads decide again.
+  Future<SaveResult> writeServiceRatioOverride(double? value) async {
+    final Project? p = _project;
+    if (p == null) {
+      return saveProject();
+    }
+    if (value == null) {
+      p.clear(kFootingsModule, kServiceRatioKey);
+      p.clear(kFootingsModule, kServiceRatioOverrideKey);
+    } else {
+      p.setValue(kFootingsModule, kServiceRatioKey, value);
+      p.setValue(kFootingsModule, kServiceRatioOverrideKey, true);
+    }
     valueRevision.value++;
     notifyListeners();
     return saveProject(p);

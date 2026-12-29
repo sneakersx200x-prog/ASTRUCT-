@@ -38,6 +38,10 @@ import '../../engine/input/project/soil_inputs.dart'
         kSoilUnitWeightKey,
         oldFieldNote,
         soilNumberOf;
+import '../../engine/input/project/footings_inputs.dart'
+    show kServiceRatioKey;
+import '../../engine/results/service_ratio_read.dart'
+    show ServiceRatioRead, serviceRatioReadOf;
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
@@ -220,15 +224,39 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
   /// The number the project holds for this field, wherever it lives now: the
   /// soil card's key for the two numbers that moved there, this module's key
-  /// for the rest.
-  static double? _storedIn(Project p, FootingField f) => f.inSoilCard
-      ? soilNumberOf(p, f.soilKey!).value
-      : p.maybeNumber(kFootingsModule, f.key);
+  /// for the rest, and for the ratio only the engineer's own number - the field
+  /// is an override, and an empty field means the loads decide.
+  static double? _storedIn(Project p, FootingField f) {
+    if (f.inSoilCard) return soilNumberOf(p, f.soilKey!).value;
+    if (f.key == kServiceRatioKey) {
+      final ServiceRatioRead r = serviceRatioReadOf(p);
+      return r.isOverride ? r.ratio : null;
+    }
+    return p.maybeNumber(kFootingsModule, f.key);
+  }
 
   /// The sentence this field prints when the number it shows came from a key an
   /// older build wrote, or null when the soil card's own key answered.
   static String? _oldFieldNote(Project? p, FootingField f) =>
       f.inSoilCard ? oldFieldNote(soilNumberOf(p, f.soilKey!)) : null;
+
+  /// The ratio row's second line: the number the loads give, and - when the
+  /// engineer's own number is what the design divides by - the fact that it is
+  /// his and what he is passing up. A stored number that beats a computed one
+  /// without this line is the defect, not the fix.
+  static String? _ratioNote(Project? p, FootingField f) {
+    if (f.key != kServiceRatioKey) return null;
+    final ServiceRatioRead r = serviceRatioReadOf(p);
+    if (r.computed == null) {
+      return 'not computed: the loads are not all entered';
+    }
+    if (r.isOverride) {
+      return tr('your ratio {0} is what the design divides by · the loads give {1}')
+          .replaceAll('{0}', fieldText(r.ratio!))
+          .replaceAll('{1}', fieldText(r.computed!));
+    }
+    return tr('from the loads: {0}').replaceAll('{0}', fieldText(r.computed!));
+  }
 
   /// The same field, found by its key rather than by its place in the list: an
   /// index is a fact about the order of a list, and the numbers on this page
@@ -249,7 +277,13 @@ class _FootingsScreenState extends State<FootingsScreen> {
         // would say every field is filled while the design refused.
         if (!_bearing.known) kFootingBearing,
         for (int i = 0; i < kFootingFields.length; i++)
-          if (_value(i) == null) kFootingFields[i],
+          // The ratio is computed from the loads now, so an empty field is not
+          // a missing input: the design is short of a ratio only when the loads
+          // cannot give one and nobody overrode it.
+          if (kFootingFields[i].key == kServiceRatioKey
+              ? !serviceRatioReadOf(_app?.project).known
+              : _value(i) == null)
+            kFootingFields[i],
       ];
 
   /// The config the engine is asked to design on, or null while a field it
@@ -271,7 +305,9 @@ class _FootingsScreenState extends State<FootingsScreen> {
       exposureSection: projectExposureSection(_app?.project),
       fcu: _valueOf('fcu'),
       fy: _valueOf('fy'),
-      serviceRatio: _valueOf('serviceRatio'),
+      // Not the field's text: the ratio the design divides by comes from the
+      // project's loads, and the field is an override the engineer has to state.
+      serviceRatio: serviceRatioReadOf(_app?.project).ratio,
       soilDensity: _valueOf('soilDensity'),
       concreteDensity: _valueOf('concreteDensity'),
     );
@@ -743,6 +779,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
                       height: 1.3,
                     ),
                   ),
+                if (_ratioNote(context.app.project, f) != null)
+                  Text(
+                    _ratioNote(context.app.project, f)!,
+                    style: ts(
+                      context,
+                      size: 9.5,
+                      color: t.faint,
+                      height: 1.3,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -775,6 +821,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // two numbers for one value.
                 if (f.inSoilCard) {
                   context.app.writeSoilNumber(f.soilKey!, v);
+                } else if (f.key == kServiceRatioKey) {
+                  // An override, stated: the number and the flag that makes it
+                  // win over the loads are written together, and clearing the
+                  // field takes the flag out so the loads decide again.
+                  context.app.writeServiceRatioOverride(v);
                 } else {
                   context.app.writeValue(kFootingsModule, f.key, v);
                 }

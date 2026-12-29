@@ -39,6 +39,7 @@ import '../../input/project/element_fields.dart';
 import '../../input/project/geotech_project.dart';
 import '../../input/project/project.dart';
 import '../../input/tools/foundation_steel.dart';
+import '../../results/service_ratio_read.dart' show serviceRatioReadOf;
 import '../column/column_engine.dart';
 import '../geotech/geotech_engine.dart';
 import '../model/building_model.dart';
@@ -869,6 +870,6 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
         p?.maybeNumber('footings', 'aggregate'),
     fcu: p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu'),
     fy: p?.maybeNumber('slab', 'fy') ?? p?.maybeNumber('footings', 'fy'),
-    serviceRatio: p?.maybeNumber('footings', 'serviceRatio'),
+    serviceRatio: serviceRatioReadOf(p).ratio,
   );
 }

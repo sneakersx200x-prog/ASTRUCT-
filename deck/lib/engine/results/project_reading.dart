@@ -37,6 +37,7 @@ import '../../l10n/l10n.dart';
 import 'footing_seismic.dart';
 import 'seismic_base_shear.dart';
 import 'lateral_cases.dart';
+import 'service_ratio_read.dart' show serviceRatioReadOf;
 
 /// One reading of one project: the designs, the bill and the materials, all
 /// from the same run.
@@ -319,7 +320,7 @@ const double kAssumedConcreteDensityKNm3 = 25;
   final double? cover = project.maybeNumber(kFootingsModule, 'cover');
   final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;
   final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
-  final double? serviceRatio = project.maybeNumber(kFootingsModule, 'serviceRatio');
+  final double? serviceRatio = serviceRatioReadOf(project).ratio;
   final double? soilDensity = soilDensityOf(project).value;
   final double? concreteDensity = project.maybeNumber(kFootingsModule, 'concreteDensity');
   if (qAllow == null ||

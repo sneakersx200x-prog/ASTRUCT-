@@ -25,6 +25,7 @@ import '../../design/sheet_value.dart';
 import '../../engine/input/project/seismic_project.dart';
 import '../../engine/input/project/wind_project.dart';
 import '../../engine/results/project_reading.dart';
+import '../../engine/results/service_ratio_read.dart' show serviceRatioReadOf;
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
@@ -444,7 +445,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
       typedBearingOf(p).value,
       foundingDepthOf(p).value,
       p.maybeNumber('footings', 'cover'),
-      p.maybeNumber('footings', 'serviceRatio'),
+      // The ratio the design divides by: computed from this project's loads, or
+      // the engineer's own number when the override flag says so. This row used
+      // to read the stored key, so the page could say every input was entered
+      // on a number the design no longer used.
+      serviceRatioReadOf(p).ratio,
       soilDensityOf(p).value,
       p.maybeNumber('footings', 'concreteDensity'),
     ];

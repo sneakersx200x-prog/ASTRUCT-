@@ -15,9 +15,9 @@
 // Two copies drift, and the second copy is the one nobody re-measures.
 library;
 
-import '../engine/design/loads/loads_engine.dart' show LoadsResult, ServiceRatio, computeLoads, serviceRatioOf;
-import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/project/soil_inputs.dart'
+    show kSoilBearingKey, kSoilFoundingDepthKey, kSoilUnitWeightKey, setSoilNumber;
 
 /// The name the Projects page gives it, so the list reads as a ready building
 /// and not as one of his own.
@@ -77,32 +77,19 @@ void writeReferenceValues(Project p) {
   p.setValue('stair', 'landingSupport', 'beam');
 
   // The footings, by name: the numbers the footings screen writes as they are
-  // typed, and the design refuses by name without them.
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  // typed, and the design refuses by name without them. The three that live on
+  // the soil card are written there, through the one writer, so this fixture is
+  // not an old project on the pages that print where a number came from.
+  setSoilNumber(p, kSoilBearingKey, 250);
+  setSoilNumber(p, kSoilFoundingDepthKey, 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   // The soil the reference site stands on. The engine fills in no typical value
   // for this one, so the building has to state it: 18 kN/m3 is the sand the
   // reference site is described as, not a default anybody gets.
-  p.setValue('footings', 'soilDensity', 18.0);
+  setSoilNumber(p, kSoilUnitWeightKey, 18.0);
   // The concrete's own weight is the project's own unit weight, not a second
   // number: the loads and the pad are the same concrete.
   p.setValue('footings', 'concreteDensity', 25.0);
-  // The dead-to-live split the service load is taken with, from the loads
-  // themselves rather than from a number copied off a sheet.
-  final LoadsResult? loads = computeLoads(LoadsInputs(
-    gConc: 25.0,
-    tSlab: 140,
-    finishes: 1.995,
-    plaster: 0.4,
-    partitions: 1.0,
-    extra: 0.0,
-    roofFinishes: 2.0,
-    live: 2.0,
-    roofLive: 2.0,
-  ));
-  final ServiceRatio? ratio = loads == null ? null : serviceRatioOf(loads);
-  if (ratio != null) p.setValue('footings', 'serviceRatio', ratio.ratio);
 }

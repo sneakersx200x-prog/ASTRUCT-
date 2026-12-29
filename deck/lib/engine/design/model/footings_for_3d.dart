@@ -19,9 +19,13 @@ import '../../results/lateral_cases.dart';
 import '../../results/footing_seismic.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
+import '../../input/project/footings_inputs.dart';
+import '../../results/service_ratio_read.dart' show serviceRatioReadOf;
 
-/// The project module the soil and the material numbers live in.
-const String kFootingsModule = 'footings';
+// The module's own name lives beside the keys of its numbers, in input, because
+// the reader that computes the service ratio sits in results and would have had
+// to import this design file for one string.
+export '../../input/project/footings_inputs.dart' show kFootingsModule;
 
 /// What the 3D has to say about the pads: the ones it can draw, the ones the
 /// design made that stand nowhere, and why there are none when there are none.
@@ -102,7 +106,7 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       exposureSection: projectExposureSection(p),
       fcu: p.maybeNumber(kFootingsModule, 'fcu'),
       fy: p.maybeNumber(kFootingsModule, 'fy'),
-      serviceRatio: p.maybeNumber(kFootingsModule, 'serviceRatio'),
+      serviceRatio: serviceRatioReadOf(p).ratio,
       // The two densities are project inputs: no typical value is filled in for
       // them, and a project that has not entered them gets no design rather
       // than a pad weighed on someone else's concrete.

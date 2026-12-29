@@ -84,8 +84,11 @@ Project referenceProject() {
     live: 2.0,
     roofLive: 2.0,
   ));
-  final ServiceRatio? ratio = loads == null ? null : serviceRatioOf(loads);
-  if (ratio != null) p.setValue('footings', 'serviceRatio', ratio.ratio);
+  // The service ratio is not written: it is computed from these loads by the
+  // reader the design uses (`serviceRatioReadOf`). Storing it here made the
+  // reference building a project whose design divided by a ratio from the loads
+  // it was built with, and stayed at that number when a load moved - which is
+  // the defect, in the one fixture that is supposed to be a good project.
   return p;
 }
 
