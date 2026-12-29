@@ -477,9 +477,18 @@ class _WallsScreenState extends State<WallsScreen> {
                       _edit(context, project, node, key, label, unit, clause),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
+                // A minimum width on the label, not a share of the row. At 360
+                // the label ended at x=84.3 and its number began at x=233.5:
+                // 149 px of a 278 px row empty, and a reader crossing the
+                // screen to learn what the number belonged to. A number beside
+                // the wrong label is a design error; numbers that do not line
+                // up vertically is a screen that looks less tidy. The minimum
+                // is a number on the screen, not a principle: 110 covers the
+                // short labels, and a long one takes the row.
                 child: Row(
                   children: <Widget>[
-                    Expanded(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 60),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -506,6 +515,7 @@ class _WallsScreenState extends State<WallsScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
@@ -560,7 +570,8 @@ class _WallsScreenState extends State<WallsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: <Widget>[
-                    Expanded(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 60),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -576,6 +587,7 @@ class _WallsScreenState extends State<WallsScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: Text(
