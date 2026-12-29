@@ -458,7 +458,7 @@ class StairDetailer {
           // The names come from the engines that hold them, in English: a
           // slot is not translated after the fact, so each name goes through
           // the dictionary before it is joined, and the join is the reader's.
-          [base.missing.map(tr).join(isArabic ? ' و ' : ' and ')],
+          [base.missing.map(tr).join(tr(' and '))],
         ),
       );
     }

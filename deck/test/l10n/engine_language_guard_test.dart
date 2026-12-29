@@ -93,7 +93,11 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/walls/wall_engine.dart': 33,
   'lib/engine/design/walls/walls_engine.dart': 180,
   'lib/engine/input/covers/cover_inputs.dart': 9,
-  'lib/engine/input/loads/live_load_table.dart': 39,
+  // Table (4-1) carries one sentence per row, in English, and the Arabic is
+  // the dictionary's entry for that key. Converted row by row with the table's
+  // own probe printing both languages before and after: the two outputs are
+  // identical, thirty rows, the source line and the footnote.
+  'lib/engine/input/loads/live_load_table.dart': 0,
   'lib/engine/input/project/case_contract.dart': 6,
   'lib/engine/input/project/project.dart': 1,
   'lib/engine/input/project/seismic_inputs.dart': 11,
