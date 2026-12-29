@@ -60,8 +60,6 @@ class ColumnDxf {
     /// ratio it was worked out at. A minimum printed without the load that
     /// produced it is a number a reader cannot check: this column's floor comes
     /// from 8,376.8 kN, not from the 1,500 kN on the card.
-    required double pdKN,
-    required double muPct,
     String revision = 'A',
     double plotScale = 20,
     DateTime? date,
@@ -126,8 +124,6 @@ class ColumnDxf {
       confineLengthMm: confineLengthMm,
       asProvided: asProvidedMm2,
       asMin: asMinMm2,
-      pdKN: pdKN,
-      muPct: muPct,
       heightM: heightM,
     );
     _titleStrip(
@@ -160,8 +156,12 @@ class ColumnDxf {
     required double confineLengthMm,
     required double barDia,
   }) {
+    // Above the column, not across it. The label sat at the break's own height
+    // (1200 + 260 + 500) while the elevation runs to 2660, so 'ELEVATION C1-G1'
+    // was printed across the column's outline and its bars - three crossings on
+    // every one of the twenty-four column plates.
     doc.text(docTrf(lang, 'ELEVATION  {0}', [name]),
-        x: 0, y: shownMm + breakMm + 500,
+        x: 0, y: shownMm * 2 + breakMm + 300,
         heightMm: 120, layer: notes);
 
     // Two shown lengths: the bottom one from the foundation up, the top one
@@ -320,8 +320,6 @@ class ColumnDxf {
     required double confineLengthMm,
     required double asProvided,
     required double asMin,
-    required double pdKN,
-    required double muPct,
     required double heightM,
   }) {
     var at = y;
@@ -337,12 +335,13 @@ class ColumnDxf {
         [_whole(tieDia), _whole(endSpacing), _whole(confineLengthMm)]));
     row(docTrf(lang, 'TIES Ø{0} @ {1} c/c elsewhere',
         [_whole(tieDia), _whole(midSpacing)]));
-    // The load and the ratio beside the minimum: the floor is a function of
-    // them, and a reader who has the number without them cannot check it.
     row(docTrf(lang, 'As {0} mm2 provided, min {1} mm2',
         [_whole(asProvided), _whole(asMin)]));
-    row(docTrf(lang, '(Pd {0} kN, mu {1} %)',
-        [pdKN.toStringAsFixed(1), muPct.toStringAsFixed(2)]));
+    // The load and the reinforcement ratio are not printed here on purpose: a
+    // shop drawing tells the site the section, the bars, the ties, the cover and
+    // the lap, and the engineer reads the load and the ratio in the report. A
+    // ratio here would also be one number for two limbs - the strength minimum,
+    // which is not a ratio of the section, and the 0.6 % floor, which is.
     // The clause is not in the engine yet, and a clause guessed from memory on
     // a shop drawing is worse than a gap that shows.
     row(docTr(lang, '[clause - pending]'), size: 60);

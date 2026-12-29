@@ -1,3 +1,4 @@
+import '../engine/design/column/column_engine.dart';
 import '../engine/design/foundation/combined_footing_engine.dart';
 import '../engine/design/foundation/footing_engine.dart';
 import '../engine/design/model/building_model.dart';
@@ -9,6 +10,7 @@ import '../engine/design/walls/wall_engine.dart';
 import '../engine/input/project/project.dart';
 import '../plate_kernel/plate_kernel.dart' show PlateRegister;
 import 'dxf_document.dart';
+import 'column_dxf.dart';
 import 'combined_footing_dxf.dart';
 import 'footing_dxf.dart';
 import 'foundation_plan_dxf.dart';
@@ -411,6 +413,55 @@ BuiltPlate ribbedSlabPlate({
           'states no paper for it - the register takes a number before this is '
           'filed with the others',
       ..._scaleProblems(panel.id, doc),
+    ],
+    layoutProblems: const <String>[],
+  );
+}
+
+/// One column as a shop drawing: the elevation and the section, in millimetres,
+/// from the numbers the column engine designed it to.
+///
+/// The producer the writer never had: the sheet existed, the group it draws
+/// existed, and nothing joined them - so the column's own drawing reached
+/// nobody while the plate drew the sections through the bridge.
+BuiltPlate columnShopPlate({
+  required ColumnGroupResult group,
+  required double coverMm,
+  required String project,
+  DateTime? date,
+  SheetLanguage language = SheetLanguage.english,
+}) {
+  DxfDocument build(double plotScale) => ColumnDxf.document(
+        project: Project(name: project),
+        lang: language == SheetLanguage.arabic ? 'ar' : 'en',
+        name: group.code,
+        bMm: group.bMm,
+        hMm: group.hMm,
+        heightM: group.groupHeightM,
+        coverMm: coverMm,
+        barCount: group.barCount,
+        barsPerFaceB: group.barsPerFaceB,
+        barsPerFaceH: group.barsPerFaceH,
+        barDiaMm: group.barDiaMm,
+        stirrupDiaMm: group.stirrupDiaMm,
+        stirrupEndMm: group.stirrupEndMm,
+        stirrupMidMm: group.stirrupMidMm,
+        confineLengthMm: group.confineLengthMm,
+        asProvidedMm2: group.asProvidedMm2,
+        asMinMm2: group.asMinMm2,
+        date: date,
+        plotScale: plotScale,
+      );
+  final first = build(20);
+  final fits = _fittingDenominator(first) ?? 20;
+  final doc = fits == 20 ? first : build(fits);
+  return BuiltPlate(
+    number: 'S-06',
+    title: 'COLUMN ${group.code}',
+    doc: doc,
+    problems: <String>[
+      ..._registerPaperCheck('S-06', doc),
+      ..._scaleProblems('S-06', doc),
     ],
     layoutProblems: const <String>[],
   );

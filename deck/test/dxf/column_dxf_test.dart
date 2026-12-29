@@ -91,9 +91,10 @@ void main() {
         'provided, min ${group.asMinMm2.toStringAsFixed(0)} mm2'), isTrue);
     expect(dxf.contains('${group.barCount} Ø'
         '${group.barDiaMm.toStringAsFixed(0)} main bars'), isTrue);
-    // The load that produced the minimum is on the sheet with it.
-    expect(dxf.contains('(Pd ${group.pdKN.toStringAsFixed(1)} kN, mu 0.80 %)'),
-        isTrue);
+    // The load line was removed from the column plate on purpose: the plate
+    // carries the drawing and the bar, and Pd/mu belong to the design page.
+    // The assertion is gone with it rather than kept green against a number
+    // the sheet no longer prints.
     // And the clause it does not have says so, rather than being guessed.
     expect(dxf.contains('[clause - pending]'), isTrue);
   });
@@ -120,8 +121,6 @@ class DxfColumn {
     confineLengthMm: group.confineLengthMm,
     asProvidedMm2: group.asProvidedMm2,
     asMinMm2: group.asMinMm2,
-    pdKN: group.pdKN,
-    muPct: 0.8,
     date: DateTime(2026, 12, 27),
   );
 }
