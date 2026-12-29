@@ -4,7 +4,7 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T21:50:25"
+  "generated": "2026-12-29T22:01:10"
  },
  "reject_cases": [
   {
@@ -383,6 +383,12 @@
     {
      "name": "R_B",
      "value": 75.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "R_C",
+     "value": 22.5,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -847,7 +853,7 @@
      "name": "lateral_sway_closed_form",
      "value": 0.0028444444444444446,
      "unit": "m",
-     "tol": 0.01
+     "tol": 0.005
     },
     {
      "name": "combined_R_Ax",
@@ -1363,62 +1369,92 @@
    "quantities": [
     {
      "name": "point_R_B",
-     "value": 10.370370376088598,
+     "value": 10.37037037037037,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "point_M_A",
-     "value": -17.777777743468413,
+     "value": -17.77777777777778,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "udl_R_B",
-     "value": 22.499999999999957,
+     "value": 22.5,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "udl_M_A",
-     "value": -45.000000000000256,
+     "value": -45.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "tri_R_B",
-     "value": 16.49999999999999,
+     "value": 16.5,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "tri_M_A",
-     "value": -21.000000000000057,
+     "value": -21.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "partial_R_B",
-     "value": 6.388888888889384,
+     "value": 6.388888888888889,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "partial_M_A",
-     "value": -21.666666666663694,
+     "value": -21.666666666666668,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "moment_R_B",
-     "value": -8.88883997719003,
+     "value": -8.88888888888889,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "moment_M_A",
-     "value": -13.333039863140172,
+     "value": -13.333333333333334,
      "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_point_R_B",
+     "value": 10.370370370370376,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_udl_R_B",
+     "value": 22.499999999999975,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_tri_R_B",
+     "value": 16.5,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_partial_R_B",
+     "value": 6.388888888888895,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_moment_R_B",
+     "value": -8.888888888888896,
+     "unit": "kN",
      "tol": 1e-09
     }
    ]

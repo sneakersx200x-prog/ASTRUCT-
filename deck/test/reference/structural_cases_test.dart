@@ -37,6 +37,18 @@ void main() {
       }
     });
 
+    test('185 quantities, no more and no fewer', () {
+      final Map<String, dynamic> d = _load();
+      final int n = (d['cases'] as List<dynamic>).fold<int>(
+        0,
+        (int a, dynamic c) =>
+            a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
+      );
+      expect(n, 185,
+          reason: 'the count is the contract: a quantity that leaves the file '
+              'is a comparison nobody makes any more');
+    });
+
     test('every quantity carries its own value and tolerance', () {
       final Map<String, dynamic> d = _load();
       int n = 0;
@@ -53,7 +65,7 @@ void main() {
           n++;
         }
       }
-      expect(n, greaterThan(100), reason: 'the file compares a lot of numbers');
+      expect(n, 185, reason: 'every quantity in the reference is a row a test will compare');
     });
 
     test('the tolerance rule is stated once, in the file', () {
@@ -79,5 +91,54 @@ void main() {
               'moves every force in the frame in silence - the worst row in '
               'the list, so it is the one a reader meets first');
     });
+  });
+
+  // The cheapest and strongest test in the file: the reactions of a case have
+  // to add up to the load on it. A number with its sign flipped, or a reaction
+  // missing from the list, passes every per-quantity comparison that reads only
+  // the value - and this catches it. The table is the same one `audit.py`
+  // holds; it is written here because the CI is Dart and the audit is Python.
+  group('every case balances', () {
+    const Map<String, (List<String>, double)> statics =
+        <String, (List<String>, double)>{
+      'C01': (<String>['R_A', 'R_B'], 50.0),
+      'C02': (<String>['R_A', 'R_B'], 60.0),
+      'C06': (<String>['R_A', 'R_B', 'R_C'], 120.0),
+      'C07': (<String>['R_A', 'R_B'], 60.0),
+      'C15': (<String>['R_A', 'R_B', 'R_C'], 150.0),
+      'C16': (<String>['R_Ay', 'R_Dy'], 144.0),
+      'C12': (<String>['combined_R_Ay', 'combined_R_Ey'], 120.0),
+    };
+    // Read at declaration time, so no expect here: the file's existence is
+    // asserted inside a test below.
+    final Map<String, dynamic> data =
+        jsonDecode(File('test/reference/structural-cases.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final Map<String, Map<String, double>> byCase =
+        <String, Map<String, double>>{
+      for (final dynamic raw in data['cases'] as List<dynamic>)
+        (raw as Map<String, dynamic>)['id'] as String: <String, double>{
+          for (final dynamic q in raw['quantities'] as List<dynamic>)
+            (q as Map<String, dynamic>)['name'] as String:
+                ((q)['value'] as num).toDouble(),
+        },
+    };
+
+    for (final MapEntry<String, (List<String>, double)> e in statics.entries) {
+      test('${e.key}: the reactions add up to the load', () {
+        final Map<String, double> q = byCase[e.key]!;
+        double sum = 0;
+        for (final String name in e.value.$1) {
+          expect(q.containsKey(name), isTrue,
+              reason: '${e.key} has no $name: a reaction missing from the '
+                  'reference is the case that does not balance');
+          sum += q[name]!;
+        }
+        final double total = e.value.$2;
+        expect((sum - total).abs(), lessThanOrEqualTo(1e-9 * (total.abs() < 1 ? 1 : total.abs())),
+            reason: '${e.key}: sum of ${e.value.$1.join(' + ')} = $sum, '
+                'load = $total');
+      });
+    }
   });
 }

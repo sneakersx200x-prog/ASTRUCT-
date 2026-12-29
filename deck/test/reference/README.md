@@ -29,9 +29,12 @@ reported as a failure by name.
 
 `tol` is 1e-9 unless the quantity says otherwise. It does in two places:
 
-* `*_closed_form` quantities: the textbook value, which differs from the exact
-  stiffness solution because it assumes an axially rigid beam (0.05 % to 1 %).
-  These are cross-checks, not targets: the target is the stiffness value.
+* `*_closed_form` and `integral_*` quantities: an independent evaluation of the
+  same number. These are cross-checks, not targets - the target is the value
+  without the suffix. Their tolerance is the size of the documented modelling
+  approximation, not a numerical tolerance: 5e-3 for the frame closed forms
+  (they assume an axially rigid beam; the real difference is 0.05 % to 0.6 %)
+  and 1e-9 for the case-18 force-method integrals (exact; they agree to 1e-14).
 * arch displacements (`tol` 1e-4): the reference uses an arc-length integral,
   a straight-element model converges to it from below.
 

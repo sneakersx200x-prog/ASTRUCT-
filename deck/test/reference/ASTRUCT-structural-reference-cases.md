@@ -47,7 +47,7 @@ Consequences of the moment rule: for a **horizontal** member drawn left→right,
 | 15 | Two spans of unequal length (6 + 9 m) | Three-moment theorem + stiffness cross-check | M_B -78.7500 kN·m · R_B 96.8750 kN |
 | 16 | Two-storey single-bay frame | Direct stiffness (12 free DOF) | drift 1st 3.900 mm · drift 2nd 3.745 mm |
 | 17 | Moving loads / influence lines | Exact ordinates (SS beam) + stiffness ILs (continuous) | M_max 150.000 kN·m under P=100 · IL areas reproduce the UDL response |
-| 18 | Propped cantilever - five load types | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · triangular 16.5000 · partial 6.3889 · moment -8.8888 |
+| 18 | Propped cantilever - five load types | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · triangular 16.5000 · partial 6.3889 · couple -8.8889 |
 
 ## How these numbers were produced and checked
 
@@ -1030,34 +1030,39 @@ Storey drifts: 1st storey **3.900 mm** (B relative to A), 2nd storey **3.745 mm*
 
 ## Case 18 — Propped cantilever - five load types
 
-**Model** - propped cantilever, fixed at A (x=0), roller at B (x=6.000 m), EI = 3.0×10⁴ kN·m². **All five load types the engine must handle.**
+**Model** - propped cantilever, fixed at A (x = 0), roller at B (x = L = 6.000 m), EI = 3.0x10^4 kN.m2. **All five load types the engine must handle.**
 
 **Method** - force method with R_B as the redundant (exact for any load function):
 
-  R_B = -∫M₀·m dx / ∫m² dx ,  m(x) = -(L - x)  (unit upward load at B),  M_A = M_A^load + R_B·L
+  R_B = -int(M0*m) dx / int(m^2) dx ,  m(x) = -(L - x)  (unit upward load at B),  M_A = M_A_load + R_B*L
 
-**Results**
+where M0 is the bending moment of the same load on the cantilever and M_A_load is the corresponding fixed-end moment. Every value below is the exact rational result. The last column evaluates the same integral numerically on the smooth sub-intervals (never across the jump at a load point) as an independent check.
 
-| Load | R_B from the integral (kN) | R_B closed form (kN) | M_A (kN·m) |
+| Load | R_B (kN) | M_A (kN.m) | R_B from the integral (kN) |
 |---|---|---|---|
-| Point load P = 20 kN at a = 4.000 m | 10.3704 | 10.3704 | -17.7778 |
-| Uniform load w = 10 kN/m | 22.5000 | 22.5000 | -45.0000 |
-| Triangular load 0 at A to 10 kN/m at B | 16.5000 | see note | -21.0000 |
-| Partial UDL 10 kN/m over 2.000-4.000 m | 6.3889 | 6.3889 | -21.6667 |
-| Applied moment M0 = 40 kN·m at a = 4.000 m | -8.8888 | -8.8889 | -13.3330 |
+| Point load P = 20 kN at a = 4.000 m | 10.370370 | -17.777778 | 10.370370370 |
+| Uniform load w = 10 kN/m | 22.500000 | -45.000000 | 22.500000000 |
+| Triangular 0 at A to 10 kN/m at B | 16.500000 | -21.000000 | 16.500000000 |
+| Partial UDL 10 kN/m over 2.000-4.000 m | 6.388889 | -21.666667 | 6.388888889 |
+| Applied couple M0 = 40 kN.m at a = 4.000 m | -8.888889 | -13.333333 | -8.888888889 |
 
-Closed forms: point load P at a → P·a²(3L-a)/(2L³); UDL → 3wL/8; partial UDL a…b → w[L(b³-a³) - (b⁴-a⁴)/4]/(2L³); moment M0 at a → -3M0·a(2L-a)/(2L³), sign following the direction of the applied couple (the +Mz sense used here gives a downward R_B); triangular 0→w → **16.5000 kN = 0.275000·wL**.
+**The applied couple, stated exactly** - M0 = 40 kN.m at x = 4.000 m, applied in the **+Mz sense (counter-clockwise about +z)**. On the cantilever it produces a constant internal moment +M0 over 0 <= x < 4.000 m and zero beyond: it bends the member sagging and lifts the free end, so the prop has to **hold the tip down**. Hence
+
+  R_B = -3*M0*a*(2L-a)/(2L^3) = **-80/9 = -8.888889 kN** (downward)
+  M_A = M0 + R_B*L = **-40/3 = -13.333333 kN.m**
+
+A couple applied in the opposite sense reverses both signs; the magnitude is unchanged.
 
 **Verification against the stiffness solver** (member loads, 4 nodes)
 
-| Load | R_B from stiffness (kN) |
-|---|---|
-| Point load at 4.000 m | 10.3704 |
-| Uniform load | 22.5000 |
-| Partial UDL 2.000-4.000 m | 6.3889 |
-| Applied moment at 4.000 m | -8.8889 |
+| Load | R_B stiffness (kN) | exact (kN) | difference |
+|---|---|---|---|
+| Point load at 4.000 m | 10.370370370 | 10.370370370 | 5.33e-15 |
+| Uniform load | 22.500000000 | 22.500000000 | 0 |
+| Partial UDL 2.000-4.000 m | 6.388888889 | 6.388888889 | 5.33e-15 |
+| Applied couple at 4.000 m | -8.888888889 | -8.888888889 | 0 |
 
-All four agree with the closed-form column to 1e-9. The triangular load has no member-load form in the stiffness solver, so it rests on two independent evaluations of the same integral (analytic closed form and Gauss quadrature on 2000 panels).
+All four agree with the exact value to 1e-12 or better. The triangular load has no member-load form in the stiffness solver, so it rests on the closed form and the piecewise integral, which agree to 1e-15.
 
 ---
 
@@ -1144,10 +1149,11 @@ Recorded because they show what the two-method rule is for, not because they wer
 | 15 | the three-moment coefficient was written /(4(L1+L2)) instead of /(8(L1+L2)); M_B came out -157.50 instead of -78.75 | the direct-stiffness reaction R_B = 96.875 kN did not match the closed form |
 | 17 | the moment at the middle support was evaluated at s = 6.0 m on an element only 1.2 m long (extrapolation), so every IL ordinate was about five times too large | the check that w x (area under the IL) must equal the UDL response |
 | 13 | the reference solver threw a singular matrix on the crown hinge | it exposed a real engine requirement: a released rotation with no stiffness must be constrained or rejected (Appendix A) |
+| 18 | the five load types were evaluated by quadrature that integrated straight across the jump in M0 at the load point; the values were right to 1e-5 but the row declared 1e-9, so those rows could never pass their own tolerance | the tolerance check in the test harness: a row that cannot meet its own tolerance is a wrong row, not a tolerance to relax. Fixed by using the exact rationals (280/27, 45/2, 33/2, 115/18, -80/9) and by integrating on the smooth sub-intervals |
 
 ### Automated tests
 
-The same 179 quantities are exported to `test/reference/structural-cases.json` with a comparison script:
+The same 185 quantities are exported to `test/reference/structural-cases.json` with a comparison script:
 
 ```
 test/reference/structural-cases.json   inputs, quantities (name, value, unit, tolerance), method, source
@@ -1155,6 +1161,6 @@ test/reference/verify.py               compares an engine's results: --selftest 
 test/reference/README.md               how to run it and what to do when a quantity fails
 ```
 
-`verify.py --selftest` reports 179 quantities, 179 passed, 0 failed, plus 7 closed-form-vs-stiffness cross-checks. A failure prints the case and the quantity (C10.lateral_sway), never just the word failed.
+`verify.py --selftest` reports 185 quantities, 185 passed, 0 failed, plus 12 independent cross-checks (closed form vs stiffness, and the case-18 closed forms vs the force-method integral). A failure prints the case and the quantity (C10.lateral_sway), never just the word failed.
 
 *Generated from a single computation script; every number in this file is printed by that script, not transcribed by hand.*

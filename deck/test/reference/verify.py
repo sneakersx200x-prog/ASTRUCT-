@@ -58,8 +58,10 @@ def main():
     for c in ref["cases"]:
         by={q["name"]: q for q in c["quantities"]}
         for q in c["quantities"]:
-            if q["name"].endswith("_closed_form"):
-                base=q["name"][:-len("_closed_form")]
+            base=None
+            if q["name"].endswith("_closed_form"): base=q["name"][:-len("_closed_form")]
+            elif q["name"].startswith("integral_"): base=q["name"][len("integral_"):]
+            if base:
                 if base in by:
                     ok,diff=close(by[base]["value"], q["value"], q["tol"])
                     twins.append(dict(case=c["id"], pair="%s vs %s"%(base,q["name"]),
