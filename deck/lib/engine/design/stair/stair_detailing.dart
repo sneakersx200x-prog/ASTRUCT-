@@ -2903,7 +2903,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
             'loads not more than L/250 (Eq [4-74]), L/450 for a cantilever '
             '(Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime) '
             '(Eq [4-73], xi = 2.00 at five years), and the instantaneous part '
-            'under the live load alone not more than L/360 (cl. 4-3-1-3-2 item '
+            'under the live load alone not more than L/360 (cl. 4-3-1-2 item '
             '(ب) on printed 4-63, Eq [4-77]). {1}, and it is not assumed: '
             'enter it in "Sustained share of the live load" on the stair and '
             'the row calculates.',
@@ -2912,7 +2912,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
             'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
             'خمس سنين)، والفوري تحت الحمل الحي لوحده ما يزيدش عن L/360 (البند '
-            '4-3-1-3-2 فقرة (ب) على ص.4-63، والمعادلة [4-77]). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
+            '4-3-1-2 فقرة (ب) على ص.4-63، والمعادلة [4-77]). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
             'على السلم والسطر يحسب.',
         [
           tpl(
@@ -2932,7 +2932,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         ],
       ),
       source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
-          'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-3-2 '
+          'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-2 '
           'item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load '
           'deflection',
       tag: StairTag.codeVerified,
@@ -2960,7 +2960,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     ),
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
         'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
-        'cl. 4-3-1-3-2 item (ب) on printed 4-63 for L/360 under the live load, '
+        'cl. 4-3-1-2 item (ب) on printed 4-63 for L/360 under the live load, '
         'Eq [4-77] for the definition delta_s = delta_D+L - delta_D; '
         'Ec from Eq [2-1] on printed 2-23',
     tag: StairTag.codeVerified,

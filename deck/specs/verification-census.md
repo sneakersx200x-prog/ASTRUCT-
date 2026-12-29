@@ -120,3 +120,23 @@ Two homes for one number is the pattern that put three homes on the slab's
 thickness. This one is wired, not merged: the slab screen now passes the card's
 durability value, and the row makes its comparison. Merging the two chains is a
 separate decision, and it is recorded here rather than taken.
+
+## The absolute number the plate kernel has not got
+
+The plate kernel's tests assert relations - the parts sum to their own total,
+the counts agree with the flights, a refused stair prints its reason - and the
+rule this work is held to also asks for one absolute number taken from the
+workbook, not from the code.
+
+That number cannot be taken today. **The workbook's rows are not in the tree:**
+what the app carries is the schedule's totals, not the per-cell rows, and the
+export named for this check (`beam_bars_rows-1d9e4d2a.csv`) came from an older
+session and is not on disk - it was looked for in the downloads folder, the
+scratch directory, the working trees and the attachment records, and no row was
+found in any of them.
+
+So the absolute check is **not possible now**. It is stated here rather than
+left open as if it were about to finish, and it is not closed as if it had been
+made. What closes it: one readable row from the workbook's bar table - member
+mark, bar, count, length - set beside the schedule's own line for the same
+member, with both numbers printed in the failure message when they disagree.

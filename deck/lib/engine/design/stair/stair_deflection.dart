@@ -43,7 +43,7 @@ import './stair_engine.dart';
 /// A number and its unit kept left to right inside an Arabic sentence.
 String _iso(String v) => '\u2066$v\u2069';
 
-/// The limit cl. 4-3-1-3-2 item (ب) sets on the instantaneous deflection under
+/// The limit cl. 4-3-1-2 item (ب) sets on the instantaneous deflection under
 /// the live load alone: L/360, on printed 4-63. Eq [4-77] defines the quantity
 /// it governs as the deflection under dead plus live minus the deflection under
 /// dead alone - which is not the immediate deflection under all loads, and not
@@ -193,7 +193,7 @@ class StairDeflectionCalculation {
   /// L/250, Eq [4-74], or L/450, Eq [4-75], for a cantilever.
   final DeflectionLimit limit;
 
-  /// L/360, cl. 4-3-1-3-2 item (ب), on printed 4-63.
+  /// L/360, cl. 4-3-1-2 item (ب), on printed 4-63.
   final DeflectionLimit liveLimit;
 
   /// mu-prime = A_s' / (b d), the compression steel ratio Eq [4-73] asks for.
@@ -251,7 +251,7 @@ class StairDeflectionCalculation {
       'immediate: ${deltaTotalImmediateMm.toStringAsFixed(1)} - '
       '${deltaDeadImmediateMm.toStringAsFixed(1)} = '
       '${deltaLiveMm.toStringAsFixed(1)} mm against '
-      '${liveAllowedMm.toStringAsFixed(1)} mm (L/360, cl. 4-3-1-3-2 item (ب) on '
+      '${liveAllowedMm.toStringAsFixed(1)} mm (L/360, cl. 4-3-1-2 item (ب) on '
       'printed 4-63), and it ${liveOk ? 'holds' : 'fails'}. Both limits are '
       'checks: the heavier one passing alone does not carry the lighter.';
 
@@ -284,7 +284,7 @@ class StairDeflectionCalculation {
       '${_iso(deltaDeadImmediateMm.toStringAsFixed(1))} = '
       '${_iso('${deltaLiveMm.toStringAsFixed(1)} mm')} مقابل '
       '${_iso('${liveAllowedMm.toStringAsFixed(1)} mm')} '
-      '(L/360، البند 4-3-1-3-2 فقرة (ب) على ص.4-63)، و'
+      '(L/360، البند 4-3-1-2 فقرة (ب) على ص.4-63)، و'
       '${liveOk ? 'بيمسك' : 'بيفشل'}. الاتنين فحصين: عدّي الأشد لوحده مش بيغطي '
       'على الأقل.';
 }
