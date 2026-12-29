@@ -18,7 +18,9 @@ import '../../l10n/l10n.dart';
 import '../design/beam/beam_checks.dart';
 import '../design/beam/beam_engine.dart';
 import '../design/column/column_checks.dart';
-import '../design/column/column_engine.dart';
+import '../../l10n/l10n.dart';
+import '../design/beam/beam_checks.dart';
+import '../design/beam/beam_engine.dart';
 import '../design/foundation/footing_engine.dart';
 import '../design/loads/beam_loads.dart';
 import '../design/model/building_model.dart';
@@ -95,8 +97,6 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
     }
   }
 
-  // The columns: their groups carry the numbers and the verdicts, but not as
-  // Check objects. The row says that instead of being absent or green.
   // The columns: the six rows the design already computes for its group card,
   // carried into the shared shape.
   //
@@ -107,7 +107,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
   // every number in it.
   final columns = reading.columns;
   if (columns != null) {
-    final double lambdaLimit = columns.config?.lambdaLimit ?? 0;
+    final double lambdaLimit = columns.config.lambdaLimit;
     for (final group in columns.groups) {
       if (!group.active) continue;
       for (final ColumnCheck row

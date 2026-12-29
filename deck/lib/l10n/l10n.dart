@@ -556,6 +556,12 @@ const Map<String, String> _ar = {
   'Soil': 'التربة',
   'No project open': 'مفيش مشروع مفتوح',
   'beam {0}': 'كمرة {0}',
+  'ECP 203-2025': 'الكود المصري 203-2025',
+  'ECP 201-2012': 'الكود المصري 201-2012',
+  'equation {0}': 'معادلة {0}',
+  'table {0}': 'جدول {0}',
+  'item {0}': 'بند {0}',
+  ', ': '، ',
   'The wall design reads these, and nothing else':
       'تصميم الحيطة بيقرا الأرقام دي وبس',
   "This stair is not detailed: {0} is not entered. Every one of those is the project's to state, so the stair waits for them rather than designing on a number this app picked.":

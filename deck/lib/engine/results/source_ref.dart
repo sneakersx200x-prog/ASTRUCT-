@@ -266,23 +266,61 @@ class SourceRef {
     }
   }
 
+  /// A citation's own words, in the page's language.
+  ///
+  /// "ECP 203-2025 6-44, p.6-52" was printed whole in an Arabic app: the book's
+  /// name, the comma and the word "p." are the app's words, and only the clause
+  /// and the page are the book's. The digits stay Latin, as [pageRef] explains:
+  /// a man sent to look up «٦-٤٤» in a book printed 6-44 is sent to a page that
+  /// is not there.
+  String get _bookName => switch (kind) {
+    SourceKind.code => _arabic ? tr('ECP 203-2025') : 'ECP 203-2025',
+    SourceKind.code201 => _arabic ? tr('ECP 201-2012') : 'ECP 201-2012',
+    _ => '',
+  };
+
+  /// The citation's part in the page's language: an equation is «معادلة», a
+  /// table «جدول», an item «بند», and a bare clause number is left as the book
+  /// prints it.
+  String get _referenceWords {
+    final String r = referenceText;
+    if (!_arabic) return r;
+    for (final String en in <String>['Eq. ', 'Eq ', 'Table. ', 'Table ', 'Item ', 'item ']) {
+      if (r.startsWith(en)) {
+        final String rest = r.substring(en.length);
+        final String word = en.trim().toLowerCase();
+        return trf(word == 'eq'
+            ? 'equation {0}'
+            : word == 'table'
+                ? 'table {0}'
+                : 'item {0}', <String>[rest]);
+      }
+    }
+    return r;
+  }
+
+  /// The comma between a clause and its page, in the page's language.
+  String get _and => _arabic ? tr(', ') : ', ';
+
   /// The reference as it is printed under a number.
   String get label {
     switch (kind) {
       case SourceKind.code:
         return page.isEmpty
-            ? 'ECP 203-2025 $reference'
-            : 'ECP 203-2025 $reference, ${pageRef(page)}';
+            ? '$_bookName $_referenceWords'
+            : '$_bookName $_referenceWords$_and${pageRef(page)}';
       case SourceKind.code201:
         return page.isEmpty
-            ? 'ECP 201-2012 $reference'
-            : 'ECP 201-2012 $reference, ${pageRef(page)}';
+            ? '$_bookName $_referenceWords'
+            : '$_bookName $_referenceWords$_and${pageRef(page)}';
       case SourceKind.codeUnverified:
-        final tail = page.isEmpty ? '' : ', ${pageRef(page)}';
-        return 'ECP 203-2025 $reference$tail '
+        final tail = page.isEmpty ? '' : '$_and${pageRef(page)}';
+        return '$_bookName $_referenceWords$tail '
             '${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يراجع على المطبوع بعد)')}';
       case SourceKind.book:
-        return page.isEmpty ? reference : '$reference, ${pageRef(page)}';
+        return page.isEmpty
+            ? _referenceWords
+            : '$_referenceWords$_and${pageRef(page)}';
       case SourceKind.workbook:
         return _t('Workbook $reference', 'ورقة العمل $reference');
       case SourceKind.entered:
