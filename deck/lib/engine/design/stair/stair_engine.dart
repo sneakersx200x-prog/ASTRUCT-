@@ -148,7 +148,11 @@ class StairInput {
   final StairLoading loading;
   final double finishesKnm2, liveKnm2;
   final double barMm;
-  final double coverMm;
+  /// The cover the stair is designed to, mm. **Null is "not known"**, and it is
+  /// not a default: it fell back to 20 mm whatever the project's fire and
+  /// durability tables asked, and the cover goes into d and the steel. Null is
+  /// named in [missing], and the design is refused before any arithmetic.
+  final double? coverMm;
 
   /// The concrete grade the flight is designed to. Null when the project has
   /// not given it, and then there is no design.
@@ -170,6 +174,7 @@ class StairInput {
 
   /// What this input is missing, named. Empty means it can be designed.
   List<String> get missing => [
+    if (coverMm == null) 'the cover to the reinforcement',
     if (fcu == null) 'the concrete grade f_cu',
     if (fy == null) 'the steel grade f_y',
     if (isSawTooth && !toothEntered)
@@ -378,9 +383,9 @@ class StairInput {
     fcu: (j['fcu'] as num?)?.toDouble(),
     fy: (j['fy'] as num?)?.toDouble(),
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
-    coverMm:
-        (j['coverMm'] as num?)?.toDouble() ??
-        const CoverInputs().slab.governingCoverMm,
+    // No fallback: a project saved without a cover comes back without one, and
+    // the stair is refused by name until the project's cover reaches it.
+    coverMm: (j['coverMm'] as num?)?.toDouble(),
     landingBeam: j['landingBeam'] == true,
     landingSupport: LandingSupport.values.firstWhere(
       (v) => v.name == j['landingSupport'],
@@ -660,7 +665,9 @@ class StairEngine {
         ? wu * span * span / 2
         : wu * span * span / 8;
     final mDesign = m * math.cos(theta);
-    final d = t - i.coverMm - i.barMm / 2;
+    // The design is refused by [missing] before this line runs, so the cover is
+    // here: a stair with no cover has no effective depth and is not designed.
+    final d = t - i.coverMm! - i.barMm / 2;
     final fcd = i.fcu! / 1.5;
     final fyd = i.fy! / 1.15;
     // The discriminant of the quadratic that solves for the steel area. When it

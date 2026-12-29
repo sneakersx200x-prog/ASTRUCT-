@@ -141,6 +141,10 @@ class StairPlate {
     // whole set without a sheet, and a sheet that says NOT DRAWN is a sheet a
     // reader can act on.
     if (detail.flights.isEmpty) return <PlateView>[_notDrawn()];
+    // A stair with no cover has no effective depth, and the plate does not
+    // invent one: the same NOT DRAWN view that a stair with no flights gets.
+    // The guard is here, once, so every method below can read the cover.
+    if (input.coverMm == null) return <PlateView>[_notDrawn()];
     return <PlateView>[
       _plan(),
       _longitudinal(flights.first, 'A'),
@@ -889,7 +893,7 @@ class StairPlate {
     final u = a0.unitTo(a1);
     // Inside the waist: below the nosing line, a cover and a bar radius up from
     // the soffit, and no further than the concrete it is cast in.
-    final inset = n * -(thickness - input.coverMm - input.barMm / 2);
+    final inset = n * -(thickness - input.coverMm! - input.barMm / 2);
     final p0 = a0 + inset + u * (small * 2);
     final p1 = a1 + inset - u * (small * 2);
     out.add(Seg(
@@ -904,8 +908,8 @@ class StairPlate {
   List<Ent> _topBars(Pt a1, Pt n, double small, double textMm) {
     final out = <Ent>[];
     final u = Pt(1, 0);
-    final p0 = a1 - n * (input.coverMm + input.barMm / 2) - u * (small * 6);
-    final p1 = a1 - n * (input.coverMm + input.barMm / 2) + u * (small * 4);
+    final p0 = a1 - n * (input.coverMm! + input.barMm / 2) - u * (small * 6);
+    final p1 = a1 - n * (input.coverMm! + input.barMm / 2) + u * (small * 4);
     out.add(Seg(
       id: Ids.next('steel'),
       layer: LayerCatalog.mainSteel,
@@ -946,12 +950,12 @@ class StairPlate {
     final spacing = detail.marks
         .firstWhere((m) => m.mark == 'S1', orElse: () => detail.marks.first)
         .spacingMm;
-    var x = input.coverMm + input.barMm / 2;
-    while (x < w - input.coverMm) {
+    var x = input.coverMm! + input.barMm / 2;
+    while (x < w - input.coverMm!) {
       ents.add(CircleE(
         id: Ids.next('secB'),
         layer: LayerCatalog.mainSteel,
-        center: Pt(x, input.coverMm + input.barMm / 2),
+        center: Pt(x, input.coverMm! + input.barMm / 2),
         // A 12 mm bar at 1:20 is 0.6 mm: drawn at its true radius it is a
         // dot the reader takes for a speck of the hatch. The section states
         // the bars, so they are drawn at a size that says 'bar'.
@@ -967,12 +971,12 @@ class StairPlate {
     // nobody designed is a claim about steel that is not in the schedule.
     final bool hasTop =
         detail.marks.any((StairBarMark m) => (m.role ?? '').contains('top'));
-    var xt = input.coverMm + input.barMm / 2;
-    while (hasTop && xt < w - input.coverMm) {
+    var xt = input.coverMm! + input.barMm / 2;
+    while (hasTop && xt < w - input.coverMm!) {
       ents.add(CircleE(
         id: Ids.next('secB'),
         layer: LayerCatalog.mesh,
-        center: Pt(xt, th - input.coverMm - input.barMm / 2),
+        center: Pt(xt, th - input.coverMm! - input.barMm / 2),
         radiusMm: math.max(input.barMm / 2, _model(0.6)),
       ));
       xt += spacing;
@@ -998,7 +1002,7 @@ class StairPlate {
     ents.add(Txt(
       id: Ids.next('secB'),
       layer: LayerCatalog.text,
-      text: 'COVER ${input.coverMm.toStringAsFixed(0)}',
+      text: 'COVER ${input.coverMm!.toStringAsFixed(0)}',
       at: Pt(-small * 3, th * 0.5),
       heightMm: t,
       align: HAlign.right,
@@ -1007,7 +1011,7 @@ class StairPlate {
       id: Ids.next('secB'),
       layer: LayerCatalog.dims,
       a: Pt(-small * 2, th * 0.5),
-      b: Pt(input.coverMm * 0.5, input.coverMm * 0.5 + 0.01),
+      b: Pt(input.coverMm! * 0.5, input.coverMm! * 0.5 + 0.01),
     ));
 
     return PlateView(

@@ -86,6 +86,20 @@ class StairDxf {
     );
     _addLayers(doc);
 
+    // A stair saved without a cover has no effective depth, and the drawing
+    // does not invent 20 mm for it: the sheet says the section is not drawn,
+    // the way the shear row says it is not calculated.
+    if (input.coverMm == null) {
+      doc.text(
+        'COVER NOT ENTERED - the section is not drawn',
+        x: 400,
+        y: 400,
+        heightMm: 70,
+        layer: _layerText,
+      );
+      return doc;
+    }
+
     _longitudinal(doc);
     final sectionX = _run + math.max(2200, input.flightWidthM * 1000 + 1200);
     _transverse(doc, x: sectionX);
@@ -261,7 +275,7 @@ class StairDxf {
     // The main bars: one line, at the cover the design holds, parallel to the
     // soffit. A flight's main steel is a mat, so one line stands for the mat in
     // this view and the transverse section shows the bars in it.
-    final inset = t - input.coverMm - input.barMm / 2;
+    final inset = t - input.coverMm! - input.barMm / 2;
     final barStart = DxfPoint(inset * nx, inset * ny);
     final barEnd = DxfPoint(run + inset * nx, rise + inset * ny);
     doc.line(barStart.x, barStart.y, barEnd.x, barEnd.y, layer: _layerMainSteel);
@@ -280,7 +294,7 @@ class StairDxf {
     // at the cover from the surface.
     final top = StairBars.topMesh(input, design);
     if (top != null) {
-      final topInset = input.coverMm + 4;
+      final topInset = input.coverMm! + 4;
       final from = 0.55;
       // The mesh sits UNDER the top surface, so it moves along the waist's
       // normal (which points down the slope), not against it: the first cut
@@ -387,23 +401,23 @@ class StairDxf {
 
     final main = StairBars.main(input, design);
     for (
-      var at = input.coverMm + input.barMm / 2;
-      at <= w - input.coverMm;
+      var at = input.coverMm! + input.barMm / 2;
+      at <= w - input.coverMm!;
       at += main.spacingMm
     ) {
       doc.circle(
         x + at,
-        input.coverMm + input.barMm / 2,
+        input.coverMm! + input.barMm / 2,
         input.barMm / 2,
         layer: _layerMainSteel,
       );
     }
     // The distribution bar sits above the main steel, at its own cover.
-    final distAt = t - input.coverMm - 4;
+    final distAt = t - input.coverMm! - 4;
     doc.line(
-      x + input.coverMm,
+      x + input.coverMm!,
       distAt,
-      x + w - input.coverMm,
+      x + w - input.coverMm!,
       distAt,
       layer: _layerMesh,
     );

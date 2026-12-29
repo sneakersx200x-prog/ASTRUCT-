@@ -535,7 +535,7 @@ class StairDetailer {
     // The projection itself, read off the flight the space gave: the drawing,
     // the rule and the row all use this one number.
     final cantileverSpan = worst.spanMm;
-    final freeEndDrop = waist - base.coverMm;
+    final freeEndDrop = waist - base.coverMm!;
     final supportMm = base.cantileverSupportMm;
     final available = supportMm ?? 0.0;
 
@@ -612,7 +612,7 @@ class StairDetailer {
       ),
     );
     final nosingLength =
-        space.treadMm + space.riserMm - 2 * base.coverMm + 2 * 50;
+        space.treadMm + space.riserMm - 2 * base.coverMm! + 2 * 50;
     marks.add(
       StairBarMark(
         mark: 'N1',
@@ -680,13 +680,13 @@ class StairDetailer {
       ),
       StairCheck(
         name: tpl('Down-turn at the free end fits the waist', 'النزلة عند الطرف الحر جوه السماكة', const []),
-        passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
+        passes: base.coverMm! + base.barMm + 2 * bendRadius <= waist,
         value:
-            '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
+            '${(base.coverMm! + base.barMm + 2 * bendRadius).toStringAsFixed(0)} mm',
         limit: '${waist.toStringAsFixed(0)} mm',
         atMost: true,
         detail:
-            '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
+            '${(base.coverMm! + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
             '${waist.toStringAsFixed(0)} mm waist',
         source:
@@ -743,7 +743,7 @@ class StairDetailer {
         angleDeg: space.slopeDeg,
         bendRadiusMm: bendRadius,
         bendProjectionMm: bendRadius * math.tan(math.pi / 4),
-        depthNeededMm: base.coverMm + base.barMm + 2 * bendRadius,
+        depthNeededMm: base.coverMm! + base.barMm + 2 * bendRadius,
         depthAvailableMm: waist,
       ),
       ldMm: ld,
@@ -756,7 +756,7 @@ class StairDetailer {
       landingMm: 0,
       waistMm: worst.thicknessMm,
       designThicknessMm: base.designThicknessMm,
-      coverMm: base.coverMm,
+      coverMm: base.coverMm!,
       barDiaMm: base.barMm,
       clearanceMm: stackedClearance(flights, base, space),
       landingBeamDesign: null,
@@ -826,7 +826,7 @@ class StairDetailer {
     final bendRadius = bendDiameterFor(phiMm: base.barMm, fy: base.fy!) / 2;
     final theta = math.atan2(space.riserMm, space.treadMm);
     final bendProjection = bendRadius * math.tan(theta / 2);
-    final depthNeeded = base.coverMm + base.barMm + 2 * bendRadius;
+    final depthNeeded = base.coverMm! + base.barMm + 2 * bendRadius;
     final crank = StairCrank(
       angleDeg: space.slopeDeg,
       bendRadiusMm: bendRadius,
@@ -895,7 +895,7 @@ class StairDetailer {
           fcu: base.fcu!,
           fys: base.fy!,
           fy: base.fy!,
-          cover: base.coverMm,
+          cover: base.coverMm!,
           bottomBar: 16,
           topBar: 16,
           stirrup: 8,
@@ -966,7 +966,7 @@ class StairDetailer {
     // measured from the support face assumes - leaves 7.7 mm of cover, 1.7 mm
     // clear on a 12 mm bar, so the legs run to the turns.
     final turnInset =
-        (d.thicknessMm - (base.coverMm + base.barMm / 2)) *
+        (d.thicknessMm - (base.coverMm! + base.barMm / 2)) *
         (1 / math.cos(theta) - 1) /
         math.tan(theta);
     final legBottomToTurn = legBottom + turnInset;
@@ -1209,7 +1209,7 @@ class StairDetailer {
     // requirement when it is not one is a sheet that misleads.
     final nosingDia = 8.0;
     final nosingLength =
-        space.treadMm + space.riserMm - 2 * base.coverMm + 2 * 50;
+        space.treadMm + space.riserMm - 2 * base.coverMm! + 2 * 50;
     if (!saw)
       marks.add(
         StairBarMark(
@@ -1418,7 +1418,7 @@ class StairDetailer {
       spanM: d.spanM,
       slopeDeg: math.atan(base.riserMm / base.goingMm) * 180 / math.pi,
       designThicknessMm: d.designThicknessMm,
-      coverMm: base.coverMm,
+      coverMm: base.coverMm!,
       barMm: base.barMm,
       fcu: base.fcu,
       cantilever: base.restraint == StairRestraint.cantilever,
@@ -2171,12 +2171,12 @@ class StairDetailer {
       // The bar turns down 90 degrees, so it develops in 0.75 Ld (table 4-7 on
       // printed 4-52), and the floor of item ج (40 phi or 300, printed 4-51)
       // still applies.
-      final verticalMm = drop - base.coverMm;
+      final verticalMm = drop - base.coverMm!;
       final fits = verticalMm + 1e-6 >= ldHooked;
       // The least change that passes, in the same model the check judges: the
       // drop that just covers the hooked length, and the largest standard bar
       // that develops in what is there.
-      final dropNeeded = ldHooked + base.coverMm;
+      final dropNeeded = ldHooked + base.coverMm!;
       final barFits = base.barMm * verticalMm / ldHooked;
       final smallerBar = [
         20.0,
@@ -2258,7 +2258,7 @@ class StairDetailer {
       type: base.type,
       toothNoseMm: base.toothNoseMm,
       toothRiserMm: base.toothRiserMm,
-      coverMm: base.coverMm,
+      coverMm: base.coverMm!,
       barDiaMm: base.barMm,
       clearanceMm: clearance,
       landingBeamDesign: landingBeamDesign,
@@ -2405,7 +2405,7 @@ class StairDetailer {
     // terms, not a second computation that happens to be nearby.
     final bendRadius = bendProjectionMm / math.tan(theta / 2);
     final turnInset =
-        (designT - (base.coverMm + base.barMm / 2)) *
+        (designT - (base.coverMm! + base.barMm / 2)) *
         (1 / math.cos(theta) - 1) /
         math.tan(theta);
     final legToTurn = leg + turnInset;
@@ -2524,7 +2524,7 @@ class StairDetailer {
     // distribution 5 x 8 mm per metre' from the reference's own section.
     const hangerDia = 10.0;
     final hangerArea = 2 * math.pi * hangerDia * hangerDia / 4;
-    final hangerLength = designT - 2 * base.coverMm;
+    final hangerLength = designT - 2 * base.coverMm!;
     marks.add(
       StairBarMark(
         mark: 'T4',
@@ -2608,7 +2608,7 @@ class StairDetailer {
       ),
     );
     final hangerBend = bendDiameterFor(phiMm: hangerDia, fy: base.fy!);
-    final hangerDepth = base.coverMm + hangerDia + hangerBend;
+    final hangerDepth = base.coverMm! + hangerDia + hangerBend;
     checks.add(
       StairCheck(
         name: tpl('Hanger bend fits inside the tooth', 'ثنية المعلّق جوه السن', const []),
@@ -3063,7 +3063,7 @@ StairCheck _crackWidthRow({
     section: section,
     bMm: 1000,
     hMm: design.designThicknessMm,
-    coverMm: base.coverMm,
+    coverMm: base.coverMm!,
     barDiaMm: base.barMm,
     barCount: bars,
     fcu: fcu,

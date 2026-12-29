@@ -133,7 +133,12 @@ StairShearResult stairShearCheck({
   required double spanM,
   required double slopeDeg,
   required double designThicknessMm,
-  required double coverMm,
+
+  /// The cover the stair is built to. **Null is "not known"**, and it is not a
+  /// default: the stair used to take `const CoverInputs().slab.governingCoverMm`
+  /// - 20 mm - whatever the project's fire and durability tables asked, and the
+  /// cover goes straight into d and the steel. A null stops the check by name.
+  required double? coverMm,
   required double barMm,
   required double? fcu,
   required bool cantilever,
@@ -160,9 +165,31 @@ StairShearResult stairShearCheck({
       ),
     );
   }
+  final cover = coverMm;
+  if (cover == null) {
+    return StairShearResult(
+      state: StairShearState.notCalculated,
+      demandKn: null,
+      quNmm2: null,
+      qcuNmm2: null,
+      dMm: null,
+      requiredThicknessMm: null,
+      reason: tpl(
+        'the cover is not stated, so the effective depth is not known and the '
+            'shear is not calculated.',
+        'الغطا مش مذكور، فالعمق الفعال مش معروف والقص مش محسوب.',
+        const [],
+      ),
+      verdict: tpl(
+        'NOT CALCULATED  the cover is not stated',
+        'مش محسوب — الغطا مش مذكور',
+        const [],
+      ),
+    );
+  }
   final theta = slopeDeg * math.pi / 180;
   final cosT = math.cos(theta);
-  final d = designThicknessMm - coverMm - barMm / 2;
+  final d = designThicknessMm - cover - barMm / 2;
   if (d <= 0) {
     return StairShearResult(
       state: StairShearState.notCalculated,
@@ -204,7 +231,7 @@ StairShearResult stairShearCheck({
           spanM: spanM,
           cosT: cosT,
           qcu: qcu,
-          coverMm: coverMm,
+          coverMm: cover,
           barMm: barMm,
           cantilever: cantilever,
         );
