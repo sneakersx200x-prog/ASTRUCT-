@@ -794,7 +794,11 @@ const Map<String, String> _ar = {
   'Crack width': 'عرض الشرخ',
   'clause 4-3-2, eq [4-83], printed p.4-67':
       'البند \u20684-3-2\u2069، معادلة \u2068[4-83]\u2069، في الصفحة المطبوعة \u20684-67\u2069',
-  'exposure class': 'فئة التعرض',
+  // The project's carbonation exposure class, named for what it is. It sat
+  // beside the crack width's «فئة التعرض لجدول 4-11» as a bare «فئة التعرض»,
+  // and two different classifications of the code with one name is a reader
+  // guessing which one the list means.
+  'exposure class': 'فئة التعرض للكربنة',
   'aggregate type': 'نوع الركام',
   'slab cover': 'غطاء البلاطة',
   'beam cover': 'غطاء الكمرة',

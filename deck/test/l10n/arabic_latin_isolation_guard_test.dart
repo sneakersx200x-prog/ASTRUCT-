@@ -47,7 +47,23 @@ void main() {
       // built at run time, and the guard says so instead of guessing.
       for (final m in RegExp(r"'[^'\n]*\$[^'\n]*'").allMatches(src)) {
         final lit = m.group(0)!;
-        if (_arabic.hasMatch(lit) && RegExp(r'[A-Za-z]').hasMatch(lit)) {
+        // An isolate mark is formatting, not text: it tells the renderer that
+        // a Latin run is a run, and a guard that counts it as undecidable
+        // punishes the fix. The marks come out before the string is judged, so
+        // a string that is genuinely undecidable still shows up on its own.
+        // The slots come out first, the same rule the groups below already
+        // use: a value a helper produces is the helper's text, not Latin typed
+        // inside this sentence. What is left is what the author wrote, and if
+        // no Latin is left in it the string is decided - the sentence is
+        // Arabic with a number dropped into it.
+        final bare = lit
+            .replaceAll(_isolated, '')
+            // A slot that calls a formatter is the helper's text: the digits it
+            // returns are numbers, not Latin typed in this sentence. A bare
+            // `$name` stays counted - that slot can hold an English identifier,
+            // and nothing in the source says it does not.
+            .replaceAll(RegExp(r'\$\{[^}]*\([^}]*\}'), '\u2063');
+        if (_arabic.hasMatch(bare) && RegExp(r'[A-Za-z]').hasMatch(bare)) {
           undecidable++;
         }
       }
@@ -85,7 +101,7 @@ void main() {
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
     const int kTier2Cap = 0;
-    const int kUndecidableCap = 362;
+    const int kUndecidableCap = 207;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '
         'tier2=$tier2 cap=$kTier2Cap '

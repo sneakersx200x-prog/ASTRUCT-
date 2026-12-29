@@ -82,6 +82,23 @@ void main() {
       'القطاعات الخرسانية': (19.17, 0.22),
     };
 
+    // The bearing is what this file is for, and it is only measurable when the
+    // text engine gives a tight box. On a build where every box comes back as
+    // the advance box the bearing is zero for every word, and comparing that
+    // zero against a measured 0.30 is not a defect in the drawing - it is the
+    // measurement not existing. Said out loud, as a skip, instead of a red that
+    // reads like a word that drifted.
+    final _Ink probe = _measure(expected.keys.first, 'InkManrope');
+    if (probe.leftBearing == 0 &&
+        probe.rightBearing == 0 &&
+        (probe.inkWidth - probe.advance).abs() < 1e-6) {
+      markTestSkipped(
+        'the text engine reports no side bearings on this build: every tight '
+        'box comes back as the advance box, so there is no bearing to measure',
+      );
+      return;
+    }
+
     for (final MapEntry<String, (double, double)> e in expected.entries) {
       final String text = RegExp('[A-Za-z]').hasMatch(e.key)
           ? e.key
