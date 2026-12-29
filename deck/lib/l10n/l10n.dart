@@ -6939,7 +6939,7 @@ const Map<String, String> _ar = {
   'your override': 'رقمك انت',
   'computed from the storey shear': 'محسوب من قوة الدور',
   'Q_u: the analysis computes it, and a number typed here is your override':
-      'قوة القص: التحليل بيحسبها، والرقم اللي تكتبه هنا تجاوزك',
+      'قوة القص: التحليل بيحسبها. الرقم اللي تكتبه هنا هو اللي بيتحسب.',
   'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة القص في الدور ⁦{0}⁩ — القوى عند الدور ده وفوقه — موزّعة على حوائط الدور ده بجساءتها هي، 8-7-3-2-3 بند 5 ص.138، مع معامل اللي 8-7-3-2-4، معادلة 8-20',
 

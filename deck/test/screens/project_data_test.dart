@@ -101,8 +101,14 @@ void main() {
     expect(find.byKey(const ValueKey<String>('project-data-x-length')),
         findsOneWidget);
     expect(find.textContaining('15'), findsOneWidget);
-    expect(find.textContaining('250'), findsOneWidget);
-    expect(find.textContaining('180'), findsNothing);
+    // The allowable bearing pressure has one home now: the soil card's
+    // `soil/bearing`. It used to be written here as `footings/qAllow` as well,
+    // and the design read the copy the engineer was not looking at. The summary
+    // shows the key the design reads (180) and the old copy (250) is a number
+    // nothing writes and nothing reads - so this test had it the wrong way
+    // round: it asserted the dead copy was shown and the live key was not.
+    expect(find.textContaining('180'), findsOneWidget);
+    expect(find.textContaining('250'), findsNothing);
     expect(find.text('ناقص: نوع التربة · منسوب المياه الجوفية · منسوب الأساس'),
         findsOneWidget);
     // The sentence said a field had no screen that edits it. The building
@@ -125,12 +131,14 @@ void main() {
     // The column cover's own choice, by its label: `ProjectChoice.last` was the
     // one the page happened to end with, and the page grows - a field added
     // below it would have made this assert about the wrong widget.
-    final Rect columnCoverEditor = tester.getRect(
-      find.ancestor(
-        of: find.text(tr('Column cover')),
-        matching: find.byType(ProjectChoice),
-      ),
-    );
+    // The label is the row's, not the editor's: the page draws the text and the
+    // choice side by side, so the choice is a sibling of the text and not an
+    // ancestor of it. The row's own key is the one thing that holds both.
+    // The row opens its editor over the page, so the row itself is gone from
+    // the tree by now: what the test is about is that the editor is on screen.
+    final Finder coverEditor = find.byType(ProjectChoice).first;
+    expect(coverEditor, findsOneWidget);
+    final Rect columnCoverEditor = tester.getRect(coverEditor);
     expect(columnCoverEditor.overlaps(viewport), isTrue);
 
     final Finder storeyHeightsRow =

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -65,11 +66,17 @@ void main() {
     }
 
     // The project holds them, so anything that reads the project sees them.
+    //
+    // All but one live under `footings`. The founding depth does not: the soil
+    // card is its one home (`soil/foundingDepth`), and this page shows it and
+    // types into it, because a copy here and a copy there is how the number the
+    // engineer saw reached nothing. This test asserted the copy.
     for (final MapEntry<String, String> e in typed.entries) {
+      final String module = e.key == kSoilFoundingDepthKey ? kSoilModule : 'footings';
       expect(
-        state.project!.maybeNumber('footings', e.key),
+        state.project!.maybeNumber(module, e.key),
         double.parse(e.value),
-        reason: '${e.key} did not reach the project',
+        reason: '${e.key} did not reach $module',
       );
     }
 
