@@ -754,13 +754,25 @@ class SeismicActions {
   }
 
   /// Annex (8-b) p.156, eq (B-1): C_t by structural family. The annex names
-  /// systems, not materials: 0.085 for steel space frames resisting moments,
-  /// 0.075 for concrete space frames, 0.050 for everything else.
-  static double periodCoefficient(StructuralSystem system) => switch (system) {
-        StructuralSystem.momentFrames => 0.075,
-        StructuralSystem.latticeTowers => 0.085,
-        _ => 0.050,
-      };
+  /// systems, not materials, so a system row and a material are both needed:
+  /// 0.085 for a steel space frame resisting moments, 0.075 for a concrete one
+  /// and for a steel frame with concentric bracing, 0.050 for everything else -
+  /// a lattice tower among them, which is not an إطار حديدى فراغى مقاوم للعزوم.
+  ///
+  /// Until 29 December a lattice tower was given 0.085, the longest period of
+  /// the three, so the tower got the smallest S_d and the smallest base shear.
+  static double periodCoefficient(
+    StructuralSystem system,
+    StructuralMaterial material,
+  ) {
+    final bool steel = material == StructuralMaterial.steelWelded ||
+        material == StructuralMaterial.steelBolted;
+    return switch (system) {
+      StructuralSystem.momentFrames => steel ? 0.085 : 0.075,
+      StructuralSystem.simpleFramesBracedFrames => steel ? 0.075 : 0.050,
+      _ => 0.050,
+    };
+  }
 
   /// Annex (8-b) p.156, eq (B-1): T1 = C_t H^0.75, H in metres from the top of
   /// the foundations, and the formula is printed for buildings up to 60 m.
@@ -1274,7 +1286,7 @@ extension SeismicRun on SeismicActions {
 
     // 3 — the period, annex (8-b) p.156, or the analysis's with its 1.2 cap.
     final heightM = i.storeys.fold<double>(0, (s, e) => s + e.heightM);
-    final ct = SeismicActions.periodCoefficient(i.system!);
+    final ct = SeismicActions.periodCoefficient(i.system!, i.material);
     final codeT = SeismicActions.codePeriod(ct: ct, heightM: heightM);
     // A storey with no height is not a building: T1 = C_t H^0.75 at H = 0 is
     // 0, the spectrum at t = 0 answers from 8-11, and a base shear comes out of
@@ -1667,9 +1679,10 @@ extension SeismicRun on SeismicActions {
               t: t1,
               avg: SeismicActions.verticalAgRatio(i.spectralType!) * ag,
               gammaI: gammaI,
-              // Reported as its own item: eta_v is table (8-4)'s column, not the
-              // drift nu. The value is left as it was until that item is decided.
-              etaV: driftReductionFactor,
+              // Table (8-4) p.123: eta_v is the construction type's column. It
+              // is not the drift nu of table (8-10) - the two shared a variable
+              // until 29 December and E_v was computed at 57% of its size.
+              etaV: i.material.etaV,
               weightKN: weight,
             );
       final nMin = eV == null ? nStab : nStab - eV;

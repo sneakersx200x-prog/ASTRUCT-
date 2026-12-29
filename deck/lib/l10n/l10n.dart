@@ -3515,6 +3515,12 @@ const Map<String, String> _ar = {
   'Long-term loads': 'أحمال طويلة المدى',
   'The system, table (8-8)': 'النظام الإنشائي، جدول (8-8)',
   'Ductility, 6-8-2-1': 'المطاولة، 6-8-2-1',
+  'The construction type, table (8-4)': 'نوع الإنشاء، جدول (8-4)',
+  'Steel, welded': 'صلب، وصلات ملحومة',
+  'Steel, riveted or bolted': 'صلب، وصلات برشام أو قلاووظ',
+  'Reinforced concrete': 'خرسانة مسلحة',
+  'Prestressed concrete': 'خرسانة سابقة الإجهاد',
+  'Reinforced masonry walls': 'حوائط من المباني المسلحة',
   'Every item of this grade is applied in this build.':
       'كل بنود المطاولة دي مطبقة في النسخة دي.',
   '{0} of {1} items are still open.': '{0} من {1} بند لسه مفتوح.',

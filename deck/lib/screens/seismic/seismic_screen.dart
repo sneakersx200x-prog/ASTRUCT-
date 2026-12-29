@@ -67,6 +67,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
   BuildingUse? _use;
   StructuralSystem? _system;
   DuctilityLevel? _ductility;
+  StructuralMaterial _material = StructuralMaterial.reinforcedConcrete;
   PeriodSource? _periodSource;
   bool? _regularPlan;
   bool? _regularElevation;
@@ -122,6 +123,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     _use = i.use;
     _system = i.system;
     _ductility = i.ductility;
+    _material = i.material;
     _periodSource = i.periodSource;
     _regularPlan = i.regularInPlan;
     _regularElevation = i.regularInElevation;
@@ -189,6 +191,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
       use: _use,
       system: _system,
       ductility: _ductility,
+      material: _material,
       storeys: rows.storeys,
       storeyRowsGap: rows.gap,
       storeyRowsGapEn: rows.gapEn,
@@ -300,6 +303,25 @@ class _SeismicScreenState extends State<SeismicScreen> {
                     },
                   ),
                 ],
+                const SizedBox(height: 8),
+                _choices<StructuralMaterial>(
+                  context,
+                  tr('The construction type, table (8-4)'),
+                  StructuralMaterial.values,
+                  _material,
+                  (StructuralMaterial x) => setState(() => _material = x),
+                  (StructuralMaterial x) => switch (x) {
+                    StructuralMaterial.steelWelded => tr('Steel, welded'),
+                    StructuralMaterial.steelBolted =>
+                      tr('Steel, riveted or bolted'),
+                    StructuralMaterial.reinforcedConcrete =>
+                      tr('Reinforced concrete'),
+                    StructuralMaterial.prestressedConcrete =>
+                      tr('Prestressed concrete'),
+                    StructuralMaterial.reinforcedMasonryWalls =>
+                      tr('Reinforced masonry walls'),
+                  },
+                ),
                 const SizedBox(height: 12),
                 _storeyTable(context),
                 const SizedBox(height: 12),

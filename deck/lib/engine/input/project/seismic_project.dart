@@ -44,6 +44,7 @@ String encodeSeismicInput(SeismicInput i) => jsonEncode({
   'importance': i.importance?.name,
   'use': i.use?.name,
   'system': i.system?.name,
+  'material': i.material.name,
   'ductility': i.ductility?.name,
   'flatSlab': i.flatSlabInSystem,
   'storeys': [
@@ -212,6 +213,8 @@ SeismicInput? decodeSeismicInput(String? raw) {
     importance: _enumOf(ImportanceGroup.values, m['importance']),
     use: _enumOf(BuildingUse.values, m['use']),
     system: _enumOf(StructuralSystem.values, m['system']),
+    material: _enumOf(StructuralMaterial.values, m['material']) ??
+        StructuralMaterial.reinforcedConcrete,
     ductility: _enumOf(DuctilityLevel.values, m['ductility']),
     flatSlabInSystem: _b(m['flatSlab']) ?? false,
     storeys: storeys.read,

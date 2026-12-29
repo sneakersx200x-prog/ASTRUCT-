@@ -27,13 +27,24 @@ const factors = SoilFactors(1.5, 0.10, 0.25, 1.2); // type (1), class C
 void main() {
   group('the period, annex (8-b)', () {
     test('C_t is 0.075 for a concrete moment frame and 0.050 otherwise', () {
-      expect(SeismicActions.periodCoefficient(StructuralSystem.momentFrames),
+      expect(
+          SeismicActions.periodCoefficient(StructuralSystem.momentFrames,
+              StructuralMaterial.reinforcedConcrete),
           closeTo(0.075, 1e-12));
-      expect(SeismicActions.periodCoefficient(StructuralSystem.latticeTowers),
+      // 0.085 is the steel moment-frame row, not the tower's: a lattice tower
+      // is «كافة المنشآت الأخرى» and takes 0.050.
+      expect(
+          SeismicActions.periodCoefficient(StructuralSystem.momentFrames,
+              StructuralMaterial.steelWelded),
           closeTo(0.085, 1e-12));
       expect(
+          SeismicActions.periodCoefficient(StructuralSystem.latticeTowers,
+              StructuralMaterial.steelWelded),
+          closeTo(0.050, 1e-12));
+      expect(
           SeismicActions.periodCoefficient(
-              StructuralSystem.bearingWallsRcShearWalls),
+              StructuralSystem.bearingWallsRcShearWalls,
+              StructuralMaterial.reinforcedConcrete),
           closeTo(0.050, 1e-12));
     });
 

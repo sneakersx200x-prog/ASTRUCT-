@@ -61,15 +61,15 @@ enum DuctilityLevel { adequate, limited, belowLimited }
 /// participating mass of clause 8-4-2-6 p.126.
 enum PeriodSource { codeFormula, analysis }
 
-/// Table (8-4) p.123: the spectrum's damping correction. It enters the elastic
-/// spectrum only - the design spectrum divides by R and carries no eta.
+/// Table (8-4) p.123: the damping correction and the construction type. η_v is
+/// the column the vertical spectrum multiplies by (eqs 8-6 to 8-9, p.124), and
+/// with the structural system it also picks C_t of annex (8-B) p.156.
 ///
-/// The run in this file never calls the elastic or the vertical spectrum, so
-/// this correction has no path into any number here. [SeismicInput] carried a
-/// `material` field for it until this build; a field that changes nothing is a
-/// field the next screen will offer and a reader will trust, so it was removed
-/// rather than wired to nothing. The enum stays for the elastic spectrum when
-/// it is built.
+/// It is an input and not a constant. Until 29 December the engine passed the
+/// drift ν of table (8-10) - 0.40 - where this column prints 0.70 for
+/// reinforced concrete, so E_v came out at 57% of its printed size and the
+/// stability factors came out higher than the code's. A number whose row is a
+/// property of the building is a question for the building.
 enum StructuralMaterial {
   steelWelded(1.20, 1.00),
   steelBolted(1.05, 0.75),
@@ -130,6 +130,7 @@ class SeismicInput {
     this.use,
     this.system,
     this.ductility,
+    this.material = StructuralMaterial.reinforcedConcrete,
     this.flatSlabInSystem = false,
     this.storeys = const [],
     this.storeyRowsGap,
@@ -165,6 +166,15 @@ class SeismicInput {
   final BuildingUse? use;
   final StructuralSystem? system;
   final DuctilityLevel? ductility;
+
+  /// Table (8-4) p.123: the construction type. It sets eta_v of the vertical
+  /// spectrum (0.70 reinforced concrete, 1.00 welded steel, 0.75 riveted or
+  /// bolted steel and prestressed concrete, 0.65 reinforced masonry) and, with
+  /// [system], C_t of annex (8-B) p.156.
+  ///
+  /// The default is reinforced concrete, the type this app designs - a default
+  /// that is a printed row of the table, not a zero and not a guess.
+  final StructuralMaterial material;
 
   /// A flat slab inside a frame of adequate ductility is refused by 6-8-2-3
   /// p.6-86: "not permitted", not "less preferred".
