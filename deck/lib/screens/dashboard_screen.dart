@@ -7,12 +7,10 @@ import 'dart:math' as math;
 // it reassures the reader while nothing has been designed.
 import 'package:flutter/material.dart';
 
-import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/results/checks_for_model.dart';
-import '../engine/results/project_reading.dart';
 import '../l10n/l10n.dart';
 import '../shell/routes.dart';
 import '../state/app_state.dart';
@@ -20,6 +18,7 @@ import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import 'results/results_panel.dart';
+import 'required_inputs_card.dart';
 
 /// A screen and whether it is wired to an engine yet.
 class ScreenEntry {
@@ -113,6 +112,10 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
         if (p != null) ...<Widget>[
+          // What the project is waiting for, above what it computed: the reader
+          // opens a project to find out what to do next, and the board below is
+          // the answer to what he has already done.
+          const RequiredInputsCard(),
           const SizedBox(height: 14),
           const ResultsPanel(),
         ],
@@ -159,19 +162,12 @@ class _ProjectDataState extends State<_ProjectData> {
   /// Cached by the two revisions, because the chain behind it is the whole
   /// design and a rebuild must not pay for it again.
   List<ElementCheck> _rows = const <ElementCheck>[];
-  int? _key;
 
   List<ElementCheck> _rowsFor(AppState app) {
-    final int key = Object.hash(app.revision.value, app.valueRevision.value);
-    if (_key == key) return _rows;
-    _key = key;
-    final BuildingModel? model = app.model;
-    final Project? project = app.project;
-    if (model == null || project == null) {
-      _rows = const <ElementCheck>[];
-      return _rows;
-    }
-    _rows = checksForModel(ProjectReading.read(project: project, model: model));
+    // One list for the whole page: the project card, the required-inputs card
+    // and the board read the same computation, so a row cannot be counted in
+    // one place and missing in another.
+    _rows = app.checkRows();
     return _rows;
   }
 

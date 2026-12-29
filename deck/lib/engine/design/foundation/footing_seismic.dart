@@ -105,10 +105,42 @@ FootingEquilibrium footingEquilibrium({
   // The names of the missing numbers are keys, not sentences: an engine that
   // carries its own Arabic cannot be counted or corrected from one place, and
   // the guard on lib/engine refuses a new Arabic line for that reason.
+  /// The input the row waits on first, as the id the required-inputs card
+  /// places. The names are the ones the missing lists write, so a new one has
+  /// to be given a place in `kInputPlaces` or it prints no row.
+  String inputFor(List<String> missing) {
+    if (missing.isEmpty) return '';
+    final String first = missing.first;
+    if (first == 'the axial') return 'seismic.axialLoad';
+    if (first == 'the overturning moment') return 'seismic.overturningMoment';
+    if (first == 'the friction coefficient') return 'seismic.friction';
+    if (first == 'the required sliding factor') return 'seismic.factors';
+    if (first == 'the required overturning factor') return 'seismic.factors';
+    if (first == 'the footing dimension') return 'footing.dimension';
+    if (first == 'the footing self weight') return 'footing.selfWeight';
+    if (first == 'the soil weight on the footing') return 'footing.selfWeight';
+    if (first.startsWith('the horizontal load')) {
+      return 'seismic.horizontalLoad';
+    }
+    return '';
+  }
+
+  // The horizontal load is named with the two clauses that decide how it is
+  // distributed, because it is not a number the footing can form for itself:
+  // ECP 201-2012 8-7-3-2-3 item 5, p.137 distributes the storey forces over the
+  // lateral elements by their actual stiffness, and 8-7-3-2-4, p.138-139 adds
+  // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
+  // equal share drops the torsion and is on the unsafe side, so the row says
+  // what is missing and why it is not there yet.
   Check notComputed(String key, List<String> missing) => Check(
         nameKey: key,
         verdict: CheckVerdict.notComputed,
         source: kEquilibriumSource,
+        // The first thing the row is missing is the thing the card offers to
+        // open: a row that lists four numbers and a button to the first of them
+        // is a row the reader can act on, and the other three appear as the
+        // list shortens.
+        needsInput: inputFor(missing),
         noteEn:
             enf('not computed: {0} not stated', <String>[missing.join(', ')]),
         noteAr: arf('not computed: {0} not stated', <String>[
@@ -118,13 +150,6 @@ FootingEquilibrium footingEquilibrium({
         ]),
       );
 
-  // The horizontal load is named with the two clauses that decide how it is
-  // distributed, because it is not a number the footing can form for itself:
-  // ECP 201-2012 8-7-3-2-3 item 5, p.137 distributes the storey forces over the
-  // lateral elements by their actual stiffness, and 8-7-3-2-4, p.138-139 adds
-  // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
-  // equal share drops the torsion and is on the unsafe side, so the row says
-  // what is missing and why it is not there yet.
   const String horizontalKey =
       'the horizontal load (by stiffness, 8-7-3-2-3 p.137, with the torsion of '
       '8-7-3-2-4 p.138-139)';

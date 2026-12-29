@@ -157,6 +157,7 @@ class Check {
     this.elementId = '',
     this.fillInEn = '',
     this.fillInAr = '',
+    this.needsInput = '',
     this.valueText = '',
     this.limitText = '',
     this.otherElement = false,
@@ -221,6 +222,16 @@ class Check {
   /// field the element does not hold, or a value the project has not entered.
   /// The row stays not computed and says what it waits on, rather than a blank.
   final String fillInEn, fillInAr;
+
+  /// The input this row is waiting for, as an id the required-inputs card knows
+  /// how to place: `seismic.horizontalLoad`, `beam.supportWidth`. Empty on a
+  /// row that is not waiting on an input.
+  ///
+  /// The note already says what is missing, in prose, and a screen cannot turn
+  /// prose into a door. This is the same fact in a form the card can count,
+  /// sort and open, and it is set where the row is made, so the sentence and
+  /// the door cannot drift apart.
+  final String needsInput;
 
   /// A cell that holds words instead of a number: the name of the method that
   /// governs, a condition on a stated input, or the word that says the check

@@ -6,6 +6,9 @@ import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
+import '../engine/results/checks_for_model.dart';
+import '../engine/results/project_reading.dart';
+import '../engine/results/required_inputs.dart';
 import '../engine/input/project/soil_inputs.dart' show setSoilNumber;
 import '../engine/input/project/footings_inputs.dart'
     show kFootingsModule, kServiceRatioKey, kServiceRatioOverrideKey;
@@ -118,6 +121,47 @@ class AppState extends ChangeNotifier {
 
   /// The project that is open, or null when none is. Never a sample: a sample
   /// that looks open is a project he did not make.
+  // ---- what the project is waiting for ------------------------------------
+
+  /// The card is the reader's to close, and it stays closed until he opens it:
+  /// a panel that comes back on the next rebuild is a panel he cannot get rid
+  /// of, and one that hides itself is a panel he has to hunt for.
+  final ValueNotifier<bool> requiredCollapsed = ValueNotifier<bool>(false);
+
+  /// The field the required-inputs card asked the next screen to open. The
+  /// screen takes it, focuses that field and clears it, so a second visit does
+  /// not jump to a box the reader did not ask for.
+  String? pendingField;
+
+  /// Open the one screen that holds an input, with its field marked.
+  void openRequiredInput(RequiredInput input) {
+    final InputPlace? place = input.place;
+    if (place == null) return;
+    pendingField = place.fieldKey;
+    setNav(place.navId);
+    notifyListeners();
+  }
+
+  List<ElementCheck> _checkRows = const <ElementCheck>[];
+  int _checkRowsKey = -1;
+
+  /// Every check the open project's designs produced, computed once per
+  /// revision: the chain behind it is the whole design, and the board, the
+  /// project card and the required-inputs card all read the same list.
+  List<ElementCheck> checkRows() {
+    final int key = Object.hash(revision.value, valueRevision.value);
+    if (key == _checkRowsKey) return _checkRows;
+    _checkRowsKey = key;
+    final Project? p = _project;
+    final BuildingModel? m = model;
+    if (p == null || m == null) {
+      _checkRows = const <ElementCheck>[];
+      return _checkRows;
+    }
+    _checkRows = checksForModel(ProjectReading.read(project: p, model: m));
+    return _checkRows;
+  }
+
   Project? get project => _project;
 
   /// Bumped whenever the open project changes hands: opened, created, renamed,
