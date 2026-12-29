@@ -18,6 +18,7 @@
 // the ones that follow) build a drawing out of lines, circles, text and
 // dimensions; this file only turns that drawing into DXF.
 
+import '../engine/input/text/language.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -1730,7 +1731,13 @@ class _DxfBuilder {
         _g(100, 'AcDbText');
         _p(10, at.x, at.y);
         _d(40, heightMm);
-        _g(1, text);
+        // The isolation marks are instructions to a text engine, not characters
+        // a file format carries: LRI/PDI in a DXF string is a control code the
+        // reader chokes on, and the line comes back as `0` or as nothing. The
+        // frame keeps them - they are what makes the PDF print a Latin run in
+        // the right order - and the writer that cannot carry them drops them
+        // here, at the one place every text entity goes through.
+        _g(1, withoutIsolates(text));
         _d(50, rotationDeg);
         _g(7, 'Standard');
         _g(72, switch (align) {
