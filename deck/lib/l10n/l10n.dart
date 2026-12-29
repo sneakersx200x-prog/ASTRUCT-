@@ -2699,7 +2699,6 @@ const Map<String, String> _ar = {
   'Install': 'تثبيت',
   'Open settings': 'فتح الإعدادات',
   'Retry': 'إعادة المحاولة',
-  'Update ready': 'التحديث جاهز',
   'Could not check for updates: {0} · you are on {1}':
       'مش قادر أتأكد من التحديث: {0} · إنت على {1}',
   'no connection': 'مفيش اتصال',
