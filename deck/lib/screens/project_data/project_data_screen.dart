@@ -30,6 +30,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
+import 'grid_editor.dart';
 
 /// The grades, in MPa.
 ///
@@ -729,6 +730,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          // The grid and the storeys, on the page that owns the project's
+          // shared numbers: the bays and the floors were written once, at
+          // creation, and there was no door back to them.
+          GridEditor(project: p, save: widget.save),
           const SizedBox(height: 12),
           SectionCard(
             title: tr('Covers'),
