@@ -17,12 +17,14 @@ const Set<String> kClauseNoteHashes = {
   'd66fa6c472ae', // slab_clause_checks.dart - item 2, the extension past the tension zone
   '10aa4049c261', // slab_clause_checks.dart - item 2 with 4-2-5-4-1, the clause pair
   '2cb45c96a220', // slab_clause_checks.dart - item 2, where the lap length was read
-  'c9494ac0ff2b', // slab_clause_checks.dart - item 2, the pass sentence
-  'd13a61d06d82', // slab_clause_checks.dart - item 2, the fail sentence
-  '7d8723b1354a', // slab_clause_checks.dart - item 2, the Arabic pass sentence
-  'a800212670dc', // slab_clause_checks.dart - item 2, the Arabic fail sentence
   '8f452951a778', // slab_clause_checks.dart - item 8, the smallest main bar
   '832d6f9a82f2', // slab_clause_checks.dart - item 6, the welded mesh route
+  '0688f5e72c05', // slab_clause_checks.dart
+  '5639feb8892e', // slab_clause_checks.dart
+  '5c91da34a20a', // slab_clause_checks.dart
+  '898976eb3309', // slab_clause_checks.dart
+  'd149cc02ec50', // slab_clause_checks.dart
+  'f924ed42fb4f', // slab_clause_checks.dart
   'a61973700806', // slab_clause_checks.dart - item 9 of 6-2-1-2-3, the top mesh
   'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
   '136d9e9c2424', // footing_seismic.dart
