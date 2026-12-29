@@ -5,7 +5,7 @@
 // (0xFF111113): the outline, the labels and the dimension numbers were drawn in
 // their right places and could not be seen. This test holds the two numbers
 // apart and refuses the ratio that produced an invisible drawing.
-import 'package:astruct/painters/sheet_marks.dart';
+import 'package:astruct/painters/sheet_ink_tones.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
