@@ -772,6 +772,7 @@ class LayoutEngine {
         ? viewsAt(SheetScale.denominators.first)
         : views);
     var guard = 0;
+    final List<String> failedChecks = <String>[];
     while (pending.isNotEmpty && guard++ < 30) {
       double? chosen;
       var bestGroup = <PlateView>[];
@@ -807,7 +808,7 @@ class LayoutEngine {
             continue;
           }
           if (_tryPlace(<PlateView>[...group, ...unit], area, d, paper, block,
-                  notes) !=
+                  notes, checkFailure: failedChecks) !=
               null) {
             group.addAll(unit);
           }
@@ -826,12 +827,32 @@ class LayoutEngine {
         // A plate is all of its views or none of them: sheets already placed
         // are not a plate with a piece missing, and returning them would let a
         // composer that could not draw one view report a set that looks drawn.
+        // A sheet that was placed and then failed its own check is a
+        // different answer from one that never fit: the first says the drawing
+        // is wrong and names the word, the second says the paper is too small.
+        // Reporting the second when the first is true sends the reader after a
+        // bigger sheet that would fail the same way.
+        // One line per check, not one per attempt: the same finding comes back
+        // at every scale with different coordinates, and a refusal that lists
+        // it fourteen times buries the two things that are wrong.
+        final Map<String, String> firstByCheck = <String, String>{};
+        for (final String f in failedChecks) {
+          final int cut = f.indexOf(': ');
+          final String name = cut < 0 ? f : f.substring(0, cut);
+          firstByCheck.putIfAbsent(name, () => f);
+        }
+        final List<String> checkReasons = firstByCheck.values.toList();
         return LayoutResult(
           sheets: const <SheetLayout>[],
           refusals: <String>[
-            '${pending.first.label} cannot be placed on ${paper.size.code} at '
-            'any standard scale with words at '
-            '${readableTextMm.toStringAsFixed(1)} mm or more',
+            if (checkReasons.isNotEmpty) ...<String>[
+              '${pending.first.label} was placed on ${paper.size.code} and the '
+                  'sheet failed its own check:',
+              ...checkReasons,
+            ] else
+              '${pending.first.label} cannot be placed on ${paper.size.code} at '
+                  'any standard scale with words at '
+                  '${readableTextMm.toStringAsFixed(1)} mm or more',
             ...reasons,
           ],
           minTextMm: minTextMm,
@@ -897,6 +918,18 @@ class LayoutEngine {
       if (!f.pass) return false;
     }
     return true;
+  }
+
+  /// What the sheet fails on, in the checker's own words: the count and the
+  /// first case. A refusal that does not carry this sends the reader looking
+  /// for a bigger sheet when the drawing is what is wrong.
+  static List<String> _checkFailures(SheetLayout sheet) {
+    final tally = <String, int>{};
+    final prims = const Emitter().sheet(sheet, tally: tally);
+    return <String>[
+      for (final f in const SelfCheck().run(sheet, prims, tally: tally))
+        if (!f.pass) '${f.check}: ${f.detail}',
+    ];
   }
 
   /// The bigger scale wins; at one scale, the smaller sheet.
@@ -987,6 +1020,7 @@ class LayoutEngine {
     List<String> notes, {
     int? maxCols,
     bool retryForBlock = true,
+    List<String>? checkFailure,
   }) {
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
@@ -1213,16 +1247,16 @@ class LayoutEngine {
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
     if (!_passesCheck(sheet)) {
+      // The sheet was placed and then refused by the same check the exporter
+      // runs, and that is not the same failure as "it does not fit". It said
+      // "cannot be placed at any standard scale" for a plate whose words sat
+      // on top of each other, and the caller spent the night measuring sizes.
+      // The findings travel back with the null now.
+      final List<String> bad = _checkFailures(sheet);
+      checkFailure?.addAll(bad);
       if (LayoutEngine.traceScale) {
-        final tally = <String, int>{};
-        final prims = const Emitter().sheet(sheet, tally: tally);
-        final bad = const SelfCheck()
-            .run(sheet, prims, tally: tally)
-            .where((f) => !f.pass)
-            .map((f) => '${f.check}: ${f.detail}')
-            .join(' | ');
         // ignore: avoid_print
-        print('CHECK d=$d FAIL $bad');
+        print('CHECK d=$d FAIL ${bad.join(' | ')}');
       }
       return null;
     }
