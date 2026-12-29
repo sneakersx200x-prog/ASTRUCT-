@@ -24,6 +24,7 @@ class BeamBarSet {
     required this.count,
     required this.role,
     this.lengthMm = 0,
+    this.minimum = false,
   });
 
   final String mark;
@@ -38,7 +39,13 @@ class BeamBarSet {
   /// says so.
   final double lengthMm;
 
-  String get call => '$count\u00D8${diameterMm.toStringAsFixed(0)}';
+  /// The steel is the code minimum, not the moment's requirement. A count on a
+  /// drawing that does not say which it is reads as a design number, and a
+  /// reader who assumes that on a 5 m span reads a number that is not there.
+  final bool minimum;
+
+  String get call =>
+      '$count\u00D8${diameterMm.toStringAsFixed(0)}${minimum ? '*' : ''}';
 }
 
 /// What the beam plate needs, taken from the beam's schedule row.

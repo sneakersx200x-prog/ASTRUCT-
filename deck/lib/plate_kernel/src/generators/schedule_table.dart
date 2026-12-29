@@ -57,7 +57,12 @@ class ScheduleTable {
     this.rowHeightMm = 7,
     this.elementRef,
     this.cells = const <(int, int), ScheduleCell>{},
+    this.note = '',
   });
+
+  /// One line under the table, for what the cells cannot say in a column: a
+  /// star whose meaning is a sentence. Empty prints nothing.
+  final String note;
 
   /// Cells that carry something other than the row's own words, keyed by
   /// (row, column). A cell named here replaces the text at that place.
@@ -75,6 +80,9 @@ class ScheduleTable {
 
   double get widthMm => columns.fold<double>(0, (a, c) => a + c.widthMm);
   double get heightMm => rowHeightMm * (rows.length + 1);
+
+  /// The table plus its note, for the layout that places it.
+  double get heightWithNoteMm => heightMm + (note.isEmpty ? 0 : rowHeightMm * 0.7);
 
   PlateView view() {
     final ents = <Ent>[];
@@ -106,6 +114,16 @@ class ScheduleTable {
         layer: r == rows.length ? LayerCatalog.outline : LayerCatalog.dims,
         a: Pt(0, h - rowH * r),
         b: Pt(w, h - rowH * r),
+      ));
+    }
+
+    if (note.isNotEmpty) {
+      ents.add(Txt(
+        id: Ids.next('sch'),
+        layer: LayerCatalog.text,
+        text: note,
+        at: Pt(0, -_model(rowHeightMm * 0.55)),
+        heightMm: t,
       ));
     }
 

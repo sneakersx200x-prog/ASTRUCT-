@@ -196,12 +196,22 @@ BuildingModel plannedReferenceBuilding(Project p) {
 }
 
 /// The bars as the section allows: the area the design chose over the area of
-/// one bar of the diameter the inputs name. The same count the columns page
-/// prints, and the same arithmetic the beams page uses.
+/// one bar of the diameter the inputs name.
+///
+/// Rounded up, not to nearest. A count printed on a construction drawing is
+/// steel that gets built, and `round()` dropped a whole bar whenever the
+/// fraction was under a half: over 281 requirements from 200 to 3000 mm2 it
+/// printed short in half of them, worst case 33 per cent under. A bar too many
+/// costs money; a bar too few is a section that does not carry its moment.
+///
+/// A requirement of zero still prints one bar: the floor stays, because a row
+/// that names no steel at all is a row the bender cannot read. Callers that can
+/// distinguish "none required" from "the minimum" pass the minimum here - the
+/// beams rows do, and the star says so.
 int barCountFor(double areaMm2, double barMm) {
   final double one = 3.141592653589793 * barMm * barMm / 4;
   if (one <= 0) return 1;
-  final int n = (areaMm2 / one).round();
+  final int n = (areaMm2 / one).ceil();
   return n < 1 ? 1 : n;
 }
 

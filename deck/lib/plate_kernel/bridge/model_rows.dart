@@ -10,7 +10,9 @@
 /// line with no section is refused by name.
 library;
 
+import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/loads/beam_loads.dart';
+import '../../engine/input/tools/bar_schedule.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
@@ -31,7 +33,13 @@ class BeamSection {
     required this.stirrupSpacingMm,
     required this.stirrupLegs,
     this.curtailFraction = 0.30,
+    this.topMinimum = false,
+    this.bottomMinimum = false,
   });
+
+  /// The face's steel is the section's code minimum, not its flexural
+  /// requirement. The plate prints it with a star and says what the star means.
+  final bool topMinimum, bottomMinimum;
 
   final double widthMm, depthMm, coverMm;
   final double bottomBarMm, topBarMm;
@@ -102,6 +110,7 @@ List<BeamRow> beamRowsFromModel(
             diameterMm: s.bottomBarMm,
             count: s.bottomCount,
             role: 'bottom',
+            minimum: s.bottomMinimum,
           ),
         ],
         topBarsSupport: <BeamBarSet>[
@@ -112,6 +121,7 @@ List<BeamRow> beamRowsFromModel(
               count: s.topCount,
               role: 'top',
               lengthMm: spanMm * s.curtailFraction,
+              minimum: s.topMinimum,
             ),
         ],
         topBarLengthMm: spanMm * s.curtailFraction,
@@ -336,5 +346,76 @@ GeneralPlanInput? foundationPlanFromModel(
     yLines: base.yLines,
     columns: base.columns,
     footings: footings,
+  );
+}
+
+/// Every span of every line as a row, from the model and the designs it holds.
+///
+/// The bar count is [barCountFor], the one the columns rows use: the beams page
+/// had its own copy of that arithmetic and this builder would have been a
+/// third.
+///
+/// The plates page built these rows in its own state, which left the report -
+/// a second caller that needs the same rows - with nothing to call. One row per
+/// span, its section from [designBeamLineWithLoads], and a line the design
+/// could not size keeps the engine's reason in [refusals].
+List<BeamRow> beamRowsForModel(
+  BuildingModel model, {
+  List<String>? refusals,
+
+  /// The words the screen already shows, when the caller has them. A caller
+  /// without a translator gets the engine's key, which is still the engine's
+  /// own answer and not a second vocabulary invented here.
+  String Function(String key)? tr,
+}) {
+  final String Function(String key) say = tr ?? (String key) => key;
+  return beamRowsFromModel(
+    model,
+    refusals: refusals,
+    reason: (BeamLine line) {
+      final String? key = beamLineRefusalKey(model, line);
+      return key == null ? say('Not computed') : say(key);
+    },
+    section: (BeamLine line) {
+      final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+      if (design == null) return null;
+      final BeamDesign d = design.design;
+      // The area the section needs is the flexural area or the code minimum,
+      // whichever is larger - the same max the engine's own layout pass takes.
+      // Reading the flexural area alone printed 1Ø12 where the minimum for a
+      // 250x550 is 392 mm2, and a floor of one bar turned "no bar required"
+      // into a bar on the drawing.
+      final double topNeed = d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2;
+      final double bottomNeed =
+          d.asPosMm2 > d.asMinMm2 ? d.asPosMm2 : d.asMinMm2;
+      final int topCount = beamBarLayout(
+        requiredMm2: topNeed,
+        widthMm: d.widthMm,
+        coverMm: design.inputs.coverMm,
+        stirrupMm: d.stirrupBarMm,
+        sheetMm: <double>[design.inputs.topBarMm],
+      ).count;
+      final int bottomCount = beamBarLayout(
+        requiredMm2: bottomNeed,
+        widthMm: d.widthMm,
+        coverMm: design.inputs.coverMm,
+        stirrupMm: d.stirrupBarMm,
+        sheetMm: <double>[design.inputs.bottomBarMm],
+      ).count;
+      return BeamSection(
+        widthMm: design.design.widthMm,
+        depthMm: design.design.depthMm,
+        coverMm: design.inputs.coverMm,
+        bottomBarMm: design.inputs.bottomBarMm,
+        bottomCount: bottomCount,
+        bottomMinimum: d.asPosMm2 <= d.asMinMm2,
+        topBarMm: design.inputs.topBarMm,
+        topCount: topCount,
+        topMinimum: d.asNegMm2 <= d.asMinMm2,
+        stirrupMm: design.design.stirrupBarMm,
+        stirrupSpacingMm: design.design.stirrupSpacingMm,
+        stirrupLegs: design.design.stirrupLegs.toInt(),
+      );
+    },
   );
 }

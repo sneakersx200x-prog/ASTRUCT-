@@ -283,6 +283,7 @@ class PlateBridge {
             count: b.count,
             role: b.role,
             lengthMm: typical.topBarLengthMm,
+            minimum: b.minimum,
           ),
       ],
       topBarsMidspan: typical.topBarsMidspan,
@@ -295,6 +296,12 @@ class PlateBridge {
           columns: beamScheduleColumns,
           rows: table,
           scaleDenominator: d,
+          // A starred call is the section's minimum, not its moment. The
+          // sentence is the one the reader needs, in the table's own corner.
+          note: table.any((List<String> row) =>
+                  row.any((String cell) => cell.contains('*')))
+              ? '* code minimum - not the moment requirement'
+              : '',
         ).view(),
         ...BeamPlate(input: input, scaleDenominator: d).views(),
       ],
