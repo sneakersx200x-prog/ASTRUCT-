@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:astruct/l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../engine/design/model/building_model.dart';
@@ -34,6 +35,16 @@ import 'results_data.dart';
 /// print `Sample` numbers under a project name nobody had opened; a reader
 /// could not tell his building from the demo's, which is why the page reads
 /// nothing that is not his.
+/// The sheet is white in both themes, so the drawing on it is drawn with the
+/// paper's ink and not the app's: on the dark theme `t.text` is white, and the
+/// plan's columns and the elevation's slabs and footings were white lines on a
+/// white sheet - drawn, placed, and gone. Everything inside this subtree reads
+/// the light tokens, because that is what a sheet of paper is.
+Widget _paper(Widget child, {required bool isAr}) => Theme(
+      data: AppTheme.build(Brightness.light, isAr: isAr, webFonts: false),
+      child: child,
+    );
+
 class QuantitiesScreen extends StatefulWidget {
   const QuantitiesScreen({Key? key}) : super(key: key);
 
@@ -805,11 +816,14 @@ class _PlanSection extends StatelessWidget {
               padding: const EdgeInsets.all(6),
               // The plan page's own canvas, as a picture: it takes no finger,
               // so a page of numbers cannot be used to draw on the project.
-              child: PlanCanvas(
-                source: PlanSource.none,
-                readOnly: true,
-                structure: m,
-                label: ts(context, size: 12),
+              child: _paper(
+                PlanCanvas(
+                  source: PlanSource.none,
+                  readOnly: true,
+                  structure: m,
+                  label: ts(context, size: 12),
+                ),
+                isAr: context.isAr,
               ),
             ),
         ],
@@ -894,15 +908,20 @@ class _ElevationSection extends StatelessWidget {
               padding: const EdgeInsets.all(6),
               child: SizedBox(
                 height: inner < 640 ? 260 : 340,
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: ElevationPainter(
-                    t: t,
-                    label: ts(context, size: 10.5, color: t.muted),
-                    levels: levels,
-                    xs: m.xLines,
-                    storeyLabels: storeys,
+                child: _paper(
+                  Builder(
+                    builder: (BuildContext sheet) => CustomPaint(
+                      size: Size.infinite,
+                      painter: ElevationPainter(
+                        t: sheet.tokens,
+                        label: ts(sheet, size: 10.5, color: sheet.tokens.muted),
+                        levels: levels,
+                        xs: m.xLines,
+                        storeyLabels: storeys,
+                      ),
+                    ),
                   ),
+                  isAr: context.isAr,
                 ),
               ),
             ),
