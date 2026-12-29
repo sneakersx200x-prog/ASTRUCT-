@@ -26,7 +26,11 @@ void main() {
     var undecidable = 0;
     final worst = <String, int>{};
     final group = RegExp(r'\(([^)]{0,80})\)|\[([^\]]{0,80})\]');
-    final separator = RegExp(r'[·,;/]');
+    // A list separator, not a division sign: «f_cu · f_y» is two names and
+    // reads wrong, «f_cu/gamma_c» is a formula and reads the way a formula
+    // reads. Counting the slash as a separator put thirty formulas in the tier
+    // that was supposed to be the defect.
+    final separator = RegExp(r'[·,]');
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
@@ -65,7 +69,7 @@ void main() {
     const int kOffenceCap = 465;
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
-    const int kTier2Cap = 30;
+    const int kTier2Cap = 4;
     const int kUndecidableCap = 363;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '
