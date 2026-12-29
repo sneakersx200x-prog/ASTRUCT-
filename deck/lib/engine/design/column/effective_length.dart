@@ -34,6 +34,8 @@
 // names the table and the pair it came from.
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
+import '../../input/project/project.dart';
+
 enum ColumnEndCase {
   one(1, 'case 1: base not designed for moment'),
   two(2, 'case 2: monolithic with beams or slabs of the column side'),
@@ -466,4 +468,23 @@ EffectiveLength effectiveLengthRatio({
     topCase: top,
     bottomCase: bottom,
   );
+}
+
+/// The end case the project states for its columns, from its own cell.
+///
+/// One reader, because every path that designs a column has to state the same
+/// ends: the columns screen, the footings under them, and the 3D. Two paths
+/// that read the cell themselves are two answers to one question, and a column
+/// with no stated ends has no base numbers for a footing to take - so the paths
+/// that forgot it got no footing at all, silently.
+///
+/// Null when the project holds no end case, and null is not a default: the
+/// column design refuses by name, and so does the footing that stands on it.
+ColumnEndCase? columnEndCaseOf(Project? p) {
+  final int? n = p?.maybeNumber('model', 'columnEndCase')?.round();
+  if (n == null) return null;
+  for (final ColumnEndCase c in ColumnEndCase.values) {
+    if (c.number == n) return c;
+  }
+  return null;
 }

@@ -210,12 +210,6 @@ class ColumnsConfig {
     this.alphaBottom,
   });
 
-  /// The base dead load under deck-main's name for the same number. The footing
-  /// reads `baseDeadKN` and the column reads `deadKN`; one field, one value, two
-  /// callers that arrived from two branches. A second copy of the number would
-  /// be two answers to one question.
-  double? get baseDeadKN => deadKN;
-
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
   final double? fcu;
@@ -575,11 +569,12 @@ class ColumnsConfig {
 /// The reaction is O on the sheet, which the workbook reads from two hand-mapped
 /// cells of the Calc sheet per location (docs/analysis/columns_load_map.csv).
 class ColumnLocation {
+
   const ColumnLocation({
     required this.id,
     required this.type,
     required this.reactionKN,
-    required this.deadKN,
+    required this.baseDeadKN,
     required this.mxKNm,
     required this.myKNm,
     this.mxByStoreyKNm = const [],
@@ -610,7 +605,12 @@ class ColumnLocation {
   /// Null when the source holds one reaction and no split - the workbook's
   /// cells do. Null is "not held", and a check that needs it says so; the
   /// sheet's total is not the dead load and is not passed off as one.
-  final double? deadKN;
+  /// The base dead load, under deck-main's name for it. `deadKN` below is the
+  /// same number under the name the tie-beam and footing work gave it.
+  final double? baseDeadKN;
+
+  /// The base dead load under the name this branch's code reads it by.
+  double? get deadKN => baseDeadKN;
   final double mxKNm;
   final double myKNm;
 
@@ -2152,7 +2152,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 1,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B51+Calc!B401',
@@ -2161,7 +2161,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 2,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!B101+Calc!C401',
@@ -2170,7 +2170,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 3,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B151+Calc!D401',
@@ -2179,7 +2179,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 8,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C51+Calc!B451',
@@ -2188,7 +2188,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 9,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!C101+Calc!C451',
@@ -2197,7 +2197,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 10,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C151+Calc!D451',
@@ -2206,7 +2206,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 15,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D51+Calc!B501',
@@ -2215,7 +2215,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 16,
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!D101+Calc!C501',
@@ -2224,7 +2224,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 17,
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D151+Calc!D501',
@@ -2233,7 +2233,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 22,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E51+Calc!B551',
@@ -2242,7 +2242,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 23,
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!E101+Calc!C551',
@@ -2251,7 +2251,7 @@ ColumnsDesign workbookReferenceDesign([
         id: 24,
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
-        deadKN: null,
+        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
@@ -2280,22 +2280,26 @@ ColumnsDesign workbookReferenceDesign([
 /// demand over those capacities is largest.
 ColumnsDesign modelColumnDesign(
   BuildingModel model, [
+  // The lateral cases the space frame is to be solved with: wind in each
+  // direction, and seismic where the project is seismic. Passed in, the
+  // column's design moment is the space frame's envelope over gravity, the
+  // live patterns and these cases, storey by storey, instead of the plane
+  // frame's gravity moment. Empty leaves the design exactly as it was.
+  //
+  // Second, because deck-main's callers pass it second and deck-main is the
+  // base this port lands on.
+  List<LateralCase> lateralCases = const [],
   ColumnsConfig config = const ColumnsConfig(),
   Map<String, double> overrides = const {},
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
-  // The lateral cases the space frame is to be solved with: wind in each
-  // direction, and seismic where the project is seismic. Passed in, the
-  // column's design moment is the space frame's envelope over gravity, the
-  // live patterns and these cases, storey by storey, instead of the plane
-  // frame's gravity moment. Empty leaves the design exactly as it was.
-  List<LateralCase> lateralCases = const [],
 
   /// Which combination each `columnId|storey` is designed on. Null on the first
   /// pass, which chooses by resultant moment and hands the second pass its
-  /// sections; the second pass passes the map it chose.
+  /// sections; the second pass passes the map it chose. Last, and passed by no
+  /// caller outside this file.
   Map<String, String>? forcedCombination,
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
@@ -2638,7 +2642,7 @@ ColumnsDesign modelColumnDesign(
         // times the storeys the column stands on, and the design accumulates
         // from it with the column's own floor count.
         reactionKN: baseReaction / columnFloors,
-        deadKN: baseDead / columnFloors,
+        baseDeadKN: baseDead / columnFloors,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xMoments,
@@ -2695,13 +2699,13 @@ ColumnsDesign modelColumnDesign(
   if (chosen.isEmpty) return first;
   return modelColumnDesign(
     model,
+    lateralCases,
     config,
     overrides,
     columnSideMmByCode,
     frameCache,
     heldMm,
     analysis,
-    lateralCases,
     chosen,
   );
 }
