@@ -845,6 +845,11 @@ class _SlabScreenState extends State<SlabScreen> {
                 hintText: _rangeUnit(kSlabFields[i].unit)
                     ? kSlabFields[i].unit
                     : tr('Not entered'),
+                // A hint drawn at the value's weight and colour is a value to
+                // the person reading it: 0-2 in bold white reads as something
+                // typed. The hint carries the muted colour and the lighter
+                // weight the read-outs use for "Not entered".
+                hintStyle: ts(context, size: 14, color: t.muted),
               ),
               onChanged: (String v) => _write(i, v),
             ),
