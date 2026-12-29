@@ -150,10 +150,6 @@ const Map<String, String> _ar = {
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
   'Allowable bearing': 'قدرة تحمل التربة المسموحة',
-  'passes on the factor alone, and the resultant is outside the kern (e/B = {0}, above 1/6): the factor asks whether the footing turns over, not whether the soil at the toe can carry the pressure, and that pressure is not computed for the lifted case (6-7-2-1, p.6-69)':
-      'بيعدّي على المعامل لوحده، والمحصلة بره الـkern (e/B = {0}، فوق 1/6): المعامل بيسأل إذا كانت القاعدة بتتقلب ولا لأ، مش إذا كان التراب تحت الطرف يقدر يشيل الضغط، والضغط ده مش محسوب لحالة الرفع (6-7-2-1، ص.6-69)',
-  'reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on the contact that is left. This is an analysis method, not a clause of ECP 203-2025 - the print we hold has no rule for the lifted case (6-7-2-1, p.6-69 assumes full contact) - so the row reads REVIEW and not PASS.':
-      'مساحة مخفّضة: B\' = B − 2e و L\' = L − 2e، والحمل على التلامس الباقي. دي طريقة تحليل، مش بند في ECP 203-2025 — الطبعة اللي في إيدينا مالهاش حكم للحالة المرفوعة (6-7-2-1، ص.6-69 بتفترض تلامس كامل) — فالصف بيتقري REVIEW مش PASS.',
   'Soil density': 'كثافة التربة',
   'Concrete density': 'كثافة الخرسانة',
   'the soil density': 'كثافة التربة',

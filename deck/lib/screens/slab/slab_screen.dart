@@ -191,9 +191,6 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     if (p == null) return;
     p.setValue(_coverModule, 'exposure', e.name);
-    // The cover decides the depth the footing and the slab are designed at, so
-    // the pages that cache a design are told this project changed.
-    context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer =
         widget.save ?? ProjectStore().save;
     writer(p);
@@ -205,11 +202,10 @@ class _SlabScreenState extends State<SlabScreen> {
     if (p == null) return;
     final double? v = double.tryParse(_durability.text.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.clear(_coverModule, 'durability');
+      p.modules[_coverModule]?.remove('durability');
     } else {
       p.setValue(_coverModule, 'durability', v);
     }
-    context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer =
         widget.save ?? ProjectStore().save;
     writer(p);
@@ -272,13 +268,13 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     setState(() {});
     if (p == null) return;
+    p.modules['slab'] ??= <String, dynamic>{};
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.clear('slab', kSlabFields[i].key);
+      p.modules['slab']!.remove(kSlabFields[i].key);
     } else {
-      p.setValue('slab', kSlabFields[i].key, v);
+      p.modules['slab']![kSlabFields[i].key] = v;
     }
-    context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
     writer(p);
   }

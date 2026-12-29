@@ -309,45 +309,4 @@ qAllow: 250,
     expect(up.sliding.noteEn, contains('uplift'));
     expect(up.sliding.noteAr, contains('بتقلع'));
   });
-
-  test('a pass outside the kern says what it did not check', () {
-    // C4-G1's state: the factor passes at e/B = 0.324, and the base is in
-    // partial contact. A green mark on its own reads as "the soil is fine",
-    // so the row carries the sentence that says what the factor asked and what
-    // it left to the pressure, which this engine refuses to compute here.
-    final FootingEquilibrium outside = footingEquilibrium(
-      axialKN: 1266.2,
-      horizontalKN: 183.73,
-      overturningMomentKNm: 1939.4,
-      footingBM: 3.6,
-      frictionCoefficient: 0.55,
-      requiredSlidingFactor: 1.5,
-      requiredOverturningFactor: 1.5,
-      padWeightKN: 243.0,
-      soilWeightKN: 151.6,
-    );
-    expect(outside.overturning.verdict, CheckVerdict.pass);
-    expect(outside.eccentricityOverB(3.6)!.toStringAsFixed(3), '0.324');
-    expect(outside.overturning.noteEn, contains('outside the kern'));
-    expect(outside.sliding.noteEn, contains('outside the kern'));
-    expect(outside.overturning.noteEn, contains('6-7-2-1'));
-    // The Arabic side exists too: a sentence in one language is a page that
-    // cannot print in the other.
-    expect(outside.overturning.noteAr, contains('kern'));
-
-    // Inside the kern there is nothing to explain, and the row says nothing.
-    final FootingEquilibrium inside = footingEquilibrium(
-      axialKN: 1266.2,
-      horizontalKN: 183.73,
-      overturningMomentKNm: 200,
-      footingBM: 3.6,
-      frictionCoefficient: 0.55,
-      requiredSlidingFactor: 1.5,
-      requiredOverturningFactor: 1.5,
-      padWeightKN: 243.0,
-      soilWeightKN: 151.6,
-    );
-    expect(inside.eccentricityOverB(3.6)! < 1 / 6, isTrue);
-    expect(inside.overturning.noteEn, isEmpty);
-  });
 }

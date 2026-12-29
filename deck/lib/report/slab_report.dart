@@ -173,13 +173,7 @@ class SlabReport {
   /// the dictionary with the rest of the paper's words.
   static String _clause(String lang, String clause, String page) {
     final parts = clause.split(' item ');
-    // The item number is the sheet's language, not the engine's: an item count
-    // beside a clause is read as a word on the Arabic page, and on the English
-    // page it stays a Latin digit. It used to be converted when the line was
-    // built, before the page's language was known, so the English sheet printed
-    // "item ٢" - the fault the English-page gate now holds.
-    final String sub =
-        parts.length > 1 ? _digitsFor(lang, parts[1]) : '';
+    final String sub = parts.length > 1 ? _arabicDigits(parts[1]) : '';
     if (sub.isNotEmpty && page.isNotEmpty) {
       return docTrf(lang, 'cl. {0} · item {1} · p. {2}', [parts.first, sub, page]);
     }
@@ -212,13 +206,8 @@ class SlabReport {
     return '$head · $basis';
   }
 
-  /// The item count in the page's own digits: Arabic-Indic on the Arabic
-  /// sheet, Latin on the English one.
-  static String _digitsFor(String lang, String s) =>
-      lang == 'ar' ? _arabicDigits(s) : s;
-
-  /// A small number in Arabic-Indic digits: an item count is read as a word
-  /// beside a clause on the Arabic page, not as part of its number.
+  /// A small number in the sheet's own digits: an item count is read as a word
+  /// beside a clause, not as part of its number.
   static String _arabicDigits(String s) {
     final out = StringBuffer();
     for (final int c in s.runes) {
