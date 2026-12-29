@@ -7005,6 +7005,9 @@ const Map<String, String> _ar = {
   'the sizing loop\'s own exit': 'خروج حلقة التحجيم نفسها',
   'the steel the section holds': 'الحديد اللي المقطع شايله',
   'transformed section, n = 10, Eq [4-87]': 'مقطع مكافئ، n = 10، معادلة [4-87]',
+  'M at the largest': 'العزم عند أكبر قيمة',
+  'Simple beam, triangular load, peak at A': 'كمرة بسيطة، حمل مثلثي، القمة عند A',
+  'Simple beam, triangular load, peak at B': 'كمرة بسيطة، حمل مثلثي، القمة عند B',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

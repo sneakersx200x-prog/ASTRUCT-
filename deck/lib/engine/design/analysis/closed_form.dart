@@ -103,6 +103,39 @@ ClosedFormCheck? closedFormCheck(
           ],
         );
       }
+      if (load.kind == LoadKind.triangular) {
+        // Zero at one end and w at the other, over the whole span. The total is
+        // wL/2 and the reactions are a third and two thirds of it, the heavier
+        // one under the peak. The largest moment is at x = L/sqrt(3) from the
+        // zero end and it is wL^2/(9 sqrt(3)) - 23.094 for w = 10 on L = 6,
+        // which is the number the test holds.
+        final double wl = p * l;
+        final double fromZero = l / math.sqrt(3);
+        final double xMax = load.peakAtStart ? l - fromZero : fromZero;
+        return ClosedFormCheck(
+          caseKey: load.peakAtStart
+              ? 'Simple beam, triangular load, peak at A'
+              : 'Simple beam, triangular load, peak at B',
+          expression: 'M = w L² / (9√3),  R = w L / 6 and w L / 3',
+          rows: <CheckRow>[
+            CheckRow(
+              'M at the largest',
+              wl * l / (9 * math.sqrt(3)),
+              solved.at(0, xMax).momentKNm,
+            ),
+            CheckRow(
+              'Reaction A',
+              load.peakAtStart ? wl / 3 : wl / 6,
+              solved.reactions[0][1],
+            ),
+            CheckRow(
+              'Reaction B',
+              load.peakAtStart ? wl / 6 : wl / 3,
+              solved.reactions[1][1],
+            ),
+          ],
+        );
+      }
       return null;
 
     case LineShapeKind.cantilever:
