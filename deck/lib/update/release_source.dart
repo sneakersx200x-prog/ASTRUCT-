@@ -31,6 +31,12 @@ import 'release_source_io.dart'
 /// silence is at least visible afterwards.
 ///
 /// The constant is one line, and it is the only place this address appears.
+///
+/// The rule for whoever publishes: a release tag ends with its build number,
+/// `v1.0.0-47`, because that number is what the check compares first. A tag
+/// without one is not an update - `isNewerRelease` refuses it - since the name
+/// alone can read newer than the build on the phone while carrying a lower
+/// build, and the notice would then walk the phone backwards.
 const String kLatestReleaseUrl =
     'https://api.github.com/repos/sneakersx200x-prog/ASTRUCT-/releases/latest';
 

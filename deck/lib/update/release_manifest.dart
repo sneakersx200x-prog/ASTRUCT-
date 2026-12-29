@@ -277,6 +277,13 @@ bool isNewerRelease(
   if (parseVersion(latest) == null || parseVersion(installed) == null) {
     return false;
   }
+  // A published release carries its build number in its tag, `v1.0.0-47`. A
+  // release without one is not an update: the version name alone would decide,
+  // and a name that reads newer than the installed one is exactly how a phone
+  // on 1.0.0 (build 54) gets offered 1.18.3 (build 37) and goes backwards three
+  // days. No number, no notice - a real release is published with its number,
+  // and `release_source.dart` states that rule where the feed is read.
+  if (latestBuild == null) return false;
   if (latestBuild != null &&
       installedBuild != null &&
       latestBuild != installedBuild) {
