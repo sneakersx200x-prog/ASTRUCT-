@@ -348,24 +348,19 @@ Check slabBarExtensionCheck({
           'from that end to the end of the bar is not held',
       fillInAr: 'ليه تحت المراجعة: الجدول بيرسم أطوال قطع ثابتة ومبيحسبش فين '
           'بتنتهي منطقة الشد، فالمسافة من نهايتها لنهاية السيخ مش معلومة',
-      noteEn: 'The clause holds the run past the end of a tension zone to the lap '
-          'length of 4-2-5, which is ${_mm(lap)} mm on a ${_mm(barMm)} mm bar '
-          '(L_b = ${_mm(ld)} mm). The schedule draws span + 2 x 0.75 Ld for a '
-          'bottom bar and span/4 + 0.15 m for a top one, and neither is measured '
-          'from a tension-zone end. The same 0.75 is used twice in the workbook '
-          'and the two are not the same thing: in Bars!N39 to N41 it is the '
-          'CHECK threshold (at or above 0.75 Ld the bar needs its hook), and in '
-          'Bars!I46 it is a CUT LENGTH (span + 2 x 0.75 Ld). A threshold decides '
-          'whether a bar is anchored; a cut length is how long the bar is. '
-          'Neither is an extension past a tension zone, so neither is compared '
-          'to the lap here: the comparison needs the zone end first. Read from '
-          'PDF 198 and recorded in specs/findings.md #34.',
-      noteAr: 'البند بيحكم الامتداد بعد نهاية منطقة الشد بطول الرباط من 4-2-5، '
-          'وهو ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم (L_b = ${_mm(ld)} مم). '
-          'الجدول بيرسم البحر + 2 × ٠٫٧٥ Ld للسفلي وربع البحر + ٠٫١٥ م للعلوي، '
-          'ومفيش واحد منهم بيتقاس من نهاية منطقة شد. والـ٠٫٧٥ دي حد فحص الكعب في '
-          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد. ونفس الـ٠٫٧٥ مستعملة مرتين في الشيت والاتنين مش نفس الحاجة: في Bars!N39 إلى N41 هي عتبة فحص (عند ٠٫٧٥ Ld أو أكتر السيخ محتاج كعبه)، وفي Bars!I46 هي طول قطع (البحر + 2 × ٠٫٧٥ Ld). العتبة بتقرر إذا كان السيخ مثبت، وطول القطع هو طول السيخ، ومفيش واحد منهم امتداد بعد منطقة شد، فمش '
-          'بتتقارن بالرباط هنا: المقارنة محتاجة نهاية المنطقة الأول.',
+      // The row is under review for one reason, and the note says that reason
+      // and stops: the schedule does not compute where a tension zone ends, so
+      // the run past it is not held. The rest - the 0.75 being a check
+      // threshold in Bars!N39 to N41 and a cut length in Bars!I46 - is the
+      // workbook's business and lives in the register, not in a row that has to
+      // be read on a phone.
+      noteEn: 'The clause holds the bar\'s run past its tension zone to the lap '
+          '4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The schedule draws '
+          'fixed cut lengths and does not compute where the zone ends, so the '
+          'run past it is not held.',
+      noteAr: 'البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5 '
+          '(\u2066L_b\u2069 = ${_mm(lap)} مم). الجدول بيرسم أطوال قطع ثابتة '
+          'ومبيحسبش فين بتنتهي منطقة الشد، فالمسافة اللي البند بيقيسها مش معلومة.',
       evidence: CheckEvidence.code,
     );
   }

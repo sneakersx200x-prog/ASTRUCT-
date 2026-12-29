@@ -373,7 +373,11 @@ void main() {
         .firstWhere((Check c) => c.id == 'bar_extension');
     // ignore: avoid_print
     print('AR NOTE item 2: ${item2.note()}');
-    expect(item2.note(), contains('Bars!I46'));
+    // The row is under review for one reason and says that reason: the zone end
+    // is not computed. The workbook's cell names are the register's business,
+    // not a sentence on a phone.
+    expect(item2.note(), contains('منطقة الشد'));
+    expect(item2.note(), contains('\u2066L_b\u2069'));
     expect(row.note(), contains('مم²/م'));
     expect(row.note(), isNot(contains('mm²/m')));
     expect(row.note(), isNotEmpty);
