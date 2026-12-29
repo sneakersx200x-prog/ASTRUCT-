@@ -646,7 +646,7 @@ const Map<String, String> _ar = {
   'the column design is refused': 'تصميم الأعمدة مرفوض',
   'the columns have no stated ends': 'الأعمدة ملهاش نهايات متسجّلة',
   'no footing has been designed': 'مفيش قاعدة اتصمّمت',
-  'the project has set no cap': 'المشروع محددش كاب',
+  'the project has set no cap': 'المشروع محددش هامة',
   'no beam line has been designed': 'مفيش خط كمرة اتصمّم',
   'beam lines have no designed depth': 'خطوط كمرات من غير عمق متصمّم',
   'slab {0}': 'بلاطة {0}',
@@ -1583,7 +1583,7 @@ const Map<String, String> _ar = {
   'The steel above is the schedule\'s: the column height with no splice. His sheet\'s own cached cell for this row reads {0} kg of main steel, because its quantity expression carries a {1} mm a bar term that its Lap column leaves blank.': 'الحديد أعلاه هو حديد جدول التسليح: ارتفاع العمود بلا وصلة. أما الخلية المخزنة في شيته لهذا الصف فتقرأ \u2068{0}\u2069 كجم حديد رئيسي، لأن تعبير الكميات عنده يحمل حدا \u2068{1}\u2069 مم لكل سيخ تركه عمود «طول التراكب» فارغا.',
   'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups, plus the quarter turn of each hook at the bend diameter the hook table on printed 4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.': 'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد جنش \u206810 d\u2069 في كل طرف، وهي نفس القاعدة التي يستخدمها محرك الأعمدة لكاناته، زائد ربع لفة في كل جنش بقطر الانحناء الذي يعطيه جدول الجنشات في الصفحة المطبوعة \u20684-52\u2069 للسيخ: \u20686 phi\u2069 تحت \u206825\u2069 مم، و\u20688 phi\u2069 عند \u206825\u2069 مم وأكثر.',
   'Column splice  proposed': 'وصلة العمود: مقترحة',
-  "This cap is the app's sample input, not a cap in the building. His file does carry a cap sheet, and the pile-cap screen reads its length, width, depth and pile count from C7, C8, C9 and C24; this schedule does not read those cells yet, so these bars are the engine's answer for the sample and do not pass for his cap.": 'هذا الهامة هو مدخل العيّنة داخل التطبيق، وليس كابا في المبنى. ملفه فيه ورقة كاب بالفعل، وشاشة الهامة تقرأ طوله وعرضه وسماكته وعدد الخوازيق من \u2068C7\u2069 و\u2068C8\u2069 و\u2068C9\u2069 و\u2068C24\u2069؛ وهذا الجدول لا يقرأ تلك الخلايا بعد، فالأسياخ هنا جواب المحرك على العيّنة ولا تصلح لكابه.',
+  "This cap is the app's sample input, not a cap in the building. His file does carry a cap sheet, and the pile-cap screen reads its length, width, depth and pile count from C7, C8, C9 and C24; this schedule does not read those cells yet, so these bars are the engine's answer for the sample and do not pass for his cap.": 'هذه الهامة هي مدخل العيّنة داخل التطبيق، وليست هامة في المبنى. ملفه فيه ورقة هامة بالفعل، وشاشة الهامة تقرأ طولها وعرضها وسماكتها وعدد الخوازيق من \u2068C7\u2069 و\u2068C8\u2069 و\u2068C9\u2069 و\u2068C24\u2069؛ وهذا الجدول لا يقرأ تلك الخلايا بعد، فالأسياخ هنا جواب المحرك على العيّنة ولا تصلح لهامته.',
   "This is the app's default combined-footing input, not a footing in the building. His file carries a combined-footing sheet, and the footing screen reads its stored cells from C7 to C45; this schedule does not read them yet, so these bars are the engine's answer for the default and do not pass for his footing.": 'هذا مدخل القاعدة المشتركة الافتراضي داخل التطبيق، وليس قاعدة في المبنى. ملفه فيه ورقة قاعدة مشتركة، وشاشة القاعدة تقرأ خلاياها المخزنة من \u2068C7\u2069 إلى \u2068C45\u2069؛ وهذا الجدول لا يقرأها بعد، فالأسياخ هنا جواب المحرك على الافتراضي ولا تصلح لقاعدته.',
   'The rows are rounded; the total is computed from the unrounded values.':
       'الصفوف مقربة، والإجمالي محسوب من القيم غير المقربة.',
@@ -1629,7 +1629,7 @@ const Map<String, String> _ar = {
   'the concrete grade (fcu)': 'رتبة الخرسانة (fcu)',
   'the steel grade (fy)': 'رتبة الحديد (fy)',
   'Not entered: {0}. No footing is scheduled, because a footing is sized on a number the project does not hold: {1}. The bearing pressure comes from the soil report and the grades from the project, and both are entered on the footings screen. A pad printed on a value nobody entered is a pad for another building, so none is printed.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتجدول، لأن القاعدة بتتقاس على رقم المشروع مش حامله: \u2068{1}\u2069. قدرة التحمّل بتيجي من تقرير الجسات والرتب من المشروع، والاتنين بيتدخلوا من شاشة القواعد. قاعدة مطبوعة على قيمة محدش دخّلها هي قاعدة لمبنى تاني، فمفيش قاعدة بتتطبع.',
-  'Not entered: {0}. No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: \u2068{0}\u2069. الهامة مش هيتجدول: قدرته بتعتمد على \u2068q_cup ~ sqrt(fcu / gamma_c)\u2069 وحديده على \u2068As ~ 1/fy\u2069، فكاب من غير رتب مفيش حديد يتعدّ. تدخلها من شاشة الهامة.',
+  'Not entered: {0}. No cap is scheduled: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its grades has no bars to count. Enter them on the pile cap screen.': 'مش مدخلة: \u2068{0}\u2069. الهامة مش هيتجدول: قدرته بتعتمد على \u2068q_cup ~ sqrt(fcu / gamma_c)\u2069 وحديده على \u2068As ~ 1/fy\u2069، فهامة من غير رتب مفيش حديد يتعدّ. تدخلها من شاشة الهامة.',
   'Not entered: {0}. No combined footing is scheduled: its size comes from the soil report\'s bearing pressure and its steel from the two grades, and the project holds none of them for it yet.': 'مش مدخلة: \u2068{0}\u2069. القاعدة المشتركة مش هتتجدول: مقاسها بيجي من قدرة التحمل في تقرير الجسات وحديدها من الرتبتين، والمشروع مش حامل ولا واحدة منهم لسه.',
   'Not entered: {0}. No footing is designed while anything here is missing: the depth, the steel and the pressure all come from these values. Enter them on the {1} tab.': 'مش مدخلة: \u2068{0}\u2069. القاعدة مش هتتصمم وهي ناقصة: العمق والحديد والضغط كلهم خارجين من القيم دي. تدخلها من تبويب \u2068{1}\u2069.',
   'the bearing pressure from the soil report': 'قدرة التحمل من تقرير الجسات',
@@ -4586,7 +4586,7 @@ const Map<String, String> _ar = {
   'Assumed thickness for soil pressure': 'السماكة المفترضة لضغط التربة',
   'Cover and bar diameter': 'الغطاء وقطر السيخ',
   'a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item c on printed 4-58, computed at this group\'s own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is {1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries one 1040 mm for every diameter, which is this same rule at φ16 only': 'وصلة تراكب عند كل فاصل صب، تراكبين للسيخ: 1.3 L_d من ⁦4-2-5-4-1⁩ بند ج ص ⁦4-58⁩، محسوبة على φ{0} بتاع المجموعة دي. L_d عند φ{0} وfcu 30 وfy 400 = {1} مم، فالوصلة {2} مم والتراكبين {3} مم سيخ. الشيت بيحمل 1040 مم لكل قطر، وهي نفس القاعدة عند φ16 بس',
-  'Not entered: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: {0}.\nمفيش كاب متصمم: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. دخلهم في شاشة البلاطة مع fy، والفحوصات تتملي.',
+  'Not entered: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: {0}.\nمفيش هامة متصممة: المقاومة q_cup ~ sqrt(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. دخلهم في شاشة البلاطة مع fy، والفحوصات تتملي.',
 
   // The plan drawing sheet
   'Plan': 'المسقط',
@@ -5055,13 +5055,13 @@ const Map<String, String> _ar = {
   'up to': 'حتى',
   'at least': 'على الأقل',
   'not computed': 'مش محسوب',
-  "not designed: the project has set no cap, so no quantity is priced for one. A cap from the engine's sample would be another building's concrete under this bill": 'مش مصمم: المشروع مش كاتب كاب خوازيق، فمفيش كمية متسعرة له. كاب من عيّنة المحرك يبقى خرسانة مبنى تاني تحت فاتورة المشروع ده',
+  "not designed: the project has set no cap, so no quantity is priced for one. A cap from the engine's sample would be another building's concrete under this bill": 'مش مصمم: المشروع مش كاتب هامة خوازيق، فمفيش كمية متسعرة لها. هامة من عيّنة المحرك يبقى خرسانة مبنى تاني تحت فاتورة المشروع ده',
   'not designed: the project has set no combined footing, so no quantity is priced for one':
       'مش مصممة: المشروع مش كاتب قاعدة مشتركة، فمفيش كمية متسعرة لها',
   'not designed: no cap, so no steel is priced for one':
-      'مش مصمم: مفيش كاب خوازيق، فمفيش حديد متسعر له',
+      'مش مصممة: مفيش هامة خوازيق، فمفيش حديد متسعر لها',
   'not designed: no cap, so no formwork is priced for one':
-      'مش مصمم: مفيش كاب خوازيق، فمفيش شدة خشبية متسعرة له',
+      'مش مصممة: مفيش هامة خوازيق، فمفيش شدة خشبية متسعرة لها',
   'the lines above, added; a line marked — is a member this project has not designed and adds nothing': 'السطور اللي فوق مجموعها؛ والسطر المعلم ب — عضو المشروع ما صممهوش، وبيضيف صفر',
   'the lines above, added; laps and beam stirrups are in no page of this set, and a line marked — adds nothing': 'السطور اللي فوق مجموعها؛ الوصلات وكانات الكمرات مش في أي صفحة من المجموعة، والسطر المعلم ب — بيضيف صفر',
   'P = {0} kN at {1} m': 'P = {0} kN عند {1} m',
