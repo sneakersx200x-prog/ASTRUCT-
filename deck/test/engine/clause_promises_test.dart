@@ -35,10 +35,7 @@ import 'clause_promise_inventory.dart';
 // until the scanner no longer sees its clause. That is not what happened here;
 // every one of the seven is a new sentence, and the inventory is generated, so
 // the number follows the sources.
-// 414: this branch's wall intersection row adds the two sentences above the
-// pin - there is no intersection, and the amount is UNDETERMINED - and both cite
-// the clause. The inventory is generated, so the number follows the sources.
-const int kNoteTotal = 414;
+const int kNoteTotal = 412;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {

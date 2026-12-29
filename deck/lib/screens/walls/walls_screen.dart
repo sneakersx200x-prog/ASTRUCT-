@@ -380,26 +380,7 @@ class _WallsScreenState extends State<WallsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child:
-                    Text(wallSizeLabel(d.input), style: ts(context, size: 15)),
-              ),
-              // The wall's own verdict, not the worst row's alone: a wall whose
-              // rows are inside their limits but whose intersection rule the
-              // paper does not state is REVIEW, and the card says so where the
-              // reader looks first.
-              Text(
-                d.verdict.label(),
-                style: TextStyle(
-                  color: _colour(t, d.verdict),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
+          Text(wallSizeLabel(d.input), style: ts(context, size: 15)),
           const SizedBox(height: 6),
           for (final (
                 String key,

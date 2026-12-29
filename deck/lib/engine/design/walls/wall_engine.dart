@@ -52,27 +52,6 @@ import '../../input/tools/crack_width.dart' show ExposureSection;
 (String, String) _pair(String en) => (en, arf(en, const <String>[]));
 
 /// The inputs the walls sheet reads, with the units printed on its header row.
-/// How one end of a wall meets the plan, as the topology read it.
-///
-/// The engine needs it because cl 6-8-3-3-3 (أ) asks for concentrated steel at
-/// every end, corner and intersection, and the paper says nothing about how much
-/// an intersection takes. So the row names the joint and says the amount is not
-/// on the page it holds - it does not invent a number, and it does not let the
-/// minimum stand in for a rule nobody has read.
-class WallEndJoint {
-  const WallEndJoint({required this.kind, this.otherIds = const <String>[]});
-
-  /// tee, junction or cross. A corner is an end meeting an end, which the
-  /// end-of-wall rule already covers; loose is an end meeting nothing.
-  final String kind;
-
-  /// The walls it meets there, by name, so the row can say which.
-  final List<String> otherIds;
-
-  bool get needsIntersectionRule =>
-      kind == 'tee' || kind == 'junction' || kind == 'cross';
-}
-
 class WallInput {
   const WallInput({
     required this.id,
@@ -125,11 +104,6 @@ class WallInput {
     /// steel the detail carries.
     this.endBarCount,
     this.endBarDiaMm,
-
-    /// How this wall's own ends meet the plan: one entry an end, from the
-    /// topology. Empty when nothing read the plan, which is not the same as a
-    /// wall whose ends meet nothing - an unread plan says so on its own row.
-    this.endJoints = const <WallEndJoint>[],
 
     /// The drawing's layer this row sits on. Null on a row typed on the walls
     /// screen, which has no drawing to put it on.
@@ -261,16 +235,6 @@ class WallInput {
 
   /// The drawing's layer this wall is on, by the drawing's own name.
   final String? layer;
-
-  /// How this wall's own ends meet the plan.
-  final List<WallEndJoint> endJoints;
-
-  /// The ends that meet another wall where the code states a rule for the ends
-  /// but none for the meeting.
-  List<WallEndJoint> get intersectionJoints => <WallEndJoint>[
-        for (final WallEndJoint j in endJoints)
-          if (j.needsIntersectionRule) j,
-      ];
 
   /// The tie beam's clear span and total depth, mm: the two numbers whose
   /// ratio cl 6-8-3-7 divides tie beams by.
@@ -565,32 +529,6 @@ class WallDesign {
   /// states, the limit each number was held to, and the clause behind it. The
   /// free-text fields above stay as the sentences those rows print.
   final List<Check> checks;
-
-  /// The wall's own verdict: the worst state any of its rows is in.
-  ///
-  /// A wall is not a pass because its numbers are inside their limits: a row
-  /// that says the paper does not state the rule leaves the wall not ready to
-  /// build, and this is what makes that visible on the card instead of leaving
-  /// it in a line the reader has to find. Failure outranks the rest, then a
-  /// question, then a row nothing computed.
-  CheckVerdict get verdict {
-    if (checks.any((Check c) => c.verdict == CheckVerdict.fail)) {
-      return CheckVerdict.fail;
-    }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.review)) {
-      return CheckVerdict.review;
-    }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.notComputed)) {
-      return CheckVerdict.notComputed;
-    }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.notChecked)) {
-      return CheckVerdict.notChecked;
-    }
-    if (checks.every((Check c) => c.verdict == CheckVerdict.notApplicable)) {
-      return CheckVerdict.notApplicable;
-    }
-    return CheckVerdict.pass;
-  }
 }
 
 /// The state a check's own sentence already carries, as the seven-state enum.
@@ -655,8 +593,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final kind = lambda == null
       ? null
       : (lambda < (shortLimit ?? double.negativeInfinity)
-          ? 'حائط قصير'
-          : 'حائط نحيف');
+            ? 'حائط قصير'
+            : 'حائط نحيف');
 
   // S: the lambda limit, 40, or 45 when rho is at least 1 %.
   double? lambdaLimit;
@@ -846,19 +784,19 @@ WallDesign designWall(WallInput w, WallConfig c) {
       : null;
   final WallSeismicMinimums? seismic =
       (ac != null && asProvided != null && sixFive != null)
-          ? wallSeismicMinimums(
-              acMm2: ac,
-              verticalProvidedMm2: asProvided,
-              vertical65Mm2: sixFive.asMinTotalMm2,
-              // 6-5-2-2, printed p.6-62: 0.30 % for mild steel, 0.25 % for
-              // high-strength, which is the same split the guide's step 10 uses.
-              horizontal65Pct: c.fy >= 350 ? 0.25 : 0.30,
-              verticalBarMm: w.barDiaMm,
-              verticalSpacingMm: w.barSpacingMm,
-              horizontalBarMm: w.hBarDiaMm,
-              horizontalSpacingMm: w.hBarSpacingMm,
-            )
-          : null;
+      ? wallSeismicMinimums(
+          acMm2: ac,
+          verticalProvidedMm2: asProvided,
+          vertical65Mm2: sixFive.asMinTotalMm2,
+          // 6-5-2-2, printed p.6-62: 0.30 % for mild steel, 0.25 % for
+          // high-strength, which is the same split the guide's step 10 uses.
+          horizontal65Pct: c.fy >= 350 ? 0.25 : 0.30,
+          verticalBarMm: w.barDiaMm,
+          verticalSpacingMm: w.barSpacingMm,
+          horizontalBarMm: w.hBarDiaMm,
+          horizontalSpacingMm: w.hBarSpacingMm,
+        )
+      : null;
 
   String seismicVerticalCheck;
   if (seismic == null) {
@@ -1270,25 +1208,25 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final nonSeismic = NonSeismicElement.of(seismicWall: w.seismicWall);
   final (nonSeismicEn, nonSeismicAr) = switch (nonSeismic.state) {
     ClauseState.notApplicable => _pair(
-        'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of '
-        'the seismic-resisting system, and the clause is about the elements '
+      'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of '
+          'the seismic-resisting system, and the clause is about the elements '
         'that were not. A condition, not a computation.'),
     ClauseState.undetermined => _pair(
-        'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall '
-        'is part of the seismic-resisting system, so it is not known whether '
-        'the clause is about this wall at all. The clause asks for a minimum '
-        'ductility, a design for the moments and shears from the lateral '
-        'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A '
+      'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall '
+          'is part of the seismic-resisting system, so it is not known whether '
+          'the clause is about this wall at all. The clause asks for a minimum '
+          'ductility, a design for the moments and shears from the lateral '
+          'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A '
         'condition, not a computation.'),
     ClauseState.met => _pair('cl 6-8-3-6, p.6-93: state MET.'),
     ClauseState.notMet => _pair(
-        'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside '
-        'the seismic-resisting system, and the clause still asks it for a '
-        'minimum ductility, a design for the moments and shears the lateral '
-        'displacement produces (or detailing that lets a plastic hinge form), '
-        'and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is '
-        'arithmetic and this engine checks none of them, so "not verified" is '
-        'about the engine, not a defect it found in the wall. A condition, not '
+      'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside '
+          'the seismic-resisting system, and the clause still asks it for a '
+          'minimum ductility, a design for the moments and shears the lateral '
+          'displacement produces (or detailing that lets a plastic hinge form), '
+          'and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is '
+          'arithmetic and this engine checks none of them, so "not verified" is '
+          'about the engine, not a defect it found in the wall. A condition, not '
         'a computation.'),
   };
 
@@ -1309,17 +1247,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
     gammaC: kGammaC,
   );
   final couplingRatio = coupling.ratio?.toStringAsFixed(2);
-
-  /// The coupling route's sentence: one key per route, the ratio its slot, and
-  /// the Arabic in the dictionary. The engine holds no sentence in one language.
-  const String branchBeams =
-      'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1';
-  const String branchEither =
-      'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)';
-  const String branchDiagonal =
-      'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44';
-  const String branchUndetermined =
-      'the clear span and the total depth are not held';
+/// The coupling route's sentence: one key per route, the ratio its slot, and
+/// the Arabic in the dictionary. The engine holds no sentence in one language.
+const String branchBeams = 'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1';
+const String branchEither = 'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)';
+const String branchDiagonal = 'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44';
+const String branchUndetermined = 'the clear span and the total depth are not held';
   final String couplingBranchKey = switch (coupling.route) {
     CouplingRoute.beams => branchBeams,
     CouplingRoute.either => branchEither,
@@ -1332,17 +1265,17 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final couplingDetailEn = coupling.route == CouplingRoute.beams
       ? 'the beam itself is not designed by this engine'
       : 'each set not fewer than 4 bars'
-          '${coupling.barsOk == null ? ' (the count is not held)' : ' (${coupling.barsPerSet} bars, ${coupling.barsOk! ? 'met' : 'not met'})'}'
-          '; ties per 6-8-2-2-3 and the bars run into the wall by the tension '
-          'development length, both detailing and not arithmetic'
-          '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'}'}';
+            '${coupling.barsOk == null ? ' (the count is not held)' : ' (${coupling.barsPerSet} bars, ${coupling.barsOk! ? 'met' : 'not met'})'}'
+            '; ties per 6-8-2-2-3 and the bars run into the wall by the tension '
+            'development length, both detailing and not arithmetic'
+            '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'}'}';
   final couplingDetailAr = coupling.route == CouplingRoute.beams
       ? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
       : 'وكل مجموعة ≥ ٤ أسياخ (د)'
-          '${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
-          ' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
-          'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
-          '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
+            '${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
+            ' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
+            'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
+            '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
 
   final checks = <Check>[
     Check(
@@ -1392,7 +1325,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: asProvided == null || asMinTotalMm2 == null
           ? CheckVerdict.notComputed
           : (asProvided! + (endSteelOutMm2 ?? 0) + 1e-9 >= asMinTotalMm2!
-              ? CheckVerdict.pass
+                ? CheckVerdict.pass
               : (endSteelOutMm2 == null
                   ? CheckVerdict.review
                   : CheckVerdict.fail)),
@@ -1420,8 +1353,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: asMax == null || asProvided == null
           ? CheckVerdict.notComputed
           : (asProvided + (endSteelOutMm2 ?? 0) <= asMax + 1e-9
-              ? CheckVerdict.pass
-              : CheckVerdict.fail),
+                ? CheckVerdict.pass
+                : CheckVerdict.fail),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
       value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
       limit: asMax,
@@ -1446,7 +1379,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
       noteEn: effVBar == null
           ? 'no bar'
           : 'T${_n(effVBar)} against the 10 mm floor'
-              '${barsFromEngine ? ' (the engine chose it)' : ' (entered)'}',
+                '${barsFromEngine ? ' (the engine chose it)' : ' (entered)'}',
       noteAr: tr('the vertical bar against the 10 mm floor'),
       fillInEn:
           effVBar == null ? 'enter rho % so the engine can choose the bar' : '',
@@ -1556,10 +1489,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       noteEn: mnUtilisation == null
           ? 'not computed: the section or the vertical steel is not known'
           : 'Demand is ${mnUtilisation.toStringAsFixed(2)} of the diagram at '
-              'Pu ${_n(w.puKn ?? 0)} kN and M ${_n(w.m2Knm ?? 0)} kN.m on '
-              'T${_n(effVBar!)} in two curtains. An extra analysis beside the '
-              '6-56 row, not a clause; the two are read together and neither '
-              'covers the other',
+                'Pu ${_n(w.puKn ?? 0)} kN and M ${_n(w.m2Knm ?? 0)} kN.m on '
+                'T${_n(effVBar!)} in two curtains. An extra analysis beside the '
+                '6-56 row, not a clause; the two are read together and neither '
+                'covers the other',
       noteAr: tr(
           'an extra analysis beside the 6-56 row, not a clause; the two are read together'),
       fillInEn: mnUtilisation == null ? 'enter t, L, rho and Pu' : '',
@@ -1589,10 +1522,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: effVBar == null || effVSpace == null
           ? CheckVerdict.notComputed
           : (w.seismicWall == false
-              ? CheckVerdict.notApplicable
-              : (effVBar >= 10 && effVSpace <= 200
-                  ? CheckVerdict.pass
-                  : CheckVerdict.fail)),
+                ? CheckVerdict.notApplicable
+                : (effVBar >= 10 && effVSpace <= 200
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
       source: const SourceRef.code('6-8-3-3-1-ب', page: '6-91'),
       value: effVSpace,
       limit: 200,
@@ -1644,10 +1577,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: effHBar == null || effHSpace == null
           ? CheckVerdict.notComputed
           : (w.seismicWall == false
-              ? CheckVerdict.notApplicable
-              : (effHBar >= 10 && effHSpace <= 200
-                  ? CheckVerdict.pass
-                  : CheckVerdict.fail)),
+                ? CheckVerdict.notApplicable
+                : (effHBar >= 10 && effHSpace <= 200
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
       source: const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
       value: effHSpace,
       limit: 200,
@@ -1665,8 +1598,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: seismic == null
           ? CheckVerdict.notComputed
           : (seismic.tieApplies
-              ? CheckVerdict.pass
-              : CheckVerdict.notApplicable),
+                ? CheckVerdict.pass
+                : CheckVerdict.notApplicable),
       source: const SourceRef.code('6-8-3-3-2-ج', page: '6-91'),
       value: asProvided,
       limit: seismic?.tieTriggerMm2,
@@ -1685,10 +1618,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: totalVerticalMinMm2 == null || asProvided == null
           ? CheckVerdict.notComputed
           : (asProvided + (endSteelOutMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
-              ? CheckVerdict.pass
+                ? CheckVerdict.pass
               : (endSteelOutMm2 == null
-                  ? CheckVerdict.review
-                  : CheckVerdict.fail)),
+                      ? CheckVerdict.review
+                      : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
       value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
       limit: totalVerticalMinMm2,
@@ -1746,11 +1679,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
       verdict: w.seismicWall != true
           ? CheckVerdict.notApplicable
           : (ac == null || endSteelOutMm2 == null || endBarDiaOut == null
-              ? CheckVerdict.notComputed
+                ? CheckVerdict.notComputed
               : ((endSteelOutMm2 / 2 + 1e-9 >= 0.002 * ac &&
                       endBarDiaOut! >= 12)
-                  ? CheckVerdict.pass
-                  : CheckVerdict.fail)),
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail)),
       source: const SourceRef.code('6-8-3-3-3 (ب) and (ج)', page: '6-91'),
       value: endSteelOutMm2 == null ? null : endSteelOutMm2 / 2,
       limit: ac == null ? null : 0.002 * ac,
@@ -1762,52 +1695,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
           '${endBarDiaOut == null ? 'not held' : '${_n(endBarDiaOut)} mm'} against 12 mm',
       noteAr:
           tr('the concentrated steel at each end against 0.2 per cent inside '
-              'the critical region and 0.1 per cent outside it, bar 12 mm'),
+          'the critical region and 0.1 per cent outside it, bar 12 mm'),
       fillInEn: endSteelOutMm2 == null ? 'enter t and L' : '',
       fillInAr: endSteelOutMm2 == null ? tr('enter t and L') : '',
-    ),
-    // 6-8-3-3-3 (أ), printed p.6-91: the concentrated steel goes at every end,
-    // corner and intersection - and the pages this engine holds state the
-    // amount for an end (0.2 per cent of Ac inside the critical region) and
-    // nothing at all for an intersection. So the row names the joint and says
-    // the amount is not read, rather than letting the end rule stand in for a
-    // rule nobody has seen, or counting the intersection as a plain end.
-    //
-    // The end rule keeps running beside it: a minimum the paper states is not
-    // withdrawn because a second condition is unread. The wall's verdict is
-    // REVIEW, not PASS, and the row says why.
-    Check(
-      id: 'seismic_intersections',
-      elementId: 'walls',
-      nameKey: 'Concentrated steel at the wall intersections',
-      verdict: w.intersectionJoints.isEmpty
-          ? CheckVerdict.notApplicable
-          : CheckVerdict.review,
-      source: const SourceRef.code('6-8-3-3-3 (أ)', page: '6-91'),
-      qualitative: true,
-      noteEn: w.intersectionJoints.isEmpty
-          ? 'no end of this wall meets another wall in a tee, a junction or a '
-              'crossing, so there is no intersection to detail'
-          : 'an end of this wall meets another wall: '
-              '${w.intersectionJoints.map((WallEndJoint j) => '${j.kind} with '
-                  '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')}').join('; ')}. '
-              'cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and '
-              'the pages this engine holds do not state how much, so the amount '
-              'is UNDETERMINED - not the end rule, and not a number chosen here',
-      noteAr: w.intersectionJoints.isEmpty
-          ? tr('no end of this wall meets another wall, so there is no '
-              'intersection to detail')
-          : trf(
-              'an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts '
-              'concentrated steel at the intersections and the pages this engine '
-              'holds do not state how much, so the amount is UNDETERMINED',
-              <String>[
-                w.intersectionJoints
-                    .map((WallEndJoint j) =>
-                        '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}')
-                    .join('; '),
-              ],
-            ),
     ),
     // 6-8-3-6, printed p.6-93: a condition, not a number. The verdict carries
     // the state, and `qualitative` keeps a screen from drawing it as a value.
@@ -1848,8 +1738,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
           coupling.barsOk == null || coupling.qOk == null
               ? CheckVerdict.notComputed
               : (coupling.barsOk! && coupling.qOk!
-                  ? CheckVerdict.pass
-                  : CheckVerdict.fail),
+                    ? CheckVerdict.pass
+                    : CheckVerdict.fail),
       },
       source: const SourceRef.code('6-8-3-7', page: '6-93 و 6-94'),
       value: coupling.qU,
