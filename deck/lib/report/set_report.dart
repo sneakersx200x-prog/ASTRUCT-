@@ -207,25 +207,22 @@ class SetReport {
                 width: 150,
                 child: pw.Text(
                   '${docNumber(lang, '${firstPage[i]}')}',
-                  style: pw.TextStyle(font: f.latin, fontSize: 10),
+                  style: _coverStyle(f, 10),
                 ),
               ),
               pw.Expanded(
                 child: pw.Text(
                   m.absent
-                      ? '${m.title} — ${m.reason.isEmpty ? 'not computed' : m.reason}'
+                      ? '${m.title} — ${m.reason.isEmpty ? docTr(lang, 'not computed') : m.reason}'
                       : m.title,
-                  style: pw.TextStyle(
-                    font: f.latin,
-                    fontSize: 10,
+                  style: _coverStyle(
+                    f,
+                    10,
                     color: m.absent ? PdfColors.grey600 : PdfColors.black,
                   ),
                 ),
               ),
-              pw.Text(
-                m.subtitle,
-                style: pw.TextStyle(font: f.latin, fontSize: 9),
-              ),
+              pw.SizedBox(width: 240, child: _subtitle(f, m.subtitle)),
             ],
           ),
         ),
@@ -235,42 +232,96 @@ class SetReport {
       pageFormat: paper,
       build: (pw.Context ctx) => pw.Padding(
         padding: const pw.EdgeInsets.all(28),
-        child: pw.Column(
+        child: DocLang.isArabic(lang)
+            ? pw.Directionality(
+                textDirection: pw.TextDirection.rtl,
+                child: _coverBody(f, total, rows),
+              )
+            : _coverBody(f, total, rows),
+      ),
+    );
+  }
+
+  /// The cover's own style. Arabic text set in the Latin face came out as
+  /// boxes: the cover was the one writer that never asked the Arabic face for
+  /// its letters, and a title in boxes is a cover nobody can hand over.
+  pw.TextStyle _coverStyle(
+    ReportFonts f,
+    double size, {
+    bool bold = false,
+    PdfColor? color,
+  }) => DocLang.isArabic(lang)
+      ? f.ar(size, color: color)
+      : f.t(
+          size,
+          color: color,
+          weight: bold ? pw.FontWeight.bold : null,
+        );
+
+  /// The element's own line on the index: the project's name and the plate's
+  /// id, each in its own direction.
+  ///
+  /// Written as one string it came out `1S` for `S1`: the pdf library lays a
+  /// Latin run inside a right-to-left paragraph in the paragraph's direction,
+  /// so the id printed backwards on an Arabic cover. A run per box cannot be
+  /// mixed, and the id keeps its own order.
+  pw.Widget _subtitle(ReportFonts f, String text) {
+    final List<String> parts = text.split(' · ');
+    return pw.Row(
+      mainAxisSize: pw.MainAxisSize.min,
+      children: <pw.Widget>[
+        for (int i = 0; i < parts.length; i++) ...<pw.Widget>[
+          if (i > 0) pw.Text(' · ', style: _coverStyle(f, 9)),
+          pw.Directionality(
+            textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(parts[i])
+                ? pw.TextDirection.rtl
+                : pw.TextDirection.ltr,
+            child: pw.Text(parts[i], style: _coverStyle(f, 9)),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The cover's column: title, project, the sheet line, and the index.
+  ///
+  /// Pulled out of [pw.Page.build] so the Arabic cover can wrap it in a
+  /// direction without a second copy of the layout: two copies of a cover are
+  /// two covers that drift.
+  pw.Widget _coverBody(ReportFonts f, int total, List<pw.Widget> rows) =>
+      pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: <pw.Widget>[
             pw.Text(
               titleText,
-              style: pw.TextStyle(font: f.bold, fontSize: 22),
+              style: _coverStyle(f, 22, bold: true),
             ),
             pw.SizedBox(height: 4),
-            pw.Text(
-              project.name,
-              style: pw.TextStyle(font: f.latin, fontSize: 13),
-            ),
+            pw.Text(project.name, style: _coverStyle(f, 13)),
             pw.SizedBox(height: 2),
             pw.Text(
-              '${docNumber(lang, '${total}')} sheets · revision $revision'
-              '${isDemo ? ' · demo' : ''}',
-              style: pw.TextStyle(
-                font: f.latin,
-                fontSize: 9,
-                color: PdfColors.grey700,
-              ),
+              docTrf(lang, '{0} sheets · revision {1}{2}', <String>[
+                docNumber(lang, '$total'),
+                revision,
+                isDemo ? ' · ${docTr(lang, 'demo')}' : '',
+              ]),
+              style: _coverStyle(f, 9, color: PdfColors.grey700),
             ),
             pw.SizedBox(height: 16),
             pw.Divider(),
             ...rows,
             pw.Divider(),
             pw.Spacer(),
-            pw.Text(
-              author,
-              style: pw.TextStyle(font: f.latin, fontSize: 9),
-            ),
+            if (DocLang.isArabic(lang))
+              pw.Text(
+                '${Ownership.copyrightArText} '
+                '${Ownership.copyrightArCode}',
+                style: f.ar(8),
+              )
+            else
+              pw.Text(author, style: _coverStyle(f, 9)),
           ],
-        ),
-      ),
-    );
-  }
+        );
 }
 
 /// Thrown when a project has nothing computed. A cover over no sheets is not a

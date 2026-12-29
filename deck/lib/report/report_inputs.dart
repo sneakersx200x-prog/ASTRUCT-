@@ -179,10 +179,19 @@ class ReportInputs {
   /// Nothing is said about a module the engineer has not touched: a project
   /// with no slab is a project with no report, and an index of modules nobody
   /// filled in reads as a set that lost them.
-  static String _notSaved(Project project, List<String> keys) =>
-      (project.modules[slabModule]?.isNotEmpty ?? false)
-          ? 'the slab screen does not save ${keys.join(', ')}'
-          : '';
+  /// Why the member is not computed, in words the sheet may print.
+  ///
+  /// Null for a module the engineer has not touched: nothing is said about a
+  /// module nobody filled in, and the index does not name it.
+  ///
+  /// Empty for a module he did fill in and this reader could not read. The
+  /// index names it as not computed and prints nothing else. It used to print
+  /// the keys the screen never saved - "the slab screen does not save spanM,
+  /// ..." - which is a note about the app's own defect on a sheet an engineer
+  /// hands over. The defect is the screen's to fix; the sheet is not where it
+  /// is reported.
+  static String? _notSaved(Project project, List<String> keys) =>
+      (project.modules[slabModule]?.isNotEmpty ?? false) ? '' : null;
 }
 
 /// What the slab reader found: the inputs and the panel they design, or why it

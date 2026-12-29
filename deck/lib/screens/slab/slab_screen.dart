@@ -366,9 +366,11 @@ class _SlabScreenState extends State<SlabScreen> {
         '${cur.barsRequired} / ${cur.barsToSupport}',
         '',
         cur.cutOffFromFaceMm == null
-            ? tr('the count is arithmetic · where the bars that do not run on '
-                'may stop is not known here, so no cut-off is claimed, and the '
-                'clause that says how many continue (6-2-2-4) is not read')
+            ? tr('the bottom steel is taken on wl²/8 over the design span, which '
+                'is more than the mid-span moment of a continuous panel, so it is '
+                'conservative; the top steel is computed from the support moment '
+                'of 6-2; the curtailment note in 6-2-2-4 is not read, so every '
+                'bar runs to the support')
             : trf('the count is arithmetic · the {0} that do not run on may '
                 'stop at {1} mm from the face, where the moment passes what '
                 'the others carry plus Ld · how many run to the support is the '
@@ -472,8 +474,8 @@ class _SlabScreenState extends State<SlabScreen> {
         sh.reactionPerRibKN.toStringAsFixed(2),
         'kN',
         sh.reactionIncrease > 1.0
-            ? tr('6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%')
-            : tr('no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs'),
+            ? tr('6-1 (d) p.6-1: +10% at the first support')
+            : tr('no increase: the panel is stated simply supported'),
         Verification.definition,
         '',
       ));
@@ -482,8 +484,8 @@ class _SlabScreenState extends State<SlabScreen> {
         sh.shearAtDKnm.toStringAsFixed(2),
         'kN',
         sh.shearIncrease > 1.0
-            ? tr('6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%')
-            : tr('no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs'),
+            ? tr('6-1 (d) p.6-1: +20% at the face of the first interior support')
+            : tr('no increase: 6-1 (d) is about continuous slabs'),
         Verification.definition,
         '',
       ));

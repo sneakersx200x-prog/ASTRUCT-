@@ -134,7 +134,9 @@ class ReportSet {
     }
 
     for (final MapEntry<String, String> e in read.absent.entries) {
-      if (e.value.isEmpty) continue;
+      // An empty reason is a member the reader could not read and will not
+      // explain on paper: it is still named, because a set that silently
+      // leaves the slab out reads as a set that has no slab.
       members.add(
         SetMember(
           title: docTr(lang, _memberTitle(e.key)),

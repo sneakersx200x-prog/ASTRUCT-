@@ -6552,7 +6552,7 @@ const Map<String, String> _ar = {
   'required: the app\'s own flexure formula · minimum: 6-2-1-2-3': 'المطلوب: صيغة التطبيق للانحناء · الحد الأدنى: 6-2-1-2-3',
   'flexure: the app\'s own formula · minimum: 6-2-1-2-3': 'الانحناء: صيغة التطبيق · الحد الأدنى: 6-2-1-2-3',
   'Sub-slab steel · minimum': 'حديد البلاطة السفلية · حد أدنى',
-  'a minimum, not a design: 6-2-1-2-3 on the topping section; the blocks carry nothing, 6-2-2-1 p.6-14': 'حد أدنى مش تصميم: 6-2-1-2-3 على مقطع الطبة؛ البلوك مش شايل حاجة، 6-2-2-1 ص.6-14',
+  'a minimum, not a design: 6-2-1-2-3 on the topping section; the blocks carry nothing, 6-2-2-1 p.6-14': 'حد أدنى وليس تصميمًا: 6-2-1-2-3 على مقطع الطبة؛ البلوك لا يحمل شيئًا، 6-2-2-1 ص.6-14',
   'the count is arithmetic · the two that run to the support are the app\'s own floor: the clause that says how many continue, 6-2-2-4, is not read in this app': 'العدد حسابي · التنين اللي بيوصلوا للركيزة قرار التطبيق: بند عدد الأسياخ المستمرة 6-2-2-4 مش مقروء في النسخة دي',
   'copied from the main rib, {0} mm wide by {1} mm deep: the app\'s own decision, not a design of the transverse rib': 'منسوخ من العصب الرئيسي، عرض {0} مم وعمق {1} مم: قرار التطبيق، مش تصميم للعصب العرضي',
   'span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code clause; the curtailment note in 6-2-2-4 is not read in this app': 'البحر + 2 × 0.75 Ld، قاعدة الشيت Bars!I46 مش بند كود؛ وملاحظة التقصير في 6-2-2-4 مش مقروءة',
@@ -6578,7 +6578,11 @@ const Map<String, String> _ar = {
   'no top steel is claimed while the support moment is not computed': 'مفيش حديد علوي بيُدّعى والعزم مش محسوب',
   'from the support moment; minimum: 6-2-1-2-3': 'من عزم الركيزة؛ والحد الأدنى 6-2-1-2-3',
   'Reaction per rib': 'رد الفعل لكل عصب',
+  'the bottom steel is taken on wl²/8 over the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي محسوب على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فهو محافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 غير مقروءة، فكل الأسياخ تمتد إلى الركيزة',
   'no increase: the panel is stated simply supported': 'مفيش زيادة: البلاطة معرّفة بسيطة',
+  '6-1 (d) p.6-1: +10% at the first support': '6-1 د ص.6-1: +10% عند أول ارتكاز',
+  '6-1 (d) p.6-1: +20% at the face of the first interior support': '6-1 د ص.6-1: +20% عند وجه أول ركيزة داخلية',
+  'no increase: 6-1 (d) is about continuous slabs': 'مفيش زيادة: البند 6-1 د بتخص البلاطات المستمرة',
   'Shear at d from the face': 'القص عند d من الوجه',
   'Shear stress / limit': 'إجهاد القص / الحد',
   'limit 0.16 sqrt(fcu/gamma_c), cl. 6-2-1-2-4': 'الحد 0.16 جذر fcu/γc، بند 6-2-1-2-4',
@@ -6588,7 +6592,7 @@ const Map<String, String> _ar = {
   'Topping bar db': 'قطر سيخ الطبة',
   'Topping mesh · short way': 'شبكة الطبة · الاتجاه القصير',
   'Topping mesh · long way': 'شبكة الطبة · الاتجاه الطويل',
-  'capped at 200 mm by 6-2-1-3-4-a p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2': 'بسقف 200 مم من 6-2-1-3-4-a ص.6-9، وهو بند بلاطات الاتجاهين: البلاطة المفرغة ملهاش سقف مسافة خاص بيها في 6-2-2',
+  'capped at 200 mm by 6-2-1-3-4-a p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2': 'بسقف 200 مم من 6-2-1-3-4-a ص.6-9، وهو بند بلاطات الاتجاهين: البلاطة المفرغة ليس لها سقف مسافة خاص بها في 6-2-2',
   'The waffle is still designed on the one-way ribbed path; the coefficient table is not read yet.': 'حساب الوافل لسه على مسار الاتجاه الواحد — الأعصاب في اتجاه واحد — وجدول معاملات الاتجاهين بيتقرا.',
   'Panel type': 'نوع البلاطة',
   'Ribbed (hordi)': 'مفرغة هوردي',
@@ -6611,7 +6615,7 @@ const Map<String, String> _ar = {
   'clear span plus the slab thickness': 'البحر الصافي + سماكة البلاطة',
   '1.05 times the clear span': '1.05 × البحر الصافي',
   'the clear span': 'البحر الصافي',
-  'the bottom steel stands on wl²/8 on the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي واقف على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فمحافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 مش مقروءة، فكل الأسياخ بتمشي للركيزة',
+  'the bottom steel stands on wl²/8 on the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي محسوب على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فهو محافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 غير مقروءة، فكل الأسياخ تمتد إلى الركيزة',
   'The worst number in the set, and every check behind it': 'أعلى رقم في المجموعة، وكل فحص وراه',
   'per panel, {0} × {1} m, {2} mm deep, ribs at {3} mm':
       'لكل بلاطة، {0} × {1} م، عمق {2} مم، والأعصاب كل {3} مم',
@@ -6634,7 +6638,7 @@ const Map<String, String> _ar = {
   'the other {0} checks': 'الفحوصات التانية: {0}',
   '6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%': '6-1 د، المطبوع ص.6-1: رد الفعل عند أول ارتكاز +10%، والقص عند وجه أول ركيزة داخلية لبحر طرفي +20%',
 
-  'no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs': 'مفيش زيادة: البلاطة معلنة بسيطة الارتكاز، والبند 6-1 د بيخص البلاطات المستمرة',
+  'no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs': 'لا زيادة: البلاطة معلنة بسيطة الارتكاز، والبند 6-1 د يخص البلاطات المستمرة',
 
 };
 
