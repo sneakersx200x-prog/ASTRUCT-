@@ -1874,6 +1874,12 @@ class StairDetailer {
           'تثبيت حديد البسطة في ركيزتها',
           const [],
         ),
+        // The rule this row measures against was read at its printed page on
+        // 29 December: Eq [4-66] for L_d on ص.٤-٥٠ (footer «٥٠-٤») and the
+        // minimum in item ج on ص.٤-٥١ (footer «٤-٥١»), both at 800 dpi or more.
+        // A row that measures against a clause read at its page is CODE-VERIFIED;
+        // arithmetic only is for a number whose rule nobody opened.
+        tag: StairTag.codeVerified,
         passes:
             availableIntoSupport != null &&
             availableIntoSupport + 1e-6 >= ldHooked,
@@ -1938,7 +1944,6 @@ class StairDetailer {
         source:
             'Eq 4-66 (4-50): Ld is developed from the support face. '
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
-        tag: StairTag.codeVerified,
       ),
     );
     if (landingBeamDesign != null) {

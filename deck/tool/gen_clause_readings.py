@@ -115,7 +115,12 @@ MARK = '<!-- hand-written -->'
 
 
 def state_rows(path):
-    """address -> (state, page). The single truth for both, kept here.
+    """(address, item) -> (state, page). The single truth for both, kept here.
+
+    The key is the pair, not the address: «فرع أ» and «فرع ب» of one clause are
+    two readings with two pages, and gluing the letter onto the address made the
+    join miss both. The letter lives in its own column here, as it does in the
+    register, and the two files join on address + item.
 
     The register used to carry the page and the state file carried the state, so
     the same fact lived in two places and drifted. The page comes from this file
@@ -130,7 +135,12 @@ def state_rows(path):
             c = line.rstrip('\n').split('\t')
             if len(c) < 5:
                 continue
-            out[c[0].strip()] = (c[1].strip(), c[2].strip())
+            if ARABIC.search(c[0]):
+                raise SystemExit(
+                    'gen_clause_readings: clause-state.tsv carries a letter in the address '
+                    'column (%s); the letter is the item column' % c[0].strip())
+            item = c[4].strip() if len(c) > 4 and c[4].strip() else '—'
+            out[(c[0].strip(), item)] = (c[1].strip(), c[2].strip())
     return out
 
 
@@ -225,16 +235,10 @@ def main():
     # Every address the state file knows must have a row here, and every row
     # here must have a state: two files that describe the same set and disagree
     # about it is the defect this whole file exists to stop.
-    def base(address):
-        # The state file spells an item as part of the address (3-3-4-3-ب); the
-        # register keeps the letter in its own column. One address, two
-        # spellings, and the join has to see them as the same clause.
-        m = re.match(r'^(.+)-[\u0621-\u064A]$', address)
-        return m.group(1) if m else address
-
     in_register = set()
     for row in gen + hand:
-        in_register.add(row.split('|')[1].strip())
+        cells = [x.strip() for x in row.strip().strip('|').split('|')]
+        in_register.add((cells[0], cells[1]))
     # One direction, and the direction is the point: the state file speaks only
     # about addresses the app cites, and every one of those must have a row with
     # the clause's text. The register also carries rows nobody cites - the
@@ -246,12 +250,14 @@ def main():
     # clause row, and a row for a clause the print does not carry is the very
     # contradiction the guard refuses. Only a state that claims the print carries
     # the clause owes a row with its text.
-    owes_row = ('confirmed', 'printed-other')
-    missing_row = sorted(a for a in state if state[a][0] in owes_row and base(a) not in in_register)
+    owes_row = ('confirmed', 'printed-other')  # page-identified read no text
+    missing_row = sorted(
+        '%s%s' % (a, '' if i == '—' else ' item ' + i)
+        for (a, i) in state if state[(a, i)][0] in owes_row and (a, i) not in in_register)
     if missing_row:
         raise SystemExit(
-            'gen_clause_readings: in clause-state.tsv and not in any register row: '
-            + ', '.join(missing_row))
+            'gen_clause_readings: in clause-state.tsv and not in any register row '
+            '(joined on address + item): ' + ', '.join(missing_row))
     body = HEADER + '\n'.join(gen) + '\n\n' + MARK + '\n\n' + '\n'.join(hand) + '\n'
     if '--check' in sys.argv:
         # Generates in memory and compares: CI measures, it does not repair. A

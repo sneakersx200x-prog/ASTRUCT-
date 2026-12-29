@@ -155,9 +155,22 @@ void _unitsGuard() {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       final String source = e.readAsStringSync();
       for (final String block in checkBlocks(source)) {
-        final bool hasValue = RegExp(r'value:\s*[^n]').hasMatch(block);
-        final bool hasLimit = RegExp(r'limit:\s*[^n]').hasMatch(block);
-        if (!hasValue || !hasLimit) continue;
+        // `[^n]` was the first way to write this and it was wrong: `value:
+        // null` matched, because the engine can take zero spaces before the
+        // space and let `[^n]` eat the space itself. A qualitative row says in
+        // so many words that it compares nothing, and counting it as a
+        // comparison without a unit inflated this number by three - two in
+        // combined_footing_rigidity and one in corbel_engine. The field is read
+        // and asked whether it holds a value, not whether it starts with a
+        // letter that is not n.
+        bool declares(String field) {
+          final m = RegExp('$field:\\s*([^,\\n]*)').firstMatch(block);
+          if (m == null) return false;
+          final v = m.group(1)!.trim();
+          return v.isNotEmpty && !v.startsWith('null');
+        }
+
+        if (!declares('value') || !declares('limit')) continue;
         comparisons++;
         final bool anyUnit =
             RegExp(r"unit:\s*'[^']+'").hasMatch(block) ||
@@ -186,4 +199,8 @@ void _unitsGuard() {
 /// wall engine brought three rows that compare a number against a limit and say
 /// in no unit what either one is. They are on deck-main, where the fix belongs;
 /// the number here is the tree's, and this comment is the reason it rose.
-const int kRowsComparingWithoutAUnit = 35;
+/// Lowered from 35 to 34 on 29 December, and the number fell because the count
+/// was corrected, not because a row was fixed: three qualitative rows
+/// (`value: null`, `limit: null`) were being counted as comparisons. The
+/// ceiling may only fall, so it falls with the correction.
+const int kRowsComparingWithoutAUnit = 34;

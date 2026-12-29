@@ -72,9 +72,12 @@ void main() {
 
   /// The addresses the state file carries, whatever their state.
 ///
-/// One row per address, six tab-separated columns:
-/// address, state, page, printed, pages_read, note. Lines starting with # are
-/// comments and a blank line is a separator, not a row.
+/// One row per address and item, seven tab-separated columns:
+/// address, state, page, printed, item, pages_read, note. Lines starting with #
+/// are comments and a blank line is a separator, not a row. The address column
+/// carries digits and dashes only; the letter is the `item` column, because the
+/// letter is an item marker inside the clause and gluing it onto the address
+/// made the join with the register miss every lettered row.
 Set<String> stateAddresses() {
   final f = File('docs/references/clause-state.tsv');
   if (!f.existsSync()) return <String>{};
@@ -83,7 +86,11 @@ Set<String> stateAddresses() {
     if (line.startsWith('#') || line.trim().isEmpty) continue;
     final c = line.split('\t');
     if (c.isEmpty || c.first.trim().isEmpty) continue;
-    out.add(c.first.trim());
+    // The key the app cites is `address-item` when the row is one item of the
+    // clause; the address alone otherwise. A bare address here would leave a
+    // cited lettered item looking like drift.
+    final item = c.length > 4 ? c[4].trim() : '—';
+    out.add(item == '—' || item.isEmpty ? c.first.trim() : '${c.first.trim()}-$item');
   }
   return out;
 }
@@ -153,8 +160,8 @@ Set<String> register() {
       ...register(),
       ...readClauses(),
       ...kCitedNotRegistered,
-      ...kCitedNotPrinted,
-      ...kPrintedOther,
+      ...kCitedNotPrinted.map(citedForm),
+      ...kPrintedOther.map(citedForm),
       ...stateAddresses(),
     };
     final unknown = cited().difference(known).toList()..sort();
@@ -348,7 +355,11 @@ Set<String> register() {
   /// has stopped being true, and stays on the list as a stale defect claim.
   test('every not-printed address still has no row in the register', () {
     final printed = readClauses();
-    final nowPrinted = kCitedNotPrinted.where(printed.contains).toList()..sort();
+    final nowPrinted = kCitedNotPrinted
+        .map(citedForm)
+        .where(printed.contains)
+        .toList()
+      ..sort();
     expect(nowPrinted, isEmpty,
         reason: 'the app cites this address and the printed code does not carry '
             'it - that stops being true for these, which now have a register '

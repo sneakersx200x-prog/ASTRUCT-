@@ -5,7 +5,8 @@ import './pending_clauses.dart';
 /// it points at the number rather than at the block.
 String markClauses(String text) {
   var out = text;
-  for (final n in kPendingClauses) {
+  for (final key in kPendingClauses) {
+    final n = citedForm(key);
     out = out.replaceAllMapped(
       RegExp('(?<![\\d-])${RegExp.escape(n)}(?![\\d-])'),
       (m) => '${m[0]}*',

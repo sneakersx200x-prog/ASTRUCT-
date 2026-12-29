@@ -143,8 +143,6 @@ const Set<String> kClauseNoteHashes = {
   '261eb97781ef',
   // water_section_engine.dart - f_ct = f_ct(N)+f_ct(M) <= f_ctr/(eta1 eta), Eq [4-88]; t_v = 
   '264cd9fec1b3',
-  // slab_engine.dart - cov_s = MAX(durability, fire), cl 2-4-4-3-2-1
-  '26e363e7edf7',
   // wind_special.dart - Clause 7-6-5 says in words that this force is taken into account i
   '2757a392c01a',
   // stair_detailing.dart - 4-2-2-1-3 on printed 4-19 (PDF 99): a section is designed for 
@@ -711,8 +709,6 @@ const Set<String> kClauseNoteHashes = {
   'e444920c22a5',
   // stair_detailing.dart - cl. 4-2-1-2-1, Eq [4-1] on printed 4-4 (PDF 84): 
   'e5268f4d6ee4',
-  // column_seismic_detail.dart - seismic system is taken as cl 6-1-7 states
-  'e7f390630ff9',
   // seismic_engine.dart - إطار خاص — مطاولية كافية 6-8-2-3
   'e8e2b1721665',
   // seismic_engine.dart - (8-7-3-3 p.139) مش منفّذ هنا.
@@ -722,8 +718,6 @@ const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - نسبة البحر الخالص للسمك = $couplingRatio بين 2 و4 → يجوز 6-8-3-1 أ
   // wall_engine.dart - 6-8-3-7: $couplingBranchAr · $couplingDetailAr
   'eb2a91861b70',
-  // column_seismic_detail.dart - cl 6-1-7 (unverified: no page read carries its heading)
-  'ee1d279dcacd',
   // doubly_reinforced.dart - p.4-8 [4-6], doubly reinforced (cl 4-2-1-2-د): Mu,max = kKlim f_cd
   'eefc28e509ba',
   // stair_detailing.dart - minimum steel, 6-2-1-3 item 6: the section needs it even where 
@@ -811,10 +805,14 @@ const Set<String> kClauseNoteHashes = {
   '90a88c22e0c6',
   // column_engine.dart: four conditions of cl 6-4-2, p.6-41), and the column is not designed
   '5f133731fa77',
-  // bar_schedules.dart: ${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-a p.6...
-  '6301d4595ff6',
-  // bar_schedules.dart: 6-2-1-3-4-a, p.6-9 - the two-way slab clause
-  '878778477d91',
+  // column_seismic_detail.dart: 6-1 item ي, pp.6-1 and 6-2 (6-1-7 is not printed)
+  'fb55ef4c960a',
+  // bar_schedules.dart: ${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-أ p.6...
+  '0d808a1faa7f',
+  // bar_schedules.dart: 6-2-1-3-4-أ, p.6-9 - the two-way slab clause
+  '0127fe6d2f50',
+  // slab_engine.dart: cov_s = MAX(durability, fire), بند 2-4-4-3-2-1، جدول (٢-٢٥) ص.٢-٣٩
+  '7aa08d23ca15',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

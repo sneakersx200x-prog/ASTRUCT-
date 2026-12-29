@@ -16,10 +16,37 @@ import '../../lib/engine/results/pending_clauses.dart';
 /// makes it a claim and not a guess: `confirmed` a page, `printed-other` the
 /// printed number, `not-printed` the pages that were read and did not carry it.
 /// `unread` carries nothing because it claims nothing.
+
+/// Every state `docs/references/clause-state.tsv` may hold. One list, so a new
+/// state is added here and nowhere else:
+///   confirmed        the clause was read, text and numbers, on the page
+///   printed-other    read, and the print sets a different number
+///   not-printed      looked for on named pages and not found
+///   unread           not read yet
+///   page-identified  the page is known and read, but no text was taken from it
+const List<String> kClauseStates = [
+  'confirmed',
+  'printed-other',
+  'not-printed',
+  'unread',
+  'page-identified',
+];
+
 void main() {
   final file = File('docs/references/clause-state.tsv');
 
-  /// address -> [state, page, printed, pagesRead, note]
+  /// The join key with the register: address and item, as a pair.
+  ///
+  /// The letter is an item marker, never part of the number, so «4-2-2-1-6»
+  /// item «ب» and item «—» are two readings and each carries its own page.
+  /// A row whose item is `—` keys on the address alone, which is how a
+  /// clause with no item of its own is written in the Dart lists.
+  String key(String address, String item) {
+    final i = item.trim();
+    return i.isEmpty || i == '—' ? address : '$address|$i';
+  }
+
+  /// address -> [state, page, printed, item, pagesRead, note]
   Map<String, List<String>> rows() {
     final out = <String, List<String>>{};
     if (!file.existsSync()) return out;
@@ -27,17 +54,36 @@ void main() {
       if (line.startsWith('#') || line.trim().isEmpty) continue;
       final c = line.split('\t').map((e) => e.trim()).toList();
       if (c.length < 5) continue;
-      out[c[0]] = c.sublist(1);
+      // Keyed by address AND item: one clause can carry two readings (the
+      // clause itself and one item of it), and keying on the address alone let
+      // the second row overwrite the first - «7-4-6» item «أ» disappeared under
+      // item «ب» and the list looked like it was missing an entry.
+      out[key(c[0], c.length > 4 ? c[4] : '—')] = c.sublist(1);
     }
     return out;
   }
 
-  Set<String> inState(String state) => rows().entries
-      .where((e) => e.value[0] == state)
-      .map((e) => e.key)
-      .toSet();
+  /// The rows in one state, keyed as the Dart lists key them.
+  Set<String> inState(String state) =>
+      rows().entries.where((e) => e.value[0] == state).map((e) => e.key).toSet();
 
-  /// The register's page column, by address, as the markdown carries it.
+  /// The same page written with Latin digits.
+  ///
+  /// The print numbers a page in Arabic-Indic digits («ص.٦-٩») and the chapter-6
+  /// register transcribes the same page in Latin («ص.6-9»). Two spellings of one
+  /// page are not two pages, and a comparison on the raw string reported the
+  /// clause as read on a page the register does not carry.
+  String pageDigits(String page) {
+    const arabic = '٠١٢٣٤٥٦٧٨٩';
+    final out = StringBuffer();
+    for (final r in page.runes) {
+      final i = arabic.runes.toList().indexOf(r);
+      out.write(i < 0 ? String.fromCharCode(r) : '$i');
+    }
+    return out.toString();
+  }
+
+  /// The register's page column, by address + item, as the markdown carries it.
   Map<String, String> registerPages() {
     final doc = File('docs/clause-readings.md');
     final out = <String, String>{};
@@ -47,43 +93,52 @@ void main() {
       if (!line.startsWith('|') || '|'.allMatches(line).length != 8) continue;
       final m = row.firstMatch(line);
       if (m == null) continue;
-      out[m.group(1)!] = m.group(3)!.trim();
+      out[key(m.group(1)!, m.group(2)!.trim())] = m.group(3)!.trim();
     }
     return out;
   }
 
-  test('the state file exists and uses only the four states', () {
+  test('the state file exists and uses only the five states', () {
     expect(file.existsSync(), isTrue,
         reason: 'docs/references/clause-state.tsv is the single state per address');
     final bad = <String>[];
     for (final e in rows().entries) {
-      if (!const ['confirmed', 'printed-other', 'not-printed', 'unread']
-          .contains(e.value[0])) {
+      if (!kClauseStates.contains(e.value[0])) {
         bad.add('${e.key} -> «${e.value[0]}»');
       }
     }
-    expect(bad, isEmpty, reason: 'a state that is not one of the four:\n${bad.join('\n')}');
+    expect(bad, isEmpty,
+        reason: 'a state that is not one of the five:\n${bad.join('\n')}');
   });
 
   test('no address is in two states', () {
     final seen = <String, int>{};
     final dup = <String>[];
+    final lettered = <String>[];
     if (!file.existsSync()) return;
     for (final line in file.readAsLinesSync()) {
       if (line.startsWith('#') || line.trim().isEmpty) continue;
-      final a = line.split('\t').first.trim();
-      if (a.isEmpty) continue;
-      final n = (seen[a] ?? 0) + 1;
-      seen[a] = n;
-      if (n > 1) dup.add(a);
+      final c = line.split('\t').map((e) => e.trim()).toList();
+      if (c.isEmpty || c.first.isEmpty) continue;
+      if (RegExp(r'[\u0621-\u064A]').hasMatch(c.first)) {
+        lettered.add(c.first);
+        continue;
+      }
+      final k = key(c.first, c.length > 4 ? c[4] : '—');
+      final n = (seen[k] ?? 0) + 1;
+      seen[k] = n;
+      if (n > 1) dup.add(k);
     }
+    expect(lettered, isEmpty,
+        reason: 'an address that carries a letter is an address and an item glued '
+            'together, and the join with the register then misses it:\n${lettered.join('\n')}');
     expect(dup, isEmpty,
-        reason: 'an address in two states has no answer to what it is:\n${dup.join('\n')}');
+        reason: 'an address and item in two states has no answer to what it is:\n${dup.join('\n')}');
   });
 
   test('not-printed names the pages it was looked for on', () {
     final bad = inState('not-printed')
-        .where((a) => (rows()[a]![3]).trim() == '—' || rows()[a]![3].trim().isEmpty)
+        .where((a) => (rows()[a]![4]).trim() == '—' || rows()[a]![4].trim().isEmpty)
         .toList();
     expect(bad, isEmpty,
         reason: 'not-printed without the pages read is an assertion, not a '
@@ -95,12 +150,13 @@ void main() {
     final bad = <String>[];
     for (final a in inState('confirmed')) {
       final page = rows()[a]![1].trim();
+      final k = key(a, rows()[a]![3].trim());
       if (page.isEmpty || page == '—' || page == '؟') {
         bad.add('$a: no page');
-      } else if (!pages.containsKey(a)) {
-        bad.add('$a: no register row');
-      } else if (pages[a] != page) {
-        bad.add('$a: state says «$page», register says «${pages[a]}»');
+      } else if (!pages.containsKey(k)) {
+        bad.add('$a item ${rows()[a]![3]}: no register row');
+      } else if (pageDigits(pages[k]!) != pageDigits(page)) {
+        bad.add('$a item ${rows()[a]![3]}: state says «$page», register says «${pages[k]}»');
       }
     }
     expect(bad, isEmpty,

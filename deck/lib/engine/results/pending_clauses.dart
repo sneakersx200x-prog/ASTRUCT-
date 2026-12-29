@@ -7,13 +7,16 @@
 /// The clause numbers this app cites that nobody has read against the 2025
 /// print. A screen marks one with an asterisk and says under the block what
 /// the asterisk means, because a citation nobody read is not a source.
+/// The key is `address|item`, the same pair the register and
+/// docs/references/clause-state.tsv join on. The letter is an item marker
+/// inside the clause, not the last group of its number: gluing it on with a
+/// dash made `4-2-1-2-ج` a different address from the `4-2-1-2` + `ج` the
+/// register carries, and the projection test caught the two lists disagreeing.
 const Set<String> kPendingClauses = {
-  '4-2-1-2-ج',
+  '4-2-1-2|ج',
   '4-2-2-1-4',
   '4-2-2-1-5',
   '4-2-3-1',
-  '4-2-5',
-  '4-2-5-1',
   '4-2-5-2',
   '4-2-5-3-2',
   // Cited by the stair takeoff's note on the minimum steel of a slab-shaped
@@ -60,13 +63,14 @@ const Set<String> kPendingClauses = {
 /// not the not-printed list: a reader sent to 3-2-2-6 has to be told the page
 /// prints it for clause 6-2-2-3, or the number looks invented when it is the
 /// print's own reversed setting.
+/// Keyed `address|item`, as the state file is.
 const Set<String> kPrintedOther = {
   '3-2-2-6',
   // The print's reversed setting of 6-4-7 items أ and ب on ص.6-55. The code
   // cited these spellings until 2026-12-28; they are kept here so the reader
   // who meets the old spelling on an old screen finds the clause it means.
-  '7-4-6-أ',
-  '7-4-6-ب',
+  '7-4-6|أ',
+  '7-4-6|ب',
 };
 
 /// Addresses the app cites that the printed code does not carry.
@@ -87,6 +91,7 @@ const Set<String> kPrintedOther = {
 /// mistake the shape-based 74 made.
 const int kCitedNotPrintedSize = 5;
 
+/// Keyed `address|item`, as the state file is.
 const List<String> kCitedNotPrinted = <String>[
   // Chapter 2's five 2-4-4-3-2-x came off this list on 29 December: they are
   // printed, each read on its page - 2-4-4-3-2-1 and -2 on ص.2-٣٨, -3, -4 and
@@ -95,7 +100,7 @@ const List<String> kCitedNotPrinted = <String>[
   // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
   // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.3-٦.
   '3-2-1-1-3',
-  '3-3-4-3-ب',
+  '3-3-4-3|ب',
   '3-5-3',
   '3-5-3-10',
   // Cited by the column seismic detail screen as «6-1-7». Chapter 6's section
@@ -103,3 +108,16 @@ const List<String> kCitedNotPrinted = <String>[
   // numbered children, so 6-1-7 is not in the print. The rule is item ي.
   '6-1-7',
 ];
+
+/// The address as a sheet or a screen writes it, from a list key.
+///
+/// The lists are keyed `address|item`; a sheet writes the same clause
+/// `address-item` («4-2-1-2-ج»). One conversion, here, so a list and the text it
+/// marks cannot drift into two spellings again.
+String citedForm(String key) {
+  final i = key.indexOf('|');
+  if (i < 0) return key;
+  final address = key.substring(0, i).trim();
+  final item = key.substring(i + 1).trim();
+  return item.isEmpty ? address : '$address-$item';
+}
