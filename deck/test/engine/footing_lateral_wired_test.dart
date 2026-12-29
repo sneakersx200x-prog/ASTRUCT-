@@ -111,9 +111,17 @@ qAllow: 250,
     // outside the kern (e/B above 1/6), so the base is in partial contact even
     // though both factors pass: the number is pinned here so a later change to
     // the weights or the moment cannot move it silently.
+    // The footing named here is the one the pin below describes. Two footings
+    // sat within 0.2 % of each other on shear, so the largest-shear pick moved
+    // from C4 to C1 when the weights moved; naming it keeps that move loud.
+    expect(worst.code, 'C1-G1');
     expect(e.eccentricityM, isNotNull);
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.168');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.324');
+    // 1.718 after the port, 1.751 on deck-main: the service axial on every
+    // footing rose about 10 % (C1 714.3 -> 799.3 kN) because the port carries
+    // the deeper beams and the base dead load, while the moment stayed put
+    // (1941.6 -> 2010.1 kNm), so e fell. C4 went 1.168 -> 1.079.
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.718');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.484');
 
     expect(e.computed, isTrue, reason: 'both checks must compute');
     expect(e.horizontalKN, isNotNull);
