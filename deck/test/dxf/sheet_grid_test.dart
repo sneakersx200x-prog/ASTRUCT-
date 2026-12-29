@@ -73,18 +73,25 @@ void main() {
     }
     expect(lineCount, xs.length + ys.length);
 
-    // A fixed room past the plan, not the sheet's edge: 320 units on every axis.
+    // A fixed room past the plan, not the sheet's edge: the bubble's centre is
+    // 320 units past the last axis, and the line stops at the bubble's edge.
+    //
+    // The line used to run the whole 320, through the bubble and through the
+    // number set inside it: the guard read that as a dimension line crossing a
+    // label, and on paper it looks like one. The bubble is the last thing on an
+    // axis, so the axis ends where the bubble begins - 300 units in, the
+    // bubble's own radius.
     for (final l in vertical) {
       final low = l.y1 < l.y2 ? l.y1 : l.y2;
       final high = l.y1 < l.y2 ? l.y2 : l.y1;
-      expect(low, closeTo(-320, 0.5), reason: 'the foot of an axis');
-      expect(high, closeTo(12320, 0.5), reason: 'the head of an axis');
+      expect(low, closeTo(-20, 0.5), reason: 'the foot of an axis');
+      expect(high, closeTo(12020, 0.5), reason: 'the head of an axis');
     }
     for (final l in horizontal) {
       final low = l.x1 < l.x2 ? l.x1 : l.x2;
       final high = l.x1 < l.x2 ? l.x2 : l.x1;
-      expect(low, closeTo(-320, 0.5), reason: 'the left of an axis');
-      expect(high, closeTo(15320, 0.5), reason: 'the right of an axis');
+      expect(low, closeTo(-20, 0.5), reason: 'the left of an axis');
+      expect(high, closeTo(15020, 0.5), reason: 'the right of an axis');
     }
   });
 

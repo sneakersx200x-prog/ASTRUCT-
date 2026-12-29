@@ -626,6 +626,11 @@ class PlateBridge {
   BridgeResult footingSheet({
     required List<FootingPlateInput> footings,
     required String sheetNo,
+    // The project the plates belong to. It used to be passed as an empty
+    // string, so every footing sheet went out with a ruled blank where its
+    // project name belongs - a sheet that gets printed, filed and handed over
+    // without saying which building it is.
+    String project = '',
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
@@ -698,7 +703,7 @@ class PlateBridge {
                 v.withScaleLimits(min: 20, max: 20),
           ],
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'FOOTING DETAILS - ${sizes.join(", ")}',
             sheetNo: sheetNo,
             revision: revision,
@@ -729,7 +734,7 @@ class PlateBridge {
             ];
           },
           block: TitleBlock(
-            project: '',
+            project: project,
             title: 'FOOTING SCHEDULE - follows $sheetNo',
             sheetNo: scheduleNumber,
             revision: revision,

@@ -96,6 +96,16 @@ List<FootingPlateInput> footingInputsForModel(
           lengthMm: f.sizeLM * 1000,
           widthMm: f.sizeBM * 1000,
           thicknessMm: f.thicknessMm,
+          // The column the pad stands under, from the same design row that
+          // sized the pad around it. It used to be dropped here, and the plan
+          // then printed that the model held no column - a sentence the sheet
+          // has no way to know and which was untrue: the engine had sized this
+          // pad against that column's own B and H. The pad's length axis is the
+          // column's H and its width axis the column's B, the same letters the
+          // engine sizes the two sides with.
+          columnLengthMm: f.columnHMm,
+          columnWidthMm: f.columnBMm,
+          columnMark: f.code.split('-').first,
           coverMm: config.coverOverrideMm ?? 50,
           bars: <FootingBarLine>[
             FootingBarLine(

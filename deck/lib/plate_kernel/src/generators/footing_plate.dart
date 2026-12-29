@@ -198,9 +198,11 @@ class FootingPlate {
       ),
       elementRef: input.mark,
       notes: <String>[
+        // Not "the model holds no column": the plate cannot see the model, and
+        // the sentence was printed on every plan while the model held the
+        // column all along. What the plate knows is what it was given.
         if (!input.columnKnown)
-          'The column this footing carries is not in the model: no stub is '
-              'drawn.',
+          'No column size reached this plate, so no stub is drawn.',
         if (input.columnKnown && input.columnMark.isNotEmpty)
           'Column ${input.columnMark} '
               '${input.columnLengthMm.toStringAsFixed(0)}x'
