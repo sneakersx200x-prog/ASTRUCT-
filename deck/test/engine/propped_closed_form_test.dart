@@ -86,8 +86,8 @@ void main() {
         reason: 'the step is the load itself, and a single row would hide it');
   });
 
-  test('the propped shape still refuses a load it has no formula for', () {
-    final ShapeLoad partial = ShapeLoad(
+  test('a partial uniform load, against the reference\'s exact row', () {
+    final ShapeLoad load = ShapeLoad(
       kind: LoadKind.partial,
       kN: _w,
       atM: 2,
@@ -96,8 +96,33 @@ void main() {
     final LineSolution s = _solved(propped, <MemberLoad>[
       const UniformLoad(member: 0, fromM: 2, toM: 4, kNPerM: _w),
     ]);
-    expect(closedFormCheck(propped, partial, s), isNull,
-        reason: 'a null is said out loud rather than filled with the number '
-            'from a case that is not this one');
+    final ClosedFormCheck? check = closedFormCheck(propped, load, s);
+    expect(check, isNotNull);
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check!.rows) r.label: r,
+    };
+    // C18: partial_R_B = 6.388888888888889, partial_M_A = -21.666666666666668
+    expect(byLabel['Reaction at the prop']!.reference,
+        closeTo(6.388888888888889, 1e-12));
+    expect(byLabel['M at the fixed end']!.reference,
+        closeTo(-21.666666666666668, 1e-12));
+    expect(check.agrees, isTrue, reason: check.rows
+        .map((CheckRow r) => '${r.label}: ${r.reference} vs ${r.engine}')
+        .join('\n'));
+  });
+
+  test('the propped shape still refuses a load it has no formula for', () {
+    // The overhang has no closed form here, so it still says so: a null is
+    // said out loud rather than filled with the number from a case that is not
+    // this one.
+    final LineShape overhang = buildShape(LineShapeKind.overhang, spanM: _l);
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.uniform, kN: _w);
+    final LineSolution s = _solved(overhang, <MemberLoad>[
+      UniformLoad(member: 0, fromM: 0, toM: overhang.model.memberLength(0),
+          kNPerM: _w),
+    ]);
+    expect(closedFormCheck(overhang, load, s), isNull,
+        reason: 'the overhang has no formula yet, and a case that is not this '
+            'one is worse than no case');
   });
 }

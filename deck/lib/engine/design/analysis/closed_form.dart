@@ -312,6 +312,36 @@ ClosedFormCheck? closedFormCheck(
           ],
         );
       }
+      if (load.kind == LoadKind.partial) {
+        // A uniform load from `atM` for `lengthM`. The prop's reaction is the
+        // cantilever's tip deflection under that load over its own flexibility,
+        // which reduces to one exact integral - written out here rather than
+        // sampled: a quadrature that steps over the load's ends is what put
+        // five wrong numbers in the reference file in the first place.
+        final double from = load.atM.clamp(0.0, l);
+        final double to = (load.atM + load.lengthM).clamp(0.0, l);
+        // INT x² (3L - x) dx from a to b = L (b³ - a³) - (b⁴ - a⁴)/4: the 3 of
+        // 3L x² cancels against the 3 of x³/3, which is the step that is easy to
+        // get wrong and was wrong here until the reference's own number caught
+        // it (6.388888888888889 for w = 10 over 2..4 on L = 6).
+        final double momentOfLoad =
+            l * (to * to * to - from * from * from) -
+                (to * to * to * to - from * from * from * from) / 4;
+        final double rb = p * momentOfLoad / (2 * l * l * l);
+        final double total = p * (to - from);
+        final double xBar = (from + to) / 2;
+        final double ma = rb * l - total * xBar;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, partial uniform load',
+          expression: 'R_B = w INT x²(3L - x) dx / 2L³,  M_A = R_B L - W x̄',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', rb, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', ma, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', total - rb,
+                solved.reactions[0][1]),
+          ],
+        );
+      }
       return null;
 
     case LineShapeKind.overhang:
