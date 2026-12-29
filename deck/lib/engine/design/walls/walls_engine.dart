@@ -116,20 +116,20 @@ WallThickness wallThickness({
     note =
         'بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع اللي '
         'معه هو ارتفاع الحائط الكلي. الاتنين مش نفس الرقم — الورقة بتحفظ '
-        'hw = ١٥٠٠٠ (كلي) وhu = ٢٨٠٠ (صافي) لنفس الحائط — ولو أخدت الحد على '
-        'الكلي، حائط ١٥ متر يطلب سمك ١٫٥ متر. فالحد مش مطبوع لحد ما hu يتوفر، '
+        'hw = 15000 (كلي) وhu = 2800 (صافي) لنفس الحائط — ولو أخدت الحد على '
+        'الكلي، حائط 15 متر يطلب سمك 1٫5 متر. فالحد مش مطبوع لحد ما hu يتوفر، '
         'والبوابة ${ar(gate.toStringAsFixed(0))} مم هي شرط السمك الوحيد دلوقتي.';
   } else if (!stated) {
     note =
         'بند 6-8-3-2 مأخوذ كبديل: محدش قال إن الحائط جزء من النظام الزلزالي ولا '
-        'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (٠٫١ × الارتفاع '
+        'لأ، فالحد الزلزالي ${ar(floor.toStringAsFixed(0))} مم (0٫1 × الارتفاع '
         'الصافي ${ar(clearStoreyHeightMm!.toStringAsFixed(0))}) بيتطبّق بدل '
         'البوابة الأصغر. لو الحائط اتقال إنه مش زلزالي، بيرجع لبوابة 6-5-2-1-2-ج '
         '(${ar(gate.toStringAsFixed(0))} مم).';
   } else {
     note =
         'بند 6-8-3-2 واجب: الحائط جزء من النظام الزلزالي، فسمك المنطقة الحرجة '
-        'ما يقلش عن ٠٫١ × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
+        'ما يقلش عن 0٫1 × الارتفاع الصافي للدور = ${ar(floor.toStringAsFixed(0))} '
         'مم، والطريقة المبسطة مسموحة من ${ar(gate.toStringAsFixed(0))} مم بس '
         '(6-5-2-1-2-ج).';
   }
@@ -509,9 +509,9 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_vertical',
-      '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ ٠٫٢٥٪ من المقطع '
+      '6-8-3-3-1 (أ) p.6-91: الرأسي الموزع الكلي على الوشين ≥ 0٫25٪ من المقطع '
           '${fmt(m.acMm2, 0)} مم² = ${fmt(m.verticalSeismicMm2, 0)} مم²'
-          ' · ده الصف بحد الموزّع لوحده؛ حد ٦-٥ (${fmt(m.vertical65Mm2, 0)} مم²) '
+          ' · ده الصف بحد الموزّع لوحده؛ حد 6-5 (${fmt(m.vertical65Mm2, 0)} مم²) '
           'على التسليح الرأسي الكلي — موزّع + مركّز — ومكانه صف الإجمالي'
           ' = ${fmt(m.verticalTotalRequiredMm2, 0)} مم²'
           ' · والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² — '
@@ -566,8 +566,8 @@ List<StepValue> seismicMinimumSteps(
       out.add(
         const StepValue.notComputed(
           'seismic_vertical_bar',
-          'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ ١٠ مم '
-              'والتباعد ≤ ٢٠٠ مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
+          'محتاج: قطر الأسياخ الرأسية وتباعدها (مم) — 6-8-3-3-1 (ب) p.6-91: القطر ≥ 10 مم '
+              'والتباعد ≤ 200 مم. ونسبة التسليح لوحدها مش بتحدد لا قطر ولا تباعد.',
         ),
       );
     }
@@ -576,8 +576,8 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_vertical_bar',
-        '6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} ١٠ مم'
-            ' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
+        '6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} 10 مم'
+            ' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} 200 مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
       ),
@@ -590,7 +590,7 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_horizontal',
-      '6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ ٠٫٢٥٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
+      '6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ 0٫25٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
           ' · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizontal65Mm2, 0)} مم²'
           ' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
           ' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
@@ -630,8 +630,8 @@ List<StepValue> seismicMinimumSteps(
       out.add(
         const StepValue.notComputed(
           'seismic_horizontal_bar',
-          'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ ١٠ مم '
-              'والتباعد ≤ ٢٠٠ مم.',
+          'محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: القطر ≥ 10 مم '
+              'والتباعد ≤ 200 مم.',
         ),
       );
     }
@@ -640,8 +640,8 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_horizontal_bar',
-        '6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} ١٠ مم'
-            ' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} ٢٠٠ مم'
+        '6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} 10 مم'
+            ' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} 200 مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
       ),
@@ -653,10 +653,10 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_ties',
-        '6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن ١٪ من المقطع، '
-            'والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² مقابل ١٪ = '
+        '6-8-3-3-2 (ج) p.6-91: كانتات الحباية مش واجبة — شرطها إن الرأسي الموزع يزيد عن 1٪ من المقطع، '
+            'والمُدخل ${fmt(rhoPct, 2)}٪ يعني ${fmt(m.verticalProvidedMm2, 0)} مم² مقابل 1٪ = '
             '${fmt(m.tieTriggerMm2, 0)} مم²'
-            ' · ولو زاد: كانتون مغلق ≥ ٨ مم أو ٠٫٢٥ من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
+            ' · ولو زاد: كانتون مغلق ≥ 8 مم أو 0٫25 من قطر السيخ الرأسي أيهما أكبر، مخترق لسمك الحائط، '
             'بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
             '$scope',
         StepBasis.code,
@@ -664,14 +664,14 @@ List<StepValue> seismicMinimumSteps(
     );
   } else {
     final which = m.tieFromBar
-        ? '٠٫٢٥ × قطر السيخ ${fmt(m.verticalBarMm!, 0)} = ${fmt(m.tieMinMm, 0)} مم، أكبر من ٨ مم'
+        ? '0٫25 × قطر السيخ ${fmt(m.verticalBarMm!, 0)} = ${fmt(m.tieMinMm, 0)} مم، أكبر من 8 مم'
         : (m.verticalBarMm == null
-              ? 'الحد ٨ مم؛ و٠٫٢٥ × قطر السيخ مش معروف لأن القطر مش مُدخل'
-              : 'الحد ٨ مم، و٠٫٢٥ × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
+              ? 'الحد 8 مم؛ و0٫25 × قطر السيخ مش معروف لأن القطر مش مُدخل'
+              : 'الحد 8 مم، و0٫25 × قطر السيخ ${fmt(WallsEngine.seismicTieBarFraction * m.verticalBarMm!, 1)} مم أقل منه');
     out.add(
       StepValue.computed(
         'seismic_ties',
-        '6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من ١٪ '
+        '6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من 1٪ '
             '(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
             ' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم ($which)'
             ' · مخترق لسمك الحائط بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
@@ -870,7 +870,7 @@ class WallInput {
 }
 
 String ar(String s) =>
-    s.replaceAllMapped(RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+    s.replaceAllMapped(RegExp(r'[0-9]'), (m) => '0123456789'[int.parse(m[0]!)]);
 
 String fmt(double v, [int d = 1]) =>
     ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
@@ -940,11 +940,11 @@ class WallsEngine {
   static String get amplificationConflict =>
       ' · معامل تضخيم القص للحائط المطيل = '
       '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '.')} — '
-      'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
+      'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = 1٫25 × إجهاد '
       'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
-      'المرن في ١٫٢٥»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
-      '١٫٢٥ f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
-      'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من ١٫٢٥ f_y في التسليح هو '
+      'المرن في 1٫25»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
+      '1٫25 f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
+      'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من 1٫25 f_y في التسليح هو '
       'الطريقة التامة ولسه مش مبني.';
 
   static double kFactor(WallInput i) {
@@ -1052,7 +1052,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'type',
-        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ ٥) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
+        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ 2" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ 5) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من 15 · المرتبط محتاج بيانات فتحات وكمرات رابطة',
         StepBasis.assumption,
       ),
     );
@@ -1187,7 +1187,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "بره"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMinTotalMm2, 0)} مم² (${floorGoverns ? "الأرضية 0٫5٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (6-5-2-1-2)، والسعة من 6-56" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"
@@ -1267,7 +1267,7 @@ class WallsEngine {
       StepValue.computed(
         'md',
         slender
-            ? 'Md = ${fmt(md, 1)} kN.m — أكبر أربع حالات في 6-38 (M2، M1+Madd، M2+Madd/٢، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من 6-39 (p.6-46) — الحائط نحيف'
+            ? 'Md = ${fmt(md, 1)} kN.m — أكبر أربع حالات في 6-38 (M2، M1+Madd، M2+Madd/2، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من 6-39 (p.6-46) — الحائط نحيف'
             : 'Md = ${fmt(md, 1)} kN.m — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
                   ' · المسار: ${simplifiedOk ? "الطريقة المبسطة 6-5-2-1-2" : "المسار العام 6-5-2-1-1 كقطاع عمود (6-4-4 إلى 6-4-6)"}',
         StepBasis.code,
@@ -1303,8 +1303,8 @@ class WallsEngine {
             // was multiplied by. Merged into one line, a reader cannot tell
             // which of the three failed.
             '\n• نسبة الحالة — $caseName (جدول 6-14، ص.⁦6-62⁩): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
-            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.⁦6-62⁩): ٠٫٤٠٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
-            '\n• الأرضية العامة (6-5-2-2-1، ص.⁦6-61⁩): ٠٫٥٠٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.⁦6-62⁩): 0٫40٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
+            '\n• الأرضية العامة (6-5-2-2-1، ص.⁦6-61⁩): 0٫50٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
             '\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
         StepBasis.code,
       ),
@@ -1316,7 +1316,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ١٠ مم · تباعد ≤ ٢٠٠ مم (6-8-3-3-2-ب p.6-91)',
+        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ 10 مم · تباعد ≤ 200 مم (6-8-3-3-2-ب p.6-91)',
         StepBasis.code,
       ),
     );
@@ -1396,9 +1396,9 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'central_steel',
-        'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ ١٢ مم · خارج المنطقة الحرجة '
-            '≥ ٠٫١٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
-            'لكل نهاية · جوه المنطقة الحرجة ≥ ٠٫٢٪ = ${fmt(centralInsideMm2, 0)} مم² '
+        'الحديد الرأسي المركّز عند كل نهاية: قطر ≥ 12 مم · خارج المنطقة الحرجة '
+            '≥ 0٫1٪ من المقطع ${fmt(ac, 0)} مم² = ${fmt(centralOutsideMm2, 0)} مم² '
+            'لكل نهاية · جوه المنطقة الحرجة ≥ 0٫2٪ = ${fmt(centralInsideMm2, 0)} مم² '
             'لكل نهاية · البند 6-8-3-3-3 p.6-91 (أ/ب/ج)',
         StepBasis.code,
       ),
@@ -1416,8 +1416,8 @@ class WallsEngine {
           ? StepValue.computed(
               'wall_ties',
               'كانات ربط مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
-                  'أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
-                  '٨ مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
+                  'أكبر من 1٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) · القطر ≥ الأكبر من '
+                  '8 مم وربع قطر السيخ الرأسي · أربع نقاط على الأقل في المتر المسطح '
                   'على جانبي الحائط · 6-8-3-3-2-ج p.6-91 · '
                   '⚠ قطر السيخ الرأسي مش مدخل في المحرك، فالقطر الحاكم مش محسوب',
               StepBasis.code,
@@ -1425,7 +1425,7 @@ class WallsEngine {
           : StepValue.computed(
               'wall_ties',
               'كانات الربط مش مطلوبة: التسليح الرأسي الموزع ${fmt(asProvided, 0)} مم² '
-                  'مش أكبر من ١٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
+                  'مش أكبر من 1٪ من المقطع (${fmt(0.01 * ac, 0)} مم²) — الشرط '
                   '6-8-3-3-2-ج p.6-91',
               StepBasis.code,
             ),
@@ -1507,14 +1507,14 @@ class WallsEngine {
       out.add(
         StepValue.notComputed(
           'cover',
-          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد ٢٥ مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList لفئات ١-٤',
+          'محتاج: فئة التعرض (1، 2، 3، 4) — جدول 4-11 p.4-68 وجدول 4-13 p.4-72. الشيت بياخد 25 مم ثابت، وده بيعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList لفئات 1-4',
         ),
       );
     } else if (cls < 1 || cls > 4) {
       out.add(
         const StepValue.notComputed(
           'cover',
-          'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول 4-13 p.4-72',
+          'فئة التعرض لازم 1 أو 2 أو 3 أو 4 — جدول 4-13 p.4-72',
         ),
       );
     } else {
@@ -1524,9 +1524,9 @@ class WallsEngine {
         StepValue.computed(
           'cover',
           'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
-              ' · جدول 4-13 للحوائط والبلاطات المصمتة \u2066(fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)\u2069'
-              ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
-              ' · و٢٥ مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList',
+              ' · جدول 4-13 للحوائط والبلاطات المصمتة \u2066(fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25)\u2069'
+              ' · والشيت cov_w = 25 مم، من AH10 = 41 = cov_w + d_cs + d_c/2'
+              ' · و25 مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList',
           StepBasis.code,
         ),
       );
@@ -1536,25 +1536,25 @@ class WallsEngine {
     final fm = i.fireMin;
     const durations = [30, 60, 90, 120, 180, 240];
     const durAr = {
-      30: '٣٠ دقيقة',
+      30: '30 دقيقة',
       60: 'ساعة',
       90: 'ساعة ونصف',
       120: 'ساعتين',
-      180: '٣ ساعات',
-      240: '٤ ساعات',
+      180: '3 ساعات',
+      240: '4 ساعات',
     };
     if (fm == null) {
       out.add(
         const StepValue.notComputed(
           'fire',
-          'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول 2-29 p.2-41',
+          'محتاج: مدة مقاومة الحريق بالدقائق (30، 60، 90، 120، 180، 240) — جدول 2-29 p.2-41',
         ),
       );
     } else if (!durations.contains(fm)) {
       out.add(
         const StepValue.notComputed(
           'fire',
-          'المدة لازم واحدة من أعمدة جدول 2-29: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+          'المدة لازم واحدة من أعمدة جدول 2-29: 30، 60، 90، 120، 180، 240 دقيقة',
         ),
       );
     } else {
@@ -1572,7 +1572,7 @@ class WallsEngine {
         out.add(
           StepValue.notComputed(
             'fire',
-            'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+            'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من 0٫4٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
           ),
         );
       } else {
@@ -1605,12 +1605,12 @@ class WallsEngine {
       StepValue.computed(
         'seismic',
         ductile
-            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: ٢ × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥ (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
-            : 'حائط قصير (خطوة ٢): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
+            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: 2 × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} 25 (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
+            : 'حائط قصير (خطوة 2): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
                   ' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (p.6-91)'
                   ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (p.6-80 وp.6-93)'
                   ' · مفيش بند تفصيلي للحوائط القصيرة بعد p.6-80'
-                  ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
+                  ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} 25',
         StepBasis.code,
       ),
     );
@@ -1708,15 +1708,15 @@ class WallsEngine {
       final ratio = fmt(coupling.ratio!, 2);
       final String branch = switch (coupling.route) {
         CouplingRoute.beams =>
-          'نسبة البحر الخالص للسمك = $ratio ≥ ٤ → الكمرة الرابطة تفي باشتراطات '
+          'نسبة البحر الخالص للسمك = $ratio ≥ 4 → الكمرة الرابطة تفي باشتراطات '
               'البند 6-8-3-1 (بند الكمرات). والمحرك ده بيصمم الحائط، فالكمرة نفسها '
               'مش مصممة هنا — الفرع هو اللي محسوب.',
         CouplingRoute.either =>
-          'نسبة البحر الخالص للسمك = $ratio بين ٢ و٤ → يجوز إنها تفي بـ6-8-3-1 '
+          'نسبة البحر الخالص للسمك = $ratio بين 2 و4 → يجوز إنها تفي بـ6-8-3-1 '
               'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.⁦6-94⁩). الاختيار هندسي، '
               'والسطر بيقول الفرعين ومش بيختار.',
         CouplingRoute.diagonal =>
-          'نسبة البحر الخالص للسمك = $ratio ≤ ٢ → مجموعتين متقاطعتين من التسليح '
+          'نسبة البحر الخالص للسمك = $ratio ≤ 2 → مجموعتين متقاطعتين من التسليح '
               'القطري المتماثل حول منتصف البحر (شكل 6-44).',
         CouplingRoute.undetermined => '',
       };
@@ -1725,8 +1725,8 @@ class WallsEngine {
         diagonal = '';
       } else {
         final bars = coupling.barsOk == null
-            ? 'وكل مجموعة ≥ ٤ أسياخ (د): محتاج عدد الأسياخ في المجموعة'
-            : 'وكل مجموعة ≥ ٤ أسياخ (د): ${fmt(coupling.barsPerSet!.toDouble(), 0)} '
+            ? 'وكل مجموعة ≥ 4 أسياخ (د): محتاج عدد الأسياخ في المجموعة'
+            : 'وكل مجموعة ≥ 4 أسياخ (د): ${fmt(coupling.barsPerSet!.toDouble(), 0)} '
                   'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
         final q = coupling.qU == null
             ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'

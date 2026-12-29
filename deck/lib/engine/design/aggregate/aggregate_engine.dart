@@ -675,14 +675,14 @@ class ExposureCondition {
 
   static const dry = ExposureCondition(
     id: 'dry',
-    labelAr: 'جفاف ٢٠–٥٠٪',
+    labelAr: 'جفاف 20–50٪',
     coverMm: kDryCoverMm,
-    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية ٢٠–٥٠٪',
+    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية 20–50٪',
   );
 
   static const moderateHumidity = ExposureCondition(
     id: 'moderate',
-    labelAr: 'رطوبة معتدلة ٥٠–٧٠٪',
+    labelAr: 'رطوبة معتدلة 50–70٪',
     coverMm: kModerateHumidityCoverMm,
     descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
   );
@@ -895,7 +895,7 @@ List<SpacingFix> spacingFixes({
         action: 'زوّد عرض القطاع',
         valueMm: rowWidth,
         why:
-            'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
+            'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×2 + '
             '$barCount×${_mm(barDiaMm)} + ${barCount - 1}×${_mm(requiredSpacingMm)}',
       ),
     );
@@ -1084,7 +1084,7 @@ CoverRequirement _codeCoverFrom({
     requiredMm: required,
     exposure: e,
     note:
-        'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
+        'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} 25 ← '
         '${_mm(table)} مم من الجدول'
         '${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
   );

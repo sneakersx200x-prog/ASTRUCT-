@@ -648,10 +648,10 @@ class FoundationRecommendation {
   /// translation of the other: a translation lags and drifts, and the sentence
   /// that tells a man his capacity is not a code clause is the last one that
   /// may drift.
-  static const String factNoGeotechClauseAr = 'الكود ٢٠٣ مالوش بنود جيوتقنية';
+  static const String factNoGeotechClauseAr = 'الكود 203 مالوش بنود جيوتقنية';
   static const String factNoGeotechClauseEn =
       'this print of the code has no geotechnical clauses';
-  static const String factIsCode202Ar = 'الكود ٢٠٢ هو اللي فيه، ومش متوفر';
+  static const String factIsCode202Ar = 'الكود 202 هو اللي فيه، ومش متوفر';
   static const String factIsCode202En =
       'they live in code 202, which is not held';
   static const String factIsPracticeAr = 'التوصية أصل هندسي معلن، مش بند كود';
@@ -1607,7 +1607,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
 
   final notes = <String>[
     kPileBasis,
-    'الاحتكاك والارتكاز أصل هندسي — الكود ٢٠٣ مالوش بنود خوازيق، والكود ٢٠٢ مش متوفر',
+    'الاحتكاك والارتكاز أصل هندسي — الكود 203 مالوش بنود خوازيق، والكود 202 مش متوفر',
     'معاملات النوع افتراضية قابلة للتعديل، وتُستبدل بقيم تقرير الجسات لو '
         'أعطاها: α ${alpha.toStringAsFixed(2)} و K ${k.toStringAsFixed(2)}',
   ];

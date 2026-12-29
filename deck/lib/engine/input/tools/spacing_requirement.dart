@@ -95,7 +95,7 @@ SpacingRequirement spacingRequirement({
   if (bundle && byBundle >= required - 1e-9) {
     governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
         ? 'القطر المكافئ للحزمة'
-        : 'حد الحزمة (المقاس + ١٥ مم)';
+        : 'حد الحزمة (المقاس + 15 مم)';
   } else if (byAgg >= required - 1e-9) {
     governing =
         'مقاس الركام (مرة ونصف ${_mm(nominalMaxAggMm)} = ${_mm(byAgg)})';
@@ -112,9 +112,9 @@ SpacingRequirement spacingRequirement({
             'المعلومين فقط، والحكم مراجعة حتى يتقرأ.'
       : bundle
       ? 'الحزمة: المطلوب أكبر من القطر المكافئ ${_iso(_mm(bundleEquivalentMm))}، ومن '
-            '${_iso('١٫٥')} × المقاس ${_iso(_mm(byAgg))}، ومن المقاس زائد ${_iso('١٥')} '
+            '${_iso('1٫5')} × المقاس ${_iso(_mm(byAgg))}، ومن المقاس زائد ${_iso('15')} '
             'مم. الحاكم ${_iso(_mm(required))} مم.'
-      : 'السيخ المفرد: المطلوب أكبر من قطر السيخ ${_iso(_mm(byBar))}، ومن ${_iso('١٫٥')} '
+      : 'السيخ المفرد: المطلوب أكبر من قطر السيخ ${_iso(_mm(byBar))}، ومن ${_iso('1٫5')} '
             '× المقاس ${_iso(_mm(byAgg))}. الحاكم ${_iso(_mm(required))} مم.';
 
   return SpacingRequirement(

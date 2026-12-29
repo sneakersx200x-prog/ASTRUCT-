@@ -72,7 +72,7 @@ Check slabTopMeshCheck({
       atMost: false,
       noteEn: 'the clause reaches slabs thicker than 160 mm, and this one is '
           '${_mm(thicknessMm)} mm, so no top mesh is asked for',
-      noteAr: 'البند بيوصل للبلاطات الأسمك من ١٦٠ مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
+      noteAr: 'البند بيوصل للبلاطات الأسمك من 160 مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
           'فمفيش شبكة علوية مطلوبة',
       evidence: CheckEvidence.code,
     );
@@ -101,11 +101,11 @@ Check slabTopMeshCheck({
             '${_mm(requirement.floorMm2PerM)} mm²/m',
     noteAr: ok
         ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
-            'المطلوبة في الاتجاه $dirAr (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
-        : 'البلاطة ${_mm(thicknessMm)} مم، فالبند ٩ بيطلب ${_mm(required)} مم²/م شبكة '
+            'المطلوبة في الاتجاه $dirAr (السمك ${_mm(thicknessMm)} مم > 160)'
+        : 'البلاطة ${_mm(thicknessMm)} مم، فالبند 9 بيطلب ${_mm(required)} مم²/م شبكة '
             'علوية في الاتجاه $dirAr، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
-            '${requirement.fractionGoverns ? 'الحاكم نسبة الـ٢٠٪' : 'الحاكم أرضية ٥ أسياخ ٨ مم/م'}: '
-            '٢٠٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
+            '${requirement.fractionGoverns ? 'الحاكم نسبة الـ20٪' : 'الحاكم أرضية 5 أسياخ 8 مم/م'}: '
+            '20٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
             'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
     evidence: CheckEvidence.code,
   );
@@ -507,9 +507,9 @@ Check slabMeshRouteCheck({
             'positive steel, which is ${_mm(third)} mm²/m',
     noteAr: ok
         ? 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز مقابل التلث '
-            '${_mm(third)} مم²/م اللي البند ٥ بيطلبه'
-        : 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز، والبند ٦ بيربطه '
-            'بالبند ٥: تلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م يعني ${_mm(third)} مم²/م',
+            '${_mm(third)} مم²/م اللي البند 5 بيطلبه'
+        : 'الشبك بيوصل ${_mm(atSupportsMm2PerM)} مم²/م للركائز، والبند 6 بيربطه '
+            'بالبند 5: تلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );
 }

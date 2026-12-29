@@ -111,7 +111,7 @@ void main() {
     // sentence that says a pass outside the kern is a pass on the factor alone
     // cites 6-7-2-1, and the reduced-area method names 6-7-2-1 in its own
     // sentence.
-    expect(open.length, 371);
+    expect(open.length, 375);
   });
 }
 

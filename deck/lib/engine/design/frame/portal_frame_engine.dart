@@ -44,8 +44,8 @@ import '../seismic/seismic_engine.dart' show DuctilityLevel;
 /// earthquake moments and shears as well. The type is not a detail: it sets
 /// lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b].
 enum PortalJointType {
-  type1('١', 1.00),
-  type2('٢', 1.25);
+  type1('1', 1.00),
+  type2('2', 1.25);
 
   const PortalJointType(this.number, this.lambda);
 

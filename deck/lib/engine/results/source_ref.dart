@@ -219,7 +219,7 @@ class SourceRef {
       case SourceKind.code:
         return _t('● code', '● كود');
       case SourceKind.code201:
-        return _t('● code 201', '● كود ٢٠١');
+        return _t('● code 201', '● كود 201');
       case SourceKind.codeUnverified:
         return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
       case SourceKind.book:
@@ -248,7 +248,7 @@ class SourceRef {
       case SourceKind.code:
         return _t('code', 'كود');
       case SourceKind.code201:
-        return _t('code 201', 'كود ٢٠١');
+        return _t('code 201', 'كود 201');
       case SourceKind.codeUnverified:
         return _t('code?', 'كود؟');
       case SourceKind.book:

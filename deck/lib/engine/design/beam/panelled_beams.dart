@@ -60,7 +60,7 @@ import 'panelled_math.dart';
 /// surface and knows nothing about layers. Where the two differ, the sheet
 /// prints this basis beside the number with the word PRACTICE.
 const String panelledDepthBasis =
-    'PRACTICE | the symbol is the code: Appendix 3, م-٣-٥, PDF 410 reads '
+    'PRACTICE | the symbol is the code: Appendix 3, م-3-5, PDF 410 reads '
     'd = العمق الفعال للقطاع, and no clause prints the arithmetic. '
     't - cover - link - phi/2 in one layer, and t - cover - link - phi - '
     'clear/2 in two. The cover is measured to the outside of the link, so the '
