@@ -677,8 +677,28 @@ class SheetComposer {
   void _drawSchedules(DxfDocument doc) {
     if (_schedules.isEmpty) return;
     final a = frame.scheduleArea;
-    final left = a.left + frame.u(3);
-    final widthMm = a.right - frame.u(3) - left;
+    var left = a.left + frame.u(3);
+    var widthMm = a.right - frame.u(3) - left;
+    // The strip is reserved at a fixed width, and a language whose headers are
+    // wider than that width used to be reported as a problem and drawn anyway:
+    // 'the schedule columns need 71 mm and the column gives 70 mm'. A plate is
+    // not published with a header running into its neighbour, so the strip
+    // widens to what its own columns need and the drawing beside it keeps the
+    // space it was fitted to - the strip gives way, the drawing does not.
+    double needed = 0;
+    for (final s in _schedules) {
+      final cols = _columnStarts(s);
+      // The same expression the diagnostic below uses: the last column's start
+      // plus the ink of the 'No.' header over it. A width measured with a
+      // different rule than the one that judges it is a second opinion, and it
+      // reported a strip 1 mm short of itself.
+      final w = cols.last + _inkMm(frame.language.say('No.'), 2.2);
+      if (w > needed) needed = w;
+    }
+    if (needed > widthMm) {
+      left -= frame.u(needed - widthMm);
+      widthMm = needed;
+    }
     var y = a.top - frame.u(14);
     final bottomLimit = a.bottom + frame.u(4);
 
