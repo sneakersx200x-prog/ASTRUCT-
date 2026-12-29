@@ -194,9 +194,7 @@ class _SlabScreenState extends State<SlabScreen> {
     // The cover decides the depth the footing and the slab are designed at, so
     // the pages that cache a design are told this project changed.
     context.app.noteValueWritten();
-    final Future<SaveResult> Function(Project) writer =
-        widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
   }
 
   void _writeDurability() {
@@ -210,9 +208,7 @@ class _SlabScreenState extends State<SlabScreen> {
       p.setValue(_coverModule, 'durability', v);
     }
     context.app.noteValueWritten();
-    final Future<SaveResult> Function(Project) writer =
-        widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
   }
 
   /// One input, as wide as the phone allows.
@@ -268,6 +264,19 @@ class _SlabScreenState extends State<SlabScreen> {
     },
   );
 
+  /// Every write goes through the app's one store.
+  ///
+  /// This page used to build a `ProjectStore` of its own for every keystroke:
+  /// a second writer to the same file, with its own queue, and an answer that
+  /// went nowhere. Its write could lose the race with the app's, and the failure
+  /// had no way of reaching a banner. Now the answer lands in
+  /// [AppState.lastSave], which the shell's `SaveBanner` prints.
+  Future<SaveResult> _save(Project p) {
+    final Future<SaveResult> Function(Project)? given = widget.save;
+    if (given != null) return given(p);
+    return context.app.saveProject(p);
+  }
+
   void _write(int i, String raw) {
     final Project? p = _project;
     setState(() {});
@@ -279,8 +288,7 @@ class _SlabScreenState extends State<SlabScreen> {
       p.setValue('slab', kSlabFields[i].key, v);
     }
     context.app.noteValueWritten();
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
   }
 
   @override

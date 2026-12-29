@@ -51,10 +51,25 @@ Future<ReleaseCheck> checkForLatestRelease({ReleaseFetcher? fetch}) async {
     final fetched = await ask(kLatestReleaseUrl, kReleaseCheckTimeout);
     final body = fetched.body;
     if (body == null) {
+      // A 404 from `releases/latest` is not a broken feed: it is a repository
+      // whose only releases are prereleases, which GitHub's own "latest"
+      // endpoint skips by design. Nothing is published, and that is an answer.
+      if (fetched.failure == CheckFailure.notFound) {
+        return const ReleaseCheck.noRelease();
+      }
       return ReleaseCheck.failed(fetched.failure ?? CheckFailure.noNetwork);
     }
     final info = ReleaseInfo.fromLatestReleaseJson(body);
-    if (info == null) return const ReleaseCheck.failed(CheckFailure.malformed);
+    if (info == null) {
+      // The feed answered and the app cannot use the answer. A release published
+      // without its APK is not a broken feed, and the log has to say which of
+      // the two it was.
+      return ReleaseCheck.failed(
+        latestReleaseHasNoApk(body)
+            ? CheckFailure.noAsset
+            : CheckFailure.malformed,
+      );
+    }
     return ReleaseCheck.ok(info);
   } catch (_) {
     return const ReleaseCheck.failed(CheckFailure.malformed);

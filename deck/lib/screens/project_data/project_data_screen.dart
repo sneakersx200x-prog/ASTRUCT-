@@ -93,9 +93,17 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     // this one tells them to look again: a number typed here is a footing or a
     // slab sized again on the next page.
     AppScope.of(context).noteValueWritten();
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
     widget.onSaved?.call();
+  }
+
+  /// Every write goes through the app's one store, the same one the project
+  /// screen and the shell's banner read. A store built here would be a second
+  /// writer with its own queue and an answer nobody sees.
+  Future<SaveResult> _save(Project p) {
+    final Future<SaveResult> Function(Project)? given = widget.save;
+    if (given != null) return given(p);
+    return context.app.saveProject(p);
   }
 
   @override
@@ -248,6 +256,15 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     super.dispose();
   }
 
+  /// Every write goes through the app's one store: the name and the client are
+  /// the project's, and a store built here would be a second writer whose answer
+  /// nobody reads.
+  Future<SaveResult> _save(Project p) {
+    final Future<SaveResult> Function(Project)? given = widget.save;
+    if (given != null) return given(p);
+    return context.app.saveProject(p);
+  }
+
   void _writeText(String key, String value) {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
@@ -256,8 +273,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     } else {
       p.setValue('meta', key, value);
     }
-    final Future<SaveResult> Function(Project) writer = widget.save ?? ProjectStore().save;
-    writer(p);
+    _save(p);
     setState(() {});
   }
 

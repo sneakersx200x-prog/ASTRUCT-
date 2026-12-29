@@ -12,6 +12,7 @@ import '../theme/tokens.dart';
 import 'apk_download.dart';
 import 'download_report.dart';
 import 'install_apk.dart';
+import 'release_check.dart';
 import 'release_manifest.dart';
 import 'update_gate.dart';
 
@@ -25,6 +26,10 @@ typedef ApkDownloader = Future<DownloadResult> Function(
 });
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
+
+/// Whether the file about to be handed to the installer is still the published
+/// one. Injected so a test can stand in for a phone's cache.
+typedef ApkVerifier = Future<bool> Function(String path);
 
 /// Opens the release page, for the person who will not let this app install
 /// anything. A browser download is the route every phone understands.
@@ -56,6 +61,7 @@ class UpdateNotice extends StatefulWidget {
     this.downloadedPath,
     this.download,
     this.install,
+    this.verify,
     this.openSettings,
     this.openPage,
     this.onClosed,
@@ -69,6 +75,10 @@ class UpdateNotice extends StatefulWidget {
   final String? downloadedPath;
   final ApkDownloader? download;
   final ApkInstaller? install;
+
+  /// Checked again at the moment the installer is opened, not only when the
+  /// bytes arrived: the cache is a place a file can change in.
+  final ApkVerifier? verify;
   final Future<bool> Function()? openSettings;
   final PageOpener? openPage;
 
@@ -103,6 +113,28 @@ class UpdateNoticeState extends State<UpdateNotice> {
   ApkDownloader get _download => widget.download ?? downloadApk;
 
   ApkInstaller get _install => widget.install ?? installApk;
+
+  ApkVerifier get _verify => widget.verify ?? _publishedStill;
+
+  Future<bool> _publishedStill(String path) => apkMatches(
+    path,
+    sha256: widget.release.sha256,
+    size: widget.release.size,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // The download starts by itself, so the one thing left for him to do is the
+    // one thing the platform requires: the tap on Android's install screen. A
+    // notice that asks him to press Download and then Install asks twice for
+    // what he already said by opening the app.
+    if (_phase == _Phase.offer && widget.release.hasVerifiableDigest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _phase == _Phase.offer) _startDownload();
+      });
+    }
+  }
 
   Future<bool> Function() get _openSettings =>
       widget.openSettings ?? openInstallPermissionSettings;
@@ -153,7 +185,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
       return;
     }
     _path = result.path;
-    await _handToInstaller();
+    setState(() => _phase = _Phase.ready);
   }
 
   /// Gives up when no bytes have arrived for ninety seconds.
@@ -179,6 +211,21 @@ class UpdateNoticeState extends State<UpdateNotice> {
   Future<void> _handToInstaller() async {
     final path = _path;
     if (path == null) return;
+    // The last check before the last door. The file has been in the phone's
+    // cache since it arrived; a file that changed in there is not opened.
+    if (widget.release.hasVerifiableDigest && !await _verify(path)) {
+      if (!mounted) return;
+      _record(DownloadFailure.corrupt, 'the file changed before the install');
+      setState(() {
+        _phase = _Phase.failed;
+        _failure = const DownloadResult.failed(
+          DownloadFailure.corrupt,
+          'the file changed before the install',
+        );
+      });
+      return;
+    }
+    if (!mounted) return;
     final outcome = await _install(path);
     if (!mounted) return;
     switch (outcome) {
@@ -247,7 +294,7 @@ class UpdateNoticeState extends State<UpdateNotice> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                uiText('Update available', ar: ar),
+                _title(ar),
                 style: ts(context, size: 16, weight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
@@ -347,6 +394,14 @@ class UpdateNoticeState extends State<UpdateNotice> {
       ),
     );
   }
+
+  /// The heading. It says what the notice is now, not what it was when it
+  /// opened: a file that is already on the phone is ready, and a heading that
+  /// still says "available" over a finished download reads as a download that
+  /// never finished.
+  String _title(bool ar) => _phase == _Phase.ready
+      ? uiText('Update ready', ar: ar)
+      : uiText('Update available', ar: ar);
 
   /// True in the two states where the phone, not the download, is what stopped
   /// the update: Android will not install from this app, or the installer would
@@ -517,5 +572,45 @@ Future<void> showUpdateNotice(
       openSettings: openSettings,
       openPage: openPage,
     ),
+  );
+}
+
+/// What a failed check says, in the reader's language.
+///
+/// The reason is the phone's own word for what happened (see [CheckFailure]);
+/// this turns it into the few a person can act on. An unknown reason still gets
+/// a sentence: "the app does not know why" is the truth, and it is better than a
+/// blank.
+String failureWord(String? reason, {required bool ar}) => uiText(
+  switch (reason) {
+    CheckFailure.noNetwork => 'no connection',
+    CheckFailure.timeout => 'the server did not answer in time',
+    CheckFailure.notFound => 'the releases page is not there',
+    CheckFailure.server => 'the server answered with an error',
+    CheckFailure.malformed => 'the answer was not one the app can read',
+    CheckFailure.noAsset => 'the release is published without its file',
+    CheckFailure.unsupported => 'this build cannot ask',
+    CheckFailure.noVersion => 'the app could not read its own version',
+    _ => 'the reason is not known',
+  },
+  ar: ar,
+);
+
+/// The one line the app says when it could not find out whether there is an
+/// update.
+///
+/// Silence has to mean "you are on the newest build", so a failed check cannot
+/// be silent too. It says what it could not do, why, and which build he is on,
+/// and it leaves by itself: it is news, not a task, so there is no button to
+/// press. [UpdateGate] decides when this is said, once per streak.
+void showUpdateCheckFailed(BuildContext context, String reason) {
+  final bool ar = context.isAr;
+  final String sentence = uiTextf(
+    'Could not check for updates: {0} · you are on {1}',
+    <String>[failureWord(reason, ar: ar), installedStamp],
+    ar: ar,
+  );
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+    SnackBar(content: Text(sentence), duration: const Duration(seconds: 9)),
   );
 }

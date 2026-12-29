@@ -2685,6 +2685,7 @@ const Map<String, String> _ar = {
   // everything else, so it says which build is on the phone, which one it
   // wants, and what the phone is doing about it right now.
   'Update available': 'يوجد تحديث',
+  'Update ready': 'التحديث جاهز',
   'Installed': 'المثبت عندك',
   'Newest release': 'أحدث إصدار',
   'A newer release is published. The app downloads it and opens the install screen; Android needs one tap from you there, because no app installs itself.': 'نزل إصدار أحدث من التطبيق. التطبيق ينزله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة منك هناك، لأن مفيش تطبيق بيثبت نفسه.',
@@ -2698,6 +2699,17 @@ const Map<String, String> _ar = {
   'Install': 'تثبيت',
   'Open settings': 'فتح الإعدادات',
   'Retry': 'إعادة المحاولة',
+  'Could not check for updates: {0} · you are on {1}':
+      'مش قادر أتأكد من التحديث: {0} · إنت على {1}',
+  'no connection': 'مفيش اتصال',
+  'the server did not answer in time': 'السيرفر ماردّش في الوقت',
+  'the releases page is not there': 'صفحة الإصدارات مش موجودة',
+  'the server answered with an error': 'السيرفر رد بخطأ',
+  'the answer was not one the app can read': 'الرد مش حاجة التطبيق يفهمها',
+  'the release is published without its file': 'الإصدار منشور من غير ملف',
+  'this build cannot ask': 'النسخة دي مابتسألش',
+  'the app could not read its own version': 'التطبيق مش عارف نسخته',
+  'the reason is not known': 'السبب مش معروف',
   'Later': 'لاحقا',
   'Starting the download…': 'بيبدأ التنزيل…',
   'Got it': 'تمام',

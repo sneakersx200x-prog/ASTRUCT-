@@ -16,6 +16,13 @@ import 'update_notice.dart';
 /// How the gate asks the network, so a test can answer for it.
 typedef ReleaseCheckFn = Future<ReleaseCheck> Function();
 
+/// How the app says it could not find out whether there is an update, so a test
+/// can answer for it.
+typedef UpdateCheckFailedBuilder = void Function(
+  BuildContext context,
+  String reason,
+);
+
 /// A release the phone does not have, and the file an earlier attempt already
 /// downloaded when it still matches the published hash.
 class UpdateOffer {
@@ -23,6 +30,28 @@ class UpdateOffer {
 
   final ReleaseInfo release;
   final String? downloadedPath;
+}
+
+/// What the phone heard, not only what it has to offer.
+///
+/// [offer] answers "is there something to install"; [result] answers "what did
+/// the check say". The two are not the same answer, and the difference is the
+/// whole point: a release that is not newer and a check that never reached the
+/// server both leave [offer] null, and only the second one means the app does
+/// not know. Collapsing them is how "no update ever appears again" looks
+/// exactly like "there is no update".
+class CheckOutcome {
+  const CheckOutcome(this.result, this.offer);
+
+  final ReleaseCheck result;
+  final UpdateOffer? offer;
+
+  /// True when the check did not find out what the newest release is. A feed
+  /// that answered "nothing published" did find out, so it is not this.
+  bool get failed => result.isFailure;
+
+  /// Why it did not, when it did not. See [CheckFailure].
+  String? get failure => result.failure;
 }
 
 /// The check inside the app, and the notice it can put in front of him.
@@ -76,6 +105,12 @@ class UpdateGate {
   /// a launch loop cannot turn into a request loop.
   static const Duration offlineRetryGap = Duration(minutes: 15);
 
+  /// How soon a phone whose check reached the server and got nothing usable may
+  /// ask again. Two hours, not a day: a 500 at launch is not the news that
+  /// there is no update, and a day of waiting for the next try is a day of not
+  /// knowing whether the build on his phone is the newest one.
+  static const Duration failedRetryGap = Duration(hours: 2);
+
   /// Whether a check is allowed now, given the last one.
   ///
   /// The record is the one line both halves write (`check_log.dart`), so a
@@ -96,7 +131,7 @@ class UpdateGate {
       final offline =
           last.failure == CheckFailure.noNetwork ||
           last.failure == CheckFailure.timeout;
-      if (offline) return age >= offlineRetry;
+      return age >= (offline ? offlineRetry : failedRetryGap);
     }
     return age >= interval;
   }
@@ -140,6 +175,26 @@ class UpdateGate {
     bool onResume = false,
     DateTime Function()? clock,
   }) async {
+    final CheckOutcome? outcome = await checkWithAnswer(
+      ask: ask,
+      logPath: logPath,
+      onResume: onResume,
+      clock: clock,
+    );
+    return outcome?.offer;
+  }
+
+  /// The same check, with the answer the phone got as well as the offer.
+  ///
+  /// Null when the check did not run at all: the budget is spent, another check
+  /// is in the network, a notice is on screen, or the app just came back from
+  /// the background a moment after an answer.
+  static Future<CheckOutcome?> checkWithAnswer({
+    ReleaseCheckFn? ask,
+    String? logPath,
+    bool onResume = false,
+    DateTime Function()? clock,
+  }) async {
     final now = clock ?? DateTime.now;
     if (_running || _noticeUp) return null;
     if (onResume) {
@@ -159,7 +214,27 @@ class UpdateGate {
     }
   }
 
-  static Future<UpdateOffer?> _run(
+  /// Whether the "I could not check" line has to be said now.
+  ///
+  /// Once per streak: the first failed launch check after one that worked, and
+  /// not the ones after it. A line on every launch is a line he learns to
+  /// ignore, and no line at all is the silence this exists to break. Only the
+  /// launch half's own lines are counted: the background alarm writes to the
+  /// same file, and a failure there must not swallow the one line the app says.
+  static bool failureLineDue(List<LastCheck> log) {
+    final List<LastCheck> mine = <LastCheck>[
+      for (final LastCheck l in log)
+        if (l.source == null || l.source == 'app') l,
+    ];
+    if (mine.isEmpty || mine.last.ok) return false;
+    int streak = 0;
+    for (int i = mine.length - 1; i >= 0 && !mine[i].ok; i--) {
+      streak++;
+    }
+    return streak == 1;
+  }
+
+  static Future<CheckOutcome> _run(
     ReleaseCheckFn ask, {
     String? logPath,
   }) async {
@@ -168,6 +243,13 @@ class UpdateGate {
     // notice is about to take the app away.
     await CheckLog.record(result, intoPath: logPath);
     final latest = result.release;
+    if (latest == null && result.noRelease) {
+      // The feed answered and nothing is published: the check log has the line,
+      // and there is no fault to record. A fault record for a repository that
+      // has not published yet would cry wolf on every launch between rounds.
+      AppLog.add('update check: ${CheckLog.noReleaseDetail}');
+      return CheckOutcome(result, null);
+    }
     if (latest == null) {
       // A check that found nothing is not a fault, but a check that keeps
       // finding nothing is the one failure nobody can see: "no update ever
@@ -177,13 +259,13 @@ class UpdateGate {
       final String reason = result.failure ?? 'unknown';
       AppLog.add('update check: $reason');
       CrashLog.record('update check failed: $reason', null, kind: 'update');
-      return null;
+      return CheckOutcome(result, null);
     }
     if (!noticeDue(result, dismissed: _dismissedVersion)) {
       // Nothing to offer this build, so a file an earlier attempt left is not an
       // update for it.
       unawaited(clearDownloadedApks());
-      return null;
+      return CheckOutcome(result, null);
     }
     // A file an earlier attempt downloaded is reused when it still matches the
     // published hash. His connection is not free, and closing the app before
@@ -191,7 +273,7 @@ class UpdateGate {
     // matches is deleted here rather than offered.
     final ready = await verifiedApk(latest.sha256, expectedSize: latest.size);
     unawaited(clearDownloadedApks(keep: ready));
-    return UpdateOffer(latest, downloadedPath: ready);
+    return CheckOutcome(result, UpdateOffer(latest, downloadedPath: ready));
   }
 
   /// The launch half: asks, then puts the notice in front of him when there is
@@ -206,9 +288,26 @@ class UpdateGate {
     String? logPath,
     bool onResume = false,
     UpdateNoticeBuilder? show,
+    UpdateCheckFailedBuilder? showFailed,
   }) async {
-    final offer = await check(ask: ask, logPath: logPath, onResume: onResume);
-    if (offer == null) return;
+    final CheckOutcome? outcome =
+        await checkWithAnswer(ask: ask, logPath: logPath, onResume: onResume);
+    if (outcome == null) return;
+    final UpdateOffer? offer = outcome.offer;
+    if (offer == null) {
+      // Nothing to install. That is either "he is on the newest build" or "the
+      // phone did not find out", and the two must not read the same from the
+      // outside: silence means up to date, so a failure has to say so once.
+      if (!outcome.failed) return;
+      if (!failureLineDue(await CheckLog.readAll(intoPath: logPath))) return;
+      final BuildContext? failedContext = await _contextFor(navigator);
+      if (failedContext == null) return;
+      (showFailed ?? showUpdateCheckFailed)(
+        failedContext,
+        outcome.failure ?? 'unknown',
+      );
+      return;
+    }
     final context = await _contextFor(navigator);
     if (context == null) return;
     _noticeUp = true;

@@ -20,5 +20,12 @@ Future<String?> verifiedApk(
   int expectedSize = 0,
 }) async => null;
 
+/// There is no file on this platform, so nothing can match.
+Future<bool> apkMatches(
+  String path, {
+  required String sha256,
+  int size = 0,
+}) async => false;
+
 /// Nothing was downloaded, so there is nothing to sweep.
 Future<void> clearDownloadedApks({String? keep}) async {}

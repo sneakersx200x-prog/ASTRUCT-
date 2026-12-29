@@ -117,7 +117,7 @@ class _MixScreenState extends State<MixScreen> {
     if (p == null) return;
     p.setValue(_module, _key, _block);
     context.app.noteValueWritten();
-    ProjectStore().save(p);
+    context.app.saveProject(p);
   }
 
   @override
