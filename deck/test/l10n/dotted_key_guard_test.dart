@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 // A sentence key carries its own English and its full stops, so a predicate
 // that reads any full stop as a dot reports four hundred sentences as
 // addresses, and a guard that cries wolf is one people learn to skip.
-final RegExp _address = RegExp(r'^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$');
+final RegExp _address = RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$');
 
 bool _dotted(String k) => _address.hasMatch(k);
 

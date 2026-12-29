@@ -614,7 +614,7 @@ const Map<String, String> _ar = {
       'فيه بحر على {0} مالوش بلاطة جنبه، فمفيش حصة حمل تتاخد منه. البحر ده بيتصمم على وزنه لو ادّيناه صفر، فالخط رافض بدل ما يخترع رقم.',
   'beams.cantilever_two_way':
       'كابولي: الحمل = wu × عرض تحميل {0} م، مش حافة بلاطة، والبلاطة اللي فوقه شغالة في اتجاهين. التوزيع اللي الخط ده شايله هو بتاع الاتجاه الواحد، فالبَرُوز متساب في REVIEW.',
-  'beams.cantilever_width': 'عرض تحميل الهامةولي',
+  'beams.cantilever_width': 'عرض تحميل الكابولي',
   'Tie beams': 'كمرات الربط',
   'tightest zone: {0}': 'أضيق منطقة: {0}',
   'the thinnest panel against the thickness it needs: {0}': 'أقل بلاطة مقابل السماكة اللي محتاجاها: {0}',
@@ -1399,8 +1399,8 @@ const Map<String, String> _ar = {
   'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the general column for beams, columns and footings, and never less than the largest bar. {2} governs.': 'الغطاء لقسم التعرض \u2068{0}\u2069: \u2068{1}\u2069 مم من جدول ⁦4-13⁩ ص ⁦4-72⁩، العمود العام للكمرات والأعمدة والقواعد، ومش أقل من أكبر سيخ. \u2068{2}\u2069 هو الحاكم.',
   // Stairs
   'The other tabs are empty because there is no stair: the space refused this one, and a schedule drawn for it would be a schedule for a stair the opening cannot hold. Change the opening or the floor height and the tabs fill in.': 'التلات تابات التانية فاضية لأنه مفيش سلم: المساحة رفضته، وجدول مرسوم له يبقى جدول لسلم الفتحة مش شايلاه. غير الفتحة أو منسوب الدور والتابات تتملي.',
-  'A cantilever puts every main bar at the top face, over the beam it hangs from. The other three put them at the bottom with a crank at the kink.': 'الهامةولي بيحط كل الأسياخ الرئيسية في الوش العلوي، فوق الكمرة اللي معلق منها. والتلاتة التانيين بيحطوها في الوش السفلي بمقص عند الكسر.',
-  "A cantilever's whole moment arrives at the beam it hangs from, so that depth is what its top bars are anchored into. Take it from the beam in the model; 0 means the app does not know it, and the anchorage check then asks instead of guessing.": 'عزم الهامةولي كله بيوصل للكمرة اللي معلّق منها، فعمقها هو اللي بيتثبّت فيه الأسياخ العلوية. خُده من الكمرة في الموديل؛ والصفر معناه إن التطبيق مش عارفه، وساعتها فحص التثبيت بيسأل بدل ما يخمّن.',
+  'A cantilever puts every main bar at the top face, over the beam it hangs from. The other three put them at the bottom with a crank at the kink.': 'الكابولي بيحط كل الأسياخ الرئيسية في الوش العلوي، فوق الكمرة اللي معلق منها. والتلاتة التانيين بيحطوها في الوش السفلي بمقص عند الكسر.',
+  "A cantilever's whole moment arrives at the beam it hangs from, so that depth is what its top bars are anchored into. Take it from the beam in the model; 0 means the app does not know it, and the anchorage check then asks instead of guessing.": 'عزم الكابولي كله بيوصل للكمرة اللي معلّق منها، فعمقها هو اللي بيتثبّت فيه الأسياخ العلوية. خُده من الكمرة في الموديل؛ والصفر معناه إن التطبيق مش عارفه، وساعتها فحص التثبيت بيسأل بدل ما يخمّن.',
   // The stair engine's own sentences.
   //
   // The engine prints these, not only the screen: the sheet is built from the
@@ -2908,7 +2908,7 @@ const Map<String, String> _ar = {
   'main top over the support, turned down at the free end':
       'رئيسي علوي على الركيزة، متنزّل عند الطرف الحر',
   'nominal bottom mesh, no sagging moment in a cantilever':
-      'شبكة سفلية اسمية، مفيش عزم موجب في الهامةولي',
+      'شبكة سفلية اسمية، مفيش عزم موجب في الكابولي',
   'nosing bar, one per step, practice — no clause':
       'سيخ نائمة، واحد لكل درجة، عُرف — مفيش بند',
   'top distribution, across the flight': 'توزيع علوي، بعرض القلبة',
@@ -3192,7 +3192,7 @@ const Map<String, String> _ar = {
 
   'AGREES TO 1e-6': 'مطابق ل 1e-6',
   'DISAGREES BY {0}': 'مختلف بمقدار {0}',
-  'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.': 'مفيش حل مغلق على الشاشة دي يغطي الشكل ده بالحمل ده، فمفيش حاجة متحققة هنا. والمحرك متمسك بتستاته المرجعية: الكمرة البسيطة، الهامةولي، المثبتة الطرفين، البحرين والتلاتة، ومثلث خط التأثير.',
+  'No closed form on this screen covers this shape with this load, so nothing is claimed here. The engine is held by its own reference tests: the simple beam, the cantilever, the fixed-ended beam, two and three equal spans, and the reference triangle of an influence line.': 'مفيش حل مغلق على الشاشة دي يغطي الشكل ده بالحمل ده، فمفيش حاجة متحققة هنا. والمحرك متمسك بتستاته المرجعية: الكمرة البسيطة، الكابولي، المثبتة الطرفين، البحرين والتلاتة، ومثلث خط التأثير.',
   '{0} · {1} kN · at {2} m ({3}L)': '{0} · {1} kN · عند {2} م ({3}L)',
   'Quantity': 'الكمية',
   'Closed form': 'الحل المغلق',
@@ -3374,7 +3374,7 @@ const Map<String, String> _ar = {
   'case 3: members not designed to prevent rotation but giving some resistance':
       'حالة ⁦3⁩: طرف العمود أو الحائط متصل بأعضاء غير مصممة لمنع الدوران ولكن لتعطي بعض المقاومة',
   'case 4: not restrained against sway or rotation, like a cantilever column':
-      'حالة ⁦4⁩: العمود غير مقيد لمنع الحركة الأفقية أو الدوران مثل الأعمدة الهامةولية',
+      'حالة ⁦4⁩: العمود غير مقيد لمنع الحركة الأفقية أو الدوران مثل الأعمدة الكابولية',
   'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
   'case 2: monolithic with beams or slabs of the column side': 'حالة 2: مونوليث مع كمرات أو بلاطات بعرض العمود',
   'case 1: base not designed to resist moments':
@@ -4634,7 +4634,7 @@ const Map<String, String> _ar = {
   '6-2-1-3 item 5, placed at the top face': '6-2-1-3 بند 5، عند الوش العلوي',
   '6-2-1-1-1 to 6-2-1-3': '6-2-1-1-1 إلى 6-2-1-3',
   '6-2-1-1-1 to 6-2-1-3, on the cantilever moment':
-      '6-2-1-1-1 إلى 6-2-1-3، على عزم الهامةولي',
+      '6-2-1-1-1 إلى 6-2-1-3، على عزم الكابولي',
   'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3':
       'تصميم بلاطة اتجاه واحد على بحر البسطة، 6-2-1-1-1 إلى 6-2-1-3',
   'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7':
@@ -5525,7 +5525,7 @@ const Map<String, String> _ar = {
   // asks for them, and they were missing, so an Arabic row carried an English
   // clause line. The Arabic is the one ar-final carries for the same rows.
   '6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment':
-      '6-2-1-2-1 إلى 6-2-1-2-3، على عزم الهامةولي',
+      '6-2-1-2-1 إلى 6-2-1-2-3، على عزم الكابولي',
   'one-way slab design on the landing span, 6-2-1-2-1 to 6-2-1-2-3':
       'تصميم بلاطة اتجاه واحد على بحر البسطة، 6-2-1-2-1 إلى 6-2-1-2-3',
   // The shell, the dashboard and the two engine sentences that were handed to
@@ -6147,7 +6147,7 @@ const Map<String, String> _ar = {
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
   'columns.missing.beamDepth': 'أعمق كمرة',
-  'footings.skipped.noColumns': 'تصميم الأعمدة لم ينتج أعمدة لهذا المبنى',
+  'footings.skipped.noColumns': 'القواعد اتخطّت: مفيش أعمدة على الشبكة تتصمم عليها.',
 
   "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
   // --- the report action's steps ------------------------------------------
@@ -6781,8 +6781,26 @@ Set<String> get arabicKeys => _ar.keys.toSet();
 const Map<String, String> _en = {
   // A dotted key is an address, not a sentence: `tr` looks it up here, and a
   // key that lives in the Arabic map alone prints its address to a reader on
-  // the English page. These eleven were Arabic-only after the port; the guard
+  // the English page. These fifteen were Arabic-only after the port; the guard
   // that counts them is test/l10n/dotted_key_guard_test.dart.
+  //
+  // The four beams lines were invisible to that guard until it learned that an
+  // address segment can carry an underscore: `beams.no_span` has one, and the
+  // predicate read it as a sentence, so it was never counted. They were on the
+  // English page as their own address, and nothing said so.
+  'beams.no_span':
+      '{0} stands on {1} of the grid columns, so there is no span between two '
+      'of them to design. The line is on the drawing and carries nothing in '
+      'this floor: give it a second column or take it off the grid',
+  'beams.no_panel':
+      'the span on {0} has no slab beside it, so there is no load share to '
+      'take from it. This span is designed on its own weight if we give it '
+      'zero, so the line refuses instead of inventing a number',
+  'beams.cantilever_two_way':
+      'cantilever: the load is wu × a {0} m load width, not a slab edge, and '
+      'the slab above it works in two directions. The distribution this line '
+      'carries is the one-way one, so the overhang is left at REVIEW',
+  'beams.cantilever_width': 'the cantilever\'s load width',
   'beam.refusal.grades':
       'the concrete and steel grades are not entered ({0}), and the section '
       'depth and its steel are computed from them. Set the grades in the '
