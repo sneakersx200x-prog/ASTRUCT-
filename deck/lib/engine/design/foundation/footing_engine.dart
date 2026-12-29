@@ -897,6 +897,7 @@ class FootingsDesign {
     this.inputs, {
     this.skipped = const [],
     this.columnRefusal,
+    this.lateralRefusal,
   }) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
@@ -914,6 +915,14 @@ class FootingsDesign {
   /// 1.44496908375492 from one project's dead/live division. A footing sized on
   /// any of them is a footing for another building, and the numbers come out
   /// plausible - which is why nothing caught it.
+  /// Why the lateral cases never reached a footing, in the engine's own words.
+  ///
+  /// Without it the row says "the horizontal load is not computed yet" and the
+  /// reader goes looking for an input that is already there: the load is
+  /// entered, and the distribution stopped because a case does not close or a
+  /// footing does not point at its own column. Null when the wiring ran.
+  final String? lateralRefusal;
+
   List<String> get missing => [
     if (config.qAllow == null)
       'the allowable bearing pressure from the soil report',
@@ -2333,5 +2342,10 @@ FootingsDesign footingsForModel(
       ),
     );
   }
-  return FootingsDesign(config, inputs, skipped: skipped);
+  return FootingsDesign(
+    config,
+    inputs,
+    skipped: skipped,
+    lateralRefusal: lateralRefusal,
+  );
 }

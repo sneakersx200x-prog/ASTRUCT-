@@ -276,6 +276,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   style: ts(context, size: 12.5, color: t.rose),
                 ),
               ],
+              // Why the lateral case never reached a footing: the row says the
+              // horizontal load is missing, and this says whether the load is
+              // missing or the distribution stopped.
+              if (pads?.lateralRefusal != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  tr(pads!.lateralRefusal!),
+                  style: ts(context, size: 12.5, color: t.rose),
+                ),
+              ],
             ],
           ),
         ),
