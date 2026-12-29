@@ -99,8 +99,6 @@ class PileLayoutPlate {
   /// Sentences the plate owes its reader, in the language it is printed in.
   final List<String> notes;
 
-  double _m(double printedMm) => printedMm * scaleDenominator;
-
   /// The plan's own extent, cap edges included: what the plate is measured on.
   ({double minX, double maxX, double minY, double maxY}) get _bounds {
     var minX = xAtMm.isEmpty ? 0.0 : xAtMm.first;
@@ -120,10 +118,11 @@ class PileLayoutPlate {
 
   /// The plan, with its grid, its bubbles and its dimension chains.
   PlateView plan(double d) {
+    double m(double printedMm) => printedMm * d;
     final ({double minX, double maxX, double minY, double maxY}) b = _bounds;
     // The axis runs past the plan, and a cap on the end axis reaches that same
     // edge: the bubble stands clear of the concrete by its own radius.
-    final double pad = _m(6);
+    final double pad = m(6);
     final double leftTo = b.minX - pad, rightTo = b.maxX + pad;
     final double bottomTo = b.minY - pad, topTo = b.maxY + pad;
     final List<Ent> ents = <Ent>[];
@@ -138,7 +137,7 @@ class PileLayoutPlate {
     }
     // The bubbles: a number under the plan, a letter at its side, at both ends
     // so a reader at either edge can follow the axis.
-    final double bubble = _m(4.5);
+    final double bubble = m(4.5);
     for (var i = 0; i < xAtMm.length; i++) {
       for (final double y in <double>[bottomTo, topTo]) {
         ents.add(CircleE(
@@ -151,8 +150,8 @@ class PileLayoutPlate {
           id: next(),
           layer: _layerText,
           text: _axisNumber(i),
-          at: Pt(xAtMm[i], y - _m(1.4)),
-          heightMm: _m(3.2),
+          at: Pt(xAtMm[i], y - m(1.4)),
+          heightMm: m(3.2),
           align: HAlign.center,
         ));
       }
@@ -169,8 +168,8 @@ class PileLayoutPlate {
           id: next(),
           layer: _layerText,
           text: _axisLetter(i),
-          at: Pt(x, yAtMm[i] - _m(1.4)),
-          heightMm: _m(3.2),
+          at: Pt(x, yAtMm[i] - m(1.4)),
+          heightMm: m(3.2),
           align: HAlign.center,
         ));
       }
@@ -205,21 +204,21 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerText,
         text: c.mark,
-        at: Pt(c.xMm + l / 2 + _m(1), c.yMm + w / 2 + _m(2.6)),
-        heightMm: _m(3.2),
+        at: Pt(c.xMm + l / 2 + m(1), c.yMm + w / 2 + m(2.6)),
+        heightMm: m(3.2),
       ));
       ents.add(Txt(
         id: next(),
         layer: _layerText,
         text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}',
-        at: Pt(c.xMm + l / 2 + _m(1), c.yMm + w / 2 + _m(0.6)),
-        heightMm: _m(2.6),
+        at: Pt(c.xMm + l / 2 + m(1), c.yMm + w / 2 + m(0.6)),
+        heightMm: m(2.6),
       ));
     }
 
     // The bays and the overall, outside the bubbles: a plan whose only
     // distances are the caps' sizes is a plan a man cannot set out.
-    final double chainY = bottomTo - _m(7);
+    final double chainY = bottomTo - m(7);
     for (var i = 0; i + 1 < xAtMm.length; i++) {
       ents.add(Seg(
         id: next(),
@@ -231,13 +230,13 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (xAtMm[i + 1] - xAtMm[i]).toStringAsFixed(0),
-        at: Pt((xAtMm[i] + xAtMm[i + 1]) / 2, chainY + _m(0.8)),
-        heightMm: _m(2.6),
+        at: Pt((xAtMm[i] + xAtMm[i + 1]) / 2, chainY + m(0.8)),
+        heightMm: m(2.6),
         align: HAlign.center,
       ));
     }
     if (xAtMm.length > 1) {
-      final double overallY = chainY - _m(6);
+      final double overallY = chainY - m(6);
       ents.add(Seg(
         id: next(),
         layer: _layerDims,
@@ -248,12 +247,12 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (xAtMm.last - xAtMm.first).toStringAsFixed(0),
-        at: Pt((xAtMm.first + xAtMm.last) / 2, overallY + _m(0.8)),
-        heightMm: _m(2.6),
+        at: Pt((xAtMm.first + xAtMm.last) / 2, overallY + m(0.8)),
+        heightMm: m(2.6),
         align: HAlign.center,
       ));
     }
-    final double chainX = leftTo - _m(7);
+    final double chainX = leftTo - m(7);
     for (var i = 0; i + 1 < yAtMm.length; i++) {
       ents.add(Seg(
         id: next(),
@@ -265,8 +264,8 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (yAtMm[i + 1] - yAtMm[i]).toStringAsFixed(0),
-        at: Pt(chainX - _m(0.6), (yAtMm[i] + yAtMm[i + 1]) / 2),
-        heightMm: _m(2.6),
+        at: Pt(chainX - m(0.6), (yAtMm[i] + yAtMm[i + 1]) / 2),
+        heightMm: m(2.6),
         align: HAlign.right,
       ));
     }
@@ -350,12 +349,11 @@ class PileCapPlate {
   final double printedTextMm;
   final List<String> notes;
 
-  double _m(double printedMm) => printedMm * scaleDenominator;
-
   List<PlateView> viewsAt(double d) => <PlateView>[plan(d), section(d)];
 
   /// The cap in plan: its outline, its column, its piles, and the two sizes.
   PlateView plan(double d) {
+    double m(double printedMm) => printedMm * d;
     final List<Ent> ents = <Ent>[];
     var id = 0;
     String next() => 's03b-${id++}';
@@ -389,15 +387,15 @@ class PileCapPlate {
       id: next(),
       layer: _layerText,
       text: '$mark  PLAN',
-      at: Pt(0, -_m(4)),
-      heightMm: _m(3),
+      at: Pt(0, -m(4)),
+      heightMm: m(3),
     ));
     ents.add(Txt(
       id: next(),
       layer: _layerDims,
       text: '${l.toStringAsFixed(0)} x ${w.toStringAsFixed(0)}',
-      at: Pt(l / 2, w + _m(2)),
-      heightMm: _m(2.6),
+      at: Pt(l / 2, w + m(2)),
+      heightMm: m(2.6),
       align: HAlign.center,
     ));
     return PlateView(
@@ -417,6 +415,7 @@ class PileCapPlate {
   /// The section through the cap: its thickness, the cover, the piles under it
   /// and the bottom mat with its marks.
   PlateView section(double d) {
+    double m(double printedMm) => printedMm * d;
     final List<Ent> ents = <Ent>[];
     var id = 0;
     String next() => 's03b-s${id++}';
@@ -435,8 +434,8 @@ class PileCapPlate {
         id: next(),
         layer: _layerPiles,
         points: <Pt>[
-          Pt(cx - pileDiameterMm / 2, -_m(6)),
-          Pt(cx + pileDiameterMm / 2, -_m(6)),
+          Pt(cx - pileDiameterMm / 2, -m(6)),
+          Pt(cx + pileDiameterMm / 2, -m(6)),
           Pt(cx + pileDiameterMm / 2, 0),
           Pt(cx - pileDiameterMm / 2, 0),
         ],
@@ -455,22 +454,22 @@ class PileCapPlate {
       id: next(),
       layer: _layerText,
       text: '$barsX \u03c6${bottomBarMm.toStringAsFixed(0)} bottom each way',
-      at: Pt(0, -_m(11)),
-      heightMm: _m(2.6),
+      at: Pt(0, -m(11)),
+      heightMm: m(2.6),
     ));
     ents.add(Txt(
       id: next(),
       layer: _layerText,
       text: 'top ${topBarMm.toStringAsFixed(0)} mm mesh',
-      at: Pt(0, -_m(14.5)),
-      heightMm: _m(2.6),
+      at: Pt(0, -m(14.5)),
+      heightMm: m(2.6),
     ));
     ents.add(Txt(
       id: next(),
       layer: _layerDims,
       text: 't ${t.toStringAsFixed(0)}  cover ${coverMm.toStringAsFixed(0)}',
-      at: Pt(l / 2, t + _m(2)),
-      heightMm: _m(2.6),
+      at: Pt(l / 2, t + m(2)),
+      heightMm: m(2.6),
       align: HAlign.center,
     ));
     return PlateView(
