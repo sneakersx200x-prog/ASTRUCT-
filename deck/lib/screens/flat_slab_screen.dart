@@ -110,6 +110,48 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
 
   double _v(String k) => double.tryParse(_c[k]!.text.trim()) ?? 0;
 
+  /// The fields the engine cannot design without. A field left empty is not a
+  /// zero: a panel with no thickness is a panel nobody described, and a design
+  /// on 0 mm prints a number that reads as an answer. The page names the empty
+  /// ones and draws nothing until they are filled.
+  static const List<String> _required = <String>[
+    'spanX', 'spanY', 'thickness', 'cover', 'barDia', 'columnX', 'columnY',
+    'fcu', 'fy', 'live', 'dead',
+  ];
+
+  /// The labels of the empty required fields, in the page's language.
+  List<String> get _missingRequired => <String>[
+        for (final String k in _required)
+          if (_c[k]!.text.trim().isEmpty) tr(_label(k)),
+      ];
+
+  String _label(String key) {
+    switch (key) {
+      case 'spanX':
+        return 'Span L1';
+      case 'spanY':
+        return 'Span L2';
+      case 'thickness':
+        return 'Thickness t';
+      case 'cover':
+        return 'Clear cover';
+      case 'barDia':
+        return 'Main bar db';
+      case 'columnX':
+        return 'Column across L1';
+      case 'columnY':
+        return 'Column across L2';
+      case 'fcu':
+        return 'Concrete grade';
+      case 'fy':
+        return 'Steel grade';
+      case 'live':
+        return 'Live load';
+      default:
+        return 'Dead load';
+    }
+  }
+
   /// An empty field is not a zero: it is a value the engineer has not given, and
   /// the engine is told so.
   double? _optional(String k) {
@@ -118,9 +160,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     return double.tryParse(text);
   }
 
-  FlatSlabInput get _input =>
+  FlatSlabInput? get _input =>
       widget.initial ??
-      FlatSlabInput(
+      (_missingRequired.isNotEmpty
+          ? null
+          : FlatSlabInput(
         spanXM: _v('spanX'),
         spanYM: _v('spanY'),
         thicknessMm: _v('thickness'),
@@ -144,13 +188,17 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
         dropPanelDepthMm: _optional('dropDepth'),
         hasDropPanel: _optional('dropWidth') != null,
         midspanTopLengthMm: _optional('midspanLength'),
-      );
+      ));
 
-  FlatSlabResult get _result => flatSlabDesign(_input);
+  FlatSlabResult? get _result {
+    final FlatSlabInput? i = _input;
+    return i == null ? null : flatSlabDesign(i);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final r = _result;
+    final FlatSlabResult? r = _result;
+    final List<String> missing = _missingRequired;
     return Scaffold(
       appBar: AppBar(title: Text(tr('Flat slab'))),
       body: Column(
@@ -173,12 +221,12 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 // opinion of it.
                 Flexible(
                   child: Text(
-                    _stateLine(r),
+                    _stateLine(r, missing),
                     textAlign: TextAlign.end,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: _defaultCount() > 0
+                      color: r == null || _defaultCount() > 0
                           ? context.tokens.muted
                           : _colour(context, _worst(r.checks)),
                     ),
@@ -229,8 +277,10 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
                 0 => _section(),
                 1 => _materials(),
                 2 => _loads(),
-                3 => _results(r),
-                _ => _checks(r),
+                // Nothing to show and a reason, instead of the numbers of a
+                // panel whose own fields are empty.
+                3 => r == null ? <Widget>[_missing(missing)] : _results(r),
+                _ => r == null ? <Widget>[_missing(missing)] : _checks(r),
               },
             ),
           ),
@@ -265,7 +315,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// They are two different questions and a single word answers one of them: a
   /// panel whose design passed and whose bar length was never entered is not
   /// "PASS", and it is not "NOT COMPUTED" either. The header says both.
-  String _stateLine(FlatSlabResult r) {
+  String _stateLine(FlatSlabResult? r, List<String> missingFields) {
+    if (r == null) {
+      return '${tr('Not computed')} — ${tr('missing')}: '
+          '${missingFields.join(' · ')}';
+    }
     // A field still holding the app's suggestion is not the engineer's number,
     // so the page has not been designed - and "FAIL" would say it was designed
     // and came out over a limit. The same arithmetic, two different answers,
@@ -325,15 +379,30 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     );
   }
 
+  /// The card the results tabs show while a required field is empty.
+  Widget _missing(List<String> fields) => SectionCard(
+        title: tr('Not computed'),
+        subtitle: tr('A field the design needs is empty'),
+        child: Text(
+          '${tr('missing')}: ${fields.join(' · ')}',
+          style: TextStyle(fontSize: 12.5, color: context.tokens.amber),
+        ),
+      );
+
   List<Widget> _section() => [
     SectionCard(
       title: tr('SECTION'),
       subtitle: tr('the two groups of top steel are drawn apart on purpose'),
-      child: FlatSlabSectionDrawing(
-        input: _input,
-        result: _result,
-        arabic: context.app.isAr,
-      ),
+      child: _input == null || _result == null
+          ? Text(
+              '${tr('Not drawn')}: ${_missingRequired.join(' · ')}',
+              style: TextStyle(fontSize: 12, color: context.tokens.amber),
+            )
+          : FlatSlabSectionDrawing(
+              input: _input!,
+              result: _result!,
+              arabic: context.app.isAr,
+            ),
     ),
     const SizedBox(height: 12),
     SectionCard(
