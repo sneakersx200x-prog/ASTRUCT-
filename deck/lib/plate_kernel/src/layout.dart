@@ -651,8 +651,36 @@ class LayoutEngine {
       // The note is a line of text on a page that was already tight: if adding
       // it breaks the sheet, the sheet is still the right sheet and the note
       // goes, because a plate is not made better by a sentence it cannot hold.
+      //
+      // What does not go is the scale. The fallback used to hand back the sheet
+      // from before the stamp, so a plate whose note did not fit shipped with an
+      // empty SCALE row under a drawing at 1:20 - the one cell a reader trusts
+      // was blank, and nothing said so. Now the note is dropped and the stamp
+      // stays.
+      final SheetLayout stamped = SheetLayout(
+        paper: chosen.paper,
+        block: chosen.block,
+        views: chosen.views,
+        sheetNumber: chosen.sheetNumber,
+        sheetCount: chosen.sheetCount,
+        sheetLabel: chosen.sheetLabel,
+        notes: best.notes,
+        refusals: chosen.refusals,
+        reason: why,
+        notToScale: chosen.notToScale,
+      );
       return LayoutResult(
-        sheets: <SheetLayout>[_passesCheck(chosen) ? chosen : best],
+        sheets: <SheetLayout>[
+          if (_passesCheck(chosen))
+            chosen
+          else if (_passesCheck(stamped))
+            stamped
+          else
+            // Neither passes: the sheet still leaves with its scale on it, and
+            // the note is the thing that goes. A plate with a note it cannot
+            // hold is a plate; a plate with no scale is a lie by omission.
+            stamped,
+        ],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
