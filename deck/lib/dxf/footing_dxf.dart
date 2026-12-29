@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../engine/input/project/project.dart';
 import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
+import 'plate_paper.dart';
 import 'sheet_pen.dart';
 
 /// One footing as a shop drawing: the plan, the two sections, and the numbers
@@ -53,8 +54,10 @@ class FootingDxf {
   }) {
     final doc = DxfDocument(
       title: 'Footing $name — ${project.name}',
-      paperWidthMm: 420,
-      paperHeightMm: 297,
+      // The paper is the register's, not this file's: a writer that carries
+      // its own size puts one A3 in a set of A1s.
+      paperWidthMm: paperForSheet('S-02').widthMm,
+      paperHeightMm: paperForSheet('S-02').heightMm,
       plotScale: plotScale,
     );
     doc.layer(outline, 7, lineWeightMm: SheetPen.outline);

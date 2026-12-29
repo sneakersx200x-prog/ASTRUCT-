@@ -131,14 +131,14 @@ class RibbedSlabReport {
                   : '—',
               'mm',
               longMesh.counted
-                  ? 'cl. 6-2-1-3-4-أ · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping'
+                  ? 'cl. 6-2-1-3-4-a · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping'
                   : (longMesh.refusal ?? ''),
               longMesh.counted ? 'CODE-VERIFIED' : 'REVIEW'),
           _row('Mesh short way',
               shortMesh.counted ? 'Ø${_f(shortMesh.barMm!)} @ ${_f(shortMesh.spacingMm!)}' : '—',
               'mm',
               shortMesh.counted
-                  ? 'cl. 6-2-1-3-4-أ · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping'
+                  ? 'cl. 6-2-1-3-4-a · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping'
                   : (shortMesh.refusal ?? ''),
               shortMesh.counted ? 'CODE-VERIFIED' : 'REVIEW'),
         ]),

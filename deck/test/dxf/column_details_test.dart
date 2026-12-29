@@ -95,12 +95,18 @@ void main() {
 
   test('the details print their own page', () async {
     final view = ColumnDetailsDxf(
-            groups: design.groups, coverMm: config.coverMm, perRow: 2)
+            groups: design.groups, coverMm: config.coverMm, perRow: 4)
         .build();
     // The sheet is the one the fill rule takes, not a size picked by hand: four
     // sections at 1:5 on an A1 filled 57% x 76% - under the rule's floor on the
     // long side - and a plate two thirds white is a plate a man reads as
     // unfinished whatever is drawn on it.
+    // Four across, not two: the plate is read at 1:10 either way - the scale
+    // the register states - and two across left the sheet 22% long by 89% short
+    // with the sections in a strip. Four across is 49% x 58% on the same paper
+    // at the same scale, so the register is untouched and only the division of
+    // the sheet moved.
+    //
     // The sheet is the register's, not the one this test would pick.
     final entry = PlateRegister.byNumber('S-06')!;
     final paper = _paperOf(entry.measuredPaper);

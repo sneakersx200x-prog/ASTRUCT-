@@ -13,6 +13,7 @@ import '../report/identity.dart';
 import 'dart:math' as math;
 
 import 'dxf_document.dart';
+import 'plate_paper.dart';
 import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this drawing uses, named as the slab and stair sheets name them:
@@ -70,7 +71,12 @@ class CombinedFootingDxf {
   /// [sheet] false is the drawing as a view: no border and no title block of
   /// its own, for a plate that draws those once.
   DxfDocument build({bool sheet = true}) {
-    final doc = DxfDocument(title: 'Combined footing $mark');
+    final doc = DxfDocument(
+      title: 'Combined footing $mark',
+      // The paper is the register's, not the writer's default.
+      paperWidthMm: paperForSheet('S-03a').widthMm,
+      paperHeightMm: paperForSheet('S-03a').heightMm,
+    );
     _addLayers(doc);
 
     final l = design.lengthMm;

@@ -14,6 +14,7 @@ import '../engine/design/stair/stair_bars.dart';
 import '../engine/design/stair/stair_engine.dart';
 import '../report/identity.dart';
 import 'dxf_document.dart';
+import 'plate_paper.dart';
 import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this sheet uses, named as the slab sheet names them: the drawer
@@ -77,7 +78,12 @@ class StairDxf {
   /// carries one title block and one border and two of each is a drawing inside
   /// a drawing.
   DxfDocument build({bool sheet = true}) {
-    final doc = DxfDocument(title: 'Stair $mark');
+    final doc = DxfDocument(
+      title: 'Stair $mark',
+      // The paper is the register's, not the writer's default.
+      paperWidthMm: paperForSheet('S-10').widthMm,
+      paperHeightMm: paperForSheet('S-10').heightMm,
+    );
     _addLayers(doc);
 
     _longitudinal(doc);

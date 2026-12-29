@@ -845,12 +845,16 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // pressure that would follow from them does not exist.
     final FootingEquilibrium? eq = r.equilibrium;
     final bool eqComputed = eq != null && eq.computed;
+    // The cell carries the first of the two checks that is not a pass. The
+    // two are built from their own missing lists, so `overturning` can be not
+    // computed while `sliding` is: `fail ? cross : tick` printed a green tick
+    // over a check nobody made, and a tick is the verdict the reader takes.
     final String eqCell = !eqComputed
         ? '—'
-        : (eq.sliding.verdict == CheckVerdict.fail ||
-                  eq.overturning.verdict == CheckVerdict.fail
-              ? '✗'
-              : '✓');
+        : (eq.sliding.verdict != CheckVerdict.pass
+                ? eq.sliding.verdict
+                : eq.overturning.verdict)
+            .mark;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(

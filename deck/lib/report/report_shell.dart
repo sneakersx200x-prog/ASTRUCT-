@@ -174,7 +174,13 @@ class ReportShell {
     final clean = withoutIsolates(text);
     var out = DocLang.isArabic(lang)
         ? shapeArabic(docTrSentence(lang, clean))
-        : clean;
+        // An English sheet prints the code's item letter in Latin. The
+        // references in the engine carry the code's item letter in Arabic, and
+        // on an English sheet that letter sat inside a Latin clause and the
+        // writer reordered the run around it: the page printed the reference
+        // split by a middle dot, the letter on the wrong side of it - a clause
+        // an engineer cannot read off and quote.
+        : clean.replaceAll('\u0623', 'a');
     assert(() {
       paper.add(out);
       return true;

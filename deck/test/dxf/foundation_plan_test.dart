@@ -261,9 +261,14 @@ void main() {
 
   test('every different pad size has a schedule of its own', () {
     final plan = FoundationPlanDxf(model: m, pads: placed.pads);
+    // The key is the pad, not its footprint: two pads of one plan size and two
+    // depths are two rows, because the depth is what the bars and the concrete
+    // are read at. Counting the footprint alone called that pair one row and
+    // reported the second as a duplicate.
     final sizes = <String>{
       for (final p in placed.pads)
-        '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}',
+        '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+            'x${p.depthM.toStringAsFixed(2)}',
     };
     expect(plan.types.length, sizes.length,
         reason: 'two pads of one size are one row; two sizes are two rows');
@@ -274,6 +279,32 @@ void main() {
       expect(schedule.rows, isNotEmpty,
           reason: 'the row for ${t.code} carries no bars');
     }
+  });
+
+  test('a plan with no pad says so, in the design\'s own words', () {
+    // A refused design comes back as an empty set, not as twelve pads at one
+    // size. The sheet draws its axes, its distances and its levels from the
+    // model, so it prints the same either way - and an empty plan that stays
+    // silent is a plan a man reads as a finished one with nothing on it.
+    final refused = FoundationPlanDxf(
+      model: m,
+      pads: const [],
+      noPadsReasons: const [
+        'no footing was designed: the soil report states no allowable bearing',
+      ],
+    );
+    final text = readDxf(refused.build().toDxf()).texts.map((t) => t.text).join(' ');
+    expect(text.toUpperCase().contains('NO FOOTINGS'), isTrue,
+        reason: 'a plan with no pad on it reads as a plan that has them all');
+    expect(text.contains('no allowable bearing'), isTrue,
+        reason: 'the reason is on the sheet, not only in the engine');
+
+    // And with no reason given, it still says the set is empty rather than
+    // leaving the reader to notice the absence.
+    final silent = FoundationPlanDxf(model: m, pads: const []);
+    final bare = readDxf(silent.build().toDxf()).texts.map((t) => t.text).join(' ');
+    expect(bare.toUpperCase().contains('NO FOOTINGS'), isTrue,
+        reason: 'an empty set with no stated reason is still an empty set');
   });
 
   test('the grid is the model grid, one axis per line', () {

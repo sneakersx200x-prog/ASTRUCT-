@@ -27,6 +27,7 @@ class FoundationPlanDxf {
     this.language = SheetLanguage.english,
     this.excavationLevelMm,
     this.foundationLevelMm,
+    this.noPadsReasons = const [],
   });
 
   final BuildingModel model;
@@ -47,6 +48,16 @@ class FoundationPlanDxf {
   /// not printed and not guessed.
   final double? excavationLevelMm;
   final double? foundationLevelMm;
+
+  /// Why this plan carries no pad, in the engine's own words: the reasons the
+  /// design gave for placing none.
+  ///
+  /// The grid, the dimensions and the levels are all drawn from the model, so
+  /// they print the same whether twelve pads were designed or none. A sheet
+  /// that stays silent about an empty set is a sheet that reads as a finished
+  /// foundation plan with nothing on it, and no reader can tell "twelve pads
+  /// are here" from "the design placed none".
+  final List<String> noPadsReasons;
 
   static const String _layerDims = 'dims';
   static const String _layerText = 'text';
@@ -147,6 +158,45 @@ class FoundationPlanDxf {
         heightMm: 180,
         layer: _layerText,
       );
+    }
+
+    // A plan with no pad says so, in the design's own words.
+    //
+    // Everything below is drawn from the model - the axes, their distances, the
+    // levels - and prints identically on a plan of twelve pads and on a plan
+    // where the engine refused and placed none. The one thing that differs is
+    // the pads, and their absence is the quietest thing on the sheet: no
+    // rectangle, no tag, no row. So it is stated, boxed, in the middle of the
+    // drawing area, where a man reading the sheet is already looking.
+    if (pads.isEmpty) {
+      final reasons = noPadsReasons.isEmpty
+          ? <String>[
+              language.say('the design placed no footing and gave no reason'),
+            ]
+          : noPadsReasons;
+      final lines = <String>[
+        language.say('NO FOOTINGS ARE DRAWN ON THIS PLAN'),
+        ...reasons,
+      ];
+      final lineH = math.max(260.0, span / 45);
+      final wrapped = <String>[
+        for (final line in lines) ..._wrap(line, 62),
+      ];
+      final boxW = (xs.last - xs.first) * 0.9;
+      final boxH = lineH * (wrapped.length + 1);
+      final cx = (xs.first + xs.last) / 2;
+      final cy = (ys.first + ys.last) / 2;
+      doc.rect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, layer: padLayer);
+      var ty = cy + boxH / 2 - lineH;
+      for (final line in wrapped) {
+        doc.text(line,
+            x: cx,
+            y: ty,
+            heightMm: lineH * 0.7,
+            layer: _layerText,
+            align: DxfAlign.centre);
+        ty -= lineH;
+      }
     }
 
     // The axes' own dimensions: the bays and the overall. A plan whose only
@@ -258,18 +308,47 @@ class FoundationPlanDxf {
 
   /// The distinct types on the plan, in the order they first appear, each with
   /// how many pads carry it: what the schedule has to have one of each.
-  List<({String code, int count})> get types {
+  /// The distinct types on the plan, in the order they first appear, each with
+  /// how many pads carry it and the codes of those pads: a schedule row that
+  /// names its type and not its members is a row nobody can check against the
+  /// plan, and the members are the only place the two meet.
+  List<({String code, int count, List<String> codes})> get types {
     final of = typeOf;
-    final counts = <String, int>{};
+    final members = <String, List<String>>{};
     for (final p in pads) {
-      counts[of[p.id]!] = (counts[of[p.id]!] ?? 0) + 1;
+      members.putIfAbsent(of[p.id]!, () => <String>[]).add(p.id);
     }
-    return [for (final e in counts.entries) (code: e.key, count: e.value)];
+    return [
+      for (final e in members.entries)
+        (code: e.key, count: e.value.length, codes: List.unmodifiable(e.value)),
+    ];
   }
 
   /// The codes the plan prints, one per pad: the type it belongs to, so a pad
   /// and its row carry one number between them.
   List<String> get tags => [for (final p in pads) typeOf[p.id]!];
+
+
+  /// A sentence cut into lines a plate can read: the DXF writer has no wrap, and
+  /// a 200-character note set on one line runs off the paper.
+  static List<String> _wrap(String s, int max) {
+    final words = s.split(RegExp(r'\s+'));
+    final out = <String>[];
+    var line = '';
+    for (final w in words) {
+      if (w.isEmpty) continue;
+      if (line.isEmpty) {
+        line = w;
+      } else if (line.length + 1 + w.length <= max) {
+        line = '$line $w';
+      } else {
+        out.add(line);
+        line = w;
+      }
+    }
+    if (line.isNotEmpty) out.add(line);
+    return out;
+  }
 
   /// The room the grid keeps outside the last axis, so a caller laying out a
   /// dimension chain knows where the axes begin.

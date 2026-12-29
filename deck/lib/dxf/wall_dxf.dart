@@ -20,6 +20,7 @@ import '../engine/design/walls/wall_bars.dart';
 import '../engine/design/walls/wall_engine.dart';
 import '../report/identity.dart';
 import 'dxf_document.dart';
+import 'plate_paper.dart';
 import 'sheet_frame.dart' show SheetLanguage;
 
 // The layers this drawing uses, named as the other writers in this folder name
@@ -72,7 +73,12 @@ class WallDxf {
   /// [sheet] false is the drawing as a view: no border and no title block of
   /// its own, for a plate that draws those once.
   DxfDocument build({bool sheet = true, bool numbers = true}) {
-    final doc = DxfDocument(title: 'Wall ${wall.input.id}');
+    final doc = DxfDocument(
+      title: 'Wall ${wall.input.id}',
+      // The paper is the register's, not the writer's default.
+      paperWidthMm: paperForSheet('S-11').widthMm,
+      paperHeightMm: paperForSheet('S-11').heightMm,
+    );
     _addLayers(doc);
 
     // The wall's own numbers, in millimetres: t, length and height are already

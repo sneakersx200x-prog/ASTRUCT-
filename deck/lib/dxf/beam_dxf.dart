@@ -4,6 +4,7 @@ import '../engine/input/project/project.dart';
 import '../report/doc_l10n.dart' show docTr;
 import '../engine/input/tools/bar_schedule.dart';
 import 'dxf_document.dart';
+import 'plate_paper.dart';
 import 'sheet_pen.dart';
 
 /// One beam line as a shop drawing: the elevation above, the section beside it,
@@ -55,8 +56,10 @@ class BeamDxf {
   }) {
     final doc = DxfDocument(
       title: 'Beam $name — ${project.name}',
-      paperWidthMm: 420,
-      paperHeightMm: 297,
+      // The paper is the register's, not this file's: a writer that carries
+      // its own size puts one A3 in a set of A1s.
+      paperWidthMm: paperForSheet('S-08').widthMm,
+      paperHeightMm: paperForSheet('S-08').heightMm,
       plotScale: plotScale,
     );
     doc.layer(outline, 7, lineWeightMm: SheetPen.outline);
