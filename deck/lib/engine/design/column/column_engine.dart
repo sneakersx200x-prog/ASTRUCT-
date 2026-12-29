@@ -1137,6 +1137,7 @@ class ColumnGroupResult {
     required this.computedBMm,
     required this.computedHMm,
     required this.bMm,
+    required this.coverMm,
     required this.hMm,
     required this.sizeFromRowAbove,
     required this.sizeIterated,
@@ -1265,6 +1266,32 @@ class ColumnGroupResult {
   final double computedHMm;
   final double bMm;
   final double hMm;
+
+  /// The cover the bars sit behind, mm. Carried on the row because the clear
+  /// spacing between bars is a fact about this section and the row has to be
+  /// able to state it: the drawing places the bars at cover + tie + half a bar
+  /// inside each face, and a check that guessed the cover would judge a
+  /// different section from the one the picture shows.
+  final double coverMm;
+
+  /// The perimeter the longitudinal bars are placed on, mm.
+  ///
+  /// The same geometry as `ColumnSectionPainter.positionsFor`: the face inset
+  /// by the cover, the tie and half a bar, on all four sides. One formula, so
+  /// the check and the drawing cannot disagree about where a bar is.
+  double get barPerimeterMm {
+    final double inset = coverMm + stirrupDiaMm + barDiaMm / 2;
+    final double w = math.max(bMm - 2 * inset, 0);
+    final double h = math.max(hMm - 2 * inset, 0);
+    return 2 * (w + h);
+  }
+
+  /// The clear gap between neighbouring bars, mm. Negative is bars that overlap.
+  double get clearBarSpacingMm {
+    final double perimeter = barPerimeterMm;
+    if (barCount <= 0 || perimeter <= 0) return 0;
+    return perimeter / barCount - barDiaMm;
+  }
   final bool sizeFromRowAbove;
 
   /// The damped loop moved away from the size the first pass asked for, so the
@@ -2241,6 +2268,7 @@ class ColumnsDesign {
           computedHMm: ao[i],
           bMm: b,
           hMm: h,
+          coverMm: c.coverMm,
           sizeFromRowAbove: fromAbove[i],
           sizeIterated: iterated[i],
           sizeCarriedByStep: carried[i],

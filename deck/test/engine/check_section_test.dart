@@ -70,7 +70,7 @@ void main() {
       designWith: (Map<String, double> ov) => workbookReferenceDesign(_config, ov),
     );
     final (int rows, int nc, int pass, int fail) = _counts(s);
-    expect(rows, 144, reason: '24 active groups at six rows each');
+    expect(rows, 168, reason: '24 active groups at seven rows each');
     // The three that carry the guard: nothing failed, nothing was skipped, and
     // the row count did not shrink. A pass count on its own can be lowered by
     // turning a failure into a review, and these two cannot.
@@ -115,7 +115,7 @@ void main() {
           reason: '$group $id sits at ${(at * 100).toStringAsFixed(1)}% of its '
               'limit, inside the band');
     }
-    expect(pass, 138, reason: 'the 144 rows less the six in the review band');
+    expect(pass, 162, reason: 'the 168 rows less the six in the review band');
   });
 
   test('the minimum steel row names the area each limb is a percentage of', () {
@@ -184,7 +184,7 @@ void main() {
             workbookReferenceDesign(_config, ov),
       );
     final (int rows, int nc, int pass, int fail) = _counts(s);
-    expect(rows, 144);
+    expect(rows, 168);
     expect(fail, greaterThan(0), reason: 'the point of the path');
     // Steel percentage is the first row that goes: the bars a 300 square needs
     // are more than six per cent of its concrete, and that is a property of the

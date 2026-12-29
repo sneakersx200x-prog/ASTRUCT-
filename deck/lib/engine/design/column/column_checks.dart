@@ -202,6 +202,45 @@ List<ColumnCheck> columnChecks(
         g.requiredAreaMm2.toStringAsFixed(0),
       ],
     ),
+    // The bars have to fit. A section can pass the ratio ceiling and still be
+    // impossible to detail: 38 phi 16 round a 300 square is 22.9 mm centre to
+    // centre and 6.9 mm clear, and the drawing showed the bars touching while
+    // every row that ran said "steel ratio" and nothing said "they do not fit".
+    //
+    // The geometry is the painter's own - `ColumnSectionPainter.positionsFor`
+    // spaces the bars evenly round the perimeter at cover + tie + half a bar
+    // inside the face - so this row and the picture cannot disagree about where
+    // the bars are.
+    ColumnCheck(
+      id: 'bar_spacing',
+      nameEn: 'Clear spacing between the bars',
+      value: g.clearBarSpacingMm,
+      limit: g.barDiaMm,
+      unit: 'mm',
+      // A floor, not a ceiling: the clear gap must not fall under the limit.
+      verdict: verdictAgainst(
+        value: g.clearBarSpacingMm,
+        limit: g.barDiaMm,
+        atMost: false,
+      ),
+      // cl 7-3-3-1, printed p.7-6: the clear spacing between single bars is at
+      // least the largest bar diameter, and at least one and a half times the
+      // largest aggregate. Only the diameter limb is applied here: the column
+      // config carries no aggregate size, and a default would be a number the
+      // project never stated.
+      source: const SourceRef.code('7-3-3-1', page: '7-6'),
+      noteKey:
+          'The bars sit {0} mm apart clear, round a perimeter of {1} mm with '
+          '{2} bars, against the {3} mm the clause asks for at least. The '
+          'aggregate limb of the same clause (one and a half times the nominal '
+          'size) is not applied: the column carries no aggregate size.',
+      noteArgs: <String>[
+        g.clearBarSpacingMm.toStringAsFixed(1),
+        g.barPerimeterMm.toStringAsFixed(0),
+        '${g.barCount}',
+        g.barDiaMm.toStringAsFixed(0),
+      ],
+    ),
     ColumnCheck(
       id: 'steel_pct',
       nameEn: 'Longitudinal steel ratio, ceiling',
