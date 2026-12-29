@@ -224,7 +224,10 @@ class PileLayoutPlate {
       ents.add(Txt(
         id: next(),
         layer: _layerText,
-        text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}',
+        // Latin-1 throughout: the PDF writer prints Helvetica and encodes
+        // Latin-1, and a phi (U+03C6) refuses the whole sheet. The diameter
+        // sign in Latin-1 is the slashed o, and it reads the same on paper.
+        text: '${c.count} \u00d7 \u00f8${c.pileDiameterMm.toStringAsFixed(0)}',
         at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(1.6)),
         heightMm: m(2.6),
       ));
@@ -315,7 +318,7 @@ class PileLayoutPlate {
       ScheduleColumn('CAP', 20),
       ScheduleColumn('SIZE mm', 34),
       ScheduleColumn('PILES', 16),
-      ScheduleColumn('\u03c6 mm', 16),
+      ScheduleColumn('\u00f8 mm', 16),
       ScheduleColumn('SPACING mm', 26),
       ScheduleColumn('LENGTH m', 22),
     ],
@@ -470,7 +473,7 @@ class PileCapPlate {
     ents.add(Txt(
       id: next(),
       layer: _layerText,
-      text: '$barsX \u03c6${bottomBarMm.toStringAsFixed(0)} bottom each way',
+      text: '$barsX \u00f8${bottomBarMm.toStringAsFixed(0)} bottom each way',
       at: Pt(0, -m(11)),
       heightMm: m(2.6),
     ));

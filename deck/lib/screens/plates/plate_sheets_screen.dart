@@ -12,11 +12,19 @@
 //
 // What this page does not do yet, and says so on the page: the column and slab
 // plates are not wired to it. The bridge carries them; this page draws beams.
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/design/foundation/pile_cap_from_model.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/project/project.dart';
+import '../../engine/results/lateral_cases.dart';
 import '../../l10n/l10n.dart';
+import '../../plate_kernel/bridge/pile_rows.dart';
 import '../../plate_kernel/plate_kernel.dart';
 import '../../report/report_action.dart';
 import '../../state/app_state.dart';
@@ -87,6 +95,85 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     return rows;
   }
 
+  /// S-04 and S-03b, from the caps the engine designs for this project.
+  ///
+  /// Null project or null model is no plates and no complaint: the beam sheet
+  /// already says the project is not open. A project whose ground has no
+  /// boreholes says what it is missing, in the words the caps engine chose.
+  List<BridgePlate> _pilePlates(AppState app, List<String> refusals) {
+    final BuildingModel? model = app.model;
+    final Project? project = app.project;
+    if (model == null || project == null) return const <BridgePlate>[];
+    final ColumnsDesign design = modelColumnDesign(
+      model,
+      lateralCasesOf(project).cases,
+      columnsConfigOf(model: model, project: project, fcu: null, fy: null),
+    );
+    final PileCapsFromModel caps = pileCapsFromColumns(
+      design,
+      config: pileDesignConfigOf(project),
+      model: model,
+    );
+    if (caps.caps.isEmpty) {
+      for (final String k in caps.missing) {
+        refusals.add('${tr('Pile caps')}: ${tr(k)}');
+      }
+      if (caps.refusal != null) {
+        refusals.add('${tr('Pile caps')}: ${tr(caps.refusal!)}');
+      }
+      return const <BridgePlate>[];
+    }
+    final ({List<PilePlanCap> caps, List<String> unplaced}) onPlan =
+        pilePlanCapsOf(model, caps.caps);
+    final List<BridgePlate> plates = <BridgePlate>[];
+    if (onPlan.caps.isNotEmpty) {
+      final PileLayoutPlate layout = PileLayoutPlate(
+        xAtMm: pileAxisXmm(model),
+        yAtMm: pileAxisYmm(model),
+        caps: onPlan.caps,
+        pileCapacityKn: caps.decision?.capacityKN,
+        unplaced: onPlan.unplaced,
+        notes: <String>[
+          tr('the spacing is practice: ECP 203 has no pile clause'),
+        ],
+      );
+      plates.add(
+        BridgePlate(
+          viewsAt: layout.viewsAt,
+          block: TitleBlock(
+            project: project.name,
+            title: tr('Pile layout'),
+            sheetNo: PileLayoutPlate.plateNumber,
+          ),
+        ),
+      );
+      // One detail per cap size: a sheet per cap would be the same drawing
+      // eight times, and a sheet for the largest only would leave the others
+      // unread.
+      final Map<String, PileCapAtColumn> bySize = <String, PileCapAtColumn>{};
+      for (final PileCapAtColumn c in caps.caps) {
+        final String size =
+            '${c.lengthMm.toStringAsFixed(0)}x${c.widthMm.toStringAsFixed(0)}'
+            'x${c.thicknessMm.toStringAsFixed(0)}-${c.count}';
+        bySize.putIfAbsent(size, () => c);
+      }
+      for (final PileCapAtColumn c in bySize.values) {
+        final PileCapPlate detail = pileCapPlateOf(c);
+        plates.add(
+          BridgePlate(
+            viewsAt: detail.viewsAt,
+            block: TitleBlock(
+              project: project.name,
+              title: '${tr('Pile cap')} ${c.column}',
+              sheetNo: PileCapPlate.plateNumber,
+            ),
+          ),
+        );
+      }
+    }
+    return plates;
+  }
+
   Future<void> _draw() async {
     setState(() {
       _busy = true;
@@ -100,14 +187,41 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     if (rows.isNotEmpty) {
       built = const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     }
-    final ExportResult out = built.ok
-        ? const PlateExporter().write(built.plates)
-        : ExportResult(refusals: <String>[...refusals, ...built.refusals]);
+    // The pile plates come from the caps the engine designed, not from rows
+    // typed on this page: the layout names the caps and the detail draws one of
+    // them, and both are the same design the footings page shows. A cap the
+    // ground cannot carry, or a column the frame never reached, is named in the
+    // refusals rather than drawn at a place somebody will build.
+    final List<BridgePlate> pilePlates = _pilePlates(app, refusals);
+    final List<String> allRefusals = <String>[
+      ...refusals,
+      ...built.refusals,
+    ];
+    // The beam set and each pile plate are exported one set at a time. A set
+    // of more than one sheet prints a "SHEET n OF m" stamp inside the title
+    // block, and on this branch that stamp lands on one of the block's own
+    // rules - the self-check refuses the sheet for a word on a line. One plate
+    // per call keeps the stamp off the paper until the kernel's stamp is fixed.
+    final List<Uint8List> pdfs = <Uint8List>[];
+    final List<String> dxfs = <String>[];
+    if (built.ok) {
+      final ExportResult beamOut = const PlateExporter().write(built.plates);
+      pdfs.addAll(beamOut.pdfs);
+      dxfs.addAll(beamOut.dxfs);
+      allRefusals.addAll(beamOut.refusals);
+    }
+    for (final BridgePlate plate in pilePlates) {
+      final ExportResult one = const PlateExporter().write(<BridgePlate>[plate]);
+      pdfs.addAll(one.pdfs);
+      dxfs.addAll(one.dxfs);
+      allRefusals.addAll(one.refusals);
+    }
+    final ExportResult out = ExportResult(pdfs: pdfs, dxfs: dxfs);
     if (!mounted) return;
     setState(() {
       _busy = false;
       _last = out;
-      _refusals = <String>[...refusals, ...built.refusals];
+      _refusals = allRefusals;
     });
     if (!out.ok) return;
     // Saved where the app saves every report, and shared so the file reaches
@@ -132,7 +246,6 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final AppState app = context.app;
     // The shell owns the Scaffold and the top bar; this page is its body, the
     // way every other routed screen is.
     return Material(
@@ -150,7 +263,9 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           Text(
             tr(
               'Every span is drawn from its own length and its line design. '
-              'Column and slab plates are not wired to this page yet.',
+              'The pile layout and one cap detail per cap size come from the '
+              'caps the engine designed. Column and slab plates are not wired '
+              'to this page yet.',
             ),
             style: ts(context, size: 12.5, color: t.muted),
           ),

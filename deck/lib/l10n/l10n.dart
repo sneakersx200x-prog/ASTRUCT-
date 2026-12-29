@@ -5992,6 +5992,9 @@ const Map<String, String> _ar = {
   'Drawn': 'اترسم',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
+  'Every span is drawn from its own length and its line design. The pile layout and one cap detail per cap size come from the caps the engine designed. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. بلان الخوازيق وتفصيلة قاعدة لكل مقاس بتيجي من القواعد اللي المحرك صمّمها. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
+  'Pile layout': 'بلان توزيع الخوازيق',
+  'the spacing is practice: ECP 203 has no pile clause': 'التباعد ده ممارسة: الكود 203 ملهوش بند خوازيق',
   "the schedule weighs its rows, not each member: this member's steel is inside the line for its kind":
       'جدول التسليح بيوزن صفوفه، مش كل عضو لوحده: حديد العضو ده داخل في سطر نوعه',
   // --- carried by the results port: the member lists, their pages and the
