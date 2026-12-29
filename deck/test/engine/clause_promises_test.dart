@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/clause_promise_inventory.dart';
+
 import 'clause_promise_inventory.dart';
 
 /// A note that cites a clause is a promise: the report prints it beside a
@@ -11,47 +13,30 @@ import 'clause_promise_inventory.dart';
 /// made without being tracked, and it counts how many are asserted by a test
 /// and how many are still open debt.
 void main() {
-  final clause = RegExp(r'(cl\.|ص\.|Eq \[|\b[0-9]-[0-9]-[0-9]|4-2-|6-7-|6-11-)');
-  final literal = RegExp(r"'((?:[^'\\]|\\.)*)'");
-  final files = Directory('lib/engine/design')
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  test('every clause-citing note is tracked, and the set is generated', () {
+    // The set is not typed by hand: tool/clause_promise_inventory.dart reads the
+    // sources and writes it. Two branches that each add a note used to edit the
+    // same lines and merge into a coin toss; now each runs the tool and the file
+    // is the sources' own answer.
+    final List<ClauseNote> notes = scanClauseNotes(Directory.current.path);
+    final Set<String> now = <String>{for (final ClauseNote n in notes) n.hash};
+    final Set<String> missing = now.difference(kClauseNoteHashes);
+    final Set<String> extra = kClauseNoteHashes.difference(now);
+    expect(missing, isEmpty,
+        reason: 'a note cites a clause and the inventory does not hold it - run '
+            'dart run tool/clause_promise_inventory.dart:\n'
+            '${notes.where((ClauseNote n) => missing.contains(n.hash)).take(10).map((ClauseNote n) => '${n.path}: ${n.note}').join('\n')}');
+    expect(extra, isEmpty,
+        reason: 'the inventory holds a hash no note produces any more: '
+            '${extra.join(', ')}');
 
-  String hashOf(String path, String note) =>
-      _noteKey('$path|$note');
-
-  test('every clause-citing note is tracked', () {
-    final untracked = <String>[];
-    final seen = <String>{};
-    var occurrences = 0;
-    for (final f in files) {
-      // Comments carry apostrophes that would open a false literal, so the
-      // scan reads code lines only.
-      final source = f
-          .readAsStringSync()
-          .split('\n')
-          .where((l) => !l.trimLeft().startsWith('//'))
-          .join('\n');
-      for (final m in literal.allMatches(source)) {
-        final note = m.group(1)!;
-        if (note.length <= 25 || !clause.hasMatch(note)) continue;
-        occurrences++;
-        final h = hashOf(f.path, note);
-        seen.add(h);
-        if (!kClauseNoteHashes.contains(h)) {
-          untracked.add('${f.path}: $note');
-        }
-      }
-    }
-    expect(seen.length, kClauseNoteHashes.length,
-        reason: 'the inventory is stale: $occurrences occurrences, '
-            '${seen.length} distinct, ${kClauseNoteHashes.length} tracked');
-    expect(untracked, isEmpty,
-        reason: 'a note cites a clause but is not tracked as a promise:\n'
-            '${untracked.take(10).join('\n')}');
+    // And the file is what the generator writes, not what a person typed: a
+    // hand-added hash, a deleted comment or a reordered set all fail here.
+    final String text =
+        File('test/engine/clause_promise_inventory.dart').readAsStringSync();
+    expect(rewriteInventory(text, notes), text,
+        reason: 'the inventory is not what the generator writes: run '
+            'dart run tool/clause_promise_inventory.dart');
   });
 
   test('every promise is verified, owned, or counted as bare', () {
