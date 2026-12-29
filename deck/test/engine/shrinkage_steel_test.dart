@@ -129,6 +129,25 @@ void main() {
     expect(c.noteEn, contains('steel grade'));
   });
 
+  test('a requirement with nothing placed against it still prints the '
+      'requirement', () {
+    // The slab's design places its moment steel and computes no shrinkage mesh.
+    // The row says NOT COMPUTED - and carries the area the clause asks for, so
+    // the reader sees 210 and not two dashes. Two dashes hide the one number he
+    // came for, and this gap is the app's, not his.
+    final Check c = slabShrinkageCheck(
+      elementId: 'S1',
+      which: SlabShrinkage.suspended,
+      fcu: 30,
+      fy: 420,
+      thicknessMm: 140,
+      providedMm2PerMetre: null,
+    );
+    expect(c.verdict, CheckVerdict.notComputed);
+    expect(c.value, isNull);
+    expect(c.limit, closeTo(210, 1e-9));
+  });
+
   test('no number is a row that says so, never a pass', () {
     final Check c = slabShrinkageCheck(
       elementId: 'S3',

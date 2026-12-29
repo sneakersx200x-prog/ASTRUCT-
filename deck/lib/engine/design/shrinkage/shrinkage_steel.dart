@@ -94,14 +94,15 @@ Check slabShrinkageCheck({
     which.clause,
     page: which.page,
   );
-  if (fcu == null || thicknessMm == null || providedMm2PerMetre == null) {
+  if (fcu == null || thicknessMm == null) {
     return Check(
       id: 'shrinkage',
       elementId: elementId,
       nameKey: 'Shrinkage and temperature steel',
       verdict: CheckVerdict.notComputed,
       source: source,
-      noteEn: 'the grade, the thickness or the placed steel is not held',
+      noteEn: 'the grade or the thickness is not held, so the clause asks for '
+          'an area this app cannot work out',
       atMost: false,
     );
   }
@@ -134,6 +135,10 @@ Check slabShrinkageCheck({
     limbs.add('and never fewer than five 10 mm bars a metre, '
         '${kFiveBars10PerMetreMm2.toStringAsFixed(0)} mm2');
   }
+  // The requirement is known and the placed steel is not: the row carries the
+  // number the clause asks for and says that nothing was placed against it. Two
+  // dashes would hide the requirement, which is the one number the reader came
+  // for - and it is the app's gap, not his.
   return Check(
     id: 'shrinkage',
     elementId: elementId,
@@ -141,11 +146,13 @@ Check slabShrinkageCheck({
     value: providedMm2PerMetre,
     limit: required,
     unit: 'mm2/m',
-    verdict: verdictAgainst(
-      value: providedMm2PerMetre,
-      limit: required,
-      atMost: false,
-    ),
+    verdict: providedMm2PerMetre == null
+        ? CheckVerdict.notComputed
+        : verdictAgainst(
+            value: providedMm2PerMetre,
+            limit: required,
+            atMost: false,
+          ),
     source: source,
     atMost: false,
     noteEn: 'the requirement for ${which.what} is the greater of '
