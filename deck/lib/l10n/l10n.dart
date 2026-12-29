@@ -1749,6 +1749,37 @@ const Map<String, String> _ar = {
   'Create the project': 'إنشاء المشروع',
   'Saving…': 'جار الحفظ…',
 
+  // The grid editor: the card that writes the bays and the floors on a project
+  // that already exists. Every word on it, because a card whose buttons stay
+  // English in an Arabic page is a card the engineer has to translate himself.
+  'Grid and floors': 'الشبكة والأدوار',
+  'the bays and the storeys every element is designed on':
+      'البحور والأدوار اللي كل عنصر بيتصمم عليها',
+  'Bays in X, metres': 'البحور في اتجاه X، بالمتر',
+  'Bays in Y, metres': 'البحور في اتجاه Y، بالمتر',
+  'Write the grid': 'اكتب الشبكة',
+  'the grid is written to the project': 'الشبكة اتكتبت في المشروع',
+  'No project open: there is no grid to change':
+      'مفيش مشروع مفتوح: مفيش شبكة تتغيّر',
+  'the bays are numbers greater than zero, and the floors at least one':
+      'البحور أرقام أكبر من صفر، والأدوار دور واحد على الأقل',
+  'This change leaves work outside the building':
+      'التغيير ده بيطلّع شغل بره المبنى',
+  'Change the grid': 'غيّر الشبكة',
+  'wall {0} stands outside the new grid': 'الحائط {0} واقف بره الشبكة الجديدة',
+  'floor {0} is removed': 'الدور {0} بيتشال',
+  '{0} on floor {1} leaves the plan': '{0} في الدور {1} بيخرج من المسقط',
+  'and {0} more': 'و{0} كمان',
+  'floor {0} carries a seismic load: {1} kN dead and {2} kN live':
+      'الدور {0} شايل حمل زلزالي: {1} كيلونيوتن ميت و{2} كيلونيوتن حي',
+
+  // The wall's two schedule rows: the ties and the concentrated end steel. The
+  // clause numbers and the symbols stay as the code prints them.
+  '{0} phi {1} at each of the two ends, {2} bars in all, a splice 1.3 L_d = {3} mm at the casting joints; 6-8-3-3-3 (أ) to (ج), printed p.6-91, and the ties of (د) per 6-8-2-3-2':
+      '{0} ϕ{1} عند الطرفين، {2} سيخ في الكل، ووصلة 1.3 L_d = {3} مم عند فواصل الصب؛ 6-8-3-3-3 (أ) إلى (ج) ص.6-91، وكانات (د) حسب 6-8-2-3-2',
+  'phi {0} closed ties at {1} mm both ways, {2} up the {3} m height, both faces: 8 mm or 0.25 d_b whichever is larger, four points a square metre - 6-8-3-3-2 (ج), printed p.6-91':
+      'كانات ϕ{0} مغلقة كل {1} مم في الاتجاهين، {2} على ارتفاع {3} م، على الوشين: 8 مم أو 0.25 d_b الأكبر، وأربع نقاط في المتر المربع - 6-8-3-3-2 (ج) ص.6-91',
+
   // Inputs
   'Concrete cover': 'الغطاء الخرساني',
   'FIRE PERIOD': 'مدة مقاومة الحريق',

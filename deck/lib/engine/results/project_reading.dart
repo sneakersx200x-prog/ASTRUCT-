@@ -287,10 +287,6 @@ class ProjectReading {
 const double kAssumedSoilDensityKNm3 = 18;
 const double kAssumedConcreteDensityKNm3 = 25;
 
-/// The column end case the project holds, or null when it holds none: a column
-/// whose ends nobody stated is refused, not designed on a guessed slenderness.
-ColumnEndCase? columnEndCaseOfProject(Project project) => columnEndCaseOf(project);
-
 /// The footings config the project states, or null when it is short a number.
 ({FootingsConfig config, List<String> assumed}) footingsConfigOf(
   Project project,
