@@ -7,7 +7,7 @@
 // both on ص.٦-٤٥ (PDF 236), under cl 6-4-5-1 point 3. The app used to call them
 // table 6-1 and table 6-2 and carried the unbraced one as "unverified, the
 // second caption was not read at 900 dpi". Both tables were read off the page
-// on 29 Dec 2026 at 300 dpi, and all eighteen cells and all five dashes below
+// on 29 Dec 2026 at 300 dpi, and all eighteen cells and all three dashes below
 // are what the print shows:
 //
 // جدول (٦-١٠-١-أ), braced - columns are the bottom end case 1, 2, 3:
