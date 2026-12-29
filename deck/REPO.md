@@ -118,3 +118,21 @@ different pages cannot carry a page at all until it is split.
 ## النص الظاهر بيتقرا من مصدر واحد، مش بيتبنى من اسم `enum`
 `state.name.toUpperCase()` بيدي `CODEVERIFIED`، والحالة نفسها ليها `label` فيه `CODE-VERIFIED`. يعني كان فيه نصين لحالة واحدة، وواحد منهم مخترع في الشاشة.
 **القاعدة:** أي نص بيظهر للمستخدم يتقرا من `label` (أو مفتاح قاموس)، والشاشة متبنيش نص من اسم `enum`. نفس عائلة «كاتب واحد، قرّاء كتير» — بس في النصوص.
+
+## A `؟` in a reading is not a reading
+
+A clause row whose page is marked `؟` has not been read yet, and a row that has
+not been read does not go into code.
+
+On 29 December a `0.5` came from a reading that was still marked doubtful. It
+produced a function, a field on the result, a getter, a note and a test - five
+pieces of code holding a formula the page does not print. The page, read at 900
+dpi afterwards, prints `delta_(D+L) - delta_D`: the whole live load, not half of
+it. All five came out.
+
+The test made it worse rather than better. A test that holds a wrong reading
+turns it into a defended belief: the next reader sees a green check and stops
+asking. The reading is what has to be right before the test has anything to
+hold.
+
+So `؟` means **do not build code on it**, not "build on it carefully".
