@@ -322,6 +322,11 @@ Deflection of span 1:  EI·v(x) = wL·x³/16 - w·x⁴/24 - w·L³·x/48
 | EI | 3.0×10⁴ | kN·m² |
 | Supports | fixed at x=0 (u_x, u_y, θ), roller at x=6 (u_y) | - |
 
+**Stations** - every x in this case is measured **from the fixed end A (x = 0)**. Both
+`x_M_max` = 3.750 m and `x_delta_max` = 3.4708 m are read from that one origin. A case that
+mixes two origins is a wrong label, not a rounding difference: 2.250 m is the same section
+measured from the pinned end B, and it must not appear in this case.
+
 **Solution** - one redundant; compatibility: the deflection at B is zero.
 
   **M_A = -w·L²/8 = -45.0000 kN·m**   ·   **R_A = 5wL/8 = 37.5000 kN**   ·   **R_B = 3wL/8 = 22.5000 kN**
@@ -1205,6 +1210,7 @@ A correct number is only half the job: the engine must also refuse the input tha
 | 13 | a three-hinged arch with zero rise | **reject**: H = P*L/(4h) divides by the rise; a zero rise is a beam, not an arch. |
 | 13, 14 | a load applied exactly at the crown hinge | **accept**: the hinge transmits it, V jumps by P, M stays zero. |
 | 14 | EI = 0 or EA = 0 | **reject**: the compatibility integral divides by EI. |
+| 8, 19 | a transverse load on a truss member (hinged at both ends) | **reject**: a truss member carries axial force only; a transverse load on it has no bending stiffness, so any moment reported is a number with no model behind it. |
 | 17 | a moving load placed beyond the end of the beam | **reject** (outside the influence-line domain). |
 | all | negative EI or negative area | **reject**: negative stiffness gives a non-positive-definite matrix and meaningless numbers. |
 
