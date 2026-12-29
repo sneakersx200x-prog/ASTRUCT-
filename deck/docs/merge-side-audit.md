@@ -234,6 +234,12 @@ script in the commit that added it rather than editing it by hand.
 
 Four layers in this project each believed it was the source: a register generated from a register generated from a register is a wrong number that enters at the bottom and arrives at the top looking like a fact.
 
+### The counter matters as much as the ceiling
+
+The first version of the table above counted every line holding an Arabic letter and reported seven ceilings as wrong. The guard does not count that way: `test/l10n/arabic_scan.dart` skips comments and allows a clause item's letter (`item: 'أ'`, `(ب)`, `6-11-3-2-2-هـ`). Counted with the guard's own rule, 48 of the 52 ceilings matched exactly and four were wide. A raw count makes every ceiling look broken and hides the four that are.
+
+If the guard's counter cannot be called from outside the guard, that is a defect in the guard: a counter that can only be run by hand gets run by hand, and a hand count is wrong the first time the rule has an exception.
+
 ## Every ceiling, measured
 
 The rule: a ceiling is written from a count taken on the tree, never from a number in someone's head, and a ceiling with no commit saying where it came from is deleted.
