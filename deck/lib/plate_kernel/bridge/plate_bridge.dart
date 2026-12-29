@@ -10,9 +10,19 @@ library;
 import 'dart:typed_data';
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInputFor;
+import '../../engine/design/schedule/bar_schedules.dart'
+    show landingSupportOf, slabCoverMm;
+import '../../engine/design/stair/stair_detailing.dart'
+    show StairDetail, StairDetailer;
+import '../../engine/design/stair/stair_engine.dart' show StairInput;
+import '../../engine/design/stair/stair_space.dart'
+    show StairSpaceInput, StairSpaceResult, StairSpaceSolver;
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
+import '../src/generators/stair_plate.dart' show StairPlate;
+import '../src/generators/stair_plate_notes.dart' show stairViewsWithNotes;
 
 /// One beam as the app's model states it. Millimetres throughout.
 class BeamRow {
@@ -744,6 +754,114 @@ class PlateBridge {
             language == PlateLanguage.arabic
                 ? 'الجدول مش على مقياس، وتفاصيل القواعد على $sheetNo.'
                 : 'Not to scale. The footing details are on $sheetNo.',
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The stair, as one plate: the plan, the two sections, the step and the
+  /// bar schedule, all from the engine that designs the stair.
+  ///
+  /// The plate had no caller. The stair's geometry lived in `stair_space.dart`,
+  /// its detail in `stair_detailing.dart` and its views in `stair_plate.dart`,
+  /// and nothing in the set ever asked for it - so the one member of the
+  /// building with a shop drawing of its own was the one member the set never
+  /// carried.
+  ///
+  /// The bay the model marks is the room the stair has, the same call the bill
+  /// makes ([stairSpaceInputFor]), so the bars counted and the stair drawn are
+  /// one stair. A project with no bay marked, a bay the stair does not fit, or
+  /// a design that refused gets a reason and no plate: an invented bay is a
+  /// stair he never placed.
+  BridgeResult stairSheet({
+    required BuildingModel model,
+    required Project project,
+    required double fcu,
+    required double fy,
+    String sheetNo = 'S-01',
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    final StairSpaceInput? spaceInput = stairSpaceInputFor(model);
+    if (spaceInput == null) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش بيضة سلم محددة على المسقط، فمفيش سلم يتّرسم'
+            : 'No stair bay is marked on the plan, so there is no stair to draw',
+      ]);
+    }
+    // The same four lines the bill and the schedule use, in the same order and
+    // with the same sources: the grade the caller handed the beams, the cover
+    // the cover module governs, the support the project states, and the space
+    // the bay allows.
+    final StairInput base = StairInput(
+      fcu: fcu,
+      fy: fy,
+      coverMm: slabCoverMm(),
+      landingSupport: landingSupportOf(project),
+    );
+    // The floor-to-floor is the building's, and the building is the model: the
+    // bill solves the same space the same way, and a plate that read the height
+    // from somewhere else would draw a stair the bars were not counted for.
+    if (model.storeyHeightM <= 0) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'ارتفاع الدور مش مدخل، فمفيش سلم يتصمم'
+            : 'The storey height is not entered, so there is no stair to design',
+      ]);
+    }
+    final Project forSpace = Project(
+      name: project.name,
+      modules: <String, Map<String, dynamic>>{
+        'model': <String, dynamic>{'storeyHeightM': model.storeyHeightM},
+      },
+    );
+    final StairSpaceResult space =
+        StairSpaceSolver.solve(spaceInput, project: forSpace);
+    if (!space.fits) {
+      return BridgeResult(refusals: <String>[space.verdict]);
+    }
+    final StairDetail detail = StairDetailer.detail(
+      spaceInput: spaceInput,
+      base: base,
+      space: space,
+    );
+    if (detail.refused) {
+      return BridgeResult(refusals: <String>[
+        detail.refusal ?? 'The stair was refused and the engine did not say why',
+      ]);
+    }
+    final StairPlate plate = StairPlate(
+      mark: 'ST1',
+      input: base,
+      detail: detail,
+      space: space,
+      projectName: project.name,
+      revision: revision,
+    );
+    final List<PlateView> views = stairViewsWithNotes(plate);
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          // The views are built once at the plate's own scale and the composer
+          // scales the sheet: a stair view re-built at every denominator would
+          // be a second drawing of the same stair.
+          viewsAt: (double d) => views,
+          block: TitleBlock(
+            project: project.name,
+            title: 'STAIR ST1 - SHOP DRAWING',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            if (language == PlateLanguage.arabic)
+              'المقاسات بالمليمتر، والمنسوب بالمللي.'
+            else
+              'All dimensions in millimetres.',
           ],
         ),
       ],

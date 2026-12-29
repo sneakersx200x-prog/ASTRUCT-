@@ -98,6 +98,10 @@ BuildingModel referenceBuilding(
   // building nobody drew. Null is a building with no wall, which is what the
   // reference building is.
   List<WallNode>? walls,
+  // The bay the stair stands in, for a fixture that wants one: the reference
+  // building marks no stair, which is the honest fixture for every plate that
+  // does not draw one.
+  (int, int)? stairBay,
 }) {
   final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
   final List<double> heights =
@@ -133,6 +137,8 @@ BuildingModel referenceBuilding(
     columnSectionsMm: columnSectionsMm,
     walls: walls,
     inputs: ProjectInputs(project: p),
+    stairI: stairBay?.$1,
+    stairJ: stairBay?.$2,
   );
 }
 
