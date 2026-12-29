@@ -15,6 +15,7 @@
 // Two copies drift, and the second copy is the one nobody re-measures.
 library;
 
+import '../engine/input/project/crack_section.dart' show kCrackSectionKey;
 import '../engine/input/project/geotech_project.dart';
 import '../engine/input/project/soil_layers.dart' show SoilKind;
 import '../engine/input/project/project.dart';
@@ -104,6 +105,17 @@ void writeReferenceValues(Project p) {
 
   // The cover and the grades.
   p.setValue('cover', 'slab', 20);
+  // The exposure section of table 4-11, p.4-69, which is where the crack width
+  // limit w_kmax is read from. Section 2 is the unprotected tension face - the
+  // roof of this building stands in the open air and is not insulated against
+  // damp - and its limit is 0.20 mm. Section 1 (0.30 mm) is the protected
+  // internal member, and taking it for the roof would design the building's
+  // most exposed slab to the wrong limit.
+  //
+  // One field for the project, not one per member: two slabs in one building
+  // are exposed the same way, and a value written on each of them is two
+  // values that drift.
+  p.setValue('cover', kCrackSectionKey, 'second');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
 
