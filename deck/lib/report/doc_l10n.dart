@@ -2013,7 +2013,7 @@ const Map<String, String> docAr = {
   'cl. 6-2-2-2 · p. 6-14: 3 Ø6 per metre': 'البند 6-2-2-2 · ص.6-14: 3 Ø6 لكل متر',
   'Mesh long way': 'شبكة الطبة · الاتجاه الطويل',
   'Mesh short way': 'شبكة الطبة · الاتجاه القصير',
-  'cl. 6-2-1-3-4-a · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping': 'البند 6-2-1-3-4-a · ص.6-9: سقف 200 مم — بند بلاطات الاتجاهين',
+  'cl. 6-2-1-3-4-أ · p. 6-9 caps the spacing at 200 mm - the two-way slab clause, applied to this topping': 'البند 6-2-1-3-4-أ · ص.6-9: سقف 200 مم — بند بلاطات الاتجاهين',
   'Bars per rib': 'أسياخ العصب',
   'arithmetic on the area': 'حساب على المساحة',
   'Running to the support': 'ممتدة إلى الركيزة',

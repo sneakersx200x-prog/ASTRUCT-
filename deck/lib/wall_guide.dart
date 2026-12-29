@@ -440,8 +440,10 @@ const List<WallGuideStep> wallGuideSteps = [
     cell: 'سمك الحائط والغطاء لا يقلوا عن قيم جدول 2-29 لمدة الحريق المطلوبة.',
     note: 'سمك الحائط والغطاء من جدول 2-29 حسب المدة (30 دقيقة إلى 4 ساعات) ونسبة التسليح μ — والغطاء الأكبر بين الحريق وجدول 4-13\n\nالتطبيق بياخد مدة الحريق ويقارن سمك الحائط والغطاء بجدول 2-29 وبيقول مقبول أو مرفوض — منفّذ.',
     clauses: [
-      WallClause('جدول 2-29', 'ص.2-41'),
-      WallClause('2-4-4-3-2-5', 'ص.2-40'),
+      // The clause and the table it sends the reader to are one citation, and
+      // the print makes the link itself: 2-4-4-3-2-5 «الحوائط» on ص.٢-٤٠ says
+      // «القيم الواردة بجدول (٢٩-٢)», and that table is on ص.٢-٤١.
+      WallClause('بند 2-4-4-3-2-5، جدول (٢-٢٩) ص.٢-٤١', 'ص.2-40 و 2-41'),
     ],
     status: WallStepStatus.inApp,
   ),

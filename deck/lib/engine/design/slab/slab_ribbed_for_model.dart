@@ -224,7 +224,7 @@ RibbedPanelDesign ribbedDesignFrom(RibbedInputs i) => ribbedPanelDesign(
     );
 
 /// The clause's ceiling on a slab bar's spacing in the moment regions:
-/// 6-2-1-3-4-a, printed p.6-9, «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى فى
+/// 6-2-1-3-4-أ, printed p.6-9, «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى فى
 /// مناطق العزوم على ٢٠٠ مم». Read from the print, not assumed.
 ///
 /// The clause's own heading is «تسليح البلاطات ذات الاتجاهين» - two-way

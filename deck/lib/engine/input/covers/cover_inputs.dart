@@ -454,22 +454,23 @@ class CoverInputs {
   };
 
   String get _slabTableText => slabPeriodInTable
-      ? 'cl 2-4-4-3-2-1, $periodText h'
+      ? 'بند 2-4-4-3-2-1، جدول \u2068(٢-٢٥)\u2069 ص.\u2068٢-٣٩\u2069 · $periodText h'
       : 'the table prints no row for $periodText h';
 
   String get _slabTableName => '\u2068جدول 2-25\u2069 · \u2066p. 2-39\u2069';
 
   String get _beamTableText => beamFireDashAtPeriod
-      ? 'cl 2-4-4-3-2-2: the $periodText h cell of the ${beamBandMm.toStringAsFixed(0)} mm '
+      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069: the $periodText h cell of the '
+            '${beamBandMm.toStringAsFixed(0)} mm '
             '${beamContinuous ? 'continuous' : 'simply supported'} row prints a dash'
       : beamPeriodInTable
-      ? 'cl 2-4-4-3-2-2, $periodText h'
+      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069 · $periodText h'
       : 'the table prints no row for $periodText h';
 
   String get _beamTableName => '\u2068جدول 2-26\u2069 · \u2066p. 2-39\u2069';
 
   String get _columnTableText => columnPeriodInTable
-      ? 'cl 2-4-4-3-2-4, $periodText h'
+      ? 'بند 2-4-4-3-2-4، جدول \u2068(٢-٢٨)\u2069 ص.\u2068٢-٤١\u2069 · $periodText h'
       : 'the table prints no row for $periodText h';
 
   String get _columnTableName => '\u2068جدول 2-28\u2069 · \u2066p. 2-41\u2069';
@@ -541,10 +542,15 @@ class CoverInputs {
   bool get slabThicknessOk =>
       slabMinimumThicknessMm > 0 && slabThicknessMm >= slabMinimumThicknessMm;
 
-  /// The citation, clause and table name together, for the lines that carry
-  /// both.
-  String _cite(CoverField f) =>
-      f.tableName.isEmpty ? f.table : '${f.table}, ${f.tableName}';
+  /// The citation for the lines that carry it.
+  ///
+  /// The clause and the table it sends the reader to are one sentence now, not
+  /// a clause here and a table name in another column: the value is in the
+  /// table and the clause only points at it, so a reader who meets
+  /// «بند 2-4-4-3-2-1» on its own is left to find out that جدول (٢-٢٥) ص.٢-٣٩ is
+  /// where the number lives. [CoverField.tableName] still names the table for
+  /// the fire line below, which has no room for the clause.
+  String _cite(CoverField f) => f.table;
 
   /// One line per element: his value, the requirement, and which route closes
   /// it, if any.

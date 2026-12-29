@@ -1494,12 +1494,14 @@ class FootingsDesign {
             bandWidthMm: bandWidthL,
           );
     final barArea = math.pi * c.footingBarMm * c.footingBarMm / 4;
-    // The 200 mm cap is PRACTICE, not a clause. It was cited to 6-2-1-3-4-a
-    // p.6-9, which is a slab clause, and no footing clause prints a spacing cap:
-    // a footing sheet that cites one is borrowing a number from another chapter.
-    // It stays because it is a good practice and stricter than the code, and it
-    // is labelled here as what it is: PRACTICE - no footing clause caps bar
-    // spacing in section 6-7, and this number is the app's own.
+    // The 200 mm cap is PRACTICE. 6-2-1-3-4-أ, printed p.6-9, does print it -
+    // «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسي في مناطق العزوم على ٢٠٠ مم»
+    // - but that clause is the two-way slab's, and section 6-7 prints no spacing
+    // cap for a footing. So the number is not invented and it is not this
+    // element's: a footing sheet that cites 6-2-1-3-4-أ is borrowing a slab's
+    // clause. It stays because it is good practice and stricter than the code,
+    // and it is labelled here as what it is: PRACTICE - the clause exists, and
+    // it does not cover this element.
     //
     // 6-7-1 «اعتبارات عامة» p.6-69 DOES have numbered items 1 to 5 - the comment
     // here used to say it had none, which was wrong and was the reason the rule
