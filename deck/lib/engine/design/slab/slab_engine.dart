@@ -452,6 +452,12 @@ enum Verification {
   definition('DEFINITION'),
   arithmeticOnly('ARITHMETIC ONLY'),
   review('REVIEW'),
+
+  /// A check that was computed and failed. Not `invalid`: the input was a
+  /// number, the arithmetic ran, and the answer is that the section is short.
+  /// An engineer who entered the right number has to be able to see a failure
+  /// that is not his input's fault.
+  fail('FAIL'),
   invalid('INVALID INPUT');
 
   const Verification(this.label);

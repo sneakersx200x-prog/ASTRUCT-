@@ -90,7 +90,17 @@ void main() {
         direct.topping!.asFlexureMm2PerM.toStringAsFixed(3));
     expect(one.design.curtailment!.developmentMm.toStringAsFixed(3),
         direct.curtailment!.developmentMm.toStringAsFixed(3));
-    expect(one.design.transverse!.count, direct.transverse!.count);
+    // The transverse rib count is read on the panel's own span, which is the
+    // clear span between the beams - not the 4.00 m bay the moments are taken
+    // on. Same clause, different number in, so the count is compared against
+    // the clause's function on the span the model actually used.
+    expect(
+      one.design.transverse!.count,
+      transverseRibsFor(
+        liveLoadKnm2: m.loads.liveKnm2!,
+        spanM: one.inputs.shortSpanM,
+      ).count,
+    );
   });
 
   test('a waffle project designs the same panels as a waffle', () {

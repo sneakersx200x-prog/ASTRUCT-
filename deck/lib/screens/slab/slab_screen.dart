@@ -496,8 +496,10 @@ class _SlabScreenState extends State<SlabScreen> {
         '${sh.stressNmm2.toStringAsFixed(3)} / ${sh.qcuNmm2.toStringAsFixed(3)}',
         'N/mm2',
         tr('limit 0.16 sqrt(fcu/gamma_c), cl. 6-2-1-2-4'),
-        sh.ok ? Verification.codeVerified : Verification.invalid,
-        '',
+        sh.ok ? Verification.codeVerified : Verification.fail,
+        // A failing section is not a silent one: the row says what to change,
+        // and the engine owns the sentence.
+        tr(sh.advice),
       ));
     }
     final TransverseRib? trv = d.transverse;
@@ -1176,6 +1178,8 @@ class _SlabScreenState extends State<SlabScreen> {
         return t.muted;
       case Verification.review:
         return t.amber;
+      case Verification.fail:
+        return t.rose;
       case Verification.invalid:
         return t.rose;
     }

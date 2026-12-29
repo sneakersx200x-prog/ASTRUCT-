@@ -811,15 +811,32 @@ TransverseRibs transverseRibsFor({
   required double spanM,
 }) {
   const basis =
-      'CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one transverse '
-      'rib at mid-span; above it, one rib for 4.00-7.00 m and three over 7.00 m.';
+      'CODE | 6-2-2-2 pp.6-14, 6-15: with a live load of 3 kN/m² or less AND a '
+      'span over 5.00 m, one transverse rib at mid-span; with a live load above '
+      '3 kN/m², one rib for a span of 4.00 to 7.00 m and three over 7.00 m. A '
+      'span below those is a case the clause does not reach, and it asks for '
+      'none.';
+  // A panel the clause does not reach gets none, and none is not a refusal: the
+  // panel is still designed, and the schedule prints no transverse-rib row.
+  // Until 29 Dec 2026 this answered one rib for every panel with a light live
+  // load whatever its span, which counted steel the page does not ask for.
+  if (!(liveLoadKnm2 > 0) ||
+      !(spanM > 0) ||
+      !liveLoadKnm2.isFinite ||
+      !spanM.isFinite) {
+    return const TransverseRibs(count: 0, basis: basis);
+  }
   if (liveLoadKnm2 <= 3.0) {
-    return const TransverseRibs(count: 1, basis: basis);
+    // «وكانت البحور أطول من ٥٫٠٠ م»: 5.00 m exactly is not longer than 5.00 m.
+    return TransverseRibs(count: spanM > 5.0 ? 1 : 0, basis: basis);
   }
   if (spanM > 7.0) {
     return const TransverseRibs(count: 3, basis: basis);
   }
-  return const TransverseRibs(count: 1, basis: basis);
+  if (spanM >= 4.0) {
+    return const TransverseRibs(count: 1, basis: basis);
+  }
+  return const TransverseRibs(count: 0, basis: basis);
 }
 
 /// One rib's shear at the support, with the two increases of 6-1 (د).
@@ -864,6 +881,23 @@ class RibbedShear {
   final String basis;
 
   bool get ok => stressNmm2 <= qcuNmm2;
+
+  /// What the engineer does about a section that is not enough, in words.
+  ///
+  /// Empty when the stress is inside the limit. When it is not, the code asks
+  /// for no shear reinforcement in a rib: 6-2-2-4 p.6-15 sends rib shear to
+  /// 6-2-1-3-1, the solid two-way slab clause, and neither carries a stirrup
+  /// rule. So the answer is a bigger section, and saying so is the difference
+  /// between a row that fails and a row that tells him what to change.
+  String get advice => ok
+      ? ''
+      : 'the section is not enough: ${stressNmm2.toStringAsFixed(3)} N/mm2 '
+            'against a limit of ${qcuNmm2.toStringAsFixed(3)}. Deepen the rib '
+            'before widening it: depth buys more capacity per kilogram of steel '
+            'than width does. The code asks for no shear reinforcement in a rib - '
+            '6-2-2-4 p.6-15 sends rib shear to 6-2-1-3-1, the solid two-way '
+            'slab clause, and neither carries a stirrup rule - so a bigger '
+            'section is the answer.';
 }
 
 RibbedShear? ribbedShearFor({
@@ -1156,6 +1190,7 @@ EffectiveSpan? effectiveSpanMm({
 class ToppingSteel {
   const ToppingSteel({
     this.overStressed = false,
+    this.secondaryFloorMm2PerM = 0,
     required this.momentKNmPerM,
     required this.asFlexureMm2PerM,
     required this.asMinMm2PerM,
@@ -1168,6 +1203,30 @@ class ToppingSteel {
   /// The moment the topping carries between two ribs, per metre of width.
   final double momentKNmPerM;
   final double asFlexureMm2PerM;
+
+  /// The floor 6-2-1-3-4-أ p.6-9 puts on the secondary direction: a quarter of
+  /// the main steel per metre. Read there because 6-2-2-2 p.6-14 sends the
+  /// perpendicular distribution steel to «القيم المغطاة في البند (٦-٢-١-٣-١)»
+  /// and 6-2-1-3-1 p.6-7 carries no values at all - it is three items on
+  /// classification, elastic analysis and scope. The clause's reference is
+  /// loose; this is the only printed number for that steel, and the row that
+  /// uses it says so.
+  final double secondaryFloorMm2PerM;
+
+  /// The area the topping is actually detailed with: the moment, the minimum of
+  /// 6-2-1-2-3, or the quarter of the main steel, whichever is largest. The
+  /// spacing cap of 200 mm in the mesh helper is what satisfies the same
+  /// clause's five bars a metre.
+  double get asRequiredMm2PerM => math.max(
+        math.max(asFlexureMm2PerM, asMinMm2PerM),
+        secondaryFloorMm2PerM,
+      );
+
+  /// True when the quarter of the main steel, not the moment and not the
+  /// minimum, is what sets the area.
+  bool get governedBySecondaryFloor =>
+      secondaryFloorMm2PerM > asFlexureMm2PerM &&
+      secondaryFloorMm2PerM > asMinMm2PerM;
 
   /// True when the topping cannot carry its moment: the concrete is exhausted
   /// before the steel yields, so [asFlexureMm2PerM] is infinity and there is no
@@ -1206,6 +1265,11 @@ ToppingSteel? toppingSteelFor({
   required double fcu,
   required double fy,
   required SlabMomentCase momentCase,
+
+  /// The rib's steel per metre of width: the quarter of it is the floor of
+  /// 6-2-1-3-4-أ p.6-9 for the steel perpendicular to the ribs. Zero when the
+  /// caller has no rib to take it from, and then no floor is claimed.
+  double mainSteelPerM = 0,
 }) {
   if (!(clearBetweenRibsM > 0) ||
       !(toppingMm > 0) ||
@@ -1240,13 +1304,20 @@ ToppingSteel? toppingSteelFor({
     momentKNmPerM: m,
     asFlexureMm2PerM: over ? double.infinity : asFlex,
     overStressed: over,
+    secondaryFloorMm2PerM:
+        mainSteelPerM > 0 && mainSteelPerM.isFinite ? mainSteelPerM / 4 : 0,
     asMinMm2PerM: asMin,
     governedByMinimum: !over && asFlex <= asMin,
     distributionMeshMm2PerM: 3 * 3.141592653589793 * 3 * 3,
     basis:
         'topping: the app flexureAs on a one-metre strip spanning the clear '
         'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
-        'metre',
+        'metre; perpendicular steel: 6-2-2-2 p.6-14 sends it to «القيم '
+        'المغطاة في البند (٦-٢-١-٣-١)» and 6-2-1-3-1 p.6-7 carries no values - '
+        'three items on classification, elastic analysis and scope - so the '
+        'only printed numbers for that steel are 6-2-1-3-4-أ p.6-9: a quarter '
+        'of the main steel, five bars a metre and 200 mm, and those are what '
+        'this row applies',
     missing:
         'the distribution steel perpendicular to the ribs is the distribution-steel rule of 6-1 (one clause with lettered items, no numbered sub-clauses) and '
         'that clause is not read in this app, so it is not included',
@@ -1304,8 +1375,10 @@ TransverseRib? transverseRibFor({
   final ribs = transverseRibsFor(liveLoadKnm2: liveLoadKnm2, spanM: spanM);
   return TransverseRib(
     count: ribs.count,
-    bottomSteelMm2: mainRib.asRequiredMm2,
-    topSteelMm2: mainRib.asRequiredMm2 / 2,
+    // No rib asked for, no steel for one: an area on a rib that is not there is
+    // steel the schedule would count and nobody would place.
+    bottomSteelMm2: ribs.count == 0 ? 0 : mainRib.asRequiredMm2,
+    topSteelMm2: ribs.count == 0 ? 0 : mainRib.asRequiredMm2 / 2,
     widthMm: mainRibWidthMm,
     depthMm: mainRibDepthMm,
     caveat: ribs.basis,
@@ -1769,6 +1842,11 @@ RibbedPanelDesign ribbedPanelDesign({
     fy: fy,
   );
   final topping = toppingSteelFor(
+    // The rib's steel per metre of width, which the topping's perpendicular
+    // steel is held against: a quarter of it, 6-2-1-3-4-أ p.6-9.
+    mainSteelPerM: rib == null || !(dimensions.ribSpacingMm > 0)
+        ? 0
+        : rib!.asRequiredMm2 * 1000 / dimensions.ribSpacingMm,
     clearBetweenRibsM: dimensions.clearSpaceMm / 1000,
     toppingMm: toppingMm,
     coverMm: coverMm,

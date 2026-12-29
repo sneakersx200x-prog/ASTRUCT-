@@ -255,7 +255,7 @@ List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
 
   if (top != null) {
     meshRow('$id-RT1', 'topping, short way',
-        math.max(top.asFlexureMm2PerM, top.asMinMm2PerM), longMm, shortMm);
+        top.asRequiredMm2PerM, longMm, shortMm);
     meshRow('$id-RT2', 'topping, long way',
         top.distributionMeshMm2PerM, shortMm, longMm);
   }
