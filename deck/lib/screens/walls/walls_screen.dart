@@ -326,6 +326,38 @@ class _WallsScreenState extends State<WallsScreen> {
                   onSaved: () => setState(() {}),
                 ),
         ),
+        // A row that is a condition on another element gets its own card: the
+        // reader is told what is still waiting for a field, and the wall keeps
+        // its own verdict. One number cannot say both.
+        for (final Check c in designs
+            .expand((WallDesign d) => d.checks)
+            .where((Check c) => c.otherElement))
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: SectionCard(
+              title: tr('Needs data: tie beams between coupled shear walls'),
+              subtitle: tr(
+                'not part of this wall: cl 6-8-3-7 is checked once the six '
+                'fields are entered',
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(tr(c.nameKey), style: ts(context, size: 14)),
+                  if (c.noteAr.isNotEmpty || c.noteEn.isNotEmpty)
+                    Text(
+                      isArabic ? c.noteAr : c.noteEn,
+                      style: TextStyle(color: t.muted, fontSize: 12),
+                    ),
+                  if (c.hasFillIn)
+                    Text(
+                      '${tr('field missing')}: ${c.fillIn()}',
+                      style: TextStyle(color: t.warn, fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: 16),
         SectionCard(
           title: tr('The steel, as the schedule cuts it'),
@@ -581,7 +613,7 @@ class _WallsScreenState extends State<WallsScreen> {
             ],
           ),
           const Divider(height: 18),
-          for (final Check c in d.checks)
+          for (final Check c in d.checks.where((Check c) => !c.otherElement))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(

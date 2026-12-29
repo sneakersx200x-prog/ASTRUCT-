@@ -138,4 +138,36 @@ void main() {
       expect(light.noteEn, contains('T10'));
     });
   });
+
+  // A row that is a condition on another element prints on the card and does
+  // not decide the wall. The tie beam of cl 6-8-3-7 waits for six fields that
+  // are not this wall's, and before this the wall's own card said «not
+  // computed» over twenty rows that all read «pass»: one number cannot say
+  // both, so the beam has its own card and the wall keeps its verdict.
+  group('a row about another element does not decide this one', () {
+    test('the tie-beam row is marked, and it is the only one', () {
+      final d = designWall(_wall(), _config);
+      final marked = d.checks.where((c) => c.otherElement).toList();
+      expect(marked.map((c) => c.id).toList(), <String>['coupling_beams']);
+    });
+
+    test('the wall passes while the tie beam still waits for a field', () {
+      final d = designWall(_wall(), _config);
+      final coupling = _row(d, 'coupling_beams');
+      expect(coupling.verdict, CheckVerdict.notComputed);
+      // This wall's own rows carry a review (the M-N row sits beside 6-56 and
+      // says so), so the wall reads review - and not the notComputed the beam
+      // is in. The point of the test is the second half: the beam's state did
+      // not become the wall's.
+      expect(d.verdict, CheckVerdict.review);
+    });
+
+    test('a failing row of the wall still fails the wall', () {
+      // The same wall, given a load it cannot carry: the verdict follows its
+      // own rows, so this is the check that the exclusion did not neuter it.
+      final d = designWall(_wall(pu: 4000), _config);
+      expect(d.checks.any((c) => c.verdict == CheckVerdict.fail), isTrue);
+      expect(d.verdict, CheckVerdict.fail);
+    });
+  });
 }

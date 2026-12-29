@@ -108,4 +108,16 @@ void main() {
       }
     }
   });
+
+  // From the units patch the plan owner sent: the base and its powers, stated
+  // as one idea rather than one unit at a time. Kept beside the conversion
+  // matrix above, which is the half their patch does not cover.
+  test('the metre is the base, and its powers follow from it', () {
+    expect(Units.metre.of(1).si, 1.0);
+    expect(Units.millimetre.of(1).si, closeTo(1e-3, 1e-18));
+    expect(Units.squareMillimetre.of(1).si, closeTo(1e-6, 1e-21));
+    expect(Units.millimetreFourth.of(1).si, closeTo(1e-12, 1e-27));
+    expect(Units.newtonMillimetre.of(1).si, closeTo(1e-3, 1e-18));
+    expect(Units.kilonewtonMetre.of(1).si, closeTo(1e3, 1e-9));
+  });
 }

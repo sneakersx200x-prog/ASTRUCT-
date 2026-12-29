@@ -158,7 +158,18 @@ class Check {
     this.fillInAr = '',
     this.valueText = '',
     this.limitText = '',
+    this.otherElement = false,
   });
+
+  /// True when this row is a condition on ANOTHER element - a tie beam between
+  /// two walls, a dowel in a pad - and not a check of the element whose card it
+  /// sits on.
+  ///
+  /// A row like that may not set the element's state: a wall whose own rows all
+  /// pass is a wall that passes, and a missing tie-beam field is a second thing
+  /// the reader is told about, not a verdict on the wall. The row still prints,
+  /// in its own card, because the field it waits for is real.
+  final bool otherElement;
 
   /// The English text is the key: one string, looked up in the dictionary when a
   /// screen draws it. An engine does not hold a language.

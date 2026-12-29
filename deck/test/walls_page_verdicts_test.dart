@@ -331,11 +331,17 @@ void main() {
     // which field it is waiting for.
     // The card prints the wall's own verdict at the top as well as each row's,
     // so one of these is the header and the rest are rows.
+    // The tie beam of cl 6-8-3-7 is a condition on another element: it prints
+    // in its own card, with the field it waits for, and it no longer puts «not
+    // computed» over a wall whose own rows all pass. The header was the only
+    // «مش محسوب» on this page and it is gone.
+    expect(texts.where((String s) => s == 'مش محسوب'), isEmpty);
     expect(
-      texts.where((String s) => s == 'مش محسوب').length - 1,
-      texts.where((String s) => s.startsWith('ناقص حقل')).length,
-      reason: 'every "not computed" row names the field it waits for',
+      texts,
+      contains('محتاج بيانات — الكمرات الرابطة بين حوائط القص'),
+      reason: 'the beam still says what it waits for, in its own card',
     );
+    expect(texts.where((String s) => s.startsWith('ناقص حقل')).length, 1);
     // The schedule's role is Arabic too.
     expect(
       texts.any((String s) => s.contains('رأسي، كل وش')),

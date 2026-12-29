@@ -6936,7 +6936,7 @@ const Map<String, String> _ar = {
       'مُدخل من المهندس، وهو الحاكم على نصيب التحليل من قوة الدور — 8-7-3-2-3 بند 5، ص.138',
   'the wall\'s share of the storey shear, divided over the walls by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة الدور، موزّعة على الحوائط بجساءتها هي — 8-7-3-2-3 بند 5، ص.138 — مع معامل اللي 8-7-3-2-4، معادلة 8-20',
-  'your override': 'تجاوزك',
+  'your override': 'رقمك انت',
   'computed from the storey shear': 'محسوب من قوة الدور',
   'Q_u: the analysis computes it, and a number typed here is your override':
       'قوة القص: التحليل بيحسبها، والرقم اللي تكتبه هنا تجاوزك',
@@ -6960,6 +6960,8 @@ const Map<String, String> _ar = {
   'Bar diameter, mm': 'قطر السيخ، مم',
   'the column design chose {0} mm, so the walls are detailed to it': 'تصميم الأعمدة اختار {0} مم، فالحوائط بتتقطّع عليه',
   'no column design has chosen a bar yet: type the bar the walls are detailed to, and the walls design on it': 'تصميم الأعمدة لسه مااختارش سيخ: اكتب السيخ اللي الحوائط بتتقطّع عليه، والحوائط تتصمم عليه',
+  'Needs data: tie beams between coupled shear walls': 'محتاج بيانات — الكمرات الرابطة بين حوائط القص',
+  'not part of this wall: cl 6-8-3-7 is checked once the six fields are entered': 'مش من تصميم الحائط ده: البند 6-8-3-7 بيتحقق لما الستة حقول تتكتب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -602,19 +602,26 @@ class WallDesign {
   /// it in a line the reader has to find. Failure outranks the rest, then a
   /// question, then a row nothing computed.
   CheckVerdict get verdict {
-    if (checks.any((Check c) => c.verdict == CheckVerdict.fail)) {
+    // The wall's own rows only. A row that is a condition on another element
+    // (`otherElement`) prints on the card and does not decide this state: a
+    // wall whose numbers all pass is a wall that passes, whatever a tie beam
+    // between two other walls still waits for.
+    final List<Check> own =
+        checks.where((Check c) => !c.otherElement).toList(growable: false);
+    if (own.any((Check c) => c.verdict == CheckVerdict.fail)) {
       return CheckVerdict.fail;
     }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.review)) {
+    if (own.any((Check c) => c.verdict == CheckVerdict.review)) {
       return CheckVerdict.review;
     }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.notComputed)) {
+    if (own.any((Check c) => c.verdict == CheckVerdict.notComputed)) {
       return CheckVerdict.notComputed;
     }
-    if (checks.any((Check c) => c.verdict == CheckVerdict.notChecked)) {
+    if (own.any((Check c) => c.verdict == CheckVerdict.notChecked)) {
       return CheckVerdict.notChecked;
     }
-    if (checks.every((Check c) => c.verdict == CheckVerdict.notApplicable)) {
+    if (own.isNotEmpty &&
+        own.every((Check c) => c.verdict == CheckVerdict.notApplicable)) {
       return CheckVerdict.notApplicable;
     }
     return CheckVerdict.pass;
@@ -1904,6 +1911,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
     Check(
       id: 'coupling_beams',
       elementId: 'walls',
+      // A tie beam between two walls is not this wall: the row prints, and it
+      // does not decide the wall's state.
+      otherElement: true,
       nameKey: 'Tie beams between coupled shear walls',
       verdict: switch (coupling.route) {
         CouplingRoute.undetermined => CheckVerdict.notComputed,
