@@ -45,6 +45,18 @@ const String kSetOpen = 'const Set<String> kClauseNoteHashes = {';
 /// A small, stable digest: the inventory only needs equality, not security.
 /// A real SHA1 here would produce a different key for every note and the whole
 /// inventory would read as stale.
+/// The note without the direction marks the bidi pass puts around a number.
+///
+/// A promise is a sentence, and U+2066..U+2069 are not part of it: they are the
+/// marks that keep a number's own direction inside an Arabic line, and a pass
+/// that adds one around a clause number used to re-key every note it touched.
+/// Eighteen register entries went stale that way in a single day, and each one
+/// looked like a promise that had disappeared. The hash is taken on the
+/// sentence, so a mark is free.
+String bareNote(String note) => note
+    .replaceAll(RegExp(r'[\u2066-\u2069]'), '')
+    .replaceAll(RegExp(r'\\u206[6-9]'), '');
+
 String noteKey(String s) {
   var h1 = 0x811c9dc5, h2 = 0x1000193;
   for (final c in s.codeUnits) {
@@ -100,7 +112,7 @@ List<ClauseNote> scanClauseNotes(String root) {
       if (note.length <= kShortestNote || !clausePattern.hasMatch(note)) {
         continue;
       }
-      final String hash = noteKey('$path|$note');
+      final String hash = noteKey('$path|${bareNote(note)}');
       if (!seen.add(hash)) continue;
       out.add(ClauseNote(hash: hash, path: path, note: note));
     }

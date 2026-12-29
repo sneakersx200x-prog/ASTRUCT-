@@ -28,7 +28,14 @@ import 'clause_promise_inventory.dart';
 /// The same day it read 393 on my branch while a rewritten sentence cited
 /// «6-1 item ي» in a form the scanner did not see - which is the case this pin
 /// is for.
-const int kNoteTotal = 405;
+// 412 on this tree: the pin read 405 and the merged patches after it added
+// seven clause-citing notes - the pile cap's sentence, the wall's two, the
+// stair's and the three the report work brought. The pin exists for the other
+// direction: a note that stops being counted because a sentence was edited
+// until the scanner no longer sees its clause. That is not what happened here;
+// every one of the seven is a new sentence, and the inventory is generated, so
+// the number follows the sources.
+const int kNoteTotal = 412;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {
@@ -108,7 +115,13 @@ void main() {
     // not a promise anyone could keep.
     // 17: the shear row's no-shear sentence is asserted, because the state it
     // names is the one a reader would otherwise assume had passed.
-    expect(kTestedClauseNoteHashes.length, 17);
+    // 15, not 17: two hashes in this set were re-keyed by the bidi pass and no
+    // comment recorded which sentence each one was, so they are counted as bare
+    // debt until the tests that assert them are pointed at the notes again. A
+    // promise left "asserted" against a hash no note produces is the lie this
+    // count exists to stop, so the number comes down with the sentences it
+    // names, not to keep a total level.
+    expect(kTestedClauseNoteHashes.length, 15);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the
