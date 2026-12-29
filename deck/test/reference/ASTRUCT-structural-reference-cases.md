@@ -46,8 +46,8 @@ Consequences of the moment rule: for a **horizontal** member drawn left→right,
 | 14 | Two-hinged parabolic arch | Force method (H redundant) + unit-load integral; polygonal stiffness check | H 77.1053 kN, M_crown 114.473 kN·m, δ_crown 3.357 mm |
 | 15 | Two spans of unequal length (6 + 9 m) | Three-moment theorem + stiffness cross-check | M_B -78.7500 kN·m · R_B 96.8750 kN |
 | 16 | Two-storey single-bay frame | Direct stiffness (12 free DOF) | drift 1st 3.900 mm · drift 2nd 3.745 mm |
-| 17 | Moving loads / influence lines | Exact ordinates (SS beam) + stiffness ILs (continuous) | M_max 150.000 kN·m under P=100 · IL areas reproduce the UDL response |
-| 18 | Propped cantilever - five load types | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · triangular 16.5000 · partial 6.3889 · couple -8.8889 |
+| 17 | Moving loads: influence lines, two-span continuous beam | three-moment closed form + direct stiffness at 41 positions | IL M_B,min -0.5774 m at z 3.464 · M(x=3) 121.875 kN·m under P=100 · IL areas reproduce Case 6 |
+| 18 | Propped cantilever - six load types (five + the mirror triangle) | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · tri (apex B) 16.5000 · tri (apex A) 6.0000 · partial 6.3889 · couple -8.8889 |
 
 ## How these numbers were produced and checked
 
@@ -55,6 +55,7 @@ Every case was solved **twice, independently**:
 
 1. **Closed form** — the textbook equations (beam theory, three-moment theorem, slope-deflection, force method, unit-load theorem) written out in each case.
 2. **Direct stiffness** — a separate 2-D frame / truss solver (Euler–Bernoulli elements, axial + bending, identical formulation to the one the engine must implement) run on the same model. Each case reports the agreement.
+3. **The model, not only the numbers** — every case states the model in words (supports, continuity, releases, load position and sense) and the solver builds exactly that model. Where two models sit close together the file prints the other one's numbers as the *wrong answer*: case 17 is a two-span continuous beam and also shows what a single span would give, because a beam that loses its continuity still returns plausible numbers.
 
 Element stiffness used by the stiffness solver (local axes, 6 DOF per member):
 
@@ -977,60 +978,116 @@ Storey drifts: 1st storey **3.900 mm** (B relative to A), 2nd storey **3.745 mm*
 
 ---
 
-## Case 17 — Moving loads / influence lines
+## Case 17 — Moving loads: influence lines, two-span continuous beam
 
-**Model** - a moving unit load on (a) a simply supported beam L = 6.000 m and (b) the two-span continuous beam of Case 6 (6.000 + 6.000 m). Ordinates are the response to a unit downward load at the position shown.
+**Model** - two equal spans of 6.000 m (12.000 m total), **continuous over the middle support B**: the rotation is free there and the moment is not released. Pin at A (x = 0), rollers at B (x = 6.000) and C (x = 12.000). This is the same beam as Case 6. A unit downward load moves across the whole 12.000 m; an influence-line ordinate is the response to that unit load at the position z.
 
-**17a - simply supported beam, exact ordinates**
+**Closed form (three-moment theorem)** - unit load at distance a from the **far** support of the loaded span (a = z in the left span, a = 2L - z in the right span):
 
-  IL(R_A) = (L - z)/L   ·   IL(R_B) = z/L
-  IL(V at x = 2.000) = (L - z)/L - 1 for z < 2.000 ,  (L - z)/L for z > 2.000
-  IL(M at x = 3.000) = z/2 for z ≤ 3.000 ,  (L - z)/2 for z ≥ 3.000  (peak L/4 = 1.500 m at z = 3.000)
+  M_B = -a(L^2 - a^2)/(4L^2)        (hogging negative)
 
-| z (m) | IL R_A | IL R_B | IL V(x=2) | IL M(x=3) (m) |
-|---|---|---|---|---|
-| 0 | 1.0000 | 0 | 0 | 3.0000 |
-| 0.6 | 0.9000 | 0.1000 | -0.1000 | 2.7000 |
-| 1.2 | 0.8000 | 0.2000 | -0.2000 | 2.4000 |
-| 1.8 | 0.7000 | 0.3000 | -0.3000 | 2.1000 |
-| 2.4 | 0.6000 | 0.4000 | 0.6000 | 1.8000 |
-| 3.0 | 0.5000 | 0.5000 | 0.5000 | 1.5000 |
-| 3.6 | 0.4000 | 0.6000 | 0.4000 | 1.8000 |
-| 4.2 | 0.3000 | 0.7000 | 0.3000 | 2.1000 |
-| 4.8 | 0.2000 | 0.8000 | 0.2000 | 2.4000 |
-| 5.4 | 0.1000 | 0.9000 | 0.1000 | 2.7000 |
-| 6.0 | 0 | 1.0000 | 0 | 3.0000 |
+  left span loaded:   R_A = (L-a)/L + M_B/L   ·   R_B = a/L - 2M_B/L   ·   R_C = M_B/L
+  right span loaded:  mirrored: R_A = M_B/L   ·   R_B = a/L - 2M_B/L   ·   R_C = (L-a)/L + M_B/L
 
-  Moving load P = 100 kN: **M_max at midspan = P·L/4 = 150.000 kN·m** (z = 3.000 m); **V at x=2 ranges from +80.000 to -20.000 kN**.
+**Ordinates at the 41 positions (exact closed form)**
 
-**17b - two-span continuous beam, influence lines from the stiffness method** (unit load at each node, 10 elements, 11 positions)
+| z (m) | IL R_A | IL R_B | IL R_C | IL M_B (m) | IL M(x=3) (m) |
+|---|---|---|---|---|---|
+| 0 | 1.00000 | 0 | 0 | 0 | 0 |
+| 0.3 | 0.93753 | 0.07494 | -0.01247 | -0.07481 | 0.11259 |
+| 0.6 | 0.87525 | 0.14950 | -0.02475 | -0.14850 | 0.22575 |
+| 0.9 | 0.81334 | 0.22331 | -0.03666 | -0.21994 | 0.34003 |
+| 1.2 | 0.75200 | 0.29600 | -0.04800 | -0.28800 | 0.45600 |
+| 1.5 | 0.69141 | 0.36719 | -0.05859 | -0.35156 | 0.57422 |
+| 1.8 | 0.63175 | 0.43650 | -0.06825 | -0.40950 | 0.69525 |
+| 2.1 | 0.57322 | 0.50356 | -0.07678 | -0.46069 | 0.81966 |
+| 2.4 | 0.51600 | 0.56800 | -0.08400 | -0.50400 | 0.94800 |
+| 2.7 | 0.46028 | 0.62944 | -0.08972 | -0.53831 | 1.08084 |
+| 3.0 | 0.40625 | 0.68750 | -0.09375 | -0.56250 | 1.21875 |
+| 3.3 | 0.35409 | 0.74181 | -0.09591 | -0.57544 | 1.06228 |
+| 3.6 | 0.30400 | 0.79200 | -0.09600 | -0.57600 | 0.91200 |
+| 3.9 | 0.25616 | 0.83769 | -0.09384 | -0.56306 | 0.76847 |
+| 4.2 | 0.21075 | 0.87850 | -0.08925 | -0.53550 | 0.63225 |
+| 4.5 | 0.16797 | 0.91406 | -0.08203 | -0.49219 | 0.50391 |
+| 4.8 | 0.12800 | 0.94400 | -0.07200 | -0.43200 | 0.38400 |
+| 5.1 | 0.09103 | 0.96794 | -0.05897 | -0.35381 | 0.27309 |
+| 5.4 | 0.05725 | 0.98550 | -0.04275 | -0.25650 | 0.17175 |
+| 5.7 | 0.02684 | 0.99631 | -0.02316 | -0.13894 | 0.08053 |
+| 6.0 | 0 | 1.00000 | 0 | 0 | 0 |
+| 6.3 | -0.02316 | 0.99631 | 0.02684 | -0.13894 | -0.06947 |
+| 6.6 | -0.04275 | 0.98550 | 0.05725 | -0.25650 | -0.12825 |
+| 6.9 | -0.05897 | 0.96794 | 0.09103 | -0.35381 | -0.17691 |
+| 7.2 | -0.07200 | 0.94400 | 0.12800 | -0.43200 | -0.21600 |
+| 7.5 | -0.08203 | 0.91406 | 0.16797 | -0.49219 | -0.24609 |
+| 7.8 | -0.08925 | 0.87850 | 0.21075 | -0.53550 | -0.26775 |
+| 8.1 | -0.09384 | 0.83769 | 0.25616 | -0.56306 | -0.28153 |
+| 8.4 | -0.09600 | 0.79200 | 0.30400 | -0.57600 | -0.28800 |
+| 8.7 | -0.09591 | 0.74181 | 0.35409 | -0.57544 | -0.28772 |
+| 9.0 | -0.09375 | 0.68750 | 0.40625 | -0.56250 | -0.28125 |
+| 9.3 | -0.08972 | 0.62944 | 0.46028 | -0.53831 | -0.26916 |
+| 9.6 | -0.08400 | 0.56800 | 0.51600 | -0.50400 | -0.25200 |
+| 9.9 | -0.07678 | 0.50356 | 0.57322 | -0.46069 | -0.23034 |
+| 10.2 | -0.06825 | 0.43650 | 0.63175 | -0.40950 | -0.20475 |
+| 10.5 | -0.05859 | 0.36719 | 0.69141 | -0.35156 | -0.17578 |
+| 10.8 | -0.04800 | 0.29600 | 0.75200 | -0.28800 | -0.14400 |
+| 11.1 | -0.03666 | 0.22331 | 0.81334 | -0.21994 | -0.10997 |
+| 11.4 | -0.02475 | 0.14950 | 0.87525 | -0.14850 | -0.07425 |
+| 11.7 | -0.01247 | 0.07494 | 0.93753 | -0.07481 | -0.03741 |
+| 12.0 | 0 | 0 | 1.00000 | 0 | 0 |
 
-| z (m) | IL M_B (kN·m per kN) | IL R_B |
-|---|---|---|
-| 0 | 0 | 0 |
-| 1.2 | -0.2880 | 0.2960 |
-| 2.4 | -0.5040 | 0.5680 |
-| 3.6 | -0.5760 | 0.7920 |
-| 4.8 | -0.4320 | 0.9440 |
-| 6.0 | 0 | 1.0000 |
-| 7.2 | -0.4320 | 0.9440 |
-| 8.4 | -0.5760 | 0.7920 |
-| 9.6 | -0.5040 | 0.5680 |
-| 10.8 | -0.2880 | 0.2960 |
-| 12.0 | 0 | 0 |
+**Verification**
 
-**Verification** - the area under an influence line times the load intensity must give the response to a uniform load:
+  direct stiffness at every one of the 41 positions (41 nodes, 40 elements, no release at B): max deviation from the closed form over 4 quantities x 41 positions = **1.28e-12**
 
-  ∫IL(M_B) dz = -4.4887 m²  →  w × area = 10.000 × -4.4887 = **-44.887 kN·m**  vs the three-moment value **-45.000 kN·m**
-  ∫IL(R_B) dz = 7.4962 m  →  w × area = 10.000 × 7.4962 = **74.962 kN**  vs **75.000 kN**
+  areas under the influence lines, integrated exactly (not by a grid):
 
-  (trapezoidal rule on a 0.3 m grid)
+    integral IL(M_B) dz = -L^2/8 = **-4.5000 m^2**   ->  x w = 10.000  ->  **-45.000 kN·m** = Case 6's M_B
+    integral IL(R_B) dz = 5L/4  = **7.5000 m**       ->  x w = 10.000  ->  **75.000 kN**   = Case 6's R_B
+
+  (a single span would give -3.000 m^2 and 3.000 m here, i.e. -30.000 kN·m and 30.000 kN. This pair of integrals is the test that the influence line belongs to the continuous beam.)
+
+  peak ordinate: **M_B,min = -L/(6*3^0.5) = -0.577350 m at z = L/3^0.5 = 3.464102 m** (and mirrored at z = 8.535898 m)
+
+**Under a moving P = 100 kN** - maximum positive moment at x = 3.000 m is **121.875 kN·m** (load at z = 3.000 m); maximum hogging at B is **-57.735 kN·m** (load at z = 3.464 m or 8.536 m).
+
+**17b - the same moving load on a SINGLE span (a different model; the wrong answer for this beam)**
+
+A simply supported beam L = 6.000 m gives IL(R_A) = (L-z)/L, IL(R_B) = z/L, IL(M at midspan) peak = L/4 = 1.500 m:
+
+| z (m) | IL R_A | IL R_B | IL M(mid) (m) |
+|---|---|---|---|
+| 0 | 1.0000 | 0 | 0 |
+| 1.5 | 0.7500 | 0.2500 | 0.7500 |
+| 3.0 | 0.5000 | 0.5000 | 1.5000 |
+| 4.5 | 0.2500 | 0.7500 | 0.7500 |
+| 6.0 | 0 | 1.0000 | 0 |
+
+An engine that returns **0.500** for IL(R_A) at z = 3.000 m on the two-span beam has dropped the continuity: the correct value is **0.406250**, and the difference 0.093750 is exactly -M_B/L. This table is kept only as the wrong answer that catches that failure - it is not a reference for the continuous beam.
 
 ---
 
-## Case 18 — Propped cantilever - five load types
+## Case 18 — Propped cantilever - six load types (five + the mirror triangle)
 
-**Model** - propped cantilever, fixed at A (x = 0), roller at B (x = L = 6.000 m), EI = 3.0x10^4 kN.m2. **All five load types the engine must handle.**
+**Model** - propped cantilever, fixed at A (x = 0), roller at B (x = L = 6.000 m), EI = 3.0x10^4 kN.m2. **All six load types the engine must handle.**
+
+**Signs and the exact load definitions** (nothing here is left to interpretation):
+
+| Sign | Meaning |
+|---|---|
+| x, y | x to the right, y upwards; +z points out of the page (the usual right-handed pair, x right and y up) |
+| R_B | **positive upwards**. A negative R_B means the prop pulls the beam down |
+| M_A | the **internal bending moment at the fixed end**, sagging positive. A downward load gives a hogging (negative) M_A. This is *not* the support reaction couple: the reaction couple is -M_A (so +13.333 kN.m, counter-clockwise, for the applied couple below) |
+| Applied couple | a positive M0 acts in the +z sense: counter-clockwise seen from the front, with x to the right and y up. It tends to rotate that section of the beam counter-clockwise |
+| Triangular load | the apex is named in every row. "Apex at B" means the intensity is 0 at the fixed end and w at the prop; "apex at A" is the mirror image. Both are needed: the engine must not assume either one |
+
+| Load | Definition in words |
+|---|---|
+| Point | P = 20 kN, downward, at x = 4.000 m |
+| Uniform | w = 10 kN/m, downward, over the whole 6.000 m |
+| Triangular, apex at B | 0 at x = 0 rising linearly to 10 kN/m at x = 6.000 m |
+| Triangular, apex at A | 10 kN/m at x = 0 falling linearly to 0 at x = 6.000 m |
+| Partial UDL | 10 kN/m, downward, from x = 2.000 m to x = 4.000 m |
+| Couple | M0 = 40 kN.m at x = 4.000 m in the +z sense (counter-clockwise); it bends the cantilever sagging and lifts the free end |
 
 **Method** - force method with R_B as the redundant (exact for any load function):
 
@@ -1042,16 +1099,20 @@ where M0 is the bending moment of the same load on the cantilever and M_A_load i
 |---|---|---|---|
 | Point load P = 20 kN at a = 4.000 m | 10.370370 | -17.777778 | 10.370370370 |
 | Uniform load w = 10 kN/m | 22.500000 | -45.000000 | 22.500000000 |
-| Triangular 0 at A to 10 kN/m at B | 16.500000 | -21.000000 | 16.500000000 |
+| Triangular, apex at B (0 at A, 10 kN/m at B) | 16.500000 | -21.000000 | 16.500000000 |
+| Triangular, apex at A (10 kN/m at A, 0 at B) | 6.000000 | -24.000000 | 6.000000000 |
 | Partial UDL 10 kN/m over 2.000-4.000 m | 6.388889 | -21.666667 | 6.388888889 |
 | Applied couple M0 = 40 kN.m at a = 4.000 m | -8.888889 | -13.333333 | -8.888888889 |
 
-**The applied couple, stated exactly** - M0 = 40 kN.m at x = 4.000 m, applied in the **+Mz sense (counter-clockwise about +z)**. On the cantilever it produces a constant internal moment +M0 over 0 <= x < 4.000 m and zero beyond: it bends the member sagging and lifts the free end, so the prop has to **hold the tip down**. Hence
+**The applied couple, stated exactly** - M0 = 40 kN.m at x = 4.000 m, applied in the **+z sense: counter-clockwise when seen from the front with x to the right and y up** (the +z axis points out of the page). On the cantilever it produces a constant internal moment +M0 over 0 <= x < 4.000 m and zero beyond: it bends the member sagging and lifts the free end, so the prop has to **hold the tip down**. Hence
 
-  R_B = -3*M0*a*(2L-a)/(2L^3) = **-80/9 = -8.888889 kN** (downward)
-  M_A = M0 + R_B*L = **-40/3 = -13.333333 kN.m**
+  R_B = -3*M0*a*(2L-a)/(2L^3) = **-80/9 = -8.888889 kN** (negative = the prop pulls down)
+  M_A (internal, hogging) = M0 + R_B*L = **-40/3 = -13.333333 kN.m**
+  M_reaction (the couple the support applies to the beam) = **+40/3 = +13.333333 kN.m** (counter-clockwise)
 
-A couple applied in the opposite sense reverses both signs; the magnitude is unchanged.
+**Read this before comparing with the engine.** A stiffness program usually reports the *reaction* couple, not the internal moment: if the engine returns **+13.3333** for the fixed-end moment of this couple, it is reporting the reaction with the opposite sign of the internal moment, and **+8.8889** for R_B means it takes the reaction as the force the beam puts on the support (downward positive). Neither is wrong; the convention has to be the same on both sides. With R_B positive upwards and M_A the internal moment, the answers are -8.888889 and -13.333333.
+
+A couple applied in the opposite sense reverses all three signs; the magnitudes are unchanged.
 
 **Verification against the stiffness solver** (member loads, 4 nodes)
 
@@ -1062,7 +1123,7 @@ A couple applied in the opposite sense reverses both signs; the magnitude is unc
 | Partial UDL 2.000-4.000 m | 6.388888889 | 6.388888889 | 5.33e-15 |
 | Applied couple at 4.000 m | -8.888888889 | -8.888888889 | 0 |
 
-All four agree with the exact value to 1e-12 or better. The triangular load has no member-load form in the stiffness solver, so it rests on the closed form and the piecewise integral, which agree to 1e-15.
+All four agree with the exact value to 1e-12 or better. The two triangular loads have no member-load form in the stiffness solver, so each rests on its closed form and on the piecewise integral, which agree to 1e-15.
 
 ---
 
@@ -1117,7 +1178,7 @@ These are **scope decisions**, not technical limits: the engine can be extended 
 | Second-order (P-Δ) effects | not part of the linear stiffness engine these cases validate |
 | Support settlement, temperature, prestrain | no case in the requested list uses them |
 | Curved members other than the parabola | the arch integrals assume y = 4hx(L-x)/L²; a circular or segmental arch needs its own integration |
-| Influence lines, moving loads, dynamics | outside the requested scope |
+| Dynamics (mass, natural frequencies, response spectrum) | outside the requested scope. Moving loads and influence lines are covered for the two-span continuous beam in case 17 |
 
 ## Appendix D - verification log
 
@@ -1136,7 +1197,7 @@ These are **scope decisions**, not technical limits: the engine can be extended 
 | 14 | force method vs 320-element polygonal model | H 77.1053 vs 77.1055; δ 3.3574 vs 3.3573 mm |
 | 15 | three-moment theorem vs stiffness, both load cases | agree to 1e-12 |
 | 16 | global equilibrium, joint equilibrium, K.u = P residual | < 1e-10 |
-| 17 | area under the influence line x w = response to the same UDL | -44.887 vs -45.000 kN·m and 74.962 vs 75.000 kN (trapezoid error) |
+| 17 | three-moment closed form vs direct stiffness at all 41 load positions; areas under the influence lines integrated exactly | closed form reproduced to 1e-12 over 4 quantities x 41 positions; ∫IL(M_B) = -L²/8 = -4.5000 m² and ∫IL(R_B) = 5L/4 = 7.5000 m, which x w = 10.000 give -45.000 kN·m and 75.000 kN = case 6 exactly |
 | 18 | force method vs stiffness for 4 of the 5 load types | agree to 1e-9; the triangular load rests on two independent evaluations of the same integral |
 
 
@@ -1151,6 +1212,9 @@ Recorded because they show what the two-method rule is for, not because they wer
 | 13 | the reference solver threw a singular matrix on the crown hinge | it exposed a real engine requirement: a released rotation with no stiffness must be constrained or rejected (Appendix A) |
 | 18 | the five load types were evaluated by quadrature that integrated straight across the jump in M0 at the load point; the values were right to 1e-5 but the row declared 1e-9, so those rows could never pass their own tolerance | the tolerance check in the test harness: a row that cannot meet its own tolerance is a wrong row, not a tolerance to relax. Fixed by using the exact rationals (280/27, 45/2, 33/2, 115/18, -80/9) and by integrating on the smooth sub-intervals |
 
+| 17 | the case was titled and specified as the two-span continuous beam (`spans: 2`), but its published ordinates were the ordinates of a **single span** (IL R_A = 0.500 at z = 3.000 instead of 0.406250). The continuous-beam table was in the file too, so the case carried two different models at once | caught by the user, not by the arithmetic: every number was internally consistent, only the model was wrong. Lesson: check that the description and the solver build the same structure, not only that the numbers reproduce |
+| 18 | the triangular row and the couple row were numerically right but **under-specified**: the apex of the triangle lived only in a column label, and M_A was not distinguished from the reaction couple. An engine reading the case applied the couple the other way round and put the apex of the triangle at the other end | the engine of the user came back with the same magnitudes and the opposite sign for the couple, and with different numbers for the triangle. Both load definitions are now written in words, the mirror triangle is its own row (R_B = wL/10 = 6.000 and M_A = -wL^2/15 = -24.000 against 11wL/40 = 16.500 and -7wL^2/120 = -21.000), and the reaction couple is published next to the internal moment |
+| 1, 7, 13, 14 | five published values could not meet their own declared tolerance: the rotation at A in case 1 had the wrong sign for the y-up convention (0.00375 instead of -0.00375), the deflection in case 7 had the opposite sign to its own stiffness twin, and in cases 13/14 the crown moment and the crown and springing thrusts were evaluated 1e-9 away from the crown, so they carried ~1e-9 of noise against a 1e-9 tolerance (M_crown = -5.0e-08 where the hinge makes it exactly 0) | the new audit: every `stiff_` / `_closed_form` / `integral_` twin must agree **and** carry the same sign, and hinge moments, crown thrusts and the IL areas are checked against their exact value |
 ### Automated tests
 
 The same 185 quantities are exported to `test/reference/structural-cases.json` with a comparison script:

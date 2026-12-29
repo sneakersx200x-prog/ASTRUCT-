@@ -233,22 +233,31 @@ class ShapeLoad {
     required this.kN,
     this.atM = 0,
     this.lengthM = 0,
+    this.peakAtStart = false,
   });
   final LoadKind kind;
   final double kN;
   final double atM;
   final double lengthM;
 
+  /// For [LoadKind.triangular]: where the full intensity sits. False is the
+  /// member's j end, which is the orientation the reference file's tri case
+  /// uses; true is the i end. A triangle whose peak is at the fixed end is not
+  /// the same load as one whose peak is at the prop, so the shape says which.
+  final bool peakAtStart;
+
   ShapeLoad copyWith({
     LoadKind? kind,
     double? kN,
     double? atM,
     double? lengthM,
+    bool? peakAtStart,
   }) => ShapeLoad(
     kind: kind ?? this.kind,
     kN: kN ?? this.kN,
     atM: atM ?? this.atM,
     lengthM: lengthM ?? this.lengthM,
+    peakAtStart: peakAtStart ?? this.peakAtStart,
   );
 }
 
@@ -298,8 +307,8 @@ MemberLoad? loadOn(
         member: member,
         fromM: 0,
         toM: len,
-        kNPerMStart: 0,
-        kNPerMEnd: load.kN,
+        kNPerMStart: load.peakAtStart ? load.kN : 0,
+        kNPerMEnd: load.peakAtStart ? 0 : load.kN,
       );
   }
 }

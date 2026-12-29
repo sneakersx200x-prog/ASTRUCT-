@@ -366,6 +366,22 @@ ClosedFormCheck? closedFormCheck(
           ],
         );
       }
+      if (load.kind == LoadKind.triangular && load.peakAtStart) {
+        // Full intensity at the fixed end, zero at the prop: R_B = w L / 10 and
+        // M_A = -w L² / 15, which statics confirms - M_A = R_B L - W x̄ with
+        // x̄ = L/3 is -24 for w = 10 on L = 6.
+        final double wl = p * l;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, triangular load, peak at the fixed end',
+          expression: 'R_B = w L / 10,  M_A = -w L² / 15',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', wl / 10, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', -wl * l / 15, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', wl / 2 - wl / 10,
+                solved.reactions[0][1]),
+          ],
+        );
+      }
       if (load.kind == LoadKind.triangular) {
         // Full intensity at the prop, zero at the fixed end: that is the
         // reference's C18 tri case, and it is the orientation that gives

@@ -4,7 +4,7 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T22:01:10"
+  "generated": "2026-12-29T22:08:15"
  },
  "reject_cases": [
   {
@@ -120,7 +120,13 @@
     },
     {
      "name": "theta_A",
-     "value": 0.00375,
+     "value": -0.00375,
+     "unit": "rad",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_theta_A",
+     "value": -0.003749999999999992,
      "unit": "rad",
      "tol": 1e-09
     },
@@ -475,7 +481,7 @@
     },
     {
      "name": "delta_max",
-     "value": 0.0023397645337180114,
+     "value": -0.0023397645337180114,
      "unit": "m",
      "tol": 1e-09
     },
@@ -1010,19 +1016,19 @@
     },
     {
      "name": "M_at_crown",
-     "value": -4.9999869133898756e-08,
+     "value": 0.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "N_at_springing",
-     "value": -106.06601717974989,
+     "value": -106.06601717798212,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "N_at_crown",
-     "value": -100.000000005,
+     "value": -100.0,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1073,19 +1079,19 @@
     },
     {
      "name": "M_at_crown",
-     "value": 114.4733127591532,
+     "value": 114.47331280915313,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
      "name": "N_at_springing",
-     "value": -89.87704602849223,
+     "value": -89.87704602753391,
      "unit": "kN",
      "tol": 1e-09
     },
     {
      "name": "N_at_crown",
-     "value": -77.10533744316938,
+     "value": -77.10533743816937,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -1286,74 +1292,147 @@
   },
   {
    "id": "C17",
-   "name": "Moving loads / influence lines",
-   "method": "exact ordinates + stiffness ILs",
+   "name": "Moving loads: influence lines, two-span continuous beam",
+   "method": "three-moment closed form + direct stiffness at 41 positions",
    "source": "ASTRUCT-structural-reference-cases.md, Case 17",
    "inputs": {
     "L_m": 6.0,
     "spans": 2,
-    "P_moving_kN": 100.0
+    "P_moving_kN": 100.0,
+    "w_check_kN_m": 10.0
    },
    "quantities": [
     {
-     "name": "IL_RA_at_z3",
-     "value": 0.5,
+     "name": "IL_RA_z3",
+     "value": 0.40625,
      "unit": "-",
      "tol": 1e-09
     },
     {
-     "name": "IL_RB_at_z3",
-     "value": 0.5,
+     "name": "IL_RB_z3",
+     "value": 0.6875,
      "unit": "-",
      "tol": 1e-09
     },
     {
-     "name": "IL_M3_at_z3",
-     "value": 1.5,
+     "name": "IL_RC_z3",
+     "value": -0.09375,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_MB_z3",
+     "value": -0.5625,
      "unit": "m",
      "tol": 1e-09
     },
     {
-     "name": "IL_M3_at_z1.5",
-     "value": 0.75,
+     "name": "IL_M3_z3",
+     "value": 1.21875,
      "unit": "m",
      "tol": 1e-09
     },
     {
-     "name": "IL_V2_at_z0",
+     "name": "IL_V3_z1.5",
+     "value": -0.30859375,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_MB_min",
+     "value": -0.5773502691896257,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_MB_min_at_z",
+     "value": 3.464101615137755,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_RA_min",
+     "value": -0.09622504486493762,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_RC_min",
+     "value": -0.09622504486493762,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "IL_RB_max",
      "value": 1.0,
      "unit": "-",
      "tol": 1e-09
     },
     {
-     "name": "IL_V2_at_z6",
-     "value": -1.0,
-     "unit": "-",
+     "name": "IL_M3_max",
+     "value": 1.21875,
+     "unit": "m",
      "tol": 1e-09
     },
     {
-     "name": "M_max_moving_P100",
-     "value": 150.0,
+     "name": "area_IL_MB",
+     "value": -4.5,
+     "unit": "m^2",
+     "tol": 1e-09
+    },
+    {
+     "name": "area_IL_RB",
+     "value": 7.5,
+     "unit": "m",
+     "tol": 1e-09
+    },
+    {
+     "name": "udl_MB_from_IL",
+     "value": -45.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "IL_MB_at_z6",
-     "value": 0.0,
-     "unit": "m",
+     "name": "udl_RB_from_IL",
+     "value": 75.0,
+     "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "IL_RB_at_z6",
-     "value": 1.0,
+     "name": "moving_P100_M3_max",
+     "value": 121.875,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "moving_P100_MB_hog",
+     "value": -57.735026918962575,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_IL_RA_z3",
+     "value": 0.40624999999890576,
      "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_IL_RB_z3",
+     "value": 0.6874999999988773,
+     "unit": "-",
+     "tol": 1e-09
+    },
+    {
+     "name": "stiff_IL_MB_z3",
+     "value": -0.5624999999991648,
+     "unit": "m",
      "tol": 1e-09
     }
    ]
   },
   {
    "id": "C18",
-   "name": "Propped cantilever, five load types",
+   "name": "Propped cantilever, six load types",
    "method": "force method + direct stiffness",
    "source": "ASTRUCT-structural-reference-cases.md, Case 18",
    "inputs": {
@@ -1404,6 +1483,18 @@
      "tol": 1e-09
     },
     {
+     "name": "tri2_R_B",
+     "value": 6.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "tri2_M_A",
+     "value": -24.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
      "name": "partial_R_B",
      "value": 6.388888888888889,
      "unit": "kN",
@@ -1424,6 +1515,12 @@
     {
      "name": "moment_M_A",
      "value": -13.333333333333334,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "moment_M_reaction",
+     "value": 13.333333333333334,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1454,6 +1551,12 @@
     {
      "name": "integral_moment_R_B",
      "value": -8.888888888888896,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "integral_tri2_R_B",
+     "value": 6.0000000000000036,
      "unit": "kN",
      "tol": 1e-09
     }

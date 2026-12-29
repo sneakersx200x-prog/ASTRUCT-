@@ -1,36 +1,94 @@
 # -*- coding: utf-8 -*-
-"""Audit: every number in structural-cases.json must be reproducible from the
-reference computation, and every case must satisfy global statics.
+"""Audit the reference JSON three ways:
+
+1. every number must be reproducible from refdata.py (catches a stale JSON),
+2. global statics per case (sum of reactions = total load),
+3. every quantity that has a second, independent value for the same physical
+   number (a `stiff_*` twin, a `*_closed_form` twin, an `integral_*` twin) must
+   agree with it inside the declared tolerance AND carry the same sign,
+4. quantities that are exact by construction (a hinge moment, a crown thrust,
+   the area under an influence line against the Case 6 response) are checked
+   against their exact value.
+
 Exit code 0 = clean."""
-import json, sys
+import json, sys, math
 import refdata
 
-REF="test/reference/structural-cases.json"
+REF = "test/reference/structural-cases.json"
 
 def main():
-    d=json.load(open(REF)); bad=[]
+    d = json.load(open(REF)); bad = []
+    by = {}
     for c in d["cases"]:
-        got={q["name"]: q["value"] for q in getattr(refdata,"c%d"%int(c["id"][1:]))()}
+        got = {q["name"]: q["value"] for q in getattr(refdata, "c%d" % int(c["id"][1:]))()}
+        by[c["id"]] = {q["name"]: q for q in c["quantities"]}
+        # ---- 1. reproducibility
         for q in c["quantities"]:
-            v=got.get(q["name"])
+            v = got.get(q["name"])
             if v is None:
-                bad.append("%s.%s missing from the generator"%(c["id"],q["name"])); continue
-            if abs(v-q["value"]) > 1e-12*max(1.0,abs(q["value"])):
-                bad.append("%s.%s stale: json %.12g generator %.12g"%(c["id"],q["name"],q["value"],v))
-    stat=[("C01",["R_A","R_B"],50.0),("C02",["R_A","R_B"],60.0),("C06",["R_A","R_B","R_C"],120.0),
-          ("C07",["R_A","R_B"],60.0),("C15",["R_A","R_B","R_C"],150.0),
-          ("C16",["R_Ay","R_Dy"],144.0),("C12",["combined_R_Ay","combined_R_Ey"],120.0)]
-    by={c["id"]: {q["name"]: q["value"] for q in c["quantities"]} for c in d["cases"]}
-    for cid,names,total in stat:
-        s=sum(by[cid][nm] for nm in names)
-        ok=abs(s-total)<=1e-9*max(1,total)
-        print("%-4s sum of %-30s = %12.6f  expected %10.3f  %s"%(cid,",".join(names),s,total,"OK" if ok else "MISMATCH"))
-        if not ok: bad.append("%s statics: %.6f != %.3f"%(cid,s,total))
-    print("\n%d quantities audited"%sum(len(c["quantities"]) for c in d["cases"]))
+                bad.append("%s.%s missing from the generator" % (c["id"], q["name"])); continue
+            if abs(v - q["value"]) > 1e-12 * max(1.0, abs(q["value"])):
+                bad.append("%s.%s stale: json %.12g generator %.12g" % (c["id"], q["name"], q["value"], v))
+        # ---- 3. twin agreement (value and sign)
+        for q in c["quantities"]:
+            base = None
+            if q["name"].startswith("stiff_"):        base = q["name"][6:]
+            elif q["name"].endswith("_closed_form"):  base = q["name"][:-12]
+            elif q["name"].startswith("integral_"):   base = q["name"][9:]
+            if not base or base not in by[c["id"]]:
+                continue
+            t = by[c["id"]][base]
+            lim = 1.5 * max(q["tol"], t["tol"]) * max(1.0, abs(t["value"]))
+            dev = abs(q["value"] - t["value"])
+            if dev > lim:
+                bad.append("%s: %s %.12g vs %s %.12g differ by %.3g > %.3g"
+                           % (c["id"], q["name"], q["value"], base, t["value"], dev, lim))
+            elif (abs(q["value"]) > 10 * q["tol"] and abs(t["value"]) > 10 * t["tol"]
+                  and (q["value"] > 0) != (t["value"] > 0)):
+                bad.append("%s: %s %.12g and %s %.12g have opposite signs"
+                           % (c["id"], q["name"], q["value"], base, t["value"]))
+
+    # ---- 2. statics
+    stat = [("C01", ["R_A", "R_B"], 50.0), ("C02", ["R_A", "R_B"], 60.0),
+            ("C06", ["R_A", "R_B", "R_C"], 120.0), ("C07", ["R_A", "R_B"], 60.0),
+            ("C15", ["R_A", "R_B", "R_C"], 150.0), ("C16", ["R_Ay", "R_Dy"], 144.0),
+            ("C12", ["combined_R_Ay", "combined_R_Ey"], 120.0)]
+    for cid, names, total in stat:
+        s = sum(by[cid][nm]["value"] for nm in names)
+        ok = abs(s - total) <= 1e-9 * max(1, total)
+        print("%-4s sum %-28s = %12.6f  expected %10.3f  %s"
+              % (cid, ",".join(names), s, total, "OK" if ok else "MISMATCH"))
+        if not ok:
+            bad.append("%s statics: %.6f != %.3f" % (cid, s, total))
+
+    # ---- 4. exact-by-construction values
+    def q(cid, nm): return by[cid][nm]["value"]
+    H13, H14 = q("C13", "H"), q("C14", "H")
+    exact = [
+        ("C13.M_at_crown",     q("C13", "M_at_crown"),      0.0),
+        ("C13.N_at_crown",     q("C13", "N_at_crown"),     -H13),
+        ("C13.N_at_springing", q("C13", "N_at_springing"), -(H13 + 50.0) / math.sqrt(2.0)),
+        ("C14.N_at_crown",     q("C14", "N_at_crown"),     -H14),
+        ("C14.M_at_crown",     q("C14", "M_at_crown"),      50.0 * 10.0 - H14 * 5.0),
+        ("C17.area_IL_MB",     q("C17", "area_IL_MB"),     -6.0 * 6.0 / 8.0),
+        ("C17.area_IL_RB",     q("C17", "area_IL_RB"),      5.0 * 6.0 / 4.0),
+        ("C17.udl_MB_from_IL", q("C17", "udl_MB_from_IL"),  q("C06", "M_at_B")),
+        ("C17.udl_RB_from_IL", q("C17", "udl_RB_from_IL"),  q("C06", "R_B")),
+        ("C18.tri_R_B",        q("C18", "tri_R_B"),         11.0 * 10.0 * 6.0 / 40.0),
+        ("C18.tri2_R_B",       q("C18", "tri2_R_B"),        10.0 * 6.0 / 10.0),
+        ("C18.moment_M_reaction", q("C18", "moment_M_reaction"), -q("C18", "moment_M_A")),
+    ]
+    for name, got_v, want in exact:
+        ok = abs(got_v - want) <= 1e-12 * max(1.0, abs(want))
+        print("%-22s %16.10f   exact %16.10f  %s" % (name, got_v, want, "OK" if ok else "MISMATCH"))
+        if not ok:
+            bad.append("%s: %.12g != exact %.12g" % (name, got_v, want))
+
+    print("\n%d quantities audited" % sum(len(c["quantities"]) for c in d["cases"]))
     if bad:
-        print("PROBLEMS:"); [print("  "+b) for b in bad]; return 1
-    print("all quantities reproduce; all statics sums OK")
+        print("PROBLEMS:"); [print("  " + b) for b in bad]; return 1
+    print("all quantities reproduce; all twins agree; all statics and exact identities OK")
     return 0
 
-if __name__=="__main__":
+if __name__ == "__main__":
     sys.exit(main())
