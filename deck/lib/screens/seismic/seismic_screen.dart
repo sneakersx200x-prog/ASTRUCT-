@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/seismic/seismic_detailing.dart';
@@ -452,6 +453,15 @@ class _SeismicScreenState extends State<SeismicScreen> {
           ],
           const SizedBox(height: 12),
           SectionCard(
+            title: tr('THE SHARE OF EACH ELEMENT'),
+            subtitle: tr(
+              '8-7-3-2-3 item 5, p.138: the storey force over the elements by '
+              'their own stiffness, not equally',
+            ),
+            child: _elementShares(context, t),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
             title: tr('THE DETAILING THE GRADE ASKS FOR'),
             subtitle: tr('R, and why it is this number'),
             child: _detailing(context, _ductility, _footings()),
@@ -899,6 +909,121 @@ class _SeismicScreenState extends State<SeismicScreen> {
       ],
     ),
   );
+
+  /// The storey force over the elements that resist it, by their own
+  /// stiffness: 8-7-3-2-3 item 5, printed p.138.
+  ///
+  /// The stiffness is printed beside the share because a share with no
+  /// stiffness behind it cannot be checked, and the row names the element that
+  /// takes the most and the one that takes the least - an equal share is what
+  /// this page exists to show is not the answer.
+  Widget _elementShares(BuildContext context, AppTokens t) {
+    final Project? project = context.app.project;
+    final BuildingModel? model = context.app.model;
+    if (project == null || model == null) {
+      return Text(
+        tr('No building is open'),
+        style: ts(context, size: 13, color: t.amber),
+      );
+    }
+    final MaterialsReadiness grades = materialsReadiness(
+      ProjectInputs(
+        project: project,
+        beamWidthMm: model.beamWidthM * 1000,
+        columnLeastDimensionMm: model.columnSideM * 1000,
+      ),
+    );
+    if (!grades.complete) {
+      return Text(
+        tr('The concrete and steel grades are not entered'),
+        style: ts(context, size: 13, color: t.amber),
+      );
+    }
+    final LateralCases cases = lateralCasesOf(project, model: model);
+    if (cases.cases.isEmpty) {
+      return Text(
+        cases.reason ?? tr('The seismic run produced no case'),
+        style: ts(context, size: 13, color: t.amber),
+      );
+    }
+    final LateralCase c = cases.cases.first;
+    final ModelFrame3 probe = frame3ForModel(model, fcuMpa: grades.fcu!);
+    final List<LateralElementShare> shares = lateralShares(model, probe, c);
+    if (shares.isEmpty) {
+      return Text(
+        tr('No element resists a push in this direction'),
+        style: ts(context, size: 13, color: t.amber),
+      );
+    }
+    final Map<int, List<LateralElementShare>> byStorey =
+        <int, List<LateralElementShare>>{};
+    for (final LateralElementShare e in shares) {
+      byStorey.putIfAbsent(e.storey, () => <LateralElementShare>[]).add(e);
+    }
+    final List<int> levels = byStorey.keys.toList()..sort();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          tr(kWallNotInTheFrameNote),
+          style: ts(context, size: 11.5, color: t.amber),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          tr(
+            'delta = 1 + 0.6 [x/Le] is not applied: the space frame adds the '
+            'accidental torsion M_ti = e_ai F_i of 8-7-3-2-4 item 1, and item 2 '
+            'offers delta only where no more accurate method is available',
+          ),
+          style: ts(context, size: 11.5, color: t.muted),
+        ),
+        const SizedBox(height: 10),
+        for (final int level in levels) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: Text(
+              '${tr('Storey')} $level · '
+              '${byStorey[level]!.first.totalKN.toStringAsFixed(1)} kN',
+              style: ts(context, size: 12, weight: FontWeight.w700),
+            ),
+          ),
+          for (final LateralElementShare e in byStorey[level]!)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 3,
+                    child: Text(e.columnId, style: ts(context, size: 12)),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      e.stiffness.toStringAsExponential(3),
+                      style: ts(context, size: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      '${e.shareKN.toStringAsFixed(3)} kN',
+                      style: ts(context, size: 12),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      '${(100 * e.shareKN / (e.totalKN <= 0 ? 1 : e.totalKN)).toStringAsFixed(2)} %',
+                      style: ts(context, size: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
 
   Widget _storeyTable(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,

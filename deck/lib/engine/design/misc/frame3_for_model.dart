@@ -953,6 +953,20 @@ List<Frame3Load> lateralLoads(
   return out;
 }
 
+/// Why a wall is not an element of the distribution, in one sentence the page
+/// prints.
+///
+/// A 6 m wall at 0.25 m is `t L3 / h3` = 1.648 against 0.000159 for a 500 mm
+/// column: including it would hand it 99.9 % of the storey force and leave the
+/// frame - the only thing that is solved - carrying 0.1 %. Until a wall is a
+/// member of the frame and is designed on its share, the frame takes the whole
+/// force, which is conservative for the frame, and the wall is not designed.
+const String kWallNotInTheFrameNote =
+    'a wall\'s stiffness is not in this distribution: it is not a member of the '
+    'frame, and a share handed to it would leave the frame carrying 0.1 % of the '
+    'force with nothing designed for the other 99.9 %. The frame takes the whole '
+    'force, which is conservative for the frame, and the wall is not designed';
+
 /// One element's share of one storey's lateral force: its own stiffness, and
 /// the force that stiffness takes.
 ///

@@ -102,4 +102,43 @@ void main() {
       closeTo(first.first.totalKN, 1e-9),
     );
   });
+
+  test('a wall is not in the distribution, and the model says so', () {
+    // The wall's tL3/h3 is 1.648 against 0.000159 for a column: including it
+    // would hand it 99.9 % of the storey and leave the frame, which is the
+    // only thing solved, carrying 0.1 %. Until the wall is a member of the
+    // frame it stays out, and the row says why.
+    final BuildingModel bare = _model();
+    final BuildingModel walled = BuildingModel(
+      xSpans: bare.xSpans,
+      ySpans: bare.ySpans,
+      floors: bare.floors,
+      storeyHeightM: bare.storeyHeightM,
+      storeyHeights: bare.storeyHeights,
+      columnSideM: bare.columnSideM,
+      beamWidthM: bare.beamWidthM,
+      slabThicknessM: bare.slabThicknessM,
+      walls: const <WallNode>[
+        WallNode(
+          id: 'W1',
+          x0: 0,
+          y0: 0,
+          x1: 6,
+          y1: 0,
+          thicknessM: 0.25,
+          heightM: 3.2,
+        ),
+      ],
+      inputs: bare.inputs,
+    );
+    final List<LateralElementShare> a =
+        lateralShares(bare, frame3ForModel(bare, fcuMpa: 30), _case);
+    final List<LateralElementShare> b =
+        lateralShares(walled, frame3ForModel(walled, fcuMpa: 30), _case);
+    expect(b.length, a.length, reason: 'a wall is not an element of the frame');
+    for (var i = 0; i < a.length; i++) {
+      expect(b[i].shareKN, closeTo(a[i].shareKN, 1e-12));
+    }
+    expect(kWallNotInTheFrameNote, contains('99.9'));
+  });
 }
