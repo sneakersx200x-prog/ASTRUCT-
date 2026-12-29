@@ -55,7 +55,7 @@ Check slabTopMeshCheck({
       : 'Top mesh, short direction, item 9 of 6-2-1-2-3';
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 9',
-    page: '6-7',  // page-from-register
+    page: '6-7',
     note: 'read at 400 dpi from PDF 198; recorded in specs/findings.md #31',
   );
 
@@ -147,7 +147,7 @@ Check slabBottomAtSupportsCheck({
     verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
     source: const SourceRef.code(
       '6-2-1-2-3 item 5',
-      page: '6-7',  // page-from-register
+      page: '6-7',
       note: 'read from PDF 198; recorded in specs/findings.md #32',
     ),
     value: atSupportsMm2PerM,
@@ -200,7 +200,7 @@ Check slabCurtailmentCheck({
 }) {
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 3',
-    page: '6-7',  // page-from-register
+    page: '6-7',
     note: 'read from PDF 198; recorded in specs/findings.md #33',
   );
 
@@ -328,8 +328,8 @@ Check slabBarExtensionCheck({
     moreThanHalfSpliced: moreThanHalfSpliced,
   );
   const SourceRef source = SourceRef.code(
-    '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',
-    page: '6-7, 4-57',  // page-from-register
+    '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',  // [[tag:page-from-register:4-57]]
+    page: '6-7, 4-57',
     note: 'item 2 read from PDF 198 (specs/findings.md #34); the lap length '
         'from the 4-2-5-4-1 row of docs/references/ecp203-readings.md',
   );
@@ -408,7 +408,7 @@ Check slabMinBarDiameterCheck({
 }) {
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 8',
-    page: '6-7',  // page-from-register
+    page: '6-7',
     note: 'read from PDF 198; recorded in specs/findings.md #36',
   );
   if (mesh || precast) {
@@ -471,7 +471,7 @@ Check slabMeshRouteCheck({
 }) {
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 6',
-    page: '6-7',  // page-from-register
+    page: '6-7',
     note: 'read from PDF 198; recorded in specs/findings.md #35',
   );
   if (!usesMesh) {
