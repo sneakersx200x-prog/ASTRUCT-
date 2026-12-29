@@ -6362,8 +6362,8 @@ const Map<String, String> _ar = {
   'Welded mesh route, item 6 of 6-2-1-2-3': 'مسار الشبك الملحوم، البند 6 من \u20666-2-1-2-3\u2069',
   '{0} over its limit · {1} not computed · {2} under review · {3} passed':
       '{0} فوق حدها · {1} مش محسوب · {2} تحت المراجعة · {3} عدى',
-  '{0} failed · {1} not computed · {2} under review · {3} passed': '\u2066{0}\u2069 فشل · \u2066{1}\u2069 مش محسوب · \u2066{2}\u2069 مراجعة · \u2066{3}\u2069 عدى',
-  '{0} rows, the ones that failed first': '{0} صف، اللي فشل الأول',
+  '{0} failed · {1} not computed · {2} under review · {3} passed': 'فشل \u2066{0}\u2069 · مش محسوب \u2066{1}\u2069 · مراجعة \u2066{2}\u2069 · عدى \u2066{3}\u2069',
+  '{0} rows, the ones that failed first': '{0} صف، الأخطر الأول',
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
@@ -6993,6 +6993,18 @@ const Map<String, String> _ar = {
   'static moment': 'العزم الساكن',
   'strip moments': 'عزوم الشرائح',
   'strip widths': 'عروض الشرائح',
+  // The source line under a check: what the verdict was built on. An English
+  // source on an Arabic row is a verdict the reader cannot check. Clause and
+  // equation numbers are not translated - they are the code's own labels.
+  'e against L/6, the kern of a rigid pad': 'e مقابل L/6، نواة قاعدة صلدة',
+  'the app\'s own arithmetic on the engine\'s inputs': 'حساب التطبيق نفسه على مدخلات المحرك',
+  'the cover was read for another bar': 'الغطاء اتقرأ لسيخ تاني',
+  'the footing has no equilibrium: no lateral case reached it': 'القاعدة مالهاش اتزان: مفيش حالة أفقية وصلتلها',
+  'the section capacity at the bottom face': 'سعة المقطع عند الوجه السفلي',
+  'the section capacity at the top face': 'سعة المقطع عند الوجه العلوي',
+  'the sizing loop\'s own exit': 'خروج حلقة التحجيم نفسها',
+  'the steel the section holds': 'الحديد اللي المقطع شايله',
+  'transformed section, n = 10, Eq [4-87]': 'مقطع مكافئ، n = 10، معادلة [4-87]',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
