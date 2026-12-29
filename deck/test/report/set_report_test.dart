@@ -15,8 +15,18 @@ import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_report.dart';
 import '../support/out.dart';
 
-int _pages(List<int> bytes) =>
-    RegExp(r'/Type\s*/Page[^s]').allMatches(String.fromCharCodes(bytes)).length;
+/// The page count the PDF declares in its page tree.
+///
+/// The old count matched page objects one by one and missed one on the real
+/// documents - four pages read as three - so the number it gave was about the
+/// writer's object layout, not about the paper. `/Count` is the page tree's own
+/// statement of how many pages follow, which is the number a reader counts.
+int _pages(List<int> bytes) {
+  final String text = String.fromCharCodes(bytes);
+  final RegExpMatch? m = RegExp(r'/Type\s*/Pages[^>]*?/Count\s+(\d+)').firstMatch(text) ??
+      RegExp(r'/Count\s+(\d+)').firstMatch(text);
+  return m == null ? -1 : int.parse(m.group(1)!);
+}
 
 pw.Page _blank(ReportFonts f, String title) => pw.Page(
   pageFormat: PdfPageFormat.a4,

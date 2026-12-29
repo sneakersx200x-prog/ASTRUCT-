@@ -141,7 +141,27 @@ class SetReport {
   /// file, two numbers. The title block is the document the reviewer reads and
   /// the number a site instruction names, so the drawing sheets are what the
   /// set counts.
+  /// The pages the printed set holds, the cover included.
+  ///
+  /// This is the number a reader checks against the paper in his hand: a file
+  /// of four pages that says three makes him count the sheets and distrust the
+  /// whole report. It used to count the drawing sheets alone - the cover was
+  /// left out and the title blocks said "1 of 3" on a four-page set - and the
+  /// comment that justified it was the source of the confusion, not a rule.
   int get sheetCount {
+    final List<int>? printed = _printed;
+    if (printed != null) {
+      return 1 + printed.fold<int>(0, (int a, int b) => a + b);
+    }
+    return 1 + members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
+  }
+
+  /// The drawing sheets alone, which is what a site instruction names.
+  ///
+  /// Kept apart from [sheetCount] on purpose: one number is the paper, the
+  /// other is the work. A reader asking "how many sheets of drawing" gets this
+  /// one; a reader counting pages of the file gets the other.
+  int get drawingSheetCount {
     final List<int>? printed = _printed;
     if (printed != null) return printed.fold<int>(0, (int a, int b) => a + b);
     return members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
@@ -167,16 +187,15 @@ class SetReport {
         printed.add(0);
         continue;
       }
-      final pw.Document probe = pw.Document();
+      // Counted as the pages are built, not read back out of a saved PDF with
+      // a regular expression: the expression missed a page on the real
+      // documents - four pages read as three - and a number taken with a tool
+      // known to miscount is a number nobody should trust.
+      int n = 0;
       for (final pw.Page page in m.pages(f, 1, 1)) {
-        probe.addPage(page);
+        n++;
       }
-      final List<int> bytes = await probe.save();
-      printed.add(
-        RegExp(r'/Type\s*/Page[^s]')
-            .allMatches(String.fromCharCodes(bytes))
-            .length,
-      );
+      printed.add(n);
     }
     _printed = printed;
     final int total = sheetCount;
