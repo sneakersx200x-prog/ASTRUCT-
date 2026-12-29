@@ -1588,8 +1588,8 @@ ElementSchedule wallElementSchedule(WallDesign w) {
           shape: ScheduleShape.straight,
           rule: trf(
             '{0} phi {1} at each of the two ends, {2} bars in all, a splice '
-            '1.3 L_d = {3} mm at the casting joints; 6-8-3-3-3 (أ) to (ج), '
-            'printed p.6-91, and the ties of (د) per 6-8-2-3-2',
+            '1.3 L_d = {3} mm at the casting joints; 6-8-3-3-3 items a to c, '
+            'printed p.6-91, and the ties of item d per 6-8-2-3-2',
             [
               sym('$eCount'),
               sym(eDia.toStringAsFixed(0)),
@@ -1611,7 +1611,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
           rule: trf(
             'phi {0} closed ties at {1} mm both ways, {2} up the {3} m height, '
             'both faces: 8 mm or 0.25 d_b whichever is larger, four points a '
-            'square metre - 6-8-3-3-2 (ج), printed p.6-91',
+            'square metre - 6-8-3-3-2 item c, printed p.6-91',
             [
               sym(tDia.toStringAsFixed(0)),
               sym(tSp.toStringAsFixed(0)),
