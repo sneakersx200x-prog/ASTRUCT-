@@ -137,5 +137,11 @@ class SheetGrid {
 
   /// The room a dimension chain has inside the axes: the caller lays its chains
   /// out within this, so no chain lands under a bubble.
-  double get chainRoomMm => axisRoomMm * 0.8;
+  /// The room a chain has between the plan and the bubble's own edge: the
+  /// bubble's radius, plus a gap a number can be read across. It used to be a
+  /// fraction of the axis room (0.8), which put the chain inside the bubble -
+  /// on S-02 the bay chain's line ran through every axis number at 64 units
+  /// from the bubble's centre, and the bubble's radius is 300.
+  double get chainRoomMm =>
+      math.max(60, axisRoomMm - bubbleMm - 60);
 }

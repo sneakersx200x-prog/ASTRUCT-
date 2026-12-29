@@ -487,6 +487,21 @@ class _FootingsScreenState extends State<FootingsScreen> {
                       style: ts(context, size: 12, color: t.amber),
                     ),
                   ),
+                // The sentence names the field; the step is a page, and a page
+                // he has to find is the same as no answer. The end condition is
+                // entered on the columns page, and a new project does not carry
+                // one: the store seeds a stair's landing support and not this.
+                if (pads.results.isEmpty &&
+                    project?.maybeNumber('model', 'columnEndCase') == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: TextButton.icon(
+                      key: const ValueKey<String>('footings-open-columns'),
+                      onPressed: () => context.app.setNav('columns'),
+                      icon: const Icon(Icons.straighten, size: 18),
+                      label: Text(tr('Enter the column end condition')),
+                    ),
+                  ),
                 for (int i = 0; i < pads.results.length; i++)
                   _row(
                     context,

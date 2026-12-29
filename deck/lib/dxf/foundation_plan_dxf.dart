@@ -93,6 +93,10 @@ class FoundationPlanDxf {
       ys: ys,
       textHeightMm: math.max(180, span / 60),
       bubbleMm: math.max(300, span / 45),
+      // The room the axes run past the plan: the bubble, the chain inside it,
+      // and the gap between them. A fixed 320 held the bubble but left the
+      // chain at the bubble's centre.
+      axisRoomMm: math.max(300, span / 45) * 4,
     );
     // The plan's own bounds: the axes and the pads, and no more. The grid runs a
     // fixed distance past this, so a plan on a large sheet does not draw its
@@ -213,8 +217,11 @@ class FoundationPlanDxf {
     // number - 1, 2, 3, 4, A, B, C - crossed by a dimension line, and the
     // overall 15000 crossing the bay chain's own line. Drafting puts the chain
     // between the plan and the bubble; the bubble is the last thing on the axis.
-    final below = minY - grid.chainRoomMm;
-    final leftOf = minX - grid.chainRoomMm;
+    // The bays nearest the drawing, the overall chain outside them, and the
+    // bubbles furthest out: the order a draughtsman sets them in, and the only
+    // order where neither chain crosses a bubble and neither crosses the other.
+    final below = minY - grid.axisRoomMm * 0.35;
+    final leftOf = minX - grid.axisRoomMm * 0.35;
     for (var i = 0; i + 1 < xs.length; i++) {
       doc.dimension(
         a: DxfPoint(xs[i], minY),
@@ -230,7 +237,7 @@ class FoundationPlanDxf {
       a: DxfPoint(xs.first, minY),
       b: DxfPoint(xs.last, minY),
       axis: DxfDimAxis.x,
-      lineAtMm: below - grid.chainRoomMm * 0.85,
+      lineAtMm: below - grid.axisRoomMm * 0.25,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,
@@ -250,7 +257,7 @@ class FoundationPlanDxf {
       a: DxfPoint(minX, ys.first),
       b: DxfPoint(minX, ys.last),
       axis: DxfDimAxis.y,
-      lineAtMm: leftOf - grid.chainRoomMm * 0.85,
+      lineAtMm: leftOf - grid.axisRoomMm * 0.25,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,

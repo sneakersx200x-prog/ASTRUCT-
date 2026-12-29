@@ -436,10 +436,15 @@ class SheetFrame {
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
+      // The number goes on the row's lower line, under its label, like every
+      // other cell in the block. It used to sit beside the label at a fixed
+      // 22 mm, and the Arabic label is wider than that: 'اللوحة' ran to 661
+      // while the number started at 644, so the sheet printed its own title
+      // across its own number on every Arabic plate in the set.
       doc.text(SheetFrame.isolateLatin(number),
-          x: left + u(22),
-          y: rowsTop - rowH * 2 - u(rowMm * 0.36),
-          heightMm: u(rowMm * 0.30),
+          x: left + u(3),
+          y: rowsTop - rowH * 2 - u(rowMm * 0.84),
+          heightMm: u(rowMm * 0.24),
           layer: textLayer);
       // No English line under the Arabic label: the number is already on the
       // row's upper line beside it, and 'Sheet S-02' under 'ورقة' is the same
