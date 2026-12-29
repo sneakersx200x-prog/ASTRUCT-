@@ -1095,30 +1095,21 @@ WallDesign designWall(WallInput w, WallConfig c) {
     gammaC: kGammaC,
   );
   final couplingRatio = coupling.ratio?.toStringAsFixed(2);
-  final couplingBranchEn = switch (coupling.route) {
-    CouplingRoute.beams =>
-      'clear span / total depth = $couplingRatio >= 4, so the beam satisfies 6-8-3-1',
-    CouplingRoute.either =>
-      'clear span / total depth = $couplingRatio is between 2 and 4, so the beam '
-          'may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)',
-    CouplingRoute.diagonal =>
-      'clear span / total depth = $couplingRatio <= 2, so the beam takes two '
-          'crossing sets of symmetric diagonal steel about mid-span, figure 6-44',
-    CouplingRoute.undetermined => 'the clear span and the total depth are not held',
+/// The coupling route's sentence: one key per route, the ratio its slot, and
+/// the Arabic in the dictionary. The engine holds no sentence in one language.
+const String _branchBeams = "clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1";
+const String _branchEither = "clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)";
+const String _branchDiagonal = "clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44";
+const String _branchUndetermined = "the clear span and the total depth are not held";
+  final String couplingBranchKey = switch (coupling.route) {
+    CouplingRoute.beams => _branchBeams,
+    CouplingRoute.either => _branchEither,
+    CouplingRoute.diagonal => _branchDiagonal,
+    CouplingRoute.undetermined => _branchUndetermined,
   };
-  final couplingBranchAr = switch (coupling.route) {
-    CouplingRoute.beams =>
-      'نسبة البحر الخالص للسمك = $couplingRatio ≥ ٤ → الكمرة الرابطة تفي '
-          'باشتراطات البند 6-8-3-1',
-    CouplingRoute.either =>
-      'نسبة البحر الخالص للسمك = $couplingRatio بين ٢ و٤ → يجوز 6-8-3-1 أو '
-          'المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
-    CouplingRoute.diagonal =>
-      'نسبة البحر الخالص للسمك = $couplingRatio ≤ ٢ → مجموعتين متقاطعتين من '
-          'التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
-    CouplingRoute.undetermined =>
-      'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
-  };
+  final couplingBranchEn =
+      fillSlots(couplingBranchKey, <String>['$couplingRatio']);
+  final couplingBranchAr = arf(couplingBranchKey, <String>['$couplingRatio']);
   final couplingDetailEn = coupling.route == CouplingRoute.beams
       ? 'the beam itself is not designed by this engine'
       : 'each set not fewer than 4 bars'

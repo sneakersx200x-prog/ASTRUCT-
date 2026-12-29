@@ -95,7 +95,12 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // them together. Four arms, thirteen lines. The other twenty are the coupling
   // switches, whose Arabic is a sentence of its own with the ratio inside it,
   // and the two wall labels: those need a template and a decision, not a move.
-  'lib/engine/design/walls/wall_engine.dart': 20,
+  // The coupling route's four sentences are keys with the ratio as a slot, and
+  // the 6-8-3-6 states are pairs read from the dictionary: 33 lines down to
+  // thirteen. What is left is the coupling detail sentence, whose conditionals
+  // sit inside the sentence, and three labels with no English twin - those need
+  // a twin written and reviewed, not a move.
+  'lib/engine/design/walls/wall_engine.dart': 13,
   'lib/engine/design/walls/walls_engine.dart': 180,
   'lib/engine/input/covers/cover_inputs.dart': 9,
   // Table (4-1) carries one sentence per row, in English, and the Arabic is

@@ -2997,6 +2997,11 @@ const Map<String, String> _ar = {
   'as a stated assumption: no compression steel is given at mid-span, and at mu-prime = 0.01 alpha would be 1.33':
       'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33',
   'holds': 'بيمسك',
+  // The coupled-wall route sentence, one key per route.
+  'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1': 'نسبة البحر الخالص للسمك = {0} ≥ ٤ → الكمرة الرابطة تفي باشتراطات البند 6-8-3-1',
+  'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)': 'نسبة البحر الخالص للسمك = {0} بين ٢ و٤ → يجوز 6-8-3-1 أو المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
+  'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44': 'نسبة البحر الخالص للسمك = {0} ≤ ٢ → مجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
+  'the clear span and the total depth are not held': 'البحر الخالص والسمك الكلي للكمرة الرابطة مش مُدخلين',
   // The wall's 6-8-3-6 row: the state is a sentence, and the English is the
   // key the engine holds.
   'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of the seismic-resisting system, and the clause is about the elements that were not. A condition, not a computation.': 'الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-8-3-6 بيتكلم عن العناصر اللي ما اتحسبتش كجزء من النظام. شرط، مش حساب.',
