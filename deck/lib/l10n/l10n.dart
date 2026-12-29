@@ -6420,6 +6420,9 @@ const Map<String, String> _ar = {
   'the ground has no layers and no bearing pressure is entered': 'مفيش طبقات ولا ضغط تحمل مدخل',
   'no layer carries a q_all, so the typed pressure decides': 'مفيش طبقة عليها q_all، فالرقم المكتوب هو اللي بيحكم',
   'no layer carries a q_all and none is typed': 'مفيش طبقة عليها q_all ولا رقم مكتوب',
+  'the model holds no wall yet: draw the walls on the plan and they arrive here':
+      'الموديل مفيهوش حيطة لسه: ارسم الحوائط على الرسمة وهي بتيجي هنا',
+  'Draw the walls on the plan': 'ارسم الحوائط على الرسمة',
   'the model holds no wall yet': 'الموديل مفيهوش حائط لسه',
   'the walls are not computed': 'الحوائط مش محسوبة',
   'not placed': 'مش متوضع',

@@ -336,11 +336,14 @@ class _Cell extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(4),
+          // An unmarked bay is not a blank square: six empty rectangles read
+          // as a page that failed to draw. A faint plus in each cell says the
+          // cell is the control, and the marked one carries the word.
           child: Center(
-            child: Text(
-              marked ? tr('stair') : '',
-              style: TextStyle(color: t.blue, fontSize: 12),
-            ),
+            child: marked
+                ? Text(tr('stair'),
+                    style: TextStyle(color: t.blue, fontSize: 12))
+                : Icon(Icons.add, size: 14, color: t.faint),
           ),
         ),
       ),

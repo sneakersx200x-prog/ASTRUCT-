@@ -225,11 +225,31 @@ class _WallsScreenState extends State<WallsScreen> {
       return ListView(
         padding: const EdgeInsets.all(20),
         children: <Widget>[
+          // An empty page says what is missing and where to go and add it. A
+          // wall is drawn, not typed: the plan editor is the only page that
+          // writes one, and a reader who has never opened it has no way to
+          // guess that from «the model holds no wall yet».
           SectionCard(
             title: tr('Walls'),
-            child: Text(
-              tr('the model holds no wall yet'),
-              style: TextStyle(color: t.muted),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  tr('the model holds no wall yet: draw the walls on the plan '
+                      'and they arrive here'),
+                  style: TextStyle(color: t.muted, height: 1.45),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const ValueKey<String>('walls-open-plan'),
+                    onPressed: () => context.app.setNav('plan'),
+                    icon: const Icon(Icons.architecture, size: 18),
+                    label: Text(tr('Draw the walls on the plan')),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
