@@ -70,6 +70,7 @@ void main() {
       for (final MapEntry<String, double> v in <String, double>{
         'fcu': 30, 'fy': 420, 'cover': 25, 'barDia': 12, 'thickness': 140,
         'spanM': 5, 'otherSpanM': 6, 'wu': 12.5,
+        'shortContinuity': 0, 'longContinuity': 0, 'wDead': 9.0, 'wLive': 2.0,
       }.entries) {
         p.setValue('slab', v.key, v.value);
       }
@@ -128,6 +129,34 @@ void main() {
           'first=${texts.take(6).join(" | ")} numbers=$numbers');
       await expectLater(find.byType(AppShell),
           matchesGoldenFile('census/$id.png'));
+    }
+
+    // The end case, chosen on the page, then what follows it.
+    state.setNav('columns');
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await realWait(3);
+    await t.tap(find.byKey(const ValueKey<String>('end-case-2')));
+    await t.pump();
+    await realWait(10);
+    await t.pump(const Duration(milliseconds: 300));
+    List<String> texts() => find
+        .descendant(of: find.byType(AppShell), matching: find.byType(Text))
+        .evaluate()
+        .map((Element e) => (e.widget as Text).data ?? '')
+        .where((String s) => s.trim().isNotEmpty)
+        .toList();
+    print('AFTER endCase=2 columns: ${texts().take(14).join(" | ")}');
+    await expectLater(find.byType(AppShell),
+        matchesGoldenFile('census/after_endcase_columns.png'));
+    for (final String id in <String>['footings', 'checks', 'boq', 'plates']) {
+      state.setNav(id);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      await realWait(4);
+      print('AFTER $id: ${texts().take(10).join(" | ")}');
+      await expectLater(find.byType(AppShell),
+          matchesGoldenFile('census/after_endcase_$id.png'));
     }
   });
 }

@@ -3103,6 +3103,16 @@ const Map<String, String> _ar = {
   'The ground falls towards': 'الميل ناحية',
   'Bays': 'البحور',
   'Bay length': 'طول البحر',
+  "this element's design does not produce its checks in the shared model yet":
+      'تصميم العنصر ده لسه مش بيرجّع فحوصاته في الموديل المشترك',
+  'the column design returns numbers, not checks':
+      'تصميم العمود بيرجّع أرقام، مش فحوصات',
+  'Column end case': 'حالة نهاية العمود',
+  'Table 6-1: the effective length follows the ends, not a guess': 'جدول ٦-١: الطول الفعال بيتبع حالات النهاية، مش تخمين',
+  'case 1: base not designed for moment': 'حالة ١: القاعدة غير مصممة للعزم',
+  'case 2: monolithic with beams or slabs of the column side': 'حالة ٢: مونوليث مع كمرات أو بلاطات بعرض العمود',
+  'case 3: members not designed to prevent rotation': 'حالة ٣: العناصر غير مصممة لمنع الدوران',
+  'case 4: not restrained against sway or rotation': 'حالة ٤: غير مقيدة ضد الانسياب أو الدوران',
   'the column ends are not stated, so there is no effective length and no column is designed':
       'حالات نهاية العمود مش محددة، فمفيش طول فعال ومفيش عمود بيتصمم',
   'the section is checked against the project, and no project is open':

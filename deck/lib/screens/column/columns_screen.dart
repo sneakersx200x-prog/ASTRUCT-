@@ -188,6 +188,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
 
     final List<Widget> body = <Widget>[];
     if (!section) {
+      // The end case, before anything the design prints.
+      //
+      // Without it the engine has no effective length, so it refuses - and the
+      // refusal was the whole page: no columns, and every page below it (the
+      // footings, the checks, the quantities) waiting on a design that never
+      // ran. The key it writes is the one `columnsConfigOf` and the footings
+      // page already read; what was missing was a door to it.
+      body.add(_endCaseCard(context, t));
       if (design == null) {
         body.add(project == null
             ? _card(context, t, tr('No project open'),
@@ -353,6 +361,36 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// One group's clauses: the same card, the same rows, the same order in both
   /// modes. A row's section came from the engine in one and from the engineer
   /// in the other, and the clauses are held to the section on the row.
+  /// Table 6-1's four cases, as chips, written to the project's own key.
+  Widget _endCaseCard(BuildContext context, AppTokens t) {
+    final Project? p = context.app.project;
+    final int? current = p?.maybeNumber('model', 'columnEndCase')?.round();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SectionCard(
+        title: tr('Column end case'),
+        subtitle: tr('Table 6-1: the effective length follows the ends, not a guess'),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            for (final ColumnEndCase c in ColumnEndCase.values)
+              ChoiceChip(
+                key: ValueKey<String>('end-case-${c.number}'),
+                label: Text(tr(c.label)),
+                selected: current == c.number,
+                onSelected: (_) async {
+                  await context.app.writeValue(
+                      'model', 'columnEndCase', c.number.toDouble());
+                  if (mounted) setState(() {});
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _groupCard(BuildContext context, ColumnsConfig c, ColumnGroupResult g) =>
       SectionCard(
         title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
