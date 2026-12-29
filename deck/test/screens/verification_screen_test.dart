@@ -132,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(Column).first,
         matchesGoldenFile('goldens/verification_tab.png'));
-  });
+  }, tags: 'golden');
 
 
   testWidgets('a real clause row, in Arabic, with its numbers isolated',
@@ -171,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(Column).first,
         matchesGoldenFile('goldens/verification_tab_ar.png'));
-  });
+  }, tags: 'golden');
 
 
   testWidgets('the whole tab, in Arabic: every clause row the panel makes',
@@ -231,7 +231,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(ListView).first,
         matchesGoldenFile('goldens/verification_tab_ar_full_2.png'));
-  });
+  }, tags: 'golden');
 
   testWidgets('the source line says the clause once, and the page in its own isolate',
       (WidgetTester tester) async {

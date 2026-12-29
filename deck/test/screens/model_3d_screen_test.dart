@@ -195,7 +195,7 @@ void main() {
       find.byType(Model3DScreen),
       matchesGoldenFile('goldens/model_3d_screen.png'),
     );
-  });
+  }, tags: 'golden');
 
   testWidgets('the page in the light theme: the plates separate from the page too', (
     WidgetTester tester,
@@ -224,7 +224,7 @@ void main() {
       find.byType(Model3DScreen),
       matchesGoldenFile('goldens/model_3d_screen_light.png'),
     );
-  });
+  }, tags: 'golden');
 
   testWidgets('the soil entered: the pads the design made stand under the '
       'columns, and the layer can be turned on', (WidgetTester tester) async {

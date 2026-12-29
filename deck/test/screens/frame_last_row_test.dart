@@ -142,7 +142,7 @@ void main() {
       find.byType(AppShell),
       matchesGoldenFile('goldens/frame_1080x2400_last_row.png'),
     );
-  });
+  }, tags: 'golden');
 
   // The same question on the phone the report came from: 1080x2400 physical
   // pixels at 2.625, which is 411x914 points. No picture, because the picture of

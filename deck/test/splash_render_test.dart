@@ -4,6 +4,9 @@
 // lightest (YAVG 224). If the words survive the light frame, the scrim works.
 //
 // Run with --update-goldens to write test/goldens/splash_*.png.
+@Tags(<String>['golden'])
+library;
+
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'dart:typed_data';

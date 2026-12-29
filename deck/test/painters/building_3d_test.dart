@@ -543,7 +543,7 @@ void main() {
       find.byType(RepaintBoundary).first,
       matchesGoldenFile('goldens/building_3d_phone.png'),
     );
-  });
+  }, tags: 'golden');
 
 
   test('the camera in numbers: yaw, pitch and how much of the canvas the building fills', () {
@@ -626,7 +626,7 @@ void main() {
       find.byType(RepaintBoundary).first,
       matchesGoldenFile('goldens/building_3d_frame.png'),
     );
-  });
+  }, tags: 'golden');
 
   testWidgets('the same frame from an isometric angle: 35 degrees round, 27 up', (
     WidgetTester tester,
@@ -663,5 +663,5 @@ void main() {
       find.byType(RepaintBoundary).first,
       matchesGoldenFile('goldens/building_3d_iso.png'),
     );
-  });
+  }, tags: 'golden');
 }

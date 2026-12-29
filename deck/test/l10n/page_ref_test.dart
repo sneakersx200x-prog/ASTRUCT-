@@ -90,5 +90,5 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(Column).first,
         matchesGoldenFile('goldens/page_ref_bidi.png'));
-  });
+  }, tags: 'golden');
 }
