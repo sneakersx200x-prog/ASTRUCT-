@@ -5,6 +5,7 @@
 // count that is not tied to the model's own lists is a count of a picture, not
 // of the building - so every expectation below is one of the model's lists.
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -340,6 +341,54 @@ void main() {
     expect(BuildingPlan(m).footprint.x0, 0);
     expect(BuildingPlan(m).footprint.x1, m.widthM);
     expect(BuildingPlan(m).footprint.y1, m.depthM);
+  });
+
+  test('a tap answers with the key of the element under it', () {
+    final BuildingModel m = _withFootings(_model());
+    final List<B3Box> boxes = buildBuildingBoxes(m);
+    const Size size = Size(390, 520);
+    const double yaw = 35 * math.pi / 180;
+
+    Building3DPainter painter() => Building3DPainter(
+      boxes: painterOrder(boxes, yaw, pitch: 27),
+      ink: const Color(0xFF2B2B30),
+      soft: const Color(0xFF9A9AA2),
+      ground: const Color(0xFFF6F6F3),
+      yaw: yaw,
+      pitch: 27,
+    );
+
+    expect(
+      Building3DPainter(
+        boxes: const <B3Box>[],
+        ink: const Color(0xFF2B2B30),
+        soft: const Color(0xFF9A9AA2),
+        ground: const Color(0xFFF6F6F3),
+      ).keyAt(const Offset(10, 10), size),
+      isNull,
+      reason: 'an empty picture answers nothing rather than the nearest element',
+    );
+
+    // The roof is the top of the building: its top face is the one thing in the
+    // picture nothing else can stand in front of, so a tap on its centre is a
+    // tap on the plate and the answer has to name a plate.
+    final B3Box roof = boxes
+        .where((B3Box b) => b.kind == 'slab')
+        .reduce((B3Box a, B3Box b) => a.z1 >= b.z1 ? a : b);
+    final Offset centre = painter().fitFor(size).at(
+          (roof.x0 + roof.x1) / 2,
+          (roof.y0 + roof.y1) / 2,
+          roof.z1,
+        );
+    final String? tapped = painter().keyAt(centre, size);
+    expect(tapped, isNotNull, reason: 'the tap landed on the roof and hit nothing');
+    expect(tapped, startsWith('slab:'),
+        reason: 'the tap on the roof answered with $tapped');
+
+    // The margin is not the building. A tap in the corner of the page is a tap
+    // on nothing, and a key there would select an element the man did not touch.
+    expect(painter().keyAt(const Offset(1, 1), size), isNull);
+    expect(painter().keyAt(Offset(size.width - 1, size.height - 1), size), isNull);
   });
 
   test('a footing with no column is not drawn, and it is the model that says so', () {

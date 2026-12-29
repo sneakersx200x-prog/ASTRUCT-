@@ -979,6 +979,46 @@ class Building3DPainter extends CustomPainter {
   /// nothing. The picture is drawn with this same object.
   B3Fit fitFor(Size size) => _fit(size);
 
+  /// The element under a point on the picture, or null where it is empty.
+  ///
+  /// The camera that draws the picture answers the tap: the same [_fit] for the
+  /// same size, the same eye direction, and the same faces [paint] fills. One
+  /// projection for the drawing and for the touch - two would let a man tap the
+  /// column he can see and select the one behind it.
+  ///
+  /// What this measures: which box has a drawn face under the point, the one
+  /// nearest the eye first, since a tap lands on what is in front.
+  /// What it does not measure: what is behind an opaque face. A column inside a
+  /// wall answers as the wall, because the wall is what the picture shows and a
+  /// tap is a statement about the picture. It also does not measure the wireframe
+  /// reading: with no face filled there is nothing under the finger, and every
+  /// box answers the same way, which is why the screen only selects from the
+  /// shaded view.
+  String? keyAt(Offset point, Size size) {
+    if (boxes.isEmpty) return null;
+    final B3Fit fit = _fit(size);
+    final p = fit.at;
+    final ex = fit.ex, ey = fit.ey, ez = fit.ez;
+    // Back to front is how the painter draws; front to back is how a tap reads,
+    // so the list is walked the other way.
+    final List<B3Box> ordered = painterOrder(boxes, yaw, pitch: pitch);
+    for (var i = ordered.length - 1; i >= 0; i--) {
+      final B3Box b = ordered[i];
+      if (b.cutAway) continue;
+      for (final (String axis, int sign, List<Offset> points)
+          in boxFaces(b, p)) {
+        final bool visible = switch (axis) {
+          'z' => sign * ez > 0,
+          'y' => sign * ey > 0,
+          _ => sign * ex > 0,
+        };
+        if (!visible) continue;
+        if (_inQuad(point, points)) return b.key;
+      }
+    }
+    return null;
+  }
+
   B3Fit _fit(Size size) {
     var bx0 = double.infinity, bx1 = -double.infinity;
     var by0 = double.infinity, by1 = -double.infinity;
@@ -1173,48 +1213,15 @@ class Building3DPainter extends CustomPainter {
       final sideTone = _body(b.kind, seed, shade: 0.30);
       final poche = Color.lerp(frontTone, ink, 0.80)!;
 
-      final x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1, z0 = b.z0, z1 = b.z1;
-      // The six faces, in the order this picture has always drawn them: the top,
-      // then the two sides the old fixed camera could see. A face turned away
-      // from the eye is dropped here, which is what lets the camera go behind
-      // the building and under it without the picture turning inside out.
+      final x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1, z1 = b.z1;
+      // The six faces, in the order this picture has always drawn them, from the
+      // one function the tap reads too. A face turned away from the eye is
+      // dropped here, which is what lets the camera go behind the building and
+      // under it without the picture turning inside out.
       final faces = <_Face>[
-        _Face('z', 1, [
-          p(x0, y0, z1),
-          p(x1, y0, z1),
-          p(x1, y1, z1),
-          p(x0, y1, z1),
-        ], topTone),
-        _Face('z', -1, [
-          p(x0, y0, z0),
-          p(x1, y0, z0),
-          p(x1, y1, z0),
-          p(x0, y1, z0),
-        ], topTone),
-        _Face('y', 1, [
-          p(x0, y1, z1),
-          p(x1, y1, z1),
-          p(x1, y1, z0),
-          p(x0, y1, z0),
-        ], frontTone),
-        _Face('y', -1, [
-          p(x0, y0, z1),
-          p(x1, y0, z1),
-          p(x1, y0, z0),
-          p(x0, y0, z0),
-        ], frontTone),
-        _Face('x', 1, [
-          p(x1, y0, z1),
-          p(x1, y1, z1),
-          p(x1, y1, z0),
-          p(x1, y0, z0),
-        ], sideTone),
-        _Face('x', -1, [
-          p(x0, y0, z1),
-          p(x0, y1, z1),
-          p(x0, y1, z0),
-          p(x0, y0, z0),
-        ], sideTone),
+        for (final (String axis, int sign, List<Offset> points) in boxFaces(b, p))
+          _Face(axis, sign, points,
+              axis == 'z' ? topTone : (axis == 'y' ? frontTone : sideTone)),
       ];
 
       if (wireframe) {
@@ -1543,6 +1550,43 @@ class Building3DPainter extends CustomPainter {
 
 /// One face of a box: which axis it faces, which way, its four projected
 /// corners, and the tone it is filled with.
+/// Is the point inside the quad? Even-odd, so a quad whose corners came back in
+/// either winding is read the same way, and a point on an edge counts as in -
+/// a tap on the line between two faces belongs to one of them.
+bool _inQuad(Offset pt, List<Offset> quad) {
+  var inside = false;
+  for (var i = 0, j = quad.length - 1; i < quad.length; j = i++) {
+    final Offset a = quad[i], b = quad[j];
+    final bool crosses = (a.dy > pt.dy) != (b.dy > pt.dy);
+    if (!crosses) continue;
+    final double x = a.dx + (pt.dy - a.dy) / (b.dy - a.dy) * (b.dx - a.dx);
+    if (pt.dx < x) inside = !inside;
+  }
+  return inside;
+}
+
+/// The six faces of a box, in the order this painter has always drawn them:
+/// the top, then the two sides the old fixed camera could see.
+///
+/// One place for the geometry, because the picture and the tap have to be the
+/// same faces: a tap that tests a face the painter does not draw selects an
+/// element the man cannot see, and a face the painter draws and the tap does
+/// not is an element that cannot be touched at all.
+List<(String, int, List<Offset>)> boxFaces(
+  B3Box b,
+  Offset Function(double, double, double) p,
+) {
+  final double x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1, z0 = b.z0, z1 = b.z1;
+  return <(String, int, List<Offset>)>[
+    ('z', 1, [p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1)]),
+    ('z', -1, [p(x0, y0, z0), p(x1, y0, z0), p(x1, y1, z0), p(x0, y1, z0)]),
+    ('y', 1, [p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), p(x0, y1, z0)]),
+    ('y', -1, [p(x0, y0, z1), p(x1, y0, z1), p(x1, y0, z0), p(x0, y0, z0)]),
+    ('x', 1, [p(x1, y0, z1), p(x1, y1, z1), p(x1, y1, z0), p(x1, y0, z0)]),
+    ('x', -1, [p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), p(x0, y0, z0)]),
+  ];
+}
+
 class _Face {
   const _Face(this.axis, this.sign, this.points, this.tone);
   final String axis;

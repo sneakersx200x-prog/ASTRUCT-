@@ -106,6 +106,59 @@ void main() {
     expect(painter().boxes.length, withWalls + 2);
   });
 
+  testWidgets('a tap on the picture selects the element under it, and a second '
+      'tap puts it down', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pumpAndSettle();
+
+    final Finder paintFinder = find.byWidgetPredicate(
+        (Widget w) => w is CustomPaint && w.painter is Building3DPainter);
+    Building3DPainter painter() =>
+        tester.widget<CustomPaint>(paintFinder).painter! as Building3DPainter;
+
+    expect(painter().selectedKey, isNull, reason: 'the page opens on nothing');
+
+    // The roof's top face: the one face in the picture nothing stands in front
+    // of, so a tap on its centre is a tap on the plate and nothing else.
+    final Size size = tester.getSize(paintFinder);
+    final Offset origin = tester.getTopLeft(paintFinder);
+    final B3Box roof = painter()
+        .boxes
+        .where((B3Box b) => b.kind == 'slab')
+        .reduce((B3Box a, B3Box b) => a.z1 >= b.z1 ? a : b);
+    final Offset roofCentre = painter().fitFor(size).at(
+          (roof.x0 + roof.x1) / 2,
+          (roof.y0 + roof.y1) / 2,
+          roof.z1,
+        );
+
+    await tester.tapAt(origin + roofCentre);
+    await tester.pumpAndSettle();
+    expect(painter().selectedKey, isNotNull,
+        reason: 'the tap landed on the roof and selected nothing');
+    expect(painter().selectedKey, startsWith('slab:'));
+
+    // The same tap again puts it down: a highlight the man cannot clear is a
+    // highlight that is always there, and the next tap has nowhere to go.
+    await tester.tapAt(origin + roofCentre);
+    await tester.pumpAndSettle();
+    expect(painter().selectedKey, isNull);
+
+    // The margin is not the building: a tap on the page's corner selects nothing
+    // rather than whatever is nearest.
+    await tester.tapAt(origin + const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expect(painter().selectedKey, isNull);
+  });
+
   testWidgets('a project with no geometry says so instead of drawing a default', (
     WidgetTester tester,
   ) async {

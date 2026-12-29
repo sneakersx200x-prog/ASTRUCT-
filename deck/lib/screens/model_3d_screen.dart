@@ -40,6 +40,10 @@ class _Model3DScreenState extends State<Model3DScreen> {
 
   Offset? _last;
 
+  /// The element the man last tapped, by the key the model gives it. Null when
+  /// he has tapped nothing, and the picture is then drawn with nothing washed.
+  String? _selectedKey;
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -71,20 +75,9 @@ class _Model3DScreenState extends State<Model3DScreen> {
       children: <Widget>[
         _bar(t, pads.draws),
         Expanded(
-          child: GestureDetector(
-            onPanStart: (DragStartDetails d) => _last = d.localPosition,
-            onPanUpdate: (DragUpdateDetails d) {
-              final Offset last = _last ?? d.localPosition;
-              final Offset step = d.localPosition - last;
-              _last = d.localPosition;
-              setState(() {
-                _yaw += step.dx * 0.01;
-                _pitch = (_pitch + step.dy * 0.25).clamp(-60.0, 85.0);
-              });
-            },
-            onPanEnd: (DragEndDetails d) => _last = null,
-            child: CustomPaint(
-              painter: Building3DPainter(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final Building3DPainter painter = Building3DPainter(
                 boxes: painterOrder(boxes, _yaw, pitch: _pitch),
                 ink: t.text,
                 soft: t.muted,
@@ -92,9 +85,37 @@ class _Model3DScreenState extends State<Model3DScreen> {
                 yaw: _yaw,
                 pitch: _pitch,
                 sitePolygon: model.siteGeometry?.outline,
-              ),
-              child: const SizedBox.expand(),
-            ),
+                selectedKey: _selectedKey,
+              );
+              return GestureDetector(
+                onPanStart: (DragStartDetails d) => _last = d.localPosition,
+                onPanUpdate: (DragUpdateDetails d) {
+                  final Offset last = _last ?? d.localPosition;
+                  final Offset step = d.localPosition - last;
+                  _last = d.localPosition;
+                  setState(() {
+                    _yaw += step.dx * 0.01;
+                    _pitch = (_pitch + step.dy * 0.25).clamp(-60.0, 85.0);
+                  });
+                },
+                onPanEnd: (DragEndDetails d) => _last = null,
+                // A tap reads the picture the same way the eye does: the painter
+                // answers with the key of the element whose face is under the
+                // finger, through the camera that drew it. A second tap on the
+                // same element puts it down again - a highlight that cannot be
+                // cleared is a highlight that is always there.
+                onTapUp: (TapUpDetails d) {
+                  final String? key = painter.keyAt(d.localPosition, c.biggest);
+                  setState(() {
+                    _selectedKey = key == _selectedKey ? null : key;
+                  });
+                },
+                child: CustomPaint(
+                  painter: painter,
+                  child: const SizedBox.expand(),
+                ),
+              );
+            },
           ),
         ),
       ],
