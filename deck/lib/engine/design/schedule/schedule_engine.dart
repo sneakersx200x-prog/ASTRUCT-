@@ -310,7 +310,11 @@ BarSchedule scheduleForModel(
     ];
     final topLayers = layersInWeb(
       widthMm: r.widthMm,
-      coverMm: 25,
+      // The cover the beam was designed at, not the sheet's 25: a 40 mm cover
+      // leaves 15 mm less room in the web, so a count taken at 25 puts bars in
+      // one layer that need two, and the row prints a section that cannot be
+      // built.
+      coverMm: d.inputs.coverMm,
       stirrupMm: hisBeamStirrupMm,
       groups: topGroups,
     );
