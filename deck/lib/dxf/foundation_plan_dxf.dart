@@ -48,10 +48,14 @@ class FoundationPlanDxf {
   final double? excavationLevelMm;
   final double? foundationLevelMm;
 
-  static const String _layerOutline = 'outline';
   static const String _layerDims = 'dims';
   static const String _layerText = 'text';
-  static const String _layerColumn = 'column';
+
+  /// The layer the pad is drawn on, and the one the column on it is drawn on.
+  /// Public because two shapes share a pad's centre, so a reader counting
+  /// shapes at a centre has to say which one it is counting.
+  static const String padLayer = 'outline';
+  static const String columnLayer = 'column';
 
   /// The axis positions in millimetres, from the model's spans.
   List<double> get axisXmm => gridLines(model.xSpans).map((m) => m * 1000).toList();
@@ -103,14 +107,14 @@ class FoundationPlanDxf {
       final cy = p.yM * 1000;
       final w = p.widthM * 1000;
       final l = p.lengthM * 1000;
-      doc.rect(cx - w / 2, cy - l / 2, w, l, layer: _layerOutline);
+      doc.rect(cx - w / 2, cy - l / 2, w, l, layer: padLayer);
       // The column, at its own section and on the pad's own centre. It is the
       // one thing on this sheet the pad is positioned by, and it is drawn only
       // when the design stated it: a section nobody entered is not a guess.
       final cb = p.columnBMm;
       final ch = p.columnHMm;
       if (cb != null && ch != null && cb > 0 && ch > 0) {
-        doc.rect(cx - cb / 2, cy - ch / 2, cb, ch, layer: _layerColumn);
+        doc.rect(cx - cb / 2, cy - ch / 2, cb, ch, layer: columnLayer);
       }
       // The pad's own size, on the pad. The schedule's row is where the steel
       // is read; this is where the size is read, and the sheet's note says every

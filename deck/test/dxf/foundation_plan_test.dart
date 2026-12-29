@@ -182,7 +182,10 @@ void main() {
       final cx = p.xM * 1000;
       final cy = p.yM * 1000;
       // Two rectangles share a pad's centre: the pad, and the column inside it.
-      final atCentre = polys.where((q) {
+      // So the count says which one it is counting: a filter on the centre
+      // alone asks "how many shapes are here", and a pad is not two.
+      List<DxfPolyline> atCentre(String layer) => polys.where((q) {
+        if (q.layer != layer) return false;
         final xs = q.points.map((e) => e.x);
         final ys = q.points.map((e) => e.y);
         final rx = (xs.reduce((a, b) => a < b ? a : b) +
@@ -204,7 +207,7 @@ void main() {
         );
       }
 
-      final rect = atCentre
+      final rect = atCentre(FoundationPlanDxf.padLayer)
           .where((q) => (sizeOf(q).w - p.widthM * 1000).abs() < 0.5)
           .toList();
       expect(rect, hasLength(1), reason: '${p.id} is not drawn once');
@@ -221,7 +224,7 @@ void main() {
       final ch = p.columnHMm;
       expect(cb, isNotNull, reason: '${p.id} was designed with no column section');
       expect(ch, isNotNull, reason: '${p.id} was designed with no column section');
-      final column = atCentre
+      final column = atCentre(FoundationPlanDxf.columnLayer)
           .where((q) =>
               (sizeOf(q).w - cb!).abs() < 0.5 && (sizeOf(q).l - ch!).abs() < 0.5)
           .toList();
