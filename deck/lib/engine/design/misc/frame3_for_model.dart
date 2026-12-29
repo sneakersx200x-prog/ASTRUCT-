@@ -847,8 +847,10 @@ List<Frame3Load> lateralLoads(
               model.storeyHeights!.length > s
           ? model.storeyHeights![s]
           : model.storeyHeightM;
+      // The same 12 E I / h^3 the centre of rigidity uses, on one scale:
+      // E s^4 / h^3 for a column, E t L^3 / h^3 for a wall.
       shareStiffness.add(
-        sideM * sideM * sideM * sideM / (12.0 * hStorey * hStorey * hStorey),
+        sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey),
       );
     }
     final shareTotal = shareStiffness.fold(0.0, (a, e) => a + e);
@@ -905,9 +907,13 @@ List<Frame3Load> lateralLoads(
         // A column's lateral stiffness in one direction, fixed at both ends:
         // 12 E I / h^3. The modulus cancels in the centre of rigidity, so
         // only I/h^3 is needed.
+        // 12 E I / h^3 with I = s^4 / 12 is E s^4 / h^3: the 12 cancels. It
+        // stood here as s^4 / (12 h^3), twelve times too soft against a wall's
+        // t L^3 / h^3 - the wall's own 12 has always cancelled - so the two
+        // elements were compared on two different scales.
         holds.add((
           c.axis == 'x' ? col.xM : col.yM,
-          (sideM * sideM * sideM * sideM) / (12.0 * h * h * h),
+          (sideM * sideM * sideM * sideM) / (h * h * h),
         ));
       }
       for (final wall in model.walls ?? const <WallNode>[]) {
@@ -1059,7 +1065,9 @@ List<LateralElementShare> lateralShares(
               model.storeyHeights!.length > s
           ? model.storeyHeights![s]
           : model.storeyHeightM;
-      stiffness.add(sideM * sideM * sideM * sideM / (12.0 * hStorey * hStorey * hStorey));
+      // E s^4 / h^3, the scale the centre of rigidity and the storey force
+      // use: 12 E I / h^3 with I = s^4 / 12 cancels the 12.
+      stiffness.add(sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey));
     }
     final total = stiffness.fold(0.0, (double a, double e) => a + e);
     for (var pos = 0; pos < present.length; pos++) {
