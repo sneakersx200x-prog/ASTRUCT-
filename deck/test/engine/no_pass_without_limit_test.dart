@@ -151,6 +151,10 @@ void _unitsGuard() {
       'the count only goes down', () {
     var undeclared = 0;
     var comparisons = 0;
+    // Named, not counted. A guard that says "one more row" and not which row
+    // sends the reader through the whole tree to find it, and a number nobody
+    // can act on is a number that gets ignored.
+    final List<String> unnamed = <String>[];
     for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
       final String source = e.readAsStringSync();
@@ -172,11 +176,27 @@ void _unitsGuard() {
 
         if (!declares('value') || !declares('limit')) continue;
         comparisons++;
+        // The unit may be a literal or a field the row carries: a row that says
+        // `unit: row.unit` states its unit as surely as one that writes 'kN',
+        // and demanding a quote counted the field form as no unit at all.
+        bool statesUnit(String field) {
+          final m = RegExp('$field:\\s*([^,\\n]*)').firstMatch(block);
+          if (m == null) return false;
+          final v = m.group(1)!.trim();
+          return v.isNotEmpty && v != "''" && v != '""';
+        }
+
         final bool anyUnit =
-            RegExp(r"unit:\s*'[^']+'").hasMatch(block) ||
-            RegExp(r"valueUnit:\s*'[^']+'").hasMatch(block) ||
-            RegExp(r"limitUnit:\s*'[^']+'").hasMatch(block);
-        if (!anyUnit) undeclared++;
+            statesUnit('unit') || statesUnit('valueUnit') || statesUnit('limitUnit');
+        if (!anyUnit) {
+          undeclared++;
+          final int at = source.indexOf(block);
+          final int line = '\n'.allMatches(source.substring(0, at)).length + 1;
+          final String name = RegExp("name:\s*'([^']*)'").firstMatch(block)?.group(1) ??
+              RegExp('name:\s*([^,\n]*)').firstMatch(block)?.group(1)?.trim() ??
+              '(no name field)';
+          unnamed.add('${e.path}:$line $name');
+        }
       }
     }
     // The number the tree has today. It may fall; a new row that compares two
@@ -186,7 +206,8 @@ void _unitsGuard() {
     expect(
       undeclared,
       lessThanOrEqualTo(kRowsComparingWithoutAUnit),
-      reason: 'a new row compares two numbers and states no unit',
+      reason: 'a row compares two numbers and states no unit:\n'
+          '${unnamed.join('\n')}',
     );
   });
 }
