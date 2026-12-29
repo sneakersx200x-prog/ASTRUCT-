@@ -230,13 +230,14 @@ void main() {
     expect(counted, closeTo(engine, 1e-6));
     final laps = rows.fold<double>(0.0, (a, r) => a + r.kgOf(SteelItem.laps));
     expect(laps, greaterThan(0), reason: 'the storey splice is a real length');
-    // A lap a bar at every floor it passes, at kColumnLapPerBarM: the column is
+    // A lap a bar at every floor it passes, at the clause's lap for the bar: the column is
     // cast storey by storey and the splice sits at the slab level, so the count
     // is the storeys and the length is the clause's.
     final group = built.columns.groups.first;
     final kgPerM = group.barDiaMm * group.barDiaMm / 162.2;
     final perBarLapM = group.lapKg / (group.barCount * kgPerM);
-    final lapCount = perBarLapM / kColumnLapPerBarM;
+    final lapCount = perBarLapM /
+        columnLapPerBarM(barDiaMm: group.barDiaMm, fy: 400, fcu: 30);
     expect(lapCount, closeTo(lapCount.roundToDouble(), 1e-6));
     expect(lapCount, closeTo(3, 1e-6),
         reason: 'the first group is three storeys: 3.5 + 3.0 + 3.0');

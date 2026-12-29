@@ -448,8 +448,7 @@ class SteelQuantities {
           notes: <String>[
             '${g.barCount} T${g.barDiaMm.toStringAsFixed(0)} over '
                 '${g.groupHeightM.toStringAsFixed(2)} m, with a '
-                '${(kColumnLapPerBarM * 1000).toStringAsFixed(0)} mm lap at the '
-                'storey above',
+                '${_lapMmOf(g)} mm lap at the storey above',
             'its anchorage into the footing is the footing\'s dowels, counted '
                 'on the footing\'s own row',
           ],
@@ -699,4 +698,13 @@ class SteelElementTotal {
     SteelItem.anchorage => anchorageKg,
     SteelItem.waste => wasteKg,
   };
+}
+
+/// The storey lap this group's bar is cut at, mm, read back from the group's
+/// own numbers: the lap weight it carries over the bars that carry it. The
+/// engine computes the lap from phi and f_cu; this only prints it.
+int _lapMmOf(ColumnGroupResult g) {
+  final double kgPerM = g.barDiaMm * g.barDiaMm / 162.2;
+  if (g.barCount <= 0 || kgPerM <= 0 || g.lapKg <= 0) return 0;
+  return (g.lapKg / (g.barCount * kgPerM) * 1000).round();
 }

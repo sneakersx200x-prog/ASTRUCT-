@@ -24,6 +24,7 @@ import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
+import '../../input/tools/development_length.dart';
 import 'effective_length.dart';
 
 enum ColumnType {
@@ -124,13 +125,39 @@ const String kSeismicCaseRefusal =
     'frame, so the column is not designed on gravity alone: the seismic moment '
     'is what a column in a swaying building is designed for.';
 
-/// The lap a column's bars carry from one storey to the next, m per bar.
+/// The lap a column's bars carry from one storey to the next, m per bar, from
+/// the bar's own diameter and the concrete's grade: cl. 4-2-5-4 says a tension
+/// lap is 1.3 Ld where more than half the bars are spliced at one section, and
+/// Ld is the development length of 4-2-5 for that phi and that f_cu.
 ///
-/// His sheet adds 0.6 m a bar at each floor and the clause's lap is longer, so
-/// the larger is what the bar is cut at. It is a named constant because the
-/// quantity splits the column's steel into the bar and its lap, and a second
-/// 1.04 written somewhere else would be a second answer.
-const double kColumnLapPerBarM = 1.04;
+/// It used to be a flat 1.04 m, which is the right number for a 20 mm bar on
+/// C25 and the wrong one for every other bar: 0.61 m for 12 mm (43 cm more
+/// steel cut than the lap needs, printed in the schedule) and 1.27 m for 25 mm
+/// (23 cm short, which is a bar that does not reach its lap). A lap is a
+/// function of the bar, so it is computed from the bar.
+double columnLapPerBarM({
+  required double barDiaMm,
+  required double fy,
+  required double fcu,
+}) {
+  final double ld = developmentLengthMm(
+    phiMm: barDiaMm,
+    fy: fy,
+    fcu: fcu,
+    surface: BarSurface.deformed,
+    end: BarEnd.straight,
+    tension: true,
+  );
+  // A column is cast storey by storey and every bar is spliced at the slab
+  // level, so more than half of them are spliced at one section.
+  return tensionLapMm(
+        ldMm: ld,
+        lessThanTwiceRequired: true,
+        moreThanHalfSpliced: true,
+      ) /
+      1000;
+}
+
 
 class ColumnsConfig {
   const ColumnsConfig({
@@ -998,7 +1025,7 @@ class ColumnGroupResult {
       barCount * groupHeightM * barDiaMm * barDiaMm / 162.2;
 
   /// The lap that [mainSteelKg] carries and [mainNetKg] does not, kg: the
-  /// storey-to-storey splice, cut at [kColumnLapPerBarM] a bar.
+  /// storey-to-storey splice, cut at the clause's lap for the bar.
   double get lapKg => mainSteelKg - mainNetKg;
   final double concreteM3;
   final double barDiaMm;
@@ -1748,10 +1775,16 @@ class ColumnsDesign {
       // column is cast storey by storey and the splice sits at the slab level,
       // which is a construction joint. The clause fixes the lap's LENGTH (cl
       // 4-2-5-4), not how many a bar carries. His sheet adds 0.6 m a bar a
-      // floor; the length here is the engine's own Ld-based 1.04 m.
+      // floor; the length here is the clause's, from this bar's phi and this
+      // building's f_cu.
+      final double lapPerBarM = columnLapPerBarM(
+        barDiaMm: c.barDiaMm,
+        fy: c.fy!,
+        fcu: c.fcu!,
+      );
       final mainKg =
           bx *
-          (height[i] + storeys * kColumnLapPerBarM) *
+          (height[i] + storeys * lapPerBarM) *
           c.barDiaMm *
           c.barDiaMm /
           162.2;
