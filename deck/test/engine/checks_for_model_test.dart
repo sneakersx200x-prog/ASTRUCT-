@@ -36,6 +36,7 @@ import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/results/project_reading.dart';
@@ -216,5 +217,36 @@ void main() {
     print('CHECKS total=${checks.length} computed=$computed '
         'notComputed=$notComputed elements=${elements.length} '
         'columns=$columnGroups footings=${r.footings!.results.length}');
+  });
+
+  // A row without its kind is a row a count cannot find. The dashboard's
+  // "Beams" line counted rows whose elementKey was 'Beam {0}' and found none,
+  // while 42 beam checks sat under it and the board's headline was one of them:
+  // the card said the beams were not computed on a page full of beam numbers.
+  test('every row carries the kind of element it belongs to', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    final List<ElementCheck> checks = checksForModel(r);
+    expect(checks, isNotEmpty);
+    for (final ElementCheck c in checks) {
+      expect(
+        c.elementKey,
+        isNotEmpty,
+        reason: '${c.elementName} / ${c.check.nameKey} has no element kind, so '
+            'no count by kind can ever find it',
+      );
+    }
+    // And the kind is one the dictionary names, so the row reads in Arabic.
+    for (final ElementCheck c in checks) {
+      expect(
+        trf(c.elementKey, <String>[c.elementCode]),
+        isNot(c.elementKey),
+        reason: '${c.elementKey} is not in the dictionary',
+      );
+    }
   });
 }

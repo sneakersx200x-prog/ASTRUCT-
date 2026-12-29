@@ -171,6 +171,12 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: name,
         elementName: trf('beam {0}', <String>[name]),
+        // The row's kind, so a count of beams is a count of beams. Without it
+        // the dashboard's "Beams" line counted rows whose key was 'Beam {0}'
+        // and found none: 42 beam checks sat under a card that said the beams
+        // were not computed, and the board's headline 81 % was one of them.
+        elementKey: 'Beam {0}',
+        elementCode: name,
         check: c,
       ));
     }
@@ -211,6 +217,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: panel.id,
         elementName: trf('slab {0}', <String>[panel.id]),
+        elementKey: 'Slab {0}',
+        elementCode: panel.id,
         check: slabShrinkageCheck(
           elementId: panel.id,
           which: reading.slabOnGround
@@ -236,6 +244,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: f.code,
         elementName: trf('footing {0}', <String>[f.code]),
+        elementKey: 'Footing {0}',
+        elementCode: f.code,
         check: footingShrinkageCheck(
           elementId: f.code,
           providedMm2PerMetre: weaker,

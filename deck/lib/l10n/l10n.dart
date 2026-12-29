@@ -6966,6 +6966,33 @@ const Map<String, String> _ar = {
   'typed by hand': 'مكتوب بإيدك',
   'steel ratio': 'نسبة التسليح',
   'The analysis computes {0}; the rest is typed by hand': 'التحليل بيحسب: {0}. الباقي مكتوب بإيدك',
+  'Beam {0}': 'كمرة {0}',
+  // Check names the engines print: a name is the reader's sentence, not the
+  // engine's, and an English one inside an Arabic row is the failure he sees
+  // first. The beam, flat-slab and circular-column rows had none of these.
+  'Sagging moment at midspan': 'عزم موجب في منتصف البحر',
+  'Hogging moment at the support': 'عزم سالب عند الركيزة',
+  'Shear stress against the section ceiling': 'إجهاد القص مقابل الحد الأعلى للمقطع',
+  'Bearing at the support': 'تحمل الركيزة',
+  'Lateral restraint of the compression face': 'التقييد الجانبي لوجه الضغط',
+  'Longitudinal steel against the maximum': 'التسليح الطولي مقابل الحد الأقصى',
+  'column strip': 'الشريحة العمودية',
+  'condition 1: the panel ratio': 'الشرط ١: نسبة البلاطة',
+  'condition 1: three rows each way': 'الشرط ١: تلات بحور في كل اتجاه',
+  'condition 2: adjacent spans': 'الشرط ٢: البحور المجاورة',
+  'condition 3: live against dead': 'الشرط ٣: الحمل الحي مقابل الميت',
+  'drop panel depth': 'عمق البلاطة الساقطة',
+  'drop panel width': 'عرض البلاطة الساقطة',
+  'link diameter': 'قطر الكانة',
+  'link spacing': 'تباعد الكانات',
+  'minimum thickness': 'أقل سماكة',
+  'punching': 'القص الثاقب',
+  'section capacity': 'سعة المقطع',
+  'slenderness': 'النحافة',
+  'span-middle top bar length': 'طول الحديد العلوي في منتصف البحر',
+  'static moment': 'العزم الساكن',
+  'strip moments': 'عزوم الشرائح',
+  'strip widths': 'عروض الشرائح',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
