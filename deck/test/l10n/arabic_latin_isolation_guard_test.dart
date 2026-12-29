@@ -45,7 +45,13 @@ void main() {
       for (final m in _literal.allMatches(src)) {
         final lit = m.group(1)!;
         if (!_arabic.hasMatch(lit)) continue;
-        final bare = lit.replaceAll(_isolated, '');
+        // An interpolation is Dart code, not printed text: `(min8, min150)` in
+        // `${math.max(min8, min150)}` is a call's arguments and reached the
+        // count as a list of names. The slots come out before anything is
+        // matched, so the guard counts what a reader sees.
+        final bare = lit
+            .replaceAll(RegExp(r'\$\{[^}]*\}'), '\u2063')
+            .replaceAll(_isolated, '');
         for (final g in group.allMatches(bare)) {
           final inner = (g.group(1) ?? g.group(2) ?? '').trim();
           if (!RegExp(r'[A-Za-z]').hasMatch(inner)) continue;
@@ -66,10 +72,10 @@ void main() {
     // Measured on this tree. The cap may only go down: a new un-isolated group
     // fails here until someone looks at it.
     // Groups, not literals: one sentence can carry two of them.
-    const int kOffenceCap = 465;
+    const int kOffenceCap = 203;
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
-    const int kTier2Cap = 4;
+    const int kTier2Cap = 0;
     const int kUndecidableCap = 363;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '

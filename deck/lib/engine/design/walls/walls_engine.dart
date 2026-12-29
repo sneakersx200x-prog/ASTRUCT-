@@ -1068,7 +1068,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'slender',
-        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
+        'λt = \u2066(k·H)\u2069 / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
         StepBasis.code,
       ),
     );
@@ -1730,7 +1730,7 @@ class WallsEngine {
                   'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
         final q = coupling.qU == null
             ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
-            : 'وq_u = (2A_sd / (b·d)) f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
+            : 'وq_u = \u2066(2A_sd / (b·d))\u2069 f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
                   'مقابل الحد 0.7√(f_cu/γ_c) = ${fmt(coupling.qCap!, 2)} ن/مم² — '
                   '${coupling.qOk! ? "مقبول" : "مرفوض"}';
         diagonal =
