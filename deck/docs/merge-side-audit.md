@@ -225,3 +225,11 @@ script in the commit that added it rather than editing it by hand.
 ## A ceiling that describes a number the file never had is not a guard
 
 `seismic_detailing.dart` carried a ceiling of 65 Arabic lines while the file held 75 before anyone touched it, and `aggregate_engine.dart` carried 98 against 138. A guard that was already red teaches the people reading it that red is the normal state, which is the same failure as a page labelled 900 dpi that is really 400: a number that claims to be a check and is not one. When you set a ceiling, set it to what you measured, and when you find one that was never true, say so rather than raising it quietly.
+
+## The citation register is generated, twice over
+
+`deck/tool/citations.txt` is the source. `deck/tool/gen_clause_readings.py` reads it and writes `deck/docs/clause-readings.md` and `deck/lib/engine/references/clause_addresses.g.dart`; `deck/docs/references/contents-ch6.tsv` is a second input. Editing either generated file by hand is undone by the next run, so a wrong clause number is fixed in `citations.txt` and regenerated.
+
+`python3 tool/gen_clause_readings.py --check` fails when a generated file is stale, which is the only way to know the fix went in at the source.
+
+Four layers in this project each believed it was the source: a register generated from a register generated from a register is a wrong number that enters at the bottom and arrives at the top looking like a fact.
