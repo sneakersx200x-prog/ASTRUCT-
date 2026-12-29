@@ -111,5 +111,26 @@ python3 tool/arabic_baseline.py --check
 
 # One core on the runner, parallel files locally: a heavy test that finishes here in
 # three seconds can time out there. The suite is the same suite either way.
-"$FLUTTER" test
+#
+# The four numbers are printed, not just the verdict. A gate that says "green" and
+# nothing else cannot be told from a gate that ran one folder: this one ran the
+# whole tree, and the count is what says so. A run that printed no number did not
+# measure anything, and it fails here rather than reading as a pass.
+set +e
+"$FLUTTER" test 2>&1 | tee /tmp/deck-test.log
+code=${PIPESTATUS[0]}
+set -e
+line=$(tr '\r' '\n' < /tmp/deck-test.log | grep -E '^[0-9]{2}:[0-9]{2} \+[0-9]+' | tail -1)
+passed=$(printf '%s' "$line" | sed -n 's/.*+\([0-9][0-9]*\).*/\1/p')
+failed=$(printf '%s' "$line" | sed -n 's/.*-\([0-9][0-9]*\).*/\1/p')
+skipped=$(printf '%s' "$line" | sed -n 's/.*~\([0-9][0-9]*\).*/\1/p')
+passed=${passed:-0}; failed=${failed:-0}; skipped=${skipped:-0}
+echo "tests: $passed passed · $failed failed · $skipped skipped · $((passed + failed + skipped)) total"
+if [ -z "$line" ]; then
+  echo "tests: the suite printed no count, so nothing was measured - see /tmp/deck-test.log"
+  exit 4
+fi
+if [ "$code" -ne 0 ] || [ "$failed" -ne 0 ]; then
+  exit 1
+fi
 echo "check: green"

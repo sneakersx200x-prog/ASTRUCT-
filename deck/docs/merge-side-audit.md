@@ -262,3 +262,9 @@ At the head of this branch the same measurement shows 11 files with slack and tw
 The gate stays on errors: widening it to warnings would make it red on the first day and a gate people switch off is worse than a narrow one. What changes is that the line printed with the result carries both numbers.
 
 `lib/engine/design/walls/wall_engine.dart` carries 11 `unnecessary_non_null_assertion` warnings (949:63, 949:77, 1174:24, 1174:72, 1178:52, 1182:64, 1386:43, 1387:26, 1393:42, 1397:98, 1398:72) that predate this round. They are debt, recorded here by number and line, not repaired tonight.
+
+## The gate is the whole tree, and it prints four numbers
+
+`tool/check.sh` already ran `flutter test` over everything. What was missing was the number: it printed "check: green" or failed, and a run over one folder prints exactly the same verdict as a run over the tree. So "all gates green" was true of the folders that were run and read as true of the tree, and thirteen reds sat underneath it until CI ran the whole suite and said `2532 passed · 13 failed · 1 skipped`.
+
+It now prints `tests: N passed · M failed · K skipped · T total`, and a run that printed no count exits non-zero rather than reading as a pass. Folder runs are a quick look before pushing; the whole tree is the gate, and CI is the judge, because CI is what caught this.
