@@ -646,6 +646,10 @@ const Map<String, String> _ar = {
   'beam {0}': 'كمرة {0}',
   'ECP 203-2025': 'الكود المصري 203-2025',
   'ECP 201-2012': 'الكود المصري 201-2012',
+  'no shear entered: the wall is not designed for shear (Eq 6-65)':
+      'مفيش قص مدخل: الحائط مش متصمم على قص — معادلة 6-65',
+  'the demand of Eq 6-65 against the capacity it prints':
+      'الطلب من معادلة 6-65 مقابل المقاومة اللي بيطبعها',
   'table {0}': 'جدول {0}',
   'item {0}': 'بند {0}',
   ', ': '، ',

@@ -1403,7 +1403,7 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       // The clause address inside an Arabic line is Arabic too: a Latin "p."
       // in front of a number throws the number to the other end of the line.
       noteAr: trf('the vertical spacing against the {0} ceiling', [
-        vCeilingClause.replaceAll('p.', 'ص.'),
+        vCeilingClause.replaceAll('p.', tr('p.')),
       ]),
       fillInEn: effVSpace == null
           ? 'enter rho % so the engine can choose the spacing'
@@ -1658,8 +1658,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
           ? 'no shear entered: the wall is not designed for shear (Eq 6-65)'
           : 'the demand of Eq 6-65 against the capacity it prints',
       noteAr: tr(w.qU == null
-          ? 'مفيش قص مدخل: الحائط مش متصمم على قص (معادلة 6-65)'
-          : 'الطلب من معادلة 6-65 مقابل المقاومة اللي بيطبعها'),
+          ? 'no shear entered: the wall is not designed for shear (Eq 6-65)'
+          : 'the demand of Eq 6-65 against the capacity it prints'),
       fillInEn: w.qU == null ? 'enter Q_u from the analysis' : '',
       fillInAr: w.qU == null ? tr('enter Q_u from the analysis') : '',
     ),
