@@ -52,7 +52,7 @@ void main() {
     p.setValue('cover', 'beam', 25);
     p.setValue('cover', 'slab', 20);
     p.setValue('cover', 'column', 25);
-    p.setValue('cover', 'footing', 50);
+    p.setValue('footings', 'cover', 50);
     p.setValue('cover', 'fireHours', 2);
     p.setValue('cover', 'slabThickness', 140);
     p.setValue('cover', 'exposure', 'carbonation');

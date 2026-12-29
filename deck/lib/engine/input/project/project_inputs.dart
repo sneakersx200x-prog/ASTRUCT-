@@ -111,19 +111,29 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   /// A value the project holds, or null when it holds none. The placeholder is
   /// only ever used to keep a number in the field: with a project open and the
   /// value missing, the key is named in [unset] and the screens refuse.
-  double read(String key, double placeholder, String label) {
+  /// The same read, in a module that is not `cover`.
+  ///
+  /// The footing's cover is typed on the footings page, which writes the
+  /// `footings` module, and the pile cap design reads it there. This rule read
+  /// `cover/footing` instead - a key no screen writes - so the cover the
+  /// engineer typed reached his footing design and never reached the cover
+  /// comparison.
+  double readIn(String module, String key, double placeholder, String label) {
     if (!i.supplied) {
       unset.add(label);
       return placeholder;
     }
     if (p == null) return placeholder; // demo building: the app's values
-    final v = p.value<num>('cover', key)?.toDouble();
+    final v = p.value<num>(module, key)?.toDouble();
     if (v == null || v <= 0) {
       unset.add(label);
       return placeholder;
     }
     return v;
   }
+
+  double read(String key, double placeholder, String label) =>
+      readIn('cover', key, placeholder, label);
 
   // Exposure and aggregate decide the cover, so a guessed one is a guessed
   // requirement: a project that has not chosen them gets no cover verdict.
@@ -179,7 +189,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     slabMm: read('slab', 20, 'slab cover'),
     beamMm: read('beam', 25, 'beam cover'),
     columnMm: read('column', 25, 'column cover'),
-    footingMm: read('footing', 50, 'footing cover'),
+    footingMm: readIn('footings', 'cover', 50, 'footing cover'),
     fireHours: read('fireHours', 2, 'fire period'),
     slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),

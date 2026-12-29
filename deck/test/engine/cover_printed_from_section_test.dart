@@ -35,7 +35,7 @@ Project _project({required ExposureSection section, required num hours}) {
   p.setValue('cover', 'column', 25);
   p.setValue('cover', 'beam', 25);
   p.setValue('cover', 'slab', 25);
-  p.setValue('cover', 'footing', 50);
+  p.setValue('footings', 'cover', 50);
   p.setValue('cover', 'aggregate', 'carbonate');
   p.setValue('cover', 'beamSupport', 'continuous');
   p.setValue('cover', 'prestressed', 'no');
