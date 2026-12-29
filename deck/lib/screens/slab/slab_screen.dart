@@ -17,6 +17,7 @@ import '../../engine/design/slab/slab_two_way.dart';
 import '../../painters/slab_section_geometry.dart';
 import '../../painters/slab_section_painter.dart';
 import '../../engine/input/covers/cover_inputs.dart';
+import '../../engine/input/tools/bar_spacing.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
@@ -1356,12 +1357,21 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   /// The spacing that carries [asMm2] per metre with [barMm] bars, rounded down
-  /// to ten: the engine's steel turned into the call a bar-bender reads.
-  static double _spacingFor(double asMm2, double barMm) {
-    final double barArea = math.pi * barMm * barMm / 4;
-    if (asMm2 <= 0 || barArea <= 0) return 0;
-    return (barArea * 1000 / asMm2 / 10).floorToDouble() * 10;
-  }
+  /// to the set-out grid: the engine's steel turned into the call a bar-bender
+  /// reads.
+  ///
+  /// It is the app's one spacing function, and it takes the code's ceiling as
+  /// an argument. This call used to divide and round to ten with no cap at all:
+  /// a lightly reinforced panel printed Ø12 @ 320 c/c on the section, which is
+  /// a spacing the code forbids and a drawing the fixer builds from. The cap is
+  /// 6-2-1-3-4-أ, printed p.6-9: «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى
+  /// فى مناطق العزوم على ٢٠٠ مم».
+  static double _spacingFor(double asMm2, double barMm) => spacingFor(
+        asMm2,
+        barMm,
+        capMm: kSlabMeshMaxSpacingMm,
+        grid: BarGrid.setout25,
+      );
 
   String _valueText(Computed r) {
     final String v = r.value.trim();
