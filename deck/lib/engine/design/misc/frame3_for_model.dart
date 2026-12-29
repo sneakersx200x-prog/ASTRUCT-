@@ -66,6 +66,21 @@ ModelFrame3 frame3ForModel(
   /// cl. 6-1(ي): the effective second moments this frame is solved with. The
   /// clause's cracked set is the default; see [StiffnessFactors].
   StiffnessFactors stiffness = StiffnessFactors.cracked,
+
+  /// Whether the footing under a column is designed to resist moment.
+  ///
+  /// The frame has always pinned every base - rotations free, because a pad
+  /// footing resists moment by bearing pressure - while the effective length
+  /// reads the project's own answer to this question and takes alpha = 10 at a
+  /// base stated as not designed for moment. One input, two engines, and the
+  /// frame never read it: a project that said its footings carry moment was
+  /// designed on a pinned base and on a fixed one at the same time, and the
+  /// bottom storey's column kept the full V h of a cantilever.
+  ///
+  /// False is the page's own default reading - a footing is not stated as
+  /// moment-designed until somebody says so - and it is what every caller got
+  /// before this parameter existed.
+  bool baseMomentDesigned = false,
   List<Frame3Load> loads = const [],
 
   /// The width each line is solved with, mm, keyed by line name. Absent,
@@ -137,11 +152,14 @@ ModelFrame3 frame3ForModel(
           x: c.xM,
           y: levelY[l],
           z: c.yM,
-          // The base does not translate. Rotations stay free: a pad footing
-          // resists moment by bearing pressure, not by a fixed end.
+          // The base does not translate. Its rotation is the footing's
+          // answer: free for a pad that resists moment by bearing pressure,
+          // held for a footing designed to take the moment.
           fixX: l == 0,
           fixY: l == 0,
           fixZ: l == 0,
+          fixRx: l == 0 && baseMomentDesigned,
+          fixRz: l == 0 && baseMomentDesigned,
         ),
       );
     }
@@ -576,6 +594,11 @@ Frame3Envelope frame3Envelope(
   /// exception a caller states.
   StiffnessFactors stiffness = StiffnessFactors.cracked,
 
+  /// Whether the footing is designed to resist moment. Forwarded to every
+  /// build below, so the envelope is the envelope of one base condition and not
+  /// of two.
+  bool baseMomentDesigned = false,
+
   /// How much of a wall's uncracked lateral stiffness it keeps when the centre
   /// of rigidity is worked out. Null takes the set's own wall factor; a caller
   /// that has read a clause passes that clause's factor instead, and a test
@@ -601,6 +624,7 @@ Frame3Envelope frame3Envelope(
     fcuMpa: fcuMpa,
     gRatio: gRatio,
     stiffness: stiffness,
+    baseMomentDesigned: baseMomentDesigned,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
@@ -687,6 +711,7 @@ Frame3Envelope frame3Envelope(
       fcuMpa: fcuMpa,
       gRatio: gRatio,
       stiffness: stiffness,
+      baseMomentDesigned: baseMomentDesigned,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: floorsPerGroup,
       spanLiveFactor: entry.live,
@@ -1173,6 +1198,7 @@ LateralBaseActions columnBaseActionsForCase(
   int floorsPerGroup = 3,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
   double? wallStiffnessFactor,
+  bool baseMomentDesigned = false,
   // The beams' grades, required and not defaulted. Without them a beam line
   // has no design, a beam with no design gives the frame no load, and the frame
   // comes back weightless - measured: a 20 kN push on a weightless frame came
@@ -1188,6 +1214,7 @@ LateralBaseActions columnBaseActionsForCase(
     fcuMpa: fcuMpa,
     gRatio: gRatio,
     stiffness: stiffness,
+    baseMomentDesigned: baseMomentDesigned,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
@@ -1352,6 +1379,7 @@ StoreywiseLateral storeywiseLateralActions(
   int floorsPerGroup = 3,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
   double? wallStiffnessFactor,
+  bool baseMomentDesigned = false,
 }) {
   final List<double> heights = model.heightsM;
   final int n = c.storeyForcesKN.length;
@@ -1411,6 +1439,7 @@ StoreywiseLateral storeywiseLateralActions(
       floorsPerGroup: floorsPerGroup,
       stiffness: stiffness,
       wallStiffnessFactor: wallStiffnessFactor,
+      baseMomentDesigned: baseMomentDesigned,
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,
     );

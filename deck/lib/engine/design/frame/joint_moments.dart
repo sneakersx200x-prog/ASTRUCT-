@@ -115,6 +115,11 @@ JointMoments jointMomentsOf(
   double? fcuForBeams,
   double? fyForBeams,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
+
+  /// Whether the footing is designed to resist moment: a fixed base halves the
+  /// bottom storey's column moment, and the record has to be the same frame the
+  /// design's own solver would build.
+  bool baseMomentDesigned = false,
 }) {
   if (fcuMpa == null) {
     return const JointMoments.refused(
@@ -137,6 +142,7 @@ JointMoments jointMomentsOf(
     fyForBeams: fyForBeams,
     lateralCases: lateralCases,
     stiffness: stiffness,
+    baseMomentDesigned: baseMomentDesigned,
   );
   final out = <String, JointMoment>{};
   for (final ColumnEnvelopeMoment m in env.moments) {

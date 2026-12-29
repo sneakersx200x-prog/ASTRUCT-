@@ -129,6 +129,7 @@ LineFrameMesh buildLineFrame(
   /// a caller that states a grade cannot state a modulus that disagrees with it.
   required double fcuMpa,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
+  bool baseMomentDesigned = false,
 }) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
@@ -164,7 +165,7 @@ LineFrameMesh buildLineFrame(
           y: model.levelOf(firstFloor - 1 + l),
           fixX: l == 0,
           fixY: l == 0,
-          fixR: l == 0,
+          fixR: l == 0 && baseMomentDesigned,
         ),
       );
     }
@@ -310,6 +311,7 @@ LineFrameResult? solveLineFrame(
   double? beamDepthOverride,
   required double fcuMpa,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
+  bool baseMomentDesigned = false,
 }) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
@@ -393,7 +395,7 @@ LineFrameResult? solveLineFrame(
           y: model.levelOf(firstFloor - 1 + l),
           fixX: l == 0,
           fixY: l == 0,
-          fixR: l == 0,
+          fixR: l == 0 && baseMomentDesigned,
         ),
       );
     }
@@ -505,6 +507,7 @@ LineFrameResult? solveLineFrameEnveloped(
   double? fcu,
   double? fy,
   StiffnessFactors stiffness = StiffnessFactors.cracked,
+  bool baseMomentDesigned = false,
 }) {
   // No grade, no frame. The modulus is the concrete's, and this frame used to
   // solve on a constant instead, so a caller with no grade got a frame of a
@@ -559,6 +562,7 @@ LineFrameResult? solveLineFrameEnveloped(
       beamDepthOverride: depth,
       fcuMpa: fcu,
       stiffness: stiffness,
+      baseMomentDesigned: baseMomentDesigned,
     );
     if (r == null) return null;
     full = r;

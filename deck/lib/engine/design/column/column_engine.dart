@@ -2948,6 +2948,7 @@ ColumnsDesign modelColumnDesign(
         floorsPerGroup: config.floorsPerGroup,
         cache: frameCache,
         stiffness: config.stiffness,
+        baseMomentDesigned: config.baseMomentDesigned ?? false,
         // The config's grades, not the project's: a caller that stated them has
         // already answered the question the project read was asking.
         fcu: config.fcu,
@@ -2978,6 +2979,7 @@ ColumnsDesign modelColumnDesign(
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: config.floorsPerGroup,
         stiffness: config.stiffness,
+        baseMomentDesigned: config.baseMomentDesigned ?? false,
         fcuForBeams: config.fcu,
         fyForBeams: config.fy,
       );
