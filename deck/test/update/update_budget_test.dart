@@ -61,6 +61,39 @@ void main() {
     expect(await CheckLog.readAll(intoPath: dir.path), hasLength(2));
   });
 
+  test('ten launches in half an hour are one request', () async {
+    // The shape a phone actually has: open it, close it, open it again while
+    // moving between two screens. Thirty minutes, ten launches, three minutes
+    // apart.
+    for (int i = 0; i < 10; i++) {
+      now = now.add(const Duration(minutes: 3));
+      await launch(() => const ReleaseCheck.noRelease());
+    }
+    expect(requests, 1, reason: 'the ten launches are one question');
+
+    // Minute thirty-one: still inside the day the first answer spent.
+    now = now.add(const Duration(minutes: 1));
+    await launch(() => const ReleaseCheck.noRelease());
+    expect(requests, 1);
+
+    // The next day.
+    now = now.add(const Duration(hours: 24));
+    await launch(() => const ReleaseCheck.noRelease());
+    expect(requests, 2);
+  });
+
+  test('a close and a relaunch in the same second are one request', () async {
+    // The one that breaks a budget whose record is written after the check
+    // returns: the second launch reads the record the first has not written
+    // yet, and asks again. The record is awaited before the answer is, so the
+    // second launch sees it.
+    await launch(() => const ReleaseCheck.noRelease());
+    await launch(() => const ReleaseCheck.noRelease());
+    expect(requests, 1,
+        reason: 'the second launch reads a record, not an empty file');
+    expect(await CheckLog.readAll(intoPath: dir.path), hasLength(1));
+  });
+
   test('a launch ten minutes after a failed network asks nothing', () async {
     now = now.add(const Duration(minutes: 1));
     await launch(() => const ReleaseCheck.failed(CheckFailure.noNetwork));
