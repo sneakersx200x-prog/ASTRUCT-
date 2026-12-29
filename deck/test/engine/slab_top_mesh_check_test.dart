@@ -226,4 +226,84 @@ void main() {
     expect(unusual.noteEn, contains('not ordinary'));
   });
 
+  // ---- items 2, 6 and 8 ---------------------------------------------------
+
+  test('item 2: the extension past the tension zone is held to the 4-2-5 lap',
+      () {
+    // Field moved: `extensionBeyondTensionZoneMm`, from what the drawing gives
+    // (0.75 of the workbook's ladder: 40 d or 300 mm) to the lap the code puts
+    // on the bar. The default is the schedule's own extension, so the row the
+    // app makes today is the one under test.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check drawn = slabClauseChecks(d, mainBarMm: 12)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(drawn.source.page, contains('4-57'));
+    expect(drawn.limit, greaterThan(0));
+    // The workbook credits 0.75 of max(40 d, 300) = 0.75 x 480 = 360 mm; the
+    // code's tension lap on a 12 mm deformed bar in fcu 25 is well over it.
+    expect(drawn.value, closeTo(360, 1e-6));
+    expect(drawn.verdict, CheckVerdict.fail,
+        reason: 'a 0.75 L_d hook credit is not the lap length 4-2-5 asks for');
+
+    // Field moved: the extension, up to the lap the row itself states. At the
+    // lap the row passes, which proves the comparison and not just the red.
+    final Check atLap = slabClauseChecks(
+      d,
+      mainBarMm: 12,
+      extensionBeyondTensionZoneMm: drawn.limit,
+    ).firstWhere((Check c) => c.id == 'bar_extension');
+    expect(atLap.verdict, CheckVerdict.pass);
+  });
+
+  test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
+    // Field moved: `mainBarMm`, from 12 down to 5. A 5 mm main bar is under
+    // both floors.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check five = slabClauseChecks(d, mainBarMm: 5)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(five.verdict, CheckVerdict.fail);
+    expect(five.limit, 6);
+
+    // Field moved: `bentUpBars`, true. The floor rises to 8 mm, so a 7 mm bar
+    // that passed as a straight bar fails as a bent-up one.
+    final Check sevenStraight = slabClauseChecks(d, mainBarMm: 7)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(sevenStraight.verdict, CheckVerdict.pass);
+    final Check sevenBent = slabClauseChecks(d, mainBarMm: 7, bentUpBars: true)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(sevenBent.verdict, CheckVerdict.fail);
+    expect(sevenBent.limit, 8);
+
+    // Field moved: `mesh`, true. The item exempts mesh, so the floor does not
+    // reach a 5 mm mesh bar.
+    final Check mesh = slabClauseChecks(d, mainBarMm: 5, mesh: true)
+        .firstWhere((Check c) => c.id == 'min_bar_diameter');
+    expect(mesh.verdict, CheckVerdict.notApplicable);
+  });
+
+  test('item 6: the mesh route, and the bar route it does not reach', () {
+    // Field moved: `mesh`, from false (the app places bars) to true. With bars
+    // the row says the item does not reach the slab; with mesh it is judged by
+    // item 5's third.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final Check bars = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'mesh_route');
+    expect(bars.verdict, CheckVerdict.notApplicable);
+
+    final Check meshFull = slabClauseChecks(d, mesh: true)
+        .firstWhere((Check c) => c.id == 'mesh_route');
+    expect(meshFull.verdict, CheckVerdict.pass,
+        reason: 'the whole positive area reaches the supports');
+
+    // Field moved: `bottomAtSupportsShortMm2PerM` on the mesh route, down to
+    // under a third - which is what item 6 holds the mesh to.
+    final Check meshCut = slabClauseChecks(
+      d,
+      mesh: true,
+      bottomAtSupportsShortMm2PerM: d.asPosShort / 3 - 1,
+    ).firstWhere((Check c) => c.id == 'mesh_route');
+    expect(meshCut.verdict, CheckVerdict.fail);
+    expect(meshCut.source.reference, '6-2-1-2-3 item 6');
+  });
+
 }

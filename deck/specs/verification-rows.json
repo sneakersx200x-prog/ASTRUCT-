@@ -1537,5 +1537,44 @@
     "evidence": "CODE",
     "noteEn": "The item permits half the main steel to be cut at a fifth of the clear span from the support face, running a quarter of the larger span into the adjacent one, where the spans are within 20 % and the loading is ordinary. It permits a cut; it does not ask for one, and the schedule draws the whole bottom mat through - so there is no cut to judge and the row says that instead of passing one. The three conditions are written and tested, and the row refuses a cut that breaks any of them the day a curtailment is drawn. Read from PDF 198 and recorded in specs/findings.md #33.",
     "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "bar_extension",
+    "nameEn": "Bar extension past the tension zone, item 2 of 6-2-1-2-3",
+    "nameAr": "امتداد السيخ بعد منطقة الشد، البند ٢ من ٦-٢-١-٢-٣",
+    "verdict": "FAIL",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 2, with 4-2-5-4-1 item ب",
+    "page": "6-7, 4-57",
+    "evidence": "CODE",
+    "noteEn": "The clause measures the bar's run past the end of its tension zone by the lap length of 4-2-5, and 4-2-5-4-1 item ب on printed 4-57 puts a tension lap at L_b. The schedule draws the bottom bar as span + 2 x 0.75 L_d on the workbook's own ladder (Bars!L39: 40 d or 300 mm), so a 12 mm bar runs 360 mm past the support while the lap 4-2-5 asks for is longer. The 0.75 is the sheet's hook credit (Bars!I46), and a hook is not a lap: the extension this clause measures is the lap. Read from PDF 198 and recorded in specs/findings.md #34.",
+    "fillInEn": "Why it failed: the extension the drawing gives is 0.75 of the workbook's L_d, which is shorter than the tension lap 4-2-5 puts on the same bar."
+  },
+  {
+    "element": "slabs",
+    "id": "min_bar_diameter",
+    "nameEn": "Smallest main bar diameter, item 8 of 6-2-1-2-3",
+    "nameAr": "أصغر قطر للسيخ الرئيسي، البند ٨ من ٦-٢-١-٢-٣",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 8",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Six millimetres for a straight main bar and eight for a bent-up one, with welded mesh and precast units exempt. The row reads the bar the schedule chose and the floor the item prints; the exemptions are the row's own not-applicable state rather than a silent pass. Read from PDF 198 and recorded in specs/findings.md #36.",
+    "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "mesh_route",
+    "nameEn": "Welded mesh route, item 6 of 6-2-1-2-3",
+    "nameAr": "مسار الشبك الملحوم، البند ٦ من ٦-٢-١-٢-٣",
+    "verdict": "NOT APPLICABLE",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 6",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "Where welded mesh is used, the item holds it to the paragraph above it - a third of the positive steel reaching the supports. The app reinforces slabs with bars and has no mesh route, so the row says the clause does not reach this slab rather than passing a route that does not exist; the rule is written and tested for the day one does. Read from PDF 198 and recorded in specs/findings.md #35.",
+    "fillInEn": null
   }
 ]
