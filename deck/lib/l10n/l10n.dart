@@ -5405,6 +5405,13 @@ const Map<String, String> _ar = {
   'Checks': 'الفحوصات',
   'Results board': 'لوحة النتائج',
   'no project is open': 'مفيش مشروع مفتوح',
+  'open a project, or make one, and this page is made from its own numbers':
+      'افتح مشروع أو اعمل واحد، والصفحة دي تتعمل من أرقامه هو',
+  'enter the spans on the model screen, and the grid the checks run on exists':
+      'ادخل البحور في شاشة الموديل، والشبكة اللي الفحوص بتشتغل عليها تبقى موجودة',
+  'open the element you are designing and run its design, and its rows are '
+      'listed here':
+      'افتح العنصر اللي بتصممه وشغّل تصميمه، وصفوفه تتكتب هنا',
   'the bill has no member: nothing in the model is designed yet':
       'الحصر ملهوش عضو: مفيش حاجة في الموديل متصممة لسه',
   '{0} floors': '{0} أدوار',

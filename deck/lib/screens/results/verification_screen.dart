@@ -64,6 +64,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
   int? _key;
   String? _why;
 
+  /// What the reader does about [_why].
+  ///
+  /// A page that is empty and says only that it is empty leaves him to work out
+  /// whether the app is broken, whether he opened the wrong thing, or whether
+  /// there is nothing to see yet. Each state here names the next step.
+  String? _next;
+
   /// The rows, read once per change of the project's values: the column design
   /// and the footings chain are what this page costs, and a theme or a scroll
   /// must not pay for them again.
@@ -78,6 +85,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
       _why = project == null
           ? tr('no project is open')
           : tr('the project has no grid yet: no spans are entered');
+      _next = project == null
+          ? tr('open a project, or make one, and this page is made from its '
+              'own numbers')
+          : tr('enter the spans on the model screen, and the grid the checks '
+              'run on exists');
       return _rows!;
     }
     final ProjectReading reading = ProjectReading.read(
@@ -87,6 +99,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
     _rows = verificationOrder(checksForModel(reading));
     _why = _rows!.isEmpty
         ? tr('no element design has run: nothing has been checked yet')
+        : null;
+    _next = _rows!.isEmpty
+        ? tr('open the element you are designing and run its design, and its '
+            'rows are listed here')
         : null;
     return _rows!;
   }
@@ -116,7 +132,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
           title: tr('Verification'),
           subtitle: counts,
           child: _why != null
-              ? Text(_why!, style: ts(context, size: 12.5, color: t.warn))
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(_why!, style: ts(context, size: 12.5, color: t.warn)),
+                    if (_next != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          _next!,
+                          style: ts(context, size: 12.5, color: t.muted),
+                        ),
+                      ),
+                  ],
+                )
               : Text(
                   trf('{0} rows, the ones that failed first', <String>[
                     '${rows.length}',

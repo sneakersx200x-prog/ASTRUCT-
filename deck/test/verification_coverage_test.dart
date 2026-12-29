@@ -234,6 +234,34 @@ void main() {
             0)
         .fold<int>(0, (int a, int b) => a + b);
     expect(pairedRows, 32);
-    expect(rows.length, 114);
+    // The count is the spec's own, read here, and the report has to quote it.
+    // It used to be a 114 typed in this test and a 114 typed in the report, so
+    // six rows could be added and the only thing that changed was that the
+    // numbers were wrong in two places. A number stored in a report is a
+    // statement that goes stale silently; a number counted when the report is
+    // written cannot.
+    final String report =
+        File('specs/verification-rows.md').readAsStringSync();
+    final String counts =
+        RegExp(r'\*\*Counts\.\*\* ([^\n]*)').firstMatch(report)?.group(1) ?? '';
+    expect(counts, isNotEmpty, reason: 'the report quotes its counts');
+    final int elements = rows.map((Map<String, dynamic> r) => r['element']).toSet().length;
+    expect(counts.contains('${rows.length} rows over $elements elements'), isTrue,
+        reason: 'the report says "$counts", the spec holds ${rows.length} rows '
+            'over $elements elements');
+    for (final String verdict in <String>[
+      'PASS',
+      'FAIL',
+      'REVIEW',
+      'NOT COMPUTED',
+      'NOT CHECKED BY THE ENGINE',
+      'NOT APPLICABLE',
+    ]) {
+      final int n = rows
+          .where((Map<String, dynamic> r) => r['verdict'] == verdict)
+          .length;
+      expect(counts.contains('$n $verdict'), isTrue,
+          reason: 'the report quotes "$counts"; the spec holds $n $verdict');
+    }
   });
 }

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/design/slab/slab_clause_checks.dart';
@@ -64,8 +65,11 @@ ElementCheck _row(String id, CheckVerdict v) => ElementCheck(
       ),
     );
 
-Widget _host(Widget child, {bool isAr = false}) {
-  final AppState s = AppState(webFonts: false)..isAr = isAr;
+Widget _host(Widget child, {bool isAr = false, AppState? state}) {
+  // The language is the constructor's: `..isAr = true` after it leaves the
+  // engine reading English, because the state sets its language when it is
+  // made, not when the field is set.
+  final AppState s = state ?? AppState(isAr: isAr, webFonts: false);
   return AppScope(
     state: s,
     child: MaterialApp(
@@ -277,13 +281,37 @@ void main() {
   testWidgets('the page opens, and says why when there is no project',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));
-    await tester.pumpWidget(_host(const VerificationScreen()));
+    // The app the engineer runs is Arabic, and the page prints the dictionary's
+    // words. A host left in English was a page saying "no project is open" and
+    // a finder looking for «مفيش مشروع مفتوح»: the test was reading a language
+    // the app never opens in.
+    await tester.pumpWidget(_host(const VerificationScreen(), isAr: true));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Verification'), findsWidgets);
-    // The page prints the dictionary's words, so the test reads them: matching
-    // the English key pinned the defect it was written to catch. The Arabic is
-    // written out rather than built with tr(), because a finder built from a
-    // variable is a finder the guard cannot read.
+    expect(find.textContaining('التحقق'), findsWidgets);
+    // The state, and what he does about it. An empty page that says only that
+    // it is empty leaves him to guess whether the app is broken or he has not
+    // opened anything.
     expect(find.textContaining('مفيش مشروع مفتوح'), findsOneWidget);
+    expect(
+      find.textContaining('افتح مشروع أو اعمل واحد'),
+      findsOneWidget,
+      reason: 'the page says what to do about it, not only that it is empty',
+    );
+  });
+
+  testWidgets('a project with no grid says so, and what to enter',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
+    final AppState s = AppState(isAr: true, webFonts: false)
+      ..openProject(Project(name: 'no grid yet'));
+    addTearDown(s.dispose);
+    await tester.pumpWidget(_host(const VerificationScreen(), state: s));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('الشبكة'), findsOneWidget);
+    expect(
+      find.textContaining('ادخل البحور'),
+      findsOneWidget,
+      reason: 'the page names the input that is missing, and where it is entered',
+    );
   });
 }

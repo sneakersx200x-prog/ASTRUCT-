@@ -9,7 +9,7 @@ Ported from the old app at `30a64b72` (repo `Rc-design-suite`), where the
 rows were read out of the engines and rendered by `verification_tab.dart`.
 The tab is not ported: the rows are.
 
-**Counts.** 114 rows over 13 elements: 86 PASS · 2 FAIL · 3 REVIEW · 15 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 3 NOT APPLICABLE
+**Counts.** 120 rows over 13 elements: 92 PASS · 3 FAIL · 4 REVIEW · 11 NOT COMPUTED · 5 NOT CHECKED BY THE ENGINE · 5 NOT APPLICABLE
 
 **The rule.** No row is written by hand. A row exists because an engine
 computes it or because the engine says it does not; a row that could not be
