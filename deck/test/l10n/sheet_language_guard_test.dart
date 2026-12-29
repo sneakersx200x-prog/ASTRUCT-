@@ -50,7 +50,11 @@ const Map<String, int> _debt = <String, int>{
   // entry. The number is here only so this guard can read the tree while that
   // work lands; that agent's commit lowers it, and the two of us must not count
   // the same labels twice in the inventory.
-  'lib/report/ribbed_slab_report.dart': 27,  'lib/report/stair_sheet.dart': 34,
+  // The ribbed sheet's twenty-seven were translated by the agent who held them;
+  // the ceiling comes down with the labels, which is the receipt. The stair
+  // sheet's thirty-four are still there.
+  'lib/report/ribbed_slab_report.dart': 1,
+  'lib/report/stair_sheet.dart': 34,
 };
 
 /// One string literal with the line it starts on.
@@ -473,7 +477,7 @@ void main() {
     // now inside a per-file ceiling above.
     expect(
       debt,
-      38,
+      11,
       reason: 'the English on the sheets is no longer 11 lines. If it grew, a '
           'label was added in English: wrap it in tr()/docTr(), or mark it '
           '// sheet: deliberately English - <reason>. If it shrank, lower this '

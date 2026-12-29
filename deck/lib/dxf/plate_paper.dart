@@ -16,6 +16,7 @@ import '../plate_kernel/plate_kernel.dart' show PlateRegister;
   final entry = PlateRegister.byNumber(number);
   if (entry == null) {
     throw StateError('the set has no sheet $number, so it states no paper for '
+        // sheet: deliberately English - a StateError thrown at a programmer when the register names a sheet it does not hold; no reader ever sees it on a sheet
         'it: a plate is filed under the size the register measured');
   }
   final code = entry.measuredPaper.trim().toUpperCase();
@@ -26,6 +27,7 @@ import '../plate_kernel/plate_kernel.dart' show PlateRegister;
     'A3' => (widthMm: 420.0, heightMm: 297.0),
     'A4' => (widthMm: 297.0, heightMm: 210.0),
     _ => throw StateError('$number is registered on "$code", which is not a '
+        // sheet: deliberately English - a StateError for a paper code the register holds and this stack cannot plot; a programmer error, never a printed label
         'paper this stack can plot'),
   };
 }

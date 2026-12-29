@@ -67,6 +67,7 @@ SheetPaper paperOfCode(String code) => switch (code.trim().toUpperCase()) {
       'A2' => SheetPaper.a2,
       'A3' => SheetPaper.a3,
       'A4' => SheetPaper.a4,
+      // sheet: deliberately English - a StateError for a paper code this stack cannot plot; a programmer error
       _ => throw StateError('the register names a paper this stack cannot '
           'plot: $code'),
     };
@@ -193,6 +194,7 @@ List<String> _scaleProblems(String number, DxfDocument doc) {
     return <String>[
       '$number: the drawing is ${w.round()}x${h.round()} mm and it does not '
           'fit ${doc.paperWidthMm.round()}x${doc.paperHeightMm.round()} at any '
+          // sheet: deliberately English - a refusal in BuiltPlate.problems, which no screen reads yet; translated when the builder is wired
           'standard scale (1:10 to 1:100): it is refused rather than plotted at '
           'a ratio nobody can measure',
     ];
@@ -205,6 +207,7 @@ List<String> _scaleProblems(String number, DxfDocument doc) {
   if (printed.isEmpty) {
     return <String>[
       '$number is drawn to fit at $label and the plate prints no scale: a '
+          // sheet: deliberately English - a refusal in BuiltPlate.problems, unread until the builder is wired
           'sheet a site cannot measure off is not a shop drawing',
     ];
   }
@@ -212,6 +215,7 @@ List<String> _scaleProblems(String number, DxfDocument doc) {
   if (atLabel == 0) {
     return <String>[
       '$number fits at $label and the plate prints ${printed.first}: the ratio '
+          // sheet: deliberately English - a refusal in BuiltPlate.problems, unread until the builder is wired
           'on the sheet is not the ratio it is drawn at',
     ];
   }
@@ -227,6 +231,7 @@ List<String> _registerPaperCheck(String number, DxfDocument doc) {
   final entry = PlateRegister.byNumber(number);
   if (entry == null) {
     return <String>['$number is not in the register: nothing says which sheet '
+        // sheet: deliberately English - a refusal in BuiltPlate.problems, unread until the builder is wired
         'in the set this drawing is'];
   }
   final paper = paperOfCode(entry.measuredPaper);
@@ -410,6 +415,7 @@ BuiltPlate ribbedSlabPlate({
     // own A3 is kept and said out loud, and the scale is still checked.
     problems: <String>[
       '${panel.id}: no sheet in the register covers a ribbed panel, so the set '
+          // sheet: deliberately English - a refusal in BuiltPlate.problems, unread until the builder is wired
           'states no paper for it - the register takes a number before this is '
           'filed with the others',
       ..._scaleProblems(panel.id, doc),

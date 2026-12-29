@@ -6743,6 +6743,15 @@ const Map<String, String> _ar = {
   'the height is not stated': 'الارتفاع مش محدد',
   'Thickness required': 'السماكة المطلوبة',
   'L/t': 'L/t',
+  // Two sentences the reports page hands to tr() with no entry behind them, so
+  // an Arabic screen printed them in English. A key with no entry is the quiet
+  // way that happens.
+  'the beams plate set, from the same model the plates page draws: the schedule and the elevation on one sheet, the sections on the next':
+      'طقم لوحات الكمرات، من نفس الموديل اللي صفحة اللوحات بترسمه: الجدول والمسقط في ورقة، والقطاعات في اللي بعدها',
+  'Step: open the building and add a beam line':
+      'الخطوة: افتح المبنى وضيف خط كمرة',
+  'the project holds no building model yet, so there is no plate set to draw':
+      'المشروع لسه مفيهوش موديل مبنى، فمفيش طقم لوحات يترسم',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
