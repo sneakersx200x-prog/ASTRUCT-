@@ -346,6 +346,7 @@ def c17():
 #   propped cantilever, force method with R_B redundant: R_B = 3/L^3 * integral |M_c|(L-x) dx
 #   point: R_B = P a^2(3L-a)/(2L^3) ; UDL: 3wL/8 ; triangle apex at B: 11wL/40 ; apex at A: wL/10
 #   partial UDL a..b: w(b^2-a^2)(...)/(2L^3) ; couple: -3 M0 a(2L-a)/(2L^3)
+#   triangle with apex at any c: R_B = 3/L^3 * integral |M_c|(L-x) dx (Boole, exact) ; c=2: 155/18 and -85/3
 #   M_A = M_A_load + R_B L (internal, hogging negative) ; reaction couple = -M_A
 # inputs: {"L_m": 6.0, "P_kN": 20.0, "a_m": 4.0, "w_kN_m": 10.0, "partial_a_m": 2.0, "partial_b_m": 4.0, "M0_kNm": 40.0, "EI_kNm2": 30000.0}
 def c18():
@@ -358,6 +359,8 @@ def c18():
         q('tri_M_A_internal', -21.0, 'kN*m', 1e-09),
         q('tri2_R_B_support_force', 6.0, 'kN', 1e-09),
         q('tri2_M_A_internal', -24.0, 'kN*m', 1e-09),
+        q('tri3_R_B_support_force', 8.61111111111111, 'kN', 1e-09),
+        q('tri3_M_A_internal', -28.333333333333332, 'kN*m', 1e-09),
         q('partial_R_B_support_force', 6.388888888888889, 'kN', 1e-09),
         q('partial_M_A_internal', -21.666666666666668, 'kN*m', 1e-09),
         q('moment_R_B_support_force', -8.88888888888889, 'kN', 1e-09),

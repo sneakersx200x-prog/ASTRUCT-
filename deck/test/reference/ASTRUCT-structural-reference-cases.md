@@ -1110,9 +1110,25 @@ where M0 is the bending moment of the same load on the cantilever and M_A_load i
   M_A (internal, hogging) = M0 + R_B*L = **-40/3 = -13.333333 kN.m**
   M_reaction (the couple the support applies to the beam) = **+40/3 = +13.333333 kN.m** (counter-clockwise)
 
-**Read this before comparing with the engine.** A stiffness program usually reports the *reaction* couple, not the internal moment: if the engine returns **+13.3333** for the fixed-end moment of this couple, it is reporting the reaction with the opposite sign of the internal moment, and **+8.8889** for R_B means it takes the reaction as the force the beam puts on the support (downward positive). Neither is wrong; the convention has to be the same on both sides. With R_B positive upwards and M_A the internal moment, the answers are -8.888889 and -13.333333.
+**Read this before comparing with the engine.** The internal moment and the reaction couple are the same moment seen from the two sides of the fixed end: the member feels **-13.333333** (hogging), the support applies **+13.333333** (counter-clockwise) to the member. Both are right, and neither is a sign error. The JSON names them `moment_M_A_internal` and `moment_M_A_reaction`, and the reaction force `moment_R_B_support_force` (negative = the prop pulls the beam down). A difference in the third digit of R_B (0.06 % on a coarse mesh) is element discretisation, not a direction.
 
 A couple applied in the opposite sense reverses all three signs; the magnitudes are unchanged.
+
+**Triangular load with the apex at ANY position c** - 0 at A, w = 10 kN/m at x = c, 0 at B. The same force method works for any c:
+
+  R_B = 3/L^3 * integral |M_c(x)| (L-x) dx   ·   M_A = -integral q(s) s ds + R_B L
+
+| apex at c (m) | R_B (kN) | M_A (kN.m) |
+|---|---|---|
+| 0 | 6.000000 | -24.000000 |
+| 1.500 | 7.851562 | -27.890625 |
+| 2.000 | 8.611111 | -28.333333 |
+| 2.500 | 9.433160 | -28.401042 |
+| 3.000 | 10.312500 | -28.125000 |
+| 4.500 | 13.242188 | -25.546875 |
+| 6.000 | 16.500000 | -21.000000 |
+
+All seven values are **exact rationals** (Boole's rule on each polynomial piece, exact to degree 5). The two ends close onto the rows above: c = 0 gives wL/10 = 6.000 and -wL^2/15 = -24.000, and c = 6.000 gives 11wL/40 = 16.500 and -7wL^2/120 = -21.000. **An engine that accepts the apex anywhere must reproduce this whole curve, not just the two ends** - the hogging moment at the fixed end moves from -24.000 to -28.400 and back to -21.000, so a wrong apex convention shows up in the middle, where the two end rows cannot see it.
 
 **Verification against the stiffness solver** (member loads, 4 nodes)
 
@@ -1213,7 +1229,7 @@ Recorded because they show what the two-method rule is for, not because they wer
 | 18 | the five load types were evaluated by quadrature that integrated straight across the jump in M0 at the load point; the values were right to 1e-5 but the row declared 1e-9, so those rows could never pass their own tolerance | the tolerance check in the test harness: a row that cannot meet its own tolerance is a wrong row, not a tolerance to relax. Fixed by using the exact rationals (280/27, 45/2, 33/2, 115/18, -80/9) and by integrating on the smooth sub-intervals |
 
 | 17 | the case was titled and specified as the two-span continuous beam (`spans: 2`), but its published ordinates were the ordinates of a **single span** (IL R_A = 0.500 at z = 3.000 instead of 0.406250). The continuous-beam table was in the file too, so the case carried two different models at once | caught by the user, not by the arithmetic: every number was internally consistent, only the model was wrong. Lesson: check that the description and the solver build the same structure, not only that the numbers reproduce |
-| 18 | the triangular row and the couple row were numerically right but **under-specified**: the apex of the triangle lived only in a column label, and M_A was not distinguished from the reaction couple. An engine reading the case applied the couple the other way round and put the apex of the triangle at the other end | the engine of the user came back with the same magnitudes and the opposite sign for the couple, and with different numbers for the triangle. Both load definitions are now written in words, the mirror triangle is its own row (R_B = wL/10 = 6.000 and M_A = -wL^2/15 = -24.000 against 11wL/40 = 16.500 and -7wL^2/120 = -21.000), and the reaction couple is published next to the internal moment |
+| 18 | the triangular row and the couple row were **under-specified in words**: the apex of the triangle and the sense of the couple lived only in a column label, and M_A was not distinguished from the reaction couple | the triangular load was the real defect: a two-point Gauss rule on a degree-4 integrand (linear intensity x cubic shape function) gave R_B = 5.8333 and M_A = -25.0 where the exact answers are 6.000 and -24.000. Found independently by the engine of the user and by this file, and fixed in the engine to three points. The couple needed only words: the direction in the engine was right, and its -8.894 / +13.32 are -8.888889 (support force) and +13.333333 (reaction couple) within 0.06 % of mesh difference |
 | 1, 7, 13, 14 | five published values could not meet their own declared tolerance: the rotation at A in case 1 had the wrong sign for the y-up convention (0.00375 instead of -0.00375), the deflection in case 7 had the opposite sign to its own stiffness twin, and in cases 13/14 the crown moment and the crown and springing thrusts were evaluated 1e-9 away from the crown, so they carried ~1e-9 of noise against a 1e-9 tolerance (M_crown = -5.0e-08 where the hinge makes it exactly 0) | the new audit: every `stiff_` / `_closed_form` / `integral_` twin must agree **and** carry the same sign, and hinge moments, crown thrusts and the IL areas are checked against their exact value |
 ### Automated tests
 

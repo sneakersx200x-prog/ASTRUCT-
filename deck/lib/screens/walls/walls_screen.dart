@@ -566,7 +566,11 @@ class _WallsScreenState extends State<WallsScreen> {
                         children: <Widget>[
                           Text(label, style: TextStyle(color: t.muted)),
                           Text(
-                            clause,
+                            // The clause is Latin and digits inside an Arabic
+                            // page: left alone, bidi reorders it, and
+                            // '6-5, Eq 6-54 and 6-55' printed as
+                            // 'Eq 6-54 and 6-55 ,6-5' with the comma adrift.
+                            ltrIsolate(clause),
                             style: TextStyle(color: t.faint, fontSize: 11),
                           ),
                         ],

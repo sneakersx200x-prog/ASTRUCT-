@@ -4,7 +4,7 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T22:09:12"
+  "generated": "2026-12-29T22:12:55"
  },
  "conventions": {
   "axes": "x to the right, y upwards, +z out of the page",
@@ -1502,6 +1502,18 @@
     {
      "name": "tri2_M_A_internal",
      "value": -24.0,
+     "unit": "kN*m",
+     "tol": 1e-09
+    },
+    {
+     "name": "tri3_R_B_support_force",
+     "value": 8.61111111111111,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "tri3_M_A_internal",
+     "value": -28.333333333333332,
      "unit": "kN*m",
      "tol": 1e-09
     },

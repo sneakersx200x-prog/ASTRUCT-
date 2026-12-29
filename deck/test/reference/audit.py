@@ -81,6 +81,8 @@ def main():
         ("C17.udl_RB_from_IL", q("C17", "udl_RB_from_IL"),  q("C06", "R_B")),
         ("C18.tri_R_B_support_force",        q("C18", "tri_R_B_support_force"),         11.0 * 10.0 * 6.0 / 40.0),
         ("C18.tri2_R_B_support_force",       q("C18", "tri2_R_B_support_force"),        10.0 * 6.0 / 10.0),
+        ("C18.tri3_R_B",       q("C18", "tri3_R_B_support_force"),        155.0 / 18.0),
+        ("C18.tri3_M_A",       q("C18", "tri3_M_A_internal"),       -85.0 / 3.0),
         ("C18.moment_M_A_reaction", q("C18", "moment_M_A_reaction"), -q("C18", "moment_M_A_internal")),
     ]
     for name, got_v, want in exact:

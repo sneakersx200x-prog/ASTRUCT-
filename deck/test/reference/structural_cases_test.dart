@@ -37,14 +37,14 @@ void main() {
       }
     });
 
-    test('202 quantities, no more and no fewer', () {
+    test('204 quantities, no more and no fewer', () {
       final Map<String, dynamic> d = _load();
       final int n = (d['cases'] as List<dynamic>).fold<int>(
         0,
         (int a, dynamic c) =>
             a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
       );
-      expect(n, 202,
+      expect(n, 204,
           reason: 'the count is the contract: a quantity that leaves the file '
               'is a comparison nobody makes any more');
     });
@@ -65,7 +65,7 @@ void main() {
           n++;
         }
       }
-      expect(n, 202, reason: 'every quantity in the reference is a row a test will compare');
+      expect(n, 204, reason: 'every quantity in the reference is a row a test will compare');
     });
 
     test('the tolerance rule is stated once, in the file', () {
