@@ -835,14 +835,25 @@ class _SlabScreenState extends State<SlabScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
               ],
               style: ts(context, size: 14, weight: FontWeight.w600),
-              decoration: const InputDecoration(isDense: true),
+              // An empty field says so. The read-outs beside it already print
+              // "Not entered", and a field that shows nothing leaves the reader
+              // guessing between empty, zero and not-applicable. A range the
+              // field accepts (0-2 continuous edges) is a hint inside the field,
+              // not a value standing where a number goes.
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: _rangeUnit(kSlabFields[i].unit)
+                    ? kSlabFields[i].unit
+                    : tr('Not entered'),
+              ),
               onChanged: (String v) => _write(i, v),
             ),
           ),
           const SizedBox(width: 6),
           SizedBox(
             width: 42,
-            child: Text(kSlabFields[i].unit, style: ts(context, size: 11, color: t.muted)),
+            child: Text(_rangeUnit(kSlabFields[i].unit) ? '' : kSlabFields[i].unit,
+                style: ts(context, size: 11, color: t.muted)),
           ),
         ],
       );
@@ -859,6 +870,9 @@ class _SlabScreenState extends State<SlabScreen> {
       );
     },
   );
+
+  /// A unit that is really a range the field accepts: 0-2 continuous edges.
+  static bool _rangeUnit(String unit) => RegExp(r'^[0-9]+-[0-9]+$').hasMatch(unit);
 
   /// Every write goes through the app's one store.
   ///
