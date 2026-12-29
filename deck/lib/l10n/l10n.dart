@@ -4683,6 +4683,16 @@ const Map<String, String> _ar = {
   'Comfort 2R + T, low': 'الراحة 2R + T، الأدنى',
   'Comfort 2R + T, high': 'الراحة 2R + T، الأعلى',
   'Egyptian Building Code 119/2008, art. 100': 'الكود المصري 119/2008، بند 100',
+  // The caveat a row read out of 119/2008 carries, and the sentence that says
+  // which of the row's two numbers came from where: the citation is the
+  // reference the limit was read from, and the value set against it is this
+  // app's own sum. The English side is the key; a screen in Arabic reads the
+  // Arabic, because a sentence that explains what a number is not cannot be
+  // printed in a language the engineer does not read.
+  ' (secondary copy: the 119/2008 text held here came from two web sources, not the official gazette)':
+      ' (نسخة ثانوية: نص 119/2008 اللي عندنا جاي من مصدرين على النت، مش من الجريدة الرسمية)',
+  '{0}{1}. Not the approved basis: ECP 203-2025 has no stair clause. The value set against it is this app\'s arithmetic, not a number read from a clause.':
+      '{0}{1}. مش الأساس المعتمد: الكود المصري 203-2025 مافيهوش بند للسلم. والقيمة اللي بتتقارن بيه دي حساب التطبيق، مش رقم مقروء من بند.',
   'Practice (2R + T), no code clause': 'العارف (2R + T)، مفيش بند',
   'Practice (2R + 1), no code clause': 'العارف (2R + 1)، مفيش بند',
   'Practice, upper bound on a going': 'العارف، حد أعلى للنائمة',

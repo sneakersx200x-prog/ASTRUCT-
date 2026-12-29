@@ -1286,9 +1286,20 @@ class StairDetailer {
           // runs into the next column there. The plate says the one thing a
           // reader must not get wrong; the screen and the notes say the rest.
           source: rule.source == StairRuleSource.code
-              ? '${rule.citation}$secondary. Not the approved basis: ECP '
-                    '203-2025 has no stair clause.'
-              : '${rule.citation}$secondary',
+              // The sentence has to carry both halves, because the row is both
+              // things at once: the citation is where the limit came from, and
+              // the number the row sets against it is this app's own sum - the
+              // riser is the storey height divided by the count, not a value
+              // read out of any clause. A reader who is told only that the
+              // source is not approved still does not know which of the two
+              // numbers he is looking at.
+              ? trf(
+                  '{0}{1}. Not the approved basis: ECP 203-2025 has no stair '
+                  "clause. The value set against it is this app's arithmetic, "
+                  'not a number read from a clause.',
+                  <String>[tr(rule.citation), tr(secondary)],
+                )
+              : '${tr(rule.citation)}$secondary',
         ),
       );
     }
