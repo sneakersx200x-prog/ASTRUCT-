@@ -358,6 +358,20 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             '${g.hMm.toStringAsFixed(0)} mm',
         child: Column(
           children: <Widget>[
+            // Which storey decided this row, and the pair it decided it on. The
+            // envelope keeps one storey's two moments whole, so a column
+            // governed about its other axis reads Mx = 0 here and is bigger than
+            // the column beside it: without the storey named, that reads as a
+            // column sized on nothing.
+            if (g.governingStorey != null)
+              _line(
+                context,
+                context.tokens,
+                tr('Governing storey'),
+                '${g.governingStorey} · '
+                    'Mx ${g.mxKNm.toStringAsFixed(1)} · '
+                    'My ${g.myKNm.toStringAsFixed(1)} kN·m',
+              ),
             for (final ColumnCheck row
                 in columnChecks(g, lambdaLimit: c.lambdaLimit))
               _checkRow(context, row),
