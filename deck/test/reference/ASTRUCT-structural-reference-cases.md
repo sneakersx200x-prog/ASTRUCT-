@@ -1,0 +1,894 @@
+# ASTRUCT — Structural Analysis Reference Cases
+
+**Verified theoretical solutions for the structural-analysis engine (Direct Stiffness Method).**
+
+> ملف مراجع مستقل لمحرك التحليل الإنشائي: حلول نظرية للحالات المرجعية الأربعتاشر، بالمعادلات وبالأرقام، وكل حالة مُتحقَّق منها بطريقتين مستقلتين. الحالات التي لا يمكن حلها بدقة لم تُدرَج.
+
+**Units:** kN, m, kN·m, kN/m, kN/m², m², m⁴  ·  **E** = 30 GPa = 3.0×10⁷ kN/m² (concrete)
+
+| Property set | E | A | I | EA | EI | used in |
+|---|---|---|---|---|---|---|
+| Beams, frames | 3.0×10⁷ kN/m² | 0.09 m² | 1.0×10⁻³ m⁴ | 2.7×10⁶ kN | 3.0×10⁴ kN·m² | cases 1–12 |
+| Trusses | 3.0×10⁷ kN/m² | 2.0×10⁻³ m² | — | 6.0×10⁴ kN | — | cases 8–9 |
+| Arches | 3.0×10⁷ kN/m² | 0.12 m² | 5.0×10⁻³ m⁴ | 3.6×10⁶ kN | 1.5×10⁵ kN·m² | cases 13–14 |
+
+## Sign conventions (read before comparing numbers)
+
+| Quantity | Convention |
+|---|---|
+| Global axes | x to the right, y upwards; forces in +x / +y positive; moments counter-clockwise positive |
+| Bending moment M | positive when it produces **tension on the -y′ face**, where y′ = x′ rotated 90° counter-clockwise |
+| Shear V | V = dM/dx (positive when the part left of the section is pushed up) |
+| Axial N | **tension positive** |
+| Deflection v | positive upwards (downward deflections are printed negative) |
+| Rotation θ | dv/dx, positive counter-clockwise |
+| Member local axes | x′ from end *i* to end *j*; y′ = x′ rotated 90° CCW |
+
+Consequences of the moment rule: for a **horizontal** member drawn left→right, y′ points up, so positive M = tension at the bottom = **sagging**. For a **vertical** member drawn base→top, y′ points left, so positive M = **tension on the right-hand face**. Every frame table below also states the face in tension for the governing values, so a sign disagreement is easy to spot.
+
+## Summary of all cases
+
+| # | Structure | Method used for the reference values | Key results |
+|---|---|---|---|
+| 1 | Simply supported beam, central point load | Closed form + stiffness cross-check | M_max 75.000 kN·m · δ_max 7.500 mm ↓ |
+| 2 | Simply supported beam, uniform load | Closed form + stiffness cross-check | M_max 45.000 kN·m · δ_max 5.625 mm ↓ |
+| 3 | Cantilever, tip point load | Closed form + stiffness cross-check | M_fix -60.000 kN·m (hogging) · δ_tip 6.000 mm ↓ |
+| 4 | Cantilever, uniform load | Closed form + stiffness cross-check | M_fix -45.000 kN·m (hogging) · δ_tip 3.375 mm ↓ |
+| 5 | Simply supported beam, applied end moment | Closed form + stiffness cross-check | M_max 40.000 kN·m · δ_max 3.079 mm ↓ |
+| 6 | Two equal spans, continuous, uniform load | Three-moment theorem + stiffness cross-check | M_B -45.000 kN·m · R_B 75.000 kN · δ_max 2.340 mm ↓ |
+| 7 | Propped cantilever, uniform load | Closed form + stiffness cross-check | M_A -45.000 kN·m · R_B 22.500 kN · δ_max 2.340 mm ↓ |
+| 8 | Statically determinate truss (4-panel Pratt) | Method of joints + stiffness cross-check | N_top -40.000 kN (compression) · δ_crown 11.657 mm ↓ |
+| 9 | Statically indeterminate truss (cross-braced panel) | Force method (one redundant) + stiffness cross-check | N_AB 26.8934 kN, N_BD 4.3934 kN |
+| 10 | Portal frame, pinned bases | Slope-deflection closed form + direct stiffness | Gravity: M_ends -31.154 kN·m · δ_mid 3.833 mm ↓ · Lateral sway 12.482 mm |
+| 11 | Portal frame, fixed bases | Slope-deflection closed form + direct stiffness | Gravity: M_ends -33.750 kN·m · Lateral sway 2.860 mm, M_base -24.094 kN·m |
+| 12 | Gable frame, pinned bases | Direct stiffness (11 free DOF) | Gravity: M_eave -87.7407 kN·m · δ_ridge 20.990 mm ↓ |
+| 13 | Three-hinged parabolic arch | Statics + unit-load integral over the true arc; polygonal stiffness check | H 100.000 kN, M_quarter -125.000 kN·m, δ_crown 13.321 mm |
+| 14 | Two-hinged parabolic arch | Force method (H redundant) + unit-load integral; polygonal stiffness check | H 77.1053 kN, M_crown 114.473 kN·m, δ_crown 3.357 mm |
+
+## How these numbers were produced and checked
+
+Every case was solved **twice, independently**:
+
+1. **Closed form** — the textbook equations (beam theory, three-moment theorem, slope-deflection, force method, unit-load theorem) written out in each case.
+2. **Direct stiffness** — a separate 2-D frame / truss solver (Euler–Bernoulli elements, axial + bending, identical formulation to the one the engine must implement) run on the same model. Each case reports the agreement.
+
+Element stiffness used by the stiffness solver (local axes, 6 DOF per member):
+
+```
+k = [[ EA/L,      0,        0,      -EA/L,      0,        0     ],
+     [ 0,      12EI/L³,  6EI/L²,     0,     -12EI/L³,  6EI/L²   ],
+     [ 0,       6EI/L²,  4EI/L,      0,      -6EI/L²,  2EI/L    ],
+     [-EA/L,     0,        0,       EA/L,      0,        0      ],
+     [ 0,     -12EI/L³, -6EI/L²,     0,      12EI/L³, -6EI/L²   ],
+     [ 0,       6EI/L²,  2EI/L,      0,      -6EI/L²,  4EI/L    ]]
+K_global = Tᵀ · k · T
+```
+
+Fixed-end forces used for member loads:
+
+```
+UDL w (local transverse):  FEF = [0, -wL/2, -wL²/12, 0, -wL/2, +wL²/12]
+Point load P at a from end i:  FEF_2 = -P a b²/L² ,  FEF_5 = +P a² b/L²   (b = L - a)
+```
+
+## Recommended tolerances for engine tests
+
+| Case type | Tolerance |
+|---|---|
+| Beams 1–7 (single member, exact both ways) | 1×10⁻⁹ relative |
+| Trusses 8–9 | 1×10⁻⁹ relative (forces); 1×10⁻⁶ on displacements |
+| Frames 10–12 | 1×10⁻⁹ relative against the **stiffness** column (the closed-form column differs by the stated amount because it assumes an axially rigid beam) |
+| Arches 13–14 | 1×10⁻⁶ relative on H and moments; 0.1 % on displacements |
+
+---
+
+## Case 1 — Simply supported beam, central point load
+
+**Model** - single span, pin at A (x=0), roller at B (x=L). Concentrated load at midspan.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L | 6.000 | m |
+| Load P (at x = 3.000 m) | 50.000 | kN |
+| E | 3.0×10⁷ | kN/m² |
+| I | 1.0×10⁻³ | m⁴ |
+| EI | 3.0×10⁴ | kN·m² |
+| Supports | pin at x=0 (u_x, u_y), roller at x=6 (u_y) | - |
+
+**Solution**
+
+Reactions (symmetry):  R_A = R_B = P/2 = **25.0000 kN**
+
+Shear:  V(x) = +P/2 for x < L/2 ,  V(x) = -P/2 for x > L/2
+
+Bending moment:  M(x) = P·x/2  (0 ≤ x ≤ L/2)  →  M_max = P·L/4 = **75.0000 kN·m** at midspan
+
+Deflection:  v(x) = P·x·(3L² - 4x²)/(48EI)  for 0 ≤ x ≤ L/2
+
+  v_max = P·L³/(48EI) = 50·6.0³/(48·3.0×10⁴) = **7.500 mm** downward at midspan
+
+End rotations:  θ_A = -θ_B = P·L²/(16EI) = **0.003750 rad**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 25.0000 | 25.0000 |
+| 1.50 | 37.5000 | 37.5000 | 25.0000 | 25.0000 |
+| 3.00 | 75.0000 | 75.0000 | 25.0000 | 25.0000 |
+| 4.50 | 37.5000 | 37.5000 | -25.0000 | -25.0000 |
+| 6.00 | 0 | 0 | -25.0000 | -25.0000 |
+
+**Verification** - independent direct-stiffness solution (4 elements, node at midspan): midspan deflection **-7.500 mm** against the analytic **-7.500 mm**; every section identical.
+
+---
+
+## Case 2 — Simply supported beam, uniform load
+
+**Model** - single span, pin at A, roller at B, uniform load over the whole span.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L | 6.000 | m |
+| Uniform load w | 10.000 | kN/m |
+| EI | 3.0×10⁴ | kN·m² |
+
+**Solution**
+
+R_A = R_B = wL/2 = **30.0000 kN**
+
+V(x) = w·(L/2 - x)   →  V_max = wL/2 = 30.0000 kN at the supports
+
+M(x) = w·x·(L - x)/2   →  M_max = w·L²/8 = **45.0000 kN·m** at midspan
+
+v(x) = w·x·(L³ - 2Lx² + x³)/(24EI)
+
+  v_max = 5w·L⁴/(384EI) = **5.625 mm** at midspan
+
+θ_A = -θ_B = w·L³/(24EI) = **0.003000 rad**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 30.0000 | 30.0000 |
+| 1.50 | 33.7500 | 33.7500 | 15.0000 | 15.0000 |
+| 3.00 | 45.0000 | 45.0000 | 0 | 0 |
+| 4.50 | 33.7500 | 33.7500 | -15.0000 | -15.0000 |
+| 6.00 | 0 | 0 | -30.0000 | -30.0000 |
+
+**Verification** - stiffness solution: midspan deflection **-5.625 mm** against the analytic **-5.625 mm**; all sections identical.
+
+---
+
+## Case 3 — Cantilever, tip point load
+
+**Model** - cantilever fixed at A (x=0), free at B (x=L), point load at the free end.
+
+| Input | Value | Unit |
+|---|---|---|
+| Length L | 3.000 | m |
+| Load P at the free end | 20.000 | kN |
+| EI | 3.0×10⁴ | kN·m² |
+
+**Solution**
+
+Reactions at the fixed end:  R_A = P = **20.0000 kN**,  M_A = -P·L = **-60.0000 kN·m** (hogging)
+
+V(x) = +P (constant)   ·   M(x) = -P·(L - x)
+
+v(x) = -P·x²·(3L - x)/(6EI)   →   v_tip = -P·L³/(3EI) = **-6.000 mm**
+
+θ_tip = -P·L²/(2EI) = **-0.003000 rad**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | -60.0000 | -60.0000 | 20.0000 | 20.0000 |
+| 1.00 | -40.0000 | -40.0000 | 20.0000 | 20.0000 |
+| 2.00 | -20.0000 | -20.0000 | 20.0000 | 20.0000 |
+| 3.00 | 0 | 0 | 20.0000 | 20.0000 |
+
+**Verification** - stiffness solution: tip deflection **-6.000 mm**, tip rotation **-0.003000 rad** (analytic -6.000 mm and -0.003000 rad).
+
+---
+
+## Case 4 — Cantilever, uniform load
+
+**Model** - cantilever fixed at A, uniform load over the whole length.
+
+| Input | Value | Unit |
+|---|---|---|
+| Length L | 3.000 | m |
+| Uniform load w | 10.000 | kN/m |
+| EI | 3.0×10⁴ | kN·m² |
+
+**Solution**
+
+R_A = w·L = **30.0000 kN**,  M_A = -w·L²/2 = **-45.0000 kN·m**
+
+V(x) = w·(L - x)   ·   M(x) = -w·(L - x)²/2
+
+v(x) = -w·x²·(6L² - 4Lx + x²)/(24EI)   →   v_tip = -w·L⁴/(8EI) = **-3.375 mm**
+
+θ_tip = -w·L³/(6EI) = **-0.001500 rad**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | -45.0000 | -45.0000 | 30.0000 | 30.0000 |
+| 1.00 | -20.0000 | -20.0000 | 20.0000 | 20.0000 |
+| 2.00 | -5.0000 | -5.0000 | 10.0000 | 10.0000 |
+| 3.00 | 0 | 0 | 0 | 0 |
+
+**Verification** - stiffness solution: tip deflection **-3.375 mm**, rotation **-0.001500 rad** (analytic -3.375 mm and -0.001500 rad).
+
+---
+
+## Case 5 — Simply supported beam, applied end moment
+
+**Model** - single span with a concentrated couple M0 applied at the right support B.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L | 6.000 | m |
+| Applied moment M0 at B | 40.000 | kN·m (counter-clockwise) |
+| EI | 3.0×10⁴ | kN·m² |
+
+**Solution**
+
+ΣM about A: R_B·L + M0 = 0 → R_B = -M0/L = **-6.6667 kN** (downward);  R_A = +M0/L = **6.6667 kN**
+
+V(x) = +M0/L (constant)   ·   M(x) = M0·x/L   →  M(B) = M0 = 40.0000 kN·m (sagging)
+
+v(x) = -M0·x·(L² - x²)/(6·L·EI)
+
+  v_max = -M0·L²/(9√3·EI) = **-3.079 mm** at x = L/√3 = **3.4641 m**
+
+θ_A = -M0·L/(6EI) = **-0.001333 rad**  ·  θ_B = +M0·L/(3EI) = **0.002667 rad**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 6.6667 | 6.6667 |
+| 1.5000 | 10.0000 | 10.0000 | 6.6667 | 6.6667 |
+| 3.0000 | 20.0000 | 20.0000 | 6.6667 | 6.6667 |
+| 3.4641 | 23.0940 | 23.0940 | 6.6667 | 6.6667 |
+| 4.5000 | 30.0000 | 30.0000 | 6.6667 | 6.6667 |
+| 6.0000 | 40.0000 | 40.0000 | 6.6667 | 6.6667 |
+
+**Verification** - stiffness solution: deflection at x = 3.4641 m is **-3.079 mm** (analytic -3.079 mm); end rotations -0.001333 and 0.002667 rad.
+
+---
+
+## Case 6 — Two equal spans, continuous, uniform load
+
+**Model** - two equal spans, continuous over the middle support; uniform load on both spans.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L (each) | 6.000 | m (total 12.000) |
+| Uniform load w | 10.000 | kN/m on both spans |
+| EI | 3.0×10⁴ | kN·m² (constant) |
+| Supports | pin at x=0, roller at x=6, roller at x=12 | - |
+
+**Solution** - three-moment theorem with equal spans and equal EI:
+
+  M_A·L + 2·M_B·(L + L) + M_C·L = -(w·L³/4 + w·L³/4) ,  M_A = M_C = 0
+  → 4·M_B·L = -w·L³/2  →  **M_B = -w·L²/8 = -45.0000 kN·m**
+
+Reactions:  R_A = R_C = 3wL/8 = **22.5000 kN**  ·  R_B = 10wL/8 = **75.0000 kN**  (sum = 120.000 kN = w·2L)
+
+Span 1 (0 ≤ x ≤ L):  M(x) = 3wL·x/8 - w·x²/2  →  maximum positive moment **9wL²/128 = 25.3125 kN·m** at x = 3L/8 = **2.250 m**
+
+Span 2: mirror image of span 1:  M(x) = M_B + 5wL·(x-L)/8 - w·(x-L)²/2
+
+Deflection of span 1:  EI·v(x) = wL·x³/16 - w·x⁴/24 - w·L³·x/48
+
+  v_max = -0.0054161·w·L⁴/EI = **-2.340 mm** at x = 0.421535·L = **2.5292 m**
+
+  (= w·L⁴/(184.6·EI); the rotation at the middle support is zero by symmetry)
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 22.5000 | 22.5000 |
+| 1.500 | 22.5000 | 22.5000 | 7.5000 | 7.5000 |
+| 2.250 | 25.3125 | 25.3125 | 0 | 0 |
+| 2.529 | 24.9227 | 24.9227 | -2.7920 | -2.7920 |
+| 3.000 | 22.5000 | 22.5000 | -7.5000 | -7.5000 |
+| 4.500 | 0 | 0 | -22.5000 | -22.5000 |
+| 6.000 | -45.0000 | -45.0000 | -37.5000 | -37.5000 |
+| 7.500 | 0 | 0 | 22.5000 | 22.5000 |
+| 9.000 | 22.5000 | 22.5000 | 7.5000 | 7.5000 |
+| 9.471 | 24.9227 | 24.9227 | 2.7920 | 2.7920 |
+| 10.500 | 22.5000 | 22.5000 | -7.5000 | -7.5000 |
+| 12.000 | 0 | 0 | -22.5000 | -22.5000 |
+
+**Verification** - stiffness solution: deflection at x = 2.5292 m is **-2.340 mm** (analytic -2.340 mm); R_B = **75.0000 kN**; all sections identical.
+
+---
+
+## Case 7 — Propped cantilever, uniform load
+
+**Model** - propped cantilever: fixed at A (x=0), roller at B (x=L), uniform load.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L | 6.000 | m |
+| Uniform load w | 10.000 | kN/m |
+| EI | 3.0×10⁴ | kN·m² |
+| Supports | fixed at x=0 (u_x, u_y, θ), roller at x=6 (u_y) | - |
+
+**Solution** - one redundant; compatibility: the deflection at B is zero.
+
+  **M_A = -w·L²/8 = -45.0000 kN·m**   ·   **R_A = 5wL/8 = 37.5000 kN**   ·   **R_B = 3wL/8 = 22.5000 kN**
+  (check: 37.500 + 22.500 = 60.000 kN = w·L)
+
+M(x) = 5wL·x/8 - w·x²/2 - w·L²/8   →  M = 0 at x = L/4 = 1.500 m and at x = L
+
+  maximum positive moment **9wL²/128 = 25.3125 kN·m** at x = 3L/8 = **3.750 m**
+
+Deflection:  EI·v(x) = 5wL·x³/48 - w·x⁴/24 - w·L²·x²/16
+
+  v_max = -0.0054161·w·L⁴/EI = **2.340 mm** at x = 0.578465·L = **3.4708 m**
+
+| x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
+|---|---|---|---|---|
+| 0 | -45.0000 | -45.0000 | 37.5000 | 37.5000 |
+| 1.500 | 0 | 0 | 22.5000 | 22.5000 |
+| 3.000 | 22.5000 | 22.5000 | 7.5000 | 7.5000 |
+| 3.471 | 24.9227 | 24.9227 | 2.7920 | 2.7920 |
+| 3.750 | 25.3125 | 25.3125 | 0 | 0 |
+| 4.500 | 22.5000 | 22.5000 | -7.5000 | -7.5000 |
+| 6.000 | 0 | 0 | -22.5000 | -22.5000 |
+
+**Verification** - stiffness solution: deflection at x = 3.4708 m is **2.340 mm** (analytic 2.340 mm); rotation at the prop **0.001500 rad** = w·L³/(48EI) = 0.001500 rad.
+
+---
+
+## Case 8 — Statically determinate truss (4-panel Pratt)
+
+**Model** - 4-panel Pratt truss, 13 members, 8 joints, 3 reactions. m + r - 2j = 13 + 3 - 16 = 0 -> statically determinate.
+
+| Input | Value | Unit |
+|---|---|---|
+| Panel length / height | 3.000 / 3.000 | m |
+| Span | 12.000 | m |
+| A (all members) | 2.0x10^-3 | m^2 |
+| E | 3.0x10^7 | kN/m^2 |
+| EA | 6.0x10^4 | kN |
+| Load | 40.000 kN downward at bottom-chord centre joint n3 | kN |
+| Supports | pin at n1 (0,0), roller at n5 (12,0) | - |
+
+Joints: bottom chord n1(0,0), n2(3,0), n3(6,0), n4(9,0), n5(12,0); top chord n6(3,3), n7(6,3), n8(9,3).
+
+**Solution (method of joints)**
+
+Reactions: R1y = R5y = 20.000 kN (symmetry), R1x = 0.
+
+- Joint n2 (3,0): only B1-B2, B2-B3 and the vertical B2-T1 meet here -> Sum F_y: N_B2T1 = 0
+- Joint n3 (6,0): Sum F_y: N_T1B3 sin45 + N_B3T3 sin45 = 40 -> N_T1B3 = N_B3T3 = 40/(2x0.70711) = **+28.284 kN**
+- Joint n6 (3,3): Sum F_y: -N_T1B3 sin45 - N_B1T1 sin45 = 0 -> N_B1T1 = -N_T1B3 = **-28.284 kN**
+- Joint n6 (3,3): Sum F_x: N_T1T2 - N_B1T1 cos45 + N_T1B3 cos45 = 0 -> N_T1T2 = -40.000 kN
+- Joint n1 (0,0): Sum F_x: N_B1B2 + N_B1T1 cos45 = 0 -> N_B1B2 = **+20.000 kN**
+
+| Member | Joints | L (m) | N (kN, + tension) |
+|---|---|---|---|
+| B1-B2 | n1-n2 | 3.0000 | 20.0000 |
+| B2-B3 | n2-n3 | 3.0000 | 20.0000 |
+| B3-B4 | n3-n4 | 3.0000 | 20.0000 |
+| B4-B5 | n4-n5 | 3.0000 | 20.0000 |
+| T1-T2 | n6-n7 | 3.0000 | -40.0000 |
+| T2-T3 | n7-n8 | 3.0000 | -40.0000 |
+| B2-T1 | n2-n6 | 3.0000 | 0 |
+| B3-T2 | n3-n7 | 3.0000 | 0 |
+| B4-T3 | n4-n8 | 3.0000 | 0 |
+| B1-T1 | n1-n6 | 4.2426 | -28.2843 |
+| T1-B3 | n6-n3 | 4.2426 | 28.2843 |
+| B3-T3 | n3-n8 | 4.2426 | 28.2843 |
+| T3-B5 | n8-n5 | 4.2426 | -28.2843 |
+
+**Displacements** (mm)
+
+| Joint | (x, y) | u_x | u_y |
+|---|---|---|---|
+| n1 | (0, 0) | 0 | 0 |
+| n2 | (3, 0) | 1.000 | -6.828 |
+| n3 | (6, 0) | 2.000 | -11.657 |
+| n4 | (9, 0) | 3.000 | -6.828 |
+| n5 | (12, 0) | 4.000 | 0 |
+| n6 | (3, 3) | 4.000 | -6.828 |
+| n7 | (6, 3) | 2.000 | -11.657 |
+| n8 | (9, 3) | 0 | -6.828 |
+
+Crown (n3) deflection **-11.657 mm** downward. The bottom chord is in tension (20 kN) so the span extends: the roller support moves **4.000 mm** to the right (the pin at n1 is the datum).
+
+**Verification** - (i) every joint satisfies Sum F_x = Sum F_y = 0 to 1e-13 kN; (ii) the direct stiffness solution gives identical member forces (statically determinate, independent of EA); (iii) unit-load check gives the same crown deflection to 1e-12.
+
+---
+
+## Case 9 — Statically indeterminate truss (cross-braced panel)
+
+**Model** - single square panel 3.0 x 3.0 m with **both** diagonals. m + r - 2j = 6 + 3 - 8 = 1 -> **one redundant**.
+
+| Input | Value | Unit |
+|---|---|---|
+| Panel side | 3.000 | m |
+| Diagonal length | 3√2 = 4.2426 | m |
+| A (all members) | 2.0x10^-3 | m^2 |
+| EA | 6.0x10^4 | kN |
+| Load P | 30.000 kN horizontal at B (3,0), to the right | kN |
+| Supports | pin at A (0,0), roller at B (3,0) | - |
+
+**Solution (force method, redundant X = force in member BD)**
+
+Primary structure = the panel without BD (determinate). F0 = member forces under P; u = member forces under a unit tension pair in BD (the redundant member itself enters the sum with u = 1).
+
+Compatibility:  Sum F0*u*L/EA + X*Sum u^2*L/EA = 0  ->  **X = -Sum(F0*u*L) / Sum(u^2*L)**
+
+| Member | L (m) | F0 (kN) | u | F0*u*L | u^2*L |
+|---|---|---|---|---|---|
+| AB | 3.0000 | 30.0000 | -0.7071 | -63.6396 | 1.5000 |
+| BC | 3.0000 | 0 | -0.7071 | 0 | 1.5000 |
+| CD | 3.0000 | 0 | -0.7071 | 0 | 1.5000 |
+| DA | 3.0000 | 0 | -0.7071 | 0 | 1.5000 |
+| AC | 4.2426 | 0 | 1.0000 | 0 | 4.2426 |
+| BD | 4.2426 | 0 | 1.0000 | 0 | 4.2426 |
+| Sum |  |  |  | -63.6396 | 14.4853 |
+
+X = 63.6396 / 14.4853 = **4.3934 kN**
+
+Final forces F = F0 + X*u:
+
+| Member | F (kN) | as a multiple of P |
+|---|---|---|
+| AB | 26.8934 | 0.896447 P |
+| BC | -3.1066 | -0.103553 P |
+| CD | -3.1066 | -0.103553 P |
+| DA | -3.1066 | -0.103553 P |
+| AC | 4.3934 | 0.146447 P |
+| BD | 4.3934 | 0.146447 P |
+
+Exact closed form for P = 30 kN:
+
+- N_AB = (1 - (√2-1)/4)·P = **26.8934 kN**
+- N_BC = N_CD = N_DA = -(√2-1)/4·P = **-3.1066 kN**
+- N_AC = N_BD = (2-√2)/4·P = **4.3934 kN**
+
+Reactions: R_Ax = **-30.0000 kN**, R_Ay = R_By = 0.
+
+**Displacements** (mm)
+
+| Joint | (x, y) | u_x | u_y |
+|---|---|---|---|
+| n1 | (0, 0) | 0 | 0 |
+| n2 | (3, 0) | 1.34467 | 0 |
+| n3 | (3, 3) | 0.59467 | -0.15533 |
+| n4 | (0, 3) | 0.75000 | -0.15533 |
+
+**Verification** - the direct stiffness solution reproduces the same forces to 1e-9 kN and the same displacements; the sqrt2 closed forms agree with the numeric values to 1e-12; a unit-load check on delta_Bx gives 1.34467 mm.
+
+---
+
+## Case 10 — Portal frame, pinned bases
+
+**Model** — single-bay single-storey portal frame, **pinned bases**.
+
+| Input | Value | Unit |
+|---|---|---|
+| Column height h | 4.000 | m |
+| Beam span L | 6.000 | m |
+| EI (all members) | 3.0×10⁴ | kN·m² |
+| EA (all members) | 2.7×10⁶ | kN |
+| Beam load w | 15.000 | kN/m downward |
+| Lateral load H | 20.000 | kN at the left eave (node B) |
+| Supports | pins at A (0,0) and D (6,0): u_x = u_y = 0, θ free | — |
+
+Nodes: A(0,0), B(0,4), M(3,4) (beam midspan), C(6,4), D(6,0). Degree of indeterminacy = 1.
+
+**Closed form** (slope-deflection, beam axially rigid; k = EI/L = 5000 kN·m, c = EI/h = 7500 kN·m)
+
+*Gravity only* — symmetric, no sway:
+
+  joint B:  M_BA + M_BC = 0  with  M_BA = 3c·θ_B ,  M_BC = 2k·θ_B + wL²/12
+  θ_B = -(wL²/12)/(3c + 2k) = **-0.001385 rad**
+  M at the beam ends = -(wL²/12)·3L/(3L+2h) = **-31.1538 kN·m** (hogging)
+  M at the column top = **-31.1538 kN·m** (tension on the outer face)
+  base shear = M/h = **7.7885 kN** (outward at both bases, Σ = 0)
+  R_Ay = R_Dy = wL/2 = **45.0000 kN**  ·  M at beam midspan = wL²/8 - 31.1538 = **36.3462 kN·m**
+  beam midspan deflection = 5wL⁴/384EI - M·L²/8EI + column shortening = **3.831 mm**
+
+*Lateral only*:
+
+  statics:  R_Dy·L = H·h → R_Dy = **13.3333 kN**, R_Ay = -13.3333 kN
+  each column shear = H/2 = 10.0000 kN → M at the column top = **40.0000 kN·m** (tension on the inner face)
+  beam end moments **±40.0000 kN·m** (linear, shear = Hh/L)
+  sway Δ = Hh²·[1/(12k) + 1/(6c)] = **12.444 mm**
+
+**Closed form vs stiffness** (the stiffness model includes axial deformation, A = 0.09 m²)
+
+| Quantity | Closed form | Stiffness | Difference |
+|---|---|---|---|
+| Gravity: M at beam ends (hogging) | -31.1538 | -31.1389 | 0.048 % |
+| Gravity: M at beam midspan | 36.3462 | 36.3611 | 0.041 % |
+| Gravity: M at column top | -31.1538 | -31.1389 | 0.048 % |
+| Gravity: base horizontal reaction | 7.7885 | 7.7847 | 0.048 % |
+| Gravity: beam midspan deflection (mm, downward) | 3.831 | 3.833 | 0.059 % |
+| Lateral: M at column top | 40.0000 | 40.0192 | 0.048 % |
+| Lateral: vertical reactions (kN) | ±13.3333 | -13.3333 / 13.3333 | 0 % |
+| Lateral: eave sway (mm) | 12.444 | 12.482 | 0.301 % |
+
+The residual differences are entirely the beam's axial flexibility: repeating the stiffness solution with A = 100 m² reproduces every closed-form value to 1×10⁻⁴.
+
+**Combined load case (w = 15 kN/m + H = 20 kN) — stiffness solution**
+
+Reactions (global, +x right, +y up, +CCW):
+
+| Node | R_x (kN) | R_y (kN) | M_z (kN·m) |
+|---|---|---|---|
+| A (0,0) | -2.2201 | 31.6667 | 0 |
+| D (6,0) | -17.7799 | 58.3333 | 0 |
+
+Member end forces (local: N tension +, V = dM/dx, M positive = tension on the -y′ face):
+
+| Member | End | N (kN) | V (kN) | M (kN·m) |
+|---|---|---|---|---|
+| col AB | i | -31.6667 | 2.2201 | 0 |
+| col AB | j | -31.6667 | 2.2201 | 8.8803 |
+| beam BM | i | -17.7799 | 31.6667 | 8.8803 |
+| beam BM | j | -17.7799 | -13.3333 | 36.3803 |
+| beam MC | i | -17.7799 | -13.3333 | 36.3803 |
+| beam MC | j | -17.7799 | -58.3333 | -71.1197 |
+| col DC | i | -58.3333 | 17.7799 | -71.1197 |
+| col DC | j | -58.3333 | 17.7799 | 0 |
+
+Joint equilibrium at B (moments on the member ends, CCW +): f[2] of the beam = -8.8803, f[5] of the column = 8.8803 → sum = 0 ✓
+
+**Verification** — closed form vs stiffness as tabulated; global equilibrium ΣF_x = 0, ΣF_y = 90.000 kN = w·L, ΣM_A = 0.
+
+---
+
+## Case 11 — Portal frame, fixed bases
+
+**Model** — the same portal frame with **fixed bases** at A and D (u_x = u_y = θ = 0). Degree of indeterminacy = 3.
+
+| Input | Value | Unit |
+|---|---|---|
+| h / L | 4.000 / 6.000 | m |
+| EI / EA | 3.0×10⁴ / 2.7×10⁶ | kN·m² / kN |
+| w (beam) | 15.000 | kN/m |
+| H (left eave) | 20.000 | kN |
+
+**Closed form** (slope-deflection, beam axially rigid)
+
+*Gravity only* — symmetric, no sway:
+
+  joint B: M_BA + M_BC = 0  with  M_BA = 4c·θ_B ,  M_BC = 2k·θ_B + wL²/12
+  θ_B = -(wL²/12)/(4c + 2k) = **-0.001125 rad**
+  M at the beam ends = -(wL²/12)·4L/(4L+2h) = **-33.7500 kN·m** (hogging)
+  M at the column top = **-33.7500 kN·m** (tension outer)  ·  M at the column base = **+16.8750 kN·m** (tension inner)
+  base shear = (M_AB + M_BA)/h = **12.6562 kN**
+  M at beam midspan = wL²/8 - 33.7500 = **33.7500 kN·m**
+  beam midspan deflection = **3.442 mm**
+
+*Lateral only*:
+
+  (4c + 6k)·θ = 6c·ψ   and   6c·(θ - 2ψ) = -Hh/2
+  ψ = **0.000711**  ·  θ = **0.000533 rad**  ·  sway Δ = ψ·h = **2.844 mm**
+  M at the column base = **-24.0000 kN·m** (tension outer)  ·  M at the column top = **16.0000 kN·m** (tension inner)
+  check: |M_base| + |M_top| = 40.0000 = Hh/2 = 40.0000 ✓
+
+**Closed form vs stiffness**
+
+| Quantity | Closed form | Stiffness | Difference |
+|---|---|---|---|
+| Gravity: M at beam ends (hogging) | -33.7500 | -33.7106 | 0.117 % |
+| Gravity: M at column base (tension inner) | 16.8750 | 16.7764 | 0.584 % |
+| Gravity: M at beam midspan | 33.7500 | 33.7894 | 0.117 % |
+| Gravity: beam midspan deflection (mm, downward) | 3.442 | 3.448 | 0.172 % |
+| Lateral: M at column base | -24.0000 | -24.0937 | 0.390 % |
+| Lateral: M at column top (tension inner) | 16.0000 | 16.0154 | 0.096 % |
+| Lateral: eave sway (mm) | 2.844 | 2.860 | 0.538 % |
+
+**Combined load case (w = 15 kN/m + H = 20 kN) — stiffness solution**
+
+Reactions (global):
+
+| Node | R_x (kN) | R_y (kN) | M_z (kN·m) |
+|---|---|---|---|
+| A (0,0) | 2.5945 | 39.6719 | 7.3173 |
+| D (6,0) | -22.5945 | 50.3281 | 40.7143 |
+
+Member end forces (local: N tension +, V = dM/dx, M positive = tension on the -y′ face):
+
+| Member | End | N (kN) | V (kN) | M (kN·m) |
+|---|---|---|---|---|
+| col AB | i | -39.6719 | -2.5945 | -7.3173 |
+| col AB | j | -39.6719 | -2.5945 | -17.6952 |
+| beam BM | i | -22.5945 | 39.6719 | -17.6952 |
+| beam BM | j | -22.5945 | -5.3281 | 33.8206 |
+| beam MC | i | -22.5945 | -5.3281 | 33.8206 |
+| beam MC | j | -22.5945 | -50.3281 | -49.6636 |
+| col DC | i | -50.3281 | 22.5945 | -49.6636 |
+| col DC | j | -50.3281 | 22.5945 | 40.7143 |
+
+Joint equilibrium at B (moments on the member ends, CCW +): 17.6952 + -17.6952 = 0 ✓
+
+**Verification** — closed form vs stiffness as tabulated; global equilibrium ΣF_x = 0, ΣF_y = 90.000 kN, ΣM_A = 0; joint equilibrium at B and C to 1×10⁻¹².
+
+---
+
+## Case 12 — Gable frame, pinned bases
+
+**Model** — gable frame, span 12.000 m, eave height 4.000 m, ridge 6.000 m, **pinned bases**.
+
+| Input | Value | Unit |
+|---|---|---|
+| Column height | 4.000 | m |
+| Rafter length | √40 = 6.3246 | m |
+| Rafter slope | 1 : 3  (α = 18.4349°) | — |
+| EI / EA (all members) | 3.0×10⁴ / 2.7×10⁶ | kN·m² / kN |
+| Rafter load w | 10.000 | kN/m of **horizontal** projection, downward |
+| Lateral load H | 15.000 | kN at the left eave (node B) |
+| Supports | pins at A (0,0) and E (12,0) | — |
+
+Nodes: A(0,0), B(0,4), C(6,6), D(12,4), E(12,0). Members AB, BC, CD, DE; rigid joints at B, C, D.
+
+**Method — direct stiffness** (no simple closed form exists for a gable frame once axial deformation is included)
+
+Eleven free degrees of freedom. Element stiffness in local coordinates (Euler–Bernoulli, axial + bending):
+
+  k = [[ EA/L, 0, 0, -EA/L, 0, 0],
+       [ 0, 12EI/L³, 6EI/L², 0, -12EI/L³, 6EI/L²],
+       [ 0, 6EI/L², 4EI/L, 0, -6EI/L², 2EI/L],
+       [ -EA/L, 0, 0, EA/L, 0, 0],
+       [ 0, -12EI/L³, -6EI/L², 0, 12EI/L³, -6EI/L²],
+       [ 0, 6EI/L², 2EI/L, 0, -6EI/L², 4EI/L]] ,   K_global = Tᵀ k T
+
+Rafter load resolved to local components (w per unit horizontal length):
+
+  w_t = -w·cos²α = **-9.000000 kN/m** (per unit member length)
+  w_a = ∓w·sinα·cosα = **-3.000000** (left rafter) / **3.000000** (right rafter) kN/m
+
+Reduced system K_ff·u = P, rows/columns ordered θ@A, u_x@B, u_y@B, θ@B, u_x@C, u_y@C, θ@C, u_x@D, u_y@D, θ@D, θ@E:
+
+|  | θ@A | u_x@B | u_y@B | θ@B | u_x@C | u_y@C | θ@C | u_x@D | u_y@D | θ@D | θ@E |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| θ@A | 30000.0 | 11250.0 | 0 | 15000.0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| u_x@B | 11250.0 | 389984.0 | 127645.3 | 9827.0 | -384359.0 | -127645.3 | -1423.0 | 0 | 0 | 0 | 0 |
+| u_y@B | 0 | 127645.3 | 718971.5 | 4269.1 | -127645.3 | -43971.5 | 4269.1 | 0 | 0 | 0 | 0 |
+| θ@B | 15000.0 | 9827.0 | 4269.1 | 48973.7 | 1423.0 | -4269.1 | 9486.8 | 0 | 0 | 0 | 0 |
+| u_x@C | 0 | -384359.0 | -127645.3 | 1423.0 | 768718.1 | 0 | 2846.0 | -384359.0 | 127645.3 | 1423.0 | 0 |
+| u_y@C | 0 | -127645.3 | -43971.5 | -4269.1 | 0 | 87942.9 | 0 | 127645.3 | -43971.5 | 4269.1 | 0 |
+| θ@C | 0 | -1423.0 | 4269.1 | 9486.8 | 2846.0 | 0 | 37947.3 | -1423.0 | -4269.1 | 9486.8 | 0 |
+| u_x@D | 0 | 0 | 0 | 0 | -384359.0 | 127645.3 | -1423.0 | 389984.0 | -127645.3 | 9827.0 | 11250.0 |
+| u_y@D | 0 | 0 | 0 | 0 | 127645.3 | -43971.5 | -4269.1 | -127645.3 | 718971.5 | -4269.1 | 0 |
+| θ@D | 0 | 0 | 0 | 0 | 1423.0 | 4269.1 | 9486.8 | 9827.0 | -4269.1 | 48973.7 | 15000.0 |
+| θ@E | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11250.0 | 0 | 15000.0 | 30000.0 |
+
+P (kN, kN, kN·m): 0, 15.0000, -30.0000, -30.0000, 0, -60.0000, 0, 0, -30.0000, 30.0000, 0
+
+u (m, m, rad): -0.000698784, 0.007431451, -0.000081481, -0.004176020, 0.013778166, -0.019377228, 0.001052663, 0.020112134, -0.000096296, -0.000043209, -0.007520446
+
+**Results — combined case (w = 10 kN/m + H = 15 kN)**
+
+Reactions (global):
+
+| Node | R_x (kN) | R_y (kN) | M_z (kN·m) |
+|---|---|---|---|
+| A (0,0) | 13.0396 | 55.0000 | 0 |
+| E (12,0) | -28.0396 | 65.0000 | 0 |
+
+Member end forces (local; N tension +, M positive = tension on the -y′ face):
+
+| Member | End | N (kN) | V (kN) | M (kN·m) |
+|---|---|---|---|---|
+| col AB | i | -55.0000 | -13.0396 | 0 |
+| col AB | j | -55.0000 | -13.0396 | -52.1585 |
+| rafter BC | i | -43.9933 | 43.3107 | -52.1585 |
+| rafter BC | j | -25.0196 | -13.6103 | 41.7622 |
+| rafter CD | i | -28.1819 | 4.1235 | 41.7622 |
+| rafter CD | j | -47.1555 | -52.7975 | -112.1585 |
+| col DE | i | -65.0000 | 28.0396 | -112.1585 |
+| col DE | j | -65.0000 | 28.0396 | 0 |
+
+Nodal displacements:
+
+| Node | u_x (mm) | u_y (mm) | θ (rad) |
+|---|---|---|---|
+| B (0,4) | 7.431 | -0.081 | -0.004176 |
+| C (6,6) | 13.778 | -19.377 | 0.001053 |
+| D (12,4) | 20.112 | -0.096 | -0.000043 |
+
+**Separate load cases**
+
+| Quantity | Gravity only (w = 10 kN/m) | Lateral only (H = 15 kN) |
+|---|---|---|
+| R_Ax / R_Ex (kN) | 21.9352 / -21.9352 | -8.8955 / -6.1045 |
+| R_Ay / R_Ey (kN) | 60.0000 / 60.0000 | -5.0000 / 5.0000 |
+| u_x at the left eave B (mm) | -6.892 | 14.324 |
+| u_y at the ridge C (mm) | -20.990 | 1.613 |
+| M at B, left rafter (kN·m) | -87.7407 | 35.5822 |
+| M at C, left rafter (kN·m) | 48.3889 | -6.6267 |
+| M at C, right rafter (kN·m) | 48.3889 | -6.6267 |
+
+**Verification**
+1. Global equilibrium for each load case: ΣF_x = 0, ΣF_y = 120.000 kN = 2·w·6.000, ΣM_A = 0.
+2. Joint equilibrium at B, C, D to 1×10⁻¹² kN·m.
+3. Model-reduction check: lowering the ridge to 4.000 m (horizontal rafters, span 12.000 m) gives M at the beam ends = **-98.1261 kN·m**, against the closed-form portal value **-98.1818 kN·m** (0.06 % difference, the same axial-flexibility effect as in Cases 10–11).
+
+---
+
+## Case 13 — Three-hinged parabolic arch
+
+**Model** - parabolic three-hinged arch. Hinges at the two springings and at the crown.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span L | 20.000 | m |
+| Rise h | 5.000 | m |
+| Axis | y = 4h·x(L-x)/L² = x(20-x)/20 | m |
+| Slope at the springings | dy/dx = 4h/L = 1.000 (45.000°) | - |
+| Arc length | 22.9559 | m |
+| EI | 1.5×10⁵ | kN·m² |
+| EA | 3.6×10⁶ | kN |
+| Load P | 100.000 kN vertical at the crown | kN |
+| Hinges | A(0,0), C(10,5), E(20,0) | - |
+
+**Solution - statics (exact, no assumption)**
+
+Symmetry:  V_A = V_E = P/2 = **50.000 kN**
+
+Crown hinge, left half free body, ΣM about C:  V_A·(L/2) - H·h = 0
+  → **H = P·L/(4h) = 100.0000 kN**  (both springings push inward)
+
+Section forces at any x (left half), θ = slope angle:
+
+  M(x) = V_A·x - H·y(x) = 50x - 100·x(20-x)/20
+  N(x) = -(H·cosθ + V·sinθ)    (compression negative)
+  V_s(x) = -H·sinθ + V·cosθ    (local transverse shear)
+
+At the crown the hinge gives M = 0; at the quarter points M = **-125.000 kN·m** (hogging).
+
+| x (m) | M (kN·m) | N (kN) | V_s (kN) |
+|---|---|---|---|
+| 0 | 0 | -106.0660 | -35.3553 |
+| 2.50 | -93.7500 | -110.0000 | -20.0000 |
+| 5.00 | -125.0000 | -111.8034 | 0 |
+| 7.50 | -93.7500 | -109.1410 | 24.2536 |
+| 10.00 | 0 | -100.0000 | -50.0000 |
+
+**Crown deflection - unit-load (virtual work) integral over the true arc length**
+
+  δ = ∫ M·m/EI ds + ∫ N·n/EA ds ,  ds = √(1+y'²) dx ,  m = M/P ,  n = N/P
+
+  bending part = **12.5645 mm**  ·  axial part = **0.7568 mm**
+  **δ_crown = 13.3213 mm** downward
+
+Evaluated with 8-point Gauss-Legendre quadrature on 4000 panels; doubling the panels changes the result by less than 1e-12 mm.
+
+**Verification - independent polygonal stiffness model** (curved axis replaced by N straight frame elements, moment releases at the crown hinge)
+
+| Elements | H (kN) | V_A (kN) | δ_crown (mm) |
+|---|---|---|---|
+| 40 | 100.0000 | 50.0000 | 13.2696 |
+| 80 | 100.0000 | 50.0000 | 13.3083 |
+| 160 | 100.0000 | 50.0000 | 13.3180 |
+| 320 | 100.0000 | 50.0000 | 13.3204 |
+
+Converging to the integral values H = 100.000 kN and δ = 13.3213 mm.
+
+**Secondary check - uniform load w = 20 kN/m over the horizontal projection (funicular case)**
+
+H = w·L²/(8h) = **200.0000 kN**, V_A = V_E = wL/2 = 200.000 kN, and M(x) = M0(x) - H·y(x) = **0** at every section (verified: maximum |M| = 1e-13 kN·m).
+
+| x (m) | M (kN·m) | N (kN) |
+|---|---|---|
+| 0 | 0 | -282.8427 |
+| 2.50 | 0 | -250.0000 |
+| 5.00 | 0 | -223.6068 |
+| 7.50 | 0 | -206.1553 |
+| 10.00 | 0 | -200.0000 |
+
+Crown deflection (axial action only, since M = 0): **17.4217 mm** downward.
+
+---
+
+## Case 14 — Two-hinged parabolic arch
+
+**Model** - the same parabolic arch, hinged **only at the two springings** (the crown is a rigid joint). One redundant.
+
+| Input | Value | Unit |
+|---|---|---|
+| Span / rise | 20.000 / 5.000 | m |
+| Axis | y = x(20-x)/20 | m |
+| Arc length | 22.9559 | m |
+| EI / EA | 1.5×10⁵ / 3.6×10⁶ | kN·m² / kN |
+| Load P | 100.000 kN vertical at the crown | kN |
+| Supports | hinges at A(0,0) and E(20,0) | - |
+
+**Solution - force method with H as the redundant**
+
+Primary structure: a simply supported curved beam (M0 = beam moment, V = beam shear).
+Compatibility at the springings (unit-load theorem, dM/dH = -y, dN/dH = -cosθ):
+
+  ∫(M0 - H·y)·(-y)/EI ds + ∫N·(-cosθ)/EA ds = 0
+
+  → **H = [∫M0·y/EI ds - ∫V·sinθ·cosθ/EA ds] / [∫y²/EI ds + ∫cos²θ/EA ds]**
+
+Values of the four integrals (exact arc length, 8-point Gauss on 4000 panels):
+
+| Integral | Value |
+|---|---|
+| ∫y²/EI ds | 0.00189601 |
+| ∫M0·y/EI ds | 0.14668487 |
+| ∫cos²θ/EA ds | 0.00000490 |
+| ∫V·sinθ·cosθ/EA ds | 0.00011506 |
+
+  **H = (0.14668487 - 0.00011506) / (0.00189601 + 0.00000490) = 77.1053 kN**
+
+Reactions: V_A = V_E = 50.000 kN, H_A = H_E = 77.1053 kN inward.
+
+**Comparison with the classical closed form**
+
+| Assumption | H (kN) |
+|---|---|
+| Shallow arch (ds = dx), bending only: H = 25PL/(128h) | 78.125 |
+| Exact arc length, bending only | 77.3652 |
+| Exact arc length, bending + axial (**used here**) | 77.1053 |
+
+The 1.3 % difference from the textbook value is the arc-length effect (the springing slope is 45°, so the arch is not shallow); axial deformation accounts for another 0.3 %.
+
+**Section forces** (M = M0 - H·y, N = -(H cosθ + V sinθ), V_s = -H sinθ + V cosθ)
+
+| x (m) | M (kN·m) | N (kN) | V_s (kN) |
+|---|---|---|---|
+| 0 | 0 | -89.8770 | -19.1664 |
+| 2.50 | -43.6679 | -91.6843 | -6.2632 |
+| 5.00 | -39.1450 | -91.3258 | 10.2388 |
+| 7.50 | 13.5687 | -86.9299 | 29.8063 |
+| 10.00 | 114.4733 | -77.1053 | -50.0000 |
+
+The moment is positive (sagging) at the crown and negative near the quarter points; it changes sign between x = 5.0 m and 7.5 m.
+
+**Crown deflection** (unit-load integral over the true arc length)
+
+  bending part = **2.8518 mm**  ·  axial part = **0.5055 mm**  ·  **δ_crown = 3.3574 mm** downward
+
+**Verification - polygonal stiffness model** (no hinge at the crown)
+
+| Elements | H (kN) | δ_crown (mm) |
+|---|---|---|
+| 40 | 77.1482 | 3.3528 |
+| 80 | 77.1161 | 3.3562 |
+| 160 | 77.1080 | 3.3571 |
+| 320 | 77.1060 | 3.3573 |
+
+Converging to H = 77.1053 kN and δ = 3.3574 mm.
+
+**Secondary check - uniform load w = 20 kN/m over the horizontal projection**
+
+H = **199.3291 kN** against the funicular value wL²/(8h) = 200.000 kN (the deficit is the axial deformation). Residual moment: maximum |M| = **3.355 kN·m** at the crown, i.e. the arch is almost, but not exactly, funicular.
+
+---
+
+## Appendix A — what is deliberately not in this file
+
+| Item | Why |
+|---|---|
+| Shear deformation (Timoshenko) | every case here is Euler–Bernoulli; a shear-flexible element would give different deflections and needs its own reference set |
+| Second-order (P-Δ) effects | not part of the linear stiffness engine these cases validate |
+| Support settlement, temperature, prestrain | no case in the requested list uses them |
+| Curved members other than the parabola | the arch integrals assume y = 4hx(L-x)/L²; a circular or segmental arch needs its own integration |
+| Influence lines, moving loads, dynamics | outside the requested scope |
+
+## Appendix B — verification log
+
+| Case | Independent check | Result |
+|---|---|---|
+| 1–2 | closed form vs stiffness, midspan deflection | agree to 1×10⁻¹⁸ m |
+| 3–4 | closed form vs stiffness, tip deflection and rotation | agree to 1×10⁻¹⁸ |
+| 5 | end rotations and M(x) | agree to 1×10⁻¹⁸ |
+| 6 | three-moment M_B, reactions, 12 sections | agree exactly |
+| 7 | redundant M_A, 7 sections, deflection at the analytic station | agree exactly |
+| 8 | method of joints vs stiffness; joint equilibrium residuals | < 1×10⁻¹³ kN |
+| 9 | force method vs stiffness; exact √2 closed forms | agree to 1×10⁻¹² |
+| 10–11 | slope-deflection vs stiffness (A → ∞ limit) | closed form reproduced to 1×10⁻⁴ at A = 100 m² |
+| 12 | flat-ridge reduction to the portal frame of case 10 | 0.06 % (axial flexibility) |
+| 13 | statics vs 320-element polygonal model with a crown hinge | H exact; δ converges to 13.3213 mm |
+| 14 | force method vs 320-element polygonal model | H 77.1053 vs 77.1055; δ 3.3574 vs 3.3573 mm |
+
+*Generated from a single computation script; every number in this file is printed by that script, not transcribed by hand.*
