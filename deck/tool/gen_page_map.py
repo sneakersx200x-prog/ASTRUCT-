@@ -124,6 +124,7 @@ def render(rows):
 
 def verify(rows):
     bad = []
+<<<<<<< ours
     read = [r['pdf'] for r in rows if r['state'] == 'read']
     if read:
         lo, hi = min(read), max(read)
@@ -131,6 +132,29 @@ def verify(rows):
         if inside:
             bad.append('unknown pages inside the anchored span %d..%d: %s'
                        % (lo, hi, ' '.join(str(p) for p in inside)))
+=======
+    # An unknown block is acceptable only when it is a whole chapter nobody has
+    # opened yet: its two neighbouring anchors are in different chapters, so
+    # nothing in the block could have been derived. A block whose neighbours are
+    # in the SAME chapter is a block that could have been derived and was not -
+    # that is how a map rots back into guesses.
+    i = 0
+    while i < len(rows):
+        if rows[i]['state'] != 'unknown':
+            i += 1
+            continue
+        start = i
+        while i < len(rows) and rows[i]['state'] == 'unknown':
+            i += 1
+        before = rows[start - 1] if start > 0 else None
+        after = rows[i] if i < len(rows) else None
+        if before and after and before['state'] == 'read' and after['state'] == 'read' \
+                and before['ch'] is not None and before['ch'] == after['ch']:
+            bad.append('unknown pages %d..%d sit between two anchors of the same chapter '
+                       '(%s on PDF %d and %s on PDF %d): they could be derived, so they '
+                       'must be read or derived, not left blank'
+                       % (start + 1, i, before['printed'], before['pdf'], after['printed'], after['pdf']))
+>>>>>>> theirs
     prev = None
     for r in rows:
         if r['state'] == 'derived':

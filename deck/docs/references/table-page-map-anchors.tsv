@@ -6,6 +6,8 @@
 # dpi must be >= 600: a number read below that is a question mark, not a number.
 # A repeated number is legal only when BOTH pages are read rows: the print does
 # repeat a number, and a derived row must never be allowed to repeat one.
+25	1-1	600	read	footer read in the 13-row montage (m2.png); chapter 1 opens here
+26	1-2	600	read	footer read in the 13-row montage (m2.png)
 232	6-41	600	read	footer read on the bottom band
 233	6-42	600	read	footer read on the bottom band
 234	6-43	900	read	standalone footer read at 900 dpi (f234b.png)
