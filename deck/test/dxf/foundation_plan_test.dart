@@ -318,11 +318,12 @@ void main() {
     }
   });
 
-  test('the title block English line keeps its label first', () {
-    // The English line sits in a right-to-left paragraph on an Arabic plate,
-    // and the bidi moved the colon to the front of it: the block printed
-    // ':Level'. This reads the written sheet, where the line has to come out
-    // in the order it was written.
+  test('the title block prints the level under an Arabic label, and the value in order', () {
+    // The block used to print the English line 'Level: FOUNDATION -1.500' on an
+    // Arabic plate, and the bidi moved the colon to the front - ':Level'. The
+    // block prints the Arabic label with the value alone under it now, so the
+    // thing to hold is the value: it prints, it is the value and not the label,
+    // and it carries no control character into the file.
     final frame = SheetFrame(
       paper: SheetPaper.a1,
       title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
@@ -335,28 +336,22 @@ void main() {
     );
     final doc = DxfDocument(title: 'frame', paperWidthMm: 841, paperHeightMm: 594);
     frame.draw(doc);
-    final lines = [
-      for (final t in readDxf(doc.toDxf()).texts)
-        if (t.text.contains('Level')) t.text,
+    final texts = [for (final t in readDxf(doc.toDxf()).texts) t.text];
+    final values = [
+      for (final t in texts)
+        if (t.contains('FOUNDATION -1.500')) t,
     ];
-    expect(lines, isNotEmpty, reason: 'the block prints no level line');
-    for (final line in lines) {
-      final stripped = line.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
-      expect(stripped.startsWith('Level:'), isTrue,
-          reason: 'the label does not come first: $stripped');
-      // And the written line carries no bidi control character. It asked for
-      // the opposite before - that the file hold U+2066 - which is the defect
-      // this whole line was written to catch: a DXF string is data, not a
-      // paragraph, and LRI/PDI inside it is a control code the reader chokes
-      // on. The frame keeps the marks, because they are what makes the PDF
-      // print the run in order; the file gets the plain line, and this line's
-      // own first letter is Latin, so its direction is its own.
-      expect(
-        RegExp(r'[\u2066-\u2069]').hasMatch(line),
-        isFalse,
-        reason: 'the written line carries a bidi control character: $line',
-      );
+    expect(values, isNotEmpty, reason: 'the block prints no level value');
+    for (final line in values) {
+      expect(line.contains('Level'), isFalse,
+          reason: 'the Arabic plate carries the English label: $line');
+      expect(RegExp(r'[\u2066-\u2069]').hasMatch(line), isFalse,
+          reason: 'the written line carries a bidi control character: $line');
     }
+    // And the label the value belongs to is on the plate, in the plate's own
+    // language: a value with no label is a number a reader has to place.
+    expect(texts.any((t) => t.contains('الدور')), isTrue,
+        reason: 'the level label is not on the Arabic plate');
   });
 
   test('the axes carry their distances, in millimetres', () {
