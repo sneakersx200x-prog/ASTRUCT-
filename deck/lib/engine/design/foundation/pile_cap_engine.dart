@@ -1597,9 +1597,12 @@ PileCapResult? designPileCap(PileCapInput input) {
           'and the five 12 mm bars per metre floor {1}.',
           [
             (d.rhoMin * 100).toStringAsFixed(3),
+            // The two halves of the sentence are keys like the sentence
+            // itself: an English fragment dropped into the Arabic text printed
+            // "… وحد الخمس أسياخ 12 مم في المتر it. is under" on the Arabic page.
             d.asMinPerM >= d.stripMinPerM
-                ? 'is under it'
-                : 'is the larger of the two',
+                ? tr('is under it')
+                : tr('is the larger of the two'),
           ],
         ),
       ),

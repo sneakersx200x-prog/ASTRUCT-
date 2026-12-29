@@ -2253,6 +2253,8 @@ const Map<String, String> _ar = {
   'the 0.60 % floor on the actual section': 'أرضية 0.60٪ على القطاع الفعلي',
   'the strength limb': 'حد المقاومة',
   'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against the bottom steel this cap carries: {0} percent of Ac governs here, and the five 12 mm bars per metre floor {1}.': 'أقل تسليح شد في البند 6-7-1 بند 2 (ص.6-69) مقابل حديد القاع اللي الكاب شايله: نسبة {0} في المية من Ac هي الحاكمة هنا، وحد الخمس أسياخ 12 مم في المتر {1}.',
+  'is under it': 'أقل من النسبة دي',
+  'is the larger of the two': 'هو الأكبر من النسبة',
   'cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column dimension, whichever is larger, against the thickness designed.': 'البند 6-7-1 بند 5 (ص.6-69): 400 مم أو أصغر بعد للعمود، أيهما أكبر، مقابل السماكة المصممة.',
   'ANCHORAGE': 'الربط',
   'the cap is not designed: f_cu and f_y are the project\'s grades and neither is entered':
