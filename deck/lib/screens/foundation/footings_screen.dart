@@ -860,41 +860,67 @@ class _FootingsScreenState extends State<FootingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           _plan(context, t, r),
+          // The footing's own line: its code and its size, whole. Ten columns
+          // in one row on a 360-wide phone printed "C..." and "2...243": the
+          // code and the size cut in half are the two numbers this row exists
+          // for, and a table that hides them is a table nobody can read.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              for (final (String text, int flex) in <(String, int)>[
-                (r.code, 2),
-                (n(r.puKN), 3),
-                (f.momentsEntered ? n(f.mxKNm) : '—', 3),
-                (f.momentsEntered ? n(f.myKNm) : '—', 3),
+              Text(r.code,
+                  style: ts(context, size: 12.5, weight: FontWeight.w700)),
+              const SizedBox(width: 8),
+              Text(
+                '${r.sizeBM.toStringAsFixed(2)}\u00d7'
+                '${r.sizeLM.toStringAsFixed(2)} m',
+                style: ts(context, size: 11.5, color: t.muted),
+              ),
+              const Spacer(),
+              Text(
+                r.bearing.verdict == CheckVerdict.fail ? '\u2717' : '\u2713',
+                style: ts(context,
+                    size: 12,
+                    color: r.bearing.verdict == CheckVerdict.fail
+                        ? t.rose
+                        : t.green),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          // The numbers under it, wrapped: a narrow page pushes the last one to
+          // a second line instead of cutting any of them, and each is set in
+          // its own left-to-right run so "Pu 977 kN" is not reordered by the
+          // Arabic paragraph it sits in.
+          Wrap(
+            spacing: 10,
+            runSpacing: 2,
+            children: <Widget>[
+              for (final (String k, String v) in <(String, String)>[
+                ('Pu', '${n(r.puKN)} kN'),
+                ('Mx', f.momentsEntered ? '${n(f.mxKNm)} kN\u00b7m' : '\u2014'),
+                ('My', f.momentsEntered ? '${n(f.myKNm)} kN\u00b7m' : '\u2014'),
                 (
-                  '${r.sizeBM.toStringAsFixed(2)}×${r.sizeLM.toStringAsFixed(2)}',
-                  5,
-                ),
-                (
+                  'q',
                   r.momentsNotComputed != null || r.maxGrossPressure == null
-                      ? '—'
-                      : n(r.maxGrossPressure!),
-                  3,
+                      ? '\u2014'
+                      : '${n(r.maxGrossPressure!)} kN/m\u00b2',
                 ),
                 (
+                  'u',
                   r.momentsNotComputed == null && r.utilisation != null
                       ? r.utilisation!.toStringAsFixed(2)
-                      : '—',
-                  3,
+                      : '\u2014',
                 ),
-                (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 2),
-                (eqCell, 2),
-                (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
+                ('N',
+                    f.seismicAxialKN == null
+                        ? '\u2014'
+                        : '${n(f.seismicAxialKN!)} kN'),
+                ('EQ', eqCell),
               ])
-                Expanded(
-                  flex: flex,
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(context, size: 11),
-                  ),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text('$k $v', style: ts(context, size: 11)),
                 ),
             ],
           ),

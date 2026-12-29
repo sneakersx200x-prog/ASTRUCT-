@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -33,7 +34,7 @@ class FootingPlanPainter extends CustomPainter {
     required this.barDiaMm,
     required this.bandWidthMm,
     required this.t,
-    this.paperPxPerMm = 12,
+    this.paperPxPerMm,
     this.fontFamily = 'Inter',
   });
 
@@ -52,7 +53,15 @@ class FootingPlanPainter extends CustomPainter {
   /// from the engine. Zero is a footing with no band rule applied.
   final double bandWidthMm;
   final AppTokens t;
-  final double paperPxPerMm;
+  /// Pixels per paper millimetre. Null is a screen: the page is the canvas
+  /// divided by [screenPaperPxPerMm], pens never go under a pixel, and a label
+  /// never under [screenLabelPx]. A sheet's 3 mm number drawn at the sheet's
+  /// own 12 px/mm on a phone card is a 36 px number on a 25 mm page: the
+  /// drawing is cropped and the numbers are cut in half.
+  final double? paperPxPerMm;
+
+  static const double screenPaperPxPerMm = 3;
+  static const double screenLabelPx = 9;
   final String fontFamily;
 
   bool get isEmpty =>
@@ -127,7 +136,8 @@ class FootingPlanPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double ppm = paperPxPerMm;
+    final bool screen = paperPxPerMm == null;
+    final double ppm = paperPxPerMm ?? screenPaperPxPerMm;
     if (isEmpty || ppm <= 0) return;
     final FootingPlanGeometry g = geometry(size.width / ppm, size.height / ppm);
     if (g.scale <= 0) return;
@@ -135,7 +145,9 @@ class FootingPlanPainter extends CustomPainter {
     for (final SheetMark m in g.marks) {
       final Paint p = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = sheetWeightMm(m.ink) * ppm
+        ..strokeWidth = screen
+            ? math.max(sheetWeightMm(m.ink) * ppm, 1.0)
+            : sheetWeightMm(m.ink) * ppm
         ..color = _ink(m.ink)
         ..strokeCap = StrokeCap.butt;
       switch (m) {
@@ -166,7 +178,9 @@ class FootingPlanPainter extends CustomPainter {
     for (final SheetLabel l in g.labels) {
       final TextStyle style = TextStyle(
         fontFamily: fontFamily,
-        fontSize: l.sizeMm * ppm,
+        fontSize: screen
+            ? math.max(l.sizeMm * ppm, screenLabelPx)
+            : l.sizeMm * ppm,
         color: const Color(0xFF11161C),
         height: 1.0,
       );
@@ -182,7 +196,12 @@ class FootingPlanPainter extends CustomPainter {
           SheetLabelAlign.centreRight => Alignment.centerRight,
           SheetLabelAlign.centre => Alignment.center,
         },
-        maxWidth: l.maxWidthMm * ppm,
+        // A screen's label is bigger than the paper millimetres the geometry
+        // reserved for it, so its lane is widened with it: a dimension cut to
+        // "2..." is a number nobody can read.
+        maxWidth: screen
+            ? math.max(l.maxWidthMm * ppm, screenLabelPx * 5)
+            : l.maxWidthMm * ppm,
         background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
       );
     }

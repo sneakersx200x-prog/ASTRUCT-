@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/frame/frame_joint_checks.dart';
+import '../../engine/design/frame/frame_solver.dart';
 import '../../engine/design/frame/portal_frame_engine.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
 import '../../engine/input/tools/number_input.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/frame_section_painter.dart';
 import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 
@@ -314,6 +318,48 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          SectionCard(
+            // The frame the numbers above came from, drawn by the painter the
+            // frame's own sheet uses: the same Frame, the same sections, the
+            // same envelope, so the picture and the rows cannot disagree. It
+            // moves with every field on this page, because the frame is solved
+            // again from them on every build.
+            title: tr('DRAWING'),
+            subtitle: tr('The frame as a section: each member with its own b×h, '
+                'the joints cast, and the extreme moment written on the member '
+                'that carries it'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SizedBox(
+                  height: 300,
+                  child: CustomPaint(
+                    size: Size.infinite,
+                    painter: FrameSectionPainter(
+                      t: context.tokens,
+                      frame: d.analysis.frame,
+                      sections: <(double, double)>[
+                        for (int i = 0;
+                            i < d.analysis.frame.members.length;
+                            i++)
+                          _sectionOf(d.analysis.frame, i, input),
+                      ],
+                      labelStyle: ts(context, size: 9.5),
+                      envelope: d.analysis.envelope,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  tr('Members: b×h in mm. Dimensions: m. End moments: kN·m. '
+                      'Supports: fixed or pinned as chosen above.'),
+                  style: ts(context,
+                      size: 10.5, color: context.tokens.faint),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           _card(
             context,
             title: tr('The joint'),
@@ -532,4 +578,22 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   );
 
   static String _k(double v) => v.toStringAsFixed(1);
+
+  /// The b and h of one member, in the frame's own member order: a column is
+  /// its b x c2, the beam its own b x h. Read from the frame's own geometry,
+  /// so a member added to the solve is drawn with a section rather than a
+  /// default one.
+  static (double, double) _sectionOf(
+    Frame frame,
+    int i,
+    PortalFrameInput input,
+  ) {
+    final FrameMember m = frame.members[i];
+    final FrameNode a = frame.nodes[m.i];
+    final FrameNode b = frame.nodes[m.j];
+    final bool vertical = (b.y - a.y).abs() > (b.x - a.x).abs();
+    return vertical
+        ? (input.columnWidthMm / 1000, input.columnDepthMm / 1000)
+        : (input.beamWidthMm / 1000, input.beamDepthMm / 1000);
+  }
 }

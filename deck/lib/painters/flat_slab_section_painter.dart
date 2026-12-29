@@ -143,17 +143,22 @@ class FlatSlabSectionPainter extends CustomPainter {
       return tp.height;
     }
 
-    text(L('6-5: at the face'),
+    // A clause address is an address, not words: it is set in Latin digits,
+    // isolated from the Arabic around it so the reversal cannot act on it, and
+    // never typed inside a translated sentence.
+    String clause(String address, String words) =>
+        '\u2066$address\u2069 ${L(words)}';
+    text(clause('6-5', 'at the face'),
         Offset(left + 2, slabTop - 30), fontSize: 8);
     text(L('section, vertical scale x6'),
         Offset(right - 130, slabTop - 44), fontSize: 7.5);
-    text(L('6-19: at mid-span'),
+    text(clause('6-19', 'at mid-span'),
         Offset(mid - 26, slabTop - 30), fontSize: 8, colour: tokens.warn);
 
     final len = input.midspanTopLengthMm;
     final lenLine = len == null
-        ? L('span-middle top bars: length - (the clause gives the moment, '
-            'not the length)')
+        ? L('span-middle top bars: length - the clause gives the moment, '
+            'not the length')
         : '${L('span-middle top bars')}: ${len.toStringAsFixed(0)} mm';
 
     // The sentence the whole drawing exists for.

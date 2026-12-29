@@ -32,6 +32,7 @@ import 'dart:math' as math;
 import '../beam/beam_engine.dart';
 import '../misc/column_interaction.dart';
 import '../../input/tools/development_length.dart';
+import 'frame_envelope.dart';
 import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
 import '../seismic/seismic_engine.dart' show DuctilityLevel;
@@ -222,6 +223,8 @@ class PortalAnalysis {
     required this.totalLoadKN,
     required this.totalReactionKN,
     required this.eModulusKNm2,
+    required this.frame,
+    required this.envelope,
   });
 
   /// The hogging at the joint axis, kN.m, positive in magnitude.
@@ -260,6 +263,17 @@ class PortalAnalysis {
 
   /// The concrete's modulus this solve used, kN/m2.
   final double eModulusKNm2;
+
+  /// The frame the numbers above came from: its nodes, its members and each
+  /// member's own section. A drawing reads this instead of building the frame
+  /// a second time, which is how a picture and the analysis it claims to show
+  /// come to disagree.
+  final Frame frame;
+
+  /// The extremes over the cases that were solved - one case here, the
+  /// gravity load this frame is analysed under. The drawing writes them on the
+  /// members; a frame drawn without them is a shape, not a design drawing.
+  final FrameEnvelope? envelope;
 
   /// Load against reaction, as a fraction. One means the frame is in
   /// equilibrium; a solve that is not is a bug, not a design.
@@ -707,7 +721,11 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     ),
   ];
 
-  final result = Frame(nodes: nodes, members: members).solve();
+  final frame = Frame(nodes: nodes, members: members);
+  final result = frame.solve();
+  final envelope = envelopeOfFrame(frame, <FrameCase>[
+    FrameCase('G+Q', result),
+  ]);
   final beamForces = result.memberEndForces[1];
   final leftColumn = result.memberEndForces[0];
 
@@ -764,6 +782,8 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     totalLoadKN: input.totalKNm * l,
     totalReactionKN: totalReaction,
     eModulusKNm2: eModulus,
+    frame: frame,
+    envelope: envelope,
   );
 }
 

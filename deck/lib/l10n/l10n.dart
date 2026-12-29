@@ -2379,6 +2379,32 @@ const Map<String, String> _ar = {
   // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
   'the panel\'s edge': 'حرف البلاطة',
   'the two groups of top steel are drawn apart on purpose': 'مجموعتي الحديد العلوي مرسومين منفصلين عن قصد',
+
+  // The flat slab's own fields: the words he types into, in the order the page
+  // asks them. Engineering terms, not a literal translation of the English.
+  'Span L1': 'البحر L1',
+  'Span L2': 'البحر L2',
+  'Column across L1': 'عرض العمود على L1',
+  'Column across L2': 'عرض العمود على L2',
+  'Rows of panels each way, L1': 'عدد البلاطات في اتجاه L1',
+  'Rows of panels each way, L2': 'عدد البلاطات في اتجاه L2',
+  'Bays next to each other, largest difference': 'أكبر فرق بين بحرين متجاورين',
+  'Bays that are not adjacent, largest difference': 'أكبر فرق بين بحرين مش متجاورين',
+  'Edge bay span': 'بحر الطرف',
+  'Interior bay span': 'بحر داخلي',
+  'Drop panel width': 'عرض البلاطة الساقطة',
+  'Drop panel depth': 'عمق البلاطة الساقطة',
+
+  // The words inside the flat slab's section. The clause address is not among
+  // them: an address is a field printed into a sentence, never typed into a
+  // translated string, where the reversal acts on it.
+  'at the face': 'عند الوش',
+  'section, vertical scale x6': 'مقطع، المقياس الرأسي ×٦',
+  'span-middle top bars': 'حديد علوي في منتصف البحر',
+  'span-middle top bars: length - the clause gives the moment, not the length':
+      'حديد علوي في منتصف البحر، الطول — البند بيدي العزم مش الطول',
+  'the bars at the column face and the bars at the middle of the span are two groups - not one continuous bar':
+      'الحديد عند وش العمود والحديد في منتصف البحر مجموعتين، مش سيخ واحد متصل',
   // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
   '{0} fields still hold the app\'s default values': '{0} خانة لسه فيها القيم الافتراضية بتاعة التطبيق',
   'Flat slabs': 'البلاطات المسطحة',
@@ -6596,6 +6622,10 @@ const Map<String, String> _ar = {
       'العزم بيعدي اللي الباقي شايله زائد Ld · وعدد اللي بيكمل للركيزة قرار '
       'التطبيق لحد ما البند 6-2-2-4 يتقرا',
   '—': '—',
+  'The frame as a section: each member with its own b×h, the joints cast, and the extreme moment written on the member that carries it':
+      'الإطار كمقطع: كل عنصر بأبعاده، والعقد مصبوبة، والعزم الأقصى مكتوب على العنصر اللي شايله',
+  'Members: b×h in mm. Dimensions: m. End moments: kN·m. Supports: fixed or pinned as chosen above.':
+      'العناصر: العرض×العمق بالمم. الأبعاد بالمتر. عزوم الأطراف بالكيلو نيوتن·متر. الارتكاز مقيّد أو مفصلي زي ما اخترت فوق.',
   'Column {0}': 'عمود {0}',
   'Footing {0}': 'قاعدة {0}',
   'Slab {0}': 'بلاطة {0}',

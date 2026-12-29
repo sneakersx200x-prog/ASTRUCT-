@@ -30,7 +30,7 @@ class ColumnSectionPainter extends CustomPainter {
     required this.tieDiaMm,
     required this.t,
     this.shape = ColumnShape.rectangular,
-    this.paperPxPerMm = 12,
+    this.paperPxPerMm,
     this.fontFamily = 'Inter',
     this.withBarCall = true,
     this.tieEndMm,
@@ -55,7 +55,12 @@ class ColumnSectionPainter extends CustomPainter {
   final AppTokens t;
 
   /// Pixels per paper millimetre: pen weights, pads and label sizes are paper.
-  final double paperPxPerMm;
+  ///
+  /// Null is a screen: the section is fitted to the canvas it is handed and its
+  /// pens, pads and numbers are pixels, because a page laid out for a sheet and
+  /// shown at a phone's width draws a section with bars bigger than the concrete
+  /// and dimensions wider than the box.
+  final double? paperPxPerMm;
   final String fontFamily;
   final bool withBarCall;
 
@@ -177,9 +182,10 @@ class ColumnSectionPainter extends CustomPainter {
     return out;
   }
 
-  static TextStyle _dimStyle(String family, double ppm) => TextStyle(
+  static TextStyle _dimStyle(String family, double unit, double textPx) =>
+      TextStyle(
         fontFamily: family,
-        fontSize: 3.0 * ppm,
+        fontSize: textPx,
         color: const Color(0xFF000000),
         height: 1.0,
       );
@@ -243,29 +249,37 @@ class ColumnSectionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double ppm = paperPxPerMm;
-    if (isEmpty || ppm <= 0) return;
+    final bool screen = paperPxPerMm == null;
+    // Paper: the sheet's own millimetres. Screen: the pad and the two dimension
+    // lanes in pixels, and a floor under the numbers so they stay readable when
+    // a 450 mm section is drawn 248 px wide.
+    final double ppm = paperPxPerMm ?? 0;
+    final double padPx = screen ? 6 : 3 * ppm;
+    final double sidePx = screen ? 34 : (shape == ColumnShape.circular ? 10 : 12) * ppm;
+    final double underPx = screen ? (withBarCall ? 28 : 8) : (withBarCall ? 15 : 5) * ppm;
+    // The unit the dimension lines are offset by: paper millimetres on a sheet,
+    // pixels on a screen.
+    final double unit = screen ? 7 : ppm;
+    final double textPx = screen ? 10 : 3 * ppm;
+    if (isEmpty || (!screen && ppm <= 0)) return;
 
-    const double padMm = 3;
-    final double sideMm = shape == ColumnShape.circular ? 10 : 12;
-    final double underMm = withBarCall ? 15 : 5;
-    final double boxW = size.width - 2 * padMm * ppm - sideMm * ppm;
-    final double boxH = size.height - 2 * padMm * ppm - underMm * ppm;
+    final double boxW = size.width - 2 * padPx - sidePx;
+    final double boxH = size.height - 2 * padPx - underPx;
     final double scale = math.min(boxW / bMm, boxH / hMm);
     final double w = bMm * scale;
     final double h = hMm * scale;
-    final Offset o = Offset(padMm * ppm + (boxW - w) / 2, padMm * ppm);
+    final Offset o = Offset(padPx + (boxW - w) / 2, padPx);
 
     // The printed palette: red for the main bars, blue for the ties, black for
     // the outline and the dimensions, the three the page's legend names.
     final Paint ink = Paint()..color = const Color(0xFFC62828);
     final Paint line = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.5 * ppm, 0.30 * ppm)
+      ..strokeWidth = screen ? 1.4 : math.max(0.5 * ppm, 0.30 * ppm)
       ..color = const Color(0xFF11161C);
     final Paint light = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.35 * ppm, 0.18 * ppm)
+      ..strokeWidth = screen ? 1.0 : math.max(0.35 * ppm, 0.18 * ppm)
       ..color = const Color(0xFF1565C0);
 
     // The concrete, and the tie at the cover.
@@ -283,13 +297,13 @@ class ColumnSectionPainter extends CustomPainter {
     }
 
     // The bars, at the places the tie puts them.
-    final double r = math.max(barDiaMm * scale / 2, 0.9 * ppm);
+    final double r = math.max(barDiaMm * scale / 2, screen ? 1.6 : 0.9 * ppm);
     for (final Offset p in barPositions()) {
       canvas.drawCircle(Offset(o.dx + p.dx * scale, o.dy + p.dy * scale), r, ink);
     }
 
     final Paint dimInk = Paint()..color = const Color(0xFF11161C);
-    final TextStyle dimStyle = _dimStyle(fontFamily, ppm);
+    final TextStyle dimStyle = _dimStyle(fontFamily, unit, textPx);
     if (shape == ColumnShape.circular) {
       // One diameter, dimensioned under the circle: a line through the section
       // crosses the bars and reads as geometry that is not there.
@@ -298,34 +312,34 @@ class ColumnSectionPainter extends CustomPainter {
           to: Offset(o.dx + w, o.dy + h),
           horizontal: true,
           text: 'Ø${bMm.round()}',
-          ppm: ppm);
+          ppm: unit);
     } else {
       _dim(canvas, dimInk, dimStyle,
           from: Offset(o.dx, o.dy + h),
           to: Offset(o.dx + w, o.dy + h),
           horizontal: true,
           text: '${bMm.round()}',
-          ppm: ppm);
+          ppm: unit);
       _dim(canvas, dimInk, dimStyle,
           from: Offset(o.dx + w, o.dy),
           to: Offset(o.dx + w, o.dy + h),
           horizontal: false,
           text: '${hMm.round()}',
-          ppm: ppm);
+          ppm: unit);
     }
     if (!withBarCall) return;
     drawSheetText(
       canvas,
       barCall,
-      Offset(size.width / 2, o.dy + h + 8.5 * ppm),
+      Offset(size.width / 2, o.dy + h + (screen ? 10 : 8.5 * ppm)),
       TextStyle(
         fontFamily: fontFamily,
-        fontSize: 2.6 * ppm,
+        fontSize: screen ? 11 : 2.6 * ppm,
         height: 1.0,
         color: const Color(0xFF000000),
       ),
       align: Alignment.topCenter,
-      maxWidth: size.width - 2 * padMm * ppm,
+      maxWidth: size.width - 2 * padPx,
     );
   }
 

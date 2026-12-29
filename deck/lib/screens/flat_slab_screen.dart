@@ -309,8 +309,11 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   Widget _field(String label, String key, {String unit = '', String? hint}) {
     final prefilled = _c[key]!.text.trim().isNotEmpty;
     return SheetField(
+      // The label is translated before the "default" tag is added to it: the
+      // tag used to be glued to the raw English key, so every field he had not
+      // touched yet read English on the Arabic page.
       label: prefilled && !_touched.contains(key)
-          ? '$label  ·  ${tr('default')}'
+          ? '${tr(label)}  ·  ${tr('default')}'
           : tr(label),
       unit: unit,
       hint: hint ?? tr('not stated'),
@@ -342,13 +345,13 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
       ),
       child: Column(
         children: [
-          _field('Span  L1', 'spanX', unit: 'm'),
-          _field('Span  L2', 'spanY', unit: 'm'),
+          _field('Span L1', 'spanX', unit: 'm'),
+          _field('Span L2', 'spanY', unit: 'm'),
           _field('Column across L1', 'columnX', unit: 'mm'),
           _field('Column across L2', 'columnY', unit: 'mm'),
-          _field('Thickness  t', 'thickness', unit: 'mm'),
+          _field('Thickness t', 'thickness', unit: 'mm'),
           _field('Clear cover', 'cover', unit: 'mm'),
-          _field('Main bar  db', 'barDia', unit: 'mm'),
+          _field('Main bar db', 'barDia', unit: 'mm'),
           const SizedBox(height: 10),
           Align(
             alignment: AlignmentDirectional.centerStart,
