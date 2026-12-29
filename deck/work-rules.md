@@ -131,3 +131,24 @@ under each check, «83.04 kNm / 120.556 kNm», printed as «kNm / 120.556 kNm
 83.04» - value and limit swapped, which reads as a failed check. A Latin
 pair inside an Arabic row is isolated LTR, or the numbers tell a different
 story from the one the row means.
+
+## Evidence carries the run it came from
+
+> أي صورة أو ملف بيتستخدم كدليل لازم يحمل بصمته: الوقت والهيد والحجم.
+
+Three tools lied in one evening, and all three the same way: they said
+"this is the evidence" and the evidence was not from this run.
+
+- the census drew every Arabic screen left-to-right, because it built its own
+  MaterialApp and never set a direction;
+- the census photographed screens that were still loading, so a spinner stood
+  where the screen should be;
+- `test/failures/` is never emptied, so an hour-old master/test pair read as
+  the failure of the run in front of the reader - and a whole conclusion was
+  built on a picture of a different tree.
+
+The rule: an image or a file used as evidence names its own run - the time, the
+commit, the size - and is rejected when it is not from this one. The cheap half
+of it: empty `test/failures/` before every run, so a stale pair cannot be
+mistaken for a fresh one. A verification tool checks itself before it checks
+anything else.
