@@ -630,21 +630,31 @@ class _WallsScreenState extends State<WallsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: <Widget>[
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 60),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(label, style: TextStyle(color: t.muted)),
-                          Text(
-                            // The clause is Latin and digits inside an Arabic
-                            // page: left alone, bidi reorders it, and
-                            // '6-5, Eq 6-54 and 6-55' printed as
-                            // 'Eq 6-54 and 6-55 ,6-5' with the comma adrift.
-                            ltrIsolate(clause),
-                            style: TextStyle(color: t.faint, fontSize: 11),
-                          ),
-                        ],
+                    // Flexible, and the label wraps inside it. The label of
+                    // this row is a sentence - «حالة الركيزة (1 = أكتر من
+                    // ركيزة أفقية، 2 = ركيزة واحدة)» - and an inflexible column
+                    // took its intrinsic width, so the row was 23 px wider than
+                    // a 360 phone and the yellow stripe printed over the four
+                    // rows beside it. The minimum stays 60: a short label keeps
+                    // its column, a long one takes the width it needs and wraps
+                    // rather than running off the screen.
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 60),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(label, style: TextStyle(color: t.muted)),
+                            Text(
+                              // The clause is Latin and digits inside an Arabic
+                              // page: left alone, bidi reorders it, and
+                              // '6-5, Eq 6-54 and 6-55' printed as
+                              // 'Eq 6-54 and 6-55 ,6-5' with the comma adrift.
+                              ltrIsolate(clause),
+                              style: TextStyle(color: t.faint, fontSize: 11),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),

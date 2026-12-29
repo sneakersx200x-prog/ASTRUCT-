@@ -1,5 +1,11 @@
 // What each routed screen puts on the glass once a project with a building is
 // open. One picture per id, and the words the screen printed.
+//
+// Two fixtures in one run: the building the census has always drawn, and the
+// same building with one wall in it. Without the wall every image was a picture
+// of «the model holds no wall yet» - sixty-one pictures of a page nobody runs -
+// and the screens a wall reaches had none. The run's name is made once, in
+// `main`, so both fixtures' pictures carry the same run and the same clock.
 @Tags(<String>['golden'])
 library;
 
@@ -11,11 +17,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/models.dart';
 import 'package:astruct/data/nav_items.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+
+import 'support/census_project.dart';
+import 'support/census_run.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -74,140 +84,179 @@ void main() {
 
   setUpAll(_fonts);
 
-  testWidgets('every routed screen, one building open', (WidgetTester t) async {
-    final Directory dir = Directory('/tmp/census-projects');
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-    dir.createSync(recursive: true);
+  // The run is named once, here: both fixtures' pictures carry it, so a reader
+  // can tell they were drawn by one pass and not by two runs a week apart.
+  final CensusRun run = CensusRun.start(widthPx: 360, heightPx: 780);
+  tearDownAll(run.finish);
 
-    t.view.physicalSize = const Size(360, 780);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
+  for (final bool withWall in <bool>[false, true]) {
+    testWidgets(
+      withWall
+          ? 'every routed screen, one building open, a wall in it'
+          : 'every routed screen, one building open',
+      (WidgetTester t) async {
+        final Directory dir = Directory(
+            '/tmp/census-projects${withWall ? '-wall' : ''}');
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+        dir.createSync(recursive: true);
 
-    final ProjectStore store = ProjectStore(files: IoProjectFiles(dir));
-    final AppState state = AppState(
-        isAr: true, themeMode: ThemeMode.light, webFonts: false, store: store);
-    addTearDown(state.dispose);
+        t.view.physicalSize = const Size(360, 780);
+        t.view.devicePixelRatio = 1.0;
+        addTearDown(t.view.reset);
 
-    await t.runAsync(() async {
-      final (p, _) = await state.createProject(
-        'مبنى سكني نموذجي',
-        xSpans: <double>[5, 5, 5],
-        ySpans: <double>[6, 6],
-        floors: 5,
-        storeyHeightM: 3.1,
-        columnSideM: 0.5,
-        beamWidthM: 0.25,
-        slabThicknessM: 0.14,
-      );
-      for (final MapEntry<String, double> v in <String, double>{
-        'fcu': 30, 'fy': 420, 'cover': 25, 'barDia': 12, 'thickness': 140,
-        'spanM': 5, 'otherSpanM': 6, 'wu': 12.5,
-        'shortContinuity': 0, 'longContinuity': 0, 'wDead': 9.0, 'wLive': 2.0,
-      }.entries) {
-        p.setValue('slab', v.key, v.value);
-      }
-      for (final MapEntry<String, double> v in <String, double>{
-        'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
-        'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
-      }.entries) {
-        p.setValue('loads', v.key, v.value);
-      }
-      await store.save(p);
-    });
+        final ProjectStore store = ProjectStore(files: IoProjectFiles(dir));
+        final AppState state = AppState(
+            isAr: true,
+            themeMode: ThemeMode.light,
+            webFonts: false,
+            store: store);
+        addTearDown(state.dispose);
 
-    await t.pumpWidget(AppScope(
-      state: state,
-      child: MaterialApp(
-        theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
-        debugShowCheckedModeBanner: false,
-        // The direction the app actually runs in. Without it MaterialApp takes
-        // its direction from a locale this test never sets, so every Arabic
-        // census image was drawn left-to-right: the words were right and the
-        // order was not, and a picture of an app nobody runs is not a census.
-        builder: (BuildContext context, Widget? child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        ),
-        home: const AppShell(),
-      ),
-    ));
-    await t.pump(const Duration(milliseconds: 400));
+        late Project project;
+        await t.runAsync(() async {
+          project = await censusProject(state, store: store, withWall: withWall);
+        });
 
-    Future<void> realWait([int rounds = 6]) async {
-      for (int i = 0; i < rounds; i++) {
-        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
-        await t.pump(const Duration(milliseconds: 20));
-      }
-    }
+        // A picture of a refused wall is a picture of a refusal, not of a
+        // designed wall: the design runs first, and the reason it did not is in
+        // the failure message when it does not.
+        if (withWall) {
+          final List<String> refusals = censusWallRefusals(project);
+          expect(
+            refusals,
+            isEmpty,
+            reason: 'the wall was refused at the fixture: '
+                '${refusals.join(' · ')}',
+          );
+        }
 
-    // Measured, not assumed: the page the census photographs has to be the
-    // page the app draws, and the app draws Arabic right-to-left.
-    expect(
-      Directionality.of(t.element(find.byType(AppShell).first)),
-      TextDirection.rtl,
-      reason: 'the census is drawing the app in the wrong direction',
+        await t.pumpWidget(AppScope(
+          state: state,
+          child: MaterialApp(
+            theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+            debugShowCheckedModeBanner: false,
+            // The direction the app actually runs in. Without it MaterialApp
+            // takes its direction from a locale this test never sets, so every
+            // Arabic census image was drawn left-to-right: the words were right
+            // and the order was not, and a picture of an app nobody runs is not
+            // a census.
+            builder: (BuildContext context, Widget? child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: const AppShell(),
+          ),
+        ));
+        await t.pump(const Duration(milliseconds: 400));
+
+        Future<void> realWait([int rounds = 6]) async {
+          for (int i = 0; i < rounds; i++) {
+            await t.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 25)));
+            await t.pump(const Duration(milliseconds: 20));
+          }
+        }
+
+        // Measured, not assumed: the page the census photographs has to be the
+        // page the app draws, and the app draws Arabic right-to-left.
+        expect(
+          Directionality.of(t.element(find.byType(AppShell).first)),
+          TextDirection.rtl,
+          reason: 'the census is drawing the app in the wrong direction',
+        );
+
+        final String folder = withWall ? 'census/wall/' : 'census/';
+        // The framework fails a test at the first exception a screen throws,
+        // and a census that stops at screen two has photographed two screens.
+        // So the census listens instead: every error is named with the screen
+        // that threw it, the pass goes on to the last screen, and the list is
+        // the failure at the end. Nothing is hidden - a red census names the
+        // screen, the message and the line.
+        String screenId = 'start-up';
+        final List<String> thrown = <String>[];
+        final void Function(FlutterErrorDetails)? previousOnError = FlutterError.onError;
+        FlutterError.onError = (FlutterErrorDetails details) {
+          final String line = details.exceptionAsString().split('\n').first.trim();
+          thrown.add('$screenId: $line');
+          print('CENSUS $screenId threw $line');
+        };
+        addTearDown(() => FlutterError.onError = previousOnError);
+        final List<String> ids = Nav.all.map((NavItem i) => i.id).toList();
+        print('CENSUS gaps=${state.modelGaps} model=${state.model != null} '
+            'ids=${ids.length} wall=$withWall');
+        for (final String id in ids) {
+          screenId = id;
+          state.setNav(id);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 400));
+          await realWait(3);
+          final List<String> texts = find
+              .descendant(of: find.byType(AppShell), matching: find.byType(Text))
+              .evaluate()
+              .map((Element e) => (e.widget as Text).data ?? '')
+              .where((String s) => s.trim().isNotEmpty)
+              .toList();
+          final bool refusal = texts.any((String s) =>
+              s.contains('ناقص') ||
+              s.contains('مش مدخل') ||
+              s.contains('لسه مفيش') ||
+              s.contains('مفيش مشروع') ||
+              s.contains('مش محسوب') ||
+              s.contains('No project') ||
+              s.contains('missing'));
+          final List<String> numbers = texts
+              .where((String s) => RegExp(r'\d').hasMatch(s))
+              .take(4)
+              .toList();
+          print('CENSUS $id refusal=$refusal texts=${texts.length} '
+              'first=${texts.take(6).join(" | ")} numbers=$numbers');
+          await _waitLoaded(t, id);
+          await expectLater(
+              find.byType(AppShell), matchesGoldenFile('$folder$id.png'));
+        }
+
+        // The end case, chosen on the page, then what follows it.
+        screenId = 'columns';
+        state.setNav('columns');
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        await realWait(3);
+        await t.tap(find.byKey(const ValueKey<String>('end-case-2')));
+        await t.pump();
+        await realWait(10);
+        await t.pump(const Duration(milliseconds: 300));
+        List<String> texts() => find
+            .descendant(of: find.byType(AppShell), matching: find.byType(Text))
+            .evaluate()
+            .map((Element e) => (e.widget as Text).data ?? '')
+            .where((String s) => s.trim().isNotEmpty)
+            .toList();
+        screenId = 'the end case';
+        print('AFTER endCase=2 columns: ${texts().take(14).join(" | ")}');
+        await _waitLoaded(t, 'the end case');
+        await expectLater(find.byType(AppShell),
+            matchesGoldenFile('${folder}after_endcase_columns.png'));
+        for (final String id in <String>['footings', 'checks', 'boq', 'plates']) {
+          state.setNav(id);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 400));
+          await realWait(4);
+          print('AFTER $id: ${texts().take(10).join(" | ")}');
+          await _waitLoaded(t, id);
+          await expectLater(find.byType(AppShell),
+              matchesGoldenFile('${folder}after_endcase_$id.png'));
+        }
+
+        // The listener comes off before the verdict, or the verdict itself is
+        // the next error it catches.
+        FlutterError.onError = previousOnError;
+        expect(
+          thrown,
+          isEmpty,
+          reason: 'these screens threw while the census drew them:\n'
+              '${thrown.join('\n')}',
+        );
+      },
     );
-
-    final List<String> ids = Nav.all.map((NavItem i) => i.id).toList();
-    print('CENSUS gaps=${state.modelGaps} model=${state.model != null} ids=${ids.length}');
-    for (final String id in ids) {
-      state.setNav(id);
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 400));
-      await realWait(3);
-      final List<String> texts = find
-          .descendant(of: find.byType(AppShell), matching: find.byType(Text))
-          .evaluate()
-          .map((Element e) => (e.widget as Text).data ?? '')
-          .where((String s) => s.trim().isNotEmpty)
-          .toList();
-      final bool refusal = texts.any((String s) =>
-          s.contains('ناقص') ||
-          s.contains('مش مدخل') ||
-          s.contains('لسه مفيش') ||
-          s.contains('مفيش مشروع') ||
-          s.contains('مش محسوب') ||
-          s.contains('No project') ||
-          s.contains('missing'));
-      final List<String> numbers = texts
-          .where((String s) => RegExp(r'\d').hasMatch(s))
-          .take(4)
-          .toList();
-      print('CENSUS $id refusal=$refusal texts=${texts.length} '
-          'first=${texts.take(6).join(" | ")} numbers=$numbers');
-      await _waitLoaded(t, id);
-    await expectLater(find.byType(AppShell),
-          matchesGoldenFile('census/$id.png'));
-    }
-
-    // The end case, chosen on the page, then what follows it.
-    state.setNav('columns');
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 400));
-    await realWait(3);
-    await t.tap(find.byKey(const ValueKey<String>('end-case-2')));
-    await t.pump();
-    await realWait(10);
-    await t.pump(const Duration(milliseconds: 300));
-    List<String> texts() => find
-        .descendant(of: find.byType(AppShell), matching: find.byType(Text))
-        .evaluate()
-        .map((Element e) => (e.widget as Text).data ?? '')
-        .where((String s) => s.trim().isNotEmpty)
-        .toList();
-    print('AFTER endCase=2 columns: ${texts().take(14).join(" | ")}');
-    await _waitLoaded(t, 'the end case');
-    await expectLater(find.byType(AppShell),
-        matchesGoldenFile('census/after_endcase_columns.png'));
-    for (final String id in <String>['footings', 'checks', 'boq', 'plates']) {
-      state.setNav(id);
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 400));
-      await realWait(4);
-      print('AFTER $id: ${texts().take(10).join(" | ")}');
-      await _waitLoaded(t, id);
-    await expectLater(find.byType(AppShell),
-          matchesGoldenFile('census/after_endcase_$id.png'));
-    }
-  });
+  }
 }

@@ -145,10 +145,19 @@ Three tools lied in one evening, and all three the same way: they said
   where the screen should be;
 - `test/failures/` is never emptied, so an hour-old master/test pair read as
   the failure of the run in front of the reader - and a whole conclusion was
-  built on a picture of a different tree.
+  built on a picture of a different tree;
+- the census drew its sixty-one images on a project with no wall in it, so the
+  wall page printed «the model holds no wall yet» in every one of them. The
+  census covered a page nobody runs, and the screens the wall reaches - the
+  wall page, the plan, the 3D, the checks, the bill, the plates - had no
+  picture at all. A fixture without the member a screen is about is a fixture
+  of a project the app cannot reach.
 
 The rule: an image or a file used as evidence names its own run - the time, the
 commit, the size - and is rejected when it is not from this one. The cheap half
 of it: empty `test/failures/` before every run, so a stale pair cannot be
-mistaken for a fresh one. A verification tool checks itself before it checks
-anything else.
+mistaken for a fresh one. The project the picture was drawn on is part of the
+run too: the census draws the building and the same building with one wall in
+it, in one pass, so the screen that needs the wall has a picture of itself and
+the difference between the two is the wall. A verification tool checks itself
+before it checks anything else.
