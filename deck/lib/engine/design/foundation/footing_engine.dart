@@ -895,9 +895,9 @@ class FootingsDesign {
   FootingsDesign(
     this.config,
     this.inputs, {
-    this.skipped = const [],
+    List<FootingSkipped> skipped = const <FootingSkipped>[],
     this.columnRefusal,
-  }) {
+  }) : skipped = _withTheRefusalRow(config, skipped) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
@@ -907,6 +907,25 @@ class FootingsDesign {
     }
   }
 
+  /// The rows the caller handed in, and - when the config is short a number and
+  /// nothing has said so yet - one row that names it.
+  ///
+  /// A design with no results and no row reads as a building with no footings.
+  /// The reason was in [refusal] all along, and the table, the bill and the
+  /// page that read [skipped] never saw it: on this file's own 3 x 2 bay, a
+  /// config without the two densities gave 12 inputs, 0 results and 0 rows, and
+  /// the plan drew nothing. The row is added only when the caller gave none, so
+  /// a set already refused for its columns is not refused twice.
+  static List<FootingSkipped> _withTheRefusalRow(
+    FootingsConfig config,
+    List<FootingSkipped> skipped,
+  ) {
+    if (skipped.isNotEmpty) return skipped;
+    final String? why = refusalOf(config, null);
+    if (why == null) return skipped;
+    return <FootingSkipped>[FootingSkipped(column: 'all', reason: why)];
+  }
+
   /// What the project has not given the design, named one at a time.
   ///
   /// Every one of these was a literal in this engine until the audit: 250 kPa
@@ -914,7 +933,11 @@ class FootingsDesign {
   /// 1.44496908375492 from one project's dead/live division. A footing sized on
   /// any of them is a footing for another building, and the numbers come out
   /// plausible - which is why nothing caught it.
-  List<String> get missing => [
+  List<String> get missing => missingOf(config);
+
+  /// [missing], read off a config that is not a design yet: the constructor
+  /// needs it before the object it is building exists.
+  static List<String> missingOf(FootingsConfig config) => [
     if (config.qAllow == null)
       'the allowable bearing pressure from the soil report',
     if (config.foundingDepth == null) 'the founding depth below ground',
@@ -937,9 +960,12 @@ class FootingsDesign {
   final String? columnRefusal;
 
   /// Why there is no design, or null when there is one.
-  String? get refusal {
+  String? get refusal => refusalOf(config, columnRefusal);
+
+  /// [refusal] for a config and a column refusal that are not a design yet.
+  static String? refusalOf(FootingsConfig config, String? columnRefusal) {
     final reasons = <String>[
-      if (columnRefusal != null) columnRefusal!,
+      if (columnRefusal != null) columnRefusal,
       if (config.qAllow == null)
         'the allowable bearing pressure is not entered: it is read from the '
             'soil report, and no indicative table is filled in for it',

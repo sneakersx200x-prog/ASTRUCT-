@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
-import '../../engine/design/column/effective_length.dart';
+import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
@@ -137,17 +137,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
     }
   }
 
-  /// The column end case the project states, from the same key the quantities
-  /// board reads: one project, one end condition, one column design behind both.
-  static ColumnEndCase? _endCase(Project? project) {
-    final int? n = project?.maybeNumber('model', 'columnEndCase')?.round();
-    if (n == null) return null;
-    for (final ColumnEndCase c in ColumnEndCase.values) {
-      if (c.number == n) return c;
-    }
-    return null;
-  }
-
   double? _value(int i) =>
       double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
@@ -196,14 +185,24 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // looked finished. It now designs from the open project's own model, with
     // the project's own end cases and its own seismic run: the same chain the
     // board reads, so the two cannot show different pads for one building.
-    final ColumnEndCase? endCase = _endCase(project);
+    // The columns under these pads are the building's columns, so they are
+    // designed on the building's own config: `columnsConfigOf` reads the ends,
+    // the cover, the storey heights and the beam depth off the model and the
+    // project. This call used to hand the engine the ends alone and let it
+    // assemble the rest, which is a second column design - measured at 27 of
+    // 180 columns coming out a different section under the pad than on the
+    // column's own screen, up to 100 mm apart.
     final FootingsDesign? modelPads = config == null || model == null
         ? null
         : footingsForModel(
             model,
             config: config,
-            topEndCase: endCase,
-            bottomEndCase: endCase,
+            columnsConfig: columnsConfigOf(
+              model: model,
+              project: project,
+              fcu: config.fcu,
+              fy: config.fy,
+            ),
             seismic: project == null ? null : footingSeismicOf(project),
             lateralCases: lateralCasesOf(project).cases,
           );

@@ -36,7 +36,8 @@ where it can be typed and deleted` and `the page with the sheet open: the rows,
 and the drawing above them` (`test/screens/plan_editor_shot_test.dart`). Those
 three files on `59c9160f2` are `+13 -0`, so the rows came off this list.
 
-## 4. The nine open reds, with an owner each (measured `59c9160f2`, 29 December 2026)
+## 4. The five open reds, with an owner each (nine on `59c9160f2`; four fixed
+on `fix/footing-plan-refusal`, 29 December 2026)
 
 Nothing below is a debt this file is keeping for comfort: each one names the
 side that is wrong and the person who owns that side. A row that sits here for a
@@ -48,11 +49,47 @@ month is a row nobody was given.
 | `the beam section and the footing plan keep the same margin` (`test/report/sheet_drawing_page_test.dart`) | `water_section_geometry.dart` draws on the sheet and the guard's list of sheet-drawing files does not include it | the water-section work that added the file, plus the guard's owner: one line in the guard's list, and the margin it checks |
 | `every clause-citing note is tracked` (`test/engine/clause_promises_test.dart`) | 394 occurrences, 366 distinct, 356 tracked: ten citations arrived with no inventory row | the authors of the notes that cite them (the stair takeoff and the footings notes), and the clause-index pass that owns the inventory |
 | `every clause the code cites is registered, read, or on the drift list` (`test/engine/clause_register_guard_test.dart`) | `4-2-5-4` is cited in `lib` and is in neither the register nor the drift list | the stair lap work: it cites the lap clause and needs the register row, not a drift entry |
-| `every pad stands where its column is` (`test/dxf/foundation_plan_test.dart`) | a 3 x 2 bay, 5 storeys, gives **zero** pads where twelve columns stand | the footings path. Same family as the red below: the design is built without what it needs and returns nothing rather than refusing |
-| `every pad on the plan has a row, and every row has a pad` (`test/dxf/foundation_plan_test.dart`) | `ListIterable.reduce` on an empty list: there is no pad to compare with the schedule | the footings path |
-| `each pad is drawn at its own size, and the sizes differ` (`test/dxf/foundation_plan_test.dart`) | the design gives one pad size, expected more than one | the footings path |
 | `the ink sits where the numbers say, and no further` (`test/painters/ink_anchor_test.dart`) | Manrope's `450` has a right side bearing of 0.0 where the test pins 0.30 within 0.20: a right-anchored word sits a different distance from its anchor | the font and shaper side. Red before any of today's bundles, so the question is which is wrong: the pinned 0.30 or the face |
-| `every call site hands the footings the config it designs with` (`test/engine/footing_end_case_test.dart`) | `lib/screens/results/results_data.dart` has no `footingsForModel` call at all: the footings are designed on defaults nobody chose, and a default that decides a design number is the same fault as `aggregateSize` was | the footings and results path. This one is a defect, not a debt: the call comes back |
+
+### Fixed on `fix/footing-plan-refusal`, 29 December 2026
+
+The four rows above came off this list together, and the side that was wrong is
+written down for each:
+
+- **The three `foundation_plan` reds were a stale fixture, not a broken plan.**
+  `d76b918` made the two densities project inputs the design refuses without and
+  updated `test/dxf/footing_dxf_test.dart`'s config; `foundation_plan_test.dart`
+  was left on the old config, so the design refused and the plan drew nothing.
+  The fixture now states its own densities, as its sibling does. With them the
+  engine gives 12 pads on the reference building, 12 placed, 0 unplaced.
+- **The pad sizes in that test were pinned before the design moved.** The pin was
+  `3150 / 2250` from `002f157`; `af4073c` sized a pad on its column group's base
+  moment instead of the envelope over every storey, and the same plan now gives
+  **3.00 m and 2.00 m**. The pin follows the design, and the test now pins the
+  two sizes themselves rather than only their ratio.
+- **The missing call was not designed on defaults.** The footings are designed in
+  `ProjectReading.read`, on `footingsConfigOf(project, grades)` - the project's
+  own soil numbers, with the two densities a declared assumption the bill marks -
+  and on `columnsConfigOf`. The guard was pinned to two paths and read the first
+  call in each; it now reads every `footingsForModel(` call site in `lib`, so a
+  call that moves is still a call it checks. That found a third site:
+  `footings_screen.dart` passed the ends alone and let the engine assemble a
+  partial column config, which is the defect `columns_config_of.dart` was written
+  to end. It passes `columnsConfig` now.
+- **A design short of a number was still silent.** `FootingsDesign` returned no
+  results and no row when the config was short: 12 inputs, 0 results, 0 skipped.
+  It now records one `all` row carrying the same sentence as `refusal`, so the
+  table, the bill and the plan say which input is missing.
+
+### Two reds that were not in this file
+
+Measured on `ac7c482f0`, and again on the tree with this branch's changes
+stashed, so neither is this branch's:
+
+| test | what it says |
+| --- | --- |
+| `every literal tr() key is in the dictionary` (`test/engine/l10n_key_guard_test.dart`) | the same stair keys section 6 lists - `Concrete, stair`, `Steel, stair`, `Formwork, stair` and one `stair_detailing` sentence - caught by a second guard that the stair agent's row does not name |
+| `the details print their own page` (`test/dxf/column_details_test.dart`) | the column details sheet composes at `1:10` where the test pins `1:5` |
 
 ## 5. Clause-register debt, accepted with a size (2)
 

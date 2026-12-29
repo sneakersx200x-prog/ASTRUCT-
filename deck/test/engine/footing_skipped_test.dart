@@ -69,4 +69,33 @@ void main() {
     expect(designed.intersection(named), isEmpty);
     expect(designed, isNotEmpty);
   });
+
+  test('a config short of the soil\'s numbers is a row that names them', () {
+    // The design refused on the config alone: no result, and until this test no
+    // row either. Twelve columns were designed and the table, the bill and the
+    // plan showed nothing, which reads as a building with no footings.
+    const bare = FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.4,
+    );
+    final d = footingsForModel(lateralCases: const [], 
+      BuildingModel(),
+      config: bare,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+    expect(d.inputs, isNotEmpty,
+        reason: 'the columns were designed; it is the soil that was not stated');
+    expect(d.results, isEmpty);
+    expect(d.skipped, hasLength(1));
+    expect(d.skipped.single.column, 'all');
+    expect(d.skipped.single.reason, contains('soil density'));
+    expect(d.skipped.single.reason, contains('concrete density'));
+    // One sentence, not two: the row a table prints and the refusal a page
+    // prints are the same words.
+    expect(d.refusal, d.skipped.single.reason);
+  });
 }

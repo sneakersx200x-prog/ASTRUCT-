@@ -24,12 +24,18 @@ import 'dxf_guard.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // The fixture states its soil report's own numbers, the two densities
+  // included: the engine has no default for them, and a config short of one
+  // designs nothing - which is what this plan was drawing on 28 December.
+  // `test/dxf/footing_dxf_test.dart` carries the same pair for the same reason.
   const config = FootingsConfig(
     qAllow: 250,
     foundingDepth: 1.5,
     fcu: 30,
     fy: 400,
     serviceRatio: 1.4,
+    soilDensity: 18,
+    concreteDensity: 25,
   );
 
   BuildingModel model() => BuildingModel(
@@ -202,9 +208,20 @@ void main() {
     expect(widths.length, greaterThan(1),
         reason: 'the design gives more than one pad size here');
     // The ratio between two pads' drawn widths is the ratio between their sizes.
+    //
+    // 3.00 m and 2.00 m on this building. The pin was 3150 / 2250 until the pad
+    // took its column group's base moment instead of the envelope over every
+    // storey (af4073c): on this same plan the envelope gave the corner column
+    // 2.25 m and its base moment gives 2.00 m. The pin moved with the design,
+    // not to make a red go away - the sizes are the engine's, and the test
+    // reads the drawing against them.
     final big = placed.pads.reduce((a, b) => a.widthM > b.widthM ? a : b);
     final small = placed.pads.reduce((a, b) => a.widthM < b.widthM ? a : b);
-    expect(big.widthM / small.widthM, closeTo(3150 / 2250, 0.02),
+    expect(big.widthM, closeTo(3.00, 0.02),
+        reason: 'the largest pad on this plan is the corner column\'s');
+    expect(small.widthM, closeTo(2.00, 0.02),
+        reason: 'the smallest pad on this plan is the interior column\'s');
+    expect(big.widthM / small.widthM, closeTo(3000 / 2000, 0.02),
         reason: 'the plan draws the sizes in proportion');
   });
 

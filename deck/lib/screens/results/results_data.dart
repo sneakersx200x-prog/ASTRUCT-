@@ -11,12 +11,8 @@
 // reader had no way to tell a sample from his own building.
 import '../../data/models.dart' show fmtNum;
 import '../../engine/design/column/column_engine.dart';
-import '../../engine/design/column/columns_config_of.dart';
-import '../../engine/design/column/effective_length.dart';
-import '../../engine/design/model/footings_for_3d.dart' show kFootingsModule;
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
-import '../../engine/design/misc/frame3_for_model.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/results/checks_for_model.dart';
 import '../../engine/results/bill_blockers.dart';
@@ -25,10 +21,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/project_materials.dart';
 import '../../engine/design/quantities/concrete_rows.dart';
 import '../../engine/design/quantities/quantity_board.dart';
-import '../../engine/design/slab/slab_panels_for_model.dart';
-import '../../engine/design/slab/slab_two_way.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
-import '../../engine/input/materials/material_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
@@ -296,51 +289,6 @@ class ResultsData {
       columns: columns,
       footings: footings,
       schedule: schedule,
-    );
-  }
-
-  /// The column end case the project holds, or null when it holds none: a
-  /// column whose ends nobody stated is refused, not designed on a guessed
-  /// slenderness.
-  static ColumnEndCase? _endCase(Project project) => columnEndCaseOf(project);
-
-  /// The soil the footings are designed on, from the project's own fields.
-  ///
-  /// Null when any of them is empty: the six are the report's numbers and the
-  /// screen is not the place to stand in for one. A design refused here leaves
-  /// the footing lines saying no footing has been designed, which is what the
-  /// bill's own sentences then print.
-  static FootingsConfig? _footingsConfig(Project project, MaterialsReadiness grades) {
-    final double? qAllow = project.maybeNumber(kFootingsModule, 'qAllow');
-    final double? foundingDepth = project.maybeNumber(kFootingsModule, 'foundingDepth');
-    final double? cover = project.maybeNumber(kFootingsModule, 'cover');
-    final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;
-    final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
-    final double? serviceRatio = project.maybeNumber(kFootingsModule, 'serviceRatio');
-    final double? soilDensity =
-        project.maybeNumber(kFootingsModule, 'soilDensity');
-    final double? concreteDensity =
-        project.maybeNumber(kFootingsModule, 'concreteDensity');
-    if (qAllow == null ||
-        foundingDepth == null ||
-        cover == null ||
-        fcu == null ||
-        fy == null ||
-        serviceRatio == null ||
-        soilDensity == null ||
-        concreteDensity == null) {
-      return null;
-    }
-    return FootingsConfig(
-      qAllow: qAllow,
-      foundingDepth: foundingDepth,
-      coverOverrideMm: cover,
-      correctedCover: true,
-      fcu: fcu,
-      fy: fy,
-      serviceRatio: serviceRatio,
-      soilDensity: soilDensity,
-      concreteDensity: concreteDensity,
     );
   }
 
