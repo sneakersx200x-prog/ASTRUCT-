@@ -93,11 +93,12 @@ PileCapsOnPlan pileCapsOnModel(
     final ColumnNode? column = n == null ? null : byId['C$n'];
     if (column == null) {
       unplaced.add(
+        // One key, and the plate prints its own sentence for the count: a cap
+        // whose code names no column in the model is not drawn at the origin.
         PileCapUnplaced(
           code: c.column,
-          reason: n == null
-              ? 'its code names no column'
-              : 'the model has no column C$n',
+          // sheet: deliberately English - a reason a screen translates
+          reason: 'its code names no column in the model',
         ),
       );
       continue;
@@ -167,6 +168,7 @@ class PileLayoutDxf {
 
   DxfDocument build({bool sheet = false}) {
     final DxfDocument doc = DxfDocument(
+      // sheet: deliberately English - the DXF title field, not a printed label
       title: 'PILE LAYOUT',
       paperWidthMm: 841,
       paperHeightMm: 594,
@@ -187,6 +189,15 @@ class PileLayoutDxf {
       minY = math.min(minY, c.yM * 1000 - c.widthMm / 2);
       maxY = math.max(maxY, c.yM * 1000 + c.widthMm / 2);
     }
+    // The bubbles stand at the end of each axis, a fixed room past the plan -
+    // and a cap on the last axis reaches that same edge, so the bubble landed
+    // inside it. The plan is padded by whatever the bubble needs to clear the
+    // concrete: its own radius plus 200 mm, less the room the axis already has.
+    final double pad = math.max(0, grid.bubbleMm + 200 - grid.axisRoomMm);
+    minX -= pad;
+    maxX += pad;
+    minY -= pad;
+    maxY += pad;
     grid.draw(
       doc,
       around: (minX: minX, maxX: maxX, minY: minY, maxY: maxY),
@@ -217,18 +228,20 @@ class PileLayoutDxf {
       doc.text(
         c.code,
         x: cx + l / 2 + 120,
-        y: cy + w / 2 + 120,
+        y: cy + w / 2 + 260,
         heightMm: 180,
         layer: _layerText,
       );
       // The two numbers the rig orders from, on the cap itself.
       doc.text(
-        language.say('{0} piles \u03c6{1}', <String>[
+        language.say(c.count == 1 ? '{0} pile \u03c6{1}' : '{0} piles \u03c6{1}', <String>[
           '${c.count}',
           c.pileDiameterMm.toStringAsFixed(0),
         ]),
-        x: cx - l / 2,
-        y: cy - w / 2 - 260,
+        // Beside the cap's top-right corner, under its tag: a cap on the
+        // bottom grid line has no room below it - the axis bubble is there.
+        x: cx + l / 2 + 120,
+        y: cy + w / 2 + 60,
         heightMm: 130,
         layer: _layerText,
       );
@@ -279,7 +292,9 @@ class PileLayoutDxf {
     );
 
     // The notes: what the sheet owes a reader, and nothing it cannot support.
-    var noteY = minY - grid.axisRoomMm * 2;
+    // Below the dimension chains, not across them: the chain of bays sits at
+    // 2.2 rooms and the overall at 3.1, so the notes start past both.
+    var noteY = minY - grid.axisRoomMm * 4.2;
     for (final String note in notes) {
       doc.text(
         note,

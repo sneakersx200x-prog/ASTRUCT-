@@ -5848,6 +5848,8 @@ const Map<String, String> _ar = {
   // The pile caps, on the footings page: one row per column and the reason a
   // column has none. The engine returns the keys; the Arabic lives here.
   'Pile caps': 'قواعد الخوازيق',
+  'PILE LAYOUT': 'توزيع الخوازيق',
+  'its code names no column in the model': 'كودها مش بيسّمّي عمود في الموديل',
   'under each column, on its own load': 'تحت كل عمود، على حمله',
   'No pile cap': 'مفيش قاعدة خوازيق',
   'the borehole layers': 'طبقات الجسة',

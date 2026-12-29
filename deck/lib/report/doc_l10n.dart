@@ -209,6 +209,7 @@ String docTrSentence(String lang, String en) {
 const Map<String, String> docAr = {
   // S-04, the pile layout: what the plate says about the piles it draws.
   '{0} piles \u03c6{1}': '{0} خازوق \u03c6{1}',
+  '{0} pile \u03c6{1}': '{0} خازوق \u03c6{1}',
   '{0} cap(s) are designed and not on this plan: their code names no column in the model.': '{0} قاعدة مصممة ومش على البلان ده: كودها مش بيسمّي عمود في الموديل.',
   "Pile centres are the design's own, from the cap the engine checked.": 'مراكز الخوازيق هي بتاعة التصميم نفسه، من القاعدة اللي المحرك فحصها.',
   "The spacing and the arrangement are practice: ECP 203 has no pile clause. The cap checks are the code's (6-7).": 'المسافات والترتيب ممارسة: الكود 203 مالوش بند خوازيق. وفحوص القاعدة هي بنود الكود (6-7).',
