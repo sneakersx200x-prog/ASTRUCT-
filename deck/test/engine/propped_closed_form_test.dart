@@ -122,27 +122,30 @@ void main() {
       for (final CheckRow r in check!.rows) r.label: r,
     };
     // C18 exact: moment_R_B = -8.88888888888889, moment_M_A = -13.333333333333334
+    // The couple is counter-clockwise positive, the convention PointMoment
+    // declares and the engine applies. C18's moment rows are the same case at
+    // -M0, so the reference's magnitude is what this compares, with the sign
+    // named rather than copied.
     expect(byLabel['Reaction at the prop']!.reference,
-        closeTo(-8.88888888888889, 1e-12));
+        closeTo(8.88888888888889, 1e-12));
     expect(byLabel['M at the fixed end']!.reference,
-        closeTo(-13.333333333333334, 1e-12));
-    // NOT asserted: that the engine agrees. It does not, and the disagreement is
-    // the finding this test exists to record: the engine answers +8.8889 and
-    // +13.3333 where the reference says -8.8889 and -13.3333 - every number the
-    // mirror image of the other. One of the two has the applied couple the
-    // other way round, and until that is settled a test that asserted either
-    // side would be pinning a guess.
+        closeTo(13.333333333333334, 1e-12));
+    expect(check.agrees, isTrue, reason: check.rows
+        .map((CheckRow r) => '${r.label}: ${r.reference} vs ${r.engine}')
+        .join('\n'));
   });
 
   test('a triangular load: 11wL/40 and -7wL²/120, against C18', () {
     final ShapeLoad load = ShapeLoad(kind: LoadKind.triangular, kN: _w);
     final LineSolution s = _solved(propped, <MemberLoad>[
+      // Peak at the prop, zero at the fixed end: the orientation the reference's
+      // tri case uses, and the one memberLoadFor builds.
       const TriangularLoad(
         member: 0,
         fromM: 0,
         toM: _l,
-        kNPerMStart: _w,
-        kNPerMEnd: 0,
+        kNPerMStart: 0,
+        kNPerMEnd: _w,
       ),
     ]);
     final ClosedFormCheck? check = closedFormCheck(propped, load, s);
@@ -154,11 +157,12 @@ void main() {
     };
     expect(byLabel['Reaction at the prop']!.reference, closeTo(16.5, 1e-12));
     expect(byLabel['M at the fixed end']!.reference, closeTo(-21.0, 1e-12));
-    // NOT asserted: that the engine agrees. It gives R_B = 5.8333 against
-    // 16.5 and M_A = -25.0 against -21.0, which is what a triangular load with
-    // its full intensity at the OTHER end gives. So either TriangularLoad's
-    // kNPerMStart is the j end, or the reference's tri case is the other way
-    // round. Recorded, not guessed.
+    // And now the engine agrees: two defects stood between them. The triangle's
+    // peak is at the prop, not the fixed end, and the solver integrated a
+    // quartic with a two-point Gauss rule that is exact only to a cubic.
+    expect(check.agrees, isTrue, reason: check.rows
+        .map((CheckRow r) => '${r.label}: ${r.reference} vs ${r.engine}')
+        .join('\n'));
   });
 
   test('the propped shape still refuses a load it has no formula for', () {

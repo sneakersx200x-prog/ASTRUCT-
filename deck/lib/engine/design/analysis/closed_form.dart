@@ -346,12 +346,19 @@ ClosedFormCheck? closedFormCheck(
         // A couple M0 at `atM`. Checked against C18: -3 M0 a (2L - a) / 2L³ is
         // -8.88888888888889 for M0 = 40 at a = 4 on L = 6, and M_A = R_B L + M0
         // is -13.333333333333334 - the reference's own exact rows.
+        // The couple is positive counter-clockwise about the member's local
+        // axis - the convention `PointMoment` declares, and the one the engine
+        // applies. The reference's C18 moment rows are the same case with the
+        // couple the other way round: its -8.88888888888889 and
+        // -13.333333333333334 are this formula at -M0. The sign is written here
+        // once, in the convention the app uses, rather than copied from a case
+        // whose generator chose the other.
         final double a0 = load.atM.clamp(0.0, l);
-        final double rb = -3 * p * a0 * (2 * l - a0) / (2 * l * l * l);
-        final double ma = rb * l + p;
+        final double rb = 3 * p * a0 * (2 * l - a0) / (2 * l * l * l);
+        final double ma = rb * l - p;
         return ClosedFormCheck(
           caseKey: 'Propped cantilever, applied moment',
-          expression: 'R_B = -3 M0 a (2L - a) / 2L³,  M_A = R_B L + M0',
+          expression: 'R_B = 3 M0 a (2L - a) / 2L³,  M_A = R_B L - M0  (M0 ccw)',
           rows: <CheckRow>[
             CheckRow('Reaction at the prop', rb, solved.reactions[1][1]),
             CheckRow('M at the fixed end', ma, solved.at(0, 0).momentKNm),
@@ -360,8 +367,10 @@ ClosedFormCheck? closedFormCheck(
         );
       }
       if (load.kind == LoadKind.triangular) {
-        // Zero intensity at the prop, full at the fixed end: the reference's
-        // C18 tri rows, 11wL/40 = 16.5 and -7wL²/120 = -21 for w = 10 on L = 6.
+        // Full intensity at the prop, zero at the fixed end: that is the
+        // reference's C18 tri case, and it is the orientation that gives
+        // 11wL/40 = 16.5 and -7wL²/120 = -21 for w = 10 on L = 6. Checked
+        // against statics too: M_A = R_B L - W x̄ with x̄ = 2L/3 is -21.
         final double wl = p * l;
         return ClosedFormCheck(
           caseKey: 'Propped cantilever, triangular load',

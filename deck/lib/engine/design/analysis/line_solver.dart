@@ -466,12 +466,22 @@ LineSolution solveLineModel(LineModel model) {
           final b = load.toM.clamp(0.0, l);
           if (b > a) {
             final q0 = load.kNPerMStart, q1 = load.kNPerMEnd;
-            // Integrate q(x) N_i(x) over [a, b] by Gauss-Legendre, two points
-            // per half: exact for a cubic integrand, which q(x) N(x) is.
+            // Integrate q(x) N_i(x) over [a, b] by Gauss-Legendre. q is linear
+            // and the Hermite shape functions are cubic, so the integrand is
+            // QUARTIC - and two points are exact only to degree 3. Two points
+            // were used here, and a propped cantilever under a triangle came
+            // out at R_B = 5.8333 where the exact answer is 6.0: a quarter of a
+            // percent, in the load vector, on every triangular load. Three
+            // points are exact to degree 5, which covers it with a degree to
+            // spare.
             double integ(double Function(double) f) {
               final mid = (a + b) / 2, half = (b - a) / 2;
-              const g = 0.5773502691896257;
-              return half * (f(mid - half * g) + f(mid + half * g));
+              const g1 = 0.7745966692414834, g2 = 0.0;
+              const w1 = 0.5555555555555556, w2 = 0.8888888888888888;
+              return half *
+                  (w1 * f(mid - half * g1) +
+                      w2 * f(mid - half * g2) +
+                      w1 * f(mid + half * g1));
             }
 
             double q(double x) =>

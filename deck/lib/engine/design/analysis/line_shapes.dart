@@ -298,8 +298,8 @@ MemberLoad? loadOn(
         member: member,
         fromM: 0,
         toM: len,
-        kNPerMStart: load.kN,
-        kNPerMEnd: 0,
+        kNPerMStart: 0,
+        kNPerMEnd: load.kN,
       );
   }
 }
