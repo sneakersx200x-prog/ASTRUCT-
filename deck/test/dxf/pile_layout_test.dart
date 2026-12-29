@@ -15,7 +15,9 @@ import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_footings.dart' show columnNumberIn;
+import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart' show ExposureSection;
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,6 +55,11 @@ Project _grounded() {
   p.setValue('slab', 'fy', 400.0);
   p.setValue('footings', 'serviceRatio', 1.45);
   p.setValue('footings', 'cover', 75.0);
+  // The crack-width limit comes from the exposure section of table 4-11, and a
+  // pile cap with no section is refused by name rather than designed on a
+  // default. This fixture stands in the open air with a 75 mm cover, which is
+  // section 2 (w_max 0.20 mm): the same section the cover thickness belongs to.
+  p.setValue('cover', kCrackSectionKey, ExposureSection.second.name);
   p.setValue('pileCap', 'aggregate', 20.0);
   return p;
 }
@@ -64,6 +71,27 @@ void main() {
     topEndCase: ColumnEndCase.two,
     bottomEndCase: ColumnEndCase.two,
   );
+
+  test('no exposure section means no cap design, and the reason says so', () {
+    // The caps were designed from the column design, and the crack-width limit
+    // comes from the exposure section. A project that holds no section gets no
+    // caps and a reason that names the section - not a design on a default
+    // cover, which would be a cap judged against a limit nobody chose.
+    final BuildingModel model = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 5,
+    );
+    final Project noSection = _grounded()..setValue('cover', kCrackSectionKey, '');
+    final PileCapsFromModel caps = pileCapsFromColumns(
+      workbookReferenceDesign(columns),
+      config: pileDesignConfigOf(noSection),
+      model: model,
+    );
+    expect(caps.caps, isEmpty);
+    expect(caps.missing.join(' '), contains('table 4-11'),
+        reason: 'the refusal has to name the section it is missing');
+  });
 
   test('one circle per pile, one rectangle per cap, and the cap tags', () {
     final BuildingModel model = BuildingModel(
