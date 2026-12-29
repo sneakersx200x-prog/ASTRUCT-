@@ -150,8 +150,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 child: Text(
                   projectExposureSection(app.project) == null
                       ? tr('Not set')
-                      : '${projectExposureSection(app.project)!.number} · '
-                            '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                      : ltrIsolate(
+                          '${projectExposureSection(app.project)!.number} · '
+                          '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                        ),
                   style: ts(context, size: 12.5),
                 ),
               ),
@@ -165,11 +167,13 @@ class _BeamsScreenState extends State<BeamsScreen> {
         SectionCard(
           title: tr('Crack width'),
           subtitle: tr('clause 4-3-2, eq [4-83], printed p.4-67'),
+          // The design's own refusal is said once, above, where the drawing
+          // would be. A card that repeats the same sentence a third time is
+          // noise: the reader meets the same reason three times and reads the
+          // app as repeating itself. This card says what is its own - the crack
+          // rows, or nothing at all when there is no design to check.
           child: design == null
-              ? Text(
-                  refusal ?? tr('Not computed'),
-                  style: ts(context, size: 12.5, color: t.amber),
-                )
+              ? const SizedBox.shrink()
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -244,13 +248,11 @@ class _BeamsScreenState extends State<BeamsScreen> {
         SectionCard(
           title: tr('Design'),
           subtitle: line.name,
+          // Said once above, in the drawing's place, with the engine's own
+          // words. This card prints the design or stays empty - never the same
+          // sentence again.
           child: design == null
-              ? Text(
-                  // The engine's own reason, not a FAIL: a beam with no grade is
-                  // not a beam that failed, it is a beam that was not computed.
-                  refusal ?? tr('Not computed'),
-                  style: ts(context, size: 12.5, color: t.amber),
-                )
+              ? const SizedBox.shrink()
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[

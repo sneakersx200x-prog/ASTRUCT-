@@ -50,6 +50,17 @@ void main() {
     expect(find.text('Y1'), findsWidgets);
   });
 
+  // The screen said the same sentence three times - in the drawing's place, in
+  // the crack card and in the design card - and a reader met one reason three
+  // times and read the app as repeating itself. Said once, at the top; each
+  // card keeps what is its own.
+  testWidgets('a refused design says why once, not once per card', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 2400));
+    await tester.pumpWidget(_host(BeamsScreen(model: _model())));
+    await tester.pump();
+    expect(find.textContaining('رتب الخرسانة والحديد مش مدخلة'), findsOneWidget);
+  });
+
   testWidgets('a model that is missing inputs says which, and computes nothing', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     await tester.pumpWidget(_host(const BeamsScreen(model: null, gaps: <String>['storeyHeights'])));
