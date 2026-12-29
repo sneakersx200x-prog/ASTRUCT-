@@ -165,8 +165,12 @@ class PlateRegister {
       // measured first and was wrong: the composer had placed the views that
       // fitted and named the rest, and the tool read the sheet it got without
       // reading the refusal beside it. A4 is refused at every scale.
-      measuredPaper: 'A3',
-      measuredScale: '1:20',
+      // The notes under each view are printed now, and the band they need made
+      // the sheet taller: three views of a column with their ties, their main
+      // bars and their cover print on A2 at 1:10, and on A3 they would run to
+      // two sheets.
+      measuredPaper: 'A2',
+      measuredScale: '1:10',
     ),
     PlateEntry(
       number: 'S-07',

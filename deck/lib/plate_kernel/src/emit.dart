@@ -492,8 +492,9 @@ class Emitter {
       Prim.text(
         layer: LayerCatalog.title,
         text: placed.view.label,
-        at: Pt(b.minX, b.minY + b.h * 0.58),
+        at: Pt(b.minX, b.maxY - 2.2),
         heightMm: 2.8,
+        valign: VAlign.top,
       ),
       Prim.text(
         layer: LayerCatalog.text,
@@ -505,8 +506,9 @@ class Emitter {
                 ? 'بدون مقياس'
                 : kNotToScale)
             : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
-        at: Pt(b.minX, b.minY + b.h * 0.08),
+        at: Pt(b.minX, b.minY + 1.2),
         heightMm: 2.5,
+        valign: VAlign.bottom,
       ),
       Prim.line(
         layer: LayerCatalog.title,
@@ -514,6 +516,18 @@ class Emitter {
         lineType: LineType.continuous,
         pts: <Pt>[Pt(b.minX, b.maxY), Pt(b.maxX, b.maxY)],
       ),
+      // What the view itself has to say: the covers, the levels, the clause a
+      // detail is taken from. A generator hands these over with the drawing and
+      // the emitter dropped them, so every plate printed a title and a scale
+      // and nothing about the thing it draws.
+      for (var i = 0; i < placed.view.notes.length; i++)
+        Prim.text(
+          layer: LayerCatalog.text,
+          text: placed.view.notes[i],
+          at: Pt(b.minX, b.maxY - 5.6 - 3.6 * i),
+          heightMm: 2.5,
+          valign: VAlign.top,
+        ),
     ];
   }
 
