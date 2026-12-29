@@ -95,6 +95,14 @@ const List<(String, ReadState)> _stateWords = <(String, ReadState)>[
   ('unread', ReadState.notRecorded),
   ('read on the page', ReadState.readOnThePage),
   ('read at', ReadState.readOnThePage),
+  // The Arabic twin of 'read at': the evidence cell of a hand-written row says
+  // «قراءة ٢٩ ديسمبر ٨٠٠ dpi (PDF 65)» - a reading of a named PDF page, at a
+  // resolution, sometimes with the footer quoted. That is a page read, and it
+  // was arriving as "not recorded" because only the English spelling was known:
+  // ten rows said they had been read and the page told the reader they had not.
+  // Both spellings are here because the register uses both.
+  ('قراءة', ReadState.readOnThePage),
+  ('قراية', ReadState.readOnThePage),
 ];
 
 /// The state of a row, from the word the register wrote for it.
