@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/soil_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../state/project_store.dart';
 import '../../state/app_state.dart';
@@ -71,7 +72,7 @@ class SoilSection extends StatelessWidget {
   /// Called after a value is written, so the screen above can rebuild.
   final VoidCallback? onChanged;
 
-  double? _value(String key) => project?.maybeNumber('soil', key);
+  double? _value(String key) => project?.maybeNumber(kSoilModule, key);
 
   Future<void> _edit(BuildContext context, SoilField f) async {
     final Project? p = project;
@@ -88,7 +89,14 @@ class SoilSection extends StatelessWidget {
       ),
     );
     if (next == null) return;
-    p.setValue('soil', f.key, next);
+    // The soil card is the one writer of the bearing capacity: it writes the
+    // key it owns, and takes the footings module's older copy out so a project
+    // cannot carry two of them.
+    if (f.key == kSoilBearingKey) {
+      setBearing(p, next);
+    } else {
+      p.setValue(kSoilModule, f.key, next);
+    }
     final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }

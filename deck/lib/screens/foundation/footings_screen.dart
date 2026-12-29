@@ -30,6 +30,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/geotech_project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
@@ -53,8 +54,18 @@ class FootingField {
   bool get hasDefault => start != null;
 }
 
+/// The bearing capacity, which this card reads and does not write.
+///
+/// It used to be the first field of [kFootingFields], written under
+/// `footings/qAllow` while the soil card wrote `soil/bearing`: one number with
+/// two homes, and the design read the one the engineer was not looking at. It
+/// is the soil card's value now (or the lowest q_all the boreholes give at the
+/// founding level), shown here with where it came from, and the soil card is
+/// its only writer.
+const FootingField kFootingBearing =
+    FootingField('bearing', 'Allowable bearing', 'kN/m2', null);
+
 const List<FootingField> kFootingFields = <FootingField>[
-  FootingField('qAllow', 'Allowable bearing', 'kN/m2', null),
   FootingField('foundingDepth', 'Founding depth', 'm', null),
   FootingField('cover', 'Cover', 'mm', null),
   FootingField('fcu', 'Concrete fcu', 'MPa', 30),
@@ -128,7 +139,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    if (p.maybeNumber(kFootingsModule, 'qAllow') == null) {
+    if (!bearingKpaOf(p).known) {
       // The page says what the missing number costs, in lines of the bill, so
       // the engineer knows what he is unblocking before he finds the number.
       final BuildingModel? model = app.model;
@@ -169,7 +180,24 @@ class _FootingsScreenState extends State<FootingsScreen> {
   double? _value(int i) =>
       double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
+  /// The same field, found by its key rather than by its place in the list: an
+  /// index is a fact about the order of a list, and the numbers on this page
+  /// are not.
+  double? _valueOf(String key) {
+    for (int i = 0; i < kFootingFields.length; i++) {
+      if (kFootingFields[i].key == key) return _value(i);
+    }
+    return null;
+  }
+
+  /// The bearing pressure the design runs on, and where it came from.
+  BearingRead get _bearing => bearingKpaOf(context.app.project);
+
   List<FootingField> get _missing => <FootingField>[
+        // The bearing capacity is missing from the design even though it is
+        // not one of this card's fields: a page that left it out of the list
+        // would say every field is filled while the design refused.
+        if (!_bearing.known) kFootingBearing,
         for (int i = 0; i < kFootingFields.length; i++)
           if (_value(i) == null) kFootingFields[i],
       ];
@@ -180,20 +208,22 @@ class _FootingsScreenState extends State<FootingsScreen> {
   FootingsConfig? get _config {
     if (_missing.isNotEmpty) return null;
     return FootingsConfig(
-      qAllow: _value(0),
-      foundingDepth: _value(1),
+      // The soil card's number, the same one the engine reads through
+      // `bearingKpaOf`: this page cannot design on a second bearing capacity.
+      qAllow: _bearing.known ? _bearing.kpa : null,
+      foundingDepth: _valueOf('foundingDepth'),
       // The cover he types is the cover: it is taken over the table, and the
       // screen is where he sees it.
-      coverOverrideMm: _value(2),
+      coverOverrideMm: _valueOf('cover'),
       correctedCover: true,
       // The cover typed above is a floor, and جدول (٤-١٣) is the other: the
       // pad is built at the greater of the two for the project's section.
       exposureSection: projectExposureSection(_app?.project),
-      fcu: _value(3),
-      fy: _value(4),
-      serviceRatio: _value(5),
-      soilDensity: _value(6),
-      concreteDensity: _value(7),
+      fcu: _valueOf('fcu'),
+      fy: _valueOf('fy'),
+      serviceRatio: _valueOf('serviceRatio'),
+      soilDensity: _valueOf('soilDensity'),
+      concreteDensity: _valueOf('concreteDensity'),
     );
   }
 
@@ -323,6 +353,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              _bearingRow(context, t),
               for (int i = 0; i < kFootingFields.length; i++)
                 _field(context, i, t),
             ],
@@ -630,22 +661,82 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // for: it is a geotechnical reading, and a pad designed on a guess is a pad
     // for another site. What the page can do is say what the gap costs, in the
     // bill's own lines.
-    if (f.key != 'qAllow' || _value(i) != null) return row;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        row,
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            trf(
-              'without it the footings are not designed, and {0} lines of the bill stay without a number',
-              <String>['$_blockedLines'],
-            ),
-            style: ts(context, size: 10.5, color: t.warn, height: 1.4),
+    return row;
+  }
+
+  /// The allowable bearing capacity: read from the soil card (or the boreholes
+  /// at the founding level), printed with where it came from, and not editable
+  /// here.
+  ///
+  /// It is the one number in this card the app will never stand in for - a
+  /// geotechnical reading, and a pad designed on a guess is a pad for another
+  /// site - and it is also the one number this card must not own: an engineer
+  /// who typed it here and a soil card that typed it there is one value with
+  /// two homes, and the design read the one he was not looking at.
+  Widget _bearingRow(BuildContext context, AppTokens t) {
+    final BearingRead b = _bearing;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      tr(kFootingBearing.labelEn),
+                      style: ts(context, size: 13),
+                    ),
+                    Text(
+                      b.known
+                          ? tr(b.note)
+                          : tr('not entered: the soil card holds no bearing '
+                                'pressure'),
+                      style: ts(
+                        context,
+                        size: 9.5,
+                        color: b.known ? t.faint : t.warn,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 96,
+                child: Text(
+                  b.known ? fieldText(b.kpa) : '\u2014',
+                  key: const ValueKey<String>('bearing-read-only'),
+                  textAlign: TextAlign.center,
+                  style: ts(context, size: 14, weight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 46,
+                child: Text(
+                  kFootingBearing.unit,
+                  style: ts(context, size: 11, color: t.muted),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          if (!b.known)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                trf(
+                  'without it the footings are not designed, and {0} lines of the bill stay without a number',
+                  <String>['$_blockedLines'],
+                ),
+                style: ts(context, size: 10.5, color: t.warn, height: 1.4),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

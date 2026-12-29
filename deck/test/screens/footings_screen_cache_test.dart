@@ -28,6 +28,9 @@ Project _project() {
   p.setValue('loads', 'roofFinishes', 2.0);
   p.setValue('loads', 'live', 2.0);
   p.setValue('loads', 'roofLive', 2.0);
+  // The bearing capacity is the soil card's number (Inputs!C90), and this
+  // page reads it: it is not one of the fields the page types into.
+  p.setValue('soil', 'bearing', 250);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   return p;
@@ -79,7 +82,6 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final MapEntry<String, String> e in <String, String>{
-      'qAllow': '250',
       'foundingDepth': '1.5',
       'cover': '75',
       'fcu': '30',

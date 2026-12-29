@@ -24,6 +24,7 @@ import '../../engine/design/quantities/quantity_board.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/geotech_project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../../state/app_state.dart';
@@ -289,7 +290,9 @@ class ResultsData {
       blocker: biggestBlockerOf(
         board: board,
         columnsDesigned: columns != null && columns.groups.isNotEmpty,
-        bearingEntered: project.maybeNumber('footings', 'qAllow') != null,
+        // The same function the engine reads: the soil card's number, or the
+        // layers' lowest q_all at the founding level.
+        bearingEntered: bearingKpaOf(project).known,
       ),
       emptyReason: noGrades,
       board: board,

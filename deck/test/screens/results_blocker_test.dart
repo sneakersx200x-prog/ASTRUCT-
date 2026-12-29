@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/bill_blockers.dart';
 import 'package:astruct/engine/results/project_reading.dart';
@@ -233,8 +234,9 @@ void main() {
     );
 
     // Once the number is entered the sentence goes: it described a state, and
-    // the state is over.
-    await t.enterText(find.byKey(const ValueKey<String>('qAllow')), '250');
+    // the state is over. It is entered where it lives - the soil card - and
+    // this page reads it: the page has no field of its own for it.
+    state.writeValue(kSoilModule, kSoilBearingKey, 250);
     await t.pump(const Duration(milliseconds: 200));
     expect(
       find.textContaining(tr('without it the footings are not designed')),

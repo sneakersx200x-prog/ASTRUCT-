@@ -28,6 +28,7 @@ import '../design/slab/slab_panels_for_model.dart';
 import '../design/slab/slab_two_way.dart';
 import '../input/materials/material_inputs.dart';
 import '../input/project/project.dart';
+import '../input/project/geotech_project.dart';
 import '../input/project/project_inputs.dart';
 import '../design/foundation/tie_beam_engine.dart';
 import '../../l10n/l10n.dart';
@@ -292,7 +293,11 @@ const double kAssumedConcreteDensityKNm3 = 25;
   Project project,
   MaterialsReadiness grades,
 ) {
-  final double? qAllow = project.maybeNumber(kFootingsModule, 'qAllow');
+  // The bearing pressure the design runs on: the soil card's number, or the
+  // lowest q_all the boreholes give at the founding level - the same function
+  // the 3D and the footings page read.
+  final BearingRead bearingRead = bearingKpaOf(project);
+  final double? qAllow = bearingRead.known ? bearingRead.kpa : null;
   final double? foundingDepth = project.maybeNumber(kFootingsModule, 'foundingDepth');
   final double? cover = project.maybeNumber(kFootingsModule, 'cover');
   final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;

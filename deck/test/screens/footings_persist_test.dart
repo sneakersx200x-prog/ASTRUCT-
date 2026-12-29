@@ -16,6 +16,7 @@ import 'package:astruct/theme/app_theme.dart';
 Project _project() => Project(
   name: 'F',
   modules: <String, Map<String, dynamic>>{
+    'soil': <String, dynamic>{'bearing': 200},
     'model': <String, dynamic>{
       'xSpans': <double>[5, 5],
       'ySpans': <double>[6, 6],
@@ -29,8 +30,9 @@ Project _project() => Project(
 );
 
 void main() {
+  // The bearing capacity is not in this map any more: it is the soil card's
+  // number (Inputs!C90) and this page reads it. The fixture holds it there.
   const Map<String, String> typed = <String, String>{
-    'qAllow': '200',
     'foundingDepth': '1.5',
     'cover': '50',
     'fcu': '35',
@@ -38,8 +40,9 @@ void main() {
     'serviceRatio': '1.4',
   };
 
-  testWidgets('the six numbers are written to the project as they are typed, '
-      'and are on the page when it is opened again', (WidgetTester tester) async {
+  testWidgets('the numbers this card owns are written to the project as they '
+      'are typed, and are on the page when it is opened again',
+      (WidgetTester tester) async {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
@@ -101,13 +104,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey<String>('qAllow')), '200');
+    // A field this page owns: typed, and the project holds it.
+    await tester.enterText(find.byKey(const ValueKey<String>('cover')), '75');
     await tester.pumpAndSettle();
-    expect(state.project!.maybeNumber('footings', 'qAllow'), 200);
+    expect(state.project!.maybeNumber('footings', 'cover'), 75);
 
-    await tester.enterText(find.byKey(const ValueKey<String>('qAllow')), '');
+    // Emptied: the key goes, and nothing reads the old number as a zero.
+    await tester.enterText(find.byKey(const ValueKey<String>('cover')), '');
     await tester.pumpAndSettle();
-    expect(state.project!.maybeNumber('footings', 'qAllow'), isNull);
-    expect(state.project!.has('footings', 'qAllow'), isFalse);
+    expect(state.project!.maybeNumber('footings', 'cover'), isNull);
+    expect(state.project!.has('footings', 'cover'), isFalse);
+
+    // The bearing capacity is not typed here at all: it is the soil card's.
+    expect(find.byKey(const ValueKey<String>('qAllow')), findsNothing);
   });
 }

@@ -28,6 +28,7 @@
 import 'dart:convert';
 
 import '../project/project.dart';
+import '../project/soil_inputs.dart';
 import 'soil_layers.dart';
 
 /// The project module the ground lives in.
@@ -228,18 +229,24 @@ BearingRead bearingKpaOf(Project? p) {
       note: 'no project is open',
     );
   }
-  final typed =
-      p.maybeNumber('footings', 'qAllow') ??
-      p.maybeNumber('soil', 'bearing') ??
-      0;
+  // One home for the typed pressure: the soil card (`soil/bearing`). The
+  // footings key is the older home, read only for a project saved before the
+  // move - and it no longer wins over the soil card, which is the order it
+  // used to win in.
+  final ({double? value, BearingSource source}) typedRead = typedBearingOf(p);
+  final double typed = typedRead.value ?? 0;
+  final bool typedIsLegacy = typedRead.source == BearingSource.legacy;
   final g = geotechOf(p);
   if (g.layers.isEmpty || g.foundingDepthM <= 0) {
     return BearingRead(
       kpa: typed,
       fromLayers: false,
       note: typed > 0
-          ? 'the one bearing pressure the project holds: the ground has no '
-                'layers, so nothing derives it'
+          ? (typedIsLegacy
+                ? 'the bearing pressure from the footings field of an older '
+                      'project: the ground has no layers, so nothing derives it'
+                : 'the one bearing pressure the project holds: the ground has '
+                      'no layers, so nothing derives it')
           : 'the ground has no layers and no bearing pressure is entered',
     );
   }
@@ -257,7 +264,10 @@ BearingRead bearingKpaOf(Project? p) {
     kpa: typed,
     fromLayers: false,
     note: typed > 0
-        ? 'no layer carries a q_all, so the typed pressure decides'
+        ? (typedIsLegacy
+              ? 'no layer carries a q_all, so the typed pressure decides - and '
+                    'it is the footings field of an older project'
+              : 'no layer carries a q_all, so the typed pressure decides')
         : 'no layer carries a q_all and none is typed',
   );
 }

@@ -68,6 +68,9 @@ const SeismicInput _seismic = SeismicInput(
 Project _project() => Project(
   name: 'footings page',
   modules: <String, Map<String, dynamic>>{
+    // The bearing capacity lives on the soil card (Inputs!C90); this page
+    // reads it and has no field of its own for it.
+    'soil': <String, dynamic>{'bearing': 250},
     'model': <String, dynamic>{
       'xSpans': <double>[5, 5],
       'ySpans': <double>[6, 6],
@@ -127,7 +130,6 @@ void main() {
     // no default for them, so a page that does not state them has no design -
     // and this is the picture of the state where he has.
     const Map<String, String> typed = <String, String>{
-      'qAllow': '250',
       'foundingDepth': '1.5',
       'cover': '75',
       'fcu': '30',
@@ -189,7 +191,6 @@ void main() {
     await tester.pumpAndSettle();
 
     const Map<String, String> typed = <String, String>{
-      'qAllow': '250',
       'foundingDepth': '1.5',
       'cover': '75',
       'fcu': '30',
