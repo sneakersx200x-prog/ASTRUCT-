@@ -109,6 +109,8 @@ void main() {
       'column': "the old tree's spelling of the 'columns' row",
       'slabs': "a second spelling of the 'slab' row, kept for old links",
       'new_project': "the Projects page's own action, opened by its button",
+      'modules': 'the list of every row: opened by the design tab, and a row '
+          'of its own would be a page that lists itself',
     };
     final Set<String> rows = <String>{for (final NavItem i in Nav.all) i.id};
     final Set<String> known = <String>{...rows, ...aliases.keys};

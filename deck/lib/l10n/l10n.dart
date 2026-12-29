@@ -1541,6 +1541,9 @@ const Map<String, String> _ar = {
   // Shell
   'Home': 'الرئيسية',
   'Projects': 'المشاريع',
+  'Modules page': 'صفحة الموديولات',
+  'Every screen this build has, in the order the sidebar offers them': 'كل شاشة في النسخة دي، بالترتيب اللي القايمة بتعرضه',
+  'not wired yet': 'لسه مش موصولة',
   'Tools': 'الأدوات',
   'Settings': 'الإعدادات',
   'About': 'عن التطبيق',

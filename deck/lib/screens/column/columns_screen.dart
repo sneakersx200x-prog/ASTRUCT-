@@ -191,7 +191,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       if (design == null) {
         body.add(project == null
             ? _card(context, t, tr('No project open'),
-                tr('Open a project to see its columns'))
+                tr('Open a project to see its columns'),
+                onTap: () => context.app.setNav('projects'))
             : _card(
                 context,
                 t,
@@ -417,10 +418,26 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     );
   }
 
-  Widget _card(BuildContext context, AppTokens t, String title, String body) =>
-      SectionCard(
-        title: title,
-        child: Text(body, style: ts(context, size: 13, color: t.amber)),
+  Widget _card(BuildContext context, AppTokens t, String title, String body,
+          {VoidCallback? onTap}) =>
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SectionCard(
+          title: title,
+          child: Text(body, style: ts(context, size: 13, color: t.amber)),
+          trailing: onTap == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(tr('Projects'),
+                        style: ts(context,
+                            size: 12.5, weight: FontWeight.w700, color: t.blue)),
+                    Icon(Icons.chevron_right, size: 18, color: t.blue),
+                  ],
+                ),
+        ),
       );
 
   Widget _line(BuildContext context, AppTokens t, String label, String value) =>

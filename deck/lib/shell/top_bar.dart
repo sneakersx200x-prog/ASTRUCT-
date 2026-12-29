@@ -113,8 +113,14 @@ class TopBar extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
+          // The breadcrumb is the project's own door: a reader asking "which
+          // project am I in" is one tap from the list of them, and on a phone
+          // that tap is the only one there is.
           Expanded(
-            child: Text.rich(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => context.app.setNav('projects'),
+              child: Text.rich(
               TextSpan(
                 children: <InlineSpan>[
                   TextSpan(text: context.tr('Projects', 'المشاريع'), style: faint),
@@ -131,6 +137,7 @@ class TopBar extends StatelessWidget {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+            ),
             ),
           ),
           const SizedBox(width: 16),

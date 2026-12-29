@@ -96,23 +96,22 @@ void main() {
   // 'design_system') and false of a page that exists ('footings', printed
   // missing because the old list spells it 'footing'). The card asks the nav
   // now, so a row that opens nothing is a row that is not in the nav at all.
-  testWidgets('the card lists and counts the rows the sidebar carries',
+  testWidgets('the card lists the rows the sidebar carries, and counts none',
       (WidgetTester tester) async {
     final AppState app = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    final int rows = Nav.all.length;
-    final int routed = Nav.all.where((NavItem i) => navIdRouted(i.id)).length;
-    expect(find.textContaining('$routed / $rows'), findsOneWidget);
-    expect(find.text('Connected'), findsNWidgets(rows));
-    expect(find.text('Not in this build'), findsNothing,
-        reason: 'every row of this nav opens a page');
-    expect(find.text('Not connected'), findsNothing,
-        reason: 'a row that opens nothing is not "not connected" - it is a '
-            'screen this build does not carry, and the nav does not offer it');
+    // No fraction and no badge: the rows are the answer, and a number beside a
+    // list is a second answer that can drift from it. 'Connected' went with the
+    // counter - every row opens its screen, so saying so on each row is a word
+    // the reader stops reading.
+    expect(find.text('Not in this build'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
     for (final NavItem i in Nav.all) {
-      expect(find.text(i.label(false)), findsOneWidget,
+      // 'Projects' also names the open-project card's own button, so the row
+      // is one of at least one rather than the only one.
+      expect(find.text(i.label(false)), findsWidgets,
           reason: '${i.id} is a row of the sidebar and not on the card');
     }
   });

@@ -21,9 +21,14 @@ class BottomNav extends StatelessWidget {
   static const List<_BItem> _items = <_BItem>[
     _BItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', 'النتائج', <String>['dashboard']),
     _BItem('inputs', Icons.tune, 'Inputs', 'المدخلات', <String>['inputs', 'layout', 'loads']),
-    _BItem('columns', Icons.view_column_outlined, 'Design', 'التصميم', <String>['slabs', 'beams', 'columns', 'footings']),
-    _BItem('boq', Icons.calculate_outlined, 'Quantities', 'الكميات', <String>['boq', 'mix']),
-    _BItem('reports', Icons.description_outlined, 'Reports', 'التقارير', <String>['reports', 'tables']),
+    // The design tab opens the modules list, not the last design screen: a tab
+    // that lands on Columns hides every other design module behind a screen the
+    // reader has to guess at.
+    _BItem('modules', Icons.view_column_outlined, 'Design', 'التصميم', <String>['modules', 'slabs', 'beams', 'columns', 'footings', 'tank', 'flat_slab', 'pile_cap', 'seismic', 'portal_frame', 'walls_guide', 'tie_beams', 'checks']),
+    _BItem('boq', Icons.calculate_outlined, 'Quantities', 'الكميات', <String>['boq', 'mix', 'reports', 'tables']),
+    // Projects had no door at all on a phone: the screen exists and no tab
+    // reached it, so the app opened empty and every page said so.
+    _BItem('projects', Icons.folder_outlined, 'Projects', 'المشاريع', <String>['projects', 'new_project']),
   ];
 
   @override

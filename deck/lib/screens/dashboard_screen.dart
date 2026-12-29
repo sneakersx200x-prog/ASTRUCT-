@@ -14,6 +14,7 @@ import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import 'modules_screen.dart';
 import '../widgets/section_card.dart';
 
 /// A screen and whether it is wired to an engine yet.
@@ -80,16 +81,16 @@ class DashboardScreen extends StatelessWidget {
     // list is a number about a file, not about the app.
     //
     // Every number below is a fact about the rows the reader can press.
-    final List<NavItem> rows = Nav.all;
-    final int connected = rows.where((NavItem i) => navIdRouted(i.id)).length;
-    final int absent = rows.length - connected;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
         Text(tr('Project dashboard'), style: ts(context, size: 20, weight: FontWeight.w600)),
         const SizedBox(height: 14),
-        SectionCard(
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => app.setNav(p == null ? 'projects' : 'project'),
+          child: SectionCard(
           title: tr('Open project'),
           subtitle: p == null ? tr('No project open') : p.name,
           child: p == null
@@ -101,55 +102,25 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: _facts(context, t, app, p),
                 ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(tr('Projects'),
+                  style: ts(context, size: 12.5, weight: FontWeight.w700,
+                      color: t.blue)),
+              Icon(Icons.chevron_right, size: 18, color: t.blue),
+            ],
+          ),
+        ),
         ),
         const SizedBox(height: 14),
         SectionCard(
           title: tr('Screens'),
-          subtitle: absent == 0
-              ? '\u2066$connected / ${rows.length}\u2069 ${tr('connected')}'
-              : '\u2066$connected / ${rows.length}\u2069 ${tr('connected')} · '
-                  '$absent ${tr('Not in this build')}',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              // The rows the sidebar carries, by group, in the order it shows
-              // them. A page that is written and not offered here is a page the
-              // reader will not find; a row printed here that the sidebar does
-              // not carry is the same lie in the other direction.
-              for (final NavGroup g in Nav.groups) ...<Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 2),
-                  child: Text(
-                    g.label(app.isAr).toUpperCase(),
-                    style: ts(context,
-                        size: 10.5, weight: FontWeight.w600, color: t.faint),
-                  ),
-                ),
-                for (final NavItem item in g.items)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(item.label(app.isAr),
-                              style: ts(context, size: 13)),
-                        ),
-                        Text(
-                          navIdRouted(item.id)
-                              ? tr('Connected')
-                              : tr('Not in this build'),
-                          style: ts(
-                            context,
-                            size: 11,
-                            color: navIdRouted(item.id) ? t.green : t.faint,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ],
-          ),
+          // The same rows the modules page shows, and every one of them opens
+          // its screen. The counter that stood here described a parallel list
+          // and printed '8 not in this build' beside rows the app has; a number
+          // beside a list is a second answer, and the list is the answer.
+          child: const ModuleList(showGroups: true),
         ),
       ],
     );
