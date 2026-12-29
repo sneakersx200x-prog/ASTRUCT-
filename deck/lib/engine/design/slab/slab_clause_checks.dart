@@ -328,7 +328,7 @@ Check slabBarExtensionCheck({
     moreThanHalfSpliced: moreThanHalfSpliced,
   );
   const SourceRef source = SourceRef.code(
-    '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',
+    '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',  // [[tag:page-from-register:4-57]]
     page: '6-7, 4-57',
     note: 'item 2 read from PDF 198 (specs/findings.md #34); the lap length '
         'from the 4-2-5-4-1 row of docs/references/ecp203-readings.md',
