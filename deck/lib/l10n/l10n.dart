@@ -886,6 +886,17 @@ const Map<String, String> _ar = {
   'Crack width: exposure section of table 4-11 (p.4-68). Section 1 allows 0.30 mm, 2 allows 0.20, 3 allows 0.15 and 4 allows 0.10 mm. This is a different classification from the cover class of tables 2-1 to 2-3: the cover class sets the cover, this one sets the crack limit. Until one is chosen the crack check says so instead of assuming a section.': 'عرض الشرخ: قطاع التعرض من جدول 4-11 (ص.4-68). القطاع 1 يسمح \u20680.30 mm\u2069، و2 يسمح \u20680.20\u2069، و3 يسمح \u20680.15\u2069، و4 يسمح \u20680.10 mm\u2069. وده تصنيف مختلف عن فئة الغطاء في جدول 2-1 لـ2-3: فئة الغطاء بتحدد الغطاء، وده بيحدد حد الشرخ. ولحد ما يتختار قطاع، فحص الشرخ بيقول كده بدل ما يفترض قطاع.',
   'The tag on each check says what stands behind the number: CODE-VERIFIED means the rule was read at its printed page, and ARITHMETIC ONLY means the arithmetic is right while the basis is measured on the slab clauses, because this edition has no stair clause to measure it on.': 'علامة كل فحص بتقول السند اللي ورا الرقم: CODE-VERIFIED يعني القاعدة اتقرت من صفحتها المطبوعة، وARITHMETIC ONLY يعني الحساب صح والسند متقاس على بنود البلاطة، لأن الطبعة اللي عندنا مفيهاش بند سلم يتقاس عليه.',
   'span/h = {0} against {1} ({2} from table 4-10{3})': 'span/h = \u2068{0}\u2069 مقابل \u2068{1}\u2069 (\u2068{2}\u2069 من جدول 4-10{3})',
+  // The margin beside the two numbers of a row that is close to its limit:
+  // the reader signs on 100.6 kN spare, not on 0.966.
+  'spare {0} {1}': 'فاضل \u2066{0} {1}\u2069',
+  'over by {0} {1}': 'زيادة \u2066{0} {1}\u2069',
+  // The one verdict for a column section, above its rows: the worst row it
+  // carries, not a count of green ones. 'The section' is already the map's key
+  // for a member's cross-section, so this key says which section it means.
+  'The section as a whole': 'القطاع ككل',
+  'every row of the section passes': 'كل صفوف القطاع عدّاية',
+  'the section is {0}: {1} rows are not a pass':
+      'القطاع \u2066{0}\u2069: \u2066{1}\u2069 صفوف مش عدّاية',
   'The section or the concrete grade is not there to calculate on': 'القطاع أو رتبة الخرسانة مش موجودين للحساب',
   'The sustained share entered is {0}%, which is not a share between 0% and 100%': 'النسبة المكتوبة \u2068{0}\u2069٪ مش نسبة بين 0٪ و100٪',
   'The sustained share of the live load is not stated for this stair': 'نسبة الحمل الحي المستمر مش مذكورة للسلم ده',

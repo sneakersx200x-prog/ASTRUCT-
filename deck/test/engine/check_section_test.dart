@@ -118,6 +118,39 @@ void main() {
     expect(pass, 138, reason: 'the 144 rows less the six in the review band');
   });
 
+  test('one failing row is the section\'s verdict, whatever the other rows say',
+      () {
+    // The aggregate is what makes "the section does not hold" visible: before
+    // it, the page printed the rows and no sum. C9-G1's axial load is pushed
+    // past what its bar layout can carry and nothing else changes.
+    final SectionCheck s = checkSection(
+      bMm: 450,
+      hMm: 450,
+      config: _config,
+      designWith: (Map<String, double> ov) => workbookReferenceDesign(
+          _config, <String, double>{...ov, 'C9-G1:pu': 4000}),
+    );
+    expect(s.buildable, isTrue);
+    expect(s.verdict, CheckVerdict.fail,
+        reason: 'the worst row is the verdict, not a count of green rows');
+    final List<
+            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
+        failing = s.rowsNotPassing
+            .where((({
+              String group,
+              String id,
+              String name,
+              CheckVerdict verdict,
+              double ratio
+            }) r) => r.verdict == CheckVerdict.fail)
+            .toList();
+    expect(failing, isNotEmpty);
+    // The row that goes over is the steel percentage: the load the engineer
+    // typed needs 4.17% of the section, past the 4% the page allows.
+    expect('${failing.single.group}/${failing.single.id}', 'C9-G1/steel_pct');
+    expect(failing.single.ratio, greaterThan(1.0));
+  });
+
   test('a 300 square the engineer drew is refused, row by row', () {
     final SectionCheck s = checkSection(
         bMm: 300,

@@ -17,6 +17,8 @@
 
 import 'dart:math' as math;
 import '../../input/tools/column_bars.dart';
+import '../../results/check.dart';
+import 'column_checks.dart';
 
 import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
@@ -2468,6 +2470,67 @@ class SectionCheck {
 
   /// Every row of every active group, in the design's order.
   List<ColumnGroupResult> get groups => design.groups;
+
+  /// The worst verdict any row of this section carries.
+  ///
+  /// A section is not judged by a count of green rows: one failing row is a
+  /// section that does not hold, and a page that prints the rows and leaves the
+  /// sum to the reader is a page where a red row can sit under a heading that
+  /// says the section was checked. A refused section is not a pass either - it
+  /// has no rows, and no rows is the state that says nothing was compared.
+  CheckVerdict get verdict {
+    if (!buildable) return CheckVerdict.notComputed;
+    CheckVerdict worst = CheckVerdict.pass;
+    for (final ColumnGroupResult g in groups) {
+      if (!g.active) continue;
+      for (final ColumnCheck r
+          in columnChecks(g, lambdaLimit: design.config.lambdaLimit)) {
+        switch (r.verdict) {
+          case CheckVerdict.fail:
+            return CheckVerdict.fail;
+          case CheckVerdict.review:
+            if (worst == CheckVerdict.pass) worst = CheckVerdict.review;
+          case CheckVerdict.notComputed:
+            if (worst == CheckVerdict.pass) worst = CheckVerdict.notComputed;
+          case CheckVerdict.notChecked:
+          case CheckVerdict.silent:
+          case CheckVerdict.notApplicable:
+          case CheckVerdict.pass:
+            break;
+        }
+      }
+    }
+    return worst;
+  }
+
+  /// The rows that are not a pass, so the page can name them instead of
+  /// saying "see the rows".
+  List<({String group, String id, String name, CheckVerdict verdict, double ratio})>
+      get rowsNotPassing {
+    final List<
+            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
+        out = <
+            ({String group, String id, String name, CheckVerdict verdict, double ratio})>[];
+    for (final ColumnGroupResult g in groups) {
+      if (!g.active) continue;
+      for (final ColumnCheck r
+          in columnChecks(g, lambdaLimit: design.config.lambdaLimit)) {
+        if (r.verdict == CheckVerdict.pass) continue;
+        final double? v = r.value;
+        final double? l = r.limit;
+        out.add((
+          group: g.code,
+          id: r.id,
+          // The row's name in the page's language comes from the dictionary by
+          // its English name; the id is a key, not a word.
+          name: r.nameEn,
+          verdict: r.verdict,
+          ratio: v == null || l == null || l == 0 ? 0 : v / l,
+        ));
+      }
+    }
+    return out;
+  }
 }
 
 /// The least a section can be and still hold one bar behind its cover, mm.

@@ -277,6 +277,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             tr('No design: the grades are not stated')));
       } else {
         body.addAll(<Widget>[
+          _sectionVerdictCard(context, check),
+          const SizedBox(height: 12),
           for (final ColumnGroupResult g in groups) ...<Widget>[
             _groupCard(context, sectionConfig, g),
             const SizedBox(height: 12),
@@ -805,6 +807,54 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
       );
 
+  /// One verdict for the whole section, above the rows.
+  ///
+  /// The rows were the only place a verdict lived: the page printed one card
+  /// per group and left the sum to the reader, so a failing row could sit under
+  /// a heading that said the section was checked and nothing on the page
+  /// disagreed with it. The aggregate is the worst row the section carries, and
+  /// the rows that are not a pass are named under it.
+  Widget _sectionVerdictCard(BuildContext context, SectionCheck check) {
+    final AppTokens t = context.tokens;
+    final CheckVerdict verdict = check.verdict;
+    final List<
+            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
+        open = check.rowsNotPassing;
+    final String headline = verdict == CheckVerdict.pass
+        ? tr('every row of the section passes')
+        : trf('the section is {0}: {1} rows are not a pass', <String>[
+            '\u2066${verdict.label()}\u2069',
+            '\u2066${open.length}\u2069',
+          ]);
+    return SectionCard(
+      title: '${verdict.mark}  ${tr('The section as a whole')}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          BidiText(headline, style: ts(context, size: 13, color: t.amber)),
+          if (open.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            for (final ({
+              String group,
+              String id,
+              String name,
+              CheckVerdict verdict,
+              double ratio
+            }) r in open)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: CheckRow(
+                  name: '${r.group} · ${tr(r.name)}',
+                  value: r.ratio == 0 ? '' : r.ratio.toStringAsFixed(2),
+                  verdict: r.verdict.label(),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _checkRow(BuildContext context, ColumnCheck row) {
     // The order is the reader's and it is one order: what is asked for, then
     // what is available. A ceiling row (the spacing must not exceed its limit)
@@ -814,10 +864,28 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final double? required = ceiling ? row.value : row.limit;
     final double? available = ceiling ? row.limit : row.value;
     final bool computed = row.verdict != CheckVerdict.notComputed;
+    // How much is left, in the row's own unit, beside the two numbers.
+    //
+    // A ratio says 0.966 and leaves the reader to work out what that is in
+    // kN. The margin is the number an engineer signs on: 100.6 kN spare on a
+    // column carrying 2897 kN is a decision, and 0.966 is arithmetic. Shown on
+    // the rows where the question is live - a review or a failure - and not on
+    // the hundred and thirty-eight that are comfortably inside.
+    String spare = '';
+    if (computed && required != null && available != null) {
+      final double margin = available - required;
+      final bool close = row.verdict == CheckVerdict.review ||
+          row.verdict == CheckVerdict.fail;
+      if (close) {
+        spare = margin >= 0
+            ? ' · ${trf('spare {0} {1}', <String>[margin.toStringAsFixed(1), row.unit])}'
+            : ' · ${trf('over by {0} {1}', <String>[(-margin).toStringAsFixed(1), row.unit])}';
+      }
+    }
     final String value = !computed || required == null || available == null
         ? ''
         : '${required.toStringAsFixed(1)} / ${available.toStringAsFixed(1)} '
-            '${row.unit}';
+            '${row.unit}$spare';
     return CheckRow(
       name: tr(row.nameEn),
       value: value,
