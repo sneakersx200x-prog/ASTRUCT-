@@ -151,6 +151,21 @@ double instantLiveDeflectionMm({
   required double deadMm,
 }) => deadPlusLiveMm - deadMm;
 
+/// The instantaneous deflection the L/360 limit of Eq 4-76 is judged on, when
+/// the live load it is taken at is **half** the live load: delta_(D + 0.5L)
+/// less delta_D.
+///
+/// This is a second reading of the same limit and it is here because the two
+/// are not the same number: at half the live load the deflection is smaller, so
+/// the check is lighter, and a section that fails one can pass the other. The
+/// page that settles which of the two the clause means is p.4-64, and it has
+/// not been opened against this line - so the result carries both numbers and
+/// says so in its notes rather than choosing on the reader's behalf.
+double liveInstantHalfDeflectionMm({
+  required double deadPlusHalfLiveMm,
+  required double deadMm,
+}) => deadPlusHalfLiveMm - deadMm;
+
 /// Eq 4-80, p. 4-64: the deflection added after the non-structural elements
 /// are in place.
 ///
@@ -320,6 +335,7 @@ class SlabPanelDeflection {
     required this.limitTotalMm,
     required this.deltaLiveInstantMm,
     required this.limitLiveInstantMm,
+    required this.deltaLiveInstantHalfMm,
     required this.inertiaMm4,
     required this.crackedInertiaMm4,
     required this.crackingMomentKnm,
@@ -329,6 +345,12 @@ class SlabPanelDeflection {
 
   final double deltaTotalMm, limitTotalMm;
   final double deltaLiveInstantMm, limitLiveInstantMm;
+
+  /// The same instantaneous part taken at dead plus **half** the live load:
+  /// the other reading of Eq 4-76, reported beside the first so a reader sees
+  /// both and neither is chosen for them. See
+  /// [liveInstantHalfDeflectionMm].
+  final double deltaLiveInstantHalfMm;
   final double inertiaMm4, crackedInertiaMm4, crackingMomentKnm;
   final List<String> notes;
 
@@ -341,6 +363,10 @@ class SlabPanelDeflection {
 
   bool get totalOk => deltaTotalMm <= limitTotalMm;
   bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
+
+  /// The same limit judged on the half-live reading. Both are printed; a screen
+  /// that shows one number must say which of the two it is.
+  bool get liveHalfOk => deltaLiveInstantHalfMm <= limitLiveInstantMm;
   bool get ok => totalOk && liveOk && longTermComputed;
 
   String get line =>
@@ -412,6 +438,12 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     'the instantaneous part is the dead-plus-live deflection less the dead '
     'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
   );
+  notes.add(
+    'the L/360 limit of Eq 4-76 is printed twice: once on the deflection at '
+    'dead plus the whole live load, and once at dead plus half of it. The two '
+    'are different numbers and the page that settles which one the clause means '
+    '(p.4-64) has not been read against this line, so both are reported',
+  );
   double? incremental;
   final f = i.sustainedLiveFraction;
   final z1 = i.zeta1, z2 = i.zeta2;
@@ -445,6 +477,16 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     limitTotalMm: kLimitTotal.of(i.shortSpanMm),
     deltaLiveInstantMm: instantLiveDeflectionMm(
       deadPlusLiveMm: deadPlusLive,
+      deadMm: dead,
+    ),
+    deltaLiveInstantHalfMm: liveInstantHalfDeflectionMm(
+      deadPlusHalfLiveMm: elasticDeflectionMm(
+        wKnm2: i.wDeadKnm2 + 0.5 * i.wLiveKnm2,
+        spanMm: i.shortSpanMm,
+        eNmm2: ec,
+        inertiaMm4: ie,
+        factor: i.elasticFactor,
+      ),
       deadMm: dead,
     ),
     limitLiveInstantMm: kLimitLiveInstant.of(i.shortSpanMm),

@@ -1,0 +1,78 @@
+// The slab's thickness verdict says what the app did, not only what the table
+// said.
+//
+// The sentence used to read «the deflection calculation is not waived: Table
+// 4-10 would need 180 mm». Every word of it is about the table. A reader took
+// it to mean the calculation had run and the table had refused to excuse it -
+// which is the opposite of the truth: `slab_deflection.dart` computes that
+// number and nothing in the slab path calls it, so the deflection of a slab in
+// this app is not calculated at all.
+//
+// "Not waived" is not "not computed". The beam says the honest version in its
+// own assumption list (`beam_design.dart`: «no deflection number is claimed»);
+// this file holds the slab to the same sentence, and holds the flag that says
+// so, so a screen cannot print a verdict that reads like a result.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/design/slab/slab_engine.dart';
+
+/// A one-way panel: the other span is well over twice this one, so the ratio
+/// puts it in the one-way branch where the waiver is a thickness comparison and
+/// not only a table that covers the type.
+PanelResult _panel({required double thickness, required double span}) =>
+    designOneWayPanel(
+      spanM: span,
+      otherSpanM: span * 2.5,
+      wu: 12,
+      fcu: 30,
+      fy: 400,
+      thickness: thickness,
+      cover: 25,
+      barDiameter: 12,
+      continuity: 2,
+    );
+
+void main() {
+  test('a slab the table does not waive says NOT COMPUTED, in those words', () {
+    // A 6 m span needs a thick slab for Table 4-10; 120 mm is far under it.
+    final p = _panel(thickness: 120, span: 6.0);
+    expect(
+      p.waiverApplies,
+      isFalse,
+      reason: 'the table does not reach this thickness at this span',
+    );
+    expect(
+      p.thicknessVerdict,
+      contains('NOT COMPUTED'),
+      reason:
+          'the verdict must say the calculation was not run, not only that the '
+          'table did not waive it: «${p.thicknessVerdict}»',
+    );
+    expect(
+      p.thicknessVerdict,
+      contains('does not waive'),
+      reason: 'and it still says why the waiver did not apply',
+    );
+    expect(
+      p.deflectionComputed,
+      isFalse,
+      reason: 'the flag a screen reads: nothing computed it',
+    );
+  });
+
+  test('a waived slab does not claim a number either', () {
+    // Well over the table's thickness for a 4 m span.
+    final p = _panel(thickness: 300, span: 4.0);
+    expect(p.waiverApplies, isTrue);
+    expect(
+      p.thicknessVerdict,
+      contains('skipped'),
+      reason: 'the table lets the calculation be skipped, and the row says so',
+    );
+    expect(
+      p.deflectionComputed,
+      isFalse,
+      reason: 'a waived slab has no number because none is needed, not because '
+          'one was computed',
+    );
+  });
+}

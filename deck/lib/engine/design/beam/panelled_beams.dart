@@ -29,7 +29,7 @@
 ///     q_cu = 0.16 sqrt(fcu/gammaC) Eq [4-29] p.4-19, and
 ///     q_cu(cracked) = 0.12 sqrt(fcu/gammaC) Eq [4-30] p.4-20, which is the
 ///     value the stirrups are designed against: q_su = q_u - q_cu(cracked),
-///     Eq [4-33] p.4-20, and A_st/(b s) = q_su/(fy/gammaS), Eq [4-34] p.4-21.
+///     Eq [4-33] p.4-21, and A_st/(b s) = q_su/(fy/gammaS), Eq [4-34] p.4-22.
 ///     The lecture's 0.24 sqrt(fcu/gammaC) is twice the printed cracked value
 ///     and is not carried.
 ///   * Load factors are 3-2-1-1 p.3-2: Eq (3-1) 1.40 dead + 1.60 live, and
@@ -286,10 +286,10 @@ class PanelledBeamDesign {
   final double qCu;
   final double qCuCracked;
 
-  /// q_su of Eq [4-33] p.4-20, the stress the stirrups carry.
+  /// q_su of Eq [4-33] p.4-21, the stress the stirrups carry.
   final double qSu;
 
-  /// The spacing Eq [4-34] p.4-21 asks for, or infinity when the concrete alone
+  /// The spacing Eq [4-34] p.4-22 asks for, or infinity when the concrete alone
   /// carries the shear. The minimum stirrups of the code still apply.
   final double stirrupSpacingMm;
   final double qUmax;
@@ -447,10 +447,10 @@ PanelledBeamDesign? panelledBeamFor({
   final qU = shear * 1000 / (beamWidthMm * d);
   final qCu = 0.16 * math.sqrt(fcu / 1.5);
   final qCuCracked = 0.12 * math.sqrt(fcu / 1.5);
-  final qUmax = 0.70 * math.sqrt(fcu / 1.5);
-  // Eq [4-33] p.4-20: what the stirrups have to carry.
+  final qUmax = math.min(0.70 * math.sqrt(fcu / 1.5), 4.4).toDouble();
+  // Eq [4-33] p.4-21: what the stirrups have to carry.
   final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
-  // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.
+  // Eq [4-34] p.4-22: s = A_st (fy/gammaS) / (b q_su) for a two-leg stirrup.
   final stirrupArea = 2 * math.pi * stirrupMm * stirrupMm / 4;
   final stirrupSpacing = qSu <= 0
       ? double.infinity

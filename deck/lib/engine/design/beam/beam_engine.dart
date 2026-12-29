@@ -938,7 +938,8 @@ BeamResult designBeam({
   );
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
-  // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
+  // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 (also labeled in Fig. 4-9, p.4-20)
+  // carry gamma_c; it is the 1.5
   // under the root above. Nothing downstream applies it again: this value is
   // the finished q_cu. The branch is the clause's own: above 0.16 sqrt(fcu/gamma_c)
   // the section is cracked and the resistance drops to 0.12 sqrt(fcu/gamma_c).
@@ -1176,7 +1177,7 @@ BeamResult designBeam({
     if (doublyNegRight != null) 'hogging right face: ${doublyNegRight.note}',
   ];
   final String doublyNote = doublyParts.join(' | ');
-  // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
+  // Eq 4-27, p.4-18, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
   // The two checks that are not shear: lateral slenderness and bearing. They

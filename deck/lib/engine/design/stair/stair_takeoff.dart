@@ -99,8 +99,9 @@ class StairTakeoff {
 
   final double concreteM3;
 
-  /// The concrete by part, in the order the bill reads it: waist on the slope,
-  /// steps, two flights, half landing.
+  /// The concrete by part, in the order the bill reads it: the waist on the
+  /// slope, the steps, and the half landing, each over both flights. The parts
+  /// are what the total is: [concreteM3] is their sum, not a separate number.
   final List<({String part, double m3})> concreteParts;
 
   final double steelKg;
@@ -137,10 +138,20 @@ StairTakeoff stairTakeoff({
   final flightWaist = inclined * (widthMm / 1000) * (waistMm / 1000);
   final steps =
       goingsPerFlight * (0.5 * (riserMm / 1000) * (treadMm / 1000) * (widthMm / 1000));
-  final perFlight = flightWaist + steps;
   final landing =
       (landingMm / 1000) * (overallWidthMm / 1000) * (waistMm / 1000);
-  final concrete = 2 * perFlight + landing;
+  // The parts are the decomposition, and the total is their sum - not a second
+  // number that the parts are then compared against. A list that carried both
+  // a flight and the flight's own waist and steps counted the concrete twice,
+  // and the bill showed a difference of a whole flight beside a total that was
+  // right. Each part below is both flights' worth, so the three add to the
+  // total by construction.
+  final concreteParts = <({String part, double m3})>[
+    (part: 'waist on the slope, two flights', m3: 2 * flightWaist),
+    (part: 'steps, two flights', m3: 2 * steps),
+    (part: 'half landing', m3: landing),
+  ];
+  final concrete = concreteParts.fold<double>(0, (a, p) => a + p.m3);
 
   final rows = stairBarSchedule(detail);
   final steel = rows.fold<double>(0, (a, r) => a + r.weightKg);
@@ -156,13 +167,7 @@ StairTakeoff stairTakeoff({
 
   return StairTakeoff(
     concreteM3: concrete,
-    concreteParts: [
-      (part: 'waist on the slope, one flight', m3: flightWaist),
-      (part: 'steps, one flight', m3: steps),
-      (part: 'one flight', m3: perFlight),
-      (part: 'two flights', m3: 2 * perFlight),
-      (part: 'half landing', m3: landing),
-    ],
+    concreteParts: concreteParts,
     steelKg: steel,
     formworkM2: formwork,
     formworkBasis:

@@ -197,14 +197,25 @@ class PanelResult {
   final bool waiverApplies;
   final double waiverRequiredMm;
 
+  /// True when this panel's deflection was actually calculated. **False, and
+  /// it is false on purpose:** `slab_deflection.dart` computes it, and nothing
+  /// in this path calls it yet. The flag exists so a screen cannot imply the
+  /// calculation ran, and it turns true the day the call is made.
+  bool get deflectionComputed => false;
+
   String get thicknessVerdict {
     final base = minThickness.verdict(thickness);
     if (waiverApplies) {
       return '$base  ·  Table 4-10 lets the deflection calculation be skipped at '
           '${waiverRequiredMm.toStringAsFixed(0)} mm';
     }
-    return '$base  ·  the deflection calculation is not waived: Table 4-10 '
-        'would need ${waiverRequiredMm.toStringAsFixed(0)} mm';
+    // "Not waived" says what the table did, not what the app did. A reader took
+    // it to mean the calculation had run, so the sentence says the other half
+    // out loud: the number is not there.
+    return '$base  ·  the deflection is NOT COMPUTED: Table 4-10 does not waive '
+        'the calculation at this thickness (it would need '
+        '${waiverRequiredMm.toStringAsFixed(0)} mm), and this path does not run '
+        'the calculation that replaces the waiver';
   }
 }
 

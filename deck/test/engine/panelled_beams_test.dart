@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/beam/panelled_beams.dart';
 // App-only: this import is here for the cross-check test that compares the
@@ -86,6 +88,55 @@ void main() {
     // the link bring it to 175.
     expect(d.stirrupSpacingMm, closeTo(175.1, 0.5));
     expect(d.qUmax, closeTo(2.86, 0.02));
+  });
+
+  test('q_umax follows Table (4-3), including the 4.4 ceiling', () {
+    const rows = <(double, double)>[
+      (20, 2.56),
+      (25, 2.86),
+      (30, 3.13),
+      (35, 3.38),
+      // Table (4-3) p.4-18 prints 3.60 at f_cu 40; Eq [4-27] gives 3.6148.
+      // The other six rows match; 3.60 is the table's printed error.
+      (40, 3.6148),
+      (50, 4.04),
+      (60, 4.40),
+    ];
+    for (final (fcu, expected) in rows) {
+      final design = panelledBeamFor(
+        wAverageKnm2: 13.87,
+        share: shares.alpha,
+        spacingM: 4.0,
+        spanM: 10.5,
+        otherSpacingM: 3.5,
+        slabThicknessMm: 100,
+        beamWidthMm: 250,
+        beamDepthMm: 700,
+        coverMm: 50,
+        barMm: 22,
+        fcu: fcu,
+        fy: 360,
+      )!;
+      expect(design.qUmax, closeTo(expected, 0.005), reason: 'fcu = $fcu');
+    }
+  });
+
+  test('shear equation citations match their printed pages', () {
+    final panelledSource = File(
+      'lib/engine/design/beam/panelled_beams.dart',
+    ).readAsStringSync();
+    final beamSource = File(
+      'lib/engine/design/beam/beam_engine.dart',
+    ).readAsStringSync();
+    expect(panelledSource, contains('Eq [4-33] p.4-21'));
+    expect(panelledSource, contains('Eq [4-34] p.4-22'));
+    expect(panelledSource, isNot(contains('Eq [4-33] p.4-20')));
+    expect(panelledSource, isNot(contains('Eq [4-34] p.4-21')));
+    expect(beamSource, contains('Eq 4-27, p.4-18'));
+    expect(beamSource, isNot(contains('Eq 4-27, p.4-21')));
+    expect(beamSource, contains('Eq 4-30, p.4-21'));
+    expect(beamSource, contains('Fig. 4-9, p.4-20'));
+    expect(beamSource, isNot(contains('Eq 4-30, p.4-19')));
   });
 
   test('B2: the long direction takes the smaller share', () {

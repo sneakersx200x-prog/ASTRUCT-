@@ -389,6 +389,30 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
+/// The least number of stirrup legs a web of this width is detailed with.
+///
+/// **The 400 is an engineering constant. The code prints no such rule.**
+///
+/// The line this replaced cited cl. 4-2-2-1-6-ب, and neither that clause nor the
+/// one it was confused with says anything about a width. 4-2-2-1-6 is recorded
+/// in `docs/references/ch4-page-reads.tsv:44` as «مقروء-بالرقم» - its text never
+/// opened - and its heading is «متطلبات عامة في اختيار وترتيب التسليح الجذعي»,
+/// the arrangement of the longitudinal steel.
+///
+/// The page that does print branches was opened on 29 December: p.4-46 (PDF
+/// 126), cl. 4-2-3-2, and it prints three things about stirrups - the area
+/// (2 A_str + A_st) >= 0.4 s b / f_y-st, a spacing of p_h/8 or 200 mm whichever
+/// is smaller, and, for a section with more than two branches, that **only the
+/// outer two-legged stirrup counts** in torsion. That last one is a penalty on
+/// extra legs, not a width that requires them. So there is no code rule here,
+/// and the 400 is this app's own: a web 400 mm or wider is detailed with four
+/// branches. It is named so a reader can overrule it, and the test pins 250 -> 2
+/// and 600 -> 4 so a change to it is visible.
+const double kStirrupLegsWidthMm = 400;
+
+double stirrupLegsFrom(double widthMm) =>
+    widthMm >= kStirrupLegsWidthMm ? 4.0 : 2.0;
+
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = inp.momentOverrideKNm ?? result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
@@ -524,9 +548,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
       return (false, _dummy, 0, 0, 0, 0);
     }
-    // cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
-    // not two, so the search does not offer a two-leg stirrup at that width.
-    final legsFrom = w >= 400 ? 4.0 : 2.0;
+    final legsFrom = stirrupLegsFrom(w);
     for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
         BeamResult run({double? dB, double? dT}) => designBeam(
