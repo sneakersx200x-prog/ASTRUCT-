@@ -147,14 +147,34 @@ class _BeamsScreenState extends State<BeamsScreen> {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Text(
-                  projectExposureSection(app.project) == null
-                      ? tr('Not set')
-                      : ltrIsolate(
-                          '${projectExposureSection(app.project)!.number} · '
-                          '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                // Two facts, two lines: which section, and the limit it sets.
+                // «2 · 0.20 mm» on one line is a section and a width glued
+                // together and read as one measurement.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      projectExposureSection(app.project) == null
+                          ? tr('Not set')
+                          : tr('Section {0}').replaceAll(
+                              '{0}',
+                              ltrIsolate(
+                                '${projectExposureSection(app.project)!.number}',
+                              ),
+                            ),
+                      style: ts(context, size: 12.5),
+                    ),
+                    if (projectExposureSection(app.project) != null)
+                      Text(
+                        tr('the limit {0}').replaceAll(
+                          '{0}',
+                          ltrIsolate(
+                            '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                          ),
                         ),
-                  style: ts(context, size: 12.5),
+                        style: ts(context, size: 11.5, color: t.muted),
+                      ),
+                  ],
                 ),
               ),
               TextButton(
@@ -173,7 +193,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
           // app as repeating itself. This card says what is its own - the crack
           // rows, or nothing at all when there is no design to check.
           child: design == null
-              ? const SizedBox.shrink()
+              ? Text(
+                  tr('Not computed'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -252,7 +275,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
           // words. This card prints the design or stays empty - never the same
           // sentence again.
           child: design == null
-              ? const SizedBox.shrink()
+              ? Text(
+                  tr('Not computed'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[

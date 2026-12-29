@@ -411,15 +411,32 @@ class _InputsScreenState extends State<InputsScreen> {
             for (final ExposureSection s in ExposureSection.values)
               DropdownMenuItem<String>(
                 value: s.name,
-                // One Latin run, isolated: without it the page's direction
-                // lays «2 · 0.20 mm» out as «mm 0.20 · 2».
+                // The section is a section and the limit is a width. One
+                // line holding both read as «2 · 0.20 mm» - two values in one
+                // slot, the first of them not a measurement at all.
                 child: Text(
-                  ltrIsolate('${s.number} · ${s.wMaxMm.toStringAsFixed(2)} mm'),
+                  tr('Section {0}').replaceAll('{0}', ltrIsolate('${s.number}')),
                 ),
               ),
           ],
           onChanged: (String? v) => context.app
               .writeValue('cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v),
+        ),
+        // The limit the section sets, on its own line and labelled as a limit:
+        // it is a width, not part of the section's name.
+        Padding(
+          padding: const EdgeInsets.only(top: 6, right: 4),
+          child: Text(
+            projectExposureSection(context.app.project) == null
+                ? ''
+                : tr('the limit {0}').replaceAll(
+                    '{0}',
+                    ltrIsolate(
+                      '${projectExposureSection(context.app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                    ),
+                  ),
+            style: ts(context, size: 11.5, color: t.muted),
+          ),
         ),
       ],
     );

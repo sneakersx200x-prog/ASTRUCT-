@@ -33,7 +33,16 @@ void main() {
     final separator = RegExp(r'[·,]');
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
-      final src = f.readAsStringSync();
+      // A comment is not printed text. A doc comment quoting the clause
+      // - `/// L/360, cl. 4-3-1-3-2 item (ب)` - reached the count as a group
+      // that no reader ever sees, and a guard that reports work nobody has to
+      // do is a guard whose number stops being believed. Whole-line comments
+      // come out before anything is matched.
+      final src = f
+          .readAsStringSync()
+          .split('\n')
+          .where((String l) => !l.trimLeft().startsWith('//'))
+          .join('\n');
       // An interpolated string cannot be decided from source: the value is
       // built at run time, and the guard says so instead of guessing.
       for (final m in RegExp(r"'[^'\n]*\$[^'\n]*'").allMatches(src)) {
@@ -76,7 +85,7 @@ void main() {
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
     const int kTier2Cap = 0;
-    const int kUndecidableCap = 363;
+    const int kUndecidableCap = 362;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '
         'tier2=$tier2 cap=$kTier2Cap '
