@@ -71,15 +71,14 @@ class FootingsConfig {
     // such a table. Null until the project enters the value; the screen
     // refuses without it.
     this.qAllow,
-    // A declared default, not a silent one: 18 kN/m3 is the typical unit
-    // weight of the soil the pad sits in, it is what the screen opens on, and
-    // the screen marks it as the app's number rather than the soil report's.
-    // It is a default and not a requirement because a project that never
-    // enters it still has footings - it had none for a while, and the results
-    // page read that empty list as "no footings", which is the worse fault.
-    // A caller that knows the density is unknown passes null and the design
-    // refuses with the name, which is what [missing] is for.
-    this.soilDensity = kSoilDensityDefault,
+    // No default here. The screen opens the field on 18 kN/m3 and marks it as
+    // a reference value the engineer must replace from the soil report; that
+    // mark is the difference between a number the app declares and a number it
+    // invents. A caller that does not state the density gets a refusal that
+    // names it, because a pad weighed on a density nobody entered is a pad for
+    // another site - and a design that quietly filled one in is how that
+    // happened before.
+    this.soilDensity,
     // No default. The founding depth sets the overburden the net pressure is
     // taken with and the excavation the quantities are counted on; 1.5 m stood
     // in for it and made both look like this project's numbers.
@@ -88,10 +87,10 @@ class FootingsConfig {
     this.minThicknessMm = 400,
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
-    // The same shape as the soil density: 25 kN/m3 is the declared default
-    // for reinforced concrete, marked as the app's number on the screen, and
-    // null means the caller is saying it is unknown.
-    this.concreteDensity = kConcreteDensityDefault,
+    // The same shape as the soil density: the screen opens the field on 25
+    // kN/m3 and marks it, and an engine handed no value refuses rather than
+    // weighing the pad on a number the caller never stated.
+    this.concreteDensity,
     this.exposureClass = 2,
     this.coverOverrideMm,
     this.correctedCover = false,

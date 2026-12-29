@@ -151,6 +151,27 @@ Set<String> register() {
             'remove them so the list keeps meaning what it says:\n${stale.join('\n')}');
   });
 
+  /// No address appears twice on the drift list either.
+  ///
+  /// `kDriftSize` counts LINES, not addresses. On 2026-12-29 the list held 139
+  /// lines and 137 distinct addresses, and the size assertion would have passed
+  /// on either number once the constant matched the line count: a constant that
+  /// counts rows cannot see a duplicate. Two entries were duplicated that day
+  /// when an address re-spelled in Latin landed on one the list already held,
+  /// so the duplicate needs its own sentence.
+  test('no address appears twice on the drift list', () {
+    final seen = <String, int>{};
+    final dup = <String>{};
+    for (final a in kCitedNotRegistered) {
+      final n = (seen[a] ?? 0) + 1;
+      seen[a] = n;
+      if (n > 1) dup.add(a);
+    }
+    expect(dup, isEmpty,
+        reason: 'these addresses appear more than once on the drift list, so its '
+            'size counts lines and not addresses:\n${dup.join('\n')}');
+  });
+
   /// Rows whose page column is «؟»: a clause in the register that nobody has
   /// read on the page. It is allowed to exist - the address is cited and has to
   /// be somewhere - but the count is printed on every run, so an unread page
@@ -298,7 +319,6 @@ const List<String> kCitedNotRegistered = <String>[
   // register spells the letter in Latin, and the list is where an address that
   // is cited and not registered belongs until one of the two changes.
   '4-2-5-3-أ',
-  '4-3-2-2',
   '6-2-5-2-ب',
   '6-2-5-2-ه',
   '3-2-4',
@@ -308,7 +328,6 @@ const List<String> kCitedNotRegistered = <String>[
   // arrived on 2026-12-28 when the deflection citations were repointed from
   // the 202 edition's 3-4-1 to this edition's 4-3-1-3-1.
   '4-2-1-2-1',
-  '4-2-1-2-4-ج',
   '4-2-1-2-4-د',
   '4-2-1-2-ح',
   '4-2-2',

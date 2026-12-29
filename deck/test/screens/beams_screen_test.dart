@@ -67,8 +67,10 @@ void main() {
   testWidgets('the exposure section and its limit are two lines, not one',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 2400));
-    final s = AppState(webFonts: false)..isAr = true;
-    s.openProject(Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
+    // The language is the constructor's: `..isAr = true` after it leaves the
+    // engine reading English, and this test asserts Arabic.
+    final s = AppState(isAr: true, webFonts: false)
+      ..openProject(Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
       'cover': <String, dynamic>{'crackSection': 'second'},
     }));
     await tester.pumpWidget(AppScope(

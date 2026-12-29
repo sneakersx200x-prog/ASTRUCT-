@@ -63,6 +63,13 @@ ModelFrame3 frame3ForModel(
   double gRatio = 2.4,
   List<Frame3Load> loads = const [],
 
+  /// The width each line is solved with, mm, keyed by line name. Absent,
+  /// the model's own per-line width stands, and then the one width for the
+  /// building. Passed in, it is the width the design has reached - a frame
+  /// solved on the start width while the design has widened the web is a
+  /// frame of a section that is not built.
+  Map<String, int>? beamWidthMmByLine,
+
   /// The column sections the design is converging on, keyed the way the plane
   /// frame keys them: `C3-G2`, column C3 in storey band 2, cut by
   /// [floorsPerGroup]. Passed in, they are the sections this frame is solved
@@ -140,7 +147,12 @@ ModelFrame3 frame3ForModel(
   final memberOfColumn = <List<int>>[];
   final lines = model.beamLines;
   final depthMm = model.beamDepthPerLine;
-  final beamB = model.beamWidthM;
+  // The width each line is solved with: the loop's map first, then the
+  // per-line width the model carries, then the one width for the building.
+  final beamWidthM = <String, double>{
+    for (final l in lines)
+      l.name: (beamWidthMmByLine?[l.name] ?? model.beamWidthMm) / 1000.0,
+  };
 
   // Columns: one member per column per storey.
   for (var l = 0; l + 1 < levels; l++) {
@@ -232,6 +244,7 @@ ModelFrame3 frame3ForModel(
     }
 
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
+    final beamB = beamWidthM[line.name] ?? model.beamWidthM;
     final inertia = beamB * depth * depth * depth / 12;
     // The floors this entry is built over: a banded line is built on its own
     // band, and its load is that band's, not the building's.
@@ -554,6 +567,11 @@ Frame3Envelope frame3Envelope(
   /// that has read a clause passes that clause's factor instead, and a test
   /// passes 1.0 to see the uncracked answer beside the cracked one.
   double wallStiffnessFactor = kWallCrackedStiffness,
+
+  /// The width each line is solved with, mm. Forwarded to every case's
+  /// build, so the envelope is the envelope of the sections the design
+  /// reached and not of the widths the model started from.
+  Map<String, int>? beamWidthMmByLine,
 }) {
   final spans = <(String, int)>[
     for (final l in model.beamLines)
@@ -571,6 +589,7 @@ Frame3Envelope frame3Envelope(
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
     fyForBeams: fyForBeams,
+    beamWidthMmByLine: beamWidthMmByLine,
   );
 
   for (final c in lateralCases) {
@@ -657,6 +676,7 @@ Frame3Envelope frame3Envelope(
       loads: entry.loads,
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,
+      beamWidthMmByLine: beamWidthMmByLine,
     );
     final r = mf.frame.solve(share: share);
     solved.add(entry.name);

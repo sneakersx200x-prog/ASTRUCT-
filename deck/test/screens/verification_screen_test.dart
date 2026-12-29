@@ -299,6 +299,45 @@ void main() {
     );
   });
 
+  test('the third state - a project whose design has not run - says why and '
+      'what to do', () {
+    // The state no small fixture reaches: it needs a project with a grid whose
+    // element designs have produced nothing. The decision is a function so the
+    // three states are all covered, and each is held to two lines: the reason,
+    // and the step that fixes it.
+    useLanguageForSession('ar');
+    final ({String? why, String? next}) third = verificationEmpty(
+      hasProject: true,
+      hasModel: true,
+      hasRows: false,
+    );
+    expect(third.why, isNotNull);
+    expect(third.why, contains('مفيش تصميم'));
+    expect(third.next, isNotNull);
+    expect(third.next, contains('شغّل تصميمه'));
+    // A page with rows says nothing: the two lines are for the empty page, and
+    // a reason printed over a list of rows is a page contradicting itself.
+    final ({String? why, String? next}) full = verificationEmpty(
+      hasProject: true,
+      hasModel: true,
+      hasRows: true,
+    );
+    expect(full.why, isNull);
+    expect(full.next, isNull);
+  });
+
+  test('every empty state has two lines: the reason, and the step', () {
+    useLanguageForSession('ar');
+    for (final (bool p, bool m) in <(bool, bool)>[(false, false), (true, false)]) {
+      final ({String? why, String? next}) e =
+          verificationEmpty(hasProject: p, hasModel: m, hasRows: false);
+      expect(e.why, isNotNull, reason: 'project=$p model=$m has a reason');
+      expect(e.next, isNotNull,
+          reason: 'project=$p model=$m says what to do, not only what is wrong');
+      expect(e.next, isNot(equals(e.why)));
+    }
+  });
+
   testWidgets('a project with no grid says so, and what to enter',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));

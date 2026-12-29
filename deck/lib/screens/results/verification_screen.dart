@@ -59,6 +59,51 @@ class VerificationScreen extends StatefulWidget {
   State<VerificationScreen> createState() => _VerificationScreenState();
 }
 
+/// The sentence a page with no rows prints, and what the reader does about it.
+///
+/// Three states, and each has two lines: what is missing, and the step that
+/// fixes it. A page that says only the first leaves the engineer knowing
+/// something is wrong and not what to do about it, which is half the job.
+///
+/// The decision is here rather than inside the state so all three are tested:
+/// two of them a fixture reaches, and the third - a project whose design has
+/// not run - is a state no small fixture lands in, which is exactly the state
+/// that would otherwise ship untested.
+({String? why, String? next}) verificationEmpty({
+  required bool hasProject,
+  required bool hasModel,
+  required bool hasRows,
+}) {
+  if (!hasProject) {
+    return (
+      why: tr('no project is open'),
+      next: tr(
+        'open a project, or make one, and this page is made from its own '
+        'numbers',
+      ),
+    );
+  }
+  if (!hasModel) {
+    return (
+      why: tr('the project has no grid yet: no spans are entered'),
+      next: tr(
+        'enter the spans on the model screen, and the grid the checks run on '
+        'exists',
+      ),
+    );
+  }
+  if (!hasRows) {
+    return (
+      why: tr('no element design has run: nothing has been checked yet'),
+      next: tr(
+        'open the element you are designing and run its design, and its rows '
+        'are listed here',
+      ),
+    );
+  }
+  return (why: null, next: null);
+}
+
 class _VerificationScreenState extends State<VerificationScreen> {
   List<ElementCheck>? _rows;
   int? _key;
@@ -82,14 +127,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
     final model = app.model;
     if (project == null || model == null) {
       _rows = const <ElementCheck>[];
-      _why = project == null
-          ? tr('no project is open')
-          : tr('the project has no grid yet: no spans are entered');
-      _next = project == null
-          ? tr('open a project, or make one, and this page is made from its '
-              'own numbers')
-          : tr('enter the spans on the model screen, and the grid the checks '
-              'run on exists');
+      final ({String? why, String? next}) empty = verificationEmpty(
+        hasProject: project != null,
+        hasModel: model != null,
+        hasRows: false,
+      );
+      _why = empty.why;
+      _next = empty.next;
       return _rows!;
     }
     final ProjectReading reading = ProjectReading.read(
@@ -97,13 +141,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
       model: model,
     );
     _rows = verificationOrder(checksForModel(reading));
-    _why = _rows!.isEmpty
-        ? tr('no element design has run: nothing has been checked yet')
-        : null;
-    _next = _rows!.isEmpty
-        ? tr('open the element you are designing and run its design, and its '
-            'rows are listed here')
-        : null;
+    final ({String? why, String? next}) empty = verificationEmpty(
+      hasProject: true,
+      hasModel: true,
+      hasRows: _rows!.isNotEmpty,
+    );
+    _why = empty.why;
+    _next = empty.next;
     return _rows!;
   }
 
