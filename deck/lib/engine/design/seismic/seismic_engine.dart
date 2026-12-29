@@ -344,13 +344,17 @@ class SeismicValues {
   /// The governing stability coefficient, 8-8-2-2 p.150. It is on the result
   /// beside its band and its factor, because a design multiplied by 1.25 has
   /// to say so.
-  final double thetaMax;
+  /// Null when no storey carries the elastic drift θ is read from: the run
+  /// still returns its forces, and θ is named as not computed rather than
+  /// printed as zero.
+  final double? thetaMax;
 
   /// The storey theta belongs to, 1 for the first above the foundation. The
   /// worst storey is the one the user has to do something about, and it is not
   /// always the roof.
-  final int thetaLevel;
-  final ThetaBand thetaBand;
+  /// The storey the worst θ belongs to, or null when θ was not computed.
+  final int? thetaLevel;
+  final ThetaBand? thetaBand;
 
   /// 1/(1-theta) in the amplify band, 1.0 when the effects are neglected, and
   /// null where the code stops the design.
@@ -389,7 +393,12 @@ class SeismicReport {
   final List<SeismicCheck> checks;
   final SeismicValues? values;
 
-  bool get refused => status != SeismicStatus.computed;
+  /// True only when the run refused: the code forbids the structure, or an
+  /// input the clause demands cannot be read. A run that computed its forces
+  /// and left a check unverified is `incomplete`, which is a review and not a
+  /// refusal - the two were one word before, and a missing displacement
+  /// analysis read as a building the code rejects.
+  bool get refused => status == SeismicStatus.refused;
 }
 
 /// One point of the design spectrum.
@@ -1483,14 +1492,25 @@ extension SeismicRun on SeismicActions {
       );
     }
 
+    // The stability coefficient is a check on the forces, not a precondition
+    // for them: θ = P d_r / (V h) has V in its denominator, so a building with
+    // no displacement analysis has no θ - and refusing the base shear for that
+    // reads the dependency backwards. The forces are computed and returned, θ
+    // is null, the amplification is 1.0 and the run says both: the P-Δ effect
+    // is not verified, and the verdict is review, not pass.
+    final ThetaBand? band = thetaKnown ? thetaBand(thetaMax) : null;
     if (!thetaKnown) {
-      gates.add(
-        seismicGate('thetaMissing'),
-      );
-      return stop(SeismicStatus.incomplete);
+      gates.add(seismicGate('thetaMissing'));
+      note(
+          'θ مش محسوب: مفيش إزاحة d_r لكل دور (8-8-2-2 ص.150). القوى تحت '
+          'اتحسبت من S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) **مش '
+          'متحققة** — راجع الإزاحات. الحكم على المنشأ review لحد ما تتأكد.',
+          en: 'θ is not computed: no storey carries an elastic drift d_r '
+              '(8-8-2-2 p.150). The forces below are S_d λ W, and the '
+              'second-order amplification 1/(1-θ) is **not verified** - review '
+              'the drifts. The verdict on the structure is review until they '
+              'are.');
     }
-
-    final band = thetaBand(thetaMax);
     if (band == ThetaBand.notPermitted) {
       gates.add(
         seismicGate('thetaNotPermitted',
@@ -1516,8 +1536,9 @@ extension SeismicRun on SeismicActions {
       return stop(SeismicStatus.refused);
     }
 
-    final amplification =
-        band == ThetaBand.amplify ? 1.0 / (1.0 - thetaMax) : 1.0;
+    final double amplification = band == ThetaBand.amplify
+        ? 1.0 / (1.0 - thetaMax!)
+        : 1.0;
     if (band == ThetaBand.amplify) {
       note(
           'θ = ${_n(thetaMax, 3)} في نطاق 0.10–0.20 = كل قوى الزلزال مضروبة في '
@@ -1762,13 +1783,16 @@ extension SeismicRun on SeismicActions {
     steps.add(
       SeismicStep(
         'theta',
-        'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
-          ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
-          ThetaBand.amplify =>
-            "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
-          ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
-          ThetaBand.notPermitted => "غير مسموح",
-        }} (8-8-2-2 p.150–151)',
+        band == null
+            ? 'θ مش محسوب — مفيش d_r، وتأثيرات الدرجة الثانية غير متحققة '
+                  '(8-8-2-2 p.150–151)'
+            : 'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
+                ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
+                ThetaBand.amplify =>
+                  "القوى مضروبة في 1/(1−θ) = ${_n(amplification, 3)}",
+                ThetaBand.pDeltaAnalysis => "تحليل (P-Δ) مطلوب",
+                ThetaBand.notPermitted => "غير مسموح",
+              }} (8-8-2-2 p.150–151)',
         clause: '8-8-2-2',
         page: 'p.151',
       ),
@@ -1785,7 +1809,9 @@ extension SeismicRun on SeismicActions {
 
     final failed = checks.any((c) => !c.pass);
     return SeismicReport(
-      status: failed ? SeismicStatus.failed : SeismicStatus.computed,
+      status: failed
+          ? SeismicStatus.failed
+          : (thetaKnown ? SeismicStatus.computed : SeismicStatus.incomplete),
       gates: gates,
       steps: steps,
       notes: notes,
@@ -1811,8 +1837,8 @@ extension SeismicRun on SeismicActions {
         weightKN: weight,
         baseShearKN: baseShear,
         forces: withTheta,
-        thetaMax: thetaMax,
-        thetaLevel: thetaLevel,
+        thetaMax: thetaKnown ? thetaMax : null,
+        thetaLevel: thetaKnown ? thetaLevel : null,
         thetaBand: band,
         amplification: band == ThetaBand.amplify ? amplification : null,
         designBaseShearKN: designBase,

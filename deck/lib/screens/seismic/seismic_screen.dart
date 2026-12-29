@@ -698,7 +698,17 @@ class _SeismicScreenState extends State<SeismicScreen> {
         Row(
           children: <Widget>[
             cell(tr('Period'), 'T₁', v == null ? dash : sym('${v.periodS.toStringAsFixed(3)} s')),
-            cell(tr('Stability'), 'θ', v == null ? dash : sym(v.thetaMax.toStringAsFixed(3))),
+            // θ has no number when no storey carries a drift: the cell says
+            // so in words rather than printing a zero nobody measured.
+            cell(
+              tr('Stability'),
+              'θ',
+              v == null
+                  ? dash
+                  : (v.thetaMax == null
+                        ? tr('not computed - needs d_r')
+                        : sym(v.thetaMax!.toStringAsFixed(3))),
+            ),
             cell(tr('Response factor'), 'R', v == null ? dash : sym(v.r.toStringAsFixed(2))),
           ],
         ),

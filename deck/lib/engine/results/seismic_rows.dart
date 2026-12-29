@@ -158,12 +158,35 @@ List<SeismicRow> seismicRows(SeismicReport report) {
       kind: v == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
     ),
   );
+  // θ has three states, and the row says which: no run at all, a run whose
+  // storeys carry no drift (θ not computed, and the second-order amplification
+  // therefore unverified), and a measured θ. A zero in the middle state would
+  // read as "checked, negligible", which is the one thing it is not.
+  final bool thetaMissing = v != null && v.thetaMax == null;
   out.add(
     SeismicRow(
       label: 'The stability coefficient θ',
-      value: _num(v?.thetaMax, '', decimals: 3),
+      value: thetaMissing
+          ? 'not computed'
+          : _num(v?.thetaMax, '', decimals: 3),
       source: '8-8-2-2 · p.150',
-      kind: v == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
+      kind: v == null || thetaMissing
+          ? SeismicRowKind.notComputed
+          : SeismicRowKind.value,
+      noteAr: thetaMissing
+          ? arf(
+              'θ مش محسوب: محتاج d_r لكل دور من تحليل الإزاحات. القوى '
+              'المطبوعة هي S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) '
+              'غير متحققة — راجع الإزاحات.',
+              const <String>[],
+            )
+          : null,
+      noteEn: thetaMissing
+          ? 'θ is not computed: it needs d_r at every storey from a '
+              'displacement analysis. The forces printed are S_d λ W, and the '
+              'second-order amplification 1/(1-θ) is not verified - review the '
+              'drifts.'
+          : null,
     ),
   );
 

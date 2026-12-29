@@ -118,8 +118,8 @@ void main() {
         reason: 'the page drew fewer rows than the register holds');
   });
 
-  testWidgets('a refused run still prints its gates, and says which one '
-      'refused', (WidgetTester tester) async {
+  testWidgets('a run stopped on a missing input still prints its gates, and '
+      'says which one stopped it', (WidgetTester tester) async {
     useLanguageForSession('ar');
     await tester.binding.setSurfaceSize(const Size(360, 2400));
     // No soil class: the spectrum has no row to read, so the run stops.
@@ -133,13 +133,17 @@ void main() {
       regularInElevation: true,
     );
     final SeismicReport report = SeismicActions.run(refused);
-    expect(report.refused, isTrue);
+    // A missing soil class is an input the engineer has not entered, not a
+    // structure the code forbids: the run is incomplete, and `refused` is the
+    // word for the second case only.
+    expect(report.refused, isFalse);
+    expect(report.status, SeismicStatus.incomplete);
 
     await tester.pumpWidget(_app(const SeismicScreen(initial: refused)));
     await tester.pumpAndSettle();
 
     expect(find.byType(CheckRow).evaluate().length, seismicGateRegister.length,
-        reason: 'a refused run prints every gate and no checks');
+        reason: 'a stopped run prints every gate and no checks');
     expect(find.textContaining(report.gates.last.clause), findsWidgets);
   });
 
