@@ -29,6 +29,20 @@ batch_files() {
      test/report/*.dart test/shell/*.dart 2>/dev/null | sort | sed 's/^/rest /'
 }
 
+# The l10n suite runs first and stops the run. Two agents shipped tests that
+# import package:test today - the files do not compile here, so they vanish from
+# the count instead of failing, and on their machines they were green. The
+# import guard lives in test/l10n, so a run that skips it is a run that cannot
+# see the class. Mechanical, not remembered.
+preflight() {
+  local out
+  out=$(flutter test test/l10n -j 3 --reporter compact 2>&1 | tr '\r' '\n' | tail -1)
+  case "$out" in
+    *"All tests passed"*) return 0 ;;
+    *) echo "test/l10n is not green - stopping before the batches:"; echo "  $out"; return 1 ;;
+  esac
+}
+
 run_batch() {
   local name=$1 files
   files=$(batch_files | awk -v n="$name" '$1==n {print $2}' | tr '\n' ' ')
@@ -43,6 +57,7 @@ case "${1:-list}" in
     batch_files | awk '{c[$1]++} END {for (b in c) printf "%-12s %d files\n", b, c[b]}' | sort
     ;;
   all)
+    preflight || exit 1
     par=${3:-1}
     t0=$SECONDS
     batch_files | awk '{print $1}' | sort -u | while read -r b; do
@@ -50,5 +65,5 @@ case "${1:-list}" in
     done
     echo "total: $(( SECONDS - t0 ))s"
     ;;
-  *) run_batch "$1" ;;
+  *) preflight || exit 1; run_batch "$1" ;;
 esac
