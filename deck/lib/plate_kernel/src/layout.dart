@@ -217,6 +217,12 @@ class _InkBox {
 final Map<String, _InkBox> _inkMemo = <String, _InkBox>{};
 
 class LayoutEngine {
+  /// Prints the composer's scale decision for every paper and scale it tries,
+  /// with the reason on the same line. Off unless a caller turns it on: a
+  /// refusal that says nothing is how a plate split into two sheets while every
+  /// sheet it built passed its own check.
+  static bool traceScale = false;
+
   const LayoutEngine({
     this.minTextMm = 2.0,
     this.gutterMm = 8,
@@ -620,6 +626,13 @@ class LayoutEngine {
               notes,
               maxCols: cols,
             );
+            if (LayoutEngine.traceScale) {
+              // ignore: avoid_print
+              print('SCALE d=$d ${size.code}${landscape ? 'L' : 'P'} cols=$cols '
+                  'sheet=${sheet == null ? 'none' : sheet.smallestPrintedTextMm.toStringAsFixed(2)} '
+                  'readable=${readableTextMm.toStringAsFixed(2)} '
+                  'gate=${sheet == null ? 'no sheet' : sheet.smallestPrintedTextMm >= readableTextMm - 1e-6 ? 'open' : 'text'}');
+            }
             if (sheet == null) continue;
             if (sheetHere == null || _better(sheet, sheetHere)) {
               sheetHere = sheet;
@@ -1199,7 +1212,20 @@ class LayoutEngine {
     // The layout is measured before it is offered: a placement that prints a
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
-    if (!_passesCheck(sheet)) return null;
+    if (!_passesCheck(sheet)) {
+      if (LayoutEngine.traceScale) {
+        final tally = <String, int>{};
+        final prims = const Emitter().sheet(sheet, tally: tally);
+        final bad = const SelfCheck()
+            .run(sheet, prims, tally: tally)
+            .where((f) => !f.pass)
+            .map((f) => '${f.check}: ${f.detail}')
+            .join(' | ');
+        // ignore: avoid_print
+        print('CHECK d=$d FAIL $bad');
+      }
+      return null;
+    }
     return sheet;
   }
 }

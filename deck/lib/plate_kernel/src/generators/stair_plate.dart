@@ -576,9 +576,10 @@ class StairPlate {
       dimKind: DimKind.aligned,
       p1: Pt(-landing, 0),
       p2: Pt(-landing, totalW),
-      offsetMm: -small * 5,
+      offsetMm: small * 6,
       decimals: 0,
       arrowMm: _model(2.5),
+      labelOutside: true,
     ));
 
     // The overall width, taken round the outside above the plan: a number
