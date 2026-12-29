@@ -90,7 +90,7 @@ SlabFromProject slabFromProject(Project? project) {
     // walls-and-solid-slabs column for the project's section. A solid slab is
     // the member that column names, and the typed 20 or 25 mm alone is a cover
     // the table allows for some sections and not others.
-    coverMm: switch (num(SlabKeys.cover)) {
+    coverMm: switch (project?.maybeNumber('cover', 'slab')) {
       null => null,
       final double typed => designCover(
         typedMm: typed,

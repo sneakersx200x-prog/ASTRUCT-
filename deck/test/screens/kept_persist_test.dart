@@ -66,7 +66,7 @@ void main() {
     // kSlabFields: fcu, fy, cover, barDia ... the third field is the cover.
     await tester.enterText(find.byType(TextField).at(2), '35');
     await tester.pumpAndSettle();
-    expect(project.maybeNumber('slab', 'cover'), 35);
+    expect(project.maybeNumber('cover', 'slab'), 35);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(

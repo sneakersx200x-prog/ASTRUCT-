@@ -37,11 +37,24 @@ import '../../widgets/section_card.dart';
 /// entered before them with no table at all, which is a regression dressed as
 /// a stricter check.
 class SlabField {
-  const SlabField(this.key, this.labelEn, this.unit, {this.required = true});
+  const SlabField(this.key, this.labelEn, this.unit,
+      {this.required = true, this.module = 'slab', this.storeKey});
   final String key;
   final String labelEn;
   final String unit;
   final bool required;
+
+  /// The module the number lives in. The slab's own numbers are the slab's;
+  /// the cover is not - it is one of the four the cover rule reads, and the
+  /// rule reads it under `cover`.
+  final String module;
+
+  /// The key the number is stored under, when it is not the field's own name.
+  /// The page calls it `cover`; the project stores `cover/slab`, which is the
+  /// key the cover rule, the slab design and the ribbed slab all read.
+  final String? storeKey;
+
+  String get store => storeKey ?? key;
 }
 
 const List<SlabField> kSlabFields = <SlabField>[
@@ -50,7 +63,7 @@ const List<SlabField> kSlabFields = <SlabField>[
   // thickness.
   SlabField('fcu', 'Concrete fcu', 'MPa'),
   SlabField('fy', 'Steel fy', 'MPa'),
-  SlabField('cover', 'Clear cover', 'mm'),
+  SlabField('cover', 'Clear cover', 'mm', module: 'cover', storeKey: 'slab'),
   SlabField('barDia', 'Main bar db', 'mm'),
   SlabField('thickness', 'Thickness t', 'mm'),
   // Then the panel: the two spans and the load are what the sheet needs to
@@ -94,7 +107,12 @@ class _SlabScreenState extends State<SlabScreen> {
   /// nothing - the numbers were in the file and the page did not read them.
   Project? get _project => widget.project ?? context.app.project;
 
-  double? _read(String key) => _project?.maybeNumber('slab', key);
+  double? _read(String key) {
+    final int i = kSlabFields.indexWhere((SlabField f) => f.key == key);
+    if (i < 0) return _project?.maybeNumber('slab', key);
+    final SlabField f = kSlabFields[i];
+    return _project?.maybeNumber(f.module, f.store);
+  }
 
   /// The project the controllers were filled from, so the page refills when a
   /// different project opens and never while he is typing in it.
@@ -898,10 +916,11 @@ class _SlabScreenState extends State<SlabScreen> {
     setState(() {});
     if (p == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final SlabField f = kSlabFields[i];
     if (v == null) {
-      p.clear('slab', kSlabFields[i].key);
+      p.clear(f.module, f.store);
     } else {
-      p.setValue('slab', kSlabFields[i].key, v);
+      p.setValue(f.module, f.store, v);
     }
     context.app.noteValueWritten();
     _save(p);

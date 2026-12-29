@@ -141,7 +141,7 @@ class RibbedInputs {
     final double? width = at('ribWidthMm');
     final double? topping = at('toppingMm');
     final double? depth = at('ribDepthMm');
-    final double? cover = at('cover');
+    final double? cover = p.maybeNumber('cover', 'slab');
     final double? bar = at('barDia');
     final double? fcu = at('fcu');
     final double? fy = at('fy');
@@ -358,18 +358,23 @@ RibbedPanels ribbedPanelsForModel(BuildingModel model) {
   if (wu == null) missing.add('the design load');
   if (live == null) missing.add('the live load');
   final List<String> absent = <String>[];
-  for (final String key in <String>[
-    'ribSpacingMm',
-    'ribWidthMm',
-    'toppingMm',
-    'ribDepthMm',
-    'cover',
-    'barDia',
-    'fcu',
-    'fy',
-  ]) {
-    final double? v = inputs.project?.maybeNumber('slab', key);
-    if (v == null || v <= 0) absent.add(key);
+  // Each number is read from the module that holds it. The cover is the one
+  // that is not the slab's own: it lives in `cover`, where the cover rule and
+  // this design both read it, so the loop names the module beside the key
+  // instead of assuming `slab` for all of them.
+  const Map<String, (String, String)> required = <String, (String, String)>{
+    'ribSpacingMm': ('slab', 'ribSpacingMm'),
+    'ribWidthMm': ('slab', 'ribWidthMm'),
+    'toppingMm': ('slab', 'toppingMm'),
+    'ribDepthMm': ('slab', 'ribDepthMm'),
+    'cover': ('cover', 'slab'),
+    'barDia': ('slab', 'barDia'),
+    'fcu': ('slab', 'fcu'),
+    'fy': ('slab', 'fy'),
+  };
+  for (final MapEntry<String, (String, String)> e in required.entries) {
+    final double? v = inputs.project?.maybeNumber(e.value.$1, e.value.$2);
+    if (v == null || v <= 0) absent.add(e.key);
   }
   if (missing.isNotEmpty || absent.isNotEmpty) {
     return RibbedPanels(
