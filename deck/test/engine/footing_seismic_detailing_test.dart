@@ -6,12 +6,17 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_detailing.dart';
 import 'package:astruct/screens/seismic/footing_detailing_clause.dart';
 
+// The two densities are stated here because the engine has no default for
+// them: a fixture that leaves them out is a design that refuses, and
+// `results.single` would throw before any clause was read.
 const FootingsConfig _config = FootingsConfig(
   qAllow: 250,
   foundingDepth: 1.5,
   fcu: 30,
   fy: 400,
   serviceRatio: 1.4,
+  soilDensity: 18,
+  concreteDensity: 25,
 );
 
 FootingResult _one({double? seismicAxialKN, String? lateralCase}) =>
