@@ -15,6 +15,8 @@
 // Two copies drift, and the second copy is the one nobody re-measures.
 library;
 
+import '../engine/input/project/geotech_project.dart';
+import '../engine/input/project/soil_layers.dart' show SoilKind;
 import '../engine/input/project/project.dart';
 import '../engine/input/project/soil_inputs.dart'
     show kSoilBearingKey, kSoilFoundingDepthKey, kSoilUnitWeightKey, setSoilNumber;
@@ -56,6 +58,39 @@ void writeReferenceValues(Project p) {
   // marked bay, and a page with none marked has nothing to draw yet.
   p.setValue('model', 'stairI', 0);
   p.setValue('model', 'stairJ', 0);
+
+  // The ground the piles stand in. Every number here is WRITTEN, not read from
+  // a soil report: the reference building is a fixture, and a fixture that
+  // leaves the ground empty designs no pile cap at all - the design names the
+  // boreholes as missing and stops. The profile is the one the pile-cap tests
+  // have used: fill to 2 m, a stiff clay to 9 m, medium sand below.
+  //
+  //   fill   SPT 4, gamma 17 kN/m3                     - the made ground on site
+  //   clay   cu 60 kPa, gamma 18, q_all 120 kN/m2      - a stiff Cairo clay
+  //   sand   phi 32 deg, SPT 25, gamma 19, q_all 200   - medium dense
+  //
+  // The groundwater table at 6 m is the depth the same tests carry. None of the
+  // three is a measurement: they are the fixture's stated ground, and a real
+  // project enters its own report here.
+  p.setValue(kGeotechModule, 'gwt', 6.0);
+  p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
+    geotechLayerRow(
+      fromM: 0, toM: 2, kind: SoilKind.fill, sptN: 4, gammaKnm3: 17,
+    ),
+    geotechLayerRow(
+      fromM: 2, toM: 9, kind: SoilKind.clay, cuKpa: 60, gammaKnm3: 18,
+      qAllKpa: 120,
+    ),
+    geotechLayerRow(
+      fromM: 9, toM: 20, kind: SoilKind.sand, sptN: 25, phiDeg: 32,
+      gammaKnm3: 19, qAllKpa: 200,
+    ),
+  ]);
+  // The nominal maximum aggregate size, 20 mm. A stated assumption, not a
+  // clause value: the cap's clear-spacing floor is the greater of the bar and
+  // 1.5 times this, so it has to be a number the project states.
+  p.setValue('pileCap', 'aggregate', 20.0);
+  p.setValue('footings', 'aggregate', 20.0);
 
   // The loads the building carries.
   p.setValue('loads', 'gConc', 25.0);
