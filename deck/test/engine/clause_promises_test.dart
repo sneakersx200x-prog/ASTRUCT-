@@ -140,6 +140,11 @@ void main() {
     // wall schedule are new clause-citing notes - four fragments between them -
     // and each is registered as debt against bar_schedules.dart, because the
     // numbers are asserted and the sentences beside them are not.
+    // 373 on this tree: the bracing question the columns page asks cites 6-4-2
+    // and is registered as debt (the checklist is the engineer's answer and no
+    // test can tick it for him), while the bar-schedule notes another branch
+    // renamed were re-keyed from four stale entries to the three they produce -
+    // the four and the three cancel, and the open count does not move.
     expect(open.length, 373);
   });
 }

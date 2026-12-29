@@ -11,11 +11,11 @@
 // notes - the count moved because three files gained one each when a clause
 // written in Arabic-Indic digits became a clause the scanner can read.
 const Set<String> kClauseNoteHashes = {
+  // column_engine.dart - 6-4-2, p.6-41: the sentence that asks which direction
+  // is braced, and says the column is not designed until it is answered
+  '90a88c22e0c6',
   // bar_schedules.dart - 6-8-3-3-3: the end bars as a row the bill counts
-  '11612bc940f0',
-  '45690db3b59b',
   // bar_schedules.dart - 6-8-3-3-2 (ج): the ties as a row the bill counts
-  '5bda30c3a5a4',
   // pile_cap_from_model.dart - cl. 6-7-1 item 5 (printed p.6-69) floor until
   // punching, the two shear planes and the two flexures closed
   '75aab0a32432',
@@ -53,7 +53,6 @@ const Set<String> kClauseNoteHashes = {
   // flat_slab.dart - 6-2-5-6, p.6-24: the bays that are not next to each other within a
   '0896d0eb3c82',
   // column_engine.dart - assumed unbraced: the four conditions of cl 6-4-2 and the concrete
-  '09137e9a0941',
   // wall_engine.dart - 6-5-2-2-2 and 6-8-3-3-2 (a), on Ac
   '09bc717605e4',
   // beam_engine.dart - designed as a rectangle of the web width (cl 6-3-1-9 (4), 
@@ -809,6 +808,12 @@ const Set<String> kClauseNoteHashes = {
   // asserts the wording, only that θ is null and the forces stand.
   '01a4fdfda796',
   'db6311d046b0',
+  // bar_schedules.dart - the end bars: 6-8-3-3-3 items a to c, p.6-91
+  'f35ece464d7e',
+  // bar_schedules.dart - the ties of item d per 6-8-2-3-2, p.6-91
+  'de1352bad0b5',
+  // bar_schedules.dart - the closed ties: 6-8-3-3-2 item c, p.6-91
+  '4ce78944d05f',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
@@ -833,16 +838,24 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
-  '11612bc940f0': (
+  // The bracing sentence: it cites the five conditions of 6-4-2 and nothing
+  // asserts them - the checklist is the engineer's, and no test can tick it.
+  '90a88c22e0c6': (
+    who: 'columns: the bracing question (todo-01MAZTZQMFPHBNRS67S7S1K7BY)',
+    why: 'the sentence promises that the four conditions and the concrete walls '
+        'decide the state; the state is the engineer\'s answer and no test can '
+        'assert the clause was met',
+  ),
+  'f35ece464d7e': (
     who: 'bar_schedules.dart',
     why: 'the concentrated bars printed as a schedule row; the row is counted, '
         'the sentence about the casting joint is not asserted',
   ),
-  '45690db3b59b': (
+  'de1352bad0b5': (
     who: 'bar_schedules.dart',
     why: 'the same row, second fragment: 6-8-3-3-3 (د) and 6-8-2-3-2',
   ),
-  '5bda30c3a5a4': (
+  '4ce78944d05f': (
     who: 'bar_schedules.dart',
     why: 'the tie row: the bar and the spacing are asserted in '
         'wall_seismic_ties_ends_test, the sentence is not',

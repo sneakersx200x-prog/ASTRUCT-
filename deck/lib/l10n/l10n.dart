@@ -18,6 +18,25 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The unbraced state as a word, so the sentence that names it is translated
+  // in the reader's language instead of carrying an English word inside an
+  // Arabic line. 'braced' is already in the table further down.
+  'unbraced': 'غير مقيد',
+  // The column row's bracing sentence, as a key with slots: {0} the direction
+  // or directions nobody answered for, or the two states and the one the
+  // column was designed on. Table and clause numbers stay Latin inside Arabic.
+  'bracing not stated in direction {0}: say whether the building is braced '
+      'in that direction (concrete walls carrying every horizontal force, and '
+      'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+      'until you do':
+      'التقييد مش مسجل في اتجاه {0}: قول المبنى مقيد في الاتجاه ده ولا لأ '
+      '(حوائط خرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند 6-4-2 '
+      'ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
+  'braced in X: {0}, braced in Y: {1} - designed on the {2} state, because '
+      'one H0 is used about both axes today. The other direction could be '
+      'shorter.':
+      'مقيد في X: {0}، ومقيد في Y: {1} — التصميم على حالة {2}، لأن الطول '
+      'الفعّال واحد للمحورين دلوقتي. والاتجاه التاني ممكن يبقى أقصر.',
   'from the footings field of an older project':
       'من خانة القواعد في مشروع قديم',
   'not entered: the soil card holds no bearing pressure': 'مش متسجل: كارت التربة مافيهوش قدرة تحمل',
@@ -691,7 +710,7 @@ const Map<String, String> _ar = {
   'ported': 'منقولة',
   'Ported, not connected': 'منقولة، مش موصولة',
   'Not in this app': 'مش في التطبيق',
-  'stated by hand (Inputs!C106)': 'مدخل يدوي (Inputs!C106)',
+  'stated by hand (Inputs!C106)': 'مدخل يدوي (خانة C106)',
   'Beam line': 'خط كمرة',
   'The columns': 'الأعمدة',
   'floors': 'أدوار',
@@ -2081,10 +2100,10 @@ const Map<String, String> _ar = {
   // engine's constants in effective_length.dart, character for character.
   'The end condition at the top and at the bottom of the column are not declared, so the effective length H0 has no ratio to take: table 6-1 (braced) and table 6-2 (unbraced) on p.6-45 both read it from that pair, and no column is designed until the project states both.': 'حالة الطرف العلوي وحالة الطرف السفلي للعمود مش معلنة، فطول الانبعاج H0 مالوش نسبة ياخدها: الجدول (6-1) للمباني المقيدة والجدول (6-2) للمباني غير المقيدة في ص.6-45 بيقروا النسبة من الحالتين دول، ومفيش عمود بيتصمم قبل ما المشروع يعلن الاتنين.',
   'Table 6-2 prints a dash for top end case {0} with bottom end case {1}: the paper gives no H0/H for that pair, so the column is refused rather than designed on a ratio it does not print.': 'الجدول (6-2) فيه شرطة لحالة الطرف العلوي {0} مع حالة الطرف السفلي {1}: الورق مبيحطش نسبة H0/H للحالة دي، فالعمود بيترفض بدل ما يتصمم على نسبة مش مطبوعة.',
-  'Table 6-1 (braced buildings) prints end cases 1 to 3 only, and this column states case 4 at its top end: the ratio is not in that table, so no H0 is taken from it.': 'الجدول (6-1) للمباني المقيدة بيطبع حالات الطرف من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه العلوي: النسبة مش في الجدول ده، فمفيش H0 بيتاخد منه.',
-  'Table 6-1 and table 6-2 both print the bottom end case as 1 to 3 only, and this column states case 4 at its bottom end: the ratio is not in either table, so no H0 is taken from it.': 'الجدولان (6-1) و(6-2) بيطبعوا حالة الطرف السفلي من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه السفلي: النسبة مش في الجدولين، فمفيش H0 بيتاخد منها.',
-  'table 6-1 (braced)': 'جدول 6-1 (مقيد)',
-  'table 6-2 (unbraced)': 'جدول 6-2 (غير مقيد)',
+  'Table 6-10-1-a (braced buildings) prints end cases 1 to 3 only, and this column states case 4 at its top end: the ratio is not in that table, so no H0 is taken from it.': 'جدول 6-10-1-a (المباني المقيدة) مطبوع فيه حالات الطرف من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه العلوي: النسبة مش في الجدول ده، فمفيش H0 بيتاخد منه.',
+  'Tables 6-10-1-a and 6-10-1-b both print the bottom end case as 1 to 3 only, and this column states case 4 at its bottom end: the ratio is not in either table, so no H0 is taken from it.': 'الجدولين 6-10-1-a و6-10-1-b مطبوع فيهم الطرف السفلي من 1 إلى 3 بس، والعمود ده حالته 4 عند طرفه السفلي: النسبة مش في أي منهم، فمفيش H0 بيتاخد منها.',
+  'table 6-10-1-a, p.6-45 (braced)': 'جدول 6-1 (مقيد)',
+  'table 6-10-1-b, p.6-45 (unbraced)': 'جدول 6-2 (غير مقيد)',
   // The column engine's slenderness verdict, tables 6-7/6-8/6-9-a, p.6-43.
   // Keys are the engine's constants in column_engine.dart, character for
   // character.

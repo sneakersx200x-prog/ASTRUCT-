@@ -317,8 +317,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       // carried the sentence since the bracing was made a question; nothing
       // printed it, so a column designed on the unbraced table said nothing
       // about it on the page the engineer reads.
-      if (c.braceNote != null) ...<Widget>[
-        _card(context, t, tr('Bracing'), tr(c.braceNote!)),
+      if (c.braceNoteKey != null) ...<Widget>[
+        _card(
+          context,
+          t,
+          tr('Bracing'),
+          trf(
+            c.braceNoteKey!,
+            <String>[for (final String a in c.braceNoteArgs) tr(a)],
+          ),
+        ),
         const SizedBox(height: 14),
       ],
       if (d.effectiveLengthRefused) ...<Widget>[

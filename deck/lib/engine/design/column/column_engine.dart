@@ -101,6 +101,22 @@ AlphaSway alphaSway({
 /// is unknown, and unknown is not a licence to use the braced limits.
 enum BraceState { braced, unbraced, unknown }
 
+/// The sentence a column row carries when a direction's bracing was never
+/// stated. {0} is the direction or directions: X, Y, or X and Y.
+const String kBraceNoteUnstated =
+    'bracing not stated in direction {0}: say whether the building is braced '
+    'in that direction (concrete walls carrying every horizontal force, and '
+    'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+    'until you do';
+
+/// The sentence a column row carries when the two directions disagree. {0} and
+/// {1} are the two states as keys ('braced', 'unbraced'), {2} the one the
+/// column was designed on.
+const String kBraceNoteFold =
+    'braced in X: {0}, braced in Y: {1} - designed on the {2} state, because '
+    'one H0 is used about both axes today. The other direction could be '
+    'shorter.';
+
 /// One line of the cl 6-4-2 checklist: the clause reference, the clause's own
 /// wording, and whether the user confirmed it. Nothing here is inferred by the
 /// code - a condition the code cannot check is the user's to confirm.
@@ -471,14 +487,28 @@ class ColumnsConfig {
       braceResolved == BraceState.braced ||
       (braceResolved == BraceState.unknown && braced);
 
-  /// The sentence a row carries about the bracing: what was not stated, or why
-  /// one state is being used for two directions.
+  /// The sentence a row carries about the bracing, as a dictionary key and the
+  /// slots it takes - never as a finished English sentence.
   ///
   /// A row that says only "unbraced" tells an engineer who knows his building
   /// has walls in X that the app is wrong. The row says which direction was not
   /// stated, and when the two directions differ it says which one the column
-  /// was designed on and that the other could be shorter.
-  String? get braceNote {
+  /// was designed on and that the other could be shorter. The sentence is a key
+  /// so the page prints it in the reader's language; the slots that name a
+  /// state are keys too ('braced', 'unbraced'), and the screen translates them
+  /// before it fills them.
+  String? get braceNoteKey {
+    final BraceState x = braceXResolved;
+    final BraceState y = braceYResolved;
+    if (x == BraceState.unknown || y == BraceState.unknown) {
+      return kBraceNoteUnstated;
+    }
+    if (x != y) return kBraceNoteFold;
+    return null;
+  }
+
+  /// The slots [braceNoteKey] takes.
+  List<String> get braceNoteArgs {
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
     if (x == BraceState.unknown || y == BraceState.unknown) {
@@ -486,20 +516,25 @@ class ColumnsConfig {
         if (x == BraceState.unknown) 'X',
         if (y == BraceState.unknown) 'Y',
       ];
-      return 'bracing not stated in direction ${missing.join(' and ')}: say '
-          'whether the building is braced in that direction (concrete walls '
-          'carrying every horizontal force, and the four conditions of cl '
-          '6-4-2, p.6-41), and the column is not designed until you do';
+      return <String>[missing.join(' and ')];
     }
     if (x != y) {
-      final String on =
-          braceResolved == BraceState.braced ? 'braced' : 'unbraced';
-      return 'braced in X: ${x.name}, braced in Y: ${y.name} - designed on the '
-          '$on state, because one H0 is used about both axes today. The other '
-          'direction could be shorter.';
+      return <String>[x.name, y.name, braceResolved.name];
     }
-    return null;
+    return const <String>[];
   }
+
+  /// The same sentence in English, for a caller that prints no page: a report
+  /// field, a test, a log. The screen uses the key.
+  String? get braceNote => switch (braceNoteKey) {
+        kBraceNoteUnstated => kBraceNoteUnstated.replaceFirst(
+            '{0}', braceNoteArgs.first),
+        kBraceNoteFold => kBraceNoteFold
+            .replaceFirst('{0}', braceNoteArgs[0])
+            .replaceFirst('{1}', braceNoteArgs[1])
+            .replaceFirst('{2}', braceNoteArgs[2]),
+        _ => null,
+      };
 
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 

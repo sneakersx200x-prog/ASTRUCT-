@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 ColumnsConfig _config({
   BraceState x = BraceState.unknown,
@@ -72,13 +73,15 @@ void main() {
     expect(c.lambdaLimit, 10);
   });
 
-  test('every sentence the screen shows is one language, not two', () {
+  test('every English sentence the screen shows carries no Arabic, and every '
+      'Arabic one carries no English word', () {
     // A sentence that names an Arabic table inside an English clause came back
     // from the merge as a run of text with two scripts in it, and the bidi
-    // reordering broke it on a phone. The engineer reads one language, so a
-    // string carries Arabic letters or Latin ones and never both. Table and
-    // clause numbers stay Latin inside either.
-    final List<String> shown = <String>[
+    // reordering broke it on a phone. One language per sentence: the English
+    // template holds no Arabic letters, and the Arabic entry holds no Latin
+    // word. A single Latin letter (X, Y) or a clause number (6-10-1-a) is a
+    // symbol, not a word, and is allowed on either side.
+    final List<String> english = <String>[
       kEffectiveLengthUnstated,
       kEffectiveLengthDash,
       kEffectiveLengthTopNotInTable,
@@ -88,18 +91,18 @@ void main() {
       kEffectiveLengthTableBraced,
       kEffectiveLengthTableUnbraced,
       kEffectiveLengthManual,
-      _config(x: BraceState.unknown, y: BraceState.unbraced).braceNote!,
-      _config(x: BraceState.braced, y: BraceState.unbraced, conditions: true)
-          .braceNote!,
+      kBraceNoteUnstated,
+      kBraceNoteFold,
     ];
     final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
-    final RegExp latin = RegExp(r'[A-Za-z]');
-    for (final String text in shown) {
-      expect(
-        arabic.hasMatch(text) && latin.hasMatch(text),
-        isFalse,
-        reason: 'two scripts in one sentence: $text',
-      );
+    final RegExp latinWord = RegExp(r'[A-Za-z]{3,}');
+    for (final String text in english) {
+      expect(arabic.hasMatch(text), isFalse, reason: text);
+      expect(translations.containsKey(text), isTrue,
+          reason: 'no Arabic entry: $text');
+      final String ar = translations[text]!;
+      expect(latinWord.hasMatch(ar), isFalse,
+          reason: 'an English word inside the Arabic: $ar');
     }
   });
 
@@ -108,5 +111,39 @@ void main() {
         _config(x: BraceState.unknown, y: BraceState.unbraced).braceNote!;
     expect(note, contains('direction X'));
     expect(note, isNot(contains('direction Y')));
+  });
+
+  test('the two directions registered and different: the card appears, and it '
+      'says which state the column was designed on', () {
+    // The case the card used to lose: both directions answered, and the answers
+    // disagree. Nothing was unknown, so the unstated sentence did not apply -
+    // and the row went quiet on a column designed on the longer of the two.
+    final ColumnsConfig c = _config(
+      x: BraceState.braced,
+      y: BraceState.unbraced,
+      conditions: true,
+    );
+    expect(c.braceNoteKey, kBraceNoteFold);
+    expect(c.braceNoteArgs, <String>['braced', 'unbraced', 'unbraced']);
+    // The page fills the slots with the dictionary's own words for the two
+    // states, so the sentence is Arabic on an Arabic page without carrying an
+    // English word inside it.
+    expect(translations['braced'], 'مقيد');
+    expect(translations['unbraced'], 'غير مقيد');
+    final String template = translations[c.braceNoteKey!]!;
+    final String sentence = fillSlots(template, <String>[
+      for (final String a in c.braceNoteArgs) translations[a]!,
+    ]);
+    expect(sentence, contains('غير مقيد'));
+    expect(sentence, contains('مقيد في X'));
+  });
+
+  test('the two directions registered and equal: no card at all', () {
+    final ColumnsConfig c = _config(
+      x: BraceState.unbraced,
+      y: BraceState.unbraced,
+    );
+    expect(c.braceNoteKey, isNull);
+    expect(c.braceNote, isNull);
   });
 }
