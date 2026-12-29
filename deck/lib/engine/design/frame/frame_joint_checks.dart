@@ -240,7 +240,7 @@ List<FrameJointCheck> frameJointChecks({
     FrameJointCheck(
       key: 'a2',
       item: 'أ',
-      text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0٫40',
+      text: 'يفضل ألا تقل نسبة أصغر بعد إلى أكبر بعد عن 0.40',
       textEn:
           'The ratio of the least side to the greatest is preferably not '
           'under 0.40',
@@ -365,7 +365,7 @@ List<FrameJointCheck> frameJointChecks({
     state = FrameJointCheckState.notAsked;
     note =
         'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
-        'A_g f_cu، أي أقل من 0٫04: البند مش بيطلب الشرط ده هنا. '
+        'A_g f_cu، أي أقل من 0.04: البند مش بيطلب الشرط ده هنا. '
         'ومش طلب مش تمرير.';
   } else {
     state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;

@@ -154,7 +154,7 @@ void main() {
       expect(c.state, FrameJointCheckState.notAsked);
       expect(c.pass, isFalse);
       expect(c.valueLine, '');
-      expect(c.note, contains('٠٫٠٤'));
+      expect(c.note, contains('0.04'));
     });
 
     test('a frame the clause does not ask is not asked, and says which clause '
@@ -171,7 +171,7 @@ void main() {
       }
       expect(
         base(grade: DuctilityLevel.limited).first.note,
-        contains('٦-٨-٢-٢-٣'),
+        contains('6-8-2-2-3'),
       );
     });
 
@@ -452,7 +452,7 @@ void main() {
       for (final r in rows) {
         expect(r.state, FrameJointCheckState.notAsked);
         expect(r.clause, '6-8-2-2-3');
-        expect(r.note, contains('٦-٨-٢-٣-٢'));
+        expect(r.note, contains('6-8-2-3-2'));
       }
     });
 

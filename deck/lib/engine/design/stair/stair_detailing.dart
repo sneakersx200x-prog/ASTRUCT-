@@ -2933,7 +2933,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       ),
       source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
           'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; cl. 4-3-1-2 '
-          'item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load '
+          'item ب on printed 4-63 for L/360, Eq [4-77] for the live-load '
           'deflection',
       tag: StairTag.codeVerified,
     ); // [[tag:page-from-register:4-65]] [[tag:page-from-register:4-63]] [[tag:page-from-register:4-62]]
@@ -2960,7 +2960,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
     ),
     source: 'table 4-10 on printed 4-65 (PDF 145); cl. 4-3-1-3-1 on printed 4-60 '
         'and 4-3-1-3-1-2 on printed 4-62, Eq [4-73] to [4-76]; Eq [4-70] and [4-71] for I_e and M_cr; '
-        'cl. 4-3-1-2 item (ب) on printed 4-63 for L/360 under the live load, '
+        'cl. 4-3-1-2 item ب on printed 4-63 for L/360 under the live load, '
         'Eq [4-77] for the definition delta_s = delta_D+L - delta_D; '
         'Ec from Eq [2-1] on printed 2-23',
     tag: StairTag.codeVerified,

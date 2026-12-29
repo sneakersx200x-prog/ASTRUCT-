@@ -337,7 +337,7 @@ void _secondExample() {
       expect(light.governedByMinimum, isTrue);
       expect(light.asMm2, closeTo(615.0, 1.0));
       expect(light.bars, '4 phi 16');
-      expect(light.minNote, contains('٤-٢-١-٢-٤-ج'));
+      expect(light.minNote, contains('4-2-1-2-4-ج'));
 
       final heavy = run(35.0);
       expect(heavy.asFlexMm2, greaterThan(heavy.asMinMm2));
