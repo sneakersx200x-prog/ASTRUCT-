@@ -526,6 +526,9 @@ const Map<String, String> _ar = {
   'No footing has reached this screen: the ties run between the pads the Footings page designs, and without them there is no clear length to measure': 'مفيش قواعد وصلت للشاشة: كمرات الربط بتمشي بين القواعد اللي صفحة القواعد بتصمّمها، ومن غيرها مفيش طول صافي يتقاس',
   'The design is refused': 'التصميم مرفوض',
   'the column design is refused': 'تصميم الأعمدة مرفوض',
+  'the columns have no stated ends': 'الأعمدة ملهاش نهايات متسجّلة',
+  'no footing has been designed': 'مفيش قاعدة اتصمّمت',
+  'the project has set no cap': 'المشروع محددش كاب',
   'Beam plan': 'مسقط الكمرات',
   'What moves the concrete total · not computed: the bill has no rows to compare':
       'اللي بيحرّك إجمالي الخرسانة · مش محسوب: مفيش سطور في الحصر تتحاك',
