@@ -62,6 +62,49 @@ class ColumnsScreen extends StatefulWidget {
   State<ColumnsScreen> createState() => _ColumnsScreenState();
 }
 
+/// One end case, as a row the reader can read from its first word.
+class _CaseRow extends StatelessWidget {
+  const _CaseRow({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected ? t.blue.withValues(alpha: 0.14) : t.surfaceAlt,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: selected ? t.blue : t.borderStrong),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(selected ? Icons.check_circle : Icons.circle_outlined,
+                    size: 18, color: selected ? t.blue : t.faint),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: BidiText(label,
+                      style: ts(context, size: 12, height: 1.45)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ColumnsScreenState extends State<ColumnsScreen> {
   _Mode _mode = _Mode.engine;
 
@@ -412,7 +455,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final int? current = p?.maybeNumber('model', 'columnEndCase')?.round();
     final bool? base = p?.maybeBool('column', 'baseMomentDesigned');
     Widget chip(String key, String label, bool selected, Future<void> Function() onPick,
-            {double maxWidth = 210}) =>
+            {double maxWidth = 240}) =>
         ChoiceChip(
           key: ValueKey<String>(key),
           // Two lines, never an ellipsis: the four cases are read to be chosen
@@ -423,11 +466,19 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           // the side of the sentence it belongs to - and a case label carries
           // numbers ("6-10-1", "0.05"). The width lets it wrap instead of being
           // cut: a chip cut at "resist mo…" is a chip nobody can choose from.
-          label: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
+          // The chip is as wide as the card, never wider: a label that runs
+          // past it is clipped at its start in RTL, and a case cut at its first
+          // word cannot be chosen between. The width is the card's, less the
+          // chip's own padding.
+          // A SizedBox, not a ConstrainedBox: a chip sizes to its label's
+          // INTRINSIC width, and an intrinsic width ignores a max constraint -
+          // which is why the label stayed on one line and was clipped at its
+          // start in RTL. A fixed width is the width the chip measures.
+          label: SizedBox(
+            width: maxWidth,
             child: BidiText(
               tr(label),
-              maxLines: 3,
+              maxLines: 6,
               overflow: TextOverflow.visible,
               style: ts(context, size: 11.5),
             ),
@@ -447,20 +498,22 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: <Widget>[
-                for (final ColumnEndCase c in ColumnEndCase.values)
-                  chip(
-                    'end-case-${c.number}',
-                    c.label,
-                    current == c.number,
-                    () => context.app.writeValue(
-                        'model', 'columnEndCase', c.number.toDouble()),
-                  ),
-              ],
-            ),
+            // Four rows, not four chips. A chip sizes to its label's
+            // intrinsic width, and the label of a case is a sentence: the chip
+            // measured it on one line and clipped the first words off in RTL,
+            // whatever constraint the label was given. A row is as wide as the
+            // card, so the sentence wraps and is read from its first word.
+            for (final ColumnEndCase c in ColumnEndCase.values)
+              _CaseRow(
+                key: ValueKey<String>('end-case-${c.number}'),
+                label: tr(c.label),
+                selected: current == c.number,
+                onTap: () async {
+                  await context.app.writeValue(
+                      'model', 'columnEndCase', c.number.toDouble());
+                  if (mounted) setState(() {});
+                },
+              ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 6,
