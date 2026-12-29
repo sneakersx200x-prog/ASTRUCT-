@@ -25,21 +25,28 @@
 // building is not in that table either.
 //
 // The four cases, printed above the two tables on the same page:
-//   case 1: the end rests on a base NOT designed to resist moments
-//   case 2: the end is cast monolithically with beams or slabs whose depth is
+//   case 1: the end is cast monolithically with beams or slabs whose depth is
 //           not less than the column side in the direction of analysis - and
 //           the page adds that an end on footings counts as THIS case when the
 //           footings are designed to carry moments
+//   case 2: the end is cast monolithically with beams or slabs whose depth is
+//           LESS than the column side in the direction of analysis
 //   case 3: the end is connected to members not designed to prevent rotation
 //           but which give some restraint
 //   case 4: the end is not restrained against sway or rotation, as a cantilever
 //           column
 //
-// The footing sentence was carried the wrong way round here - "a footing
-// designed for moment counts as case 1" - and it is case 2 on the page. The
-// difference is a cell: a column on a moment-designed footing reads (2,1), not
-// (1,1), which is 1.30 instead of 1.20 unbraced and 0.80 instead of 0.75
-// braced.
+// This file carried the first two the wrong way round: case 1 was written as
+// "the end rests on a base not designed to resist moments", which is not a case
+// at all - it is item ب on p.6-45, the sentence that gives alpha = 10. The
+// tables settle which order is right without reading a word of the definitions:
+// the ratio RISES from column 1 to column 3 in both tables (0.75 / 0.80 / 0.90
+// braced, 1.20 / 1.30 / 1.60 unbraced), so column 1 is the most restrained end
+// and column 3 the least - and a monolithic end on beams at least as deep as
+// the column is the most restrained end the page defines.
+//
+// The order matters to a cell: a column on a footing designed for moments reads
+// (1,1) - 0.75 braced, 1.20 unbraced - and not (2,1).
 //
 // The same clause prints the general route as well - Eq [6-33a/b] braced and
 // Eq [6-34a/b] unbraced, with alpha from Eq [6-35] over the stiffness of the
@@ -51,12 +58,12 @@ import '../../input/project/project.dart';
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
 enum ColumnEndCase {
-  one(1, 'case 1: base not designed to resist moments'),
-  two(
-    2,
-    'case 2: monolithic with beams or slabs at least the column side deep; '
+  one(
+    1,
+    'case 1: monolithic with beams or slabs at least the column side deep; '
         'a footing designed for moments counts here',
   ),
+  two(2, 'case 2: monolithic with beams or slabs shallower than the column'),
   three(3, 'case 3: members not designed to prevent rotation'),
   four(4, 'case 4: not restrained against sway or rotation');
 
@@ -84,6 +91,120 @@ ColumnEndCase? columnEndCaseOf(Project? p) {
   }
   return null;
 }
+
+/// The general route, printed beside the two tables on p.6-44 of ECP 203/2025
+/// under cl 6-4-5-1, read off the page on 29 Dec 2026:
+///
+/// **Braced buildings**, H_e is the smaller of:
+///
+///   H_e = H_o [0.7  + 0.05 (α1 + α2)]  <= H_o   Eq [6-33a]
+///   H_e = H_o [0.85 + 0.05 (αmin)]     <= H_o   Eq [6-33b]
+///
+/// **Unbraced buildings**, H_e is the smaller of:
+///
+///   H_e = H_o [1.0 + 0.15 (α1 + α2)]   >= H_o   Eq [6-34a]
+///   H_e = H_o [2.0 + 0.3  (αmin)]      >= H_o   Eq [6-34b]
+///
+/// with **α from Eq [6-35]**: the sum of E_c I_c / H_o over the columns meeting
+/// the joint, over the sum of E_c I_b / L_b over the beams. α1 is the bottom end
+/// and α2 the top, and αmin is the smaller of the two.
+///
+/// **α = 10 at a column end connected to a base not designed for moment** -
+/// p.6-45 item ب, which prints the symbol α and not Ω. The same page states the
+/// range: 10 for a member pinned at the end, 1 for one fully fixed.
+///
+/// The two families are not interchangeable: 6-33 caps the ratio at 1 and 6-34
+/// floors it at 1, and a braced equation applied to an unbraced column hands it
+/// a shorter effective length than the page allows - the unsafe direction.
+///
+/// This route is what a column with a case-4 end is read from. The tables print
+/// no cell for a case-4 bottom end, and a cantilever column used to be refused
+/// outright: an engineer was told the column had no H0 and not what to do.
+const double kAlphaBaseNotDesignedForMoment = 10;
+
+/// alpha for a fully fixed end, the bottom of the page's range.
+const double kAlphaFullyFixed = 1;
+
+const String kEffectiveLengthGeneralBraced =
+    'Eq 6-33a / 6-33b p.6-44, braced, the smaller of the two';
+const String kEffectiveLengthGeneralUnbraced =
+    'Eq 6-34a / 6-34b p.6-44, unbraced, the smaller of the two';
+
+/// alpha at one end, from the end case the project states, or the reason there
+/// is none.
+///
+/// The page's range is 10 for a member pinned at the end and 1 for one fully
+/// fixed, and two of the four cases sit on its ends: case 1 - monolithic with
+/// beams at least as deep as the column, a moment-designed footing counting
+/// here - is the most restrained end it defines, so alpha = 1; case 4 - nothing
+/// restraining the end - is the least, so alpha = 10. Cases 2 and 3 are joints
+/// whose stiffness is Eq [6-35]'s ratio over the members meeting the joint, and
+/// that ratio is the frame's: a number here would be a column designed on a
+/// joint nobody measured, so they refuse until the engineer states alpha.
+double? alphaForEndCase(ColumnEndCase? c, {double? stated}) {
+  if (stated != null && stated > 0) {
+    if (stated > kAlphaBaseNotDesignedForMoment) {
+      return kAlphaBaseNotDesignedForMoment;
+    }
+    if (stated < kAlphaFullyFixed) return kAlphaFullyFixed;
+    return stated;
+  }
+  // Case 1 is the most restrained end the page defines - a monolithic end on
+  // beams or slabs at least as deep as the column, a footing designed for
+  // moments counting here - so it sits at the bottom of the page's range, 1.
+  // Case 4 is the other end of it: nothing restrains the end, and the page's
+  // cap for a pinned end is 10.
+  return switch (c) {
+    ColumnEndCase.one => kAlphaFullyFixed,
+    ColumnEndCase.four => kAlphaBaseNotDesignedForMoment,
+    // Cases 2 and 3 are joints whose stiffness is Eq [6-35]'s ratio, and that
+    // ratio is the frame's. A number here would be a joint nobody measured.
+    _ => null,
+  };
+}
+
+/// The general route of p.6-44, or the reason there is no ratio.
+EffectiveLength effectiveLengthGeneral({
+  required bool braced,
+  required ColumnEndCase? top,
+  required ColumnEndCase? bottom,
+  double? alphaTop,
+  double? alphaBottom,
+}) {
+  if (alphaTop == null || alphaBottom == null) {
+    return EffectiveLength(
+      refusalKey: kEffectiveLengthGeneralNoAlpha,
+      topCase: top,
+      bottomCase: bottom,
+    );
+  }
+  final double amin = alphaTop < alphaBottom ? alphaTop : alphaBottom;
+  final double a = braced
+      ? 0.7 + 0.05 * (alphaTop + alphaBottom)
+      : 1.0 + 0.15 * (alphaTop + alphaBottom);
+  final double b = braced ? 0.85 + 0.05 * amin : 2.0 + 0.3 * amin;
+  var ratio = a < b ? a : b;
+  // Each equation carries its own bound: 6-33 is <= H_o, 6-34 is >= H_o.
+  if (braced) {
+    if (ratio > 1.0) ratio = 1.0;
+  } else if (ratio < 1.0) {
+    ratio = 1.0;
+  }
+  return EffectiveLength(
+    ratio: ratio,
+    source: braced
+        ? kEffectiveLengthGeneralBraced
+        : kEffectiveLengthGeneralUnbraced,
+    topCase: top,
+    bottomCase: bottom,
+  );
+}
+
+const String kEffectiveLengthGeneralNoAlpha =
+    'Eq 6-33a to 6-34b on p.6-44 need alpha at both ends - Eq 6-35, the joint '
+    'stiffness - and nobody stated it. The tables print no cell for this pair '
+    'of ends, so the column has no H0 until alpha is entered: a default alpha '
+    'is a column designed on a joint nobody measured.';
 
 /// A ratio of effective length to clear height, or the reason there is none.
 class EffectiveLength {

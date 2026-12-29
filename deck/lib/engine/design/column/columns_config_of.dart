@@ -26,7 +26,8 @@ import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'effective_length.dart';
 
-/// The bracing state the project states for its columns, cl 6-4-2 on p.6-41.
+/// The bracing the project states for its columns, direction by direction,
+/// cl 6-4-2 on p.6-41.
 ///
 /// The project answers it per direction, because a building is braced by the
 /// walls that carry the horizontal force in that direction and may have them in
@@ -34,19 +35,18 @@ import 'effective_length.dart';
 /// `model.columnBraceY`, each 1 for braced and 2 for unbraced; absent is
 /// "nobody said", and nobody said is not unbraced.
 ///
-/// One column is designed biaxially on one H0, so the two answers are reduced
-/// to the one that governs: braced only when BOTH directions are braced, and
-/// unknown when either direction is unknown. A building braced in X and not in
-/// Y is an unbraced column, which is the tighter table and the longer H0 -
-/// designing it on the braced ratio of the direction it is braced in would
-/// shorten the column in the direction that has nothing holding it.
-BraceState columnBraceOf(Project? p) {
-  final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
-  final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
-  if (x == null || y == null) return BraceState.unknown;
-  if (x == 2 || y == 2) return BraceState.unbraced;
-  if (x == 1 && y == 1) return BraceState.braced;
-  return BraceState.unknown;
+/// The pair is returned as it was answered. It is NOT reduced to one state
+/// here: the engine keeps both, so a row can say which direction it is waiting
+/// for and which of the two the one H0 came from.
+({BraceState x, BraceState y}) columnBraceStatesOf(Project? p) {
+  BraceState read(String key) {
+    final int? n = p?.maybeNumber('model', key)?.round();
+    if (n == 1) return BraceState.braced;
+    if (n == 2) return BraceState.unbraced;
+    return BraceState.unknown;
+  }
+
+  return (x: read('columnBraceX'), y: read('columnBraceY'));
 }
 
 /// The building's own column config: one set of grades, one cover, one floor
@@ -80,6 +80,10 @@ ColumnsConfig columnsConfigOf({
   );
   final List<double>? heights = model?.storeyHeights;
   final ColumnEndCase? endCase = columnEndCaseOf(project);
+  final bool braceConditionsConfirmed =
+      project?.maybeBool('model', 'braceConditions') ?? false;
+  final ({BraceState x, BraceState y}) braceStates =
+      columnBraceStatesOf(project);
   return ColumnsConfig(
     fcu: fcu,
     fy: fy,
@@ -116,12 +120,27 @@ ColumnsConfig columnsConfigOf({
     // nobody stated is refused, not designed on a guessed slenderness.
     topEndCase: endCase,
     bottomEndCase: endCase,
+    // alpha at each end, when the engineer stated one: Eq [6-35]'s joint
+    // stiffness, which the general route of p.6-44 needs for a pair of ends the
+    // printed tables do not carry.
+    alphaTop: project?.maybeNumber('column', 'alphaTop'),
+    alphaBottom: project?.maybeNumber('column', 'alphaBottom'),
     // The bracing is the project's own answer, per direction and reduced to
     // the one that governs. It used to be passed by nobody at all: every
     // config took `BraceState.unknown`, every column was read from the
     // unbraced table, and with ends (1,1) that is 1.20 - the loosest cell of
     // the looser table, on a building nobody had said was unbraced.
-    brace: columnBraceOf(project),
+    braceX: braceStates.x,
+    braceY: braceStates.y,
+    // The five conditions of cl 6-4-2, from the one line the screen asks the
+    // engineer to confirm. 'Braced' is a claim about them, and the engine will
+    // not take the claim without it: a direction stated braced with this line
+    // unticked stays unknown.
+    braceWallsConcrete: braceConditionsConfirmed,
+    braceSymmetric: braceConditionsConfirmed,
+    braceNoLargeOpenings: braceConditionsConfirmed,
+    braceNoSuddenStiffness: braceConditionsConfirmed,
+    braceUniformLoads: braceConditionsConfirmed,
   );
 }
 

@@ -809,6 +809,8 @@ const Set<String> kClauseNoteHashes = {
   '893fd4d6336f',
   // column_engine.dart: the four conditions of cl 6-4-2, p.6-41), and the column is not d...
   '90a88c22e0c6',
+  // column_engine.dart: four conditions of cl 6-4-2, p.6-41), and the column is not designed
+  '5f133731fa77',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

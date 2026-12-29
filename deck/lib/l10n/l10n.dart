@@ -18,6 +18,26 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The two loads of a column group, named apart.
+  'group load {0} kN · floor reaction {1} kN':
+      'حمل المجموعة {0} كN · رد فعل الدور {1} كN',
+  // The effective length, table against the general route of p.6-44.
+  'Effective length': 'الطول الفعّال',
+  'the table {0} · the general route {1} · on the table':
+      'الجدول {0} · الطريق العام {1} · ماشي على الجدول',
+  // The two alpha fields on the bracing card.
+  'alpha at the base (Eq 6-35)': 'α عند القاعدة (6-35)',
+  'alpha at the top (Eq 6-35)': 'α عند الطرف العلوي (6-35)',
+  // The bracing card on the columns page: the two directions, and the one line
+  // that stands for the five conditions of cl 6-4-2.
+  'direction': 'اتجاه',
+  'cl 6-4-2, p.6-41: braced is a claim about the walls and four conditions, '
+      'asked for each direction':
+      'البند 6-4-2 ص.6-41: «مقيد» دعوى عن الحوائط والأربع شروط، وبتتسأل لكل اتجاه',
+  'the concrete walls carry every horizontal force, and the four conditions of '
+      'cl 6-4-2 hold':
+      'الحوائط الخرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند 6-4-2 '
+      'متحققة',
   // The unbraced state as a word, so the sentence that names it is translated
   // in the reader's language instead of carrying an English word inside an
   // Arabic line. 'braced' is already in the table further down.
@@ -29,9 +49,16 @@ const Map<String, String> _ar = {
       'in that direction (concrete walls carrying every horizontal force, and '
       'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
-      'التقييد مش مسجل في اتجاه {0}: قول المبنى مقيد في الاتجاه ده ولا لأ '
-      '(حوائط خرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند 6-4-2 '
-      'ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
+      'التقييد مش مسجل في اتجاه \u2068{0}\u2069: قول المبنى مقيد في الاتجاه '
+      'ده ولا لأ (حوائط خرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند '
+      '6-4-2 ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
+  'bracing not stated in directions {0} and {1}: say whether the building is '
+      'braced in each (concrete walls carrying every horizontal force, and the '
+      'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+      'until you do':
+      'التقييد مش مسجل في الاتجاهين \u2068{0}\u2069 و\u2068{1}\u2069: قول '
+      'المبنى مقيد في كل اتجاه ولا لأ (حوائط خرسانية بتنقل كل القوى الأفقية، '
+      'والشروط الأربعة في البند 6-4-2 ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
   'braced in X: {0}, braced in Y: {1} - designed on the {2} state, because '
       'one H0 is used about both axes today. The other direction could be '
       'shorter.':
@@ -3252,6 +3279,11 @@ const Map<String, String> _ar = {
   'Table 6-1: the effective length follows the ends, not a guess': 'جدول 6-1: الطول الفعال بيتبع حالات النهاية، مش تخمين',
   'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
   'case 2: monolithic with beams or slabs of the column side': 'حالة 2: مونوليث مع كمرات أو بلاطات بعرض العمود',
+  'case 1: base not designed to resist moments':
+      'حالة 1: قاعدة غير مصممة لمقاومة العزوم',
+  'case 2: monolithic with beams or slabs at least the column side deep; a '
+      'footing designed for moments counts here':
+      'حالة 2: مصبوب ميلليثيا مع كمرات أو بلاطات بعمق لا يقل عن بعد العمود',
   'case 3: members not designed to prevent rotation': 'حالة 3: العناصر غير مصممة لمنع الدوران',
   'case 4: not restrained against sway or rotation': 'حالة 4: غير مقيدة ضد الانسياب أو الدوران',
   'the column ends are not stated, so there is no effective length and no column is designed':

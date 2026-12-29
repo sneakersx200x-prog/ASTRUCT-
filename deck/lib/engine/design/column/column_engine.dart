@@ -102,11 +102,23 @@ AlphaSway alphaSway({
 enum BraceState { braced, unbraced, unknown }
 
 /// The sentence a column row carries when a direction's bracing was never
-/// stated. {0} is the direction or directions: X, Y, or X and Y.
-const String kBraceNoteUnstated =
+/// stated. {0} is that direction: X or Y.
+///
+/// One template per count, not a list joined with "and": the join is a word,
+/// and a word inside a slot is a word the dictionary never sees. A page in
+/// Arabic would print "X and Y" in the middle of an Arabic sentence, which is
+/// the same mixture the table names were pulled out of these strings for.
+const String kBraceNoteUnstatedOne =
     'bracing not stated in direction {0}: say whether the building is braced '
     'in that direction (concrete walls carrying every horizontal force, and '
     'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
+    'until you do';
+
+/// The same sentence when both directions are unanswered: {0} and {1}.
+const String kBraceNoteUnstatedBoth =
+    'bracing not stated in directions {0} and {1}: say whether the building is '
+    'braced in each (concrete walls carrying every horizontal force, and the '
+    'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
     'until you do';
 
 /// The sentence a column row carries when the two directions disagree. {0} and
@@ -231,6 +243,8 @@ class ColumnsConfig {
     // and a factor under the table is designed on and marked rather than
     // refused. Null leaves the pair of end cases to decide.
     this.keManual,
+    this.alphaTop,
+    this.alphaBottom,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -392,7 +406,6 @@ class ColumnsConfig {
   /// either is unbraced. One H0 is used about both axes today, so the pair is
   /// reduced to the one that governs - the longer, unbraced one.
   BraceState get braceResolved {
-    if (brace != BraceState.unknown) return brace;
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
     if (x == BraceState.unknown || y == BraceState.unknown) {
@@ -425,6 +438,13 @@ class ColumnsConfig {
 
   /// H0/H stated by hand, `Inputs!C106`. Null when the tables decide it.
   final double? keManual;
+
+  /// alpha at each end - Eq [6-35]'s joint stiffness, p.6-44 - when the
+  /// engineer states it. Null is nobody stating it, and the general route then
+  /// takes the page's own 10 for the two ends it names (a base not designed for
+  /// moment, and an end nothing restrains) and refuses for the rest.
+  final double? alphaTop;
+  final double? alphaBottom;
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -500,8 +520,11 @@ class ColumnsConfig {
   String? get braceNoteKey {
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
+    if (x == BraceState.unknown && y == BraceState.unknown) {
+      return kBraceNoteUnstatedBoth;
+    }
     if (x == BraceState.unknown || y == BraceState.unknown) {
-      return kBraceNoteUnstated;
+      return kBraceNoteUnstatedOne;
     }
     if (x != y) return kBraceNoteFold;
     return null;
@@ -512,11 +535,10 @@ class ColumnsConfig {
     final BraceState x = braceXResolved;
     final BraceState y = braceYResolved;
     if (x == BraceState.unknown || y == BraceState.unknown) {
-      final List<String> missing = <String>[
+      return <String>[
         if (x == BraceState.unknown) 'X',
         if (y == BraceState.unknown) 'Y',
       ];
-      return <String>[missing.join(' and ')];
     }
     if (x != y) {
       return <String>[x.name, y.name, braceResolved.name];
@@ -527,8 +549,11 @@ class ColumnsConfig {
   /// The same sentence in English, for a caller that prints no page: a report
   /// field, a test, a log. The screen uses the key.
   String? get braceNote => switch (braceNoteKey) {
-        kBraceNoteUnstated => kBraceNoteUnstated.replaceFirst(
-            '{0}', braceNoteArgs.first),
+        kBraceNoteUnstatedOne =>
+          kBraceNoteUnstatedOne.replaceFirst('{0}', braceNoteArgs.first),
+        kBraceNoteUnstatedBoth => kBraceNoteUnstatedBoth
+            .replaceFirst('{0}', braceNoteArgs[0])
+            .replaceFirst('{1}', braceNoteArgs[1]),
         kBraceNoteFold => kBraceNoteFold
             .replaceFirst('{0}', braceNoteArgs[0])
             .replaceFirst('{1}', braceNoteArgs[1])
@@ -539,20 +564,89 @@ class ColumnsConfig {
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// H0/H, from the pair of end cases, by the table the building is in.
+  /// Whether the building is braced in X.
+  bool get isBracedX => braceXResolved == BraceState.braced;
+
+  /// Whether the building is braced in Y.
+  bool get isBracedY => braceYResolved == BraceState.braced;
+
+  /// H0/H in X, read from the table the X direction's bracing state picks.
+  ///
+  /// A building braced in X and not in Y is two different columns about its two
+  /// axes: 0.75 about the braced one and 1.20 about the other. One ratio for
+  /// both axes shortened the column in the direction nothing was holding, so
+  /// the ratio is kept per direction and each axis is sized and checked on its
+  /// own.
+  EffectiveLength get effectiveLengthX => _effectiveLengthFor(isBracedX);
+
+  /// H0/H in Y, the same way.
+  EffectiveLength get effectiveLengthY => _effectiveLengthFor(isBracedY);
+
+  /// The governing ratio: the longer of the two, for the callers that print one
+  /// number - a report line, a footing that takes the column's length. The
+  /// design itself does not use it; it reads each axis from its own.
   EffectiveLength get effectiveLength {
+    final EffectiveLength x = effectiveLengthX;
+    final EffectiveLength y = effectiveLengthY;
+    if (!x.ok) return x;
+    if (!y.ok) return y;
+    return y.ratio! > x.ratio! ? y : x;
+  }
+
+  /// The general route of p.6-44 read at the same ends and the same alpha, for
+  /// the row that prints the table's number beside it.
+  ///
+  /// The design stays on the table - the clause allows the tables for an
+  /// ordinary building, and the general route is the fallback for a pair of ends
+  /// the tables do not carry. But the two routes can disagree by a tenth, and a
+  /// tenth on the effective length is a tenth on the slenderness of every column
+  /// in the building: the engineer sees both numbers and which one is being
+  /// used, rather than a single number that looks like the only one.
+  EffectiveLength? get effectiveLengthGeneralComparison {
+    final EffectiveLength t = effectiveLength;
+    if (!t.ok) return null;
+    if (t.source == kEffectiveLengthGeneralBraced ||
+        t.source == kEffectiveLengthGeneralUnbraced) {
+      return null;
+    }
+    final EffectiveLength g = effectiveLengthGeneral(
+      braced: isBraced,
+      top: topEndCase,
+      bottom: bottomEndCase,
+      alphaTop: alphaForEndCase(topEndCase, stated: alphaTop),
+      alphaBottom: alphaForEndCase(bottomEndCase, stated: alphaBottom),
+    );
+    return g.ok ? g : null;
+  }
+
+  EffectiveLength _effectiveLengthFor(bool braced) {
     final double? ke = keManual;
     if (ke != null) {
       return effectiveLengthManual(
         ke: ke,
-        braced: isBraced,
+        braced: braced,
         top: topEndCase,
         bottom: bottomEndCase,
       );
     }
-    return effectiveLengthRatio(
-      braced: isBraced,
+    final EffectiveLength table = effectiveLengthRatio(
+      braced: braced,
       top: topEndCase,
       bottom: bottomEndCase,
+    );
+    if (table.ok) return table;
+    // The tables print no cell for a case-4 bottom end, and a cantilever column
+    // was refused outright. p.6-44 prints the general route for exactly the
+    // pairs the tables do not carry, and it is written for the unbraced
+    // building a case-4 end belongs to; a braced building with a case-4 end is
+    // a contradiction the table's refusal names, and it keeps it.
+    if (topEndCase == null || bottomEndCase == null || braced) return table;
+    return effectiveLengthGeneral(
+      braced: false,
+      top: topEndCase,
+      bottom: bottomEndCase,
+      alphaTop: alphaForEndCase(topEndCase, stated: alphaTop),
+      alphaBottom: alphaForEndCase(bottomEndCase, stated: alphaBottom),
     );
   }
 
@@ -984,8 +1078,19 @@ class ColumnGroupResult {
   final bool active;
   final double groupHeightM;
   final double clearHeightM;
+  /// The reaction of one floor of this column line, kN. It is not the load the
+  /// group was designed on: the group carries every floor above it, and that
+  /// number is [storeyLoadKN]. A reader who sees this one alone takes it for the
+  /// group's load and reads a 300x300 column as carrying 527 kN when the design
+  /// used 1001 kN.
   final double reactionKN;
+
+  /// The load the design used for this group of storeys, kN: the floors above
+  /// it, built from [reactionKN] by the first-storey and per-floor factors.
   final double storeyLoadKN;
+
+  /// The same number as [storeyLoadKN], under the name a row prints.
+  double get groupLoadKN => storeyLoadKN;
 
   /// Whether the sizing loop stopped because nothing moved, rather than because
   /// it ran out of passes.
@@ -1347,8 +1452,13 @@ class ColumnsDesign {
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
     // computed, and every number below - the section, the steel, the verdict -
     // is sized on it.
-    final ho = c.effectiveLength;
-    if (!ho.ok) return const [];
+    // One ratio per axis: a building braced in X and not in Y has a shorter
+    // effective length about X than about Y, and the column is sized and
+    // checked on each axis's own.
+    final hoX = c.effectiveLengthX;
+    final hoY = c.effectiveLengthY;
+    if (!hoX.ok) return const [];
+    if (!hoY.ok) return const [];
     // The column's own storeys, not the building's: a column that stops above
     // the second floor is two storeys of load and two storeys of ties.
     final columnFloors = loc.floors == null || loc.floors! < 1
@@ -1415,8 +1525,11 @@ class ColumnsDesign {
     final steps = List<int>.filled(8, 0);
     final fromAbove = List<bool>.filled(8, false);
 
-    double secondOrder(double lam, double divisor, double minDim) =>
-        lam / minDim > lambdaLimit ? lam * lam / (2000 * divisor) : 0.0;
+    // The second-order moment about one axis, from that axis's own effective
+    // length. The slenderness is read against the side the moment bends about:
+    // lamX/b for the b axis, lamY/h for the h axis.
+    double secondOrder(double lam, double side) =>
+        lam / side > lambdaLimit ? lam * lam / (2000 * side) : 0.0;
 
     (double, double) sizeFrom(
       double t,
@@ -1425,7 +1538,8 @@ class ColumnsDesign {
       double h0,
       double ex,
       double ey,
-      double lam,
+      double lamX,
+      double lamY,
     ) {
       final pd = math.max(
         t * factor,
@@ -1434,13 +1548,13 @@ class ColumnsDesign {
                 6 *
                     math.max(
                       0,
-                      ex + secondOrder(lam, b0, math.min(b0, h0)) - minEccentricityMm(b0),
+                      ex + secondOrder(lamX, b0) - minEccentricityMm(b0),
                     ) /
                     b0 +
                 6 *
                     math.max(
                       0,
-                      ey + secondOrder(lam, h0, math.min(b0, h0)) - minEccentricityMm(h0),
+                      ey + secondOrder(lamY, h0) - minEccentricityMm(h0),
                     ) /
                     h0),
       );
@@ -1456,7 +1570,8 @@ class ColumnsDesign {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
-      final lam = ho.ratio! * clear[i] * 1000;
+      final lamX = hoX.ratio! * clear[i] * 1000;
+      final lamY = hoY.ratio! * clear[i] * 1000;
       final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
       final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
       final z = t * factor * 1000 / c.sizingDenominator;
@@ -1477,7 +1592,7 @@ class ColumnsDesign {
       // second is a section smaller than what it is sized for, and it used to
       // leave no trace: the count was stored and nothing read it.
       while (n < 40) {
-        final s = sizeFrom(t, factor, b, h, ex, ey, lam);
+        final s = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
         final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, _sizeStepMm));
         final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, _sizeStepMm));
         n++;
@@ -1500,13 +1615,13 @@ class ColumnsDesign {
       // concrete and steel with no demand behind them - the section is the
       // smallest grid size that carries itself, and that is what the row
       // publishes.
-      var up = sizeFrom(t, factor, b, h, ex, ey, lam);
+      var up = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
       while ((up.$1 > b + 1e-9 || up.$2 > h + 1e-9) && n < 44) {
         b = b + _sizeStepMm;
         h = h + _sizeStepMm;
         tookCarryStep = true;
         n++;
-        up = sizeFrom(t, factor, b, h, ex, ey, lam);
+        up = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
       }
       sizeSettledBy[i] = up.$1 <= b + 1e-9 && up.$2 <= h + 1e-9;
       sizeShortfallBMm[i] = up.$1 > b + 1e-9 ? up.$1 - b : 0.0;
@@ -1572,10 +1687,11 @@ class ColumnsDesign {
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
         final share = i + 1 == ng ? 1.0 : 0.5;
-        final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
-        var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
+        final lamX = hoX.ratio! * clear[i] * 1000;
+        final lamY = hoY.ratio! * clear[i] * 1000;
+        var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lamX, lamY);
         var guard = 0;
         // The same grid walk as the sizing loop, on the corrected load: one
         // step at a time, so the section is the smallest that carries its own
@@ -1590,7 +1706,7 @@ class ColumnsDesign {
           carried[i] = true;
           steps[i] = steps[i] + 1;
           guard++;
-          up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
+          up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lamX, lamY);
         }
       }
       if (!moved) {
@@ -1660,11 +1776,18 @@ class ColumnsDesign {
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
-      final lamMm = ho.ratio! * clear[i] * 1000;
-      final lambda = lamMm / math.min(b, h);
+      final lamMmX = hoX.ratio! * clear[i] * 1000;
+      final lamMmY = hoY.ratio! * clear[i] * 1000;
+      final lambdaX = lamMmX / b;
+      final lambdaY = lamMmY / h;
+      // The row's own slenderness is the governing one of the two, and each
+      // axis carries its own second-order moment.
+      final lambda = lambdaX > lambdaY ? lambdaX : lambdaY;
       final slender = lambda > lambdaLimit;
-      final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
-      final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
+      final secondX =
+          lambdaX > lambdaLimit ? lamMmX * lamMmX / (2000 * b) : 0.0;
+      final secondY =
+          lambdaY > lambdaLimit ? lamMmY * lamMmY / (2000 * h) : 0.0;
       final ex = math.max(
         0,
         share * loc.mxKNm * 1000 / pu[i] + secondX - minEccentricityMm(b),
@@ -1807,7 +1930,8 @@ class ColumnsDesign {
         h,
         pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
         pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
-        lamMm,
+        lamMmX,
+        lamMmY,
       );
       final p0Actual = (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
 

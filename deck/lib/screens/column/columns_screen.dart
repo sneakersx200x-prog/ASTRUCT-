@@ -197,6 +197,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       // ran. The key it writes is the one `columnsConfigOf` and the footings
       // page already read; what was missing was a door to it.
       body.add(_endCaseCard(context, t));
+      body.add(_braceCard(context, t));
       if (design == null) {
         body.add(project == null
             ? _card(context, t, tr('No project open'),
@@ -329,6 +330,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
         const SizedBox(height: 14),
       ],
+      if (c.effectiveLengthGeneralComparison != null) ...<Widget>[
+        _card(
+          context,
+          t,
+          tr('Effective length'),
+          trf('the table {0} · the general route {1} · on the table', <String>[
+            c.effectiveLength.ratio!.toStringAsFixed(2),
+            c.effectiveLengthGeneralComparison!.ratio!.toStringAsFixed(2),
+          ]),
+        ),
+        const SizedBox(height: 14),
+      ],
       if (d.effectiveLengthRefused) ...<Widget>[
         _card(context, t, tr('Not computed'),
             tr(c.effectiveLength.refusalKey ?? kEffectiveLengthUnstated)),
@@ -395,7 +408,20 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             for (final ColumnEndCase c in ColumnEndCase.values)
               ChoiceChip(
                 key: ValueKey<String>('end-case-${c.number}'),
-                label: Text(tr(c.label)),
+                // Two lines, never an ellipsis: the four cases are read to be
+                // chosen between, and a chip cut at "resist mo…" is a chip the
+                // engineer cannot choose from. A constrained width is what lets
+                // the label wrap inside the chip instead of running off it.
+                label: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 210),
+                  child: Text(
+                    tr(c.label),
+                    maxLines: 2,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                    style: ts(context, size: 11.5),
+                  ),
+                ),
                 selected: current == c.number,
                 onSelected: (_) async {
                   await context.app.writeValue(
@@ -409,12 +435,147 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     );
   }
 
+  /// The bracing, asked per direction, because cl 6-4-2 is a question about the
+  /// walls that carry the horizontal force in a direction - and a building can
+  /// have them in X and not in Y. The answer is the project's, in two keys of
+  /// its own; a direction nobody answered leaves the state unknown, and the
+  /// column is not read from a table on a guess.
+  ///
+  /// 'Braced' is a claim about the five conditions the clause prints, so the
+  /// card carries them: the walls that carry every horizontal force and the
+  /// four conditions. Ticking that line is the engineer saying he has looked at
+  /// them; the engine will not take the word 'braced' without it.
+  Widget _braceCard(BuildContext context, AppTokens t) {
+    final Project? p = context.app.project;
+    final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
+    final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
+    final bool conditions = p?.maybeBool('model', 'braceConditions') ?? false;
+    Widget row(String axis, int? current, String key) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: <Widget>[
+              SizedBox(
+                width: 92,
+                child: Text(
+                  '${tr('direction')} $axis',
+                  style: ts(context, size: 12),
+                ),
+              ),
+              ChoiceChip(
+                key: ValueKey<String>('brace-$axis-braced'),
+                label: Text(tr('braced')),
+                selected: current == 1,
+                onSelected: (_) async {
+                  await context.app.writeValue('model', key, 1);
+                  if (mounted) setState(() {});
+                },
+              ),
+              const SizedBox(width: 6),
+              ChoiceChip(
+                key: ValueKey<String>('brace-$axis-unbraced'),
+                label: Text(tr('unbraced')),
+                selected: current == 2,
+                onSelected: (_) async {
+                  await context.app.writeValue('model', key, 2);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ],
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SectionCard(
+        title: tr('Bracing'),
+        subtitle: tr(
+            'cl 6-4-2, p.6-41: braced is a claim about the walls and four conditions, asked for each direction'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            row('X', x, 'columnBraceX'),
+            row('Y', y, 'columnBraceY'),
+            // alpha at each end: Eq [6-35]'s joint stiffness, the number the
+            // general route of p.6-44 needs for the pairs of ends the printed
+            // tables do not carry. It is written on submit rather than on every
+            // keystroke, so a half-typed 1 is not stored as the joint's ratio.
+            for (final (String label, String key, double? current) in <
+                (String, String, double?)>[
+              ('alpha at the base (Eq 6-35)', 'alphaBottom',
+                  p?.maybeNumber('column', 'alphaBottom')),
+              ('alpha at the top (Eq 6-35)', 'alphaTop',
+                  p?.maybeNumber('column', 'alphaTop')),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: TextField(
+                  key: ValueKey<String>('alpha-$key'),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: tr(label),
+                    hintText: current == null
+                        ? tr('not stated')
+                        : current.toStringAsFixed(2),
+                    border: const OutlineInputBorder(),
+                  ),
+                  onSubmitted: (String v) async {
+                    final double? n = double.tryParse(v.trim());
+                    if (n == null || n <= 0) return;
+                    await context.app.writeValue('column', key, n);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
+            CheckboxListTile(
+              key: const ValueKey<String>('brace-conditions'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              value: conditions,
+              title: Text(
+                tr(
+                    'the concrete walls carry every horizontal force, and the four conditions of cl 6-4-2 hold'),
+                style: ts(context, size: 11.5),
+              ),
+              onChanged: (bool? v) async {
+                await context.app
+                    .writeValue('model', 'braceConditions', v ?? false);
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _groupCard(BuildContext context, ColumnsConfig c, ColumnGroupResult g) =>
       SectionCard(
         title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
             '${g.hMm.toStringAsFixed(0)} mm',
         child: Column(
           children: <Widget>[
+            // The two loads, side by side and labelled. They are different
+            // numbers and neither stands for the other: the group carries the
+            // floors above it, and the floor reaction is one floor's share of
+            // that line. One of them alone is a number that reads as the other.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                trf(
+                  'group load {0} kN · floor reaction {1} kN',
+                  <String>[
+                    g.groupLoadKN.toStringAsFixed(1),
+                    g.reactionKN.toStringAsFixed(1),
+                  ],
+                ),
+                style: ts(
+                  context,
+                  size: 11,
+                  color: context.tokens.faint,
+                ),
+              ),
+            ),
             _section(context, c, g),
             for (final ColumnCheck row
                 in columnChecks(g, lambdaLimit: c.lambdaLimit))

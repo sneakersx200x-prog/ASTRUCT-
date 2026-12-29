@@ -91,7 +91,7 @@ void main() {
       kEffectiveLengthTableBraced,
       kEffectiveLengthTableUnbraced,
       kEffectiveLengthManual,
-      kBraceNoteUnstated,
+      kBraceNoteUnstatedOne,
       kBraceNoteFold,
     ];
     final RegExp arabic = RegExp(r'[\u0600-\u06FF]');
@@ -107,10 +107,17 @@ void main() {
   });
 
   test('the bracing note names the direction it is waiting for', () {
-    final String note =
-        _config(x: BraceState.unknown, y: BraceState.unbraced).braceNote!;
-    expect(note, contains('direction X'));
-    expect(note, isNot(contains('direction Y')));
+    final ColumnsConfig one =
+        _config(x: BraceState.unknown, y: BraceState.unbraced);
+    expect(one.braceNoteKey, kBraceNoteUnstatedOne);
+    expect(one.braceNoteArgs, <String>['X']);
+    expect(one.braceNote, contains('direction X'));
+    expect(one.braceNote, isNot(contains('direction Y')));
+
+    final ColumnsConfig both = _config();
+    expect(both.braceNoteKey, kBraceNoteUnstatedBoth);
+    expect(both.braceNoteArgs, <String>['X', 'Y']);
+    expect(both.braceNote, contains('directions X and Y'));
   });
 
   test('the two directions registered and different: the card appears, and it '
