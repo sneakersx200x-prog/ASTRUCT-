@@ -18,6 +18,16 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The crack card's three notes. The engine's constants are the keys, and
+  // the Arabic is written by the feature's author: the bidi isolates around
+  // the numbers and the Latin are load-bearing - without them 4-12 reads in
+  // the wrong order on an Arabic screen.
+  'the design holds no crack check, so no width was computed':
+      'التصميم مالوش فحص شرخ، فعرض الشرخ مش محتسب',
+  'the engine returned a width with no limit to compare it against, so nothing has been checked':
+      'المحرك رجّع عرض شرخ من غير حد يتقارن بيه، فمفيش حاجة اتفحصت',
+  'the limit is Table 4-12, p.4-69: w_kmax for the exposure section':
+      'الحد من جدول \u20684-12\u2069 ص.\u20684-69\u2069: \u2068w_kmax\u2069 لفئة التعرض',
   'Nominal maximum aggregate': 'أقصى مقاس اسمي للركام',
   // Six literals the deck handed to tr() with no entry behind them. They were
   // on the screen in English inside an Arabic page, and a key with no entry is
@@ -5954,7 +5964,6 @@ const Map<String, String> _ar = {
   'the rows these choices move claim no cover: {0} is not set':
       'الصفوف اللي بتتحرك بالاختيارات دي مش بتدّعي غطا: {0} مش محدد',
   'Crack width  w_k': 'عرض الشرخ  \u2066w_k\u2069',
-  'the design holds no crack check': 'التصميم مفيهوش فحص شرخ',
   'the check was refused': 'الفحص مرفوض',
   'against w_kmax ': 'مقابل \u2066w_kmax\u2069 ',
   'FLEXURE': 'الانحناء',
