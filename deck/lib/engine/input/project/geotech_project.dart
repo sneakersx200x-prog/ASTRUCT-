@@ -28,7 +28,7 @@
 import 'dart:convert';
 
 import '../project/project.dart';
-import '../../design/geotech/geotech_engine.dart';
+import 'soil_layers.dart';
 
 /// The project module the ground lives in.
 const String kGeotechModule = 'geotech';

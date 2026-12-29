@@ -59,7 +59,8 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/frame/seismic_frame_geometry.dart': 1,
   'lib/engine/design/frame/truss_model.dart': 7,
   'lib/engine/design/frame/truss_solver.dart': 1,
-  'lib/engine/design/geotech/geotech_engine.dart': 172,
+  'lib/engine/input/project/soil_layers.dart': 15,
+  'lib/engine/design/geotech/geotech_engine.dart': 157,
   'lib/engine/design/loads/combination_engine.dart': 23,
   'lib/engine/design/loads/loads_engine.dart': 3,
   // The member inventory: the list of what the building has and what the model
