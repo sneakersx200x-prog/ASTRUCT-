@@ -237,14 +237,15 @@ void main() {
     final BridgeResult built =
         const PlateBridge().beamSheet(rows: rows, sheetNo: 'S-08');
     expect(built.ok, isTrue, reason: built.message);
-    // One sheet per section: the building designs four sections, so four
-    // sheets. A building that designs a fifth needs a fifth number in the
-    // register, and this fails by name rather than drawing it as S-08 again.
-    expect(built.plates.length, 4);
+    // Split by the kind of drawing, not by the section: the building designs
+    // four beam sections and they are four rows of one schedule, four
+    // elevations on one sheet and one typical detail sheet. A sheet per section
+    // was eight sheets for the same steel.
+    expect(built.plates.length, 3);
     final List<String> numbers = <String>[
       for (final BridgePlate p in built.plates) p.block.sheetNo,
     ];
-    expect(numbers, <String>['S-08', 'S-08b', 'S-08c', 'S-08d']);
+    expect(numbers, <String>['S-08', 'S-08A', 'S-08B']);
 
     for (final BridgePlate plate in built.plates) {
       final PlateEntry entry = PlateRegister.byNumber(plate.block.sheetNo)!;

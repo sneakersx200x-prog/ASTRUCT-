@@ -78,12 +78,11 @@ void main() {
     expect(r.ok, isTrue, reason: r.message);
     final out = const PlateExporter().write(r.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
-    // Two sheets, not one: the sections moved to 1:5, so the plate that used to
-    // hold the schedule, the elevation and both sections on one sheet is now
-    // S-08a (schedule and elevation) and S-08b (the sections). The exporter
-    // writes one PDF per composed sheet, so `.single` here held the old paper
-    // rather than the rule.
-    expect(out.pdfs.length, 2);
+    // Three sheets, one per kind of drawing: the schedule (S-08), the
+    // elevations (S-08A) and the typical details (S-08B). The exporter writes
+    // one PDF per composed sheet, so the count is the number of plates.
+    expect(out.pdfs.length, r.plates.length);
+    expect(out.pdfs.length, 3);
     for (final Uint8List pdf in out.pdfs) {
       expect(pdf.length, greaterThan(2000));
     }

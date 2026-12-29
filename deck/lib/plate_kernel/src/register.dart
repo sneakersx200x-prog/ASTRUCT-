@@ -201,37 +201,35 @@ class PlateRegister {
       // only by splitting the plate into two sheets, so the answer is A2 at
       // 1:20 with a 13 per cent fill. This entry carried no measurement at all
       // before, and an empty record reads as a plate nobody measured.
+      //
+      // Re-measured today: the plate now takes TWO sheets at 1:20 on every
+      // paper from A2 up to A0, so the split is not the paper's. It is left at
+      // the paper it was measured on, and the test stays red on purpose until
+      // the plate is fixed: a record that follows a broken plate hides the
+      // break.
       measuredPaper: 'A2',
       measuredScale: '1:20',
     ),
-    // The beam details of a building are not one sheet: the design gives the
-    // spans more than one section, and a sheet draws one section. The plate's
-    // number keeps the first section and the rest take the same number with a
-    // letter, the way S-03a and S-03b name two footings plates. The papers are
-    // measured on the reference building, one plate at a time.
+    // The beam plates are split by the kind of drawing, not by the section: a
+    // building's four beam sections are four rows of one schedule, four
+    // elevations on one sheet, and the details of a typical beam on one sheet.
+    // A sheet per section was eight sheets for the same steel, and a man
+    // comparing two sections had to turn a page between them.
     PlateEntry(
-      number: 'S-08b',
-      title: 'Beam details - second section',
-      titleAr: 'تفاصيل الكمرات - مقطع تانٍ',
+      number: 'S-08A',
+      title: 'Beam elevations',
+      titleAr: 'منظورات الكمرات',
       state: PlateState.built,
       measuredPaper: 'A2',
       measuredScale: '1:20',
     ),
     PlateEntry(
-      number: 'S-08c',
-      title: 'Beam details - third section',
-      titleAr: 'تفاصيل الكمرات - مقطع تالت',
+      number: 'S-08B',
+      title: 'Beam typical details',
+      titleAr: 'تفاصيل الكمرات النمطية',
       state: PlateState.built,
       measuredPaper: 'A2',
-      measuredScale: '1:20',
-    ),
-    PlateEntry(
-      number: 'S-08d',
-      title: 'Beam details - fourth section',
-      titleAr: 'تفاصيل الكمرات - مقطع رابع',
-      state: PlateState.built,
-      measuredPaper: 'A2',
-      measuredScale: '1:20',
+      measuredScale: '1:5',
     ),
     PlateEntry(
       number: 'S-09',

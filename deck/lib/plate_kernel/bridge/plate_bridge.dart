@@ -216,9 +216,20 @@ class PlateBridge {
             'one sheet per section with a letter, and there are 26 of them',
       ]);
     }
+    // Three plates, split by the kind of drawing and not by the section. A
+    // building's four beam sections are four rows of one schedule, four
+    // elevations on one sheet, and the details of a typical beam on one sheet.
+    // A sheet per section is eight sheets for the same steel, and the man who
+    // wants to compare two sections side by side cannot.
+    //
+    // The numbers follow the register's own convention: the plate keeps its
+    // number and its parts take a letter (S-08, S-08A, S-08B). A number the
+    // register does not hold is refused here rather than printed on an empty
+    // sheet.
     final List<String> numbers = <String>[
-      for (int i = 0; i < sections.length; i++)
-        i == 0 ? sheetNo : '$sheetNo${String.fromCharCode(0x61 + i)}',
+      sheetNo,
+      '${sheetNo}A',
+      '${sheetNo}B',
     ];
     for (final String number in numbers) {
       final String? refusal = PlateRegister.refusalFor(number);
@@ -241,39 +252,44 @@ class PlateBridge {
         ],
     ];
 
+    final List<BeamPlateInput> inputs = <BeamPlateInput>[
+      for (final String section in sections)
+        _beamInput(bySection[section]!, typicalMark),
+    ];
+
     return BridgeResult(
       plates: <BridgePlate>[
-        for (int i = 0; i < sections.length; i++)
-          _beamDetailPlate(
-            number: numbers[i],
-            section: sections[i],
-            group: bySection[sections[i]]!,
-            table: table,
-            revision: revision,
-            typicalMark: typicalMark,
-            language: language,
-          ),
+        _beamSchedulePlate(
+          number: numbers[0],
+          table: table,
+          revision: revision,
+          language: language,
+        ),
+        _beamElevationsPlate(
+          number: numbers[1],
+          sections: sections,
+          inputs: inputs,
+          revision: revision,
+          language: language,
+        ),
+        _beamDetailsPlate(
+          number: numbers[2],
+          sections: sections,
+          inputs: inputs,
+          revision: revision,
+          language: language,
+        ),
       ],
     );
   }
 
-  /// One beam detail sheet: the building's schedule and the typical beam of
-  /// [section].
-  BridgePlate _beamDetailPlate({
-    required String number,
-    required String section,
-    required List<BeamRow> group,
-    required List<List<String>> table,
-    required String revision,
-    required String? typicalMark,
-    required PlateLanguage language,
-  }) {
+  /// The typical beam of one section, as the plate draws it.
+  BeamPlateInput _beamInput(List<BeamRow> group, String? typicalMark) {
     final typical = typicalMark == null
         ? group.first
         : group.firstWhere((r) => r.mark == typicalMark,
             orElse: () => group.first);
-
-    final input = BeamPlateInput(
+    return BeamPlateInput(
       mark: typical.mark,
       spanMm: typical.spanMm,
       widthMm: typical.widthMm,
@@ -296,40 +312,98 @@ class PlateBridge {
       ],
       topBarsMidspan: typical.topBarsMidspan,
     );
-
-    return BridgePlate(
-      viewsAt: (d) => <PlateView>[
-        ScheduleTable(
-          title: 'BEAM SCHEDULE',
-          columns: beamScheduleColumns,
-          rows: table,
-          scaleDenominator: d,
-          // A starred call is the section's minimum, not its moment. The
-          // sentence is the one the reader needs, in the table's own corner.
-          note: table.any((List<String> row) =>
-                  row.any((String cell) => cell.contains('*')))
-              ? '* code minimum - not the moment requirement'
-              : '',
-        ).view(),
-        ...BeamPlate(input: input, scaleDenominator: d).views(),
-      ],
-      block: TitleBlock(
-        project: '',
-        title: 'BEAMS $section - SCHEDULE AND TYPICAL DETAIL',
-        sheetNo: number,
-        revision: revision,
-        language: language,
-      ),
-      notes: <String>[
-        _allDimensions(language),
-        language == PlateLanguage.arabic
-            ? 'الكمرة النموذجية \u2066${typical.mark}\u2069 من مقطع \u2066$section\u2069؛ وباقي '
-                'المقاطع على لوحاتها.'
-            : 'The typical beam is ${typical.mark}, of the $section section; '
-                'the other sections are on their own sheets.',
-      ],
-    );
   }
+
+  /// S-08: the building's beam schedule, every span on one table.
+  BridgePlate _beamSchedulePlate({
+    required String number,
+    required List<List<String>> table,
+    required String revision,
+    required PlateLanguage language,
+  }) =>
+      BridgePlate(
+        viewsAt: (d) => <PlateView>[
+          ScheduleTable(
+            title: 'BEAM SCHEDULE',
+            columns: beamScheduleColumns,
+            rows: table,
+            scaleDenominator: d,
+            // A starred call is the section's minimum, not its moment. The
+            // sentence is the one the reader needs, in the table's own corner.
+            note: table.any((List<String> row) =>
+                    row.any((String cell) => cell.contains('*')))
+                ? '* code minimum - not the moment requirement'
+                : '',
+          ).view(),
+        ],
+        block: TitleBlock(
+          project: '',
+          title: 'BEAMS - SCHEDULE',
+          sheetNo: number,
+          revision: revision,
+          language: language,
+        ),
+        notes: <String>[_allDimensions(language)],
+      );
+
+  /// 'S-08A': one elevation per section, all four on one sheet, so two sections
+  /// can be read against each other without turning a page.
+  BridgePlate _beamElevationsPlate({
+    required String number,
+    required List<String> sections,
+    required List<BeamPlateInput> inputs,
+    required String revision,
+    required PlateLanguage language,
+  }) =>
+      BridgePlate(
+        viewsAt: (d) => <PlateView>[
+          for (int i = 0; i < inputs.length; i++)
+            BeamPlate(input: inputs[i], scaleDenominator: d).elevation(),
+        ],
+        block: TitleBlock(
+          project: '',
+          title: 'BEAMS - ELEVATIONS',
+          sheetNo: number,
+          revision: revision,
+          language: language,
+        ),
+        notes: <String>[
+          _allDimensions(language),
+          'One elevation per section: ${sections.join(", ")}.',
+        ],
+      );
+
+  /// 'S-08B': the typical beam of each section, its support and mid-span
+  /// sections, at the scale a section is measured off.
+  BridgePlate _beamDetailsPlate({
+    required String number,
+    required List<String> sections,
+    required List<BeamPlateInput> inputs,
+    required String revision,
+    required PlateLanguage language,
+  }) =>
+      BridgePlate(
+        viewsAt: (d) => <PlateView>[
+          for (final BeamPlateInput input in inputs) ...<PlateView>[
+            BeamPlate(input: input, sectionScale: 5)
+                .sectionSupport(),
+            BeamPlate(input: input, sectionScale: 5)
+                .sectionMidspan(),
+          ],
+        ],
+        block: TitleBlock(
+          project: '',
+          title: 'BEAMS - TYPICAL DETAILS',
+          sheetNo: number,
+          revision: revision,
+          language: language,
+        ),
+        notes: <String>[
+          _allDimensions(language),
+          'Two sections of the typical beam in each section: '
+          '${sections.join(", ")}.',
+        ],
+      );
 
   /// Column schedule with the sections the app asks to see drawn.
   BridgeResult columnSheet({

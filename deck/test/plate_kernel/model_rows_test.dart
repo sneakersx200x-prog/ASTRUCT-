@@ -4,6 +4,8 @@
 // open project's own geometry. The test is on the numbers the model holds: a
 // two-span line is two rows with the model's own lengths, and a line the design
 // could not size is named instead of quietly missing from the sheet.
+import 'dart:typed_data';
+
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,7 +121,14 @@ void main() {
     expect(built.ok, isTrue, reason: built.message);
     final ExportResult out = const PlateExporter().write(built.plates);
     expect(out.ok, isTrue, reason: out.refusals.join('\n'));
-    expect(out.pdfs.single.length, greaterThan(2000));
+    // The beam set is three sheets now - the schedule, the elevations and the
+    // typical details - and the exporter writes one PDF per sheet. What the
+    // test holds is that every one of them is a real document, not that the
+    // set is one page.
+    expect(out.pdfs.length, built.plates.length);
+    for (final Uint8List pdf in out.pdfs) {
+      expect(pdf.length, greaterThan(2000));
+    }
   });
 }
 

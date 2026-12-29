@@ -50,7 +50,7 @@ void main() {
     // The state has to match the code: a register that says a plate is still
     // to come, while a generator draws it, lies to the reader who opens it.
     for (final String n in <String>[
-      'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09', 'S-10',
+      'S-05', 'S-06', 'S-08', 'S-08A', 'S-08B', 'S-09', 'S-10',
       'S-12', 'S-03a', 'S-03a-c', 'S-07', 'S-00', 'S-01', 'S-02', 'S-11',
       'S-03b', 'S-04',
     ]) {
@@ -77,6 +77,11 @@ void main() {
     expect(numbers.last, 'S-12');
     expect(numbers, contains('S-03a'));
     expect(numbers, contains('S-03b'));
+    // Nineteen, and the nineteenth is not a repeat: S-03a is the combined
+    // footing details (A1 at 1:20) and S-03a-c is the footing schedule that
+    // follows it (A4, not to scale). Two sheets with two jobs, not one plate
+    // counted twice - which is what the count was raised to say.
+    expect(numbers, contains('S-03a-c'));
     // Nothing repeats, and nothing is out of order: the ordinals only go up.
     expect(numbers.toSet().length, numbers.length);
     var last = -1;
