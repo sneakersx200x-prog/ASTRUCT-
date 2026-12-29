@@ -11,8 +11,9 @@
 // notes - the count moved because three files gained one each when a clause
 // written in Arabic-Indic digits became a clause the scanner can read.
 const Set<String> kClauseNoteHashes = {
-  // pile_cap_from_model.dart - cl. 6-7-1 item 5 floor until every check closed
-  'c4e3082630ab',
+  // pile_cap_from_model.dart - cl. 6-7-1 item 5 (printed p.6-69) floor until
+  // punching, the two shear planes and the two flexures closed
+  '75aab0a32432',
   // slab_clause_checks.dart - 4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The schedule 
   '0089fce85cdf',
   // stair_detailing.dart - 6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment
