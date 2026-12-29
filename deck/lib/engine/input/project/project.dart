@@ -18,6 +18,16 @@ const int kEngineVersion = 2;
 /// One project: the numbers the user typed, the workbook it was edited against,
 /// and the timestamps. Modules are keyed by name so a new screen adds a key
 /// without a schema change.
+/// The two model numbers the required-inputs card asks for, named once.
+///
+/// A screen, a test and the card all have to write or read the same key, and a
+/// literal in three places is three homes for one name: the day the key moves,
+/// two of them keep writing the old one and nothing says so. `storeyHeights`
+/// holds one height per storey; `slabThicknessM` holds the slab's thickness in
+/// metres, and absent is "nobody entered it", not zero.
+const String kModelStoreyHeightsKey = 'storeyHeights';
+const String kModelSlabThicknessKey = 'slabThicknessM';
+
 class Project {
   Project({
     required this.name,

@@ -14,6 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/input/project/project.dart';
+
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
@@ -90,8 +92,8 @@ void main() {
 
     // The two numbers taken out of the project's own file, in the app's own
     // store: the same thing as a project the engineer has not finished.
-    unawaited(state.writeValue('model', 'storeyHeights', <double>[]));
-    unawaited(state.writeValue('model', 'slabThicknessM', null));
+    unawaited(state.writeValue('model', kModelStoreyHeightsKey, <double>[]));
+    unawaited(state.writeValue('model', kModelSlabThicknessKey, null));
     await realWait(10);
     state.setNav('dashboard');
     await t.pump();
@@ -117,8 +119,8 @@ void main() {
 
     // Now the two numbers, entered where the card sends him.
     unawaited(state.writeValue(
-        'model', 'storeyHeights', <double>[3.2, 3.2, 3.2, 3.2, 3.2]));
-    unawaited(state.writeValue('model', 'slabThicknessM', 0.18));
+        'model', kModelStoreyHeightsKey, <double>[3.2, 3.2, 3.2, 3.2, 3.2]));
+    unawaited(state.writeValue('model', kModelSlabThicknessKey, 0.18));
     await realWait(20);
     await t.pump();
     await realWait(20);
