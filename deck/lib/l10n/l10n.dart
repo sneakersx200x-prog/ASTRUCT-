@@ -18,6 +18,12 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The verification tab's two small words. The page under a clause is «ص.»,
+  // and a row that computed no number says so in words instead of borrowing
+  // the verdict for its value cell.
+  'p.': 'ص.',
+  'no number to compare': 'مفيش رقم نقارن بيه',
+  'limit': 'الحد',
   // The water section's card: the inputs, the two checks of 4-3-2-7, and the
   // two rows that say what the code says about a tank and what it does not.
   'THE SECTION': 'المقطع',

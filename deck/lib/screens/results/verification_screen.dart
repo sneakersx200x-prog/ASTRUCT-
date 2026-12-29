@@ -16,6 +16,7 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../engine/results/check.dart';
 import '../../engine/results/check_text.dart';
 import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/source_ref.dart';
 import '../../engine/results/project_reading.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -164,6 +165,55 @@ class VerificationList extends StatelessWidget {
   }
 }
 
+/// The clause a reference opens with, and the item it names: the reference
+/// `6-2-1-2-3 item 2, with 4-2-5-4-1 item ب` opens with `6-2-1-2-3 item 2`.
+/// Empty when the reference does not open with a clause number at all.
+String _openingClause(String reference) {
+  final Match? m =
+      RegExp(r'^[0-9]+(?:-[0-9]+)+(?:\s+item\s+[^\s,]+)?').firstMatch(reference);
+  return m?.group(0) ?? '';
+}
+
+/// The line under a row: the book and the page, and a second clause when the
+/// row stands on one.
+///
+/// The row's own name already says its clause - "امتداد السيخ بعد منطقة الشد،
+/// البند ٢ من 6-2-1-2-3" - and the line under it said it again, in English and
+/// in Latin digits: one clause printed twice in one card. The name keeps the
+/// clause; this line keeps the book, the page and whatever the name does not
+/// say. A row whose name carries no clause prints the whole citation as before,
+/// so nothing loses its reference.
+String _sourceLine(Check check, CheckText text) {
+  final SourceRef src = check.source;
+  final String opening = _openingClause(src.reference);
+  if (src.edition.isEmpty || opening.isEmpty || !text.name.contains(opening.split(' ').first)) {
+    return src.label;
+  }
+  final String rest = src.reference
+      .substring(opening.length)
+      .replaceFirst(RegExp(r'^[\s,]+'), '')
+      .trim();
+  return <String>[
+    src.edition,
+    if (rest.isNotEmpty) rest,
+    if (src.page.isNotEmpty) '${tr('p.')} ${src.page}',
+  ].join('  ·  ');
+}
+
+/// The row's number against what it was held to.
+///
+/// A row that computed nothing has no number, and the value cell said so by
+/// printing the verdict word in the number's place: a review row read
+/// "660  /  مراجعة", a number and a word in one cell, with the verdict printed
+/// again at the top of the same card. The cell now says there is no number to
+/// compare, and the limit the row will be held to follows it, so the sentence
+/// is the row's own and not a verdict read twice.
+String _valueLine(CheckText text) {
+  if (text.hasValue) return '${text.value}  /  ${text.limit}';
+  final String none = tr('no number to compare');
+  return text.limit == kNoCell ? none : '$none  ·  ${tr('limit')}: ${text.limit}';
+}
+
 class CheckTile extends StatelessWidget {
   const CheckTile({super.key, required this.row});
 
@@ -215,7 +265,7 @@ class CheckTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${text.value}  /  ${text.limit}',
+            _valueLine(text),
             style: ts(context, size: 12, color: t.text),
           ),
           if (text.note.isNotEmpty) ...<Widget>[
@@ -227,7 +277,8 @@ class CheckTile extends StatelessWidget {
             Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
           ],
           const SizedBox(height: 4),
-          Text(text.source, style: ts(context, size: 10.5, color: t.faint)),
+          Text(_sourceLine(check, text),
+              style: ts(context, size: 10.5, color: t.faint)),
         ],
       ),
     );

@@ -146,6 +146,17 @@ class SourceRef {
   /// words and follows the page.
   String _t(String en, String ar) => _arabic ? ar : en;
 
+  /// The book a code citation names, without the clause. A row that already
+  /// says its clause in its own name needs the page under it, not the clause
+  /// again: "…item 9 of 6-2-1-2-3" above "ECP 203-2025 6-2-1-2-3 item 9" is one
+  /// clause printed twice in one card, in two languages and two sets of digits.
+  /// Empty for every kind that is not a clause of a printed code.
+  String get edition => switch (kind) {
+    SourceKind.code => 'ECP 203-2025',
+    SourceKind.code201 => 'ECP 201-2012',
+    _ => '',
+  };
+
   final SourceKind kind;
   final String reference;
   final String page;
