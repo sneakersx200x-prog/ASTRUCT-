@@ -138,6 +138,40 @@ void main() {
     });
   });
 
+  // The two questions table (4-1)'s roof row asks beside the slope. They live
+  // in this same blob because they are asked on the same page, and they have to
+  // come back null when nobody answered - "not stated" is not "no", and the row
+  // is a different row for each answer.
+  group('the two roof questions sit beside the slope', () {
+    test('both answers go out by name and come back as the same values', () {
+      const p = WindPage(
+        inputs: WindInputs(
+          roofSlopeDeg: 12,
+          roofAccess: RoofAccess.unreachable,
+          roofRigidity: RoofRigidity.flexible,
+        ),
+      );
+      final m = jsonDecode(encodeWindPage(p)) as Map<String, dynamic>;
+      expect(m['roofAccess'], 'unreachable');
+      expect(m['roofRigidity'], 'flexible');
+      final back = decodeWindPage(encodeWindPage(p))!;
+      expect(back.inputs.roofAccess, RoofAccess.unreachable);
+      expect(back.inputs.roofRigidity, RoofRigidity.flexible);
+    });
+
+    test('a page that never answered them reads back null, not a value', () {
+      final back = decodeWindPage('{"slope":5}')!;
+      expect(back.inputs.roofSlopeDeg, 5);
+      expect(back.inputs.roofAccess, isNull);
+      expect(back.inputs.roofRigidity, isNull);
+    });
+
+    test('a name the code does not know is null, not a guess', () {
+      final back = decodeWindPage('{"roofAccess":"sometimes"}')!;
+      expect(back.inputs.roofAccess, isNull);
+    });
+  });
+
   group('an empty page is still a page', () {
     test('nothing set encodes to an object and decodes to nulls', () {
       final back = decodeWindPage(encodeWindPage(const WindPage()))!;

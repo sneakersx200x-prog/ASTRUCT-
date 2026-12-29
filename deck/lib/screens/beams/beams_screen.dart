@@ -224,10 +224,63 @@ class _BeamsScreenState extends State<BeamsScreen> {
         SectionCard(
           title: tr('Beam width'),
           subtitle: tr('the width the design starts from'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ModelSizeField(
+                label: tr('Beam width'),
+                module: 'model',
+                keyName: 'beamWidthM',
+                project: app.project,
+                onSaved: () => setState(() {}),
+              ),
+              const SizedBox(height: 8),
+              // cl 4-2-4-1 compares the reaction against the concrete under the
+              // bearing, so the check needs the length the beam actually bears
+              // on. The column in the model is not that length: a 300 x 600
+              // column carrying a beam on its 300 face bears on 300, and a beam
+              // landing on a wall bears on something else again. The engine
+              // holds the row in REVIEW until this is entered, so the field is
+              // the only writer of `beam/supportWidthMm`.
+              ModelSizeField(
+                label: tr('Bearing width of the support'),
+                module: 'beam',
+                keyName: 'supportWidthMm',
+                factor: 1,
+                project: app.project,
+                onSaved: () => setState(() {}),
+              ),
+            ],
+          ),
+        ),
+        SectionCard(
+          title: tr('Beam cover'),
+          // The cover the cover rule compares the section against. It was read
+          // from `cover/beam` and written by no screen in the app, so the rule
+          // compared every beam against the placeholder 25 mm. It is typed
+          // here, where the beam it belongs to is designed: a number compared
+          // against a design must come from outside that design.
           child: ModelSizeField(
-            label: tr('Beam width'),
-            module: 'model',
-            keyName: 'beamWidthM',
+            key: const ValueKey<String>('beams-cover'),
+            label: tr('Beam cover'),
+            module: 'cover',
+            keyName: 'beam',
+            factor: 1,
+            project: app.project,
+            onSaved: () => setState(() {}),
+          ),
+        ),
+        SectionCard(
+          title: tr('Clear spacing between bars'),
+          subtitle: tr('the gap the detailing leaves between the bars'),
+          child: ModelSizeField(
+            label: tr('Clear spacing between bars'),
+            module: 'beam',
+            keyName: 'clearSpacing',
+            // Millimetres stored as millimetres: the aggregate check reads this
+            // number in mm, and this field is the only writer of
+            // `beam/clearSpacing`. Without it the row sat in REVIEW for ever.
+            factor: 1,
             project: app.project,
             onSaved: () => setState(() {}),
           ),

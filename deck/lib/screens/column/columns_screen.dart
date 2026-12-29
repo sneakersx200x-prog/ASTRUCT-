@@ -679,6 +679,22 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   },
                 ),
               ),
+            // The effective length factor the engineer states by hand, or
+            // nothing: the sheet carries this number itself (`Inputs!C106`) and
+            // the engine designs on it instead of the end-case pair. Empty is
+            // "the tables decide", so the field is nullable and never a 1.00.
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: _AlphaField(
+                fieldKey: 'column-ke',
+                label: tr('Effective length factor, stated'),
+                stated: p?.maybeNumber('column', 'ke'),
+                onCommit: (double? n) async {
+                  await context.app.writeValue('column', 'ke', n);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
             // A number typed outside the page's range is replaced, and the card
             // says so: an alpha of 0.80 entered and 1.00 used is a column
             // designed on a different joint than the engineer asked for.

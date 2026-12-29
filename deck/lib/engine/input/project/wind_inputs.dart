@@ -7,6 +7,12 @@
 // where it did.
 
 import '../tools/wind_tables.dart';
+
+/// Who walks on the roof, and how it carries the wind: the two questions the
+/// roof row of table (4-1) asks beside the slope.
+enum RoofAccess { notStated, accessible, unreachable }
+
+enum RoofRigidity { notStated, rigid, flexible }
 /// Which method the building is designed by.
 ///
 /// Clause 7-1-4 p. 7-81 sends an unusual shape or a roof that can vibrate -
@@ -154,6 +160,8 @@ class WindInputs {
     this.direction,
     this.buildingKind,
     this.roofSlopeDeg,
+    this.roofAccess,
+    this.roofRigidity,
     this.roofBays,
     this.openings,
     this.csEntered,
@@ -195,6 +203,13 @@ class WindInputs {
 
   /// The roof's slope in degrees, where the shape has one.
   final double? roofSlopeDeg;
+
+  /// The two questions table (4-1)'s roof row asks beside the slope: who walks
+  /// on the roof, and whether it is rigid. Null is "not stated", which is not a
+  /// "no": the row changes with each of them, so a roof nobody described has no
+  /// row.
+  final RoofAccess? roofAccess;
+  final RoofRigidity? roofRigidity;
 
   /// Which of figure (7-6)'s three cases a several-bay roof is.
   final WindRoofBays? roofBays;

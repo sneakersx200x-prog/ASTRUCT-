@@ -102,6 +102,8 @@ class _WindScreenState extends State<WindScreen> {
   WindDirection? _direction;
   WindBuildingKind? _kind;
   WindRoofBays? _bays;
+  RoofAccess? _access;
+  RoofRigidity? _rigidity;
   WindOpenings? _openings;
   WindStructureMaterial? _material;
   bool _separated = false;
@@ -141,6 +143,8 @@ class _WindScreenState extends State<WindScreen> {
     _direction = i.direction;
     _kind = i.buildingKind;
     _bays = i.roofBays;
+    _access = i.roofAccess;
+    _rigidity = i.roofRigidity;
     _openings = i.openings;
     _material = i.material;
     _separated = i.separatedStoreys;
@@ -202,6 +206,8 @@ class _WindScreenState extends State<WindScreen> {
     direction: _direction,
     buildingKind: _kind,
     roofSlopeDeg: _n(_slope),
+    roofAccess: _access,
+    roofRigidity: _rigidity,
     roofBays: _bays,
     openings: _openings,
     csEntered: _n(_cs),
@@ -353,6 +359,36 @@ class _WindScreenState extends State<WindScreen> {
                   controller: _slope,
                   onChanged: (String _) => _changed(),
                 ),
+              // The two beside the slope: table (4-1)'s roof row is chosen by
+              // the slope and these, and the row changes with each of them.
+              // They sit on this page because it is where the slope is asked.
+              const SizedBox(height: 6),
+              _choice<RoofAccess>(
+                context,
+                tr('The roof can be walked on?'),
+                const <RoofAccess>[RoofAccess.accessible, RoofAccess.unreachable],
+                _access,
+                (RoofAccess v) {
+                  _access = v;
+                  _changed();
+                },
+                (RoofAccess v) => v == RoofAccess.accessible
+                    ? tr('walked on')
+                    : tr('not walked on'),
+              ),
+              const SizedBox(height: 6),
+              _choice<RoofRigidity>(
+                context,
+                tr('The roof is rigid?'),
+                const <RoofRigidity>[RoofRigidity.rigid, RoofRigidity.flexible],
+                _rigidity,
+                (RoofRigidity v) {
+                  _rigidity = v;
+                  _changed();
+                },
+                (RoofRigidity v) =>
+                    v == RoofRigidity.rigid ? tr('rigid') : tr('flexible'),
+              ),
               const SizedBox(height: 6),
               _choice<WindOpenings>(
                 context,

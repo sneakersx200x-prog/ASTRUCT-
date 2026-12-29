@@ -129,6 +129,21 @@ class FloorsSection extends StatelessWidget {
     await _write(context, p, ground, next);
   }
 
+  /// Whether the ground slab rests on the ground. `model/slabOnGround` is read
+  /// as `== 1` and decides which shrinkage mesh the slab checks ask for; absent
+  /// reads as suspended, which is what an elevated floor is, and a slab on grade
+  /// is the case that has to say so. This is its only writer.
+  bool get _onGround =>
+      project?.maybeNumber('model', 'slabOnGround') == 1;
+
+  Future<void> _setOnGround(BuildContext context, bool onGround) async {
+    final Project? p = project;
+    if (p == null) return;
+    p.setValue('model', 'slabOnGround', onGround ? 1 : 0);
+    final SaveResult r = await (save ?? context.app.saveProject)(p);
+    if (r.ok) onChanged?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -169,6 +184,34 @@ class FloorsSection extends StatelessWidget {
                         : _typical!.toStringAsFixed(2),
             small: _typicalDiffers,
             onTap: project == null ? null : () => _edit(context, ground: false),
+          ),
+          // The ground slab's bearing: a fact about the building like the
+          // storey heights above, asked once and stored once.
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(tr('Ground slab on ground'),
+                      style: ts(context, size: 13)),
+                ),
+                ChoiceChip(
+                  label: Text(tr('on ground')),
+                  selected: _onGround,
+                  onSelected: project == null
+                      ? null
+                      : (_) => _setOnGround(context, true),
+                ),
+                const SizedBox(width: 6),
+                ChoiceChip(
+                  label: Text(tr('suspended')),
+                  selected: !_onGround,
+                  onSelected: project == null
+                      ? null
+                      : (_) => _setOnGround(context, false),
+                ),
+              ],
+            ),
           ),
         ],
       ),

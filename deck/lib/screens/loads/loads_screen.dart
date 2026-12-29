@@ -12,9 +12,14 @@ import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/design/loads/loads_combinations.dart';
 import '../../engine/design/loads/loads_engine.dart';
+import 'dart:math' as math;
+
 import '../../engine/input/loads/loads_inputs.dart';
+import '../../engine/input/loads/live_load_table.dart';
 import '../../engine/input/project/case_contract.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/wind_inputs.dart';
+import '../../engine/input/project/wind_project.dart';
 import '../../engine/input/project/seismic_inputs.dart';
 import '../../engine/input/project/seismic_project.dart';
 import '../../l10n/l10n.dart';
@@ -59,6 +64,10 @@ class _LoadsScreenState extends State<LoadsScreen> {
     // chain adds what a square metre of floor carries, and the wall is a line
     // on the beam, not a layer on the slab.
     'wallKnm2': TextEditingController(text: ''),
+    // The wall's height in metres: the load model multiplies the weight above
+    // by this into the line the beams are designed under, and it was read with
+    // the reference building's 2.96 standing in for a number nobody entered.
+    'wallHeightM': TextEditingController(text: ''),
   };
 
   bool _loaded = false;
@@ -192,6 +201,16 @@ class _LoadsScreenState extends State<LoadsScreen> {
               const SizedBox(height: 8),
               for (final (String key, String label) in kLoadFields)
                 _field(label, key, unit: 'kN/m2'),
+              // The roof's own number against the row table (4-1) gives it.
+              // The row is chosen by the slope and the two questions beside it
+              // on the wind page; this says whether the entered load meets it,
+              // and never changes the number the engineer typed.
+              _readOnly(
+                context,
+                t,
+                tr('The roof row, table (4-1)'),
+                _roofRowText(),
+              ),
               const SizedBox(height: 8),
               // The wall the model carries as a line load. `loads/wallKnm2` was
               // read by the load model and written by no screen in the app, so
@@ -203,6 +222,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
               // and a field the chain does not add would make the page demand
               // an input the chain never reads.
               _field('Wall weight', 'wallKnm2', unit: 'kN/m2'),
+              _field('Wall height', 'wallHeightM', unit: 'm'),
             ],
           ),
         ),
@@ -430,13 +450,60 @@ class _LoadsScreenState extends State<LoadsScreen> {
     },
   );
 
+  /// The roof's live load against the row table (4-1) gives it.
+  ///
+  /// The row is chosen by three inputs, all entered on the wind page: the slope
+  /// in degrees, whether the roof can be walked on, and whether it is rigid. A
+  /// missing one is named rather than defaulted - the row moves with each of
+  /// them, so no default is the safe one.
+  String _roofRowText() {
+    final Project? p = widget.project ?? context.app.project;
+    final WindPage? page =
+        decodeWindPage(p?.value<String>(kWindModule, kWindInputKey));
+    final WindInputs? saved = page?.inputs;
+    if (saved == null) return _roofRowMissing('the roof slope');
+    final WindInputs w = saved;
+    final double? deg = w.roofSlopeDeg;
+    if (deg == null || deg <= 0) return _roofRowMissing('the roof slope');
+    final RoofAccess? access = w.roofAccess;
+    if (access == null || access == RoofAccess.notStated) {
+      return _roofRowMissing('whether the roof can be walked on');
+    }
+    final RoofRigidity? rigidity = w.roofRigidity;
+    if (rigidity == null || rigidity == RoofRigidity.notStated) {
+      return _roofRowMissing('whether the roof is rigid');
+    }
+    final LiveLoadRow? row = LiveLoadTable.roofRow(
+      tanSlope: math.tan(deg * math.pi / 180),
+      accessible: access == RoofAccess.accessible,
+      rigid: rigidity == RoofRigidity.rigid,
+    );
+    if (row == null) return tr('the roof row is not read');
+    return switch (LiveLoadTable.check(row, _num('roofLive'))) {
+      LiveLoadVerdict.ok => trf('{0} meets the roof row', <String>[tr(row.en)]),
+      LiveLoadVerdict.belowTable => tr('below the roof row'),
+      _ => tr('the roof row is not read'),
+    };
+  }
+
+  String _roofRowMissing(String what) =>
+      trf('not read: {0} is not entered', <String>[tr(what)]);
+
   Widget _readOnly(BuildContext context, AppTokens t, String label, String value) =>
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: <Widget>[
             Expanded(child: Text(label, style: ts(context, size: 12.5))),
-            Text(value, style: ts(context, size: 12.5, color: t.muted)),
+            // The value can be a sentence - "not read: the roof row is not
+            // entered" - and a bare Text takes whatever width it needs and
+            // overflows the row by 151 px on a phone. It wraps inside its own
+            // share of the row instead, and the label keeps the rest.
+            Flexible(
+              child: Text(value,
+                  textAlign: TextAlign.end,
+                  style: ts(context, size: 12.5, color: t.muted)),
+            ),
           ],
         ),
       );

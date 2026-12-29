@@ -84,6 +84,18 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     context.app.writeValue(_module, key, v);
   }
 
+  /// The stiffness set the analysis uses: 1 for the clause's cracked set, 2 for
+  /// the uncracked one. Absent is the cracked set - not a default, the clause's
+  /// own requirement, since a building being designed is cracked under service
+  /// load. The chip is the only writer of `frame/stiffness`.
+  int get _stiffness =>
+      context.app.project?.maybeNumber('frame', 'stiffness')?.round() ?? 1;
+
+  Future<void> _setStiffness(int v) async {
+    await context.app.writeValue('frame', 'stiffness', v.toDouble());
+    if (mounted) setState(() {});
+  }
+
   /// The numbers the page opens on. Every one of them is an input on this page:
   /// the frame is not the building, so nothing here is read from the project.
   PortalFrameInput _defaults() => const PortalFrameInput(
@@ -318,6 +330,28 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Cracked stiffness'),
+            subtitle: tr('cl 6-4-3-1: the analysis takes cracking into account, '
+                'and a building being designed is cracked under service load'),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                ChoiceChip(
+                  label: Text(tr('Cracked')),
+                  selected: _stiffness != 2,
+                  onSelected: (_) => _setStiffness(1),
+                ),
+                ChoiceChip(
+                  label: Text(tr('Uncracked')),
+                  selected: _stiffness == 2,
+                  onSelected: (_) => _setStiffness(2),
+                ),
+              ],
+            ),
+          ),
           SectionCard(
             // The frame the numbers above came from, drawn by the painter the
             // frame's own sheet uses: the same Frame, the same sections, the

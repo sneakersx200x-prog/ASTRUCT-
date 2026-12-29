@@ -767,10 +767,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                       ? null
                       : fieldText(p.maybeNumber('cover', 'slab')),
                   unit: 'mm',
-                  // The cover is entered on the inputs page's cover card, not in
-                  // the slab module: the row sent the reader to a page that
-                  // cannot change it.
-                  onTap: () => app.setNav('inputs'),
+                  // The cover is typed on the slab page, in its own field, and
+                  // that field writes `cover/slab`. The row sent the reader to
+                  // the inputs page's cover card, which prints the cover each
+                  // member is designed with and takes no number.
+                  onTap: () => app.setNav('slab'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-beam-cover'),
@@ -779,7 +780,12 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                       ? null
                       : fieldText(p.maybeNumber('cover', 'beam')),
                   unit: 'mm',
-                  detail: tr('set by the element and the cover it needs'),
+                  // The number is typed on the beams page, in the card beside
+                  // the beam width. The row used to say it was "set by the
+                  // element and the cover it needs" and open nothing: a
+                  // sentence that was true until the field existed, and that
+                  // then told the reader there was nothing for him to do.
+                  onTap: () => app.setNav('beams'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-column-cover'),
