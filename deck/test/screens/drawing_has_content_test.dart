@@ -57,6 +57,11 @@ Project _project() => Project(
       // a reason the page now prints instead of leaving a heading over a zero.
       'columnEndCase': 1,
     },
+    // The cover the app writes: `cover/slab`, the key the inputs screen and the
+    // reference project both set. The fixture had it under `slab/cover`, where
+    // nothing reads it - the stair fell back to a default and drew, so the gap
+    // was invisible until the stair started refusing a project with no cover.
+    'cover': <String, dynamic>{'slab': 20.0},
     'stair': <String, dynamic>{'landingSupport': 'beam'},
     // The soil card's number: the footings page designs on one bearing
     // capacity and takes it from there.
