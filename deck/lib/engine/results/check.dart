@@ -94,6 +94,35 @@ enum CheckEvidence {
   String label() => currentLanguage == 'ar' ? ar : en;
 }
 
+/// The verdict a comparison of two numbers gets, in one place.
+///
+/// Every element's checks make the same judgement on a value against a limit,
+/// and each engine used to write it out: one compared with a bare `<=`, another
+/// called anything near the limit a pass, a third said "review" at its own
+/// threshold. Three elements, three answers to one question.
+///
+/// A value between [reviewFrom] of the limit and the limit itself is REVIEW, not
+/// PASS: the column's 10.5 against a limit of 10 is a question for the engineer,
+/// and so is 9.6 against 10 - the margin is what he is being shown, and a row
+/// that says "passed" over a two per cent margin is a row that hides it.
+///
+/// [atMost] is the direction: a moment or a shear is held to a ceiling, and a
+/// capacity is held to a floor. Passing the wrong one turns every row green.
+CheckVerdict verdictAgainst({
+  required double? value,
+  required double? limit,
+  bool atMost = true,
+  double reviewFrom = 0.95,
+}) {
+  if (value == null || limit == null) return CheckVerdict.notComputed;
+  final double ratio = atMost
+      ? (limit == 0 ? (value == 0 ? 0 : 2) : value / limit)
+      : (value == 0 ? 0 : limit / value);
+  if (ratio > 1 + 1e-9) return CheckVerdict.fail;
+  if (ratio >= reviewFrom) return CheckVerdict.review;
+  return CheckVerdict.pass;
+}
+
 /// One check, as the element's own engine made it.
 class Check {
   const Check({

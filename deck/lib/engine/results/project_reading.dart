@@ -15,6 +15,7 @@ import '../design/column/column_engine.dart';
 import '../design/column/columns_config_of.dart';
 import '../design/column/effective_length.dart';
 import '../design/foundation/footing_engine.dart';
+import '../design/loads/beam_loads.dart';
 import '../input/project/crack_section.dart';
 import '../design/misc/frame3_for_model.dart';
 import '../design/model/building_model.dart';
@@ -39,6 +40,7 @@ class ProjectReading {
   const ProjectReading({
     required this.grades,
     required this.columns,
+    this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     required this.footings,
     required this.schedule,
     required this.board,
@@ -58,6 +60,13 @@ class ProjectReading {
   final MaterialsReadiness grades;
 
   final ColumnsDesign? columns;
+
+  /// The beams, one design per line the grid draws.
+  ///
+  /// The element an engineer designs most had no entry here at all: the reading
+  /// carried columns, footings and slabs, so the verification tab could not list
+  /// a beam check however many the engine made.
+  final List<({BeamLine line, BeamLineDesign design})> beams;
   final FootingsDesign? footings;
   final BarSchedule? schedule;
   final QuantityBoard? board;
@@ -115,6 +124,8 @@ class ProjectReading {
     FootingsDesign? footings;
     BarSchedule? schedule;
     SlabPanels? slabs;
+    List<({BeamLine line, BeamLineDesign design})> beams =
+        const <({BeamLine line, BeamLineDesign design})>[];
     List<ConcreteRow> rows = const <ConcreteRow>[];
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
     bool billEmpty = false;
@@ -129,6 +140,15 @@ class ProjectReading {
         fy: grades.fy,
       );
       columns = modelColumnDesign(model, lateralCases.cases, columnsConfig);
+      // One design per beam line, from the same loads the beam's own page
+      // reads: a second load build here would be a second number for one beam.
+      final List<({BeamLine line, BeamLineDesign design})> built =
+          <({BeamLine line, BeamLineDesign design})>[];
+      for (final BeamLine line in model.beamLines) {
+        final BeamLineDesign? design = designBeamLineWithLoads(model, line);
+        if (design != null) built.add((line: line, design: design));
+      }
+      beams = built;
       final ({FootingsConfig config, List<String> assumed}) footingsInputs =
           footingsConfigOf(project, grades);
       assumedFootingInputs = footingsInputs.assumed;
@@ -225,6 +245,7 @@ class ProjectReading {
     return ProjectReading(
       grades: grades,
       columns: columns,
+        beams: beams,
       footings: footings,
       schedule: schedule,
       board: board,

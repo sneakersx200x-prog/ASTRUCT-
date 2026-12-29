@@ -228,6 +228,7 @@ class BeamDesignInputs {
 
 class BeamDesign {
   BeamDesign({
+    this.result,
     required this.depthMm,
     required this.asPosMm2,
     required this.asNegMm2,
@@ -280,6 +281,14 @@ class BeamDesign {
   /// face. Both are checked: a beam whose support moment governs is not
   /// accepted on its span moment alone.
   final double muLimKNm, muLimHogKNm, muKNm;
+
+  /// The engine's own result, the one this design was built from.
+  ///
+  /// The design is the chosen section; the result is what the engine computed
+  /// and judged. A check reads its numbers here and not off a copy: the two
+  /// carry the same values, and a copy is a second place for them to disagree.
+  /// Null on the refused design, which computed nothing.
+  final BeamResult? result;
   final double qMPa, qcuMPa;
 
   /// The stirrups of ONE span, kg, and the cut length of one link, m: the
@@ -836,6 +845,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   return BeamDesign(
+    result: chosen,
     crack: beamCrack(
       bMm: bestWidth,
       hMm: bestDepth,

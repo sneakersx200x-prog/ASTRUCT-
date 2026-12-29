@@ -555,6 +555,7 @@ const Map<String, String> _ar = {
   'a tie beam between footings exists to carry the frame\'s lateral action into the ground, and that force needs a lateral analysis per member. This design carries the tie\'s own weight only, and says so': 'كمرة الربط بين القواعد موجودة عشان تنقل الأثر الجانبي للإطار للأرض، والقوة دي محتاجة تحليل جانبي لكل عنصر. التصميم ده شايل الوزن الذاتي بس، وبيقول كده',
   'Soil': 'التربة',
   'No project open': 'مفيش مشروع مفتوح',
+  'beam {0}': 'كمرة {0}',
   'The wall design reads these, and nothing else':
       'تصميم الحيطة بيقرا الأرقام دي وبس',
   "This stair is not detailed: {0} is not entered. Every one of those is the project's to state, so the stair waits for them rather than designing on a number this app picked.":

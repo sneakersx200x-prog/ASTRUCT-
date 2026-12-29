@@ -14,9 +14,14 @@
 // elements nobody checked would be a card reassuring the reader about work that
 // has not been done.
 
+import '../../l10n/l10n.dart';
+import '../design/beam/beam_checks.dart';
+import '../design/beam/beam_engine.dart';
 import '../design/column/column_checks.dart';
 import '../design/column/column_engine.dart';
 import '../design/foundation/footing_engine.dart';
+import '../design/loads/beam_loads.dart';
+import '../design/model/building_model.dart';
 import '../design/slab/slab_clause_checks.dart';
 import '../design/slab/slab_panels_for_model.dart';
 import '../design/foundation/footing_seismic.dart';
@@ -121,6 +126,21 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           ),
         ));
       }
+    }
+  }
+
+  // The beams: seven rows per line, from the result the design was chosen from.
+  // The element an engineer designs most was absent from this list entirely.
+  for (final ({BeamLine line, BeamLineDesign design}) beam in reading.beams) {
+    final BeamResult? result = beam.design.design.result;
+    if (result == null) continue;
+    final String name = beam.line.lineName ?? beam.line.name;
+    for (final Check c in beamChecks(result, elementId: name)) {
+      out.add(ElementCheck(
+        elementId: name,
+        elementName: trf('beam {0}', <String>[name]),
+        check: c,
+      ));
     }
   }
 
