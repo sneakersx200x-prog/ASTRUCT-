@@ -91,6 +91,7 @@ class SheetLayout {
     this.refusals = const <String>[],
     this.reason = '',
     this.notToScale = false,
+    this.scaleText,
   });
 
   final Paper paper;
@@ -113,6 +114,13 @@ class SheetLayout {
 
   /// True when the sheet carries no scaled drawing, and prints no scale.
   final bool notToScale;
+
+  /// The scale the block prints, when it is not one the views decide.
+  ///
+  /// A refused plate has no geometry, so there is no scale to measure: the
+  /// block prints a dash, which says "no number here" rather than naming a
+  /// paper and a ratio nobody chose.
+  final String? scaleText;
 
   /// Why this paper and this scale: printed on the sheet, so the reader can
   /// see the plate was chosen and not merely produced.
@@ -146,6 +154,7 @@ class SheetLayout {
 
   /// The scale printed in the block: one number when every view shares it.
   String get scaleLabel {
+    if (scaleText != null) return scaleText!;
     if (notToScale) return kNotToScale;
     final set = <double>{for (final v in views) v.scaleDenominator};
     if (set.length == 1) return SheetScale.label(set.first);
@@ -192,7 +201,28 @@ class PlateRequest {
 }
 
 /// Packs views onto paper at standard scales.
+/// A view's real footprint on the paper, in paper millimetres, measured from
+/// its declared box corner: [left] and [bottom] are negative when the ink
+/// reaches past that corner.
+class _InkBox {
+  const _InkBox(this.left, this.bottom, this.w, this.h);
+  final double left;
+  final double bottom;
+  final double w;
+  final double h;
+}
+
+/// Measured ink, kept per view and scale: a composer tries the same views at
+/// the same scale in several arrangements and the measurement does not change.
+final Map<String, _InkBox> _inkMemo = <String, _InkBox>{};
+
 class LayoutEngine {
+  /// Prints the composer's scale decision for every paper and scale it tries,
+  /// with the reason on the same line. Off unless a caller turns it on: a
+  /// refusal that says nothing is how a plate split into two sheets while every
+  /// sheet it built passed its own check.
+  static bool traceScale = false;
+
   const LayoutEngine({
     this.minTextMm = 2.0,
     this.gutterMm = 8,
@@ -248,7 +278,7 @@ class LayoutEngine {
       if (size.index < paper.size.index) break;
       final p = Paper(
         size: size,
-        landscape: paper.landscape,
+        landscape: paper.landscape ?? true,
         titleBlockWidthMm: paper.titleBlockWidthMm,
         titleBlockHeightMm: paper.titleBlockHeightMm,
       );
@@ -340,6 +370,42 @@ class LayoutEngine {
     return '$number${String.fromCharCode(97 + index)}';
   }
 
+  /// The sheet a plate gets when nothing on it can be drawn.
+  ///
+  /// Fixed, not searched: there is no geometry to measure a paper against, so
+  /// picking one would be a choice dressed as a measurement. A4 portrait and a
+  /// dash in the scale cell are the two things that are true of every plate
+  /// that has no drawing.
+  SheetLayout _refusedSheet(
+    TitleBlock block,
+    List<String> notes,
+    List<String> refusals,
+  ) {
+    final Paper p = Paper(
+      size: PaperSize.a4,
+      landscape: false,
+      titleBlockWidthMm: 180,
+      titleBlockHeightMm: math.max(40, block.requiredHeightMm),
+    );
+    return SheetLayout(
+      paper: p,
+      // A dash, not an em dash: the writer prints the standard-14 face and
+      // encodes Latin-1, and an em dash is a rune it refuses by name. The dash
+      // is the same statement - no number here - in a character it can print.
+      block: block.withSheetNo(block.sheetNo, scaleLabel: '-'),
+      views: const <PlacedView>[],
+      sheetNumber: 1,
+      sheetCount: 1,
+      sheetLabel: block.sheetNo,
+      // The reasons are printed on the face of the sheet: a blank plate that
+      // does not say why it is blank is a plate the reader thinks is coming.
+      notes: <String>[...notes, ...refusals],
+      refusals: refusals,
+      reason: refusals.join(' '),
+      scaleText: '-',
+    );
+  }
+
   /// The plate on exactly this paper, at the scale that fills it best.
   SheetLayout? _onSize(PlateRequest plate, Paper p) {
     SheetLayout? best;
@@ -367,9 +433,16 @@ class LayoutEngine {
     List<PlateView> Function(double scaleDenominator)? viewsAt,
   }) {
     if (views.isEmpty && viewsAt == null) {
-      return const LayoutResult(
-        sheets: <SheetLayout>[],
-        refusals: <String>['The plate has no views'],
+      // Every view of the plate was refused, so there is nothing to measure a
+      // scale on. It still gets a sheet: a set with a hole in it reads as a
+      // set that is finished, and the reader who counts the sheets never
+      // learns that one of them was never drawn. The sheet is a fixed A4
+      // portrait with a dash where the scale goes and the reasons on its face.
+      return LayoutResult(
+        sheets: <SheetLayout>[
+          _refusedSheet(block, notes, const <String>['The plate has no views']),
+        ],
+        refusals: const <String>['The plate has no views'],
         minTextMm: 2.0,
       );
     }
@@ -490,7 +563,14 @@ class LayoutEngine {
     for (final size in PaperSize.values.reversed) {
       if (size.index < paper.size.index) break;
       SheetLayout? sheetHere;
-      for (final landscape in <bool>[true, false]) {
+      // The orientation is the caller's to state. Both are tried only when he
+      // stated none: a plate asked for on portrait paper and handed back
+      // landscape had its own instruction dropped by a search that had no
+      // business choosing.
+      final List<bool> orientations = paper.landscape == null
+          ? <bool>[true, false]
+          : <bool>[paper.landscape!];
+      for (final landscape in orientations) {
         final p = Paper(
           size: size,
           landscape: landscape,
@@ -546,6 +626,13 @@ class LayoutEngine {
               notes,
               maxCols: cols,
             );
+            if (LayoutEngine.traceScale) {
+              // ignore: avoid_print
+              print('SCALE d=$d ${size.code}${landscape ? 'L' : 'P'} cols=$cols '
+                  'sheet=${sheet == null ? 'none' : sheet.smallestPrintedTextMm.toStringAsFixed(2)} '
+                  'readable=${readableTextMm.toStringAsFixed(2)} '
+                  'gate=${sheet == null ? 'no sheet' : sheet.smallestPrintedTextMm >= readableTextMm - 1e-6 ? 'open' : 'text'}');
+            }
             if (sheet == null) continue;
             if (sheetHere == null || _better(sheet, sheetHere)) {
               sheetHere = sheet;
@@ -563,10 +650,6 @@ class LayoutEngine {
       // that fits A3 at 1:50 also fits A1 at 1:20, and the reader wants the
       // 1:20. The scale comes first, the paper second.
     }
-    // A sheet with nothing drawn on it has no fill to report: printing "0 per
-    // cent used" on a refused plate reads as a defect in the drawing rather
-    // than a member that was not drawn.
-    final reportFill = best != null && best.fillRatio > 0.001;
     if (best != null) {
       final String why = best.block.language == PlateLanguage.arabic
           ? '${best.paper.size.code} على ${best.scaleLabel}: أصغر كلمة '
@@ -588,7 +671,7 @@ class LayoutEngine {
         sheetNumber: best.sheetNumber,
         sheetCount: best.sheetCount,
         sheetLabel: best.sheetLabel,
-        notes: <String>[...best.notes, if (reportFill) why],
+        notes: <String>[...best.notes, why],
         refusals: best.refusals,
         reason: why,
         notToScale: best.notToScale,
@@ -596,8 +679,36 @@ class LayoutEngine {
       // The note is a line of text on a page that was already tight: if adding
       // it breaks the sheet, the sheet is still the right sheet and the note
       // goes, because a plate is not made better by a sentence it cannot hold.
+      //
+      // What does not go is the scale. The fallback used to hand back the sheet
+      // from before the stamp, so a plate whose note did not fit shipped with an
+      // empty SCALE row under a drawing at 1:20 - the one cell a reader trusts
+      // was blank, and nothing said so. Now the note is dropped and the stamp
+      // stays.
+      final SheetLayout stamped = SheetLayout(
+        paper: chosen.paper,
+        block: chosen.block,
+        views: chosen.views,
+        sheetNumber: chosen.sheetNumber,
+        sheetCount: chosen.sheetCount,
+        sheetLabel: chosen.sheetLabel,
+        notes: best.notes,
+        refusals: chosen.refusals,
+        reason: why,
+        notToScale: chosen.notToScale,
+      );
       return LayoutResult(
-        sheets: <SheetLayout>[_passesCheck(chosen) ? chosen : best],
+        sheets: <SheetLayout>[
+          if (_passesCheck(chosen))
+            chosen
+          else if (_passesCheck(stamped))
+            stamped
+          else
+            // Neither passes: the sheet still leaves with its scale on it, and
+            // the note is the thing that goes. A plate with a note it cannot
+            // hold is a plate; a plate with no scale is a lie by omission.
+            stamped,
+        ],
         refusals: const <String>[],
         minTextMm: minTextMm,
       );
@@ -807,6 +918,66 @@ class LayoutEngine {
   double _bandMm(PlateView v, double widthMm) =>
       titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
 
+  /// The box a view really covers on the paper.
+  ///
+  /// The composer used to pack by `extentW`/`extentH` - the view's geometry
+  /// plus a fixed 8 mm margin - and the drawing's ink is not inside that
+  /// margin: a dimension arc, the point of an arrow, a word set wider than its
+  /// own height all reach past it. Two views packed by boxes that do not hold
+  /// their ink print on each other, and the self-check refuses the sheet, so
+  /// the plate goes to pieces onto a second sheet for a collision that the
+  /// boxes said could not happen. Here the view is emitted once and measured,
+  /// which is the only measure of what lands on the paper.
+  _InkBox _inkOf(PlateView v, double d) {
+    final String key = '${identityHashCode(v)}@$d';
+    final _InkBox? hit = _inkMemo[key];
+    if (hit != null) return hit;
+    final double declaredW = v.extentW / d;
+    final double declaredH = v.extentH / d;
+    final BBox b = v.view.bounds;
+    final double pad = v.padMm;
+    final PlacedView probe = PlacedView(
+      view: v,
+      scaleDenominator: d,
+      box: BBox(0, 0, declaredW, declaredH),
+      map: PaperMap(
+        origin: Pt(0, 0),
+        modelMin: b.lowerLeft - Pt(pad, pad),
+        scale: d,
+      ),
+      titleBox: BBox(0, -1, declaredW, 0),
+    );
+    var minX = 0.0;
+    var maxX = declaredW;
+    var minY = 0.0;
+    var maxY = declaredH;
+    void take(Pt q) {
+      if (q.x < minX) minX = q.x;
+      if (q.x > maxX) maxX = q.x;
+      if (q.y < minY) minY = q.y;
+      if (q.y > maxY) maxY = q.y;
+    }
+
+    for (final Prim p in const Emitter().view(probe)) {
+      for (final Pt q in p.pts) {
+        take(q);
+      }
+      if (p.center != null) {
+        final Pt c = p.center!;
+        take(Pt(c.x - p.radiusMm, c.y - p.radiusMm));
+        take(Pt(c.x + p.radiusMm, c.y + p.radiusMm));
+      }
+      if (p.at != null && (p.text ?? '').isNotEmpty) {
+        final double tw = TextMetrics.widthMm(p.text!, p.heightMm);
+        take(p.at!);
+        take(Pt(p.at!.x + tw, p.at!.y + p.heightMm));
+      }
+    }
+    final _InkBox ink = _InkBox(minX, minY, maxX - minX, maxY - minY);
+    _inkMemo[key] = ink;
+    return ink;
+  }
+
   SheetLayout? _tryPlace(
     List<PlateView> views,
     BBox area,
@@ -815,6 +986,7 @@ class LayoutEngine {
     TitleBlock block,
     List<String> notes, {
     int? maxCols,
+    bool retryForBlock = true,
   }) {
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
@@ -846,13 +1018,18 @@ class LayoutEngine {
             v.smallestTextMm / d < minTextMm - 1e-6) {
           return null;
         }
-        final vw = v.extentW / d;
-        final vh = v.extentH / d + titleGapMm + _bandMm(v, vw);
-        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
+        final _InkBox ink = _inkOf(v, d);
+        final vw = ink.w;
+        final vh = ink.h + titleGapMm + _bandMm(v, vw);
+        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) {
+          return null;
+        }
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
       }
-      if (w > area.w + 1e-9) return null;
+      if (w > area.w + 1e-9) {
+        return null;
+      }
       groupW.add(w);
       groupH.add(h);
     }
@@ -895,9 +1072,22 @@ class LayoutEngine {
       for (final int i in rows[r]) {
         var innerX = x;
         for (final PlateView v in groups[i]) {
-          final w = v.extentW / d;
-          final h = v.extentH / d;
-          final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
+          final _InkBox ink = _inkOf(v, d);
+          final w = ink.w;
+          final h = ink.h;
+          // The rows are spaced by the ink, and the view's own box is hung on
+          // it: the box still carries the margin the view asks for, but the
+          // margin of one drawing may sit beside the margin of the next - it
+          // is empty paper, not drawing.
+          final double boxW = v.extentW / d;
+          final double boxH = v.extentH / d;
+          final Pt corner = Pt(innerX - ink.left, rowTop - h - ink.bottom);
+          final box = BBox(
+            corner.x,
+            corner.y,
+            corner.x + boxW,
+            corner.y + boxH,
+          );
           final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v, w),
               innerX + w, rowTop - h - titleGapMm);
           placed.add(
@@ -906,7 +1096,7 @@ class LayoutEngine {
               scaleDenominator: d,
               box: box,
               map: PaperMap(
-                origin: box.lowerLeft,
+                origin: corner,
                 modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
                 scale: d,
               ),
@@ -948,7 +1138,25 @@ class LayoutEngine {
           titleBox: p.titleBox.translated(Pt(0, lift)),
         );
       }
-      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) return null;
+      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) {
+        // The block is clear of the title block only by standing on paper it
+        // does not have. Refusing here says "too big" about a plate that is not
+        // too big: it is the corner of the field that is spoken for. The field
+        // is measured again without the strip the block needs, and the plate is
+        // composed into what is left. If it still does not fit, the scale is
+        // wrong and the caller moves on.
+        if (!retryForBlock) return null;
+        return _tryPlace(
+          views,
+          BBox(area.minX, area.minY, area.maxX, area.maxY - lift),
+          d,
+          paper,
+          block,
+          notes,
+          maxCols: maxCols,
+          retryForBlock: false,
+        );
+      }
     }
     for (final p in placed) {
       if (p.totalBox.overlaps(tb.expand(1))) return null;
@@ -1005,11 +1213,17 @@ class LayoutEngine {
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
     if (!_passesCheck(sheet)) {
-      final tally = <String, int>{};
-      final prims = const Emitter().sheet(sheet, tally: tally);
-      final bad = const SelfCheck().run(sheet, prims, tally: tally).where((f) => !f.pass).map((f) => '${f.check}: ${f.detail}').join(' | ');
-      // ignore: avoid_print
-      print('[why] $d $bad');
+      if (LayoutEngine.traceScale) {
+        final tally = <String, int>{};
+        final prims = const Emitter().sheet(sheet, tally: tally);
+        final bad = const SelfCheck()
+            .run(sheet, prims, tally: tally)
+            .where((f) => !f.pass)
+            .map((f) => '${f.check}: ${f.detail}')
+            .join(' | ');
+        // ignore: avoid_print
+        print('CHECK d=$d FAIL $bad');
+      }
       return null;
     }
     return sheet;

@@ -5019,6 +5019,7 @@ const Map<String, String> _ar = {
   'Project': 'المشروع',
   'Sheet': 'اللوحة',
   'Scale': 'المقياس',
+  'NOT TO SCALE': 'بدون مقياس',
   'Rev': 'الإصدار',
   'Date': 'التاريخ',
   'NOTES': 'ملاحظات',

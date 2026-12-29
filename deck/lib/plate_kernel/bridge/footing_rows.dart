@@ -7,9 +7,12 @@
 /// pad sized on a stand-in.
 library;
 
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
+import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/project.dart';
@@ -26,15 +29,27 @@ List<FootingPlateInput> footingInputsForModel(
   List<String>? refusals,
 }) {
   final FootingsConfig config = footingsConfigOf(project);
-  // The column's ends, from the same key the columns screen and the footings
-  // screen read: a footing takes the column's own base numbers, and a column
-  // with no stated ends has none to take.
-  final ColumnEndCase? endCase = columnEndCaseOf(project);
+  // The columns' own config, built the way the columns screen builds it: the
+  // plate used to hand the engine the column's ends alone, so the pad on the
+  // sheet stood on a column the screen never designed, and the two answers to
+  // one question were two different pads. A config carries the ends and the
+  // grades, so it goes in place of them, not beside them.
+  final ({double? fcu, double? fy}) grades =
+      gradesOf(model: model, project: project);
+  final ColumnsConfig columnsConfig = columnsConfigOf(
+    model: model,
+    project: project,
+    fcu: grades.fcu ?? config.fcu,
+    fy: grades.fy ?? config.fy,
+  );
   final FootingsDesign design = footingsForModel(
     model,
     config: config,
-    topEndCase: endCase,
-    bottomEndCase: endCase,
+    columnsConfig: columnsConfig,
+    // The project's own seismic run, the same one the footings screen passes:
+    // a pad sized on gravity beside a pad sized on 0.90 D -/+ E is two pads
+    // for one column.
+    seismic: footingSeismicOf(project),
     lateralCases: lateralCasesOf(project).cases,
   );
   if (design.refusal != null) {

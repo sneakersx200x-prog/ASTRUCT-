@@ -43,6 +43,12 @@ import 'package:flutter_test/flutter_test.dart';
     coverMm: 25,
     barMm: 12,
     bearingMm: 200,
+    // The landing's support: without it the detailer refuses the stair - a
+    // stair that stands on nothing is not detailed on a number the app picked -
+    // and the plate draws NOT DRAWN instead of a flight. The support is the
+    // project's to state, so the fixture states it.
+    supportWidthMm: 350,
+    landingBeam: true,
     restraint: StairRestraint.simplySupported,
     loading: StairLoading.static,
     finishesKnm2: 1.5,
@@ -95,11 +101,13 @@ void main() {
     test('each section is built from its own flight', () {
       final sections = views.where((v) => v.detailOf != null).toList();
       expect(sections.length, 3, reason: 'A-A, B-B along the flights, C-C across');
-      expect(sections[0].label, contains('10R / 9G'));
-      expect(sections[1].label, contains('9R / 8G'));
+      // In words: "10R / 9G" reads as "10R / 90" at 2.5 mm, and a title that
+      // prints a number the drawing does not have is worse than a long one.
+      expect(sections[0].label, contains('10 RISERS / 9 GOINGS'));
+      expect(sections[1].label, contains('9 RISERS / 8 GOINGS'));
       // A cross section cannot show risers, so it carries no flight counts.
       expect(sections[2].label, contains('(CROSS)'));
-      expect(sections[2].label, isNot(contains('R /')));
+      expect(sections[2].label, isNot(contains('RISERS')));
       // The two flights are different elements with different counts, and the
       // plate says which is which instead of drawing one and labelling the other.
       expect(plate.flights[0].risers, isNot(plate.flights[1].risers));

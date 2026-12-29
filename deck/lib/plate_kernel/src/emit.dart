@@ -498,24 +498,20 @@ class Emitter {
         heightMm: 2.8,
         valign: VAlign.top,
       ),
-      // A view that draws nothing has no scale to print: "SCALE 1:5" under
-      // "NOT DRAWN" reads as a drawing at 1:5 that came out empty, which is a
-      // worse thing to tell a reader than no scale at all.
-      if (placed.view.view.entities.any((e) => e is! Txt))
-        Prim.text(
-          layer: LayerCatalog.text,
-          // A view that is not to scale says so under itself: the block already
-          // prints it for the sheet, and a view label reading 1:5 under a table
-          // is the one place the plate would contradict its own block.
-          text: placed.view.notToScale
-              ? (language == PlateLanguage.arabic
-                  ? 'بدون مقياس'
-                  : kNotToScale)
-              : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
-          at: Pt(b.minX, b.minY + 1.2),
-          heightMm: 2.5,
-          valign: VAlign.bottom,
-        ),
+      Prim.text(
+        layer: LayerCatalog.text,
+        // A view that is not to scale says so under itself: the block already
+        // prints it for the sheet, and a view label reading 1:5 under a table
+        // is the one place the plate would contradict its own block.
+        text: placed.view.notToScale
+            ? (language == PlateLanguage.arabic
+                ? 'بدون مقياس'
+                : kNotToScale)
+            : 'SCALE ${SheetScale.label(placed.scaleDenominator)}',
+        at: Pt(b.minX, b.minY + 1.2),
+        heightMm: 2.5,
+        valign: VAlign.bottom,
+      ),
       Prim.line(
         layer: LayerCatalog.title,
         weightMm: LineWeight.w018,
@@ -596,7 +592,26 @@ class Emitter {
     }
     if (layout.notes.isNotEmpty) {
       var y = p.drawingBox.minY + 3;
-      for (final n in layout.notes.reversed) {
+      // A note is wrapped to the frame before it is measured: an unwrapped
+      // line runs off the sheet, and the composer measures the sheet it was
+      // given - a note wider than the paper refuses a plate over a sentence.
+      final double noteWidth = f.maxX - f.minX - 4;
+      final List<String> wrapped = <String>[];
+      for (final String note in layout.notes) {
+        final List<String> words = note.split(' ');
+        var line = '';
+        for (final String word in words) {
+          final String trial = line.isEmpty ? word : '$line $word';
+          if (TextMetrics.widthMm(trial, 2.5) > noteWidth && line.isNotEmpty) {
+            wrapped.add(line);
+            line = word;
+          } else {
+            line = trial;
+          }
+        }
+        if (line.isNotEmpty) wrapped.add(line);
+      }
+      for (final n in wrapped.reversed) {
         out.add(Prim.text(
           layer: LayerCatalog.text,
           text: n,

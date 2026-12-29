@@ -105,15 +105,7 @@ class SheetField {
   /// in by guess.
   final String? value;
 
-  /// The label, the colon and the value as one run, isolated.
-  ///
-  /// The isolation is not decoration: on an Arabic sheet this English line sits
-  /// in a right-to-left paragraph, and without it the bidi moves the colon to
-  /// the front - the block printed ':Level' and a reader takes the colon for
-  /// part of the label. LRI/PDI is the same device the frame calculations use
-  /// for `(f_cu · f_y)`, and the marks are stripped before anything measures
-  /// the line.
-  String get line => '\u2066$label: ${value ?? 'not stated'}\u2069';
+  String get line => '$label: ${value ?? 'not stated'}';
 }
 
 /// The sheet around the drawing.
@@ -161,7 +153,9 @@ class SheetFrame {
   /// printed beside 'NOT TO SCALE' is a scale the sheet says it does not have.
   String get scaleText {
     if (scale.trim() != noScale) return scale;
-    return language == SheetLanguage.arabic ? 'بدون مقياس' : 'NOT TO SCALE';
+    return language == SheetLanguage.arabic
+        ? (arabicOf('NOT TO SCALE') ?? 'بدون مقياس')
+        : 'NOT TO SCALE';
   }
 
   final String? project;
@@ -257,13 +251,6 @@ class SheetFrame {
   /// cannot pick up Arabic from whatever the app is set to.
   final SheetLanguage language;
 
-  /// An Arabic plate prints the Arabic label and, under it, the English line.
-  ///
-  /// This is a decision, not an oversight: the set goes to an Egyptian
-  /// consulting office, and a bilingual title block is what that office hands
-  /// over. Do not "fix" the two lines into one - the reason they are two is in
-  /// `value()` below (an Arabic label and a Latin value set in one run come out
-  /// glued, because the bidi puts the colon at the far end).
   bool get _bothLanguages => language == SheetLanguage.arabic;
 
   /// The Arabic twin of an English string the plate carries, or null when the

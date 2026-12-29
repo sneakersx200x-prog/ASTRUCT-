@@ -9,6 +9,9 @@ library;
 
 import 'dart:typed_data';
 
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/walls/walls_inputs_of.dart';
+import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
 
 /// One beam as the app's model states it. Millimetres throughout.
@@ -790,6 +793,45 @@ class PlateBridge {
   /// from the design's own bars - so this method has nothing to decide about
   /// reinforcement. A wall the design could not compute is not here, and the
   /// bridge says so by name rather than drawing a wall with no steel.
+  /// S-11 from the project the user is working on, not from a sample.
+  ///
+  /// The walls are the model's own, and the coefficients are the project's own
+  /// module. Whatever is missing comes back as a refusal that names the field,
+  /// so the set can print 'REFUSED: ka is not entered' on the cover instead of
+  /// quietly shipping a plate that is not there.
+  BridgeResult wallSheetFromProject({
+    required Project project,
+    required BuildingModel model,
+    required String sheetNo,
+    List<GridLine> xLines = const <GridLine>[],
+    List<GridLine> yLines = const <GridLine>[],
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final List<String> refusals = <String>[];
+    final List<WallPlateInput> walls = wallPlateInputsFor(
+      walls: model.walls ?? const <WallNode>[],
+      inputs: wallsInputsOf(project, model),
+      refusals: refusals,
+      xLines: xLines,
+      yLines: yLines,
+    );
+    if (walls.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        if (refusals.isEmpty)
+          'No wall was computed, so there is no wall plate'
+        else
+          refusals.join('; '),
+      ]);
+    }
+    return wallSheet(
+      walls: walls,
+      sheetNo: sheetNo,
+      revision: revision,
+      language: language,
+    );
+  }
+
   BridgeResult wallSheet({
     required List<WallPlateInput> walls,
     required String sheetNo,
@@ -852,6 +894,11 @@ class PlateBridge {
     required String sheetNo,
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
+    // The plates this issue could not draw, and why, keyed by number. A plate
+    // that is in the register and not in the pack is a hole, and a hole a
+    // reader cannot name is one he fills by asking somebody. The reason is the
+    // bridge's own words, so the cover never says more than the drawing does.
+    Map<String, String> refused = const <String, String>{},
   }) {
     final String? refusal = PlateRegister.refusalFor(sheetNo);
     if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
@@ -864,18 +911,32 @@ class PlateBridge {
     final String toCome =
         language == PlateLanguage.arabic ? 'لسه' : 'TO COME';
     final String notApplicable = language == PlateLanguage.arabic ? 'لا ينطبق' : 'N/A';
+    final String refusedWord = language == PlateLanguage.arabic ? 'مرفوضة' : 'REFUSED';
     final List<List<String>> rows = <List<String>>[
       for (final PlateEntry p in all)
         <String>[
           p.number,
           language == PlateLanguage.arabic ? p.titleAr : p.title,
-          p.state == PlateState.built ? p.measuredPaper : '',
-          p.state == PlateState.built ? p.measuredScale : '',
-          switch (p.state) {
-            PlateState.built || PlateState.partial => '',
-            PlateState.todo => toCome,
-            PlateState.notApplicable => notApplicable,
-          },
+          // The register's own words, whatever the state is. A not-applicable
+          // plate says N/A in its paper and its scale because the register says
+          // N/A there; a blank cell is what a reader reads as 'somebody forgot'
+          // - and it is a second rule for the same field, which is how the two
+          // drifted apart in the first place.
+          p.measuredPaper,
+          p.measuredScale,
+          // A plate the issue could not draw says so in the cell, and the
+          // reason goes on the notes under the table: a sentence in a 24 mm
+          // cell makes the index wider than the sheet it is printed on, and a
+          // cover that has to grow a size to say one word is a cover the set
+          // cannot afford.
+          if (refused[p.number] != null)
+            refusedWord
+          else
+            switch (p.state) {
+              PlateState.built || PlateState.partial => '',
+              PlateState.todo => toCome,
+              PlateState.notApplicable => notApplicable,
+            },
         ],
     ];
     // The table is rebuilt at every scale the composer offers, so its words
@@ -902,7 +963,11 @@ class PlateBridge {
           // Eighteen plates and their states on one cover: the rows are set
           // tighter than a schedule's so the index holds its sheet, and the
           // words are still 2.5 mm.
-          rowHeightMm: 6,
+          // Five millimetres a row, not six: the refusal note takes a line at
+          // the foot of the sheet, and the index has to hold its A4 with it.
+          // The words are 2.5 mm either way - the row is the space around
+          // them, and this is the space the sheet has.
+          rowHeightMm: 5,
         ).view();
     return BridgeResult(
       plates: <BridgePlate>[
@@ -927,11 +992,19 @@ class PlateBridge {
             revision: revision,
             language: language,
           ),
+          // One line, not two: the composer reserves four millimetres a note,
+          // and a second sentence pushed the index off the A4 it is measured
+          // on. The refusal rides at the end of the same line, in the bridge's
+          // own words, because the missing input is the part a reader acts on.
           notes: <String>[
-            language == PlateLanguage.arabic
-                ? 'الفهرس مش على مقياس. كل لوحة مذكورة بمقاسها اللي اتقاس.'
-                : 'Not to scale. Each plate is listed at the paper it was '
-                    'measured on.',
+            <String>[
+              language == PlateLanguage.arabic
+                  ? 'الفهرس مش على مقياس. كل لوحة مذكورة بمقاسها اللي اتقاس.'
+                  : 'Not to scale. Each plate is listed at the paper it was '
+                      'measured on.',
+              for (final MapEntry<String, String> e in refused.entries)
+                '${e.key} $refusedWord: ${e.value}',
+            ].join(' '),
           ],
         ),
       ],

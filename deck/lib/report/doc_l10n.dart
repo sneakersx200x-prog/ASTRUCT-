@@ -1710,6 +1710,17 @@ const Map<String, String> docAr = {
   'First flight {}R @ {} rising': 'القلبة الأولى {}R @ {} صاعد',
   'Second flight {}R @ {} rising': 'القلبة التانية {}R @ {} صاعد',
   'Total rise {}': 'إجمالي الصعود {}',
+  // The composer's own notes and refusals: what a plate says when it cannot
+  // print what was asked. They reach the man the sheet is for, so they are in
+  // his language like everything else on it.
+  '{0}: its words print at {1} mm{2}, below the plate\'s {3} mm. They are not enlarged - that runs each line into the one under it - so the drawing\'s own text size is what has to change, or the view drawn at a finer scale.':
+      '{0}: كلماته تطبع على {1} مم{2}، أقل من {3} مم للوحة. مش هتكبّر — ده بيدخّل كل سطر في اللي تحته — فاللي يتغيّر هو مقاس نص الرسمة نفسها، أو المنظر يترسم بمقياس أدق.',
+  '{0}: the smallest word prints at {1} mm{2}, under the {3} mm floor this set is printed at. The scale is already the finest this sheet carries, so the sheet has to be larger.':
+      '{0}: أصغر كلمة تطبع على {1} مم{2}، أقل من {3} مم اللي الطقم بيطبع عليه. المقياس ده هو أدق حاجة الورقة دي شايلاها، فالورقة نفسها لازم تكبر.',
+  'the title block states no scale and does not say so':
+      'البلوك بيقول إن اللوحة بدون مقياس ومكتبهاش',
+  'the title block states no scale and the sheet prints one: {0}':
+      'البلوك بيقول بدون مقياس واللوحة طبعت مقياس: {0}',
   'Waist {}': 'سماكة القلبة {}',
   'Slope {} deg': 'الميل {}°',
   'Stair well': 'بئر السلم',
