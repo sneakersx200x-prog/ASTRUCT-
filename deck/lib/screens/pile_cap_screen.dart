@@ -34,7 +34,7 @@ class PileCapScreen extends StatefulWidget {
 
 class _PileCapScreenState extends State<PileCapScreen> {
   /// The project module the cap's numbers live in.
-  static const String _module = 'pileCap';
+  static const String _module = kPileCapModule;
 
   /// True once the fields have been read back from the project.
   bool _loaded = false;

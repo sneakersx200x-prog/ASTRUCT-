@@ -1,3 +1,4 @@
+import '../engine/input/text/language.dart';
 import '../engine/input/tools/bar_schedule.dart';
 import '../painters/drawing_scale.dart';
 import 'dxf_document.dart';
@@ -877,7 +878,7 @@ class SheetComposer {
   /// is not ink, and Arabic letters join, so they are set wider per character
   /// than Latin ones at the same height.
   static double _inkMm(String s, double heightMm) {
-    final inked = s.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final inked = withoutIsolates(s);
     final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(inked);
     return inked.length * heightMm * (arabic ? 1.12 : 0.62);
   }

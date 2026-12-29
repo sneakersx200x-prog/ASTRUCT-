@@ -1,3 +1,4 @@
+import '../engine/input/text/language.dart';
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -113,7 +114,7 @@ class ReportShell {
     pw.TextStyle style, {
     required double maxWidth,
   }) {
-    final String clean = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final String clean = withoutIsolates(text);
     final bool arabic = DocLang.isArabic(lang);
     final String logical = arabic ? docTrSentence(lang, clean) : clean;
     double measure(String line) {
@@ -167,7 +168,7 @@ class ReportShell {
     // face, so the writer asked for one and drew a box. The paper gets its
     // direction from the layout instead: a Latin run in its own box, an Arabic
     // sentence in an Arabic box.
-    final clean = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+    final clean = withoutIsolates(text);
     var out = DocLang.isArabic(lang)
         ? shapeArabic(docTrSentence(lang, clean))
         : clean;

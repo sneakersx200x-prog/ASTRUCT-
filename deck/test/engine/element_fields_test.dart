@@ -51,7 +51,10 @@ void main() {
     test('carries a module, a key, a unit and a range, and a name in both '
         'languages', () {
       expect(kCapServiceLoadKN.module, 'pileCap');
-      expect(kCapServiceLoadKN.key, 'serviceLoadKN');
+      // The key the screen writes. It was 'serviceLoadKN', a key no screen
+      // ever stored, so the reader read an empty box and the cap's two service
+      // rows stayed not computed on a project that had entered the load.
+      expect(kCapServiceLoadKN.key, 'ps');
       expect(kCapServiceLoadKN.unit, 'kN');
       expect(kCapServiceLoadKN.min, lessThan(kCapServiceLoadKN.max));
       expect(kCapServiceLoadKN.label, 'Service axial load on the cap');
@@ -151,6 +154,58 @@ void main() {
 
       final CapCheck uplift = _row(result, 'PILE IN UPLIFT');
       expect(uplift.verdict, isNot(CapVerdict.notComputed));
+    });
+
+    test('every key the screen saves is read back into the cap', () {
+      // One value per key, each distinct, so a key read into the wrong field
+      // cannot pass: the cap is the project's cap and not the constructor's.
+      final Project p = _project();
+      const Map<String, double> saved = <String, double>{
+        'length': 6000,
+        'width': 5400,
+        'thickness': 1700,
+        'cover': 80,
+        'column': 700,
+        'pu': 7000,
+        'ps': 4200,
+        'pileDia': 800,
+        'pileCount': 5,
+        'pileCapacity': 1800,
+        'bottomBar': 22,
+        'fcu': 35,
+        'fy': 450,
+        'aggregate': 25,
+      };
+      expect(saved.keys.toSet(), kPileCapKeys.toSet(),
+          reason: 'the screen and the reader are two ends of one key list');
+      for (final MapEntry<String, double> e in saved.entries) {
+        p.setValue(kPileCapModule, e.key, e.value);
+      }
+
+      final PileCapInput i = _cap().withProjectFields(p);
+      expect(i.lengthMm, 6000);
+      expect(i.widthMm, 5400);
+      expect(i.thicknessMm, 1700);
+      expect(i.coverMm, 80);
+      expect(i.columnXMm, 700);
+      expect(i.columnYMm, 700);
+      expect(i.puKn, 7000);
+      expect(i.psKn, 4200);
+      expect(i.pileDiameterMm, 800);
+      expect(i.pileCount, 5);
+      expect(i.pileCapacityKn, 1800);
+      expect(i.bottomBarMm, 22);
+      expect(i.fcu, 35);
+      expect(i.fy, 450);
+      expect(i.maxAggregateMm, 25);
+    });
+
+    test('a project with nothing stored leaves the cap as it was', () {
+      final PileCapInput before = _cap();
+      final PileCapInput after = before.withProjectFields(_project());
+      expect(after.lengthMm, before.lengthMm);
+      expect(after.puKn, before.puKn);
+      expect(after.psKn, isNull);
     });
 
     test('the field reaches the engine and nothing else is invented', () {
