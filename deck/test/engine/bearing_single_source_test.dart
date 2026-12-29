@@ -23,6 +23,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart'
     show MaterialsReadiness;
 import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/engine/results/project_reading.dart' as reading;
+import 'package:astruct/engine/results/service_ratio_read.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
@@ -227,5 +228,17 @@ void main() {
     );
     expect(find.byKey(const ValueKey<String>('qAllow')), findsNothing,
         reason: 'a text field keyed qAllow on this page is a second writer');
+  });
+
+  test('a project with no loads and no typed ratio has no ratio at all', () {
+    // The fourth case: nothing to compute and nothing typed is not zero and not
+    // a stored number - it is the state for a number nobody entered. Without
+    // this the fix that lets a typed ratio stand on its own could be widened to
+    // return a number that was never there, and the other seven tests would
+    // stay green.
+    // A project with nothing entered: no loads, and no ratio typed on the card.
+    final Project p = Project(name: 'empty');
+    expect(serviceRatioReadOf(p).ratio, isNull);
+    expect(serviceRatioReadOf(p).source, ServiceRatioSource.missing);
   });
 }
