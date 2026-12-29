@@ -161,3 +161,20 @@ run too: the census draws the building and the same building with one wall in
 it, in one pass, so the screen that needs the wall has a picture of itself and
 the difference between the two is the wall. A verification tool checks itself
 before it checks anything else.
+
+## A rejected patch leaves files behind, and `git add -A` takes them
+
+> الباتش المرفوض بيشيل ملفاته الجديدة كمان، مش المتتبعة بس.
+
+Twice in one night a rejected patch got half-committed, both times by the same
+command. `git checkout --` restores the files a patch modified; it does nothing
+for the files a patch **created**, so those stay in the tree, untracked, looking
+like work in progress. `git add -A` then takes them, and the next commit carries
+a piece of a patch that was refused - a `__pycache__` binary once, a retired
+table list the second time, which then blocked the replacement patch from
+applying at all.
+
+The rule: when a patch is refused, remove its new files as well as restoring its
+edited ones, and read `git status` for `A` and `??` entries before any commit
+that uses `-A`. A rejected patch must leave nothing behind, or the next person
+inherits half of it and cannot tell which half.
