@@ -1,4 +1,4 @@
-// The water-retaining section check of 4-3-2-7, read off ص.⁦4-73⁩..4-75.
+// The water-retaining section check of 4-3-2-7, read off ص.4-73..4-75.
 //
 // For a member of «القسمين الثالث والرابع» the clause works a section whole
 // (uncracked) under service loads and holds its tensile stress to a limit:
@@ -7,7 +7,7 @@
 //   f_ct = [f_ct(N) + f_ct(M)] <= f_ctr / (eta1 eta)                  [4-88]
 //   t_v = t [1 + (f_ct(N)/f_ct(M))]                                   [4-89]
 //
-// with eta1 eta from جدول (4-16) ص.⁦4-75⁩: 1.00 / 1.20 / 1.30 / 1.40 for
+// with eta1 eta from جدول (4-16) ص.4-75: 1.00 / 1.20 / 1.30 / 1.40 for
 // t_v <= 100 / <= 200 / <= 400 / >= 600 mm, and f_ctr «إجهاد حد التشخير
 // للخرسانة المعرضة للشد … من المعادلة (4-71-ب)».
 //
@@ -21,17 +21,17 @@
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// «n = E_s/E_c = 10» — Eq [4-87], ص.⁦4-74⁩.
+/// «n = E_s/E_c = 10» — Eq [4-87], ص.4-74.
 const double kWaterModularRatio = 10;
 
-/// The minimum steel of 4-3-2-7-هـ, ص.⁦4-75⁩: 0.15 % at 200 mm and below, 0.30 %
+/// The minimum steel of 4-3-2-7-هـ, ص.4-75: 0.15 % at 200 mm and below, 0.30 %
 /// at 600 mm and above, linear between, per face and per direction.
 const double kWaterRhoMinSmall = 0.15;
 const double kWaterRhoMinLarge = 0.30;
 const double kWaterThinMm = 200;
 const double kWaterThickMm = 600;
 
-/// eta1 eta from جدول (4-16), ص.⁦4-75⁩, as the step table it is.
+/// eta1 eta from جدول (4-16), ص.4-75, as the step table it is.
 double waterEtaFromTable(double tvMm) {
   if (tvMm <= 100) return 1.00;
   if (tvMm <= 200) return 1.20;
@@ -39,7 +39,7 @@ double waterEtaFromTable(double tvMm) {
   return 1.40;
 }
 
-/// The effective thickness of Eq [4-89], ص.⁦4-75⁩.
+/// The effective thickness of Eq [4-89], ص.4-75.
 ///
 /// A section with no moment has no t_v in the clause's sense: the stress is
 /// uniform and the table's smallest value applies, so the function answers the
@@ -68,7 +68,7 @@ double waterTensileLimit({
 }) => fctrNPerMm2 / waterEtaFromTable(tvMm);
 
 /// rho_min for a wall or a suspended slab of sections 3 and 4, in percent, from
-/// 4-3-2-7-هـ ص.⁦4-75⁩.
+/// 4-3-2-7-هـ ص.4-75.
 double waterRhoMinPercent(double tMm) {
   if (tMm < kWaterThinMm) return kWaterRhoMinSmall;
   if (tMm > kWaterThickMm) return kWaterRhoMinLarge;

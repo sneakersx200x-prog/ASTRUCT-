@@ -434,7 +434,7 @@ SixFiveSteel sixFiveSteel({
   } else if (fcu >= 40.0) {
     caseRatio = 0.18;
   } else {
-    // The interpolation is printed, not invented: 6-5-2-2-1 (ص.⁦6-61⁩) says
+    // The interpolation is printed, not invented: 6-5-2-2-1 (ص.6-61) says
     // «تؤخذ النسبة من العلاقة الخطية للنسب السابقة في حالة 30 < f_cu < 40»,
     // between the 0.15 of f_cu <= 30 and the 0.18 of f_cu >= 40.
     caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
@@ -1493,7 +1493,7 @@ class WallsEngine {
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
     final cls = i.exposureClass;
-    // The walls column of جدول (٤-١٣) ص.⁦⁩-٧٢, by f_cu, and what the sheet's
+    // The walls column of جدول (٤-١٣) ص.-٧٢, by f_cu, and what the sheet's
     // constant 25 mm passes. Computed, not written: at f_cu > 25 the column is
     // 20/20/25/35, so 25 passes classes 1, 2 and 3, where at f_cu <= 25 it is
     // 20/25/30/40 and 25 passes only classes 1 and 2.
@@ -1615,9 +1615,9 @@ class WallsEngine {
       ),
     );
 
-    // ١٥ب — الحد الأدنى الزلزالي للتسليح، 6-8-3-3 على ص.⁦⁩-٩١: ستة سطور، سطر
+    // ١٥ب — الحد الأدنى الزلزالي للتسليح، 6-8-3-3 على ص.-٩١: ستة سطور، سطر
     // لكل شرط، والسطر الأول بيحكم بينه وبين 6-5. البند ده مش بديل عن 6-5:
-    // 6-8-3-1 (ب) على ص.⁦⁩-٩٠ بيسمح باستخدام 6-5 جوه حدود 6-8، فالحيط
+    // 6-8-3-1 (ب) على ص.-٩٠ بيسمح باستخدام 6-5 جوه حدود 6-8، فالحيط
     // بيتصمم بـ6-5 وبيشيل الحد الزلزالي، والأكبر بيحكم. الأرقام بتاعة 6-5
     // اللي فوق زي ما هي — مفيش سطر هنا بيشيلها ولا بيضعّفها.
     out.addAll(

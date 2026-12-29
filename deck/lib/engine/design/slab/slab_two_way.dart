@@ -136,7 +136,7 @@ class TwoWayDesign {
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMinPerMetreMm2;
 
-  /// بند ٩ ص.⁦⁩-٧: the top mesh each direction needs above 160 mm thickness.
+  /// بند ٩ ص.-٧: the top mesh each direction needs above 160 mm thickness.
   /// Null where the clause does not reach the slab.
   final SlabTopMeshRequirement? topMeshShort, topMeshLong;
   /// The grades the panel was designed with. Carried so a clause check that
@@ -577,7 +577,7 @@ TwoWayDesign? designTwoWaySolid({
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 
-  // بند ٩ ص.⁦⁩-٧: a top mesh above 160 mm. The clause asks 20 % of the main
+  // بند ٩ ص.-٧: a top mesh above 160 mm. The clause asks 20 % of the main
   // steel in each direction and at least 5 φ8/m, and the greater governs.
   final topMeshShort = slabTopMeshRequirement(
     thicknessMm: thickness,

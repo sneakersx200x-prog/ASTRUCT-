@@ -6,13 +6,13 @@
 // and all three share the concrete's effective compressive stress.
 //
 // The pages, all read on 27 Dec and every number below traced to one of them:
-//   6-11-3-2-2, ص.⁦6-107⁩  Eqs [6-69] and [6-71] - the strut without and with
+//   6-11-3-2-2, ص.6-107  Eqs [6-69] and [6-71] - the strut without and with
 //                        longitudinal steel, and f_cd = 0.67 beta_s f_cu/gamma_c
-//   6-11-3-2-2-ب, ص.⁦6-107⁩  Eq [6-70] adds A_s f_y/gamma_s with gamma_s = 1.3,
+//   6-11-3-2-2-ب, ص.6-107  Eq [6-70] adds A_s f_y/gamma_s with gamma_s = 1.3,
 //                        and caps f_y at 420 N/mm2
-//   6-11-3-2-2-هـ, ص.⁦6-108⁩  the strut's angle to the member axis is not under 26
-//   6-11-3-3, ص.⁦6-108⁩    Eq [6-72] T_ud = A_s f_y/gamma_s with gamma_s = 1.15
-//   6-11-3-4-2, ص.⁦6-110⁩  Eqs [6-73] and [6-74] - the node, with beta_n by the
+//   6-11-3-2-2-هـ, ص.6-108  the strut's angle to the member axis is not under 26
+//   6-11-3-3, ص.6-108    Eq [6-72] T_ud = A_s f_y/gamma_s with gamma_s = 1.15
+//   6-11-3-4-2, ص.6-110  Eqs [6-73] and [6-74] - the node, with beta_n by the
 //                        node's type and gamma_c = 1.6
 //
 // What this engine deliberately does not do: it holds no geometry and no load
@@ -27,19 +27,19 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// gamma_c: «وتؤخذ قيمة γ_c في المعادلة السابقة تساوي 1.6» — Eq [6-71], ص.⁦6-107⁩,
-/// and the same value again for the node in Eq [6-74], ص.⁦6-110⁩.
+/// gamma_c: «وتؤخذ قيمة γ_c في المعادلة السابقة تساوي 1.6» — Eq [6-71], ص.6-107,
+/// and the same value again for the node in Eq [6-74], ص.6-110.
 const double kStrutGammaC = 1.6;
 
-/// gamma_s for the tie: «وتؤخذ قيمة γ_s = 1.15» — Eq [6-72], ص.⁦6-108⁩.
+/// gamma_s for the tie: «وتؤخذ قيمة γ_s = 1.15» — Eq [6-72], ص.6-108.
 const double kTieGammaS = 1.15;
 
 /// gamma_s for the strut's own longitudinal steel: «وتؤخذ قيمة γ_s في المعادلة
-/// السابقة تساوي 1.3» — Eq [6-70], ص.⁦6-107⁩.
+/// السابقة تساوي 1.3» — Eq [6-70], ص.6-107.
 const double kStrutSteelGammaS = 1.3;
 
-/// «ويشترط ألا يزيد إجهاد الخضوع لصلب التسليح عن 420 N/mm²» — Eq [6-70], ص.⁦6-107⁩.
-/// The corbel clause repeats the same cap as its item هـ on ص.⁦4-35⁩.
+/// «ويشترط ألا يزيد إجهاد الخضوع لصلب التسليح عن 420 N/mm²» — Eq [6-70], ص.6-107.
+/// The corbel clause repeats the same cap as its item هـ on ص.4-35.
 ///
 /// The tie clause 6-11-3-3 does not restate it; this engine applies the cap to
 /// every steel it takes, and [StrutAndTieInput.fyCapNPerMm2] lets a caller that
@@ -47,7 +47,7 @@ const double kStrutSteelGammaS = 1.3;
 const double kStrutSteelFyCap = 420;
 
 /// «يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر الإنشائي» —
-/// 6-11-3-2-2-هـ, ص.⁦6-108⁩.
+/// 6-11-3-2-2-هـ, ص.6-108.
 ///
 /// This was recorded as 30 degrees in an earlier note of ours; the page prints
 /// 26 and the page governs.
@@ -55,7 +55,7 @@ const double kMinStrutAngleDeg = 26;
 
 /// The strut shapes the clause names, with the beta_s it gives each.
 ///
-/// All five are in Eq [6-71] on ص.⁦6-107⁩:
+/// All five are in Eq [6-71] on ص.6-107:
 ///   1.00 للضاغط في الشكل المنشوري (6-11-3-1-2-1)
 ///   0.70 للضاغط ذي الشكل القاروري الموازي للشروخ (شكل 6-50-أ)
 ///   0.60 للضاغط ذي الشكل القاروري المائل على الشروخ (شكل 6-50-ب)
@@ -70,7 +70,7 @@ enum StrutShape {
 
   const StrutShape(this.betaS, this.labelEn);
 
-  /// beta_s as printed in Eq [6-71], ص.⁦6-107⁩.
+  /// beta_s as printed in Eq [6-71], ص.6-107.
   final double betaS;
 
   /// The shape's name in English; the screen translates it through the
@@ -83,14 +83,14 @@ enum StrutShape {
   /// The 0.70 and 0.60 shapes are bottle-shaped, and the clause asks the 0.70
   /// one for transverse steel against the splitting force: «وتقتضي قيمة β_s في
   /// هذا البند وجود أسياخ تسليح في اتجاه عمودي على محور الضاغط لمقاومة قوى الشد
-  /// العرضية» (ص.⁦6-107⁩). A design that takes 0.70 without that steel is taking
+  /// العرضية» (ص.6-107). A design that takes 0.70 without that steel is taking
   /// the number and not the condition, so the engine says so.
   bool get needsTransverseSteel => this == StrutShape.bottleParallelToCracks;
 }
 
 /// The four node types of شكل 6-53, and the beta_n each carries in Eq [6-74].
 ///
-/// ص.⁦6-110⁩: 1.0 في العقد المعرضة لضغط فقط (C-C-C) … 0.8 في العقد المعرضة
+/// ص.6-110: 1.0 في العقد المعرضة لضغط فقط (C-C-C) … 0.8 في العقد المعرضة
 /// لضغط-ضغط شد (C-C-T) ويمكن استخدام beta_n = 1.0 في هذه العقد إذا امتد الشداد
 /// خلال العقدة وتم ربطه بوسيلة ميكانيكية كما بالشكل (6-54) … 0.6 لمنطقة العقدة
 /// C-T-T أو T-T-T.
@@ -102,7 +102,7 @@ enum NodeType {
 
   const NodeType(this.betaN, this.code, this.labelEn);
 
-  /// beta_n as printed in Eq [6-74], ص.⁦6-110⁩.
+  /// beta_n as printed in Eq [6-74], ص.6-110.
   final double betaN;
 
   /// The node's letter code, exactly as the clause prints it.
@@ -143,7 +143,7 @@ double nodeConcreteStress({
 ///
 /// The strut's own f_cd is «القيمة الأصغر من مقاومة الضغط الفعالة للخرسانة في
 /// الضاغط (معادلة 6-71) ومقاومة الضغط الفعالة للخرسانة عند العقدة (معادلة
-/// 6-74)» (ص.⁦6-107⁩, Eq [6-69] where-clause). The caller holds the node, so it
+/// 6-74)» (ص.6-107, Eq [6-69] where-clause). The caller holds the node, so it
 /// passes [fcdAtNode]; leave it null and the engine takes the strut's own value
 /// alone, which is the strut interior and not the end where it enters the node.
 double strutCapacity({
@@ -175,7 +175,7 @@ double tieCapacity({
 
 /// The node's capacity, Eq [6-73]: F_cn = A_cn f_cd, in N, with f_cd from
 /// Eq [6-74]. A_cn is «مساحة المقطع عند منطقة العقدة لمقطع عمودي على اتجاه
-/// الضاغط (شكل 6-54)» — ص.⁦6-110⁩.
+/// الضاغط (شكل 6-54)» — ص.6-110.
 double nodeCapacity({
   required double fcuNPerMm2,
   required NodeType nodeType,
@@ -216,12 +216,12 @@ class StrutAndTieInput {
   final double fcuNPerMm2;
   final StrutShape shape;
 
-  /// A_c = b w_s, «مساحة مقطع الضاغط عند إحدى نهايتيه وتساوي b·w_s» — ص.⁦6-107⁩.
+  /// A_c = b w_s, «مساحة مقطع الضاغط عند إحدى نهايتيه وتساوي b·w_s» — ص.6-107.
   final double strutAreaMm2;
 
   final NodeType nodeType;
 
-  /// A_cn, the section at the node perpendicular to the strut — ص.⁦6-110⁩.
+  /// A_cn, the section at the node perpendicular to the strut — ص.6-110.
   final double nodeAreaMm2;
 
   final double fyNPerMm2;

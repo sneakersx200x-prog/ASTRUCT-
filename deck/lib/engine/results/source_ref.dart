@@ -346,7 +346,7 @@ class SourceRef {
   /// paragraph it used to sit in.
   ///
   /// The page marker is Latin here even on an Arabic screen, and that is the
-  /// point: «ص.⁦6-38⁩» inside a left-to-right run still reorders the digits,
+  /// point: «ص.6-38» inside a left-to-right run still reorders the digits,
   /// because the Arabic prefix carries its own direction. `p.6-38` cannot.
   String get referenceWithNote {
     final String ref;
