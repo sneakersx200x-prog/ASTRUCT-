@@ -31,7 +31,11 @@
 3. **سطر `T_ult` لكمرات الشد** — **موقوف**، مش منسّي: الصفحات 6-77 و6-108 مش متاحة،
    والبندين (`6-7-5-2-1` و`6-11-3-3`) لسه `unread`. مفيش رقم يتكتب من الذاكرة.
 
-4. **`ordinaryUse` / `finishesTolerate` كمدخلات حقيقية** — لسه defaulted true، ومفيش شاشة بتسأل عنهم.
+4. **شاشة البلاطة لسه مش بتسأل عن `ordinaryUse` / `finishesTolerate`** — **الـdefault اتشال**
+   (`9c53cb4f9`): الحقلين بقوا `bool?`، ولو مش مدخلين الحساب بيرجع REVIEW بسبب مسمّى
+   («not stated: nobody has said whether this is an ordinary element»)، والحارس
+   `slab_declared_conditions_test` بيتبرهن أحمر لو الـdefault رجع. الباقي: حقلين في
+   شاشة البلاطة يكتبوهم.
 
 ## تست اتغيّر شرطه
 
