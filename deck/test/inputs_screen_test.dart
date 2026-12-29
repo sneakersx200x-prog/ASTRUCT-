@@ -12,6 +12,8 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/screens/inputs_screen.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/state/project_files.dart';
+import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 
 ProjectInputs _inputs({
@@ -30,6 +32,35 @@ ProjectInputs _inputs({
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: 300,
   );
+}
+
+/// A project folder that answers on the microtask queue. The disk's own
+/// [IoProjectFiles] would leave a real I/O future pending inside the widget
+/// test's fake clock, and the test would never complete.
+class _MemoryFiles implements ProjectFiles {
+  final Map<String, String> files = <String, String>{};
+
+  @override
+  String get path => '/memory';
+
+  @override
+  Future<void> delete(String name) async {
+    files.remove(name);
+  }
+
+  @override
+  Future<bool> exists(String name) async => files.containsKey(name);
+
+  @override
+  Future<List<String>> names() async => files.keys.toList();
+
+  @override
+  Future<String> read(String name) async => files[name] ?? '';
+
+  @override
+  Future<void> write(String name, String contents) async {
+    files[name] = contents;
+  }
 }
 
 /// What the engine itself says the beam's largest admissible aggregate is.
@@ -116,5 +147,61 @@ void main() {
     expect(find.text('مفيش مدخلات'), findsOneWidget);
     final CoverReadiness covers = coverReadiness(const ProjectInputs.empty());
     expect(covers.complete, isFalse);
+  });
+
+  // The field is in the card, not beside it: what it writes is what the four
+  // checks below it compare against. A test that only found the field on the
+  // screen would pass on a field wired to nothing, which is the defect this
+  // card had - `cover/aggregateSize` was read by the engine and written by no
+  // screen, so every check was REVIEW on every project.
+  testWidgets('the size typed in the card is the size the checks compare',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final AppState app = AppState(
+      isAr: true,
+      webFonts: false,
+      store: ProjectStore(files: _MemoryFiles(), folderPath: '/memory'),
+    );
+    final Project p = Project(name: 'مشروع اختبار');
+    p.setValue('cover', 'aggregate', 'carbonate');
+    p.setValue('beam', 'beamBottomBarMm', 16);
+    p.setValue('beam', 'clearSpacing', 25);
+    final ProjectInputs i = ProjectInputs(
+      project: p,
+      beamWidthMm: 250,
+      columnLeastDimensionMm: 300,
+    );
+
+    await tester.pumpWidget(
+      AppScope(
+        state: app,
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
+          home: Scaffold(body: InputsScreen(inputs: i)),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Nothing entered yet: every check says so and no limit is printed as if
+    // the engineer had typed the number.
+    expect(find.textContaining('المقاس الاسمي للركام مش مُدخل'), findsWidgets,
+        reason: 'with no size the checks refuse, they do not guess');
+
+    await tester.enterText(
+        find.byKey(const ValueKey<String>('inputs-aggregate-size')), '20');
+    await tester.pump();
+
+    expect(p.maybeNumber('cover', 'aggregateSize'), 20,
+        reason: 'the field writes the key the engine reads');
+    expect(find.textContaining('المقاس الاسمي للركام مش مُدخل'), findsNothing,
+        reason: 'the checks now have a size to compare against');
+    final String expected = _engineAnswer(i);
+    expect(expected, isNot('—'));
+    expect(find.text(expected), findsWidgets,
+        reason: 'the card prints the engine answer for the typed size, $expected');
   });
 }
