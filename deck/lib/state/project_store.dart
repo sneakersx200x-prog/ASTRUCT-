@@ -17,6 +17,13 @@ import '../engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'project_files.dart';
 
+/// The clock a save is stamped with.
+///
+/// One source, so a test can fix it: a screenshot that carries the wall clock
+/// is a baseline that moves on its own, and the census goldens changed on every
+/// run for exactly that reason. Nothing else in the store reads the time.
+DateTime Function() saveClock = DateTime.now;
+
 /// What a save did. A success carries when it landed; a failure carries the
 /// [StorageFailure] so the screen can print the step and the path.
 class SaveResult {
@@ -200,7 +207,7 @@ class ProjectStore {
     // stamp: a file that was never written went to the top of the list as the
     // newest edit, which reads as "saved".
     final DateTime before = p.modified;
-    final DateTime at = DateTime.now();
+    final DateTime at = saveClock();
     p.modified = at;
     try {
       await files.write('${p.id}.json', jsonEncode(p.toJson()));

@@ -39,7 +39,39 @@ Future<void> _fonts() async {
   }
 }
 
+/// A screenshot taken while the screen is still loading is a screenshot of the
+/// loading state, and a census of loading states says nothing about the screens.
+/// This is the guard, not the discipline: `projects.png` was once a spinner.
+/// Wait until nothing on the screen is still loading, then prove it.
+///
+/// The wait is bounded: a screen that never stops spinning fails the census
+/// instead of hanging it, and the message says which screen.
+Future<void> _waitLoaded(WidgetTester t, String id, {int rounds = 40}) async {
+  for (int i = 0; i < rounds; i++) {
+    if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
+    await t.pump(const Duration(milliseconds: 20));
+  }
+  _noLoading(t, id);
+}
+
+void _noLoading(WidgetTester t, String id) {
+  expect(
+    find.byType(CircularProgressIndicator),
+    findsNothing,
+    reason: 'the census caught "$id" while it was still loading: a picture of '
+        'the loading state is not a picture of the screen',
+  );
+}
+
 void main() {
+  // The save banner prints the time it saved, so a census run without a
+  // fixed clock is a census of the wall clock: every image moved on every run.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
+  tearDown(() => saveClock = DateTime.now);
+
   setUpAll(_fonts);
 
   testWidgets('every routed screen, one building open', (WidgetTester t) async {
@@ -127,7 +159,8 @@ void main() {
           .toList();
       print('CENSUS $id refusal=$refusal texts=${texts.length} '
           'first=${texts.take(6).join(" | ")} numbers=$numbers');
-      await expectLater(find.byType(AppShell),
+      await _waitLoaded(t, id);
+    await expectLater(find.byType(AppShell),
           matchesGoldenFile('census/$id.png'));
     }
 
@@ -147,6 +180,7 @@ void main() {
         .where((String s) => s.trim().isNotEmpty)
         .toList();
     print('AFTER endCase=2 columns: ${texts().take(14).join(" | ")}');
+    await _waitLoaded(t, 'the end case');
     await expectLater(find.byType(AppShell),
         matchesGoldenFile('census/after_endcase_columns.png'));
     for (final String id in <String>['footings', 'checks', 'boq', 'plates']) {
@@ -155,7 +189,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       await realWait(4);
       print('AFTER $id: ${texts().take(10).join(" | ")}');
-      await expectLater(find.byType(AppShell),
+      await _waitLoaded(t, id);
+    await expectLater(find.byType(AppShell),
           matchesGoldenFile('census/after_endcase_$id.png'));
     }
   });
