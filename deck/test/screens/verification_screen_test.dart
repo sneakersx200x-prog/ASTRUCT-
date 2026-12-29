@@ -280,6 +280,10 @@ void main() {
     await tester.pumpWidget(_host(const VerificationScreen()));
     await tester.pumpAndSettle();
     expect(find.textContaining('Verification'), findsWidgets);
-    expect(find.textContaining('no project is open'), findsOneWidget);
+    // The page prints the dictionary's words, so the test reads them: matching
+    // the English key pinned the defect it was written to catch. The Arabic is
+    // written out rather than built with tr(), because a finder built from a
+    // variable is a finder the guard cannot read.
+    expect(find.textContaining('مفيش مشروع مفتوح'), findsOneWidget);
   });
 }
