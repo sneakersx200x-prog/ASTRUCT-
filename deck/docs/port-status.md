@@ -20,10 +20,15 @@
 
 ## اللي **لسه مش متـport** — بالاسم والسبب
 
-1. **`test/engine/column_base_shear_test.dart`** — قاعدة الشد من ردود الأفعال.
-   السبب: بيقرا `SpaceColumnMoment.shearXKN` / `shearYKN` و`Frame3Envelope.footingByCase`،
-   و`frame3_for_model.dart` عند deck-main مش فيهم (شغل الكمرة العميقة غيّر بنية الـenvelope).
-   التقدير: ٣٠-٤٠ دقيقة.
+1. ~~`test/engine/column_base_shear_test.dart`~~ — **مقفول، مش متـport: الميزة موجودة عند deck-main
+   بتصميم تاني.** `columnBaseActionsForCase` و`LateralBaseActions` في `frame3_for_model.dart:1010`
+   بياخدوا ردود فعل القاعدة لكل عمود لكل حالة، و`test/engine/column_base_actions_test.dart`
+   بيغطيهم (٣ تستات خضرا). اللي كتبته كان تنفيذ موازٍ لنفس السؤال — إضافته كانت هتبقى
+   «إجابتين لسؤال واحد».
+
+   **ترتيب الأدوار اتأكد إنه زي بعضه** في النسختين (`level + 1`, `memberOfColumn[level]`)،
+   فالفرق ١٨٣ ضعف اللي شفته كان لأني بقيس **قص العضو** وdeck-main بيقيس **رد الفعل** —
+   تنفيذين مختلفين، مش ترقيم غلط.
 
 2. **`test/engine/gravity_combination_test.dart`** — دخل الكود، والتست نفسه لسه مش متـport
    (التستات المكافئة موجودة على الفرع القديم فقط). السبب: التست مبني على fixture بتاع الفرع القديم.
