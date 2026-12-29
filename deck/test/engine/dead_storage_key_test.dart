@@ -89,41 +89,50 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  // The stronger rule, as a ratchet: a test may not write a storage key by
-  // hand at all. It should call the same save the screen calls, and a key with
-  // no save function is a key with no legitimate writer - that is the defect,
-  // not the test.
+  // The stronger rule, as a ratchet on the KEYS rather than on a count.
   //
-  // There are 723 such calls across 95 files today. A blind sweep of them is a
-  // different job from this one, so the rule lands as a ratchet: every file may
-  // hold no more than the count recorded in the baseline, the total only goes
-  // down, and a new file with a direct write fails on the day it is added. The
-  // number is the debt, and it is visible.
-  test('no file writes more storage keys by hand than it did yesterday', () {
+  // A count says a file may write five storage keys; it does not say which. A
+  // file that drops one and adds a different one keeps the count and slips a
+  // new hand-written key past the guard. So the baseline records the set of
+  // keys each file writes, and the rule is: the set may only shrink. A key the
+  // file did not already write is a failure on the day it is added.
+  //
+  // The end state is that test/ holds no storage key at all: a test calls the
+  // same save the screen calls, and a key with no save function is a key with
+  // no legitimate writer - the defect is there, not in the test. 610 distinct
+  // keys across 88 files is the debt, and it is written down.
+  test('no file writes a storage key it did not already write', () {
     final File baseline = File('test/engine/direct_storage_writes_baseline.json');
     expect(baseline.existsSync(), isTrue);
     final Map<String, dynamic> recorded =
         (jsonDecode(baseline.readAsStringSync()) as Map<String, dynamic>);
-    final Map<String, dynamic> counts = recorded['files'] as Map<String, dynamic>;
+    final Map<String, dynamic> files = recorded['files'] as Map<String, dynamic>;
 
-    final RegExp write = RegExp(r'(?:setValue|writeValue)\(');
-    final List<String> worse = <String>[];
+    final RegExp write =
+        RegExp(r"""(?:setValue|writeValue)\(\s*'([^']+)'\s*,\s*'([^']+)'""");
+    final List<String> added = <String>[];
     int total = 0;
     for (final FileSystemEntity e
         in Directory('test').listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) continue;
-      final int now = write.allMatches(e.readAsStringSync()).length;
-      if (now == 0) continue;
-      total += now;
-      final int? before = (counts[e.path] as num?)?.toInt();
-      if (before == null) {
-        worse.add('${e.path}: $now direct writes, and it is not in the baseline');
-      } else if (now > before) {
-        worse.add('${e.path}: $now, was $before');
+      final Set<String> now = <String>{
+        for (final RegExpMatch m in write.allMatches(e.readAsStringSync()))
+          '${m.group(1)}/${m.group(2)}',
+      };
+      if (now.isEmpty) continue;
+      total += now.length;
+      final List<String> before = <String>[
+        for (final dynamic k in (files[e.path] as List<dynamic>? ?? <dynamic>[]))
+          k as String,
+      ];
+      for (final String key in now) {
+        if (!before.contains(key)) {
+          added.add('${e.path} writes $key, which it did not write before');
+        }
       }
     }
-    expect(worse, isEmpty, reason: worse.join('\n'));
-    expect(total, lessThanOrEqualTo((recorded['total'] as num).toInt()),
+    expect(added, isEmpty, reason: added.join('\n'));
+    expect(total, lessThanOrEqualTo((recorded['keys_total'] as num).toInt()),
         reason: 'the debt only goes down');
   });
 }
