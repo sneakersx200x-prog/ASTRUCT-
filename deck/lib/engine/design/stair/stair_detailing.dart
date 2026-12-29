@@ -2984,7 +2984,7 @@ StairCheck _crackWidthRow({
             'stated for this stair, and the crack check refuses without it: the '
             'cover class of tables 2-1 to 2-3 is a different classification and '
             'cannot be read across. Set the section and the width is checked.',
-        'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.⁦⁩-٦٨) مش مذكور للسلم ده، وفحص '
+        'مش محسوب — قطاع التعرض من جدول ٤-١١ (ص.⁦4⁩-٦٨) مش مذكور للسلم ده، وفحص '
             'الشرخ بيرفض من غيره: فئة الغطاء في جدول ٢-١ لـ٢-٣ تصنيف تاني ومينفعش '
             'يتقرا بدلًا منه. حدد القطاع والعرض بيتحسب.',
         const [],
@@ -3053,7 +3053,7 @@ StairCheck _crackWidthRow({
     detail: tpl(
       '{0}  {1} against w_max = {2} (section {3} of table 4-11, p.4-68), on '
           'M_service = {4} at {5} bars of phi {6} per metre. Ec = {7} ({8}).',
-      '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.⁦⁩-٦٨)، على عزم '
+      '{0} — {1} مقابل {9} = {2} (القطاع {3} من جدول ٤-١١، ص.⁦4⁩-٦٨)، على عزم '
           'خدمة {4} عند {5} سيخ قطر {6} في المتر. ومعامل المرونة {7} ({8}).',
       [
         head,
