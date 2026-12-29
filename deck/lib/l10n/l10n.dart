@@ -6277,6 +6277,9 @@ const Map<String, String> _ar = {
   'the number of storeys': 'عدد الأدوار',
   'the storey heights': 'ارتفاعات الأدوار',
   'the column side': 'مقاس العمود',
+  'Clear spacing between the bars': 'المسافة الصافية بين الأسياخ',
+  'The bars sit {0} mm apart clear, round a perimeter of {1} mm with {2} bars, against the {3} mm the clause asks for at least. The aggregate limb of the same clause (one and a half times the nominal size) is not applied: the column carries no aggregate size.':
+      'المسافة الصافية بين الأسياخ {0} مم، على محيط {1} مم بعدد {2} سيخ، والحد الأدنى {3} مم. حد الركام في نفس البند — مرة ونص أكبر مقاس — مش مطبّق: العمود مالوش مقاس ركام.',
   'the slab thickness': 'سماكة البلاطة',
   'the spans in X': 'البحور في اتجاه X',
   'the spans in Y': 'البحور في اتجاه Y',
