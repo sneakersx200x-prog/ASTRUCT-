@@ -351,11 +351,15 @@ class StairPlate {
     final double sp1 = spacingOf('S1A');
     final double sp4 = spacingOf('S4');
     final double firstBay = run1 * 0.12;
+    // A landing's mesh is shown by its extent and its mark, not bar by bar: at
+    // 200 mm on a 1:20 sheet the bars land every 10 mm, and a mesh drawn line
+    // for line reads as a second set of treads. Three bars and the mark say
+    // which way the steel runs; the schedule says how often.
     final List<double> s1aYs = <double>[
-      for (var y = sp1; y < f1.widthMm - 1; y += sp1) y,
+      for (var y = sp1, n = 0; y < f1.widthMm - 1 && n < 3; y += sp1, n++) y,
     ];
     final List<double> s4Xs = <double>[
-      for (var x = -landing + sp4; x < -1; x += sp4) x,
+      for (var x = -landing + sp4, n = 0; x < -1 && n < 3; x += sp4, n++) x,
     ];
     final double s3X = run1 * 0.25;
 
@@ -453,7 +457,9 @@ class StairPlate {
     for (final double x in s4Xs) {
       bar(Pt(x, 0), Pt(x, totalW));
     }
-    for (var y = f1.widthMm + space.flightGapMm + sp4; y < totalW - 1; y += sp4) {
+    for (var y = f1.widthMm + space.flightGapMm + sp4, n = 0;
+        y < totalW - 1 && n < 3;
+        y += sp4, n++) {
       bar(Pt(-landing, y), Pt(0, y));
     }
     // S5: the top bars over the flight edge, laid across the landing.
