@@ -19,6 +19,11 @@ const String _tag = '[[tag:';
 /// number of quotes before it means the line opened a string and has not closed
 /// it yet.
 bool insideString(String line) {
+  // A comment line opens no string: its apostrophes are the prose's, not a
+  // quote's. Counting them here reported nine comment lines as printed tags -
+  // `mu'`, `slab's`, `4-81]'s` - and a guard that cries wolf on a correct line
+  // is a guard people learn to skip.
+  if (line.trimLeft().startsWith('//')) return false;
   final int at = line.indexOf(_tag);
   if (at < 0) return false;
   var quotes = 0;
@@ -56,5 +61,8 @@ void main() {
     expect(insideString("// see [[tag:no-page:]] here"), isFalse);
     expect(insideString("const s = 'x [[tag:no-page:]] y';"), isTrue);
     expect(insideString("// [[tag:page-verified:4-63]]"), isFalse);
+    // The prose's apostrophe is not a quote: a comment cannot open a string.
+    expect(insideString("// the code's ratio [[tag:no-page:]]"), isFalse);
+    expect(insideString("/// Eq [4-81]'s factor [[tag:page-from-register:4-62]]"), isFalse);
   });
 }
