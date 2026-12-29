@@ -216,3 +216,8 @@ script in the commit that added it rather than editing it by hand.
 - `MIXED` — deck/test/engine/clause_promise_inventory.dart
 - `THEIRS` — deck/test/engine/clause_promises_test.dart
 
+
+## Two things to know before you run the tests here
+
+- **Run with `--concurrency 4`.** At 8 the box reports scattered `loading [E]` on files that pass on their own. That is box pressure, not a code fault, and it has been mistaken for one.
+- **A test that checks a number against a constant cannot catch that constant being wrong.** The column lap test measured the storey splice against `kColumnLapPerBarM`, so the constant could be 42% short on a 25 mm bar and the test stayed green. When a test's expectation is the same value the code uses, it proves the value is used, not that it is right.
