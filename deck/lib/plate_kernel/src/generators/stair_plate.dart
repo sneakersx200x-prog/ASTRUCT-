@@ -253,9 +253,35 @@ class StairPlate {
       id: Ids.next('plan'),
       layer: LayerCatalog.text,
       text: 'UP ${f1.risers}R',
-      at: Pt(run1 * 0.35, yUp + small * 1.2),
+      // Above the flight, in the gap: a word set inside the strip is a word
+      // with a tread line through it, and the self-check refuses the sheet.
+      at: Pt(run1 * 0.35, f1.widthMm + small * 1.6),
       heightMm: t,
     ));
+    // The second flight is climbed the other way, so its arrow runs the other
+    // way: one arrow on a half-turn stair says the stair goes up once, and the
+    // man on the landing has to work out the rest.
+    if (flights.length > 1) {
+      final double y2 = f2.y0 + f2.widthMm / 2;
+      ents.add(Seg(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.center,
+        a: Pt(run2 - f2.goingMm * 0.6, y2),
+        b: Pt(f2.goingMm * 0.6, y2),
+      ));
+      ents.add(SolidE(
+        id: Ids.next('plan'),
+        layer: LayerCatalog.center,
+        points: <Pt>[
+          Pt(f2.goingMm * 0.6, y2),
+          Pt(f2.goingMm * 1.4, y2 - small * 0.6),
+          Pt(f2.goingMm * 1.4, y2 + small * 0.6),
+        ],
+      ));
+      // The count is in the section's own title; here the arrow says the
+      // direction, and a word set across the tread lines is a word with a
+      // tread through it.
+    }
 
     // The cut lines. A flight runs along x, so a section that shows its risers
     // is cut along x: the line lies in the flight's own strip, and the arrows
@@ -263,8 +289,11 @@ class StairPlate {
     ents.add(SectionCutE(
       id: Ids.next('plan'),
       layer: LayerCatalog.section,
-      a: Pt(-small * 6, f1.y0 + f1.widthMm * 0.5),
-      b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.5),
+      // A third of the way across, not the middle: the middle is the walk
+      // line, and the arrow that says which way the flight climbs is drawn
+      // there. A cut line laid on the arrow prints a black bar over it.
+      a: Pt(-small * 6, f1.y0 + f1.widthMm * 0.32),
+      b: Pt(run1 + small * 6, f1.y0 + f1.widthMm * 0.32),
       letter: 'A',
       arrowMm: _model(6),
       lookRight: false,
@@ -273,8 +302,8 @@ class StairPlate {
       ents.add(SectionCutE(
         id: Ids.next('plan'),
         layer: LayerCatalog.section,
-        a: Pt(-small * 6, f2.y0 + f2.widthMm * 0.5),
-        b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.5),
+        a: Pt(-small * 6, f2.y0 + f2.widthMm * 0.32),
+        b: Pt(run2 + small * 6, f2.y0 + f2.widthMm * 0.32),
         letter: 'B',
         arrowMm: _model(6),
         lookRight: false,
@@ -305,13 +334,25 @@ class StairPlate {
       ents.addAll(_barMark(tag, Pt(target.x + small * 9, atY), t));
     }
 
-    final double above = totalW + small * 8;
-    markOn('S1A', Pt(-landing * 0.5, totalW * 0.5), above);
+    // Inside the plan, not in the margin above it: a mark in the margin is a
+    // mark on a different drawing, and its leader crosses whatever it passes
+    // on the way in - the opening dimension, here.
+    final double leadOut = small * 5;
+    void markInside(String tag, Pt at) {
+      ents.add(LeaderE(
+        id: Ids.next('lead'),
+        layer: LayerCatalog.dims,
+        points: <Pt>[Pt(at.x + leadOut, at.y), at],
+      ));
+      ents.addAll(_barMark(tag, Pt(at.x + leadOut * 2, at.y), t));
+    }
+
+    markInside('S1A', Pt(-landing * 0.5, totalW * 0.5));
     // S4 and S5 are landing steel, and the landing is on the plan: a schedule
     // row nobody can find on a drawing is a row the fixer skips.
-    markOn('S4', Pt(-landing * 0.5, totalW * 0.22), above + small * 8);
-    markOn('S5', Pt(-landing * 0.5, totalW * 0.78), above + small * 16);
-    markOn('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.25), above);
+    markInside('S4', Pt(-landing * 0.5, totalW * 0.18));
+    markInside('S5', Pt(-landing * 0.5, totalW * 0.82));
+    markInside('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.3));
 
     // The level the flight starts from, on the plan as well as the section: a
     // plan that gives no level leaves the site to work out which floor it is.
@@ -320,12 +361,28 @@ class StairPlate {
       layer: LayerCatalog.text,
       text: '${f1.baseLevelMm < -0.5 ? '-' : '+'}'
           '${(f1.baseLevelMm.abs() / 1000).toStringAsFixed(3)} FLOOR LEVEL',
-      at: Pt(-landing, -small * 6),
+      at: Pt(-landing + small * 2, small * 2),
       heightMm: t,
     ));
     if (flights.length > 1) {
-      ents.addAll(_barMark('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7), t));
+      markInside('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7));
     }
+
+    // The landing is dimensioned, not left to subtraction: a drawing where a
+    // reader has to take 4984 - 2638 - 1173 is a drawing that will be read
+    // wrong once, and that once is a wall in the wrong place.
+    ents.add(DimE(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.dims,
+      dimKind: DimKind.aligned,
+      p1: Pt(-landing, totalW),
+      p2: Pt(0, totalW),
+      // Inside the plan, under its top edge: a dimension above the outline
+      // makes the drawing taller, and the plate is measured on that box.
+      offsetMm: -small * 4,
+      decimals: 0,
+      arrowMm: _model(2.5),
+    ));
 
     // The dimensions the plan owns: the run, the two widths, the opening.
     ents.add(DimE(

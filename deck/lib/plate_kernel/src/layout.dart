@@ -898,6 +898,7 @@ class LayoutEngine {
     TitleBlock block,
     List<String> notes, {
     int? maxCols,
+    bool retryForBlock = true,
   }) {
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
@@ -1031,7 +1032,25 @@ class LayoutEngine {
           titleBox: p.titleBox.translated(Pt(0, lift)),
         );
       }
-      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) return null;
+      if (placed.any((p) => p.totalBox.maxY > area.maxY + 1e-9)) {
+        // The block is clear of the title block only by standing on paper it
+        // does not have. Refusing here says "too big" about a plate that is not
+        // too big: it is the corner of the field that is spoken for. The field
+        // is measured again without the strip the block needs, and the plate is
+        // composed into what is left. If it still does not fit, the scale is
+        // wrong and the caller moves on.
+        if (!retryForBlock) return null;
+        return _tryPlace(
+          views,
+          BBox(area.minX, area.minY, area.maxX, area.maxY - lift),
+          d,
+          paper,
+          block,
+          notes,
+          maxCols: maxCols,
+          retryForBlock: false,
+        );
+      }
     }
     for (final p in placed) {
       if (p.totalBox.overlaps(tb.expand(1))) return null;
