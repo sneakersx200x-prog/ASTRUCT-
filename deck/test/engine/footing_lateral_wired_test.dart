@@ -10,6 +10,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
+import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 
@@ -122,6 +123,17 @@ qAllow: 250,
     // (1941.6 -> 2010.1 kNm), so e fell. C4 went 1.168 -> 1.079.
     expect(e.eccentricityM!.toStringAsFixed(3), '1.718');
     expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.484');
+
+    // The kern, under the lateral case: the resultant is outside it, and the
+    // row is a question for the engineer, not a pass. The print gives no rule
+    // for the lifted base, and the app does not invent one.
+    expect(e.outsideKern, isTrue);
+    expect(e.eccentricityRatio!.toStringAsFixed(3), '0.484');
+    expect(e.kern.verdict, CheckVerdict.review,
+        reason: 'a tick here says the base is wholly in compression, and it is '
+            'not');
+    expect(e.kern.noteEn, isNotEmpty);
+    expect(e.kern.noteAr, isNotEmpty);
 
     expect(e.computed, isTrue, reason: 'both checks must compute');
     expect(e.horizontalKN, isNotNull);

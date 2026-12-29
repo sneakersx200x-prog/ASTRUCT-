@@ -24,6 +24,9 @@ class FootingEquilibrium {
   const FootingEquilibrium({
     required this.sliding,
     required this.overturning,
+    required this.kern,
+    this.outsideKern,
+    this.eccentricityRatio,
     required this.horizontalKN,
     required this.axialKN,
     required this.momentKNm,
@@ -34,6 +37,34 @@ class FootingEquilibrium {
 
   final Check sliding;
   final Check overturning;
+
+  /// The resultant against the kern, under this lateral case.
+  ///
+  /// The kern measured here is the LATERAL case's own: e/B across the one
+  /// direction the case pushes, past 1/6 the base lifts off the soil. It is
+  /// not the gravity path's kern and it does not stand in for it:
+  /// [footing_engine.dart] measures 6|ex|/B + 6|ey|/L on the gravity moments
+  /// only (footing_engine.dart:1461), and the overturning moment of the lateral
+  /// case never enters ex/ey - the two combinations it sizes on both carry
+  /// f.mxKNm/f.myKNm (footing_engine.dart:1037). Neither check covers the
+  /// other: a footing can be inside this kern and refused by that one, and the
+  /// reverse. A reader who takes one for full coverage has read the wrong one.
+  ///
+  /// REVIEW and not FAIL: 6-7-2-1, p.6-69, gives the linear distribution over
+  /// the whole base, and the 2025 print carries no rule for the lifted case.
+  /// The app does not invent a seismic allowance for it, so the row says the
+  /// resultant is outside the kern, that the print is silent, and that no
+  /// pressure is computed - and the engineer decides. FAIL would be a verdict
+  /// the code does not give.
+  final Check kern;
+
+  /// True when e/B passes 1/6 under this case, false when it does not, null
+  /// when e or the footing size is not held. A boolean and not a zero: a
+  /// footing nobody measured is not a footing inside the kern.
+  final bool? outsideKern;
+
+  /// e/B under this case, the number the two states above are read from.
+  final double? eccentricityRatio;
 
   /// The numbers the two checks used, kept so the sheet can print the division
   /// and not only its answer.
@@ -193,6 +224,61 @@ FootingEquilibrium footingEquilibrium({
           unit: 'kN·m',
         );
 
+  // The kern, from the same two numbers the row prints: e = M / N and e/B.
+  final double? eM =
+      (overturningMomentKNm == null || resisting == null || resisting == 0)
+      ? null
+      : overturningMomentKNm! / resisting;
+  final double? eRatio = (eM == null || footingBM == null || footingBM == 0)
+      ? null
+      : eM / footingBM!;
+  final bool? outside = eRatio == null ? null : eRatio > 1 / 6;
+  String kernNote(bool arabic) => arabic
+      ? arf(
+          'الناتج برّه الـkern تحت الحالة الجانبية: {0} > 1/6. 6-7-2-1 ص.6-69 '
+          'بيدي توزيع خطي على القاعدة كلها، والطبعة مالهاش حكم للحالة اللي '
+          'القاعدة فيها بتتشال، فمفيش ضغط محسوب هنا. القرار للمهندس.',
+          <String>[eRatio!.toStringAsFixed(3)],
+        )
+      : enf(
+          'the resultant is outside the kern under the lateral case: {0} > 1/6. '
+          '6-7-2-1, p.6-69, gives a linear distribution over the whole base, and '
+          'the print carries no rule for the case where the base lifts off, so '
+          'no pressure is computed here. The decision is the engineer\'s.',
+          <String>[eRatio!.toStringAsFixed(3)],
+        );
+  final Check kern = eRatio == null
+      ? Check(
+          nameKey: 'Resultant against the kern, lateral case',
+          verdict: CheckVerdict.notComputed,
+          source: kEquilibriumSource,
+          noteEn:
+              'the eccentricity or the footing size is not held, so the kern '
+              'was not measured',
+          noteAr: 'اللامركزية أو مقاس القاعدة مش موجود، فالـkern ما اتقاسش',
+        )
+      : outside!
+      ? Check(
+          nameKey: 'Resultant against the kern, lateral case',
+          verdict: CheckVerdict.review,
+          source: kEquilibriumSource,
+          value: eRatio,
+          limit: 1 / 6,
+          noteEn: kernNote(false),
+          noteAr: kernNote(true),
+        )
+      : Check(
+          nameKey: 'Resultant against the kern, lateral case',
+          verdict: CheckVerdict.pass,
+          source: kEquilibriumSource,
+          value: eRatio,
+          limit: 1 / 6,
+          noteEn: 'e/B ${eRatio.toStringAsFixed(3)} is inside the kern, so the '
+              'base is wholly in compression',
+          noteAr: 'e/B ${eRatio.toStringAsFixed(3)} جوه الـkern، فالقاعدة كلها '
+              'تحت ضغط',
+        );
+
   if (uplift) {
     return FootingEquilibrium(
       sliding: Check(
@@ -209,6 +295,9 @@ FootingEquilibrium footingEquilibrium({
         noteEn: upliftNote(false),
         noteAr: upliftNote(true),
       ),
+      kern: kern,
+      outsideKern: outside,
+      eccentricityRatio: eRatio,
       horizontalKN: horizontalKN,
       axialKN: axialKN,
       momentKNm: overturningMomentKNm,
@@ -221,6 +310,9 @@ FootingEquilibrium footingEquilibrium({
   return FootingEquilibrium(
     sliding: sliding,
     overturning: overturning,
+    kern: kern,
+    outsideKern: outside,
+    eccentricityRatio: eRatio,
     horizontalKN: horizontalKN,
     axialKN: axialKN,
     momentKNm: overturningMomentKNm,

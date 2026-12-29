@@ -106,6 +106,47 @@ class FootingSheet {
               ? 'REVIEW'
               : (r.utilisation! <= 1 ? 'PASS' : 'FAIL'),
         ),
+        // The lateral case's own numbers, and the kern it is measured against.
+        // The kern row above is the gravity one, measured on the gravity
+        // moments; these are the earthquake's, and one does not stand for the
+        // other.
+        if (r.equilibrium != null && r.equilibrium!.computed) ...[
+          (
+            'Lateral case',
+            r.equilibrium!.lateralCaseName ?? '—',
+            '-',
+            'the case that gave this footing its largest shear',
+            'DESIGN',
+          ),
+          (
+            'Shear at the base  H',
+            r.equilibrium!.horizontalKN?.toStringAsFixed(1) ?? '—',
+            'kN',
+            'at the base of the column, from the lateral case',
+            'DESIGN',
+          ),
+          (
+            'Moment at the base  M',
+            r.equilibrium!.momentKNm?.toStringAsFixed(1) ?? '—',
+            'kN·m',
+            'above the base, so the footing turns over on it',
+            'DESIGN',
+          ),
+          (
+            'Axial  N + pad + soil',
+            r.equilibrium!.resistingKN?.toStringAsFixed(1) ?? '—',
+            'kN',
+            'the axial plus the pad and the soil that hold the footing down',
+            'DESIGN',
+          ),
+          (
+            'Eccentricity  e / B',
+            r.equilibrium!.eccentricityRatio?.toStringAsFixed(3) ?? '—',
+            '-',
+            r.equilibrium!.kern.note(),
+            r.equilibrium!.outsideKern == true ? 'REVIEW' : 'PASS',
+          ),
+        ],
         (
           'Moment  B direction',
           r.momentB.toStringAsFixed(1),

@@ -505,11 +505,17 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // pressure that would follow from them does not exist.
     final FootingEquilibrium? eq = r.equilibrium;
     final bool eqComputed = eq != null && eq.computed;
+    // Three states, not two: a footing whose resultant leaves the kern under
+    // the lateral case is neither a pass nor a failure - the print gives no
+    // rule for the lifted base - and a tick there says the base is wholly in
+    // compression when it is not.
     final String eqCell = !eqComputed
         ? '—'
         : (eq.sliding.verdict == CheckVerdict.fail ||
                   eq.overturning.verdict == CheckVerdict.fail
               ? '✗'
+              : eq.kern.verdict == CheckVerdict.review
+              ? CheckVerdict.review.mark
               : '✓');
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -594,6 +600,30 @@ class _FootingsScreenState extends State<FootingsScreen> {
                     style: ts(context, size: 10.5, color: t.rose),
                   ),
                 ),
+          // The lateral case's own numbers, in the engine's own units: a
+          // computed number nobody prints is a number that does not exist, and
+          // e/B is the one that says whether the base is whole on the soil.
+          if (eqComputed)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${tr('the lateral case')}: '
+                '${eq.lateralCaseName ?? '—'} · '
+                'H ${eq.horizontalKN?.toStringAsFixed(1) ?? '—'} kN · '
+                'M ${eq.momentKNm?.toStringAsFixed(1) ?? '—'} kN·m · '
+                'N ${eq.resistingKN?.toStringAsFixed(1) ?? '—'} kN · '
+                'e ${eq.eccentricityM?.toStringAsFixed(3) ?? '—'} m · '
+                'e/B ${eq.eccentricityRatio?.toStringAsFixed(3) ?? '—'}',
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
+          // The kern, when it is the reason the cell is a question mark: the
+          // sentence carries what the print does and does not say.
+          if (eqComputed && eq.kern.verdict == CheckVerdict.review)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(eq.kern.note(), style: ts(context, size: 10.5)),
+            ),
           // The bearing under the column, 4-2-4-1 p.4-49, with its own numbers:
           // a tick in the B column and nothing else leaves the reader to trust
           // a verdict instead of reading the division.

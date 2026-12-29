@@ -141,6 +141,7 @@ const Map<String, String> _ar = {
   'Sliding and overturning': 'الانزلاق والانقلاب',
   'The building model is not entered': 'بيانات المبنى مش مدخلة',
   'the governing combination': 'التركيبة الحاكمة',
+  'the lateral case': 'الحالة الجانبية',
   'Bearing under the loaded area': 'الارتكاز تحت مساحة التحميل',
   'every footing: {0}: {1}': 'كل قاعدة: {0}: {1}',
   'Ns is the seismic axial in kN; Uti is q max over q allow': 'Ns هو المحوري الزلزالي بالـkN؛ وUti هو q max على q المسموحة',
