@@ -29,14 +29,14 @@ batch_files() {
      test/report/*.dart test/shell/*.dart 2>/dev/null | sort | sed 's/^/rest /'
 }
 
-# The l10n suite runs first and stops the run. Two agents shipped tests that
+# The import guard runs first and stops the run. Two agents shipped tests that
 # import package:test today - the files do not compile here, so they vanish from
 # the count instead of failing, and on their machines they were green. The
 # import guard lives in test/l10n, so a run that skips it is a run that cannot
 # see the class. Mechanical, not remembered.
 preflight() {
   local out
-  out=$(flutter test test/l10n -j 3 --reporter compact 2>&1 | tr '\r' '\n' | tail -1)
+  out=$(flutter test test/l10n/test_import_guard_test.dart -j 3 --reporter compact 2>&1 | tr '\r' '\n' | tail -1)
   case "$out" in
     *"All tests passed"*) return 0 ;;
     *) echo "test/l10n is not green - stopping before the batches:"; echo "  $out"; return 1 ;;
