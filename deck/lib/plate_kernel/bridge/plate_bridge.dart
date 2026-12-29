@@ -783,6 +783,65 @@ class PlateBridge {
     );
   }
 
+  /// The wall details: every wall the design computed, its face and its
+  /// section.
+  ///
+  /// The walls arrive designed - the caller hands over [WallPlateInput]s built
+  /// from the design's own bars - so this method has nothing to decide about
+  /// reinforcement. A wall the design could not compute is not here, and the
+  /// bridge says so by name rather than drawing a wall with no steel.
+  BridgeResult wallSheet({
+    required List<WallPlateInput> walls,
+    required String sheetNo,
+    String revision = 'A',
+    PlateLanguage language = PlateLanguage.english,
+  }) {
+    final String? refusal = PlateRegister.refusalFor(sheetNo);
+    if (refusal != null) return BridgeResult(refusals: <String>[refusal]);
+    if (walls.isEmpty) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش حيطة محسوبة، فمفيش لوحة حوائط'
+            : 'No wall was computed, so there is no wall plate',
+      ]);
+    }
+    return BridgeResult(
+      plates: <BridgePlate>[
+        BridgePlate(
+          viewsAt: (d) => <PlateView>[
+            for (final WallPlateInput w in walls)
+              for (final PlateView v
+                  in WallPlate(input: w, scaleDenominator: d).views())
+                PlateView(
+                  label: v.label,
+                  view: v.view,
+                  elementRef: v.elementRef,
+                  notes: v.notes,
+                  minScaleDenominator: 20,
+                  maxScaleDenominator: 20,
+                  groupKey: w.mark,
+                ),
+          ],
+          block: TitleBlock(
+            project: '',
+            title: language == PlateLanguage.arabic
+                ? 'تفاصيل الحوائط'
+                : 'WALL DETAILS',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            _allDimensions(language),
+            language == PlateLanguage.arabic
+                ? 'التسليح من تصميم الحوائط، مش من الرسمة.'
+                : 'The steel is the wall design\'s, not the drawing\'s.',
+          ],
+        ),
+      ],
+    );
+  }
+
   /// The cover: the set's own index, built from the register.
   ///
   /// The index lists the plates the set actually carries - the ones the kernel
