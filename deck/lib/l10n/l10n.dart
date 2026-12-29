@@ -136,6 +136,13 @@ const Map<String, String> _ar = {
   'a tie beam between footings exists to carry the frame\'s lateral action into the ground, and that force needs a lateral analysis per member. This design carries the tie\'s own weight only, and says so': 'كمرة الربط بين القواعد موجودة عشان تنقل الأثر الجانبي للإطار للأرض، والقوة دي محتاجة تحليل جانبي لكل عنصر. التصميم ده شايل الوزن الذاتي بس، وبيقول كده',
   'Soil': 'التربة',
   'No project open': 'مفيش مشروع مفتوح',
+  'The wall design reads these, and nothing else':
+      'تصميم الحيطة بيقرا الأرقام دي وبس',
+  'Concrete, stair': 'خرسانة السلم',
+  'Steel, stair': 'حديد السلم',
+  'Formwork, stair': 'شدة السلم',
+  "This stair is not detailed: {0} is not entered. Every one of those is the project's to state, so the stair waits for them rather than designing on a number this app picked.":
+      'السلم ده مش متفوّت: {0} مش مُدخل. كل واحد من دول المشروع بيقوله، فالسلم بيستنى بدل ما يتصمم على رقم التطبيق اختاره.',
   'Founding depth': 'عمق التأسيس',
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
