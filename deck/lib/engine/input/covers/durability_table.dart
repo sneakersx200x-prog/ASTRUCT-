@@ -22,20 +22,18 @@ import '../project/project.dart';
 /// The three environments the tables are printed for.
 enum DurabilityExposure {
   /// جدول (٢-٢١): الكربنة.
-  carbonation('2-21', 'الكربنة', '2-4-4-3-2-10', '2-31'),
+  carbonation('2-21', '2-4-4-3-2-10', '2-31'),
 
   /// جدول (٢-٢٢): الكلوريدات.
-  chlorides('2-22', 'الكلوريدات', '2-4-4-3-2-11', '2-31'),
+  chlorides('2-22', '2-4-4-3-2-11', '2-31'),
 
   /// جدول (٢-٢٣): ماء البحر.
-  seawater('2-23', 'ماء البحر', '2-4-4-3-2-12', '2-33');
+  seawater('2-23', '2-4-4-3-2-12', '2-33');
 
-  const DurabilityExposure(this.table, this.titleAr, this.clause, this.page);
+  const DurabilityExposure(this.table, this.clause, this.page);
 
   /// The table as the print numbers it, `2-21`.
   final String table;
-
-  final String titleAr;
 
   /// The clause that governs the table, as the print numbers it.
   final String clause;
@@ -49,7 +47,6 @@ class DurabilityCondition {
   const DurabilityCondition({
     required this.id,
     required this.exposure,
-    required this.conditionAr,
     required this.coverReinforcedMm,
     required this.coverPrestressedMm,
     required this.minStrengthNmm2,
@@ -59,9 +56,6 @@ class DurabilityCondition {
   final String id;
 
   final DurabilityExposure exposure;
-
-  /// The condition as the table prints it.
-  final String conditionAr;
 
   /// The cover for reinforced concrete, mm.
   final double coverReinforcedMm;
@@ -79,8 +73,6 @@ class DurabilityCondition {
   double coverMm({required bool prestressed}) =>
       prestressed ? coverPrestressedMm : coverReinforcedMm;
 
-  /// `جدول (٢-٢١) · الكربنة` - the row named the way the reader looks it up.
-  String get label => 'جدول (${exposure.table}) · $conditionAr';
 }
 
 /// The twelve conditions of tables 2-21 to 2-23, in the print's order.
@@ -88,7 +80,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'carbonation_severe_dry',
     exposure: DurabilityExposure.carbonation,
-    conditionAr: 'بيئة شديدة الجفاف (رطوبة نسبية أقل من ٣٠٪)',
     coverReinforcedMm: 20,
     coverPrestressedMm: 20,
     minStrengthNmm2: 20,
@@ -96,7 +87,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'carbonation_dry_or_permanently_wet',
     exposure: DurabilityExposure.carbonation,
-    conditionAr: 'جفاف (رطوبة نسبية ٣٠: ٥٠٪) أو بلل دائم',
     coverReinforcedMm: 25,
     coverPrestressedMm: 25,
     minStrengthNmm2: 25,
@@ -104,7 +94,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'carbonation_near_continuous_wet',
     exposure: DurabilityExposure.carbonation,
-    conditionAr: 'بلل شبه مستمر ونادر الجفاف',
     coverReinforcedMm: 35,
     coverPrestressedMm: 45,
     minStrengthNmm2: 30,
@@ -112,7 +101,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'carbonation_moderate_humidity',
     exposure: DurabilityExposure.carbonation,
-    conditionAr: 'رطوبة معتدلة (رطوبة نسبية ٥٠: ٧٠٪)',
     coverReinforcedMm: 35,
     coverPrestressedMm: 45,
     minStrengthNmm2: 30,
@@ -120,7 +108,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'carbonation_wet_dry_cycles',
     exposure: DurabilityExposure.carbonation,
-    conditionAr: 'دورات من البلل والجفاف',
     coverReinforcedMm: 40,
     coverPrestressedMm: 50,
     minStrengthNmm2: 35,
@@ -128,7 +115,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'chlorides_moderate_humidity',
     exposure: DurabilityExposure.chlorides,
-    conditionAr: 'أجواء ذات رطوبة معتدلة ومحملة الكلوريدات',
     coverReinforcedMm: 45,
     coverPrestressedMm: 55,
     minStrengthNmm2: 30,
@@ -136,8 +122,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'chlorides_pools_industrial_waste',
     exposure: DurabilityExposure.chlorides,
-    conditionAr: 'منشآت أحواض السباحة وعناصر معرضة لمخلفات صناعية تحتوي '
-        'أملاح كلوريدات',
     coverReinforcedMm: 50,
     coverPrestressedMm: 60,
     minStrengthNmm2: 35,
@@ -145,8 +129,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'chlorides_wet_dry_cycles',
     exposure: DurabilityExposure.chlorides,
-    conditionAr: 'دورات بلل وجفاف مع وجود أملاح كلوريدات (كباري، رصف طرق، '
-        'ممرات طائرات، مواقف سيارات)',
     coverReinforcedMm: 60,
     coverPrestressedMm: 70,
     minStrengthNmm2: 40,
@@ -154,7 +136,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'seawater_salt_laden_air',
     exposure: DurabilityExposure.seawater,
-    conditionAr: 'أجواء محملة بالأملاح',
     coverReinforcedMm: 45,
     coverPrestressedMm: 55,
     minStrengthNmm2: 35,
@@ -162,7 +143,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'seawater_continuous_immersion_precast',
     exposure: DurabilityExposure.seawater,
-    conditionAr: 'غمر مستمر بماء البحر - خرسانة سابقة الصب',
     coverReinforcedMm: 50,
     coverPrestressedMm: 60,
     minStrengthNmm2: 40,
@@ -170,7 +150,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'seawater_continuous_immersion_in_situ',
     exposure: DurabilityExposure.seawater,
-    conditionAr: 'غمر مستمر بماء البحر - الصب في الموقع',
     coverReinforcedMm: 50,
     coverPrestressedMm: 60,
     minStrengthNmm2: 40,
@@ -178,7 +157,6 @@ const List<DurabilityCondition> kDurabilityConditions = <DurabilityCondition>[
   DurabilityCondition(
     id: 'seawater_tidal_and_splash',
     exposure: DurabilityExposure.seawater,
-    conditionAr: 'مناطق المد والجزر والمناطق المعرضة لتلاطم الأمواج',
     coverReinforcedMm: 60,
     coverPrestressedMm: 70,
     minStrengthNmm2: 45,
