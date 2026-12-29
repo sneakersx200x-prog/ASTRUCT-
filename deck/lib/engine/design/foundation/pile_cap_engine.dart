@@ -55,6 +55,27 @@ List<double> _spread(int n) {
   return <double>[for (int i = 0; i < n; i++) 0.15 + 0.7 * i / (n - 1)];
 }
 
+/// The keys a pile cap's numbers are stored under, one per field the screen
+/// shows. The screen's fields and [PileCapInput.withProjectFields] are two ends
+/// of one list: a key added on the page and not here is a number the sheet
+/// never sees.
+const List<String> kPileCapKeys = <String>[
+  'length',
+  'width',
+  'thickness',
+  'cover',
+  'column',
+  'pu',
+  'ps',
+  'pileDia',
+  'pileCount',
+  'pileCapacity',
+  'bottomBar',
+  'fcu',
+  'fy',
+  'aggregate',
+];
+
 class PileCapInput {
   const PileCapInput({
     this.lengthMm = 5200,
@@ -247,8 +268,35 @@ class PileCapInput {
   /// IN UPLIFT - are the only checks that read it, and both stay not computed
   /// until it is entered: the ultimate load is not a service load, and the
   /// engine will not divide it by a factor to make one.
-  PileCapInput withProjectFields(Project? project) =>
-      copyWith(psKn: kCapServiceLoadKN.read(project) ?? psKn);
+  /// Every number the screen saves, read back under the same key.
+  ///
+  /// It read one field, and under a key the screen never wrote, so a project's
+  /// saved cap reached the sheet as the constructor's defaults - and a cap that
+  /// is saved and not read is worse than one that is not saved, because the
+  /// engineer who typed it believes it is in the drawing.
+  PileCapInput withProjectFields(Project? project) {
+    double? r(String key) => project?.maybeNumber(kPileCapModule, key);
+    final double? column = r('column');
+    return copyWith(
+      lengthMm: r('length'),
+      widthMm: r('width'),
+      thicknessMm: r('thickness'),
+      coverMm: r('cover'),
+      // One field on the page: the column is square, so both directions carry
+      // the number the engineer typed.
+      columnXMm: column,
+      columnYMm: column,
+      puKn: r('pu'),
+      psKn: r('ps'),
+      pileDiameterMm: r('pileDia'),
+      pileCount: r('pileCount')?.round(),
+      pileCapacityKn: r('pileCapacity'),
+      bottomBarMm: r('bottomBar'),
+      fcu: r('fcu'),
+      fy: r('fy'),
+      maxAggregateMm: r('aggregate'),
+    );
+  }
   /// The least centre distance between two piles, mm. Null with one pile or
   /// none: a distance needs two.
   double? get minPileSpacingMm {

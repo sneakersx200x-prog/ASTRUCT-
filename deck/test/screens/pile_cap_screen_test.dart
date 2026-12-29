@@ -65,6 +65,24 @@ Future<void> _fillPileNumbers(WidgetTester tester) async {
 void main() {
   setUpAll(() => useLanguageForSession('en'));
 
+  // The page and the reader are two ends of one key list: a field the page
+  // saves under a key the engine does not read is a number the engineer typed
+  // into the project and never saw on a sheet.
+  testWidgets('every key the reader reads has a field on the page', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_host(const PileCapScreen()));
+    for (final String k in kPileCapKeys) {
+      expect(
+        find.byKey(ValueKey<String>('pileCap-$k')),
+        findsOneWidget,
+        reason: 'the reader reads $k and the page has no field for it',
+      );
+    }
+  });
+
   testWidgets('the page prints the engine own numbers', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));

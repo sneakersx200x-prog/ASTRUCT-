@@ -287,7 +287,8 @@ void main() {
   test('the title block English line keeps its label first', () {
     // The English line sits in a right-to-left paragraph on an Arabic plate,
     // and the bidi moved the colon to the front of it: the block printed
-    // ':Level'. The run is isolated now, and this reads the written sheet.
+    // ':Level'. This reads the written sheet, where the line has to come out
+    // in the order it was written.
     final frame = SheetFrame(
       paper: SheetPaper.a1,
       title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
@@ -309,10 +310,18 @@ void main() {
       final stripped = line.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
       expect(stripped.startsWith('Level:'), isTrue,
           reason: 'the label does not come first: $stripped');
-      // And the isolation is in the string that was written, not only in the
-      // one the reader sees: without the marks the paragraph decides again.
-      expect(line.startsWith('\u2066'), isTrue,
-          reason: 'the English run is not isolated: $line');
+      // And the written line carries no bidi control character. It asked for
+      // the opposite before - that the file hold U+2066 - which is the defect
+      // this whole line was written to catch: a DXF string is data, not a
+      // paragraph, and LRI/PDI inside it is a control code the reader chokes
+      // on. The frame keeps the marks, because they are what makes the PDF
+      // print the run in order; the file gets the plain line, and this line's
+      // own first letter is Latin, so its direction is its own.
+      expect(
+        RegExp(r'[\u2066-\u2069]').hasMatch(line),
+        isFalse,
+        reason: 'the written line carries a bidi control character: $line',
+      );
     }
   });
 

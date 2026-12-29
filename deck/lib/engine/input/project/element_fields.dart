@@ -156,6 +156,13 @@ class FieldIssue {
   };
 }
 
+/// The project module the pile cap's own screen stores its numbers under.
+///
+/// One literal, because the screen writes it and the engine reads it: the
+/// service load used to be written under one key and read under another, and
+/// the cap arrived at the sheet on the constructor's defaults.
+const String kPileCapModule = 'pileCap';
+
 /// The service axial load on a pile cap, kN.
 ///
 /// The allowable pile capacity is a service value and uplift is a service
@@ -164,8 +171,10 @@ class FieldIssue {
 /// dressed as a number, and two engines in this app divide it by two different
 /// factors. Null until the engineer enters it.
 const ElementField kCapServiceLoadKN = ElementField(
-  module: 'pileCap',
-  key: 'serviceLoadKN',
+  module: kPileCapModule,
+  // The key the screen writes, not one of our own: it was 'serviceLoadKN',
+  // which nothing ever stored, so the reader was reading an empty box.
+  key: 'ps',
   labelEn: 'Service axial load on the cap',
   unit: 'kN',
   // The app's guard: a cap carries at least one pile's load and no cap this app
