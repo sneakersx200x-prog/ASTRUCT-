@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:astruct/report/doc_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../l10n/arabic_scan.dart' show onlyCitationArabic;
+
 /// The report dictionary is exempt from the Arabic guard, and an exempt file is
 /// open ground. These are the two things that keep it a dictionary rather than a
 /// place where a sentence can hide: every value is Arabic, and no writer beside it
@@ -42,7 +44,14 @@ void main() {
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
         if (lines[i].trimLeft().startsWith('//')) continue;
-        if (arabic.hasMatch(lines[i])) offenders.add('${e.path}:${i + 1}');
+        if (!arabic.hasMatch(lines[i])) continue;
+        // A clause's item letter belongs to the clause number, the same way
+        // the hyphen does: `6-2-1-3-4-أ` is an address, not a sentence. The
+        // engine guard reads it that way already (test/l10n/arabic_scan.dart),
+        // and two guards on one rule have to agree on it or the writer is
+        // caught by one and cleared by the other.
+        if (onlyCitationArabic(lines[i])) continue;
+        offenders.add('${e.path}:${i + 1}');
       }
     }
     expect(offenders, isEmpty,
