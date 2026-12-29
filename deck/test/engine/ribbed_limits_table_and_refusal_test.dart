@@ -178,6 +178,39 @@ void main() {
     });
   });
 
+  group('item هـ: the coefficient of Fig (4-32) on b/B', () {
+    test('b/B at or below 0.30 is the flat 0.80 leg', () {
+      // 120 / 500 = 0.24.
+      final d = design(e: 500, ribWidth: 120);
+      expect(d.thicknessWaiver.ratio, closeTo(20 * 0.80, 1e-9));
+      expect(d.thicknessWaiver.requiredMm, closeTo(250, 1e-6));
+    });
+
+    test('b/B between 0.30 and 1.00 follows the line, not the flat leg', () {
+      // 120 / 240 = 0.50: 0.80 + (2/7)(0.20) = 0.857142857.
+      final d = design(e: 240, ribWidth: 120);
+      expect(d.thicknessWaiver.ratio, closeTo(20 * (0.80 + 2 / 7 * 0.20), 1e-9));
+      expect(d.thicknessWaiver.requiredMm, closeTo(4000 / (20 * 0.857142857), 0.02));
+    });
+
+    test('b/B at 1.00 is the rectangular section, and the depth is the table\'s',
+        () {
+      final d = design(e: 120, ribWidth: 120);
+      expect(d.thicknessWaiver.ratio, closeTo(20, 1e-9));
+      expect(d.thicknessWaiver.requiredMm, closeTo(200, 1e-6));
+    });
+
+    test('the curve is the figure\'s, and the flat 0.80 is its left leg only',
+        () {
+      expect(teeFactorFromRibRatio(null), 0.80);
+      expect(teeFactorFromRibRatio(0.10), 0.80);
+      expect(teeFactorFromRibRatio(0.30), 0.80);
+      expect(teeFactorFromRibRatio(0.65), closeTo(0.80 + 2 / 7 * 0.35, 1e-12));
+      expect(teeFactorFromRibRatio(1.00), 1.00);
+      expect(teeFactorFromRibRatio(1.40), 1.00);
+    });
+  });
+
   test('a panel nobody declared ordinary is not given the table', () {
     // The wiring defect this test was written for: the two declarations were
     // not passed into the waiver at all, so it answered applies: false and

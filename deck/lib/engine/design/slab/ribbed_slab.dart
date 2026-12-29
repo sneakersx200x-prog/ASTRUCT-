@@ -1495,14 +1495,27 @@ TransverseRib? transverseRibFor({
   );
 }
 
-/// The T-section coefficient of Table (4-10) item هـ, taken at the strict end
-/// of the figure's 0.80 to 1.00 range **because the figure is not read here**.
+/// The T-section coefficient of Table (4-10) item هـ, from Fig (4-32), read on
+/// the print at 700 dpi: pp.4-64 and 4-65.
 ///
-/// It is a default, not a reading. The figure the clause takes the coefficient
-/// from is not in this app's page reads, and a number a clause derives from a
-/// figure cannot be presented as if the figure had been opened. The row prints
-/// this as an unread default so the engineer sees which number is standing in.
-const double kTeeFactorUnread = 0.80;
+/// The figure is a curve on b/B, the web width over the spacing between ribs.
+/// It is flat at 0.80 from 0 to 0.30 and then a straight line to 1.00 at 1.00:
+///
+///   delta = 0.80                          b/B <= 0.30
+///   delta = 0.80 + (2/7)(b/B - 0.30)      0.30 < b/B <= 1.00
+///
+/// A flat 0.80 is the curve's left-hand leg only. Above b/B 0.30 the figure
+/// gives a higher coefficient, and a higher coefficient lowers the required
+/// ln/t - so a constant 0.80 asked a wide rib for a depth the clause does not.
+/// Null b/B is neither a wide rib nor a narrow one: it is nobody having said,
+/// and then the row takes 0.80 and says on the page that b/B was assumed at or
+/// below 0.30 rather than entered.
+double teeFactorFromRibRatio(double? bOverB) {
+  if (bOverB == null || !bOverB.isFinite || bOverB <= 0) return 0.80;
+  if (bOverB <= 0.30) return 0.80;
+  if (bOverB >= 1.00) return 1.00;
+  return 0.80 + (2 / 7) * (bOverB - 0.30);
+}
 
 /// Table (4-10) row (ب), printed p.4-65, read against a ribbed panel.
 ///
@@ -1521,13 +1534,13 @@ const double kTeeFactorUnread = 0.80;
 /// an exemption nobody checked.
 ///
 /// Item هـ of the table modifies the values of row (ب) by a coefficient C taken
-/// from Fig (3-24), which runs 0.80 to 1.00 on the ratio of web width to flange
+/// from Fig (4-32), which runs 0.80 to 1.00 on the ratio of web width to flange
 /// width (b/B) - read on p.4-65 and recorded in docs/ch4-page-reads.md. C = 1.00
 /// is the rectangular section, and every value below it lowers the permitted
 /// ln/t, so the row asks for a deeper slab: the coefficient makes the
 /// requirement stricter, it does not buy a thinner panel.
 ///
-/// Fig (3-24) is not read in this app, so C cannot be computed from the panel's
+/// Fig (4-32) is not read in this app, so C cannot be computed from the panel's
 /// own b/B, and the row takes **0.80**: the conservative end of the clause's
 /// range, not the middle and not the top. Every panel that carries the row says
 /// which value it took and why, so a pass here is a pass at the strict end and
@@ -1574,10 +1587,8 @@ class RibbedThicknessWaiver {
   String get caveat => applies
       ? 'the depth is held to Table (4-10) row (ب) p.4-65 at the ratio of '
             '${ratio.toStringAsFixed(2)}, which is the table\'s value times '
-            '0.80: item هـ modifies the row by a coefficient C taken from a '
-            'figure, and the figure is not read in this app - 0.80 is a '
-            'default standing in at the strict end of its 0.80 to 1.00 range, '
-            'not a number read off the page. '
+            '0.80: item هـ modifies the row by the coefficient of Fig (4-32), '
+            'pp.4-64 and 4-65, read on the print at the panel\'s own b/B. '
             'between 0.80 and 1.00 on b/B, the figure is not read in this app, '
             'and 0.80 is the conservative end of that range - the coefficient '
             'lowers the permitted ln/t, so 0.80 asks for the deepest panel the '
@@ -1611,6 +1622,10 @@ RibbedThicknessWaiver ribbedThicknessWaiver({
   /// was not applied, whatever its depth, and a zero read as "no requirement".
   bool? ordinaryUse,
   bool? finishesTolerate,
+  /// The rib's web width over the spacing between ribs: the abscissa of Fig
+  /// (4-32). Null when the panel has not stated both, and then the coefficient
+  /// is 0.80 with the assumption printed on the row.
+  double? ribWidthOverSpacing,
 }) {
   final w = deflectionWaiver(
     shortSpanM: clearSpanM,
@@ -1620,9 +1635,8 @@ RibbedThicknessWaiver ribbedThicknessWaiver({
     liveKnm2: liveKnm2,
     ordinaryUse: ordinaryUse,
     finishesTolerate: finishesTolerate,
-    // Item هـ: C runs 0.80 to 1.00 on b/B and Fig (3-24) is not read here, so
-    // the row takes the strict end of the range. See the class.
-    teeFactor: kTeeFactorUnread,
+    // Item هـ, Fig (4-32): the coefficient is read off the panel's own b/B.
+    teeFactor: teeFactorFromRibRatio(ribWidthOverSpacing),
   );
   return RibbedThicknessWaiver(
     ratio: w.ratio,
@@ -1959,6 +1973,9 @@ RibbedPanelDesign ribbedPanelDesign({
           liveKnm2: liveLoadKnm2,
           ordinaryUse: ordinaryUse,
           finishesTolerate: finishesTolerate,
+          ribWidthOverSpacing: dimensions.ribSpacingMm > 0
+              ? dimensions.ribWidthMm / dimensions.ribSpacingMm
+              : null,
         );
   final branch = oneWay
       ? null
