@@ -125,6 +125,14 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
+        // The direction the app actually runs in. Without it MaterialApp takes
+        // its direction from a locale this test never sets, so every Arabic
+        // census image was drawn left-to-right: the words were right and the
+        // order was not, and a picture of an app nobody runs is not a census.
+        builder: (BuildContext context, Widget? child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: const AppShell(),
       ),
     ));
@@ -136,6 +144,14 @@ void main() {
         await t.pump(const Duration(milliseconds: 20));
       }
     }
+
+    // Measured, not assumed: the page the census photographs has to be the
+    // page the app draws, and the app draws Arabic right-to-left.
+    expect(
+      Directionality.of(t.element(find.byType(AppShell).first)),
+      TextDirection.rtl,
+      reason: 'the census is drawing the app in the wrong direction',
+    );
 
     final List<String> ids = Nav.all.map((NavItem i) => i.id).toList();
     for (final String id in ids) {

@@ -376,9 +376,16 @@ class CheckTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            _valueLine(text),
-            style: ts(context, size: 12, color: t.text),
+          // The pair is Latin: a number, a slash, a number, and a unit after
+          // each. Left in the Arabic paragraph it prints «kNm / 120.556 kNm
+          // 83.04» - the value and the limit swap places, and a check whose
+          // numbers are the wrong way round reads as a check that failed.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              _valueLine(text),
+              style: ts(context, size: 12, color: t.text),
+            ),
           ),
           if (text.note.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),

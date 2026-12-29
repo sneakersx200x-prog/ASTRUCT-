@@ -227,6 +227,19 @@ qAllow: 250,
     });
 
     test('the concrete total is the parts, and the bill\'s own number', () {
+      // Zero equals zero: with nothing designed, every side of this identity is
+      // 0 and the test passes on an empty board. The floor comes first, so the
+      // identity is between two real numbers or not tested at all.
+      expect(
+        board.concreteM3,
+        greaterThan(0),
+        reason: 'an empty bill satisfies every sum below it',
+      );
+      expect(board.concrete.totalM3, greaterThan(0));
+      expect(footings.totalConcreteM3, greaterThan(0));
+      expect(columns.concreteM3, greaterThan(0));
+      expect(slabPart(model).volumeM3, greaterThan(0));
+      expect(beamPart(model, model.beamDepthPerLine).volumeM3, greaterThan(0));
       expect(board.concreteM3, closeTo(board.concrete.totalM3, 1e-12));
       expect(
         board.concreteM3,
