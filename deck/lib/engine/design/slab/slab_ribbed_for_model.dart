@@ -175,9 +175,14 @@ class RibbedInputs {
 
 /// The one call both the screen and the schedule make.
 ///
-/// One-way only: the two-way coefficient table is not read in this app yet, and
-/// a panel designed on a table that was guessed is worse than a panel that says
-/// it was designed one way.
+/// One-way, and the ratio is stated rather than assumed: 6-2-1-2 p.6-4 makes a
+/// rectangular panel one way when its long side is more than twice its short
+/// side, and a two-way panel below that. This module designs the rib in one
+/// direction - the long direction's moment is computed and no steel is designed
+/// from it - so a bay that the code calls two-way is designed one way and the
+/// panel carries the sentence that says so. The workbook designs every ribbed
+/// panel one way whatever the ratio and says nothing about it; the silence is
+/// what this does not copy.
 RibbedPanelDesign ribbedDesignFrom(RibbedInputs i) => ribbedPanelDesign(
       dimensions: i.dimensions,
       shortSpanM: i.shortSpanM,

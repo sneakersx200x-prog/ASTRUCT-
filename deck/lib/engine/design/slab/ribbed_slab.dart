@@ -27,6 +27,8 @@
 import 'dart:math' as math;
 
 import '../../input/tools/development_length.dart';
+import '../layout/layout_engine.dart'
+    show DeflectionTableRow, deflectionWaiver;
 import './slab_engine.dart';
 import '../../input/tools/slab_ribbed_two_way_tables.dart';
 
@@ -575,7 +577,13 @@ double _ribCapacityKNm({
   required double fy,
 }) {
   final as = bars * barArea;
-  final d = depthMm - coverMm;
+  // The effective depth is h - cover - db/2, as every other element takes it.
+  // `depthMm - coverMm` counted the bar's own radius as concrete, so a phi 12
+  // rib was given 6 mm of lever arm it does not have: a higher moment capacity
+  // from the same bars, which reads as less steel needed. The diameter is not a
+  // parameter here, so it comes from the area the caller already passes.
+  final dbMm = math.sqrt(4 * barArea / math.pi);
+  final d = depthMm - coverMm - dbMm / 2;
   final a = as * fy / (0.67 * fcu * ribWidthMm);
   return as * fy / 1.15 * (d - a / 2) / 1e6;
 }
@@ -825,11 +833,18 @@ RibbedShear? ribbedShearFor({
   required double spanM,
   required double depthMm,
   required double coverMm,
+
+  /// The rib's bar. The critical section is taken d from the face of the
+  /// support, and d is the effective depth: h - cover - db/2, as the rib's own
+  /// steel takes it. Counting the bar's radius as concrete moved the critical
+  /// section further from the face, which lowers the shear at it and would
+  /// under-count the shear steel the section needs.
+  required double barMm,
   required double fcu,
   required RibbedSupportState? support,
 }) {
   final double pitchM = (clearSpaceMm + ribWidthMm) / 1000;
-  final double d = depthMm - coverMm;
+  final double d = depthMm - coverMm - barMm / 2;
   if (wuKnm2 <= 0 || pitchM <= 0 || spanM <= 0 || d <= 0 || fcu <= 0) return null;
   final double wPerRib = wuKnm2 * pitchM;
   final double atFace = wPerRib * spanM / 2;
@@ -1210,6 +1225,118 @@ TransverseRib? transverseRibFor({
   );
 }
 
+/// Table (4-10) row (ب), printed p.4-65, read against a ribbed panel.
+///
+/// The row is 20 for a simply supported panel, 23 with one end continuous, 24
+/// with both, and 8 for a cantilever, and it covers «البلاطات ذات الأعصاب
+/// والكمرات المدفونة» in one row: ribbed slabs and buried beams together. It is
+/// not the solid slab's row (25/28/31/10) and not the stiff beam's
+/// (12/14/16/5); read against the solid row a ribbed panel is allowed a depth a
+/// quarter thinner than the page allows.
+///
+/// Clause ب of the table divides those values by Eq [4-81], 0.40 + fy/700, for
+/// a grade other than 420 N/mm2. Clause د stops the table at a span over 6 m, a
+/// cantilever over 2 m, or heavy or non-uniform loading; past those the
+/// deflection is calculated, and this app does not calculate the deflection of a
+/// ribbed section, so the row says the table was not applied instead of claiming
+/// an exemption nobody checked.
+///
+/// Item هـ of the table modifies the values of row (ب) by a coefficient C taken
+/// from Fig (3-24), which runs 0.80 to 1.00 on the ratio of web width to flange
+/// width (b/B) - read on p.4-65 and recorded in docs/ch4-page-reads.md. C = 1.00
+/// is the rectangular section, and every value below it lowers the permitted
+/// ln/t, so the row asks for a deeper slab: the coefficient makes the
+/// requirement stricter, it does not buy a thinner panel.
+///
+/// Fig (3-24) is not read in this app, so C cannot be computed from the panel's
+/// own b/B, and the row takes **0.80**: the conservative end of the clause's
+/// range, not the middle and not the top. Every panel that carries the row says
+/// which value it took and why, so a pass here is a pass at the strict end and
+/// nothing is hidden behind an assumed 1.00.
+class RibbedThicknessWaiver {
+  const RibbedThicknessWaiver({
+    required this.ratio,
+    required this.requiredMm,
+    required this.depthMm,
+    required this.applies,
+    required this.reason,
+    required this.atSixMetreBoundary,
+    required this.fyCorrectionPending,
+  });
+
+  /// The ln/t ratio the table allows for this panel's ends and grade.
+  final double ratio;
+
+  /// The total depth the table asks for: the clear span over [ratio], mm.
+  final double requiredMm;
+
+  /// The depth the panel was entered with, mm.
+  final double depthMm;
+
+  /// False when the table does not reach this panel. [reason] says why, and no
+  /// exemption from a deflection calculation is claimed.
+  final bool applies;
+
+  final String reason;
+  final bool atSixMetreBoundary;
+  final bool fyCorrectionPending;
+
+  /// True when the table applies and the depth meets it. A panel the table does
+  /// not reach is never "met": [applies] is the flag for that, and a boolean
+  /// that answered true for an unchecked panel would read as a pass.
+  bool get met => applies && depthMm + 1e-9 >= requiredMm;
+
+  /// True when the table applies and the panel is thinner than it asks.
+  bool get fails => applies && !met;
+
+  /// The clause and page the row is printed on.
+  static const String clause = 'Table (4-10) p.4-65, cl. 4-3-1-3';
+
+  String get caveat => applies
+      ? 'the depth is held to Table (4-10) row (ب) p.4-65 at the ratio of '
+            '${ratio.toStringAsFixed(2)}, which is the table\'s value times '
+            '0.80: item هـ modifies the row by a coefficient C from Fig (3-24) '
+            'between 0.80 and 1.00 on b/B, the figure is not read in this app, '
+            'and 0.80 is the conservative end of that range - the coefficient '
+            'lowers the permitted ln/t, so 0.80 asks for the deepest panel the '
+            'clause can ask for'
+      : 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '
+            'No exemption from a deflection calculation is claimed, and the '
+            'deflection of a ribbed section is not calculated in this app.';
+}
+
+/// The table's row for a ribbed panel, from the panel's own numbers.
+///
+/// [continuity] is how many of the panel's ends are continuous across the short
+/// span: 0 simply supported, 1 one end continuous, 2 both.
+RibbedThicknessWaiver ribbedThicknessWaiver({
+  required double clearSpanM,
+  required double depthMm,
+  required int continuity,
+  required double fyMpa,
+  required double liveKnm2,
+}) {
+  final w = deflectionWaiver(
+    shortSpanM: clearSpanM,
+    fyMpa: fyMpa,
+    shortContinuity: continuity,
+    row: DeflectionTableRow.ribbedOrBuried,
+    liveKnm2: liveKnm2,
+    // Item هـ: C runs 0.80 to 1.00 on b/B and Fig (3-24) is not read here, so
+    // the row takes the strict end of the range. See the class.
+    teeFactor: 0.80,
+  );
+  return RibbedThicknessWaiver(
+    ratio: w.ratio,
+    requiredMm: w.requiredMm,
+    depthMm: depthMm,
+    applies: w.applies,
+    reason: w.reason.isNotEmpty ? w.reason : w.missing,
+    atSixMetreBoundary: w.atSixMetreBoundary,
+    fyCorrectionPending: w.fyCorrectionPending,
+  );
+}
+
 /// One ribbed panel, designed or refused, in one object.
 class RibbedPanelDesign {
   const RibbedPanelDesign({
@@ -1221,6 +1348,8 @@ class RibbedPanelDesign {
     required this.topping,
     required this.transverse,
     required this.oneWay,
+    required this.bayRatio,
+    required this.thicknessWaiver,
     this.spanCheck,
     this.bearingMm,
     this.support,
@@ -1232,10 +1361,20 @@ class RibbedPanelDesign {
 
   final RibbedDimensions dimensions;
 
-  /// The dimensional limits this panel does not meet. Empty means it meets all
-  /// of them; the panel is still designed, because a limit is a code question
-  /// the engineer answers, not a crash.
+  /// The dimensional limits of 6-2-2 this panel does not meet. Empty means it
+  /// meets all of them.
+  ///
+  /// A failure refuses the panel: these are the dimensions that make a panel a
+  /// ribbed slab at all (6-2-2-1 p.6-14), and a panel outside them is not one
+  /// this engine can design. The panel used to be designed anyway, with the
+  /// failure recorded and read by nobody, which is a limit that does not exist.
   final List<RibLimitFailure> limitFailures;
+
+  /// Table (4-10) row (ب) p.4-65, the depth at which a ribbed slab needs no
+  /// deflection calculation. The table's own conditions decide whether it
+  /// reaches this panel; when it does and the depth is short, the panel is
+  /// refused, because the deflection calculation it would need is not made here.
+  final RibbedThicknessWaiver thicknessWaiver;
 
   /// The effective span of 6-2-1-1-1 and what it costs the moment, when the
   /// centre-to-centre span is known.
@@ -1270,6 +1409,17 @@ class RibbedPanelDesign {
   /// True when the panel runs in one direction only.
   final bool oneWay;
 
+  /// The bay's own ratio, long side over short side, of the clear spans the
+  /// panel was designed on. 0 when the spans are not both positive.
+  final double bayRatio;
+
+  /// True when the bay's own ratio makes it a two-way panel by 6-2-1-2 p.6-4
+  /// (long side no more than twice the short one), whatever way it was designed.
+  /// A one-way design on such a bay is not wrong - a ribbed slab's ribs run one
+  /// way by construction - but it is not what the code calls the panel, and the
+  /// panel says so instead of leaving the reader to work it out.
+  bool get twoWayByRatio => bayRatio > 0 && bayRatio <= 2 + 1e-9;
+
   /// True when nothing could be designed: a value the panel needs is missing,
   /// the code prints no α/β for its case, or the transverse rib has no main rib
   /// to copy. All three leave the panel without a number a sheet can carry.
@@ -1288,6 +1438,19 @@ class RibbedPanelDesign {
   /// The screen prints these at the top. A caveat under a table is a caveat the
   /// reader has already used the table without.
   List<String> get caveats => [
+    if (twoWayByRatio && oneWay)
+      'the bay is ${bayRatio.toStringAsFixed(2)}:1, '
+          'so 6-2-1-2 p.6-4 makes it a two-way panel, and this design is one way '
+          'on the short span: the ribs and the steel below are the short '
+          'direction\'s, and the long direction has no ribs. A two-way ribbed '
+          'panel is the branch of 6-2-2-3, and the long direction\'s steel is '
+          'not designed in this app.',
+    if (twoWayByRatio && !oneWay)
+      'the bay is two-way by 6-2-1-2 p.6-4 and this design reads the branch of '
+          '6-2-2-3, but only the short direction carries ribs and steel: the '
+          'long direction\'s moment is computed and nothing is designed from '
+          'it.',
+    thicknessWaiver.caveat,
     if (spanCheck != null) spanCheck!.caveat,
     if (topping != null && topping!.missing.isNotEmpty) topping!.missing,
     if (transverse != null) transverse!.caveat,
@@ -1299,6 +1462,22 @@ class RibbedPanelDesign {
 
   /// Why it is refused, in words for the screen. Empty when it is not.
   String get refusalReason {
+    if (limitFailures.isNotEmpty) {
+      final RibLimitFailure f = limitFailures.first;
+      return '$f. The panel is refused rather than designed: the dimensions of '
+          '6-2-2 are what make a panel a ribbed slab, and a panel outside them '
+          'is not one this engine can design.';
+    }
+    if (thicknessWaiver.fails) {
+      return '${RibbedThicknessWaiver.clause} asks for a total depth of at '
+          'least ${thicknessWaiver.requiredMm.toStringAsFixed(0)} mm at a ratio '
+          'of ${thicknessWaiver.ratio.toStringAsFixed(2)} (clear span over '
+          'depth) for a ribbed slab with these ends and this grade; the panel '
+          'is ${thicknessWaiver.depthMm.toStringAsFixed(0)} mm. A ribbed slab '
+          'thinner than the table asks for needs a deflection calculation, and '
+          'this app does not calculate one for a ribbed section, so no number '
+          'is given for it.';
+    }
     if (spanCheck != null && spanCheck!.impossible) return spanCheck!.caveat;
     if (bearingMm != null && bearingMm! < kRibbedBearingMm) {
       return 'The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 '
@@ -1367,6 +1546,33 @@ RibbedPanelDesign ribbedPanelDesign({
   final designLongM = spanCheckLong == null || spanCheckLong.impossible
       ? longSpanM
       : spanCheckLong.effectiveSpanM;
+  // The depth the table asks for. The row is chosen by the panel's ends, so a
+  // panel whose ends are not stated has no row and says so instead of taking
+  // the middle one.
+  final int? continuity = switch (support) {
+    RibbedSupportState.simplySupported => 0,
+    RibbedSupportState.endSpan => 1,
+    RibbedSupportState.continuous => 2,
+    null => null,
+  };
+  final thicknessWaiver = continuity == null
+      ? RibbedThicknessWaiver(
+          ratio: 0,
+          requiredMm: 0,
+          depthMm: dimensions.depthMm,
+          applies: false,
+          reason: 'the panel\'s ends are not stated, and which row of the '
+              'table applies depends on them',
+          atSixMetreBoundary: false,
+          fyCorrectionPending: false,
+        )
+      : ribbedThicknessWaiver(
+          clearSpanM: shortSpanM,
+          depthMm: dimensions.depthMm,
+          continuity: continuity,
+          fyMpa: fy,
+          liveKnm2: liveLoadKnm2,
+        );
   final branch = oneWay
       ? null
       : ribbedTwoWayBranch(
@@ -1493,6 +1699,8 @@ RibbedPanelDesign ribbedPanelDesign({
                 : 'the long span, which is the way the main ribs run',
           ),
     oneWay: oneWay,
+    bayRatio: shortSpanM <= 0 ? 0 : longSpanM / shortSpanM,
+    thicknessWaiver: thicknessWaiver,
     spanCheck: spanCheck,
     bearingMm: bearingMm,
     support: support,

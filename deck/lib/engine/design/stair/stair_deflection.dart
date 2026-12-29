@@ -10,7 +10,8 @@
 // which is the thickness:
 //
 //   solid slabs, simply supported 25, continuous one side 28, both sides 31,
-//   cantilever 10; ribbed slabs 20/23/24/8; joist beams 12/14/16/5
+//   cantilever 10; ribbed slabs and buried beams 20/23/24/8; stiff beams
+//   12/14/16/5
 //
 // and clause ب of the same table: those values hold for steel of f_y = 420
 // N/mm2, and for another grade they are divided by (0.40 + f_y / 700), Eq

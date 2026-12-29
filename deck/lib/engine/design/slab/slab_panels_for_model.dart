@@ -74,6 +74,28 @@ SlabPanels slabPanelsForModel(
   final missing = <String>[];
   final refused = <String>[];
 
+  // A ribbed or a waffle panel is not a solid slab, and this engine has no
+  // business printing a solid section for one: the weight would be the same and
+  // the resistance, the steel and the ribs would all be of a different section.
+  // The project's own type decides, and the refusal names it. The ribbed module
+  // designs the panel from the dimensions of 6-2-2 p.6-14, and that design is
+  // what the page, the schedule and the bill read.
+  final int slabKind =
+      (model.inputs.project?.maybeNumber('slab', 'type') ?? 0).round();
+  if (slabKind != 0) {
+    final String name = slabKind == 2 ? 'waffle' : 'ribbed (hordi)';
+    return SlabPanels(
+      panels: const <SlabPanel>[],
+      missing: const <String>[],
+      refused: <String>[
+        'the slabs are $name, slab.type = $slabKind: the solid-slab engine does '
+            'not design them and prints no section for them. The ribbed module '
+            'designs them from the dimensions of 6-2-2 p.6-14, and that is the '
+            'design the page, the schedule and the bill read.',
+      ],
+    );
+  }
+
   final grades = materialsReadiness(model.inputs);
   final fcu = grades.fcu;
   final fy = grades.fy;

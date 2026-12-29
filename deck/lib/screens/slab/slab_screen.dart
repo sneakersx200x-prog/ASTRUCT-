@@ -465,6 +465,8 @@ class _SlabScreenState extends State<SlabScreen> {
       spanM: _selectedPanel?.inputs.shortSpanM ?? 0,
       depthMm: d.dimensions.depthMm,
       coverMm: _byKey('cover') ?? 0,
+      // The rib's own bar, the one the page designs the rib with.
+      barMm: _byKey('barDia') ?? 0,
       fcu: _byKey('fcu') ?? 0,
       support: d.support,
     );
