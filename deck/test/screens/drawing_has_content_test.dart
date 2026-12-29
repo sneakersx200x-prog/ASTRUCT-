@@ -40,8 +40,67 @@ Project _project() => Project(
       'columnSideM': 0.5,
       'beamWidthM': 0.25,
       'slabThicknessM': 0.14,
+      // A bay with the stair in it. The stair page draws its plan and its
+      // section off the marked bay, and with none marked it prints a dash and
+      // the reason instead - so a fixture with no bay measures a page that
+      // has nothing to draw yet, not a page that cannot draw.
+      'stairI': 0,
+      'stairJ': 0,
+      // The stair is detailed on the storey height the model holds, and it is
+      // not detailed on the landing support the project has to state: with
+      // either missing the page prints "Not drawn" and the sentence that says
+      // which number it waits for. A fixture that leaves them out measures the
+      // refusal, not the drawing.
+      'storeyHeightM': 3.0,
     },
-    'slab': <String, dynamic>{'fcu': 30.0, 'fy': 400.0, 'cover': 20.0},
+    'stair': <String, dynamic>{'landingSupport': 'beam'},
+    // The soil card's number: the footings page designs on one bearing
+    // capacity and takes it from there.
+    // The load chain the slab designs on: without it the page prints which of
+    // the four numbers it is missing and draws nothing, which is the page
+    // behaving, not failing.
+    'loads': <String, dynamic>{
+      'gConc': 25.0,
+      'finishes': 1.5,
+      'plaster': 0.5,
+      'partitions': 1.0,
+      'extra': 0.5,
+      'roofFinishes': 1.2,
+      'live': 3.0,
+      'roofLive': 1.5,
+    },
+    'soil': <String, dynamic>{'bearing': 200.0},
+    'footings': <String, dynamic>{
+      'foundingDepth': 1.5,
+      'cover': 50.0,
+      'serviceRatio': 1.0,
+      'soilDensity': 18.0,
+      'concreteDensity': 25.0,
+    },
+    // A ribbed slab, because the section is drawn for the ribbed type: the
+    // page's only painter is that section, and a solid slab has no section to
+    // draw until it is detailed. The four numbers are the ones the section
+    // reads.
+    'slab': <String, dynamic>{
+      'fcu': 30.0,
+      'fy': 400.0,
+      'cover': 20.0,
+      'type': 1,
+      'ribWidthMm': 120.0,
+      'ribSpacingMm': 500.0,
+      'toppingMm': 80.0,
+      'ribDepthMm': 300.0,
+      // The panel's own numbers: the section is drawn to the bay, and the page
+      // prints which of them is missing instead of drawing a section on a span
+      // nobody stated.
+      'spanM': 5.0,
+      'otherSpanM': 6.0,
+      'wu': 12.0,
+      'wLive': 3.0,
+      'wDead': 9.0,
+      'shortContinuity': 0,
+      'longContinuity': 0,
+    },
   },
 );
 

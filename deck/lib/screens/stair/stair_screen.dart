@@ -277,6 +277,9 @@ class _BayGrid extends StatelessWidget {
                               width: model.xSpans[i] * scale,
                               child: _Cell(
                                 key: ValueKey<String>('stair-bay-$i-$j'),
+                                name: '${_axisLetter(i)}${j + 1}',
+                                size:
+                                    '${model.xSpans[i].toStringAsFixed(1)}×${model.ySpans[j].toStringAsFixed(1)}',
                                 marked: model.stairI == i && model.stairJ == j,
                                 onTap: () {
                                   // One save for the pair: a project that holds
@@ -313,9 +316,34 @@ class _BayGrid extends StatelessWidget {
 
 /// One bay. Every cell has an edge, marked or not: the grid is the page's only
 /// input, and a cell the reader cannot see is a cell he cannot press.
-class _Cell extends StatelessWidget {
-  const _Cell({super.key, required this.marked, required this.onTap});
+/// The letter a grid column carries: A, B, ... Z, then AA.
+///
+/// A bay is named the way an engineer names it - "B2" is column B, row 2 - and
+/// the cell has to carry that name: six identical rectangles with a plus in
+/// them were a page that could not be read, and the man tapping did not know
+/// which bay he was marking.
+String _axisLetter(int i) {
+  String out = '';
+  int n = i;
+  do {
+    out = String.fromCharCode(65 + n % 26) + out;
+    n = n ~/ 26 - 1;
+  } while (n >= 0);
+  return out;
+}
 
+class _Cell extends StatelessWidget {
+  const _Cell({
+    super.key,
+    required this.name,
+    required this.size,
+    required this.marked,
+    required this.onTap,
+  });
+
+  /// The bay's own name, "B2", and its size in metres, "5.0×6.0".
+  final String name;
+  final String size;
   final bool marked;
   final VoidCallback onTap;
 
@@ -336,14 +364,40 @@ class _Cell extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(4),
-          // An unmarked bay is not a blank square: six empty rectangles read
-          // as a page that failed to draw. A faint plus in each cell says the
-          // cell is the control, and the marked one carries the word.
+          // A bay carries its own name and its own size. An unmarked cell with
+          // a plus in it said "this is a button" and nothing else: the man
+          // pressing it could not tell B2 from C1, and the dimensions of the
+          // whole grid printed under it named no cell at all. The marked one
+          // keeps the word, so the choice is read back off the grid.
           child: Center(
-            child: marked
-                ? Text(tr('stair'),
-                    style: TextStyle(color: t.blue, fontSize: 12))
-                : Icon(Icons.add, size: 14, color: t.faint),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      name,
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        color: marked ? t.blue : t.text,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      size,
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(color: t.faint, fontSize: 10),
+                    ),
+                    if (marked)
+                      Text(tr('stair'),
+                          style: TextStyle(color: t.blue, fontSize: 10)),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

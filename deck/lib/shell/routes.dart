@@ -80,10 +80,11 @@ Widget? screenFor(String navId) => switch (navId) {
   'plates' => const PlateSheetsScreen(),
   // The areal load chain: the numbers every element below it designs on.
   'loads' => const LoadsScreen(),
-  // The site layout: the plot the project holds in, the column grid the engine
-  // suggests out. The engine has placed grids since it was written and no page
-  // asked it; the row that names it opened the placeholder until now.
-  'layout' => const LayoutScreen(),
+  // The site layout opens the plan canvas: the page that already draws the
+  // plot, the grid and the walls. The row used to open a page of its own that
+  // printed numbers and drew nothing, while the canvas sat one id away - two
+  // pages for one subject, and the one the sidebar named was the empty one.
+  'layout' => const PlanEditorScreen(),
   // The concrete mix: the fifteen numbers the project holds and the cubic metre
   // they make. Nothing in this build wrote that block, so the row opened a page
   // with no mix and no way to enter one.
