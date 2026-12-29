@@ -721,9 +721,11 @@ PileCapsFromModel pileCapsFromColumns(
     var steps = 0;
     PileCapResult? result;
     PileCapInput? input;
-    // The thickness grows until the cap's own checks are all within limit. A
-    // cap that does not close in twenty steps is reported as it is: a section
-    // this engine would have to invent is not a section.
+    // The thickness grows until the checks a thicker cap can answer are
+    // within limit - punching, the two shear planes, the two flexures. A cap
+    // that fails the clear spacing or the minimum steel does not fail for want
+    // of depth: growing it was the reason every cap ran to 1.45 m and stopped
+    // there with the same rows still over.
     for (var step = 0; step <= 20; step++) {
       final i = PileCapInput(
         lengthMm: geometry.lengthMm,
@@ -741,6 +743,16 @@ PileCapsFromModel pileCapsFromColumns(
         mxKnm: mx,
         myKnm: my,
         psKn: d.serviceKN,
+        // The service moments by the same division the service axial takes:
+        // one ratio, used the same way for the load and the moments it came
+        // with. Without them the cap's own capacity row compared an ultimate
+        // pile load against an allowable and failed a cap that was within it.
+        msXKnm: config.serviceRatio != null && config.serviceRatio! > 0
+            ? mx / config.serviceRatio!
+            : null,
+        msYKnm: config.serviceRatio != null && config.serviceRatio! > 0
+            ? my / config.serviceRatio!
+            : null,
         pileDiameterMm: d.diameterMm,
         pileCapacityKn: d.capacityKN,
         pileCount: d.count,
@@ -752,21 +764,40 @@ PileCapsFromModel pileCapsFromColumns(
       final r = designPileCap(i);
       input = i;
       result = r;
-      if (r == null || r.overLimit == 0) break;
+      if (r == null || r.overLimitDrivenByThickness == 0) break;
       thickness += 50;
       steps++;
     }
     if (input == null) continue;
 
-    final notes = <String>[
+    final List<String> notes = <String>[
       ...d.notes,
       '${geometry.count} pile(s) at ${geometry.spacingMm.toStringAsFixed(0)} '
           'mm centres: practice, not a clause',
       'the cap is ${(geometry.lengthMm / 1000).toStringAsFixed(2)} x '
           '${(geometry.widthMm / 1000).toStringAsFixed(2)} m on a '
           '${thickness.toStringAsFixed(0)} mm thickness, grown from the '
-          'cl. 6-7-1 item 5 floor until every check closed',
+          'cl. 6-7-1 item 5 floor until punching, the two shear planes and '
+          'the two flexures closed',
     ];
+    // The rows a thicker cap cannot answer are named on the cap itself: a
+    // design that fails on its bar spacing or its minimum steel says so, and
+    // the reader is not left to wonder why the section stopped growing.
+    final List<String> stillOver = <String>[
+      for (final CapCheck k in result?.checks ?? const <CapCheck>[])
+        if (k.verdict == CapVerdict.overLimit) k.name,
+    ];
+    if (stillOver.isNotEmpty) {
+      notes.add('still over its limit: ${stillOver.join(', ')}');
+    }
+    final PileCapResult? closed = result;
+    if (closed != null &&
+        (closed.momentNotDistributedX || closed.momentNotDistributedY)) {
+      notes.add(
+        'the piles stand on one line on one axis, so the moment there is '
+        'carried by the cap itself and not distributed to them',
+      );
+    }
     caps.add(
       PileCapAtColumn(
         column: code,

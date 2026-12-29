@@ -75,6 +75,10 @@ String _axisLetter(int i) {
 /// S-04: every cap on the building's grid, every pile at the centre the cap was
 /// checked at, and the schedule that names them.
 class PileLayoutPlate {
+  /// The number this plate is. A register entry that says built names the code
+  /// that draws it, and this is that name.
+  static const String plateNumber = 'S-04';
+
   const PileLayoutPlate({
     required this.xAtMm,
     required this.yAtMm,
@@ -315,6 +319,9 @@ class PileLayoutPlate {
 /// One cap as S-03b details it: the plan a fixer sets the piles out from, and
 /// the section that gives the thickness, the cover and the steel.
 class PileCapPlate {
+  /// The number this plate is: the cap's detail sheet.
+  static const String plateNumber = 'S-03b';
+
   const PileCapPlate({
     required this.mark,
     required this.lengthMm,

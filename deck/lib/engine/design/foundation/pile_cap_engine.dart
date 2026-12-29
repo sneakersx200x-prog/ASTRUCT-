@@ -406,11 +406,23 @@ class PileCapDesign {
     ey = colY - centroidY;
     mxTotalKnm = i.mxKnm + i.puKn * ey / 1000;
     myTotalKnm = i.myKnm + i.puKn * ex / 1000;
+    // A group whose piles all stand on one line has no second moment about
+    // the other axis, and the formula above divides by it. That division is
+    // how every cap in a two-pile group came out as a list of NaNs, which
+    // turned every check into a fail and grew the section to its ceiling. With
+    // no lever there is no term to add: the moment is not distributed to the
+    // piles on that axis, and [momentsNotDistributed] says so by name.
+    momentNotDistributedX = sumDy2.abs() < 1e-9;
+    momentNotDistributedY = sumDx2.abs() < 1e-9;
     pileQ = [
       for (var k = 0; k < pileX.length; k++)
         i.puKn / i.pileCount! +
-            mxTotalKnm * 1000 * (pileY[k] - centroidY) / sumDy2 +
-            myTotalKnm * 1000 * (pileX[k] - centroidX) / sumDx2,
+            (momentNotDistributedX
+                ? 0.0
+                : mxTotalKnm * 1000 * (pileY[k] - centroidY) / sumDy2) +
+            (momentNotDistributedY
+                ? 0.0
+                : myTotalKnm * 1000 * (pileX[k] - centroidX) / sumDx2),
     ];
     pileLoadMaxKn = pileQ.reduce(math.max);
     pileLoadMinKn = pileQ.reduce(math.min);
@@ -427,8 +439,12 @@ class PileCapDesign {
         : [
             for (var k = 0; k < pileX.length; k++)
               i.psKn! / i.pileCount! +
-                  smx * 1000 * (pileY[k] - centroidY) / sumDy2 +
-                  smy * 1000 * (pileX[k] - centroidX) / sumDx2,
+                  (momentNotDistributedX
+                      ? 0.0
+                      : smx * 1000 * (pileY[k] - centroidY) / sumDy2) +
+                  (momentNotDistributedY
+                      ? 0.0
+                      : smy * 1000 * (pileX[k] - centroidX) / sumDx2),
           ];
     pileLoadMaxServiceKn = pileQService?.reduce(math.max);
     pileLoadMinServiceKn = pileQService?.reduce(math.min);
@@ -564,8 +580,14 @@ class PileCapDesign {
     // Crack requirement, his C265 and C267, and the diameter the cap adopts.
     asCrackX = _asForCrack(momentX);
     asCrackY = _asForCrack(momentY);
-    asRequiredX = math.max(asX, asCrackX);
-    asRequiredY = math.max(asY, asCrackY);
+    // The minimum steel is a floor on what the mat gets, not only a row that
+    // can fail: a cap with a moment near zero was given no bars at all, and
+    // then failed CLEAR SPACING, MINIMUM TENSILE STEEL and the crack width for
+    // the bars it never had. The floor is per metre of the strip it runs in.
+    final double asMinStripX = asMinPerMetre * i.widthMm / 1000;
+    final double asMinStripY = asMinPerMetre * i.lengthMm / 1000;
+    asRequiredX = math.max(asX, math.max(asCrackX, asMinStripX));
+    asRequiredY = math.max(asY, math.max(asCrackY, asMinStripY));
     // A cap whose moment is past its capacity has no area to divide: the
     // flexure row says so with an infinite demand, and asking a bar count of it
     // threw before the row could print. No bars is the honest count when there
@@ -718,6 +740,10 @@ class PileCapDesign {
   late final double d;
   late final List<double> pileX, pileY, pileQ;
   late final double centroidX, centroidY, sumDx2, sumDy2;
+
+  /// True when the piles all stand on one line, so the formula has no lever on
+  /// that axis: the moment there is the cap's own flexure, not a pile reaction.
+  late final bool momentNotDistributedX, momentNotDistributedY;
 
   /// Where the column stands, mm: the point the load is applied at. A cap
   /// whose input names no centre is a cap with its column on the group's own
@@ -1031,6 +1057,21 @@ class PileCapDesign {
   }
 }
 
+/// The checks a thicker cap can answer, by name.
+///
+/// The thickness loop turns on these and only these. CLEAR SPACING, the
+/// minimum steel, the anchorage, the pile capacity and the bearing are not
+/// questions of depth: growing the cap to 1.45 m to chase them is a section
+/// nobody designed, and it stops the loop from ever closing.
+List<String> thicknessDrivenCapChecks() => <String>[
+  tr('PUNCHING AT COLUMN'),
+  tr('PUNCHING AT PILE'),
+  tr('ONE-WAY SHEAR X'),
+  tr('ONE-WAY SHEAR Y'),
+  tr('FLEXURE X'),
+  tr('FLEXURE Y'),
+];
+
 /// The word a check earns, in four classes.
 enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
 
@@ -1063,6 +1104,8 @@ class CapCheck {
 /// [PileCapDesign] so the screen, the sheet and the tests cannot disagree.
 class PileCapResult {
   const PileCapResult({
+    this.momentNotDistributedX = false,
+    this.momentNotDistributedY = false,
     required this.clearFloorMm,
     required this.topSpacingMm,
     required this.centroidX,
@@ -1148,12 +1191,30 @@ class PileCapResult {
   final double bearingCapacity, ld, ldAvailable;
   final double strutArm, strutTan, strutTension;
   final double minEdge, minSpacing;
+
+  /// The piles all stand on one line on that axis, so the moment there has no
+  /// lever to the piles: the cap carries it, and the note says so.
+  final bool momentNotDistributedX, momentNotDistributedY;
+
   final List<CapCheck> checks;
 
   int get overLimit =>
       checks.where((c) => c.verdict == CapVerdict.overLimit).length;
   int get notComputed =>
       checks.where((c) => c.verdict == CapVerdict.notComputed).length;
+
+  /// How many of the over-limit rows a thicker cap could still answer. The
+  /// thickness loop reads this, not [overLimit]: a bar spacing does not close
+  /// because the section got deeper.
+  int get overLimitDrivenByThickness {
+    final Set<String> driven = thicknessDrivenCapChecks().toSet();
+    return checks
+        .where(
+          (c) =>
+              c.verdict == CapVerdict.overLimit && driven.contains(c.name),
+        )
+        .length;
+  }
 
   /// FAIL when anything is over, REVIEW while anything is uncomputed, PASS
   /// only when every check on the list is computed and within.
@@ -1230,6 +1291,8 @@ PileCapResult? designPileCap(PileCapInput input) {
   );
 
   return PileCapResult(
+    momentNotDistributedX: d.momentNotDistributedX,
+    momentNotDistributedY: d.momentNotDistributedY,
     clearFloorMm: d.clearFloorMm,
     topSpacingMm: d.topSpacingMm,
     centroidX: d.centroidX,
@@ -1484,7 +1547,10 @@ PileCapResult? designPileCap(PileCapInput input) {
       check(
         tr('MINIMUM TENSILE STEEL'),
         d.asMinPerMetre, // required by cl 6-7-1 item 2
-        flexPerM, // provided by the bottom steel this cap carries
+        // What the cap carries, not what its flexure alone asked for: the mat
+        // is now floored at the minimum, and reading the flexure area here
+        // failed a cap that carried 795 mm2/m against a 675 mm2/m minimum.
+        d.asPerMetre,
         'mm2/m',
         note: trf(
           'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against '
