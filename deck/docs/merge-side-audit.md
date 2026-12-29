@@ -221,3 +221,7 @@ script in the commit that added it rather than editing it by hand.
 
 - **Run with `--concurrency 4`.** At 8 the box reports scattered `loading [E]` on files that pass on their own. That is box pressure, not a code fault, and it has been mistaken for one.
 - **A test that checks a number against a constant cannot catch that constant being wrong.** The column lap test measured the storey splice against `kColumnLapPerBarM`, so the constant could be 42% short on a 25 mm bar and the test stayed green. When a test's expectation is the same value the code uses, it proves the value is used, not that it is right.
+
+## A ceiling that describes a number the file never had is not a guard
+
+`seismic_detailing.dart` carried a ceiling of 65 Arabic lines while the file held 75 before anyone touched it, and `aggregate_engine.dart` carried 98 against 138. A guard that was already red teaches the people reading it that red is the normal state, which is the same failure as a page labelled 900 dpi that is really 400: a number that claims to be a check and is not one. When you set a ceiling, set it to what you measured, and when you find one that was never true, say so rather than raising it quietly.
