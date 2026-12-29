@@ -444,6 +444,18 @@ class BarScheduleTable {
         _ => null,
       };
 
+  /// How wide a string prints at [heightMm], from the table's own advance
+  /// widths.
+  ///
+  /// Public because the DXF guard measures text too, and it measured with a
+  /// flat 0.7 per character: 183 complaints on one stair sheet, 170 of them a
+  /// word the guard thought was narrow and the table knew was wide, and every
+  /// escaped glyph (`\U+00D8` is one Ø) counted as eight characters. A guard
+  /// that cries wolf is a guard everybody learns to ignore, which is worse than
+  /// none. There is one measure of a word in this tree, and this is it.
+  static double textWidthMm(String text, double heightMm) =>
+      _textWidth(text, heightMm);
+
   static double _textWidth(String text, double heightMm) {
     var units = 0;
     for (final code in text.runes) {

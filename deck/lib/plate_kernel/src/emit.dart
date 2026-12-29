@@ -575,12 +575,15 @@ class Emitter {
           layer: LayerCatalog.title,
           weightMm: LineWeight.w013,
           lineType: LineType.continuous,
-          // The rule sits under this row's own text, not on the next row's:
-          // at y - 1.6 it touched the top of the value below it, and a scale
-          // of 1:20 printed as -1:20 with the rule running through the one.
+          // The rule sits on the boundary between this row and the next, where
+          // neither row's words reach: the label is centred at y and the value
+          // below it is centred a row down, so half a row is the one place the
+          // rule cannot touch either. At y - 1.6 it ran through the value below
+          // and a scale of 1:20 printed as -1:20; at y - 2.2 it was still 0.2 mm
+          // inside that value's box on an A1 block, which the guard caught.
           pts: <Pt>[
-            Pt(tb.minX + 32, math.max(tb.minY + 1, y - 2.2)),
-            Pt(tb.maxX - 3, math.max(tb.minY + 1, y - 2.2)),
+            Pt(tb.minX + 32, math.max(tb.minY + 1, y - rowH / 2)),
+            Pt(tb.maxX - 3, math.max(tb.minY + 1, y - rowH / 2)),
           ],
         ));
       } else {

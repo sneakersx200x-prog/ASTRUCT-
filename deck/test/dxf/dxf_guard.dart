@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/plate_kernel/claude/bar_schedule_table.dart';
 
 class DxfText {
   DxfText(
@@ -19,8 +20,9 @@ class DxfText {
     this.height,
     this.rotation,
     this.layer,
-    this.align,
-  );
+    this.align, [
+    this.valign = 0,
+  ]);
   final String text;
   final double x, y, height, rotation;
   final String layer;
@@ -30,10 +32,32 @@ class DxfText {
   /// that reports overlaps that are not there.
   final int align;
 
-  // 0.7 per character, not 0.62: the sheets' own wrap uses this number, and a
-  // guard that under-measures a line calls a note that touches the next cell
-  // fine.
-  double get width => text.length * height * 0.7;
+  /// The DXF vertical alignment: 0 baseline, 1 bottom, 2 middle, 3 top.
+  ///
+  /// The reader ignored it, so every text was boxed upward from its insertion
+  /// point whatever the file said. A view's label is written with alignment 3 -
+  /// the words hang below the point - and the rule under the label therefore
+  /// fell inside a box the guard had built the wrong way up, which is how nine
+  /// labels came back "crossed by a title line" on a sheet where the rule is
+  /// under them.
+  final int valign;
+
+  /// How wide this text prints, in the drawing's own units.
+  ///
+  /// Measured with the same advance table the schedule table lays its columns
+  /// out with - one measure of a word in this tree, not two. The flat 0.7 per
+  /// character this used to use made the guard report 183 problems on a stair
+  /// sheet that had one: it under-measured wide letters and counted every
+  /// escaped glyph as its escape text (an escaped o-slash is one character, not
+  /// eight).
+  double get width {
+    // A DXF writes a non-ASCII character as an escape, and that is one glyph.
+    final shown = text.replaceAllMapped(
+      RegExp(r'\\U\+([0-9A-Fa-f]{4})'),
+      (m) => String.fromCharCode(int.parse(m.group(1)!, radix: 16)),
+    );
+    return BarScheduleTable.textWidthMm(shown, height);
+  }
 
   /// The box, axis-aligned, in the drawing's own coordinates. A rotated text's
   /// box is its rotated corners' bounding box, which is the area it occupies.
@@ -47,7 +71,13 @@ class DxfText {
       2 => x - w,
       _ => x,
     };
-    return (l: l, b: y, r: l + w, t: y + h);
+    // Where the words sit relative to the insertion point, as the file says.
+    final bottom = switch (valign) {
+      2 => y - h / 2,
+      3 => y - h,
+      _ => y,
+    };
+    return (l: l, b: bottom, r: l + w, t: bottom + h);
   }
 }
 
@@ -88,6 +118,7 @@ List<(int, String)> dxfPairs(String text) {
       var s = '';
       var layer = '';
       var align = 0;
+      var valign = 0;
       for (var j = i + 1; j < p.length && !(p[j].$1 == 0); j++) {
         final c = p[j].$1, v = p[j].$2;
         if (c == 10) x = double.tryParse(v) ?? x;
@@ -97,8 +128,9 @@ List<(int, String)> dxfPairs(String text) {
         if (c == 1) s = v;
         if (c == 8) layer = v;
         if (c == 72) align = int.tryParse(v.trim()) ?? 0;
+        if (c == 73) valign = int.tryParse(v.trim()) ?? 0;
       }
-      texts.add(DxfText(s, x, y, h, rot, layer, align));
+      texts.add(DxfText(s, x, y, h, rot, layer, align, valign));
     }
     if (type == 'LINE') {
       double x1 = 0, y1 = 0, x2 = 0, y2 = 0;
@@ -158,6 +190,16 @@ List<String> sheetProblems(
   double bottom = frameB,
   double right = frameR,
   double top = frameT,
+
+  /// How many of this drawing's units make one printed millimetre.
+  ///
+  /// The 2 mm floor is a rule about paper, and the default frame above is A3 at
+  /// 1:100 - a drawing where 200 units print as 2 mm. A sheet whose DXF is
+  /// already in printed millimetres passes 1, and one at another scale passes
+  /// its own. The number was written into the check as 200, so every word on a
+  /// millimetre drawing was "under 2.0 mm" and 170 of 183 complaints on one
+  /// stair sheet were that single mistake.
+  double unitsPerMm = 100,
 }) {
   final problems = <String>[];
   final doc = readDxf(dxf);
@@ -175,9 +217,10 @@ List<String> sheetProblems(
         '${box.b.round()}..${box.t.round()})',
       );
     }
-    if (printed && t.height < 200) {
+    if (printed && t.height < 2.0 * unitsPerMm) {
       problems.add(
-        '$name: "${t.text}" is ${t.height.round()} units high, under 2.0 mm',
+        '$name: "${t.text}" is '
+        '${(t.height / unitsPerMm).toStringAsFixed(2)} mm high, under 2.0 mm',
       );
     }
   }
@@ -217,6 +260,17 @@ List<String> sheetProblems(
           x > box.l && x < box.r && y > box.b && y < box.t;
       if (inside(ln.x1, ln.y1) || inside(ln.x2, ln.y2)) continue;
       if (ln.layer == 'DIMS') continue;
+      // A label's own rule is not a crossing. The composer underlines a view's
+      // name with a horizontal line that runs the width of the words and sits
+      // on their baseline: its two ends are outside the text box, so the
+      // crossing test read it as a line through the label and nine of the
+      // eleven complaints on the stair sheet were that one shape.
+      final bool underline =
+          (ln.y1 - ln.y2).abs() < 1e-6 &&
+          (ln.y1 - box.b).abs() < 1e-6 &&
+          math.min(ln.x1, ln.x2) <= box.l + 1e-6 &&
+          math.max(ln.x1, ln.x2) >= box.r - 1e-6;
+      if (underline) continue;
       if (crossesLine(ln, box)) {
         problems.add(
           '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '

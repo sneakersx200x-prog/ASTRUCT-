@@ -1281,12 +1281,13 @@ class StairDetailer {
           // told the reader the paper said it, and the paper did not. The
           // citation stays visible because it is where the number came from;
           // the sentence says what it is and what it is not.
+          // Short on purpose. The plate prints this in a margin column, and a
+          // sentence long enough to explain the whole basis is a sentence that
+          // runs into the next column there. The plate says the one thing a
+          // reader must not get wrong; the screen and the notes say the rest.
           source: rule.source == StairRuleSource.code
               ? '${rule.citation}$secondary. Not the approved basis: ECP '
-                    '203-2025 has no stair clause, so this is a reference for '
-                    'comparison and the row is not code-verified. The value is '
-                    'this app\'s arithmetic from the storey height and the run '
-                    'the flight has'
+                    '203-2025 has no stair clause.'
               : '${rule.citation}$secondary',
         ),
       );
@@ -1715,10 +1716,7 @@ class StairDetailer {
         source:
             '${StairRules.buildingCode}: '
             '${StairRules.headroomMin.value.round()} mm clear. Not the approved '
-            'basis: ECP 203-2025 has no stair clause, so this is a reference '
-            'for comparison and the row is not code-verified. The value is '
-            'this app\'s arithmetic: the soffit of the flight above measured '
-            'to the nosing line of the flight below, inside one storey',
+            'basis: ECP 203-2025 has no stair clause.',
       ),
     );
     checks.add(

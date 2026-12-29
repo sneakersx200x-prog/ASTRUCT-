@@ -133,7 +133,13 @@ List<String> _clauses(StairDetail d, int atMost, {RegExp? only}) {
     // a citation that names no article.
     final head = s.split(';').first.trim();
     if (head.isEmpty) continue;
-    out.add('${c.name}: $head.');
+    // The plate prints the citation, not the caveat. A source on the screen
+    // carries its own honesty - "secondary copy: the text held here came from
+    // two web sources, not the official gazette" - and that sentence belongs
+    // where a reader can read it, not in a margin column where a 140-character
+    // note runs across the sheet. The caveat stays on the row.
+    final String citation = head.split(' (secondary copy').first.trim();
+    out.add('${c.name}: $citation.');
   }
   return out;
 }
