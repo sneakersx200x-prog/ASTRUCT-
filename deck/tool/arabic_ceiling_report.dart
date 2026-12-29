@@ -8,11 +8,13 @@
 // different number about a different thing.
 //
 // Run: dart run tool/arabic_ceiling_report.dart
+//      dart run tool/arabic_ceiling_report.dart --fail-on-wide  (exit 1 when any
+//      ceiling allows more Arabic than its file holds)
 import 'dart:io';
 
 import '../test/l10n/arabic_scan.dart';
 
-void main() {
+void main(List<String> args) {
   final String guard =
       File('test/l10n/engine_language_guard_test.dart').readAsStringSync();
   final RegExp entry = RegExp(r"^\s*'(lib/engine/[^']+)':\s*(\d+),", multiLine: true);
@@ -51,4 +53,11 @@ void main() {
   table('wide: the ceiling allows more than the file holds', wide);
   table('over: the file holds more than the ceiling allows', over);
   stdout.writeln('\nexact: ${exact.length} of ${ceilings.length}');
+
+  if (args.contains('--fail-on-wide') && wide.isNotEmpty) {
+    stderr.writeln('${wide.length} ceiling(s) allow more Arabic than their '
+        'file holds: tighten each to the count above, in a commit that says '
+        'where the number came from.');
+    exit(1);
+  }
 }
