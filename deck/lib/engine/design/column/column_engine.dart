@@ -2584,12 +2584,40 @@ class SectionCheck {
 
   /// The rows that are not a pass, so the page can name them instead of
   /// saying "see the rows".
-  List<({String group, String id, String name, CheckVerdict verdict, double ratio})>
+  List<
+          ({
+            String group,
+            String id,
+            String name,
+            CheckVerdict verdict,
+            double ratio,
+            double? value,
+            double? limit,
+            String unit
+          })>
       get rowsNotPassing {
     final List<
-            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
+            ({
+              String group,
+              String id,
+              String name,
+              CheckVerdict verdict,
+              double ratio,
+              double? value,
+              double? limit,
+              String unit
+            })>
         out = <
-            ({String group, String id, String name, CheckVerdict verdict, double ratio})>[];
+            ({
+              String group,
+              String id,
+              String name,
+              CheckVerdict verdict,
+              double ratio,
+              double? value,
+              double? limit,
+              String unit
+            })>[];
     for (final ColumnGroupResult g in groups) {
       if (!g.active) continue;
       for (final ColumnCheck r
@@ -2605,6 +2633,12 @@ class SectionCheck {
           name: r.nameEn,
           verdict: r.verdict,
           ratio: v == null || l == null || l == 0 ? 0 : v / l,
+          // The row's own two numbers, so the card prints 8.49 % against 6.00 %
+          // and not a bare 1.41: a row named "the ceiling of the longitudinal
+          // steel ratio" printing 1.41 reads as one and a half per cent.
+          value: v,
+          limit: l,
+          unit: r.unit,
         ));
       }
     }

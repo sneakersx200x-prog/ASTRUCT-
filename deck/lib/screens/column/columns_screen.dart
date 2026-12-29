@@ -825,7 +825,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final AppTokens t = context.tokens;
     final CheckVerdict verdict = check.verdict;
     final List<
-            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
+            ({
+              String group,
+              String id,
+              String name,
+              CheckVerdict verdict,
+              double ratio,
+              double? value,
+              double? limit,
+              String unit
+            })>
         open = check.rowsNotPassing;
     final String headline = verdict == CheckVerdict.pass
         ? tr('every row of the section passes')
@@ -846,13 +855,22 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               String id,
               String name,
               CheckVerdict verdict,
-              double ratio
+              double ratio,
+              double? value,
+              double? limit,
+              String unit
             }) r in open)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: CheckRow(
                   name: '${r.group} · ${tr(r.name)}',
-                  value: r.ratio == 0 ? '' : r.ratio.toStringAsFixed(2),
+                  // The two numbers the row compared, in its own unit. The
+                  // ratio is what the check computed; on its own it lies about
+                  // the size of the number.
+                  value: r.value == null || r.limit == null
+                      ? ''
+                      : '${r.value!.toStringAsFixed(2)} / '
+                          '${r.limit!.toStringAsFixed(2)} ${r.unit}',
                   verdict: r.verdict.label(),
                 ),
               ),

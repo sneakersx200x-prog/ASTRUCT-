@@ -158,16 +158,18 @@ void main() {
     expect(s.verdict, CheckVerdict.fail,
         reason: 'the worst row is the verdict, not a count of green rows');
     final List<
-            ({String group, String id, String name, CheckVerdict verdict, double ratio})>
-        failing = s.rowsNotPassing
-            .where((({
+            ({
               String group,
               String id,
               String name,
               CheckVerdict verdict,
-              double ratio
-            }) r) => r.verdict == CheckVerdict.fail)
-            .toList();
+              double ratio,
+              double? value,
+              double? limit,
+              String unit
+            })>
+        failing =
+        s.rowsNotPassing.where((r) => r.verdict == CheckVerdict.fail).toList();
     expect(failing, isNotEmpty);
     // The row that goes over is the steel percentage: the load the engineer
     // typed needs 4.17% of the section, past the 4% the page allows.
