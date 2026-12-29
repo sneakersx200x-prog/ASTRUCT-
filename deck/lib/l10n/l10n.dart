@@ -4781,7 +4781,6 @@ const Map<String, String> _ar = {
   'Formwork, footings': 'شدات القواعد',
   'Formwork, pile cap': 'شدات قاعدة الخازوق',
   'Formwork, total': 'إجمالي الشدات',
-  'Formwork, stair': 'الشدات، السلم',
   'Excavation': 'الحفر',
   'Backfill': 'الردم',
   'Footing plan area': 'مساحة القواعد في المسقط',
