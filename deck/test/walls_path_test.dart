@@ -73,6 +73,12 @@ Project _project() {
     ],
     'ka': 0.8,
     'cbd': 0.85,
+    // dc became a required input at 0ea51e41a - the column's bar,
+    // which the walls are designed against. This fixture predates
+    // it, so the engine refused the wall by name and the four
+    // measurements below never ran. 16 mm is the bar the other
+    // walls fixtures use. No asserted number changed.
+    'dc': 16.0,
     'verticalBarMm': 12.0,
     'verticalSpacingMm': 200.0,
     'horizontalBarMm': 12.0,

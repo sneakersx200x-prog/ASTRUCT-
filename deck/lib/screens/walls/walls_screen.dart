@@ -419,10 +419,11 @@ class _WallsScreenState extends State<WallsScreen> {
     // says what the item is; the source says whether the number is the
     // analysis's or the engineer's. Two facts in one line is why the line was
     // crowded and neither was read.
-    // A dash, not a sentence, when nobody computed the number: the badge says
-    // whose number it is, and there is no owner to name.
+    // No number, no badge. The badge separates two numbers that both exist -
+    // the analysis's and the engineer's - and a dash in a box next to "not
+    // entered" is an empty frame beside a sentence that already said it.
     final String qUHint = d.input.qU == null
-        ? '—'
+        ? ''
         : (d.input.qUOverridden ? tr('typed by hand') : tr('computed'));
     final List<(String, String, double?, String, String, String)> loads =
         <(String, String, double?, String, String, String)>[
@@ -549,7 +550,7 @@ class _WallsScreenState extends State<WallsScreen> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(
-                            color: hint == '—' ? t.faint : t.muted,
+                            color: t.muted,
                           ),
                         ),
                         child: Text(

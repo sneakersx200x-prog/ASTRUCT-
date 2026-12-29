@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_from_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/seismic_inputs.dart';
+import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/screens/walls/walls_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -114,8 +116,84 @@ Project _fixture() {
   return p;
 }
 
+/// The same wall with the project's own seismic run and no shear typed: the
+/// page then prints the share of the storey shear the analysis computed, and
+/// the badge has to say so. A badge whose "computed" state was never drawn is a
+/// state that breaks the first time a real project reaches it.
+Project _fixtureComputed() {
+  final Project p = _fixture();
+  final Map<String, dynamic> walls =
+      (p.modules['walls']! as Map).cast<String, dynamic>();
+  final Map<String, dynamic> loads =
+      (walls['loads']! as Map).cast<String, dynamic>();
+  final Map<String, dynamic> w1 =
+      (loads['W1']! as Map).cast<String, dynamic>();
+  w1.remove('qU');
+  p.modules[kSeismicModule] = <String, dynamic>{
+    kSeismicInputKey: encodeSeismicInput(
+      const SeismicInput(
+        place: 'القاهرة',
+        spectralType: SpectralType.type1,
+        soil: SoilClass.c,
+        importance: ImportanceGroup.ii,
+        use: BuildingUse.residential,
+        system: StructuralSystem.bearingWallsRcShearWalls,
+        ductility: DuctilityLevel.limited,
+        storeys: <SeismicStorey>[
+          SeismicStorey(heightM: 3.0, deadKN: 4200, liveKN: 1400, elasticDriftM: 0.004),
+        ],
+        planLengthM: 12,
+        planWidthM: 8,
+        regularInPlan: true,
+        regularInElevation: true,
+        frictionCoefficient: 0.55,
+        requiredOverturningFactor: 1.5,
+        requiredSlidingFactor: 1.5,
+      ),
+    ),
+  };
+  return p;
+}
+
 void main() {
   setUpAll(_loadFonts);
+
+  testWidgets('the wall page, Arabic, with the shear the analysis computed', (
+    WidgetTester t,
+  ) async {
+    t.view.physicalSize = const Size(900, 1400);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+
+    final AppState state = AppState(isAr: true, themeMode: ThemeMode.dark);
+    addTearDown(state.dispose);
+    state.openProject(_fixtureComputed());
+
+    await t.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const Scaffold(body: WallsScreen()),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 300));
+
+    // The badge says the number is the analysis's, and the number is on screen.
+    expect(find.text('محسوب'), findsOneWidget);
+    expect(find.text('مكتوب بإيدك'), findsNothing);
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/walls_page_ar_computed.png'),
+    );
+  });
 
   testWidgets('the wall page, Arabic, with one wall entered', (
     WidgetTester t,
