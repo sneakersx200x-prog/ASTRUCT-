@@ -153,9 +153,14 @@ class SheetRegister {
       titleAr: 'تفاصيل الأعمدة',
       state: PlateState.done,
       drawnBy: 'lib/dxf/column_details_dxf.dart',
-      paper: 'A2 portrait',
+      // A1, not A2: the four sections at 1:5 are 254 x 509.6 mm and the A2
+      // portrait frame leaves 400 x 496 - 13.6 mm short of the height, which
+      // is why the composer dropped the plate to 1:10 and left it two thirds
+      // white. The register records the paper the drawing needs, not the one
+      // that happened to fit.
+      paper: 'A1 portrait',
       scale: '1:5',
-      paperActual: 'A2 portrait',
+      paperActual: 'A1 portrait',
       scaleActual: '1:5',
     ),
     PlateEntry(
