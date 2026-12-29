@@ -49,7 +49,12 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // 2 -> 3 on 29 Dec 2026: the fire line's comment names جدول (٤-١٣) beside the
   // fire clause it is now read with. A comment that names the table is the
   // citation the reader needs; it is not a sentence the engine prints.
-  'lib/engine/design/beam/beam_design.dart': 3,
+  // 2, from tool/arabic_ceiling_report.dart on this tree. It was 3, and the
+  // file holds 2: a ceiling above the count is a permitted leak, not margin.
+  // The two lines are one assumption sentence in the engine's own list
+  // (beam_design.dart:956), and they should be a dictionary key with the rest
+  // of that list; that belongs to the patch that wrote them.
+  'lib/engine/design/beam/beam_design.dart': 2,
   'lib/engine/design/beam/beam_engine.dart': 2,
   'lib/engine/design/beam/panelled_beams.dart': 2,
 
