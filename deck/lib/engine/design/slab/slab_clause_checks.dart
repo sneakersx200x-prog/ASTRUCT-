@@ -14,6 +14,7 @@
 // ---------------------------------------------------------------------------
 
 import '../../input/tools/development_length.dart';
+import '../../input/tools/ld_rule.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import 'slab_top_mesh.dart';
@@ -339,16 +340,19 @@ Check slabBarExtensionCheck({
           'length of 4-2-5, which is ${_mm(lap)} mm on a ${_mm(barMm)} mm bar '
           '(L_b = ${_mm(ld)} mm). The schedule draws span + 2 x 0.75 Ld for a '
           'bottom bar and span/4 + 0.15 m for a top one, and neither is measured '
-          'from a tension-zone end. The 0.75 is the workbook\'s hooked-bar check '
-          'threshold (Bars!N39 to N41, ported in ld_rule.dart), not an '
-          'extension, so it is not compared to the lap here: the comparison '
-          'needs the zone end first. Read from PDF 198 and recorded in '
-          'specs/findings.md #34.',
+          'from a tension-zone end. The same 0.75 is used twice in the workbook '
+          'and the two are not the same thing: in Bars!N39 to N41 it is the '
+          'CHECK threshold (at or above 0.75 Ld the bar needs its hook), and in '
+          'Bars!I46 it is a CUT LENGTH (span + 2 x 0.75 Ld). A threshold decides '
+          'whether a bar is anchored; a cut length is how long the bar is. '
+          'Neither is an extension past a tension zone, so neither is compared '
+          'to the lap here: the comparison needs the zone end first. Read from '
+          'PDF 198 and recorded in specs/findings.md #34.',
       noteAr: 'البند بيحكم الامتداد بعد نهاية منطقة الشد بطول الرباط من 4-2-5، '
           'وهو ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم (L_b = ${_mm(ld)} مم). '
           'الجدول بيرسم البحر + 2 × ٠٫٧٥ Ld للسفلي وربع البحر + ٠٫١٥ م للعلوي، '
           'ومفيش واحد منهم بيتقاس من نهاية منطقة شد. والـ٠٫٧٥ دي حد فحص الكعب في '
-          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد، فمش '
+          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد. ونفس الـ٠٫٧٥ مستعملة مرتين في الشيت والاتنين مش نفس الحاجة: في Bars!N39 إلى N41 هي عتبة فحص (عند ٠٫٧٥ Ld أو أكتر السيخ محتاج كعبه)، وفي Bars!I46 هي طول قطع (البحر + 2 × ٠٫٧٥ Ld). العتبة بتقرر إذا كان السيخ مثبت، وطول القطع هو طول السيخ، ومفيش واحد منهم امتداد بعد منطقة شد، فمش '
           'بتتقارن بالرباط هنا: المقارنة محتاجة نهاية المنطقة الأول.',
       evidence: CheckEvidence.code,
     );
@@ -516,7 +520,8 @@ List<Check> slabClauseChecks(
   double? bottomAtSupportsShortMm2PerM,
   double? bottomAtSupportsLongMm2PerM,
   double? extensionBeyondTensionZoneMm,
-  double mainBarMm = 12,
+  double? tensionZoneEndMm,
+  double? mainBarMm,
   bool moreThanHalfSpliced = false,
   bool barsCloserThanTwiceLap = false,
   bool bentUpBars = false,
@@ -534,18 +539,27 @@ List<Check> slabClauseChecks(
   // row is under review until a caller holds that number - it is not given the
   // schedule's 0.75 Ld, which is the workbook's hooked-bar check threshold and
   // not an extension.
+  // The drawn cut is span + 2 x 0.75 Ld on the workbook's ladder, so the run
+  // past the support face is 0.75 Ld. With the tension-zone end held, the
+  // extension the clause measures is what is left of that run past the zone.
+  final double drawnRunPastSupportMm =
+      0.75 * LdRule(fcu: design.fcu).forBar(design.barMm);
+  final double? extension = extensionBeyondTensionZoneMm ??
+      (tensionZoneEndMm == null
+          ? null
+          : drawnRunPastSupportMm - tensionZoneEndMm);
   out.add(slabBarExtensionCheck(
-    barMm: mainBarMm,
+    barMm: design.barMm,
     fy: design.fy,
     fcu: design.fcu,
-    extensionBeyondTensionZoneMm: extensionBeyondTensionZoneMm,
+    extensionBeyondTensionZoneMm: extension,
     moreThanHalfSpliced: moreThanHalfSpliced,
     barsCloserThanTwiceLap: barsCloserThanTwiceLap,
     elementId: elementId,
   ));
   // Item 8: the smallest main bar.
   out.add(slabMinBarDiameterCheck(
-    barMm: mainBarMm,
+    barMm: mainBarMm ?? design.barMm,
     bentUp: bentUpBars,
     mesh: mesh,
     precast: precast,

@@ -116,6 +116,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       for (final Check check in slabClauseChecks(
         panel.design,
         elementId: panel.id,
+        tensionZoneEndMm: reading.tensionZoneEndMm,
       )) {
         out.add(ElementCheck(
           elementId: panel.id,

@@ -53,6 +53,12 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
   SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
   SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
+  // Item 2 of 6-2-1-2-3 measures a bar's run past the end of its tension zone,
+  // and the schedule does not compute where that zone ends. This is the one
+  // input the row waits on: the distance from the support face to the end of
+  // the zone. Blank is not a zero - the row stays under review and says so.
+  SlabField('tensionZoneEnd', 'End of tension zone, from the support face',
+      'mm', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {

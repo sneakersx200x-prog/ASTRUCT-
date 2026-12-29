@@ -49,6 +49,7 @@ class ProjectReading {
     required this.billEmpty,
     this.assumedFootingInputs = const <String>[],
     this.slabs,
+    this.tensionZoneEndMm,
   });
 
   /// The grades the project states, and the ones it does not. Empty [unset]
@@ -83,6 +84,12 @@ class ProjectReading {
   /// rows reach the same check list as the footings': a panel designed and not
   /// listed was a slab the board said nothing about.
   final SlabPanels? slabs;
+
+  /// Where the slab's tension zone ends, measured from the support face, mm.
+  /// Null when the project does not hold it, which is the state the item-2 row
+  /// reports: the schedule does not compute a tension-zone end, so the one
+  /// number that would close that row is an input until the analysis gives it.
+  final double? tensionZoneEndMm;
 
   /// True when the bill came back with no member at all: the reader says so in
   /// its own words instead of drawing an empty table.
@@ -222,6 +229,7 @@ class ProjectReading {
       board: board,
       materials: materials,
       slabs: slabs,
+      tensionZoneEndMm: project.maybeNumber('slab', 'tensionZoneEnd'),
       rows: rows,
       slabPanels: SlabPanels(
         panels: slabPanelList,

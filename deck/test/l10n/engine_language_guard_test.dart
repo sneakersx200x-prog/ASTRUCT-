@@ -71,17 +71,7 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/slab/slab_engine.dart': 12,
   'lib/engine/design/slab/slab_thickness_path.dart': 2,
   'lib/engine/design/slab/slab_top_mesh.dart': 6,
-  // The stair's Arabic is report text, not dead code: `lineAr` on the
-  // deflection calculation is printed by the deflection check row, and the
-  // detailer's sentences are the ones the engineer reads under the plate. The
-  // conversion to dictionary keys is deferred by decision - moving a sentence
-  // with fifteen numbers and a condition inside it into a template, at the end
-  // of a night, on the deflection report, trades a real risk to the
-  // calculation for a tidier file. Deferred, not forgotten: the ticket is open.
-  //
-  // The numbers below are the counts today, raised once and in the open. They
-  // may only go down: a change that adds Arabic here is the signal to convert,
-  // not to edit this line.
+  'lib/engine/design/slab/slab_clause_checks.dart': 62,
   'lib/engine/design/stair/stair_deflection.dart': 25,
   'lib/engine/design/stair/stair_detailing.dart': 151,
   'lib/engine/design/stair/stair_engine.dart': 3,

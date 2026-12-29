@@ -5280,6 +5280,7 @@ const Map<String, String> _ar = {
   'Continuous edges, long way': 'الأطراف المستمرة في اتجاه البحر الطويل',
   'Dead part of the load': 'الجزء الميت من الحمل',
   'Live part of the load': 'الجزء الحي من الحمل',
+  'End of tension zone, from the support face': 'نهاية منطقة الشد من وجه الركيزة',
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
   'Cover to durability': 'الغطاء للدوام',
