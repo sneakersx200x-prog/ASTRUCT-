@@ -228,6 +228,90 @@ void main() {
     print('BOXES $n');
   });
 
+  test('every box carries a key, and the key is the model own name', () {
+    final BuildingModel m = _withFootings(_model());
+    final List<B3Box> boxes = buildBuildingBoxes(m);
+
+    final List<String> missing = <String>[
+      for (final B3Box b in boxes)
+        if (b.key == null || b.key!.isEmpty) '${b.kind} at ${b.x0},${b.y0}',
+    ];
+    expect(missing, isEmpty,
+        reason: 'a box with no key is an element nothing can select:\n'
+            '${missing.take(10).join('\n')}');
+
+    final RegExp shape = RegExp(
+        r'^(col|footing|wall):[A-Za-z0-9]+$|^slab:[0-9]+:[0-9]+$|'
+        r'^beam:[xy]:[0-9]+,[0-9]+$');
+    final Set<String> keys = <String>{for (final B3Box b in boxes) b.key!};
+    final List<String> wrong = <String>[
+      for (final String k in keys)
+        if (!shape.hasMatch(k)) k,
+    ];
+    expect(wrong, isEmpty,
+        reason: 'a key is not one of the six shapes:\n'
+            '${wrong.take(10).join('\n')}');
+
+    // One key, one element: a key that named two kinds would be one tap that
+    // selects two things. A key that names several boxes of one kind is right -
+    // a column is drawn once per storey it stands on.
+    final Map<String, Set<String>> kindsByKey = <String, Set<String>>{};
+    for (final B3Box b in boxes) {
+      kindsByKey.putIfAbsent(b.key!, () => <String>{}).add(b.kind);
+    }
+    final List<String> split = <String>[
+      for (final MapEntry<String, Set<String>> e in kindsByKey.entries)
+        if (e.value.length > 1) '${e.key} names ${e.value.join(' and ')}',
+    ];
+    expect(split, isEmpty,
+        reason: 'a key names more than one kind of element:\n'
+            '${split.take(10).join('\n')}');
+
+    // Counted against the model's own lists, not against a number written here.
+    final int columns = m.columns.length;
+    final int walls = m.walls?.length ?? 0;
+    final int footings = m.footings?.length ?? 0;
+    // ignore: avoid_print
+    print('ELEMENTS columns=$columns walls=$walls footings=$footings '
+        'distinct keys=${keys.length} boxes=${boxes.length}');
+    expect(keys.where((String k) => k.startsWith('col:')).length, columns);
+    expect(keys.where((String k) => k.startsWith('wall:')).length, walls);
+    expect(keys.where((String k) => k.startsWith('footing:')).length, footings);
+
+    // A footing is named by the column it carries, not by the order it is
+    // listed in: `footing:C5` keeps its name when a pad is added in front of it.
+    final Set<String> columnIds = <String>{
+      for (final ColumnNode c in m.columns) c.id,
+    };
+    for (final String k in keys.where((String k) => k.startsWith('footing:'))) {
+      expect(columnIds, contains(k.split(':').last),
+          reason: '$k names no column in the model');
+    }
+  });
+
+  test('a key selects the element, on every box it is drawn as', () {
+    final BuildingModel m = _withFootings(_model());
+    final List<B3Box> boxes = buildBuildingBoxes(m);
+
+    final B3Box first = boxes.firstWhere((B3Box b) => b.kind == 'column');
+    final List<B3Box> picked = boxesForKey(boxes, first.key);
+    expect(picked, isNotEmpty);
+    expect(picked.every((B3Box b) => b.key == first.key), isTrue);
+    expect(picked.every((B3Box b) => b.kind == 'column'), isTrue);
+    expect(picked.length, greaterThan(1),
+        reason: 'a column is drawn once per storey it stands on, and a '
+            'selection that lit one box would light a third of the column');
+
+    final B3Box beam = boxes.firstWhere((B3Box b) => b.kind == 'beam');
+    expect(boxesForKey(boxes, beam.key).every((B3Box b) => b.kind == 'beam'),
+        isTrue);
+
+    expect(boxesForKey(boxes, null), isEmpty);
+    expect(boxesForKey(boxes, 'col:no-such-column'), isEmpty,
+        reason: 'a key the model does not have selects nothing rather than '
+            'the nearest element');
+  });
+
   test('a footing with no column is not drawn, and it is the model that says so', () {
     final BuildingModel m = _model();
     // A pad naming a column the model does not have: it stays in the model and

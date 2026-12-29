@@ -34,8 +34,21 @@ class B3Box {
     this.cutOnX = false,
     this.cutOnZ = false,
     this.cutAway = false,
+    this.key,
   });
   final String kind; // column, beam, slab, wall, footing
+
+  /// The name this element is addressed by from outside the painter, built from
+  /// the model alone - no screen state, no position on the page - so the plan
+  /// and the model name the same element and agree:
+  ///
+  ///   col:<c.id>          col:C5
+  ///   footing:<columnId>  footing:C5
+  ///   wall:<w.id>
+  ///   slab:<floor>:<i>    the storey is part of the name
+  ///   beam:x:i,j          a beam has no id: it is its line and its bay
+  ///   beam:y:i,j
+  final String? key;
   final double x0, x1, y0, y1, z0, z1;
 
   /// True when this box was shortened by the section plane, so its front face is
@@ -433,21 +446,34 @@ List<B3Box> buildBuildingBoxes(
         final r = plan.footprint;
         pieces.addAll(void_ == null ? [r] : _withHole(r, void_));
       }
-      for (final piece in pieces) {
+      for (var pi = 0; pi < pieces.length; pi++) {
+        final piece = pieces[pi];
         out.add(
-          B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
+          B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top,
+              // A plate is one floor's plate, so the storey is in its name:
+              // `slab:0` on the first floor and on the second were one key for
+              // two different elements, and a key that is not unique is worse
+              // than no key at all.
+              key: 'slab:$f:$pi'),
         );
       }
     }
 
     // Columns at every grid intersection that falls inside the plan.
-    for (final x in model.xLines) {
-      for (final y in model.yLines) {
+    for (var i = 0; i < model.xLines.length; i++) {
+      final x = model.xLines[i];
+      for (var j = 0; j < model.yLines.length; j++) {
+        final y = model.yLines[j];
         if (!plan.inPlan(x, y)) continue;
         if (soffit > below) {
+          final String? id = columnAt['$x,$y'];
           final (hb, hh) = columnHalf(x, y, f + 1);
           out.add(
-            B3Box('column', x - hb, x + hb, y - hh, y + hh, below, soffit),
+            B3Box('column', x - hb, x + hb, y - hh, y + hh, below, soffit,
+                // The column's own identity, the one the design knows it by. A
+                // grid index would be a second name for the same element, and
+                // two names drift apart the day a line is added.
+                key: id == null ? null : 'col:$id'),
           );
         }
       }
@@ -522,7 +548,8 @@ List<B3Box> buildBuildingBoxes(
         final xb =
             model.xLines[i + 1] - (i + 2 == model.xLines.length ? 0 : half);
         if (!plan.inPlan((xa + xb) / 2, y)) continue;
-        out.add(B3Box('beam', xa, xb, y - bw, y + bw, soffit - dep, soffit));
+        out.add(B3Box('beam', xa, xb, y - bw, y + bw, soffit - dep, soffit,
+            key: 'beam:y:$j,$i'));
       }
     }
     for (var i = 0; i < model.xLines.length; i++) {
@@ -534,7 +561,8 @@ List<B3Box> buildBuildingBoxes(
         final yb =
             model.yLines[j + 1] - (j + 2 == model.yLines.length ? 0 : half);
         if (!plan.inPlan(x, (ya + yb) / 2)) continue;
-        out.add(B3Box('beam', x - bw, x + bw, ya, yb, soffit - dep, soffit));
+        out.add(B3Box('beam', x - bw, x + bw, ya, yb, soffit - dep, soffit,
+            key: 'beam:x:$i,$j'));
       }
     }
   }
@@ -574,6 +602,7 @@ List<B3Box> buildBuildingBoxes(
         0,
         w.heightM,
         cutAway: cutWalls && w.id == openWall,
+        key: 'wall:${w.id}',
       ),
     );
   }
@@ -589,7 +618,10 @@ List<B3Box> buildBuildingBoxes(
     if (column == null) continue;
     // Its top flush with the ground and its depth below it, so the view from
     // above shows its footprint and the view from below shows the mass.
-    out.add(B3Box('footing', f.x0, f.x1, f.y0, f.y1, -f.depthM, 0));
+    // A footing is named by the column it carries: `footing:C5`. The order the
+    // pads are listed in is not an identity; a pad that moves keeps its name.
+    out.add(B3Box('footing', f.x0, f.x1, f.y0, f.y1, -f.depthM, 0,
+        key: 'footing:${column.id}'));
   }
 
   // The section. A plane across X is the one a real section is taken on: it
@@ -727,6 +759,19 @@ List<B3Box> painterOrder(
   });
 }
 
+/// The boxes one key names.
+///
+/// A key names an element, and an element can be more than one box: a column is
+/// drawn once per storey it stands on. So a selection is a set, not a box, and
+/// a tap on the third floor lights the column the plan lights.
+List<B3Box> boxesForKey(List<B3Box> boxes, String? key) {
+  if (key == null) return const <B3Box>[];
+  return <B3Box>[
+    for (final B3Box b in boxes)
+      if (b.key == key) b,
+  ];
+}
+
 /// Isometric projection of the boxes, flat shaded, painted back to front.
 class Building3DPainter extends CustomPainter {
   Building3DPainter({
@@ -745,6 +790,7 @@ class Building3DPainter extends CustomPainter {
     this.markers = const [],
     this.labelStyle,
     this.selected,
+    this.selectedKey,
     this.selectionColor = const Color(0xFFB26A00),
     this.stairBay,
     this.stairEdges = const [],
@@ -765,6 +811,11 @@ class Building3DPainter extends CustomPainter {
   /// has something to point at, and the colour it is drawn in: an outline in
   /// the ink of the page disappears into the box it is meant to mark.
   final B3Box? selected;
+
+  /// The element selected from outside - the plan's own key. A key names an
+  /// element, and an element can be several boxes, so every box it names is
+  /// washed rather than one of them.
+  final String? selectedKey;
   final Color selectionColor;
 
   /// His site in plan, when the project has one: the ground is drawn on the
@@ -1300,8 +1351,7 @@ class Building3DPainter extends CustomPainter {
     // The part he tapped, drawn as the twelve edges of its box: the sentence
     // under the picture names it, and the picture has to say which part it
     // names. An outline and not a fill, so the part is still read as itself.
-    final sel = selected;
-    if (sel != null) {
+    void wash(B3Box sel) {
       final corners = [
         for (final x in [sel.x0, sel.x1])
           for (final y in [sel.y0, sel.y1])
@@ -1348,6 +1398,15 @@ class Building3DPainter extends CustomPainter {
         }
       }
     }
+
+    // The element the plan selected, by its key: every box that key names is
+    // washed, so a column lights on every storey it stands on rather than on
+    // the one the camera happens to show first.
+    for (final B3Box b in boxesForKey(boxes, selectedKey)) {
+      wash(b);
+    }
+    final sel = selected;
+    if (sel != null) wash(sel);
 
     // The stair opening's edge, at every floor. The slabs are cut around the bay
     // he marked, and seen from below a cut slab and a slab that ends read the
@@ -1447,6 +1506,7 @@ class Building3DPainter extends CustomPainter {
       old.pan != pan ||
       old.showGround != showGround ||
       old.selected != selected ||
+      old.selectedKey != selectedKey ||
       old.markers != markers;
 }
 
@@ -1576,6 +1636,7 @@ class Building3D extends StatelessWidget {
     this.cutZ,
     this.hideTopSlab = false,
     this.selected,
+    this.selectedKey,
     this.selectionColor = const Color(0xFFB26A00),
     this.cutWalls = false,
     this.yaw = 0.0,
@@ -1601,6 +1662,11 @@ class Building3D extends StatelessWidget {
   /// The part the man tapped, drawn over the picture, and the colour it is
   /// marked in.
   final B3Box? selected;
+
+  /// The element the plan selected, by the key both views agree on. Null when
+  /// nothing is selected: a screen that guesses which element was meant is a
+  /// screen that highlights the wrong beam.
+  final String? selectedKey;
   final Color selectionColor;
 
   final double? cutY;
@@ -1670,6 +1736,7 @@ class Building3D extends StatelessWidget {
               pan: pan,
               showGround: showGround,
               selected: selected,
+              selectedKey: selectedKey,
               selectionColor: selectionColor,
               markers: markers,
               labelStyle: labelStyle,
