@@ -30,6 +30,7 @@ export 'src/generators/footing_plate.dart';
 export 'claude/bar_schedule_table.dart';
 export 'src/generators/schedule_table.dart';
 export 'src/generators/formwork_plate.dart';
+export 'src/generators/pile_plates.dart';
 export 'src/generators/formwork_quantities.dart';
 export 'src/generators/general_plan.dart';
 export 'src/generators/general_schedule_plate.dart';
