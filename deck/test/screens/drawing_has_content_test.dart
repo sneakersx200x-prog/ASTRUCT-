@@ -109,18 +109,25 @@ void main() {
   // The screens that draw a picture of the structure. A screen added to this
   // list with no drawing in it fails here, which is the point: the list is the
   // claim that these pages draw.
-  // The screens that draw, read off the tree: these are the nav ids whose page
-  // carries a painter of its own. The table and form pages (layout,
-  // portal_frame, pile_cap, slab, columns, footings, stair) carry none by
-  // design - their content is rows of numbers, and a drawing guard over them
-  // would be asking a table to have ink. `plates` is not here either: it builds
-  // no painter, and the only CustomPaint on it draws nothing at all, which is
-  // written down in the report to main rather than asserted here.
+  // The screens that draw. The four at the top draw today. The rest are
+  // drawing pages the user asked for and have no painter yet: they are on the
+  // list so the guard is red until they do.
   const List<String> drawingScreens = <String>[
     'plan',
     'model3d',
     'tank',
     'wind',
+    // The user asked for a drawing on every page (20 December: «و خلي كل
+    // حاجه برسومتها»). These are on the list before they draw, so the guard
+    // stays red until each one does, instead of being added afterwards to
+    // whatever happened to be there.
+    'plates',
+    'layout',
+    'slab',
+    'columns',
+    'footings',
+    'stair',
+    'portal_frame',
   ];
 
   for (final String navId in drawingScreens) {

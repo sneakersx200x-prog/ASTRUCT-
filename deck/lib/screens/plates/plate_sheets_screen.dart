@@ -22,6 +22,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/plate_plan_painter.dart';
 import '../../plate_kernel/bridge/pile_rows.dart';
 import '../../plate_kernel/plate_kernel.dart';
 import '../../report/report_action.dart';
@@ -232,6 +233,37 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     }
   }
 
+  /// The plan is built once per project, not on every frame: a design pass in
+  /// build is a page that stutters while the reader scrolls it.
+  List<PlatePlanLine>? _plan;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _plan ??= _planLines(context.app);
+  }
+
+  /// The plan's lines, straight off the model: the geometry a beam line has
+  /// whether or not the design finished. The section comes from the row the
+  /// same line produced, so the picture and the table cannot disagree.
+  List<PlatePlanLine> _planLines(AppState app) {
+    final BuildingModel? model = app.model;
+    if (model == null) return const <PlatePlanLine>[];
+    final List<BeamRow> rows = _rows(app, <String>[]);
+    final Map<String, String> sections = <String, String>{
+      for (final BeamRow r in rows)
+        r.mark: '${r.widthMm.toStringAsFixed(0)}x${r.depthMm.toStringAsFixed(0)}',
+    };
+    return <PlatePlanLine>[
+      for (final BeamLine line in model.beamLines)
+        PlatePlanLine(
+          name: line.name,
+          spansMm: <double>[for (final BeamNode s in line.beams) s.spanM * 1000],
+          section: sections[line.name],
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -258,6 +290,12 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
             ),
             style: ts(context, size: 12.5, color: t.muted),
           ),
+          const SizedBox(height: 16),
+          // The plan above the rows: the page a fixer opens to see the plates
+          // showed him a table of numbers, and a table is not a drawing of the
+          // building. The same rows feed both, so the picture cannot say one
+          // thing and the table another.
+          _PlatePlanCard(lines: _plan ?? const <PlatePlanLine>[], tokens: t),
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -286,6 +324,37 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// The beam plan, in the card the plates page shows above its rows.
+class _PlatePlanCard extends StatelessWidget {
+  const _PlatePlanCard({required this.lines, required this.tokens});
+
+  final List<PlatePlanLine> lines;
+  final AppTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 240,
+      decoration: BoxDecoration(
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tokens.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(
+        painter: PlatePlanPainter(
+          tokens: tokens,
+          lines: lines,
+          caption: tr('Beam plan'),
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily ?? 'Inter',
+          nothingToDraw: tr('No beam line to draw yet'),
+        ),
+        child: const SizedBox.expand(),
       ),
     );
   }
