@@ -759,6 +759,10 @@ const Map<String, String> _ar = {
   'The bars are cut from this page, so nothing is printed until these are entered.':
       'الحديد بيتقطع من الصفحة دي، فمفيش طباعة لحد ما دي تتكتب.',
   'Crack width': 'عرض الشرخ',
+  // The card's source line, tagged here because the value is printed and a tag
+  // in a value prints with it.
+  // cl. 4-3-2 p.4-66 [[tag:page-from-register:4-66]]
+  // eq [4-83] p.4-67 [[tag:page-from-register:4-67]]
   'clause 4-3-2, eq [4-83], printed p.4-67':
       'البند \u20684-3-2\u2069، معادلة \u2068[4-83]\u2069، في الصفحة المطبوعة \u20684-67\u2069',
   // The project's carbonation exposure class, named for what it is. It sat
