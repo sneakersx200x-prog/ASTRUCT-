@@ -207,6 +207,12 @@ String docTrSentence(String lang, String en) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  // S-04, the pile layout: what the plate says about the piles it draws.
+  '{0} piles \u03c6{1}': '{0} خازوق \u03c6{1}',
+  '{0} cap(s) are designed and not on this plan: their code names no column in the model.': '{0} قاعدة مصممة ومش على البلان ده: كودها مش بيسمّي عمود في الموديل.',
+  "Pile centres are the design's own, from the cap the engine checked.": 'مراكز الخوازيق هي بتاعة التصميم نفسه، من القاعدة اللي المحرك فحصها.',
+  "The spacing and the arrangement are practice: ECP 203 has no pile clause. The cap checks are the code's (6-7).": 'المسافات والترتيب ممارسة: الكود 203 مالوش بند خوازيق. وفحوص القاعدة هي بنود الكود (6-7).',
+  'Allowable capacity of one pile: {0} kN at the service load.': 'القدرة المسموحة للخازوق الواحد: {0} kN على الحمل الخدمي.',
   'SECTION {0}': 'قطاع {0}',
   'ELEVATION  {0}': 'مسقط  {0}',
   'SECTION': 'قطاع',

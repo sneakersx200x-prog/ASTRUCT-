@@ -118,7 +118,10 @@ void main() {
     // it in both languages before and after shows word for word.
     // 369 before this branch: the θ that is not computed adds two sentences
     // that cite 8-8-2-2 - the run's note and its step line.
-    expect(open.length, 371);
+    // 372 on this tree: the pile cap's own sentence names cl. 6-7-1 item 5 as
+    // the floor its thickness grows from, and it is debt like the rest - the
+    // floor itself is the code's, the sentence beside it is not yet asserted.
+    expect(open.length, 372);
   });
 }
 

@@ -19,6 +19,7 @@ import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/design/foundation/pile_cap_from_model.dart';
 import '../../engine/design/foundation/footing_seismic.dart';
 import '../../engine/results/bill_blockers.dart';
 import '../../engine/results/check.dart';
@@ -193,6 +194,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
   FootingsDesign? _padsCache;
   int _padsKey = 0;
+
+  /// The pile caps, cached on the same stamp as the pads: the two read one
+  /// project, so a value written on another page brings both back.
+  PileCapsFromModel? _capsCache;
+  int _capsKey = 0;
 
   /// The design, read once per set of values.
   ///
@@ -454,7 +460,121 @@ class _FootingsScreenState extends State<FootingsScreen> {
               style: ts(context, size: 12.5, color: t.amber),
             ),
           ),
+        if (project != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 18),
+            child: _pileCaps(context, t, app, project, model, design),
+          ),
       ],
+    );
+  }
+
+  /// The pile caps: one per column, on the column's own load and the ground's
+  /// own capacity.
+  ///
+  /// It is a section of this page and not a page of its own because a cap is
+  /// the same decision as a pad: the same columns, the same loads, the same
+  /// ground. The page shows both, and the engineer sees which column went to
+  /// piles without opening a second screen.
+  Widget _pileCaps(
+    BuildContext context,
+    AppTokens t,
+    AppState app,
+    Project project,
+    BuildingModel? model,
+    ColumnsDesign? design,
+  ) {
+    final int key = Object.hash(
+      app.valueRevision.value,
+      project.writeCount,
+      design?.groups.length,
+    );
+    if (_capsCache == null || _capsKey != key) {
+      _capsCache = design == null
+          ? const PileCapsFromModel(
+              refusal: 'the column design did not run, so there is no load to '
+                  'put on a pile',
+            )
+          : pileCapsFromColumns(
+              design,
+              config: pileDesignConfigOf(project),
+              model: model,
+            );
+      _capsKey = key;
+    }
+    final PileCapsFromModel caps = _capsCache!;
+    return SectionCard(
+      title: tr('Pile caps'),
+      subtitle: tr('under each column, on its own load'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (caps.missing.isNotEmpty)
+            Text(
+              '${tr('missing')}: '
+              '${caps.missing.map((String k) => tr(k)).join(' · ')}',
+              style: ts(context, size: 12.5, color: t.amber),
+            )
+          else if (caps.refusal != null)
+            Text(
+              tr(caps.refusal!),
+              style: ts(context, size: 12.5, color: t.amber),
+            )
+          else ...<Widget>[
+            for (final PileCapAtColumn c in caps.caps) ...<Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 46,
+                      child: Text(
+                        c.column,
+                        style: ts(context, size: 13, weight: FontWeight.w700),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            '${c.count} \u00d7 \u03c6${c.input.pileDiameterMm.toStringAsFixed(0)} mm'
+                            ' \u00b7 '
+                            '${(c.lengthMm / 1000).toStringAsFixed(2)} \u00d7 '
+                            '${(c.widthMm / 1000).toStringAsFixed(2)} \u00d7 '
+                            '${(c.thicknessMm / 1000).toStringAsFixed(2)} m',
+                            textDirection: TextDirection.ltr,
+                            style: ts(context, size: 12.5),
+                          ),
+                          Text(
+                            c.result?.overall ?? tr('Not computed'),
+                            style: ts(
+                              context,
+                              size: 10.5,
+                              color: (c.result?.overLimit ?? 0) > 0
+                                  ? t.rose
+                                  : t.faint,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            for (final (String code, String why) in caps.refused)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  '$code \u00b7 ${tr('No pile cap')}: ${tr(why)}',
+                  style: ts(context, size: 11, color: t.rose),
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 

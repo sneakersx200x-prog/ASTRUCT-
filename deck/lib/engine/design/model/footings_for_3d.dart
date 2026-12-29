@@ -8,6 +8,7 @@
 // sizes on, because a second set of them here would be a second building - and
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
+import '../../input/project/geotech_project.dart';
 import '../../input/project/project.dart';
 import '../column/column_engine.dart';
 import '../column/columns_config_of.dart';
@@ -82,7 +83,12 @@ class PadsFor3D {
 /// is null, and the design refuses by name rather than sizing on a stand-in -
 /// no typical value is filled in here, least of all a zero.
 FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
-      qAllow: p.maybeNumber(kFootingsModule, 'qAllow'),
+      // The ground's own number: the lowest q_all among the layers at the
+      // founding level when the project holds layers, and the one typed
+      // pressure when it does not. Two places held this number before, and a
+      // footing sized on one while the soil page showed the other is a pad for
+      // a site nobody entered.
+      qAllow: bearingKpaOf(p).kpa > 0 ? bearingKpaOf(p).kpa : null,
       foundingDepth: p.maybeNumber(kFootingsModule, 'foundingDepth'),
       // The cover he types on the footings screen is the cover: it is taken
       // over the table there, and the same number is read here.

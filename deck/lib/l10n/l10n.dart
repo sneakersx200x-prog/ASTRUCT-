@@ -5845,6 +5845,23 @@ const Map<String, String> _ar = {
   'θ is not computed: it needs d_r at every storey from a displacement analysis. The forces printed are S_d λ W, and the second-order amplification 1/(1-θ) is not verified - review the drifts.': 'θ مش محسوب: محتاج d_r لكل دور من تحليل الإزاحات. القوى المطبوعة هي S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) غير متحققة — راجع الإزاحات.',
   'Storey {0} is {1} m high, and every storey needs a height: without one there is no period, no spectrum and no base shear.': 'الدور رقم {0} ارتفاعه {1} م، ولازم يكون لكل دور ارتفاع: من غيره مفيش زمن ولا طيف ولا قص قاعدي.',
   'A height is required at every storey': 'لازم يكون لكل دور ارتفاع',
+  // The pile caps, on the footings page: one row per column and the reason a
+  // column has none. The engine returns the keys; the Arabic lives here.
+  'Pile caps': 'قواعد الخوازيق',
+  'under each column, on its own load': 'تحت كل عمود، على حمله',
+  'No pile cap': 'مفيش قاعدة خوازيق',
+  'the borehole layers': 'طبقات الجسة',
+  'the nominal maximum aggregate size': 'أكبر مقاس للركام',
+  'the dead-to-live split the service load is taken with': 'نسبة الحمل الميت للحي اللي بيتحسب بيها الحمل الخدمي',
+  'the soil on the project is the sample, so there is no capacity and no count to make from it': 'التربة اللي على المشروع عيّنة مش موقعك، فمفيش قدرة ولا عدد يتحسبوا',
+  'no layer is recorded at the founding level, so there is no pile type to choose and no capacity to compute': 'مفيش طبقة مسجلة عند منسوب التأسيس، فمفيش نوع خازوق يتختار ولا قدرة تتحسب',
+  'the borehole ends at or above the founding level, so there is no layer for a pile to stand in': 'الجسة بتخلص عند منسوب التأسيس أو فوقه، فمفيش طبقة يقف فيها الخازوق',
+  'the column carries no load at its base, so there is nothing to put on a pile': 'العمود مش شايل حمل عند قاعدته، فمفيش حاجة تتحط على خازوق',
+  'the column design did not run, so there is no load to put on a pile': 'تصميم الأعمدة ماشتغلش، فمفيش حمل يتحط على خازوق',
+  'the one bearing pressure the project holds: the ground has no layers, so nothing derives it': 'ضغط التحمل الوحيد اللي المشروع شايله: مفيش طبقات، فمفيش حاجة تشتقه',
+  'the ground has no layers and no bearing pressure is entered': 'مفيش طبقات ولا ضغط تحمل مدخل',
+  'no layer carries a q_all, so the typed pressure decides': 'مفيش طبقة عليها q_all، فالرقم المكتوب هو اللي بيحكم',
+  'no layer carries a q_all and none is typed': 'مفيش طبقة عليها q_all ولا رقم مكتوب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
