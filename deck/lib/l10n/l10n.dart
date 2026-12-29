@@ -78,6 +78,10 @@ const Map<String, String> _ar = {
       'الفعّال واحد للمحورين دلوقتي. والاتجاه التاني ممكن يبقى أقصر.',
   'from the footings field of an older project':
       'من خانة القواعد في مشروع قديم',
+  // The founding level of a project that carries the ground block and never
+  // stated the level on the soil card: the block's own record answered.
+  'from the ground block of an older project':
+      'من بلوك الأرض في مشروع قديم',
   'not entered: the soil card holds no bearing pressure': 'مش متسجل: كارت التربة مافيهوش قدرة تحمل',
   'the bearing pressure from the footings field of an older project: the ground has no layers, so nothing derives it': 'قدرة التحمل من خانة القواعد في مشروع قديم: الأرض مافيهاش طبقات، فمفيش حاجة بتستنبطها',
   'no layer carries a q_all, so the typed pressure decides - and it is the footings field of an older project': 'مفيش طبقة فيها قدرة تحمل مسموحة، فالرقم المكتوب هو اللي بيحكم — وهو من خانة القواعد في مشروع قديم',

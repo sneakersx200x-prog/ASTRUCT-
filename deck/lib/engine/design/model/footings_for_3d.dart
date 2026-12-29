@@ -9,6 +9,7 @@
 // it never stands in a default for one that is absent: the design refuses and
 // says which input is missing.
 import '../../input/project/geotech_project.dart';
+import '../../input/project/soil_inputs.dart' show foundingDepthOf, soilDensityOf;
 import '../../input/project/project.dart';
 import '../../input/project/crack_section.dart';
 import '../column/column_engine.dart';
@@ -90,7 +91,7 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       // footing sized on one while the soil page showed the other is a pad for
       // a site nobody entered.
       qAllow: bearingKpaOf(p).kpa > 0 ? bearingKpaOf(p).kpa : null,
-      foundingDepth: p.maybeNumber(kFootingsModule, 'foundingDepth'),
+      foundingDepth: foundingDepthOf(p).value,
       // The cover he types on the footings screen is the cover: it is taken
       // over the table there, and the same number is read here.
       coverOverrideMm: p.maybeNumber(kFootingsModule, 'cover'),
@@ -105,7 +106,7 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       // The two densities are project inputs: no typical value is filled in for
       // them, and a project that has not entered them gets no design rather
       // than a pad weighed on someone else's concrete.
-      soilDensity: p.maybeNumber(kFootingsModule, 'soilDensity'),
+      soilDensity: soilDensityOf(p).value,
       concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
     );
 

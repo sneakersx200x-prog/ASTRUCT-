@@ -30,6 +30,7 @@ import '../design/slab/slab_two_way.dart';
 import '../input/materials/material_inputs.dart';
 import '../input/project/project.dart';
 import '../input/project/geotech_project.dart';
+import '../input/project/soil_inputs.dart' show foundingDepthOf, soilDensityOf;
 import '../input/project/project_inputs.dart';
 import '../design/foundation/tie_beam_engine.dart';
 import '../../l10n/l10n.dart';
@@ -314,12 +315,12 @@ const double kAssumedConcreteDensityKNm3 = 25;
   // the 3D and the footings page read.
   final BearingRead bearingRead = bearingKpaOf(project);
   final double? qAllow = bearingRead.known ? bearingRead.kpa : null;
-  final double? foundingDepth = project.maybeNumber(kFootingsModule, 'foundingDepth');
+  final double? foundingDepth = foundingDepthOf(project).value;
   final double? cover = project.maybeNumber(kFootingsModule, 'cover');
   final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;
   final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
   final double? serviceRatio = project.maybeNumber(kFootingsModule, 'serviceRatio');
-  final double? soilDensity = project.maybeNumber(kFootingsModule, 'soilDensity');
+  final double? soilDensity = soilDensityOf(project).value;
   final double? concreteDensity = project.maybeNumber(kFootingsModule, 'concreteDensity');
   if (qAllow == null ||
       foundingDepth == null ||

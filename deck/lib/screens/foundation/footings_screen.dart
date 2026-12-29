@@ -32,6 +32,12 @@ import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/geotech_project.dart';
+import '../../engine/input/project/soil_inputs.dart'
+    show
+        kSoilFoundingDepthKey,
+        kSoilUnitWeightKey,
+        oldFieldNote,
+        soilNumberOf;
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
@@ -42,7 +48,13 @@ import '../../widgets/section_card.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
-  const FootingField(this.key, this.labelEn, this.unit, this.start);
+  const FootingField(
+    this.key,
+    this.labelEn,
+    this.unit,
+    this.start, {
+    this.soilKey,
+  });
 
   final String key;
   final String labelEn;
@@ -53,7 +65,22 @@ class FootingField {
   /// opens empty is the engineer's, and nothing is designed until it is filled.
   final double? start;
 
+  /// The key in the soil card's module, when this field shows a number that
+  /// lives there.
+  ///
+  /// The field keeps its place on this page and keeps typing into the project,
+  /// but it types into the soil card's key: the founding level and the soil
+  /// density used to have a copy each here (`footings/foundingDepth`,
+  /// `footings/soilDensity`), the engine read those copies, and the number the
+  /// engineer saw on the soil card reached nothing. One key, two screens that
+  /// show the same number, so the two cannot disagree.
+  final String? soilKey;
+
   bool get hasDefault => start != null;
+
+  /// True when the number is the soil card's, and this page is one of the two
+  /// places that show it.
+  bool get inSoilCard => soilKey != null;
 }
 
 /// The bearing capacity, which this card reads and does not write.
@@ -68,15 +95,18 @@ const FootingField kFootingBearing =
     FootingField('bearing', 'Allowable bearing', 'kN/m2', null);
 
 const List<FootingField> kFootingFields = <FootingField>[
-  FootingField('foundingDepth', 'Founding depth', 'm', null),
+  FootingField('foundingDepth', 'Founding depth', 'm', null,
+      soilKey: kSoilFoundingDepthKey),
   FootingField('cover', 'Cover', 'mm', null),
   FootingField('fcu', 'Concrete fcu', 'MPa', 30),
   FootingField('fy', 'Steel fy', 'MPa', 400),
   FootingField('serviceRatio', 'Service / factored', '', null),
   // The two densities are the project's, and they open empty: the net
   // pressure and the two weights the equilibrium checks resist with both
-  // come from them, and 18 / 25 were standing in for a soil report.
-  FootingField('soilDensity', 'Soil density', 'kN/m3', null),
+  // come from them, and 18 / 25 were standing in for a soil report. The soil
+  // density is the soil card's unit weight, in the same key.
+  FootingField('soilDensity', 'Soil density', 'kN/m3', null,
+      soilKey: kSoilUnitWeightKey),
   FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
 ];
 
@@ -159,7 +189,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
     }
     for (int i = 0; i < kFootingFields.length; i++) {
       final FootingField f = kFootingFields[i];
-      final double? v = p.maybeNumber(kFootingsModule, f.key);
+      final double? v = _storedIn(p, f);
       if (v != null) {
         _c[i].text = fieldText(v);
       } else if (f.start != null) {
@@ -187,6 +217,18 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
   double? _value(int i) =>
       double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
+
+  /// The number the project holds for this field, wherever it lives now: the
+  /// soil card's key for the two numbers that moved there, this module's key
+  /// for the rest.
+  static double? _storedIn(Project p, FootingField f) => f.inSoilCard
+      ? soilNumberOf(p, f.soilKey!).value
+      : p.maybeNumber(kFootingsModule, f.key);
+
+  /// The sentence this field prints when the number it shows came from a key an
+  /// older build wrote, or null when the soil card's own key answered.
+  static String? _oldFieldNote(Project? p, FootingField f) =>
+      f.inSoilCard ? oldFieldNote(soilNumberOf(p, f.soilKey!)) : null;
 
   /// The same field, found by its key rather than by its place in the list: an
   /// index is a fact about the order of a list, and the numbers on this page
@@ -686,7 +728,24 @@ class _FootingsScreenState extends State<FootingsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: <Widget>[
-          Expanded(child: Text(tr(f.labelEn), style: ts(context, size: 13))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(tr(f.labelEn), style: ts(context, size: 13)),
+                if (_oldFieldNote(context.app.project, f) != null)
+                  Text(
+                    tr(_oldFieldNote(context.app.project, f)!),
+                    style: ts(
+                      context,
+                      size: 9.5,
+                      color: t.warn,
+                      height: 1.3,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           if (f.hasDefault)
             Text(tr('default'), style: ts(context, size: 9.5, color: t.faint)),
           const SizedBox(width: 8),
@@ -710,7 +769,15 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // cleared, not set to zero.
                 final double? v =
                     double.tryParse(text.trim().replaceAll(',', '.'));
-                context.app.writeValue(kFootingsModule, f.key, v);
+                // The two numbers that live on the soil card are written where
+                // they live, and an older copy in this module goes out with the
+                // write: one key, so this page and the soil card cannot show
+                // two numbers for one value.
+                if (f.inSoilCard) {
+                  context.app.writeSoilNumber(f.soilKey!, v);
+                } else {
+                  context.app.writeValue(kFootingsModule, f.key, v);
+                }
                 setState(() {});
               },
             ),

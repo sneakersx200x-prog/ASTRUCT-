@@ -17,6 +17,8 @@ import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/wind/wind_engine.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
+import '../../engine/input/project/soil_inputs.dart'
+    show foundingDepthOf, soilDensityOf, typedBearingOf;
 import '../../engine/results/wind_base.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/input/project/seismic_project.dart';
@@ -438,11 +440,11 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
   ) {
     if (model == null || !materials.complete) return null;
     final List<double?> footingInputs = <double?>[
-      p.maybeNumber('footings', 'qAllow'),
-      p.maybeNumber('footings', 'foundingDepth'),
+      typedBearingOf(p).value,
+      foundingDepthOf(p).value,
       p.maybeNumber('footings', 'cover'),
       p.maybeNumber('footings', 'serviceRatio'),
-      p.maybeNumber('footings', 'soilDensity'),
+      soilDensityOf(p).value,
       p.maybeNumber('footings', 'concreteDensity'),
     ];
     if (footingInputs.any((double? value) => value == null)) return null;

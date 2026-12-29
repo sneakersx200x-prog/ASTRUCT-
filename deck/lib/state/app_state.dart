@@ -6,6 +6,7 @@ import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
+import '../engine/input/project/soil_inputs.dart' show setSoilNumber;
 import '../engine/input/text/language.dart';
 import '../theme/tokens.dart';
 import 'project_files.dart';
@@ -270,6 +271,24 @@ class AppState extends ChangeNotifier {
   /// so the pages that cache an expensive design hear about the write.
   void noteValueWritten() {
     valueRevision.value++;
+  }
+
+  /// Writes one of the soil report's numbers where it lives, in one save.
+  ///
+  /// [writeValue] sets one key; a soil number may still be sitting in an older
+  /// key on a project saved before the move, and the write is the moment that
+  /// copy goes - a project that keeps the number twice is a project where the
+  /// screen and the design can disagree. The two writes and the save are one
+  /// step so a page cannot show the new number with the old key still standing.
+  Future<SaveResult> writeSoilNumber(String key, double? value) async {
+    final Project? p = _project;
+    if (p == null) {
+      return saveProject();
+    }
+    setSoilNumber(p, key, value);
+    valueRevision.value++;
+    notifyListeners();
+    return saveProject(p);
   }
 
   /// The building the open project holds, read from its own saved geometry.

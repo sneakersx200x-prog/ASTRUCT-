@@ -84,14 +84,27 @@ class SoilSection extends StatelessWidget {
     final Project? p = project;
     if (p == null) return null;
     if (key == kSoilBearingKey) return typedBearingOf(p).value;
-    return p.maybeNumber(kSoilModule, key);
+    return soilNumberOf(p, key).value;
   }
 
-  /// True when the number shown came from the older home.
-  bool get _bearingIsLegacy {
+  /// The sentence this row prints when an older key answered for the number it
+  /// shows, or null when the card's own key did.
+  ///
+  /// The founding level and the unit weight moved to this card on 28 December,
+  /// and the bearing capacity moved before them: a project saved by an older
+  /// build still holds one or more of them under `footings/`, and this card has
+  /// to read the same number the footings card reads and say the same sentence.
+  /// Two cards on one project showing a number and a dash for one value is the
+  /// bug this whole change is about.
+  String? _noteFor(String key) {
     final Project? p = project;
-    if (p == null) return false;
-    return typedBearingOf(p).source == BearingSource.legacy;
+    if (p == null) return null;
+    if (key == kSoilBearingKey) {
+      return typedBearingOf(p).source == BearingSource.legacy
+          ? 'from the footings field of an older project'
+          : null;
+    }
+    return oldFieldNote(soilNumberOf(p, key));
   }
 
   Future<void> _edit(BuildContext context, SoilField f) async {
@@ -109,14 +122,10 @@ class SoilSection extends StatelessWidget {
       ),
     );
     if (next == null) return;
-    // The soil card is the one writer of the bearing capacity: it writes the
-    // key it owns, and takes the footings module's older copy out so a project
-    // cannot carry two of them.
-    if (f.key == kSoilBearingKey) {
-      setBearing(p, next);
-    } else {
-      p.setValue(kSoilModule, f.key, next);
-    }
+    // The soil card is the one writer of every number on it: the write goes to
+    // the card's key and takes an older copy out, so a project cannot carry two
+    // of them.
+    setSoilNumber(p, f.key, next);
     final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }
@@ -144,9 +153,9 @@ class SoilSection extends StatelessWidget {
                           Text(tr(f.labelEn), style: ts(context, size: 13)),
                           const SizedBox(height: 2),
                           Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
-                          if (f.key == kSoilBearingKey && _bearingIsLegacy)
+                          if (_noteFor(f.key) != null)
                             Text(
-                              tr('from the footings field of an older project'),
+                              tr(_noteFor(f.key)!),
                               style: ts(context, size: 9.5, color: t.warn),
                             ),
                         ],

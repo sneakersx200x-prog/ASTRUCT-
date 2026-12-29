@@ -31,8 +31,16 @@ import '../project/project.dart';
 import '../project/soil_inputs.dart';
 import 'soil_layers.dart';
 
-/// The project module the ground lives in.
-const String kGeotechModule = 'geotech';
+// The module's own name lives beside the keys of the numbers in soil_inputs,
+// because that file is the one that says where each soil number lives. It is
+// exported from here so a reader of the ground block keeps one import.
+export '../project/soil_inputs.dart' show kGeotechModule;
+
+// The module the ground lives in, and the founding level inside it.
+//
+// The level is not a second home for the number the soil card writes: it is the
+// block's own record of the same number, read when the card holds none.
+// `foundingDepthOf` in soil_inputs is the one reader, and `geotechOf` asks it.
 
 /// The keys inside it, in the order the screen asks for them.
 const List<String> kGeotechKeys = <String>[
@@ -110,7 +118,7 @@ GeotechInputs geotechOf(Project? p) {
     );
   }
   final layers = layersOf(p);
-  final founding = p.maybeNumber(kGeotechModule, 'foundingDepth') ?? 0;
+  final founding = foundingDepthOf(p).value ?? 0;
   final gwt = p.maybeNumber(kGeotechModule, 'gwt') ?? 0;
   final level = p.maybeNumber(kGeotechModule, 'groundLevel') ?? 0;
   final kindIndex = p.maybeNumber(kGeotechModule, 'soilKind')?.round();
