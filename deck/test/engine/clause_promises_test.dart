@@ -12,6 +12,19 @@ import 'clause_promise_inventory.dart';
 /// This harness does not check the arithmetic. It checks that no promise is
 /// made without being tracked, and it counts how many are asserted by a test
 /// and how many are still open debt.
+/// The clause-citing notes the sources hold.
+///
+/// Not a ceiling and not a debt figure: the size of the set the scanner finds.
+/// Pinned because the derived counts cannot see a note that stops being
+/// counted, and that failure - a promise that disappears without being paid -
+/// is the one this file exists to catch. It may move, with a reason written
+/// here in the same commit as the sentence that moved it.
+///
+/// 394 on 29 December, after the stair and chapter-6 rewrites. The same day it
+/// read 393 while a rewritten sentence cited «6-1 item ي» in a form the scanner
+/// did not see - which is the case this pin is for.
+const int kNoteTotal = 394;
+
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {
     // The set is not typed by hand: tool/clause_promise_inventory.dart reads the
@@ -61,10 +74,17 @@ void main() {
     final bare = kClauseNoteHashes
         .difference(verified)
         .difference(owned)
-        .length;
-    expect(bare, lessThanOrEqualTo(kUnownedCeiling),
-        reason: 'the bare promises grew from $kUnownedCeiling to $bare: a new '
-            'clause-citing note must arrive with a test or with an owner');
+        .toSet();
+    // Name them, do not count them. A ceiling that reports only a number sends
+    // the reader to a 400-row file with no way to tell which row is new; the
+    // inventory already carries the file and the start of the sentence above
+    // every hash, and that is what a person can act on.
+    final Map<String, String> labelled = _labels(
+        File('test/engine/clause_promise_inventory.dart').readAsStringSync());
+    expect(bare.length, lessThanOrEqualTo(kUnownedCeiling),
+        reason: 'the bare promises grew from $kUnownedCeiling to ${bare.length}: '
+            'a new clause-citing note must arrive with a test or with an owner.\n'
+            '${(bare.toList()..sort()).map((String h) => '  $h  ${labelled[h] ?? '(no comment in the inventory)'}').join('\n')}');
   });
 
   test('the debt is counted, not hidden', () {
@@ -141,10 +161,26 @@ void main() {
     // bar_schedules.dart (6-2-1-3-4-a, p.6-9) without regenerating the
     // inventory, so the head's own copy of this test was red by one. The
     // inventory here is regenerated from the sources and holds it.
-    // 377, not 376: the mesh-clause patch gave the ribbed slab's spacing cap
-    // its own note (6-2-1-3-4-a, the two-way slab clause, in bar_schedules),
-    // and the inventory was regenerated from the sources after it.
-    expect(open.length, 377);
+    // The debt is not a number to keep level: it is the inventory minus the
+    // asserted set, and the identity is what has to hold. A fixed number here
+    // passed while a promise was quietly leaving the count, because the count
+    // is derived and a derived count moves with its inputs.
+    expect(open, kClauseNoteHashes.difference(kTestedClauseNoteHashes));
+    expect(open.length, kClauseNoteHashes.length - kTestedClauseNoteHashes.length);
+
+    // What the identity cannot see is the promise that stops being counted: a
+    // sentence that still cites a clause but no longer matches the scanner
+    // leaves both sides of the identity one lower, and the debt looks right.
+    // That is how a note went missing on 29 December - «cl 6-1-7 states» became
+    // «the analysis clause prints», and the debt fell by one in silence. So the
+    // inventory's own size is pinned, and a note that leaves it has to be
+    // explained beside kNoteTotal before the number moves.
+    expect(kClauseNoteHashes.length, kNoteTotal,
+        reason: 'the inventory holds ${kClauseNoteHashes.length} notes against '
+            '$kNoteTotal: a note that stopped being counted - a sentence edited '
+            'until the scanner no longer sees its clause - is a promise that '
+            'left the debt without being paid. Fix the sentence, or explain the '
+            'change beside kNoteTotal.');
   });
 }
 
@@ -162,4 +198,29 @@ String _noteKey(String s) {
   return (h1.toRadixString(16).padLeft(8, '0') +
           h2.toRadixString(16).padLeft(8, '0'))
       .substring(0, 12);
+}
+
+/// hash -> the comment the inventory carries above it, as one line.
+///
+/// The inventory keeps a `// file.dart: the start of the sentence` line over
+/// each hash it writes, so a bare promise can be named by the sentence it
+/// makes rather than by twelve hex characters.
+Map<String, String> _labels(String inventory) {
+  final Map<String, String> out = <String, String>{};
+  String? pending;
+  for (final String line in inventory.split('\n')) {
+    final String t = line.trim();
+    if (t.startsWith('//')) {
+      pending = t.substring(2).trim();
+      continue;
+    }
+    final RegExpMatch? m = RegExp(r"^  '([0-9a-f]{12})',$").firstMatch(line);
+    if (m != null) {
+      if (pending != null) out[m.group(1)!] = pending;
+      pending = null;
+      continue;
+    }
+    pending = null;
+  }
+  return out;
 }

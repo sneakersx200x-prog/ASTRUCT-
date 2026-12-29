@@ -163,6 +163,17 @@ Set<String> register() {
       ...kCitedNotPrinted.map(citedForm),
       ...kPrintedOther.map(citedForm),
       ...stateAddresses(),
+      // The lists are keyed `address|item`, and the scanner that reads lib sees
+      // the address half of that key and no more: `'7-4-6|أ'` in a list reads to
+      // it as a citation of 7-4-6. Both halves are therefore known - the pair
+      // because the list says so, and the bare address because the scanner will
+      // ask about it.
+      for (final String k in <String>[
+        ...kCitedNotPrinted,
+        ...kPrintedOther,
+        ...kPendingClauses,
+      ])
+        if (k.contains('|')) k.split('|').first,
     };
     final unknown = cited().difference(known).toList()..sort();
     expect(unknown, isEmpty,

@@ -18,6 +18,7 @@ import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/slab/slab_ribbed_for_model.dart';
+import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInputFor;
 import '../../engine/design/schedule/bar_schedules.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/walls/wall_engine.dart';
@@ -237,10 +238,15 @@ List<BarRow> barRowsForModel(
   final num? fcu = project.value<num>('slab', 'fcu');
   final num? fy = project.value<num>('slab', 'fy');
   if (fcu != null && fy != null) {
+    // The room the stair has: the bay the plan marks. Without it the schedule
+    // designed the stair for the module's own 3.60 m opening, so a building
+    // whose bay allows a 5.47 m run got no stair bars at all - the schedule
+    // said the stair did not fit a room nobody had given it.
     final ElementSchedule stair = stairScheduleForBuilding(
       project: project,
       fcu: fcu.toDouble(),
       fy: fy.toDouble(),
+      spaceInput: stairSpaceInputFor(model),
     );
     rows.addAll(_rowsOf(stair, refusals: refusals));
   }
