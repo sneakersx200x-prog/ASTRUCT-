@@ -109,3 +109,29 @@ not-printed، `kPrintedOther` = printed-other، والاختبار بيقارن�
 **المطلوب:** توصيل `crackWidth` لمسار البلاطة (نفس مدخلات الكمرة: `b`, `h`,
 الغطا، القطر، العدد، عزم الخدمة، `I_g`, `y_t`)، وبعده صف في كارت الشروخ زي باقي
 العناصر.
+
+## ٧) أربع تستات شاشات حمرا على شاشة الأعمدة — مش من شغل التوصيل
+
+مسجّلة بالاسم عشان تتقفل في الجرد. كلها في شاشة الأعمدة، وحمرا قبل شغل
+التركيبة الحاكمة وبعده:
+
+1. `test/screens/columns_screen_test.dart` — «the section the engine designs is the section on the page»
+2. `test/screens/columns_screen_test.dart` — «a stated factor under the table is designed on and marked»
+3. `test/screens/columns_screen_shot_test.dart` — «a 300 square the engineer drew fails, on the page»
+4. `test/screens/columns_screen_shot_test.dart` — «the design passes every row, and the rows say the order they are printed in»
+
+`test/screens` كله (٣٥ ملف) بيكسر `flutter_tools` لو اتشغّل مرة واحدة، فلازم
+يتشغّل دُفعات.
+
+## ٨) `StairMemo` مكتوب ومحدش بيطبعه — زي `PlanPainter` في ٥
+
+`lib/report/stair_memo.dart` فيه `StairMemo` كامل (جدول الحساب بالسطور
+والمصادر)، ومالوش ولا نداء واحد في `lib/` ولا في `test/`:
+
+```
+grep -rn "StairMemo" lib/ test/ | grep -v lib/report/stair_memo.dart   → فاضي
+```
+
+اللي بيطبع السلم فعلًا هو `lib/dxf/stair_dxf.dart`. يعني أي سطر يتعدّل في المذكرة
+مش بيوصل لحد. لو المذكرة هي الورقة المطلوبة، تتوصّل بـ`ReportSet` زي باقي
+الأوراق؛ ولو مش مطلوبة، تتشال.
