@@ -177,6 +177,32 @@ void main() {
     }
   });
 
+  test('a wall with no thickness says so, and never prints a zero', () {
+    // The card printed the three dimensions with ?? 0, so a wall drawn and not
+    // yet given a thickness read "W1 - 0 x 0 x 0 mm": a dimension a reader
+    // could believe, on the line that says which wall the card is about.
+    const WallInput full =
+        WallInput(id: 'W1', t: 200, length: 4000, height: 3000);
+    expect(wallSizeLabel(full), 'W1 — 200 × 4000 × 3000 mm');
+
+    // No dimension reads zero: every number on the line is a number the wall
+    // has, and a missing one is a name.
+    Iterable<String> numbersOf(String l) =>
+        RegExp(r'\d+').allMatches(l).map((RegExpMatch m) => m.group(0)!);
+
+    const WallInput noThickness =
+        WallInput(id: 'W2', length: 4000, height: 3000);
+    final String label = wallSizeLabel(noThickness);
+    expect(label, contains(tr('the thickness is not stated')));
+    expect(label, contains('4000'));
+    expect(numbersOf(label), isNot(contains('0')));
+
+    const WallInput nothing = WallInput(id: 'W3');
+    final String bare = wallSizeLabel(nothing);
+    expect(bare, contains(tr('the length is not stated')));
+    expect(numbersOf(bare), isNot(contains('0')));
+  });
+
   testWidgets('the page draws the Arabic names and the computed verdicts', (
     WidgetTester t,
   ) async {

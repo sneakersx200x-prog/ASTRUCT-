@@ -6645,6 +6645,9 @@ const Map<String, String> _ar = {
 
   'no increase: the panel is stated simply supported, and 6-1 (d) is about continuous slabs': 'لا زيادة: البلاطة معلنة بسيطة الارتكاز، والبند 6-1 د يخص البلاطات المستمرة',
 
+  'the thickness is not stated': 'السماكة مش محددة',
+  'the length is not stated': 'الطول مش محدد',
+  'the height is not stated': 'الارتفاع مش محدد',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

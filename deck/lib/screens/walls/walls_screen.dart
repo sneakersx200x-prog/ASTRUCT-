@@ -34,6 +34,32 @@ class WallsScreen extends StatefulWidget {
   State<WallsScreen> createState() => _WallsScreenState();
 }
 
+/// A wall's size as the page prints it: the numbers the wall has, and the name
+/// of each one it does not.
+///
+/// A null printed as a zero is not a missing value, it is a wall 0 mm thick:
+/// "W1 - 0 x 0 x 0 mm" is a dimension a reader could believe, and the card
+/// beside it is the only place the truth was. The page says which field is
+/// open instead, the same way every row on it does.
+String wallSizeLabel(WallInput w) {
+  final List<String> numbers = <String>[
+    if (w.t != null) w.t!.toStringAsFixed(0),
+    if (w.length != null) w.length!.toStringAsFixed(0),
+    if (w.height != null) w.height!.toStringAsFixed(0),
+  ];
+  final List<String> missing = <String>[
+    if (w.t == null) tr('the thickness is not stated'),
+    if (w.length == null) tr('the length is not stated'),
+    if (w.height == null) tr('the height is not stated'),
+  ];
+  final String size = numbers.isEmpty ? '' : '${numbers.join(' × ')} mm';
+  return <String>[
+    w.id,
+    if (size.isNotEmpty) size,
+    ...missing,
+  ].join(' — ');
+}
+
 class _WallsScreenState extends State<WallsScreen> {
   /// The loads the project holds for one wall: `qU`, `pu`, `m2`, `m1`. Null is
   /// the project not holding one, which is not a zero.
@@ -354,12 +380,7 @@ class _WallsScreenState extends State<WallsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            '${d.input.id} — ${(d.input.t ?? 0).toStringAsFixed(0)} × '
-            '${(d.input.length ?? 0).toStringAsFixed(0)} × '
-            '${(d.input.height ?? 0).toStringAsFixed(0)} mm',
-            style: ts(context, size: 15),
-          ),
+          Text(wallSizeLabel(d.input), style: ts(context, size: 15)),
           const SizedBox(height: 6),
           for (final (
                 String key,
