@@ -36,21 +36,25 @@ where it can be typed and deleted` and `the page with the sheet open: the rows,
 and the drawing above them` (`test/screens/plan_editor_shot_test.dart`). Those
 three files on `59c9160f2` are `+13 -0`, so the rows came off this list.
 
-### Reds on `59c9160f2` that this file did not list (4)
+## 4. The nine open reds, with an owner each (measured `59c9160f2`, 29 December 2026)
 
-| test | file | what it says |
+Nothing below is a debt this file is keeping for comfort: each one names the
+side that is wrong and the person who owns that side. A row that sits here for a
+month is a row nobody was given.
+
+| test | what it says | who owns it |
 | --- | --- | --- |
-| `every pad stands where its column is` | `test/dxf/foundation_plan_test.dart` | a pad is not drawn where its column stands |
-| `every pad on the plan has a row, and every row has a pad` | `test/dxf/foundation_plan_test.dart` | the plan and the footing schedule disagree on which pads exist |
-| `each pad is drawn at its own size, and the sizes differ` | `test/dxf/foundation_plan_test.dart` | the pads come out one size |
-| `the ink sits where the numbers say, and no further` | `test/painters/ink_anchor_test.dart` | the ink and the number that measures it are not anchored together |
+| `the app dictionary is somebody else's debt, and it is counted` (`test/report/latin_digits_test.dart`) | the app dictionary grew to 60 Arabic-Indic entries; the last read was 53 | the dictionary's own authors: the seven entries arrived with today's bundles (the steel dictionary and the stair patch's three keys). Either the entries take Latin digits or the pin moves in the same commit |
+| `the beam section and the footing plan keep the same margin` (`test/report/sheet_drawing_page_test.dart`) | `water_section_geometry.dart` draws on the sheet and the guard's list of sheet-drawing files does not include it | the water-section work that added the file, plus the guard's owner: one line in the guard's list, and the margin it checks |
+| `every clause-citing note is tracked` (`test/engine/clause_promises_test.dart`) | 394 occurrences, 366 distinct, 356 tracked: ten citations arrived with no inventory row | the authors of the notes that cite them (the stair takeoff and the footings notes), and the clause-index pass that owns the inventory |
+| `every clause the code cites is registered, read, or on the drift list` (`test/engine/clause_register_guard_test.dart`) | `4-2-5-4` is cited in `lib` and is in neither the register nor the drift list | the stair lap work: it cites the lap clause and needs the register row, not a drift entry |
+| `every pad stands where its column is` (`test/dxf/foundation_plan_test.dart`) | a 3 x 2 bay, 5 storeys, gives **zero** pads where twelve columns stand | the footings path. Same family as the red below: the design is built without what it needs and returns nothing rather than refusing |
+| `every pad on the plan has a row, and every row has a pad` (`test/dxf/foundation_plan_test.dart`) | `ListIterable.reduce` on an empty list: there is no pad to compare with the schedule | the footings path |
+| `each pad is drawn at its own size, and the sizes differ` (`test/dxf/foundation_plan_test.dart`) | the design gives one pad size, expected more than one | the footings path |
+| `the ink sits where the numbers say, and no further` (`test/painters/ink_anchor_test.dart`) | Manrope's `450` has a right side bearing of 0.0 where the test pins 0.30 within 0.20: a right-anchored word sits a different distance from its anchor | the font and shaper side. Red before any of today's bundles, so the question is which is wrong: the pinned 0.30 or the face |
+| `every call site hands the footings the config it designs with` (`test/engine/footing_end_case_test.dart`) | `lib/screens/results/results_data.dart` has no `footingsForModel` call at all: the footings are designed on defaults nobody chose, and a default that decides a design number is the same fault as `aggregateSize` was | the footings and results path. This one is a defect, not a debt: the call comes back |
 
-Nobody has opened these four to say which side is wrong. They are red on
-`7d9381184` and on `59c9160f2`, before any of this session's merges: the same
-names with and without the stair patch, `test/report` + `test/dxf` +
-`test/painters` at `+353 -7` either way.
-
-## 4. Clause-register debt, accepted with a size (2)
+## 5. Clause-register debt, accepted with a size (2)
 
 | test | file | state |
 | --- | --- | --- |
@@ -59,7 +63,7 @@ names with and without the stair patch, `test/report` + `test/dxf` +
 
 The clause-index pass owns these. Its register work is not in `deck-main` yet.
 
-## 5. Arrived with the stair patch on `59c9160f2` (3)
+## 6. Arrived with the stair patch on `59c9160f2` (3)
 
 | test | file | state |
 | --- | --- | --- |
@@ -69,7 +73,7 @@ The clause-index pass owns these. Its register work is not in `deck-main` yet.
 
 The stair agent owns all three and has them by name.
 
-## 6. Tooling, not the tree (1)
+## 7. Tooling, not the tree (1)
 
 `test/tool/check_gate_test.dart` ends with `Bad state: Cannot close sink while
 adding stream` raised inside `flutter_tools`' `FlutterPlatform` after its first
@@ -77,7 +81,7 @@ test passes. The loader fails, not the test: the harness closes the sink under a
 test that spawned a process. It is not a red on the tree and does not belong in
 a fix queue.
 
-## 7. Not shippable, measured and held back (39)
+## 8. Not shippable, measured and held back (39)
 
 The 39 below is the count the held-back branch produced, not 39 rows waiting on
 `deck-main`. It is kept as the size of that branch's debt.
