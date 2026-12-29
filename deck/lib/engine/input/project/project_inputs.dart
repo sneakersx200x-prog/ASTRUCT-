@@ -154,6 +154,13 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v != null && '$v'.isNotEmpty;
   }
 
+  // The two sizes the cover rule takes from the building. They are named here
+  // when the project holds none, the same way a missing cover is: 250 and 300
+  // were placeholders that passed every minimum, so the card went green on a
+  // building whose beam and column had never been sized.
+  if (i.beamWidthMm <= 0) unset.add('the beam width');
+  if (i.columnLeastDimensionMm <= 0) unset.add('the column dimension');
+
   final covers = CoverInputs(
     aggregateKnown: chosen('aggregate'),
     beamSupportKnown: chosen('beamSupport'),
@@ -177,9 +184,13 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     // The column's own least dimension, from the geometry the project is
     // designing, not a 300 mm placeholder: the code's minimum is computed from
     // the table (columnMinimumLeastDimensionMm), never assumed here.
-    columnLeastDimensionMm:
-        p?.value<num>('cover', 'columnLeast')?.toDouble() ??
-        a.columnLeastDimensionMm,
+    //
+    // `cover/columnLeast` used to be read here first, and no screen in the app
+    // writes it: a dead key overriding the live one, so the check ran on
+    // whatever the fallback held. The key is not a cover either - it is the
+    // column's least section dimension, 200 to 450 mm in جدول ٢-٢٨ - so a
+    // screen writing a cover into it would have been wrong twice.
+    columnLeastDimensionMm: a.columnLeastDimensionMm,
     durabilityCoverMm: a.number('cover', 'durability', 0),
     // The environment is the project's, and tables (2-21) to (2-23) give the
     // cover from it. Null is "not stated", and the field prints that rather

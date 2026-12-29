@@ -75,8 +75,15 @@ class _InputsScreenState extends State<InputsScreen> {
         ? const ProjectInputs.empty()
         : ProjectInputs(
             project: p,
-            beamWidthMm: p.number('beam', 'width', 250),
-            columnLeastDimensionMm: p.number('column', 'least', 300),
+            // The building's own sizes, from the keys the members card writes.
+            // `beam/width` and `column/least` were read here and no screen in
+            // the app wrote either one: the cover check then ran on 250 and
+            // 300, and a column 200 mm wide passed a check that had been asked
+            // about a 300 mm one. Zero when the project holds no size, so the
+            // card names it as missing instead of checking a placeholder.
+            beamWidthMm: (p.maybeNumber('model', 'beamWidthM') ?? 0) * 1000,
+            columnLeastDimensionMm:
+                (p.maybeNumber('model', 'columnSideM') ?? 0) * 1000,
           );
   }
 

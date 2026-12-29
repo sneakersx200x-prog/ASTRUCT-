@@ -1392,6 +1392,8 @@ const Map<String, String> _ar = {
   // and two different classifications of the code with one name is a reader
   // guessing which one the list means.
   'exposure class': 'فئة التعرض للكربنة',
+  'the beam width': 'عرض الكمرة',
+  'the column dimension': 'مقاس العمود',
   'aggregate type': 'نوع الركام',
   'slab cover': 'غطاء البلاطة',
   'beam cover': 'غطاء الكمرة',
