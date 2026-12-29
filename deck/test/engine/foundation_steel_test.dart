@@ -156,6 +156,41 @@ void main() {
       expect(row.verdict, CapVerdict.withinLimit);
     });
 
+    test('the row says which of the two set the bars', () {
+      // Two caps, one sentence: the light one where the clause minimum decides
+      // the mat, and the loaded one where the moment does. Without the second
+      // half of the note a reader sees two bars on one cap and thirteen on the
+      // next and no reason for either.
+      final PileCapResult light = designPileCap(
+        const PileCapInput(
+          lengthMm: 790,
+          widthMm: 790,
+          thicknessMm: 450,
+          coverMm: 75,
+          columnXMm: 450,
+          columnYMm: 450,
+          puKn: 1041.06,
+          mxKnm: 62.51,
+          myKnm: 100.33,
+          psKn: 717.97,
+          pileDiameterMm: 600,
+          pileCapacityKn: 734.09,
+          pileCount: 1,
+          fcu: 30,
+          fy: 400,
+          maxAggregateMm: 20,
+        ),
+      )!;
+      expect(light.minimumGovernsBars, isTrue);
+      expect(light.flexureAsPerMetre, 0);
+      expect(_row(light, 'MINIMUM TENSILE STEEL').note, contains('the minimum set the bars'));
+
+      final PileCapResult heavy = designPileCap(_cap())!;
+      expect(heavy.minimumGovernsBars, isFalse);
+      expect(heavy.flexureAsPerMetre, greaterThan(heavy.asMin));
+      expect(_row(heavy, 'MINIMUM TENSILE STEEL').note, contains('the flexure set the bars'));
+    });
+
     test('the 400 mm floor of item 5 is a row, and it is the one that fails',
         () {
       // A 600 mm column puts the floor at 600, so a 600 cap meets it and a

@@ -586,6 +586,11 @@ class PileCapDesign {
     // the bars it never had. The floor is per metre of the strip it runs in.
     final double asMinStripX = asMinPerMetre * i.widthMm / 1000;
     final double asMinStripY = asMinPerMetre * i.lengthMm / 1000;
+    // Which of the two asks for more per metre of the strip the bars run in:
+    // the clause minimum, or the moment. The row prints it.
+    final double flexurePerMetreX = math.max(asX, asCrackX) / i.widthMm * 1000;
+    minimumGovernsBars = asMinPerMetre >= flexurePerMetreX;
+    flexureAsPerMetre = flexurePerMetreX;
     asRequiredX = math.max(asX, math.max(asCrackX, asMinStripX));
     asRequiredY = math.max(asY, math.max(asCrackY, asMinStripY));
     // A cap whose moment is past its capacity has no area to divide: the
@@ -802,6 +807,11 @@ class PileCapDesign {
       momentY;
   late final double flexureDepth, k, asX, asY, rMax, muMaxX, muMaxY;
   late final double rhoMin, asMinPerM, stripMinPerM, asMinPerMetre;
+
+  /// True when the clause's minimum, not the moment, is what the bottom bars
+  /// are sized from - the two numbers the row compares, per metre.
+  late final bool minimumGovernsBars;
+  late final double flexureAsPerMetre;
   late final double asCrackX, asCrackY, asRequiredX, asRequiredY;
   late final int barsX, barsY;
   late final double spacingX, spacingY, asProvidedX, asProvidedY;
@@ -1115,6 +1125,8 @@ class PileCapResult {
   const PileCapResult({
     this.momentNotDistributedX = false,
     this.momentNotDistributedY = false,
+    this.minimumGovernsBars = false,
+    this.flexureAsPerMetre = 0,
     required this.clearFloorMm,
     required this.topSpacingMm,
     required this.centroidX,
@@ -1207,6 +1219,13 @@ class PileCapResult {
   double get barTotalLengthMm => ldAvailable + 2 * anchorTailMm;
   final double strutArm, strutTan, strutTension;
   final double minEdge, minSpacing;
+
+  /// True when the clause minimum, not the moment, sized the bottom bars.
+  final bool minimumGovernsBars;
+
+  /// What the moment asked for per metre of the strip, beside the minimum the
+  /// row compares it with.
+  final double flexureAsPerMetre;
 
   /// The piles all stand on one line on that axis, so the moment there has no
   /// lever to the piles: the cap carries it, and the note says so.
@@ -1350,6 +1369,8 @@ PileCapResult? designPileCap(PileCapInput input) {
     muMax: d.muMaxX,
     asCrack: d.asCrackX,
     asMin: d.asMinPerMetre,
+    minimumGovernsBars: d.minimumGovernsBars,
+    flexureAsPerMetre: d.flexureAsPerMetre,
     asTop: asTop,
     barCount: d.barsX,
     barSpacing: d.spacingX,
@@ -1591,10 +1612,16 @@ PileCapResult? designPileCap(PileCapInput input) {
         // failed a cap that carried 795 mm2/m against a 675 mm2/m minimum.
         d.asPerMetre,
         'mm2/m',
+        // And which of the two set the bars. A row that only says the
+        // minimum was compared leaves the reader guessing why the mat carries
+        // two bars on one cap and thirteen on the next: the answer is that the
+        // minimum decided one and the flexure decided the other, and the row
+        // says which.
         note: trf(
           'The least tensile steel of cl 6-7-1 item 2 (printed p.6-69) against '
           'the bottom steel this cap carries: {0} percent of Ac governs here, '
-          'and the five 12 mm bars per metre floor {1}.',
+          'and the five 12 mm bars per metre floor {1}. {2} set the bars: the '
+          'flexure asked for {3} mm2/m against the minimum {4} mm2/m.',
           [
             (d.rhoMin * 100).toStringAsFixed(3),
             // The two halves of the sentence are keys like the sentence
@@ -1603,6 +1630,9 @@ PileCapResult? designPileCap(PileCapInput input) {
             d.asMinPerM >= d.stripMinPerM
                 ? tr('is under it')
                 : tr('is the larger of the two'),
+            d.minimumGovernsBars ? tr('the minimum') : tr('the flexure'),
+            d.flexureAsPerMetre.toStringAsFixed(0),
+            d.asMinPerMetre.toStringAsFixed(0),
           ],
         ),
       ),

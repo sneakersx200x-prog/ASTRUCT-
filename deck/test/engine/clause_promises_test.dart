@@ -121,6 +121,10 @@ void main() {
     // 372 on this tree: the pile cap's own sentence names cl. 6-7-1 item 5 as
     // the floor its thickness grows from, and it is debt like the rest - the
     // floor itself is the code's, the sentence beside it is not yet asserted.
+    // 372 on this tree. The minimum-steel row gained a second sentence - which
+    // of the two set the bars - and it adds no line the guard counts: the
+    // clause is cited in the row's first fragment, and the governor sentence
+    // carries no clause number of its own.
     expect(open.length, 372);
   });
 }
