@@ -17,7 +17,11 @@ class Unit {
   }
 }
 
-/// Units used across the workbook. Everything is SI internally: N, mm, MPa, m.
+/// Units used across the workbook. Everything is SI internally: newton, metre,
+/// pascal, kilogram, second - so a millimetre is 1e-3 m and an N·mm is 1e-3 N·m.
+/// The list said "N, mm, MPa, m" once, which is not one system: a millimetre and
+/// a metre cannot both be the base, and N·mm was written as 1.0 on the reading
+/// that the millimetre was it.
 class Units {
   static const Unit metre = Unit('m', 1.0, Dimension.length);
   static const Unit millimetre = Unit('mm', 1e-3, Dimension.length);
@@ -27,7 +31,7 @@ class Units {
   static const Unit pascal = Unit('Pa', 1.0, Dimension.stress);
   static const Unit kilopascal = Unit('kPa', 1e3, Dimension.stress);
   static const Unit megapascal = Unit('MPa', 1e6, Dimension.stress);
-  static const Unit newtonMillimetre = Unit('N·mm', 1.0, Dimension.moment);
+  static const Unit newtonMillimetre = Unit('N·mm', 1e-3, Dimension.moment);
   static const Unit kilonewtonMetre = Unit('kN·m', 1e3, Dimension.moment);
   static const Unit squareMillimetre = Unit('mm²', 1e-6, Dimension.area);
   static const Unit kilogram = Unit('kg', 1.0, Dimension.mass);

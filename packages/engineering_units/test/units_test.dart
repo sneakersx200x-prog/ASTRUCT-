@@ -65,4 +65,47 @@ void main() {
       );
     });
   });
+
+  // The three conversions the workbook makes on every page, each written as the
+  // number an engineer knows: a kN·m is a million N·mm, a square metre is a
+  // million square millimetres, a fourth power of a metre is 1e12 of a
+  // millimetre. They are here because N·mm carried 1.0 once - the same factor
+  // as N·m - and nothing in the suite noticed: every test compared a unit with
+  // itself.
+  group('the conversions the workbook makes', () {
+    test('1 kN·m = 1e6 N·mm', () {
+      final Quantity q = Units.kilonewtonMetre.of(1);
+      expect(Units.newtonMillimetre.from(q), closeTo(1e6, 1e-3));
+    });
+    test('1 N·mm = 1e-3 N·m', () {
+      expect(Units.newtonMillimetre.toSi, closeTo(1e-3, 1e-15));
+      final Quantity q = Units.newtonMillimetre.of(1000);
+      expect(q.si, closeTo(1.0, 1e-12));
+    });
+    test('1 m² = 1e6 mm²', () {
+      final Quantity q = Units.squareMillimetre.of(1e6);
+      expect(q.si, closeTo(1.0, 1e-12));
+    });
+    test('1 m⁴ = 1e12 mm⁴', () {
+      final Quantity q = Units.millimetreFourth.of(1e12);
+      expect(q.si, closeTo(1.0, 1e-12));
+    });
+  });
+
+  // Every pair of units of one dimension, there and back: a factor that is
+  // wrong in both directions passes this, so the matrix above pins the numbers
+  // and this pins the symmetry.
+  group('every pair round-trips', () {
+    for (final Unit a in Units.all) {
+      for (final Unit b in Units.all) {
+        if (a.dimension != b.dimension) continue;
+        test('${a.symbol} -> ${b.symbol} -> ${a.symbol}', () {
+          final Quantity q = a.of(7.25);
+          final Quantity back = b.of(b.from(q));
+          expect(back.si, closeTo(q.si, q.si.abs() * 1e-12 + 1e-15));
+          expect(back.dimension, q.dimension);
+        });
+      }
+    }
+  });
 }
