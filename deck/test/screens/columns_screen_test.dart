@@ -100,21 +100,34 @@ void main() {
     expect(expected.groups, isNotEmpty,
         reason: 'the engine must design this building; an empty table proves nothing');
 
-    // The page is a lazy ListView: a row below the fold is not built, and a
-    // finder that never scrolled reports it as missing. The table is walked
-    // from the top, so every section is scrolled to before it is asked for.
+    // The page is a lazy ListView: a row below the fold is not built, so a
+    // finder that never scrolled reports it as missing. The page is walked to
+    // its end, collecting the words it printed on the way, and the engine's
+    // sections are then asked for in that collection. Scrolling per section
+    // does not work: the same section is printed by several groups, and a
+    // finder for it is not unique.
     final Finder list = find.byType(Scrollable).first;
+    final Set<String> printed = <String>{};
+    void collect() {
+      for (final Element e in find.byType(Text).evaluate()) {
+        final String? d = (e.widget as Text).data;
+        if (d != null) printed.add(d);
+      }
+    }
+
+    collect();
+    for (int i = 0; i < 40; i++) {
+      await tester.drag(list, const Offset(0, -220));
+      await tester.pump();
+      collect();
+    }
+    final String page = printed.join('\n');
     for (final ColumnGroupResult g in expected.groups) {
       final String section =
           '${g.bMm.toStringAsFixed(0)}×${g.hMm.toStringAsFixed(0)}';
-      await tester.scrollUntilVisible(
-        find.textContaining(section).first,
-        220,
-        scrollable: list,
-      );
       expect(
-        find.textContaining(section),
-        findsWidgets,
+        page.contains(section),
+        isTrue,
         reason: 'column ${g.code} is ${section} mm in the engine and the page '
             'does not print it',
       );

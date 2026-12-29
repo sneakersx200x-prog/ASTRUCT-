@@ -465,12 +465,20 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           child: Row(
             children: <Widget>[
               SizedBox(
-                width: 92,
+                width: 84,
                 child: Text(
                   '${tr('direction')} $axis',
                   style: ts(context, size: 12),
                 ),
               ),
+              // The two chips wrap rather than run off the card: the Arabic
+              // «غير مقيد» is wider than «unbraced», and a Row of fixed parts
+              // overflowed the card by 17 px at 420 wide.
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
               ChoiceChip(
                 key: ValueKey<String>('brace-$axis-braced'),
                 label: Text(tr('braced')),
@@ -489,6 +497,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   await context.app.writeValue('model', key, 2);
                   if (mounted) setState(() {});
                 },
+              ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -537,7 +548,13 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   },
                 ),
               ),
-            CheckboxListTile(
+            // A ListTile paints its splash on the nearest Material, and the
+            // card's coloured DecoratedBox hides it - Flutter asserts on that
+            // in debug and the tick has no feedback in release. Its own
+            // transparent Material is the fix the assertion names.
+            Material(
+              type: MaterialType.transparency,
+              child: CheckboxListTile(
               key: const ValueKey<String>('brace-conditions'),
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -552,6 +569,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                     .writeValue('model', 'braceConditions', v ?? false);
                 if (mounted) setState(() {});
               },
+              ),
             ),
           ],
         ),
