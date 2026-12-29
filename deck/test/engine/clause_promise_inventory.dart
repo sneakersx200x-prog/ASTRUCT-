@@ -864,6 +864,317 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
+  // The wall's bare promises, one by one, on 29 December. The wall is the one
+  // element the shear distribution does not carry yet, so its sentences are
+  // read next: each entry says which clause the fragment promises and on which
+  // page, and none of them is asserted.
+  'c4075a134aa0': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t, L and rho are entered: 6-8-3-3-1\'s vertical steel cannot be judged without them',
+  ),
+  '00c8a7e62b89': (
+    who: 'wall_engine.dart',
+    why: 'the vertical steel against 6-8-3-3-1 item أ alone, and what it is judged on',
+  ),
+  '1c8365bfb641': (
+    who: 'wall_engine.dart',
+    why: 'the 0.25 % of 6-8-3-3-1 turned into an area, p.6-91',
+  ),
+  '3aa137323a91': (
+    who: 'wall_engine.dart',
+    why: 'the bar diameter and spacing limits of 6-8-3-3-1 on p.6-91',
+  ),
+  'cb800dc503a4': (
+    who: 'wall_engine.dart',
+    why: 'the same two limits of 6-8-3-3-1, second fragment',
+  ),
+  '99fa9efb6294': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t and L are entered, against 6-8-3-3-2',
+  ),
+  'fdc5b082b3a7': (
+    who: 'wall_engine.dart',
+    why: 'the horizontal steel 6-5-2-2 asks for on p.6-62',
+  ),
+  '50ccc8fd34ba': (
+    who: 'wall_engine.dart',
+    why: 'the 0.25 % of 6-8-3-3-2 on p.6-91 and the sentence that says it is not checked against a provided area',
+  ),
+  '570d06adfcb1': (
+    who: 'wall_engine.dart',
+    why: 'the bar diameter and spacing limits of 6-8-3-3-2 on p.6-91',
+  ),
+  'dee544687d27': (
+    who: 'wall_engine.dart',
+    why: 'the same two limits of 6-8-3-3-2, second fragment',
+  ),
+  '073bc5525345': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t, L and rho are entered, against 6-8-3-3-2',
+  ),
+  '9532ce5c8283': (
+    who: 'wall_engine.dart',
+    why: 'the 1 % the ties item of 6-8-3-3-2 asks for on p.6-91',
+  ),
+  '69f1a91b38d9': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t, L and rho are entered, against 6-5-2-2-1',
+  ),
+  '9a21437797c3': (
+    who: 'wall_engine.dart',
+    why: 'the vertical steel of 6-5-2-2-1 on p.6-61',
+  ),
+  '6b26c73e841c': (
+    who: 'wall_engine.dart',
+    why: 'the vertical steel of 6-5-2-2-1 and the concentrated bars the reader must enter',
+  ),
+  '6846a88fbab0': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t, L, H and rho % are entered, against 6-8-3-5 on p.6-92',
+  ),
+  '9846186fa943': (
+    who: 'wall_engine.dart',
+    why: 'the moment capacity row failing against 6-4-4 and the design moments',
+  ),
+  'ce0944f6627f': (
+    who: 'wall_engine.dart',
+    why: 'the state row of 6-8-3-6 on p.6-93: NOT APPLICABLE, and why the wall was taken as part of another element',
+  ),
+  'c206de61ad93': (
+    who: 'wall_engine.dart',
+    why: 'the state row of 6-8-3-6: UNDETERMINED, because nobody has said whether the wall carries its share',
+  ),
+  'cb79d4de84d2': (
+    who: 'wall_engine.dart',
+    why: 'the boundary element\'s ties to 6-8-2-2-2 or 6-8-2-2-2-1 and the displacement it needs',
+  ),
+  '2a13bdbc08f1': (
+    who: 'wall_engine.dart',
+    why: 'the state row of 6-8-3-6: MET',
+  ),
+  'f7c159a2b859': (
+    who: 'wall_engine.dart',
+    why: 'the state row of 6-8-3-6: NOT VERIFIED, because the wall was stated as outside its scope',
+  ),
+  '2b91ed4206e6': (
+    who: 'wall_engine.dart',
+    why: 'the same ties sentence, in the fragment that says none of the three is met',
+  ),
+  'e121664e7715': (
+    who: 'wall_engine.dart',
+    why: 'the clear span over total depth >= 4, and the beam satisfying 6-8-3-1 on that ratio',
+  ),
+  '893fd4d6336f': (
+    who: 'wall_engine.dart',
+    why: 'the same ratio between 2 and 4, where the beam may take 6-8-3-1 or the two crossing sets of item ج on p.6-94',
+  ),
+  'be2698b1e2cf': (
+    who: 'wall_engine.dart',
+    why: 'the ties of 6-8-2-2-3 and the bars running into the wall by the tension anchorage',
+  ),
+  'a4eb1337f217': (
+    who: 'wall_engine.dart',
+    why: 'the same sentence in Arabic: the ties of 6-8-2-2-3 and the bars into the wall',
+  ),
+  '8f83e3fd3a8a': (
+    who: 'wall_engine.dart',
+    why: '6-4-4 to 6-4-6 and Eqs 6-38 and 6-39, the moment capacity of the section',
+  ),
+  '521decadb771': (
+    who: 'wall_engine.dart',
+    why: 'the vertical bar and its spacing under 6-8-3-3-1 item ب',
+  ),
+  '43a8a699cac9': (
+    who: 'wall_engine.dart',
+    why: '6-8-3-3-2 item أ together with 6-5-2-2-2',
+  ),
+  'fc56483df99d': (
+    who: 'wall_engine.dart',
+    why: '6-5-2-2-2 and the 0.25 % of 6-8-3-3-2 item أ',
+  ),
+  '09bc717605e4': (
+    who: 'wall_engine.dart',
+    why: '6-5-2-2-2 and 6-8-3-3-2 item أ, on the concrete area A_c',
+  ),
+  '3d9ba1064646': (
+    who: 'wall_engine.dart',
+    why: 'the horizontal bar and its spacing under 6-8-3-3-2 item ب',
+  ),
+  '5b60faab4d69': (
+    who: 'wall_engine.dart',
+    why: 'the coupling branch of 6-8-3-7, in English',
+  ),
+  'eb2a91861b70': (
+    who: 'wall_engine.dart',
+    why: 'the coupling branch of 6-8-3-7, in Arabic',
+  ),
+  // The stair's bare promises, one by one, on 29 December. The stair is the
+  // screen the user reads first, so its sentences are registered before the
+  // rest: each entry says what the fragment promises, and none of them is
+  // asserted yet. Reading the clause is the debt; a number is not what these
+  // sentences carry.
+  'bc8417a1dd90': (
+    who: 'stair_detailing.dart',
+    why: 'the anchorage sentence: Ld into the beam with a 90 degree hook, citing 6-2-1-2-1 to 6-2-1-2-3',
+  ),
+  '7a6286e1e77f': (
+    who: 'stair_detailing.dart',
+    why: 'item 7 of 6-2-1-2-3 and its five-bar module floor, as the reason the bar count is what it is',
+  ),
+  'e444920c22a5': (
+    who: 'stair_detailing.dart',
+    why: 'the bar-count sentence: the page prints four a metre and the app carries the slab minimum of 6-2-1-2-3',
+  ),
+  'ef1041837c2a': (
+    who: 'stair_detailing.dart',
+    why: 'the minimum-steel row\'s reason: 6-2-1-3 item 6 applies even where the section asks for less',
+  ),
+  '009248a3b0c6': (
+    who: 'stair_detailing.dart',
+    why: 'the same three clauses applied to the cantilever moment',
+  ),
+  '9371b6c8d025': (
+    who: 'stair_detailing.dart',
+    why: '6-2-1-2-3 item 4 on p.6-7: the greatest spacing of the main bars',
+  ),
+  'a8f36b6e6109': (
+    who: 'stair_detailing.dart',
+    why: 'the sentence that says the stair is not checked for seismic action, and names 6-8-1-1',
+  ),
+  '6914e6ae0de2': (
+    who: 'stair_detailing.dart',
+    why: 'where the main steel area comes from: the one-way slab design of 6-2-1-2-1 to -3',
+  ),
+  '85894dd12aae': (
+    who: 'stair_detailing.dart',
+    why: 'the landing\'s steel, designed as a one-way slab on the landing span by the same three clauses',
+  ),
+  '287985f4cb3d': (
+    who: 'stair_detailing.dart',
+    why: 'the shear-section rule of 4-2-2-1-3 on p.4-19',
+  ),
+  '1227153cf733': (
+    who: 'stair_detailing.dart',
+    why: 'the concrete shear stress of Eq [4-29] and the section 4-2-2-1-1 takes it at',
+  ),
+  'e5268f4d6ee4': (
+    who: 'stair_detailing.dart',
+    why: 'the flexural steel equation of 4-2-1-2-1, Eq [4-1] on p.4-4',
+  ),
+  '674ea185439f': (
+    who: 'stair_detailing.dart',
+    why: 'the arithmetic that turns Eq [4-1] at a = d into the least depth d^2 >= 2M/(f_cd b)',
+  ),
+  '0ec2f6683283': (
+    who: 'stair_detailing.dart',
+    why: '6-2-1-2-3 item 1, read across pp.6-6 and 6-7',
+  ),
+  '5647d51efe20': (
+    who: 'stair_detailing.dart',
+    why: 'the steel above the minimum is Eq [4-1] of 4-2-1-2-1',
+  ),
+  '172257b300f7': (
+    who: 'stair_detailing.dart',
+    why: '6-2-1-2-3 item 5 on p.6-7: the area of steel it sets',
+  ),
+  '2af0bb957af0': (
+    who: 'stair_detailing.dart',
+    why: 'the same item 4 spacing, in the sentence that compares it with what is drawn',
+  ),
+  'b523e85c2c43': (
+    who: 'stair_detailing.dart',
+    why: 'item 5 setting the area against the main steel, second fragment',
+  ),
+  'b50d053ec8d7': (
+    who: 'stair_detailing.dart',
+    why: 'item 7\'s floor of a fifth of the main steel',
+  ),
+  'a6da31618b2f': (
+    who: 'stair_detailing.dart',
+    why: 'the printed minimum ratio against b t_av, item 1 of 6-2-1-2-3',
+  ),
+  '377e8faed1de': (
+    who: 'stair_detailing.dart',
+    why: 'table 4-10 read through Eq [4-81]\'s ratio 0.40 + f_y/700',
+  ),
+  '690f4cb57959': (
+    who: 'stair_detailing.dart',
+    why: 'table 4-10 clause ب and Eq [4-81] on p.4-65',
+  ),
+  'e274f6977654': (
+    who: 'stair_detailing.dart',
+    why: 'the waiver of the deflection check: Eq [4-81] by steel grade, stated in 6-2-1-2-1 item 1',
+  ),
+  '86ecc8862b97': (
+    who: 'stair_detailing.dart',
+    why: '4-3-1-3-1 requiring the deflection calculation',
+  ),
+  '261eb97781ef': (
+    who: 'stair_detailing.dart',
+    why: 'the limits of Eq [4-74]: L/250, and L/450 for a cantilever',
+  ),
+  'c02ef5fa7f13': (
+    who: 'stair_detailing.dart',
+    why: 'the sustained part of Eq [4-75] times alpha',
+  ),
+  '56e53629f26d': (
+    who: 'stair_detailing.dart',
+    why: 'the Arabic sentence of the exemption row: the member is not exempt and 4-3-1-3-1 requires the calculation',
+  ),
+  '8cc988b9c09a': (
+    who: 'stair_detailing.dart',
+    why: 'the two citations the exemption row carries: table 4-10 p.4-65 and 4-3-1-3-1 p.4-60',
+  ),
+  '1c8735a19bad': (
+    who: 'stair_detailing.dart',
+    why: 'the English sentence of the same exemption row',
+  ),
+  '9018b93ffab7': (
+    who: 'stair_detailing.dart',
+    why: 'the Arabic sentence of the exemption row\'s calculation, second fragment',
+  ),
+  '5c0222f1f6c6': (
+    who: 'stair_detailing.dart',
+    why: 'the equations behind the deflection: [4-73] to [4-76], and [4-70]/[4-71] for I_e and M_cr',
+  ),
+  '8572b7006632': (
+    who: 'stair_detailing.dart',
+    why: 'Ec from Eq [2-1] on p.2-23',
+  ),
+  '561e0a96f63e': (
+    who: 'stair_detailing.dart',
+    why: 'the crack-width clause 4-3-2 and its equations [4-83] and [4-84]',
+  ),
+  'd824a1d01f9d': (
+    who: 'stair_detailing.dart',
+    why: 'Eq [4-85] and the two tables the section and the limit come from, 4-11 and 4-12',
+  ),
+  'abf84b504d20': (
+    who: 'stair_detailing.dart',
+    why: 'the limit w_max and the Ec it is computed with',
+  ),
+  '432cf286dad3': (
+    who: 'stair_detailing.dart',
+    why: 'the Arabic sentence saying the exposure section of table 4-11 is not stated for this stair',
+  ),
+  '24d237d5e536': (
+    who: 'stair_detailing.dart',
+    why: 'the printed comparison against the table 4-11 section, on the moment',
+  ),
+  '3016049a0c51': (
+    who: 'stair_detailing.dart',
+    why: 'the lap row\'s citation of 4-2-5-4-1',
+  ),
+  // The one that closes the ceiling at 366 on the merged tree: 405 notes, 17
+  // asserted, 21 owned, 366 bare. This sentence is debt in its own words - it
+  // says the curtailment note in 6-2-2-4 is not read - so there is no number in
+  // it to assert until the clause is read.
+  '028444235da4': (
+    who: 'ribbed_slab.dart',
+    why: 'the sentence says 6-2-2-4\'s curtailment note is not read and why '
+        'every bar runs the whole span; the debt is reading the clause, and no '
+        'number can be asserted before that',
+  ),
   // The bay-grid branch's nine clause-citing sentences, listed by the run on
   // the merged tree on 29 December. Each cites a clause with a page and none of
   // them is asserted yet: the sentences are debt with the file that prints them
