@@ -152,7 +152,9 @@ class PlateRegister {
       // on site - A2 holds it with a 49 per cent fill, so A1 was one size more
       // paper than the plate needs.
       measuredPaper: 'A2',
-      measuredScale: '1:50',
+      // 1:100 on A2: the notes under each view made the band taller, and the
+      // plan at 1:50 no longer holds the sheet it held before.
+      measuredScale: '1:100',
     ),
     PlateEntry(
       number: 'S-06',
@@ -178,7 +180,7 @@ class PlateRegister {
       titleAr: 'بلان الكمرات',
       state: PlateState.built,
       measuredPaper: 'A2',
-      measuredScale: '1:50',
+      measuredScale: '1:100',
     ),
     PlateEntry(
       number: 'S-08',
