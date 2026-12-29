@@ -765,26 +765,72 @@ class PlateBridge {
             : 'No bar in the building has a count, so there is no schedule',
       ]);
     }
+    // One plate per page, not one plate holding six pages.
+    //
+    // The table is 1.4 m tall and the sheet is A1: handed over as one plate
+    // whose viewsAt returns six tables, the composer tries to stand all six on
+    // one sheet and refuses the whole set - "No single sheet size holds every
+    // plate of the set". That refusal is why this method had no caller and the
+    // general schedule was never in the set. Split into plates, the set runs to
+    // as many sheets as the building needs, which is what a schedule does.
+    const int perPage = 40; // GeneralSchedulePlate's own page length
+    final int pages = (rows.length + perPage - 1) ~/ perPage;
     return BridgeResult(
       plates: <BridgePlate>[
-        BridgePlate(
-          viewsAt: (d) => GeneralSchedulePlate(rows: rows).viewsAt(d),
-          block: TitleBlock(
-            project: '',
-            title: 'GENERAL BAR SCHEDULE',
-            sheetNo: sheetNo,
-            revision: revision,
-            language: language,
+        for (var i = 0; i < pages; i++)
+          BridgePlate(
+            viewsAt: (d) => GeneralSchedulePlate(
+              rows: rows.sublist(
+                i * perPage,
+                (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
+              ),
+              title: pages == 1
+                  ? 'GENERAL BAR SCHEDULE'
+                  : 'GENERAL BAR SCHEDULE (${i + 1}/$pages)',
+              notes: _scheduleNotes(
+                rows.sublist(
+                  i * perPage,
+                  (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
+                ),
+                language,
+              ),
+            ).viewsAt(d),
+            block: TitleBlock(
+              project: '',
+              title: 'GENERAL BAR SCHEDULE',
+              sheetNo: sheetNo,
+              revision: revision,
+              language: language,
+            ),
+            notes: <String>[
+              language == PlateLanguage.arabic
+                  ? 'الجدول مش على مقياس. العلامات هي علامات المحرّك.'
+                  : 'Not to scale. The marks are the engine\'s own.',
+              ..._scheduleNotes(
+                rows.sublist(
+                  i * perPage,
+                  (i + 1) * perPage > rows.length ? rows.length : (i + 1) * perPage,
+                ),
+                language,
+              ),
+            ],
           ),
-          notes: <String>[
-            language == PlateLanguage.arabic
-                ? 'الجدول مش على مقياس. العلامات هي علامات المحرّك.'
-                : 'Not to scale. The marks are the engine\'s own.',
-          ],
-        ),
       ],
     );
   }
+
+  /// The lines under one page of the schedule: a row the design could not count
+  /// prints a dash in the count column, and its reason is printed here by its
+  /// mark. A dash with no sentence anywhere on the sheet reads as a bar nobody
+  /// needs.
+  static List<String> _scheduleNotes(List<BarRow> page, PlateLanguage language) =>
+      <String>[
+        for (final BarRow r in page)
+          if (!r.isCounted)
+            language == PlateLanguage.arabic
+                ? '${r.mark}: العدد غير محسوب — ${r.uncounted}'
+                : '${r.mark}: not counted - ${r.uncounted}',
+      ];
 
   /// The wall details: every wall the design computed, its face and its
   /// section.

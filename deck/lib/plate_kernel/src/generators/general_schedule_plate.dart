@@ -23,12 +23,23 @@ class GeneralSchedulePlate {
     this.scaleDenominator = 100,
     this.printedTextMm = 2.5,
     this.rowsPerPage = 40,
+    this.notes = const <String>[],
   });
 
   final List<BarRow> rows;
   final String title;
   final double scaleDenominator;
   final double printedTextMm;
+
+  /// The lines printed under the table: one per row the design could not count,
+  /// with its mark and the engine's reason.
+  ///
+  /// A reason is a sentence, and a sentence in a column widens the table from
+  /// 84 mm to 351 mm and wrecks the sheet. The shop drawing's own convention is
+  /// the note under the table, keyed by the mark the row prints: the row stays
+  /// the width it was, and the sentence is on the same sheet, where a reader
+  /// looks for it.
+  final List<String> notes;
 
   /// How many rows one page carries.
   ///
@@ -86,6 +97,7 @@ class GeneralSchedulePlate {
             if (e is Ent) e,
         ],
       ),
+      notes: notes,
       notToScale: true,
       minScaleDenominator: 1,
       layerSet: LayerCatalog.standard,

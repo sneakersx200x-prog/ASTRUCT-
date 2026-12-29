@@ -80,11 +80,16 @@ List<ColumnCheck> columnChecks(
       // here, so a passing row printed "2561.991 / 988.422" - the capacity first
       // - under a green mark, which reads as a number larger than its limit that
       // passed anyway.
-      value: g.puKN,
+      // pd, not pu: the utilisation on the sheet divides the magnified axial -
+      // Pu raised for slenderness and for the eccentricity the joint moments
+      // give it - and this row divided the raw Pu. A column whose own ratio is
+      // 0.99 printed a green axial row at 0.90, and the two numbers were one
+      // column's demand counted twice, differently.
+      value: g.pdKN,
       limit: g.pCapKN,
       unit: 'kN',
       verdict: verdictAgainst(
-        value: g.puKN,
+        value: g.pdKN,
         limit: g.pCapKN <= 0 ? null : g.pCapKN,
       ),
       atMost: true,

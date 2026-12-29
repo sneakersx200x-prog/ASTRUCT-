@@ -412,8 +412,21 @@ class LayoutEngine {
     for (final d in SheetScale.denominators) {
       final List<PlateView> built =
           plate.viewsAt?.call(d) ?? plate.views;
-      final sheet =
-          _tryPlace(built, p.drawingBox, d, p, plate.block, plate.notes);
+      // A plate that is not to scale is placed at its own size, whatever scale
+      // the set is trying. Handing it the set's denominator multiplied an 84 mm
+      // schedule by 20 and the whole set came back as "no sheet holds it" - a
+      // refusal standing in for a wrong number, which is the worse of the two
+      // answers because nobody goes looking for it.
+      final bool printedSize =
+          built.isNotEmpty && built.every((PlateView v) => v.notToScale);
+      final sheet = _tryPlace(
+        built,
+        p.drawingBox,
+        printedSize ? 1 : d,
+        p,
+        plate.block,
+        plate.notes,
+      );
       if (sheet == null) continue;
       if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
       if (best == null || _better(sheet, best)) best = sheet;

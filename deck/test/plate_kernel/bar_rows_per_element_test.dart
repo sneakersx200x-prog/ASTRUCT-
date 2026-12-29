@@ -112,6 +112,18 @@ void main() {
       greaterThanOrEqualTo(3),
       reason: 'twelve pads, three rows each',
     );
+    // The pad's rows say the pad, not the column it carries: a schedule whose
+    // ELEMENT column reads C1-G1 for a column bar and for a pad bar is a
+    // schedule nobody can count by element on site.
+    expect(
+      pad.every((BarRow r) => RegExp(r'^F\d+$').hasMatch(r.element)),
+      isTrue,
+      reason: pad.map((BarRow r) => r.element).toSet().join(','),
+    );
+    expect(
+      rows.where((BarRow r) => r.mark.endsWith('-M')).map((BarRow r) => r.element),
+      isNot(contains(pad.first.element)),
+    );
     for (final BarRow r in pad.take(3)) {
       expect(onPlate(r.mark), isTrue, reason: '${r.mark} not in the plate');
     }
@@ -132,6 +144,17 @@ void main() {
       refusals.any((String r) => r.startsWith('${stair.mark}:')),
       isTrue,
       reason: refusals.join('\n'),
+    );
+    // And the sentence is on the sheet, under the table, by the mark: the row
+    // prints a dash and a reader who sees it finds the reason there.
+    final BridgeResult built = const PlateBridge()
+        .generalScheduleSheet(rows: rows, sheetNo: 'S-12');
+    expect(built.plates, isNotEmpty);
+    expect(
+      built.plates
+          .expand((BridgePlate p) => p.notes)
+          .any((String n) => n.contains(stair.mark) && n.contains('not counted')),
+      isTrue,
     );
     // The dash is what the paper says in the count column, so a reader is not
     // left to read a zero as a bar nobody needs.

@@ -39,11 +39,21 @@ int _bends(ScheduleShape shape) => switch (shape) {
 ///
 /// A row the engine could not count keeps its place, carrying the engine's own
 /// reason, and the reason goes to [refusals] with the mark in front of it so the
-/// plate prints it beside the sheet. It used to be dropped here, and a drop is
+/// plate prints it under the table. It used to be dropped here, and a drop is
 /// the one thing a schedule may not do: the table then said the building held
 /// fewer bars than the design does, and no line on the paper named the one that
 /// went missing.
-List<BarRow> _rowsOf(ElementSchedule s, {List<String>? refusals}) {
+///
+/// [element] overrides the schedule's own code. A footing's schedule is named
+/// after the column it carries, so its rows would print the column's name in
+/// the ELEMENT column and a reader counting off the sheet could not tell a pad's
+/// bar from a column's.
+List<BarRow> _rowsOf(
+  ElementSchedule s, {
+  List<String>? refusals,
+  String? element,
+}) {
+  final String name = element ?? s.code;
   final List<BarRow> out = <BarRow>[];
   for (final BarScheduleRow r in s.rows) {
     if (r.cannotCount.isNotEmpty) {
@@ -55,7 +65,7 @@ List<BarRow> _rowsOf(ElementSchedule s, {List<String>? refusals}) {
           cutLengthMm: r.cutMm > 0 ? r.cutMm : 0,
           shape: r.shape.letter,
           bends: _bends(r.shape),
-          element: s.code,
+          element: name,
           spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
           role: r.role.isEmpty ? null : r.role,
           uncounted: r.cannotCount,
@@ -73,7 +83,7 @@ List<BarRow> _rowsOf(ElementSchedule s, {List<String>? refusals}) {
         cutLengthMm: r.cutMm,
         shape: r.shape.letter,
         bends: _bends(r.shape),
-        element: s.code,
+        element: name,
         spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
         role: r.role.isEmpty ? null : r.role,
       ),
@@ -151,6 +161,7 @@ List<BarRow> barRowsForModel(
     refusals?.add(r);
   }
   for (final SlabPanel panel in panels.panels) {
+    if (ribbedProject) break;
     rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id),
         refusals: refusals));
   }
@@ -172,10 +183,7 @@ List<BarRow> barRowsForModel(
           ? project.value<num>('cover', 'slab')!.toDouble()
           : 25,
     );
-    rows.addAll(_rowsOf(s));
-    for (final BarScheduleRow r in s.rows) {
-      if (r.cannotCount.isNotEmpty) refusals?.add('${r.mark}: ${r.cannotCount}');
-    }
+    rows.addAll(_rowsOf(s, refusals: refusals));
   }
 
   // Walls: one schedule per wall the design reached. The designs are the wall
@@ -201,10 +209,21 @@ List<BarRow> barRowsForModel(
   if (footings.refusal != null) {
     refusals?.add(footings.refusal!);
   } else {
-    for (final FootingResult f in footings.results) {
+    // A pad is named F1, F2 ... in the order the design returns them, and not
+    // after the column it carries: its schedule is called C1-G1 because that is
+    // the column, and a schedule whose ELEMENT column says C1-G1 for a pad bar
+    // and for a column bar cannot be read by element. The order is the
+    // engine's and it does not move between runs, so the number is the same on
+    // every print. The refusal schedule the app already prints calls a footing
+    // F-01, so this is its own convention and not a new one.
+    for (var i = 0; i < footings.results.length; i++) {
+      final FootingResult f = footings.results[i];
       if (f.sizeBM <= 0 || f.sizeLM <= 0) continue;
-      rows.addAll(_rowsOf(footingElementSchedule(footings.config, f),
-          refusals: refusals));
+      rows.addAll(_rowsOf(
+        footingElementSchedule(footings.config, f),
+        refusals: refusals,
+        element: 'F${i + 1}',
+      ));
     }
   }
 

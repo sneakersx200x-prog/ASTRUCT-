@@ -1,0 +1,60 @@
+// The axial row divides the number the sheet's utilisation divides.
+//
+// The row took the raw Pu and the utilisation took pd - Pu raised for
+// slenderness and for the eccentricity the joint moments give it - so one
+// column printed "Util 0.99" over a green axial row at 0.90. The demand a check
+// compares is the demand the design used.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/column/column_checks.dart';
+import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/results/check.dart';
+
+ColumnsConfig _config() => ColumnsConfig(
+      fcu: 30,
+      fy: 420,
+      hGroundM: 6.0,
+      hTypicalM: 6.0,
+      beamMaxDepthMm: 300,
+      braceX: BraceState.unbraced,
+      braceY: BraceState.unbraced,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+
+ColumnGroupResult _group({double reactionKN = 900}) =>
+    ColumnsDesign(_config(), <ColumnLocation>[
+      ColumnLocation(
+        id: 1,
+        type: ColumnType.interior,
+        reactionKN: reactionKN,
+        deadKN: null,
+        baseDeadKN: null,
+        mxKNm: 300,
+        myKNm: 150,
+      ),
+    ]).groups.last;
+
+void main() {
+  test('the axial row is pd against the capacity, and its verdict is the '
+      'utilisation\'s', () {
+    final ColumnGroupResult g = _group();
+    final ColumnCheck axial =
+        columnChecks(g, lambdaLimit: 0).firstWhere((ColumnCheck c) => c.id == 'axial');
+    expect(axial.value, g.pdKN);
+    expect(axial.limit, g.pCapKN);
+    // The row's ratio is the utilisation the sheet prints, not a smaller one.
+    final double ratio = g.pdKN / g.pCapKN;
+    expect(ratio, closeTo(g.axialUtil, 1e-9));
+    expect(g.pdKN, greaterThan(g.puKN));
+  });
+
+  test('exactly at the limit is REVIEW, not a pass', () {
+    expect(verdictAgainst(value: 100, limit: 100), CheckVerdict.review);
+    expect(verdictAgainst(value: 100.0, limit: 100.0), CheckVerdict.review);
+    expect(verdictAgainst(value: 95, limit: 100), CheckVerdict.review);
+    expect(verdictAgainst(value: 94, limit: 100), CheckVerdict.pass);
+    expect(verdictAgainst(value: 100.5, limit: 100), CheckVerdict.fail);
+  });
+}

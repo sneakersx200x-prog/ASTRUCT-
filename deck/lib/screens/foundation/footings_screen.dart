@@ -877,13 +877,18 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 style: ts(context, size: 11.5, color: t.muted),
               ),
               const Spacer(),
+              // The engine's own glyph for the state, not a two-way choice:
+              // the ternary sent every state that was not a failure to a green
+              // tick, and a bearing that was never computed is not a pass.
               Text(
-                r.bearing.verdict == CheckVerdict.fail ? '\u2717' : '\u2713',
+                r.bearing.verdict.mark,
                 style: ts(context,
                     size: 12,
-                    color: r.bearing.verdict == CheckVerdict.fail
+                    color: r.bearing.verdict.isFailure
                         ? t.rose
-                        : t.green),
+                        : r.bearing.verdict == CheckVerdict.pass
+                            ? t.green
+                            : t.amber),
               ),
             ],
           ),
@@ -964,20 +969,35 @@ class _FootingsScreenState extends State<FootingsScreen> {
           // The bearing under the column, 4-2-4-1 p.4-49, with its own numbers:
           // a tick in the B column and nothing else leaves the reader to trust
           // a verdict instead of reading the division.
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: BidiText(
-              '${tr(r.bearing.nameKey)} 4-2-4-1: '
-              '${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
-              '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
-              '${(r.bearing.limit ?? 0).toStringAsFixed(0)} kN',
-              style: ts(
-                context,
-                size: 10.5,
-                color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
+          // A check with no number says so in the engine's own word. It cannot
+          // happen today - bearingCheck states both cells on every path - but
+          // the `?? 0` here would print `0 kN <= 0 kN`, and that division reads
+          // as a pass on a check nobody made. The guard is what stops the zero
+          // from ever standing in for an answer.
+          if (r.bearing.value != null && r.bearing.limit != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: BidiText(
+                '${tr(r.bearing.nameKey)} 4-2-4-1: '
+                '${r.bearing.value!.toStringAsFixed(0)} kN '
+                '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
+                '${r.bearing.limit!.toStringAsFixed(0)} kN',
+                style: ts(
+                  context,
+                  size: 10.5,
+                  color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
+                ),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: BidiText(
+                '${tr(r.bearing.nameKey)} 4-2-4-1: '
+                '${tr(r.bearing.verdict.label())}',
+                style: ts(context, size: 10.5, color: t.amber),
               ),
             ),
-          ),
           // Which combination the size came from. A footing the earthquake is
           // holding up is a different footing from one the gravity load holds,
           // and the row does not leave the reader to guess which it is.

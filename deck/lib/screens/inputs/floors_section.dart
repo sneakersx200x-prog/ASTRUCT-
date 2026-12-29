@@ -156,11 +156,17 @@ class FloorsSection extends StatelessWidget {
             t,
             labelEn: 'Typical storey height',
             cell: 'Inputs!C24',
+            // A project with one storey has no typical storey: the list holds
+            // the ground height alone, `_typical` is null, and falling back to
+            // `_heights.first` printed the ground height in the typical row -
+            // a number nobody typed for a storey that does not exist.
             value: !has
                 ? '—'
                 : _typicalDiffers
                     ? _typicalGroups
-                    : (_typical ?? _heights.first).toStringAsFixed(2),
+                    : _typical == null
+                        ? '—'
+                        : _typical!.toStringAsFixed(2),
             small: _typicalDiffers,
             onTap: project == null ? null : () => _edit(context, ground: false),
           ),

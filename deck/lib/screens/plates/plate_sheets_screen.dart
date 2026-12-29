@@ -192,9 +192,29 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     // ground cannot carry, or a column the frame never reached, is named in the
     // refusals rather than drawn at a place somebody will build.
     final List<BridgePlate> pilePlates = _pilePlates(app, refusals);
+    // The general bar schedule: every bar of the building, from the bridge
+    // that reads the model - not from a table this page typed. It had no caller
+    // for a long time, which is why the one sheet the buyer counts against was
+    // never in the set.
+    final Project? openProject = app.project;
+    final BuildingModel? openModel = app.model;
+    BridgeResult schedule = const BridgeResult();
+    if (openModel != null && openProject != null) {
+      final List<BarRow> bars = barRowsForModel(
+        openModel,
+        openProject,
+        refusals: refusals,
+      );
+      schedule = const PlateBridge().generalScheduleSheet(
+        rows: bars,
+        sheetNo: 'S-12',
+      );
+    }
+
     final List<String> allRefusals = <String>[
       ...refusals,
       ...built.refusals,
+      ...schedule.refusals,
     ];
     // One set, in the order a reader opens it: the beam sheet, the pile
     // layout, then a cap detail per size. Every sheet carries its own place in
@@ -202,6 +222,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     final List<BridgePlate> plates = <BridgePlate>[
       ...built.plates,
       ...pilePlates,
+      ...schedule.plates,
     ];
     final ExportResult out = plates.isNotEmpty
         ? const PlateExporter().write(plates)
