@@ -191,7 +191,14 @@ double netOnSurface({
   required double ci,
   required double k,
   required double q,
-}) => (ce - ci) * k * q;
+  /// The coefficient the internal pressure reads. Clause 7-5-5 gives the
+  /// inside its own height, and on a building whose storeys are not all at the
+  /// top of the table that height is not the building's: at 12 m with exposure
+  /// A the outside reads 1.15 and the inside 1.00. Omitting it keeps the one-k
+  /// form the special cases use, where the two heights are the same point.
+  double? kInternal,
+}) =>
+    (ce * k - ci * (kInternal ?? k)) * q;
 
 // ---------------------------------------------------------------------------
 // The four heights the exposure coefficient is read at.
@@ -673,6 +680,7 @@ WindResult windFor(WindInputs i) {
     roofBays: i.roofBays,
     ciValues: ciValues,
     kExternal: kExternal,
+    kInternal: kInternal,
     q: q,
   );
   if (surfaces.isEmpty) {
@@ -753,6 +761,7 @@ List<SurfacePressure> _surfacesFor({
   required WindRoofBays? roofBays,
   required List<double> ciValues,
   required double kExternal,
+  required double kInternal,
   required double q,
 }) {
   final out = <SurfacePressure>[];
@@ -762,6 +771,7 @@ List<SurfacePressure> _surfacesFor({
       ceValues: [ceReading('windward face', ceWindward)],
       ciValues: ciValues,
       k: kExternal,
+      kInternal: kInternal,
       q: q,
       note: 'figure (7-2a) p. 7-90',
     ),
@@ -772,6 +782,7 @@ List<SurfacePressure> _surfacesFor({
       ceValues: [ceReading('leeward face', ceLeeward)],
       ciValues: ciValues,
       k: kExternal,
+      kInternal: kInternal,
       q: q,
       note: 'figure (7-2a) p. 7-90',
     ),
@@ -791,6 +802,7 @@ List<SurfacePressure> _surfacesFor({
       ],
       ciValues: ciValues,
       k: kExternal,
+      kInternal: kInternal,
       q: q,
       note: 'figure (7-2a) p. 7-90',
     ),
@@ -812,6 +824,7 @@ List<SurfacePressure> _surfacesFor({
           ],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note: 'figure (7-2a) p. 7-90',
         ),
@@ -824,6 +837,7 @@ List<SurfacePressure> _surfacesFor({
           ceValues: [reading, _flipped(reading)],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note:
               'the windward slope: the load is taken once as suction and '
@@ -846,6 +860,7 @@ List<SurfacePressure> _surfacesFor({
           ],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note: 'figure (7-3a) p. 7-93',
         ),
@@ -858,6 +873,7 @@ List<SurfacePressure> _surfacesFor({
           ceValues: [reading, _flipped(reading)],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note:
               'figure (7-4) p. 7-94: the roof that rises with the wind reads '
@@ -882,6 +898,7 @@ List<SurfacePressure> _surfacesFor({
           ],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note: 'figure (7-5) p. 7-94',
         ),
@@ -913,6 +930,7 @@ List<SurfacePressure> _surfacesFor({
               : [first, _flipped(first)],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note:
               'figure (7-6) p. 7-95: the first bay is the only one that '
@@ -936,6 +954,7 @@ List<SurfacePressure> _surfacesFor({
           ],
           ciValues: ciValues,
           k: kExternal,
+      kInternal: kInternal,
           q: q,
           note: 'figure (7-6) p. 7-95',
         ),
@@ -964,14 +983,19 @@ SurfacePressure _pressures({
   required List<TableReading> ceValues,
   required List<double> ciValues,
   required double k,
+  required double kInternal,
   required double q,
   required String note,
 }) {
   final pe = [for (final c in ceValues) c.low * k * q];
-  final pi = [for (final c in ciValues) c * k * q];
+  // The inside reads its own height: 7-5-5, and the coefficient the run
+  // computed for it. Using the outside's here made the windward net 7.3 per
+  // cent low on a 12 m building in exposure A, which is the unsafe side.
+  final pi = [for (final c in ciValues) c * kInternal * q];
   final nets = <double>[
     for (final c in ceValues)
-      for (final ci in ciValues) netOnSurface(ce: c.low, ci: ci, k: k, q: q),
+      for (final ci in ciValues)
+        netOnSurface(ce: c.low, ci: ci, k: k, kInternal: kInternal, q: q),
   ];
   return SurfacePressure(
     surface: surface,

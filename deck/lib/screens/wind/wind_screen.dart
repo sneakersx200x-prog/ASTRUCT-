@@ -234,7 +234,7 @@ class _WindScreenState extends State<WindScreen> {
       children: <Widget>[
         SectionCard(
           title: tr('WIND'),
-          subtitle: tr('ECP 201-2025 chapter 7: from the basic wind speed to the pressure on each face'),
+          subtitle: tr('ECP 201, 2012 edition, chapter 7: from the basic wind speed to the pressure on each face'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

@@ -287,4 +287,59 @@ void main() {
           .low,
     );
   });
+
+  test('the inside reads its own height, not the building\'s', () {
+    // 7-5-5 gives the internal pressure its own k, and the run computes it at
+    // the height the openings are read at - 6 m here, band 0-10 m. On exposure
+    // C at 12 m the two are both 1.00 and this test would pass on the defect
+    // it exists to catch: the building below is exposure A, where the outside
+    // reads 1.15 and the inside 1.00.
+    const WindInputs a = WindInputs(
+      route: WindRoute.ordinary,
+      site: WindSite.cairo,
+      terrain: WindTerrain.flat,
+      exposure: WindExposure.a,
+      heightM: 12,
+      lengthM: 20,
+      widthM: 15,
+      direction: WindDirection.onLongFace,
+      buildingKind: WindBuildingKind.rectangular,
+      openings: WindOpenings.allFour,
+      csEntered: 1.0,
+      internalHeightM: 6,
+      material: WindStructureMaterial.concrete,
+    );
+    final WindPath path = windFor(a).path!;
+    _pin('k at 12 m, exposure A', 'table (7-3) p. 7-88, band 10-20 m', 1.15,
+        path.kExternal);
+    _pin('k for the inside at 6 m, exposure A',
+        'table (7-3) p. 7-88, band 0-10 m; 7-5-5', 1.00, path.kInternal);
+
+    final SurfacePressure ward =
+        path.surfaces.firstWhere((e) => e.surface == WindSurface.windward);
+    // The surface is read both ways, and the two nets are the two signs:
+    //   C_i = +0.30: (0.80 x 1.15 - 0.30 x 1.00) x 0.680625 =  0.4219875
+    //   C_i = -0.30: (0.80 x 1.15 + 0.30 x 1.00) x 0.680625 =  0.8303625
+    expect(ward.netValues, hasLength(2));
+    _pin('windward net, C_i = +0.30',
+        '7-1, 7-2, 7-5-5: C_e k_e q - C_i k_i q', 0.4219875,
+        ward.netValues.first);
+    _pin('windward net, C_i = -0.30', 'the other sign of the same rule',
+        0.8303625, ward.netValues.last);
+    // The one-k form gives 0.391359 on the first sign, which is 7.3 per cent
+    // low and on the unsafe side. It is named here so it cannot come back.
+    expect(ward.netValues.first, isNot(closeTo(0.391359, 1e-6)),
+        reason: 'the internal pressure took the external k again');
+
+    final SurfacePressure lee =
+        path.surfaces.firstWhere((e) => e.surface == WindSurface.leeward);
+    // (-0.50 x 1.15 - 0.30 x 1.00) x 0.680625 = -0.595546875
+    _pin('leeward net, C_i = +0.30', 'same rule', -0.595546875,
+        lee.governingNet);
+
+    // The total force is the two external faces: the inside cancels, so the
+    // number the frame is loaded with does not move.
+    _pin('the total force', '(0.80 + 0.50) x 1.15 x 0.680625 x 180', 183.1561875,
+        path.totalForceKn);
+  });
 }

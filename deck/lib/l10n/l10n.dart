@@ -143,8 +143,8 @@ const Map<String, String> _ar = {
       'اتدخل مباشرة في الصفحة دي',
   // The wind page: the chapter's own words, from the speed to the pressure on
   // each face. The Arabic is the dictionary's, not the screen's.
-  'ECP 201-2025 chapter 7: from the basic wind speed to the pressure on each face':
-      'الكود المصري 201 لسنة 2025، الباب السابع: من السرعة الأساسية للرياح للضغط على كل وش',
+  'ECP 201, 2012 edition, chapter 7: from the basic wind speed to the pressure on each face':
+      'الكود المصري 201، طبعة 2012، الباب السابع: من السرعة الأساسية للرياح للضغط على كل وش',
   'The design method, 7-1-4':
       'طريقة التصميم، بند 7-1-4',
   'An ordinary building':
