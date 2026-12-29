@@ -621,7 +621,17 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
             SheetValue(
               key: ValueKey('check-${c.id}'),
               label: tr(c.nameKey),
-              value: c.value == null ? SheetValue.missingValue : _num(c.value!),
+              // The number and the one it was compared with: what the section
+              // has, then what it is measured against. The limit was computed
+              // and never printed, so the minimum thickness row read
+              // "140 mm - FAIL" with no required value beside it: a verdict the
+              // reader cannot check, on the row that decides whether his
+              // thickness is enough.
+              value: c.value == null
+                  ? SheetValue.missingValue
+                  : (c.limit == null
+                      ? _num(c.value!)
+                      : '${_num(c.value!)} / ${_num(c.limit!)}'),
               unit: c.value == null ? '' : c.unit,
               // The key first, then the row's own sentence, which names the
               // clause and the page where the row rests on one. Printing the

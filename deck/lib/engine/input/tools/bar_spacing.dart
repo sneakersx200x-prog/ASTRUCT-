@@ -32,6 +32,13 @@ double barAreaMm2(double dia) => 3.141592653589793 * dia * dia / 4;
 double roundDownToGrid(double raw, BarGrid grid) =>
     (raw / grid.mm).floor() * grid.mm;
 
+/// The narrowest centre-to-centre spacing `spacingFor` will return, in mm.
+///
+/// Named so `test/slab_bar_diameter_guard_test.dart` reads the same number this
+/// file applies, and so the floor's clearance can be computed against the
+/// clause instead of described in a comment.
+const double kBarSpacingFloorMm = 50;
+
 /// The spacing for [areaMm2] using bars of [dia]: rounded down to [grid],
 /// capped at [capMm], floored at 50 mm (the tightest a bar can be set by hand).
 double spacingFor(
@@ -43,7 +50,7 @@ double spacingFor(
   if (areaMm2 <= 0) return capMm;
   final rounded = roundDownToGrid(1000 * barAreaMm2(dia) / areaMm2, grid);
   final capped = rounded > capMm ? capMm : rounded;
-  return capped < 50 ? 50 : capped;
+  return capped < kBarSpacingFloorMm ? kBarSpacingFloorMm : capped;
 }
 
 /// The area a bar at [spacingMm] provides, mm2/m.
