@@ -276,12 +276,22 @@ void stacked() {
       (c) => c.name.contains('Anchorage into the landing'),
     );
     expect(intoLanding.tag, StairTag.codeVerified);
-    // The geometry limits are the building code's, and the article number of
-    // that code is unconfirmed, so they are arithmetic only.
+    // The geometry limits are the building code's, and this used to assert
+    // arithmeticOnly while the article number was treated as unconfirmed. The
+    // rule changed and the row changed with it: the bound is art. 100's, the
+    // value is this app's arithmetic from the storey height and the run, and
+    // the row now prints both sources in one sentence - including the caveat
+    // that the 119/2008 text held here came from two web sources rather than
+    // the gazette. A row whose limit is a clause is not an arithmetic row, and
+    // a row that names one of its two sources is less honest than one that
+    // names both.
     final riser = d.checks.firstWhere(
       (c) => c.name.startsWith('Riser, maximum'),
     );
-    expect(riser.tag, StairTag.arithmeticOnly);
+    expect(riser.tag, StairTag.codeVerified);
+    expect(riser.source, contains('art. 100'));
+    expect(riser.source, contains('secondary copy'));
+    expect(riser.source, contains("this app's arithmetic"));
   });
   test('the drop: no drop is said in words, and a short one names its fix', () {
     // No drop is not a zero to divide by: the row says so, and it passes
