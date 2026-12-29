@@ -117,13 +117,10 @@ class CheckRow extends StatelessWidget {
               if (stackValue || stackVerdict)
                 Padding(
                   padding: EdgeInsets.only(top: 2, right: noteIndent),
-<<<<<<< HEAD
                   // A wrap and not a row: a long number and a long verdict
                   // together are wider than a narrow page, and a row cut the
                   // verdict off at the edge. Wrapping keeps both, and the
                   // number is never elided - a truncated demand is a wrong one.
-=======
->>>>>>> refs/remotes/aggO/tip
                   child: Wrap(
                     // The page's own direction, not the card body's: the body
                     // lays numbers out left to right, and a stacked line
