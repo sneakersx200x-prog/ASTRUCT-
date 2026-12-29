@@ -353,7 +353,12 @@ class _InputsScreenState extends State<InputsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                c.reason,
+                // The engine says which concrete the row is about; the word
+                // for it is the reader's language and lives here.
+                c.prestressed == null
+                    ? c.reason
+                    : '${c.reason} '
+                          '${tr(c.prestressed! ? 'prestressed' : 'reinforced')}',
                 style: ts(context, size: 11.5, color: t.muted, height: 1.45),
               ),
             ],

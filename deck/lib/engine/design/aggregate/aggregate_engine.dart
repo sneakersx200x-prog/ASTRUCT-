@@ -112,7 +112,14 @@ class AggregateCheck {
     required this.reason,
     required this.atMost,
     this.missingInput = false,
+    this.prestressed,
   });
+
+  /// Which concrete the row is about, when the row is about one: true for
+  /// prestressed, false for reinforced, null where the sentence does not name
+  /// it. The word itself is the screen's, so the same row reads in either
+  /// language.
+  final bool? prestressed;
 
   final String id;
 
@@ -319,11 +326,14 @@ AggregateResult computeAggregate(AggregateInputs i) {
       clause: kAggregateClause,
       page: kAggregatePage,
       state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
+      // The sentence stops at «للخرسانة» and the word for the concrete is the
+      // screen's: the engine says which one (`prestressed`), the reader's
+      // language says what to call it. An engine that picks the word is an
+      // engine the other language cannot use.
       reason: i.nominalMaxMm <= cap
-          ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
-                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
-          : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
-                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
+          ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة'
+          : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة',
+      prestressed: i.prestressed,
     ),
   );
 
@@ -595,7 +605,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         ),
       );
     case AggregateMember.wall:
-      // جدول ٢-٢٩، ص.2-٤١: three rows by reinforcement ratio and a cover row,
+      // جدول ٢-٢٩، ص.٢-٤١: three rows by reinforcement ratio and a cover row,
       // read in full; the wall's own row is `wallFireRow` below.
       return AggregateFireEffect(
         table: 'جدول 2-29',
@@ -675,14 +685,14 @@ class ExposureCondition {
 
   static const dry = ExposureCondition(
     id: 'dry',
-    labelAr: 'جفاف 20–50٪',
+    labelAr: 'جفاف ٢٠–٥٠٪',
     coverMm: kDryCoverMm,
-    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية 20–50٪',
+    descriptionAr: 'عناصر خرسانية داخلية في جو جاف، رطوبة نسبية ٢٠–٥٠٪',
   );
 
   static const moderateHumidity = ExposureCondition(
     id: 'moderate',
-    labelAr: 'رطوبة معتدلة 50–70٪',
+    labelAr: 'رطوبة معتدلة ٥٠–٧٠٪',
     coverMm: kModerateHumidityCoverMm,
     descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
   );
@@ -895,7 +905,7 @@ List<SpacingFix> spacingFixes({
         action: 'زوّد عرض القطاع',
         valueMm: rowWidth,
         why:
-            'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×2 + '
+            'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
             '$barCount×${_mm(barDiaMm)} + ${barCount - 1}×${_mm(requiredSpacingMm)}',
       ),
     );
@@ -1010,14 +1020,18 @@ class CoverRequirement {
     required this.barMm,
     required this.requiredMm,
     required this.exposure,
-    required this.note,
   });
 
   final double tableMm;
   final double barMm;
   final double requiredMm;
   final int exposure;
-  final String note;
+
+  /// The bar diameter the cover was raised to, when the bar and not the table
+  /// governs. The sentence around it belongs to the screen: nothing prints a
+  /// note from here, and a sentence built where nobody reads it is a sentence
+  /// in one language that no page can translate.
+  double? get raisedToBarMm => barMm > tableMm ? barMm : null;
 
   static const String clause = 'جدول 4-13';
   static const String page = 'p.4-72';
@@ -1026,7 +1040,7 @@ class CoverRequirement {
   bool get barGoverns => barMm > tableMm;
 }
 
-/// جدول (٤-١٣) ص.4-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
+/// جدول (٤-١٣) ص.٤-٧٢ «الحد الأدنى لسمك الغطاء الخرساني», read at 400 and
 /// 600 dpi from PDF 152. Two column pairs, and each is a separate function:
 ///
 ///   general column — «عام لجميع العناصر عدا الحوائط والبلاطات المصمتة»:
@@ -1052,7 +1066,7 @@ CoverRequirement generalCodeCover({
       above25: const [20.0, 25.0, 30.0, 40.0],
     );
 
-/// The walls and solid slabs column of جدول (٤-١٣) ص.4-٧٢. See
+/// The walls and solid slabs column of جدول (٤-١٣) ص.٤-٧٢. See
 /// [generalCodeCover] for the table as printed.
 CoverRequirement wallsCodeCover({
   required int exposure,
@@ -1083,10 +1097,6 @@ CoverRequirement _codeCoverFrom({
     barMm: largestBarMm,
     requiredMm: required,
     exposure: e,
-    note:
-        'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} 25 ← '
-        '${_mm(table)} مم من الجدول'
-        '${largestBarMm > table ? '، والغطاء رفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
   );
 }
 
@@ -1116,7 +1126,7 @@ ColumnDimensionCheck columnDimensionCheck({
   required AggregateType kind,
   required double fireHours,
 }) {
-  // جدول ٢-٢٨، ص.2-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
+  // جدول ٢-٢٨، ص.٢-٤١، مقروء بالكامل: الأعمدة عند ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤
   // ساعات، والصفوف ثلاثة. الصفوف كلها مطبوعة، فمفيش صف بيرجع «مش مقروء».
   const hours = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0];
   const carbonate = [200.0, 200.0, 250.0, 250.0, 300.0, 400.0];
@@ -1156,7 +1166,7 @@ ColumnDimensionCheck columnDimensionCheck({
   );
 }
 
-/// جدول ٢-٢٩، ص.2-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
+/// جدول ٢-٢٩، ص.٢-٤١: أقل سمك حائط وسمك الغطاء الخرساني بحسب نسبة التسليح
 /// وزمن التحمل للحريق.
 ///
 /// الأعمدة ٣٠ دقيقة، ١، ١٫٥، ٢، ٣، ٤ ساعات:
