@@ -60,6 +60,24 @@ const Map<String, int> kInheritedLabelDebt = <String, int>{
 };
 
 void main() {
+  // The names the sheets are handed as data: the project's, and the level each
+  // plate stands on. They are not English the app wrote, and they are not
+  // translated - a project called Building A is called that in both languages.
+  // The allowance below is built from these values, so a plate that prints one
+  // of them is allowed by the value it was given and not by a pattern somebody
+  // typed: a hand-typed `^TYPICAL FLOOR$` would allow any English line that
+  // happened to say it.
+  const String kProjectName = 'Building A';
+  const String kWallLevel = 'TYPICAL FLOOR';
+  const String kStairLevel = 'FLOOR +0.000';
+  const String kFootingLevel = 'FOUNDATION -1.500';
+  const List<String> kHandedIn = <String>[
+    kProjectName,
+    kWallLevel,
+    kStairLevel,
+    kFootingLevel,
+  ];
+
   const wallInput = WallInput(
     id: 'W1',
     t: 200,
@@ -90,7 +108,7 @@ void main() {
     WallDxf wallIn(SheetLanguage language) => WallDxf(
           wall: wall,
           coverMm: wallConfig.cover,
-          projectName: 'Building A',
+          projectName: kProjectName,
           date: DateTime(2026, 12, 27),
           language: language,
         );
@@ -110,9 +128,9 @@ void main() {
         title: 'WALL DETAILS',
         number: 'S-11',
         scale: 'as noted',
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'TYPICAL FLOOR',
+        level: kWallLevel,
         notes: notes,
       ),
     );
@@ -123,9 +141,9 @@ void main() {
         title: 'WALL DETAILS',
         number: 'S-11',
         scale: scale.label,
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'TYPICAL FLOOR',
+        level: kWallLevel,
         notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
         unitsPerMm: scale.denominator,
         language: SheetLanguage.arabic,
@@ -168,8 +186,8 @@ void main() {
     RegExp(r'^WALL W1$'), // the view's label: the mark a schedule is keyed by
     RegExp(r'^S-11$'),
     RegExp(r'^Sheet S-11$'),
-    RegExp(r'^Project: Building A$'),
-    RegExp(r'^Level: TYPICAL FLOOR$'),
+    RegExp('^Project: ${RegExp.escape(kProjectName)}\$'),
+    for (final String name in kHandedIn) RegExp('^${RegExp.escape(name)}\$'),
     RegExp(r'^SCALE 1:50$'),
     RegExp(r'^Scale 1:50$'),
     RegExp(r'^Rev A$'),
@@ -185,7 +203,8 @@ void main() {
     RegExp(r'^STAIR DETAILS$'), // the plate's title, handed in as data
     RegExp(r'^WALL DETAILS$'), // the same: the sheet's own name, handed in
     RegExp(r'^STAIR ST1$'), // the view's label: the mark
-    RegExp(r'^Level: FLOOR'), // the level's own name, handed in as data
+    for (final String name in kHandedIn)
+      RegExp('^Level: ${RegExp.escape(name)}'), // the level's own name, handed in
     RegExp(r'^As = '), // symbols and numbers, no English word
     RegExp(r'^Lc = '),
     RegExp(r'^CF1'), // the footing's marks
@@ -203,7 +222,7 @@ void main() {
     RegExp(r'^COMBINED FOOTING DETAILS$'), // the plate's title, data
     RegExp(r'^S-03a$'),
     RegExp(r'^Sheet S-03a$'),
-    RegExp(r'^Level: FOUNDATION'),
+    RegExp('^Level: ${RegExp.escape(kFootingLevel)}'),
   ];
 
 
@@ -222,7 +241,7 @@ void main() {
     final view = StairDxf(
       input: base,
       design: flight.design,
-      projectName: 'Building A',
+      projectName: kProjectName,
       date: DateTime(2026, 12, 27),
       language: SheetLanguage.arabic,
     ).build(sheet: false);
@@ -238,9 +257,9 @@ void main() {
         title: 'STAIR DETAILS',
         number: 'S-10',
         scale: 'as noted',
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FLOOR +0.000',
+        level: kStairLevel,
         notes: notes,
       ),
     );
@@ -251,9 +270,9 @@ void main() {
         title: 'STAIR DETAILS',
         number: 'S-10',
         scale: scale.label,
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FLOOR +0.000',
+        level: kStairLevel,
         notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
         unitsPerMm: scale.denominator,
         language: SheetLanguage.arabic,
@@ -273,7 +292,7 @@ void main() {
     )!;
     final view = CombinedFootingDxf(
       design: cf,
-      projectName: 'Building A',
+      projectName: kProjectName,
       date: DateTime(2026, 12, 27),
       language: SheetLanguage.arabic,
     ).build(sheet: false);
@@ -289,9 +308,9 @@ void main() {
         title: 'COMBINED FOOTING DETAILS',
         number: 'S-03a',
         scale: 'as noted',
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FOUNDATION -1.500',
+        level: kFootingLevel,
         notes: notes,
       ),
     );
@@ -302,9 +321,9 @@ void main() {
         title: 'COMBINED FOOTING DETAILS',
         number: 'S-03a',
         scale: scale.label,
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FOUNDATION -1.500',
+        level: kFootingLevel,
         notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
         unitsPerMm: scale.denominator,
         language: SheetLanguage.arabic,
@@ -330,7 +349,7 @@ void main() {
       PileCapDxf(
         design: design,
         name: 'PC1',
-        projectName: 'Building A',
+        projectName: kProjectName,
         date: DateTime(2026, 12, 27),
         language: SheetLanguage.arabic,
       ).build().toDxf(),
@@ -363,7 +382,7 @@ void main() {
     );
     return readDxf(
       SlabDxf.document(
-        project: Project(name: 'Building A'),
+        project: Project(name: kProjectName),
         inputs: inputs,
         panel: panel,
         lang: 'ar',
@@ -384,7 +403,7 @@ void main() {
     final view = PileCapDxf(
       design: cap,
       name: 'PC1',
-      projectName: 'Building A',
+      projectName: kProjectName,
       date: DateTime(2026, 12, 27),
       language: SheetLanguage.arabic,
     ).build(sheet: false);
@@ -400,9 +419,9 @@ void main() {
         title: 'PILE CAP DETAILS',
         number: 'S-03b',
         scale: 'as noted',
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FOUNDATION -1.500',
+        level: kFootingLevel,
         notes: notes,
       ),
     );
@@ -413,9 +432,9 @@ void main() {
         title: 'PILE CAP DETAILS',
         number: 'S-03b',
         scale: scale.label,
-        project: 'Building A',
+        project: kProjectName,
         date: DateTime(2026, 12, 27),
-        level: 'FOUNDATION -1.500',
+        level: kFootingLevel,
         notes: [for (final n in notes) SheetFrame.arabicOf(n) ?? n],
         unitsPerMm: scale.denominator,
         language: SheetLanguage.arabic,
@@ -517,4 +536,22 @@ void main() {
     holdToBaseline(arabicPileCapPlate(),
         'test/dxf/plate_arabic_baseline_pilecap_plate.txt');
   });
+
+  test('an English line nobody handed in fails the gate', () {
+    // The allowance is built from the values the sheet is given, so the test
+    // that it still bites cannot be the same test that proves it allows them.
+    // A sentence that is not one of those values - not the project, not a
+    // level, not a symbol, not a title the caller passes - has to come back as
+    // English on an Arabic plate.
+    final List<DxfText> plate = <DxfText>[
+      ...arabicPlate(),
+      DxfText('SOMETHING NOBODY HANDED IN', 10, 10, 3, 0, 'TEXT', 0),
+    ];
+    expect(
+      () => holdToBaseline(plate, 'test/dxf/plate_arabic_baseline.txt'),
+      throwsA(isA<TestFailure>()),
+      reason: 'the gate allowed an English sentence the fixture never handed in',
+    );
+  });
+
 }
