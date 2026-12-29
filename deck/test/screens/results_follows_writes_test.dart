@@ -55,8 +55,8 @@ Project _project() {
   p.setValue('model', 'beamWidthM', 0.25);
   p.setValue('model', 'slabThicknessM', 0.14);
   p.setValue('model', 'columnEndCase', 1);
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('soil', 'bearing', 250);
+  p.setValue('soil', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);

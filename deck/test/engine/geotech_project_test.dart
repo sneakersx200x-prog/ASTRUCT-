@@ -73,7 +73,7 @@ void main() {
       'them', () {
     final p = _grounded();
     // A stale number in the old key must not win over the report's own layer.
-    p.setValue('footings', 'qAllow', 400.0);
+    p.setValue('soil', 'bearing', 400.0);
     p.setValue('soil', 'bearing', 400.0);
     final b = bearingKpaOf(p);
     expect(b.fromLayers, isTrue);
@@ -88,7 +88,7 @@ void main() {
     p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
       geotechLayerRow(fromM: 0, toM: 10, kind: SoilKind.clay, cuKpa: 50),
     ]);
-    p.setValue('footings', 'qAllow', 150.0);
+    p.setValue('soil', 'bearing', 150.0);
     final b = bearingKpaOf(p);
     expect(b.fromLayers, isFalse);
     expect(b.kpa, 150);

@@ -111,8 +111,8 @@ Project _project({bool grid = true, bool grades = true}) {
   // soil: the project holds them, so the fixture writes them the way the pages
   // write them.
   p.setValue('model', 'columnEndCase', 1);
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('soil', 'bearing', 250);
+  p.setValue('soil', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
@@ -275,7 +275,7 @@ void main() {
     // has a part that is not measured. The card must say which part instead of
     // printing a figure that reads as the whole building.
     final Project project = _project();
-    project.setValue('footings', 'qAllow', null);
+    project.setValue('soil', 'bearing', null);
     final ResultsData data = ResultsData.read(_state(project));
     final ResultCard concrete = data.cards.firstWhere(
       (ResultCard c) => c.id == 'concrete',

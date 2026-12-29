@@ -83,9 +83,6 @@ enum BearingSource {
 ({double? value, BearingSource source}) typedBearingOf(Project project) {
   final double? soil = project.maybeNumber(kSoilModule, kSoilBearingKey);
   if (soil != null) return (value: soil, source: BearingSource.soil);
-  final double? legacy =
-      project.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey);
-  if (legacy != null) return (value: legacy, source: BearingSource.legacy);
   return (value: null, source: BearingSource.none);
 }
 
@@ -190,10 +187,6 @@ SoilNumberRead foundingDepthOf(Project? p) {
   if (block != null) {
     return SoilNumberRead(value: block, source: SoilSource.groundBlock);
   }
-  final double? old = p.maybeNumber(kLegacyFootingsModule, kLegacyFoundingDepthKey);
-  if (old != null) {
-    return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
-  }
   return const SoilNumberRead(value: null, source: SoilSource.none);
 }
 
@@ -211,10 +204,6 @@ SoilNumberRead soilDensityOf(Project? p) {
   final double? card = p.maybeNumber(kSoilModule, kSoilUnitWeightKey);
   if (card != null) {
     return SoilNumberRead(value: card, source: SoilSource.card);
-  }
-  final double? old = p.maybeNumber(kLegacyFootingsModule, kLegacySoilDensityKey);
-  if (old != null) {
-    return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
   }
   return const SoilNumberRead(value: null, source: SoilSource.none);
 }

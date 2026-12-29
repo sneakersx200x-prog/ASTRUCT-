@@ -65,13 +65,13 @@ Project _project({required bool withFootingInputs}) {
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   if (withFootingInputs) {
-    p.setValue('footings', 'qAllow', 250.0);
-    p.setValue('footings', 'foundingDepth', 1.5);
+    p.setValue('soil', 'bearing', 250.0);
+    p.setValue('soil', 'foundingDepth', 1.5);
     p.setValue('footings', 'cover', 75.0);
     p.setValue('footings', 'fcu', 30.0);
     p.setValue('footings', 'fy', 400.0);
     p.setValue('footings', 'serviceRatio', 1.4);
-    p.setValue('footings', 'soilDensity', 18.0);
+    p.setValue('soil', 'unitWeight', 18.0);
     p.setValue('footings', 'concreteDensity', 25.0);
   }
   return p;

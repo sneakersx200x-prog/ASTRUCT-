@@ -90,8 +90,8 @@ Project _project() {
   // soil: the project holds them, so the fixture writes them the way the pages
   // write them.
   p.setValue('model', 'columnEndCase', 1);
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('soil', 'bearing', 250);
+  p.setValue('soil', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
@@ -235,7 +235,7 @@ void main() {
     final Project p = _project();
     // No allowable bearing pressure: the footings refuse, so the ring has a
     // part it cannot draw.
-    p.setValue('footings', 'qAllow', null);
+    p.setValue('soil', 'bearing', null);
     state.openProject(p);
     await _pump(t, state);
     expect(find.textContaining('مش في الدونات'), findsWidgets,

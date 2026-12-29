@@ -99,8 +99,8 @@ Project _project() {
   p.setValue('loads', 'roofFinishes', 2.0);
   p.setValue('loads', 'live', 2.0);
   p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('footings', 'qAllow', 250.0);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('soil', 'bearing', 250.0);
+  p.setValue('soil', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);

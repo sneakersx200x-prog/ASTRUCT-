@@ -95,12 +95,12 @@ Project _project({double? qAllow}) {
   p.setValue('loads', 'roofFinishes', 2.0);
   p.setValue('loads', 'live', 2.0);
   p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('footings', 'foundingDepth', 1.5);
+  p.setValue('soil', 'foundingDepth', 1.5);
   p.setValue('footings', 'cover', 50);
   p.setValue('footings', 'fcu', 30);
   p.setValue('footings', 'fy', 400);
   p.setValue('footings', 'serviceRatio', 1.44496908375492);
-  if (qAllow != null) p.setValue('footings', 'qAllow', qAllow);
+  if (qAllow != null) p.setValue('soil', 'bearing', qAllow);
   p.setValue('cover', 'slab', 20);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
