@@ -1923,12 +1923,17 @@ StairDetail stairDetailForSchedule({
   required Project project,
   required double fcu,
   required double fy,
+  /// The room the stair has: the bay the plan marks, as
+  /// [stairSpaceInputFor] reads it. Null is the module's default opening,
+  /// which is the room of no building - a caller that has a model passes the
+  /// bay, or the drawing it gets is a stair for another room.
+  StairSpaceInput? spaceInput,
 }) {
   // This tree's stair space is solved from the opening it has to live in, and
   // the floor-to-floor comes from the project. There is no floor height to pass
   // here any more: the space input carries the room and the project carries the
   // storey.
-  final space = StairSpaceInput();
+  final space = spaceInput ?? StairSpaceInput();
   // The cover is the cover module's, not the stair's own default: the stair is
   // a slab-shaped member inside the building, and the module's slab field is
   // the one that governs it (fire first, durability when it is set).

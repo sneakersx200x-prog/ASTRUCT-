@@ -18,6 +18,7 @@ library;
 
 import '../../input/project/project.dart';
 import '../schedule/bar_schedules.dart';
+import './stair_space.dart' show StairSpaceInput;
 import './stair_takeoff.dart';
 
 /// The stair's quantities for this project, or the reason there are none.
@@ -29,8 +30,16 @@ import './stair_takeoff.dart';
   required Project project,
   required double fcu,
   required double fy,
+  /// The room the stair has, handed down to the detail: the bill, the drawing
+  /// and the plate count and draw one stair only if they are given one room.
+  StairSpaceInput? spaceInput,
 }) {
-  final detail = stairDetailForSchedule(project: project, fcu: fcu, fy: fy);
+  final detail = stairDetailForSchedule(
+    project: project,
+    fcu: fcu,
+    fy: fy,
+    spaceInput: spaceInput,
+  );
   if (detail.refused) {
     return (
       takeoff: null,

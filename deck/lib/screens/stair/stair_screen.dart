@@ -10,6 +10,7 @@ import '../../painters/stair_view_painter.dart' show StairViewBox;
 import '../../engine/design/stair/stair_engine.dart' show LandingSupport;
 import '../../engine/input/project/project.dart';
 import '../../engine/design/quantities/stair_quantities.dart';
+import '../../engine/design/stair/stair_space.dart' show StairSpaceInput;
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/tokens.dart';
@@ -447,8 +448,24 @@ class _StairDrawingCard extends StatelessWidget {
         ],
       );
     }
-    final StairDetail detail =
-        stairDetailForSchedule(project: p, fcu: fcu, fy: fy);
+    // The room the stair has is the bay the plan marks - the same call the
+    // bill and the plate make. The card used to take the module's default
+    // opening, so the drawing on the page was a stair for a room nobody had
+    // chosen while the numbers beside it were the marked bay's: two stairs on
+    // one screen, and the engineer builds from the picture.
+    final StairSpaceInput? room = stairSpaceInputFor(model);
+    if (room == null) {
+      return Text(
+        tr('no stair bay is marked on the plan: tap the bay the stair stands in'),
+        style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
+      );
+    }
+    final StairDetail detail = stairDetailForSchedule(
+      project: p,
+      fcu: fcu,
+      fy: fy,
+      spaceInput: room,
+    );
     if (detail.refused) {
       return Text(
         '${tr('Not drawn')}: ${detail.refusal ?? tr('the stair is refused')}',
