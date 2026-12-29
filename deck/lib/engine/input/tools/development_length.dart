@@ -64,15 +64,33 @@ double betaFor(BarSurface surface, {required bool tension}) =>
     };
 
 /// Table (4-7) on 4-52: α, tension and compression.
-double alphaFor(BarEnd end, {required bool tension}) => switch (end) {
-  BarEnd.straight => 1.00,
-  BarEnd.hookU ||
-  BarEnd.hookL ||
-  BarEnd.hook150 ||
-  BarEnd.hook180 => tension ? 0.75 : 1.00,
-  BarEnd.straightNoTransverse => 1.00,
-  BarEnd.straightWithTransverse => 0.70,
-};
+///
+/// The table has two groups and neither of them is a plain bar: the first is
+/// «أسياخ نتوءات» and the second «الشبك الملحوم» (read at 1200 dpi on printed
+/// 4-52, PDF 131). A plain bar therefore has no row in (4-7) and takes no
+/// correction from it - α is 1.00 whatever its end shape. Its surface is
+/// carried by β in table (4-8) instead, where a plain bar reads 1.00 in
+/// tension against the deformed 0.75.
+///
+/// Every hook shape reads 0.75 in tension and 1.00 in compression: a hook buys
+/// nothing in compression, because the print's compression column is 1.00 on
+/// all five rows.
+double alphaFor(
+  BarEnd end, {
+  required bool tension,
+  required BarSurface surface,
+}) {
+  if (surface == BarSurface.plainWithRidges) return 1.00;
+  return switch (end) {
+    BarEnd.straight => 1.00,
+    BarEnd.hookU ||
+    BarEnd.hookL ||
+    BarEnd.hook150 ||
+    BarEnd.hook180 => tension ? 0.75 : 1.00,
+    BarEnd.straightNoTransverse => 1.00,
+    BarEnd.straightWithTransverse => 0.70,
+  };
+}
 
 /// η, per bar: 1.30 for a horizontal tension bar with more than 300 mm of
 /// concrete below it, 1.00 for everything else.
@@ -144,7 +162,7 @@ ldBreakdownMm({
     phiMm: phiMm,
     fy: fy,
     fcu: fcu,
-    alpha: alphaFor(end, tension: tension),
+    alpha: alphaFor(end, tension: tension, surface: surface),
     beta: betaFor(surface, tension: tension),
     eta: etaFor(position, tension: tension),
     gammaS: kGammaS,
@@ -297,10 +315,18 @@ double? table49LengthFor({
   required double fy,
   required double fcu,
   BarEnd end = BarEnd.straight,
+  bool tension = true,
 }) {
   final multiple = table49MultipleFor(fcu: fcu, fy: fy);
   if (multiple == null) return null;
-  return multiple * phiMm * (end == BarEnd.straight ? 1.0 : 0.75);
+  // The hook footnote is a TENSION footnote. Table (4-7) on 4-52 prints 1.00
+  // for every hook in its compression column, so a hooked bar in compression
+  // takes the table's own number with no reduction. [tension] defaults to true
+  // because the table path in this file is a tension path: the print tabulates
+  // the columns for a deformed bar in tension and the compression route is the
+  // equation with β from table (4-8).
+  final hookFactor = tension && end != BarEnd.straight ? 0.75 : 1.0;
+  return multiple * phiMm * hookFactor;
 }
 
 /// Table (4-9) as a length: the multiple of φ for this bar, with the table's own
@@ -327,7 +353,9 @@ double? table49LengthMm({
   required double fy,
   required double fcu,
   BarEnd end = BarEnd.straight,
-}) => table49LengthFor(phiMm: phiMm, fy: fy, fcu: fcu, end: end);
+  bool tension = true,
+}) => table49LengthFor(
+    phiMm: phiMm, fy: fy, fcu: fcu, end: end, tension: tension);
 
 /// The development length a bar is actually given: the equation's answer, never
 /// below the surface's floor and never below the code's own table.
@@ -356,7 +384,7 @@ double developmentLengthMm({
     phiMm: phiMm,
     fy: fy,
     fcu: fcu,
-    alpha: alphaFor(end, tension: tension),
+    alpha: alphaFor(end, tension: tension, surface: surface),
     beta: betaFor(surface, tension: tension),
     eta: etaFor(position, tension: tension),
     gammaS: gammaS,
@@ -445,13 +473,22 @@ const List<(double, double)> kTable49MildTension = [
 
 /// The two footnotes of Table (4-9): a hooked deformed bar takes 0.75 of the
 /// table, and a plain bar without a hook is not permitted at all.
-double table49Factor({required BarSurface surface, required BarEnd end}) {
-  if (surface == BarSurface.plainWithRidges && end == BarEnd.straight) {
+double table49Factor({
+  required BarSurface surface,
+  required BarEnd end,
+  required bool tension,
+}) {
+  if (tension &&
+      surface == BarSurface.plainWithRidges &&
+      end == BarEnd.straight) {
     throw ArgumentError(
       'a plain bar without a hook is not permitted in tension',
     );
   }
-  final hooked = end != BarEnd.straight;
+  // A hook shortens the table in tension only. Table (4-7) on 4-52 prints 1.00
+  // in its compression column for all five end shapes, so a hooked bar in
+  // compression takes the table unscaled.
+  final hooked = tension && end != BarEnd.straight;
   return hooked ? 0.75 : 1.0;
 }
 
