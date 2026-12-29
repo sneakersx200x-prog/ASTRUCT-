@@ -1029,7 +1029,7 @@ class _SlabScreenState extends State<SlabScreen> {
                             children: <Widget>[
                               Text(_arabicOnly(r.label), style: ts(context, size: 13)),
                               if (r.formula.isNotEmpty)
-                                Text(r.formula, style: ts(context, size: 10.5, color: t.faint)),
+                                _formula(context, r.formula),
                             ],
                           ),
                         ),
@@ -1120,6 +1120,28 @@ class _SlabScreenState extends State<SlabScreen> {
 
   /// The Arabic half of an engine label. The engine carries both languages in
   /// one string; the screen is Arabic, so it prints one.
+  /// A formula is read left to right and never mirrored.
+  ///
+  /// In an Arabic paragraph the brackets of `MAX(a, b)` come out as `)b ,a(MAX`
+  /// and the two middots swap sides: the formula on the page was not the
+  /// formula in the code, and a number beside a formula nobody can read has no
+  /// support. A sentence the dictionary holds is Arabic and reads right to
+  /// left, so the two are told apart by whether the dictionary answered.
+  Widget _formula(BuildContext context, String text) {
+    // `arOf`, not `tr`: tr asserts that a formula never reaches it, and the
+    // point here is the opposite - a formula passes through untouched, a
+    // sentence the dictionary holds comes back Arabic.
+    final String said = arOf(text);
+    final bool sentence = said != text;
+    return Directionality(
+      textDirection: sentence ? TextDirection.rtl : TextDirection.ltr,
+      child: Text(
+        said,
+        style: ts(context, size: 10.5, color: context.tokens.faint),
+      ),
+    );
+  }
+
   String _arabicOnly(String label) {
     final List<String> parts = label.split('|');
     if (parts.length < 2) return label.trim();

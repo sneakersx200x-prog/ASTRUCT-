@@ -2378,7 +2378,7 @@ const Map<String, String> _ar = {
   'the panel, its columns and its drop panel': 'الباكية وأعمدتها وسقوطها',
   // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
   'the panel\'s edge': 'حرف البلاطة',
-  'the two groups of top steel are drawn apart on purpose': 'مجموعتي الحديد العلوي مرسومين منفصلين عن قصد',
+  'the two groups of top steel are drawn apart on purpose': 'الحديد العلوي في الاتجاهين مرسوم منفصل عن قصد',
 
   // The flat slab's own fields: the words he types into, in the order the page
   // asks them. Engineering terms, not a literal translation of the English.
@@ -2404,7 +2404,7 @@ const Map<String, String> _ar = {
   'span-middle top bars: length - the clause gives the moment, not the length':
       'حديد علوي في منتصف البحر، الطول — البند بيدي العزم مش الطول',
   'the bars at the column face and the bars at the middle of the span are two groups - not one continuous bar':
-      'الحديد عند وش العمود والحديد في منتصف البحر مجموعتين، مش سيخ واحد متصل',
+      'شبكتين منفصلتين، مش سيخ متصل',
   // NEEDS ARABIC REVIEW: written here so an Arabic screen does not print English.
   '{0} fields still hold the app\'s default values': '{0} خانة لسه فيها القيم الافتراضية بتاعة التطبيق',
   'Flat slabs': 'البلاطات المسطحة',
@@ -4303,6 +4303,11 @@ const Map<String, String> _ar = {
       'قيم التطبيق التجريبية: مفيش مشروع مفتوح',
   'the project\'s slab inputs': 'مدخلات البلاطة في المشروع',
   'cover': 'الغطاء',
+  'bottom steel': 'الحديد السفلي',
+  'cover \u2265 MAX(durability, fire), the durability cell is not established yet':
+      'الغطاء أكبر من أو يساوي أكبر قيمة بين التعرض والحريق، وخانة التعرض لسه مش متحددة',
+  'cover \u2265 MAX(durability, fire)':
+      'الغطاء أكبر من أو يساوي أكبر قيمة بين التعرض والحريق',
   'bar': 'السيخ',
   'not designed: the project has not set {0}':
       'مش متصممة: المشروع مش كاتب ⁨{0}⁩',

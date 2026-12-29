@@ -729,6 +729,11 @@ class _InputsScreenState extends State<InputsScreen> {
     return DropdownButtonFormField<String>(
       initialValue: stored,
       isDense: true,
+      // The closed field is 360 minus the card's padding wide, and the cover's
+      // labels are sentences: without this the chosen one keeps its intrinsic
+      // width and the row throws 110 px over the edge. Expanded, the label gets
+      // the field's width and says the whole name on the line it has.
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: tr(label),
         helperText: stored == null ? tr('not set') : null,
@@ -742,7 +747,7 @@ class _InputsScreenState extends State<InputsScreen> {
         for (final MapEntry<String, String> o in options.entries)
           DropdownMenuItem<String>(
             value: o.key,
-            child: Text(tr(o.value)),
+            child: Text(tr(o.value), maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
       ],
       onChanged: (String? v) {

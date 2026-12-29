@@ -143,16 +143,16 @@ class FlatSlabSectionPainter extends CustomPainter {
       return tp.height;
     }
 
-    // A clause address is an address, not words: it is set in Latin digits,
-    // isolated from the Arabic around it so the reversal cannot act on it, and
-    // never typed inside a translated sentence.
-    String clause(String address, String words) =>
-        '\u2066$address\u2069 ${L(words)}';
-    text(clause('6-5', 'at the face'),
+    // The two groups are named by where they sit, not by an address. The
+    // addresses that used to be printed here (6-5, 6-19) were written from
+    // memory: the register has 6-5 as the walls clause, p.6-58, and 6-19 as no
+    // clause at all. An address on a drawing is read as authority, so it comes
+    // back only from a row in the register.
+    text(L('at the face'),
         Offset(left + 2, slabTop - 30), fontSize: 8);
     text(L('section, vertical scale x6'),
         Offset(right - 130, slabTop - 44), fontSize: 7.5);
-    text(clause('6-19', 'at mid-span'),
+    text(L('at mid-span'),
         Offset(mid - 26, slabTop - 30), fontSize: 8, colour: tokens.warn);
 
     final len = input.midspanTopLengthMm;
@@ -167,8 +167,27 @@ class FlatSlabSectionPainter extends CustomPainter {
     final captionY = slabBottom + colDepth + 10;
     final h = text(caption, Offset(left, captionY),
         fontSize: 8.5, colour: tokens.text, maxWidth: drawWidth);
-    text(lenLine, Offset(left, captionY + h + 3),
+    final double lenH = text(lenLine, Offset(left, captionY + h + 3),
         fontSize: 8.5, colour: tokens.warn, maxWidth: drawWidth);
+
+    // What the section was drawn for, and what the engine put in it. A section
+    // with no thickness, no cover and no bar call is a shape: the two numbers
+    // that decide every other number in it are the two a reader looks for
+    // first, and the steel is the engine's own - "not computed" is printed
+    // when the engine has none.
+    final FlatSlabSteel? firstSteel =
+        result.steel.isEmpty ? null : result.steel.first;
+    final String steelCall = firstSteel == null || firstSteel.barDiaMm <= 0
+        ? '${L('bottom steel')}: ${L('not computed')}'
+        : '${L('bottom steel')}: \u00d8'
+            '${firstSteel.barDiaMm.toStringAsFixed(0)} @ '
+            '${firstSteel.spacingMm.toStringAsFixed(0)} mm';
+    final String facts =
+        '${L('thickness')} ${input.thicknessMm.toStringAsFixed(0)} mm  \u00b7  '
+        '${L('cover')} ${input.coverMm.toStringAsFixed(0)} mm  \u00b7  '
+        '$steelCall';
+    text(facts, Offset(left, captionY + h + 3 + lenH + 3),
+        fontSize: 8.5, colour: tokens.text, maxWidth: drawWidth);
 
     // ---- the span dimension ------------------------------------------------
     final dimY = slabTop - 4;
@@ -202,7 +221,7 @@ class FlatSlabSectionDrawing extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).extension<AppTokens>()!;
     return SizedBox(
-      height: 190,
+      height: 208,
       width: double.infinity,
       child: CustomPaint(
         painter: FlatSlabSectionPainter(
