@@ -254,11 +254,11 @@ class PlateRegister {
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
-      // The bridge and the design path are in place, and the design refuses
-      // every wall for want of the steel inputs a walls screen would type. The
-      // plate is not in the set until a wall computes.
-      state: PlateState.todo,
-      measuredPaper: 'A3',
+      // Two walls of the sample building, designed: the face and the section
+      // of each, at 1:20 on A2. The reference building's model carries no wall,
+      // so this is measured on the sample the tool states.
+      state: PlateState.built,
+      measuredPaper: 'A2',
       measuredScale: '1:20',
     ),
     PlateEntry(

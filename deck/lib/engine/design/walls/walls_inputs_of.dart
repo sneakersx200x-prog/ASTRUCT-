@@ -1,0 +1,97 @@
+// The building's wall inputs, in one place.
+//
+// The wall engine was written and nothing called it: no screen, no config, no
+// caller. A wall designed from numbers nobody entered is a wall for another
+// building, so every input here is read from the project and a missing one
+// stays missing - the caller refuses by name rather than designing on a
+// default.
+
+import '../../input/covers/cover_inputs.dart';
+import '../../input/project/project_inputs.dart';
+import '../../input/project/project.dart';
+import '../column/column_engine.dart';
+import '../column/columns_config_of.dart';
+import '../model/building_model.dart';
+
+/// What a wall design needs, read from the project.
+///
+/// The grades and the covers are the project's own, from the same config the
+/// columns are designed on - d_c and d_cs are the column's bar and stirrup, as
+/// the wall engine's d' = cover + d_cs + d_c/2 says. k_a and cb_d are the
+/// code's coefficients and nothing in the app carries them yet: they are read
+/// from the project's `walls` module and are null until someone enters them.
+class WallInputsOfProject {
+  const WallInputsOfProject({
+    required this.fcu,
+    required this.fy,
+    required this.fcd,
+    required this.dc,
+    required this.dcs,
+    required this.ka,
+    required this.cbd,
+    required this.coverMm,
+    required this.verticalBarMm,
+    required this.verticalSpacingMm,
+    required this.horizontalBarMm,
+    required this.horizontalSpacingMm,
+    required this.rhoPct,
+  });
+
+  final double? fcu, fy, fcd, dc, dcs, ka, cbd, coverMm;
+  final double? verticalBarMm, verticalSpacingMm;
+  final double? horizontalBarMm, horizontalSpacingMm;
+
+  /// The steel ratio the wall is asked to carry, per cent. The engine lifts the
+  /// 6-5 minimum and the seismic floor to it, and a wall without it has no
+  /// vertical area to place.
+  final double? rhoPct;
+
+  /// What is missing, by name, in the order the design reads it.
+  List<String> get missing => <String>[
+        if (fcu == null) 'fcu',
+        if (fy == null) 'fy',
+        if (fcd == null) 'fcd',
+        if (dc == null) 'dc',
+        if (dcs == null) 'dcs',
+        if (ka == null) 'ka',
+        if (cbd == null) 'cbd',
+        if (coverMm == null) 'cover',
+        if (verticalBarMm == null) 'the vertical bar',
+        if (verticalSpacingMm == null) 'the vertical spacing',
+        if (horizontalBarMm == null) 'the horizontal bar',
+        if (horizontalSpacingMm == null) 'the horizontal spacing',
+        if (rhoPct == null) 'the steel ratio',
+      ];
+}
+
+/// The project's wall inputs, or the ones it does not hold left null.
+WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
+  final double? fcu = project?.value<num>('slab', 'fcu')?.toDouble();
+  final double? fy = project?.value<num>('slab', 'fy')?.toDouble();
+  final ColumnsConfig columns = columnsConfigOf(
+    model: model,
+    project: project,
+    fcu: fcu,
+    fy: fy,
+  );
+  final ProjectInputs inputs = ProjectInputs(project: project);
+  return WallInputsOfProject(
+    fcu: fcu,
+    fy: fy,
+    // The code's design strength, the same 0.67 f_cu / 1.5 the beams are
+    // designed on: one formula, one place it is written.
+    fcd: fcu == null ? null : 0.67 * fcu / 1.5,
+    dc: columns.barDiaMm,
+    dcs: columns.stirrupDiaMm,
+    ka: project?.value<num>('walls', 'ka')?.toDouble(),
+    cbd: project?.value<num>('walls', 'cbd')?.toDouble(),
+    coverMm: coverInputs(inputs).columnMm,
+    verticalBarMm: project?.value<num>('walls', 'verticalBarMm')?.toDouble(),
+    verticalSpacingMm:
+        project?.value<num>('walls', 'verticalSpacingMm')?.toDouble(),
+    horizontalBarMm: project?.value<num>('walls', 'horizontalBarMm')?.toDouble(),
+    horizontalSpacingMm:
+        project?.value<num>('walls', 'horizontalSpacingMm')?.toDouble(),
+    rhoPct: project?.value<num>('walls', 'rhoPct')?.toDouble(),
+  );
+}
