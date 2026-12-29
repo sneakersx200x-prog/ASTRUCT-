@@ -4,6 +4,7 @@ import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/seismic/seismic_detailing.dart';
+import 'footing_detailing_clause.dart';
 import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/seismic/seismic_gates.dart';
 import '../../engine/input/project/project.dart';
@@ -502,7 +503,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
   /// 6-7-5-1 with the footing it was read on in its title: a verdict on a
   /// clause for a set of bases has to say which base carried it.
   DetailingClause _footingClause(FootingResult r) {
-    final DetailingClause c = footingSeismicDetailing(r);
+    final DetailingClause c = footingSeismicClause(r);
     return DetailingClause(
       clause: c.clause,
       page: c.page,
@@ -516,28 +517,39 @@ class _SeismicScreenState extends State<SeismicScreen> {
   /// 6-7-5-1 when the bases it asks about were not designed: the clause is
   /// printed as not computed, with the input that is missing named. A clause
   /// left off the list reads as a clause that does not apply.
-  DetailingClause _footingNotComputed(String? refusal) => DetailingClause(
-    clause: '6-7-5-1',
-    page: 'p.6-77',
-    title: 'القواعد وأساسات اللبشة وهامات الخوازيق تحت أحمال الزلازل',
-    items: <DetailingItem>[
-      DetailingItem(
-        item: 'أ',
-        text: 'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك',
-        state: DetailingState.missing,
-        where: 'footing_engine.dart: FootingsDesign.refusal',
-        note: 'مش محسوب: ${refusal ?? 'مفيش تصميم للقواعد'}',
-      ),
-      DetailingItem(
-        item: 'ج',
-        text: 'قاعدة يرتكز عليها عمود قد يتعرض لقوى شد من الزلازل: '
-            'تسليح علوي لعزم الشد',
-        state: DetailingState.missing,
-        where: 'footing_engine.dart: FootingsDesign.refusal',
-        note: 'مش محسوب: مفيش قاعدة مصممة أقرأ عليها حالة الشد',
-      ),
-    ],
-  );
+  /// 6-7-5-1 when the bases it asks about were not designed: the clause is
+  /// printed as not computed, with the input that is missing named.
+  ///
+  /// The words are the dictionary's, not this page's: a sentence typed into a
+  /// page is a sentence the other language never gets, and `no_inline_pair` is
+  /// the guard that says so.
+  DetailingClause _footingNotComputed(String? refusal) {
+    final String reason = refusal ?? tr('there is no footing design');
+    return DetailingClause(
+      clause: '6-7-5-1',
+      page: 'p.6-77',
+      title: tr('Footings, raft foundations and pile heads under seismic loads'),
+      items: <DetailingItem>[
+        DetailingItem(
+          item: 'أ',
+          text: tr('a column or a wall: its bars extend into the footing for '
+              'the bond length'),
+          state: DetailingState.missing,
+          where: 'footing_engine.dart: FootingsDesign.refusal',
+          note: trf('not computed: {0}', <String>[reason]),
+        ),
+        DetailingItem(
+          item: 'ج',
+          text: tr('a footing under a column that may see seismic tension: top '
+              'steel for the tension moment'),
+          state: DetailingState.missing,
+          where: 'footing_engine.dart: FootingsDesign.refusal',
+          note: tr('not computed: there is no designed footing to read a '
+              'tension state off'),
+        ),
+      ],
+    );
+  }
 
   Widget _detailing(
     BuildContext context,

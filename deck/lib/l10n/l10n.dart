@@ -5673,6 +5673,23 @@ const Map<String, String> _ar = {
       'قيمة مرجعية',
   'a reference value - replace it with the soil report':
       'قيمة مرجعية — بدّلها بقيمة تقرير الجسات',
+  // The verification page's footing clause, 6-7-5-1: the sentence and the two
+  // states, and the not-computed line. The page prints them through tr/trf, so
+  // the English side is the key itself and the Arabic is here.
+  'Footings, raft foundations and pile heads under seismic loads': 'القواعد وأساسات اللبشة وهامات الخوازيق تحت أحمال الزلازل',
+  'there is no footing design': 'مفيش تصميم للقواعد',
+  'a column or a wall: its bars extend into the footing for the bond length': 'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك',
+  'a footing under a column that may see seismic tension: top steel for the tension moment': 'قاعدة يرتكز عليها عمود قد يتعرض لقوى شد من الزلازل: تسليح علوي لعزم الشد',
+  'not computed: there is no designed footing to read a tension state off': 'مش محسوب: مفيش قاعدة مصممة أقرأ عليها حالة الشد',
+  'a column or a wall: its bars extend into the footing for the bond length, with a right-angle leg': 'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك مع رجل بزاوية قائمة',
+  'available {0} mm, required {1} mm ({2}){3}': 'المتاح {0} مم والمطلوب {1} مم ({2}){3}',
+  'tension': 'شد',
+  'compression': 'ضغط',
+  ', and the right-angle leg is drawn': '، والرجل القائمة مرسومة',
+  ', and the right-angle leg is not drawn': '، والرجل القائمة مش مرسومة',
+  'no seismic case is stated, so whether the column sees tension is not known, and the top steel is not designed': 'مفيش حالة زلزالية معلنة، فمش معروف إذا كان العمود بيتعرض لشد، والتسليح العلوي مش مصمم',
+  'the column is in tension {0} kN under 0.90D - E_v, the clause asks for top steel, and this engine does not design it': 'العمود في شد {0} kN تحت 0.90D − E_v، والبند بيطلب تسليح علوي، والمحرك مابيصممهوش',
+  'the seismic axial is +{0} kN: no tension, so no top steel is required': 'المحوري الزلزالي +{0} kN: مفيش شد، فمفيش تسليح علوي مطلوب',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

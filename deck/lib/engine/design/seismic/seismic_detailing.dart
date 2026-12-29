@@ -342,51 +342,6 @@ String detailingReason(DuctilityLevel level) {
 /// -3 is the one that decides a design: where a column may see tension from the
 /// earthquake, the base carries top steel for the moment that tension makes.
 /// This engine does not design that steel, and says so on the row rather than
-/// leaving a reader to assume the bottom mat covers it.
-DetailingClause footingSeismicDetailing(FootingResult r) {
-  final double? axial = r.equilibrium?.axialKN;
-  final double required = r.dowelInTension
-      ? r.dowelTensionMm
-      : r.dowelCompressionMm;
-  final bool longEnough = r.availableEmbedmentMm + 1e-9 >= required;
-
-  return DetailingClause(
-    clause: '6-7-5-1',
-    page: 'p.6-77',
-    title: 'القواعد وأساسات اللبشة وهامات الخوازيق تحت أحمال الزلازل',
-    items: <DetailingItem>[
-      DetailingItem(
-        item: 'أ',
-        text:
-            'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك مع رجل بزاوية قائمة',
-        state: !longEnough
-            ? DetailingState.missing
-            : (r.dowelBent ? DetailingState.applied : DetailingState.partial),
-        where: 'footing_engine.dart: availableEmbedmentMm / dowelTensionMm',
-        note:
-            'المتاح ${r.availableEmbedmentMm.toStringAsFixed(0)} مم والمطلوب '
-            '${required.toStringAsFixed(0)} مم '
-            '${r.dowelInTension ? '(شد)' : '(ضغط)'}'
-            '${r.dowelBent ? '، والرجل القائمة مرسومة' : '، والرجل القائمة مش مرسومة'}',
-      ),
-      DetailingItem(
-        item: 'ج',
-        text:
-            'قاعدة يرتكز عليها عمود قد يتعرض لقوى شد من الزلازل: تسليح علوي لعزم الشد',
-        state: axial == null
-            ? DetailingState.missing
-            : (axial <= 0 ? DetailingState.missing : DetailingState.applied),
-        where: 'footing_engine.dart: FootingEquilibrium.axialKN',
-        note: axial == null
-            ? 'مفيش حالة زلزالية معلنة، فمش معروف إذا كان العمود بيتعرض لشد، '
-                  'والتسليح العلوي مش مصمم'
-            : (axial <= 0
-                  ? 'العمود في شد ${(-axial).toStringAsFixed(1)} kN تحت '
-                        '0.90D − E_v، والبند بيطلب تسليح علوي، والمحرك '
-                        'مابيصممهوش'
-                  : 'المحوري الزلزالي +${axial.toStringAsFixed(1)} kN: مفيش شد، '
-                        'فمفيش تسليح علوي مطلوب'),
-      ),
-    ],
-  );
-}
+/// leaving a reader to assume the bottom mat covers it. The words of the clause
+/// are the page's, in `screens/seismic/footing_detailing_clause.dart`: an engine
+/// returns numbers and states, not a sentence in one language.
