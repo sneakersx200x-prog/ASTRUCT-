@@ -91,7 +91,12 @@ void main() {
     // footing_equilibrium_test.dart, so it is a claim and not a note. That is a
     // reclassification, not a raised ceiling: the total grew by the four the
     // footing branch added, and two of those four are now counted as asserted.
-    expect(kTestedClauseNoteHashes.length, 14);
+    // 16 on the wall-seismic branch: 6-8-3-3-3's two notes - the bar floor with
+    // the two ratios, and the verdict line that prints them - are asserted with
+    // numbers in wall_seismic_ties_ends_test.dart, so they are claims and not
+    // notes. The row they replaced said the clause printed no ratio, which is
+    // not a promise anyone could keep.
+    expect(kTestedClauseNoteHashes.length, 16);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the
@@ -125,7 +130,13 @@ void main() {
     // of the two set the bars - and it adds no line the guard counts: the
     // clause is cited in the row's first fragment, and the governor sentence
     // carries no clause number of its own.
-    expect(open.length, 372);
+    // 370 on the wall-seismic branch: the two notes the concentrated row used
+    // to carry - "the clause prints no ratio for it" and the sentence beside
+    // it - are gone from the source and from the inventory, because text for a
+    // clause that does print ratios was debt nobody could ever close. The three
+    // notes that replaced them are two asserted and one owned, so the open
+    // count falls by the two orphans and gains nothing.
+    expect(open.length, 370);
   });
 }
 

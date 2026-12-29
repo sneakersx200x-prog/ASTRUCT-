@@ -18,8 +18,13 @@ const Set<String> kClauseNoteHashes = {
   '0089fce85cdf',
   // stair_detailing.dart - 6-2-1-2-1 to 6-2-1-2-3, on the cantilever moment
   '009248a3b0c6',
-  // wall_engine.dart - 6-8-3-3-3, p.6-91. The clause prints no ratio for it and the engin
-  '0096687145a6',
+  // wall_engine.dart - 6-8-3-3-3 (ب) and (ج), p.6-91: the bar floor and the two
+  // ratios, printed instead of the sentence that said the clause prints none
+  '823e24f8b05c',
+  // wall_engine.dart - 6-8-3-3-3, p.6-91: the verdict line of the same row
+  '6900df8c56e0',
+  // wall_engine.dart - 6-8-3-3-3, p.6-91: the row before t and L are entered
+  '11e0d1306b39',
   // wall_engine.dart - ${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judge
   '00c8a7e62b89',
   // ribbed_slab.dart - 6-2-2-3, p.6-15 \u00b7 case (ب)(1)
@@ -134,8 +139,6 @@ const Set<String> kClauseNoteHashes = {
   '26e363e7edf7',
   // wind_special.dart - Clause 7-6-5 says in words that this force is taken into account i
   '2757a392c01a',
-  // wall_engine.dart - m2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)
-  '27b71ef1d2df',
   // stair_detailing.dart - 4-2-2-1-3 on printed 4-19 (PDF 99): a section is designed for 
   '287985f4cb3d',
   // flat_slab.dart - 6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab
@@ -608,8 +611,6 @@ const Set<String> kClauseNoteHashes = {
   'c7ad7ff8dfd3',
   // seismic_engine.dart - بالجساءات الفعلية (8-7-3-2-3 p.137)، وده مش منفّذ.
   'c81d8780fa0b',
-  // wall_engine.dart - where walls intersect, per figure 6-43, with its ties per 6-8-2-3-
-  'c8a051551bc5',
   // seismic_detailing.dart - المطاولية المحدودة من جدول (8-8) ص.⁦155⁩، والنسبة من البند 6-8-2-1
   'cad19cf5bade',
   // walls_engine.dart - بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحر
@@ -806,6 +807,9 @@ const Set<String> kClauseNoteHashes = {
 };
 
 const Set<String> kTestedClauseNoteHashes = {
+  // wall_engine.dart - 6-8-3-3-3: asserted in wall_seismic_ties_ends_test
+  '823e24f8b05c',
+  '6900df8c56e0',
   '0b654cdea59e',
   '0d7b37ee32e8',
   '0e1f57131025',
@@ -824,6 +828,11 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
+  '11e0d1306b39': (
+    who: 'wall_engine.dart',
+    why: 'the REVIEW row before t and L are entered; the numbers behind it are '
+        'asserted, the empty-input wording is not',
+  ),
   '6210d14991d9': (
     who: 'stair_detailing.dart',
     why: 'Eq [4-73] cited in a detailing sentence, unread',

@@ -822,11 +822,26 @@ WallDesign designWall(WallInput w, WallConfig c) {
         '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, not over '
         '1 % - 6-8-3-3-2 (ties item), p.6-91';
   } else {
+    // 6-8-3-3-2 (ج), printed p.6-91: the tie is 8 mm or 0.25 d_b, whichever is
+    // larger, and it crosses the wall at not fewer than four points a square
+    // metre. Four points a square metre is one tie each 500 mm by 500 mm, so the
+    // spacing is the clause's own count and not a number chosen here - the row
+    // used to print the diameter and leave the spacing to the reader.
+    final tieBar = wallBarDiameters.firstWhere(
+      (d) => d + 1e-9 >= seismic.tieMinMm,
+      orElse: () => wallBarDiameters.last,
+    );
+    final tieSpacing = (1000 /
+            math.sqrt(seismic.tiePointsPerM2.toDouble()))
+        .floorToDouble();
     seismicTieCheck =
-        'REQUIRED: closed ties >= ${_n(seismic.tieMinMm)} mm '
+        'REQUIRED T${_n(tieBar)}@${_n(tieSpacing)} both ways: closed ties >= '
+        '${_n(seismic.tieMinMm)} mm '
         '${seismic.tieFromBar ? '(0.25 d_b, above the 8 mm floor)' : '(the 8 mm floor; 0.25 d_b needs the bar)'}, '
-        'crossing the wall thickness, >= ${seismic.tiePointsPerM2} points per '
-        'm2 - the vertical steel is over 1 % (6-8-3-3-2, p.6-91)';
+        'crossing the wall thickness at >= ${seismic.tiePointsPerM2} points per '
+        'm2 - the vertical distributed steel is '
+        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, over 1 % '
+        '(6-8-3-3-2 (ج), p.6-91)';
   }
 
   // 6-5-2-2-1, printed p.6-61: «على ألا تقل نسبة التسليح الرأسي الكلي عن
@@ -861,15 +876,35 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'vertical steel (6-5-2-2-1, p.6-61)';
   }
 
-  // 6-8-3-3-3 prints no ratio and no diameter: it points at figure (6-43). The
-  // engine places no bars and the row has no plan to read corners and
-  // intersections from, so this is a requirement the reader has to detail, and
-  // it says so instead of printing a number nothing derives.
-  const seismicConcentratedCheck =
-      'REVIEW: concentrated vertical steel at every wall end, at corners and '
-      'where walls intersect, per figure 6-43, with its ties per 6-8-2-3-2 - '
-      '6-8-3-3-3, p.6-91. The clause prints no ratio for it and the engine '
-      'places no bars';
+  // 6-8-3-3-3 (ب) and (ج), printed p.6-91: the concentrated vertical steel at
+  // each end of the wall is not below 0.2 per cent of the gross section inside
+  // the critical region and 0.1 per cent outside it, and the bar is not below
+  // 12 mm. The row said the clause printed no ratio; it prints two, and the
+  // reader was told the code was silent about a number it states.
+  final String seismicConcentratedCheck;
+  if (ac == null) {
+    seismicConcentratedCheck = 'REVIEW: enter t and L | 6-8-3-3-3, p.6-91';
+  } else {
+    final insideMm2 = 0.002 * ac;
+    final outsideMm2 = 0.001 * ac;
+    final entered = w.endSteelMm2;
+    final dia = w.endBarDiaMm;
+    if (entered == null || dia == null) {
+      seismicConcentratedCheck =
+          'FIELD MISSING: the end bars - ${_n(insideMm2)} mm2 at each end inside '
+          'the critical region (0.2 % of Ac) and ${_n(outsideMm2)} mm2 outside it '
+          '(0.1 %), bar >= 12 mm; 6-8-3-3-3 (ب) and (ج), p.6-91. Corners and '
+          'wall intersections carry the same rule and need the plan';
+    } else {
+      final perEnd = entered / 2;
+      final ok = perEnd + 1e-9 >= insideMm2 && dia + 1e-9 >= 12;
+      seismicConcentratedCheck =
+          '${ok ? 'OK' : 'FAIL'} ${_n(perEnd)} mm2 at each end against '
+          '${_n(insideMm2)} mm2 inside the critical region (0.2 % of Ac) and '
+          '${_n(outsideMm2)} mm2 outside it (0.1 %); bar ${_n(dia)} mm against '
+          '12 mm - 6-8-3-3-3 (ب) and (ج), p.6-91';
+    }
+  }
 
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
