@@ -437,7 +437,7 @@ const Map<String, String> docAr = {
   'Column drawing {}': 'رسم العمود {}',
   'cover {} to links': 'غطاء {} للكانات',
   'Bar schedule': 'جدول الحديد',
-  ' (table 4-12, p.4-69)': ' (جدول 4-12, p.4-69)',
+  ' (table 4-12, p.4-69)': ' — جدول 4-12، ص.4-69',
   'Schedules · bars, counts, weights': 'الجداول · الحديد والأعداد والأوزان',
   'BARS BY MEMBER': 'الحديد حسب العنصر',
   'Stirrups end / max': 'نهاية الكانة / الأقصى',
