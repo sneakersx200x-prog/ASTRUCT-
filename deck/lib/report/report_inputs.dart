@@ -54,8 +54,19 @@ class ReportInputs {
     'spanM',
     'otherSpanM',
     'wu',
-    'continuity',
   ];
+
+  /// The panel's end continuity, under either of the two names it is kept by.
+  ///
+  /// The slab page writes one number per direction - `shortContinuity` and
+  /// `longContinuity` - because a two-way panel can be continuous one way and
+  /// not the other. This reader asked for `continuity`, which no screen writes:
+  /// the panel was never found, and the report set said "not in the set" for
+  /// every project no matter what the engineer entered. The one-way panel this
+  /// reader designs turns on the short direction's number.
+  static double? panelContinuity(Project project) =>
+      project.maybeNumber(slabModule, 'continuity') ??
+      project.maybeNumber(slabModule, 'shortContinuity');
 
   static ReportInputs of(Project project) {
     final _SlabRead slab = _slabFromProject(project);
@@ -105,7 +116,14 @@ class ReportInputs {
     if (noPanel.isNotEmpty) {
       return _SlabRead(inputs: inputs, why: _notSaved(project, noPanel));
     }
-    final double continuity = project.maybeNumber(slabModule, 'continuity')!;
+    final double? read = panelContinuity(project);
+    if (read == null) {
+      return _SlabRead(
+        inputs: inputs,
+        why: 'End continuity (0, 1 or 2)',
+      );
+    }
+    final double continuity = read;
     // A continuity that is not 0, 1 or 2 is refused, not rounded into one of
     // them: the end condition decides the moment, and a guessed one is a
     // different panel printed under this one's name.
