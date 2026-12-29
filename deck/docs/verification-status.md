@@ -20,3 +20,12 @@ asks for, and a row that is missing is an engine nobody has checked.
   table's case file: their coefficients are supplied by the code layer, and a
   case for them needs the clause and the page that produce those coefficients.
   Until then they are **partly verified**.
+
+## The checks the results screen prints
+
+`test/engine/checks_for_model_test.dart` prints `CHECKS total` for the reference
+building. On `ac7c482f0` it read **48** (36 computed, 12 not computed); with the
+slab 6-2-1-2-3 bundle on `2279f6838` — item 9, the top mesh as a check; item 5,
+the bottom steel at the supports; item 3, the curtailment permitted by three
+conditions — it reads **78** (66 computed, the same 12 not computed). The thirty
+new checks are the six slabs that joined the list: `elements` went from 12 to 18.
