@@ -346,6 +346,27 @@ EffectiveLength effectiveLengthRatio({
       bottomCase: bottom,
     );
   }
+
+  // The table first, then the equation. A dash on the page is the page saying
+  // this pair is not in the table, and the same page prints the general route
+  // for it - but only when alpha was measured at both ends. With no alpha the
+  // table's own refusal is the answer: it names the case pair the paper has no
+  // cell for, and the row that carries it names the alpha that was never
+  // measured. A refusal that says neither is a refusal nobody can act on.
+  EffectiveLength noCell(String tableRefusal, {List<String> args = const []}) {
+    if (alphaTop == null || alphaBottom == null) {
+      return EffectiveLength(
+        refusalKey: tableRefusal,
+        refusalArgs: args,
+        topCase: top,
+        bottomCase: bottom,
+      );
+    }
+    return noCell(
+      kEffectiveLengthDash,
+      args: <String>['${top.number}', '${bottom.number}'],
+    );
+  }
   // The general route first, when alpha is known: p.6-45 permits the tables for
   // an ordinary building, and this one carries seismic cases and the additional
   // torsion of 8-7-3-2-4 - the equation is the route that is always available,
@@ -388,54 +409,18 @@ EffectiveLength effectiveLengthRatio({
   if (bottom == ColumnEndCase.four) {
     // No cell in either table. The page prints the general route for it, and
     // a case-1 bottom end is exactly the end its omega = 10 is written for.
-    return effectiveLengthGeneral(
-      braced: braced,
-      top: top,
-      bottom: bottom,
-      alphaTop: alphaForEnd(
-        baseNotDesignedForMoment: top == ColumnEndCase.one,
-        stated: alphaTop,
-      ),
-      alphaBottom: alphaForEnd(
-        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
-        stated: alphaBottom,
-      ),
-    );
+    return noCell(kEffectiveLengthBottomNotInTable);
   }
   if (braced) {
     final row = _braced[top];
     if (row == null) {
       // Case 4 at the top of a braced building: table 6-1 stops at case 3, so
       // the ratio comes from the general route of the same page.
-      return effectiveLengthGeneral(
-        braced: braced,
-        top: top,
-        bottom: bottom,
-        alphaTop: alphaForEnd(
-          baseNotDesignedForMoment: top == ColumnEndCase.one,
-          stated: alphaTop,
-        ),
-        alphaBottom: alphaForEnd(
-          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
-          stated: alphaBottom,
-        ),
-      );
+      return noCell(kEffectiveLengthTopNotInTable);
     }
     final r = row[bottom];
     if (r == null) {
-      return effectiveLengthGeneral(
-        braced: braced,
-        top: top,
-        bottom: bottom,
-        alphaTop: alphaForEnd(
-          baseNotDesignedForMoment: top == ColumnEndCase.one,
-          stated: alphaTop,
-        ),
-        alphaBottom: alphaForEnd(
-          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
-          stated: alphaBottom,
-        ),
-      );
+      return noCell(kEffectiveLengthBottomNotInTable);
     }
     return EffectiveLength(
       ratio: r,
@@ -448,18 +433,9 @@ EffectiveLength effectiveLengthRatio({
   if (r == null) {
     // A dash on the page is not a missing number: it is the page saying this
     // pair is not in the table, and the same page prints the general route.
-    return effectiveLengthGeneral(
-      braced: braced,
-      top: top,
-      bottom: bottom,
-      alphaTop: alphaForEnd(
-        baseNotDesignedForMoment: top == ColumnEndCase.one,
-        stated: alphaTop,
-      ),
-      alphaBottom: alphaForEnd(
-        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
-        stated: alphaBottom,
-      ),
+    return noCell(
+      kEffectiveLengthDash,
+      args: <String>['${top.number}', '${bottom.number}'],
     );
   }
   return EffectiveLength(
