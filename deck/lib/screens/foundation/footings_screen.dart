@@ -339,15 +339,30 @@ class _FootingsScreenState extends State<FootingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _header(context, t),
-                for (int i = 0; i < pads.results.length; i++)
-                  _row(
-                    context,
-                    t,
-                    pads.results[i],
-                    pads.inputs[i],
-                    shareTheReason: allShareTheReason,
+                // A table that cuts its own numbers is not a table: on a phone
+                // the code read "...C2" and the state read "?...16", and a
+                // truncated cell hides which footing the row is. The table
+                // scrolls sideways at the width its ten columns need.
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: 780,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        _header(context, t),
+                        for (int i = 0; i < pads.results.length; i++)
+                          _row(
+                            context,
+                            t,
+                            pads.results[i],
+                            pads.inputs[i],
+                            shareTheReason: allShareTheReason,
+                          ),
+                      ],
+                    ),
                   ),
+                ),
                 if (allShareTheReason)
                   for (final Check c in <Check>[
                     pads.results.first.equilibrium!.sliding,
@@ -567,7 +582,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   child: Text(
                     text,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
                     style: ts(context, size: 11),
                   ),
                 ),
