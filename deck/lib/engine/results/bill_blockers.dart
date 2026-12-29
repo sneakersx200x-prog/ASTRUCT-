@@ -171,3 +171,37 @@ int footingBlockedLines(QuantityBoard? board) {
   }
   return n;
 }
+
+/// Where a cause is fixed: the routed screen that owns the input it waits for.
+///
+/// A pill that names the cause and stops is a sentence that sends the engineer
+/// looking. The mapping lives beside the causes themselves, so a cause that
+/// gains a screen gains its door in the same file, and a cause with no screen
+/// to fix it gets no door rather than a door to the wrong page.
+class BillTarget {
+  const BillTarget(this.navId, {required this.label});
+
+  /// A routed nav id: [navIdRouted] answers true for it.
+  final String navId;
+
+  /// A dictionary key: the words that say where the tap goes.
+  final String label;
+}
+
+BillTarget? billTargetOf(String cause) => switch (cause) {
+      // The footings refuse on the columns: the ends are entered on the
+      // columns page, and the case is what the column design refuses without.
+      'the columns have no stated ends' ||
+      'the columns are not designed' ||
+      'the column design is refused' =>
+        const BillTarget('columns', label: 'Set the column ends'),
+      'the allowable bearing pressure is not entered' ||
+      'the footings are not designed' =>
+        const BillTarget('footings', label: 'Enter the bearing pressure'),
+      'the tie-beam design has not run' =>
+        const BillTarget('tie_beams', label: 'Open the tie beams'),
+      'the project has no pile cap' =>
+        const BillTarget('pile_cap', label: 'Open the pile cap'),
+      kBeamDepthClause => const BillTarget('beams', label: 'Open the beams'),
+      _ => null,
+    };

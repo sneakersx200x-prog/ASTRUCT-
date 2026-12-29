@@ -12,11 +12,13 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../widgets/concrete_members_list.dart';
+import '../../widgets/pressable.dart';
 import '../../widgets/steel_members_list.dart';
 import '../../painters/donut_painter.dart';
 import '../../painters/elevation_painter.dart';
 import '../../plan_editor/plan_canvas.dart';
 import '../../plan_editor/plan_source.dart';
+import '../../engine/results/bill_blockers.dart';
 import 'results_data.dart';
 
 /// The results board: the six quantity cards, then the ten families, then the
@@ -206,9 +208,10 @@ class _Head extends StatelessWidget {
           text: _lineCount(data.measuredLines, measured: true),
         ),
       if (data.missingLines > 0)
-        _Pill(
-          icon: Icons.warning_amber_rounded,
+        _pillOrGo(
+          context: context,
           color: t.warn,
+          icon: Icons.warning_amber_rounded,
           // The biggest cause and what it holds back, not the size of the hole:
           // a reader who is told "13 lines have no number" learns nothing he
           // can do, and a reader told the cause knows what to enter.
@@ -218,6 +221,7 @@ class _Head extends StatelessWidget {
                   tr(data.blocker!.cause),
                   '${data.blocker!.lines}',
                 ]),
+          target: data.blocker == null ? null : billTargetOf(data.blocker!.cause),
         ),
     ];
 
@@ -242,6 +246,29 @@ class _Head extends StatelessWidget {
         const SizedBox(width: 16),
         Wrap(spacing: 8, runSpacing: 8, children: pills),
       ],
+    );
+  }
+
+  /// The pill, and the door to the field it is about.
+  ///
+  /// The cause is printed in the reader's words already; what it never said was
+  /// where to enter the number. A cause this file knows the screen of gets a
+  /// chevron and a tap; one it does not gets no chevron, so the pill never
+  /// promises a page that does not hold the fix.
+  Widget _pillOrGo({
+    required BuildContext context,
+    required Color color,
+    required IconData icon,
+    required String text,
+    required BillTarget? target,
+  }) {
+    final Widget pill = _Pill(icon: icon, color: color, text: text, go: target != null);
+    if (target == null) return pill;
+    return Pressable(
+      key: const ValueKey<String>('bill-blocker-go'),
+      onTap: () => context.app.setNav(target.navId),
+      tooltip: tr(target.label),
+      child: pill,
     );
   }
 }
@@ -1043,11 +1070,16 @@ class _Pill extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.text,
+    this.go = false,
   }) : super(key: key);
 
   final IconData icon;
   final Color color;
   final String text;
+
+  /// Whether the pill is a way in: it draws the chevron, and the reader is told
+  /// the pill is tappable before he taps it.
+  final bool go;
 
   @override
   Widget build(BuildContext context) {
@@ -1073,6 +1105,10 @@ class _Pill extends StatelessWidget {
               style: ts(context, size: 12.5, weight: FontWeight.w600, color: color),
             ),
           ),
+          if (go) ...<Widget>[
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right_rounded, size: 16, color: color),
+          ],
         ],
       ),
     );

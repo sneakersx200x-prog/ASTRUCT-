@@ -1770,6 +1770,13 @@ const Map<String, String> _ar = {
   'floor {0} is removed': 'الدور {0} بيتشال',
   '{0} on floor {1} leaves the plan': '{0} في الدور {1} بيخرج من المسقط',
   'and {0} more': 'و{0} كمان',
+  // Where a missing number is entered: the pill that names the cause is a tap
+  // away from the field, and these are the words it carries.
+  'Set the column ends': 'حدّد نهايات الأعمدة',
+  'Enter the bearing pressure': 'اكتب قدرة التحمل',
+  'Open the tie beams': 'افتح كمرات الربط',
+  'Open the pile cap': 'افتح القاعدة الخازوقية',
+  'Open the beams': 'افتح الكمرات',
   'floor {0} carries a seismic load: {1} kN dead and {2} kN live':
       'الدور {0} شايل حمل زلزالي: {1} كيلونيوتن ميت و{2} كيلونيوتن حي',
 
