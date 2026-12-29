@@ -6962,6 +6962,8 @@ const Map<String, String> _ar = {
   'no column design has chosen a bar yet: type the bar the walls are detailed to, and the walls design on it': 'تصميم الأعمدة لسه مااختارش سيخ: اكتب السيخ اللي الحوائط بتتقطع عليه، والحوائط تتصمم عليه',
   'Needs data: tie beams between coupled shear walls': 'محتاج بيانات — الكمرات الرابطة بين حوائط القص',
   'not part of this wall: cl 6-8-3-7 is checked once the six fields are entered': 'مش من تصميم الحائط ده: البند 6-8-3-7 بيتحقق لما الستة حقول تتكتب',
+  'Shear force': 'قوة القص',
+  'typed by hand': 'مكتوب بإيدك',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

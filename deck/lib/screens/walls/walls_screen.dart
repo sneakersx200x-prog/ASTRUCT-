@@ -415,17 +415,20 @@ class _WallsScreenState extends State<WallsScreen> {
     // Q_u is computed now, and this field is the override: it says so, and it
     // says who wrote the number that is in it. A typed number and the
     // analysis's share are both on the card, and the design uses one of them.
+    // Where the number came from, as a badge rather than a sentence. The label
+    // says what the item is; the source says whether the number is the
+    // analysis's or the engineer's. Two facts in one line is why the line was
+    // crowded and neither was read.
+    // A dash, not a sentence, when nobody computed the number: the badge says
+    // whose number it is, and there is no owner to name.
     final String qUHint = d.input.qU == null
-        ? tr('not computed')
-        : (d.input.qUOverridden
-            ? tr('your override')
-            : tr('computed from the storey shear'));
+        ? '—'
+        : (d.input.qUOverridden ? tr('typed by hand') : tr('computed'));
     final List<(String, String, double?, String, String, String)> loads =
         <(String, String, double?, String, String, String)>[
       (
         'qU',
-        tr('Q_u: the analysis computes it, and a number typed here is your '
-            'override'),
+        tr('Shear force'),
         d.input.qU,
         'kN',
         '8-7-3-2-3',
@@ -531,16 +534,35 @@ class _WallsScreenState extends State<WallsScreen> {
                         ),
                       ),
                     ),
-                  ],
-                    ),
-                    if (hint.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                    if (hint.isNotEmpty) ...<Widget>[
+                      const SizedBox(width: 8),
+                      // The source, beside the number it belongs to: computed
+                      // is the analysis's, typed is the engineer's own, and a
+                      // dash is a number nobody computed. A reader has to be
+                      // able to tell whose number he is looking at without
+                      // reading a sentence.
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: hint == '—' ? t.faint : t.muted,
+                          ),
+                        ),
                         child: Text(
                           hint,
-                          style: TextStyle(color: t.faint, fontSize: 11),
+                          style: TextStyle(
+                            color: hint == tr('typed by hand') ? t.warn : t.faint,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
+                    ],
+                  ],
+                    ),
                   ],
                 ),
               ),
