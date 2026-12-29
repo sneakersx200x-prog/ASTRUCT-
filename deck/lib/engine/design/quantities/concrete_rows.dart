@@ -185,7 +185,14 @@ List<ConcreteRow> beamRows(
     var k = 0;
     for (final b in line.beams) {
       k++;
-      final clear = math.max(0.0, b.spanM - model.columnSideM);
+      // The same deduction the totals make (concrete_quantities.dart): a span
+      // with a free end has a column at one end only, so half a column comes
+      // off, not a whole one. The two files measure the same beam, and they
+      // answered 1.25 and 1.00 for a 1.5 m cantilever - two numbers on one
+      // screen for one member.
+      final endDeduction =
+          b.endIsFree ? model.columnSideM / 2 : model.columnSideM;
+      final clear = math.max(0.0, b.spanM - endDeduction);
       out.add(
         ConcreteRow(
           id: 'beam_${line.name}_$k',
