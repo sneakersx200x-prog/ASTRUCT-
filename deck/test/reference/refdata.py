@@ -86,7 +86,9 @@ def c5():
     return [
         q('R_A', 6.666666666666667, 'kN', 1e-09),
         q('R_B', -6.666666666666667, 'kN', 1e-09),
-        q('M_at_B', 40.0, 'kN*m', 1e-09),
+        q('M_applied_at_B', 40.0, 'kN*m', 1e-09),
+        q('M_at_B_internal', 40.0, 'kN*m', 1e-09),
+        q('M_member_end_on_joint_at_B', -40.0, 'kN*m', 1e-09),
         q('V', 6.666666666666667, 'kN', 1e-09),
         q('delta_max', -0.0030792014356780043, 'm', 1e-09),
         q('x_delta_max', 3.464101615137755, 'm', 1e-09),
@@ -105,7 +107,7 @@ def c6():
         q('R_A', 22.5, 'kN', 1e-09),
         q('R_B', 75.0, 'kN', 1e-09),
         q('R_C', 22.5, 'kN', 1e-09),
-        q('M_at_B', -45.0, 'kN*m', 1e-09),
+        q('M_at_B_internal', -45.0, 'kN*m', 1e-09),
         q('M_max_positive', 25.3125, 'kN*m', 1e-09),
         q('x_M_max', 2.25, 'm', 1e-09),
         q('delta_max', -0.002339764533718011, 'm', 1e-09),
@@ -279,10 +281,10 @@ def c15():
         q('R_A', 16.875, 'kN', 1e-09),
         q('R_B', 96.875, 'kN', 1e-09),
         q('R_C', 36.25, 'kN', 1e-09),
-        q('M_at_B', -78.75, 'kN*m', 1e-09),
+        q('M_at_B_internal', -78.75, 'kN*m', 1e-09),
         q('M_at_x_3', 5.625, 'kN*m', 1e-09),
         q('M_at_x_9', 37.5, 'kN*m', 1e-09),
-        q('case2_M_at_B', -60.75, 'kN*m', 1e-09),
+        q('case2_M_at_B_internal', -60.75, 'kN*m', 1e-09),
         q('case2_R_A', -10.125, 'kN', 1e-09),
         q('case2_R_B', 61.875, 'kN', 1e-09),
         q('case2_R_C', 38.25, 'kN', 1e-09),
@@ -374,6 +376,29 @@ def c18():
         q('integral_tri2_R_B', 6.0000000000000036, 'kN', 1e-09),
     ]
 
+# ============================================================ C19  Three-node truss, one load
+#   three-node truss A(0,0) C(L/2,h) B(L,0), pin at A, roller at B, P at C
+#   sin theta = h/Ld ; N_diag = -P/(2 sin theta) compression ; N_bot = +P/(2 tan theta) tension
+#   delta_Cy = -sum N^2 L/(EA P) ; delta_Bx = N_bot L/EA ; delta_Cx = half of that
+# inputs: {"span_m": 6.0, "height_m": 3.0, "P_kN": 30.0, "A_m2": 0.002, "E_kN_m2": 30000000.0}
+def c19():
+    return [
+        q('R_Ay', 15.0, 'kN', 1e-09),
+        q('R_By', 15.0, 'kN', 1e-09),
+        q('R_Ax', 0.0, 'kN', 1e-09),
+        q('N_diagonal', -21.213203435596423, 'kN', 1e-09),
+        q('N_bottom_chord', 15.0, 'kN', 1e-09),
+        q('member_length_diagonal', 4.242640687119285, 'm', 1e-09),
+        q('member_length_bottom', 6.0, 'm', 1e-09),
+        q('delta_crown_y', -0.002871320343559642, 'm', 1e-09),
+        q('delta_crown_x', 0.00075, 'm', 1e-09),
+        q('delta_support_B_x', 0.0015, 'm', 1e-09),
+        q('stiff_N_diagonal', -21.213203435596427, 'kN', 1e-09),
+        q('stiff_N_bottom_chord', 15.000000000000002, 'kN', 1e-09),
+        q('stiff_delta_crown_y', -0.0028713203435596422, 'm', 1e-09),
+        q('stiff_delta_crown_x', 0.0007500000000000001, 'm', 1e-09),
+    ]
+
 CASES = {
     'C01': c1,
     'C02': c2,
@@ -393,6 +418,7 @@ CASES = {
     'C16': c16,
     'C17': c17,
     'C18': c18,
+    'C19': c19,
 }
 
 if __name__ == "__main__":

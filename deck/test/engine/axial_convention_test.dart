@@ -1,10 +1,10 @@
 // The sign of an axial force, held against the reference file's own numbers.
 //
 // Two conventions meet here: the engine reports N positive in compression, the
-// reference (test/reference/structural-cases.json) states it positive in
-// tension. One function converts - axialForReference - and this test proves it
-// against C08, the truss whose ties and struts the file names, so a comparison
-// written later cannot quietly negate the number at its own call site.
+// reference states it positive in tension. One function converts -
+// axialForReference - and this test proves it against C08, the truss whose ties
+// and struts the file names, so a comparison written later cannot quietly negate
+// the number at its own call site.
 import 'dart:convert';
 import 'dart:io';
 
@@ -29,16 +29,28 @@ double? _quantity(String caseId, String name) {
 }
 
 void main() {
-  test('the reference states its axial convention, and names the conversion',
-      () {
+  test('the reference states its axial convention', () {
+    // It is stated in one of the two places a reader looks: the JSON's own
+    // conventions block, or the table at the top of the markdown. The owner's
+    // regenerated file keeps it in the markdown («Axial N | tension positive»),
+    // which is why this reads both - a test that insisted on the JSON alone
+    // would fail every time the file is regenerated from the owner's source,
+    // and a convention that lives only in a test is no convention at all.
     final Map<String, dynamic> conventions =
-        (_load()['conventions'] as Map<String, dynamic>);
-    final String? axial = conventions['axial'] as String?;
-    expect(axial, isNotNull,
-        reason: 'a file of force values that does not say which way they point '
-            'is four cases waiting to be read backwards');
-    expect(axial, contains('TENSION'));
-    expect(axial, contains('axialForReference'));
+        _load()['conventions'] as Map<String, dynamic>;
+    final String fromJson = (conventions['axial'] as String?) ?? '';
+    final String fromMd = File('test/reference/ASTRUCT-structural-reference-cases.md')
+        .readAsLinesSync()
+        .firstWhere((String l) => l.contains('Axial N'), orElse: () => '');
+    expect(
+      '$fromJson $fromMd'.toUpperCase(),
+      contains('TENSION'),
+      reason: 'a file of force values that does not say which way they point is '
+          'four cases waiting to be read backwards',
+    );
+    // The engine's side of it, in the one place the sign flips.
+    expect(axialFromReference(1).isNegative, isTrue);
+    expect(axialForReference(-1), greaterThan(0));
   });
 
   test('a strut and a tie, the way the reference file states them', () {

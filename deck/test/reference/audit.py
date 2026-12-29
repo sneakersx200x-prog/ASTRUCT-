@@ -56,7 +56,7 @@ def main():
     # ---- 2. statics
     stat = [("C01", ["R_A", "R_B"], 50.0), ("C02", ["R_A", "R_B"], 60.0),
             ("C06", ["R_A", "R_B", "R_C"], 120.0), ("C07", ["R_A", "R_B"], 60.0),
-            ("C15", ["R_A", "R_B", "R_C"], 150.0), ("C16", ["R_Ay", "R_Dy"], 144.0),
+            ("C15", ["R_A", "R_B", "R_C"], 150.0), ("C16", ["R_Ay", "R_Dy"], 144.0), ("C19", ["R_Ay", "R_By"], 30.0),
             ("C12", ["combined_R_Ay", "combined_R_Ey"], 120.0)]
     for cid, names, total in stat:
         s = sum(by[cid][nm]["value"] for nm in names)
@@ -77,10 +77,14 @@ def main():
         ("C14.M_at_crown",     q("C14", "M_at_crown"),      50.0 * 10.0 - H14 * 5.0),
         ("C17.area_IL_MB",     q("C17", "area_IL_MB"),     -6.0 * 6.0 / 8.0),
         ("C17.area_IL_RB",     q("C17", "area_IL_RB"),      5.0 * 6.0 / 4.0),
-        ("C17.udl_MB_from_IL", q("C17", "udl_MB_from_IL"),  q("C06", "M_at_B")),
+        ("C17.udl_MB_from_IL", q("C17", "udl_MB_from_IL"),  q("C06", "M_at_B_internal")),
         ("C17.udl_RB_from_IL", q("C17", "udl_RB_from_IL"),  q("C06", "R_B")),
         ("C18.tri_R_B_support_force",        q("C18", "tri_R_B_support_force"),         11.0 * 10.0 * 6.0 / 40.0),
         ("C18.tri2_R_B_support_force",       q("C18", "tri2_R_B_support_force"),        10.0 * 6.0 / 10.0),
+        ("C05.M_applied+M_member_end", q("C05", "M_applied_at_B") + q("C05", "M_member_end_on_joint_at_B"), 0.0),
+        ("C05.M_at_B_internal", q("C05", "M_at_B_internal"), q("C05", "M_applied_at_B")),
+        ("C19.N_diagonal",     q("C19", "N_diagonal"),   -15.0 * math.sqrt(2.0)),
+        ("C19.N_bottom_chord", q("C19", "N_bottom_chord"), 15.0),
         ("C18.tri3_R_B",       q("C18", "tri3_R_B_support_force"),        155.0 / 18.0),
         ("C18.tri3_M_A",       q("C18", "tri3_M_A_internal"),       -85.0 / 3.0),
         ("C18.moment_M_A_reaction", q("C18", "moment_M_A_reaction"), -q("C18", "moment_M_A_internal")),

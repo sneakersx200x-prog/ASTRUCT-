@@ -1,7 +1,7 @@
 // The contract the kernel's equivalence tests read.
 //
 // The numbers in `structural-cases.json` are the reference every analysis
-// engine is held to: eighteen cases, each solved twice - the classical formula
+// engine is held to: nineteen cases, each solved twice - the classical formula
 // and a separate stiffness solver - and ten cases that must be REFUSED rather
 // than solved. This test holds the file itself: the shape a Dart test can read,
 // the ids it prints on a failure, and the tolerance rule written once in the
@@ -23,10 +23,10 @@ Map<String, dynamic> _load() {
 
 void main() {
   group('the reference file is a contract a test can read', () {
-    test('eighteen cases, and every one has an id, a name and a method', () {
+    test('nineteen cases, and every one has an id, a name and a method', () {
       final Map<String, dynamic> d = _load();
       final List<dynamic> cases = d['cases'] as List<dynamic>;
-      expect(cases.length, 18);
+      expect(cases.length, 19);
       for (final dynamic raw in cases) {
         final Map<String, dynamic> c = raw as Map<String, dynamic>;
         expect(c['id'], isA<String>(), reason: 'every case is named');
@@ -37,14 +37,14 @@ void main() {
       }
     });
 
-    test('204 quantities, no more and no fewer', () {
+    test('220 quantities, no more and no fewer', () {
       final Map<String, dynamic> d = _load();
       final int n = (d['cases'] as List<dynamic>).fold<int>(
         0,
         (int a, dynamic c) =>
             a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
       );
-      expect(n, 204,
+      expect(n, 220,
           reason: 'the count is the contract: a quantity that leaves the file '
               'is a comparison nobody makes any more');
     });
@@ -65,7 +65,7 @@ void main() {
           n++;
         }
       }
-      expect(n, 204, reason: 'every quantity in the reference is a row a test will compare');
+      expect(n, 220, reason: 'every quantity in the reference is a row a test will compare');
     });
 
     test('the tolerance rule is stated once, in the file', () {

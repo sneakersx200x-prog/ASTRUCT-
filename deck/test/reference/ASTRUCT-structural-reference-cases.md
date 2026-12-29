@@ -48,6 +48,7 @@ Consequences of the moment rule: for a **horizontal** member drawn left→right,
 | 16 | Two-storey single-bay frame | Direct stiffness (12 free DOF) | drift 1st 3.900 mm · drift 2nd 3.745 mm |
 | 17 | Moving loads: influence lines, two-span continuous beam | three-moment closed form + direct stiffness at 41 positions | IL M_B,min -0.5774 m at z 3.464 · M(x=3) 121.875 kN·m under P=100 · IL areas reproduce Case 6 |
 | 18 | Propped cantilever - six load types (five + the mirror triangle) | Force method (R_B redundant) + stiffness cross-check | R_B: point 10.3704 · UDL 22.5000 · tri (apex B) 16.5000 · tri (apex A) 6.0000 · partial 6.3889 · couple -8.8889 |
+| 19 | Three-node truss, one load | method of joints + direct stiffness | N_diag -21.213 kN (compression) · N_bottom +15.000 kN (tension) · delta_C 2.871 mm down |
 
 ## How these numbers were produced and checked
 
@@ -113,6 +114,10 @@ Deflection:  v(x) = P·x·(3L² - 4x²)/(48EI)  for 0 ≤ x ≤ L/2
   v_max = P·L³/(48EI) = 50·6.0³/(48·3.0×10⁴) = **7.500 mm** downward at midspan
 
 End rotations:  θ_A = -θ_B = P·L²/(16EI) = **0.003750 rad**
+
+**Three different 40s - do not mix them up.** The couple **applied at B** is +40.000 kN.m (counter-clockwise, acting on the joint). The **internal bending moment just left of B** is also +40.000 kN.m (sagging), because M(B) = M0 for this load. The moment the **member end applies to the joint** is -40.000 kN.m. In the JSON they are three separate quantities: `M_applied_at_B`, `M_at_B_internal` and `M_member_end_on_joint_at_B`.
+
+The identity that holds at the joint is **M_applied_at_B + M_member_end_on_joint_at_B = 0** (+40 - 40), *not* M_applied + M_internal = 0 - the internal moment and the applied couple have the same sign here, and adding them gives 80, not 0. Getting this wrong is the difference between a case that passes and a case that was measured against the wrong number.
 
 | x (m) | M analytic (kN·m) | M stiffness (kN·m) | V analytic (kN) | V stiffness (kN) |
 |---|---|---|---|---|
@@ -1143,6 +1148,40 @@ All four agree with the exact value to 1e-12 or better. The two triangular loads
 
 ---
 
+## Case 19 — Three-node truss, one load
+
+**Model** - three nodes: A (0, 0), C (3.000, 3.000), B (6.000, 0). Members A-C, C-B, A-B. **Pin at A, roller at B** (u_y only). E = 3.0x10^7 kN/m2, A = 2.0x10^-3 m2 for every member. One vertical load **P = 30 kN downward at the apex C**.
+
+**Determinacy** - m + r = 3 + 3 = 6 = 2j = 2x3: statically determinate, so every force follows from statics alone and the stiffness solution must reproduce it exactly.
+
+**Solution (method of joints)**
+
+  sin(theta) = h/L_diag = 0.707107   ·   theta = 45.000 deg   ·   L_diag = 4.242641 m
+
+  Joint C: 2 N sin(theta) = -P   ->   **N_AC = N_CB = -P/(2 sin theta) = -21.213203 kN (compression)**
+  Joint A: R_Ay = -N_AC sin(theta) = **15.000 kN** up  ·  N_AB = -N_AC cos(theta) = **+15.000 kN (tension)**
+  Joint B: R_By = 15.000 kN up  ·  R_Ax = 0
+
+| Member | Length (m) | N (kN) | State |
+|---|---|---|---|
+| A-C | 4.242641 | -21.213203 | compression |
+| C-B | 4.242641 | -21.213203 | compression |
+| A-B | 6.000000 | 15.000000 | tension |
+
+  (check: 2 x 21.213203 x 0.707107 = 30.000000 kN = P, and 15.000000 = 21.213203 x cos(theta))
+
+**Deflections (unit-load theorem, EA = 60000 kN)**
+
+  delta_Cy = -sum(N^2 L)/(EA P) = **-2.8713 mm (downward)**
+  delta_Bx = N_AB L/EA = **1.5000 mm (the roller runs right as the bottom chord stretches)**
+  delta_Cx = **0.7500 mm** (half of the roller movement, by symmetry)
+
+**Verification** - direct stiffness on the same three nodes and three members: member forces agree to **3.6e-15 kN**, nodal displacements to **4.3e-19 m**. Global equilibrium: R_Ay + R_By = 30.000 kN = P, sum F_x = 0.
+
+**What this case is for** - it is the smallest possible check of a truss engine: three members, two support types, one load, and every number available from statics by hand. If the axial sign convention (tension positive) or the roller direction is wrong anywhere in the engine, it shows here before any larger truss is trusted.
+
+---
+
 ## Appendix A - inputs the engine must reject (the case that breaks it)
 
 A correct number is only half the job: the engine must also refuse the input that has no valid answer. Each row is a degenerate form of the case with the same number.
@@ -1168,6 +1207,25 @@ A correct number is only half the job: the engine must also refuse the input tha
 | 14 | EI = 0 or EA = 0 | **reject**: the compatibility integral divides by EI. |
 | 17 | a moving load placed beyond the end of the beam | **reject** (outside the influence-line domain). |
 | all | negative EI or negative area | **reject**: negative stiffness gives a non-positive-definite matrix and meaningless numbers. |
+
+**The 12 reject cases the JSON carries** - the engine must refuse each one, and the harness names the ones it did not refuse:
+
+| id | case | the input | why it must be refused |
+|---|---|---|---|
+| R01 | C08 | the same member entered twice (same two joints) | a duplicate bar doubles that member's stiffness and changes every force in the truss with no error message |
+| R02 | any | zero-length member (two nodes at the same coordinates) | EA/L and EI/L^3 are infinite |
+| R03 | any | a mechanism (a beam on one support, a four-bar linkage) | the stiffness matrix is singular |
+| R04 | C13 | a released rotation at a node with no other stiffness | the assembled matrix is singular |
+| R05 | C05 | an applied couple at a pinned end | the pin cannot supply the balancing moment |
+| R06 | C18 | a load outside the member (a > L) | it is not a load on the member |
+| R07 | C06 | a span of zero length between two supports | the three-moment equation divides by the span |
+| R08 | C13 | a three-hinged arch with zero rise | H = P*L/(4h) divides by the rise |
+| R09 | C09 | a redundant member with A = 0 | the member vanishes and the redundancy becomes a mechanism |
+| R10 | any | negative EI or negative area | negative stiffness gives a non-positive-definite matrix |
+| R11 | C17 | a moving load placed beyond the end of the beam (z > 2L) | the influence line is defined only inside the beam; extrapolating it gives a plausible number with no meaning |
+| R12 | C14 | EI = 0 or EA = 0 | the compatibility integral divides by EI, and a zero axial stiffness turns the arch into a mechanism |
+
+Every row of the table above is one of these, except the rows marked **accept**, **warn** or **flag**: a point load on a support node, a section queried at a load, a fixed base faked as a pin, two collinear members, and a load at the crown hinge must all **return a value and a warning**, not an error.
 
 ## Appendix B - what needs a decision from the user
 
