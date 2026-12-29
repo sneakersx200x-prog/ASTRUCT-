@@ -306,7 +306,16 @@ class SteelQuantities {
         if (g.count <= 0 || g.diameterMm <= 0) continue;
         final kgPerM = barKgPerM(g.diameterMm);
         final extension = stoppedBarExtensionM(ldM: ldM, dMm: g.diameterMm);
-        anchorage += g.count * 2 * extension * kgPerM * row.spanCount * storeys;
+        // Only a bar that stops is anchored, and only at the end that stops. A
+        // bar running through the support is developed by its continuity: the
+        // span between centre lines already holds half a support at each end,
+        // so adding Ld there counts the same length twice. The row's note has
+        // always said 'each end that stops' and the number charged every end of
+        // every group - 1,737 kg on the reference building against a rule the
+        // sentence did not state.
+        final int stoppingEnds = g.position.startsWith('extra') ? 2 : 0;
+        anchorage +=
+            g.count * stoppingEnds * extension * kgPerM * row.spanCount * storeys;
         // The bar as it is cut: its own length plus the anchorage at both ends.
         final cutM = g.lengthM + 2 * extension;
         if (cutM <= barStockLengthM) continue;
