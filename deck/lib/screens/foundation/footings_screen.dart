@@ -36,6 +36,7 @@ import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/section_card.dart';
 
 /// One field the engineer sets on this screen.
@@ -390,7 +391,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('The footings are not measured from the columns'),
-            child: Text(
+            child: BidiText(
               model == null && modelGaps.isNotEmpty
                   ? '${tr('The building model is not entered')}: '
                         '${modelGaps.map(tr).join(' · ')}'
@@ -490,7 +491,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           SectionCard(
             title: tr('Not computed'),
             subtitle: tr('A field the design needs is empty'),
-            child: Text(
+            child: BidiText(
               '${tr('missing')}: '
               '${_missing.map((FootingField f) => tr(f.labelEn)).join(' · ')}',
               style: ts(context, size: 12.5, color: t.amber),
@@ -546,13 +547,13 @@ class _FootingsScreenState extends State<FootingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (caps.missing.isNotEmpty)
-            Text(
+            BidiText(
               '${tr('missing')}: '
               '${caps.missing.map((String k) => tr(k)).join(' · ')}',
               style: ts(context, size: 12.5, color: t.amber),
             )
           else if (caps.refusal != null)
-            Text(
+            BidiText(
               tr(caps.refusal!),
               style: ts(context, size: 12.5, color: t.amber),
             )
@@ -603,7 +604,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
             for (final (String code, String why) in caps.refused)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(
+                child: BidiText(
                   '$code \u00b7 ${tr('No pile cap')}: ${tr(why)}',
                   style: ts(context, size: 11, color: t.rose),
                 ),
@@ -902,7 +903,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           if (r.kernRefusal != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(tr(r.kernRefusal!), style: ts(context, size: 11)),
+              child: BidiText(tr(r.kernRefusal!), style: ts(context, size: 11)),
             ),
           // The equilibrium the row is judged by, in the engine's own words: a
           // dash in the Eq column with nothing under it leaves the reader to
@@ -914,7 +915,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
             for (final Check c in <Check>[eq.sliding, eq.overturning])
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(
+                child: BidiText(
                   // The check carries its sentence in both languages and picks
                   // by the page's language: an English note on the Arabic page
                   // is the same defect as an Arabic note on the English sheet.
@@ -927,7 +928,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
               if (c.verdict == CheckVerdict.fail)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(
+                  child: BidiText(
                     '${tr(c.nameKey)}: '
                     '${c.value?.toStringAsFixed(1)} < '
                     '${c.limit?.toStringAsFixed(1)} ${c.unit}',
@@ -939,7 +940,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           // a verdict instead of reading the division.
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(
+            child: BidiText(
               '${tr(r.bearing.nameKey)} 4-2-4-1: '
               '${(r.bearing.value ?? 0).toStringAsFixed(0)} kN '
               '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
@@ -957,7 +958,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           if (r.governingCombination.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
+              child: BidiText(
                 '${tr('the governing combination')}: '
                 '${tr(r.governingCombination)}',
                 style: ts(context, size: 10.5, color: t.faint),
@@ -966,7 +967,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
           if (r.momentsNotComputed != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(
+              child: BidiText(
                 tr(r.momentsNotComputed!),
                 style: ts(context, size: 10.5, color: t.rose),
               ),

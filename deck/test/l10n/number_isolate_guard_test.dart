@@ -22,6 +22,21 @@ const String _close = '\u2069';
 /// them prints them.
 final RegExp _spelledOut = RegExp(r'\\u206[6-9]');
 
+/// True when [needle] sits inside one isolate pair, with nothing else in it.
+bool insideAnIsolate(String haystack, String needle) {
+  final int at = haystack.indexOf(needle);
+  if (at < 0) return false;
+  final int open = haystack.lastIndexOf(_open, at);
+  if (open < 0) return false;
+  final int close = haystack.indexOf(_close, at);
+  if (close < 0) return false;
+  // The isolate that holds the needle must hold all of it, and nothing may
+  // open or close between the two.
+  return close >= at + needle.length - 1 &&
+      !haystack.substring(open, at).contains(_close) &&
+      !haystack.substring(at, close).contains(_open);
+}
+
 /// True when every isolate in [s] is closed and none is left open.
 bool balanced(String s) {
   int depth = 0;
@@ -83,7 +98,12 @@ void main() {
     currentLanguage = 'ar';
     final String out = trf(key, <String>['540', '600']);
     currentLanguage = 'en';
-    expect(out.contains('${_open}540$_close'), isTrue,
+    // The mark holds the unit the number belongs to, which is the expression it
+    // was written in and not the number alone: `L_d 540` is one run, and the
+    // number inside it is as safe as it was on its own.
+    expect(insideAnIsolate(out, '540'), isTrue,
+        reason: 'the number reached the Arabic line without its mark: $out');
+    expect(insideAnIsolate(out, '600'), isTrue,
         reason: 'the number reached the Arabic line without its mark: $out');
   });
 }

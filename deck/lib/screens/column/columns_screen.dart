@@ -39,6 +39,7 @@ import '../../painters/column_section_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 
@@ -419,12 +420,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 // chosen between, and a chip cut at "resist mo…" is a chip the
                 // engineer cannot choose from. A constrained width is what lets
                 // the label wrap inside the chip instead of running off it.
+                // Both rules, because both are the same chip: the width that
+                // lets it wrap, and the renderer that keeps a clause number on
+                // the side of the sentence it belongs to.
                 label: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 210),
-                  child: Text(
+                  child: BidiText(
                     tr(c.label),
                     maxLines: 2,
-                    softWrap: true,
                     overflow: TextOverflow.visible,
                     style: ts(context, size: 11.5),
                   ),
@@ -685,7 +688,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         onTap: onTap,
         child: SectionCard(
           title: title,
-          child: Text(body, style: ts(context, size: 13, color: t.amber)),
+          child: BidiText(body, style: ts(context, size: 13, color: t.amber)),
           trailing: onTap == null
               ? null
               : Row(

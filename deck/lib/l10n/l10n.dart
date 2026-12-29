@@ -6771,56 +6771,142 @@ String trKey(String en) {
 /// sentence each.
 String pickText(String ar, String en) => isArabic ? ar : en;
 
-/// A hyphenated number inside an Arabic line.
+/// The direction units of a line, isolated so the paragraph cannot reorder
+/// them: Arabic stays with the paragraph, and every stretch that is not Arabic
+/// between two Arabic stretches is one left-to-right unit.
 ///
-/// This used to wrap every such reference in a bidi isolate (U+2066 ... U+2069)
-/// to stop the hyphen between digit groups taking the paragraph's direction and
-/// printing 6-2-8-6 for 6-8-2-1. The isolate did keep the order and it also drew
-/// a visible mark before every Latin run: rendered at 220 dpi, the meta strip
-/// read «⌐12840 kg», and that mark was on every page of every report. A stray
-/// glyph makes a reader distrust the document in a way a reordered number does
-/// not, so the characters are gone and the layout carries the order instead -
-/// Arabic on its own line, numbers on their own line, which is how the
-/// vertical-component row already reads.
+/// The unit is the phrase, not the word. This function used to isolate each
+/// Latin token on its own, and the paragraph then placed the tokens: an
+/// English sentence in an Arabic page came out backwards - `case 1: base not
+/// designed to resist moments` printed as «moments resist to designed not base
+/// 1: case» - and an equation inside an Arabic sentence came out in pieces,
+/// `B' = B - 2e` printing its prime before its letter. A phrase inside one
+/// isolate has nothing left for the paragraph to place.
+///
+/// A line with no Arabic in it is one unit from end to end: it has one
+/// direction, and that direction is the one it was written in.
 String ltrRefs(String s) {
   if (!isArabic || s.isEmpty) return s;
+  if (_isOneIsolate(s)) return s;
+  // The isolates already in the line are the old rule's, one per token, and a
+  // number written `\u2068{0}\u2069` carries one of its own. They are read as
+  // formatting and not as text: the units are built again from the characters,
+  // so `\u20681\u2069 × \u20682\u2069` is one unit and not two the paragraph
+  // may place either way round.
+  final String clean = _withoutLtrIsolates(s);
+  if (!_arabic.hasMatch(clean)) return '$_lri$clean$_pdi';
   final out = StringBuffer();
-  var last = 0;
-  var depth = 0;
-  for (var i = 0; i < s.length; i++) {
-    final c = s[i];
-    if (c == '\u2066') depth++;
-    if (c == '\u2069' && depth > 0) depth--;
-    if (depth > 0) continue;
-    final m = _ltrRun.matchAsPrefix(s, i);
-    if (m == null) continue;
-    out.write(s.substring(last, i));
-    out.write('\u2066');
-    out.write(m.group(0));
-    out.write('\u2069');
-    last = m.end;
-    i = m.end - 1;
+  var i = 0;
+  while (i < clean.length) {
+    final String c = clean[i];
+    // A right-to-left isolate is a sentence the engine wrapped itself: it is
+    // carried across as it stands and is not read into.
+    if (c == _rli) {
+      final int end = _isolateEnd(clean, i);
+      out.write(clean.substring(i, end));
+      i = end;
+      continue;
+    }
+    if (_arabic.hasMatch(c)) {
+      out.write(c);
+      i++;
+      continue;
+    }
+    // The unit runs to the next Arabic character, spaces and all: a sentence
+    // is one unit, and so is an equation with spaces in it.
+    var j = i;
+    while (j < clean.length && !_arabic.hasMatch(clean[j]) && clean[j] != _rli) {
+      j++;
+    }
+    // A stretch with no letter and no digit in it - the spaces and the dashes
+    // between two Arabic words - is not a unit of its own. The sentence's own
+    // marks stay with the sentence: a colon before an equation and a comma
+    // after one belong to the Arabic line, and taken into the isolate they
+    // would sit at its far end, the other side of the equation.
+    var start = i;
+    var end = j;
+    while (start < end && _sentenceMarks.contains(clean[start])) {
+      start++;
+    }
+    while (end > start && _sentenceMarks.contains(clean[end - 1])) {
+      end--;
+    }
+    out.write(clean.substring(i, start));
+    out.write(_letterOrDigit.hasMatch(clean.substring(start, end))
+        ? '$_lri${clean.substring(start, end)}$_pdi'
+        : clean.substring(start, end));
+    out.write(clean.substring(end, j));
+    i = j;
   }
-  out.write(s.substring(last));
   return out.toString();
 }
 
-/// A run that must keep its own direction inside an Arabic line: digits with
-/// their punctuation, a code, a Latin word. The isolate characters (U+2066 ...
-/// U+2069) carry the direction without drawing: the marks that used to appear
-/// on the page were the left-to-right mark, not this pair.
-final RegExp _ltrRun =
-    RegExp(r'[A-Za-z0-9_][A-Za-z0-9_.,:/·×%+=()\u2013-]*');
+/// The line with the left-to-right and first-strong isolates taken out of it.
+/// A right-to-left isolate and what is inside it are left alone.
+String _withoutLtrIsolates(String s) {
+  final StringBuffer out = StringBuffer();
+  var rtlDepth = 0;
+  for (var i = 0; i < s.length; i++) {
+    final String c = s[i];
+    if (c == _rli) {
+      rtlDepth++;
+      out.write(c);
+      continue;
+    }
+    if (c == _pdi && rtlDepth > 0) {
+      rtlDepth--;
+      out.write(c);
+      continue;
+    }
+    if (rtlDepth > 0) {
+      out.write(c);
+      continue;
+    }
+    if (c == _lri || c == _fsi || c == _pdi) continue;
+    out.write(c);
+  }
+  return out.toString();
+}
 
-/// A line that is entirely Latin, held in one isolate.
-///
-/// [ltrRefs] isolates each run it finds and leaves the spaces between them to
-/// the paragraph, which is right for a sentence - "14.1 mm" keeps its number
-/// with its unit and the next word is the next word. It is wrong for a whole
-/// expression: `A_j = b_j·c2` becomes three runs, the two sides of the equals
-/// sign sit either side of a neutral, and a right-to-left paragraph prints the
-/// sides the other way round. A line with no Arabic in it has one direction, so
-/// it gets one isolate.
+const String _lri = '\u2066';
+const String _rli = '\u2067';
+const String _fsi = '\u2068';
+const String _pdi = '\u2069';
+
+bool _isIsolateOpen(String c) => c == _lri || c == _rli || c == _fsi;
+
+/// True when the whole line already sits inside one isolate: [ltrRefs] has
+/// been here, and a second pass would only put an isolate round an isolate.
+bool _isOneIsolate(String s) =>
+    s.length > 2 && _isIsolateOpen(s[0]) && s[s.length - 1] == _pdi &&
+    _isolateEnd(s, 0) == s.length;
+
+/// The end of the isolate that opens at [at], past its closing mark.
+int _isolateEnd(String s, int at) {
+  var depth = 0;
+  for (var i = at; i < s.length; i++) {
+    if (_isIsolateOpen(s[i])) depth++;
+    if (s[i] == _pdi) {
+      depth--;
+      if (depth == 0) return i + 1;
+    }
+  }
+  return s.length;
+}
+
+/// The Arabic a line can carry: letters, the Arabic comma and question mark,
+/// and the Arabic-Indic digits, which belong to the Arabic side of the line
+/// and are never taken out of it.
+final RegExp _arabic = RegExp(
+  r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
+);
+
+/// A unit worth isolating: something in it is read, not only spaced.
+final RegExp _letterOrDigit = RegExp(r'[A-Za-z0-9]');
+
+/// The marks of a sentence, which belong to it and not to the run inside it.
+const String _sentenceMarks = ' \t\u00A0,.;:،؛\u2013\u2014·';
+
 /// A whole sentence the engine wrote in Arabic, marked as a right-to-left
 /// paragraph, so a page whose own direction is left to right cannot reorder it.
 String rtlSentence(String s) {
@@ -6842,11 +6928,11 @@ String latinItem(String item) => switch (item) {
   _ => item,
 };
 
+/// A line that is read on its own: one isolate round the whole of it when it
+/// has no Arabic, and [ltrRefs]' units when it has some.
 String ltrLine(String s) {
   if (!isArabic || s.isEmpty) return s;
-  if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
-  if (s.startsWith('\u2066')) return s;
-  return '\u2066$s\u2069';
+  return ltrRefs(s);
 }
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
