@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
@@ -63,6 +64,41 @@ void main() {
     await tester.pump();
     expect(find.textContaining(after), findsWidgets);
     expect(find.textContaining(before), findsNothing);
+  });
+
+  testWidgets('the sustained share of the live load is a field, and blank is '
+      'not zero', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 2400));
+    final Project project = _p();
+    await tester.pumpWidget(_host(SlabScreen(
+      project: project,
+      save: (Project q) async => SaveResult.saved(DateTime(2026, 12, 29)),
+    )));
+    await tester.pump();
+
+    // The row is on the page, in Arabic, and the field it writes is the project
+    // key the slab reader reads - one key, not a second spelling.
+    expect(find.text(tr('Sustained part of the live load')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('sustainedLiveFraction')),
+        findsOneWidget);
+
+    // Blank: the project holds no such key at all. A zero here would say the
+    // whole live load is transient, which is a statement about the floor that
+    // nobody made.
+    expect(project.modules['slab']?.containsKey('sustainedLiveFraction'), isFalse,
+        reason: 'an empty field is an answer he has not given, not a zero');
+
+    await tester.enterText(
+        find.byKey(const ValueKey<String>('sustainedLiveFraction')), '0.6');
+    await tester.pump();
+    expect(project.modules['slab']?['sustainedLiveFraction'], 0.6,
+        reason: 'the number is saved on the key the project layer reads');
+
+    // And clearing it puts the project back to unanswered rather than to zero.
+    await tester.enterText(
+        find.byKey(const ValueKey<String>('sustainedLiveFraction')), '');
+    await tester.pump();
+    expect(project.modules['slab']?.containsKey('sustainedLiveFraction'), isFalse);
   });
 
   testWidgets('a missing input is named, and nothing is computed', (WidgetTester tester) async {

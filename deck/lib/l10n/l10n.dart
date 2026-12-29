@@ -6219,6 +6219,7 @@ const Map<String, String> _ar = {
   'Continuous edges, long way': 'الأطراف المستمرة في اتجاه البحر الطويل',
   'Dead part of the load': 'الجزء الميت من الحمل',
   'Live part of the load': 'الجزء الحي من الحمل',
+  'Sustained part of the live load': 'الجزء المستمر من الحمل الحي',
   'End of tension zone, from the support face': 'نهاية منطقة الشد من وجه الركيزة',
   'Verification': 'التحقق',
   'Top mesh, short direction, item 9 of 6-2-1-2-3': 'شبكة علوية، الاتجاه القصير، البند 9 من \u20666-2-1-2-3\u2069',

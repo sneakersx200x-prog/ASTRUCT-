@@ -83,6 +83,13 @@ const List<SlabField> kSlabFields = <SlabField>[
   // the zone. Blank is not a zero - the row stays under review and says so.
   SlabField('tensionZoneEnd', 'End of tension zone, from the support face',
       'mm', required: false),
+  // The share of the live load that stays on the panel. The code names the
+  // permanent part of the live loads and leaves the number to the designer, so
+  // it is a field and not a default: blank is not zero, because zero says the
+  // whole live load is transient - and no dwelling floor is that. The key is the
+  // project key SlabKeys.sustainedLiveFraction, spelled the same way.
+  SlabField('sustainedLiveFraction', 'Sustained part of the live load', '0-1',
+      required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
