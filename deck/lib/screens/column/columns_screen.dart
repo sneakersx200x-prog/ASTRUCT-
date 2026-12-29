@@ -35,6 +35,7 @@ import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
+import '../../painters/column_section_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -397,12 +398,48 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             '${g.hMm.toStringAsFixed(0)} mm',
         child: Column(
           children: <Widget>[
+            _section(context, c, g),
             for (final ColumnCheck row
                 in columnChecks(g, lambdaLimit: c.lambdaLimit))
               _checkRow(context, row),
           ],
         ),
       );
+
+  /// The section, drawn with the painter the column's own sheet uses: the bars
+  /// where the engine put them, the tie round them, the cover it was designed
+  /// to. A group with no section yet says so instead of drawing an empty box.
+  Widget _section(BuildContext context, ColumnsConfig c, ColumnGroupResult g) {
+    final AppTokens t = context.tokens;
+    if (g.bMm <= 0 || g.hMm <= 0 || g.barCount <= 0) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the column has no section yet')}',
+          style: TextStyle(color: t.amber, fontSize: 12),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AspectRatio(
+        aspectRatio: g.bMm / g.hMm,
+        child: SizedBox.expand(
+          child: CustomPaint(
+            painter: ColumnSectionPainter(
+              bMm: g.bMm,
+              hMm: g.hMm,
+              barCount: g.barCount,
+              coverMm: c.coverMm,
+              barDiaMm: g.barDiaMm,
+              tieDiaMm: g.stirrupDiaMm,
+              t: t,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _modeButton(String key, _Mode mode) {
     final bool on = _mode == mode;

@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
-import '../../engine/design/schedule/bar_schedules.dart' show landingSupportOf;
+import '../../engine/design/schedule/bar_schedules.dart'
+    show landingSupportOf, stairDetailForSchedule;
+import '../../engine/design/stair/stair_detailing.dart' show StairDetail;
+import '../../engine/design/stair/stair_drawings.dart'
+    show StairDrawing, StairSheets;
+import '../../painters/stair_view_painter.dart' show StairViewBox;
 import '../../engine/design/stair/stair_engine.dart' show LandingSupport;
 import '../../engine/input/project/project.dart';
 import '../../engine/design/quantities/stair_quantities.dart';
@@ -72,6 +77,12 @@ class StairScreen extends StatelessWidget {
           child: stair.volumeM3 == null
               ? _dash(t, stair.missing ?? tr('no stair bay is marked'))
               : _numbers(t, stair),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: tr('The stair, drawn'),
+          subtitle: tr('the plan and the section, from the engine that designs it'),
+          child: _StairDrawingCard(model: model, project: app.project),
         ),
       ],
     );
@@ -333,6 +344,51 @@ class _Cell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The stair the engine details, drawn with the painter the stair's own sheets
+/// use: one drawing of one stair, so the page and the sheet cannot disagree.
+///
+/// A stair the engine refuses is drawn as nothing and said in words, and a
+/// project with no grade says which grade is missing: an empty box reads as a
+/// stair with no steel rather than as a page that could not draw.
+class _StairDrawingCard extends StatelessWidget {
+  const _StairDrawingCard({required this.model, required this.project});
+
+  final BuildingModel model;
+  final Project? project;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Project? p = project;
+    final double? fcu = model.inputs.maybeNumber('slab', 'fcu');
+    final double? fy = model.inputs.maybeNumber('slab', 'fy');
+    if (p == null || fcu == null || fy == null) {
+      return Text(
+        '${tr('Not drawn')}: '
+        '${p == null ? tr('No project is open') : tr('the concrete grade f_cu')}',
+        style: TextStyle(color: t.amber, fontSize: 12.5),
+      );
+    }
+    final StairDetail detail =
+        stairDetailForSchedule(project: p, fcu: fcu, fy: fy);
+    if (detail.refused) {
+      return Text(
+        '${tr('Not drawn')}: ${detail.refusal ?? tr('the stair is refused')}',
+        style: TextStyle(color: t.amber, fontSize: 12.5),
+      );
+    }
+    final StairSheets sheets = StairDrawing.sheets(detail);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        StairViewBox(view: sheets.plan, height: 240),
+        const SizedBox(height: 12),
+        StairViewBox(view: sheets.side, height: 240),
+      ],
     );
   }
 }

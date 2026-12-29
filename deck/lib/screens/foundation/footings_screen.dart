@@ -18,6 +18,7 @@ import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/input/project/crack_section.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
+import '../../painters/footing_plan_painter.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/foundation/footing_from_columns.dart';
 import '../../engine/design/foundation/pile_cap_from_model.dart';
@@ -680,6 +681,65 @@ class _FootingsScreenState extends State<FootingsScreen> {
         ),
       );
 
+  /// The footing's plan, drawn by the painter the report already uses: one
+  /// drawing of one footing, so the page and the sheet cannot disagree.
+  ///
+  /// A footing with no plan says which number is missing instead of showing an
+  /// empty box: the cover it was designed with is the one number the plan
+  /// needs and the result does not carry, and an empty rectangle reads as a
+  /// footing with nothing in it rather than as a page that could not draw.
+  Widget _plan(BuildContext context, AppTokens t, FootingResult r) {
+    final double? cover = _config?.coverOverrideMm;
+    if (cover == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the footing plan needs the cover it was designed with')}',
+          style: ts(context, size: 11.5, color: t.amber),
+        ),
+      );
+    }
+    if (r.sizeBM <= 0 || r.sizeLM <= 0 || r.barsB <= 0 || r.barsL <= 0) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the footing has no size or no mesh to draw')}',
+          style: ts(context, size: 11.5, color: t.amber),
+        ),
+      );
+    }
+    final FootingPlanPainter plan = FootingPlanPainter(
+      sizeBM: r.sizeBM * 1000,
+      sizeLM: r.sizeLM * 1000,
+      columnBMm: r.columnBMm,
+      columnHMm: r.columnHMm,
+      barsB: r.barsB,
+      barsL: r.barsL,
+      spacingBMm: r.spacingB,
+      spacingLMm: r.spacingL,
+      coverMm: cover,
+      barDiaMm: _config?.footingBarMm ?? 16,
+      bandWidthMm: r.bandWidthBMm,
+      t: t,
+    );
+    if (plan.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the footing has no size or no mesh to draw')}',
+          style: ts(context, size: 11.5, color: t.amber),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AspectRatio(
+        aspectRatio: r.sizeBM / r.sizeLM,
+        child: SizedBox.expand(child: CustomPaint(painter: plan)),
+      ),
+    );
+  }
+
   Widget _row(
     BuildContext context,
     AppTokens t,
@@ -707,6 +767,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          _plan(context, t, r),
           Row(
             children: <Widget>[
               for (final (String text, int flex) in <(String, int)>[

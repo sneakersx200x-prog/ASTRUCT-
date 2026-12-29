@@ -6067,6 +6067,21 @@ const Map<String, String> _ar = {
   'Draw the sheets': 'ارسم اللوحات',
   'Drawing...': 'بيترسم...',
   'Not drawn': 'مش مرسوم',
+  'the footing plan needs the cover it was designed with':
+      'مسقط القاعدة محتاج الغلاف اللي اتصممت بيه',
+  'the footing has no size or no mesh to draw':
+      'القاعدة ملهاش مقاس ولا شبكة حديد تترسم',
+  'The stair, drawn': 'السلم مرسوم',
+  'the plan and the section, from the engine that designs it':
+      'المسقط والمقطع، من المحرك اللي بيصمّمه',
+  'the stair is refused': 'السلم مرفوض',
+  'the column has no section yet': 'العمود لسه ملهوش مقطع',
+  'The frame, drawn': 'الإطار مرسوم',
+  'the bay and the storey, at their own sizes':
+      'البحرة والدور، بمقاساتهم الحقيقية',
+  'The joint, drawn': 'الوصلة مرسومة',
+  'the bars hooked into the column, and the ties':
+      'الأسياخ المعقوفة في العمود، والكانات',
   'Drawn': 'اترسم',
   'No project is open': 'مفيش مشروع مفتوح',
   'Every span is drawn from its own length and its line design. Column and slab plates are not wired to this page yet.': 'كل بحر بيترسم من طوله وتصميم خطه. لوحات الأعمدة والبلاطات لسه مش موصولة بالصفحة دي.',
