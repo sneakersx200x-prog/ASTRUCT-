@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/input/project/crack_section.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../painters/footing_plan_painter.dart';
@@ -314,7 +315,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
             ? modelColumnDesign(
                 model,
                 lateralCasesOf(project, model: model).cases,
-                columnsConfigOf(model: model, project: project, fcu: null, fy: null),
+                // The grades the building carries, the same ones the columns
+                // page designs on: two pages, one set of materials.
+                columnsConfigOf(
+                  model: model,
+                  project: project,
+                  fcu: materialsReadiness(model.inputs).fcu,
+                  fy: materialsReadiness(model.inputs).fy,
+                ),
               )
             : null);
     // Why there is no model, when the project has one that cannot be built: a

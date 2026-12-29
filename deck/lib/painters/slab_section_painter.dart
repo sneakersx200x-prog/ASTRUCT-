@@ -175,14 +175,10 @@ class SlabSectionPainter extends CustomPainter {
   /// 1.04 to 1: the outline, the labels and the dimension numbers were drawn in
   /// their right places and were invisible, while the steel and the bars stayed
   /// visible because they carry their own colours.
-  Color _ink(SheetInk ink, {required bool screen}) => switch (ink) {
-        SheetInk.outline => screen ? t.text : const Color(0xFF11161C),
-        SheetInk.mesh => const Color(0xFF2E7D32),
-        SheetInk.band => const Color(0xFF666666),
-        SheetInk.hatch => const Color(0xFF999999),
-        SheetInk.thin => const Color(0xFF666666),
-        SheetInk.bar => const Color(0xFFC62828),
-      };
+  Color _ink(SheetInk ink, {required bool screen}) =>
+      screen && ink == SheetInk.outline
+          ? t.text
+          : Color(sheetPaperInkArgb(ink));
 
   @override
   bool shouldRepaint(SlabSectionPainter old) =>

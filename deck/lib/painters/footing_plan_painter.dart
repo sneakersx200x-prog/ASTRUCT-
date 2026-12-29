@@ -214,14 +214,10 @@ class FootingPlanPainter extends CustomPainter {
 
   /// The colour of an ink. Meaning, not taste: steel is green, a spacing rule is
   /// grey, the hatch is lighter than the outline it sits in.
-  Color _ink(SheetInk ink, {required bool screen}) => switch (ink) {
-        SheetInk.outline => screen ? t.text : const Color(0xFF11161C),
-        SheetInk.mesh => const Color(0xFF2E7D32),
-        SheetInk.band => const Color(0xFF666666),
-        SheetInk.hatch => const Color(0xFF999999),
-        SheetInk.thin => const Color(0xFF666666),
-        SheetInk.bar => const Color(0xFFC62828),
-      };
+  Color _ink(SheetInk ink, {required bool screen}) =>
+      screen && ink == SheetInk.outline
+          ? t.text
+          : Color(sheetPaperInkArgb(ink));
 
   @override
   bool shouldRepaint(FootingPlanPainter old) =>
