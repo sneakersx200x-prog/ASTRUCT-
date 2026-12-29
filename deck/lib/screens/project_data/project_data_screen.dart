@@ -19,6 +19,7 @@ import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/input/project/soil_inputs.dart'
     show foundingDepthOf, soilDensityOf, typedBearingOf;
+import '../../engine/input/project/geotech_project.dart' show bearingKpaOf;
 import '../../engine/results/wind_base.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/input/project/seismic_project.dart';
@@ -842,16 +843,26 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-bearing'),
                   label: 'Allowable bearing pressure',
-                  value: p.maybeNumber('footings', 'qAllow') == null
-                      ? null
-                      : fieldText(p.maybeNumber('footings', 'qAllow')),
+                  // The number the footing design runs on, from the one reader
+                  // every page uses. This row printed `footings/qAllow`, the
+                  // older home, so a project whose pressure lives on the soil
+                  // card showed a dash here while the design was sized on the
+                  // card's number.
+                  value: bearingKpaOf(p).known
+                      ? fieldText(bearingKpaOf(p).kpa)
+                      : null,
                   unit: 'kN/m²',
                   onTap: () => app.setNav('footings'),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 5, bottom: 8),
                   child: Text(
-                    tr('The footing design uses allowable bearing from footing data. The value in soil data is not used by design.'),
+                    // The sentence this card printed said the design uses the
+                    // footings field and not the soil card. That was the defect,
+                    // stated on a page instead of fixed: the design reads
+                    // `bearingKpaOf`, which takes the soil card's number (or
+                    // the lowest q_all at the founding level) and says which.
+                    tr(bearingKpaOf(p).note),
                     style: ts(context, size: 11.5, color: t.muted, height: 1.4),
                   ),
                 ),
