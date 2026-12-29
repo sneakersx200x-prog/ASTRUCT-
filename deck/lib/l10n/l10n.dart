@@ -6270,6 +6270,17 @@ const Map<String, String> _ar = {
   '{0} floors': '{0} أدوار',
   'the project has no grid yet: no spans are entered':
       'المشروع لسه من غير شبكة: مفيش بحور مدخلة',
+  'the building is not built yet: {0} is not entered':
+      'المبنى لسه مش مبني: {0} غير مُدخل',
+  'the project sheet holds the building: open it and fill the field it names':
+      'ورقة المشروع فيها بيانات المبنى: افتحها واملأ الحقل اللي هيسميه',
+  'the number of storeys': 'عدد الأدوار',
+  'the storey heights': 'ارتفاعات الأدوار',
+  'the column side': 'مقاس العمود',
+  'the slab thickness': 'سماكة البلاطة',
+  'the spans in X': 'البحور في اتجاه X',
+  'the spans in Y': 'البحور في اتجاه Y',
+  'a project': 'مشروع',
   'Preliminary-design tool. Not an execution approval.':
       'أداة تصميم أولي، وليست موافقة تنفيذ.',
   '+ members not measured': 'المبنى ناقص: عناصر مش محسوبة',

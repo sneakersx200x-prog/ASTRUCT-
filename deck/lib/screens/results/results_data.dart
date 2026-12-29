@@ -222,6 +222,21 @@ class ResultsData {
   /// Expensive - the column design solves every beam line and the footings
   /// design runs the whole chain - so the screen reads this once per change of
   /// the project's values, not once per rebuild.
+  /// A model key in the page's words. The gap is the answer, and a key an
+  /// engineer has to look up is not an answer: each one is the field's own name
+  /// on the sheet that writes it.
+  static String _gapName(String key) => tr(switch (key) {
+    'floors' => 'the number of storeys',
+    'storeyHeights' => 'the storey heights',
+    'columnSideM' => 'the column side',
+    'beamWidthM' => 'the beam width',
+    'slabThicknessM' => 'the slab thickness',
+    'xSpans' => 'the spans in X',
+    'ySpans' => 'the spans in Y',
+    'project' => 'a project',
+    _ => key,
+  });
+
   static ResultsData read(AppState app) {
     final Project? project = app.project;
     if (project == null) {
@@ -235,7 +250,19 @@ class ResultsData {
     final BuildingModel? model = app.model;
     final String name = project.name;
     if (model == null) {
-      final String why = tr('the project has no grid yet: no spans are entered');
+      // What the model is missing, named. This said "no spans are entered"
+      // whatever was missing, on a screen that prints the two spans in large
+      // numbers above it: a project whose spans were entered and whose slab
+      // thickness was not was sent to the model screen to type the spans it
+      // already had, and the field it owed - the slab thickness, on the
+      // project's own sheet, in metres - was named nowhere.
+      final List<String> gaps = app.modelGaps;
+      final bool grid = gaps.contains('xSpans') || gaps.contains('ySpans');
+      final String why = grid
+          ? tr('the project has no grid yet: no spans are entered')
+          : trf('the building is not built yet: {0} is not entered', <String>[
+              gaps.map(_gapName).join(' · '),
+            ]);
       return ResultsData(
         projectName: name,
         subtitle: _subtitle(project, null),

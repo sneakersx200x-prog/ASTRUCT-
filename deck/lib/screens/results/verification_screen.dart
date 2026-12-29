@@ -59,6 +59,21 @@ class VerificationScreen extends StatefulWidget {
   State<VerificationScreen> createState() => _VerificationScreenState();
 }
 
+/// A model key in the page's words. The gap is the answer, and a key an
+/// engineer has to look up is not an answer: each one is the field's own name
+/// on the sheet that writes it.
+String gapName(String key) => tr(switch (key) {
+  'floors' => 'the number of storeys',
+  'storeyHeights' => 'the storey heights',
+  'columnSideM' => 'the column side',
+  'beamWidthM' => 'the beam width',
+  'slabThicknessM' => 'the slab thickness',
+  'xSpans' => 'the spans in X',
+  'ySpans' => 'the spans in Y',
+  'project' => 'a project',
+  _ => key,
+});
+
 /// The sentence a page with no rows prints, and what the reader does about it.
 ///
 /// Three states, and each has two lines: what is missing, and the step that
@@ -73,6 +88,10 @@ class VerificationScreen extends StatefulWidget {
   required bool hasProject,
   required bool hasModel,
   required bool hasRows,
+  /// What the model is missing, when it is missing. Without it this page said
+  /// "no spans are entered" whatever was missing, and sent an engineer to type
+  /// spans he had already entered.
+  List<String> modelGaps = const <String>[],
 }) {
   if (!hasProject) {
     return (
@@ -84,11 +103,26 @@ class VerificationScreen extends StatefulWidget {
     );
   }
   if (!hasModel) {
+    final bool grid =
+        modelGaps.isEmpty ||
+        modelGaps.contains('xSpans') ||
+        modelGaps.contains('ySpans');
+    if (grid) {
+      return (
+        why: tr('the project has no grid yet: no spans are entered'),
+        next: tr(
+          'enter the spans on the model screen, and the grid the checks run on '
+          'exists',
+        ),
+      );
+    }
     return (
-      why: tr('the project has no grid yet: no spans are entered'),
+      why: trf('the building is not built yet: {0} is not entered', <String>[
+        modelGaps.map(gapName).join(' · '),
+      ]),
       next: tr(
-        'enter the spans on the model screen, and the grid the checks run on '
-        'exists',
+        'the project sheet holds the building: open it and fill the field it '
+        'names',
       ),
     );
   }

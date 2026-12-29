@@ -51,6 +51,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
         hasProject: project != null,
         hasModel: model != null,
         hasRows: false,
+        modelGaps: project == null ? const <String>[] : app.modelGaps,
       );
       _why = empty.why;
       _next = empty.next;
@@ -92,7 +93,14 @@ class _ResultsPanelState extends State<ResultsPanel> {
       final double? v = r.check.value;
       final double? l = r.check.limit;
       if (v == null || l == null || l == 0) continue;
-      final double ratio = v / l;
+      // The direction is the check's own. A floor - steel reaching a support,
+      // a capacity above a demand - is met by a value at or above its limit, and
+      // its utilisation is limit over value. Divided the other way, a passing
+      // S1 row with 437 mm2/m of steel against a 146 mm2/m floor printed 300 %
+      // as "the highest utilisation in the set": the worst number on the board
+      // was the one row that was three times safe.
+      final double? ratio = r.check.ratio;
+      if (ratio == null) continue;
       if (out == null || ratio > out.ratio) out = (row: r, ratio: ratio);
     }
     return out;
@@ -103,14 +111,14 @@ class _ResultsPanelState extends State<ResultsPanel> {
   /// counted from the same numbers: a board cannot say 132 % and «nothing
   /// failed» in one breath.
   static int _overLimit(List<ElementCheck> rows) {
-    int n = 0;
-    for (final ElementCheck r in rows) {
-      final double? v = r.check.value;
-      final double? l = r.check.limit;
-      if (v == null || l == null || l == 0) continue;
-      if (v / l > 1 + 1e-9) n++;
-    }
-    return n;
+    // The count is the verdict's, not a second comparison of the same two
+    // numbers: the row the engine called FAIL is the row over its limit. Counting
+    // `value / limit` here said 54 over on a set where nothing failed - the
+    // floor rows whose value is far above their minimum were counted as past a
+    // ceiling, and the board said 54 over and «nothing failed» in one breath.
+    return rows
+        .where((ElementCheck r) => r.check.verdict == CheckVerdict.fail)
+        .length;
   }
 
   @override

@@ -87,6 +87,11 @@ Check bearingCheck({
     limit: resistance,
     unit: 'N',
     verdict: demandN > resistance ? CheckVerdict.fail : CheckVerdict.pass,
+    // A ceiling: the demand is held to at most the resistance. Without the flag
+    // the row read as a floor, and its utilisation came out as resistance over
+    // demand - a footing 5.5 times safe printed 555 % as the worst number on
+    // the board.
+    atMost: true,
     source: const SourceRef.code('4-2-4-1', page: '4-49'),
     noteEn:
         '0.67 A1 f_cu/gamma_c, times sqrt(A2/A1) capped at 2; gamma_c is the '
