@@ -6964,6 +6964,7 @@ const Map<String, String> _ar = {
   'not part of this wall: cl 6-8-3-7 is checked once the six fields are entered': 'مش من تصميم الحائط ده: البند 6-8-3-7 بيتحقق لما الستة حقول تتكتب',
   'Shear force': 'قوة القص',
   'typed by hand': 'مكتوب بإيدك',
+  'steel ratio': 'نسبة التسليح',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

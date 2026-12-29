@@ -16,6 +16,7 @@ import 'package:astruct/engine/design/model/model_from_project.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
@@ -115,6 +116,33 @@ Check _row(WallDesign d, String id) =>
     d.checks.firstWhere((Check c) => c.id == id);
 
 void main() {
+  // A refusal is read by an engineer on an Arabic page, and it names the input
+  // it is waiting for. An English sentence, or an English name inside an Arabic
+  // one, is the failure a reader sees at once - and the reason the names in
+  // `WallInputsOfProject.missing` are dictionary keys.
+  test('the refusal is Arabic on an Arabic page, names and all', () {
+    currentLanguage = 'ar';
+    addTearDown(() => currentLanguage = 'en');
+    final Project p = _fixture();
+    final Map<String, dynamic> walls =
+        (p.modules['walls']! as Map).cast<String, dynamic>();
+    walls.remove('dc');
+    walls.remove('rhoPct');
+    final BuildingModel m = modelFor3D(p)!;
+    final List<String> refusals = <String>[];
+    final List<WallDesign> ds = wallDesignsForModel(
+      walls: m.walls!.toList(),
+      inputs: wallsInputsOf(p, m),
+      refusals: refusals,
+    );
+    expect(ds, isEmpty);
+    final String line = refusals.single;
+    expect(line, contains('الحوائط مش محسوبة'));
+    expect(line, contains('نسبة التسليح'), reason: 'the name is Arabic');
+    expect(line, isNot(contains('not computed')));
+    expect(line, isNot(contains('steel ratio')));
+  });
+
   test('every wall row has a verdict when the inputs are there', () {
     final WallDesign d = _design(_fixture());
     for (final String id in <String>[

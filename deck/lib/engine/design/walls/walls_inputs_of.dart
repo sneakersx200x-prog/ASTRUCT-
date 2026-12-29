@@ -80,7 +80,10 @@ class WallInputsOfProject {
   /// One wall's loads, or the empty set for a wall nobody has loaded.
   WallLoads loadsOf(String wallId) => loadsByWall[wallId] ?? const WallLoads();
 
-  /// What is missing, by name, in the order the design reads it.
+  /// What is missing, by name, in the order the design reads it. The names are
+  /// dictionary keys, not sentences: the refusal is printed in Arabic on an
+  /// Arabic page, and an English word inside it is the one failure a reader
+  /// sees at once.
   List<String> get missing => <String>[
         if (fcu == null) 'fcu',
         if (fy == null) 'fy',
@@ -90,11 +93,11 @@ class WallInputsOfProject {
         if (ka == null) 'ka',
         if (cbd == null) 'cbd',
         if (coverMm == null) 'cover',
-        if (verticalBarMm == null) 'the vertical bar',
-        if (verticalSpacingMm == null) 'the vertical spacing',
-        if (horizontalBarMm == null) 'the horizontal bar',
-        if (horizontalSpacingMm == null) 'the horizontal spacing',
-        if (rhoPct == null) 'the steel ratio',
+        if (verticalBarMm == null) 'vertical bar',
+        if (verticalSpacingMm == null) 'vertical spacing',
+        if (horizontalBarMm == null) 'horizontal bar',
+        if (horizontalSpacingMm == null) 'horizontal spacing',
+        if (rhoPct == null) 'steel ratio',
       ];
 }
 

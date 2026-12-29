@@ -51,7 +51,7 @@ List<WallDesign> wallDesignsForModel({
       missing.length == 1
           ? 'The walls are not computed: {0} is not entered'
           : 'The walls are not computed: {0} are not entered',
-      <String>[missing.join(', ')],
+      <String>[missing.map(tr).join(', ')],
     ));
     return const <WallDesign>[];
   }
