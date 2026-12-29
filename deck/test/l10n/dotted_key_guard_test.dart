@@ -26,25 +26,9 @@ bool _dotted(String k) => _address.hasMatch(k);
 /// growing silently. The size is pinned the way the clause guards pin
 /// theirs: a new address fails, and so does an entry that has since been
 /// given its English.
-const int kArabicOnlySize = 15;
+const int kArabicOnlySize = 0;
 
-const Set<String> kArabicOnly = <String>{
-  'columns.missing.barDia',
-  'columns.missing.beamDepth',
-  'columns.missing.hGround',
-  'columns.missing.hTypical',
-  'footings.skipped.noColumns',
-  'model.loadConflict',
-  'model.loadsMissing',
-  'seismic.need.driftFixed',
-  'seismic.need.flatSlab',
-  'slab.cover.bothLegs',
-  'slab.cover.chainNotResolved',
-  'slab.cover.durabilityNotSet',
-  'slab.cover.durabilityRequirement',
-  'slab.cover.fireRequirement',
-  'slab.cover.oneLegUnknown',
-};
+const Set<String> kArabicOnly = <String>{};
 
 void main() {
   test('every dotted key in the Arabic map has its English', () {

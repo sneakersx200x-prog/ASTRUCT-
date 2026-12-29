@@ -5045,7 +5045,7 @@ const Map<String, String> _ar = {
   'the section width is not written': 'العرض مش مكتوب — اكتب العرض',
   'the section depth is not written': 'العمق مش مكتوب — اكتب العمق',
   'the cover is {0} mm and the bars need {1} mm on each side, and the section is {2} by {3} mm':
-      'الغطا {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
+      'الغطاء {0} مم والحديد محتاج {1} مم على كل وش، والمقطع {2}×{3} مم',
   'Depth H (mm)': 'العمق H، مم',
   'The engine sizes the section, or you do and the rows judge it':
       'المحرك يحجّم المقطع، أو تحجّمه أنت والصفوف تحكم عليه',
@@ -5923,7 +5923,7 @@ const Map<String, String> _ar = {
   'the fire table prints a dash: this section is not permitted at this rating':
       'جدول 2-26: شرطة — القطاع مش مسموح بالتصنيف ده',
   'the governing cover is not computed: {0} is not set':
-      'الغطا الحاكم مش محسوب: {0} مش محدد',
+      'الغطاء الحاكم مش محسوب: {0} مش محدد',
   'the rows these choices move claim no cover: {0} is not set':
       'الصفوف اللي بتتحرك بالاختيارات دي مش بتدّعي غطا: {0} مش محدد',
   'Crack width  w_k': 'عرض الشرخ  \u2066w_k\u2069',
@@ -6068,7 +6068,7 @@ const Map<String, String> _ar = {
   'STAIR {0} SECTIONS (mm)': 'قطاعات السلم {0}، مم',
   '{0} FLIGHT {1} x {2} WAIST {3} WIDTH {4}': '{0} شاحط {1} × {2} سماكة الشاحط {3} العرض {4}',
   'THETA {0} deg RISE {1} RUN {2} GOING {3} RISER {4}': 'θ = {0} درجة القائمة {1} النائمة {2} النائمة {3} القائمة {4}',
-  'BOTTOM {0} COVER {1}': 'السفلي {0} الغطا {1}',
+  'BOTTOM {0} COVER {1}': 'السفلي {0} الغطاء {1}',
   'The 2025 print has no design clause for stairs: the flight is a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.': 'طبعة 2025 مفيهاش بند تصميم للسلالم: الشاحط بلاطة مصمتة باتجاه واحد تحت \u20666-2-1-1-1\u2069 و\u20666-2-1-2\u2069 و\u20666-6-2-1-3\u2069.',
   'from the grid': 'من الشبكة',
   'Beam lines': 'خطوط الكمرات',
@@ -6125,7 +6125,7 @@ const Map<String, String> _ar = {
   'seismic.need.safaga': 'الموقع جنوب سفاجة داخل 40 كم — بيرفع ag لأرضية 0٫15',
   'seismic.need.coast': 'القرب من ساحل البحر المتوسط — بيضيف طيف النوع التاني للمقارنة',
   'seismic.need.flatSlab': 'وجود بلاطة مسطحة في النظام — بتفعّل رفض 6-8-2-3 مع المطاولية الكافية',
-  'seismic.need.driftFixed': 'العناصر المثبتة اللي مش بتتفاعل — بتغيّر حد الترخيم بين 0٫0075 و0٫010',
+  'seismic.need.driftFixed': 'العناصر المثبتة اللي مش بتتفاعل — بتغيّر حد الترخيم (البند 8-8-3-2)',
   'bar_db': 'قطر حديد التسليح',
   'columns.missing.fcu': 'رتبة الخرسانة f_cu',
   'columns.missing.fy': 'رتبة الحديد f_y',
@@ -6138,7 +6138,7 @@ const Map<String, String> _ar = {
   'Tributary areas sum to': 'مساحات التحميل مجموعها',
   'against a plan of': 'مقابل مسطح',
   'slab.cover.durabilityNotSet': 'مش محدد في المشروع ده',
-  'slab.cover.chainNotResolved': 'سلسلة الغطا مش محلولة',
+  'slab.cover.chainNotResolved': 'سلسلة الغطاء مش محلولة',
   'slab.cover.fireRequirement': 'الغطاء ≥ المطلوب لفترة الحريق',
   'slab.cover.durabilityRequirement': 'الغطاء ≥ المطلوب للدوام',
   'slab.cover.bothLegs': 'الغطاء ≥ الأكبر بين الدوام والحريق',
@@ -6146,7 +6146,7 @@ const Map<String, String> _ar = {
   'columns.missing.floors': 'عدد الأدوار',
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
-  'columns.missing.beamDepth': 'أعمق كمرة',
+  'columns.missing.beamDepth': 'عمق أعمق كمرة',
   'footings.skipped.noColumns': 'القواعد اتخطّت: مفيش أعمدة على الشبكة تتصمم عليها.',
 
   "A number that decides every element is entered here. A number that belongs to one element is entered on that element's screen.": 'أي رقم بيأثر على كل العناصر بيتكتب هنا. وأي رقم بيخص عنصر واحد بيتكتب في شاشة العنصر ده.',
@@ -6788,6 +6788,32 @@ const Map<String, String> _en = {
   // address segment can carry an underscore: `beams.no_span` has one, and the
   // predicate read it as a sentence, so it was never counted. They were on the
   // English page as their own address, and nothing said so.
+  // The fifteen the debt list carried, each written here so the list can go.
+  // They were Arabic in `_ar` and absent here, which prints the address on an
+  // English page. None of them is carried by a screen yet: the list was debt
+  // in the dictionary, not a defect a reader had met.
+  'columns.missing.barDia': 'the bar diameter',
+  'columns.missing.beamDepth': 'the depth of the deepest beam',
+  'columns.missing.hGround': 'the ground floor height',
+  'columns.missing.hTypical': 'the typical floor height',
+  'footings.skipped.noColumns':
+      'the footings are skipped: there are no columns on the grid to design '
+      'them on',
+  'model.loadConflict': 'the design load and the entered loads disagree: {0}',
+  'model.loadsMissing': 'the project is missing {0}',
+  'seismic.need.driftFixed':
+      'fixed elements that do not interact - they change the drift limit '
+      '(clause 8-8-3-2)',
+  'seismic.need.flatSlab':
+      'the presence of a flat slab in the system - it triggers the 6-8-2-3 '
+      'refusal once the slenderness is met',
+  'slab.cover.bothLegs': 'cover ≥ the larger of durability and fire',
+  'slab.cover.chainNotResolved': 'the cover chain is not resolved',
+  'slab.cover.durabilityNotSet': 'not set in this project',
+  'slab.cover.durabilityRequirement': 'cover ≥ the durability requirement',
+  'slab.cover.fireRequirement': 'cover ≥ the fire period requirement',
+  'slab.cover.oneLegUnknown':
+      'cover ≥ the larger of durability and fire, and one leg is not set',
   'beams.no_span':
       '{0} stands on {1} of the grid columns, so there is no span between two '
       'of them to design. The line is on the drawing and carries nothing in '
