@@ -10,7 +10,7 @@ import '../seismic/seismic_engine.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../torsion/torsion_engine.dart';
 import '../../input/covers/cover_inputs.dart';
-import '../../input/covers/cover_table.dart' show DesignCover;
+import '../../input/covers/cover_table.dart' show CoverGoverns, DesignCover;
 import './continuous_beam.dart';
 import './beam_crack.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
@@ -786,7 +786,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       linkBarLengthM: 0,
       dBottomMm: 0,
       dTopMm: 0,
-      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
+      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers,
+          design: inp.designCover, designMm: inp.coverMm),
       governing: 'not resolved',
       widthMm: 0,
       stirrupLegs: 0,
@@ -896,7 +897,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     linkBarLengthM: chosen.linkBarLength,
     dBottomMm: chosen.dBottom,
     dTopMm: chosen.dTop,
-    fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
+    fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers,
+          design: inp.designCover, designMm: inp.coverMm),
     governing: governing,
     governingKey: governingKey,
     governingArgs: governingArgs,
@@ -973,20 +975,55 @@ final _dummy = BeamResult(
 /// The period is two hours, which he set, so the beam's own cover field is the
 /// one that decides: plain cover, plaster as equivalent cover, or short of the
 /// requirement with the number printed beside his.
-String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
+String _fireLine(
+  double? hours, {
+  CoverInputs covers = const CoverInputs(),
+  DesignCover? design,
+  double designMm = 0,
+}) {
   final f = covers.beam;
   if (hours == null) {
     return 'not evaluated: no fire period set, and none assumed';
   }
+  final widthNote = covers.beamWidthOk
+      ? ''
+      : '. The table also asks for a width of at least '
+            '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm '
+            '${covers.beamContinuous ? 'continuous' : 'simply supported'}, and this line is '
+            '${covers.beamWidthMm.toStringAsFixed(0)} mm';
   if (hours == CoverInputs.firePeriodHours) {
-    final verdict = covers.verdictLine(f);
-    if (!covers.beamWidthOk) {
-      return '$verdict. The table also asks for a width of at least '
-          '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm '
-          '${covers.beamContinuous ? 'continuous' : 'simply supported'}, and this line is '
-          '${covers.beamWidthMm.toStringAsFixed(0)} mm';
+    // The cover the beam is built at is one number that satisfies the fire
+    // clause and جدول (٤-١٣) together, so the line states all three numbers and
+    // which one set it. It used to compare the typed 25 against the fire 30 and
+    // print a failure the design had already answered.
+    if (design != null && designMm > 0) {
+      final fire = design.fireMm;
+      final table = design.table;
+      final parts = <String>[
+        'Cover ${designMm.toStringAsFixed(0)} mm',
+        if (fire > 0)
+          '${fire.toStringAsFixed(0)} mm from the fire clause (${f.table})',
+        if (table != null)
+          '${table.tableMm.toStringAsFixed(0)} mm from table 4-13 (section '
+              '${table.section.number})',
+        '${design.typedMm.toStringAsFixed(0)} mm typed',
+      ];
+      final governs = switch (design.governs) {
+        CoverGoverns.fire => 'the fire clause governs',
+        CoverGoverns.table => 'table 4-13 governs',
+        CoverGoverns.bar => 'the largest bar governs',
+        CoverGoverns.typed => 'the typed cover governs',
+      };
+      final fireState = fire <= 0
+          ? 'no fire cover is taken: the fire period is not entered '
+                '(cover/fireHours), and a period nobody entered is not a '
+                'requirement'
+          : (designMm + 1e-9 >= fire
+                ? 'the fire requirement is met'
+                : 'SHORT of the fire requirement');
+      return '${parts.join('; ')}; $governs - $fireState$widthNote';
     }
-    return verdict;
+    return '${covers.verdictLine(f)}$widthNote';
   }
   return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. Only the two-hour row is transcribed, so no '
       'cover can be checked against the ${hours.toStringAsFixed(0)} hour row';

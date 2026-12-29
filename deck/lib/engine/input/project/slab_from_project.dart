@@ -8,6 +8,7 @@
 import '../covers/cover_table.dart' show CoverColumn, designCover;
 import 'crack_section.dart';
 import 'project.dart';
+import 'project_inputs.dart' show ProjectInputs, designFireMm;
 
 /// The module the slab's own inputs are stored under.
 const String kSlabModule = 'slab';
@@ -97,6 +98,7 @@ SlabFromProject slabFromProject(Project? project) {
         column: CoverColumn.wallsAndSolidSlabs,
         fcu: num(SlabKeys.fcu) ?? 0,
         largestBarMm: num(SlabKeys.barDia) ?? 0,
+        fireMm: designFireMm(ProjectInputs(project: project), 'slab'),
       ).mm,
     },
     barMm: num(SlabKeys.barDia),

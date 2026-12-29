@@ -102,6 +102,7 @@ ColumnsConfig columnsConfigOf({
       column: CoverColumn.general,
       fcu: fcu ?? 0,
       largestBarMm: const ColumnsConfig().barDiaMm,
+      fireMm: designFireMm(inputs, 'column'),
     ).mm,
     nFloors: model?.floors ?? 5,
     hGroundM: heights != null && heights.isNotEmpty ? heights.first : 3.5,

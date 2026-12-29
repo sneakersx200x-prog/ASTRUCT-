@@ -1907,6 +1907,8 @@ const Map<String, String> _ar = {
   'FIRE VERDICT': 'نتيجة فحص الحريق',
   'Fire verdict': 'نتيجة فحص الحريق',
   'Fire period': 'مدة مقاومة الحريق',
+  'Fire period (hours)': 'مدة الحريق بالساعات',
+  'clause 2-4-4-3-2, tables 2-25, 2-26 and 2-28': 'بند \u20682-4-4-3-2\u2069، وجداول \u20682-25\u2069 و\u20682-26\u2069 و\u20682-28\u2069',
   'Durability': 'الدوام',
   'per element': 'لكل عنصر',
   'simply supported': 'بسيطة',
@@ -5820,6 +5822,25 @@ const Map<String, String> _ar = {
       'غير مسموح',
   'the fire table prints a dash: this section is not permitted at this rating':
       'جدول 2-26: شرطة — القطاع مش مسموح بالتصنيف ده',
+  'the governing cover is not computed: {0} is not set':
+      'الغطا الحاكم مش محسوب: {0} مش محدد',
+  'the rows these choices move claim no cover: {0} is not set':
+      'الصفوف اللي بتتحرك بالاختيارات دي مش بتدّعي غطا: {0} مش محدد',
+  'Crack width  w_k': 'عرض الشرخ  \u2066w_k\u2069',
+  'the design holds no crack check': 'التصميم مفيهوش فحص شرخ',
+  'the check was refused': 'الفحص مرفوض',
+  'against w_kmax ': 'مقابل \u2066w_kmax\u2069 ',
+  'FLEXURE': 'الانحناء',
+  'CRACKING': 'الشروخ',
+  'Beam support': 'ارتكاز الكمرة',
+  'Prestressing': 'سابقة الإجهاد',
+  'carbonate or medium weight': 'كربوناتي أو متوسط الوزن',
+  '{0} — the tables print no row for it':
+      '{0} — الجدول مفيهوش صف للمدة دي',
+  'the fire cover is not read at {0} h: the fire table prints no row for that period, so no governing cover is claimed':
+      'غطا الحريق مش مقروء عند {0} ساعة: جدول الحريق مفيهوش صف للمدة دي، فمفيش غطا حاكم بيتقال',
+  'the fire cover is not read at {0} h for {1}: the fire table prints no row for that period, so those rows claim no fire cover':
+      'غطا الحريق مش مقروء عند {0} ساعة في: {1} — جدول الحريق مفيهوش صف للمدة دي، فالصفوف دي مش بتدّعي غطا حريق',
   'Plan length': 'طول المسقط',
   'Plan width': 'عرض المسقط',
   'THE GATES': 'البوابات',

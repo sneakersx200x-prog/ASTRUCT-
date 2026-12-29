@@ -50,7 +50,8 @@ class ReportSet {
     /// copy nobody refreshes is a number from another day.
     BuildingModel? model,
   }) async {
-    final ReportInputs read = inputs ?? ReportInputs.of(project, model: model);
+    final ReportInputs read =
+        inputs ?? ReportInputs.of(project, model: model, lang: lang);
     final List<SetMember> members = <SetMember>[];
     // A ribbed building's slabs are ribbed: the one-way solid sheet would print
     // a member that is not in the building, and its title was the only place

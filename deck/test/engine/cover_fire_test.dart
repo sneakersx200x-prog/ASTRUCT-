@@ -58,7 +58,8 @@ void main() {
 
   // جدول ٢-٢٦، ص.٢-٣٩: the bands are the width's own, and continuity picks the
   // row inside the band. At two hours: continuous 120 dash, 180 30 mm, 250 and
-  // up 30 mm; simply supported 120 dash, 180 dash, 250 and up 30 mm.
+  // up 30 mm; simply supported 120 dash, 180 dash, 250 and up 35 mm. The simply
+  // supported row asks five more than the continuous one from two hours on.
   test('a beam reaches two hours only in the band and row that print it', () {
     double beamCover(double width, bool continuous) => CoverInputs(
       beamWidthMm: width,
@@ -70,7 +71,7 @@ void main() {
     expect(beamCover(200, true), 30); // 180 band, continuous row prints 30
     expect(beamCover(200, false), 0); // 180 band, simply supported prints a dash
     expect(beamCover(300, true), 30);
-    expect(beamCover(300, false), 30);
+    expect(beamCover(300, false), 35);
   });
 
   // A dash in جدول ٢-٢٦ is not a missing number, it is a refusal: the section
@@ -93,11 +94,14 @@ void main() {
     expect(allowed.fireApplies, isTrue);
     expect(allowed.fireMinimumMm, 30);
 
-    // A period the table does not print at all is not a refusal either.
-    final off = CoverInputs(beamWidthMm: 200, fireHours: 3)
+    // A period the table does not print at all is not a refusal either: six
+    // hours is outside the five columns the table carries, which is a gap in
+    // the code's coverage, not a dash in the table.
+    final off = CoverInputs(beamWidthMm: 200, fireHours: 6)
         .fields
         .firstWhere((f) => f.key == 'beam');
     expect(off.fireNotPermitted, isFalse);
+    expect(off.fireValueTranscribed, isFalse);
   });
 
   // The screen used to read the beam cover the engineer typed as the fire
@@ -110,5 +114,70 @@ void main() {
     expect(entered.anyFireNotPermitted, isFalse);
     // No period entered is not a two-hour building.
     expect(const CoverInputs(fireHours: 0).governingFireMinimumMm, 0);
+  });
+
+  // The three fire tables read in full, every period, from
+  // docs/references/cover-tables.tsv (pdf 67, printed 2-39, and pdf 69,
+  // printed 2-41, read at 1200 dpi). The app carried one row of the beam table
+  // and three of the column's, and a dash was the only thing the screen could
+  // say about the rest.
+  test('every period of the beam table is carried, by band and continuity', () {
+    Map<double, double> beam(double width, bool continuous) => <double, double>{
+      for (final double h in <double>[1, 1.5, 2, 3, 4])
+        h: CoverInputs(
+          beamWidthMm: width,
+          beamContinuous: continuous,
+          fireHours: h,
+        ).fields.firstWhere((f) => f.key == 'beam').fireMinimumMm,
+    };
+
+    // Simply supported: 25 at one hour everywhere, and from two hours only the
+    // 250 mm band carries a rating.
+    expect(beam(150, false), <double, double>{1: 25, 1.5: 0, 2: 0, 3: 0, 4: 0});
+    expect(beam(200, false), <double, double>{1: 25, 1.5: 25, 2: 0, 3: 0, 4: 0});
+    expect(beam(300, false),
+        <double, double>{1: 25, 1.5: 25, 2: 35, 3: 45, 4: 60});
+    // Continuous: the 120 band reaches 1.5 h, the 180 band 2 h, the 250 band
+    // all five.
+    expect(beam(150, true), <double, double>{1: 25, 1.5: 25, 2: 0, 3: 0, 4: 0});
+    expect(beam(200, true), <double, double>{1: 25, 1.5: 25, 2: 30, 3: 0, 4: 0});
+    expect(beam(300, true),
+        <double, double>{1: 25, 1.5: 25, 2: 30, 3: 40, 4: 50});
+  });
+
+  test('every period of the column table is carried, and the least dimension '
+      'follows the aggregate', () {
+    double columnCover(double h, AggregateType a) => CoverInputs(
+          fireHours: h,
+          aggregate: a,
+        ).fields.firstWhere((f) => f.key == 'column').fireMinimumMm;
+
+    expect(
+        <double>[0.5, 1, 1.5, 2, 3, 4]
+            .map((h) => columnCover(h, AggregateType.carbonate)),
+        <double>[20, 25, 35, 40, 45, 50]);
+    expect(columnCover(2, AggregateType.siliceous), 40); // one row, every aggregate
+
+    double least(double h, AggregateType a) =>
+        CoverInputs(fireHours: h, aggregate: a).columnMinimumLeastDimensionMm;
+    expect(
+        <double>[0.5, 1, 1.5, 2, 3, 4]
+            .map((h) => least(h, AggregateType.carbonate)),
+        <double>[200, 200, 250, 250, 300, 400]);
+    expect(
+        <double>[0.5, 1, 1.5, 2, 3, 4]
+            .map((h) => least(h, AggregateType.siliceous)),
+        <double>[200, 200, 250, 300, 400, 450]);
+  });
+
+  // The note under جدول ٢-٢٥: 100 mm carries one to two hours, 150 mm carries
+  // three to four. The app read the note as "from two hours, 150", and refused
+  // a 140 mm slab at two hours that the table lets carry the period.
+  test('the slab thickness note puts two hours in the 100 mm band', () {
+    double least(double h) => CoverInputs(fireHours: h).slabMinimumThicknessMm;
+    expect(<double>[1, 1.5, 2].map(least), <double>[100, 100, 100]);
+    expect(<double>[3, 4].map(least), <double>[150, 150]);
+    expect(CoverInputs(fireHours: 2, slabThicknessMm: 140).slabThicknessOk,
+        isTrue);
   });
 }

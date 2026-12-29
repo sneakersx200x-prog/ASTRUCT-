@@ -463,6 +463,10 @@ BeamLineDesign? designBeamLineWithLoads(
     column: CoverColumn.general,
     fcu: gradeFcu,
     largestBarMm: math.max(beamBottomBarMm(inputs), beamTopBarMm(inputs)),
+    // The fire clause's cover is a floor the design takes, not a check beside
+    // it: a beam designed at 25 with a red row that says fire wants 30 was
+    // designed by the row.
+    fireMm: designFireMm(inputs, 'beam'),
   );
   // The service load the crack width is checked at, kN/m2: the dead and the
   // live added with no factors, which is the state the member is in when it

@@ -82,6 +82,26 @@ class CoverReadiness {
 /// The beam's cover, from the cover module the cover card writes.
 CoverInputs coverInputs(ProjectInputs i) => coverReadiness(i).covers;
 
+/// The fire cover the design takes as a floor, mm.
+///
+/// Zero when the project has not entered a fire period. The cover module's own
+/// `fireHours` falls back to 2 so the card can print something, and that
+/// fallback is exactly what a design must not read: raising every column's
+/// cover by 15 mm on a period nobody entered is a design decision made by a
+/// default. No period, no fire floor, and the row says which field is missing.
+double designFireMm(ProjectInputs i, String key) {
+  final num? hours = i.project?.value<num>('cover', 'fireHours');
+  if (hours == null || hours <= 0) return 0;
+  for (final CoverField f in coverInputs(i).fields) {
+    // A row the tables do not print at this period, or one the project has not
+    // chosen the aggregate or the support for, is not a floor of zero: it is a
+    // floor nobody has read, and the design takes none rather than the app's
+    // default dressed as the building's.
+    if (f.key == key) return f.fireValueTranscribed ? f.fireCoverOrZero : 0;
+  }
+  return 0;
+}
+
 CoverReadiness coverReadiness(ProjectInputs i) {
   final a = i;
   final p = a.project;
@@ -123,7 +143,20 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   final exposureName = choice('exposure', 'carbonation', 'exposure class');
   final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
 
+  // The three choices that move a fire row. A project that has not made one
+  // leaves it unset rather than borrowing the app's carbonate, continuous,
+  // reinforced default: the default is five millimetres lighter on a siliceous
+  // slab, and it is silent.
+  bool chosen(String key) {
+    if (!i.supplied) return false;
+    final v = p?.value<Object>('cover', key);
+    return v != null && '$v'.isNotEmpty;
+  }
+
   final covers = CoverInputs(
+    aggregateKnown: chosen('aggregate'),
+    beamSupportKnown: chosen('beamSupport'),
+    prestressedKnown: chosen('prestressed'),
     slabMm: read('slab', 20, 'slab cover'),
     beamMm: read('beam', 25, 'beam cover'),
     columnMm: read('column', 25, 'column cover'),

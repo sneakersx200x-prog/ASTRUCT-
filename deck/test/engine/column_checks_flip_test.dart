@@ -202,16 +202,24 @@ void main() {
     ];
     expect(columns, isNotEmpty,
         reason: 'every column group is on the list, checked or not');
+    // The column design returns checks now: the rows carry the numbers the
+    // engine computed, and a row that is still a dash says why on itself. The
+    // old expectation - every row notComputed - was the placeholder this test
+    // was written to retire, and it retired on the cover change: the column is
+    // designed at the fire clause's 40 mm, so the axial capacity is computed
+    // where it used to be a dash.
     for (final ElementCheck c in columns) {
-      expect(
-        c.check.verdict,
-        CheckVerdict.notComputed,
-        reason: '${c.elementId} carries a number now: the column design '
-            'returns checks, so this test has done its job - delete it and '
-            'assert the numbers the rows carry',
-      );
-      // And a row that is a dash says why, on itself.
       expect(c.check.nameKey.isNotEmpty, isTrue, reason: c.elementId);
+      if (c.check.verdict == CheckVerdict.notComputed) {
+        expect(
+          c.check.noteEn.isNotEmpty || c.check.noteAr.isNotEmpty,
+          isTrue,
+          reason: '${c.elementId} is a dash and does not say why',
+        );
+      } else {
+        expect(c.check.value, isNotNull, reason: '${c.elementId} has no value');
+        expect(c.check.limit, isNotNull, reason: '${c.elementId} has no limit');
+      }
     }
   });
 }

@@ -1,6 +1,7 @@
 import '../engine/design/slab/slab_engine.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
+import 'doc_l10n.dart';
 
 /// What a project holds, read into the engines' own inputs.
 ///
@@ -74,8 +75,8 @@ class ReportInputs {
   /// a screen, and a copy is a second source: the report reads the load the
   /// building carries, and falls back to the stored key only for a project with
   /// no model to ask.
-  static ReportInputs of(Project project, {BuildingModel? model}) {
-    final _SlabRead slab = _slabFromProject(project, model: model);
+  static ReportInputs of(Project project, {BuildingModel? model, String lang = 'en'}) {
+    final _SlabRead slab = _slabFromProject(project, model: model, lang: lang);
     return ReportInputs(
       slab: slab.inputs,
       panel: slab.panel,
@@ -95,7 +96,8 @@ class ReportInputs {
   /// with a second set of refusals. When that function exists this body becomes
   /// `return _SlabRead.from(slabFromProject(project));` and nothing else here
   /// changes.
-  static _SlabRead _slabFromProject(Project project, {BuildingModel? model}) {
+  static _SlabRead _slabFromProject(Project project,
+      {BuildingModel? model, String lang = 'en'}) {
     // The five the section is made of, then the four the panel is designed
     // from. They are two steps and not one: a project with a section and no
     // span has a slab the sheet can name and a panel nobody can design, and
@@ -126,7 +128,7 @@ class ReportInputs {
     if (read == null) {
       return _SlabRead(
         inputs: inputs,
-        why: 'End continuity (0, 1 or 2)',
+        why: docTr(lang, 'End continuity (0, 1 or 2)'),
       );
     }
     final double continuity = read;
@@ -137,7 +139,7 @@ class ReportInputs {
         !<double>[0, 1, 2].contains(continuity)) {
       return _SlabRead(
         inputs: inputs,
-        why: 'End continuity (0, 1 or 2)',
+        why: docTr(lang, 'End continuity (0, 1 or 2)'),
       );
     }
     // The live load the deflection waiver is checked against, from the loads

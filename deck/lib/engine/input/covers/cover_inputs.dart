@@ -149,6 +149,12 @@ class CoverField {
 
   bool get fireApplies => fireMinimumMm > 0;
 
+  /// The fire cover as a floor the design takes, mm: zero where no fire row
+  /// applies. The cover is one number that has to satisfy the fire clause and
+  /// جدول (٤-١٣) together, so the design reads this as a floor rather than
+  /// leaving fire to a check beside it.
+  double get fireCoverOrZero => fireApplies ? fireMinimumMm : 0;
+
   /// The table prints a dash here: the element and period are not a permitted
   /// combination at all. This is a verdict of its own, not a missing number —
   /// a bigger cover does not buy a rating the table does not grant.
@@ -207,6 +213,9 @@ class CoverInputs {
     this.aggregate = AggregateType.carbonate,
     this.aggregateSizeMm = 20,
     this.beamContinuous = true,
+    this.aggregateKnown = true,
+    this.beamSupportKnown = true,
+    this.prestressedKnown = true,
     this.beamWidthMm = 250,
     this.columnLeastDimensionMm = 300,
     this.slabThicknessMm = 140,
@@ -234,6 +243,28 @@ class CoverInputs {
 
   /// Beams: continuity and width are part of the table's own conditions.
   final bool beamContinuous;
+
+  /// The three choices that move a fire row and were not asked for before:
+  /// the aggregate (٢-٢٥ and ٢-٢٨ print a row per aggregate), the beam's
+  /// support (٢-٢٦ prints a continuous row and a simply supported one) and
+  /// whether the member is prestressed (٢-٢٥'s lower block). False means the
+  /// engineer has not chosen, and then the row they move claims no number:
+  /// the app's own default was carbonate, continuous and reinforced, and a
+  /// default dressed as the building's own choice is the wrong direction.
+  final bool aggregateKnown;
+  final bool beamSupportKnown;
+  final bool prestressedKnown;
+
+  /// The names of the choices that are not set, in the order the card prints
+  /// them. Empty when every one of them is the engineer's.
+  /// The keys of the choices that are not set, in the order the card prints
+  /// them. Keys, not sentences: an engine file carries no Arabic, and the
+  /// screen is where a key becomes words.
+  List<String> get unsetChoices => <String>[
+    if (!aggregateKnown) 'Aggregate',
+    if (!beamSupportKnown) 'Beam support',
+    if (!prestressedKnown) 'Prestressing',
+  ];
   final double beamWidthMm;
 
   final double columnLeastDimensionMm;
@@ -272,7 +303,7 @@ class CoverInputs {
       plasterMm: slabPlasterMm,
       plasterType: slabPlasterType,
       fireMinimumMm: _slabFireCoverMm,
-      fireValueTranscribed: _slabFireCoverMm > 0,
+      fireValueTranscribed: slabPeriodInTable && aggregateKnown && prestressedKnown,
       durabilityMinimumMm: durabilityCoverMm,
       table: _slabTableText,
       tableName: _slabTableName,
@@ -289,8 +320,8 @@ class CoverInputs {
       plasterMm: beamPlasterMm,
       plasterType: beamPlasterType,
       fireMinimumMm: _beamFireCoverMm,
-      fireNotPermitted: beamTwoHourImpossible,
-      fireValueTranscribed: _beamFireCoverMm > 0,
+      fireNotPermitted: beamFireDashAtPeriod,
+      fireValueTranscribed: beamPeriodInTable && beamSupportKnown,
       durabilityMinimumMm: durabilityCoverMm,
       table: _beamTableText,
       tableName: _beamTableName,
@@ -307,7 +338,7 @@ class CoverInputs {
       plasterMm: columnPlasterMm,
       plasterType: columnPlasterType,
       fireMinimumMm: _columnFireCoverMm,
-      fireValueTranscribed: _columnFireCoverMm > 0,
+      fireValueTranscribed: columnPeriodInTable,
       durabilityMinimumMm: durabilityCoverMm,
       table: _columnTableText,
       tableName: _columnTableName,
@@ -367,38 +398,79 @@ class CoverInputs {
     };
   }
 
-  // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
-  // 180 continuous or 250 simply supported. The 120 mm width row's 2 h cell is
-  // a dash, so no cover reaches 2 h at that width.
-  double get _beamFireCoverMm =>
-      fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
+  // The periods the tables print. A period outside these sets is a period the
+  // table has no column for at all - six hours, say - and that is a different
+  // sentence from a cell the table prints as a dash: one says the code does not
+  // cover the case, the other says the case is not permitted.
+  static const List<double> _slabPeriods = <double>[1, 1.5, 2, 3, 4];
+  static const List<double> _beamPeriods = <double>[1, 1.5, 2, 3, 4];
+  static const List<double> _columnPeriods = <double>[0.5, 1, 1.5, 2, 3, 4];
 
-  // جدول 2-28 (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  bool get slabPeriodInTable => _slabPeriods.contains(fireHours);
+  bool get beamPeriodInTable => _beamPeriods.contains(fireHours);
+  bool get columnPeriodInTable => _columnPeriods.contains(fireHours);
+
+  /// جدول ٢-٢٦ (beam, p 2-39), read in full: every period, by continuity and by
+  /// the width band. A null cell is the table's dash, and it is the table's
+  /// verdict on that beam at that period, not a row the app failed to read.
+  ///
+  /// The band picks the block (120, 180, 250 and up), continuity picks the row
+  /// inside it: a continuous beam reaches two hours at 180 mm, a simply
+  /// supported one prints a dash there, and at 250 and up the simply supported
+  /// beam asks more than the continuous one at every period from two hours on.
+  double? get _beamFireCell {
+    final double band = beamBandMm;
+    final bool cont = beamContinuous;
+    return switch (fireHours) {
+      1 => 25,
+      1.5 => band == 120 && !cont ? null : 25,
+      2 => band == 120
+          ? null
+          : band == 180
+          ? (cont ? 30 : null)
+          : (cont ? 30 : 35),
+      3 => band == 250 ? (cont ? 40 : 45) : null,
+      4 => band == 250 ? (cont ? 50 : 60) : null,
+      _ => null,
+    };
+  }
+
+  double get _beamFireCoverMm => _beamFireCell ?? 0;
+
+  /// The table prints a dash for this beam at this period: the width and the
+  /// continuity are not a combination it grants a rating to.
+  bool get beamFireDashAtPeriod => beamPeriodInTable && _beamFireCell == null;
+
+  /// جدول ٢-٢٨ (column, p 2-41), read in full: the cover row is one row for
+  /// every aggregate, 20 mm at half an hour through 50 mm at four hours.
   double get _columnFireCoverMm => switch (fireHours) {
+    0.5 => 20,
+    1 => 25,
+    1.5 => 35,
     2 => 40,
     3 => 45,
     4 => 50,
     _ => 0,
   };
 
-  String get _slabTableText => fireHours == 2
+  String get _slabTableText => slabPeriodInTable
       ? 'cl 2-4-4-3-2-1, $periodText h'
-      : 'no cover row is transcribed for $periodText h';
+      : 'the table prints no row for $periodText h';
 
   String get _slabTableName => '\u2068جدول 2-25\u2069 · \u2066p. 2-39\u2069';
 
-  String get _beamTableText => beamTwoHourImpossible
-      ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
-      : fireHours == 2
+  String get _beamTableText => beamFireDashAtPeriod
+      ? 'cl 2-4-4-3-2-2: the $periodText h cell of the ${beamBandMm.toStringAsFixed(0)} mm '
+            '${beamContinuous ? 'continuous' : 'simply supported'} row prints a dash'
+      : beamPeriodInTable
       ? 'cl 2-4-4-3-2-2, $periodText h'
-      : 'no cover row is transcribed for $periodText h';
+      : 'the table prints no row for $periodText h';
 
   String get _beamTableName => '\u2068جدول 2-26\u2069 · \u2066p. 2-39\u2069';
 
-  String get _columnTableText => switch (fireHours) {
-    2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
-    _ => 'no cover row is transcribed for $periodText h',
-  };
+  String get _columnTableText => columnPeriodInTable
+      ? 'cl 2-4-4-3-2-4, $periodText h'
+      : 'the table prints no row for $periodText h';
 
   String get _columnTableName => '\u2068جدول 2-28\u2069 · \u2066p. 2-41\u2069';
 
@@ -411,14 +483,13 @@ class CoverInputs {
   double get beamBandMm =>
       beamWidthMm < 180 ? 120 : (beamWidthMm < 250 ? 180 : 250);
 
-  /// No cover reaches two hours at the 120 mm band.
-  bool get beamTwoHourImpossible =>
-      beamBandMm < 180 || (beamBandMm == 180 && !beamContinuous);
-
-  /// جدول 2-25: the thickness a slab needs for this period.
+  /// جدول 2-25, its note: the slab is not thinner than 100 mm for one to two
+  /// hours and not thinner than 150 mm for three to four. The note puts two
+  /// hours in the 100 mm band, so the app was asking 150 mm at two hours for a
+  /// period the table lets 100 mm carry.
   double get slabMinimumThicknessMm => switch (fireHours) {
-    1 || 1.5 => 100,
-    2 || 3 || 4 => 150,
+    1 || 1.5 || 2 => 100,
+    3 || 4 => 150,
     _ => 0,
   };
 
@@ -447,9 +518,19 @@ class CoverInputs {
   CoverField get column => fields[2];
   CoverField get footing => fields[3];
 
-  /// The least dimension the column table allows at this aggregate and period.
-  double get columnMinimumLeastDimensionMm =>
-      aggregate == AggregateType.siliceous ? 300 : 250;
+  /// جدول ٢-٢٨'s second block: the least dimension the column table allows, by
+  /// aggregate and period, in mm. Siliceous asks more from two hours on.
+  double get columnMinimumLeastDimensionMm {
+    final bool siliceous = aggregate == AggregateType.siliceous;
+    return switch (fireHours) {
+      0.5 || 1 => 200,
+      1.5 => 250,
+      2 => siliceous ? 300 : 250,
+      3 => siliceous ? 400 : 300,
+      4 => siliceous ? 450 : 400,
+      _ => 0,
+    };
+  }
 
   /// The beam width the table allows, by continuity.
   double get beamMinimumWidthMm => beamContinuous ? 180 : 250;
@@ -471,11 +552,12 @@ class CoverInputs {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
           'its fire rows are the lower block of \u2068جدول 2-25\u2069 and \u2068جدول 2-7\u2069, '
-          'neither of which is transcribed, so no fire verdict is claimed';
+          'read into docs/references/cover-tables.tsv but not wired into this '
+          'app, so no fire verdict is claimed';
     }
     if (!f.fireValueTranscribed && f.key != 'footing') {
-      return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire row is transcribed at '
-          '${fireHours.toString()} h, so no fire verdict is claimed (${f.table})';
+      return '${f.label} ${f.mm.toStringAsFixed(0)} mm: the fire table prints no row '
+          'for ${periodText} h, so no fire verdict is claimed (${f.table})';
     }
     if (!f.fireApplies) {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire requirement applies, '

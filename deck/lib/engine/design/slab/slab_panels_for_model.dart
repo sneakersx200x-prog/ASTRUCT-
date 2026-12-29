@@ -206,6 +206,7 @@ double? slabCoverMm(ProjectInputs inputs) {
     column: CoverColumn.wallsAndSolidSlabs,
     fcu: inputs.project?.value<num>('slab', 'fcu')?.toDouble() ?? 0,
     largestBarMm: inputs.project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
+    fireMm: designFireMm(inputs, 'slab'),
   ).mm;
 }
 

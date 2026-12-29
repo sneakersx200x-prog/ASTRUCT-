@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/aggregate/aggregate_engine.dart';
 import '../engine/input/covers/cover_inputs.dart';
+import '../engine/input/covers/cover_table.dart' show CoverColumn, CoverGoverns, DesignCover, designCover;
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
@@ -116,6 +117,24 @@ class _InputsScreenState extends State<InputsScreen> {
           ),
         );
         final CoverReadiness covers = coverReadiness(inputs);
+        // The fire period the project carries, and the members whose fire row
+        // is not transcribed at it. A member whose table row is not read is
+        // not a member with no fire requirement: it is a member the app cannot
+        // answer for, and the card says so instead of printing a cover that
+        // might sit under the code's.
+        final num? fireHours =
+            (widget.inputs?.project ?? context.app.project)
+                ?.value<num>('cover', 'fireHours');
+        final bool fireEntered = fireHours != null && fireHours > 0;
+        final List<String> unsetChoices = covers.covers.unsetChoices;
+        final List<String> fireUnread = <String>[
+          for (final CoverField f in covers.covers.fields)
+            if (fireEntered &&
+                f.key != 'footing' &&
+                !f.fireValueTranscribed &&
+                !f.fireNotPermitted)
+              f.key,
+        ];
         final GoverningCover governing = coverGoverns(
           fireMm: _fireCoverMm(covers.covers),
           durabilityMm: covers.covers.durabilityCoverMm,
@@ -131,7 +150,10 @@ class _InputsScreenState extends State<InputsScreen> {
               _title(context, t, inputs),
               const SizedBox(height: 18),
               _numbers(context, t, inner, beam, governing,
-                  fireRefused: covers.covers.anyFireNotPermitted),
+                  fireRefused: covers.covers.anyFireNotPermitted,
+                  fireUnread: fireUnread.isNotEmpty,
+                  fireHours: fireHours,
+                  unsetChoices: unsetChoices),
               const SizedBox(height: 18),
               SectionCard(
                 title: 'فحوص الركام',
@@ -150,7 +172,7 @@ class _InputsScreenState extends State<InputsScreen> {
                     // every other label on the screen arrives.
                     : 'ناقص: ${covers.unset.map(tr).join(' · ')}',
                 child: _coverTable(context, t, covers.covers, governing,
-                    complete: covers.complete),
+                    complete: covers.complete, unsetChoices: unsetChoices),
               ),
               const SizedBox(height: 18),
               SoilSection(
@@ -221,6 +243,9 @@ class _InputsScreenState extends State<InputsScreen> {
     AggregateResult beam,
     GoverningCover governing, {
     bool fireRefused = false,
+    bool fireUnread = false,
+    num? fireHours,
+    List<String> unsetChoices = const <String>[],
   }) {
     final double? limit = beam.governingLimitMm;
     // The row whose limit *is* the number on the card, not the one with least
@@ -248,20 +273,44 @@ class _InputsScreenState extends State<InputsScreen> {
     // A dash in the fire table is a refusal of the section, not a missing
     // number: a larger cover from another member must not stand in for it.
     final bool refused = fireRefused;
+    // A governing cover is only governing over the members it could be read
+    // for. While one member's fire row is not transcribed at this period the
+    // card prints no number: a full number beside an unread member is the card
+    // claiming more than it knows.
     final Widget b = _figure(
       context,
       t,
       label: 'الغطاء الحاكم',
       value: refused
           ? arOf('not permitted')
-          : (governing.requiredMm <= 0 ? '—' : _num(governing.requiredMm)),
-      unit: refused ? '' : 'مم',
+          : (unsetChoices.isNotEmpty
+                ? '—'
+                : fireUnread
+                ? '—'
+                : (governing.requiredMm <= 0
+                      ? '—'
+                      : _num(governing.requiredMm))),
+      unit: refused || fireUnread || unsetChoices.isNotEmpty ? '' : 'مم',
       source: refused
           ? arOf('the fire table prints a dash: this section is not permitted at this rating')
+          : unsetChoices.isNotEmpty
+          ? trf(
+              'the governing cover is not computed: {0} is not set',
+              <String>[unsetChoices.map(tr).join(' · ')],
+            )
+          : fireUnread
+          ? trf(
+              'the fire cover is not read at {0} h: the fire table prints no row for that period, so no governing cover is claimed',
+              <String>[ltrIsolate(_num((fireHours ?? 0).toDouble()))],
+            )
           : _governingSource(governing),
       state: refused
           ? CheckState.fail
-          : (governing.requiredMm <= 0 ? CheckState.review : CheckState.pass),
+          : (fireUnread ||
+                  unsetChoices.isNotEmpty ||
+                  governing.requiredMm <= 0
+                ? CheckState.review
+                : CheckState.pass),
       chipLabel: refused || governing.requiredMm > 0 ? null : 'مش مطلوب',
     );
     if (inner >= 720) {
@@ -380,6 +429,7 @@ class _InputsScreenState extends State<InputsScreen> {
     CoverInputs c,
     GoverningCover g, {
     bool complete = true,
+    List<String> unsetChoices = const <String>[],
   }) {
     Widget row(String what, String value, {bool governs = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -391,21 +441,121 @@ class _InputsScreenState extends State<InputsScreen> {
         ],
       ),
     );
+    // The rows print the cover each member is designed with, not the number
+    // typed beside it: the design cover is the greater of the typed value,
+    // table 4-13 for the project's section, the largest bar and the fire clause
+    // at the project's fire period. A card that printed the typed 25 while the
+    // beam was designed at the fire clause's 30 showed a correct field above a
+    // number that never moved with it.
+    final Project? project = widget.inputs?.project ?? context.app.project;
+    final ProjectInputs pi = ProjectInputs(project: project);
+    final ExposureSection? section = projectExposureSection(project);
+    final double fcu = project?.value<num>('slab', 'fcu')?.toDouble() ?? 0;
+    DesignCover designOf(String key, CoverColumn column, double typed, double bar) =>
+        designCover(
+          typedMm: typed,
+          section: section,
+          column: column,
+          fcu: fcu,
+          largestBarMm: bar,
+          fireMm: designFireMm(pi, key),
+        );
+    final DesignCover slab = designOf(
+      'slab',
+      CoverColumn.wallsAndSolidSlabs,
+      c.slabMm,
+      project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
+    );
+    final DesignCover beam = designOf(
+      'beam',
+      CoverColumn.general,
+      c.beamMm,
+      project == null ? 0 : beamBottomBarMm(pi),
+    );
+    final DesignCover column = designOf('column', CoverColumn.general, c.columnMm, 16);
+    final DesignCover footing = designOf('footing', CoverColumn.general, c.footingMm, 16);
+    // The fire period the project carries, and the members whose fire row is
+    // not transcribed at it.
+    final num? fireHours = project?.value<num>('cover', 'fireHours');
+    final bool fireEntered = fireHours != null && fireHours > 0;
+    bool unread(String key) {
+      if (!fireEntered) return false;
+      for (final CoverField f in c.fields) {
+        if (f.key == key) {
+          // The footing has no fire row in these tables at any period, so a
+          // missing row there is not a row the app failed to read.
+          return key != 'footing' &&
+              !f.fireValueTranscribed &&
+              !f.fireNotPermitted;
+        }
+      }
+      return false;
+    }
+    final List<String> unreadLabels = <String>[
+      if (unread('slab')) 'بلاطة',
+      if (unread('beam')) 'كمرة',
+      if (unread('column')) 'عمود',
+      if (unread('footing')) 'قاعدة',
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // A cover the project has not set is not a cover. The card's subtitle
         // names what is missing; the rows print a dash, not the app's opening
         // numbers dressed as the engineer's.
-        row('بلاطة', complete ? '${_num(c.slabMm)} مم' : '—'),
+        // The fire row of a member at this period, or nothing when the table
+        // is not transcribed there. A member with no row is a dash: printing
+        // its typed cover would be a number the code does not back.
+        row('بلاطة',
+            complete && !unread('slab') ? '${_num(slab.mm)} مم' : '—',
+            governs:
+                complete && !unread('slab') && slab.governs == CoverGoverns.fire),
         row(
           'كمرة',
-          complete ? '${_num(c.beamMm)} مم' : '—',
-          governs: complete && g.governing == 'الحريق',
+          complete && !unread('beam') ? '${_num(beam.mm)} مم' : '—',
+          governs:
+              complete && !unread('beam') && beam.governs == CoverGoverns.fire,
         ),
-        row('عمود', complete ? '${_num(c.columnMm)} مم' : '—'),
-        row('قاعدة', complete ? '${_num(c.footingMm)} مم' : '—'),
-        row('مدة الحريق', complete ? '${_num(c.fireHours)} ساعة' : '—'),
+        row('عمود',
+            complete && !unread('column') ? '${_num(column.mm)} مم' : '—',
+            governs: complete &&
+                !unread('column') &&
+                column.governs == CoverGoverns.fire),
+        row('قاعدة',
+            complete && !unread('footing') ? '${_num(footing.mm)} مم' : '—',
+            governs: complete &&
+                !unread('footing') &&
+                footing.governs == CoverGoverns.fire),
+        if (unsetChoices.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              trf(
+                'the rows these choices move claim no cover: {0} is not set',
+                <String>[unsetChoices.map(tr).join(' · ')],
+              ),
+              style: ts(context, size: 11.5, color: t.muted),
+            ),
+          )
+        else if (unreadLabels.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              trf(
+                'the fire cover is not read at {0} h for {1}: the fire table prints no row for that period, so those rows claim no fire cover',
+                <String>[
+                  ltrIsolate(_num((fireHours ?? 0).toDouble())),
+                  unreadLabels.join(' · '),
+                ],
+              ),
+              style: ts(context, size: 11.5, color: t.muted),
+            ),
+          ),
+        // The fire period is not shown until the project can hold it: a row
+        // that prints the code's fallback reads as a number the engineer
+        // entered, and he cannot change it. It comes back with the field that
+        // writes `cover/fireHours`.
         const SizedBox(height: 12),
         // The exposure section of Table 4-11: the classification the crack
         // width is held to. It is a property of the environment, so it lives
@@ -454,9 +604,161 @@ class _InputsScreenState extends State<InputsScreen> {
             style: ts(context, size: 11.5, color: t.muted),
           ),
         ),
+        const SizedBox(height: 12),
+        // The three choices the fire rows read, each with a "not set" state.
+        // Before them the app answered with its own defaults - carbonate,
+        // continuous, reinforced - and the card printed the number those
+        // defaults give as though the building had chosen them. A siliceous
+        // slab asks five millimetres more at two hours, so the default was
+        // the light direction, and it was silent.
+        _choice(
+          context,
+          t,
+          label: 'Aggregate',
+          key: 'aggregate',
+          options: const <String, String>{
+            'siliceous': 'siliceous',
+            'carbonate': 'carbonate or medium weight',
+          },
+        ),
+        const SizedBox(height: 10),
+        _choice(
+          context,
+          t,
+          label: 'Beam support',
+          key: 'beamSupport',
+          options: const <String, String>{
+            'continuous': 'continuous',
+            'simply': 'simply supported',
+          },
+        ),
+        const SizedBox(height: 10),
+        _choice(
+          context,
+          t,
+          label: 'Prestressing',
+          key: 'prestressed',
+          options: const <String, String>{
+            'no': 'reinforced',
+            'yes': 'prestressed',
+          },
+        ),
+        const SizedBox(height: 12),
+        // The fire period: the second requirement the cover has to satisfy
+        // beside the table's cell. It is a property of the building - the
+        // period its members are rated for - so it lives here once with the
+        // clause and the three tables it selects between, and every member
+        // reads it. Before this field the design took the cover module's
+        // fallback of two hours, a number nobody entered, and printed it as
+        // though it were the project's.
+        DropdownButtonFormField<double>(
+          // The project the card was handed, when a caller hands it one: a
+          // page shown for a project must print that project's period, not the
+          // one the app happens to have open.
+          initialValue: (widget.inputs?.project ?? context.app.project)
+              ?.value<num>('cover', 'fireHours')
+              ?.toDouble(),
+          isDense: true,
+          decoration: InputDecoration(
+            labelText: tr('Fire period (hours)'),
+            helperText: tr('clause 2-4-4-3-2, tables 2-25, 2-26 and 2-28'),
+            isDense: true,
+          ),
+          items: <DropdownMenuItem<double>>[
+            const DropdownMenuItem<double>(
+              value: null,
+              child: Text('مش محدد'),
+            ),
+            for (final double h in _firePeriods)
+              DropdownMenuItem<double>(
+                value: h,
+                child: Text(ltrIsolate('${h}')),
+              ),
+            // A project that holds a period outside the tables' columns keeps
+            // its own value in the field. Without this item the dropdown finds
+            // no match for the stored value and the page throws before it
+            // draws: the screen would rather show a period it has no row for
+            // than fall over on one.
+            if (_storedFireHours(widget.inputs?.project ?? context.app.project) !=
+                    null &&
+                !_firePeriods.contains(
+                  _storedFireHours(widget.inputs?.project ?? context.app.project),
+                ))
+              DropdownMenuItem<double>(
+                value: _storedFireHours(
+                  widget.inputs?.project ?? context.app.project,
+                ),
+                child: Text(
+                  trf(
+                    '{0} — the tables print no row for it',
+                    <String>[
+                      ltrIsolate(
+                        _num(
+                          _storedFireHours(
+                                widget.inputs?.project ?? context.app.project,
+                              ) ??
+                              0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+          // Written where every member reads it. A cleared field is cleared,
+          // not two: the design then takes no fire floor and says so.
+          onChanged: (double? v) =>
+              context.app.writeValue('cover', 'fireHours', v),
+        ),
       ],
     );
   }
+
+  /// One of the three choices a fire row reads, with "not set" first: the
+  /// project holds no value until the engineer picks one, and the card says
+  /// which member's row is silent because of it.
+  Widget _choice(
+    BuildContext context,
+    AppTokens t, {
+    required String label,
+    required String key,
+    required Map<String, String> options,
+  }) {
+    final Project? p = widget.inputs?.project ?? context.app.project;
+    final String? stored = p?.value<String>('cover', key);
+    return DropdownButtonFormField<String>(
+      initialValue: stored,
+      isDense: true,
+      decoration: InputDecoration(
+        labelText: tr(label),
+        helperText: stored == null ? tr('not set') : null,
+        isDense: true,
+      ),
+      items: <DropdownMenuItem<String>>[
+        DropdownMenuItem<String>(
+          value: null,
+          child: Text(tr('not set')),
+        ),
+        for (final MapEntry<String, String> o in options.entries)
+          DropdownMenuItem<String>(
+            value: o.key,
+            child: Text(tr(o.value)),
+          ),
+      ],
+      onChanged: (String? v) {
+        context.app.writeValue('cover', key, v);
+        setState(() {});
+      },
+    );
+  }
+
+  /// The periods جداول ٢-٢٥ و٢-٢٦ و٢-٢٨ print: one, one and a half, two, three
+  /// and four hours. Half an hour is a column of the column table only, so it
+  /// is not offered here; the card reads it when a project holds it.
+  static const List<double> _firePeriods = <double>[1, 1.5, 2, 3, 4];
+
+  static double? _storedFireHours(Project? p) =>
+      p?.value<num>('cover', 'fireHours')?.toDouble();
 
   Widget _chip(CheckState s, {String? label}) {
     if (label != null) {

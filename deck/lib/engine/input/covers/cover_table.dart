@@ -44,6 +44,12 @@ enum CoverColumn {
   wallsAndSolidSlabs,
 }
 
+/// Which requirement set the cover. The four are floors that apply together,
+/// so the member is built at the greatest of them and the row has to say which
+/// one that was: a cover of 30 that came from the fire clause is a different
+/// fact from a cover of 30 typed by the engineer.
+enum CoverGoverns { typed, table, bar, fire }
+
 /// What جدول (٤-١٣) asks of one member: the table's cell, the bar, and the
 /// greater of the two.
 class CoverRequirement {
@@ -124,6 +130,8 @@ class DesignCover {
     required this.mm,
     required this.typedMm,
     required this.table,
+    this.fireMm = 0,
+    this.governs = CoverGoverns.typed,
   });
 
   /// The cover the section is measured with.
@@ -131,6 +139,18 @@ class DesignCover {
 
   /// What the engineer typed, before the table and the bar were applied.
   final double typedMm;
+
+  /// The fire clause's cover for this member at the project's fire period, mm.
+  /// Zero where no fire row applies (a buried footing) or where the row is not
+  /// transcribed.
+  ///
+  /// The fire requirement is a cover requirement, not a second check on top of
+  /// the design: a member designed at 20 mm with a fire check beside it that
+  /// says 25 is a member designed short, and the check is doing the designing.
+  final double fireMm;
+
+  /// Which of the four set [mm].
+  final CoverGoverns governs;
 
   /// The table's requirement, or null when the project holds no section.
   final CoverRequirement? table;
@@ -157,9 +177,20 @@ DesignCover designCover({
   required CoverColumn column,
   required double fcu,
   required double largestBarMm,
+  double fireMm = 0,
 }) {
   if (section == null) {
-    return DesignCover(mm: typedMm, typedMm: typedMm, table: null);
+    // No section: the table is not read, and the cover is the greater of what
+    // was typed and what fire asks. A missing section is not a licence to go
+    // below the fire cover.
+    final fire = fireMm > 0 ? fireMm : 0.0;
+    return DesignCover(
+      mm: math.max(typedMm, fire),
+      typedMm: typedMm,
+      table: null,
+      fireMm: fire,
+      governs: fire > typedMm ? CoverGoverns.fire : CoverGoverns.typed,
+    );
   }
   final requirement = coverFromTable(
     section: section,
@@ -167,9 +198,24 @@ DesignCover designCover({
     fcu: fcu,
     largestBarMm: largestBarMm,
   );
+  final fire = fireMm > 0 ? fireMm : 0.0;
+  final mm = math.max(
+    math.max(typedMm, requirement.requiredMm),
+    fire,
+  );
+  // Ties go to the clause that is a requirement rather than to the number that
+  // was typed: at 30/30 the row says the fire clause, because that is the one
+  // a reader has to be able to find in the code.
+  final governs = mm == fire
+      ? CoverGoverns.fire
+      : (mm == requirement.requiredMm
+            ? (requirement.barGoverns ? CoverGoverns.bar : CoverGoverns.table)
+            : CoverGoverns.typed);
   return DesignCover(
-    mm: math.max(typedMm, requirement.requiredMm),
+    mm: mm,
     typedMm: typedMm,
     table: requirement,
+    fireMm: fire,
+    governs: governs,
   );
 }

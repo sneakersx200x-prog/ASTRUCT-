@@ -103,6 +103,8 @@ class BeamSheet {
     required BeamDesign design,
     required ContinuousBeamResult result,
     required BeamDesignInputs inputs,
+    // sheet: deliberately English - a default argument cannot be a dictionary
+    // key, and the name is printed through docTr(lang, member) below.
     String member = 'Beam',
     String revision = 'A',
     DateTime? date,
@@ -123,11 +125,13 @@ class BeamSheet {
       date: date ?? DateTime.now(),
       isDemo: isDemo,
       meta: <(String, String)>[
-        ('Section', '${inputs.widthMm.round()} × ${design.depthMm.round()} mm'),
-        ('f_cu', '${docNumber(lang, inputs.fcu.toStringAsFixed(0))} N/mm²'),
-        ('f_y', '${docNumber(lang, inputs.fy.toStringAsFixed(0))} N/mm²'),
-        ('Cover', '${docNumber(lang, inputs.coverMm.toStringAsFixed(0))} mm'),
-        ('Span', '${docNumber(lang, spanM.toStringAsFixed(2))} m'),
+        (docTr(lang, 'Section'),
+            '${inputs.widthMm.round()} × ${design.depthMm.round()} mm'),
+        (docTr(lang, 'f_cu'), '${docNumber(lang, inputs.fcu.toStringAsFixed(0))} N/mm²'),
+        (docTr(lang, 'f_y'), '${docNumber(lang, inputs.fy.toStringAsFixed(0))} N/mm²'),
+        (docTr(lang, 'Cover'),
+            '${docNumber(lang, inputs.coverMm.toStringAsFixed(0))} mm'),
+        (docTr(lang, 'Span'), '${docNumber(lang, spanM.toStringAsFixed(2))} m'),
       ],
       // The section, drawn by the beam's own painter and placed as an image at
       // the page's own resolution: a stretched thumbnail is a drawing nobody can
@@ -188,7 +192,7 @@ class BeamSheet {
         ),
       ),
       flow: <pw.Widget>[
-        ReportShell.section(f, lang, 'FLEXURE', <pw.Widget>[
+        ReportShell.section(f, lang, docTr(lang, 'FLEXURE'), <pw.Widget>[
           ReportShell.row(
             f,
             lang,
@@ -241,7 +245,7 @@ class BeamSheet {
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, lang, 'SHEAR', <pw.Widget>[
+        ReportShell.section(f, lang, docTr(lang, 'SHEAR'), <pw.Widget>[
           ReportShell.row(
             f,
             lang,
@@ -264,7 +268,7 @@ class BeamSheet {
           ReportShell.row(
             f,
             lang,
-            'Stirrups',
+            docTr(lang, 'Stirrups'),
             'Ø${docNumber(lang, inputs.stirrupMm.toStringAsFixed(0))} @ '
                 '${docNumber(lang, design.stirrupSpacingMm.toStringAsFixed(0))}',
             'mm',
@@ -278,35 +282,35 @@ class BeamSheet {
         // against the w_kmax of جدول (٤-١٢) p.4-69 for the project's exposure
         // section. The sheet carried flexure and shear and no crack row, so a
         // beam whose crack check refused printed a sheet that looked complete.
-        ReportShell.section(f, lang, 'CRACKING', <pw.Widget>[
+        ReportShell.section(f, lang, docTr(lang, 'CRACKING'), <pw.Widget>[
           if (design.crack == null)
             ReportShell.row(
               f,
               lang,
-              'Crack width  w_k',
+              docTr(lang, 'Crack width  w_k'),
               '—',
               'mm',
-              'the design holds no crack check',
+              docTr(lang, 'the design holds no crack check'),
               'NOT CHECKED',
             )
           else if (design.crack!.width == null)
             ReportShell.row(
               f,
               lang,
-              'Crack width  w_k',
+              docTr(lang, 'Crack width  w_k'),
               '—',
               'mm',
-              design.crack!.refusal?.key ?? 'the check was refused',
+              docTr(lang, design.crack!.refusal?.key ?? 'the check was refused'),
               'NOT CHECKED',
             )
           else ...<pw.Widget>[
             ReportShell.row(
               f,
               lang,
-              'Crack width  w_k',
+              docTr(lang, 'Crack width  w_k'),
               docNumber(lang, design.crack!.width!.wkMm.toStringAsFixed(3)),
               'mm',
-              'against w_kmax '
+              docTr(lang, 'against w_kmax ') +
                   '${docNumber(lang, design.crack!.width!.wMaxMm.toStringAsFixed(2))} mm'
                   '${inputs.exposureSection == null ? '' : ', section ${docNumber(lang, inputs.exposureSection!.number.toString())}'}'
                   '${docTr(lang, " (table 4-12, p.4-69)")}',
@@ -341,6 +345,8 @@ class BeamSheet {
     required BeamDesign design,
     required ContinuousBeamResult result,
     required BeamDesignInputs inputs,
+    // sheet: deliberately English - a default argument cannot be a dictionary
+    // key, and the name is printed through docTr(lang, member) below.
     String member = 'Beam',
     String revision = 'A',
     DateTime? date,
