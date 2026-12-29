@@ -28,20 +28,21 @@ void main() {
     expect(bad, isEmpty, reason: 'entries with Arabic-Indic digits: $bad');
   });
 
-  test('the app dictionary is somebody else\'s debt, and it is counted', () {
-    // The engine sentences in `lib/l10n` carry Arabic-Indic digits in about
-    // fifty entries (`(١، ٢، ٣، ٤)` in the walls and aggregate sentences). They
-    // are a screen's words, and the branch that owns that dictionary is the one
-    // that has to change them: failing this port on another agent's file is a
-    // red build that says nothing about the sheets. What this file holds is the
-    // sheet's dictionary, above, and the count here so the debt stays visible
-    // instead of being forgotten.
+  test('the app dictionary carries no Arabic-Indic digit either', () {
+    // This was a ceiling of sixty, and the dictionary read fifty-three: the
+    // engine sentences in `lib/l10n` write their numbers the way the Arabic
+    // sentence around them used to, «(1، 2، 3، 4)» in the walls and aggregate
+    // rows. A ceiling is the wrong shape for this - it says "a few more are
+    // fine", and the few that came in were the page numbers of the slab's own
+    // clause rows. The rule is the same on a screen as on a sheet: a number is
+    // Latin, because the engineer reads it Latin everywhere else. The debt is
+    // paid, so the assertion is the empty set and a new digit fails at once.
     final List<String> bad = <String>[];
     translations.forEach((key, value) {
       if (arabicIndic.hasMatch(value)) bad.add(key);
     });
-    expect(bad.length, lessThan(60),
-        reason: 'the app dictionary has grown Arabic-Indic digits: '
-            '${bad.length} entries, and the last read 53');
+    expect(bad, isEmpty,
+        reason: 'the app dictionary has Arabic-Indic digits: ${bad.length} '
+            'entries, and the rule is that a number is Latin');
   });
 }
