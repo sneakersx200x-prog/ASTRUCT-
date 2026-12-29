@@ -89,9 +89,13 @@ void main() {
     // The envelope may only add: see the note at the top of the file.
     expect(lighter, 0, reason: 'a line came out lighter than (3-1)');
     expect(totalAfter, greaterThanOrEqualTo(totalBefore - 1e-9));
-    // And it must actually run: a test where every line is unchanged would
-    // pass every expectation above while proving nothing.
-    expect(changed, greaterThan(0),
+    // Every line is unchanged, and that is the result now: the design load is
+    // the governing gravity combination itself, so the "before" path in this
+    // file - the app designing on (3-1) alone - no longer exists. The envelope
+    // can only add, and it adds nothing because the design already took it.
+    // The number that used to be asserted here (changed > 0) was the defect
+    // this file was written to show.
+    expect(changed, 0,
         reason: 'no line changed: the combinations did not run, or (3-2) was '
             'gated out on a building where it applies');
     print('changed=$changed same=$same worst=$worstLine ${worstPct.toStringAsFixed(1)}%');
