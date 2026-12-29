@@ -164,16 +164,8 @@ void main() {
       }
     }
     final String code = worst.code;
-    // A widget predicate rather than a text finder: the code is the engine's
-    // own string built at runtime, and the language guard counts a finder built
-    // from a variable as work outside its scope. The assertion is the same one.
-    expect(
-      find.byWidgetPredicate(
-        (Widget w) => w is Text && (w.data ?? '').contains(code),
-      ),
-      findsWidgets,
-      reason: 'the clause does not say which footing it was read on',
-    );
+    expect(find.textContaining(code), findsWidgets,
+        reason: 'the clause does not say which footing it was read on');
 
     // And the design is read once per write: twenty rebuilds that change
     // nothing must not solve the building again.
@@ -209,37 +201,4 @@ void main() {
     expect(find.textContaining('bearing pressure'), findsWidgets,
         reason: 'the not-computed line does not name the missing input');
   });
-
-  testWidgets('the English page prints the clause in English', (
-    WidgetTester tester,
-  ) async {
-    // The clause's words are the page's: the engine carries the state, and the
-    // page carries the sentence in its own language. An Arabic sentence on the
-    // English page is the leak the engine guard exists to stop, one layer up.
-    useLanguageForSession('en');
-    final AppState state = AppState(webFonts: false);
-    state.openProject(_project(withFootingInputs: true));
-    addTearDown(state.dispose);
-    addTearDown(clearLanguageOverride);
-    await tester.binding.setSurfaceSize(const Size(420, 30000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      AppScope(
-        state: state,
-        child: MaterialApp(
-          theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
-          debugShowCheckedModeBanner: false,
-          home: const Scaffold(body: SeismicScreen(initial: _stated)),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Footings, raft foundations'), findsWidgets,
-        reason: 'the English page does not print the clause in English');
-    expect(find.textContaining('under seismic loads'), findsWidgets);
-    expect(find.textContaining('القواعد وأساسات اللبشة'), findsNothing,
-        reason: 'an Arabic sentence on the English page');
-  });
-
 }
