@@ -117,9 +117,14 @@ qAllow: 250,
     // (0.40) where table (8-4) prints eta_v = 0.70 for reinforced concrete, so
     // N = 0.90 D - E_v was 170 kN too large and the resultant sat 24 mm
     // closer to the centre. The pin follows the corrected force.
+    //
+    // Moved again, to 1.286, when deadPartKNm stopped dividing the live area
+    // load by a span's share: the column's dead fell from 535.1 kN to 408.8,
+    // the stabilising dead on this footing fell with it, and the resultant
+    // moved out. The eccentricity is computed on the corrected dead.
     expect(e.eccentricityM, isNotNull);
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.192');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.331');
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.286');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.357');
 
     expect(e.computed, isTrue, reason: 'both checks must compute');
     expect(e.horizontalKN, isNotNull);

@@ -272,9 +272,16 @@ double deadPartKNm(BuildingModel model, BeamLineDesign d) {
   final double? liveShare = lm.liveKnm2;
   final double fullLoad = d.frameLoadKNm;
   if (liveShare == null || fullLoad <= 0) return fullLoad;
-  final double livePart =
-      (d.shearLoadKNm * (lm.liveFactor * liveShare / (d.slabLoadKNm <= 0 ? 1 : d.slabLoadKNm)))
-          .clamp(0.0, d.shearLoadKNm);
+  // The live fraction of the line load is the live part of the **area** load
+  // over the whole of it: 1.6 L / (1.4 D + 1.6 L). It is not the live area load
+  // over the span's share, which is kN/m2 over kN/m and not a fraction at all:
+  // that quotient gave one floor a different live share on every line (0.163 on
+  // one, 0.035 on another) and left the rest in the dead a column is designed
+  // on, which is where a footing's dead came from too.
+  final double wu = model.designLoadKnm2 ?? 0;
+  if (wu <= 0) return fullLoad;
+  final double livePart = (d.shearLoadKNm * (lm.liveFactor * liveShare / wu))
+      .clamp(0.0, d.shearLoadKNm);
   return fullLoad - livePart;
 }
 
