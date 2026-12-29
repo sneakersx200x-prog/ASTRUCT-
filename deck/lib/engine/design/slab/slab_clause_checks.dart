@@ -17,6 +17,7 @@ import '../../input/tools/development_length.dart';
 import '../../input/tools/ld_rule.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
+import 'slab_deflection_check.dart';
 import 'slab_top_mesh.dart';
 import 'slab_two_way.dart';
 
@@ -623,6 +624,11 @@ List<Check> slabClauseChecks(
       elementId: elementId,
     ));
   }
+  // cl. 4-3-1-2, p.4-63: the panel's own deflection, computed by
+  // slab_deflection.dart and carried on the design. It was computed and no row
+  // read it, so a panel that failed L/250 and a panel nobody computed reached
+  // the list looking the same.
+  out.add(slabDeflectionCheck(design: design, elementId: elementId));
   return out;
 }
 

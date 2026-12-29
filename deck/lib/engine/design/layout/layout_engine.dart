@@ -650,18 +650,26 @@ double twoWayThicknessRequiredMm({
 /// 6 m, a live load up to 5 kN/m2, non-structural elements that tolerate
 /// deflection, and stiff beams. Where one fails, the panel needs a deflection
 /// calculation, and this module says so instead of sizing it.
+///
+/// **Nothing here is defaulted.** It carried `liveKnm2 = 2.0`, `ordinaryUse =
+/// true` and `finishesTolerate = true`, so a caller that stated none of the
+/// three got a yes: a panel on 6 kN/m2 was inside the clause, and the exemption
+/// from a deflection calculation was granted on a load and two declarations
+/// nobody made. An absent value is now a no, and the caller that has one passes
+/// it.
 bool panelWithinClause({
   required double shortSpanM,
   required double longSpanM,
-  double liveKnm2 = 2.0,
-  bool ordinaryUse = true,
-  bool finishesTolerate = true,
+  required double? liveKnm2,
+  required bool? ordinaryUse,
+  required bool? finishesTolerate,
 }) =>
     shortSpanM < kCodeSpanLimitM - kSpanLimitToleranceM &&
     longSpanM < kCodeSpanLimitM - kSpanLimitToleranceM &&
+    liveKnm2 != null &&
     liveKnm2 <= 5 &&
-    ordinaryUse &&
-    finishesTolerate;
+    (ordinaryUse ?? false) &&
+    (finishesTolerate ?? false);
 
 /// The largest short span a slab of [thicknessMm] carries at [ratio], from both
 /// limits solved for the span, and never past the 6 m the clauses cover.
@@ -727,6 +735,8 @@ class SiteInput {
     this.slopePercent,
     this.slopeDirectionDeg,
     this.use = '',
+    this.ordinaryUse,
+    this.finishesTolerate,
   });
 
   /// The plot, closed implicitly, in metres.
@@ -766,6 +776,16 @@ class SiteInput {
   /// live loads come from the load code, which this app does not carry, so the
   /// figure is the engineer's own.
   final String use;
+
+  /// cl 4-3-1-2's two declarations, as the project holds them: that the use is
+  /// ordinary and that the finishes tolerate the deflection.
+  ///
+  /// **Null is nobody having said.** They were passed to the waiver as `true`
+  /// and `true` on this path, which granted the exemption on two assumptions
+  /// the engineer never made - a panel whose tiles crack under a deflection
+  /// nobody checked read EXEMPT. The caller that holds a project fills them;
+  /// absent, the waiver is not applied and names the one that is missing.
+  final bool? ordinaryUse, finishesTolerate;
 
   /// What is missing or unusable, in the order a person would want to fix it.
   List<String> problems() {
@@ -1809,16 +1829,12 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         row: DeflectionTableRow.solid,
         liveKnm2: live,
         teeFactor: 1.0,
-        // The DEBT, stated where it is incurred: cl 4-3-2's two declarations
-        // are not asked on this path. SiteInput carries the boundary, the
-        // floors and the live load and no project, so threading them here is a
-        // change to the layout's whole input chain, and this patch is the
-        // design path's. Until that chain carries them, the layout keeps the
-        // grant it has always made, and the two values are written out rather
-        // than left to a default that reads like an answer nobody gave. The
-        // design path - slab_engine and the report - asks the project.
-        ordinaryUse: true,
-        finishesTolerate: true,
+        // cl 4-3-2's two declarations, read from the input and not written out
+        // here: this path granted the exemption on `true` and `true` while the
+        // design path asked the project, so one panel was exempt on the plan
+        // and refused in the design. Absent is named by the waiver itself.
+        ordinaryUse: input.ordinaryUse,
+        finishesTolerate: input.finishesTolerate,
       );
       final tReq = t.requiredMm;
       final cellArea = polygonArea(cell);

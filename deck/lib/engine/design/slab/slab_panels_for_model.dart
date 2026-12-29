@@ -110,6 +110,13 @@ SlabPanels slabPanelsForModel(
     missing.add('the slab cover');
   }
 
+  // The sustained part of the live load, from the project's own field. The
+  // print names the quantity and gives it no value (p.4-64), so an absent key
+  // is not a zero: without it Eq 4-80's after-finishes part is not computed and
+  // the deflection row says so.
+  final double? sustainedLiveFraction =
+      model.inputs.project?.maybeNumber('slab', 'sustainedLiveFraction');
+
   final loads = model.loads;
   final dead = loads.totalDeadKnm2;
   final live = loads.liveKnm2;
@@ -164,6 +171,7 @@ SlabPanels slabPanelsForModel(
         // The clause's own thickness first: the entered value is applied
         // below only when it is the thicker of the two.
         thicknessOverrideMm: null,
+        sustainedLiveFraction: sustainedLiveFraction,
       );
       final id = 'S${panels.length + 1}';
       // The entered thickness, when it is thicker than the clause's: the
@@ -187,6 +195,7 @@ SlabPanels slabPanelsForModel(
               shortContinuity: xIsShort ? xContinuous : yContinuous,
               longContinuity: xIsShort ? yContinuous : xContinuous,
               thicknessOverrideMm: enteredMm,
+              sustainedLiveFraction: sustainedLiveFraction,
             );
       if (atEntered == null) {
         refused.add(

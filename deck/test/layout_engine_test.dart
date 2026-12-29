@@ -244,14 +244,60 @@ void main() {
     );
 
     test('a panel past 6 m or under a heavy load is outside both clauses, and says so', () {
-      expect(panelWithinClause(shortSpanM: 5, longSpanM: 7), isFalse);
+      // Nothing is defaulted: a span past 6 m, a heavy live load, and a value
+      // nobody stated are each a no. The last case is the one the defaults used
+      // to answer yes to.
       expect(
-        panelWithinClause(shortSpanM: 5, longSpanM: 5, liveKnm2: 6),
+        panelWithinClause(
+          shortSpanM: 5,
+          longSpanM: 7,
+          liveKnm2: 2,
+          ordinaryUse: true,
+          finishesTolerate: true,
+        ),
         isFalse,
       );
       expect(
-        panelWithinClause(shortSpanM: 5, longSpanM: 5, liveKnm2: 5),
+        panelWithinClause(
+          shortSpanM: 5,
+          longSpanM: 5,
+          liveKnm2: 6,
+          ordinaryUse: true,
+          finishesTolerate: true,
+        ),
+        isFalse,
+      );
+      expect(
+        panelWithinClause(
+          shortSpanM: 5,
+          longSpanM: 5,
+          liveKnm2: 5,
+          ordinaryUse: true,
+          finishesTolerate: true,
+        ),
         isTrue,
+      );
+      expect(
+        panelWithinClause(
+          shortSpanM: 5,
+          longSpanM: 5,
+          liveKnm2: null,
+          ordinaryUse: true,
+          finishesTolerate: true,
+        ),
+        isFalse,
+        reason: 'a live load nobody entered is not 2.0',
+      );
+      expect(
+        panelWithinClause(
+          shortSpanM: 5,
+          longSpanM: 5,
+          liveKnm2: 2,
+          ordinaryUse: null,
+          finishesTolerate: true,
+        ),
+        isFalse,
+        reason: 'an unstated declaration is not a yes',
       );
       // Outside the clause the number is still reported for the reader, but it
       // is not a size: the panel needs a deflection calculation.
@@ -1008,6 +1054,9 @@ void main() {
 
   group('table (4-10), the deflection waiver', () {
     test('a simply supported 6.00 m solid slab is 6000/25 = 240 mm', () {
+      // cl 4-3-1-2's two declarations are stated: the engine refuses the
+      // exemption when either is unstated, and this test is about the ratio the
+      // table gives, not about the refusal (which has its own test below).
       final w = deflectionWaiver(
         shortSpanM: 6.0,
         fyMpa: 420,
@@ -1016,6 +1065,8 @@ void main() {
         row: DeflectionTableRow.solid,
         teeFactor: 1.0,
         liveKnm2: 2.0,
+        ordinaryUse: true,
+        finishesTolerate: true,
       );
       expect(w.applies, isTrue);
       expect(w.ratio, closeTo(25, 1e-9));
@@ -1034,6 +1085,8 @@ void main() {
         row: DeflectionTableRow.solid,
         teeFactor: 1.0,
         liveKnm2: 2.0,
+        ordinaryUse: true,
+        finishesTolerate: true,
       );
       expect(w.ratio, closeTo(31, 1e-9));
       expect(w.requiredMm, closeTo(4000 / 31, 1e-9));
