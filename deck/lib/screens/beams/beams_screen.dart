@@ -257,7 +257,13 @@ class _BeamsScreenState extends State<BeamsScreen> {
 
   String _missingGrades(BuildingModel model) {
     final m = materialsReadiness(model.inputs);
-    return <String>[if (m.fcu == null) 'f_cu', if (m.fy == null) 'f_y'].join(' · ');
+    // Each identifier is isolated: inside an Arabic sentence the bidi
+    // algorithm lays out a Latin run by the line's direction, and the bracket
+    // after «(f_cu · f_y)» came out on the wrong side of it.
+    return <String>[
+      if (m.fcu == null) ltrIsolate('f_cu'),
+      if (m.fy == null) ltrIsolate('f_y'),
+    ].join(' · ');
   }
 
   Widget _row(BuildContext context, AppTokens t, String label, double value, String unit) {
