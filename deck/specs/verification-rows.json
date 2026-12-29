@@ -1498,5 +1498,18 @@
     "evidence": "CODE",
     "noteEn": "The clause exists - 4-2-1-2-ح on p.4-10 - and the engine does not apply it: the area comes from flexure alone, with nothing compared against mu_min. That is a gap in the app, not a silence in the code, and the state says so instead of reading as a pass.",
     "fillInEn": null
+  },
+  {
+    "element": "slabs",
+    "id": "top_mesh",
+    "nameEn": "Top mesh above 160 mm, item 9 of 6-2-1-2-3",
+    "nameAr": "الشبكة العلوية للبلاطات الأسمك من ١٦٠ مم، البند ٩ من ٦-٢-١-٢-٣",
+    "verdict": "FAIL",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 9",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The clause asks a slab thicker than 160 mm for a top mesh of not less than a fifth of the main steel in each direction, and not less than five 8 mm bars a metre (251.3 mm²/m); the greater governs, and the page prints both floors in one sentence. The check is one row per direction, because a panel can be short in one and not the other. The area placed is read from the design, not assumed: today the schedule places no top mesh at all, so a 180 mm panel is designed, computed and left without the mesh the clause asks for. Read at 400 dpi from PDF 198 and recorded in specs/findings.md #31.",
+    "fillInEn": "Why it failed: the panel is thicker than 160 mm and the design places no top mesh, so the area placed is zero against the greater of a fifth of the main steel and five 8 mm bars a metre."
   }
 ]

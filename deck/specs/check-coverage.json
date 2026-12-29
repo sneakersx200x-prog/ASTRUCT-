@@ -157,7 +157,8 @@
       "fire_cover",
       "durability_cover",
       "cover_verdict",
-      "spacing_ceiling"
+      "spacing_ceiling",
+      "top_mesh"
     ]
   },
   "columns": {

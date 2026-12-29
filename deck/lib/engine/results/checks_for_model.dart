@@ -15,6 +15,8 @@
 // has not been done.
 
 import '../design/foundation/footing_engine.dart';
+import '../design/slab/slab_clause_checks.dart';
+import '../design/slab/slab_panels_for_model.dart';
 import '../design/foundation/footing_seismic.dart';
 import 'check.dart';
 import 'source_ref.dart';
@@ -101,6 +103,26 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           source: SourceRef.method('the column design returns numbers, not checks'),
         ),
       ));
+    }
+  }
+
+  // The slabs: clause 6-2-1-2-3's rows, made by the panel's own design. The
+  // top mesh is the first of them, and it is the one that matters most: a
+  // 180 mm panel was designed, its mesh was computed, and no row carried it -
+  // so the panel read green with no top mesh placed at all.
+  final SlabPanels? slabs = reading.slabs;
+  if (slabs != null) {
+    for (final SlabPanel panel in slabs.panels) {
+      for (final Check check in slabClauseChecks(
+        panel.design,
+        elementId: panel.id,
+      )) {
+        out.add(ElementCheck(
+          elementId: panel.id,
+          elementName: 'Slab ${panel.id}',
+          check: check,
+        ));
+      }
     }
   }
 

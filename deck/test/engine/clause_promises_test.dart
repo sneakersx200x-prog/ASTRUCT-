@@ -76,7 +76,7 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    expect(open.length, 342);
+    expect(open.length, 343);
   });
 }
 

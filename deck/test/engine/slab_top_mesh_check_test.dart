@@ -1,0 +1,120 @@
+// Item 9 of clause 6-2-1-2-3 as a check, not as a number the design keeps to
+// itself.
+//
+// The panel's design has computed the top mesh since `f79e0521`, and no row
+// carried it: a 180 mm panel read green with no top mesh at all. Each test
+// below names the field it moves and why, because a test that only says a
+// verdict proves nothing about what produced it.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/slab/slab_clause_checks.dart';
+import 'package:astruct/engine/design/slab/slab_top_mesh.dart';
+import 'package:astruct/engine/design/slab/slab_two_way.dart';
+import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/results/source_ref.dart';
+
+/// A 5.0 x 4.0 m panel, fcu 25, fy 400, cover 25, 12 mm bars, continuous one
+/// edge each way. The thickness is overridden per test: the field moved is
+/// `thicknessOverrideMm`, because the thickness is what decides whether item 9
+/// reaches the panel at all.
+TwoWayDesign _panel({double thicknessMm = 180}) => designTwoWaySolid(
+      shortSpan: 4.0,
+      longSpan: 5.0,
+      wuKnm2: 12.0,
+      wDeadKnm2: 6.0,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 400,
+      coverMm: 25,
+      barMm: 12,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: thicknessMm,
+    )!;
+
+void main() {
+  test('a 180 mm panel with no top mesh placed fails item 9 in both directions',
+      () {
+    // Field moved: nothing but the thickness override (180). No top mesh is
+    // placed, which is the app's present state - the schedule draws none.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final List<Check> checks = slabClauseChecks(d);
+
+    expect(checks.length, 2, reason: 'one row per direction');
+    for (final Check c in checks) {
+      expect(c.verdict, CheckVerdict.fail,
+          reason: '${c.id}: a 180 mm slab with no top mesh is over the clause, '
+              'not green');
+      expect(c.value, 0);
+      expect(c.limit, greaterThan(0));
+      expect(c.limit, greaterThanOrEqualTo(5 * 3.141592653589793 * 8 * 8 / 4 - 1e-6),
+          reason: 'the floor is five 8 mm bars a metre: 251.3 mm²/m');
+    }
+    // The two directions are separate rows: a panel can pass in one and fail
+    // in the other, and one row for both would hide that.
+    expect(checks.map((Check c) => c.id).toSet(), {'top_mesh_short', 'top_mesh_long'});
+  });
+
+  test('at 160 mm exactly the clause does not reach the panel', () {
+    // Field moved: the thickness override, 180 -> 160. The clause says
+    // «أكبر من ١٦٠», so a panel at 160 is outside it and the row says so
+    // instead of passing or failing a requirement that does not apply.
+    final List<Check> checks = slabClauseChecks(_panel(thicknessMm: 160));
+    expect(checks, hasLength(2));
+    for (final Check c in checks) {
+      expect(c.verdict, CheckVerdict.notApplicable);
+      expect(c.limit, 160);
+    }
+  });
+
+  test('a mesh at the required area passes, and one under it fails', () {
+    // Field moved: `topMeshShortMm2PerM` / `topMeshLongMm2PerM`, from nothing
+    // placed to the area the row itself states. The requirement is read off the
+    // row rather than typed here, so the test follows the clause's own number.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final double needShort = d.topMeshShort!.requiredMm2PerM;
+    final double needLong = d.topMeshLong!.requiredMm2PerM;
+
+    final List<Check> at = slabClauseChecks(
+      d,
+      topMeshShortMm2PerM: needShort,
+      topMeshLongMm2PerM: needLong,
+    );
+    expect(at.map((Check c) => c.verdict), everyElement(CheckVerdict.pass));
+
+    final List<Check> under = slabClauseChecks(
+      d,
+      topMeshShortMm2PerM: needShort - 1,
+      topMeshLongMm2PerM: needLong - 1,
+    );
+    expect(under.map((Check c) => c.verdict), everyElement(CheckVerdict.fail));
+  });
+
+  test('the row names the floor that governed, and both numbers behind it', () {
+    // Field moved: none - this is the 180 mm panel at its own load. The point
+    // is the sentence: on a slab the 5 phi 8 floor is what holds the number
+    // (a fifth of the minimum steel is far below it), and a row that printed
+    // the area alone would leave the reader guessing which floor set it. The
+    // share overtaking the floor is proved at the function in
+    // test/engine/slab_top_mesh_absolute_test.dart, where a main steel above
+    // 1,256 mm2/m can be built without a panel that no building has.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final SlabTopMeshRequirement req = d.topMeshShort!;
+    expect(req.fractionGoverns, isFalse,
+        reason: 'a 180 mm slab at 12 kN/m2 is held by the floor');
+
+    final Check row = slabClauseChecks(d).first;
+    expect(row.verdict, CheckVerdict.fail);
+    expect(row.noteEn, contains('floor governs'));
+    expect(row.noteEn, contains(req.floorMm2PerM.toStringAsFixed(1)));
+    expect(row.noteEn, contains(req.mainMm2PerM.toStringAsFixed(1)));
+  });
+
+  test('the row carries the clause and the page it is printed on', () {
+    final Check c = slabClauseChecks(_panel())[0];
+    expect(c.source.kind, SourceKind.code);
+    expect(c.source.reference, '6-2-1-2-3 item 9');
+    expect(c.source.page, '6-7');
+    expect(c.evidence, CheckEvidence.code);
+  });
+}

@@ -12,6 +12,7 @@ const Set<String> kClauseNoteHashes = {
   'c5e4dc7308b0', // seismic_engine.dart
   '314e4e245ab7', // seismic_engine.dart
   '3994f382387b', // seismic_engine.dart
+  'a61973700806', // slab_clause_checks.dart - item 9 of 6-2-1-2-3, the top mesh
   'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
   '136d9e9c2424', // footing_seismic.dart
   '5b26f7bf0790', // footing_seismic.dart

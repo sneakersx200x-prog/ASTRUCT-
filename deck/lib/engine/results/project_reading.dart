@@ -45,6 +45,7 @@ class ProjectReading {
     required this.footingSeismic,
     required this.billEmpty,
     this.assumedFootingInputs = const <String>[],
+    this.slabs,
   });
 
   /// The grades the project states, and the ones it does not. Empty [unset]
@@ -68,6 +69,12 @@ class ProjectReading {
   /// project.
   final List<String> assumedFootingInputs;
 
+  /// The panels this reading designed, or null when the model could not be
+  /// designed (a missing grade, a missing cover). Held so the slab's clause
+  /// rows reach the same check list as the footings': a panel designed and not
+  /// listed was a slab the board said nothing about.
+  final SlabPanels? slabs;
+
   /// True when the bill came back with no member at all: the reader says so in
   /// its own words instead of drawing an empty table.
   final bool billEmpty;
@@ -90,6 +97,7 @@ class ProjectReading {
     ColumnsDesign? columns;
     FootingsDesign? footings;
     BarSchedule? schedule;
+    SlabPanels? slabs;
     List<ConcreteRow> rows = const <ConcreteRow>[];
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
@@ -114,6 +122,7 @@ class ProjectReading {
         lateralCases: lateralCases.cases,
       );
       final SlabPanels slabPanels = slabPanelsForModel(model);
+      slabs = slabPanels;
       schedule = scheduleForModel(
         model,
         panels: <({String id, TwoWayDesign design})>[
@@ -188,6 +197,7 @@ class ProjectReading {
       schedule: schedule,
       board: board,
       materials: materials,
+      slabs: slabs,
       rows: rows,
       lateralCases: lateralCases,
       footingSeismic: footingSeismic,
