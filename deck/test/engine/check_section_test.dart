@@ -76,24 +76,46 @@ void main() {
     // turning a failure into a review, and these two cannot.
     expect(fail, 0, reason: 'the loop sizes the section until nothing fails');
     expect(nc, 0, reason: 'every row had the inputs it needed to be compared');
-    // Four rows are inside their limit but inside the review band of
+    // Six rows are inside their limit but inside the review band of
     // `verdictAgainst` (0.95 of the limit), so they read "review", not "pass".
     // They were passes when this test was written and the numbers moved under
     // them - measured on ef6739fd6, b5939172c, b1e40de24 and 0d7a2b40b, all
     // before the commit that made them move - so 144 is the number that is now
-    // wrong, not the design. Named, so a fifth review or a ratio that drifts
+    // wrong, not the design. Named, so a seventh review or a ratio that drifts
     // fails here instead of hiding in the count.
+    //
+    // Four to six in 8f455a8: the axial row divided `g.puKN` (the group load,
+    // not magnified) while `axialUtil` divides `pd` (the same load magnified
+    // for slenderness and for the accidental eccentricity). So a column could
+    // print Util 1.00 in its own row and a green 0.90 in its axial row, and
+    // eight of the twenty-four axial rows on the reference building were
+    // reviews that the row never showed. C9-G1 and C16-G1 are two of them:
+    // 2897.128 / 2997.733 = 0.9664 on the magnified demand. They were not
+    // under-designed before and they are not under-designed now; the row was
+    // printing the wrong demand, and a green row that should have been amber is
+    // the defect this list exists to catch.
     final List<(String, String, double)> review = _reviewRows(s);
     expect(
       review.map((r) => '${r.$1}/${r.$2}').toList(),
-      <String>['C1-G2/bending_y', 'C3-G2/bending_y', 'C22-G2/bending_y', 'C24-G2/bending_y'],
+      <String>[
+        'C1-G2/bending_y',
+        'C3-G2/bending_y',
+        'C9-G1/axial',
+        'C16-G1/axial',
+        'C22-G2/bending_y',
+        'C24-G2/bending_y',
+      ],
       reason: 'the rows in the review band, by name',
     );
     for (final (String group, String id, double ratio) in review) {
-      expect(ratio, closeTo(0.952, 0.001),
-          reason: '$group $id sits at 95.2% of its limit, inside the band');
+      // The bending rows sit at 95.2% of their limit; the two axial rows at
+      // 96.6%, because their demand is the magnified one.
+      final double at = id == 'axial' ? 0.966 : 0.952;
+      expect(ratio, closeTo(at, 0.001),
+          reason: '$group $id sits at ${(at * 100).toStringAsFixed(1)}% of its '
+              'limit, inside the band');
     }
-    expect(pass, 140, reason: 'the 144 rows less the four in the review band');
+    expect(pass, 138, reason: 'the 144 rows less the six in the review band');
   });
 
   test('a 300 square the engineer drew is refused, row by row', () {
