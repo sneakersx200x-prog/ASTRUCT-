@@ -438,6 +438,8 @@ class Frame3Envelope {
     required this.columnAxialsKN,
     required this.casesSolved,
     required this.casesMissing,
+    required this.byCase,
+    required this.axialsByCase,
   });
 
   final List<ColumnEnvelopeMoment> moments;
@@ -451,6 +453,18 @@ class Frame3Envelope {
   /// the two beam lines' reactions and nothing else; this is the frame's own,
   /// which is what a joint balance has to compare against.
   final Map<String, double> columnAxialsKN;
+
+  /// Every case on its own, before any envelope: case name to
+  /// `columnId|storey` to that case's moments.
+  ///
+  /// The envelope above has already mixed the cases by the time it is one
+  /// number. A combination is a sum of named cases with the clause's factors,
+  /// so it cannot be built from an envelope: it is built from these.
+  final Map<String, Map<String, SpaceColumnMoment>> byCase;
+
+  /// The same, for the axial: case name to `columnId|storey` to that case's
+  /// largest axial, kN.
+  final Map<String, Map<String, double>> axialsByCase;
 
   /// The case names that were solved, in the order they were solved.
   final List<String> casesSolved;
@@ -638,6 +652,10 @@ Frame3Envelope frame3Envelope(
 
   final best = <String, ColumnEnvelopeMoment>{};
   final beamBest = <String, BeamEnvelopeMoment>{};
+  // The same results before the envelope mixes them: a combination is built
+  // from named cases, so the cases have to survive the reduction.
+  final byCase = <String, Map<String, SpaceColumnMoment>>{};
+  final axialsByCase = <String, Map<String, double>>{};
   final columnAxial = <String, double>{};
   final solved = <String>[];
   // One reduction, eighteen cases: the floor ties and T' K T are geometry, and
@@ -660,6 +678,7 @@ Frame3Envelope frame3Envelope(
     );
     final r = mf.frame.solve(share: share);
     solved.add(entry.name);
+    final caseAxial = <String, double>{};
     // The beams' own end moments, from the same solve. The column envelope
     // above is the node's view of what arrives there; a beam is sized on what
     // its own ends carry, which is this.
@@ -672,6 +691,7 @@ Frame3Envelope frame3Envelope(
         final double b = r.memberForces[mi].axialJ.abs();
         final double worstAxial = a > b ? a : b;
         final String key = label.substring(2);
+        caseAxial[key] = worstAxial;
         final double? prev = columnAxial[key];
         if (prev == null || worstAxial > prev) columnAxial[key] = worstAxial;
         continue;
@@ -693,8 +713,10 @@ Frame3Envelope frame3Envelope(
         );
       }
     }
+    final perCase = <String, SpaceColumnMoment>{};
     for (final m in spaceColumnMoments(mf, r, model)) {
       final key = '${m.columnId}|${m.storey}';
+      perCase[key] = m;
       final prev = best[key];
       final xWins = prev == null || m.momentXKNm > prev.momentXKNm;
       final yWins = prev == null || m.momentYKNm > prev.momentYKNm;
@@ -707,6 +729,8 @@ Frame3Envelope frame3Envelope(
         governingCaseY: yWins ? entry.name : prev.governingCaseY,
       );
     }
+    byCase[entry.name] = perCase;
+    axialsByCase[entry.name] = caseAxial;
   }
 
   final beamMoments = beamBest.values.toList()
@@ -723,6 +747,8 @@ Frame3Envelope frame3Envelope(
     moments: moments,
     beamMoments: beamMoments,
     columnAxialsKN: columnAxial,
+    byCase: byCase,
+    axialsByCase: axialsByCase,
     casesSolved: solved,
     casesMissing: {
       // A lateral family that nobody supplied is named here, so the design
