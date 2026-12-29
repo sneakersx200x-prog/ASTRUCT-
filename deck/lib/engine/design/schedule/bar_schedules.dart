@@ -873,12 +873,22 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   return ElementSchedule(
     code: f.code,
     kind: 'Footing',
+    // The key travels with the sentence: a plate in Arabic translates the
+    // basis in its own language, and a resolved English string printed on an
+    // Arabic sheet is an English sentence on a drawing the site reads in Arabic.
     basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
       sym(f.sizeBM.toStringAsFixed(2)),
       sym(f.sizeLM.toStringAsFixed(2)),
       sym((f.thicknessMm / 1000).toStringAsFixed(2)),
       sym(f.punchGovernedBy),
     ]),
+    basisKey: 'per footing, {0} × {1} × {2} m, punching {3}',
+    basisArgs: [
+      sym(f.sizeBM.toStringAsFixed(2)),
+      sym(f.sizeLM.toStringAsFixed(2)),
+      sym((f.thicknessMm / 1000).toStringAsFixed(2)),
+      sym(f.punchGovernedBy),
+    ],
     rows: [
       // With a band, this row is the two edge zones: the clause moves steel
       // from the edges into the strip, so the edges are what is left, at a

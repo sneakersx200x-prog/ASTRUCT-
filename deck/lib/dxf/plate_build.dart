@@ -87,7 +87,6 @@ BuiltPlate? foundationPlanPlate({
   final entry = PlateRegister.byNumber('S-02');
   if (entry == null) return null;
   final paper = paperOfCode(entry.measuredPaper);
-  final scale = entry.measuredScale;
   final title = language == SheetLanguage.arabic
       ? (SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN')
       : 'FOUNDATION PLAN';
@@ -108,6 +107,20 @@ BuiltPlate? foundationPlanPlate({
     ],
   );
   final view = plan.build(sheet: false);
+  // The scale is measured on the drawing, not on the sheet: a composed plate's
+  // own extent is its paper - the frame, the block and the border are entities
+  // like any other - so measuring the composed document answers 1:50 whatever
+  // is drawn on it. The view's extent is the plan itself.
+  final viewExtent = view.extent;
+  final fitsDenominator = standardScaleFor(
+    contentWidthMm: viewExtent.maxX - viewExtent.minX,
+    contentHeightMm: viewExtent.maxY - viewExtent.minY,
+    paperWidthMm: paper.widthMm,
+    paperHeightMm: paper.heightMm,
+  );
+  final drawnScale =
+      fitsDenominator == null ? null : '1:${fitsDenominator.toStringAsFixed(0)}';
+  final scale = drawnScale ?? entry.measuredScale;
   final composer = SheetComposer(
     frame: SheetFrame(
       paper: paper,
