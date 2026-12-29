@@ -917,8 +917,13 @@ class PlateBridge {
         <String>[
           p.number,
           language == PlateLanguage.arabic ? p.titleAr : p.title,
-          p.state == PlateState.built ? p.measuredPaper : '',
-          p.state == PlateState.built ? p.measuredScale : '',
+          // The register's own words, whatever the state is. A not-applicable
+          // plate says N/A in its paper and its scale because the register says
+          // N/A there; a blank cell is what a reader reads as 'somebody forgot'
+          // - and it is a second rule for the same field, which is how the two
+          // drifted apart in the first place.
+          p.measuredPaper,
+          p.measuredScale,
           // A plate the issue could not draw says so in the cell, and the
           // reason goes on the notes under the table: a sentence in a 24 mm
           // cell makes the index wider than the sheet it is printed on, and a
