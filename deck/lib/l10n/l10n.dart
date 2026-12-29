@@ -3102,6 +3102,14 @@ const Map<String, String> _ar = {
   'Ground slope': 'ميل الأرض',
   'The ground falls towards': 'الميل ناحية',
   'Bays': 'البحور',
+  'Bay length': 'طول البحر',
+  'the column ends are not stated, so there is no effective length and no column is designed':
+      'حالات نهاية العمود مش محددة، فمفيش طول فعال ومفيش عمود بيتصمم',
+  'the section is checked against the project, and no project is open':
+      'المقطع بيتقارن بالمشروع، ومفيش مشروع مفتوح',
+  'The section every element is sized from': 'القطاع اللي كل عنصر بيتصمم عليه',
+  'The numbers every design below is built on': 'الأرقام اللي كل تصميم تحت بيتبني عليها',
+  'Set when the project is made': 'بيتحدد وقت إنشاء المشروع',
   'Max bay': 'أكبر باكية',
   'EVERY COLUMN': 'كل عمود',
   'kind': 'النوع',

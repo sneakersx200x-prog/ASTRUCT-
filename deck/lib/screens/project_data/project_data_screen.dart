@@ -595,26 +595,26 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   label: 'Length X',
                   value: _spanLengthText(xSpans),
                   unit: 'm',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-y-length'),
                   label: 'Length Y',
                   value: _spanLengthText(ySpans),
                   unit: 'm',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-x-bays'),
                   label: 'X bays',
                   value: xSpans.isEmpty ? null : '${xSpans.length}',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-y-bays'),
                   label: 'Y bays',
                   value: ySpans.isEmpty ? null : '${ySpans.length}',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-storey-heights'),
@@ -627,7 +627,53 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   key: const ValueKey<String>('project-data-storeys'),
                   label: 'Storeys',
                   value: floorsText,
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          // The member sizes the building model refuses to be built without.
+          //
+          // The model gate asks for all three, and until this card existed no
+          // screen wrote any of them: the gate could never be satisfied, so
+          // every design page answered "no building" and every drawing had
+          // nothing to draw. Three fields, on the page that already owns the
+          // project's shared numbers.
+          SectionCard(
+            title: tr('Members'),
+            subtitle: tr('The section every element is sized from'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _MemberNumber(
+                  key: const ValueKey<String>('project-data-column-side'),
+                  label: tr('Column side'),
+                  keyName: 'columnSideM',
+                  unit: 'm',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+                const SizedBox(height: 8),
+                _MemberNumber(
+                  key: const ValueKey<String>('project-data-beam-width'),
+                  label: tr('Beam width'),
+                  keyName: 'beamWidthM',
+                  unit: 'm',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+                const SizedBox(height: 8),
+                _MemberNumber(
+                  key: const ValueKey<String>('project-data-slab-thickness'),
+                  label: tr('Slab thickness'),
+                  keyName: 'slabThicknessM',
+                  unit: 'm',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
                 ),
               ],
             ),
@@ -706,7 +752,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                       ? null
                       : fieldText(p.maybeNumber('cover', 'beam')),
                   unit: 'mm',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-column-cover'),
@@ -767,13 +813,13 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                       ? null
                       : fieldText(windResult!.path!.totalForceKn),
                   unit: 'kN',
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-wind-exposure'),
                   label: 'Wind exposure class',
                   value: wind?.inputs.exposure?.name.toUpperCase(),
-                  detail: tr('No screen edits this field'),
+                  detail: tr('Set when the project is made'),
                 ),
               ],
             ),
@@ -1006,6 +1052,94 @@ class _WindCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// One member size of the building model, written to the open project.
+///
+/// The three keys this card owns are the ones [AppState.modelGaps] asks for and
+/// nothing wrote: a number typed here is what turns "no building" into a
+/// building every design page below can read.
+class _MemberNumber extends StatefulWidget {
+  const _MemberNumber({
+    super.key,
+    required this.label,
+    required this.keyName,
+    required this.project,
+    required this.unit,
+    this.save,
+    this.onSaved,
+  });
+
+  final String label;
+  final String keyName;
+  final Project? project;
+  final String unit;
+  final Future<SaveResult> Function(Project)? save;
+  final VoidCallback? onSaved;
+
+  @override
+  State<_MemberNumber> createState() => _MemberNumberState();
+}
+
+class _MemberNumberState extends State<_MemberNumber> {
+  late final TextEditingController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    final double? v = widget.project?.maybeNumber('model', widget.keyName);
+    _c = TextEditingController(text: v == null ? '' : '$v');
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _set(String raw) {
+    final Project? p = widget.project;
+    if (p == null) return;
+    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    if (v == null) {
+      p.clear('model', widget.keyName);
+    } else {
+      p.setValue('model', widget.keyName, v);
+    }
+    AppScope.of(context).noteValueWritten();
+    final Future<SaveResult> Function(Project)? given = widget.save;
+    if (given != null) {
+      given(p);
+    } else {
+      context.app.saveProject(p);
+    }
+    widget.onSaved?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        SizedBox(
+            width: 110, child: Text(widget.label, style: ts(context, size: 12.5))),
+        Expanded(
+          child: TextField(
+            controller: _c,
+            textAlign: TextAlign.center,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: ts(context, size: 13.5),
+            decoration: const InputDecoration(isDense: true),
+            onChanged: _set,
+          ),
+        ),
+        SizedBox(
+          width: 34,
+          child: Text(widget.unit, style: ts(context, size: 11)),
+        ),
+      ],
     );
   }
 }

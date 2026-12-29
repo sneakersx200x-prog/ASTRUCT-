@@ -74,6 +74,20 @@ class _LoadsScreenState extends State<LoadsScreen> {
       final double? v = p.maybeNumber(_module, key);
       if (v != null) _c[key]!.text = fieldText(v);
     }
+    // A number on the screen that the project does not hold is a number nobody
+    // saved. The concrete's weight starts at 25 in the field, and it was never
+    // written: the load model stayed incomplete, and every page below this one
+    // refused with "the loads are not entered" while this page showed a load.
+    if (p.maybeNumber(_module, 'gConc') == null) {
+      final double? start = double.tryParse(_c['gConc']!.text.trim());
+      if (start != null) {
+        p.setValue(_module, 'gConc', start);
+        // No revision bump here: this runs while the page is first built, and
+        // notifying a listener during a build is the setState-during-build
+        // assertion. Nothing below has read the number yet.
+        (widget.save ?? context.app.saveProject)(p);
+      }
+    }
   }
 
 

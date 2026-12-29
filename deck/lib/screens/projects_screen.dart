@@ -24,6 +24,7 @@ import '../state/project_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/save_banner.dart';
+import '../widgets/section_card.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({Key? key}) : super(key: key);
@@ -34,6 +35,23 @@ class ProjectsScreen extends StatefulWidget {
 
 class _ProjectsScreenState extends State<ProjectsScreen> {
   final TextEditingController _name = TextEditingController();
+
+  /// The building's own numbers, taken at the moment the project is made.
+  ///
+  /// A project created from a name alone holds no geometry, and a project with
+  /// no geometry answers "no building" on every page: the design refuses, the
+  /// drawing has nothing to draw, and the report has no design to print. The
+  /// values below start at a plain three-by-two building and are his to change
+  /// before he presses Create - visible in the form, not hidden in the code.
+  final TextEditingController _xBays = TextEditingController(text: '3');
+  final TextEditingController _xBay = TextEditingController(text: '5');
+  final TextEditingController _yBays = TextEditingController(text: '2');
+  final TextEditingController _yBay = TextEditingController(text: '6');
+  final TextEditingController _floors = TextEditingController(text: '5');
+  final TextEditingController _storeyH = TextEditingController(text: '3.1');
+  final TextEditingController _columnSide = TextEditingController(text: '0.50');
+  final TextEditingController _beamWidth = TextEditingController(text: '0.25');
+  final TextEditingController _slabT = TextEditingController(text: '0.14');
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;
@@ -53,8 +71,23 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   void dispose() {
-    _name.dispose();
+    for (final TextEditingController c in <TextEditingController>[
+      _name, _xBays, _xBay, _yBays, _yBay, _floors, _storeyH,
+      _columnSide, _beamWidth, _slabT,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
+  }
+
+  double? _num(TextEditingController c) =>
+      double.tryParse(c.text.trim().replaceAll(',', '.'));
+
+  List<double>? _spans(TextEditingController count, TextEditingController bay) {
+    final double? n = _num(count);
+    final double? l = _num(bay);
+    if (n == null || l == null || n < 1 || l <= 0) return null;
+    return List<double>.filled(n.round(), l);
   }
 
   Future<void> _reload() async {
@@ -72,7 +105,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final AppTokens tokens = context.tokens;
     final String name = _name.text;
     setState(() => _busy = true);
-    final (Project p, SaveResult saved) = await app.createProject(name);
+    final (Project p, SaveResult saved) = await app.createProject(
+      name,
+      xSpans: _spans(_xBays, _xBay),
+      ySpans: _spans(_yBays, _yBay),
+      floors: _num(_floors)?.round(),
+      storeyHeightM: _num(_storeyH),
+      columnSideM: _num(_columnSide),
+      beamWidthM: _num(_beamWidth),
+      slabThicknessM: _num(_slabT),
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (saved.ok) _name.clear();
@@ -86,6 +128,73 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         backgroundColor: saved.ok ? tokens.ok : tokens.fail,
       ),
     );
+  }
+
+  /// The new-project form, in a sheet from the bottom.
+  ///
+  /// It was a block on the page, and nine fields on a 360-wide phone pushed the
+  /// projects list under the fold: the list a man opens this page for was the
+  /// part he had to scroll to find. The sheet keeps the page's first screen the
+  /// list, and the form arrives when he asks for it.
+  Future<void> _newProjectSheet() {
+    final AppTokens tokens = context.tokens;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: tokens.surface,
+      builder: (BuildContext c) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(tr('New project'),
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: tokens.text)),
+              const SizedBox(height: 10),
+              _NewProjectField(
+                controller: _name,
+                busy: _busy,
+                onCreate: () => _createFromSheet(c),
+                t: tokens,
+              ),
+              const SizedBox(height: 12),
+              _NewProjectBuilding(
+                fields: <_NumField>[
+                  _NumField('X bays', _xBays, ''),
+                  _NumField('Bay length', _xBay, 'm'),
+                  _NumField('Y bays', _yBays, ''),
+                  _NumField('Bay length', _yBay, 'm'),
+                  _NumField('Storeys', _floors, ''),
+                  _NumField('Storey height', _storeyH, 'm'),
+                  _NumField('Column side', _columnSide, 'm'),
+                  _NumField('Beam width', _beamWidth, 'm'),
+                  _NumField('Slab thickness', _slabT, 'm'),
+                ],
+                t: tokens,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Close the sheet, then create.
+  ///
+  /// The sheet is closed first and by its own context. Creating a project
+  /// opens it, and opening it moves the shell off this page - so the page that
+  /// owned the sheet is unmounted by the time the create returns, its
+  /// `if (!mounted) return` fires, and the pop after it never ran. The form
+  /// stayed on the screen over a project that had already been made, which
+  /// reads exactly like "إنشاء does nothing".
+  Future<void> _createFromSheet(BuildContext sheet) async {
+    Navigator.of(sheet).pop();
+    await _create();
   }
 
   Future<void> _open(Project p) async {
@@ -172,12 +281,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     style: TextStyle(fontSize: 12, color: t.muted),
                   ),
                   const SizedBox(height: 14),
-                  _NewProjectField(
-                    controller: _name,
-                    busy: _busy,
-                    onCreate: _create,
-                    t: t,
-                  ),
+                  _NewProjectButton(onTap: _busy ? null : _newProjectSheet, t: t),
+                  const SizedBox(height: 16),
+
                   const SizedBox(height: 16),
                   if (_loading)
                     Padding(
@@ -212,7 +318,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// line that proves the store loaded the project and not just its name.
   String _buildingLine(AppState app) {
     final m = app.model;
-    if (m == null) return tr('No building yet: the project holds no geometry');
+    if (m == null) {
+      // The refusal names the fields that are missing, one by one: "no
+      // building" told him nothing he could act on, and the gaps were three
+      // fields he could not see from this page.
+      final List<String> gaps = app.modelGaps;
+      return '${tr('No building yet: the project holds no geometry')} — '
+          '${tr('missing')}: ${gaps.map(tr).join(' · ')}';
+    }
     // Width and depth are named, not multiplied. "15.0 × 12.0" in an Arabic row
     // turns over - the two numbers and the sign are all neutral, so the run
     // takes the paragraph's direction and reads as the other building - and a
@@ -296,7 +409,13 @@ class _ProjectRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      // The row looked like a card and answered nothing: a man tapped his
+      // project's name and the app did nothing, which reads as a dead screen.
+      // The whole row opens it; the small actions inside keep their own taps.
+      onTap: onOpen,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
       decoration: BoxDecoration(
         color: t.surface,
@@ -351,6 +470,7 @@ class _ProjectRow extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -411,6 +531,92 @@ class _Empty extends StatelessWidget {
       child: Text(
         tr('No projects yet'),
         style: TextStyle(fontSize: 12, color: t.muted, height: 1.5),
+      ),
+    );
+  }
+}
+
+
+/// One number in the new-project form: the label above the field, the unit
+/// beside it. Two to a row at 360 points, one when the phone is narrower.
+class _NumField {
+  const _NumField(this.label, this.controller, this.unit);
+  final String label;
+  final TextEditingController controller;
+  final String unit;
+}
+
+class _NewProjectBuilding extends StatelessWidget {
+  const _NewProjectBuilding({required this.fields, required this.t});
+
+  final List<_NumField> fields;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: tr('Building'),
+      subtitle: tr('The numbers every design below is built on'),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final _NumField f in fields)
+            SizedBox(
+              width: 140,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('${tr(f.label)}${f.unit.isEmpty ? '' : ' (${f.unit})'}',
+                      style: TextStyle(fontSize: 11, color: t.muted)),
+                  const SizedBox(height: 2),
+                  TextField(
+                    key: ValueKey<String>('new-${f.label}-${f.unit}'),
+                    controller: f.controller,
+                    textAlign: TextAlign.center,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: t.text),
+                    decoration: const InputDecoration(isDense: true),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// The one door to the new-project sheet.
+class _NewProjectButton extends StatelessWidget {
+  const _NewProjectButton({required this.onTap, required this.t});
+
+  final VoidCallback? onTap;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      radius: 12,
+      color: t.text,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(Icons.add, size: 16, color: t.bg),
+          const SizedBox(width: 8),
+          Text(
+            tr('New project'),
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w700, color: t.bg),
+          ),
+        ],
       ),
     );
   }

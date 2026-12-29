@@ -167,11 +167,63 @@ class AppState extends ChangeNotifier {
 
   /// Creates an empty project and opens it. The answer says whether the phone
   /// kept it: a project the list will not show is not a project that was made.
-  Future<(Project, SaveResult)> createProject(String name) async {
-    final (Project p, SaveResult saved) = await store.create(name);
+  /// Creates a project and, when the caller knows them, the building's own
+  /// numbers.
+  ///
+  /// The name alone made a project with nothing in it: the file was on the
+  /// phone and [model] answered null, so every design page refused and every
+  /// drawing had nothing to draw. The geometry is written here, at the one
+  /// moment a project is made, and only from values the caller was given - a
+  /// span this method invented would be a building he never entered.
+  Future<(Project, SaveResult)> createProject(
+    String name, {
+    List<double>? xSpans,
+    List<double>? ySpans,
+    int? floors,
+    double? storeyHeightM,
+    double? columnSideM,
+    double? beamWidthM,
+    double? slabThicknessM,
+  }) async {
+    final (Project p, SaveResult created) = await store.create(name);
     openProject(p);
-    lastSave = saved;
-    notifyListeners();
+    bool wrote = false;
+    final bool grid = (xSpans?.isNotEmpty ?? false) &&
+        (ySpans?.isNotEmpty ?? false) &&
+        floors != null &&
+        storeyHeightM != null;
+    if (grid) {
+      p.setValue('model', 'xSpans', xSpans!);
+      p.setValue('model', 'ySpans', ySpans!);
+      p.setValue('model', 'floors', floors!);
+      p.setValue('model', 'storeyHeightM', storeyHeightM);
+      p.setValue(
+        'model',
+        'storeyHeights',
+        List<double>.filled(floors < 1 ? 1 : floors, storeyHeightM),
+      );
+      wrote = true;
+    }
+    if (columnSideM != null) {
+      p.setValue('model', 'columnSideM', columnSideM);
+      wrote = true;
+    }
+    if (beamWidthM != null) {
+      p.setValue('model', 'beamWidthM', beamWidthM);
+      wrote = true;
+    }
+    if (slabThicknessM != null) {
+      p.setValue('model', 'slabThicknessM', slabThicknessM);
+      wrote = true;
+    }
+    // The file the store wrote held the empty project. The geometry is on the
+    // phone only after this write, so this is the answer the caller shows.
+    if (!wrote) {
+      lastSave = created;
+      notifyListeners();
+      return (p, created);
+    }
+    final SaveResult saved = await saveProject(p);
     return (p, saved);
   }
 
