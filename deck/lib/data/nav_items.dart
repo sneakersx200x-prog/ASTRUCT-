@@ -34,6 +34,10 @@ class Nav {
       // the clause it was built on, the printed text and the number it took.
       // Written and never routed until now - see the import guard's history.
       NavItem('walls_guide', Icons.menu_book_outlined, 'Wall guide', _ar('Wall guide')),
+      // The wall's own page: the model's walls designed, checked and detailed.
+      // The route was written before this row was, so the page opened for
+      // nobody while routes.dart already answered to its id.
+      NavItem('walls', Icons.view_week_outlined, 'Walls', _ar('Walls')),
       NavItem('footings', Icons.vertical_align_bottom, 'Footings', _ar('Footings')),
       NavItem('tie_beams', Icons.link, 'Tie beams', _ar('Tie beams')),
       // A written screen with no way in is a screen nobody opens: the cap
