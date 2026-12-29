@@ -1416,15 +1416,24 @@ class FootingsDesign {
     // asked up to a third more steel than the clause (0.200% against 0.150% at
     // f_y 300, f_cu 25). Removed; the clause term below is the whole of it.
     final asMinTotalMm2 = [
-      // k * 1000 * d / f_y, kept because the workbook's Inputs block carries
-      // it. It is NOT a footing clause and it is not the slab clause either:
-      // printed p.6-6 (PDF 200) gives the slab minimum as percentages
-      // (0.15% / 0.18% of the effective section, 0.25% for plain steel, and
-      // five 12 mm bars per metre) under 6-2-1-3-2, and 6-3-1-6 - the number
-      // this term used to be cited to - carries analysis assumptions on p.6-2.
-      // So the term stands here as an app assumption with no clause behind it,
-      // and it does not govern at any config in the sheet's range.
-      c.slabK * 1000 * dActual / c.fy!,
+      // 0.6/f_y of the gross concrete section: cl. 6-2-1-2-3 item 1, printed
+      // p.6-6 (PDF 197): «يجب ألا تقل نسبة التسليح في الاتجاه الرئيسي عن
+      // 0.6/f_y من مساحة القطاع الخرساني الفعلي (A_c)». The clause puts the
+      // ratio on A_c, the whole section, so the area here is b·h and not b·d.
+      //
+      // On b·d this term never governed, and that is what hid it: the
+      // percentage floor below is taken on the full thickness, and the t/d
+      // factor (1.36 on a 140 mm footing) carried it above 0.6/f_y at every
+      // grade. On b·h it governs where the clause says it does: at f_y 350 and
+      // f_cu 30 it asks 0.171% against the 0.150% floor, 14% more steel; at
+      // f_y 400 it ties the floor exactly; at f_y 420 the floor is larger and
+      // nothing moves. This app's project f_y is 400, so no design in the
+      // sheet changes, and a project at 350 gets the floor the clause prints.
+      //
+      // The slab engines read the same clause the same way: minimumSlabSteel
+      // PerMeterMm2 in k_limits.dart and flat_slab.dart both take the ratio on
+      // the gross section. This was the one place in the app that did not.
+      c.slabK * 1000 * thickness / c.fy!,
       (c.fy! <= 280
               ? c.muMinPlain
               : c.muMinDeformed +

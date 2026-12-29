@@ -6,13 +6,13 @@
 // and all three share the concrete's effective compressive stress.
 //
 // The pages, all read on 27 Dec and every number below traced to one of them:
-//   6-11-3-2-2, ص.6-107  Eqs [6-69] and [6-71] - the strut without and with
+//   6-11-3-4, ص.6-107  Eqs [6-69] and [6-71] - the strut without and with
 //                        longitudinal steel, and f_cd = 0.67 beta_s f_cu/gamma_c
-//   6-11-3-2-2-ب, ص.6-107  Eq [6-70] adds A_s f_y/gamma_s with gamma_s = 1.3,
+//   6-11-3-4-ب, ص.6-107  Eq [6-70] adds A_s f_y/gamma_s with gamma_s = 1.3,
 //                        and caps f_y at 420 N/mm2
-//   6-11-3-2-2-هـ, ص.6-108  the strut's angle to the member axis is not under 26
-//   6-11-3-3, ص.6-108    Eq [6-72] T_ud = A_s f_y/gamma_s with gamma_s = 1.15
-//   6-11-3-4-2, ص.6-110  Eqs [6-73] and [6-74] - the node, with beta_n by the
+//   6-11-3-4-هـ, ص.6-108  the strut's angle to the member axis is not under 26
+//   6-11-3-5, ص.6-108    Eq [6-72] T_ud = A_s f_y/gamma_s with gamma_s = 1.15
+//   6-11-4-2, ص.6-110  Eqs [6-73] and [6-74] - the node, with beta_n by the
 //                        node's type and gamma_c = 1.6
 //
 // What this engine deliberately does not do: it holds no geometry and no load
@@ -41,13 +41,13 @@ const double kStrutSteelGammaS = 1.3;
 /// «ويشترط ألا يزيد إجهاد الخضوع لصلب التسليح عن 420 N/mm²» — Eq [6-70], ص.6-107.
 /// The corbel clause repeats the same cap as its item هـ on ص.4-35.
 ///
-/// The tie clause 6-11-3-3 does not restate it; this engine applies the cap to
+/// The tie clause 6-11-3-5 does not restate it; this engine applies the cap to
 /// every steel it takes, and [StrutAndTieInput.fyCapNPerMm2] lets a caller that
 /// has read a different requirement set its own. The default is the code's.
 const double kStrutSteelFyCap = 420;
 
 /// «يجب ألا تقل زاوية ميل الضاغط عن 26 درجة مع محور العنصر الإنشائي» —
-/// 6-11-3-2-2-هـ, ص.6-108.
+/// 6-11-3-4-هـ, ص.6-108.
 ///
 /// This was recorded as 30 degrees in an earlier note of ours; the page prints
 /// 26 and the page governs.
@@ -78,7 +78,7 @@ enum StrutShape {
   final String labelEn;
 
   /// The clause the shape's beta_s comes from, at the page it is printed on.
-  SourceRef get source => const SourceRef.code('6-11-3-2-2-ج', page: '6-107');
+  SourceRef get source => const SourceRef.code('6-11-3-4-ج', page: '6-107');
 
   /// The 0.70 and 0.60 shapes are bottle-shaped, and the clause asks the 0.70
   /// one for transverse steel against the splitting force: «وتقتضي قيمة β_s في
@@ -109,7 +109,7 @@ enum NodeType {
   final String code;
   final String labelEn;
 
-  SourceRef get source => const SourceRef.code('6-11-3-4-2', page: '6-110');
+  SourceRef get source => const SourceRef.code('6-11-4-2', page: '6-110');
 
   /// beta_n for this node, with the one exception the clause grants: a C-C-T
   /// node whose tie runs through the node and is anchored mechanically takes
@@ -309,7 +309,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
       nameKey: 'Strut capacity',
       demand: input.strutDemandN,
       capacity: strut,
-      source: const SourceRef.code('6-11-3-2-2', page: '6-107'),
+      source: const SourceRef.code('6-11-3-4', page: '6-107'),
       noteEn: input.strutLongitudinalSteelMm2 > 0
           ? 'F_c = f_cd A_c + A_s f_y/gamma_s, Eq [6-70], gamma_s = 1.3'
           : 'F_c = f_cd A_c, Eq [6-69]',
@@ -323,7 +323,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
       nameKey: 'Tie capacity',
       demand: input.tieDemandN,
       capacity: tie,
-      source: const SourceRef.code('6-11-3-3', page: '6-108'),
+      source: const SourceRef.code('6-11-3-5', page: '6-108'),
       noteEn: 'T_ud = A_s f_y/gamma_s, Eq [6-72], gamma_s = 1.15',
       noteAr: 'T_ud = A_s f_y/gamma_s, Eq [6-72], gamma_s = 1.15',
     ),
@@ -331,7 +331,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
       nameKey: 'Node capacity',
       demand: input.nodeDemandN,
       capacity: node,
-      source: const SourceRef.code('6-11-3-4-2', page: '6-110'),
+      source: const SourceRef.code('6-11-4-2', page: '6-110'),
       noteEn:
           'F_cn = A_cn f_cd, Eq [6-73]; beta_n = '
           '${input.nodeType.betaNFor(tieAnchoredMechanically: input.tieAnchoredMechanically)} '
@@ -393,7 +393,7 @@ Check _angleRow(double? angleDeg) {
     verdict: computed
         ? (under ? CheckVerdict.fail : CheckVerdict.pass)
         : CheckVerdict.notComputed,
-    source: const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'),
+    source: const SourceRef.code('6-11-3-4-هـ', page: '6-108'),
     noteEn: 'item (e): the strut is not steeper than 26 degrees to the axis',
     noteAr: arOf('the strut is not steeper than 26 degrees to the axis'),
   );

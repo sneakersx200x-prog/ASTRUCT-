@@ -27,7 +27,7 @@
 ///   * Shear is the code's: q_u = Q/(b d) Eq [4-24] p.4-17, the ceiling
 ///     q_umax = 0.70 sqrt(fcu/gammaC) Eq [4-27] p.4-18, and the concrete's own
 ///     q_cu = 0.16 sqrt(fcu/gammaC) Eq [4-29] p.4-19, and
-///     q_cu(cracked) = 0.12 sqrt(fcu/gammaC) Eq [4-30] p.4-20, which is the
+///     q_cu(cracked) = 0.12 sqrt(fcu/gammaC) Eq [4-30] p.4-21, which is the
 ///     value the stirrups are designed against: q_su = q_u - q_cu(cracked),
 ///     Eq [4-33] p.4-21, and A_st/(b s) = q_su/(fy/gammaS), Eq [4-34] p.4-22.
 ///     The lecture's 0.24 sqrt(fcu/gammaC) is twice the printed cracked value
@@ -466,7 +466,7 @@ PanelledBeamDesign? panelledBeamFor({
   final qUmax = math.min(0.70 * math.sqrt(fcu / 1.5), 4.4).toDouble();
   // Eq [4-33] p.4-21: what the stirrups have to carry.
   final qSu = qU > qCuCracked ? qU - qCuCracked : 0.0;
-  // Eq [4-34] p.4-21: s = A_st (fy/gammaS) / (b q_su), where A_st is the steel
+  // Eq [4-34] p.4-22: s = A_st (fy/gammaS) / (b q_su), where A_st is the steel
   // of the legs that cross the crack. The legs are the section's, from its
   // width by cl 4-2-2-1-6-b, through the same rule the section search uses
   // (input/tools/stirrup_legs.dart): a fixed two here designed the panel's

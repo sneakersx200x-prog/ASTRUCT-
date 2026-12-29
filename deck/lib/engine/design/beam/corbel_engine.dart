@@ -18,7 +18,7 @@
 // its sentence is a number a reader has to take on trust:
 //   the f_y cap, friction shear: «هـ. يجب ألا تؤخذ قيمة f_y أكبر من 420 ن/مم².»
 //     - 4-2-2-4-هـ, ص.4-34; and again for the corbel's steel as 4-2-2-5-هـ,
-//     ص.4-35; and for the strut's longitudinal steel as 6-11-3-2-2-ب, ص.6-107.
+//     ص.4-35; and for the strut's longitudinal steel as 6-11-3-4-ب, ص.6-107.
 //   the two routes, 4-2-2-5 item 2, ص.4-34: strut and tie «طبقاً للبند (11-6)»
 //     for a corbel, and the same route permitted where a <= 2d «مع مراعاة ما جاء
 //     في البندين (أ) و(ب) من البند رقم (4) واستيفاء المعادلتين (4-48-أ)،
@@ -117,7 +117,7 @@ class CorbelInput {
   final double fcuNPerMm2, fyNPerMm2;
 
   /// gamma_s of Eqs [4-48-ب], [4-52]: the clause prints it and the value read
-  /// here is 1.15, the one the same code uses for a tie in 6-11-3-3 (ص.6-108).
+  /// here is 1.15, the one the same code uses for a tie in 6-11-3-5 (ص.6-108).
   final double gammaS;
 
   final FrictionSurface frictionSurface;

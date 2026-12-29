@@ -305,7 +305,7 @@ Set<String> register() {
 /// This is the drift the guard was written to make visible, frozen at the size
 /// it had the day the guard landed. It may only shrink.
 /// The drift list's size, pinned so a silent edit shows up in a run.
-const int kDriftSize = 138;
+const int kDriftSize = 135;
 
 const List<String> kCitedNotRegistered = <String>[
   '6-7-1',
@@ -354,11 +354,8 @@ const List<String> kCitedNotRegistered = <String>[
   '4-3-2-7',
   '4-3-2-7-ب',
   '4-3-2-7-ه',
-  '6-11-3-2-2',
-  '6-11-3-2-2-ج',
-  '6-11-3-2-2-ه',
-  '6-11-3-3',
-  '6-11-3-4-2',
+  '6-11-3-4-ج',
+  '6-11-3-4-ه',
   '6-2-1-2',
   '6-2-1-2-1',
   '6-2-1-2-2',

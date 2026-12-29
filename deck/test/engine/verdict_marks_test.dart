@@ -49,10 +49,10 @@ void main() {
   });
 
   test('a clause reference is never translated: it is an address', () {
-    const s = SourceRef.code('6-11-3-2-2-هـ', page: '6-108');
+    const s = SourceRef.code('6-11-3-4-هـ', page: '6-108');
     currentLanguage = 'ar';
-    expect(s.referenceText, '6-11-3-2-2-هـ');
-    expect(s.line, contains('6-11-3-2-2-هـ'));
+    expect(s.referenceText, '6-11-3-4-هـ');
+    expect(s.line, contains('6-11-3-4-هـ'));
     currentLanguage = 'en';
   });
 }

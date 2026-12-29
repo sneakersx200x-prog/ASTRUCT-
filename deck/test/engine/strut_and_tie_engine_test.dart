@@ -201,7 +201,7 @@ void main() {
     });
   });
 
-  group('the angle rule of 6-11-3-2-2-هـ, p.6-108', () {
+  group('the angle rule of 6-11-3-4-هـ, p.6-108', () {
     Check angleCheck(double? angle) => designStrutAndTie(
       StrutAndTieInput(
         fcuNPerMm2: 35,
@@ -297,10 +297,10 @@ void main() {
 
     test('every row cites the clause and the page it was read on', () {
       final r = run();
-      expect(r.checks[0].source, const SourceRef.code('6-11-3-2-2', page: '6-107'));
-      expect(r.checks[1].source, const SourceRef.code('6-11-3-3', page: '6-108'));
-      expect(r.checks[2].source, const SourceRef.code('6-11-3-4-2', page: '6-110'));
-      expect(r.checks[3].source, const SourceRef.code('6-11-3-2-2-هـ', page: '6-108'));
+      expect(r.checks[0].source, const SourceRef.code('6-11-3-4', page: '6-107'));
+      expect(r.checks[1].source, const SourceRef.code('6-11-3-5', page: '6-108'));
+      expect(r.checks[2].source, const SourceRef.code('6-11-4-2', page: '6-110'));
+      expect(r.checks[3].source, const SourceRef.code('6-11-3-4-هـ', page: '6-108'));
       for (final row in r.checks) {
         expect(row.source.isPrintedCode, isTrue);
       }
