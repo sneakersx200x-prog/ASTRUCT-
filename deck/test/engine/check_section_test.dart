@@ -19,6 +19,28 @@ const ColumnsConfig _config = ColumnsConfig(
   bottomEndCase: ColumnEndCase.one,
 );
 
+/// The rows that are neither a pass nor a failure, by name and by how close to
+/// their limit they sit. `verdictAgainst` calls a row `review` from 0.95 of its
+/// limit, and a review is not a failure: it is a number the engineer reads
+/// twice. Naming them here is what stops a fifth one - or a ratio that drifts
+/// into a failure - from disappearing inside a count.
+List<(String, String, double)> _reviewRows(SectionCheck s) {
+  final List<(String, String, double)> out = <(String, String, double)>[];
+  for (final ColumnGroupResult g in s.groups) {
+    if (!g.active) continue;
+    for (final ColumnCheck r in columnChecks(
+      g,
+      lambdaLimit: s.design.config.lambdaLimit,
+    )) {
+      if (r.verdict != CheckVerdict.review) continue;
+      final double? v = r.value;
+      final double? l = r.limit;
+      out.add((g.code, r.id, v == null || l == null || l == 0 ? 0 : v / l));
+    }
+  }
+  return out;
+}
+
 (int, int, int, int) _counts(SectionCheck s) {
   var rows = 0, notComputed = 0, pass = 0, fail = 0;
   for (final ColumnGroupResult g in s.groups) {
@@ -48,9 +70,29 @@ void main() {
     );
     final (int rows, int nc, int pass, int fail) = _counts(s);
     expect(rows, 144, reason: '24 active groups at six rows each');
-    expect(nc, 0);
+    // The three that carry the guard: nothing failed, nothing was skipped, and
+    // the row count did not shrink. A pass count on its own can be lowered by
+    // turning a failure into a review, and these two cannot.
     expect(fail, 0, reason: 'the loop sizes the section until nothing fails');
-    expect(pass, 144);
+    expect(nc, 0, reason: 'every row had the inputs it needed to be compared');
+    // Four rows are inside their limit but inside the review band of
+    // `verdictAgainst` (0.95 of the limit), so they read "review", not "pass".
+    // They were passes when this test was written and the numbers moved under
+    // them - measured on ef6739fd6, b5939172c, b1e40de24 and 0d7a2b40b, all
+    // before the commit that made them move - so 144 is the number that is now
+    // wrong, not the design. Named, so a fifth review or a ratio that drifts
+    // fails here instead of hiding in the count.
+    final List<(String, String, double)> review = _reviewRows(s);
+    expect(
+      review.map((r) => '${r.$1}/${r.$2}').toList(),
+      <String>['C1-G2/bending_y', 'C3-G2/bending_y', 'C22-G2/bending_y', 'C24-G2/bending_y'],
+      reason: 'the rows in the review band, by name',
+    );
+    for (final (String group, String id, double ratio) in review) {
+      expect(ratio, closeTo(0.952, 0.001),
+          reason: '$group $id sits at 95.2% of its limit, inside the band');
+    }
+    expect(pass, 140, reason: 'the 144 rows less the four in the review band');
   });
 
   test('a 300 square the engineer drew is refused, row by row', () {
