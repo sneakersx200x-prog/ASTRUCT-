@@ -66,3 +66,27 @@ is nearly right.
    formula - so it stays `null` and the screen keeps saying so.
 4. Wire the numbers from `structural-cases.json` into the tests, printing
    `C07.R_B` rather than `failed`.
+
+## The overhang is not a case, it is a restructure
+
+Everything above is written for ONE member: `closedFormCheck` takes
+`l = shape.model.memberLength(shape.path.first)` and compares against a formula
+for a single span. The overhang shape is three members - an overhang of L/4, the
+main span, an overhang of L/4 - so `l` is the first overhang, and a uniform load
+"on the member" is a load on a quarter of the beam. A formula added to that
+switch would be a formula for a different structure.
+
+So the overhang stays `null`, and the work is to give `closedFormCheck` the
+whole line rather than its first member: the total length, the support
+positions, and the member a load sits on. That is a change to the function's
+shape, not a case in its switch - and it is the same change a truss needs, since
+a truss is a chain of members too.
+
+The closed form itself, once the shape is read properly: for symmetric overhangs
+of a with a main span of L under a uniform w over the whole length,
+
+  R1 = R2 = w (L + 2a) / 2
+  M at each support = -w a² / 2
+  M at midspan     = w L² / 8 - w a² / 2
+
+which is worth having, and is not worth writing against the wrong `l`.
