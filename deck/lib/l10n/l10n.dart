@@ -777,7 +777,7 @@ const Map<String, String> _ar = {
   'The group lifts on one side: the eccentric moment leaves {0} pile(s) in tension and the least reaction is {1} kN. A pile in uplift is not carrying less shear, so the shear on this section has no answer here. The cap is not designed for a lifting group: change the layout, or design the piles for tension in their own module.':
       'المجموعة بتقلع من ناحية: العزم الغريب بيسيب {0} خازوق في شد وأقل رد فعل '
           '{1} كن. الخازوق اللي في شد مش بيشيل قص أقل، فالقص على المقطع ده '
-          'مالوش جواب هنا. الهامة مش متصمم لمجموعة بتقلع: غيّر التخطيط، أو صمّم '
+          'مالوش جواب هنا. الهامة مش متصممة لمجموعة بتقلع: غيّر التخطيط، أو صمّم '
           'الخوازيق للشد في موديول لوحده.',
   'Refused with the X row: the same lifting group.':
       'مرفوض مع صف X: نفس المجموعة اللي بتقلع.',
@@ -1572,7 +1572,7 @@ const Map<String, String> _ar = {
   'place': 'المكان',
   'Not drawn in the 3D: this wall has no place in the plan yet. Give it where it stands, and the model draws it there.': 'مش مرسوم في المجسم: الحائط ده لسه مفيش له مكان في المسقط. حدّد مكانه، والمجسم هيرسمه هناك.',
   // The 3D view
-  "This cap is the app's own, designed from the numbers the cap screen holds, not from his sheet: his file's cap sheet has C7 length, C8 width, C9 depth and C24 pile count, and nothing here reads them. Change the cap on its own screen and these bars follow; they do not follow his file.": 'هذا الهامة من التطبيق نفسه، مصمم من الأرقام التي تحتفظ بها شاشة الهامة، وليس من شيته: ورقة الهامة في ملفه فيها \u2068C7\u2069 الطول و\u2068C8\u2069 العرض و\u2068C9\u2069 العمق و\u2068C24\u2069 عدد الخوازيق، ولا شيء هنا يقرأها. غيّر الهامة في شاشته تتبع هذه الأسياخ؛ ولا تتبع ملفه.',
+  "This cap is the app's own, designed from the numbers the cap screen holds, not from his sheet: his file's cap sheet has C7 length, C8 width, C9 depth and C24 pile count, and nothing here reads them. Change the cap on its own screen and these bars follow; they do not follow his file.": 'هذه الهامة من التطبيق نفسه، مصممة من الأرقام التي تحتفظ بها شاشة الهامة، وليس من شيته: ورقة الهامة في ملفه فيها \u2068C7\u2069 الطول و\u2068C8\u2069 العرض و\u2068C9\u2069 العمق و\u2068C24\u2069 عدد الخوازيق، ولا شيء هنا يقرأها. غيّر الهامة في شاشته تتبع هذه الأسياخ؛ ولا تتبع ملفه.',
   "This is the app's default combined-footing input, not a footing in the building: no file is open, so nothing here is his. His file does carry a combined-footing sheet, and opening it makes these bars his footing.": 'هذا مدخل القاعدة المشتركة الافتراضي داخل التطبيق، وليس قاعدة في المبنى: لا ملف مفتوح، فلا شيء هنا له. وملفه فيه ورقة قاعدة مشتركة، وفتحها يجعل هذه الأسياخ قاعدته.',
   'Nothing is removed from the model and nothing is added to it: every column, beam and floor you entered is drawn where you put it, with the opening in the bay you marked for the stair.': 'لا شيء محذوف من المجسم ولا شيء مضاف إليه: كل عمود وكمرة وبلاطة أدخلتها مرسومة في مكانها، مع الفتحة في البيارة اللي علمتها للسلم.',
   'Nothing is removed from the model and nothing is added to it: every column, beam and floor you entered is drawn where you put it. No bay is marked for the stair, so no opening is drawn.': 'لا شيء محذوف من المجسم ولا شيء مضاف إليه: كل عمود وكمرة وبلاطة أدخلتها مرسومة في مكانها. مفيش بيارة معلمة للسلم، فمفيش فتحة مرسومة.',
@@ -2461,7 +2461,7 @@ const Map<String, String> _ar = {
       'كل خانة من المهندس: التطبيق مش بيقترح حاجة',
   'FAIL: a check is over its limit': 'فشل: فيه فحص فوق حده',
   'REVIEW: {0} check(s) not computed, so the cap is not closed':
-      'مراجعة: {0} فحص غير محسوب، فالهامة مش مقفول',
+      'مراجعة: {0} فحص غير محسوب، فالهامة مش مقفولة',
   'PASS: every check computed and within limit':
       'سليم: كل الفحوص محسوبة وداخل الحد',
   'Length L (mm)': 'الطول L، مم',
