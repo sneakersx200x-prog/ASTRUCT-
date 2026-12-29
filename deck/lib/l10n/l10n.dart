@@ -5775,8 +5775,15 @@ String latinItem(String item) => switch (item) {
 String ltrLine(String s) {
   if (!isArabic || s.isEmpty) return s;
   if (RegExp(r'[\u0600-\u06FF]').hasMatch(s)) return ltrRefs(s);
-  if (s.startsWith('\u2066')) return s;
-  return '\u2066$s\u2069';
+  // One direction for a line with no Arabic in it, and one isolate around it.
+  // tr() has already put a run isolate around every Latin run it found, so the
+  // line arrives as `A_j` = `b_j·c2` - two isolates with a neutral between
+  // them - and a right-to-left paragraph may print the sides of the equals
+  // sign the other way round. The run isolates are removed and the whole line
+  // is held in one: this is what the note above promises and what the early
+  // return on a leading isolate used to skip.
+  final String bare = s.replaceAll('\u2066', '').replaceAll('\u2069', '');
+  return '\u2066$bare\u2069';
 }
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
