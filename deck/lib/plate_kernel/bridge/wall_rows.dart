@@ -8,6 +8,7 @@
 // building. A missing input refuses by name, and the refusal says which.
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../plate_kernel.dart';
 
@@ -92,12 +93,12 @@ List<WallPlateInput> wallPlateInputsFor({
         height: w.heightM * 1000,
       ),
   ], inputs.toConfig());
-  final List<WallDesign> designs = switch (designed) {
-    Settled<List<WallDesign>>(value: final List<WallDesign> v) => v,
-    Refused<List<WallDesign>>(detail: final String d) => <WallDesign>[
-        for (final WallNode w in walls) _refuse(refusals, w, d),
-      ].whereType<WallDesign>().toList(),
-  };
+  if (designed is Refused<List<WallDesign>>) {
+    refusals?.add('The walls are not computed: ${designed.detail}');
+    return const <WallPlateInput>[];
+  }
+  final List<WallDesign> designs =
+      (designed as Settled<List<WallDesign>>).value;
   if (designs.isEmpty) return const <WallPlateInput>[];
 
   final List<WallPlateInput> out = <WallPlateInput>[];
@@ -145,11 +146,6 @@ List<WallPlateInput> wallPlateInputsFor({
     ));
   }
   return out;
-}
-
-WallDesign? _refuse(List<String>? refusals, WallNode w, String detail) {
-  refusals?.add('${w.id}: $detail');
-  return null;
 }
 
 double _lengthMm(WallNode w) {

@@ -254,11 +254,12 @@ class PlateRegister {
       number: 'S-11',
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
-      // The generator exists and nothing names the plate: no caller in lib or
-      // tool draws a wall sheet, so the set does not contain one.
+      // The bridge and the design path are in place, and the design refuses
+      // every wall for want of the steel inputs a walls screen would type. The
+      // plate is not in the set until a wall computes.
       state: PlateState.todo,
       measuredPaper: 'A3',
-      measuredScale: '1:50',
+      measuredScale: '1:20',
     ),
     PlateEntry(
       number: 'S-12',

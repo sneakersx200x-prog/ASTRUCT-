@@ -240,6 +240,43 @@ void main() {
     }
   }
 
+  // The walls: a sample wall, because the reference building's model carries
+  // none and the design needs coefficients the app does not hold yet. The
+  // numbers below are the sample's, not a building's.
+  final List<String> wallRefusals = <String>[];
+  final List<WallPlateInput> walls = wallPlateInputsFor(
+    walls: const <WallNode>[
+      WallNode(
+          id: 'W1', x0: 0, y0: 6, x1: 5, y1: 6, thicknessM: 0.25, heightM: 3.1),
+      WallNode(
+          id: 'W2', x0: 5, y0: 0, x1: 5, y1: 6, thicknessM: 0.25, heightM: 3.1),
+    ],
+    inputs: const WallDesignInputs(
+      fcu: 30,
+      fy: 400,
+      fcd: 13.4,
+      dc: 16,
+      dcs: 8,
+      ka: 1.0,
+      cbd: 1.0,
+      coverMm: 25,
+    ),
+    refusals: wallRefusals,
+  );
+  for (final String r in wallRefusals) {
+    print('   refused: $r');
+  }
+  if (walls.isNotEmpty) {
+    final BridgeResult built =
+        bridge.wallSheet(walls: walls, sheetNo: 'S-11');
+    if (!built.ok) {
+      print('S-11: the bridge refused: ${built.message}');
+    } else {
+      report('S-11 WALL DETAILS', built.plates.first.viewsAt,
+          note: '${walls.length} walls, a sample');
+    }
+  }
+
   // The cover, from the register's own index.
   final BridgeResult cover = bridge.coverSheet(sheetNo: 'S-00');
   if (!cover.ok) {
