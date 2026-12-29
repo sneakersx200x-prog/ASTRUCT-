@@ -1511,5 +1511,18 @@
     "evidence": "CODE",
     "noteEn": "The clause asks a slab thicker than 160 mm for a top mesh of not less than a fifth of the main steel in each direction, and not less than five 8 mm bars a metre (251.3 mm²/m); the greater governs, and the page prints both floors in one sentence. The check is one row per direction, because a panel can be short in one and not the other. The area placed is read from the design, not assumed: today the schedule places no top mesh at all, so a 180 mm panel is designed, computed and left without the mesh the clause asks for. Read at 400 dpi from PDF 198 and recorded in specs/findings.md #31.",
     "fillInEn": "Why it failed: the panel is thicker than 160 mm and the design places no top mesh, so the area placed is zero against the greater of a fifth of the main steel and five 8 mm bars a metre."
+  },
+  {
+    "element": "slabs",
+    "id": "bottom_at_supports",
+    "nameEn": "Bottom steel reaching the supports, item 5 of 6-2-1-2-3",
+    "nameAr": "الحديد السفلي الواصل للركائز، البند ٥ من ٦-٢-١-٢-٣",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-2-1-2-3 item 5",
+    "page": "6-7",
+    "evidence": "CODE",
+    "noteEn": "The area of bottom steel extended to the supports against a third of the positive steel at midspan, in each direction. The schedule carries the whole bottom mat through - a bottom bar is the span plus two 0.75 Ld hooks - so the area at the support is the positive area and the row passes on the drawing, not by assumption. It is the floor under item 3's curtailment: the day half the main steel is cut, this is what refuses a cut that leaves under a third. Read from PDF 198 and recorded in specs/findings.md #32.",
+    "fillInEn": null
   }
 ]

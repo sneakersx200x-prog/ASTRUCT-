@@ -38,7 +38,9 @@ void main() {
     // Field moved: nothing but the thickness override (180). No top mesh is
     // placed, which is the app's present state - the schedule draws none.
     final TwoWayDesign d = _panel(thicknessMm: 180);
-    final List<Check> checks = slabClauseChecks(d);
+    final List<Check> checks = slabClauseChecks(d)
+        .where((Check c) => c.id.startsWith('top_mesh'))
+        .toList();
 
     expect(checks.length, 2, reason: 'one row per direction');
     for (final Check c in checks) {
@@ -59,7 +61,9 @@ void main() {
     // Field moved: the thickness override, 180 -> 160. The clause says
     // «أكبر من ١٦٠», so a panel at 160 is outside it and the row says so
     // instead of passing or failing a requirement that does not apply.
-    final List<Check> checks = slabClauseChecks(_panel(thicknessMm: 160));
+    final List<Check> checks = slabClauseChecks(_panel(thicknessMm: 160))
+        .where((Check c) => c.id.startsWith('top_mesh'))
+        .toList();
     expect(checks, hasLength(2));
     for (final Check c in checks) {
       expect(c.verdict, CheckVerdict.notApplicable);
@@ -79,14 +83,14 @@ void main() {
       d,
       topMeshShortMm2PerM: needShort,
       topMeshLongMm2PerM: needLong,
-    );
+    ).where((Check c) => c.id.startsWith('top_mesh')).toList();
     expect(at.map((Check c) => c.verdict), everyElement(CheckVerdict.pass));
 
     final List<Check> under = slabClauseChecks(
       d,
       topMeshShortMm2PerM: needShort - 1,
       topMeshLongMm2PerM: needLong - 1,
-    );
+    ).where((Check c) => c.id.startsWith('top_mesh')).toList();
     expect(under.map((Check c) => c.verdict), everyElement(CheckVerdict.fail));
   });
 
@@ -103,7 +107,7 @@ void main() {
     expect(req.fractionGoverns, isFalse,
         reason: 'a 180 mm slab at 12 kN/m2 is held by the floor');
 
-    final Check row = slabClauseChecks(d).first;
+    final Check row = slabClauseChecks(d).firstWhere((Check c) => c.id.startsWith('top_mesh'));
     expect(row.verdict, CheckVerdict.fail);
     expect(row.noteEn, contains('floor governs'));
     expect(row.noteEn, contains(req.floorMm2PerM.toStringAsFixed(1)));
@@ -111,10 +115,33 @@ void main() {
   });
 
   test('the row carries the clause and the page it is printed on', () {
-    final Check c = slabClauseChecks(_panel())[0];
+    final Check c = slabClauseChecks(_panel()).firstWhere((Check x) => x.id.startsWith('top_mesh'));
     expect(c.source.kind, SourceKind.code);
     expect(c.source.reference, '6-2-1-2-3 item 9');
     expect(c.source.page, '6-7');
     expect(c.evidence, CheckEvidence.code);
+  });
+  // ---- item 5 -------------------------------------------------------------
+
+  test('item 5: the bottom mat that reaches the supports is held to a third', () {
+    // Field moved: `bottomAtSupportsShortMm2PerM`, from the whole positive
+    // area (what the schedule draws today - a bottom bar is span + 2 x 0.75 Ld,
+    // hooked both ends, so every bottom bar reaches the support) down to a
+    // curtailed mat that leaves less than a third.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    final double third = d.asPosShort / 3;
+
+    final Check full = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'bottom_at_supports_short');
+    expect(full.verdict, CheckVerdict.pass);
+    expect(full.limit, closeTo(third, 1e-9));
+    expect(full.value, d.asPosShort);
+
+    final Check cut = slabClauseChecks(d, bottomAtSupportsShortMm2PerM: third - 1)
+        .firstWhere((Check c) => c.id == 'bottom_at_supports_short');
+    expect(cut.verdict, CheckVerdict.fail,
+        reason: 'a curtailment that leaves under a third is over the clause');
+    expect(cut.source.reference, '6-2-1-2-3 item 5');
+    expect(cut.source.page, '6-7');
   });
 }

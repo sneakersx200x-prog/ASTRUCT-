@@ -100,16 +100,73 @@ Check slabTopMeshCheck({
   );
 }
 
+
+/// Item 5 of 6-2-1-2-3, printed 6-7 (PDF 198):
+///
+///   «ألا تقل مساحة مقطع أسياخ التسليح السفلية والممتدة إلى الركائز عن ثلث
+///    مساحة مقطع التسليح الموجب المستعمل في منتصف البحر.»
+///
+/// Recorded in `specs/findings.md` #32. The clause is a floor under what may
+/// stop short of a support, and it exists because the item above it lets half
+/// the main steel be curtailed: a bar that is cut leaves the support, and this
+/// is how much has to stay.
+///
+/// [atSupportsMm2PerM] is the area of bottom steel that reaches the support.
+/// The schedule as it stands carries the whole bottom mat through - a bottom
+/// bar is `span + 2 x 0.75 Ld`, hooked at both ends - so the number is the
+/// positive area itself and the row passes. That is the honest reading of the
+/// drawing, not a pass written by hand: the day a curtailment is added, this
+/// row is what refuses a cut that leaves less than a third.
+Check slabBottomAtSupportsCheck({
+  required String direction,
+  required double positiveMm2PerM,
+  required double atSupportsMm2PerM,
+  String elementId = '',
+}) {
+  final String dir = direction == 'long' ? 'long' : 'short';
+  final double third = positiveMm2PerM / 3;
+  final bool ok = atSupportsMm2PerM + 1e-6 >= third;
+  return Check(
+    id: 'bottom_at_supports_$dir',
+    elementId: elementId,
+    nameKey: 'Bottom steel reaching the supports, $dir direction, item 5 of 6-2-1-2-3',
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: const SourceRef.code(
+      '6-2-1-2-3 item 5',
+      page: '6-7',
+      note: 'read from PDF 198; recorded in specs/findings.md #32',
+    ),
+    value: atSupportsMm2PerM,
+    limit: third,
+    unit: 'mm²/m',
+    noteEn: ok
+        ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports '
+            'against the ${_mm(third)} mm²/m floor: a third of the '
+            '${_mm(positiveMm2PerM)} mm²/m positive steel at midspan'
+        : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports, '
+            'and the clause asks for a third of the ${_mm(positiveMm2PerM)} mm²/m '
+            'positive steel at midspan, which is ${_mm(third)} mm²/m',
+    noteAr: ok
+        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز مقابل أرضية '
+            '${_mm(third)} مم²/م: ثلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر'
+        : 'واصل للركائز ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
+            'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
+    evidence: CheckEvidence.code,
+  );
+}
+
 /// Every check of 6-2-1-2-3 the panel's design can answer today.
 ///
-/// One entry so far: item 9. The other items of the clause are named in the
-/// queue in `specs/findings.md` #32-#36 and are not silently missing from this
-/// list - they are absent because the design does not compute them yet, and the
+/// Items 9 and 5 so far. Items 3, 2, 6 and 8 are named in the queue in
+/// `specs/findings.md` #33-#36 and are not silently missing from this list -
+/// they are absent because the design does not compute them yet, and the
 /// register is where that is written.
 List<Check> slabClauseChecks(
   TwoWayDesign design, {
   double topMeshShortMm2PerM = 0,
   double topMeshLongMm2PerM = 0,
+  double? bottomAtSupportsShortMm2PerM,
+  double? bottomAtSupportsLongMm2PerM,
   String elementId = '',
 }) {
   final List<Check> out = <Check>[];
@@ -124,6 +181,18 @@ List<Check> slabClauseChecks(
       elementId: elementId,
     ));
   }
+  out.add(slabBottomAtSupportsCheck(
+    direction: 'short',
+    positiveMm2PerM: design.asPosShort,
+    atSupportsMm2PerM: bottomAtSupportsShortMm2PerM ?? design.asPosShort,
+    elementId: elementId,
+  ));
+  out.add(slabBottomAtSupportsCheck(
+    direction: 'long',
+    positiveMm2PerM: design.asPosLong,
+    atSupportsMm2PerM: bottomAtSupportsLongMm2PerM ?? design.asPosLong,
+    elementId: elementId,
+  ));
   if (longMesh != null) {
     out.add(slabTopMeshCheck(
       direction: 'long',
