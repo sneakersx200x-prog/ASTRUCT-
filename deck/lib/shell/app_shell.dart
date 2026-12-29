@@ -22,6 +22,20 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppState app = context.app;
+    // The platform's back walks the trail before it leaves the app: a reader
+    // three pages deep who presses back expects the page he came from, not the
+    // home screen of his phone.
+    return PopScope(
+      canPop: !app.canGoBack,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) app.goBack();
+      },
+      child: _shell(context),
+    );
+  }
+
+  Widget _shell(BuildContext context) {
+    final AppState app = context.app;
     final ScreenClass sc = context.screenClass;
     final AppTokens t = context.tokens;
 

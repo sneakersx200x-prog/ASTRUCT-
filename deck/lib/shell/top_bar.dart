@@ -61,6 +61,10 @@ class TopBar extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
+            if (context.app.canGoBack) ...<Widget>[
+              const _BackButton(),
+              const SizedBox(width: 8),
+            ],
             const BrandMark(size: 30),
             const SizedBox(width: 10),
             Expanded(
@@ -113,6 +117,10 @@ class TopBar extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
+          if (context.app.canGoBack) ...<Widget>[
+            const _BackButton(),
+            const SizedBox(width: 10),
+          ],
           // The breadcrumb is the project's own door: a reader asking "which
           // project am I in" is one tap from the list of them, and on a phone
           // that tap is the only one there is.
@@ -283,6 +291,36 @@ class _ExportButton extends StatelessWidget {
               Text(label, maxLines: 1, style: ts(context, size: 13, weight: FontWeight.w600, color: t.onInverse)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// The way back, on every screen that was reached from another one.
+///
+/// The shell sets a page rather than pushing a route, so the browser's own back
+/// arrow does not exist here: without this the reader who opens Columns from
+/// the modules list has no way to return to it, and the platform's back would
+/// leave the app. The arrow flips with the reading direction, so in Arabic it
+/// points right, which is the direction the reader came from.
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Pressable(
+      onTap: () => context.app.goBack(),
+      radius: 10,
+      color: t.surface,
+      border: Border.all(color: t.border),
+      child: SizedBox(
+        width: 38,
+        height: 34,
+        child: Center(
+          child: Icon(Icons.arrow_back, size: 18, color: t.text),
         ),
       ),
     );

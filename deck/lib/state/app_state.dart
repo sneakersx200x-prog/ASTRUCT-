@@ -373,10 +373,34 @@ class AppState extends ChangeNotifier {
     keepSettings();
   }
 
+  /// Where the reader has been, newest last. The shell has no Navigator routes:
+  /// a row sets the page, so the way back is a list of the pages that were set.
+  final List<String> _trail = <String>[];
+
+  /// True when there is a page behind this one.
+  bool get canGoBack => _trail.isNotEmpty;
+
+  /// The page behind this one, or null at the start of the trail.
+  String? get previousNav => _trail.isEmpty ? null : _trail.last;
+
   void setNav(String id) {
     if (navId == id) return;
+    _trail.add(navId);
+    // Twelve is enough to walk back out of any path the app offers, and a
+    // trail that grows without end is a list of everywhere the reader has ever
+    // been, which no back button should walk.
+    if (_trail.length > 12) _trail.removeAt(0);
     navId = id;
     notifyListeners();
+  }
+
+  /// Back one page. Returns false when there is nothing behind this one, so the
+  /// platform's own back can leave the app instead of doing nothing.
+  bool goBack() {
+    if (_trail.isEmpty) return false;
+    navId = _trail.removeLast();
+    notifyListeners();
+    return true;
   }
 
   void setDonut(DonutMode mode) {
