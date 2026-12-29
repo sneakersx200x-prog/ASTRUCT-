@@ -1552,7 +1552,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                           ),
                           BidiText(
                             '${bottom.count}Ø${bottom.diameterMm.toStringAsFixed(0)} ${tr('bottom')}'
-                            ' · ${top?.count ?? 2}Ø${(top?.diameterMm ?? bottom.diameterMm).toStringAsFixed(0)} ${tr('top')}',
+                            // No top row in the schedule is no top steel: the
+                            // line used to say «2Ø16 top» on a beam the
+                            // schedule carries no top bar for, and the drawing
+                            // below it drew them.
+                            '${top == null ? '' : ' · ${top.count}Ø${top.diameterMm.toStringAsFixed(0)} ${tr('top')}'}',
                             style: ts(context, size: 11),
                           ),
                           BidiText(
@@ -1582,7 +1586,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     coverMm: coverMm,
                     barDiaMm: bottom.diameterMm,
                     barCount: bottom.count,
-                    topBarCount: top?.count ?? 2,
+                    topBarCount: top?.count ?? 0,
                     topBarDiaMm: top?.diameterMm,
                     stirrupDiaMm: stirrupMm,
                     stirrupSpacingMm: lineDesign.design.stirrupSpacingMm > 0

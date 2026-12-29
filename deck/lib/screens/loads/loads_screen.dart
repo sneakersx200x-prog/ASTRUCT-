@@ -223,6 +223,22 @@ class _LoadsScreenState extends State<LoadsScreen> {
               // an input the chain never reads.
               _field('Wall weight', 'wallKnm2', unit: 'kN/m2'),
               _field('Wall height', 'wallHeightM', unit: 'm'),
+              // The two the model falls back on. The sheet's C43 wall is
+              // 11.024 kN over 2.96 m, and `AppState.model` and the plate
+              // bridge both use it when the project holds neither - a
+              // conservative assumption, since a beam carrying a wall it did
+              // not know about is under-designed. It is written here because an
+              // assumption that is not named is a number nobody can audit.
+              if (_num('wallKnm2') == null || _num('wallHeightM') == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    trf('not entered: the wall is weighed at the sheet\'s C43 '
+                        'numbers, {0} kN/m2 over {1} m, until you enter it',
+                        <String>['3.72', '2.96']),
+                    style: ts(context, size: 11.5, color: t.amber),
+                  ),
+                ),
             ],
           ),
         ),

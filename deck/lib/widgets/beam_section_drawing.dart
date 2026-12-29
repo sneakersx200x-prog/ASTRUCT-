@@ -117,7 +117,7 @@ List<String> beamSectionCaptionLines({
     iso('${_n(widthMm)} × ${_n(depthMm)} mm'),
     '${tr('cover')} ${iso(_n(coverMm))}',
     '${iso('$barCount Ø${_n(barDiaMm)}')} ${tr('bottom')}',
-    '${iso('$topBarCount Ø${_n(barDiaMm)}')} ${tr('top')}',
+    if (topBarCount > 0) '${iso('$topBarCount Ø${_n(barDiaMm)}')} ${tr('top')}',
     '${iso('Ø${_n(stirrupDiaMm)}')} ${tr('legs')} ${iso('$stirrupLegs')}'
         '${stirrupSpacingMm == null ? '' : ' ${iso('@ ${_n(stirrupSpacingMm)}')}'}',
     '${tr('Scale in the report')} ${iso('1:$scaleDenominator')}',
@@ -225,9 +225,14 @@ class _SectionPainter extends CustomPainter {
       final double x = r.left + inset + (r.width - 2 * inset) * i / (n - 1);
       canvas.drawCircle(Offset(x, r.bottom - inset), barR, bar);
     }
-    final int m = topBarCount < 1 ? 1 : topBarCount;
-    for (int i = 0; i < m; i++) {
-      final double x = m == 1 ? r.center.dx : r.left + inset + (r.width - 2 * inset) * i / (m - 1);
+    // No top steel in the schedule is no top steel on the drawing. The loop
+    // used to force at least one bar, and the plan editor handed it a count of
+    // 2 when the schedule carried no top row at all: a bar call on a section
+    // nobody had scheduled.
+    for (int i = 0; i < topBarCount; i++) {
+      final double x = topBarCount == 1
+          ? r.center.dx
+          : r.left + inset + (r.width - 2 * inset) * i / (topBarCount - 1);
       canvas.drawCircle(Offset(x, r.top + inset), barR, bar);
     }
 
@@ -250,7 +255,9 @@ class _SectionPainter extends CustomPainter {
     // over it: a label on top of a dimension is two numbers the reader cannot
     // tell apart.
     _text(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
-    _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
+    if (topBarCount > 0) {
+      _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
+    }
   }
 
   void _dimension(Canvas canvas, Offset a, Offset b, String label, {bool vertical = false}) {

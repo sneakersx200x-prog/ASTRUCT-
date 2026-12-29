@@ -203,6 +203,86 @@ void main() {
     expect(numbersOf(bare), isNot(contains('0')));
   });
 
+  test('an intersection is REVIEW, and the end rule still runs', () {
+    // cl 6-8-3-3-3 (أ) sends concentrated steel to every end, corner and
+    // intersection. The paper states the amount for an end and nothing for an
+    // intersection, so the wall is REVIEW - not PASS on the numbers it does
+    // hold, and not a number chosen here.
+    const WallConfig c = WallConfig(
+      fcu: 35,
+      fy: 400,
+      fcd: 15,
+      dc: 16,
+      dcs: 8,
+      ka: 0.8,
+      cbd: 0.85,
+      cover: 25,
+    );
+    const WallInput plain = WallInput(
+      id: 'W3',
+      t: 200,
+      length: 4000,
+      height: 3000,
+      lf: 2860,
+      k: 1,
+      support: 1,
+      bracing: 1,
+      rhoPct: 0.25,
+      puKn: 200,
+      m2Knm: 150,
+      m1Knm: 150,
+      qU: 300,
+      seismicWall: true,
+    );
+    final WallDesign loose = designWall(plain, c);
+    final Check none = loose.checks.firstWhere(
+      (Check ch) => ch.id == 'seismic_intersections',
+    );
+    expect(none.verdict, CheckVerdict.notApplicable);
+    expect(loose.verdict, isNot(CheckVerdict.review));
+
+    final WallDesign tee = designWall(
+      const WallInput(
+        id: 'W3',
+        t: 200,
+        length: 4000,
+        height: 3000,
+        lf: 2860,
+        k: 1,
+        support: 1,
+        bracing: 1,
+        rhoPct: 0.25,
+        puKn: 200,
+        m2Knm: 150,
+        m1Knm: 150,
+        qU: 300,
+        seismicWall: true,
+        endJoints: <WallEndJoint>[
+          WallEndJoint(kind: 'tee', otherIds: <String>['W1']),
+          WallEndJoint(kind: 'corner', otherIds: <String>['W2']),
+        ],
+      ),
+      c,
+    );
+    final Check hit = tee.checks.firstWhere(
+      (Check ch) => ch.id == 'seismic_intersections',
+    );
+    expect(hit.verdict, CheckVerdict.review);
+    expect(hit.noteEn, contains('UNDETERMINED'));
+    expect(hit.noteEn, contains('W1'));
+    // A corner is an end meeting an end: the end rule covers it, and it is not
+    // reported as an unread intersection.
+    expect(hit.noteEn, isNot(contains('W2')));
+    // The minimum the paper does state is not withdrawn because a second
+    // condition is unread.
+    final Check ends = tee.checks.firstWhere(
+      (Check ch) => ch.id == 'seismic_concentrated',
+    );
+    expect(ends.verdict, CheckVerdict.pass);
+    // And the wall as a whole is a question, not a pass.
+    expect(tee.verdict, CheckVerdict.review);
+  });
+
   testWidgets('the page draws the Arabic names and the computed verdicts', (
     WidgetTester t,
   ) async {
@@ -245,8 +325,10 @@ void main() {
     expect(texts, contains('عدّى'));
     // A row nobody could compute is not left standing on its own: it says
     // which field it is waiting for.
+    // The card prints the wall's own verdict at the top as well as each row's,
+    // so one of these is the header and the rest are rows.
     expect(
-      texts.where((String s) => s == 'مش محسوب').length,
+      texts.where((String s) => s == 'مش محسوب').length - 1,
       texts.where((String s) => s.startsWith('ناقص حقل')).length,
       reason: 'every "not computed" row names the field it waits for',
     );

@@ -9,6 +9,7 @@
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
+import '../../engine/input/project/plan_topology.dart';
 import '../../engine/input/tools/development_length.dart';
 import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
@@ -37,6 +38,43 @@ List<WallDesign> wallDesignsForModel({
     );
     return const <WallDesign>[];
   }
+  // Where the walls meet, from the plan the model holds: a wall's own ends are
+  // what cl 6-8-3-3-3 (أ) sends the concentrated steel to, and the engine can
+  // only say what the paper says about an intersection if it is told there is
+  // one. The tolerance is half the thickest wall drawn, because that is how far
+  // a wall's end can land off another wall's line and still be that wall's
+  // joint - not the 0.05 m that decides whether one corner was drawn twice.
+  final double jointToleranceM = walls.isEmpty
+      ? 0.10
+      : walls
+              .map((WallNode w) => w.thicknessM)
+              .reduce((double a, double b) => a > b ? a : b) /
+          2;
+  final PlanTopology topology = analysePlan(
+    <PlanSegment>[
+      for (final WallNode w in walls)
+        PlanSegment(
+          PlanPoint(w.x0, w.y0),
+          PlanPoint(w.x1, w.y1),
+          id: w.id,
+        ),
+    ],
+    jointToleranceM: jointToleranceM <= 0 ? 0.10 : jointToleranceM,
+  );
+  Map<String, List<WallEndJoint>> endJointsOf = <String, List<WallEndJoint>>{
+    for (final WallNode w in walls)
+      w.id: <WallEndJoint>[
+        for (final PlanJoint j in topology.endsOf(w.id))
+          WallEndJoint(
+            kind: j.kind.name,
+            otherIds: <String>[
+              for (final String id in j.segmentIds)
+                if (id != w.id) id,
+            ],
+          ),
+      ],
+  };
+
   final Outcome<List<WallDesign>> designed = designWalls(
     <WallInput>[
       for (final WallNode w in walls) ...<WallInput>[
@@ -75,6 +113,10 @@ List<WallDesign> wallDesignsForModel({
           k: inputs.designOf(w.id).k,
           support: inputs.designOf(w.id).support,
           bracing: inputs.designOf(w.id).bracing,
+          // The plan's own reading of this wall's ends: corner, tee, junction,
+          // cross or loose. The engine states the end rule and says the
+          // intersection rule is not on the page it holds.
+          endJoints: endJointsOf[w.id] ?? const <WallEndJoint>[],
         )
       ],
     ],
@@ -161,16 +203,16 @@ List<WallPlateInput> wallPlateInputsFor({
       mark: d.input.id,
       lengthMm: d.input.length ??
           _lengthMm(
-        WallNode(
-          id: d.input.id,
-          x0: d.input.x0 ?? 0,
-          y0: d.input.y0 ?? 0,
-          x1: d.input.x1 ?? 0,
-          y1: d.input.y1 ?? 0,
-          thicknessM: (d.input.t ?? 0) / 1000,
-          heightM: (d.input.height ?? 0) / 1000,
-        ),
-      ),
+            WallNode(
+              id: d.input.id,
+              x0: d.input.x0 ?? 0,
+              y0: d.input.y0 ?? 0,
+              x1: d.input.x1 ?? 0,
+              y1: d.input.y1 ?? 0,
+              thicknessM: (d.input.t ?? 0) / 1000,
+              heightM: (d.input.height ?? 0) / 1000,
+            ),
+          ),
       heightMm: d.input.height ?? 0,
       thicknessMm: d.input.t ?? 0,
       coverMm: d.coverMm,
