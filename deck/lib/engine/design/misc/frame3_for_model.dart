@@ -1126,6 +1126,45 @@ class ColumnLateralAction {
   final double overturningKNm;
 }
 
+/// One beam's axial force at one storey, from the joint equilibrium.
+///
+/// The frame gives each column its shear at each storey. A beam between two
+/// columns carries the part of the storey force the columns on one side of it
+/// have not taken yet:
+///
+///   N_i = SUM_{k <= i} V_k,   N_0 = 0 at the free edge
+///
+/// so at every interior joint N_i - N_{i-1} = V_i, and the last column takes
+/// the remainder: N_{n-1} + V_n = F_storey, which is the storey equilibrium
+/// [StoreywiseLateral.addsUp] already checks. There is no second zero at the
+/// far edge - the force applied at the floor has to end in a column, and the
+/// beam before that column carries what is left. Tension is positive.
+///
+/// This is the quantity the tie's seismic clause asks for: 6-11-3-3, p.6-108,
+/// designs the tie on T_ult, the design tensile force, and the print gives no
+/// fraction of the axial load to replace it with.
+class TieAxial {
+  const TieAxial({
+    required this.storey,
+    required this.line,
+    required this.fromColumn,
+    required this.toColumn,
+    required this.axialKN,
+  });
+
+  /// The storey the beam sits at, 1 at the base.
+  final int storey;
+
+  /// The frame line the beam is on: the y grid line for an X case, the x grid
+  /// line for a Y one.
+  final int line;
+  final String fromColumn;
+  final String toColumn;
+
+  /// Tension positive, kN.
+  final double axialKN;
+}
+
 /// Every column's lateral actions under one case, with both sums checked.
 class StoreywiseLateral {
   const StoreywiseLateral({
@@ -1136,6 +1175,8 @@ class StoreywiseLateral {
     required this.caseForceKN,
     required this.sumOverturningKNm,
     required this.caseOverturningKNm,
+    this.tieAxials = const <TieAxial>[],
+    this.shearByStorey = const <String, List<double>>{},
     this.reason,
   });
 
@@ -1144,6 +1185,16 @@ class StoreywiseLateral {
   final List<ColumnLateralAction> columns;
   final double sumShearKN;
   final double caseForceKN;
+
+  /// The axial force in every beam, at every storey, from the same shears.
+  /// Empty when the case was refused.
+  final List<TieAxial> tieAxials;
+
+  /// Each column's shear storey by storey: the total in [columns] is what the
+  /// footing takes, and the storey is what the beam between two columns
+  /// carries. The sum of one storey's column over a whole level is that
+  /// storey's force, which is the equilibrium [addsUp] checks.
+  final Map<String, List<double>> shearByStorey;
   final double sumOverturningKNm;
   final double caseOverturningKNm;
 
@@ -1211,6 +1262,9 @@ StoreywiseLateral storeywiseLateralActions(
 
   final Map<String, double> shears = <String, double>{};
   final Map<String, double> moments = <String, double>{};
+  // The same shears kept storey by storey: the total is what the footing takes,
+  // and the storey is what the beam between two columns carries.
+  final Map<String, List<double>> shearsByStorey = <String, List<double>>{};
   final List<String> refusals = <String>[];
   var caseMoment = 0.0;
   var z = 0.0;
@@ -1254,6 +1308,11 @@ StoreywiseLateral storeywiseLateralActions(
       continue;
     }
     for (final ColumnBaseAction col in a.columns) {
+      final List<double> byStorey = shearsByStorey.putIfAbsent(
+        col.columnId,
+        () => List<double>.filled(n, 0.0),
+      );
+      byStorey[s] += col.shearKN;
       shears[col.columnId] = (shears[col.columnId] ?? 0) + col.shearKN;
       moments[col.columnId] =
           (moments[col.columnId] ?? 0) + col.shearKN * z;
@@ -1280,10 +1339,44 @@ StoreywiseLateral storeywiseLateralActions(
         overturningKNm: moments[id] ?? 0,
       ),
   ];
+  // The tie axials, from the same shears: at each storey, along each frame
+  // line, the running sum of the column shears. [TieAxial] carries the
+  // derivation and says why there is one zero and not two.
+  final bool alongX = c.axis == 'x';
+  final Map<int, List<ColumnNode>> lines = <int, List<ColumnNode>>{};
+  for (final ColumnNode col in model.columns) {
+    lines.putIfAbsent(alongX ? col.j : col.i, () => <ColumnNode>[]).add(col);
+  }
+  for (final List<ColumnNode> line in lines.values) {
+    line.sort(
+      (ColumnNode a, ColumnNode b) =>
+          alongX ? a.xM.compareTo(b.xM) : a.yM.compareTo(b.yM),
+    );
+  }
+  final List<TieAxial> ties = <TieAxial>[];
+  for (var s = 0; s < n; s++) {
+    for (final MapEntry<int, List<ColumnNode>> e in lines.entries) {
+      var run = 0.0;
+      for (var k = 0; k + 1 < e.value.length; k++) {
+        run += shearsByStorey[e.value[k].id]?[s] ?? 0.0;
+        ties.add(
+          TieAxial(
+            storey: s + 1,
+            line: e.key,
+            fromColumn: e.value[k].id,
+            toColumn: e.value[k + 1].id,
+            axialKN: run,
+          ),
+        );
+      }
+    }
+  }
   return StoreywiseLateral(
     caseName: c.name,
     axis: c.axis,
     columns: out,
+    tieAxials: ties,
+    shearByStorey: shearsByStorey,
     sumShearKN: out.fold<double>(0, (double a, ColumnLateralAction x) => a + x.shearKN),
     caseForceKN: c.storeyForcesKN.fold<double>(0, (double a, double b) => a + b),
     sumOverturningKNm: out.fold<double>(
