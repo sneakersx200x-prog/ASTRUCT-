@@ -1199,14 +1199,7 @@ class LayoutEngine {
     // The layout is measured before it is offered: a placement that prints a
     // word over a line or over another word is not a sheet the composer can
     // choose, whatever it fills.
-    if (!_passesCheck(sheet)) {
-      final tally = <String, int>{};
-      final prims = const Emitter().sheet(sheet, tally: tally);
-      final bad = const SelfCheck().run(sheet, prims, tally: tally).where((f) => !f.pass).map((f) => '${f.check}: ${f.detail}').join(' | ');
-      // ignore: avoid_print
-      print('[why] $d $bad');
-      return null;
-    }
+    if (!_passesCheck(sheet)) return null;
     return sheet;
   }
 }
