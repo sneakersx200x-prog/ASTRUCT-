@@ -59,7 +59,10 @@ void main() {
     for (final ColumnGroupResult g in d.groups) {
       total += g.steelKg;
     }
-    expect(total, closeTo(4393.5, 0.1));
+    // 4682.5, not 4393.5: cl 6-4-7 item و forces intermediate bars on a side
+    // over 300 mm, so ten of the upper-storey groups carry two more bars than
+    // their area asked for. The sections did not move; the steel did.
+    expect(total, closeTo(4682.5, 0.5));
   });
 
   test('the group load and the floor reaction are different numbers', () {

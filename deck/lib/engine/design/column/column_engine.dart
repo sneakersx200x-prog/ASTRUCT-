@@ -16,6 +16,7 @@
 // the next refusal another way.
 
 import 'dart:math' as math;
+import '../../input/tools/column_bars.dart';
 
 import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
@@ -26,6 +27,14 @@ import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../../input/tools/development_length.dart';
 import 'effective_length.dart';
+
+/// The clause's own place for this column, for the ceiling on its steel.
+ColumnPosition columnPositionOfType(ColumnType t) => switch (t) {
+  ColumnType.interior => ColumnPosition.interior,
+  ColumnType.edge => ColumnPosition.edge,
+  ColumnType.corner => ColumnPosition.corner,
+  ColumnType.none => ColumnPosition.interior,
+};
 
 enum ColumnType {
   none(0, '-'),
@@ -1098,6 +1107,7 @@ class ColumnGroupResult {
     required this.barsPerFaceB,
     required this.barsPerFaceH,
     required this.steelPct,
+    required this.steelClauseCeilingPct,
     required this.steelMaxPct,
     required this.steelOverMax,
     required this.pCapKN,
@@ -1248,6 +1258,17 @@ class ColumnGroupResult {
   final int barsPerFaceB;
   final int barsPerFaceH;
   final double steelPct;
+
+  /// The ceiling cl 6-4-7 item ب prints for this column's place in the frame -
+  /// 4 % interior, 5 % edge, 6 % corner, 8 % at a lap - as a percentage of the
+  /// gross section. It is a counter beside [steelPct], not a replacement for
+  /// the count: a count the 250 mm spacing forces can pass it, and the answer
+  /// is a bigger section rather than fewer bars.
+  final double steelClauseCeilingPct;
+
+  /// True when the bars the clause forces put this section over that ceiling.
+  bool get steelOverClauseCeiling =>
+      steelPct > steelClauseCeilingPct + 1e-9;
 
   /// The ceiling this row's own position sets, from ECP 203 cl. 6-4-7-b.
   final double steelMaxPct;
@@ -1950,7 +1971,14 @@ class ColumnsDesign {
         (math.max(axialAs, asMinTotalMm2) / barArea).ceil(),
       );
       if (bw.isOdd) bw += 1;
-      final bx = math.max(bv, bw);
+      // cl 6-4-7 item و, p.6-55: a side over 300 mm may not be detailed with
+      // corner bars alone, and the intermediate bars sit no more than 250 mm
+      // apart. The count the area asked for is a floor, not the answer - a
+      // 600 x 600 column with four corner bars is a section the clause forbids
+      // whatever its area says, and the design would have drawn it.
+      final ({int bars, double spacingMm, bool cornerOnly}) clauseLayout =
+          columnLongitudinalLayout(bMm: b, hMm: h);
+      final bx = math.max(math.max(bv, bw), clauseLayout.bars);
       // The bars the axial needs above the bending steel go on top of it, in
       // proportion to what each pair of faces already carries, so the bending
       // steel a face was given for its own moment is never taken away from it.
@@ -1958,9 +1986,15 @@ class ColumnsDesign {
       final shareH = bt + bu == 0
           ? extra ~/ 2
           : (extra * bt / (bt + bu)).round();
-      final barsH = bt + shareH;
-      final barsB = bu + extra - shareH;
-      final asProv = bx * barArea;
+      final barsH0 = bt + shareH;
+      final barsB0 = bu + extra - shareH;
+      // Each face carries at least the bars the clause puts on its own side,
+      // and the total is what those faces add up to: the corner bars are
+      // counted once, in both faces.
+      final int barsH = math.max(barsH0, barsAlongFace(h));
+      final int barsB = math.max(barsB0, barsAlongFace(b));
+      final int bxFinal = math.max(bx, 2 * barsH + 2 * barsB - 4);
+      final asProv = bxFinal * barArea;
       final steelPct = asProv / area * 100;
       final pCap =
           (c.k1 * c.fcu! * (area - asProv) + c.k2 * c.fy! * asProv) / 1000;
@@ -2092,7 +2126,7 @@ class ColumnsDesign {
         fcu: c.fcu!,
       );
       final mainKg =
-          bx *
+          bxFinal *
           (height[i] + storeys * lapPerBarM) *
           c.barDiaMm *
           c.barDiaMm /
@@ -2147,10 +2181,12 @@ class ColumnsDesign {
           asMinFloorMm2: asMinFloorMm2,
           asMinStrengthMm2: asMinStrengthMm2,
           asProvidedMm2: asProv,
-          barCount: bx,
+          barCount: bxFinal,
           barsPerFaceB: barsB,
           barsPerFaceH: barsH,
           steelPct: steelPct,
+          steelClauseCeilingPct:
+              maxLongitudinalRatio(columnPositionOfType(loc.type)) * 100,
           steelMaxPct: c.muMaxFor(loc.type) * 100,
           steelOverMax: steelPct > c.muMaxFor(loc.type) * 100 + 1e-9,
           pCapKN: pCap,

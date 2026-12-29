@@ -13,6 +13,7 @@
 // A row's name is the spec's English name, which is the same string the old app
 // used, so the spec, this file and the coverage file all name one row one way.
 import '../../results/check.dart';
+import '../../input/tools/column_bars.dart';
 import '../../results/source_ref.dart';
 import '../../../l10n/l10n.dart';
 import 'column_engine.dart';
@@ -64,6 +65,15 @@ class ColumnCheck {
       : (noteArgs.isEmpty ? tr(noteKey) : trf(noteKey, noteArgs));
 }
 
+
+/// The clause's own place for this column, for its ceiling on the steel.
+ColumnPosition columnPositionOf(ColumnType t) => switch (t) {
+  ColumnType.interior => ColumnPosition.interior,
+  ColumnType.edge => ColumnPosition.edge,
+  ColumnType.corner => ColumnPosition.corner,
+  ColumnType.none => ColumnPosition.interior,
+};
+
 /// The six checks one column group carries.
 List<ColumnCheck> columnChecks(
   ColumnGroupResult g, {
@@ -83,8 +93,8 @@ List<ColumnCheck> columnChecks(
       // pd, not pu: the utilisation on the sheet divides the magnified axial -
       // Pu raised for slenderness and for the eccentricity the joint moments
       // give it - and this row divided the raw Pu. A column whose own ratio is
-      // 0.99 printed a green axial row at 0.90, and the two numbers were one
-      // column's demand counted twice, differently.
+      // 0.99 printed a green axial row at 0.90, the same demand counted twice,
+      // differently.
       value: g.pdKN,
       limit: g.pCapKN,
       unit: 'kN',
