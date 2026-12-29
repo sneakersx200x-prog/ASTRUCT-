@@ -91,6 +91,7 @@ class SheetLayout {
     this.refusals = const <String>[],
     this.reason = '',
     this.notToScale = false,
+    this.scaleText,
   });
 
   final Paper paper;
@@ -113,6 +114,13 @@ class SheetLayout {
 
   /// True when the sheet carries no scaled drawing, and prints no scale.
   final bool notToScale;
+
+  /// The scale the block prints, when it is not one the views decide.
+  ///
+  /// A refused plate has no geometry, so there is no scale to measure: the
+  /// block prints a dash, which says "no number here" rather than naming a
+  /// paper and a ratio nobody chose.
+  final String? scaleText;
 
   /// Why this paper and this scale: printed on the sheet, so the reader can
   /// see the plate was chosen and not merely produced.
@@ -146,6 +154,7 @@ class SheetLayout {
 
   /// The scale printed in the block: one number when every view shares it.
   String get scaleLabel {
+    if (scaleText != null) return scaleText!;
     if (notToScale) return kNotToScale;
     final set = <double>{for (final v in views) v.scaleDenominator};
     if (set.length == 1) return SheetScale.label(set.first);
@@ -248,7 +257,7 @@ class LayoutEngine {
       if (size.index < paper.size.index) break;
       final p = Paper(
         size: size,
-        landscape: paper.landscape,
+        landscape: paper.landscape ?? true,
         titleBlockWidthMm: paper.titleBlockWidthMm,
         titleBlockHeightMm: paper.titleBlockHeightMm,
       );
@@ -340,6 +349,42 @@ class LayoutEngine {
     return '$number${String.fromCharCode(97 + index)}';
   }
 
+  /// The sheet a plate gets when nothing on it can be drawn.
+  ///
+  /// Fixed, not searched: there is no geometry to measure a paper against, so
+  /// picking one would be a choice dressed as a measurement. A4 portrait and a
+  /// dash in the scale cell are the two things that are true of every plate
+  /// that has no drawing.
+  SheetLayout _refusedSheet(
+    TitleBlock block,
+    List<String> notes,
+    List<String> refusals,
+  ) {
+    final Paper p = Paper(
+      size: PaperSize.a4,
+      landscape: false,
+      titleBlockWidthMm: 180,
+      titleBlockHeightMm: math.max(40, block.requiredHeightMm),
+    );
+    return SheetLayout(
+      paper: p,
+      // A dash, not an em dash: the writer prints the standard-14 face and
+      // encodes Latin-1, and an em dash is a rune it refuses by name. The dash
+      // is the same statement - no number here - in a character it can print.
+      block: block.withSheetNo(block.sheetNo, scaleLabel: '-'),
+      views: const <PlacedView>[],
+      sheetNumber: 1,
+      sheetCount: 1,
+      sheetLabel: block.sheetNo,
+      // The reasons are printed on the face of the sheet: a blank plate that
+      // does not say why it is blank is a plate the reader thinks is coming.
+      notes: <String>[...notes, ...refusals],
+      refusals: refusals,
+      reason: refusals.join(' '),
+      scaleText: '-',
+    );
+  }
+
   /// The plate on exactly this paper, at the scale that fills it best.
   SheetLayout? _onSize(PlateRequest plate, Paper p) {
     SheetLayout? best;
@@ -367,9 +412,16 @@ class LayoutEngine {
     List<PlateView> Function(double scaleDenominator)? viewsAt,
   }) {
     if (views.isEmpty && viewsAt == null) {
-      return const LayoutResult(
-        sheets: <SheetLayout>[],
-        refusals: <String>['The plate has no views'],
+      // Every view of the plate was refused, so there is nothing to measure a
+      // scale on. It still gets a sheet: a set with a hole in it reads as a
+      // set that is finished, and the reader who counts the sheets never
+      // learns that one of them was never drawn. The sheet is a fixed A4
+      // portrait with a dash where the scale goes and the reasons on its face.
+      return LayoutResult(
+        sheets: <SheetLayout>[
+          _refusedSheet(block, notes, const <String>['The plate has no views']),
+        ],
+        refusals: const <String>['The plate has no views'],
         minTextMm: 2.0,
       );
     }
@@ -490,7 +542,14 @@ class LayoutEngine {
     for (final size in PaperSize.values.reversed) {
       if (size.index < paper.size.index) break;
       SheetLayout? sheetHere;
-      for (final landscape in <bool>[true, false]) {
+      // The orientation is the caller's to state. Both are tried only when he
+      // stated none: a plate asked for on portrait paper and handed back
+      // landscape had its own instruction dropped by a search that had no
+      // business choosing.
+      final List<bool> orientations = paper.landscape == null
+          ? <bool>[true, false]
+          : <bool>[paper.landscape!];
+      for (final landscape in orientations) {
         final p = Paper(
           size: size,
           landscape: landscape,

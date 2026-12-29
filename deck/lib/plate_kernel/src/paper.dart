@@ -167,7 +167,7 @@ class TitleBlock {
 class Paper {
   const Paper({
     required this.size,
-    this.landscape = true,
+    this.landscape,
     this.titleBlockWidthMm = 180,
     this.titleBlockHeightMm = 40,
     double? leftMarginMm,
@@ -176,7 +176,19 @@ class Paper {
        _other = otherMarginMm;
 
   final PaperSize size;
-  final bool landscape;
+
+  /// The orientation the caller asked for: true landscape, false portrait,
+  /// null when the caller did not say.
+  ///
+  /// Null is not a third orientation - it is the absence of one, and the
+  /// composer fills it by trying both. A caller who said portrait and got a
+  /// landscape sheet had his answer overwritten by a search that was only
+  /// meant to run when he had no answer.
+  final bool? landscape;
+
+  /// The orientation the paper is drawn at: the stated one, or landscape when
+  /// nobody stated one.
+  bool get isLandscape => landscape ?? true;
   final double titleBlockWidthMm;
   final double titleBlockHeightMm;
 
@@ -189,8 +201,8 @@ class Paper {
 
   double get otherMarginMm => _other ?? 10;
 
-  double get widthMm => landscape ? size.longMm : size.shortMm;
-  double get heightMm => landscape ? size.shortMm : size.longMm;
+  double get widthMm => isLandscape ? size.longMm : size.shortMm;
+  double get heightMm => isLandscape ? size.shortMm : size.longMm;
 
   /// The paper, with the origin at its lower left corner, in paper millimetres.
   BBox get sheetBox => BBox(0, 0, widthMm, heightMm);
