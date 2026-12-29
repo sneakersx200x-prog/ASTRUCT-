@@ -103,8 +103,8 @@ class StairDeflectionExemption {
   /// The exemption sentence, one key read twice, for the same reason the
   /// deflection sentence above is: no Arabic composed in the engine.
   static const String _exempt =
-      'span/h = {0} against {1} ({2} from table 4-10 {3}){4}'; [[tag:page-from-register:4-65]]
-  static const String _notApplies = ', table 4-10 does not apply to this span'; [[tag:page-from-register:4-65]]
+      'span/h = {0} against {1} ({2} from table 4-10 {3}){4}'; // [[tag:page-from-register:4-65]]
+  static const String _notApplies = ', table 4-10 does not apply to this span'; // [[tag:page-from-register:4-65]]
 
   List<String> _exemptArgs({required bool ar}) {
     String n(String v) => ar ? _iso(v) : v;
@@ -253,7 +253,7 @@ class StairDeflectionCalculation {
       'live-load part of Eq [4-77] is the total immediate less the dead-only '
       'immediate: {21} - {22} = {23} against {24} (L/360, cl. 4-3-1-2 item '
       '(ب) on printed 4-63), and it {25}. Both limits are checks: the heavier '
-      'one passing alone does not carry the lighter.'; [[tag:page-from-register:4-62]] [[tag:page-from-register:4-63]]
+      'one passing alone does not carry the lighter.'; // [[tag:page-from-register:4-62]] [[tag:page-from-register:4-63]]
 
   /// mu-prime's own sentence: a key of its own, because it is a sentence and
   /// not a number, and a slot is never translated after the fact.

@@ -281,7 +281,7 @@ StairLap? stairLapFor({
         '${concreteUnderBarMm.toStringAsFixed(0)} mm, and the 1.30 of the '
         'clause needs more than 300 mm; the floor of 40 phi or 300 mm, '
         'whichever is greater, is item ج on printed 4-51.',
-  ); [[tag:page-from-register:4-57]]
+  ); // [[tag:page-from-register:4-57]]
 }
 
 /// The lap the stair's main bar takes, read off the detail.
