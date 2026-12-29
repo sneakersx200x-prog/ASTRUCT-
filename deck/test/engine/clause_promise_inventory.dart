@@ -463,8 +463,8 @@ const Set<String> kClauseNoteHashes = {
   '9532ce5c8283',
   // panelled_beams.dart - q_umax = ${qUmax.toStringAsFixed(2)} N/mm2 of Eq [4-27] p.4-18: th
   '95a76664b235',
-  // stair_detailing.dart - item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load 
-  '95d73dc1b3a6',
+  // stair_detailing.dart - item ب on printed 4-63 for L/360, Eq [4-77] for the live-load 
+  '17536faaca4b',
   // beam_engine.dart - bears on its narrow face, which is the case cl 4-2-4-1 warns about
   '960a8455cdcc',
   // ribbed_slab.dart - needs. The note in 6-2-2-4 that the blocks must be designed as 
@@ -752,8 +752,8 @@ const Set<String> kClauseNoteHashes = {
   'f84eb9eed6f8',
   // deep_beam_engine.dart - the floor of 4-2-2-7-1-ك holds $ratioName at ${minRatio.toStringAs
   'f84fc62cf3bf',
-  // stair_detailing.dart - cl. 4-3-1-2 item (ب) on printed 4-63 for L/360 under the live load
-  'f86319e82b3d',
+  // stair_detailing.dart - cl. 4-3-1-2 item ب on printed 4-63 for L/360 under the live load
+  'e7e88477a317',
   // wall_engine.dart - may take 6-8-3-1 or the two crossing sets (item ج, p.6-94)
   // pile_cap_engine.dart - cl 6-7-1 item 5 (printed p.6-69): 400 mm or the smaller column 
   'f8a2c4eea8d1',
@@ -832,11 +832,11 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
     why: '4-3-1-3-1-2 and Eq [4-73] to [4-76] cited together with cl. 4-3-1-2, '
         'unread',
   ),
-  '95d73dc1b3a6': (
+  '17536faaca4b': (
     who: 'stair_detailing.dart',
     why: 'L/360 for the live load with Eq [4-77], unread',
   ),
-  'f86319e82b3d': (
+  'e7e88477a317': (
     who: 'stair_detailing.dart',
     why: 'the same L/360 limit of cl. 4-3-1-2 stated for the live load alone, '
         'unread',
