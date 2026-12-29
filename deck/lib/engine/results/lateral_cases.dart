@@ -87,9 +87,16 @@ LateralCases lateralCasesOf(Project? project) {
   }
   final SeismicValues? values = report.values;
   if (values == null) {
-    final String why = report.gates.isEmpty
+    // The run's own words: a gate carries the message the caller passed and
+    // the line the clause prints, and a gate that stopped the run without a
+    // caller message has only the second. Printing the first alone gave
+    // 'the seismic run stopped: ' - a stop with nothing behind it, which is
+    // the shape this reason exists to prevent.
+    final SeismicGate? stop = report.gates.isEmpty ? null : report.gates.first;
+    final String why = stop == null
         ? 'the seismic run produced no numbers'
-        : 'the seismic run stopped: ${report.gates.first.message}';
+        : 'the seismic run stopped at ${stop.clause} ${stop.page}: '
+            '${stop.message.isNotEmpty ? stop.message : stop.printed}';
     return LateralCases(cases: const <LateralCase>[], reason: why);
   }
   final List<SeismicStoreyForce> forces = values.designForces;

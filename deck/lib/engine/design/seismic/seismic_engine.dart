@@ -1270,6 +1270,33 @@ extension SeismicRun on SeismicActions {
     final heightM = i.storeys.fold<double>(0, (s, e) => s + e.heightM);
     final ct = SeismicActions.periodCoefficient(i.system!);
     final codeT = SeismicActions.codePeriod(ct: ct, heightM: heightM);
+    // A storey with no height is not a building: T1 = C_t H^0.75 at H = 0 is
+    // 0, the spectrum at t = 0 answers from 8-11, and a base shear comes out of
+    // it - a zero treated as a measurement. The run stops here, before the
+    // period, the spectrum and the shear, and names the storey.
+    final int flatStorey =
+        i.storeys.indexWhere((SeismicStorey s) => s.heightM <= 0);
+    if (flatStorey >= 0) {
+      gates.add(
+        seismicGate('storeyHeight',
+            message: arf(
+              _storeyHeightEn,
+              <String>[
+                '${flatStorey + 1}',
+                _n(i.storeys[flatStorey].heightM, 2),
+              ],
+            ),
+            messageEn: enf(
+              _storeyHeightEn,
+              <String>[
+                '${flatStorey + 1}',
+                _n(i.storeys[flatStorey].heightM, 2),
+              ],
+            )),
+      );
+      return stop(SeismicStatus.refused);
+    }
+
     double t1;
     if (i.periodSource == PeriodSource.codeFormula) {
       if (heightM > 60.0) {
@@ -1854,6 +1881,11 @@ const String _thetaMissingEn =
     'elastic drift d_r (8-8-2-2 p.150). The forces below are S_d λ W, and the '
     'second-order amplification 1/(1-θ) is not verified - review the drifts. '
     'The verdict on the structure is review until they are.';
+/// The refusal for a storey that has no height: the height is an input, and a
+/// zero is not a measurement of one.
+const String _storeyHeightEn =
+    'Storey {0} is {1} m high - the height is required, and there is no period, '
+    'no spectrum and no base shear without it.';
 const String _thetaStepEn =
     'θ is not computed - no d_r, and the second-order effects are not '
     'verified (8-8-2-2 p.150-151)';

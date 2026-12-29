@@ -5831,6 +5831,7 @@ const Map<String, String> _ar = {
   'The stability coefficient θ is not computed: no storey carries an elastic drift d_r (8-8-2-2 p.150). The forces below are S_d λ W, and the second-order amplification 1/(1-θ) is not verified - review the drifts. The verdict on the structure is review until they are.': 'معامل الاستقرار θ مش محسوب: مفيش إزاحة d_r لكل دور (8-8-2-2 ص.150). القوى تحت محسوبة من S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) غير متحققة — راجع الإزاحات. الحكم على المنشأ review لحد ما تتأكد.',
   'θ is not computed - no d_r, and the second-order effects are not verified (8-8-2-2 p.150-151)': 'θ مش محسوب — مفيش d_r، وتأثيرات الدرجة الثانية غير متحققة (8-8-2-2 ص.150–151)',
   'θ is not computed: it needs d_r at every storey from a displacement analysis. The forces printed are S_d λ W, and the second-order amplification 1/(1-θ) is not verified - review the drifts.': 'θ مش محسوب: محتاج d_r لكل دور من تحليل الإزاحات. القوى المطبوعة هي S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) غير متحققة — راجع الإزاحات.',
+  'Storey {0} is {1} m high - the height is required, and there is no period, no spectrum and no base shear without it.': 'الدور رقم {0} ارتفاعه {1} م — الارتفاع مطلوب، ومفيش زمن ولا طيف ولا قص قاعدي من غيره.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

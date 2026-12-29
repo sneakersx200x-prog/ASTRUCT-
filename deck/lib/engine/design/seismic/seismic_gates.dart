@@ -205,6 +205,13 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
         'A flat slab is not permitted inside a frame of adequate ductility',
   ),
   SeismicGateSpec(
+    key: 'storeyHeight',
+    clause: '8-b-2',
+    page: 'p.156',
+    printed: 'T1 = C_t H^0.75 needs a height at every storey',
+    codeRefusal: false,
+  ),
+  SeismicGateSpec(
     key: 'periodHeight',
     clause: '8-b-2',
     page: 'p.156',

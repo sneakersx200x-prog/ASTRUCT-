@@ -128,4 +128,38 @@ void main() {
     // numbers.
     expect(v.designBaseShearKN, greaterThan(0));
   });
+
+  test('a storey with no height stops the run before any number, by name', () {
+    final SeismicInput flat = SeismicInput(
+      place: 'القاهرة',
+      spectralType: SpectralType.type1,
+      soil: SoilClass.c,
+      importance: ImportanceGroup.ii,
+      use: BuildingUse.residential,
+      system: StructuralSystem.momentFrames,
+      ductility: DuctilityLevel.limited,
+      storeys: const <SeismicStorey>[
+        SeismicStorey(heightM: 3.0, deadKN: kDead, liveKN: kLive),
+        SeismicStorey(heightM: 0, deadKN: kDead, liveKN: kLive),
+      ],
+      planLengthM: 15,
+      planWidthM: 12,
+      regularInPlan: true,
+      regularInElevation: true,
+      periodSource: PeriodSource.codeFormula,
+      frictionCoefficient: 0.55,
+      requiredOverturningFactor: 1.5,
+      requiredSlidingFactor: 1.5,
+    );
+    final SeismicReport r = SeismicActions.run(flat);
+    expect(r.refused, isTrue);
+    expect(r.values, isNull,
+        reason: 'a zero-height storey produced a base shear');
+    final SeismicGate g =
+        r.gates.firstWhere((SeismicGate g) => g.key == 'storeyHeight');
+    expect(g.message, contains('2'),
+        reason: 'the refusal does not name the storey: ${g.message}');
+    expect(g.messageEn ?? '', contains('Storey 2'));
+    expect(g.clause, '8-b-2');
+  });
 }

@@ -102,7 +102,14 @@ void main() {
   });
 
   test('a run that stops gives the run own words, not an empty list', () {
-    // A storey with no height is a building the code cannot put a period to.
+    // A base-isolated building: 8-4-2-5 item 3 p.126 stops the run before any
+    // number, so there are no cases and the reason has to be the run's own.
+    //
+    // The fixture was a storey of zero height until the θ change: that run
+    // computed a shear (T1 = 0, Sd from 8-11) and produced two cases, so the
+    // test was asserting a stop that never happened. The zero height is a real
+    // question - a storey with no height is not a building - and it is not this
+    // test's: it is reported, not asserted here.
     final Project broken = Project(name: 'broken')
       ..modules[kSeismicModule] = <String, dynamic>{
         kSeismicInputKey: encodeSeismicInput(
@@ -114,8 +121,9 @@ void main() {
             use: BuildingUse.residential,
             system: StructuralSystem.momentFrames,
             ductility: DuctilityLevel.limited,
+            baseIsolated: true,
             storeys: <SeismicStorey>[
-              SeismicStorey(heightM: 0, deadKN: 4200, liveKN: 1400),
+              SeismicStorey(heightM: 3.2, deadKN: 4200, liveKN: 1400),
             ],
             planLengthM: 24,
             planWidthM: 14,
@@ -128,7 +136,12 @@ void main() {
         ),
       };
     final LateralCases c = lateralCasesOf(broken);
-    expect(c.isEmpty, isTrue);
-    expect(c.reason, isNotNull);
+    expect(c.isEmpty, isTrue,
+        reason: 'a run that stopped produced lateral cases');
+    expect(c.reason, isNotNull,
+        reason: 'a stopped run gave an empty list with no words');
+    expect(c.reason, contains('8-4-2-5'),
+        reason: 'the reason is not the run own: ${c.reason}');
   });
+;
 }
