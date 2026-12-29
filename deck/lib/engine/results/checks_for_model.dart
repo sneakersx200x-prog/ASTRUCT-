@@ -24,6 +24,7 @@ import '../design/beam/beam_engine.dart';
 import '../design/foundation/footing_engine.dart';
 import '../design/loads/beam_loads.dart';
 import '../design/model/building_model.dart';
+import '../design/shrinkage/shrinkage_steel.dart';
 import '../design/slab/slab_clause_checks.dart';
 import '../design/slab/slab_panels_for_model.dart';
 import '../design/foundation/footing_seismic.dart';
@@ -162,6 +163,53 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           check: check,
         ));
       }
+    }
+  }
+
+  // The shrinkage and temperature steel, as a row of its own for every slab.
+  //
+  // It was inside "the minimum steel" and nowhere else, so an element that
+  // never applied the clause read exactly like one that did. The slab's design
+  // places the moment steel and computes no separate shrinkage mesh, so the row
+  // says NOT COMPUTED and carries the area the clause asks for in its note: the
+  // number is visible, and so is the fact that nothing was placed against it.
+  if (slabs != null) {
+    for (final SlabPanel panel in slabs.panels) {
+      out.add(ElementCheck(
+        elementId: panel.id,
+        elementName: trf('slab {0}', <String>[panel.id]),
+        check: slabShrinkageCheck(
+          elementId: panel.id,
+          which: reading.slabOnGround
+              ? SlabShrinkage.onGround
+              : SlabShrinkage.suspended,
+          fcu: reading.grades.fcu,
+          fy: reading.grades.fy,
+          thicknessMm: panel.design.thickness,
+          providedMm2PerMetre: null,
+        ),
+      ));
+    }
+  }
+
+  // The footings: 6-7-1 item 3, 0.10 per cent of the gross section and not
+  // less than 20 per cent of the main steel. The engine applies it inside the
+  // minimum-steel clamp, where a reader cannot tell it from the moment steel -
+  // so it gets a row of its own, with the two numbers the clamp compared.
+  if (footings != null) {
+    for (final FootingResult f in footings.results) {
+      final double weaker = f.asB < f.asL ? f.asB : f.asL;
+      final double main = f.asB > f.asL ? f.asB : f.asL;
+      out.add(ElementCheck(
+        elementId: f.code,
+        elementName: trf('footing {0}', <String>[f.code]),
+        check: footingShrinkageCheck(
+          elementId: f.code,
+          providedMm2PerMetre: weaker,
+          thicknessMm: f.thicknessMm,
+          mainSteelMm2PerMetre: main,
+        ),
+      ));
     }
   }
 

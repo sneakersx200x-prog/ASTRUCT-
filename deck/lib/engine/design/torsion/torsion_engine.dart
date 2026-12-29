@@ -14,6 +14,7 @@
 
 import 'dart:math' as math;
 import '../../input/tools/bar_spacing.dart';
+import '../../results/check.dart';
 
 /// Where a number came from. Four kinds, because "I do not know" is useful
 /// information only when it says which kind of not-knowing it is:
@@ -291,8 +292,12 @@ class TorsionDesign {
     this.typeEffect = '',
   });
 
-  /// PASS, FAIL or REVIEW, the way the rest of the app words a verdict.
-  final String verdict;
+  /// PASS, FAIL or REVIEW - the app's own verdict type, not a word.
+  ///
+  /// It was a String, so a reader of this design had to know three literals and
+  /// compare them by hand, and a typo in one of them was a verdict that matched
+  /// nothing. The enum is the one every other engine returns.
+  final CheckVerdict verdict;
 
   /// The sentence under the verdict: why it says what it says.
   final String reason;
@@ -599,7 +604,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   // ---- the two limits that decide whether the section works at all --------
   if (combined > qumax) {
     return TorsionDesign(
-      verdict: 'FAIL',
+      verdict: CheckVerdict.fail,
       reason:
           'the section is too small for this torsion: ${combined.toStringAsFixed(3)} N/mm2 of '
           'combined stress against a limit of ${qumax.toStringAsFixed(3)} (${i.isHollow ? 'Eq. 4-59' : 'Eq. 4-58'}). '
@@ -616,7 +621,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   // The type is the engineer's, never this file's.
   if (i.type == null) {
     return TorsionDesign(
-      verdict: 'REVIEW',
+      verdict: CheckVerdict.review,
       reason:
           'the torsion type is not chosen. Equilibrium torsion is carried in full; compatibility '
           'torsion may be designed for less, down to ${crackingKNm.toStringAsFixed(2)} kN.m. The two give '
@@ -641,7 +646,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   if (applied <= 0 || qtu < threshold - 1e-9) {
     final qtuApplied = applied * 1e6 / (2 * 0.85 * aoh * te);
     return TorsionDesign(
-      verdict: type == TorsionType.compatibility ? 'PASS' : 'PASS',
+      verdict: CheckVerdict.pass,
       reason: type == TorsionType.compatibility
           ? 'compatibility torsion reduced to ${applied.toStringAsFixed(2)} kN.m '
                 '(q_tu = ${qtuApplied.toStringAsFixed(3)} N/mm2) is below the '
@@ -874,7 +879,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
   if (spacing < 75) {
     return TorsionDesign(
-      verdict: 'FAIL',
+      verdict: CheckVerdict.fail,
       reason:
           'the section is too small for torsion stirrups: T${i.stirrupBarMm.toStringAsFixed(0)} closed '
           'at ${sFromSteel.toStringAsFixed(0)} mm would be needed, and anything under 75 mm is not '
@@ -930,7 +935,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
   if (i.longBarMm + 1e-9 < minLongBar) {
     return TorsionDesign(
-      verdict: 'FAIL',
+      verdict: CheckVerdict.fail,
       reason:
           'T${i.longBarMm.toStringAsFixed(0)} longitudinal bars are below the smallest the code allows here: '
           'with stirrups at ${spacing.toStringAsFixed(0)} mm the bar must be at least '
@@ -963,7 +968,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
   if (clearSpacing < 8) {
     return TorsionDesign(
-      verdict: 'FAIL',
+      verdict: CheckVerdict.fail,
       reason:
           'the longitudinal torsion bars are ${clearSpacing.toStringAsFixed(1)} mm clear of each other, '
           'under the 8 mm of Table 4-5: fewer, larger bars are needed, and the design refuses rather than '
@@ -1177,12 +1182,14 @@ TorsionDesign designTorsion(TorsionInputs i) {
             'section is the same arithmetic on a different element, and that is an engineering extension, '
             'not a clause.';
 
-  final verdict = steel.stirrupsOk && steel.longitudinalOk ? 'PASS' : 'FAIL';
+  final CheckVerdict verdict = steel.stirrupsOk && steel.longitudinalOk
+      ? CheckVerdict.pass
+      : CheckVerdict.fail;
   final reducedPrefix = applied != i.torsionKNm
       ? 'compatibility: reduced to ${applied.toStringAsFixed(2)} kN.m from '
             '${i.torsionKNm.toStringAsFixed(2)}. '
       : '';
-  final reason = verdict == 'PASS'
+  final reason = verdict == CheckVerdict.pass
       ? '$reducedPrefix'
             'torsion carried: closed T${i.stirrupBarMm.toStringAsFixed(0)} at $spacing mm '
             '(${providedAstrS.toStringAsFixed(3)} mm2/mm against ${asvTotal.toStringAsFixed(3)} required) and '

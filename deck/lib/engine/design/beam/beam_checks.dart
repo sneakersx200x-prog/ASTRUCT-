@@ -15,14 +15,7 @@ import '../../results/source_ref.dart';
 import '../torsion/torsion_engine.dart';
 import 'beam_engine.dart';
 
-/// The torsion engine states its verdict as one of three words, the way the
-/// app words a verdict, rather than as the enum every other engine returns.
-CheckVerdict _torsionVerdict(String v) => switch (v) {
-  'PASS' => CheckVerdict.pass,
-  'FAIL' => CheckVerdict.fail,
-  'REVIEW' => CheckVerdict.review,
-  _ => CheckVerdict.notComputed,
-};
+
 
 /// The beam's checks: the seven comparisons its design makes.
 List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
@@ -127,7 +120,7 @@ List<Check> beamChecks(BeamResult r, {String elementId = ''}) {
         value: torsion.torsionAppliedKNm,
         limit: torsion.torsionDesignKNm,
         unit: 'kNm',
-        verdict: _torsionVerdict(torsion.verdict),
+        verdict: torsion.verdict,
         source: SourceRef.method(
           torsion.reason.isEmpty ? 'the torsion design' : torsion.reason,
         ),

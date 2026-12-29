@@ -75,12 +75,19 @@ List<ColumnCheck> columnChecks(
     ColumnCheck(
       id: 'axial',
       nameEn: 'Axial capacity',
-      value: g.pCapKN,
-      limit: g.puKN,
+      // Demand in value, capacity in limit: the order every row prints in, and
+      // the order the beam's rows already use. The two were the other way round
+      // here, so a passing row printed "2561.991 / 988.422" - the capacity first
+      // - under a green mark, which reads as a number larger than its limit that
+      // passed anyway.
+      value: g.puKN,
+      limit: g.pCapKN,
       unit: 'kN',
-      verdict: g.pCapKN <= 0
-          ? CheckVerdict.notComputed
-          : (g.axialUtil <= 1.0 ? CheckVerdict.pass : CheckVerdict.fail),
+      verdict: verdictAgainst(
+        value: g.puKN,
+        limit: g.pCapKN <= 0 ? null : g.pCapKN,
+      ),
+      atMost: true,
       source: const SourceRef.code('Eq 4-12-a', page: '4-11'),
       noteKey: 'P_u against the section capacity, at {0} % utilisation.',
       noteArgs: <String>[(g.axialUtil * 100).toStringAsFixed(0)],
@@ -88,12 +95,14 @@ List<ColumnCheck> columnChecks(
     ColumnCheck(
       id: 'bending_x',
       nameEn: 'Moment in X after the biaxial factor',
-      value: g.mCapXKNm,
-      limit: g.mEqXKNm,
+      value: g.mEqXKNm,
+      limit: g.mCapXKNm <= 0 ? null : g.mCapXKNm,
       unit: 'kNm',
-      verdict: g.mCapXKNm <= 0
-          ? CheckVerdict.notComputed
-          : (g.mEqXKNm <= g.mCapXKNm ? CheckVerdict.pass : CheckVerdict.fail),
+      verdict: verdictAgainst(
+        value: g.mEqXKNm,
+        limit: g.mCapXKNm <= 0 ? null : g.mCapXKNm,
+      ),
+      atMost: true,
       source: const SourceRef.code(
         'Eq 6-44 on p.6-52, Table 6-12-a on p.6-51',
       ),
@@ -103,12 +112,14 @@ List<ColumnCheck> columnChecks(
     ColumnCheck(
       id: 'bending_y',
       nameEn: 'Moment in Y after the biaxial factor',
-      value: g.mCapYKNm,
-      limit: g.mEqYKNm,
+      value: g.mEqYKNm,
+      limit: g.mCapYKNm <= 0 ? null : g.mCapYKNm,
       unit: 'kNm',
-      verdict: g.mCapYKNm <= 0
-          ? CheckVerdict.notComputed
-          : (g.mEqYKNm <= g.mCapYKNm ? CheckVerdict.pass : CheckVerdict.fail),
+      verdict: verdictAgainst(
+        value: g.mEqYKNm,
+        limit: g.mCapYKNm <= 0 ? null : g.mCapYKNm,
+      ),
+      atMost: true,
       source: const SourceRef.code(
         'Eq 6-44 on p.6-52, Table 6-12-a on p.6-51',
       ),
@@ -118,13 +129,14 @@ List<ColumnCheck> columnChecks(
       id: 'steel_min',
       nameEn: 'Longitudinal steel, minimum',
       value: g.asProvidedMm2,
-      limit: g.asMinMm2,
+      limit: g.asMinMm2 <= 0 ? null : g.asMinMm2,
       unit: 'mm2',
-      verdict: g.asMinMm2 <= 0
-          ? CheckVerdict.notComputed
-          : (g.asProvidedMm2 >= g.asMinMm2 - 1e-9
-                ? CheckVerdict.pass
-                : CheckVerdict.fail),
+      // A floor, not a ceiling: the provided steel must not fall under it.
+      verdict: verdictAgainst(
+        value: g.asProvidedMm2,
+        limit: g.asMinMm2 <= 0 ? null : g.asMinMm2,
+        atMost: false,
+      ),
       source: const SourceRef.code('6-4-7-أ', page: '6-55'),
       noteKey:
           'Provided {0} mm2 against a minimum of {1} mm2, which is the greater '
@@ -150,9 +162,7 @@ List<ColumnCheck> columnChecks(
       value: g.steelPct,
       limit: g.steelMaxPct,
       unit: '%',
-      verdict: g.steelPct > g.steelMaxPct + 1e-9
-          ? CheckVerdict.fail
-          : CheckVerdict.pass,
+      verdict: verdictAgainst(value: g.steelPct, limit: g.steelMaxPct),
       source: const SourceRef.code('6-4-7-ب', page: '6-55'),
       noteKey: "The ceiling by the column's position, with the ratio taken on "
           'the actual section. This is the ceiling; the row above is the floor, '
@@ -176,9 +186,14 @@ List<ColumnCheck> columnChecks(
       nameEn: 'Slenderness',
       value: g.lambda,
       limit: lambdaLimit,
-      verdict: lambdaLimit <= 0
-          ? CheckVerdict.notComputed
-          : (g.lambda <= lambdaLimit ? CheckVerdict.pass : CheckVerdict.review),
+      // Past the table is a review, not a failure: the clause raises the
+      // minimum steel by Eq 6-48 or 6-49 and the column takes an additional
+      // moment, so the row asks the engineer rather than condemning the column.
+      verdict: verdictAgainst(
+        value: g.lambda,
+        limit: lambdaLimit <= 0 ? null : lambdaLimit,
+        overIsReview: true,
+      ),
       source: const SourceRef.code('Table 6-7, p.6-43'),
       noteKey: 'Past the table the code raises the minimum steel by Eq 6-48 or '
           '6-49, and the column then takes an additional moment, so the state '

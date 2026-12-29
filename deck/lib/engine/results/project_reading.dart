@@ -41,6 +41,7 @@ class ProjectReading {
     required this.grades,
     required this.columns,
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
+    this.slabOnGround = false,
     required this.footings,
     required this.schedule,
     required this.board,
@@ -67,6 +68,16 @@ class ProjectReading {
   /// carried columns, footings and slabs, so the verification tab could not list
   /// a beam check however many the engine made.
   final List<({BeamLine line, BeamLineDesign design})> beams;
+
+  /// Whether the slabs are cast on the ground rather than suspended.
+  ///
+  /// The two are different elements with different clauses - 6-7-4-3 for the
+  /// slab on the ground, 6-2-1-2-6 for the suspended one - and the same ratios
+  /// do not make them the same check. Defaults to false: a building's floor
+  /// slabs are suspended unless the project says otherwise, and a default that
+  /// claimed they were on the ground would apply a clause the engineer never
+  /// entered.
+  final bool slabOnGround;
   final FootingsDesign? footings;
   final BarSchedule? schedule;
   final QuantityBoard? board;
@@ -246,6 +257,7 @@ class ProjectReading {
       grades: grades,
       columns: columns,
         beams: beams,
+        slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
       footings: footings,
       schedule: schedule,
       board: board,

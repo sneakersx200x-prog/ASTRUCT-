@@ -1,0 +1,255 @@
+// The shrinkage and temperature steel, as a row of its own.
+//
+// It was buried inside "the minimum steel" everywhere it was applied, which is
+// the one place a check must not hide: a reader who sees a minimum-steel row
+// that passes cannot tell whether the shrinkage bars were counted at all, and
+// the element that never applied them reads exactly like the one that did.
+//
+// Each element has its own clause, and they are not interchangeable:
+//
+//   6-7-4-3, p.6-75/76  the slabs cast on the ground, 0.25 % for mild steel,
+//                       0.15 % at f_cu <= 30, 0.18 % at f_cu >= 40, linear
+//                       between them, and never fewer than five 10 mm bars per
+//                       metre each way;
+//   6-2-1-2-6           the same ratios for a suspended slab - the same
+//                       numbers, a different element;
+//   6-7-1 item 3, p.6-69  the footings, 0.10 % of the gross section.
+//
+// An element none of them reaches gets a row that says so and why, not a gap:
+// an element missing from a table reads as one that passed.
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+
+/// The area of five 10 mm bars over one metre: the floor 6-7-4-3 puts under the
+/// ratio, in mm2 per metre of width. 78.54 mm2 a bar, five of them.
+const double kFiveBars10PerMetreMm2 = 5 * 78.53981633974483;
+
+/// The ratio 6-7-4-3 asks for, as a fraction of the gross section.
+///
+/// Mild steel is a different row of the table and not a different grade of
+/// concrete: 0.25 % whatever f_cu is. Between 30 and 40 the clause moves
+/// linearly, so 35 asks 0.165 %.
+double shrinkageRatio({required double fcu, bool mildSteel = false}) {
+  if (mildSteel) return 0.0025;
+  if (fcu <= 30) return 0.0015;
+  if (fcu >= 40) return 0.0018;
+  return 0.0015 + (fcu - 30) / 10 * 0.0003;
+}
+
+/// The clause a slab's row cites, and the page it is on.
+enum SlabShrinkage {
+  /// A slab cast on the ground: 6-7-4-3, p.6-75/76.
+  onGround('6-7-4-3', '6-75/76', 'a slab cast on the ground'),
+
+  /// A suspended slab: 6-2-1-2-6, p.6-6.
+  ///
+  /// Read off the printed page: the ratio is the greater of 0.6/f_y of the
+  /// gross section and 0.15 % of it at f_cu <= 30 (0.18 % at f_cu >= 40, and
+  /// 0.25 % for mild steel). The clause prints no five-bars-a-metre floor -
+  /// that is 6-7-4-3's, and 6-7-4-3 is the slab cast on the ground.
+  suspended(
+    '6-2-1-2-6',
+    '6-6',
+    'a suspended slab',
+    hasFiveBarFloor: false,
+    hasPointSixOverFy: true,
+  );
+
+  const SlabShrinkage(
+    this.clause,
+    this.page,
+    this.what, {
+    this.hasFiveBarFloor = true,
+    this.hasPointSixOverFy = false,
+  });
+
+  final String clause;
+  final String page;
+  final String what;
+
+  /// Whether the clause carries 6-7-4-3's floor of five 10 mm bars a metre.
+  /// It is that clause's, and it is not borrowed: a floor from another clause
+  /// either hides a shortfall or invents one.
+  final bool hasFiveBarFloor;
+
+  /// Whether the clause carries the 0.6/f_y limb of 6-2-1-2-6.
+  final bool hasPointSixOverFy;
+}
+
+/// The slab's shrinkage row: the steel placed against the ratio and the floor.
+///
+/// [providedMm2PerMetre] is what the design places in the weaker direction -
+/// the one the clause is about - and [thicknessMm] is the gross depth the ratio
+/// is taken on. Null in either is NOT COMPUTED with the reason, never a pass.
+Check slabShrinkageCheck({
+  required String elementId,
+  required SlabShrinkage which,
+  required double? fcu,
+  required double? thicknessMm,
+  required double? providedMm2PerMetre,
+  required double? fy,
+  bool mildSteel = false,
+}) {
+  final SourceRef source = SourceRef.code(
+    which.clause,
+    page: which.page,
+  );
+  if (fcu == null || thicknessMm == null || providedMm2PerMetre == null) {
+    return Check(
+      id: 'shrinkage',
+      elementId: elementId,
+      nameKey: 'Shrinkage and temperature steel',
+      verdict: CheckVerdict.notComputed,
+      source: source,
+      noteEn: 'the grade, the thickness or the placed steel is not held',
+      atMost: false,
+    );
+  }
+  final double ratio = shrinkageRatio(fcu: fcu, mildSteel: mildSteel);
+  final double gross = thicknessMm * 1000; // mm2 per metre of width
+  double required = ratio * gross;
+  final List<String> limbs = <String>[
+    '${(ratio * 100).toStringAsFixed(2)} per cent of the gross section, '
+        '${(ratio * gross).toStringAsFixed(0)} mm2 a metre',
+  ];
+  if (which.hasPointSixOverFy) {
+    if (fy == null || fy <= 0) {
+      return Check(
+        id: 'shrinkage',
+        elementId: elementId,
+        nameKey: 'Shrinkage and temperature steel',
+        verdict: CheckVerdict.notComputed,
+        source: source,
+        noteEn: 'the clause asks for 0.6/f_y of the gross section and the steel '
+            'grade is not held',
+        atMost: false,
+      );
+    }
+    final double fromFy = 0.6 / fy * gross;
+    if (fromFy > required) required = fromFy;
+    limbs.add('0.6/f_y of it, ${fromFy.toStringAsFixed(0)} mm2 a metre');
+  }
+  if (which.hasFiveBarFloor && kFiveBars10PerMetreMm2 > required) {
+    required = kFiveBars10PerMetreMm2;
+    limbs.add('and never fewer than five 10 mm bars a metre, '
+        '${kFiveBars10PerMetreMm2.toStringAsFixed(0)} mm2');
+  }
+  return Check(
+    id: 'shrinkage',
+    elementId: elementId,
+    nameKey: 'Shrinkage and temperature steel',
+    value: providedMm2PerMetre,
+    limit: required,
+    unit: 'mm2/m',
+    verdict: verdictAgainst(
+      value: providedMm2PerMetre,
+      limit: required,
+      atMost: false,
+    ),
+    source: source,
+    atMost: false,
+    noteEn: 'the requirement for ${which.what} is the greater of '
+        '${limbs.join(', and ')}',
+  );
+}
+
+/// The footing's shrinkage row: 6-7-1 item 3, p.6-69, 0.10 % of the gross
+/// section.
+Check footingShrinkageCheck({
+  required String elementId,
+  required double? providedMm2PerMetre,
+  required double? thicknessMm,
+  double? mainSteelMm2PerMetre,
+}) {
+  const SourceRef source = SourceRef.code('6-7-1 item 3', page: '6-69');
+  if (thicknessMm == null || providedMm2PerMetre == null) {
+    return Check(
+      id: 'shrinkage',
+      elementId: elementId,
+      nameKey: 'Shrinkage and temperature steel',
+      verdict: CheckVerdict.notComputed,
+      source: source,
+      noteEn: 'the depth or the placed steel is not held',
+      atMost: false,
+    );
+  }
+  // Item 3 is two limbs, and the row takes the greater: 0.10 per cent of the
+  // gross section, and not less than 20 per cent of the main steel. Applying
+  // only the first hides a footing whose main steel is heavy enough to ask for
+  // more shrinkage steel than the ratio does.
+  double required = 0.001 * thicknessMm * 1000;
+  final List<String> limbs = <String>[
+    '0.10 per cent of the gross section, ${required.toStringAsFixed(0)} mm2 a '
+        'metre',
+  ];
+  if (mainSteelMm2PerMetre != null) {
+    final double fromMain = 0.2 * mainSteelMm2PerMetre;
+    limbs.add('20 per cent of the main steel, ${fromMain.toStringAsFixed(0)} '
+        'mm2 a metre');
+    if (fromMain > required) required = fromMain;
+  }
+  return Check(
+    id: 'shrinkage',
+    elementId: elementId,
+    nameKey: 'Shrinkage and temperature steel',
+    value: providedMm2PerMetre,
+    limit: required,
+    unit: 'mm2/m',
+    verdict: verdictAgainst(
+      value: providedMm2PerMetre,
+      limit: required,
+      atMost: false,
+    ),
+    source: source,
+    atMost: false,
+    noteEn: 'the requirement is the greater of ${limbs.join(', and ')}',
+  );
+}
+
+/// The bars that place a required area at the widest spacing the slab allows.
+///
+/// The diameter is not chosen: it falls out. The clause asks for an area per
+/// metre, the spacing has a ceiling, and the smallest standard bar that meets
+/// the area at that ceiling is the answer - 210 mm2 a metre at 200 mm is one
+/// 8 mm bar every 200 mm (251 mm2), and nothing larger.
+///
+/// Returns null when even the largest bar at that spacing falls short, which is
+/// the one case where the caller has to do something other than print a bar.
+({double diaMm, double spacingMm, double areaMm2})? shrinkageBarFor({
+  required double requiredMm2PerMetre,
+  double maxSpacingMm = 200,
+  List<double> standardMm = const <double>[8, 10, 12, 14, 16, 20],
+}) {
+  for (final double dia in standardMm) {
+    final double bar = 3.141592653589793 * dia * dia / 4;
+    // The spacing that gives the required area with this bar, floored to the
+    // 5 mm the drawings use, and never above the ceiling.
+    final double spacing = bar * 1000 / requiredMm2PerMetre;
+    if (spacing >= maxSpacingMm) {
+      final double used = maxSpacingMm;
+      return (
+        diaMm: dia,
+        spacingMm: used,
+        areaMm2: bar * 1000 / used,
+      );
+    }
+  }
+  return null;
+}
+
+/// A row for an element none of these clauses reaches.
+///
+/// NOT APPLICABLE with the reason, not an absent row: an element missing from a
+/// table reads as one that passed, and "the shrinkage steel was not asked for"
+/// and "it was asked for and provided" must never look the same.
+Check shrinkageNotApplicable({
+  required String elementId,
+  required String why,
+}) => Check(
+  id: 'shrinkage',
+  elementId: elementId,
+  nameKey: 'Shrinkage and temperature steel',
+  verdict: CheckVerdict.notApplicable,
+  source: SourceRef.method(why),
+  noteEn: why,
+);

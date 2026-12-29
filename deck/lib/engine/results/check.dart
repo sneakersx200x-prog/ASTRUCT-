@@ -113,12 +113,19 @@ CheckVerdict verdictAgainst({
   required double? limit,
   bool atMost = true,
   double reviewFrom = 0.95,
+  bool overIsReview = false,
 }) {
   if (value == null || limit == null) return CheckVerdict.notComputed;
   final double ratio = atMost
       ? (limit == 0 ? (value == 0 ? 0 : 2) : value / limit)
       : (value == 0 ? 0 : limit / value);
-  if (ratio > 1 + 1e-9) return CheckVerdict.fail;
+  // Some limits are not pass-or-fail. Slenderness past the table's limit does
+  // not fail the column: the clause raises the minimum steel by Eq 6-48 or 6-49
+  // and the column takes an additional moment, so the answer is a question for
+  // the engineer. Those rows say so, by name, where the rule is applied.
+  if (ratio > 1 + 1e-9) {
+    return overIsReview ? CheckVerdict.review : CheckVerdict.fail;
+  }
   if (ratio >= reviewFrom) return CheckVerdict.review;
   return CheckVerdict.pass;
 }
