@@ -100,6 +100,33 @@ List<double>? parseSpans(String raw) {
 String _spansText(List<double> v) =>
     v.map((double d) => d == d.roundToDouble() ? '${d.round()}' : '$d').join(', ');
 
+/// Writes the grid into the project: the four keys, once.
+///
+/// The heights are the floors page's numbers, not this page's: what is written
+/// here is the length of the list, and a storey the engineer set a height for
+/// keeps it. Only a storey that did not exist yet takes the last one's height -
+/// a floor nobody has set a height for is not a floor of 0 m.
+///
+/// Separate from the page so the rule can be held by a test: a page that writes
+/// over a typed height is a defect no screenshot shows.
+void writeGrid(
+  Project p, {
+  required List<double> xSpans,
+  required List<double> ySpans,
+  required int floors,
+}) {
+  p.setValue('model', 'xSpans', xSpans);
+  p.setValue('model', 'ySpans', ySpans);
+  p.setValue('model', 'floors', floors);
+  final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
+  final double last = heights.isNotEmpty
+      ? heights.last
+      : (p.maybeNumber('model', 'storeyHeightM') ?? 3.0);
+  p.setValue('model', 'storeyHeights', <double>[
+    for (int i = 0; i < floors; i++) i < heights.length ? heights[i] : last,
+  ]);
+}
+
 class GridEditor extends StatefulWidget {
   const GridEditor({super.key, required this.project, this.save});
 
@@ -187,18 +214,7 @@ class _GridEditorState extends State<GridEditor> {
       if (!go) return;
     }
 
-    p.setValue('model', 'xSpans', x);
-    p.setValue('model', 'ySpans', y);
-    p.setValue('model', 'floors', f);
-    // The heights keep what the engineer typed, and a new storey starts at the
-    // last one's: a floor nobody has set a height for is not a floor of 0 m.
-    final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
-    final double last = heights.isNotEmpty
-        ? heights.last
-        : (p.maybeNumber('model', 'storeyHeightM') ?? 3.0);
-    p.setValue('model', 'storeyHeights', <double>[
-      for (int i = 0; i < f; i++) i < heights.length ? heights[i] : last,
-    ]);
+    writeGrid(p, xSpans: x, ySpans: y, floors: f);
 
     AppScope.of(context).noteValueWritten();
     final Future<SaveResult> Function(Project)? given = widget.save;

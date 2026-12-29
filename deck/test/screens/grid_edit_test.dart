@@ -145,6 +145,34 @@ void main() {
         reason: 'the desk stands on the ground floor and stays');
   });
 
+  test('a height the engineer typed survives a change in the floor count', () {
+    // The floors page sets the first storey to 4.2 m. Changing the number of
+    // floors must move the length of the list and nothing else: a grid editor
+    // that rewrote the heights would silently undo his work, and no screenshot
+    // of the page would show it.
+    final Project p = _project();
+    p.setValue('model', 'storeyHeights', <double>[4.2, 3.0]);
+
+    writeGrid(p, xSpans: <double>[5, 5], ySpans: <double>[6, 6], floors: 3);
+    expect(p.numbers('model', 'storeyHeights', const <double>[]),
+        <double>[4.2, 3.0, 3.0],
+        reason: 'the third storey takes the last height; the first keeps 4.2');
+
+    writeGrid(p, xSpans: <double>[5, 5], ySpans: <double>[6, 6], floors: 2);
+    expect(p.numbers('model', 'storeyHeights', const <double>[]),
+        <double>[4.2, 3.0],
+        reason: 'dropping a floor drops the last height, not the typed one');
+  });
+
+  test('the grid the page writes is the grid the model reads', () {
+    final Project p = _project();
+    writeGrid(p, xSpans: <double>[4, 4, 4], ySpans: <double>[7], floors: 3);
+    expect(p.numbers('model', 'xSpans', const <double>[]), <double>[4, 4, 4]);
+    expect(p.numbers('model', 'ySpans', const <double>[]), <double>[7]);
+    expect(p.maybeNumber('model', 'floors'), 3);
+    expect(p.numbers('model', 'storeyHeights', const <double>[]).length, 3);
+  });
+
   test('the bays are read from what the engineer types', () {
     expect(parseSpans('5, 5, 5'), <double>[5, 5, 5]);
     expect(parseSpans('5، 6'), <double>[5, 6]);
