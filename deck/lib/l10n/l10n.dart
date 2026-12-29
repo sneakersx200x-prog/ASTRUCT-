@@ -1811,8 +1811,8 @@ const Map<String, String> _ar = {
   'New project': 'مشروع جديد',
   // The reference building: a project that is designed the moment it opens, so
   // the page names it as a ready building and not as one he made.
-  'Reference building - 15x12 m, 5 storeys': 'مشروع مرجعي — مبنى ١٥×١٢، ٥ أدوار',
-  'Reference building 15x12, 5 storeys': 'مشروع مرجعي — مبنى ١٥×١٢، ٥ أدوار',
+  'Reference building - 15x12 m, 5 storeys': 'مشروع مرجعي — مبنى 15×12، 5 أدوار',
+  'Reference building 15x12, 5 storeys': 'مشروع مرجعي — مبنى 15×12، 5 أدوار',
 
   // Home
   'CURRENT PROJECT': 'المشروع الحالي',
@@ -6252,7 +6252,7 @@ const Map<String, String> _ar = {
   'Welded mesh route, item 6 of 6-2-1-2-3': 'مسار الشبك الملحوم، البند 6 من \u20666-2-1-2-3\u2069',
   '{0} over its limit · {1} not computed · {2} under review · {3} passed':
       '{0} فوق حدّها · {1} مش محسوب · {2} تحت المراجعة · {3} عدّى',
-  '{0} failed · {1} not computed · {2} under review · {3} passed': '{0} فشل · {1} مش محسوب · {2} مراجعة · {3} عدّى',
+  '{0} failed · {1} not computed · {2} under review · {3} passed': '\u2066{0}\u2069 فشل · \u2066{1}\u2069 مش محسوب · \u2066{2}\u2069 مراجعة · \u2066{3}\u2069 عدّى',
   '{0} rows, the ones that failed first': '{0} صف، اللي فشل الأول',
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
   'The panel and the materials': 'البلاطة والمواد',
@@ -6288,7 +6288,7 @@ const Map<String, String> _ar = {
   'the number of storeys': 'عدد الأدوار',
   'the storey heights': 'ارتفاعات الأدوار',
   'the column side': 'مقاس العمود',
-  'The deflection exemption, cl 4-3-2': 'إعفاء الترخيم، بند ٤-٣-٢',
+  'The deflection exemption, cl 4-3-2': 'إعفاء الترخيم، بند 4-3-2',
   'The clause waives the deflection calculation only where these two hold':
       'البند بيعفي من حساب الترخيم بس لما الاتنين دول يتحققوا',
   'the project has not typed a slab cover, and the stair is detailed to it':
