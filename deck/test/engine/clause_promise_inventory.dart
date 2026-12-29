@@ -402,6 +402,17 @@ const Set<String> kClauseNoteHashes = {
   '5d11a381ccf1',
   'f84fc62cf3bf',
   '1d5f70185f1f',
+  // The slab's clause rows of 6-2-1-2-3 (ECP 203-2025, printed 6-6/6-7). The
+  // four row names say the clause they hold the panel to, and the item-2 note
+  // says both the run the clause asks for and the lap 4-2-5-4-1 puts on it.
+  // They are promises: the rows print beside a number, and the number is what
+  // the clause decided.
+  'f3e6f1671175', // slab_clause_checks.dart - top mesh, long, item 9
+  'b0ff8d8d55c0', // slab_clause_checks.dart - top mesh, short, item 9
+  '5756ec5df321', // slab_clause_checks.dart - bottom steel at supports, long, item 5
+  '81628987bbb9', // slab_clause_checks.dart - bottom steel at supports, short, item 5
+  '0089fce85cdf', // slab_clause_checks.dart - the item-2 note, English
+  '748832781b58', // slab_clause_checks.dart - the item-2 note, Arabic
 };
 
 /// Notes whose effect a test asserts today.

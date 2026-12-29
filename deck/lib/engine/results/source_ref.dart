@@ -272,17 +272,17 @@ class SourceRef {
       case SourceKind.code:
         return page.isEmpty
             ? 'ECP 203-2025 $reference'
-            : 'ECP 203-2025 $reference, ${_t('p.', 'ص.')} $page';
+            : 'ECP 203-2025 $reference, ${pageRef(page)}';
       case SourceKind.code201:
         return page.isEmpty
             ? 'ECP 201-2012 $reference'
-            : 'ECP 201-2012 $reference, ${_t('p.', 'ص.')} $page';
+            : 'ECP 201-2012 $reference, ${pageRef(page)}';
       case SourceKind.codeUnverified:
-        final tail = page.isEmpty ? '' : ', ${_t('p.', 'ص.')} $page';
+        final tail = page.isEmpty ? '' : ', ${pageRef(page)}';
         return 'ECP 203-2025 $reference$tail '
             '${_t('(from the workbook, not yet checked against the print)', '(من الورقة، ولم يراجع على المطبوع بعد)')}';
       case SourceKind.book:
-        return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';
+        return page.isEmpty ? reference : '$reference, ${pageRef(page)}';
       case SourceKind.workbook:
         return _t('Workbook $reference', 'ورقة العمل $reference');
       case SourceKind.entered:

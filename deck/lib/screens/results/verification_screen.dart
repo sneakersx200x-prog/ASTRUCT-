@@ -201,7 +201,7 @@ String _sourceLine(Check check, CheckText text) {
     // "7-6" the moment the Latin clause that used to anchor it left the line.
     // The mark belongs to the number, so the number reads the same in any
     // sentence that later puts it somewhere else.
-    if (src.page.isNotEmpty) '${tr('p.')} \u2066${src.page}\u2069',
+    if (src.page.isNotEmpty) pageRef(src.page),
   ].join('  ·  ');
 }
 

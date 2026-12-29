@@ -5808,14 +5808,32 @@ String ltrLine(String s) {
 /// isolate; the words around them are the sentence.
 String ltrIsolate(String text) => '\u2066$text\u2069';
 
-/// A page citation. The number is the file's own and does not move; the
-/// prefix is presentation, so it follows the language: `p.4-72` on an English
-/// screen and «ص.4-72» on an Arabic one. Changing the constant instead would
-/// print «ص.» on the English screen and break it.
+/// A page citation: the book's own number, in the book's own digits, in an
+/// isolate of its own.
+///
+/// The digits are Latin because the book prints them Latin. A page headed 6-7
+/// that the app calls «٦-٧» sends a man looking in the book for a number that
+/// is not there, so the Arabic side keeps the page as the book has it and
+/// speaks Arabic around it. The same rule holds for a clause number and a
+/// workbook cell: an address reads the way the thing it addresses reads.
+///
+/// The isolate goes round the number and not round the citation. A golden
+/// printed «⁦ص. 6-7⁩» as 7-6: inside one isolate the Arabic «ص.» still carries
+/// its own direction and reorders the digits beside it. Round the digits alone,
+/// `ص.⁦6-7⁩`, the page reads 6-7 in any sentence that holds it.
 String pageRef(String page) {
-  final digits = page.replaceFirst(RegExp(r'^p\.'), '');
-  return isArabic ? ltrIsolate('ص.$digits') : page;
+  final String digits =
+      latinDigits(page.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), ''));
+  return isArabic ? 'ص.${ltrIsolate(digits)}' : 'p.$digits';
 }
+
+/// A number written the way a printed book writes it: the digits the page and
+/// the clause are addressed by. Not a display choice - the reverse of
+/// [arDigits], and the only direction a reference travels.
+String latinDigits(String s) => s.replaceAllMapped(
+      RegExp(r'[\u0660-\u0669]'),
+      (Match m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+    );
 
 const List<String> _arabicDigit =
     <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];

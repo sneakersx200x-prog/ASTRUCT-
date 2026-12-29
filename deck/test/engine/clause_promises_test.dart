@@ -76,7 +76,10 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    expect(open.length, 345);
+    // 356 before the slab's six: four row names of 6-2-1-2-3 and the item-2
+    // note in both languages. All six are debt: the row names are promises the
+    // rows keep, and the note is the one reason item 2 waits.
+    expect(open.length, 362);
   });
 }
 
