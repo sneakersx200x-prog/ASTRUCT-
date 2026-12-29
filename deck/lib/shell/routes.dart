@@ -22,6 +22,7 @@ import '../screens/projects_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/stair/stair_screen.dart';
+import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
@@ -115,6 +116,8 @@ Widget? screenFor(String navId) => switch (navId) {
   'column' || 'columns' => const ColumnsScreen(),
   // The guide the wall design stands on: the page nobody could open.
   'walls_guide' => const WallsClauseGuideScreen(),
+  // The wall's page: the model's walls, designed, checked and detailed.
+  'walls' => const WallsScreen(),
   // The seismic module and the portal frame: an engine nobody could open was
   // the defect this map exists to prevent, and a screen written without a row
   // here is the same defect one step later.

@@ -45,6 +45,7 @@ class WallPlateInput {
     this.lapMm,
     this.axisLabel,
     this.rhoPct,
+    this.shearNote,
   });
 
   final String mark;
@@ -63,6 +64,12 @@ class WallPlateInput {
 
   /// The steel ratio the design was held to, per cent.
   final double? rhoPct;
+
+  /// What the design says about 6-8-3-5 / Eq 6-65, printed p.6-92, in the
+  /// engine's own words. On a wall whose shear was never entered this is the
+  /// sentence that says so: a plate that carries the bars and not the state is
+  /// a plate a reader takes for a checked wall.
+  final String? shearNote;
 }
 
 /// Builds the views of one wall.
@@ -337,6 +344,8 @@ class WallPlate {
               '${input.rhoPct!.toStringAsFixed(2)} PER CENT, EACH FACE, EACH '
               'DIRECTION.',
         'THE TWO CURTAINS ARE LINKED THROUGH THE WALL THICKNESS.',
+        if (input.shearNote != null && input.shearNote!.isNotEmpty)
+          input.shearNote!,
       ],
     );
   }

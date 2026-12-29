@@ -1,0 +1,234 @@
+// What the wall page says about a wall it has the numbers for.
+//
+// Two defects this file holds shut:
+//   1. a row whose number the page prints above it read "not computed",
+//      because the checks were fed from fields the screen never filled;
+//   2. a check name on an Arabic screen was an English sentence, and a Latin
+//      sentence inside an RTL line reverses the words around it.
+//
+// The fixture is a wall with every input the engine asks for, so every row has
+// a verdict to state and none of them is "field missing".
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/model/model_from_project.dart';
+import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/screens/walls/walls_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Project _fixture({bool withLoads = true, bool withDesign = true}) {
+  final Project p = Project(name: 'حائط');
+  p.modules['slab'] = <String, dynamic>{'fcu': 35.0, 'fy': 400.0};
+  p.modules['model'] = <String, dynamic>{
+    'xSpans': <double>[4.0, 4.0, 4.0],
+    'ySpans': <double>[4.0, 4.0],
+    'storeyHeights': <double>[3.0],
+    'floors': 1.0,
+    'columnSideM': 0.4,
+    'beamWidthM': 0.25,
+    'slabThicknessM': 0.14,
+  };
+  p.modules['walls'] = <String, dynamic>{
+    'rows': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'W1',
+        'x0': 0.0,
+        'y0': 0.0,
+        'x1': 4.0,
+        'y1': 0.0,
+        't': 200.0,
+        'h': 3000.0,
+        'level': 0,
+      },
+    ],
+    'ka': 0.8,
+    'cbd': 0.85,
+    'verticalBarMm': 12.0,
+    'verticalSpacingMm': 200.0,
+    'horizontalBarMm': 12.0,
+    'horizontalSpacingMm': 200.0,
+    'rhoPct': 0.25,
+    if (withDesign)
+      'design': <String, dynamic>{
+        'W1': <String, dynamic>{
+          'lf': 2860.0,
+          'k': 1.0,
+          'support': 1.0,
+          'bracing': 1.0,
+        },
+      },
+    if (withLoads)
+      'loads': <String, dynamic>{
+        'W1': <String, dynamic>{
+          'qU': 300.0,
+          'pu': 200.0,
+          'm2': 150.0,
+          'm1': 150.0,
+          'seismic': true,
+        },
+      },
+  };
+  return p;
+}
+
+/// The design the page draws, built the way the page builds it.
+WallDesign _design(Project p) {
+  final BuildingModel m = modelFor3D(p)!;
+  final Map<String, dynamic>? loads =
+      (p.modules['walls']!['loads'] as Map?)?.cast<String, dynamic>();
+  final Map<String, dynamic>? one =
+      (loads?['W1'] as Map?)?.cast<String, dynamic>();
+  double? at(String k) => (one?[k] as num?)?.toDouble();
+  final List<WallNode> walls = <WallNode>[
+    for (final WallNode w in m.walls!)
+      w.withLoads(
+        qUKn: at('qU'),
+        puKn: at('pu'),
+        m2Knm: at('m2'),
+        m1Knm: at('m1'),
+        seismicWall: one?['seismic'] as bool?,
+      ),
+  ];
+  final List<String> refusals = <String>[];
+  final List<WallDesign> ds = wallDesignsForModel(
+    walls: walls,
+    inputs: wallsInputsOf(p, m),
+    refusals: refusals,
+  );
+  expect(refusals, isEmpty);
+  expect(ds, hasLength(1));
+  return ds.single;
+}
+
+Check _row(WallDesign d, String id) =>
+    d.checks.firstWhere((Check c) => c.id == id);
+
+void main() {
+  test('every wall row has a verdict when the inputs are there', () {
+    final WallDesign d = _design(_fixture());
+    for (final String id in <String>[
+      'slenderness',
+      'axial_6_56',
+      'steel_min',
+      'moment',
+      'mn_interaction',
+      'seismic_vertical',
+      'horizontal_area',
+      'total_vertical_floor_6_5',
+      'shear_65',
+      'seismic_concentrated',
+    ]) {
+      expect(
+        _row(d, id).verdict,
+        isNot(CheckVerdict.notComputed),
+        reason: '$id has its inputs, so it has an answer',
+      );
+    }
+    // The shear is the row the reader saw "not computed" under a printed Q_u.
+    expect(_row(d, 'shear_65').verdict, CheckVerdict.pass);
+    expect(_row(d, 'shear_65').value, isNotNull);
+    expect(_row(d, 'shear_65').limit, isNotNull);
+  });
+
+  test('a wall without Q_u says the shear was not entered', () {
+    final WallDesign d = _design(_fixture(withLoads: false));
+    expect(_row(d, 'shear_65').verdict, CheckVerdict.notComputed);
+    expect(_row(d, 'shear_65').hasFillIn, isTrue);
+  });
+
+  test('the ends row is the bundle the schedule cuts', () {
+    final WallDesign d = _design(_fixture());
+    final Check ends = _row(d, 'seismic_concentrated');
+    expect(ends.verdict, CheckVerdict.pass);
+    // One end: the clause's 0.2 per cent of the gross section.
+    expect(ends.value, isNotNull);
+    expect(ends.limit, isNotNull);
+    expect(ends.value! + 1e-6, greaterThanOrEqualTo(ends.limit!));
+    expect(d.endBarCountPerEnd, isNotNull);
+    expect(d.endBarDiaMm, isNotNull);
+  });
+
+  test('a wall without its design inputs names the fields it waits for', () {
+    final WallDesign d = _design(_fixture(withDesign: false));
+    for (final String id in <String>['slenderness', 'axial_6_56']) {
+      expect(_row(d, id).verdict, CheckVerdict.notComputed);
+      expect(_row(d, id).hasFillIn, isTrue, reason: '$id says what is missing');
+    }
+  });
+
+  test('no wall row carries an English word in Arabic', () {
+    final WallDesign d = _design(_fixture());
+    final RegExp latinWord = RegExp('[A-Za-z]{2,}');
+    for (final Check c in d.checks) {
+      final String ar = arOf(c.nameKey);
+      expect(
+        latinWord.hasMatch(ar),
+        isFalse,
+        reason: 'the row "${c.id}" reads "$ar" - a name on an Arabic screen is '
+            'Arabic, and the clause numbers stay Latin',
+      );
+    }
+  });
+
+  testWidgets('the page draws the Arabic names and the computed verdicts', (
+    WidgetTester t,
+  ) async {
+    t.view.physicalSize = const Size(900, 2100);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+
+    final AppState state = AppState(isAr: true, themeMode: ThemeMode.dark);
+    addTearDown(state.dispose);
+    state.openProject(_fixture());
+
+    await t.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const Scaffold(body: WallsScreen()),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 300));
+
+    // The bidi isolates the app puts around a clause number are not part of
+    // what the reader sees, so they are stripped before comparing.
+    String clean(String s) =>
+        s.replaceAll(RegExp('[\u2066-\u2069]'), '').trim();
+    final List<String> texts = <String>[
+      for (final Element e in find.byType(Text).evaluate())
+        clean((e.widget as Text).data ?? ''),
+    ];
+    // The names are on the page, in Arabic.
+    expect(texts, contains('القص، 6-8-3-5'));
+    expect(texts, contains('النحافة مقابل حد الجدول 6-13'));
+    // The row the reader saw as "not computed" under a printed Q_u is a verdict.
+    expect(texts, contains('عدّى'));
+    // A row nobody could compute is not left standing on its own: it says
+    // which field it is waiting for.
+    expect(
+      texts.where((String s) => s == 'مش محسوب').length,
+      texts.where((String s) => s.startsWith('ناقص حقل')).length,
+      reason: 'every "not computed" row names the field it waits for',
+    );
+    // The schedule's role is Arabic too.
+    expect(
+      texts.any((String s) => s.contains('رأسي، كل وش')),
+      isTrue,
+      reason: 'the schedule line is Arabic on an Arabic page',
+    );
+  });
+}

@@ -983,12 +983,35 @@ class WallsEngine {
     double qMax,
     bool capped,
   })
-  shear65(WallInput i, double aspect) {
+  shear65(WallInput i, double aspect) => shear65Capacity(
+    fcu: i.fcu,
+    fy: i.fy,
+    rhoPct: i.rho,
+    aspect: aspect,
+  );
+
+  /// Eq 6-65 on plain numbers, so the design engine asks the same function the
+  /// guide asks instead of writing a second version of the clause. Two copies
+  /// of one equation are two truths about one wall.
+  static ({
+    double alphaC,
+    double steelTerm,
+    double firstTerm,
+    double cap,
+    double qMax,
+    bool capped,
+  })
+  shear65Capacity({
+    required double fcu,
+    required double fy,
+    required double rhoPct,
+    required double aspect,
+  }) {
     final alphaC = aspect <= 1.5
         ? 0.18
         : (aspect >= 2.0 ? 0.133 : 0.18 - 0.047 * (aspect - 1.5) / 0.5);
-    final sq = math.sqrt(i.fcu / gamC);
-    final steelTerm = i.rho / 100.0 * i.fy / gamS; // μst · fy/γs
+    final sq = math.sqrt(fcu / gamC);
+    final steelTerm = rhoPct / 100.0 * fy / gamS; // μst · fy/γs
     final firstTerm = 0.9 * alphaC * sq + steelTerm;
     final cap = 0.55 * sq; // the cap is the plain concrete number, no αc
     final capped = firstTerm > cap;

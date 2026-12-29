@@ -16,6 +16,16 @@ const Set<String> kClauseNoteHashes = {
   '90a88c22e0c6',
   // bar_schedules.dart - 6-8-3-3-3: the end bars as a row the bill counts
   // bar_schedules.dart - 6-8-3-3-2 (ج): the ties as a row the bill counts
+  // wall_engine.dart - 6-8-3-5 (Eq 6-65), printed p.6-92: the row that says the
+  // wall is not designed for shear until Q_u is entered
+  'a53a7b0af5c3',
+  // wall_engine.dart - the same row before t, L, H and rho are entered
+  '6846a88fbab0',
+  // bar_schedules.dart - 6-8-3-3-3: the end bars as a row the bill counts
+  'f35ece464d7e',
+  'de1352bad0b5',
+  // bar_schedules.dart - 6-8-3-3-2 (ج): the ties as a row the bill counts
+  '4ce78944d05f',
   // pile_cap_from_model.dart - cl. 6-7-1 item 5 (printed p.6-69) floor until
   // punching, the two shear planes and the two flexures closed
   '75aab0a32432',
@@ -809,14 +819,14 @@ const Set<String> kClauseNoteHashes = {
   '01a4fdfda796',
   'db6311d046b0',
   // bar_schedules.dart - the end bars: 6-8-3-3-3 items a to c, p.6-91
-  'f35ece464d7e',
   // bar_schedules.dart - the ties of item d per 6-8-2-3-2, p.6-91
-  'de1352bad0b5',
   // bar_schedules.dart - the closed ties: 6-8-3-3-2 item c, p.6-91
-  '4ce78944d05f',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
+  // wall_engine.dart - 6-8-3-5: the no-shear sentence and the pass/fail numbers
+  // are asserted in wall_seismic_ties_ends_test
+  'a53a7b0af5c3',
   // wall_engine.dart - 6-8-3-3-3: asserted in wall_seismic_ties_ends_test
   '823e24f8b05c',
   '6900df8c56e0',

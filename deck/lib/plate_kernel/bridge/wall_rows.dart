@@ -39,7 +39,7 @@ List<WallDesign> wallDesignsForModel({
   }
   final Outcome<List<WallDesign>> designed = designWalls(
     <WallInput>[
-      for (final WallNode w in walls)
+      for (final WallNode w in walls) ...<WallInput>[
         WallInput(
           id: w.id,
           x0: w.x0,
@@ -55,7 +55,28 @@ List<WallDesign> wallDesignsForModel({
           hBarSpacingMm: inputs.horizontalSpacingMm,
           rhoPct: inputs.rhoPct,
           exposureSection: inputs.exposureSection,
-        ),
+          // The wall's own loads, as the model holds them. Null stays null: the
+          // engine's row then says the shear was not entered rather than
+          // comparing it with a zero.
+          qU: w.qUKn,
+          puKn: w.puKn,
+          m2Knm: w.m2Knm,
+          m1Knm: w.m1Knm,
+          seismicWall: w.seismicWall,
+          // The concentrated bars are a count at each end, and the clause sets
+          // their area; the count itself comes from the wall's length, not from
+          // a number typed beside it.
+          endBarCount: null,
+          // The wall-level design inputs, as the page entered them: Lf, k, the
+          // support case and the bracing class. Null stays null, so the rows
+          // that need them say which field they are waiting for instead of
+          // comparing a slenderness against a limit nobody chose.
+          lf: inputs.designOf(w.id).lfMm,
+          k: inputs.designOf(w.id).k,
+          support: inputs.designOf(w.id).support,
+          bracing: inputs.designOf(w.id).bracing,
+        )
+      ],
     ],
     WallConfig(
       fcu: inputs.fcu!,
@@ -138,7 +159,8 @@ List<WallPlateInput> wallPlateInputsFor({
     }
     out.add(WallPlateInput(
       mark: d.input.id,
-      lengthMm: d.input.length ?? _lengthMm(
+      lengthMm: d.input.length ??
+          _lengthMm(
         WallNode(
           id: d.input.id,
           x0: d.input.x0 ?? 0,
@@ -172,6 +194,10 @@ List<WallPlateInput> wallPlateInputsFor({
       lapMm: lap,
       axisLabel: axis,
       rhoPct: inputs.rhoPct,
+      // The shear row travels to the plate in the engine's own words: the plate
+      // is what the engineer holds, and a wall with no Q_u is a wall nobody has
+      // checked against 6-8-3-5.
+      shearNote: d.shear65Check,
     ));
   }
   return out;

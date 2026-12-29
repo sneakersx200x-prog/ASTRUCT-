@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
+import 'package:astruct/plate_kernel/src/generators/wall_plate.dart';
+import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
+import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 
 // 6-8-3-3-2 (ج) and 6-8-3-3-3, both printed p.6-91.
 //
@@ -25,6 +29,7 @@ const _cfg = WallConfig(
 
 WallInput _wall({
   double rho = 0.25,
+  double? qU,
   int? endBarCount,
   double? endBarDiaMm,
   bool? seismic = true,
@@ -37,6 +42,7 @@ WallInput _wall({
   bracing: 1,
   support: 1,
   rhoPct: rho,
+  qU: qU,
   puKn: 200,
   m2Knm: 150,
   m1Knm: 150,
@@ -79,9 +85,12 @@ void main() {
     expect(w.seismicConcentratedCheck, contains('6-8-3-3-3'));
   });
 
-  test('a row with no end bars asks for the field, it does not pass', () {
+  test('the ends are computed from the ratio, not asked for', () {
     final w = designWall(_wall(), _cfg);
-    expect(w.seismicConcentratedCheck, startsWith('FIELD MISSING'));
+    // 0.2 % of 800 000 = 1600 mm2 at each end, in 12 mm bars: fifteen a side.
+    expect(w.seismicConcentratedCheck, startsWith('OK'));
+    expect(w.seismicConcentratedCheck, contains('1696'));
+    expect(w.seismicConcentratedCheck, contains('1600'));
   });
 
   test('eight 16 mm bars at each end pass: 1608 mm2 against 1600', () {
@@ -128,15 +137,98 @@ void main() {
     expect(rows.where((r) => r.mark.endsWith('-T')), isEmpty);
   });
 
-  test('a wall with no end bars carries no end row, and the sheet says why', () {
+  test('the end row is the computed bundle: 12 mm, fifteen a side', () {
     final w = designWall(_wall(), _cfg);
-    // A plate is not published with a row nobody can cut, so an end bar the
-    // wall does not hold is no row at all - and the wall's own row carries the
-    // FIELD MISSING that names 6-8-3-3-3 and the two ratios.
-    expect(
-      wallElementSchedule(w).rows.where((r) => r.mark.endsWith('-E')),
-      isEmpty,
+    final e = wallElementSchedule(w).rows
+        .firstWhere((r) => r.mark.endsWith('-E'));
+    expect(e.diameterMm, 12);
+    expect(e.count, 30, reason: 'fifteen at each of the two ends');
+  });
+  // 6-8-3-5 / Eq 6-65, printed p.6-92: the shear. A wall whose steel was sized
+  // on bending and a minimum has not been checked against its shear, and the
+  // row has to say which of the two states it is in.
+  test('no shear entered is said out loud, not left to the reader', () {
+    final w = designWall(_wall(), _cfg);
+    expect(w.shear65Check, startsWith('NO SHEAR ENTERED'));
+    expect(w.shear65Check, contains('6-8-3-5'));
+    expect(w.shear65Check, contains('p.6-92'));
+    expect(w.shear65Check, contains('not designed for shear'));
+    expect(w.shearDemandMpa, isNull);
+  });
+
+  test('a wall inside Eq 6-65 passes with its two numbers', () {
+    final w = designWall(_wall(qU: 300), _cfg);
+    expect(w.shear65Check, startsWith('OK'));
+    expect(w.shear65Check, contains('1.25'));
+    expect(w.shear65Check, contains('dropped'));
+    expect(w.shearDemandMpa, lessThan(w.shearCapacityMpa!));
+  });
+
+  test('a wall over Eq 6-65 fails, and the numbers are printed', () {
+    final w = designWall(_wall(qU: 900), _cfg);
+    expect(w.shear65Check, startsWith('FAIL'));
+    expect(w.shearDemandMpa, greaterThan(w.shearCapacityMpa!));
+  });
+  // The engine is not what the engineer holds; the plate is. A row that stops at
+  // the engine is a row nobody reads.
+  test('the plate carries the shear state in the engine\'s own words', () {
+    const input = WallPlateInput(
+      mark: 'W1',
+      lengthMm: 4000,
+      heightMm: 3000,
+      thicknessMm: 200,
+      coverMm: 25,
+      meshes: <WallMesh>[],
+      shearNote: 'NO SHEAR ENTERED: this wall is not designed for shear.',
     );
-    expect(w.seismicConcentratedCheck, startsWith('FIELD MISSING'));
+    final notes = WallPlate(input: input).views().expand((v) => v.notes).join('\n');
+    expect(notes, contains('NO SHEAR ENTERED'));
+  });
+  // The app's own path: the model's walls, designed. A wall with no Q_u must
+  // come out saying so, and a wall with one must come out with a verdict - the
+  // two are different walls and the page must not read them the same.
+  test('a wall with no Q_u and a wall with one are not the same wall', () {
+    const inputs = WallInputsOfProject(
+      fcu: 35,
+      fy: 400,
+      fcd: 15,
+      dc: 16,
+      dcs: 8,
+      ka: 0.8,
+      cbd: 0.85,
+      coverMm: 25,
+      verticalBarMm: 12,
+      verticalSpacingMm: 200,
+      horizontalBarMm: 12,
+      horizontalSpacingMm: 200,
+      rhoPct: 0.25,
+      exposureSection: null,
+    );
+    const walls = <WallNode>[
+      WallNode(
+        id: 'W1',
+        x0: 0,
+        y0: 0,
+        x1: 4,
+        y1: 0,
+        thicknessM: 0.2,
+        heightM: 3,
+      ),
+      WallNode(
+        id: 'W2',
+        x0: 0,
+        y0: 4,
+        x1: 4,
+        y1: 4,
+        thicknessM: 0.2,
+        heightM: 3,
+        qUKn: 300,
+        seismicWall: true,
+      ),
+    ];
+    final designs = wallDesignsForModel(walls: walls, inputs: inputs);
+    expect(designs, hasLength(2));
+    expect(designs[0].shear65Check, startsWith('NO SHEAR ENTERED'));
+    expect(designs[1].shear65Check, startsWith('OK'));
   });
 }

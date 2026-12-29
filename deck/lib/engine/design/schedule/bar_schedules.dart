@@ -1580,7 +1580,10 @@ ElementSchedule wallElementSchedule(WallDesign w) {
       if (eDia != null && (eCount ?? 0) > 0)
         BarScheduleRow(
           mark: '$id-E',
-          role: 'concentrated, each end',
+          // The row counts the bars of the wall, both ends together: the label
+          // said "each end" beside a doubled count, and a count beside the
+          // wrong end is a number a reader has to re-derive.
+          role: 'concentrated, both ends',
           diameterMm: eDia,
           spacingMm: 0,
           cutMm: heightMm - 2 * w.coverMm + columnSpliceMm(eDia),

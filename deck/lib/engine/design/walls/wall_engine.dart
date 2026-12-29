@@ -31,7 +31,12 @@ import './wall_interaction.dart';
 // reads them rather than computing a second version: two computations of one
 // minimum would be two truths about one wall.
 import 'walls_engine.dart'
-    show WallSeismicMinimums, wallSeismicMinimums, SixFiveSteel, sixFiveSteel;
+    show
+        WallSeismicMinimums,
+        wallSeismicMinimums,
+        SixFiveSteel,
+        sixFiveSteel,
+        WallsEngine;
 // The two clauses whose answer is a state and not a number - 6-8-3-6 and
 // 6-8-3-7 - are computed in one place, so the step engine and this one cannot
 // answer one clause two ways.
@@ -328,6 +333,9 @@ class WallDesign {
     required this.steelSpacingCheck,
     required this.horizontalBarDiaMm,
     required this.horizontalBarSpacingMm,
+    required this.shear65Check,
+    required this.shearDemandMpa,
+    required this.shearCapacityMpa,
     required this.tieDiaMm,
     required this.tieSpacingMm,
     required this.endBarDiaMm,
@@ -503,6 +511,12 @@ class WallDesign {
   /// 6-8-3-3-2 (ج): the tie the row asks for, as a bar and a spacing, so the
   /// schedule can print the steel instead of the requirement. Null when the
   /// clause does not turn the ties on.
+  /// 6-8-3-5 / Eq 6-65, printed p.6-92: the wall's shear, or the sentence that
+  /// says no shear was entered and the wall is therefore not designed for it.
+  final String shear65Check;
+  final double? shearDemandMpa;
+  final double? shearCapacityMpa;
+
   final double? tieDiaMm;
   final double? tieSpacingMm;
 
@@ -532,6 +546,20 @@ CheckVerdict _verdictOf(String sentence) {
 }
 
 String _n(double v) => v.toStringAsFixed(0);
+
+/// The concentrated steel the two ends carry when the wall does not state it:
+/// 0.2 per cent of the gross section at each end, in 12 mm bars, which is the
+/// clause's own ratio and its own bar floor (6-8-3-3-3 (ب) and (ج), p.6-91).
+///
+/// Null when there is no section: a wall with no thickness has no ends to
+/// reinforce, and a count invented for it would be a number nobody derived.
+double? _computedEndSteelMm2(double? ac, double? enteredDia) {
+  if (ac == null || ac <= 0) return null;
+  final double dia = enteredDia ?? 12.0;
+  final double aBar = math.pi * dia * dia / 4;
+  final int perEnd = (0.002 * ac / aBar).ceil();
+  return 2 * perEnd * aBar;
+}
 
 /// Designs one wall exactly as the sheet does. Pure: no state, no I/O.
 WallDesign designWall(WallInput w, WallConfig c) {
@@ -594,9 +622,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (lambda != null && shortLimit != null) {
     delta = lambda <= shortLimit ? 0.0 : lambda * lambda * w.t! / 2000;
   }
-  final madd = (w.puKn != null && delta != null)
-      ? w.puKn! * delta / 1000
-      : null;
+  final madd =
+      (w.puKn != null && delta != null) ? w.puKn! * delta / 1000 : null;
 
   // W: Mi, the larger of the two end moments, with the 0.4 floor.
   double? mi;
@@ -701,9 +728,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final zArm = w.length != null ? w.length! - 2 * dPrime : null;
 
   // AJ, AK: the steel the user entered, and half of it per face.
-  final asProvided = (w.rhoPct != null && ac != null)
-      ? w.rhoPct! / 100 * ac
-      : null;
+  final asProvided =
+      (w.rhoPct != null && ac != null) ? w.rhoPct! / 100 * ac : null;
   final asPerFace = asProvided != null ? asProvided / 2 : null;
 
   // AC against AJ: the 4 % maximum of 6-5-2-2-1 (printed p.6-61), on the
@@ -715,12 +741,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
   } else if (asProvided == null) {
     steelMaxCheck = tr('REVIEW: enter rho %');
   } else if (asProvided <= asMax) {
-    steelMaxCheck =
-        'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
+    steelMaxCheck = 'OK ${(asProvided / asMax * 4).toStringAsFixed(2)} of 4 % '
         '(6-5-2-2-1, p 6-61)';
   } else {
-    steelMaxCheck =
-        'FAIL ${_n(asProvided)} > ${_n(asMax)} mm2 — '
+    steelMaxCheck = 'FAIL ${_n(asProvided)} > ${_n(asMax)} mm2 — '
         '${(asProvided / ac! * 100).toStringAsFixed(2)} % of Ac over 4 % '
         '(6-5-2-2-1, p 6-61)';
   }
@@ -739,8 +763,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // sheet's units (kN over MPa), which is a thousandth of the square-millimetre
   // figure, and comparing a wall's steel against it would make every wall look
   // governed by the seismic floor.
-  final SixFiveSteel? sixFive =
-      (w.t != null &&
+  final SixFiveSteel? sixFive = (w.t != null &&
           w.t! > 0 &&
           w.length != null &&
           w.length! > 0 &&
@@ -837,8 +860,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (seismic == null) {
     seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
   } else if (!seismic.tieApplies) {
-    seismicTieCheck =
-        'not required: the vertical distributed steel is '
+    seismicTieCheck = 'not required: the vertical distributed steel is '
         '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, not over '
         '1 % - 6-8-3-3-2 (ties item), p.6-91';
   } else {
@@ -851,9 +873,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
       (d) => d + 1e-9 >= seismic.tieMinMm,
       orElse: () => wallBarDiameters.last,
     );
-    final tieSpacing = (1000 /
-            math.sqrt(seismic.tiePointsPerM2.toDouble()))
-        .floorToDouble();
+    final tieSpacing =
+        (1000 / math.sqrt(seismic.tiePointsPerM2.toDouble())).floorToDouble();
     tieBarMm = tieBar;
     tieSpacingMm2 = tieSpacing;
     seismicTieCheck =
@@ -904,13 +925,30 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // 12 mm. The row said the clause printed no ratio; it prints two, and the
   // reader was told the code was silent about a number it states.
   final String seismicConcentratedCheck;
+  // The bars the ends are detailed with, computed from the ratio: the schedule
+  // prints these, so a wall whose ends the clause sizes has a row to cut.
+  double? endBarDiaOut = w.endBarDiaMm;
+  int? endBarCountOut = w.endBarCount;
   if (ac == null) {
     seismicConcentratedCheck = 'REVIEW: enter t and L | 6-8-3-3-3, p.6-91';
   } else {
     final insideMm2 = 0.002 * ac;
     final outsideMm2 = 0.001 * ac;
-    final entered = w.endSteelMm2;
-    final dia = w.endBarDiaMm;
+    // The clause prints the ratio, not the bars: 0.2 % of the gross section at
+    // each end inside the critical region, 0.1 % outside it, and a bar of 12 mm
+    // or more. The count follows from the ratio and the bar, so it is computed
+    // here and not asked for - a count typed beside a ratio is a second answer
+    // to one question.
+    // The bar first, then the steel: the count is what the clause sizes, and
+    // it needs the diameter. Reading the steel off a diameter nobody has set
+    // yet said the ends were missing while the schedule below cut them.
+    final dia = w.endBarDiaMm ?? (w.seismicWall == true ? 12.0 : null);
+    final entered = w.endSteelMm2 ?? _computedEndSteelMm2(ac, dia);
+    if (dia != null && dia > 0) {
+      final double aBar = math.pi * dia * dia / 4;
+      endBarDiaOut = dia;
+      endBarCountOut = (0.002 * ac / aBar).ceil();
+    }
     if (entered == null || dia == null) {
       seismicConcentratedCheck =
           'FIELD MISSING: the end bars - ${_n(insideMm2)} mm2 at each end inside '
@@ -927,6 +965,15 @@ WallDesign designWall(WallInput w, WallConfig c) {
           '12 mm - 6-8-3-3-3 (ب) and (ج), p.6-91';
     }
   }
+
+  // The steel the ends carry as designed - the entered bars when there are
+  // some, and otherwise the count the clause above just sized. One number for
+  // the row and for the schedule: a row that read only the entered count said
+  // the ends were missing beside a schedule that cut thirty bars.
+  final double? endSteelOutMm2 = endSteelMm2 ??
+      (endBarCountOut == null || endBarDiaOut == null
+          ? null
+          : 2 * endBarCountOut * math.pi * endBarDiaOut * endBarDiaOut / 4.0);
 
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
@@ -961,6 +1008,57 @@ WallDesign designWall(WallInput w, WallConfig c) {
       final span = math.max(p0 - pb, 0.02 * p0);
       mCap = (mcb + steelMoment) * drop / span;
     }
+  }
+
+  // 6-8-3-5 / Eq 6-65, printed p.6-92: the shear a wall resists. The walls
+  // sheet has no shear column, so the demand comes from the analysis - and
+  // until it is entered the wall is NOT designed for shear. That is the row's
+  // subject: a wall whose steel was sized on bending and a minimum is a wall
+  // nobody has checked against its shear, and a screen that says nothing about
+  // it reads as a wall that passed.
+  final String shear65Check;
+  double? shearDemandMpa;
+  double? shearCapacityMpa;
+  if (w.qU == null) {
+    shear65Check =
+        'NO SHEAR ENTERED: this wall is not designed for shear. 6-8-3-5 / '
+        'Eq 6-65 (printed p.6-92) sizes the section against Q_u, and the walls '
+        'sheet carries no shear column - enter Q_u from the analysis';
+  } else if (ac == null ||
+      w.length == null ||
+      w.height == null ||
+      w.length! <= 0 ||
+      w.rhoPct == null) {
+    shear65Check = 'REVIEW: enter t, L, H and rho % | 6-8-3-5, p.6-92';
+  } else {
+    final aspect = w.height! / w.length!;
+    final s65 = WallsEngine.shear65Capacity(
+      fcu: c.fcu,
+      fy: c.fy,
+      rhoPct: w.rhoPct!,
+      aspect: aspect,
+    );
+    final qAct = w.qU! * 1000.0 / ac;
+    final ductile = w.seismicWall == true;
+    // 6-8-3-5 (ب) to (د), printed p.6-93: a wall with the required ductility
+    // takes one and a quarter on the shear from the seismic loads, and drops
+    // the concrete from its critical region only while the axial load is under
+    // 0.05 f_cu A_c.
+    final demand = ductile ? 1.25 * qAct : qAct;
+    final concreteMayBeDropped =
+        w.puKn != null && w.puKn! * 1000.0 < 0.05 * c.fcu * ac;
+    final capacity =
+        (ductile && concreteMayBeDropped) ? s65.steelTerm : s65.qMax;
+    shearDemandMpa = demand;
+    shearCapacityMpa = capacity;
+    shear65Check = '${demand <= capacity ? 'OK' : 'FAIL'} '
+        '${demand.toStringAsFixed(2)} vs ${capacity.toStringAsFixed(2)} N/mm2 - '
+        '6-8-3-5 / Eq 6-65, p.6-92'
+        '${ductile ? '; 1.25 x the seismic demand, and the concrete term is '
+            '${concreteMayBeDropped ? 'dropped' : 'kept'} in the critical '
+            'region (axial ${concreteMayBeDropped ? 'under' : 'at or over'} '
+            '0.05 f_cu A_c)' : ''}'
+        '${s65.capped ? '; the 0.55 sqrt(f_cu/gamma_c) cap governs' : ''}';
   }
 
   // The bar and the spacing, chosen from the area the design already holds.
@@ -1029,10 +1127,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
         ? bars.vertical.providedPerFaceMm2PerM * lengthMm / 1000
         : null;
     steelSpacingCheck = bars.vertical.note;
-    horizontalBarDiaMm = bars.horizontal.placed ? bars.horizontal.diameterMm : null;
-    horizontalBarSpacingMm = bars.horizontal.placed
-        ? bars.horizontal.spacingMm
-        : null;
+    horizontalBarDiaMm =
+        bars.horizontal.placed ? bars.horizontal.diameterMm : null;
+    horizontalBarSpacingMm =
+        bars.horizontal.placed ? bars.horizontal.spacingMm : null;
     horizontalProvidedPerFace = bars.horizontal.placed
         ? bars.horizontal.providedPerFaceMm2PerM * lengthMm / 1000
         : null;
@@ -1112,19 +1210,15 @@ WallDesign designWall(WallInput w, WallConfig c) {
     ClauseState.notApplicable => _pair(
       'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of '
           'the seismic-resisting system, and the clause is about the elements '
-          'that were not. A condition, not a computation.'
-    ),
+        'that were not. A condition, not a computation.'),
     ClauseState.undetermined => _pair(
       'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall '
           'is part of the seismic-resisting system, so it is not known whether '
           'the clause is about this wall at all. The clause asks for a minimum '
           'ductility, a design for the moments and shears from the lateral '
           'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A '
-          'condition, not a computation.'
-    ),
-    ClauseState.met => _pair(
-      'cl 6-8-3-6, p.6-93: state MET.'
-    ),
+        'condition, not a computation.'),
+    ClauseState.met => _pair('cl 6-8-3-6, p.6-93: state MET.'),
     ClauseState.notMet => _pair(
       'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside '
           'the seismic-resisting system, and the clause still asks it for a '
@@ -1133,8 +1227,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
           'and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is '
           'arithmetic and this engine checks none of them, so "not verified" is '
           'about the engine, not a defect it found in the wall. A condition, not '
-          'a computation.'
-    ),
+        'a computation.'),
   };
 
   // 6-8-3-7, printed p.6-93 with ج and د on p.6-94: the tie beam between coupled
@@ -1195,7 +1288,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       limit: lambdaLimit,
       atMost: true,
       noteEn: slendernessCheck,
-      noteAr: tr('slenderness against Table 6-13'),
+      noteAr: tr(
+          'the slenderness ratio against the limit the table gives this restraint'),
       fillInEn: lambda == null || lambdaLimit == null
           ? 'enter t, H, Lf and the bracing class'
           : '',
@@ -1230,15 +1324,17 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       // severity, and it failed walls that the other row passed.
       verdict: asProvided == null || asMinTotalMm2 == null
           ? CheckVerdict.notComputed
-          : (asProvided! + (w.endSteelMm2 ?? 0) + 1e-9 >= asMinTotalMm2!
+          : (asProvided! + (endSteelOutMm2 ?? 0) + 1e-9 >= asMinTotalMm2!
                 ? CheckVerdict.pass
-                : (w.endSteelMm2 == null ? CheckVerdict.review : CheckVerdict.fail)),
+              : (endSteelOutMm2 == null
+                  ? CheckVerdict.review
+                  : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1 and Table 6-14', page: '6-61'),
-      value: asProvided == null ? null : asProvided! + (w.endSteelMm2 ?? 0),
+      value: asProvided == null ? null : asProvided! + (endSteelOutMm2 ?? 0),
       limit: sixFive?.asMinTotalMm2 ?? asMinTotalMm2,
       unit: 'mm2',
       noteEn: 'total vertical steel (distributed + concentrated) '
-          '${asProvided == null ? 'not held' : '${_n(asProvided! + (w.endSteelMm2 ?? 0))} mm2'} '
+          '${asProvided == null ? 'not held' : '${_n(asProvided! + (endSteelOutMm2 ?? 0))} mm2'} '
           'against As,min ${(sixFive?.asMinTotalMm2 ?? asMinTotalMm2) == null ? 'not computed' : '${_n((sixFive?.asMinTotalMm2 ?? asMinTotalMm2)!)} mm2'} '
           'from Table 6-14, never below 0.50 per cent of A_creq '
           '(${_n(asMinTotalMm2 ?? 0)} mm2)',
@@ -1256,11 +1352,11 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       // pass with the ends carrying it over 4 per cent.
       verdict: asMax == null || asProvided == null
           ? CheckVerdict.notComputed
-          : (asProvided + (w.endSteelMm2 ?? 0) <= asMax + 1e-9
+          : (asProvided + (endSteelOutMm2 ?? 0) <= asMax + 1e-9
                 ? CheckVerdict.pass
                 : CheckVerdict.fail),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
-      value: asProvided == null ? null : asProvided + (w.endSteelMm2 ?? 0),
+      value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
       limit: asMax,
       unit: 'mm2',
       atMost: true,
@@ -1285,9 +1381,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
           : 'T${_n(effVBar)} against the 10 mm floor'
                 '${barsFromEngine ? ' (the engine chose it)' : ' (entered)'}',
       noteAr: tr('the vertical bar against the 10 mm floor'),
-      fillInEn: effVBar == null
-          ? 'enter rho % so the engine can choose the bar'
-          : '',
+      fillInEn:
+          effVBar == null ? 'enter rho % so the engine can choose the bar' : '',
       fillInAr: effVBar == null ? tr('enter rho % to choose the bar') : '',
     ),
     Check(
@@ -1305,11 +1400,16 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       unit: 'mm',
       atMost: true,
       noteEn: steelSpacingCheck,
-      noteAr: trf('the vertical spacing against the {0} ceiling', [vCeilingClause]),
+      // The clause address inside an Arabic line is Arabic too: a Latin "p."
+      // in front of a number throws the number to the other end of the line.
+      noteAr: trf('the vertical spacing against the {0} ceiling', [
+        vCeilingClause.replaceAll('p.', 'ص.'),
+      ]),
       fillInEn: effVSpace == null
           ? 'enter rho % so the engine can choose the spacing'
           : '',
-      fillInAr: effVSpace == null ? tr('enter rho % to choose the spacing') : '',
+      fillInAr:
+          effVSpace == null ? tr('enter rho % to choose the spacing') : '',
     ),
     Check(
       id: 'horizontal_bar_diameter',
@@ -1323,10 +1423,10 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       limit: hFloor,
       unit: 'mm',
       noteEn: horizontalSpacingCheck,
-      noteAr: tr('the horizontal bar against its floor (8 mm or a quarter of the vertical bar)'),
-      fillInEn: effHBar == null
-          ? 'enter rho % so the engine can choose the bar'
-          : '',
+      noteAr: tr(
+          'the horizontal bar against its floor (8 mm or a quarter of the vertical bar)'),
+      fillInEn:
+          effHBar == null ? 'enter rho % so the engine can choose the bar' : '',
       fillInAr: effHBar == null ? tr('enter rho % to choose the bar') : '',
     ),
     Check(
@@ -1348,14 +1448,16 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       fillInEn: effHSpace == null
           ? 'enter rho % so the engine can choose the spacing'
           : '',
-      fillInAr: effHSpace == null ? tr('enter rho % to choose the spacing') : '',
+      fillInAr:
+          effHSpace == null ? tr('enter rho % to choose the spacing') : '',
     ),
     Check(
       id: 'moment',
       elementId: 'walls',
       nameKey: 'Moment capacity against the design moment',
       verdict: _verdictOf(momentCheck),
-      source: const SourceRef.code('6-4-4 to 6-4-6, Eqs 6-38 and 6-39', page: '6-46'),
+      source: const SourceRef.code('6-4-4 to 6-4-6, Eqs 6-38 and 6-39',
+          page: '6-46'),
       value: md,
       limit: mCap,
       unit: 'kN.m',
@@ -1363,7 +1465,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       noteEn: momentCheck.isEmpty
           ? 'Mcap ${_n(mCap ?? 0)} >= Md ${_n(md ?? 0)} kN.m'
           : momentCheck,
-      noteAr: tr('moment capacity against the design moment'),
+      noteAr: tr(
+          'the moment capacity from the interaction against M2, the design moment'),
       fillInEn: md == null ? 'enter Pu, M2 and M1' : '',
       fillInAr: md == null ? tr('enter Pu, M2 and M1') : '',
     ),
@@ -1390,7 +1493,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
                 'T${_n(effVBar!)} in two curtains. An extra analysis beside the '
                 '6-56 row, not a clause; the two are read together and neither '
                 'covers the other',
-      noteAr: tr('an extra analysis beside the 6-56 row, not a clause; the two are read together'),
+      noteAr: tr(
+          'an extra analysis beside the 6-56 row, not a clause; the two are read together'),
       fillInEn: mnUtilisation == null ? 'enter t, L, rho and Pu' : '',
       fillInAr: mnUtilisation == null ? tr('enter t, L, rho and Pu') : '',
     ),
@@ -1406,7 +1510,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       limit: seismic?.verticalSeismicMm2,
       unit: 'mm2',
       noteEn: seismicVerticalCheck,
-      noteAr: tr('the distributed vertical steel against the seismic floor and 6-5'),
+      noteAr: tr(
+          'the distributed vertical steel against the seismic floor and 6-5'),
       fillInEn: seismic == null ? 'enter t, L and rho' : '',
       fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
@@ -1459,7 +1564,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
           '6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)',
       noteAr: tr('the horizontal area over both faces against the larger of '
           '6-5-2-2-2 and 6-8-3-3-2 (a), on Ac'),
-      fillInEn: horizontalProvidedPerFace == null ? 'enter the horizontal bars' : '',
+      fillInEn:
+          horizontalProvidedPerFace == null ? 'enter the horizontal bars' : '',
       fillInAr: horizontalProvidedPerFace == null
           ? tr('enter the horizontal bars')
           : '',
@@ -1500,7 +1606,8 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       unit: 'mm2',
       atMost: true,
       noteEn: seismicTieCheck,
-      noteAr: tr('ties are required when the distributed vertical steel is over 1 % of the section'),
+      noteAr: tr(
+          'ties are required when the distributed vertical steel is over 1 % of the section'),
       fillInEn: seismic == null ? 'enter t, L and rho' : '',
       fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
@@ -1510,23 +1617,51 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       nameKey: 'Total vertical steel floor, 0.40 % of the actual section',
       verdict: totalVerticalMinMm2 == null || asProvided == null
           ? CheckVerdict.notComputed
-          : (asProvided + (w.endSteelMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
+          : (asProvided + (endSteelOutMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
                 ? CheckVerdict.pass
-                : (w.endSteelMm2 == null
+              : (endSteelOutMm2 == null
                       ? CheckVerdict.review
                       : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
-      value: asProvided == null ? null : asProvided + (w.endSteelMm2 ?? 0),
+      value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
       limit: totalVerticalMinMm2,
       unit: 'mm2',
       noteEn: seismicTotalVerticalCheck,
-      noteAr: tr('total vertical = distributed + the ends, against 0.40 % of the section'),
-      fillInEn: w.endSteelMm2 == null && asProvided != null
+      noteAr: tr(
+          'total vertical = distributed + the ends, against 0.40 % of the section'),
+      fillInEn: endSteelOutMm2 == null && asProvided != null
           ? 'enter the concentrated bars at the ends'
           : (asProvided == null ? 'enter rho %' : ''),
-      fillInAr: w.endSteelMm2 == null && asProvided != null
+      fillInAr: endSteelOutMm2 == null && asProvided != null
           ? tr('enter the concentrated bars at the ends')
           : (asProvided == null ? tr('enter rho %') : ''),
+    ),
+    // 6-8-3-5 / Eq 6-65, printed p.6-92. A state and a number: with no Q_u the
+    // wall is not designed for shear and the row says so, because a screen that
+    // omits the clause reads as a wall that passed it.
+    Check(
+      id: 'shear_65',
+      elementId: 'walls',
+      nameKey: 'Shear, 6-8-3-5',
+      verdict: w.qU == null
+          ? CheckVerdict.notComputed
+          : (shearDemandMpa == null || shearCapacityMpa == null
+              ? CheckVerdict.review
+              : (shearDemandMpa! <= shearCapacityMpa!
+                  ? CheckVerdict.pass
+                  : CheckVerdict.fail)),
+      source: const SourceRef.code('6-8-3-5', page: '6-92'),
+      value: shearDemandMpa,
+      limit: shearCapacityMpa,
+      unit: 'N/mm2',
+      noteEn: w.qU == null
+          ? 'no shear entered: the wall is not designed for shear (Eq 6-65)'
+          : 'the demand of Eq 6-65 against the capacity it prints',
+      noteAr: tr(w.qU == null
+          ? 'مفيش قص مدخل: الحائط مش متصمم على قص (معادلة 6-65)'
+          : 'الطلب من معادلة 6-65 مقابل المقاومة اللي بيطبعها'),
+      fillInEn: w.qU == null ? 'enter Q_u from the analysis' : '',
+      fillInAr: w.qU == null ? tr('enter Q_u from the analysis') : '',
     ),
     Check(
       id: 'seismic_concentrated',
@@ -1538,26 +1673,31 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       // 12 mm. The end bars run the full height, so the end that crosses the
       // critical region governs: 0.2 per cent of Ac at each end, and both ends
       // together are the 0.40 per cent the seismic total floor measures.
+      // The bar the ends are detailed with: the entered one, or the 12 mm the
+      // clause sizes them at for a seismic wall. The row read only the entered
+      // bar, so a wall the schedule cut in 12 mm bars read as not computed.
       verdict: w.seismicWall != true
           ? CheckVerdict.notApplicable
-          : (ac == null || endSteelMm2 == null || w.endBarDiaMm == null
+          : (ac == null || endSteelOutMm2 == null || endBarDiaOut == null
                 ? CheckVerdict.notComputed
-                : ((endSteelMm2 / 2 + 1e-9 >= 0.002 * ac && w.endBarDiaMm! >= 12)
+              : ((endSteelOutMm2 / 2 + 1e-9 >= 0.002 * ac &&
+                      endBarDiaOut! >= 12)
                       ? CheckVerdict.pass
                       : CheckVerdict.fail)),
       source: const SourceRef.code('6-8-3-3-3 (ب) and (ج)', page: '6-91'),
-      value: endSteelMm2 == null ? null : endSteelMm2 / 2,
+      value: endSteelOutMm2 == null ? null : endSteelOutMm2 / 2,
       limit: ac == null ? null : 0.002 * ac,
       unit: 'mm2',
       noteEn: 'concentrated steel at one end '
-          '${endSteelMm2 == null ? 'not held' : '${_n(endSteelMm2 / 2)} mm2'} against '
+          '${endSteelOutMm2 == null ? 'not held' : '${_n(endSteelOutMm2 / 2)} mm2'} against '
           '${ac == null ? 'no section' : '${_n(0.002 * ac)} mm2, 0.2 per cent of Ac inside the critical region'} '
           '(${ac == null ? '' : '${_n(0.001 * ac)} mm2 outside it'}); bar '
-          '${w.endBarDiaMm == null ? 'not held' : '${_n(w.endBarDiaMm!)} mm'} against 12 mm',
-      noteAr: tr('the concentrated steel at each end against 0.2 per cent inside '
+          '${endBarDiaOut == null ? 'not held' : '${_n(endBarDiaOut)} mm'} against 12 mm',
+      noteAr:
+          tr('the concentrated steel at each end against 0.2 per cent inside '
           'the critical region and 0.1 per cent outside it, bar 12 mm'),
-      fillInEn: endSteelMm2 == null ? 'enter the end bars' : '',
-      fillInAr: endSteelMm2 == null ? tr('enter the end bars') : '',
+      fillInEn: endSteelOutMm2 == null ? 'enter t and L' : '',
+      fillInAr: endSteelOutMm2 == null ? tr('enter t and L') : '',
     ),
     // 6-8-3-6, printed p.6-93: a condition, not a number. The verdict carries
     // the state, and `qualitative` keeps a screen from drawing it as a value.
@@ -1608,7 +1748,9 @@ const String branchUndetermined = 'the clear span and the total depth are not he
       atMost: true,
       noteEn: 'cl 6-8-3-7: $couplingBranchEn; $couplingDetailEn',
       noteAr: '6-8-3-7: $couplingBranchAr · $couplingDetailAr',
-      fillInEn: coupling.missing.isEmpty ? '' : 'enter ${coupling.missing.join(', ')}',
+      fillInEn: coupling.missing.isEmpty
+          ? ''
+          : 'enter ${coupling.missing.join(', ')}',
       fillInAr: coupling.missing.isEmpty
           ? ''
           : 'ادخل ${coupling.missing.join(' · ')}',
@@ -1654,10 +1796,13 @@ const String branchUndetermined = 'the clear span and the total depth are not he
     steelSpacingCheck: steelSpacingCheck,
     horizontalBarDiaMm: horizontalBarDiaMm,
     horizontalBarSpacingMm: horizontalBarSpacingMm,
+    shear65Check: shear65Check,
+    shearDemandMpa: shearDemandMpa,
+    shearCapacityMpa: shearCapacityMpa,
     tieDiaMm: tieBarMm,
     tieSpacingMm: tieSpacingMm2,
-    endBarDiaMm: w.endBarDiaMm,
-    endBarCountPerEnd: w.endBarCount,
+    endBarDiaMm: endBarDiaOut,
+    endBarCountPerEnd: endBarCountOut,
     horizontalProvidedPerFaceMm2: horizontalProvidedPerFace,
     horizontalSpacingCheck: horizontalSpacingCheck,
     seismic: seismic,
@@ -1696,7 +1841,8 @@ Outcome<List<WallDesign>> designWalls(
     return Refused<List<WallDesign>>(
       code: RefusalCode.missingInputs,
       numbers: {RefusalKeys.requested: walls.length.toDouble()},
-      detail: 'the wall config carries fcu, fy, fcd, dc, dcs, ka, cbd and cover',
+      detail:
+          'the wall config carries fcu, fy, fcd, dc, dcs, ka, cbd and cover',
     );
   }
   return Settled([for (final w in walls) designWall(w, config)]);

@@ -96,7 +96,9 @@ void main() {
     // numbers in wall_seismic_ties_ends_test.dart, so they are claims and not
     // notes. The row they replaced said the clause printed no ratio, which is
     // not a promise anyone could keep.
-    expect(kTestedClauseNoteHashes.length, 16);
+    // 17: the shear row's no-shear sentence is asserted, because the state it
+    // names is the one a reader would otherwise assume had passed.
+    expect(kTestedClauseNoteHashes.length, 17);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the
@@ -145,7 +147,19 @@ void main() {
     // test can tick it for him), while the bar-schedule notes another branch
     // renamed were re-keyed from four stale entries to the three they produce -
     // the four and the three cancel, and the open count does not move.
-    expect(open.length, 373);
+    // 374, not the 373 this branch measured: the columns branch's bracing
+    // sentence (6-4-2) is a note on the merged tree and was not on this one.
+    // The count follows the union of the two branches' notes; it is not a
+    // ceiling raised to make a red go away.
+    expect(open.length, 374);
+    // 374: the shear row adds one tracked note no test asserts yet (the REVIEW
+    // line before t, L, H and rho are entered).
+    // 374, not the 373 the wall branch measured: the columns branch's bracing
+    // sentence (6-4-2) is a note on this tree and was not on that one. The
+    // inventory is the union of the two branches' notes, so the count is the
+    // union's count - it is a number that follows the merge, not a ceiling
+    // that was raised to make it pass.
+    expect(open.length, 374);
   });
 }
 

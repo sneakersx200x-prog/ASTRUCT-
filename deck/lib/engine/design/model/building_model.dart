@@ -170,6 +170,11 @@ class WallNode {
     required this.y1,
     required this.thicknessM,
     required this.heightM,
+    this.qUKn,
+    this.puKn,
+    this.m2Knm,
+    this.m1Knm,
+    this.seismicWall,
   });
 
   final String id;
@@ -179,6 +184,45 @@ class WallNode {
   final double x0, y0, x1, y1;
   final double thicknessM;
   final double heightM;
+
+  /// The loads the analysis puts on this wall, and whether it is part of the
+  /// seismic-resisting system. Null is nobody having entered them - not a zero:
+  /// a wall designed on a zero shear is a wall whose shear check passes on
+  /// nothing, and a wall on a zero moment has no moment route at all.
+  ///
+  /// They sit on the wall and not on the project because they are per wall: two
+  /// walls of one building do not carry one shear between them.
+  final double? qUKn;
+  final double? puKn;
+  final double? m2Knm;
+  final double? m1Knm;
+
+  /// cl 6-8-1: null when nobody has said, which is not the same as false.
+  final bool? seismicWall;
+
+  /// The same wall with the loads the project holds for it. Null arguments
+  /// leave the wall as it was: a field the engineer has not entered stays null,
+  /// and a null is not a zero.
+  WallNode withLoads({
+    double? qUKn,
+    double? puKn,
+    double? m2Knm,
+    double? m1Knm,
+    bool? seismicWall,
+  }) => WallNode(
+    id: id,
+    x0: x0,
+    y0: y0,
+    x1: x1,
+    y1: y1,
+    thicknessM: thicknessM,
+    heightM: heightM,
+    qUKn: qUKn ?? this.qUKn,
+    puKn: puKn ?? this.puKn,
+    m2Knm: m2Knm ?? this.m2Knm,
+    m1Knm: m1Knm ?? this.m1Knm,
+    seismicWall: seismicWall ?? this.seismicWall,
+  );
 }
 
 /// A footing the project holds: where it sits in plan, and the footprint and
