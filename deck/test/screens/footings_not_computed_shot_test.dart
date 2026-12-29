@@ -151,6 +151,13 @@ void main() {
 
     await expectLater(
       find.byType(FootingsScreen),
+      // The numbers in this picture moved when the arithmetic under them was
+      // corrected, and the layout did not. Before: 243 0.99 247 4.50x4.50 with
+      // moments 242667 and 506045. After: 225 1.37 343 4.60x4.60 with moments
+      // 225289 and 456234. Cause: E_v from the construction type (Table 8-4) and
+      // the dead part of a line load being a fraction of the area load rather
+      // than of a span. The picture is regenerated for that reason, not for a
+      // shape change.
       matchesGoldenFile('goldens/footings_designed_ar.png'),
     );
     clearLanguageOverride();
