@@ -147,11 +147,15 @@ const String kEffectiveLengthGeneralUnbraced =
 /// alpha at one end, from the end case the project states, or the reason there
 /// is none.
 ///
-/// The page's range is 10 for a member pinned at the end and 1 for one fully
-/// fixed, and two of the four cases sit on its ends: case 1 - monolithic with
-/// beams at least as deep as the column, a moment-designed footing counting
-/// here - is the most restrained end it defines, so alpha = 1; case 4 - nothing
-/// restraining the end - is the least, so alpha = 10. Cases 2 and 3 are joints
+/// The page prints the RANGE, not a value per case: cl 6-4-5-1 on p.6-44 (رقم
+/// الصفحة ٤٤-٦), the sentence after Eq [6-35], keeps alpha between 1 «للعناصر
+/// المثبتة تثبيتاً كلياً» and 10 «للعناصر المثبتة مفصلياً». Putting a case on
+/// one end of that range is this file's reading, not a printed cell: case 1 -
+/// monolithic with beams at least as deep as the column, a moment-designed
+/// footing counting here - is the most restrained end the page defines, so it
+/// sits on the floor, alpha = 1; case 4 - nothing restraining the end - is the
+/// least, so it sits on the cap, alpha = 10. The register carries the same row
+/// in `docs/clause-readings.md` under 6-4-5-1, with the page. Cases 2 and 3 are joints
 /// whose stiffness is Eq [6-35]'s ratio over the members meeting the joint, and
 /// that ratio is the frame's: a number here would be a column designed on a
 /// joint nobody measured, so they refuse until the engineer states alpha.
