@@ -1008,11 +1008,15 @@ class LayoutEngine {
         final _InkBox ink = _inkOf(v, d);
         final vw = ink.w;
         final vh = ink.h + titleGapMm + _bandMm(v, vw);
-        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
+        if (vw > area.w + 1e-9 || vh > area.h + 1e-9) {
+          return null;
+        }
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
       }
-      if (w > area.w + 1e-9) return null;
+      if (w > area.w + 1e-9) {
+        return null;
+      }
       groupW.add(w);
       groupH.add(h);
     }
