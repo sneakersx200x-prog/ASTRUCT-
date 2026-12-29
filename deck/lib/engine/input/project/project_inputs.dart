@@ -148,6 +148,17 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   // leaves it unset rather than borrowing the app's carbonate, continuous,
   // reinforced default: the default is five millimetres lighter on a siliceous
   // slab, and it is silent.
+  /// The plaster a member carries, by the name the screen writes. A member
+  /// with no entry has none: the rule then adds nothing, which is what the app
+  /// did for every member until the field existed.
+  PlasterType plasterOf(String member) {
+    final String? name = p?.value<String>('cover', '${member}PlasterType');
+    for (final PlasterType t in PlasterType.values) {
+      if (t.name == name) return t;
+    }
+    return PlasterType.none;
+  }
+
   bool chosen(String key) {
     if (!i.supplied) return false;
     final v = p?.value<Object>('cover', key);
@@ -175,6 +186,16 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
     columnPlasterMm: a.number('cover', 'columnPlaster', 0),
     footingPlasterMm: a.number('cover', 'footingPlaster', 0),
+    // The type decides whether the thickness above counts at all, and the note
+    // on p 2-41 gives each one its own cap: cement mortar counts at 0.6 of its
+    // thickness, the lightweight insulating layer at the same 0.6 capped at
+    // 25 mm. Neither the type nor the thickness had a screen, so
+    // `plasterEquivalentMm` was zero on every project and the cover comparison
+    // counted a plaster the workbook counts.
+    slabPlasterType: plasterOf('slab'),
+    beamPlasterType: plasterOf('beam'),
+    columnPlasterType: plasterOf('column'),
+    footingPlasterType: plasterOf('footing'),
     // The beam's width is the beam's own and its case is continuous, because
     // the frame is solved as a continuous line: جدول ٢-٢٦ reads them, it is not
     // fed by a selection on a screen.

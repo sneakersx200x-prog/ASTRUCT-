@@ -205,6 +205,24 @@ class _InputsScreenState extends State<InputsScreen> {
                     complete: covers.complete, unsetChoices: unsetChoices),
               ),
               const SizedBox(height: 18),
+              SectionCard(
+                title: 'المحارة',
+                subtitle: 'الغطا المكافئ: ٠٫٦ من سمك المحارة، والعازل الخفيف بحد أقصى ٢٥ مم — ملاحظة ص ٢-٤١',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    for (final (String member, String label) in const <
+                        (String, String)>[
+                      ('slab', 'Slab'),
+                      ('beam', 'Beam'),
+                      ('column', 'Column'),
+                      ('footing', 'Footing'),
+                    ])
+                      _plasterRow(context, t, member, label),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
               SoilSection(
                 project: inputs.project,
                 onChanged: () {
@@ -784,6 +802,45 @@ class _InputsScreenState extends State<InputsScreen> {
         context.app.writeValue('cover', key, v);
         setState(() {});
       },
+    );
+  }
+
+
+  /// One member's plaster: the type the note reads and the thickness it
+  /// multiplies into the equivalent cover. Both lived in the engine and
+  /// neither was on a screen, so `plasterEquivalentMm` was zero on every
+  /// project and the cover comparison counted a plaster the workbook counts.
+  Widget _plasterRow(
+      BuildContext context, AppTokens t, String member, String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _choice(
+            context,
+            t,
+            label: '${tr('Plaster')} · ${tr(label)}',
+            key: '${member}PlasterType',
+            options: const <String, String>{
+              'none': 'no plaster',
+              'cementMortar': 'cement mortar',
+              'lightweightInsulating': 'lightweight insulating',
+            },
+          ),
+          const SizedBox(height: 6),
+          ModelSizeField(
+            key: ValueKey<String>('inputs-$member-plaster'),
+            label: tr('the plaster thickness'),
+            module: 'cover',
+            keyName: '${member}Plaster',
+            factor: 1,
+            project: widget.inputs?.project ?? context.app.project,
+            save: (Project p) => context.app.saveProject(p),
+            onSaved: () => setState(() {}),
+          ),
+        ],
+      ),
     );
   }
 
