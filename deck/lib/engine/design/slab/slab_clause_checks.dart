@@ -43,6 +43,10 @@ Check slabTopMeshCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
+  // The direction in the page's own words. The Arabic notes carried the English
+  // token - «في الاتجاه short» - inside an Arabic sentence, which is the same
+  // defect the row's name had one line up.
+  final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
   // The name is a whole string per direction, not one string with the direction
   // inside it: a key the dictionary can hold. A name with a variable in it is a
   // name the Arabic screen prints in English.
@@ -97,9 +101,9 @@ Check slabTopMeshCheck({
             '${_mm(requirement.floorMm2PerM)} mm²/m',
     noteAr: ok
         ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
-            'المطلوبة في الاتجاه $dir (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
+            'المطلوبة في الاتجاه $dirAr (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
         : 'البلاطة ${_mm(thicknessMm)} مم، فالبند ٩ بيطلب ${_mm(required)} مم²/م شبكة '
-            'علوية في الاتجاه $dir، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
+            'علوية في الاتجاه $dirAr، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
             '${requirement.fractionGoverns ? 'الحاكم نسبة الـ٢٠٪' : 'الحاكم أرضية ٥ أسياخ ٨ مم/م'}: '
             '٢٠٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
             'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
@@ -131,6 +135,7 @@ Check slabBottomAtSupportsCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
+  final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
   final double third = positiveMm2PerM / 3;
   final bool ok = atSupportsMm2PerM + 1e-6 >= third;
   return Check(
@@ -149,16 +154,16 @@ Check slabBottomAtSupportsCheck({
     limit: third,
     unit: 'mm²/m',
     noteEn: ok
-        ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports '
+        ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports in the $dir direction '
             'against the ${_mm(third)} mm²/m floor: a third of the '
             '${_mm(positiveMm2PerM)} mm²/m positive steel at midspan'
-        : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports, '
+        : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports in the $dir direction, '
             'and the clause asks for a third of the ${_mm(positiveMm2PerM)} mm²/m '
             'positive steel at midspan, which is ${_mm(third)} mm²/m',
     noteAr: ok
-        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز مقابل أرضية '
+        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز في الاتجاه $dirAr مقابل أرضية '
             '${_mm(third)} مم²/م: ثلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر'
-        : 'واصل للركائز ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
+        : 'واصل للركائز في الاتجاه $dirAr ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
             'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );

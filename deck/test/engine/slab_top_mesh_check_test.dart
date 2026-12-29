@@ -365,6 +365,10 @@ void main() {
     useLanguageForSession('ar');
     // ignore: avoid_print
     print('AR NOTE: ${row.note()}');
+    for (final Check c in slabClauseChecks(d)) {
+      // ignore: avoid_print
+      print('RAW AR ${c.id}: ${c.note()}');
+    }
     final Check item2 = slabClauseChecks(d)
         .firstWhere((Check c) => c.id == 'bar_extension');
     // ignore: avoid_print
