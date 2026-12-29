@@ -198,9 +198,21 @@ class _MixScreenState extends State<MixScreen> {
   }
 
   Widget _field(BuildContext context, String key, TextEditingController? controller) {
-    // A key with no box is a key the block lists and this page does not draw,
-    // and the row is not drawn rather than typed into a box nobody keeps.
-    if (controller == null) return const SizedBox.shrink();
+    // A key with no box is a key the block lists and this page does not draw.
+    // It is still printed, with its name: a row that disappears leaves the
+    // reader unable to tell a mix this build does not enter from a mix he
+    // forgot to fill - and the second one is the one he would go looking for.
+    if (controller == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          trf('{0} · this build does not enter it', <String>[
+            tr(MixInputs.keyLabels[key] ?? key),
+          ]),
+          style: const TextStyle(fontSize: 12, height: 1.35),
+        ),
+      );
+    }
     return SheetField(
       label: tr(MixInputs.keyLabels[key] ?? key),
       unit: kMixUnits[key] ?? '',

@@ -490,9 +490,26 @@ class _SensitivityBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final QuantitySection? s = section;
-    if (s == null || s.lines.isEmpty) return const SizedBox.shrink();
     final AppTokens t = context.tokens;
+    final QuantitySection? s = section;
+    if (s == null || s.lines.isEmpty) {
+      // A block that disappears is a question the reader cannot ask. He came
+      // for what moves the concrete total, found the block absent, and had
+      // nothing to read: the block stays and says what it is waiting for.
+      return Container(
+        decoration: BoxDecoration(
+          color: t.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.border),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Text(
+          tr('What moves the concrete total · not computed: the bill has no '
+              'rows to compare'),
+          style: ts(context, size: 11.5, color: t.muted, height: 1.35),
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: t.surface,
