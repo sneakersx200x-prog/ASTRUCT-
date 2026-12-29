@@ -436,9 +436,30 @@ ClosedFormCheck? closedFormCheck(
 
     case LineShapeKind.overhang:
     case LineShapeKind.truss:
+      // A shape this engine has no closed form for. The caller reads the reason
+      // from closedFormRefusal() and shows it; a bare null alone would read as
+      // "nothing to report", which is a different statement from "not covered".
       return null;
   }
 }
+
+/// Why a shape has no closed-form result here, or null when it has one.
+///
+/// The screen prints this line where the check would be. "No closed form for
+/// this shape" is an answer; an empty box is not, because the reader cannot
+/// tell it from a formula that returned nothing.
+String? closedFormRefusal(LineShapeKind kind) => switch (kind) {
+      LineShapeKind.overhang =>
+        'no closed form for an overhanging span here: the cantilever result '
+            'covers the tail and the three-moment equation covers the spans, '
+            'but not the two together. Solve it with the stiffness kernel and '
+            'report its own numbers.',
+      LineShapeKind.truss =>
+        'no closed form for a truss here: a truss member carries axial force '
+            'only, so the beam cases do not describe it. See case 19 in '
+            'test/reference/structural-cases.json.',
+      _ => null,
+    };
 
 /// INT M0(x) x dx over one span of length L with a point load P at a from its
 /// left end, in closed form: the term the three-moment equation needs.

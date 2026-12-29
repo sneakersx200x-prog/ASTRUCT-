@@ -2,7 +2,7 @@
 //
 // The numbers in `structural-cases.json` are the reference every analysis
 // engine is held to: nineteen cases, each solved twice - the classical formula
-// and a separate stiffness solver - and twelve cases that must be REFUSED rather
+// and a separate stiffness solver - and thirteen cases that must be REFUSED rather
 // than solved. This test holds the file itself: the shape a Dart test can read,
 // the ids it prints on a failure, and the tolerance rule written once in the
 // file's own meta rather than in each test.
