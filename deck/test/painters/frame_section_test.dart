@@ -140,4 +140,52 @@ void main() {
     final selected = await render(painter(env: envelope, selected: 1));
     expect(plain, isNot(equals(selected)));
   });
+
+  // The report that opened this: at the right end of the beam "60.64" and
+  // "-60.64" were printed on top of each other, and at the left the number was
+  // cut by the edge of the drawing. A label placed by its own formula cannot
+  // know what is already on the sheet, so each one landed where its formula
+  // said and the two numbers shared a corner.
+  test('no label sits on another, on a member, or off the canvas', () async {
+    const List<Size> sheets = <Size>[
+      Size(330, 300), // the drawing card on a 360-point-wide phone
+      Size(380, 300), // and on a 411-point-wide one: 1080x2400 at 2.625
+      Size(800, 620), // this test's own canvas
+    ];
+    for (final Size s in sheets) {
+      final FrameSectionPainter p = painter(env: envelope);
+      await render(p, w: s.width.toInt(), h: s.height.toInt());
+      expect(p.labels.length, greaterThan(6),
+          reason: 'the drawing prints its numbers at $s');
+      for (final FrameLabelBox l in p.labels) {
+        expect(
+          l.placed.left >= 0 &&
+              l.placed.top >= 0 &&
+              l.placed.right <= s.width &&
+              l.placed.bottom <= s.height,
+          isTrue,
+          reason: '"${l.text}" is cut by the edge of $s: ${l.placed}',
+        );
+        for (final Rect solid in p.solids) {
+          expect(
+            l.placed.overlaps(solid),
+            isFalse,
+            reason: '"${l.text}" is printed across the concrete at $s: '
+                '${l.placed} over $solid',
+          );
+        }
+      }
+      for (int i = 0; i < p.labels.length; i++) {
+        for (int j = i + 1; j < p.labels.length; j++) {
+          expect(
+            p.labels[i].placed.overlaps(p.labels[j].placed),
+            isFalse,
+            reason: '"${p.labels[i].text}" and "${p.labels[j].text}" '
+                'sit on each other at $s: ${p.labels[i].placed} and '
+                '${p.labels[j].placed}',
+          );
+        }
+      }
+    }
+  });
 }
