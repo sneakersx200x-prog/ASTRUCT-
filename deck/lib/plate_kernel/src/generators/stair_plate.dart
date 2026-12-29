@@ -291,13 +291,38 @@ class StairPlate {
       lookRight: true,
     ));
 
-    // Marks on the plan: the distribution bars and the landing bars.
-    ents.addAll(_barMark('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.25), t));
-    ents.addAll(_barMark('S1A', Pt(-landing * 0.5, totalW * 0.5), t));
+    // Marks on the plan, each on a leader that ends on the bar it names: a
+    // circle floating in the empty part of the sheet says there is steel
+    // somewhere, and the fixer has to guess where.
+    void markOn(String tag, Pt target, double atY) {
+      ents.add(LeaderE(
+        id: Ids.next('lead'),
+        layer: LayerCatalog.dims,
+        points: <Pt>[Pt(target.x, atY), target],
+      ));
+      // The circle stands beside the leader's end, not on it: a mark whose
+      // own words are crossed by the leader is a call nobody can read.
+      ents.addAll(_barMark(tag, Pt(target.x + small * 9, atY), t));
+    }
+
+    final double above = totalW + small * 8;
+    markOn('S1A', Pt(-landing * 0.5, totalW * 0.5), above);
     // S4 and S5 are landing steel, and the landing is on the plan: a schedule
     // row nobody can find on a drawing is a row the fixer skips.
-    ents.addAll(_barMark('S4', Pt(-landing * 0.5, totalW * 0.22), t));
-    ents.addAll(_barMark('S5', Pt(-landing * 0.5, totalW * 0.78), t));
+    markOn('S4', Pt(-landing * 0.5, totalW * 0.22), above + small * 8);
+    markOn('S5', Pt(-landing * 0.5, totalW * 0.78), above + small * 16);
+    markOn('S3', Pt(run1 * 0.25, f1.y0 + f1.widthMm * 0.25), above);
+
+    // The level the flight starts from, on the plan as well as the section: a
+    // plan that gives no level leaves the site to work out which floor it is.
+    ents.add(Txt(
+      id: Ids.next('plan'),
+      layer: LayerCatalog.text,
+      text: '${f1.baseLevelMm < -0.5 ? '-' : '+'}'
+          '${(f1.baseLevelMm.abs() / 1000).toStringAsFixed(3)} FLOOR LEVEL',
+      at: Pt(-landing, -small * 6),
+      heightMm: t,
+    ));
     if (flights.length > 1) {
       ents.addAll(_barMark('S3', Pt(run2 * 0.7, f2.y0 + f2.widthMm * 0.7), t));
     }
