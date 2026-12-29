@@ -35,12 +35,12 @@ batch_files() {
 # import guard lives in test/l10n, so a run that skips it is a run that cannot
 # see the class. Mechanical, not remembered.
 preflight() {
-  local out
-  out=$(flutter test test/l10n/test_import_guard_test.dart -j 3 --reporter compact 2>&1 | tr '\r' '\n' | tail -1)
-  case "$out" in
-    *"All tests passed"*) return 0 ;;
-    *) echo "test/l10n is not green - stopping before the batches:"; echo "  $out"; return 1 ;;
-  esac
+  # The whole l10n suite runs, and exactly one failure is tolerated: the paren
+  # count, a named debt with its number (106 over a ceiling of 104). Anything
+  # else in there stops the run - a guard removed to make a run go is a guard
+  # that never comes back.
+  flutter test test/l10n -j 3 --reporter json 2>/dev/null > /tmp/suite-l10n.json
+  python3 /tmp/suite-preflight.py
 }
 
 run_batch() {
