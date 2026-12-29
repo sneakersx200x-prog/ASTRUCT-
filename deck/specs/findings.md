@@ -392,3 +392,8 @@ a sentence exists proves the sentence was typed, not that a clause was read.
 - **Gmail** (الحسابين): صفر مرفقات `xls/xlsx/csv`؛ بحث `ASTRUCT` / `RC Design` رجّع إشعارات GitHub Actions بس.
 
 **الحالة:** صفوف الشيت مش متاحة في الشجرة ولا في Drive ولا في البريد. المقارنة عنصر بعصر **مستحيلة لحد ما الملف يتوفر**. اللي متأكد منه ومكتوب فوق: الإجماليات الستة (٢٠٬٧٦٦٫٥٩ + ٨٪ = ٢٢٬٤٢٧٫٩٢) والمقارنة صف-بصف على مستوى البند في `steel_vs_sheet_test`. اللي ناقص هو تقسيم الشيت لكل عنصر.
+
+## ١٥) «loading» تحت concurrency عالي = إجهاد موارد، مش عطل (٢٩ ديسمبر)
+رن `test/screens` بـ`--concurrency=10` طلّع خمس تستات فاشلة عند **«loading»** نفسها (`layout_screen`, `model_3d_screen`, `results_reads_engine`, `slab_screen`, `projects_screen_shot`)، وقبلهم `plan_editor_screen`/`plan_editor_shot` في رن تاني. شغّلت `plan_editor` الاتنين لوحدهم: **٤٣ خضر**.
+
+**القاعدة:** فشل عند «loading» (مش عند تست بالاسم) تحت concurrency عالي = الجهاز ماطاقش، مش الكود. **أعد التست لوحده قبل ما تسجّله عطل** — أحمر بيقول «عطل» وهو بيقول «موارد» بيدفن العطل الحقيقي اللي جنبه. والبوابة الرسمية تتشغّل بـ`--concurrency=4` على الأكثر.

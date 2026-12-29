@@ -2064,7 +2064,10 @@ String? footingStoreyMismatch(int? seismicStoreys, int? modelFloors) {
 /// first one, not the last.
 FootingsDesign footingsForModel(
   BuildingModel model, {
-  FootingsConfig config = const FootingsConfig(),
+  // Required, with no default. A default here compiled a new caller that had
+  // entered nothing and gave it a refusal at run time; the compiler says it
+  // instead, before the user sees a page that cannot design.
+  required FootingsConfig config,
   // The end condition at each end of the columns these footings stand on,
   // cl 6-4-5-1, p.6-45: the footing takes the column's own base numbers, and a
   // column with no stated ends has no base numbers to take. Passed through
