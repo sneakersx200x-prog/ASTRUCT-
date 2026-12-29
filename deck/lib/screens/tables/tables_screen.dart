@@ -264,16 +264,30 @@ class _TablesScreenState extends State<TablesScreen> {
     );
   }
 
+  /// True when a cell holds something a reader can use: not empty, not the
+  /// register's em dash, and not the question mark it writes when it does not
+  /// know. The registers use all three for "nothing here", and a row that
+  /// printed «بند —» beside a table with no clause reads as a clause whose
+  /// number was lost.
+  bool _has(String v) {
+    final String s = v.trim();
+    return s.isNotEmpty && s != '\u2014' && s != '-' && s != '\u061F';
+  }
+
+  /// True when a page cell carries digits. «ص.» alone is the register saying it
+  /// has no page, and a page reference with no number in it is a reference to
+  /// nowhere.
+  bool _page(String v) => _has(v) && RegExp(r'\d').hasMatch(v);
+
   Widget _tableRow(BuildContext context, AppTokens t, CodeTableRow row) {
     return _Row(
       state: row.state,
       title: trf('Table {0}', <String>[row.number]),
-      page: row.page,
+      page: _page(row.page) ? row.page : '',
       detail: row.evidence,
       chips: <String>[
-        if (row.clause.isNotEmpty) trf('cl. {0}', <String>[row.clause]),
-        if (row.printed.isNotEmpty && row.printed != '—')
-          trf('printed {0}', <String>[row.printed]),
+        if (_has(row.clause)) trf('cl. {0}', <String>[row.clause]),
+        if (_has(row.printed)) trf('printed {0}', <String>[row.printed]),
       ],
     );
   }
@@ -282,12 +296,11 @@ class _TablesScreenState extends State<TablesScreen> {
     return _Row(
       state: row.state,
       title: row.citation,
-      page: row.pageKnown ? row.page : '',
+      page: row.pageKnown && _page(row.page) ? row.page : '',
       detail: row.evidence,
       body: row.title,
       chips: <String>[
-        if (row.printed.isNotEmpty && row.printed != '—')
-          trf('printed {0}', <String>[row.printed]),
+        if (_has(row.printed)) trf('printed {0}', <String>[row.printed]),
         if (!row.pageKnown) tr('no page recorded'),
       ],
     );
@@ -297,13 +310,12 @@ class _TablesScreenState extends State<TablesScreen> {
     return _Row(
       state: row.state,
       title: row.address,
-      page: row.page,
+      page: _page(row.page) ? row.page : '',
       detail: row.method,
       body: row.title,
       chips: <String>[
-        if (row.printed.isNotEmpty && row.printed != '—')
-          trf('printed {0}', <String>[row.printed]),
-        if (row.dpi.isNotEmpty) trf('{0} dpi', <String>[row.dpi]),
+        if (_has(row.printed)) trf('printed {0}', <String>[row.printed]),
+        if (_has(row.dpi)) trf('{0} dpi', <String>[row.dpi]),
       ],
     );
   }
@@ -486,19 +498,6 @@ class _RowState extends State<_Row> {
                       maxLines: _open ? 40 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: ts(context, size: 12, color: t.text, height: 1.35),
-                    ),
-                  ),
-                if (widget.chips.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 2,
-                      children: <Widget>[
-                        for (final String chip in widget.chips)
-                          Text(chip,
-                              style: ts(context, size: 10, color: t.faint)),
-                      ],
                     ),
                   ),
                 if (_open && hasDetail)
