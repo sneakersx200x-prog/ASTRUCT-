@@ -116,7 +116,9 @@ void main() {
     // rows went with the literals that no longer exist and two came with the
     // template; the sentence itself is unchanged, which the probe that prints
     // it in both languages before and after shows word for word.
-    expect(open.length, 369);
+    // 369 before this branch: the θ that is not computed adds two sentences
+    // that cite 8-8-2-2 - the run's note and its step line.
+    expect(open.length, 371);
   });
 }
 

@@ -490,7 +490,7 @@ const Set<String> kClauseNoteHashes = {
   // walls_engine.dart - REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية م
   'a13a5200b759',
   // seismic_engine.dart - θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {   
-  'a1ac052df260',
+  '1df4e5fd12d7',
   // slab_engine.dart - cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is tak
   'a1cea1814ad6',
   // seismic_engine.dart - جدول (8-2-b) ص.⁦119⁩ بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخ
@@ -790,6 +790,16 @@ const Set<String> kClauseNoteHashes = {
   // than re-hashed.
   '893fd4d6336f', // wall_engine.dart - the coupling route, between 2 and 4
   'e121664e7715', // wall_engine.dart - the coupling route, 4 and above
+  // The θ that was not computed: the run's own note and the step line it
+  // prints, and the row's note on the page. The clause is the one the check
+  // belongs to (8-8-2-2 pp.150-151), and the sentences are debt like the rest:
+  // no test asserts the wording, only that θ is null and the forces stand.
+  // The θ that was not computed: the run's note, the step line it prints, and
+  // the clause tail of that line. The clause is the one the check belongs to
+  // (8-8-2-2 pp.150-151); the sentences are debt like the rest - no test
+  // asserts the wording, only that θ is null and the forces stand.
+  '01a4fdfda796',
+  'db6311d046b0',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

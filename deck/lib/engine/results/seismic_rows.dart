@@ -175,9 +175,10 @@ List<SeismicRow> seismicRows(SeismicReport report) {
           : SeismicRowKind.value,
       noteAr: thetaMissing
           ? arf(
-              'θ مش محسوب: محتاج d_r لكل دور من تحليل الإزاحات. القوى '
-              'المطبوعة هي S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) '
-              'غير متحققة — راجع الإزاحات.',
+              'θ is not computed: it needs d_r at every storey from a '
+              'displacement analysis. The forces printed are S_d λ W, and the '
+              'second-order amplification 1/(1-θ) is not verified - review the '
+              'drifts.',
               const <String>[],
             )
           : null,

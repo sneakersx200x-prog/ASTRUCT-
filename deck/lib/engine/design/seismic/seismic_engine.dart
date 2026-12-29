@@ -1502,14 +1502,8 @@ extension SeismicRun on SeismicActions {
     if (!thetaKnown) {
       gates.add(seismicGate('thetaMissing'));
       note(
-          'θ مش محسوب: مفيش إزاحة d_r لكل دور (8-8-2-2 ص.150). القوى تحت '
-          'اتحسبت من S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) **مش '
-          'متحققة** — راجع الإزاحات. الحكم على المنشأ review لحد ما تتأكد.',
-          en: 'θ is not computed: no storey carries an elastic drift d_r '
-              '(8-8-2-2 p.150). The forces below are S_d λ W, and the '
-              'second-order amplification 1/(1-θ) is **not verified** - review '
-              'the drifts. The verdict on the structure is review until they '
-              'are.');
+          arf(_thetaMissingEn, const <String>[]),
+          en: _thetaMissingEn);
     }
     if (band == ThetaBand.notPermitted) {
       gates.add(
@@ -1784,8 +1778,7 @@ extension SeismicRun on SeismicActions {
       SeismicStep(
         'theta',
         band == null
-            ? 'θ مش محسوب — مفيش d_r، وتأثيرات الدرجة الثانية غير متحققة '
-                  '(8-8-2-2 p.150–151)'
+            ? arf(_thetaStepEn, const <String>[])
             : 'θ = ${_n(thetaMax, 3)} في الدور $thetaLevel — ${switch (band) {
                 ThetaBand.neglected => "التأثيرات الثانوية تهمل (θ ≤ 0.10)",
                 ThetaBand.amplify =>
@@ -1852,6 +1845,18 @@ extension SeismicRun on SeismicActions {
     );
   }
 }
+
+/// The run's two sentences for a θ that was not computed, in English: the
+/// Arabic is the dictionary's (`arf`), because an engine that carries a
+/// sentence in one language is an engine no other language can use.
+const String _thetaMissingEn =
+    'The stability coefficient θ is not computed: no storey carries an '
+    'elastic drift d_r (8-8-2-2 p.150). The forces below are S_d λ W, and the '
+    'second-order amplification 1/(1-θ) is not verified - review the drifts. '
+    'The verdict on the structure is review until they are.';
+const String _thetaStepEn =
+    'θ is not computed - no d_r, and the second-order effects are not '
+    'verified (8-8-2-2 p.150-151)';
 
 /// The four bands of 8-8-2-2 pp.150-151. The boundaries are the print's: 0.10
 /// and 0.20 belong to the band below them ("0.10 ≤ θ ≤ 0.20"), 0.30 is the

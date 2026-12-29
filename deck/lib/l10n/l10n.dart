@@ -5827,6 +5827,10 @@ const Map<String, String> _ar = {
   'no seismic case is stated, so whether the column sees tension is not known, and the top steel is not designed': 'مفيش حالة زلزالية معلنة، فمش معروف إذا كان العمود بيتعرض لشد، والتسليح العلوي مش مصمم',
   'the column is in tension {0} kN under 0.90D - E_v, the clause asks for top steel, and this engine does not design it': 'العمود في شد {0} kN تحت 0.90D − E_v، والبند بيطلب تسليح علوي، والمحرك مابيصممهوش',
   'the seismic axial is +{0} kN: no tension, so no top steel is required': 'المحوري الزلزالي +{0} kN: مفيش شد، فمفيش تسليح علوي مطلوب',
+  'not computed - needs d_r': 'مش محسوب - محتاج d_r',
+  'The stability coefficient θ is not computed: no storey carries an elastic drift d_r (8-8-2-2 p.150). The forces below are S_d λ W, and the second-order amplification 1/(1-θ) is not verified - review the drifts. The verdict on the structure is review until they are.': 'معامل الاستقرار θ مش محسوب: مفيش إزاحة d_r لكل دور (8-8-2-2 ص.150). القوى تحت محسوبة من S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) غير متحققة — راجع الإزاحات. الحكم على المنشأ review لحد ما تتأكد.',
+  'θ is not computed - no d_r, and the second-order effects are not verified (8-8-2-2 p.150-151)': 'θ مش محسوب — مفيش d_r، وتأثيرات الدرجة الثانية غير متحققة (8-8-2-2 ص.150–151)',
+  'θ is not computed: it needs d_r at every storey from a displacement analysis. The forces printed are S_d λ W, and the second-order amplification 1/(1-θ) is not verified - review the drifts.': 'θ مش محسوب: محتاج d_r لكل دور من تحليل الإزاحات. القوى المطبوعة هي S_d λ W، ومضاعفة تأثيرات الدرجة الثانية 1/(1−θ) غير متحققة — راجع الإزاحات.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
