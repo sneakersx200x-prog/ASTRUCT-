@@ -66,12 +66,22 @@ fi
 # out 0 and the check went green on the crash. The counts are still printed and
 # still fail the check, because a tool can print an error and still exit 0, but
 # they are no longer the only thing that decides.
+#
+# The analyzer runs under a clock. A test that calls this script - and
+# test/tool/check_gate_test.dart does - hangs with the whole suite behind it if
+# the analyzer never returns, and a hung suite reads as a machine problem, not
+# as the red it is. 300s is minutes past the slowest honest run of `lib`; past
+# that the tool is not coming back and the gate says so in its own words.
 run_analyze() {
   local out=/tmp/deck-analyze.txt code
-  if "$FLUTTER" analyze --no-fatal-infos --no-fatal-warnings lib > "$out" 2>&1; then
+  if timeout "${DECK_ANALYZE_TIMEOUT:-300}" "$FLUTTER" analyze --no-fatal-infos --no-fatal-warnings lib > "$out" 2>&1; then
     code=0
   else
     code=$?
+  fi
+  if [ "$code" -eq 124 ]; then
+    echo "analyze: the analyzer did not finish within ${DECK_ANALYZE_TIMEOUT:-300}s and was killed; this is not a pass"
+    return 124
   fi
   local E W I
   E=$(grep -c 'error •' "$out" || true)
