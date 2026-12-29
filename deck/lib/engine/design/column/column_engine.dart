@@ -11,7 +11,7 @@
 // Arabic in lib/l10n.dart under the same characters - a constant in this file,
 // its translation keyed by that constant's exact text. Not the Arabic in the
 // engine: an engine that carries the Arabic itself is one the English UI
-// cannot read, and the guard in test/l10n/engine_language_guard_test.dart counts
+// cannot read, and the guard in test/engine_language_guard_test.dart counts
 // those. kSeismicCaseRefusal below is the pattern; copy it rather than write
 // the next refusal another way.
 
@@ -22,9 +22,14 @@ import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
 import '../misc/frame3_for_model.dart';
+import 'column_combinations.dart';
+import 'joint_beam_depth.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import 'effective_length.dart';
+import 'joint_stiffness.dart';
+import '../../input/project/seismic_inputs.dart';
+import '../../input/project/seismic_project.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -201,12 +206,28 @@ class ColumnsConfig {
     // argument rather than a constant so the stop can be tested from outside:
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
+    this.alphaTop,
+    this.alphaBottom,
   });
+
+  /// The base dead load under deck-main's name for the same number. The footing
+  /// reads `baseDeadKN` and the column reads `deadKN`; one field, one value, two
+  /// callers that arrived from two branches. A second copy of the number would
+  /// be two answers to one question.
+  double? get baseDeadKN => deadKN;
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
   final double? fcu;
   final double? fy;
+
+  /// The joint stiffness ratio at each end, Eq [6-35] p.6-44, for a column whose
+  /// end condition has no cell in either table - a case-4 end. Null is nobody
+  /// having stated it: a default of 1.0 is a column designed on a joint nobody
+  /// measured, and a case-1 end takes omega = 10 by the clause's own statement
+  /// rather than from here.
+  final double? alphaTop;
+  final double? alphaBottom;
 
   /// The most passes the sizing loop may take. See [settlePassCap] above.
   final int settlePassCap;
@@ -407,21 +428,48 @@ class ColumnsConfig {
   double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
 
   /// H0/H, from the pair of end cases, by the table the building is in.
-  EffectiveLength get effectiveLength {
-    final double? ke = keManual;
-    if (ke != null) {
-      return effectiveLengthManual(
-        ke: ke,
+  ///
+  /// A factor the workbook states by hand (`Inputs!C106`) is **not** the
+  /// design. It is one number for the whole building, and table 6-1-1's lightest
+  /// cell is the case pair (1,1) - so a stated 1.20 on an unbraced building is
+  /// every column designed on the lightest possibility the table prints, with
+  /// case 4 at 2.20 beside it. The stated factor stays as a comparison
+  /// ([keComparison]) and the end cases decide.
+  EffectiveLength get effectiveLength => effectiveLengthRatio(
         braced: isBraced,
         top: topEndCase,
         bottom: bottomEndCase,
+        alphaTop: alphaTop,
+        alphaBottom: alphaBottom,
       );
-    }
-    return effectiveLengthRatio(
+
+  /// The sheet's own number, kept beside the design rather than over it. Null
+  /// when nothing is stated.
+  EffectiveLength? get keComparison {
+    final double? ke = keManual;
+    if (ke == null) return null;
+    return effectiveLengthManual(
+      ke: ke,
       braced: isBraced,
       top: topEndCase,
       bottom: bottomEndCase,
     );
+  }
+
+  /// The same effective length with the joint stiffness stated: the general
+  /// route of p.6-44 instead of the tables. A stated ke does not enter here
+  /// either - it is a comparison on the row, not the design.
+  EffectiveLength effectiveLengthWith({
+    required double? alphaTop,
+    required double? alphaBottom,
+  }) {
+    return effectiveLengthRatio(
+        braced: isBraced,
+        top: topEndCase,
+        bottom: bottomEndCase,
+        alphaTop: alphaTop,
+        alphaBottom: alphaBottom,
+      );
   }
 
   /// The sentence a row carries when the stated factor sits below the table
@@ -532,14 +580,19 @@ class ColumnLocation {
     required this.type,
     required this.reactionKN,
     required this.deadKN,
-    required this.baseDeadKN,
     required this.mxKNm,
     required this.myKNm,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingStorey,
     this.sourceCells = '',
     this.floors,
     this.fromFloor = 1,
+    this.combinationAxialKN,
+    this.combinationLabel,
+    this.beamDepthMm,
+    this.alphaTop,
+    this.alphaBottom,
   });
 
   final int id;
@@ -558,15 +611,10 @@ class ColumnLocation {
   /// cells do. Null is "not held", and a check that needs it says so; the
   /// sheet's total is not the dead load and is not passed off as one.
   final double? deadKN;
-
-  /// The same dead load before it is divided by the storeys the column stands
-  /// on, kN: the whole column from its base up. [deadKN] is that over
-  /// [ColumnLocation]'s own floors, which is what the column is sized per
-  /// storey; a footing carries the whole of it and would otherwise have to
-  /// multiply back, deriving a number this already holds.
-  final double? baseDeadKN;
   final double mxKNm;
   final double myKNm;
+
+
 
   /// The floors this column stands on, or null for the building's own count.
   ///
@@ -585,7 +633,45 @@ class ColumnLocation {
   /// each floor gives instead of one number repeated.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// Which of this column's storeys the design moment came from, 1 being the
+  /// lowest it stands on.
+  ///
+  /// A column can be designed on a moment of zero about one axis and grow: the
+  /// envelope keeps the pair of the storey whose resultant is largest, so a
+  /// column governed about its other axis reads Mx = 0 and looks like a column
+  /// sized on nothing. Naming the storey is what turns that number into an
+  /// answer.
+  final int? governingStorey;
   final String sourceCells;
+
+  /// The factored axial the governing combination puts on this column at each
+  /// storey, index 0 being the first storey above the base, from the frame.
+  ///
+  /// Null when no combination was built for this column, and then the design
+  /// carries its reaction as it always did. When it is here it is the number
+  /// the column is designed on: the reaction times a factor is the app's own
+  /// arithmetic, and this is the clause's.
+  final List<double>? combinationAxialKN;
+
+  /// The equation and page that produced [combinationAxialKN], so the card can
+  /// print what the column was designed on instead of a bare number.
+  final String? combinationLabel;
+
+  /// The deepest beam framing into this column, mm, from the beam designs.
+  ///
+  /// The clear height is the storey height less this, and the slenderness ratio
+  /// is measured on the clear height - so a column with a 900 mm beam beside it
+  /// is a shorter, stiffer column than the same column with a 450 mm one. Null
+  /// here falls back to the config's single number, which is what the sheet
+  /// does and what a design with no beam analysis has.
+  final double? beamDepthMm;
+
+  /// Eq [6-35] alpha at the two ends, computed from the members meeting the
+  /// joint. Given, the effective length is the general route of p.6-44; null,
+  /// the design falls back to the tables and says so.
+  final double? alphaTop;
+  final double? alphaBottom;
 
   bool get active => type != ColumnType.none;
 }
@@ -718,7 +804,12 @@ SlendernessVerdict slendernessVerdict({
   required double loadRatio,
 }) {
   final shortLimit = braced ? 15.0 : 10.0;
-  final maxLimit = braced ? 30.0 : 23.0;
+  // The cap is table 6-8 on p.6-43: 30 braced, 23 unbraced, and it is the same
+  // for every load ratio. Table 6-9-b on p.6-44, whose 28 / 20 / 23 are
+  // conditioned on the load ratio, is the table for CIRCULAR columns - reading
+  // its numbers onto a rectangular one is reading another column's exception.
+  // The relaxation that does apply here is table 6-9-a, applied below.
+  final double maxLimit = braced ? 30.0 : 23.0;
   if (lambda <= shortLimit) {
     return SlendernessVerdict(
       ratio: lambda,
@@ -786,8 +877,15 @@ class ColumnGroupResult {
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    this.sheetMxKNm = 0,
+    this.sheetMyKNm = 0,
+    this.alphaTop,
+    this.alphaBottom,
+    this.designedLengthRatio,
+    this.lengthSource,
     this.mxByStoreyKNm = const [],
     this.myByStoreyKNm = const [],
+    this.governingStorey,
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -891,10 +989,49 @@ class ColumnGroupResult {
   final double mxKNm;
   final double myKNm;
 
+  /// Eq [6-35] alpha at each end of this column, or null where the location
+  /// was built without one. The report prints them so the assumption a base end
+  /// carries - 10, the pinned limit of p.6-45, ب - is on the sheet rather than
+  /// in the engine's head.
+  final double? alphaTop;
+  final double? alphaBottom;
+
+  /// H_e/H_o this column was actually designed on: the one number the two
+  /// alphas produce, through 6-33a or 6-34a. The sheet prints it beside them,
+  /// because the alphas are the input and this is what entered the design.
+  final double? designedLengthRatio;
+
+  /// Where that ratio came from, in the clause's own terms: the table with its
+  /// case pair, or the equation with its alphas, or the larger of the two and
+  /// the reason. A number on a sheet without its source is a number the reader
+  /// cannot check.
+  final String? lengthSource;
+
+  /// The design moment this row would have under the sheet's own
+  /// approximation: every group except the top one at half the frame's moment.
+  ///
+  /// It is not a design value and nothing is sized on it. The decision of
+  /// 26 December was that the frame governs - the moment in [mxKNm] is already
+  /// the member's own, from a frame that distributes at the nodes, so halving
+  /// it is a second distribution nobody's clause asks for and it leaves the
+  /// column designed for half its moment. The sheet's number stays on the row
+  /// so the engineer sees the difference instead of losing it.
+  final double sheetMxKNm;
+  final double sheetMyKNm;
+
   /// The joint moment at each storey, bottom first, from the plane frame, so a
   /// group covering several floors shows what each floor gives.
   final List<double> mxByStoreyKNm;
   final List<double> myByStoreyKNm;
+
+  /// The storey whose moment pair this group is designed on, 1 being the lowest
+  /// the column stands on; null when no envelope reached it.
+  ///
+  /// It is on the row because Mx can be zero here while the column grows: the
+  /// governing pair is kept whole, so a column governed about its other axis
+  /// prints Mx = 0 and a bigger section, which reads as a column sized on
+  /// nothing until the storey is named.
+  final int? governingStorey;
 
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
@@ -1201,7 +1338,12 @@ class ColumnsDesign {
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
     // computed, and every number below - the section, the steel, the verdict -
     // is sized on it.
-    final ho = c.effectiveLength;
+    final ho = (loc.alphaTop != null && loc.alphaBottom != null)
+        ? c.effectiveLengthWith(
+            alphaTop: loc.alphaTop,
+            alphaBottom: loc.alphaBottom,
+          )
+        : c.effectiveLength;
     if (!ho.ok) return const [];
     // The column's own storeys, not the building's: a column that stops above
     // the second floor is two storeys of load and two storeys of ties.
@@ -1232,16 +1374,22 @@ class ColumnsDesign {
           : count * c.hTypicalM;
       clear[i] =
           (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
-          c.beamMaxDepthMm / 1000.0;
+          (loc.beamDepthMm ?? c.beamMaxDepthMm) / 1000.0;
     }
 
     // Top down: the weight of the columns above feeds the group below it.
     for (var i = ng - 1; i >= 0; i--) {
       final g = i + 1;
       final j = (g - 1) * c.floorsPerGroup + 1;
-      storeyLoad[i] =
-          loc.reactionKN *
-          (c.firstStoreyFactor + (columnFloors - j) * c.floorFactor);
+      // The combination's own axial at the storey the group starts on, when the
+      // frame and the clause produced one. The reaction times a factor stays
+      // for a column with no combination behind it.
+      final List<double>? combo = loc.combinationAxialKN;
+      final int storey = loc.fromFloor - 1 + j;
+      storeyLoad[i] = combo != null && storey >= 1 && storey <= combo.length
+          ? combo[storey - 1]
+          : loc.reactionKN *
+              (c.firstStoreyFactor + (columnFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
         q += selfEstimate[k];
@@ -1308,7 +1456,11 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The frame's own moment, whole. The sheet halves every group but the
+      // top one; that halving is kept below as the comparison row and is not
+      // used to size anything.
+      const double share = 1.0;
+      final double sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
       final lam = ho.ratio! * clear[i] * 1000;
       final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
@@ -1416,7 +1568,9 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
+        // The frame's moment governs whole. The sheet's halving is the
+        // comparison row below, never a design value (decision, 26 December).
+        const double share = 1.0;
         final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
@@ -1483,7 +1637,9 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      // The frame's moment governs whole; the sheet's halving is
+      // `sheetMxKNm`/`sheetMyKNm`, the comparison row and nothing else.
+      const double share = 1.0;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
@@ -1757,8 +1913,19 @@ class ColumnsDesign {
           settlePasses: passes,
           momentFactor: factor,
           mxKNm: loc.mxKNm,
+          // The sheet's approximation, kept for the comparison row and never
+          // used to size anything.
+          sheetMxKNm:
+              (i + 1 == groups.length ? 1.0 : 0.5) * loc.mxKNm,
+          sheetMyKNm:
+              (i + 1 == groups.length ? 1.0 : 0.5) * loc.myKNm,
+          alphaTop: loc.alphaTop,
+          alphaBottom: loc.alphaBottom,
+          designedLengthRatio: ho.ratio,
+          lengthSource: ho.source,
           mxByStoreyKNm: loc.mxByStoreyKNm,
           myByStoreyKNm: loc.myByStoreyKNm,
+          governingStorey: loc.governingStorey,
           mdXKNm: mdX,
           mdYKNm: mdY,
           mEqXKNm: mEqX,
@@ -1986,7 +2153,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B51+Calc!B401',
@@ -1996,7 +2162,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!B101+Calc!C401',
@@ -2006,7 +2171,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!B151+Calc!D401',
@@ -2016,7 +2180,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C51+Calc!B451',
@@ -2026,7 +2189,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!C101+Calc!C451',
@@ -2036,7 +2198,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!C151+Calc!D451',
@@ -2046,7 +2207,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D51+Calc!B501',
@@ -2056,7 +2216,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(1),
         reactionKN: 516.679165632,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 0.000000000,
         sourceCells: 'Calc!D101+Calc!C501',
@@ -2066,7 +2225,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 313.924827064,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 0.000000000,
         myKNm: 122.149895833,
         sourceCells: 'Calc!D151+Calc!D501',
@@ -2076,7 +2234,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E51+Calc!B551',
@@ -2086,7 +2243,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(2),
         reactionKN: 363.047676201,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 72.548177083,
         myKNm: 0.000000000,
         sourceCells: 'Calc!E101+Calc!C551',
@@ -2096,7 +2252,6 @@ ColumnsDesign workbookReferenceDesign([
         type: ColumnType.of(3),
         reactionKN: 190.040735711,
         deadKN: null,
-        baseDeadKN: null,
         mxKNm: 62.508229167,
         myKNm: 100.328672917,
         sourceCells: 'Calc!E151+Calc!D551',
@@ -2114,19 +2269,34 @@ ColumnsDesign workbookReferenceDesign([
 /// Both are the app's own arithmetic on its own grid, and the screen says so
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
+/// The design, with each column's combination chosen by the caller.
+///
+/// A column is not designed on the combination with the largest moment: it is
+/// designed on the combination that demands most of it, and which one that is
+/// depends on the section, because a column strong in axial and weak in bending
+/// is governed by a different equation than the other way round. So the design
+/// runs twice - once on the largest resultant, which gives every column a
+/// section and that section's capacities, and once on the combination whose
+/// demand over those capacities is largest.
 ColumnsDesign modelColumnDesign(
-  BuildingModel model,
-  // The lateral cases the space frame is to be solved with: wind in each
-  // direction, and seismic where the project is seismic. Required, not an
-  // empty default: a caller that forgets them designs every column on gravity
-  // and the design looks complete, so the compiler asks instead of the reader.
-  List<LateralCase> lateralCases, [
+  BuildingModel model, [
   ColumnsConfig config = const ColumnsConfig(),
   Map<String, double> overrides = const {},
   Map<String, int>? columnSideMmByCode,
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
+  // The lateral cases the space frame is to be solved with: wind in each
+  // direction, and seismic where the project is seismic. Passed in, the
+  // column's design moment is the space frame's envelope over gravity, the
+  // live patterns and these cases, storey by storey, instead of the plane
+  // frame's gravity moment. Empty leaves the design exactly as it was.
+  List<LateralCase> lateralCases = const [],
+
+  /// Which combination each `columnId|storey` is designed on. Null on the first
+  /// pass, which chooses by resultant moment and hands the second pass its
+  /// sections; the second pass passes the map it chose.
+  Map<String, String>? forcedCombination,
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller
@@ -2179,6 +2349,10 @@ ColumnsDesign modelColumnDesign(
   // Empty here means the design keeps the plane frame's moment, which is what
   // every screen gets today.
   final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
+  var combos = const <String, ColumnCombinations>{};
+  // The frame's own moment on each beam line, the worst over the cases solved.
+  // Empty means no frame was solved and the beams keep their gravity design.
+  final Map<String, double> beamFrameMomentKNm = <String, double>{};
   final fcuForFrame = config.fcu;
   // No grade, no frame: the design below refuses by name on the missing grade,
   // and a frame solved on the engine's own 30 would be a frame of another
@@ -2196,6 +2370,29 @@ ColumnsDesign modelColumnDesign(
     for (final m in e.moments) {
       (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
     }
+    for (final BeamEnvelopeMoment b in e.beamMoments) {
+      // `B:X2@1s0`: the line's name is between `B:` and the last `@`.
+      final String body = b.label.substring(2);
+      final int at = body.lastIndexOf('@');
+      if (at <= 0) continue;
+      final String lineName = body.substring(0, at);
+      final double? prev = beamFrameMomentKNm[lineName];
+      if (prev == null || b.maxMomentKNm > prev) {
+        beamFrameMomentKNm[lineName] = b.maxMomentKNm;
+      }
+    }
+    // The clause's combinations, from the same frame: each column's axial per
+    // storey as (3-1) to (3-12) produce it, with the equation and the page.
+    combos = columnCombinations(
+      e,
+      use: model.inputs.project == null
+          ? null
+          : decodeSeismicInput(model.inputs.project!.value<String>(
+                  kSeismicModule, kSeismicInputKey))
+              ?.use,
+      deadTotalKN: null,
+      liveTotalKN: null,
+    );
   }
 
   final locations = <ColumnLocation>[];
@@ -2208,13 +2405,36 @@ ColumnsDesign modelColumnDesign(
       line,
       fcu: config.fcu,
       fy: config.fy,
+      // The frame's moment on this line, when a frame was solved. The beam
+      // design takes the larger of it and its own gravity envelope; the two are
+      // never added, because a beam sized on both is sized on the same load
+      // twice.
+      frameBeamMomentKNm: beamFrameMomentKNm[line.name],
     );
     return d == null ? null : (line, d);
   }
 
+  // The deepest beam framing into each column, from the beam designs: the clear
+  // height is the storey height less this, and one number for the building errs
+  // in the unsafe direction on every column that meets no deep beam.
+  final Map<String, double> jointBeamDepthMm = beamDepthByJoint(
+    model,
+    fcu: config.fcu,
+    fy: config.fy,
+    beamFrameMomentKNm: beamFrameMomentKNm,
+  );
+
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
+    final double? beamDepth = jointBeamDepthMm[c.id];
+    if (beamDepth == null) {
+      // No beam frames into it, so no clear height was computed for it. A
+      // column designed on the building's 700 is a column designed on a number
+      // nobody measured for it.
+      unanalysed.add(c.id);
+      continue;
+    }
     final columnFloors = c.floorCount(model.floors);
     if (columnFloors < 1) {
       unanalysed.add('C${c.id}');
@@ -2309,6 +2529,10 @@ ColumnsDesign modelColumnDesign(
     }
     var xMoments = xByStorey;
     var yMoments = yByStorey;
+    double? mx;
+    double? my;
+    // Which of this column's storeys the pair came from, 1-based.
+    int? governingStorey;
     if (envelope.isNotEmpty) {
       final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
       // Every storey the column stands on, or the column is refused: a storey
@@ -2334,9 +2558,75 @@ ColumnsDesign modelColumnDesign(
       }
       xMoments = xs;
       yMoments = ys;
+      // The storey and the pair travel together. Taking the largest Mx over the
+      // storeys and the largest My over the storeys designs the column for a
+      // storey it does not have - the base's moment about one axis with the
+      // roof's about the other - which is the same defect one level up from
+      // mixing cases. The storey kept is the one whose resultant is largest,
+      // and both its moments go forward.
+      var worstStorey = 0;
+      for (var i = 1; i < xs.length; i++) {
+        if (xs[i] * xs[i] + ys[i] * ys[i] >
+            xs[worstStorey] * xs[worstStorey] +
+                ys[worstStorey] * ys[worstStorey]) {
+          worstStorey = i;
+        }
+      }
+      mx = xs[worstStorey];
+      my = ys[worstStorey];
+      governingStorey = worstStorey + 1;
     }
-    final mx = xMoments.reduce((a, b) => a > b ? a : b);
-    final my = yMoments.reduce((a, b) => a > b ? a : b);
+    mx ??= xMoments.reduce((a, b) => a > b ? a : b);
+    my ??= yMoments.reduce((a, b) => a > b ? a : b);
+    // The combination's axial at every storey this column stands on, and the
+    // equation it came from. A storey with no combination leaves the list null:
+    // half a combination is a column designed on the reaction for the floors
+    // the clause reached and on nothing for the rest.
+    List<double>? comboAxials;
+    String? comboLabel;
+    if (combos.isNotEmpty) {
+      final list = <double>[];
+      var complete = true;
+      ColumnCombinationDemand? worstDemand;
+      var worstDemandStorey = 1;
+      var worstR = -1.0;
+      for (var st = 1; st <= columnFloors; st++) {
+        final String key = '${c.id}|${c.fromFloor - 1 + st}';
+        final ColumnCombinations? cc = combos[key];
+        if (cc == null) {
+          complete = false;
+          break;
+        }
+        final ColumnCombinationDemand? g =
+            _demandFor(cc, forcedCombination?[key]);
+        if (g == null) {
+          complete = false;
+          break;
+        }
+        list.add(g.axialKN);
+        comboLabel ??= '${g.combinationId} · ${g.label} · ${g.page}';
+        if (g.resultantKNm > worstR) {
+          worstR = g.resultantKNm;
+          worstDemand = g;
+          worstDemandStorey = st;
+        }
+      }
+      if (complete) {
+        comboAxials = list;
+        // The moments come from the same combination as the axial. An axial
+        // from (3-5) and a moment from an uncombined frame solve are two
+        // numbers from two arithmetic chains that the clause never added.
+        if (worstDemand != null) {
+          mx = worstDemand.mxKNm.abs();
+          my = worstDemand.myKNm.abs();
+          // The combination carries the storey it was read at, so the row can
+          // say which one governed instead of leaving a zero unexplained.
+          governingStorey = worstDemandStorey;
+        }
+      }
+    }
+    // Eq [6-35]: alpha at each end from the members meeting the joint.
+    final JointAlpha jointAlpha = alphaAtEnds(model, c);
     locations.add(
       ColumnLocation(
         id: k + 1,
@@ -2349,13 +2639,18 @@ ColumnsDesign modelColumnDesign(
         // from it with the column's own floor count.
         reactionKN: baseReaction / columnFloors,
         deadKN: baseDead / columnFloors,
-        baseDeadKN: baseDead,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xMoments,
         myByStoreyKNm: yMoments,
+        governingStorey: governingStorey,
         floors: columnFloors,
         fromFloor: c.fromFloor,
+        combinationAxialKN: comboAxials,
+        combinationLabel: comboLabel,
+        beamDepthMm: beamDepth,
+        alphaTop: jointAlpha.top,
+        alphaBottom: jointAlpha.bottom,
         sourceCells:
             'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
             'joint moment shared by the plane frame, '
@@ -2363,13 +2658,74 @@ ColumnsDesign modelColumnDesign(
       ),
     );
   }
-  return ColumnsDesign(
+  final ColumnsDesign first = ColumnsDesign(
     config,
     locations,
     overrides: overrides,
     heldMm: heldMm,
     unanalysed: unanalysed,
   );
+  if (combos.isEmpty || forcedCombination != null) return first;
+
+  // The second pass: the combination each column is actually designed on.
+  final Map<String, String> chosen = <String, String>{};
+  final Map<String, ColumnGroupResult> byCode = <String, ColumnGroupResult>{
+    for (final ColumnGroupResult g in first.groups) g.code.split('-').first: g,
+  };
+  for (final String key in combos.keys) {
+    final String columnId = key.split('|').first;
+    final int storey = int.parse(key.split('|')[1]);
+    final ColumnGroupResult? g = byCode[columnId];
+    if (g == null || g.pCapKN <= 0 || g.mCapXKNm <= 0 || g.mCapYKNm <= 0) {
+      continue;
+    }
+    for (final ColumnCombinationDemand d in combos[key]!.demands) {
+      // The demand over what the section can carry, on the same three terms the
+      // design checks: axial, and the two bending planes.
+      final double u = d.axialKN.abs() / g.pCapKN +
+          d.mxKNm.abs() / g.mCapXKNm +
+          d.myKNm.abs() / g.mCapYKNm;
+      final String? prev = chosen['$columnId|$storey'];
+      final double prevU = prev == null
+          ? -1
+          : _utilizationOf(combos['$columnId|$storey']!, prev, g);
+      if (u > prevU) chosen['$columnId|$storey'] = d.combinationId;
+    }
+  }
+  if (chosen.isEmpty) return first;
+  return modelColumnDesign(
+    model,
+    config,
+    overrides,
+    columnSideMmByCode,
+    frameCache,
+    heldMm,
+    analysis,
+    lateralCases,
+    chosen,
+  );
+}
+
+ColumnCombinationDemand? _demandFor(ColumnCombinations c, String? combinationId) {
+  if (combinationId == null) return c.governing;
+  for (final ColumnCombinationDemand d in c.demands) {
+    if (d.combinationId == combinationId) return d;
+  }
+  return c.governing;
+}
+
+double _utilizationOf(
+  ColumnCombinations c,
+  String combinationId,
+  ColumnGroupResult g,
+) {
+  for (final ColumnCombinationDemand d in c.demands) {
+    if (d.combinationId != combinationId) continue;
+    return d.axialKN.abs() / g.pCapKN +
+        d.mxKNm.abs() / g.mCapXKNm +
+        d.myKNm.abs() / g.mCapYKNm;
+  }
+  return -1;
 }
 
 /// The largest support reaction any load pattern can put on each support of one

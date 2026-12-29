@@ -32,8 +32,6 @@
 // members meeting the joint - and the tables are the route it allows for an
 // ordinary building. The tables are what is taken here, and the ratio always
 // names the table and the pair it came from.
-import '../../input/project/project.dart';
-
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
 enum ColumnEndCase {
@@ -46,25 +44,6 @@ enum ColumnEndCase {
 
   final int number;
   final String label;
-}
-
-/// The end case the project states for its columns, from its own cell.
-///
-/// One reader, because every path that designs a column has to state the same
-/// ends: the columns screen, the footings under them, and the 3D. Two paths
-/// that read the cell themselves are two answers to one question, and a column
-/// with no stated ends has no base numbers for a footing to take - so the paths
-/// that forgot it got no footing at all, silently.
-///
-/// Null when the project holds no end case, and null is not a default: the
-/// column design refuses by name, and so does the footing that stands on it.
-ColumnEndCase? columnEndCaseOf(Project? p) {
-  final int? n = p?.maybeNumber('model', 'columnEndCase')?.round();
-  if (n == null) return null;
-  for (final ColumnEndCase c in ColumnEndCase.values) {
-    if (c.number == n) return c;
-  }
-  return null;
 }
 
 /// A ratio of effective length to clear height, or the reason there is none.
@@ -210,8 +189,112 @@ const String kEffectiveLengthBottomNotInTable =
     'and this column states case 4 at its bottom end: the ratio is not in '
     'either table, so no H0 is taken from it.';
 
+/// The general route, printed beside the tables on p.6-44 - read on the page,
+/// 400 dpi, ECP 203/2025:
+///
+/// **Braced buildings**, H_e is the smaller of:
+///
+///   H_e = H_o [0.7  + 0.05 (alpha_1 + alpha_2)]  <= H_o   Eq [6-33a]
+///   H_e = H_o [0.85 + 0.05 (alpha_min)]          <= H_o   Eq [6-33b]
+///
+/// **Unbraced buildings**, H_e is the smaller of:
+///
+///   H_e = H_o [1.0 + 0.15 (alpha_1 + alpha_2)]   >= H_o   Eq [6-34a]
+///   H_e = H_o [2.0 + 0.3  (alpha_min)]           >= H_o   Eq [6-34b]
+///
+/// with **alpha from Eq [6-35]**: the sum of E_c I_c / H_o over the columns
+/// meeting the joint, over the sum of E_c I_b / L_b over the beams. alpha_min is
+/// the smaller of the two ends.
+///
+/// **alpha = 10 at a column end connected to a base not designed for moment**
+/// (p.6-45, ب), and p.6-44 states the range: 10 for a pinned element and a
+/// minimum of 1 for a fully fixed one. It is alpha, not omega: the symbol on the
+/// page is alpha, and a code that renames it costs the next reader a search for
+/// a factor the clause does not have.
+///
+/// The two families are not interchangeable: 6-33 caps the ratio at 1 and 6-34
+/// floors it at 1, and a braced equation applied to an unbraced column hands it
+/// a shorter effective length than the page allows - the unsafe direction.
+const double kAlphaBaseNotDesignedForMoment = 10;
+
+/// alpha for a fully fixed end, the bottom of the page's range.
+const double kAlphaFullyFixed = 1;
+
+const String kEffectiveLengthGeneralBraced =
+    'Eq 6-33a / 6-33b p.6-44, braced, the smaller of the two';
+const String kEffectiveLengthGeneralUnbraced =
+    'Eq 6-34a / 6-34b p.6-44, unbraced, the smaller of the two';
+
+/// alpha at one end: the clause's 10 when the end rests on a base not designed
+/// for moment, otherwise the value the engineer stated, otherwise null.
+double? alphaForEnd({
+  required bool baseNotDesignedForMoment,
+  double? stated,
+}) =>
+    baseNotDesignedForMoment ? kAlphaBaseNotDesignedForMoment : stated;
+
+/// The general route of p.6-44, or the reason there is no ratio.
+///
+/// A pair of ends the tables print no cell for - a case-4 end at the top with
+/// a bottom end other than 1, or any case-4 bottom - is read from here. An end
+/// whose alpha nobody stated is a refusal: alpha is the joint's own stiffness,
+/// and a default of 1.0 is a column designed on a joint nobody measured.
+EffectiveLength effectiveLengthGeneral({
+  required bool braced,
+  required ColumnEndCase? top,
+  required ColumnEndCase? bottom,
+  double? alphaTop,
+  double? alphaBottom,
+}) {
+  if (alphaTop == null || alphaBottom == null) {
+    return EffectiveLength(
+      refusalKey: kEffectiveLengthGeneralNoAlpha,
+      topCase: top,
+      bottomCase: bottom,
+    );
+  }
+  final double amin = alphaTop < alphaBottom ? alphaTop : alphaBottom;
+  final double a = braced
+      ? 0.7 + 0.05 * (alphaTop + alphaBottom)
+      : 1.0 + 0.15 * (alphaTop + alphaBottom);
+  final double b = braced
+      ? 0.85 + 0.05 * amin
+      : 2.0 + 0.3 * amin;
+  var ratio = a < b ? a : b;
+  // Each equation carries its own bound: 6-33 is <= H_o, 6-34 is >= H_o.
+  if (braced) {
+    if (ratio > 1.0) ratio = 1.0;
+  } else {
+    if (ratio < 1.0) ratio = 1.0;
+  }
+  return EffectiveLength(
+    ratio: ratio,
+    source: braced ? kEffectiveLengthGeneralBraced : kEffectiveLengthGeneralUnbraced,
+    topCase: top,
+    bottomCase: bottom,
+  );
+}
+
+const String kEffectiveLengthGeneralNoAlpha =
+    'Eq 6-33a to 6-34b on p.6-44 need alpha at both ends - Eq 6-35, the joint '
+    'stiffness - and nobody stated it. The tables print no cell for this pair '
+    'of ends, so the column has no H0 until alpha is entered: a default alpha '
+    'is a column designed on a joint nobody measured.';
+
 const String kEffectiveLengthTableBraced = 'table 6-1 (braced)';
 const String kEffectiveLengthTableUnbraced = 'table 6-2 (unbraced)';
+
+/// The name of the table a braced or unbraced building reads, with its page.
+String _tableName(bool braced) => braced
+    ? 'table 6-1-1-b (braced), p.6-45'
+    : 'table 6-1-1-a (unbraced), p.6-45';
+
+/// The cell the table prints for a case pair, or null when it prints none.
+double? _cellFor(bool braced, ColumnEndCase top, ColumnEndCase bottom) {
+  final Map<ColumnEndCase, Map<ColumnEndCase, double?>> table =
+      braced ? _braced : _unbraced;
+  return table[top]?[bottom];
+}
 
 /// The lowest ratio the table for this bracing state prints, so a stated factor
 /// can be compared with it without a second copy of the numbers.
@@ -220,6 +303,9 @@ double effectiveLengthLowest({required bool braced}) =>
 
 /// The source line a stated factor carries.
 const String kEffectiveLengthManual = 'stated by hand (Inputs!C106)';
+
+/// The floor table 6-1-1 prints for the case pair the engineer chose.
+const String kEffectiveLengthTableFloor = 'table floor for the chosen cases';
 
 const String kEffectiveLengthManualInvalid =
     'The effective length factor stated for the columns is not a positive '
@@ -244,6 +330,12 @@ EffectiveLength effectiveLengthRatio({
   required bool braced,
   required ColumnEndCase? top,
   required ColumnEndCase? bottom,
+
+  /// The joint stiffness ratio at each end, Eq [6-35], for the general route of
+  /// Eq [6-33a] when a table prints no cell for the pair. Null is nobody having
+  /// stated it, and then a case-4 end is refused by name instead of guessed.
+  double? alphaTop,
+  double? alphaBottom,
 }) {
   if (top == null || bottom == null) {
     return EffectiveLength(
@@ -252,29 +344,95 @@ EffectiveLength effectiveLengthRatio({
       bottomCase: bottom,
     );
   }
-  if (bottom == ColumnEndCase.four) {
+  // The general route first, when alpha is known: p.6-45 permits the tables for
+  // an ordinary building, and this one carries seismic cases and the additional
+  // torsion of 8-7-3-2-4 - the equation is the route that is always available,
+  // and the table is kept beside it as a comparison.
+  if (alphaTop != null && alphaBottom != null) {
+    final EffectiveLength general = effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
+    );
+    // The equation may come out below the floor the table prints for the very
+    // case pair the engineer chose - a joint stiffer than the case assumes. The
+    // floor for that pair is the least the clause allows that end condition to
+    // be, so the design takes the larger of the two and the row says which one
+    // it took.
+    final double? floor = _cellFor(braced, top, bottom);
+    if (floor == null || general.ratio == null) return general;
+    if (general.ratio! >= floor) return general;
+    // Which of the two the clause allows is the reader's to see: the tables are
+    // a permitted alternative to the equation, not a floor under it, so taking
+    // the larger is this app's conservative choice and the line says so.
     return EffectiveLength(
-      refusalKey: kEffectiveLengthBottomNotInTable,
+      ratio: floor,
+      source: '${_tableName(braced)}, ends ${top.number}-${bottom.number} '
+          '($floor) over Eq ${braced ? '6-33' : '6-34'}a '
+          '(${general.ratio!.toStringAsFixed(3)}) - the larger of the two, a '
+          'conservative choice where the clause allows either',
       topCase: top,
       bottomCase: bottom,
+    );
+  }
+  if (bottom == ColumnEndCase.four) {
+    // No cell in either table. The page prints the general route for it, and
+    // a case-1 bottom end is exactly the end its omega = 10 is written for.
+    return effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
     );
   }
   if (braced) {
     final row = _braced[top];
     if (row == null) {
-      return EffectiveLength(
-        refusalKey: kEffectiveLengthTopNotInTable,
-        topCase: top,
-        bottomCase: bottom,
+      // Case 4 at the top of a braced building: table 6-1 stops at case 3, so
+      // the ratio comes from the general route of the same page.
+      return effectiveLengthGeneral(
+        braced: braced,
+        top: top,
+        bottom: bottom,
+        alphaTop: alphaForEnd(
+          baseNotDesignedForMoment: top == ColumnEndCase.one,
+          stated: alphaTop,
+        ),
+        alphaBottom: alphaForEnd(
+          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+          stated: alphaBottom,
+        ),
       );
     }
     final r = row[bottom];
     if (r == null) {
-      return EffectiveLength(
-        refusalKey: kEffectiveLengthDash,
-        refusalArgs: ['${top.number}', '${bottom.number}'],
-        topCase: top,
-        bottomCase: bottom,
+      return effectiveLengthGeneral(
+        braced: braced,
+        top: top,
+        bottom: bottom,
+        alphaTop: alphaForEnd(
+          baseNotDesignedForMoment: top == ColumnEndCase.one,
+          stated: alphaTop,
+        ),
+        alphaBottom: alphaForEnd(
+          baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+          stated: alphaBottom,
+        ),
       );
     }
     return EffectiveLength(
@@ -286,11 +444,20 @@ EffectiveLength effectiveLengthRatio({
   }
   final r = _unbraced[top]?[bottom];
   if (r == null) {
-    return EffectiveLength(
-      refusalKey: kEffectiveLengthDash,
-      refusalArgs: ['${top.number}', '${bottom.number}'],
-      topCase: top,
-      bottomCase: bottom,
+    // A dash on the page is not a missing number: it is the page saying this
+    // pair is not in the table, and the same page prints the general route.
+    return effectiveLengthGeneral(
+      braced: braced,
+      top: top,
+      bottom: bottom,
+      alphaTop: alphaForEnd(
+        baseNotDesignedForMoment: top == ColumnEndCase.one,
+        stated: alphaTop,
+      ),
+      alphaBottom: alphaForEnd(
+        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
+        stated: alphaBottom,
+      ),
     );
   }
   return EffectiveLength(
@@ -300,13 +467,3 @@ EffectiveLength effectiveLengthRatio({
     bottomCase: bottom,
   );
 }
-
-/// alpha at a base that is not designed to resist moment: p.6-45, ب, and p.6-44
-/// states the range - 10 for a pinned element and a minimum of 1 for a fully
-/// fixed one. It is alpha, not omega: the symbol on the page is alpha, and a
-/// code that renames it costs the next reader a search for a factor the clause
-/// does not have.
-const double kAlphaBaseNotDesignedForMoment = 10;
-
-/// alpha for a fully fixed end, the bottom of the page's range.
-const double kAlphaFullyFixed = 1;
