@@ -6,8 +6,11 @@
 // with a word under a bar or a number on a grid line, which is what the check
 // is for.
 
+import 'package:astruct/data/reference_project.dart' as data;
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -19,7 +22,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fixtures/cover_fixture.dart';
 
 Project _grounded() {
-  final p = Project(name: 'grounded');
+  // The building the app itself opens, not one made up for this test: the loads
+  // and the grades come with it, so the columns are designed on the model's own
+  // twelve. `workbookReferenceDesign` says of itself that it is a reference for
+  // comparison, not a design from the analysis - and a layout drawn from it
+  // stood six caps on columns this building does not have.
+  final p = data.referenceProject();
   p.setValue(kGeotechModule, 'foundingDepth', 2.0);
   p.setValue(kGeotechModule, 'gwt', 6.0);
   p.setValue(kGeotechModule, 'soilKind', SoilKind.clay.index);
@@ -45,7 +53,15 @@ Project _grounded() {
   ]);
   p.setValue('slab', 'fcu', 30.0);
   p.setValue('slab', 'fy', 400.0);
+  // The service-to-factored ratio is computed from the loads, and this fixture
+  // enters no loads: the design would refuse for a ratio nobody stated. So the
+  // ratio is stated here as the engineer's own, through the override the engine
+  // reads - serviceRatioOverride is the flag that makes it win - and not
+  // through the retired footings/serviceRatio key, which nothing reads.
+  // A declared assumption, not a measurement: 1.45 is the ratio this test was
+  // written with, and it is the one the caps below were designed on.
   p.setValue('footings', 'serviceRatio', 1.45);
+  p.setValue('footings', 'serviceRatioOverride', true);
   p.setValue('footings', 'cover', 75.0);
   p.setValue('pileCap', 'aggregate', 20.0);
   return p;
@@ -63,7 +79,14 @@ void main() {
     ySpans: const <double>[6, 6],
     floors: 5,
   );
-  final design = workbookReferenceDesign(columns);
+  final ColumnsConfig config = columnsConfigOf(
+    model: model,
+    project: _grounded(),
+    fcu: 30,
+    fy: 400,
+  );
+  final design =
+      modelColumnDesign(model, lateralCasesOf(_grounded()).cases, config);
   final caps = pileCapsFromColumns(
     design,
     config: pileDesignConfigOf(_grounded()),
@@ -125,10 +148,18 @@ void main() {
     // circles at the design's own fractions.
     expect(plan.whereType<Poly>().length, 2);
     expect(plan.whereType<CircleE>().length, plate.pileFractions.length);
-    // Section: the cap and one pile per pile, and the bottom mat is a line the
-    // bender reads the cover off.
+    // Section: the cap and one pile per pile, and the bottom mat is a dot per
+    // bar at the cover, so the section can be counted from as well as read.
     expect(section.whereType<Poly>().length, 1 + plate.pileFractions.length);
-    expect(section.whereType<Seg>().length, greaterThanOrEqualTo(1));
+    final List<CircleE> dots =
+        section.whereType<CircleE>().where((CircleE c) => c.layer == 'bars').toList();
+    expect(dots.length, greaterThanOrEqualTo(plate.barsX));
+    // Every dot sits one cover plus half a bar up from the soffit: the number
+    // the section exists to state.
+    for (final CircleE d in dots.where((CircleE c) => c.center.y < plate.thicknessMm / 2)) {
+      expect(d.center.y - plate.bottomBarMm / 2,
+          closeTo(plate.coverMm, 1e-6));
+    }
     // The bar line names the count and the diameter, not a generic sentence.
     expect(
       section.whereType<Txt>().any((Txt t) => t.text.contains('bottom each way')),

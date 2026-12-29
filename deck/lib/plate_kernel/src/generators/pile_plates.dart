@@ -238,15 +238,16 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerText,
         text: c.mark,
-        at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(5.4)),
+        at: Pt(c.xMm + l / 2 + m(1.5),
+            c.yMm + w / 2 + m(c.overLimit ? 8.6 : 5.4)),
         heightMm: m(3.2),
       ));
       ents.add(Txt(
         id: next(),
         layer: _layerText,
-        text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}'
-            '  EDGE ${c.edgeMm.toStringAsFixed(0)}',
-        at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(1.6)),
+        text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}',
+        at: Pt(c.xMm + l / 2 + m(1.5),
+            c.yMm + w / 2 + m(c.overLimit ? 4.8 : 1.6)),
         heightMm: m(2.6),
       ));
       // A cap whose section is over a limit says so on the plan, in words, and
@@ -256,8 +257,12 @@ class PileLayoutPlate {
         ents.add(Txt(
           id: next(),
           layer: _layerText,
-          text: 'SECTION OVER ITS LIMIT - SEE S-03b',
-          at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(9.0)),
+          // Two words, on the tag's own line and to its left: a sentence here
+          // runs across the next grid line, and a word crossed by a line is
+          // what the sheet check refuses. The sentence itself is in the notes,
+          // which is where a reader has room for it.
+          text: 'OVER LIMIT',
+          at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(1.6)),
           heightMm: m(2.6),
         ));
       }
@@ -355,6 +360,7 @@ class PileLayoutPlate {
       ScheduleColumn('PILES', 16),
       ScheduleColumn('\u03c6 mm', 16),
       ScheduleColumn('SPACING mm', 26),
+      ScheduleColumn('EDGE mm', 20),
       ScheduleColumn('LENGTH m', 22),
     ],
     rows: <List<String>>[
@@ -365,6 +371,7 @@ class PileLayoutPlate {
           '${c.count}',
           c.pileDiameterMm.toStringAsFixed(0),
           c.leastSpacingMm?.toStringAsFixed(0) ?? '-',
+          c.edgeMm.toStringAsFixed(0),
           c.pileLengthM.toStringAsFixed(2),
         ],
     ],
@@ -497,14 +504,38 @@ class PileCapPlate {
         closed: true,
       ));
     }
-    // The bottom mat: the cover up from the soffit, one line for the layer.
+    // The bottom mat, drawn as the bars a man counts in a section: one dot per
+    // bar, at the cover the design states. A section at 1:5 with a single line
+    // and a sentence beside it is a section nobody can measure steel off, and
+    // the sentence is the only thing that would have said how many.
     final double barY = coverMm + bottomBarMm / 2;
-    ents.add(Seg(
-      id: next(),
-      layer: 'bars',
-      a: Pt(coverMm, barY),
-      b: Pt(l - coverMm, barY),
-    ));
+    final int bars = barsX > 0 ? barsX : 1;
+    final double across = l - 2 * coverMm;
+    final double gap = bars > 1 ? across / (bars - 1) : 0;
+    final double dot = math.max(bottomBarMm / 2, m(0.6));
+    for (var i = 0; i < bars; i++) {
+      ents.add(CircleE(
+        id: next(),
+        layer: 'bars',
+        center: Pt(coverMm + gap * i, barY),
+        radiusMm: dot,
+      ));
+    }
+    // The top mesh: the same treatment, one cover down from the top, at the
+    // bar the design gives it.
+    if (topBarMm > 0) {
+      final double topY = t - coverMm - topBarMm / 2;
+      final double topDot = math.max(topBarMm / 2, m(0.6));
+      final int topBars = gap > 0 ? ((across / gap).round() + 1) : 1;
+      for (var i = 0; i < topBars; i++) {
+        ents.add(CircleE(
+          id: next(),
+          layer: 'bars',
+          center: Pt(coverMm + gap * i, topY),
+          radiusMm: topDot,
+        ));
+      }
+    }
     ents.add(Txt(
       id: next(),
       layer: _layerText,
@@ -522,7 +553,13 @@ class PileCapPlate {
     ents.add(Txt(
       id: next(),
       layer: _layerDims,
-      text: 't ${t.toStringAsFixed(0)}  cover ${coverMm.toStringAsFixed(0)}',
+      // The word before each number, not a single letter: `t 450` prints as
+      // `t450` at the sizes this sheet is read at, and `t450` was read off a
+      // render as `1450` - a wrong thickness on a construction drawing, made by
+      // a label. The letters are spelled out so the two numbers cannot run
+      // together.
+      text: 'THICKNESS ${t.toStringAsFixed(0)}   COVER '
+          '${coverMm.toStringAsFixed(0)}',
       at: Pt(l / 2, t + m(2)),
       heightMm: m(2.6),
       align: HAlign.center,

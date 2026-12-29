@@ -52,20 +52,21 @@ void main() {
       expect(two.edgeMm, closeTo(370, 1e-9));
     });
 
-    test('is printed on the plan beside the count', () {
-      final PlateView plan = plate(<PilePlanCap>[cap()]).plan(50);
-      final List<String> words = plan.view.entities
+    test('is a column of the pile schedule, beside the count', () {
+      final PlateView schedule = plate(<PilePlanCap>[cap()]).schedule(50);
+      final List<String> words = schedule.view.entities
           .whereType<Txt>()
           .map((Txt t) => t.text)
           .toList();
-      expect(
-        words.any((String w) => w.contains('EDGE 370')),
-        isTrue,
-        reason: words.join(' | '),
-      );
-      // The count and the diameter are still there: the edge did not replace
-      // the two numbers a piling rig orders from.
-      expect(words.any((String w) => w.contains('\u00d7 \u03c6600')), isTrue);
+      expect(words, contains('EDGE mm'));
+      expect(words, contains('370'), reason: words.join(' | '));
+      // The plan still carries the two numbers a piling rig orders from.
+      final PlateView plan = plate(<PilePlanCap>[cap()]).plan(50);
+      final List<String> planWords = plan.view.entities
+          .whereType<Txt>()
+          .map((Txt t) => t.text)
+          .toList();
+      expect(planWords.any((String w) => w.contains('\u00d7 \u03c6600')), isTrue);
     });
   });
 
@@ -76,7 +77,7 @@ void main() {
           .whereType<Txt>()
           .map((Txt t) => t.text)
           .join(' | ');
-      expect(words.contains('OVER ITS LIMIT'), isFalse);
+      expect(words.contains('OVER LIMIT'), isFalse);
       expect(plan.notes.join(' ').contains('over its limit'), isFalse);
     });
 
@@ -90,11 +91,11 @@ void main() {
           .map((Txt t) => t.text)
           .toList();
       final String mark =
-          words.firstWhere((String w) => w.contains('OVER ITS LIMIT'));
-      // The mark sends the reader to the sheet that names the row: this plan
-      // does not know which row it is, and a mark that guessed would be a
-      // mark that lies.
-      expect(mark, contains('S-03b'));
+          words.firstWhere((String w) => w.contains('OVER LIMIT'));
+      // The mark is two words on the plan, because a sentence there runs across
+      // the next grid line; the sheet that names the row is named in the notes,
+      // which is where a reader has room for it.
+      expect(mark.trim(), 'OVER LIMIT');
       final String notes = plan.notes.join(' ');
       expect(notes, contains('C9'));
       expect(notes, contains('S-03b'));
@@ -104,7 +105,7 @@ void main() {
       final PlateView plan = plate(<PilePlanCap>[cap(overLimit: true)]).plan(50);
       final List<Txt> texts = plan.view.entities.whereType<Txt>().toList();
       final Txt over =
-          texts.firstWhere((Txt t) => t.text.contains('OVER ITS LIMIT'));
+          texts.firstWhere((Txt t) => t.text.contains('OVER LIMIT'));
       for (final Txt other in texts) {
         if (identical(other, over)) continue;
         final bool apart = (other.at.y - over.at.y).abs() >= over.heightMm ||
