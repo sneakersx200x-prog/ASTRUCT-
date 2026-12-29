@@ -117,13 +117,19 @@ class CheckRow extends StatelessWidget {
               if (stackValue || stackVerdict)
                 Padding(
                   padding: EdgeInsets.only(top: 2, right: noteIndent),
-                  child: Row(
+                  child: Wrap(
                     // The page's own direction, not the card body's: the body
                     // lays numbers out left to right, and a stacked line
                     // starting at the left of an Arabic card reads as a
                     // stray word rather than as the row's answer.
+                    //
+                    // A Wrap, not a Row: a value and a verdict that together
+                    // are wider than the line overflowed by 13 px on the pile
+                    // cap's rows, and an overflow stripe is a defect wherever
+                    // it lands.
                     textDirection: Directionality.of(context),
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    spacing: gap,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       if (stackValue)
                         Text(
@@ -135,7 +141,6 @@ class CheckRow extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (stackValue && stackVerdict) SizedBox(width: gap),
                       if (stackVerdict)
                         Text(
                           _iso(verdict),
