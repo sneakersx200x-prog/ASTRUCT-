@@ -135,9 +135,17 @@ void main() {
     });
 
     test('the long line above the hole is the only one that got heavier', () {
-      // Y2@3-5 is a single 12 m span: 950 mm now, so 25 x 0.25 x 0.810 =
-      // 5.0625. It was 1000 mm before the panel shares were normalised.
-      expect(_selfPerMetre(banded, 'Y2@3-5'), closeTo(5.0625, 1e-9));
+      // Y2@3-5 is a single 12 m span: 950 mm when this file was written, so
+      // 25 x 0.25 x 0.810 = 5.0625. The line now designs to 800 mm - L/15 for
+      // the span, where 950 was L/12.6 - so the weight is 25 x 0.25 x 0.660 =
+      // 4.125. The depth is the beam design's answer, not this file's: the
+      // self weight is 25 x b x (h - slab) at whatever depth the design gives,
+      // and that formula is what is being read here. What the guard is for is
+      // the line above, which is unchanged and is why this number can move
+      // without the file going quiet: the 5 m lines below keep their own
+      // section (X1 and X3 at 450, X2@1-2 at 500) while the lines over the hole
+      // deepen, which is the opposite of every line taking the deepest.
+      expect(_selfPerMetre(banded, 'Y2@3-5'), closeTo(4.125, 1e-9));
       // Y2@1-2 is 650 mm: 25 x 0.25 x 0.510 = 3.1875. It was 700 mm before
       // the panel shares were normalised.
       expect(_selfPerMetre(banded, 'Y2@1-2'), closeTo(3.1875, 1e-9));

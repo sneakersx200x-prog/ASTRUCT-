@@ -62,22 +62,41 @@ class DxfText {
   /// The box, axis-aligned, in the drawing's own coordinates. A rotated text's
   /// box is its rotated corners' bounding box, which is the area it occupies.
   ({double l, double b, double r, double t}) get box {
+    // The corners in the word's own frame, then turned about the insertion
+    // point: the file states the alignment in the text's frame, so a middle
+    // aligned word turned 90 degrees hangs half its width to the side, not half
+    // its height below. Offsetting in the sheet's axes and swapping the extents
+    // afterwards put a rotated dimension's box a word's width away from the
+    // dimension it belongs to.
     final rad = rotation * math.pi / 180;
-    final cos = math.cos(rad).abs(), sin = math.sin(rad).abs();
-    final w = width * cos + height * sin;
-    final h = width * sin + height * cos;
-    final l = switch (align) {
-      1 => x - w / 2,
-      2 => x - w,
-      _ => x,
+    final cos = math.cos(rad), sin = math.sin(rad);
+    final w = width, h = height;
+    final dx = switch (align) {
+      1 => -w / 2,
+      2 => -w,
+      _ => 0.0,
     };
-    // Where the words sit relative to the insertion point, as the file says.
-    final bottom = switch (valign) {
-      2 => y - h / 2,
-      3 => y - h,
-      _ => y,
+    final dy = switch (valign) {
+      2 => -h / 2,
+      3 => -h,
+      _ => 0.0,
     };
-    return (l: l, b: bottom, r: l + w, t: bottom + h);
+    double left = double.infinity, right = -double.infinity;
+    double low = double.infinity, high = -double.infinity;
+    for (final (double u, double v) in <(double, double)>[
+      (dx, dy),
+      (dx + w, dy),
+      (dx + w, dy + h),
+      (dx, dy + h),
+    ]) {
+      final px = x + u * cos - v * sin;
+      final py = y + u * sin + v * cos;
+      if (px < left) left = px;
+      if (px > right) right = px;
+      if (py < low) low = py;
+      if (py > high) high = py;
+    }
+    return (l: left, b: low, r: right, t: high);
   }
 }
 
@@ -147,6 +166,64 @@ List<(int, String)> dxfPairs(String text) {
     }
   }
   return (texts: texts, lines: lines);
+}
+
+/// The boxes the exporter laid under the words, as the four corners of a SOLID
+/// on the MASK layer, in polygon order.
+///
+/// A word sitting inside a hatch is a word the hatch runs through - unless the
+/// exporter put paper under it first, which is what the mask is. The guard has
+/// to see the mask, or the fix and the complaint would both be in the file with
+/// neither of them true.
+List<List<({double x, double y})>> readMasks(String dxf) {
+  final p = dxfPairs(dxf);
+  final out = <List<({double x, double y})>>[];
+  for (var i = 0; i < p.length; i++) {
+    if (p[i].$1 != 0 || p[i].$2 != 'SOLID') continue;
+    final c = <int, double>{};
+    var layer = '';
+    for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {
+      final code = p[j].$1;
+      if (code == 8) {
+        layer = p[j].$2;
+      } else if (code == 10 || code == 20 || code == 11 || code == 21 ||
+          code == 12 || code == 22 || code == 13 || code == 23) {
+        c[code] = double.tryParse(p[j].$2.trim()) ?? 0;
+      }
+    }
+    if (layer != 'MASK') continue;
+    // 1, 2, 4, 3 is the order a SOLID is written in; as a polygon it is 1, 2, 3, 4.
+    out.add(<({double x, double y})>[
+      (x: c[10] ?? 0, y: c[20] ?? 0),
+      (x: c[11] ?? 0, y: c[21] ?? 0),
+      (x: c[13] ?? 0, y: c[23] ?? 0),
+      (x: c[12] ?? 0, y: c[22] ?? 0),
+    ]);
+  }
+  return out;
+}
+
+/// True when the box sits inside one of the mask quads.
+bool masked(
+  ({double l, double b, double r, double t}) box,
+  List<List<({double x, double y})>> masks,
+) {
+  for (final m in masks) {
+    if (m.length != 4) continue;
+    final xs = <double>[for (final q in m) q.x];
+    final ys = <double>[for (final q in m) q.y];
+    final double l = xs.reduce((a, b) => a < b ? a : b);
+    final double r = xs.reduce((a, b) => a > b ? a : b);
+    final double b = ys.reduce((a, b) => a < b ? a : b);
+    final double t = ys.reduce((a, b) => a > b ? a : b);
+    if (box.l >= l - 1e-6 &&
+        box.r <= r + 1e-6 &&
+        box.b >= b - 1e-6 &&
+        box.t <= t + 1e-6) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /// True when the segment passes through the box without ending in it.
@@ -253,8 +330,12 @@ List<String> sheetProblems(
     }
   }
 
+  final masks = readMasks(dxf);
   for (final t in doc.texts) {
     final box = t.box;
+    // Paper under the word: the exporter masks every word it draws, and a line
+    // under the mask never reaches the glyphs.
+    if (masked(box, masks)) continue;
     for (final ln in doc.lines) {
       bool inside(double x, double y) =>
           x > box.l && x < box.r && y > box.b && y < box.t;
@@ -420,6 +501,10 @@ List<String> colorProblems(String dxf, {String name = 'sheet'}) {
   final layers = dxfLayers(dxf);
 
   for (final l in layers.values) {
+    // The mask layer is the paper the sheet is printed on, written white on
+    // purpose: it is not a colour a plotter draws with, so the palette does not
+    // apply to it.
+    if (l.name == 'MASK') continue;
     if (kDxfBannedColors.contains(l.color)) {
       problems.add(
         '$name: layer ${l.name} is colour ${l.color}, '
@@ -466,6 +551,7 @@ List<String> colorProblems(String dxf, {String name = 'sheet'}) {
       );
       continue;
     }
+    if (e.layer == 'MASK') continue;
     final color = e.color ?? layer.color;
     if (!kDxfPalette.contains(color)) {
       problems.add(

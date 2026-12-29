@@ -17,6 +17,51 @@ import 'paper.dart';
 import 'plate_view.dart';
 import 'scale.dart';
 
+/// The four corners of the white box a word sits on, in sheet millimetres.
+///
+/// A plate is a line drawing on white paper: a hatch line, a bar or a grid line
+/// that runs under a number prints straight through it, and the number is the
+/// one thing on the sheet a reader has to read. Every exporter therefore lays
+/// this box under the word before it draws the word - white fill in the PDF, a
+/// white SOLID on the MASK layer in the DXF - and the box is one shape for all
+/// of them so the two files mask the same paper.
+///
+/// The box follows the anchor the way the glyphs do: alignment moves it, a
+/// rotated word turns it, and the padding covers the pen width of the strokes
+/// the glyphs are made of.
+List<Pt> textMaskQuad(Prim p, {double? widthMm, double padMm = 0.4}) {
+  final String text = p.text ?? '';
+  if (text.isEmpty || p.at == null || p.heightMm <= 0) return const <Pt>[];
+  final double w = widthMm ?? TextMetrics.widthMm(text, p.heightMm);
+  final double size = p.heightMm;
+  final double dx = switch (p.align) {
+    HAlign.left => 0,
+    HAlign.center => -w / 2,
+    HAlign.right => -w,
+  };
+  final double dy = switch (p.valign) {
+    VAlign.baseline => 0,
+    VAlign.bottom => TextMetrics.descentFactor * size,
+    VAlign.middle => -(TextMetrics.capHeightFactor * size / 2),
+    VAlign.top => -TextMetrics.capHeightFactor * size,
+  };
+  // The box is the font's own height, not the cap height: a reader measures a
+  // word by its type size, and an accent, an o-slash or a descender reaches
+  // outside the capitals. A box drawn to the capitals left the top of the type
+  // area uncovered, which is the sliver a hatch line finds.
+  final double base = dy - TextMetrics.descentFactor * size;
+  final double l = dx - padMm;
+  final double r = dx + w + padMm;
+  final double b = base - padMm;
+  final double t = base + size + padMm;
+  final double a = p.rotationDeg * math.pi / 180;
+  final double cos = math.cos(a), sin = math.sin(a);
+  final Pt o = p.at!;
+  Pt corner(double u, double v) =>
+      Pt(o.x + u * cos - v * sin, o.y + u * sin + v * cos);
+  return <Pt>[corner(l, b), corner(r, b), corner(r, t), corner(l, t)];
+}
+
 enum PrimKind { line, fill, circle, arc, text }
 
 /// One primitive on the paper.

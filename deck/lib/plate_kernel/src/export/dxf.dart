@@ -81,12 +81,22 @@ class DxfWriter {
     for (final p in prims) {
       layers[p.layer] = (p.weightMm, p.lineType);
     }
+    // The mask layer is the paper, not ink. It is declared whenever the sheet
+    // carries words, because every word gets a box of it under it.
+    if (prims.any((Prim p) => p.kind == PrimKind.text)) {
+      layers['MASK'] = (LineWeight.w013, LineType.continuous);
+    }
     b.add('0', 'TABLE');
     b.add('2', 'LAYER');
     b.add('70', '${layers.length}');
     final catalog = LayerCatalog.standard;
     layers.forEach((name, pen) {
-      final aci = catalog.has(name) ? catalog[name].aciColor : 7;
+      // MASK is white on white paper: a solid on it hides what it covers
+      // instead of drawing over it. Every other layer takes its catalogue
+      // colour, and a layer the catalogue does not know prints black.
+      final int aci = name == 'MASK'
+          ? 255
+          : (catalog.has(name) ? catalog[name].aciColor : 7);
       b.add('0', 'LAYER');
       b.add('2', name);
       b.add('70', '0');
@@ -157,6 +167,9 @@ class DxfWriter {
           b.add('50', _n(normDeg(start)));
           b.add('51', _n(normDeg(end)));
         case PrimKind.text:
+          // The paper under the word first: a hatch line that runs through a
+          // number prints through it, and the number is what the sheet is for.
+          _mask(b, p);
           _text(b, p);
       }
     }
@@ -183,6 +196,31 @@ class DxfWriter {
     _pt(b, 11, c);
     _pt(b, 12, d);
     _pt(b, 13, d);
+  }
+
+  /// The white box a word sits on, as a SOLID on the MASK layer.
+  ///
+  /// Not a WIPEOUT: that entity is an image with a definition in the objects
+  /// section, and a reader that does not implement it draws the drawing with
+  /// the mask missing - which is the same sheet as before with a broken entity
+  /// in it. A SOLID is a base entity: every CAD reads it, and white on white
+  /// paper covers instead of drawing.
+  void _mask(_Buf b, Prim p) {
+    final List<Pt> q = textMaskQuad(p);
+    if (q.isEmpty) return;
+    b.add('0', 'SOLID');
+    b.add('8', 'MASK');
+    b.add('62', '255');
+    // A SOLID's corners are written 1, 2, 4, 3: the third and fourth are the
+    // far pair, and in polygon order the shape comes out as a bow tie.
+    b.add('10', _n(q[0].x));
+    b.add('20', _n(q[0].y));
+    b.add('11', _n(q[1].x));
+    b.add('21', _n(q[1].y));
+    b.add('12', _n(q[3].x));
+    b.add('22', _n(q[3].y));
+    b.add('13', _n(q[2].x));
+    b.add('23', _n(q[2].y));
   }
 
   void _text(_Buf b, Prim p) {

@@ -239,6 +239,24 @@ class PdfWriter {
     // point and turns about it.
     final ox = ax + dx * cos - dy * sin;
     final oy = ay + dx * sin + dy * cos;
+    // White paper under the word, before the word: the PDF is what gets
+    // printed and sent, and a hatch line through a number is a number the
+    // engineer cannot read. The box is the one [textMaskQuad] defines, so the
+    // DXF masks the same area.
+    final List<Pt> mask = textMaskQuad(
+      p,
+      widthMm: TextMetrics.widthMm(text, p.heightMm),
+    );
+    if (mask.isNotEmpty) {
+      b.writeln('q');
+      b.writeln('1 g 1 G');
+      for (var i = 0; i < mask.length; i++) {
+        b.writeln('${_f(mask[i].x * _ptPerMm)} ${_f(mask[i].y * _ptPerMm)} '
+            '${i == 0 ? 'm' : 'l'}');
+      }
+      b.writeln('h f');
+      b.writeln('Q');
+    }
     b.writeln('BT');
     b.writeln('/F1 ${_f(size)} Tf');
     b.writeln('${_f(cos)} ${_f(sin)} ${_f(-sin)} ${_f(cos)} ${_f(ox)} ${_f(oy)} Tm');
