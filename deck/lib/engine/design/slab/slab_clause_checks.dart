@@ -385,10 +385,10 @@ Check slabBarExtensionCheck({
     noteAr: ok
         ? 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد '
             'مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 '
-            '(L_b = ${_mm(ld)} مم)'
+            '— \u2066L_b\u2069 = ${_mm(ld)} مم —'
         : 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد، '
             'والرباط اللي 4-2-5 بيطلبه على سيخ ${_mm(barMm)} مم مشدود = ${_mm(lap)} مم '
-            '(L_b = ${_mm(ld)} مم)',
+            '— \u2066L_b\u2069 = ${_mm(ld)} مم —',
     evidence: CheckEvidence.code,
   );
 }
