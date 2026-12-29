@@ -30,6 +30,7 @@ class PilePlanCap {
     required this.pileFractions,
     required this.pileLengthM,
     this.leastSpacingMm,
+    this.overLimit = false,
   });
 
   final String mark;
@@ -43,6 +44,25 @@ class PilePlanCap {
   final double? leastSpacingMm;
 
   int get count => pileFractions.length;
+
+  /// True when a row of the cap's own design is over its limit. The plate marks
+  /// the cap and names the sheet that says which row: a plan that draws a cap
+  /// that does not close, and says nothing, is a plan that reads as a pass.
+  final bool overLimit;
+
+  /// The setout distance from a pile's centre to the cap's face, mm: the number
+  /// a setting-out man measures with a tape, and the one number on this plate
+  /// that the design holds and the drawing did not print. It is the smallest
+  /// such distance over both directions, because the nearest face is the one
+  /// that governs the setout.
+  double get edgeMm {
+    var best = double.infinity;
+    for (final (double fx, double fy) in pileFractions) {
+      best = math.min(best, math.min(fx, 1 - fx) * lengthMm);
+      best = math.min(best, math.min(fy, 1 - fy) * widthMm);
+    }
+    return best.isFinite ? best : 0;
+  }
 }
 
 const String _layerGrid = 'grid';
@@ -224,10 +244,23 @@ class PileLayoutPlate {
       ents.add(Txt(
         id: next(),
         layer: _layerText,
-        text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}',
+        text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}'
+            '  EDGE ${c.edgeMm.toStringAsFixed(0)}',
         at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(1.6)),
         heightMm: m(2.6),
       ));
+      // A cap whose section is over a limit says so on the plan, in words, and
+      // sends the reader to the sheet that names the row. The mark is a word and
+      // not a symbol: a symbol on a plan is read as a setting-out note.
+      if (c.overLimit) {
+        ents.add(Txt(
+          id: next(),
+          layer: _layerText,
+          text: 'SECTION OVER ITS LIMIT - SEE S-03b',
+          at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(9.0)),
+          heightMm: m(2.6),
+        ));
+      }
     }
 
     // The bays and the overall, outside the bubbles: a plan whose only
@@ -294,6 +327,11 @@ class PileLayoutPlate {
         if (unplaced.isNotEmpty)
           '${unplaced.length} cap(s) are not on this grid and are not drawn: '
               '${unplaced.join(', ')}',
+        if (caps.any((PilePlanCap c) => c.overLimit))
+          'A row of the section is over its limit on '
+              '${caps.where((PilePlanCap c) => c.overLimit).map((PilePlanCap c) => c.mark).join(', ')}: '
+              'the row is named on the cap detail, S-03b. The cap is drawn '
+              'here so its piles are set out; it is not a cap that closes.',
       ],
       maxScaleDenominator: 100,
       view: View(

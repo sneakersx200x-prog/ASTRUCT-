@@ -47,6 +47,7 @@ List<double> pileAxisYmm(BuildingModel model) =>
         pileFractions: c.geometry.fractions,
         pileLengthM: c.pileLengthM,
         leastSpacingMm: c.geometry.leastSpacingMm,
+        overLimit: c.fails,
       ),
     );
   }
