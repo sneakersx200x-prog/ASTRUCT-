@@ -300,3 +300,13 @@ EffectiveLength effectiveLengthRatio({
     bottomCase: bottom,
   );
 }
+
+/// alpha at a base that is not designed to resist moment: p.6-45, ب, and p.6-44
+/// states the range - 10 for a pinned element and a minimum of 1 for a fully
+/// fixed one. It is alpha, not omega: the symbol on the page is alpha, and a
+/// code that renames it costs the next reader a search for a factor the clause
+/// does not have.
+const double kAlphaBaseNotDesignedForMoment = 10;
+
+/// alpha for a fully fixed end, the bottom of the page's range.
+const double kAlphaFullyFixed = 1;

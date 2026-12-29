@@ -63,8 +63,10 @@ JointAlpha alphaAtEnds(
         depthMmByLine[line.name] ?? (model.beamDepthM * 1000).round();
     if (depthMm <= 0) continue;
     final double depthM = depthMm / 1000;
-    final double widthM =
-        (model.beamWidthMmPerLine[line.name] ?? model.beamWidthM * 1000) / 1000;
+    // One width for every line, from the model: deck-main removed the per-line
+    // width map because nothing wrote it and its one reader dropped every beam
+    // from the bill. A joint does not get to bring it back.
+    final double widthM = model.beamWidthMm / 1000;
     // The span on each side of this support: a beam end at a joint has a span,
     // and the joint's denominator is every beam end that arrives there.
     for (final int s in <int>[at - 1, at]) {

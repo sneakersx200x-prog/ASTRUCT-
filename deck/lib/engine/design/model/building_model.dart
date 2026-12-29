@@ -350,6 +350,7 @@ class BuildingModel {
     this.storeyHeights,
     this.columnSideM = 0.50,
     this.beamWidthM = 0.25,
+    this.foundationsDesignedForMoment = false,
     this.slabThicknessM = 0.14,
     this.stairI,
     this.stairJ,
@@ -397,6 +398,7 @@ class BuildingModel {
         storeyHeights: storeyHeights,
         columnSideM: columnSideM,
         beamWidthM: beamWidthM,
+        foundationsDesignedForMoment: foundationsDesignedForMoment,
         slabThicknessM: slabThicknessM ?? this.slabThicknessM,
         stairI: stairI,
         stairJ: stairJ,
@@ -475,6 +477,13 @@ class BuildingModel {
   /// part above it went on measuring them. One width, one place to read it; the
   /// map comes back the day a design produces a width per line.
   double get beamWidthMm => beamWidthM * 1000;
+
+  /// Whether the foundations are designed to resist moment. p.6-45, ب gives a
+  /// base that is not a moment joint alpha 10; a base that is one takes the
+  /// joint's own alpha. The footings screen holds the switch, and absent is the
+  /// pad footing - which is the longer H_o, the safe direction, and never a
+  /// silent yes.
+  final bool foundationsDesignedForMoment;
 
   /// The overhang each line carries past its last column, in metres, by plain
   /// line name ('X2', 'Y1'). Empty when every line stops at a column, which is
