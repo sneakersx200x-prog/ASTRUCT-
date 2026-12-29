@@ -436,7 +436,7 @@ class _SlabScreenState extends State<SlabScreen> {
           mesh.counted ? mesh.spacingMm!.toStringAsFixed(0) : '—',
           mesh.counted ? 'mm' : '',
           mesh.counted
-              ? 'T${mesh.barMm!.toStringAsFixed(0)} · ${tr('capped at 200 mm by 6-2-1-3-4-أ p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2')}'
+              ? 'T${mesh.barMm!.toStringAsFixed(0)} · ${tr('capped at 200 mm by 6-2-1-3-4-a p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2')}'
               : tr(mesh.refusal!),
           mesh.counted ? Verification.codeVerified : Verification.review,
           '',

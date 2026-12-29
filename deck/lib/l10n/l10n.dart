@@ -6624,7 +6624,7 @@ const Map<String, String> _ar = {
   'Topping bar db': 'قطر سيخ الطبة',
   'Topping mesh · short way': 'شبكة الطبة · الاتجاه القصير',
   'Topping mesh · long way': 'شبكة الطبة · الاتجاه الطويل',
-  'capped at 200 mm by 6-2-1-3-4-أ p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2': 'بسقف 200 مم من 6-2-1-3-4-أ ص.6-9، وهو بند بلاطات الاتجاهين: البلاطة المفرغة ليس لها سقف مسافة خاص بها في 6-2-2',
+  'capped at 200 mm by 6-2-1-3-4-a p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2': 'بسقف 200 مم من 6-2-1-3-4-أ ص.6-9، وهو بند بلاطات الاتجاهين: البلاطة المفرغة ليس لها سقف مسافة خاص بها في 6-2-2',
   'The waffle is still designed on the one-way ribbed path; the coefficient table is not read yet.': 'حساب الوافل لسه على مسار الاتجاه الواحد — الأعصاب في اتجاه واحد — وجدول معاملات الاتجاهين بيتقرا.',
   'Panel type': 'نوع البلاطة',
   'Ribbed (hordi)': 'مفرغة هوردي',
@@ -6675,6 +6675,8 @@ const Map<String, String> _ar = {
   'the thickness is not stated': 'السماكة مش محددة',
   'the length is not stated': 'الطول مش محدد',
   'the height is not stated': 'الارتفاع مش محدد',
+  'Thickness required': 'السماكة المطلوبة',
+  'L/t': 'L/t',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
