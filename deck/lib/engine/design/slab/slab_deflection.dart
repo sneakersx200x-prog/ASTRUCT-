@@ -347,14 +347,36 @@ class SlabPanelDeflection {
 
   bool get longTermComputed => deltaIncrementalMm != null;
 
-  bool get totalOk => deltaTotalMm <= limitTotalMm;
+  /// The L/250 of Eq 4-74 is a limit on the **total** deflection, and the total
+  /// includes the part added after the finishes. `deltaTotalMm` is the
+  /// instantaneous dead-plus-live deflection alone, so comparing it with this
+  /// limit compared a smaller number with a larger one and passed easily.
+  ///
+  /// Without the after-finishes part the sum is unknown, and an unknown sum does
+  /// not pass: false here, not true.
+  bool get totalOk {
+    final incr = deltaIncrementalMm;
+    if (incr == null) return false;
+    return deltaTotalMm + incr <= limitTotalMm;
+  }
   bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
 
   bool get ok => totalOk && liveOk && longTermComputed;
 
-  String get line =>
-      'delta ${deltaTotalMm.toStringAsFixed(1)} mm against '
-      '${limitTotalMm.toStringAsFixed(1)} mm (L/250, Eq 4-74)';
+  /// What the row prints, with the number it compared named. It used to print
+  /// the instantaneous deflection against the total limit and say nothing, which
+  /// reads as a pass on a number that is not the one the limit is on.
+  String get line {
+    final incr = deltaIncrementalMm;
+    final what = incr == null
+        ? 'delta ${deltaTotalMm.toStringAsFixed(1)} mm INSTANTANEOUS (dead plus '
+              'live) - the after-finishes part is not computed, so the total is '
+              'not known'
+        : 'delta ${deltaTotalMm.toStringAsFixed(1)} instantaneous + '
+              '${incr.toStringAsFixed(1)} after the finishes = '
+              '${(deltaTotalMm + incr).toStringAsFixed(1)} mm total';
+    return '$what against ${limitTotalMm.toStringAsFixed(1)} mm (L/250, Eq 4-74)';
+  }
 }
 
 /// Null when a value the calculation needs is not there: the caller says which
