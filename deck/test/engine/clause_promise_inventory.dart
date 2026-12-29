@@ -5,6 +5,11 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  // The two refusals the waiver of 4-3-2 now gives when the engineer has not
+  // declared the element ordinary and the finishes tolerant: the row cites the
+  // clause it is not applying, and that is a promise like any other.
+  '387f3a0191a1', // layout_engine.dart: the waiver of 4-3-2 is not applied
+  'a9c09f503ab8', // layout_engine.dart: the same, for the finishes
   'd02d27a2084f', // effective_length.dart: the braced table's name and page
   '24d46910baf9', // effective_length.dart: the unbraced table's name and page
   '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends

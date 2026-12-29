@@ -209,8 +209,8 @@ SlabThickness slabThickness({
   required double fy,
   required double betaP,
   required int shortContinuity,
-  required bool ordinaryUse,
-  required bool finishesTolerate,
+  required bool? ordinaryUse,
+  required bool? finishesTolerate,
   bool stiffnessChecked = false,
 }) {
   final s = shortMm / 1000;
@@ -227,8 +227,12 @@ SlabThickness slabThickness({
     ),
     SlabCondition(
       'loads uniformly distributed, ordinary building, no heavy load',
-      ordinaryUse ? ConditionResult.pass : ConditionResult.fail,
-      ordinaryUse ? 'declared by the engineer' : 'declared not',
+      ordinaryUse == null
+          ? ConditionResult.unknown
+          : (ordinaryUse ? ConditionResult.pass : ConditionResult.fail),
+      ordinaryUse == null
+          ? 'not stated: nobody has said whether this is an ordinary element'
+          : (ordinaryUse ? 'declared by the engineer' : 'declared not'),
     ),
     SlabCondition(
       'live load not more than 5 kN/m2',
@@ -237,8 +241,12 @@ SlabThickness slabThickness({
     ),
     SlabCondition(
       'non-structural elements tolerate deflection',
-      finishesTolerate ? ConditionResult.pass : ConditionResult.fail,
-      finishesTolerate ? 'declared by the engineer' : 'declared not',
+      finishesTolerate == null
+          ? ConditionResult.unknown
+          : (finishesTolerate ? ConditionResult.pass : ConditionResult.fail),
+      finishesTolerate == null
+          ? 'not stated: nobody has said whether the finishes tolerate deflection'
+          : (finishesTolerate ? 'declared by the engineer' : 'declared not'),
     ),
     // The fifth is the thickness itself: at least 100 mm or Eq 4-82, whichever
     // is greater. It is settled below, once a thickness has been chosen.

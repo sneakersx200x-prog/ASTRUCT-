@@ -345,8 +345,8 @@ deflectionWaiver({
   required double fyMpa,
   required int shortContinuity,
   double liveKnm2 = 2.0,
-  bool ordinaryUse = true,
-  bool finishesTolerate = true,
+  bool? ordinaryUse,
+  bool? finishesTolerate,
   bool cantilever = false,
   double teeFactor = 1.0,
 }) {
@@ -408,6 +408,24 @@ deflectionWaiver({
       atSixMetreBoundary: atSix,
       fyCorrectionPending: fyCorrectionPending,
       reason: 'the live load is over 5 kN/m2, so the table does not apply',
+    );
+  }
+  // Not stated is not "yes". The waiver skips the deflection calculation, and
+  // skipping it on a value nobody entered is a decision the engineer never
+  // took: the answer is that the table does not apply, and the reason says
+  // which declaration is missing.
+  if (ordinaryUse == null || finishesTolerate == null) {
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      reason: ordinaryUse == null
+          ? 'the engineer has not said whether the element is an ordinary one: '
+                'the waiver of 4-3-2 is not applied'
+          : 'the engineer has not said whether the non-structural elements '
+                'tolerate deflection: the waiver of 4-3-2 is not applied',
     );
   }
   if (!ordinaryUse || !finishesTolerate) {

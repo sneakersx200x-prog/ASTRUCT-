@@ -251,6 +251,10 @@ PanelResult designOneWayPanel({
   required double barDiameter,
   required int continuity,
   bool dynamicLoads = false,
+  /// The two declarations 4-3-2's waiver rests on. Null is nobody having said,
+  /// and then the waiver is not applied and the row names the missing one.
+  bool? ordinaryUse,
+  bool? finishesTolerate,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -283,6 +287,8 @@ PanelResult designOneWayPanel({
     shortSpanM: spanM,
     fyMpa: fy,
     shortContinuity: continuity,
+    ordinaryUse: ordinaryUse,
+    finishesTolerate: finishesTolerate,
   );
   if (twoWay) {
     return PanelResult(
@@ -414,6 +420,8 @@ class SlabInputs {
     required this.barDiameter,
     required this.thickness,
     this.durabilityCoverMm,
+    this.ordinaryUse,
+    this.finishesTolerate,
   });
   final double fcu;
   final double fy;
@@ -427,6 +435,14 @@ class SlabInputs {
   /// with a missing leg cannot be taken. The sheet says so instead of pretending
   /// the fire value is the answer.
   final double? durabilityCoverMm;
+
+  /// Whether the element is an ordinary one and whether its non-structural
+  /// elements tolerate deflection: the two declarations 4-3-2's waiver rests
+  /// on. Null is nobody having said, and then the waiver is not applied and the
+  /// row reads REVIEW with the declaration named - never a default that skips a
+  /// calculation the engineer never agreed to skip.
+  final bool? ordinaryUse;
+  final bool? finishesTolerate;
 
   /// Fire period carried from the workbook (Inputs!C1877 = 2 h). Not an input
   /// on this screen yet, and stated on screen rather than hidden.

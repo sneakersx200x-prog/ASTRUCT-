@@ -73,6 +73,8 @@ void main() {
     // says the factor is the project's input cites 8-8-2-4, so it is a new
     // promise; the three notes the unit change orphaned are gone from the
     // inventory rather than left as debt for text that no longer exists.
+    // 346 with the two refusals the 4-3-2 waiver now gives when the element's
+    // use is not declared: each cites the clause it is not applying.
     // 344 with the two table names effective_length carries (6-1-1-a and -b
     // with their page): a note that names the table a ratio came from is a
     // promise like any other, and both are open debt - the page is cited, not
@@ -80,7 +82,7 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    expect(open.length, 347);
+    expect(open.length, 349);
   });
 }
 

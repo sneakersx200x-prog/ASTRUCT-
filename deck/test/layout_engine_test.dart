@@ -1015,6 +1015,8 @@ void main() {
   group('table (4-10), the deflection waiver', () {
     test('a simply supported 6.00 m solid slab is 6000/25 = 240 mm', () {
       final w = deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
         shortSpanM: 6.0,
         fyMpa: 420,
         shortContinuity: 0,
@@ -1029,6 +1031,8 @@ void main() {
 
     test('a 4.00 m slab, both ends continuous: 4000/31 = 129.03 mm', () {
       final w = deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
         shortSpanM: 4.0,
         fyMpa: 420,
         shortContinuity: 2,
@@ -1044,6 +1048,8 @@ void main() {
       // more of it for the same moment. The reader is told the correction was
       // made and which way it went.
       final w = deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
         shortSpanM: 4.0,
         fyMpa: 400,
         shortContinuity: 0,
@@ -1051,6 +1057,8 @@ void main() {
       expect(w.ratio, closeTo(25 / (0.40 + 400 / 700), 1e-9));
       expect(w.fyCorrectionPending, isTrue);
       final at420 = deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
         shortSpanM: 4.0,
         fyMpa: 420,
         shortContinuity: 0,
@@ -1063,6 +1071,8 @@ void main() {
       () {
         expect(
           deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
             shortSpanM: 4,
             fyMpa: 520,
             shortContinuity: 1,
@@ -1071,6 +1081,8 @@ void main() {
         );
         expect(
           deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
             shortSpanM: 6.5,
             fyMpa: 420,
             shortContinuity: 1,
@@ -1079,6 +1091,8 @@ void main() {
         );
         expect(
           deflectionWaiver(
+        ordinaryUse: true,
+        finishesTolerate: true,
             shortSpanM: 4,
             fyMpa: 420,
             shortContinuity: 1,
