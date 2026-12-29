@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_detailing.dart';
+import 'package:astruct/screens/seismic/footing_detailing_clause.dart';
 
 const FootingsConfig _config = FootingsConfig(
   qAllow: 250,
@@ -34,7 +35,7 @@ FootingResult _one({double? seismicAxialKN, String? lateralCase}) =>
 
 void main() {
   test('6-7-5-1: the clause, its page, and what this footing answers', () {
-    final DetailingClause c = footingSeismicDetailing(_one());
+    final DetailingClause c = footingSeismicClause(_one(), arabic: true);
     expect(c.clause, '6-7-5-1');
     expect(c.page, 'p.6-77');
     // Item -2 is about pile bars, and a pad has none: it is not a row that
@@ -44,7 +45,7 @@ void main() {
   });
 
   test('no seismic case: the top steel row says it cannot know', () {
-    final DetailingClause c = footingSeismicDetailing(_one());
+    final DetailingClause c = footingSeismicClause(_one(), arabic: true);
     final DetailingItem top =
         c.items.firstWhere((DetailingItem i) => i.item == 'ج');
     expect(top.state, DetailingState.missing);
@@ -55,7 +56,10 @@ void main() {
 
   test('a column in tension from the quake is named, not assumed covered', () {
     final DetailingClause c =
-        footingSeismicDetailing(_one(seismicAxialKN: -40, lateralCase: 'seismic y'));
+        footingSeismicClause(
+            _one(seismicAxialKN: -40, lateralCase: 'seismic y'),
+            arabic: true,
+          );
     final DetailingItem top =
         c.items.firstWhere((DetailingItem i) => i.item == 'ج');
     expect(top.state, DetailingState.missing);
@@ -65,7 +69,10 @@ void main() {
 
   test('a column in compression under the quake asks for no top steel', () {
     final DetailingClause c =
-        footingSeismicDetailing(_one(seismicAxialKN: 900, lateralCase: 'seismic y'));
+        footingSeismicClause(
+            _one(seismicAxialKN: 900, lateralCase: 'seismic y'),
+            arabic: true,
+          );
     final DetailingItem top =
         c.items.firstWhere((DetailingItem i) => i.item == 'ج');
     expect(top.state, DetailingState.applied);
@@ -73,7 +80,7 @@ void main() {
   });
 
   test('the dowel row carries its two lengths, and the leg it needs', () {
-    final DetailingClause c = footingSeismicDetailing(_one());
+    final DetailingClause c = footingSeismicClause(_one(), arabic: true);
     final DetailingItem dowel =
         c.items.firstWhere((DetailingItem i) => i.item == 'أ');
     expect(dowel.note, contains('مم'));
