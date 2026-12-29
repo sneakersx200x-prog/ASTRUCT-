@@ -98,6 +98,14 @@ class SheetComposer {
   /// title block can be held against the drawing and not against the wish.
   final List<({String label, SheetScale scale})> _placed = [];
 
+  /// True when a view printed its ratio under its label. A plate that states
+  /// no scale must not have printed one: the words and the ratio would be two
+  /// answers to the same question on one sheet.
+  bool _ratioPrinted = false;
+
+  /// A plate that states no scale is not a drawing at a ratio.
+  bool get _notToScale => frame.scale.trim() == SheetFrame.noScale;
+
   /// Everything the plate could not do as asked, in words. A caller publishes a
   /// plate with an empty list, or tells the man what is wrong with it: a sheet
   /// that quietly drops a view is worse than a sheet that refuses to be made.
@@ -252,6 +260,7 @@ class SheetComposer {
     _problems.clear();
     _notes.clear();
     _placed.clear();
+    _ratioPrinted = false;
     final doc = DxfDocument(
       title: '${frame.number} ${frame.title}',
       paperWidthMm: frame.paper.widthMm,
@@ -265,7 +274,7 @@ class SheetComposer {
     _drawSchedules(doc);
     _drawPanel(doc);
     _drawNotForConstruction(doc);
-    _checkStatedScale();
+    _checkStatedScale(doc);
     _checkSchedules();
     _checkFill();
     return doc;
@@ -378,8 +387,9 @@ class SheetComposer {
         } else {
           final printed = authored / scale.denominator;
           _notes.add(
-            '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm at '
-            '${scale.label}, below the plate\'s ${textMm.toStringAsFixed(1)} mm. '
+            '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm'
+            '${_notToScale ? '' : ' at ${scale.label}'}, below the plate\'s '
+            '${textMm.toStringAsFixed(1)} mm. '
             // sheet: deliberately English - a composer's diagnostic: returned to the
             // caller and never drawn on a plate.
             'They are not enlarged - that runs each line into the one under it - '
@@ -393,7 +403,8 @@ class SheetComposer {
           if (printed < sheet_fit.kMinTextMm - 1e-9) {
             _notes.add(
               '${v.label}: the smallest word prints at ${printed.toStringAsFixed(1)} '
-              'mm at ${scale.label}, under the ${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
+              'mm${_notToScale ? '' : ' at ${scale.label}'}, under the '
+              '${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
               // sheet: deliberately English - a composer's diagnostic: returned to the
               // caller and never drawn on a plate.
               'mm floor this set is printed at. The scale is already the finest '
@@ -451,7 +462,8 @@ class SheetComposer {
       // Arabic label, which carries it; the scale is the plate's own.
       // A plate that states no scale has none to label: the cover is an index,
       // and a ratio set under its name is a measurement the sheet does not have.
-      if (frame.scale.trim() != SheetFrame.noScale) {
+      if (!_notToScale) {
+        _ratioPrinted = true;
         doc.text(
           arabicLabel ? '$scaleAr ${scale.label}' : 'SCALE ${scale.label}',
           x: left + placedW / 2,
@@ -738,7 +750,7 @@ class SheetComposer {
 
   /// A view drawn at a scale the title block does not state is a plate that
   /// lies about its own scale. Only 'as noted' may cover views of two scales.
-  void _checkStatedScale() {
+  void _checkStatedScale(DxfDocument doc) {
     final stated = frame.scale.trim();
     if (stated.isEmpty) {
       // sheet: deliberately English - a composer's diagnostic: returned to the
@@ -751,7 +763,25 @@ class SheetComposer {
     if (stated.toLowerCase() == 'as noted') return;
     // A plate that states no scale is not a drawing at a ratio: the cover is an
     // index laid out on a sheet, and there is nothing on it to measure off.
-    if (stated == SheetFrame.noScale) return;
+    if (stated == SheetFrame.noScale) {
+      // The plate states no scale, so the check is that it says so and says
+      // nothing else: the words are printed in the scale cell, and no view
+      // printed a ratio under its label.
+      if (frame.scaleText.trim().isEmpty) {
+        _problems.add('the title block states no scale and does not say so');
+      }
+      // And nothing on the sheet carries a ratio, wherever it came from: a
+      // drawing whose own text says 1:20 states a scale this plate says it
+      // does not have, and a reader takes the number over the words.
+      for (final e in doc.entities) {
+        if (e is! DxfText) continue;
+        if (!RegExp(r'\b1\s*:\s*\d+').hasMatch(e.text)) continue;
+        _problems.add(
+            'the title block states no scale and the sheet prints one: '
+            '"${e.text.trim()}"');
+      }
+      return;
+    }
     for (final p in _placed) {
       if (p.scale.label != stated) {
         _problems.add(
