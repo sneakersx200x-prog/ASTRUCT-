@@ -264,9 +264,15 @@ class QuantityBoard {
     // place a stair's concrete was computed was inside the drawing that
     // printed it.
     //
-    // This board counts the stair from the model's own marked bay instead - the
-    // concrete measure carries its volume and the steel measure its marks - so
-    // the takeoff is taken here as a check, never added a second time.
+    // **The stair is counted here, in ConcreteQuantities and SteelQuantities,
+    // from the bay the plan marks. `StairTakeoff` is not a source for this
+    // bill.** deck-main carries it and nothing calls it, and summing it beside
+    // these measures would put the stair on the page twice - so its two lines
+    // (concrete_stair, steel_stair) are deliberately absent from the sections
+    // below. If you wire the takeoff in later, remove the stair from the two
+    // measures in the same commit; two sources for one member is the defect
+    // this port exists to remove. The field stays for the guard that asks
+    // whether every member the model has is counted.
     StairTakeoff? stair,
     bool? pileCapInProject,
     List<({String id, TwoWayDesign design})> panels =

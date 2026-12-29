@@ -365,3 +365,16 @@ a sentence exists proves the sentence was typed, not that a clause was read.
 **في الكود:** `seismic_detailing.dart:45` — `kUngradedFactor = 0.85` و`kUngradedResponseFactor = kLimitedResponseFactor × 0.85 = 4.25`. فالإطار اللي تفصيله أقل من المطاولية المحدودة بياخد R = 4.25، مش 5.00 — وده اللي بيفرق ١٧٫٦٪ في القص القاعدي.
 
 **اللي لسه مفتوح:** القرار بين 4.25 و5.00 للمهندس، والافتراضي 4.25.
+
+## ١٢) أحمر أساس على `59c9160f`، مش من البورت (٢٩ ديسمبر)
+اتنين بوابات حمر على الهيد اللي البورت اتبني عليه، وأثبتّها بشغّلها على `59c9160f` لوحده قبل ما ألمسها:
+
+- **`test/l10n/engine_language_guard_test`** — `stair_detailing.dart` 151 سطر عربي (السقف 150) و`stair_deflection.dart` 25 (السقف 18). الهيد زوّد جمل عربي جوه ملفات المحرك وما رفعش الأرقام.
+- **`test/report/sheet_drawing_page_test`** — «the beam section and the footing plan keep the same margin». رسالة كوميت الهيد نفسها بتسميه مع `latin_digits_test` كأحمر أساس؛ `latin_digits` أخضر عندي لأن البورت صلّحه.
+
+**مش مسجّلين في `known_reds`** زي ما اتفقنا: مسجّلين هنا بالاسم والدليل، وأي لفة جاية بتشغّلهم على الهيد الأساسي تاني لو حد شك.
+
+## ١٣) مصدر السلم: واحد في الفاتورة، والـtakeoff مش منه (٢٩ ديسمبر)
+الهيد (`59c9160f`) جاب `StairTakeoff` ومحدش بيستدعيه. الفاتورة بتحسب السلم من `ConcreteQuantities` (حجم) و`SteelQuantities` (عائلة وماركات) من الخلية المعلّمة على المسقط. جمع الاتنين كان هيحسب السلم مرتين، فصفّي `concrete_stair` و`steel_stair` اللي جايين من الـtakeoff مش موجودين، والتعليق في `quantity_board.dart` بيقول كده صريح.
+
+**مفتوح:** توحيد المصدرين — إما الـtakeoff يبقى هو المصدر (ويتشال من المقاييس في نفس الكوميت)، أو يتشال خالص.
