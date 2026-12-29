@@ -123,9 +123,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The engineer's own numbers, the two densities included: the engine holds
-    // no default for them, so a page that does not state them has no design -
-    // and this is the picture of the state where he has.
     const Map<String, String> typed = <String, String>{
       'qAllow': '250',
       'foundingDepth': '1.5',
@@ -133,8 +130,6 @@ void main() {
       'fcu': '30',
       'fy': '400',
       'serviceRatio': '1.4',
-      'soilDensity': '18',
-      'concreteDensity': '25',
     };
     for (final MapEntry<String, String> e in typed.entries) {
       await tester.enterText(find.byKey(ValueKey<String>(e.key)), e.value);

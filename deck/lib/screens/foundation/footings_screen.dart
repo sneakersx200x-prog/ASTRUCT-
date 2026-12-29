@@ -83,7 +83,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
 
   @override
   void dispose() {
-    _app?.valueRevision.removeListener(_valuesChanged);
     for (final TextEditingController c in _c) {
       c.dispose();
     }
@@ -98,22 +97,9 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// property of the bill, not of the keystroke.
   int _blockedLines = 0;
 
-  /// The app whose values this page follows, so a value written on another
-  /// page - a live load, a span, a cover - brings this one back to design on it.
-  AppState? _app;
-
-  void _valuesChanged() {
-    if (mounted) setState(() {});
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final AppState app0 = context.app;
-    if (!identical(app0, _app)) {
-      _app?.valueRevision.removeListener(_valuesChanged);
-      _app = app0..valueRevision.addListener(_valuesChanged);
-    }
     // The numbers are the project's, not this screen's: the 3D and the sheets
     // size the pads on the same six values, and a screen that held them in a
     // controller alone handed nothing on. A field the project has not got is
@@ -190,50 +176,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
     );
   }
 
-  FootingsDesign? _padsCache;
-  int _padsKey = 0;
-
-  /// The design, read once per set of values.
-  ///
-  /// This page designed the whole building inside its own build method: every
-  /// rebuild - a theme, a language, a scroll, a keystroke in another field -
-  /// solved the columns and sized every pad again. The values it reads are the
-  /// project's, and the project carries its own write stamp, so the cache is
-  /// keyed on that and on the fields this page owns: the same shape the bill
-  /// uses, so the two cannot disagree about which design is current.
-  FootingsDesign? _padsFor(
-    AppState app,
-    Project? project,
-    BuildingModel? model,
-    FootingsConfig? config,
-    ColumnEndCase? endCase,
-  ) {
-    if (config == null || model == null) return null;
-    final int key = Object.hash(
-      app.revision.value,
-      app.valueRevision.value,
-      project?.writeCount ?? 0,
-      Object.hashAll(<String>[for (final TextEditingController c in _c) c.text]),
-      endCase,
-    );
-    if (_padsCache == null || _padsKey != key) {
-      _padsCache = footingsForModel(
-        model,
-        config: config,
-        // The columns' own config, not a second one built here: the pad's load
-        // is the column's base load, and two configs for one building is two
-        // buildings.
-        columnsConfig: widget.design?.config,
-        topEndCase: endCase,
-        bottomEndCase: endCase,
-        seismic: project == null ? null : footingSeismicOf(project),
-        lateralCases: lateralCasesOf(project).cases,
-      );
-      _padsKey = key;
-    }
-    return _padsCache;
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -255,8 +197,20 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // the project's own end cases and its own seismic run: the same chain the
     // board reads, so the two cannot show different pads for one building.
     final ColumnEndCase? endCase = _endCase(project);
-    final FootingsDesign? modelPads =
-        _padsFor(app, project, model, config, endCase);
+    final FootingsDesign? modelPads = config == null || model == null
+        ? null
+        : footingsForModel(
+            model,
+            config: config,
+            // The columns' own config, not a second one built here: the pad's
+            // load is the column's base load, and two configs for one building
+            // is two buildings.
+            columnsConfig: design?.config,
+            topEndCase: endCase,
+            bottomEndCase: endCase,
+            seismic: project == null ? null : footingSeismicOf(project),
+            lateralCases: lateralCasesOf(project).cases,
+          );
     // The design a caller hands in is the fallback for a page with no model
     // behind it: a render test, or a file that holds no building.
     final FootingsFromColumns? out = modelPads != null
