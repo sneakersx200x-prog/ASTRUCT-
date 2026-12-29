@@ -88,11 +88,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const AppTokens dark = AppTokens(
     isDark: true,
     bg: Color(0xFF09090B),
-    surface: Color(0xFF111113),
-    surfaceAlt: Color(0xFF17171A),
-    hover: Color(0xFF1D1D21),
-    border: Color(0xFF26262B),
-    borderStrong: Color(0xFF34343B),
+    // The card's fill, raised so the card separates from the page by its own
+    // colour: at 0xFF111113 the surface measured 1.055 to 1 against the page,
+    // which is no separation at all, and a card's whole edge rested on a
+    // decorative border. 0xFF1B1B20 is a step a reader sees.
+    surface: Color(0xFF1F1F25),
+    surfaceAlt: Color(0xFF27272E),
+    hover: Color(0xFF26262D),
+    // The card's edge: at 0xFF26262B the border measured 1.25 to 1 against
+    // the surface. The separation is the surface's own step now, and this is
+    // the line that draws the edge of it.
+    border: Color(0xFF3A3A44),
+    borderStrong: Color(0xFF4A4A56),
     text: Color(0xFFFAFAFA),
     muted: Color(0xFFA1A1AA),
     faint: Color(0xFF80808A),

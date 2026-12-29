@@ -295,7 +295,10 @@ class ColumnSectionPainter extends CustomPainter {
     final Paint light = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = screen ? 1.0 : math.max(0.35 * ppm, 0.18 * ppm)
-      ..color = const Color(0xFF1565C0);
+      // The tie follows the theme on a screen: the sheet's blue is chosen for
+      // white paper, and on the dark card it measured 2.20 to 1 - a link drawn
+      // and barely there. The printed sheet keeps the paper's blue.
+      ..color = screen ? t.blue : const Color(0xFF1565C0);
 
     // The concrete, and the tie at the cover.
     final double c = (coverMm + tieDiaMm) * scale;

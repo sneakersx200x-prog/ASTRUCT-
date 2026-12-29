@@ -9,6 +9,9 @@
 // section, the outline is concrete, a hatch is what is cut through. Each
 // backend maps the meaning to its own colours.
 import 'dart:math' as math;
+import 'dart:ui' show Color;
+
+import '../theme/tokens.dart';
 
 import 'sheet_text_widths.dart';
 
@@ -142,6 +145,22 @@ double sheetWeightMm(SheetInk ink) => switch (ink) {
 /// card (0xFF111113) is a contrast of 1.04 to 1, which is a line drawn and
 /// invisible. Each painter takes the screen's own text colour for the outline
 /// instead, and this table stays the paper's.
+/// The same ink on a screen.
+///
+/// The paper's inks are chosen for white paper: the mesh's green is 0xFF2E7D32
+/// and the band's grey is 0xFF666666, and on the dark card they measured 2.75
+/// and 2.2 to 1 - drawn, placed, and barely there. A screen's surface is not
+/// paper, so the ink is the theme's, and the theme's colours are the ones the
+/// theme measured against its own surface.
+Color screenInkFor(SheetInk ink, AppTokens t) => switch (ink) {
+      SheetInk.outline => t.text,
+      SheetInk.thin => t.muted,
+      SheetInk.mesh => t.green,
+      SheetInk.band => t.muted,
+      SheetInk.hatch => t.faint,
+      SheetInk.bar => t.rose,
+    };
+
 int sheetPaperInkArgb(SheetInk ink) => switch (ink) {
       SheetInk.outline => 0xFF11161C,
       SheetInk.thin => 0xFF666666,

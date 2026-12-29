@@ -176,9 +176,7 @@ class SlabSectionPainter extends CustomPainter {
   /// their right places and were invisible, while the steel and the bars stayed
   /// visible because they carry their own colours.
   Color _ink(SheetInk ink, {required bool screen}) =>
-      screen && ink == SheetInk.outline
-          ? t.text
-          : Color(sheetPaperInkArgb(ink));
+      screen ? screenInkFor(ink, t) : Color(sheetPaperInkArgb(ink));
 
   @override
   bool shouldRepaint(SlabSectionPainter old) =>
