@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -223,7 +224,20 @@ class _FootingsScreenState extends State<FootingsScreen> {
         // The columns' own config, not a second one built here: the pad's load
         // is the column's base load, and two configs for one building is two
         // buildings.
-        columnsConfig: widget.design?.config,
+        //
+        // And when no design was handed in - `routes.dart:96` opens this screen
+        // with none, which is the route a man takes - the config is built from
+        // the model and the project rather than left null: a null here sends the
+        // engine back to assembling a partial one from the grades and the ends,
+        // and a column designed on a partial config is a different column under
+        // the pad than on its own screen (27 of 180, up to 100 mm).
+        columnsConfig: widget.design?.config ??
+            columnsConfigOf(
+              model: model,
+              project: project,
+              fcu: config.fcu,
+              fy: config.fy,
+            ),
         topEndCase: endCase,
         bottomEndCase: endCase,
         seismic: project == null ? null : footingSeismicOf(project),
