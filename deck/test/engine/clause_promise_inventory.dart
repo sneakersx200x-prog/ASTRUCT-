@@ -5,6 +5,11 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  'f21d9903330c',
+  // The lateral kern's sentence and the table line that names 8-7-3-2-3 and
+  // 8-7-3-2-4: both cite a clause and both are read by the page.
+  '3902bbdd014d',
+  '85275fe0cf6a',
   // The two refusals the waiver of 4-3-2 now gives when the engineer has not
   // declared the element ordinary and the finishes tolerant: the row cites the
   // clause it is not applying, and that is a promise like any other.
@@ -38,7 +43,6 @@ const Set<String> kClauseNoteHashes = {
   'a61973700806', // slab_clause_checks.dart - item 9 of 6-2-1-2-3, the top mesh
   'a1ac052df260', // seismic_engine.dart - the stability coefficient, 8-8-2-2
   '136d9e9c2424', // footing_seismic.dart
-  '5b26f7bf0790', // footing_seismic.dart
   'fe8749502d28', // footing_seismic.dart
   'f49e66647114', // combined_footing_rigidity.dart
   'a3e17b62e1d9', // combined_footing_rigidity.dart
