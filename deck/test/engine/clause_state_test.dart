@@ -150,7 +150,10 @@ void main() {
     final bad = <String>[];
     for (final a in inState('confirmed')) {
       final page = rows()[a]![1].trim();
-      final k = key(a, rows()[a]![3].trim());
+      // `a` is already the pair key: inState returns the map's own keys. Asking
+      // key() for it again appended the item a second time
+      // («6-2-1-3-4|أ|أ») and every lettered row read as having no register row.
+      final k = a;
       if (page.isEmpty || page == '—' || page == '؟') {
         bad.add('$a: no page');
       } else if (!pages.containsKey(k)) {

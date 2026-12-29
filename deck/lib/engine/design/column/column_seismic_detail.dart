@@ -185,7 +185,8 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
   const ColumnSeismicRow(
     requirement:
         'the effective stiffness of the seismic system is taken from the '
-        'effective moments of inertia the analysis clause prints',
+        'effective moments of inertia cl. 6-1 item ي prints for a cracked '
+        'section',
     measured:
         'not applied: the frame analysis this screen designs on takes the gross '
         'section for both members, and no effective stiffness is applied',

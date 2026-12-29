@@ -173,8 +173,6 @@ const Set<String> kClauseNoteHashes = {
   '301079086e38',
   // stair_detailing.dart - 4-2-5-4-1 item ${isArabic ? 
   '3016049a0c51',
-  // ribbed_slab.dart - CODE | 6-2-2-2 pp.6-14, 6-15: live load 3 kN/m² or less, one trans
-  '304896d6a7b2',
   // panelled_beams.dart - coefficients. 6-2-4 p.6-16 prints no rule.
   '30dfd7a717dd',
   // strut_and_tie_engine.dart - for ${input.nodeType.code}, Eq [6-74]
@@ -394,8 +392,6 @@ const Set<String> kClauseNoteHashes = {
   '7cb6ccd36322',
   // circular_column.dart - six bars or more, cl 6-5-5-w
   '7db4dd4ad120',
-  // slab_engine.dart - Slabs!M13; the comparison is cover against the greater of the dura
-  '7e957b453d01',
   // walls_engine.dart - 6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? 
   '7f0c47b87616',
   // walls_engine.dart - محتاج: قطر الأسياخ الأفقية وتباعدها (مم) — 6-8-3-3-2 (ب) p.6-91: ا
@@ -436,8 +432,6 @@ const Set<String> kClauseNoteHashes = {
   '86ecc8862b97',
   // seismic_detailing.dart - ال300 مم اللي على شيت الكمرة بتاعة العمود في البند (أ) ص.⁦6-86⁩؛ 
   '8774fd3d13bb',
-  // walls_engine.dart - s gam_c   static const gamS = 1.15; // γs   static const clearCove
-  '882935471aa6',
   // doubly_reinforced.dart - Eq [4-6] asks for ${asPrime.toStringAsFixed(1)} mm2 and governs
   '887d50f75fb4',
   // column_seismic_detail.dart - not: cl 6-8-2-2-3 (limited) and cl 6-8-2-3-2 (adequate) ask for 
@@ -813,6 +807,36 @@ const Set<String> kClauseNoteHashes = {
   '0127fe6d2f50',
   // slab_engine.dart: cov_s = MAX(durability, fire), بند 2-4-4-3-2-1، جدول (٢-٢٥) ص.٢-٣٩
   '7aa08d23ca15',
+  // column_seismic_detail.dart: effective moments of inertia cl. 6-1 item ي prints for a cracked
+  'ecd2e6c728a2',
+  // ribbed_slab.dart: CODE | 6-2-2-2 pp.6-14, 6-15: with a live load of 3 kN/m² or less...
+  'e21c77b18092',
+  // ribbed_slab.dart: 6-2-2-4 p.6-15 sends rib shear to 6-2-1-3-1, the solid two-way
+  '99035275c82a',
+  // ribbed_slab.dart: metre; perpendicular steel: 6-2-2-2 p.6-14 sends it to «القيم
+  '8ad789be51a1',
+  // ribbed_slab.dart: المغطاة في البند (6-2-1-3-1)» and 6-2-1-3-1 p.6-7 carries no valu...
+  '8d904654a69f',
+  // ribbed_slab.dart: only printed numbers for that steel are 6-2-1-3-4-أ p.6-9: a quarter
+  'bbba463ce3ce',
+  // ribbed_slab.dart: Table (4-10) p.4-65, cl. 4-3-1-3
+  '227e4100d870',
+  // ribbed_slab.dart: so 6-2-1-2 p.6-4 makes it a two-way panel, and this design is one...
+  '226ea80effae',
+  // ribbed_slab.dart: panel is the branch of 6-2-2-3, and the long direction\'s steel is
+  '5788f3bc2dfd',
+  // ribbed_slab.dart: the bay is two-way by 6-2-1-2 p.6-4 and this design reads the bra...
+  '6cbffd213ec5',
+  // ribbed_slab.dart: 6-2-2-3, but only the short direction carries ribs and steel: the
+  'fb3f30d919a1',
+  // ribbed_slab.dart: 6-2-2 are what make a panel a ribbed slab, and a panel outside them
+  '4385472f26f2',
+  // slab_engine.dart: Slabs!M13; the comparison is cover against the greater of the dur...
+  '339a80a1eaad',
+  // slab_panels_for_model.dart: designs them from the dimensions of 6-2-2 p.6-14, and that is the
+  'f31dac069299',
+  // walls_engine.dart: s gam_c static const gamS = 1.15; // γs static const sheetCoverMm...
+  'c5c60573383d',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
