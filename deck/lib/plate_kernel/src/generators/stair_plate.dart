@@ -191,11 +191,15 @@ class StairPlate {
       final mirrored = f.index.isEven;
       for (var i = 1; i < f.goings; i++) {
         final x = mirrored ? f.runMm - i * f.goingMm : i * f.goingMm;
+        // The tread stops short of the flight's own edge, the way a drawn line
+        // does not touch the line it runs into: the two flights of a half-turn
+        // stair share their tread positions, and treads drawn edge to edge
+        // join across the well into one line the eye reads as a grid.
         ents.add(Seg(
           id: Ids.next('plan'),
           layer: LayerCatalog.tread,
-          a: Pt(x, y0),
-          b: Pt(x, y0 + f.widthMm),
+          a: Pt(x, y0 + small * 0.7),
+          b: Pt(x, y0 + f.widthMm - small * 0.7),
         ));
       }
     }
