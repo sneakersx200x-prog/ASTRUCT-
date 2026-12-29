@@ -849,7 +849,8 @@ class _SlabScreenState extends State<SlabScreen> {
                 // the person reading it: 0-2 in bold white reads as something
                 // typed. The hint carries the muted colour and the lighter
                 // weight the read-outs use for "Not entered".
-                hintStyle: ts(context, size: 14, color: t.muted),
+                hintStyle: ts(context, size: 14, color: t.muted)
+                    .copyWith(fontWeight: FontWeight.w400),
               ),
               onChanged: (String v) => _write(i, v),
             ),
