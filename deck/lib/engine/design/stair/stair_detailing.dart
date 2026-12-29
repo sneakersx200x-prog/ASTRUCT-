@@ -1294,9 +1294,12 @@ class StairDetailer {
               // source is not approved still does not know which of the two
               // numbers he is looking at.
               ? trf(
-                  '{0}{1}. Not the approved basis: ECP 203-2025 has no stair '
+                  // One literal, not three: the dictionary is keyed by the
+                  // sentence, and a key the reader splits into fragments is a
+                  // key the guard cannot find and the translator never sees.
+                  "{0}{1}. Not the approved basis: ECP 203-2025 has no stair "
                   "clause. The value set against it is this app's arithmetic, "
-                  'not a number read from a clause.',
+                  "not a number read from a clause.",
                   <String>[tr(rule.citation), tr(secondary)],
                 )
               : '${tr(rule.citation)}$secondary',

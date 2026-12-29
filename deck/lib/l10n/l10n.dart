@@ -18,6 +18,17 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // Six literals the deck handed to tr() with no entry behind them. They were
+  // on the screen in English inside an Arabic page, and a key with no entry is
+  // the quiet way that happens.
+  'no footing is designed': 'مفيش قاعدة متصممة',
+  'the columns carry no base load the footings can size a pad on':
+      'مفيش حمل قاعدة على الأعمدة تقدر القواعد تحدد بيه مقاس القاعدة',
+  'Enter the column end condition': 'أدخل حالة نهاية العمود',
+  'the stair plate needs the concrete grade f_cu and the steel grade f_y':
+      'لوحة السلم محتاجة رتبة الخرسانة f_cu ورتبة الحديد f_y',
+  'no stair bay is marked on the plan: tap the bay the stair stands in':
+      'مفيش بيضة سلم معلّمة على المسقط: دوس على البيضة اللي السلم واقف فيها',
   // The two loads of a column group, named apart.
   'group load {0} kN · floor reaction {1} kN':
       'حمل المجموعة ⁦{0} kN⁩ · رد فعل الدور ⁦{1} kN⁩',
