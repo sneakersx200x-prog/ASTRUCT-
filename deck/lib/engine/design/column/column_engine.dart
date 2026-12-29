@@ -724,9 +724,24 @@ class ColumnsConfig {
     // الأساسات مصممة لتحمل العزوم», and item ب then gives that end alpha = 10.
     // Reading the table's case-1 cell anyway would hand back 1.20 for an end the
     // page has just taken out of case 1.
-    if (table.ok && baseMomentDesigned != false) return table;
+    // A stated alpha is the joint measured. Eq [6-35] is the joint's own
+    // stiffness ratio, and the tables are a substitute for a joint nobody
+    // measured - so when the analysis has given the joint its alpha, the
+    // general route is the one that designs the column and the table is not.
+    //
+    // This line used to return the table whenever it had a cell, whatever
+    // alpha was stated: the engineer typed the joint's stiffness (the columns
+    // screen asks for it under «alpha at the top (Eq 6-35)»), the row printed
+    // the general route's number beside it, and the design ran on the table.
+    // A number shown and a different number used is the defect this file is
+    // supposed to be the end of.
+    final bool alphaStated = alphaTop != null || alphaBottom != null;
+    if (!alphaStated && table.ok && baseMomentDesigned != false) return table;
     if (topEndCase == null || bottomEndCase == null) return table;
-    if (braced && baseMomentDesigned != false) return table;
+    // Eq [6-33] is the braced building's own general route, so a braced
+    // building with a stated alpha takes it like any other; the table is the
+    // fallback only while the joint is unmeasured.
+    if (!alphaStated && braced && baseMomentDesigned != false) return table;
     return effectiveLengthGeneral(
       braced: braced,
       top: topEndCase,
@@ -1538,9 +1553,28 @@ class ColumnsDesign {
   /// showing nothing for a reason nobody can read: the engineer sees an empty
   /// page and cannot tell a refusal from a building with no columns.
   String? get refusal {
-    if (groups.isNotEmpty || locations.isEmpty) return null;
+    if (groups.isNotEmpty) return null;
+    // No groups is not "nothing to say". Every path that ends here has a named
+    // reason, and a caller that reads null prints an empty table and calls it
+    // done - which is how one lost line turned into every column returning
+    // zero rows and every footing under them being skipped in silence.
+    final String? seismic = config.seismicCaseRefusal;
+    if (seismic != null) return seismic;
+    if (config.missing.isNotEmpty) {
+      return 'the column design has no rows because the project has not '
+          'entered ${config.missing.join(' and ')}';
+    }
     if (!config.effectiveLength.ok) return kNoEffectiveLength;
-    return null;
+    if (unanalysed.isNotEmpty) {
+      return 'the column design has no rows because the frame analysis did '
+          'not reach ${unanalysed.length} column(s): ${unanalysed.join(', ')}';
+    }
+    if (locations.isEmpty) {
+      return 'the column design has no rows because the model has no columns '
+          'to design';
+    }
+    return 'the column design has no rows, and the reason is not one this '
+        'engine names - that is a defect, not an empty design';
   }
 
   double get concreteM3 => groups.fold(0.0, (s, g) => s + g.concreteM3);

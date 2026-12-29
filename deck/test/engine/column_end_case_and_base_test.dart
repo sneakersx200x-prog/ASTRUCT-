@@ -108,8 +108,12 @@ void main() {
       alphaBottom: 10,
     );
     expect(c.alphaTopUsed, 1.0);
-    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(2.30, 1e-9));
-    expect(c.effectiveLength.ratio, 1.20, reason: 'the table still governs');
+    // A stated alpha puts the design on the general route, so there is nothing
+    // left to compare it with: the row that used to print the table's 1.20
+    // beside it is gone, and 2.30 is the number that designs the column.
+    expect(c.effectiveLengthGeneralComparison, isNull);
+    expect(c.effectiveLength.ratio, closeTo(2.30, 1e-9),
+        reason: 'the general route governs once alpha is stated');
     expect(c.alphaClampNote, isNotNull);
     expect(c.alphaClampNote!.args, <String>['0.80', '1.00']);
   });
@@ -130,19 +134,24 @@ void main() {
     );
     expect(c.alphaClampNote, isNull);
     // 6-34a: 1 + 0.15 x 11.2 = 2.68; 6-34b: 2 + 0.3 x 1.2 = 2.36; the smaller.
-    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(2.36, 1e-9));
+    expect(c.effectiveLength.ratio, closeTo(2.36, 1e-9));
+    expect(c.effectiveLength.source, kEffectiveLengthGeneralUnbraced);
   });
 
-  test('the table governs where it prints a cell - the two routes are not '
-      'combined', () {
+  test('a stated alpha governs; the table governs only when nobody measured '
+      'the joint', () {
     // Braced, case 1 at both ends: the table prints 0.75, and the general route
     // with alpha 1 at both ends is the smaller of 0.7 + 0.05 x 2 = 0.80 and
-    // 0.85 + 0.05 x 1 = 0.90, so 0.80. A design that took the smaller of the two
-    // routes would take 0.75 by accident here; one that took the larger would
-    // take 0.80. The page says neither: the tables are permitted for ordinary
-    // buildings (item 3, p.6-45) and the equations are for the pairs the tables
-    // do not print, so the table's cell is the answer and the route is printed
-    // beside it for the engineer to see.
+    // 0.85 + 0.05 x 1 = 0.90, so 0.80. A design that took the smaller of the
+    // two routes would take 0.75 by accident here; one that took the larger
+    // would take 0.80.
+    //
+    // The rule this pins: an alpha is the joint measured (Eq [6-35] is that
+    // joint's own stiffness ratio), and the tables are a substitute for a joint
+    // nobody measured - so a stated alpha puts the design on 0.80, and the
+    // table's 0.75 is the answer only when no alpha is stated. This used to be
+    // the other way round: the table governed whatever was typed, and the
+    // general route was a row printed beside it.
     final ColumnsConfig c = ColumnsConfig(coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
@@ -161,8 +170,29 @@ void main() {
       alphaTop: 1,
       alphaBottom: 1,
     );
-    expect(c.effectiveLength.ratio, 0.75);
-    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(0.80, 1e-9));
-    expect(c.effectiveLength.source, kEffectiveLengthTableBraced);
+    expect(c.effectiveLength.ratio, closeTo(0.80, 1e-9));
+    expect(c.effectiveLength.source, kEffectiveLengthGeneralBraced);
+
+    // The same ends with no alpha stated: the table's cell is the answer, and
+    // it is the one this building was designed on before an analysis measured
+    // its joints.
+    final ColumnsConfig noAlpha = ColumnsConfig(coverMm: testCoverMm,
+      fcu: 30,
+      fy: 420,
+      hGroundM: 6.0,
+      hTypicalM: 6.0,
+      beamMaxDepthMm: 300,
+      braceX: BraceState.braced,
+      braceY: BraceState.braced,
+      braceWallsConcrete: true,
+      braceSymmetric: true,
+      braceNoLargeOpenings: true,
+      braceNoSuddenStiffness: true,
+      braceUniformLoads: true,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+    );
+    expect(noAlpha.effectiveLength.ratio, 0.75);
+    expect(noAlpha.effectiveLength.source, kEffectiveLengthTableBraced);
   });
 }
