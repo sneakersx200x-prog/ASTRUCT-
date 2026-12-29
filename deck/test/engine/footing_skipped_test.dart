@@ -28,7 +28,13 @@ qAllow: 250,
 
 void main() {
   test('a refused column design is recorded, not returned as an empty set', () {
-    final d = footingsForModel(lateralCases: const [], BuildingModel());
+    // The empty config is the point of this test: no bearing pressure, no
+    // depth, so the design refuses and says which inputs it is missing.
+    final d = footingsForModel(
+      lateralCases: const [],
+      config: const FootingsConfig(),
+      BuildingModel(),
+    );
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
