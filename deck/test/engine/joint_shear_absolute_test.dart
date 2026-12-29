@@ -127,35 +127,39 @@ void main() {
   });
 
   test('the effective area is min(b + c2, b + 2x) by c2', () {
-    // Beam 250 wide, column 400 x 600, beam axis 200 from the column face:
+    // Beam 250 wide centred in a column 400 x 600:
+    //   the two sides are (400 - 250)/2 = 75 each, so x = 75
     //   b + c2  = 250 + 600 = 850
-    //   b + 2x  = 250 + 400 = 650  ->  governs
-    //   A_j     = 650 x 600  = 390000
+    //   b + 2x  = 250 + 150 = 400 = c1  ->  governs
+    //   A_j     = 400 x 600  = 240000
+    //
+    // These numbers moved from b_j = 650 and A_j = 390000: the old call passed
+    // 200 into this slot, which is the distance from the beam's AXIS to the
+    // column's face, and the clause's x is the distance from the beam's FACE to
+    // the column's face. 200 mm from the face is not a geometry a 400 mm column
+    // with a 250 mm beam can have - the beam would hang outside it.
     final a = jointEffectiveArea(
       beamWidthMm: 250,
       columnWidthMm: 400,
       columnDepthMm: 600,
-      beamAxisToColumnFaceMm: 200,
     );
-    _pin('b_j', 'PDF p. 257: min(b + c2, b + 2x)', 650, a.widthMm);
-    _pin('A_j', 'PDF p. 257: A_j = b_j c2', 390000, a.ajMm2);
+    _pin('x', 'cl 6-6-2 item 6, p.6-66: the smaller of the two sides', 75, a.xMm);
+    _pin('b_j', 'cl 6-6-2 item 6, p.6-66: min(b + c2, b + 2x)', 400, a.widthMm);
+    _pin('A_j', 'cl 6-6-2 item 6, p.6-66: A_j = b_j c2', 240000, a.ajMm2);
     expect(a.governing, contains('2x'));
 
-    // A beam centred on the column: 2x = (c1 - b)/2 x 2 = c1 - b, so b + 2x is
-    // exactly c1 and the two expressions meet - the ceiling comes from the
-    // equation and not from an assumption.
-    final centred = jointEffectiveArea(
+    // A beam off the column's centre takes the SMALLER side, which is what
+    // «البعد الأصغر x» says. Offset 25: the sides are 100 and 50, so x = 50 and
+    // b + 2x = 350.
+    final offset = jointEffectiveArea(
       beamWidthMm: 250,
       columnWidthMm: 400,
       columnDepthMm: 600,
-      beamAxisToColumnFaceMm: 75,
+      beamAxisOffsetMm: 25,
     );
-    _pin(
-      'b_j for a beam centred on the column',
-      'b + 2x with x = (400 - 250)/2 = 75 gives b + 2x = 400 = c1',
-      400,
-      centred.widthMm,
-    );
+    _pin('x off centre', 'the smaller of 100 and 50', 50, offset.xMm);
+    _pin('b_j off centre', 'b + 2x = 250 + 100', 350, offset.widthMm);
+    _pin('A_j off centre', '350 x 600', 210000, offset.ajMm2);
   });
 
   test('the confinement ratio is the beam against 75% of the joint face', () {

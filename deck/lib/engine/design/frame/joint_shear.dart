@@ -56,17 +56,30 @@ double jointLambda(JointType t) => switch (t) {
   }
 }
 
-/// مساحة الوصلة الفعالة Aj — `A_j = b_j · c₂` (تعريف b_j من ص ٦-٦٦).
+/// مساحة الوصلة الفعالة `A_j = b_j · c₂` — بند ٦-٦-٢ فقرة ٦، **ص.٦-٦٦**.
 ///
-/// `b_j` = الأصغر من `(b + c₂)` أو `(b + 2x)`، و`x` = **البعد العمودي على
-/// الكمرة** من جنبها لحافة العمود = `(c₁ − b)/2` لكمرة في نص العمود.
+/// الورق بيقول بالحرف: «يمكن حساب العرض الفعال للوصلة (b_j) ... على أنَّه
+/// القيمة الأصغر مما يلي: مجموع عرض الكمرة b وعرض العمود c₂ (b_j = b + c₂)،
+/// أو مجموع عرض الكمرة b وضعف البعد العمودي **الأصغر** x مقاسًا من وجه الكمرة
+/// إلى حافة العمود (b + 2x)». وشكل (٣٠-٦) على **ص.٦-٦٨** بيرسم `x` على
+/// الكمرة نفسها: بعد **أفقي** من وش الكمرة الجانبي لحافة العمود.
 ///
-/// ملاحظة محفوظة في تست: `b + 2x` بيساوي `c₁` بالظبط لما الكمرة في نص
-/// العمود، فـb_j بيعمل سقف عند عرض العمود **من المعادلة نفسها** — مش افتراض.
+/// و`c₂` هو «العمق الكلي للعمود» في اتجاه الكمرة، و`b_j` عرض في الاتجاه
+/// المتعامد عليه — فالـ`x` عرضي لازم، ومش بعد رأسي مبني على عمق الكمرة.
+///
+/// «الأصغر» دي حالة مش تفصيلة: كمرة مش في نص العمود ليها بعدين — واحد من كل
+/// ناحية — والبند بياخد الأصغر. فالدالة بتاخد إزاحة محور الكمرة عن محور
+/// العمود وبتطلع البعدين وتاخد الأصغر.
+///
+/// و`b + 2x` بيساوي `c₁` بالظبط لما الكمرة في نص العمود، فـ`b_j` بيعمل سقف
+/// عند عرض العمود **من المعادلة نفسها**.
 ({
   double widthMm,
   double depthMm,
   double ajMm2,
+  double xMm,
+  double byDepthMm,
+  double byDistanceMm,
   String governing,
   String source,
 })
@@ -74,17 +87,31 @@ jointEffectiveArea({
   required double beamWidthMm,
   required double columnWidthMm,
   required double columnDepthMm,
-  required double beamAxisToColumnFaceMm,
+
+  /// محور الكمرة مقاسًا من محور العمود، في المسقط، عمودي على الكمرة. صفر
+  /// يعني كمرة في نص العمود، وهي الحالة اللي الموديل بيرسمها لما محدش يقول
+  /// غير كده.
+  double beamAxisOffsetMm = 0,
 }) {
+  // The two sides, from the beam's two faces to the column's two faces. A beam
+  // off the column's centre has a short side and a long one, and the clause
+  // takes the short one.
+  final double halfGap = (columnWidthMm - beamWidthMm) / 2;
+  final double nearSide = halfGap + beamAxisOffsetMm;
+  final double farSide = halfGap - beamAxisOffsetMm;
+  final double x = math.max(0.0, math.min(nearSide, farSide));
   final byDepth = beamWidthMm + columnDepthMm;
-  final byDistance = beamWidthMm + 2 * beamAxisToColumnFaceMm;
+  final byDistance = beamWidthMm + 2 * x;
   final width = byDepth < byDistance ? byDepth : byDistance;
   return (
     widthMm: width,
     depthMm: columnDepthMm,
     ajMm2: width * columnDepthMm,
+    xMm: x,
+    byDepthMm: byDepth,
+    byDistanceMm: byDistance,
     governing: byDepth < byDistance ? 'b + c₂' : 'b + 2x',
-    source: 'تعريف b_j و A_j، ص 6-66 \u2066(PDF 257)\u2069',
+    source: 'بند 6-6-2 فقرة 6، ص.6-66، وشكل (30-6) ص.6-68',
   );
 }
 

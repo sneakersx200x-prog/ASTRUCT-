@@ -35,6 +35,7 @@ import '../../input/tools/development_length.dart';
 import 'frame_envelope.dart';
 import 'frame_joint_checks.dart';
 import 'frame_solver.dart';
+import 'joint_shear.dart';
 import '../seismic/seismic_engine.dart' show DuctilityLevel;
 
 /// Which of the two joint types of 6-6-1 this frame is.
@@ -950,13 +951,30 @@ PortalJointDesign _designJoint(
   // negative demand, it is no demand. It stops at zero and says so.
   final qUjh = math.max(0.0, math.max(fromTop, fromBottom));
 
-  final b = input.beamWidthMm;
+  // cl 6-6-2 item 6, p.6-66, with figure (30-6) on p.6-68: the joint's
+  // effective width is min(b + c2, b + 2x), x measured from the BEAM's face to
+  // the COLUMN's face in plan, and A_j = b_j c2.
+  //
+  // This block used to compute x from the two DEPTHS - (c2 - beamDepth)/2 - and
+  // to offer b + 2c2 as the other candidate. On the reference joint (beam
+  // 250 x 600 in a column 300 x 500) the beam is deeper than the column, so x
+  // came out zero and b_j fell back to the beam's own width: A_j 125 000 mm2
+  // against the clause's 150 000. The width of a joint cannot be widened by a
+  // vertical dimension, and the clause prints c2, not 2c2.
   final c2 = input.columnDepthMm;
-  final x = math.max(0.0, (c2 - input.beamDepthMm) / 2);
-  final bjFromColumn = b + 2 * c2;
-  final bjFromOffset = b + 2 * x;
-  final bj = math.min(bjFromColumn, bjFromOffset);
-  final aj = bj * c2;
+  final area = jointEffectiveArea(
+    beamWidthMm: input.beamWidthMm,
+    columnWidthMm: input.columnWidthMm,
+    columnDepthMm: c2,
+    // A beam centred on the column is the geometry a frame drawn on one centre
+    // line has; a stated offset moves it, and the smaller side then governs.
+    beamAxisOffsetMm: input.beamAxisOffsetMm ?? 0,
+  );
+  final x = area.xMm;
+  final bjFromColumn = area.byDepthMm;
+  final bjFromOffset = area.byDistanceMm;
+  final bj = area.widthMm;
+  final aj = area.ajMm2;
 
   final kj = _kj(input.columnContinuous, input.confinement, input.jointType);
   final qUjmax = kj * aj * math.sqrt(input.fcu / gammaC) / 1000;

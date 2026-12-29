@@ -135,9 +135,8 @@ JointDesign designJoint({
     beamWidthMm: beamWidthMm,
     columnWidthMm: columnWidthMm,
     columnDepthMm: columnDepthMm,
-    // A beam centred on the column: the distance from its axis to the column's
-    // face is half the difference. The caller who knows otherwise passes it.
-    beamAxisToColumnFaceMm: (columnWidthMm - beamWidthMm) / 2,
+    // A beam centred on the column: the geometry the default states. The
+    // caller who knows otherwise passes the offset.
   );
   final aj = area.ajMm2;
 
