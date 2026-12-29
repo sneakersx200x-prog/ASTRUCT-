@@ -137,7 +137,7 @@ Check slabDeflectionCheck({
         '${total.toStringAsFixed(1)} مم مقابل '
         '${d.limitTotalMm.toStringAsFixed(1)} مم، والجزء اللحظي من الحمل الحي '
         '${d.deltaLiveInstantMm.toStringAsFixed(1)} مم مقابل '
-        '${d.limitLiveInstantMm.toStringAsFixed(1)} مم (L/360، معادلة 4-76)',
+        '${d.limitLiveInstantMm.toStringAsFixed(1)} مم (\u2066L/360\u2069، معادلة 4-76)',
   );
 }
 
