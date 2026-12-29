@@ -170,7 +170,17 @@ void main() {
     final m = _model(p);
     final List<String> refusals = <String>[];
     final List<BarRow> rows = barRowsForModel(m, p, refusals: refusals);
-    expect(rows.where((BarRow r) => r.mark.endsWith('-RT1')), isEmpty);
+    // One row, and it is an UNCOUNTED one. The schedule names the row it could
+    // not count instead of printing nothing there: a blank reads as a building
+    // with no steel in it, which is a different claim from "this bar was not
+    // entered". (The uncounted row arrived in 648fccc; this test still asked
+    // for silence.)
+    final List<BarRow> rt1 =
+        rows.where((BarRow r) => r.mark.endsWith('-RT1')).toList();
+    expect(rt1, hasLength(1));
+    expect(rt1.single.uncounted, isNotNull);
+    expect(rt1.single.uncounted, contains('the topping bar is not entered'));
+    expect(rt1.single.count, 0, reason: 'no bar is counted for the topping');
     expect(
         refusals.any((String r) =>
             r.startsWith('S1-RT1') && r.contains('the topping bar is not entered')),
