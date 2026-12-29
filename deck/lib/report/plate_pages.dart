@@ -9,6 +9,7 @@ library;
 import 'package:pdf/widgets.dart' as pw;
 
 import '../engine/design/model/building_model.dart';
+import '../engine/input/project/project.dart';
 import '../plate_kernel/plate_kernel.dart';
 import 'prim_page.dart';
 
@@ -34,6 +35,44 @@ List<pw.Page> beamPlatePages({
   if (rows.isEmpty) return const <pw.Page>[];
   final BridgeResult bridge =
       const PlateBridge().beamSheet(rows: rows, sheetNo: sheetNo);
+  return _pages(bridge, refusals: refusals, paper: paper, latin: latin, arabic: arabic);
+}
+
+/// The footings plate set: one detail sheet carrying every pad size the design
+/// reached, and the schedule that belongs with it.
+///
+/// The bridge had this plate and the report never asked for it. The set the
+/// report printed was the beams, the piles and the general schedule, so a pad
+/// designed on the footings page had no sheet in the file that goes to the
+/// site - a member with no plate is a member nobody builds from a drawing.
+List<pw.Page> footingPlatePages({
+  required BuildingModel model,
+  required Project project,
+  required pw.Font latin,
+  required pw.Font arabic,
+  List<String>? refusals,
+  String sheetNo = 'S-03a',
+  Paper paper = const Paper(size: PaperSize.a2),
+}) {
+  final List<FootingPlateInput> footings =
+      footingInputsForModel(model, project, refusals: refusals);
+  final BridgeResult bridge = const PlateBridge().footingSheet(
+    footings: footings,
+    sheetNo: sheetNo,
+    project: project.name,
+  );
+  return _pages(bridge, refusals: refusals, paper: paper, latin: latin, arabic: arabic);
+}
+
+/// The bridge's plates as report pages, and the composer's own sentence in
+/// [refusals] when there are none.
+List<pw.Page> _pages(
+  BridgeResult bridge, {
+  List<String>? refusals,
+  required Paper paper,
+  required pw.Font latin,
+  required pw.Font arabic,
+}) {
   if (bridge.plates.isEmpty) {
     refusals?.addAll(bridge.refusals);
     return const <pw.Page>[];

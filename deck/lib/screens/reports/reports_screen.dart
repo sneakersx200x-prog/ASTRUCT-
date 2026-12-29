@@ -205,6 +205,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     plates: platesReady
                         ? (fonts) => ReportSet.platePages(
                               model: model!,
+                              project: p,
                               fonts: fonts,
                             )
                         : null,

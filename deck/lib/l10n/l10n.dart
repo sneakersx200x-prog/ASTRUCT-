@@ -2554,12 +2554,12 @@ const Map<String, String> _ar = {
   // the print's own condition column, with its brackets opened out: a bracketed
   // group inside an Arabic value is what the bidi guards exist to stop.
   'Durability condition, tables 2-21 to 2-23':
-      'شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣',
-  'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من ٣٠٪',
+      'شرط الدوامة، جداول 2-21 إلى 2-23',
+  'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من 30٪',
   'carbonation_dry_or_permanently_wet':
-      'جفاف رطوبة نسبية من ٣٠ إلى ٥٠٪، أو بلل دائم',
+      'جفاف رطوبة نسبية من 30 إلى 50٪، أو بلل دائم',
   'carbonation_near_continuous_wet': 'بلل شبه مستمر ونادر الجفاف',
-  'carbonation_moderate_humidity': 'رطوبة معتدلة، رطوبة نسبية من ٥٠ إلى ٧٠٪',
+  'carbonation_moderate_humidity': 'رطوبة معتدلة، رطوبة نسبية من 50 إلى 70٪',
   'carbonation_wet_dry_cycles': 'دورات من البلل والجفاف',
   'chlorides_moderate_humidity': 'أجواء رطوبة معتدلة محملة بالكلوريدات',
   'chlorides_pools_industrial_waste':
@@ -2847,7 +2847,7 @@ const Map<String, String> _ar = {
   'Cracked': 'مشققة',
   'Uncracked': 'غير مشققة',
   'cl 6-4-3-1: the analysis takes cracking into account, and a building being designed is cracked under service load':
-      'بند ٦-٤-٣-١: التحليل بياخد التشقق في الحسبان، والمبنى اللي بيتصمم مشقق تحت حمل الخدمة',
+      'بند 6-4-3-1: التحليل بياخد التشقق في الحسبان، والمبنى اللي بيتصمم مشقق تحت حمل الخدمة',
   'The line is the frame solved at every position of a unit load, on the grade and the sections entered so far. The loads do not enter it: that is what an influence line is for.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، على الرتبة والقطاعات اللي اتكتبت لحد دلوقتي. والأحمال مش داخلة فيه: ده معنى خط التأثير.',
   'The line is the frame solved at every position of a unit load, so the axes are drawn and the ordinates are em dashes until the concrete grade fcu is entered - the grade is what gives the frame its stiffness. The loads do not enter it.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، فالمحاور مرسومة والرتب شرطات لحد ما رتبة الخرسانة fcu تتكتب — الرتبة هي اللي بتدي الإطار جساءته. والأحمال مش داخلة فيه.',
   'This number is what {0} compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u2068{0}\u2069 بيقارن بيه، وهو اللي الجدول بيعدّ بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',
@@ -3885,7 +3885,7 @@ const Map<String, String> _ar = {
   'The roof is rigid?': 'السطح جاسئ ولا مرن؟',
   'rigid': 'جاسئ',
   'flexible': 'مرن',
-  'The roof row, table (4-1)': 'صف السطح، جدول (٤-١)',
+  'The roof row, table (4-1)': 'صف السطح، جدول (4-1)',
   'the roof slope': 'ميل السطح',
   'whether the roof can be walked on': 'الوصول إلى السطح',
   'whether the roof is rigid': 'نوع السطح',

@@ -199,13 +199,26 @@ class ReportSet {
   /// button with its own idea of what the project holds.
   static List<pw.Page> platePages({
     required BuildingModel model,
+    required Project project,
     required ReportFonts fonts,
     List<String>? refusals,
   }) =>
-      beamPlatePages(
-        model: model,
-        latin: fonts.latin,
-        arabic: fonts.arabic,
-        refusals: refusals,
-      );
+      <pw.Page>[
+        // The beams first, then the pads they sit on: the set a reader opens
+        // in the order he builds it, and every plate comes from the same model
+        // and the same project.
+        ...beamPlatePages(
+          model: model,
+          latin: fonts.latin,
+          arabic: fonts.arabic,
+          refusals: refusals,
+        ),
+        ...footingPlatePages(
+          model: model,
+          project: project,
+          latin: fonts.latin,
+          arabic: fonts.arabic,
+          refusals: refusals,
+        ),
+      ];
 }
