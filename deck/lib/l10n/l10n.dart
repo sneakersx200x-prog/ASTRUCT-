@@ -18,6 +18,120 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  '{0} rows have no state in the register: nobody has opened a page for them, and they are printed as unstated rather than as read':
+      '{0} صف مفيهمش حالة في السجل: محدش فتح لهم صفحة، وبيطلعوا مكتوبين «مفيش حالة» مش «مقروء»',
+  // The code tables page and the reports page. A register row says how it
+  // was established, and the two pages say that in the reader's language:
+  // the register's own words are matched in lib/data/code_register.dart and
+  // are never printed raw.
+  'THE CODE TABLES':
+      'جداول الكود',
+  'the registers could not be read':
+      'مقدرناش نقرا السجلات',
+  'The page shows nothing because the registers are not in this build.':
+      'الصفحة فاضية لأن السجلات مش في البناء ده.',
+  'Step: the three files have to be declared as assets in pubspec.yaml, and the paths are the repository\'s own.':
+      'الخطوة: الملفات التلاتة لازم تكون متسجلة كأصول في pubspec.yaml، والمسارات مسارات المستودع نفسه.',
+  'reading the registers':
+      'بنقرا السجلات',
+  'Reading the three registers the readings were written into.':
+      'بنقرا السجلات التلاتة اللي القراءات اتكتبت فيها.',
+  '{0} rows across three registers: the numbered tables, the clauses the app cites, and chapter 4 clause by clause':
+      '{0} صف على تلات سجلات: الجداول المرقمة، والبنود اللي التطبيق بيستشهد بيها، والباب الرابع بند بند',
+  'THE TABLES':
+      'الجداول',
+  '{0} rows, one per numbered table of the code':
+      '{0} صف، صف لكل جدول مرقّم في الكود',
+  'nothing here matches the filter':
+      'مفيش حاجة هنا مطابقة للفلتر',
+  'THE CLAUSES':
+      'البنود',
+  '{0} rows, one per clause the app cites':
+      '{0} صف، صف لكل بند التطبيق بيستشهد بيه',
+  'CHAPTER 4, CLAUSE BY CLAUSE':
+      'الباب الرابع، بند بند',
+  '{0} rows, one per clause of chapter 4':
+      '{0} صف، صف لكل بند في الباب الرابع',
+  'WHAT THIS PAGE DOES NOT SAY':
+      'اللي الصفحة دي مش بتقوله',
+  'It does not say a clause is compliant or that a number is right. It says which page was opened, at what resolution, and what the register recorded - and a row nobody read is printed as one.':
+      'مش بتقول إن بند مطابق ولا إن رقم صح. بتقول أنهي صفحة اتفتحت، وعلى كام نقطة، والسجل سجّل إيه - والصف اللي محدش قراه بيطلع مكتوب كده.',
+  'SHOW':
+      'إظهار',
+  'the rows a page was read for, or every row':
+      'الصفوف اللي اتقرالها صفحة، أو كل الصفوف',
+  'every row':
+      'كل الصفوف',
+  'not read on the page':
+      'مش مقروء من الورق',
+  'Table {0}':
+      'جدول {0}',
+  'cl. {0}':
+      'بند {0}',
+  'printed {0}':
+      'المطبوع {0}',
+  'no page recorded':
+      'الصفحة مش مسجّلة',
+  '{0} dpi':
+      '{0} نقطة/بوصة',
+  'the number was read, not the text':
+      'الرقم اتقرا، النص لأ',
+  'partly read':
+      'مقروء جزئيًا',
+  'from the contents list':
+      'من قائمة المحتويات',
+  'two readings disagree':
+      'قراءتين مختلفين',
+  'transcribed, not checked on the page':
+      'منقول، مش متأكد من الورق',
+  'an address the print does not carry':
+      'عنوان مش موجود في الطبعة',
+  'the register holds no state':
+      'السجل مفيهوش حالة',
+  'REPORTS':
+      'التقارير',
+  'the document this project makes':
+      'المستند اللي المشروع ده بيعمله',
+  'no project is open, so there is nothing to report':
+      'مفيش مشروع مفتوح، فمفيش حاجة تتقرر',
+  'Step: open a project, or make one, and the document is made from its own numbers':
+      'الخطوة: افتح مشروع أو اعمل واحد، والمستند بيتعمل من أرقامه هو',
+  'Cover and index':
+      'الغلاف والفهرس',
+  'the set opens with the project, the date and a line for every member':
+      'المجموعة بتفتح بالمشروع والتاريخ وسطر لكل عنصر',
+  'the set refuses to print a cover over no sheets':
+      'المجموعة بترفض تطبع غلاف على ورق فاضي',
+  'Slab sheet':
+      'ورقة البلاطة',
+  'the five numbers and the panel, from the project':
+      'الخمس أرقام والبلاطة، من المشروع',
+  'the set reads the slab from the project and the project does not hold it':
+      'المجموعة بتقرا البلاطة من المشروع والمشروع مش حافظها',
+  'Shop drawings':
+      'لوحات التنفيذ',
+  'the plate composer hands the set no pages in this build, so the set carries none':
+      'مجمّع اللوحات مابيدّيش المجموعة صفحات في البناء ده، فالمجموعة مابتحملش ولا صفحة',
+  'Column, beam and footing sheets':
+      'أوراق الأعمدة والكمرات والقواعد',
+  'their builders are in the tree and the set does not call them: the project does not hold their designs yet':
+      'بنّاءاتهم موجودة في الشجرة والمجموعة مش بتنادي عليهم: المشروع لسه مش حافظ تصميماتهم',
+  'THE FILE':
+      'الملف',
+  'a PDF, written on the phone and handed to its share sheet':
+      'PDF بيتكتب على التليفون وبيتبعت لشيت المشاركة',
+  'Make the report':
+      'اعمل التقرير',
+  'Nothing to make until a project is open.':
+      'مفيش حاجة تتعمل لحد ما يبقى فيه مشروع مفتوح.',
+  'The button is off while the set would be a cover over no sheets. A file written and not shared is still on the phone: the path is printed under the button.':
+      'الزرار مقفول طول ما المجموعة هتبقى غلاف على ورق فاضي. والملف اللي اتكتب ومااتشاركش لسه على التليفون: مساره مطبوع تحت الزرار.',
+  'the project does not hold these yet:':
+      'المشروع لسه مش حافظ دول:',
+  'in the set':
+      'في المجموعة',
+  'not in the set':
+      'مش في المجموعة',
   // The verification tab's two small words. The page under a clause is «ص.»,
   // and a row that computed no number says so in words instead of borrowing
   // the verdict for its value cell.

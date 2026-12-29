@@ -18,10 +18,12 @@ import '../screens/project_data/project_data_screen.dart';
 import '../screens/results/quantities_screen.dart';
 import '../screens/results/verification_screen.dart';
 import '../screens/projects_screen.dart';
+import '../screens/reports/reports_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/stair/stair_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
+import '../screens/tables/tables_screen.dart';
 import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../splash/splash_screen.dart';
@@ -82,6 +84,14 @@ Widget? screenFor(String navId) => switch (navId) {
   // Two ids for the panel table: the sidebar says 'slab' and the routed map
   // says 'slabs'. One screen, both ids, because a reader arriving from either
   // is asking the same question.
+  // The project's document: the members the set carries, the ones it does
+  // not and why, and the button that makes the file. The 'reports' row opened
+  // the placeholder until now - a row that presses and finds an empty page.
+  'reports' => const ReportsScreen(),
+  // The code's own tables and clauses, read from the registers the readings
+  // were written into. Nothing is computed here: the page prints which page
+  // was opened, at what resolution, and what the register recorded.
+  'tables' => const TablesScreen(),
   'slab' || 'slabs' => const SlabScreen(),
   'footings' => const FootingsScreen(),
   'plan' => const PlanEditorScreen(),
