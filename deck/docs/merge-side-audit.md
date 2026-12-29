@@ -1,0 +1,209 @@
+# Which side each merge took
+
+The record of every file both sides changed in a merge on this branch, and the side the merge kept.
+`OURS` is a place where the merge kept this branch and dropped theirs: each one needs the reason
+it was right, written beside it. `THEIRS` and `MIXED` took their work. Regenerate this file with the
+script in the commit that added it rather than editing it by hand.
+
+## c7fa62806 — Merge remote-tracking branch 'refs/remotes/aggO/tip' into integ/round
+
+- `THEIRS` — deck/lib/dxf/sheet_register.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `THEIRS` — deck/lib/screens/foundation/footings_screen.dart
+- `MIXED` — deck/lib/widgets/check_row.dart
+- `THEIRS` — deck/test/dxf/foundation_plan_test.dart
+- `THEIRS` — deck/test/engine/footing_end_case_test.dart
+
+## 3d7ca18d4 — walls: the merge keeps the key conversion, because their side still prints the sentence
+
+- `OURS` — deck/lib/engine/design/walls/wall_engine.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+
+## 8b79b9b0f — Merge remote-tracking branch 'refs/remotes/plate3/b' into integ/round
+
+- `THEIRS` — deck/lib/dxf/dxf_document.dart
+- `THEIRS` — deck/lib/dxf/sheet_compose.dart
+- `THEIRS` — deck/lib/engine/input/text/language.dart
+- `OURS` — deck/lib/l10n/l10n.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/stair_plate.dart
+- `THEIRS` — deck/lib/report/report_shell.dart
+- `THEIRS` — deck/test/plate_kernel/measured_register_test.dart
+
+## 856b2073b — Merge remote-tracking branch 'refs/remotes/slabb3/slab/62123-deck' into integ/round
+
+- `MIXED` — deck/lib/engine/design/aggregate/aggregate_engine.dart
+- `MIXED` — deck/lib/engine/design/seismic/seismic_detailing.dart
+- `MIXED` — deck/lib/engine/design/seismic/seismic_engine.dart
+- `OURS` — deck/lib/engine/design/stair/stair_deflection.dart
+- `OURS` — deck/lib/engine/design/stair/stair_detailing.dart
+- `MIXED` — deck/lib/engine/design/walls/walls_engine.dart
+- `OURS` — deck/lib/engine/input/loads/live_load_table.dart
+- `MIXED` — deck/lib/engine/results/pending_clauses.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/test/engine/clause_promise_inventory.dart
+- `OURS` — deck/test/engine/clause_promises_test.dart
+
+## 1b29f2553 — Merge branch 'stair/stack' into integ/round
+
+- `OURS` — deck/docs/clause-readings.md
+- `THEIRS` — deck/lib/engine/design/stair/stair_deflection.dart
+- `MIXED` — deck/lib/engine/design/stair/stair_detailing.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `OURS` — deck/test/engine/clause_promise_inventory.dart
+- `OURS` — deck/test/engine/clause_promises_test.dart
+- `THEIRS` — deck/test/l10n/engine_arabic_baseline.txt
+- `MIXED` — deck/test/l10n/engine_language_guard_test.dart
+- `OURS` — deck/test/plate_kernel/plate_kernel_test.dart
+
+## 159b8ec5e — Merge remote-tracking branch 'refs/remotes/plateb2/tip' into integ/round
+
+- `OURS` — deck/lib/l10n/l10n.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/stair_plate.dart
+- `THEIRS` — deck/test/plate_kernel/measured_register_test.dart
+
+## 3989f784b — Merge remote-tracking branch 'refs/remotes/slabb/tip' into integ/round
+
+- `THEIRS` — deck/lib/engine/design/slab/slab_clause_checks.dart
+- `THEIRS` — deck/lib/engine/design/slab/slab_two_way.dart
+- `THEIRS` — deck/lib/engine/results/check.dart
+- `THEIRS` — deck/lib/engine/results/checks_for_model.dart
+- `OURS` — deck/lib/engine/results/project_reading.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/lib/screens/results/quantities_screen.dart
+- `MIXED` — deck/lib/screens/results/results_data.dart
+- `THEIRS` — deck/lib/screens/slab/slab_screen.dart
+- `MIXED` — deck/lib/shell/routes.dart
+- `THEIRS` — deck/specs/check-coverage.json
+- `OURS` — deck/specs/findings.md
+- `THEIRS` — deck/specs/verification-rows.json
+- `THEIRS` — deck/test/engine/check_note_language_test.dart
+- `OURS` — deck/test/engine/clause_promise_inventory.dart
+- `THEIRS` — deck/test/engine/slab_top_mesh_check_test.dart
+- `THEIRS` — deck/test/l10n/engine_language_guard_test.dart
+- `THEIRS` — deck/test/verification_census_test.dart
+
+## 72ab27ef6 — Merge branch 'fix/aggregate-size-not-entered' into merges/big
+
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/lib/screens/inputs_screen.dart
+
+## b8e5752c2 — plates/final on the merge: their plate files wholesale, the stair tests kept
+
+- `THEIRS` — deck/docs/references/bbs-handoff.md
+- `THEIRS` — deck/docs/references/ecp203-readings.md
+- `MIXED` — deck/lib/dxf/sheet_compose.dart
+- `THEIRS` — deck/lib/dxf/sheet_frame.dart
+- `MIXED` — deck/lib/dxf/sheet_register.dart
+- `THEIRS` — deck/lib/engine/design/model/footings_for_3d.dart
+- `THEIRS` — deck/lib/engine/design/walls/walls_inputs_of.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/bar_rows.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/footing_rows.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/model_rows.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/plate_bridge.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/reference_building.dart
+- `THEIRS` — deck/lib/plate_kernel/bridge/wall_rows.dart
+- `THEIRS` — deck/lib/plate_kernel/claude/bar_schedule_table.dart
+- `OURS` — deck/lib/plate_kernel/plate_kernel.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/bbs_csv.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/bbs_from_kernel.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/bbs_shape_index.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/cut_plan.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/shape_sketch.dart
+- `THEIRS` — deck/lib/plate_kernel/src/bbs/sketch_entities.dart
+- `THEIRS` — deck/lib/plate_kernel/src/emit.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/column_plan_plate.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/footing_plate.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/general_plan.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/general_schedule_plate.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/schedule_table.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/slab_plan_plate.dart
+- `THEIRS` — deck/lib/plate_kernel/src/generators/stair_plate.dart
+- `THEIRS` — deck/lib/plate_kernel/src/layout.dart
+- `THEIRS` — deck/lib/plate_kernel/src/paper.dart
+- `THEIRS` — deck/lib/plate_kernel/src/plate_view.dart
+- `THEIRS` — deck/lib/plate_kernel/src/register.dart
+- `THEIRS` — deck/lib/plate_kernel/src/scale.dart
+- `OURS` — deck/lib/screens/inputs/walls_section.dart
+- `OURS` — deck/lib/screens/inputs_screen.dart
+- `THEIRS` — deck/lib/screens/plates/plate_sheets_screen.dart
+- `THEIRS` — deck/test/dxf/bar_schedule_test.dart
+- `THEIRS` — deck/test/dxf/column_details_test.dart
+- `THEIRS` — deck/test/dxf/pile_cap_dxf_test.dart
+- `MIXED` — deck/test/dxf/sheet_register_test.dart
+- `THEIRS` — deck/test/plate_kernel/bbs_csv_test.dart
+- `THEIRS` — deck/test/plate_kernel/bbs_from_kernel_test.dart
+- `THEIRS` — deck/test/plate_kernel/bbs_shape_index_test.dart
+- `THEIRS` — deck/test/plate_kernel/bbs_table_cell_test.dart
+- `THEIRS` — deck/test/plate_kernel/beam_plate_test.dart
+- `THEIRS` — deck/test/plate_kernel/bridge_test.dart
+- `THEIRS` — deck/test/plate_kernel/claude_schedule_test.dart
+- `THEIRS` — deck/test/plate_kernel/column_plate_test.dart
+- `THEIRS` — deck/test/plate_kernel/composer_scale_test.dart
+- `THEIRS` — deck/test/plate_kernel/cut_plan_test.dart
+- `THEIRS` — deck/test/plate_kernel/measured_register_test.dart
+- `THEIRS` — deck/test/plate_kernel/model_rows_test.dart
+- `MIXED` — deck/test/plate_kernel/plate_kernel_test.dart
+- `THEIRS` — deck/test/plate_kernel/plate_marks_test.dart
+- `THEIRS` — deck/test/plate_kernel/register_test.dart
+- `THEIRS` — deck/test/plate_kernel/schedule_cell_test.dart
+- `THEIRS` — deck/test/plate_kernel/schedule_table_test.dart
+- `THEIRS` — deck/test/plate_kernel/shape_sketch_test.dart
+- `THEIRS` — deck/test/plate_kernel/sketch_entities_test.dart
+- `THEIRS` — deck/test/plate_kernel/slab_plate_test.dart
+- `THEIRS` — deck/tool/measure_plates.dart
+
+## 6b70cbc2b — Merge branch 'fix/aggregate-size-not-entered' into merges/big
+
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/lib/screens/inputs_screen.dart
+
+## a952b4e81 — Merge branch 'fix/aggregate-size-not-entered' into merges/big
+
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/lib/screens/inputs_screen.dart
+- `MIXED` — deck/test/l10n/engine_language_guard_test.dart
+
+## cae41517f — Merge branch 'steel/on-59' into merges/big
+
+- `MIXED` — deck/specs/findings.md
+
+## 3a7bb2e06 — slab 05095bc9 on the merge: the slab's Arabic notes and the stair ceilings
+
+- `MIXED` — deck/lib/engine/results/project_reading.dart
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/test/l10n/engine_language_guard_test.dart
+
+## d552f85b9 — steel-on-59 head (8a1d163a) on the merge: FootingsConfig has no default
+
+- `OURS` — deck/docs/references/clause-state.tsv
+- `MIXED` — deck/lib/engine/design/foundation/footing_engine.dart
+- `MIXED` — deck/specs/findings.md
+- `MIXED` — deck/test/engine/footing_skipped_test.dart
+
+## a38aac037 — Merge branch 'fix/footing-plan-refusal' into merges/big
+
+- `MIXED` — deck/lib/dxf/sheet_compose.dart
+- `MIXED` — deck/lib/dxf/sheet_frame.dart
+- `MIXED` — deck/lib/engine/design/loads/beam_loads.dart.orig
+- `MIXED` — deck/lib/l10n/l10n.dart
+- `MIXED` — deck/lib/l10n/l10n.dart.orig
+
+## 6b15e2409 — Merge branch 'slab/62123-deck' into merges/big
+
+- `MIXED` — deck/specs/findings.md
+- `MIXED` — deck/test/engine/clause_promise_inventory.dart
+
+## d3cfd00cf — footing-plan-refusal on the big merge
+
+- `MIXED` — deck/lib/screens/foundation/footings_screen.dart
+- `MIXED` — deck/lib/screens/results/results_data.dart
+- `MIXED` — deck/test/engine/footing_end_case_test.dart
+
+## b2848b11b — big merge: plates-nts + steel-final on d05a74b7e
+
+- `THEIRS` — deck/lib/engine/results/pending_clauses.dart
+- `MIXED` — deck/lib/engine/results/project_reading.dart
+- `MIXED` — deck/test/engine/clause_promise_inventory.dart
+- `THEIRS` — deck/test/engine/clause_promises_test.dart
+
