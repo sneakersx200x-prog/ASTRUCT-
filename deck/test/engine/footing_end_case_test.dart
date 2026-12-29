@@ -173,20 +173,46 @@ void main() {
   });
 
   test('every call site hands the footings the config it designs with', () {
-    for (final String path in <String>[
-      // The page's footings are designed in the one reading the page makes:
-      // the call moved there when results_data was handed to ProjectReading,
-      // and a scan of the old path would pass on a file that no longer designs
-      // anything.
-      'lib/engine/results/project_reading.dart',
-      'lib/engine/design/model/footings_for_3d.dart',
-    ]) {
-      final String source = File(path).readAsStringSync();
-      final String call = footingCallIn(source);
-      expect(call, isNotEmpty, reason: '$path has no footingsForModel call');
-      expect(call, contains('columnsConfig:'),
-          reason: '$path designs footings on a config of its own, not the '
-              'columns\' own');
+    // Every call, found by reading the tree and not by a list of paths. The call
+    // left results_data.dart when the screen and the report sheet were made to
+    // share one run: it lives in ProjectReading now, and a guard pinned to a
+    // path goes red on a move and stays green on a call site nobody listed.
+    final List<String> sites = <String>[];
+    for (final FileSystemEntity e
+        in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final String source = e.readAsStringSync();
+      int from = 0;
+      while (true) {
+        final int at = source.indexOf('footingsForModel(', from);
+        if (at < 0) break;
+        from = at + 'footingsForModel('.length;
+        // The declaration in the engine is not a call site: it is the one place
+        // the parameter may be absent, because it is where it is declared.
+        if (source.substring(0, at).trimRight().endsWith('FootingsDesign')) {
+          continue;
+        }
+        final String call = footingCallIn(source.substring(at));
+        if (call.isEmpty) continue;
+        sites.add('${e.path}: $call');
+      }
+    }
+    // A guard that reads no call site is a guard that passes for the wrong
+    // reason: three paths design footings today, and each one is a place a
+    // column can be designed on a config nobody chose.
+    expect(sites.length, greaterThanOrEqualTo(3),
+        reason: 'no call site was found: the guard is reading the wrong tree');
+    for (final String site in sites) {
+      expect(site, contains('columnsConfig:'),
+          reason: 'this call designs footings on a config of its own, not the '
+              'columns\' own: $site');
+    expect(sites, isNotEmpty,
+        reason: 'no file under lib calls footingsForModel at all');
+    for (final String site in sites) {
+      expect(site, contains('columnsConfig:'),
+          reason: '$site designs footings on a config of its own, not the '
+              "columns' own");
+    }
     }
   });
 
