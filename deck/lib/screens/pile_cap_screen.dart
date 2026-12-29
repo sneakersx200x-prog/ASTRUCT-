@@ -101,6 +101,35 @@ class _PileCapScreenState extends State<PileCapScreen> {
     _c['pileCount']!.text = i.pileCount == null ? '' : '${i.pileCount}';
     _c['pileCapacity']!.text =
         i.pileCapacityKn == null ? '' : '${i.pileCapacityKn!.round()}';
+    // The card shows the input the page is designing, field by field. It used
+    // to fill two of them and leave the rest on their defaults, so the page
+    // printed a Pu of 6000 in the card beside a node row demanded at the
+    // 20000 the engine was actually given: two numbers on one page that
+    // disagreed, and the reader had no way to tell which one was designed.
+    void put(String k, num? v) {
+      if (v == null) return;
+      _c[k]!.text = _trim(v.toDouble());
+    }
+
+    put('length', i.lengthMm);
+    put('width', i.widthMm);
+    put('thickness', i.thicknessMm);
+    put('cover', i.coverMm);
+    put('column', i.columnXMm);
+    put('pu', i.puKn);
+    put('ps', i.psKn);
+    put('pileDia', i.pileDiameterMm);
+    put('bottomBar', i.bottomBarMm);
+    put('fcu', i.fcu);
+    put('fy', i.fy);
+    put('aggregate', i.maxAggregateMm);
+  }
+
+  /// A number as the card writes it: no trailing zeros, no exponent.
+  String _trim(double v) {
+    if (v == v.roundToDouble()) return '${v.round()}';
+    final String s = v.toStringAsFixed(2);
+    return s.endsWith('0') ? s.substring(0, s.length - 1) : s;
   }
 
   @override
