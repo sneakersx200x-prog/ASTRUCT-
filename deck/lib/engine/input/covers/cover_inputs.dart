@@ -19,6 +19,8 @@
 // at 25 mm for lightweight insulating plaster. So 25 mm of concrete plus 25 mm
 // of cement plaster reaches the 40 mm the column table asks for.
 
+import 'durability_table.dart';
+
 enum PlasterType {
   none,
   cementMortar,
@@ -221,12 +223,25 @@ class CoverInputs {
     this.slabThicknessMm = 140,
     this.exposure = ExposureClass.carbonation,
     this.durabilityCoverMm = 0,
+    this.durabilityCondition,
     this.fireHours = 2,
     this.prestressed = false,
     this.fireProtectivePaint = false,
   });
 
   final double slabMm, beamMm, columnMm, footingMm;
+
+  /// The project's environment, one choice for the building: tables (2-21) to
+  /// (2-23) print a cover per condition, and this is where it comes from.
+  /// Null means nobody has chosen one, and then the durability cover is not
+  /// known - it is not zero.
+  final DurabilityCondition? durabilityCondition;
+
+  /// The cover tables (2-21) to (2-23) ask for this project, mm, or null when
+  /// the environment is not stated. Prestressed concrete takes the print's
+  /// bracketed value.
+  double? get durabilityFromTableMm =>
+      durabilityCondition?.coverMm(prestressed: prestressed);
   final double slabPlasterMm, beamPlasterMm, columnPlasterMm, footingPlasterMm;
   final PlasterType slabPlasterType,
       beamPlasterType,
@@ -291,6 +306,15 @@ class CoverInputs {
 
   static const double firePeriodHours = 2;
 
+  /// The durability cover the fields carry: the engineer's own number when he
+  /// typed one, and otherwise what tables (2-21) to (2-23) ask for the
+  /// project's environment. Zero means neither is known, and the field says so
+  /// through [CoverField.durabilitySet] rather than reading as "nothing asked".
+  double get _durabilityMm {
+    if (durabilityCoverMm > 0) return durabilityCoverMm;
+    return durabilityFromTableMm ?? 0;
+  }
+
   List<CoverField> get fields => [
     CoverField(
       key: 'slab',
@@ -304,7 +328,7 @@ class CoverInputs {
       plasterType: slabPlasterType,
       fireMinimumMm: _slabFireCoverMm,
       fireValueTranscribed: slabPeriodInTable && aggregateKnown && prestressedKnown,
-      durabilityMinimumMm: durabilityCoverMm,
+      durabilityMinimumMm: _durabilityMm,
       table: _slabTableText,
       tableName: _slabTableName,
       absoluteMinimumMm: 15,
@@ -322,7 +346,7 @@ class CoverInputs {
       fireMinimumMm: _beamFireCoverMm,
       fireNotPermitted: beamFireDashAtPeriod,
       fireValueTranscribed: beamPeriodInTable && beamSupportKnown,
-      durabilityMinimumMm: durabilityCoverMm,
+      durabilityMinimumMm: _durabilityMm,
       table: _beamTableText,
       tableName: _beamTableName,
       absoluteMinimumMm: 20,
@@ -339,7 +363,7 @@ class CoverInputs {
       plasterType: columnPlasterType,
       fireMinimumMm: _columnFireCoverMm,
       fireValueTranscribed: columnPeriodInTable,
-      durabilityMinimumMm: durabilityCoverMm,
+      durabilityMinimumMm: _durabilityMm,
       table: _columnTableText,
       tableName: _columnTableName,
       absoluteMinimumMm: 20,
@@ -356,7 +380,7 @@ class CoverInputs {
       plasterType: footingPlasterType,
       fireMinimumMm: 0,
       fireValueTranscribed: false,
-      durabilityMinimumMm: durabilityCoverMm,
+      durabilityMinimumMm: _durabilityMm,
       table: 'no fire table applies to a footing',
       absoluteMinimumMm: 40,
     ),

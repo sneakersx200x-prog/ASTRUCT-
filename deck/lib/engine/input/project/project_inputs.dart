@@ -9,6 +9,7 @@
 import '../covers/cover_inputs.dart';
 import '../tools/bar_schedule.dart' show hisBeamBottomMm, hisBeamTopMm;
 import 'project.dart';
+import '../covers/durability_table.dart';
 
 /// The values a model reads from the app, and the two lookups over them.
 class ProjectInputs {
@@ -180,6 +181,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
         p?.value<num>('cover', 'columnLeast')?.toDouble() ??
         a.columnLeastDimensionMm,
     durabilityCoverMm: a.number('cover', 'durability', 0),
+    // The environment is the project's, and tables (2-21) to (2-23) give the
+    // cover from it. Null is "not stated", and the field prints that rather
+    // than a zero that reads as nothing asked.
+    durabilityCondition: projectDurabilityCondition(p),
     prestressed: a.text('cover', 'prestressed', 'false') == 'true',
     exposure: ExposureClass.values.firstWhere(
       (e) => e.name == exposureName,
