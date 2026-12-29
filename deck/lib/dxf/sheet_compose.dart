@@ -386,9 +386,12 @@ class SheetComposer {
           copy.scaleText(k);
         } else {
           final printed = authored / scale.denominator;
+          // A plate that states no scale does not name one in its own notes
+          // either: the words and the ratio would be two answers on one sheet.
+          final String atScale = _notToScale ? '' : ' at ${scale.label}';
           _notes.add(
             '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm'
-            '${_notToScale ? '' : ' at ${scale.label}'}, below the plate\'s '
+            '$atScale, below the plate\'s '
             '${textMm.toStringAsFixed(1)} mm. '
             // sheet: deliberately English - a composer's diagnostic: returned to the
             // caller and never drawn on a plate.
@@ -403,7 +406,7 @@ class SheetComposer {
           if (printed < sheet_fit.kMinTextMm - 1e-9) {
             _notes.add(
               '${v.label}: the smallest word prints at ${printed.toStringAsFixed(1)} '
-              'mm${_notToScale ? '' : ' at ${scale.label}'}, under the '
+              'mm$atScale, under the '
               '${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
               // sheet: deliberately English - a composer's diagnostic: returned to the
               // caller and never drawn on a plate.
@@ -768,7 +771,11 @@ class SheetComposer {
       // nothing else: the words are printed in the scale cell, and no view
       // printed a ratio under its label.
       if (frame.scaleText.trim().isEmpty) {
-        _problems.add('the title block states no scale and does not say so');
+        _problems.add(
+          // sheet: deliberately English - a composer's diagnostic: returned to
+          // the caller and never drawn on a plate.
+          'the title block states no scale and does not say so',
+        );
       }
       // And nothing on the sheet carries a ratio, wherever it came from: a
       // drawing whose own text says 1:20 states a scale this plate says it
@@ -777,8 +784,11 @@ class SheetComposer {
         if (e is! DxfText) continue;
         if (!RegExp(r'\b1\s*:\s*\d+').hasMatch(e.text)) continue;
         _problems.add(
-            'the title block states no scale and the sheet prints one: '
-            '"${e.text.trim()}"');
+          // sheet: deliberately English - a composer's diagnostic: returned to
+          // the caller and never drawn on a plate.
+          'the title block states no scale and the sheet prints one: '
+          '"${e.text.trim()}"',
+        );
       }
       return;
     }

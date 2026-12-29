@@ -153,7 +153,9 @@ class SheetFrame {
   /// printed beside 'NOT TO SCALE' is a scale the sheet says it does not have.
   String get scaleText {
     if (scale.trim() != noScale) return scale;
-    return language == SheetLanguage.arabic ? 'بدون مقياس' : 'NOT TO SCALE';
+    return language == SheetLanguage.arabic
+        ? (arabicOf('NOT TO SCALE') ?? 'بدون مقياس')
+        : 'NOT TO SCALE';
   }
 
   final String? project;
