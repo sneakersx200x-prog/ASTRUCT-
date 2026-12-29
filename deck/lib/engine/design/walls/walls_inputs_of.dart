@@ -12,6 +12,7 @@ import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
 import '../column/column_engine.dart';
+import '../column/column_bar_of.dart';
 import '../column/columns_config_of.dart';
 import '../model/building_model.dart';
 
@@ -123,13 +124,19 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     fy: fy,
   );
   final ProjectInputs inputs = ProjectInputs(project: project);
+  final double columnBar = columnBarFor(project, model);
   return WallInputsOfProject(
     fcu: fcu,
     fy: fy,
     // The code's design strength, the same 0.67 f_cu / 1.5 the beams are
     // designed on: one formula, one place it is written.
     fcd: fcu == null ? null : 0.67 * fcu / 1.5,
-    dc: columns.barDiaMm,
+    // The column's longitudinal bar, from the column design that chose it -
+    // not the config's stated value, which is null when nobody states one.
+    // `columnBarFor` runs the design once and caches it against the project's
+    // write count; 0 is "no column design", and null here makes the walls
+    // refuse by name (`dc` is in `missing`).
+    dc: columnBar > 0 ? columnBar : null,
     dcs: columns.stirrupDiaMm,
     ka: project?.value<num>('walls', 'ka')?.toDouble(),
     cbd: project?.value<num>('walls', 'cbd')?.toDouble(),
