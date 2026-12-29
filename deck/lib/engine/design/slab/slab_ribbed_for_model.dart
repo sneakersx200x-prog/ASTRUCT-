@@ -204,6 +204,12 @@ RibbedPanelDesign ribbedDesignFrom(RibbedInputs i) => ribbedPanelDesign(
 /// The clause's ceiling on a slab bar's spacing in the moment regions:
 /// 6-2-1-3-4-a, printed p.6-9, «لا تزيد أكبر مسافة بين أسياخ التسليح الرئيسى فى
 /// مناطق العزوم على ٢٠٠ مم». Read from the print, not assumed.
+///
+/// The clause's own heading is «تسليح البلاطات ذات الاتجاهين» - two-way
+/// slabs - and this cap is applied here to the topping mesh of a one-way
+/// ribbed panel. 6-2-2 carries no spacing cap for the ribbed slab, so the
+/// number is the nearest one the code prints; every row that uses it says
+/// whose clause it is, in the row.
 const double kSlabMeshMaxSpacingMm = 200;
 
 /// The closest spacing this app will state for a fabric, mm. Below it the bars
