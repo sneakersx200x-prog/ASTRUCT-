@@ -285,16 +285,31 @@ class LayoutEngine {
       final sheets = <SheetLayout>[];
       var allFit = true;
       for (final plate in plates) {
-        final s = _onSize(plate, p);
-        if (s == null) {
+        final List<SheetLayout> made = _onSize(plate, p);
+        if (made.isEmpty) {
           allFit = false;
           break;
         }
-        sheets.add(s);
+        if (made.length == 1) {
+          sheets.add(made.first);
+          continue;
+        }
+        // A plate that needed more than one sheet is numbered with a letter,
+        // the way the register already numbers a multi-sheet plate: S-01a,
+        // S-01b. The sheet count the block prints is the set's, set below.
+        final String base = made.first.block.sheetNo;
+        for (var i = 0; i < made.length; i++) {
+          sheets.add(_labelled(
+            made[i],
+            sheetLabelFor(base, i, made.length),
+            i + 1,
+            made.length,
+          ));
+        }
       }
       if (!allFit) continue;
       final List<SheetLayout> candidate = _asSet(sheets, paper, plates);
-      if (bestSet == null || _better(candidate.first, bestSet.first)) {
+      if (bestSet == null || _betterSet(candidate, bestSet)) {
         bestSet = candidate;
       }
     }
@@ -407,7 +422,18 @@ class LayoutEngine {
   }
 
   /// The plate on exactly this paper, at the scale that fills it best.
-  SheetLayout? _onSize(PlateRequest plate, Paper p) {
+  ///
+  /// One sheet for a plate whose views fit one, and **several** for a plate that
+  /// does not. It used to answer with one sheet or none, so a plate too big for
+  /// the paper was refused for the whole set - the stair's five views need an A1
+  /// and the rest of the set is A2, and the answer was "no sheet holds it"
+  /// rather than S-01a and S-01b at 1:20. The single-plate [compose] path has
+  /// always split; this one did not.
+  ///
+  /// A plate that fits one sheet takes the same path it always took and returns
+  /// the same sheet, byte for byte: the split below runs only after the whole
+  /// plate has been refused on this paper.
+  List<SheetLayout> _onSize(PlateRequest plate, Paper p) {
     SheetLayout? best;
     for (final d in SheetScale.denominators) {
       final List<PlateView> built =
@@ -431,7 +457,48 @@ class LayoutEngine {
       if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
       if (best == null || _better(sheet, best)) best = sheet;
     }
-    return best;
+    if (best != null) return <SheetLayout>[best];
+
+    // Nothing fit on one sheet: split the views over as many as they need, in
+    // the order the plate gave them, at the coarsest scale each group fits.
+    final List<PlateView> pending = <PlateView>[
+      ...(plate.viewsAt?.call(SheetScale.denominators.last) ?? plate.views),
+    ];
+    if (pending.length < 2) return const <SheetLayout>[];
+    final List<SheetLayout> out = <SheetLayout>[];
+    while (pending.isNotEmpty) {
+      SheetLayout? placedHere;
+      var placedCount = 0;
+      for (var take = pending.length; take >= 1; take--) {
+        for (final d in SheetScale.denominators) {
+          // The first `take` views, whatever the plate builds at this scale:
+          // the builder may ignore the denominator (a schedule does), and
+          // taking its whole answer was how the split never split.
+          final built = plate.viewsAt?.call(d) ?? pending;
+          final group = built.take(take).toList();
+          final attempt = _tryPlace(
+            group,
+            p.drawingBox,
+            group.isNotEmpty && group.every((PlateView v) => v.notToScale)
+                ? 1
+                : d,
+            p,
+            plate.block,
+            plate.notes,
+          );
+          if (attempt == null) continue;
+          if (attempt.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
+          placedHere = attempt;
+          placedCount = take;
+          break;
+        }
+        if (placedHere != null) break;
+      }
+      if (placedHere == null) return const <SheetLayout>[];
+      out.add(placedHere);
+      pending.removeRange(0, placedCount);
+    }
+    return out;
   }
 
   LayoutResult compose({
@@ -950,6 +1017,17 @@ class LayoutEngine {
   /// A drawing at 1:20 on A1 is read; the same drawing at 1:50 on A3 is a
   /// sheet with a stamp in the corner. Scale first, paper second - and the
   /// paper never grows past the size the caller asked for.
+  /// Which of two whole sets goes on the paper.
+  ///
+  /// Fewest sheets first. A plate that fits one sheet is never split because a
+  /// smaller paper would also hold the pieces: the smaller paper only breaks a
+  /// tie between sets of the same size, which is the case the tie-break was
+  /// written for.
+  static bool _betterSet(List<SheetLayout> a, List<SheetLayout> b) {
+    if (a.length != b.length) return a.length < b.length;
+    return _better(a.first, b.first);
+  }
+
   static bool _better(SheetLayout a, SheetLayout b) {
     final double da = a.views.isEmpty ? 0 : a.views.first.scaleDenominator;
     final double db = b.views.isEmpty ? 0 : b.views.first.scaleDenominator;
