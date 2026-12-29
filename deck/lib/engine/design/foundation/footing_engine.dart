@@ -241,7 +241,7 @@ class FootingsConfig {
     final table = coverFromTableMm;
     if (table == null) {
       return 'the cover typed, ${(coverOverrideMm ?? sheetCoverMm).toStringAsFixed(0)} mm: '
-          'the exposure section is not chosen, so جدول (٤-١٣) is not read';
+          'the exposure section is not chosen, so table 4-13 is not read';
     }
     final typed = coverOverrideMm ?? sheetCoverMm;
     if (table.requiredMm <= typed) {
