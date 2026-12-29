@@ -53,6 +53,38 @@ without a footer read is marked as not read rather than computed.
 | 8-8-3-2 | 154 | 179 | +25 | verification pass |
 | 8-B-2 | 156 | 181 | +25 | 29 December: Eq (B-1), C_t and the 60 m limit |
 
+## 29 December: the wall's share - the two symbols of Eq (8-20), CONFIRMED on the print
+
+Clause 8-7-3-2-4 prints the torsional amplification as Eq (8-20), and its
+symbols were read on the page on **29 December 2026, printed 139 / PDF 164**
+(offset +25):
+
+    d = 1.0 + 0.6 [ x / L_e ]
+
+  x   بعد العنصر الإنشائي عن مركز المبنى في المسقط الأفقي مقاسًا في اتجاه
+      متعامد على الاتجاه الذي يتم فيه حساب الأحمال الناتجة عن الزلازل.
+  L_e المسافة بين العنصرين الإنشائيين الخارجيين المقاومين للأحمال الأفقية
+      مقاسًا في نفس الاتجاه المتعامد.
+
+Item 3 on the same page puts the variable signs on the element's shear (موجبة
+وسالبة) and takes the same sign at every storey, so the magnitude is what enters
+the factor and there is no sign on x or L_e. Item 4: where the analysis uses two
+separate plane models in the two perpendicular directions, the 0.60 becomes 1.20.
+
+**Status: CONFIRMED on the print, 29 December 2026.** Three consequences for the
+engine, all applied:
+
+* x is measured from **the building's centre**, not from the centre of
+  stiffness.
+* L_e is measured between **the outermost resisting elements**, not over every
+  wall on the storey.
+* both are measured **across** the direction of the seismic action, which is
+  what the walls engine already did.
+
+The same page carries item 5 of 8-7-3-2-3 - the storey forces go to the elements
+that resist them «حسب جساءتها الفعلية» - so the division and the amplification
+are read off the same spread.
+
 ## The clause the element-action gap cites, as it is printed
 
 Clause 8-7-3-2-3, printed page 137 (PDF 162), heading as printed:

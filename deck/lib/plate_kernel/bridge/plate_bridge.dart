@@ -1082,6 +1082,7 @@ class PlateBridge {
       refusals: refusals,
       xLines: xLines,
       yLines: yLines,
+      project: project,
     );
     if (walls.isEmpty) {
       return BridgeResult(refusals: <String>[
