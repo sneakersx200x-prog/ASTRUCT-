@@ -175,17 +175,20 @@ qAllow: 250,
     // from C4 to C1 when the weights moved; naming it keeps that move loud.
     expect(worst.code, 'C1-G1');
     expect(e.eccentricityM, isNotNull);
-    // 1.700 and 0.472 are the page's own numbers for this project: the model
+    // 1.694 and 0.470 are the page's own numbers for this project: the model
     // is built here the way AppState builds it, so the screen and this file
-    // cannot print two eccentricities for one footing.
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.700');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.472');
+    // cannot print two eccentricities for one footing. They moved from 1.700
+    // and 0.472 when the column design moment stopped being halved a second
+    // time: the columns are designed on their whole analysis moment now, the
+    // pads under them grew, and the resisting weight with them.
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.694');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.470');
 
     // The kern, under the lateral case: the resultant is outside it, and the
     // row is a question for the engineer, not a pass. The print gives no rule
     // for the lifted base, and the app does not invent one.
     expect(e.outsideKern, isTrue);
-    expect(e.eccentricityRatio!.toStringAsFixed(3), '0.472');
+    expect(e.eccentricityRatio!.toStringAsFixed(3), '0.470');
     expect(e.kern.verdict, CheckVerdict.review,
         reason: 'a tick here says the base is wholly in compression, and it is '
             'not');

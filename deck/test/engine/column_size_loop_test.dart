@@ -19,7 +19,9 @@ ColumnsDesign _design({double reactionKN = 2000}) => ColumnsDesign(
     nFloors: 5,
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
-  ),
+      // The building is stated: an unstated bracing state is a refusal now.
+      brace: BraceState.unbraced,
+    ),
   <ColumnLocation>[
     ColumnLocation(
       id: 1,

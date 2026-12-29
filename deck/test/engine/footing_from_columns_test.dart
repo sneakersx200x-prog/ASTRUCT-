@@ -22,8 +22,7 @@ void main() {
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
-      bottomEndCase: ColumnEndCase.two,
-    );
+      bottomEndCase: ColumnEndCase.two, brace: BraceState.unbraced);
     final design = workbookReferenceDesign(config);
     final out = footingsFromColumns(design);
 
@@ -93,7 +92,7 @@ void main() {
     expect(out.missing, contains('f_cu'));
     // One of the two missing, and it names that one.
     final noEnd = footingsFromColumns(
-      workbookReferenceDesign(const ColumnsConfig(fcu: 30, fy: 400)),
+      workbookReferenceDesign(const ColumnsConfig(fcu: 30, fy: 400, brace: BraceState.unbraced)),
     );
     expect(noEnd.missing, contains('end cases'));
     expect(noEnd.missing, isNot(contains('f_cu')));
@@ -106,8 +105,7 @@ void main() {
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
-      bottomEndCase: ColumnEndCase.two,
-    );
+      bottomEndCase: ColumnEndCase.two, brace: BraceState.unbraced);
     final out = footingsFromColumns(workbookReferenceDesign(config));
     final zeroed = FootingsDesign(sampleFootingsConfig, [
       for (final f in out.inputs)
@@ -137,8 +135,7 @@ void main() {
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
-      bottomEndCase: ColumnEndCase.two,
-    );
+      bottomEndCase: ColumnEndCase.two, brace: BraceState.unbraced);
     final full = footingsFromColumns(workbookReferenceDesign(config));
     // The design ran, and one column of it has no frame: every other column
     // still gets its row, and that one is named with the reason.
@@ -167,8 +164,7 @@ void main() {
       fy: 400,
       nFloors: 5,
       topEndCase: ColumnEndCase.one,
-      bottomEndCase: ColumnEndCase.one,
-    );
+      bottomEndCase: ColumnEndCase.one, brace: BraceState.unbraced);
     final Project project = Project(name: 'one building');
     project.setValue('slab', 'fcu', 30);
     project.setValue('slab', 'fy', 400);

@@ -41,6 +41,8 @@ void main() {
       fy: 420,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+      // The building is stated: an unstated bracing state is a refusal now.
+      brace: BraceState.unbraced,
     ),
   );
   // The three the old tab showed: its sheet took the first three active

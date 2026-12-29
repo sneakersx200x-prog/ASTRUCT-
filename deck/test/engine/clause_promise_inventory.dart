@@ -5,6 +5,7 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  'd9038745be08',
   'f21d9903330c',
   // The lateral kern's sentence and the table line that names 8-7-3-2-3 and
   // 8-7-3-2-4: both cite a clause and both are read by the page.

@@ -35,7 +35,10 @@ void main() {
   });
 
   test('the config takes the stated factor over the end-case pair', () {
-    const ColumnsConfig c = ColumnsConfig(fcu: 30, fy: 400, keManual: 1.0);
+    const ColumnsConfig c = ColumnsConfig(fcu: 30, fy: 400, keManual: 1.0,
+      // The building is stated: an unstated bracing state is a refusal now.
+      brace: BraceState.unbraced,
+    );
     expect(c.effectiveLength.ok, isTrue);
     expect(c.effectiveLength.ratio, 1.0);
     // No end cases stated at all: the stated factor is what makes it design.
@@ -51,6 +54,8 @@ void main() {
       fy: 400,
       topEndCase: ColumnEndCase.two,
       bottomEndCase: ColumnEndCase.two,
+      // The building is stated: an unstated bracing state is a refusal now.
+      brace: BraceState.unbraced,
     );
     expect(c.effectiveLength.ratio, 1.50);
     expect(c.keMark, isNull);
@@ -63,6 +68,8 @@ void main() {
       keManual: 1.0,
       nFloors: 5,
       floorsPerGroup: 3,
+      // The building is stated: an unstated bracing state is a refusal now.
+      brace: BraceState.unbraced,
     );
     final ColumnsDesign d = ColumnsDesign(c, <ColumnLocation>[
       const ColumnLocation(

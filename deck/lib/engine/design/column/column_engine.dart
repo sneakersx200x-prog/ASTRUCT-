@@ -440,6 +440,13 @@ class ColumnsConfig {
         bottom: bottomEndCase,
       );
     }
+    // An unstated bracing state does not read the unbraced table and walk on:
+    // H0 multiplies every slenderness number in the building, and 'assumed
+    // unbraced' is a design for a building nobody described. The row names the
+    // input that is missing instead.
+    if (braceResolved == BraceState.unknown) {
+      return const EffectiveLength(refusalKey: kEffectiveLengthBraceUnstated);
+    }
     return effectiveLengthRatio(
       braced: isBraced,
       top: topEndCase,
@@ -1498,7 +1505,7 @@ class ColumnsDesign {
       // the column above and the column below carry the same joint between
       // them. ECP 2025, 6-4: the column's design moment is the one the analysis
       // gives at its end.
-      final double share = i + 1 == ng ? 1.0 : 0.5;
+      const double share = 1.0;
       final double sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
       final lam = ho.ratio! * clear[i] * 1000;
@@ -1607,13 +1614,13 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        // The design moment at the joint is a share of the analysis moment:
-        // the analysis distributes it over the members that meet there, and
-        // taking it whole counts it twice. The top group has nothing above it
-        // and takes the whole; every group below shares the joint with the
-        // column above and takes half. ECP 2025, 6-4: the column's design
-        // moment is the one the analysis gives at its end.
-        final double share = i + 1 == ng ? 1.0 : 0.5;
+        // The analysis already distributed the joint over the members meeting
+        // there: what arrives here is this column's own end moment
+        // (spaceColumnMoments, "the moment at the top of this column"), not
+        // the joint's. Halving it again halved a number that was already a
+        // share, and every group but the top was designed on half its own
+        // moment - the unsafe direction.
+        const double share = 1.0;
         final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
@@ -1680,11 +1687,11 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      // A share of the analysis moment, not the whole: the analysis has
-      // already distributed the joint over the members meeting there, so the
-      // whole on one column counts it twice. The top group takes the whole, and
-      // the sheet's own halving stays beside it as `sheetMxKNm`/`sheetMyKNm`.
-      final double share = i + 1 == ng ? 1.0 : 0.5;
+      // The whole of this column's own analysis moment: the frame distributed
+      // the joint between the columns above and below, so the number here is
+      // already a share. The sheet's halving stays beside it as
+      // `sheetMxKNm`/`sheetMyKNm` for the reader who wants the old line.
+      const double share = 1.0;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;

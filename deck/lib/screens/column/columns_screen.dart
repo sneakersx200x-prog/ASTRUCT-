@@ -283,6 +283,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                     _field(_h, 'Depth H (mm)', 'h'),
                   ],
                 ),
+                _braceRow(context, project),
               ],
             ],
           ),
@@ -391,6 +392,49 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             color: on ? null : Theme.of(context).hintColor,
           ),
         ),
+      ),
+    );
+  }
+
+  /// The building's bracing state: the one input the effective length is read
+  /// from, and it had no place on any page.
+  ///
+  /// Table 6-1 (braced) and table 6-2 (unbraced) on p.6-45 are not
+  /// interchangeable, and the engine refuses H0 while the state is unknown
+  /// rather than reading the unbraced table by default: that default designed
+  /// every column in the building on a slenderness nobody stated.
+  Widget _braceRow(BuildContext context, Project? p) {
+    final String? stated = p?.value<String>('model', 'brace');
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            tr('The building is braced'),
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final (String v, String label) in <(String, String)>[
+                ('braced', 'braced'),
+                ('unbraced', 'unbraced'),
+                ('unknown', 'not stated'),
+              ])
+                ChoiceChip(
+                  label: Text(tr(label)),
+                  selected: (stated ?? 'unknown') == v,
+                  onSelected: (_) {
+                    p?.setValue('model', 'brace', v);
+                    setState(() {});
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

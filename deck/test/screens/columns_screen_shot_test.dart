@@ -42,6 +42,9 @@ Future<void> _fonts() async {
 const ColumnsConfig _config = ColumnsConfig(
   fcu: 30,
   fy: 420,
+  // The building is stated: an unstated bracing state is a refusal now, and a
+  // refused effective length leaves no row to photograph.
+  brace: BraceState.unbraced,
   topEndCase: ColumnEndCase.one,
   bottomEndCase: ColumnEndCase.one,
 );
@@ -61,6 +64,9 @@ Project _project() => Project(
       'beamWidthM': 0.25,
       'slabThicknessM': 0.14,
       'columnEndCase': 1,
+      // The building's bracing state: without it the effective length has no
+      // ratio and the page has no rows to photograph.
+      'brace': 'unbraced',
     },
     'loads': <String, dynamic>{
       'gConc': 25.0,

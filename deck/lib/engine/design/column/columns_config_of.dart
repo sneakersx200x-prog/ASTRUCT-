@@ -41,9 +41,18 @@ ColumnsConfig columnsConfigOf({
   );
   final List<double>? heights = model?.storeyHeights;
   final ColumnEndCase? endCase = columnEndCaseOf(project);
+  // The building's bracing state, from the project and nowhere else. A state
+  // nobody stated stays unknown, and an unknown state is a refusal on the
+  // effective length: H0 multiplies every slenderness number in the building.
+  final BraceState brace = switch (project?.value<String>('model', 'brace')) {
+    'braced' => BraceState.braced,
+    'unbraced' => BraceState.unbraced,
+    _ => BraceState.unknown,
+  };
   return ColumnsConfig(
     fcu: fcu,
     fy: fy,
+    brace: brace,
     keManual: columnKeManual(inputs),
     coverMm: coverInputs(inputs).columnMm,
     nFloors: model?.floors ?? 5,

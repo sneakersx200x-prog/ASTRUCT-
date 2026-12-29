@@ -170,6 +170,14 @@ const Map<ColumnEndCase, Map<ColumnEndCase, double?>> _unbraced = {
   },
 };
 
+const String kEffectiveLengthBraceUnstated =
+    'The bracing state of the building is not stated. cl 6-4-2, p.6-41, reads '
+    'H0/H from table 6-1 for a braced building and from table 6-2 for an '
+    'unbraced one, and the two are not interchangeable: the unbraced table is '
+    'the longer effective length, and reading it by default designs every '
+    'column in the building on a slenderness nobody stated. No column is '
+    'designed until the project says which it is.';
+
 const String kEffectiveLengthUnstated =
     'The end condition at the top and at the bottom of the column are not '
     'declared, so the effective length H0 has no ratio to take: table 6-1 '

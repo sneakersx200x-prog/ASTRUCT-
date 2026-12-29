@@ -84,11 +84,10 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    // 362 after the lateral kern: its sentence and the table line that names
-    // 8-7-3-2-3 and 8-7-3-2-4 are two notes that cite a clause and are read by
-    // the page. The count was 360 after the rebase onto fc41146ba, which
-    // brought deck-main's slab and stair notes with it.
-    expect(open.length, 362);
+    // 363 after the bracing refusal: its sentence cites 6-4-2 and is read by
+    // the columns page. The count was 362 when the lateral kern added its two,
+    // and 360 after the rebase onto fc41146ba.
+    expect(open.length, 363);
   });
 }
 

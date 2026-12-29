@@ -15,6 +15,9 @@ import 'package:astruct/engine/results/check.dart';
 const ColumnsConfig _config = ColumnsConfig(
   fcu: 30,
   fy: 420,
+  // The building is stated: an unstated bracing state is a refusal now, and a
+  // refused effective length leaves no row to check.
+  brace: BraceState.unbraced,
   topEndCase: ColumnEndCase.one,
   bottomEndCase: ColumnEndCase.one,
 );
