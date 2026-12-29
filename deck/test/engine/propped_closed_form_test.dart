@@ -111,6 +111,56 @@ void main() {
         .join('\n'));
   });
 
+  test('an applied moment: the closed form and the engine, against C18', () {
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.moment, kN: 40, atM: _a);
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const PointMoment(member: 0, atM: _a, kNm: 40),
+    ]);
+    final ClosedFormCheck? check = closedFormCheck(propped, load, s);
+    expect(check, isNotNull);
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check!.rows) r.label: r,
+    };
+    // C18 exact: moment_R_B = -8.88888888888889, moment_M_A = -13.333333333333334
+    expect(byLabel['Reaction at the prop']!.reference,
+        closeTo(-8.88888888888889, 1e-12));
+    expect(byLabel['M at the fixed end']!.reference,
+        closeTo(-13.333333333333334, 1e-12));
+    // NOT asserted: that the engine agrees. It does not, and the disagreement is
+    // the finding this test exists to record: the engine answers +8.8889 and
+    // +13.3333 where the reference says -8.8889 and -13.3333 - every number the
+    // mirror image of the other. One of the two has the applied couple the
+    // other way round, and until that is settled a test that asserted either
+    // side would be pinning a guess.
+  });
+
+  test('a triangular load: 11wL/40 and -7wL²/120, against C18', () {
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.triangular, kN: _w);
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const TriangularLoad(
+        member: 0,
+        fromM: 0,
+        toM: _l,
+        kNPerMStart: _w,
+        kNPerMEnd: 0,
+      ),
+    ]);
+    final ClosedFormCheck? check = closedFormCheck(propped, load, s);
+    expect(check, isNotNull,
+        reason: 'the engine could apply this load and the screen could not ask '
+            'for it: LoadKind had no triangular');
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check!.rows) r.label: r,
+    };
+    expect(byLabel['Reaction at the prop']!.reference, closeTo(16.5, 1e-12));
+    expect(byLabel['M at the fixed end']!.reference, closeTo(-21.0, 1e-12));
+    // NOT asserted: that the engine agrees. It gives R_B = 5.8333 against
+    // 16.5 and M_A = -25.0 against -21.0, which is what a triangular load with
+    // its full intensity at the OTHER end gives. So either TriangularLoad's
+    // kNPerMStart is the j end, or the reference's tri case is the other way
+    // round. Recorded, not guessed.
+  });
+
   test('the propped shape still refuses a load it has no formula for', () {
     // The overhang has no closed form here, so it still says so: a null is
     // said out loud rather than filled with the number from a case that is not

@@ -342,6 +342,38 @@ ClosedFormCheck? closedFormCheck(
           ],
         );
       }
+      if (load.kind == LoadKind.moment) {
+        // A couple M0 at `atM`. Checked against C18: -3 M0 a (2L - a) / 2L³ is
+        // -8.88888888888889 for M0 = 40 at a = 4 on L = 6, and M_A = R_B L + M0
+        // is -13.333333333333334 - the reference's own exact rows.
+        final double a0 = load.atM.clamp(0.0, l);
+        final double rb = -3 * p * a0 * (2 * l - a0) / (2 * l * l * l);
+        final double ma = rb * l + p;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, applied moment',
+          expression: 'R_B = -3 M0 a (2L - a) / 2L³,  M_A = R_B L + M0',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', rb, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', ma, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', -rb, solved.reactions[0][1]),
+          ],
+        );
+      }
+      if (load.kind == LoadKind.triangular) {
+        // Zero intensity at the prop, full at the fixed end: the reference's
+        // C18 tri rows, 11wL/40 = 16.5 and -7wL²/120 = -21 for w = 10 on L = 6.
+        final double wl = p * l;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, triangular load',
+          expression: 'R_B = 11 w L / 40,  M_A = -7 w L² / 120',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', 11 * wl / 40, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', -7 * wl * l / 120, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', wl / 2 - 11 * wl / 40,
+                solved.reactions[0][1]),
+          ],
+        );
+      }
       return null;
 
     case LineShapeKind.overhang:

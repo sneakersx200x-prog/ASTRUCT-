@@ -124,6 +124,21 @@ List<List<MemberLoad>> envelopeCases(LineShape shape, ShapeLoad load) {
         ]);
       }
       return cases;
+    case LoadKind.triangular:
+      // A triangular load over the whole span, like the uniform one: it is not
+      // a load that moves, it is a shape of load.
+      return <List<MemberLoad>>[
+        for (final m in spans)
+          <MemberLoad>[
+            TriangularLoad(
+              member: m,
+              fromM: 0,
+              toM: len(m),
+              kNPerMStart: load.kN,
+              kNPerMEnd: 0,
+            ),
+          ],
+      ];
     case LoadKind.point:
     case LoadKind.moment:
       // The moving load, walked along the whole path: every position it can

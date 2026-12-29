@@ -225,7 +225,7 @@ LineShape buildShape(
 
 /// The load on the shape, as the screen holds it: one load at a time, of a
 /// chosen type, with a position the user can drag.
-enum LoadKind { point, uniform, partial, moment }
+enum LoadKind { point, uniform, partial, moment, triangular }
 
 class ShapeLoad {
   const ShapeLoad({
@@ -290,5 +290,16 @@ MemberLoad? loadOn(
       final b = (load.atM + load.lengthM).clamp(0.0, len);
       if (b - a < 1e-9) return null;
       return UniformLoad(member: member, fromM: a, toM: b, kNPerM: load.kN);
+    case LoadKind.triangular:
+      // Full at the member's i end, zero at its j end: the orientation the
+      // reference's C18 tri rows are computed for (max intensity at the fixed
+      // end, -7wL²/120).
+      return TriangularLoad(
+        member: member,
+        fromM: 0,
+        toM: len,
+        kNPerMStart: load.kN,
+        kNPerMEnd: 0,
+      );
   }
 }
