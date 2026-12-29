@@ -24,6 +24,7 @@ import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
+import '../frame/joint_moments.dart';
 import '../frame/stiffness_factors.dart';
 import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
@@ -2909,6 +2910,7 @@ ColumnsDesign modelColumnDesign(
   Map<String, LineFrameResult>? frameCache,
   Map<String, int> heldMm = const {},
   Map<String, LineFrameResult>? analysis,
+  JointMoments? jointMoments,
 ]) {
   // A seismic project with no seismic case has no column design at all. Not a
   // warning beside a design, and not a design on gravity: the numbers a caller
@@ -2958,29 +2960,28 @@ ColumnsDesign modelColumnDesign(
     }
   }
 
-  // The space frame's envelope, when the caller has lateral cases to give it.
-  // Empty here means the design keeps the plane frame's moment, which is what
-  // every screen gets today.
-  final Map<String, Map<int, ColumnEnvelopeMoment>> envelope = {};
-  final fcuForFrame = config.fcu;
-  // No grade, no frame: the design below refuses by name on the missing grade,
-  // and a frame solved on the engine's own 30 would be a frame of another
-  // building whose moments look exactly like this one's.
-  if (lateralCases.isNotEmpty && fcuForFrame != null) {
-    final e = frame3Envelope(
-      model,
-      fcuMpa: fcuForFrame,
-      columnSideMmByCode: columnSideMmByCode,
-      floorsPerGroup: config.floorsPerGroup,
-      stiffness: config.stiffness,
-      fcuForBeams: config.fcu,
-      fyForBeams: config.fy,
-      lateralCases: lateralCases,
-    );
-    for (final m in e.moments) {
-      (envelope[m.columnId] ??= <int, ColumnEnvelopeMoment>{})[m.storey] = m;
-    }
-  }
+  // The joint's moments, written once. [jointMoments] is the record as an
+  // input: passed in, it is the analysis the design runs on and nothing is
+  // solved here, which is how the column, the beam, the joint check and the
+  // footing read one number instead of four. Left null, the record is built
+  // from the space frame - the same one place, not a second division.
+  //
+  // A record that carries a refusal is not an empty design: the design keeps
+  // the plane frame's moment only when the project has no lateral cases to give
+  // the space frame, which is the documented fallback, and refuses when the
+  // refusal is anything else.
+  final JointMoments joints = jointMoments ??
+      jointMomentsOf(
+        model,
+        fcuMpa: config.fcu,
+        lateralCases: lateralCases,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: config.floorsPerGroup,
+        stiffness: config.stiffness,
+        fcuForBeams: config.fcu,
+        fyForBeams: config.fy,
+      );
+  final bool useJoints = joints.ok;
 
   final locations = <ColumnLocation>[];
   final unanalysed = <String>[];
@@ -3093,8 +3094,7 @@ ColumnsDesign modelColumnDesign(
     }
     var xMoments = xByStorey;
     var yMoments = yByStorey;
-    if (envelope.isNotEmpty) {
-      final per = envelope[c.id] ?? const <int, ColumnEnvelopeMoment>{};
+    if (useJoints) {
       // Every storey the column stands on, or the column is refused: a storey
       // the envelope did not reach is a storey designed on a zero, which is
       // the number this whole chain exists to keep out.
@@ -3104,13 +3104,13 @@ ColumnsDesign modelColumnDesign(
       for (var s = 1; s <= columnFloors; s++) {
         // The envelope's storey numbers are the building's: a column that
         // starts at the third floor has no moments at 1 and 2.
-        final m = per[c.fromFloor - 1 + s];
+        final m = joints.at(c.id, c.fromFloor - 1 + s);
         if (m == null) {
           reached = false;
           break;
         }
-        xs.add(m.momentXKNm.abs());
-        ys.add(m.momentYKNm.abs());
+        xs.add(m.mxKNm.abs());
+        ys.add(m.myKNm.abs());
       }
       if (!reached) {
         unanalysed.add('C${c.id}');
