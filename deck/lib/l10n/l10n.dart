@@ -859,6 +859,7 @@ const Map<String, String> _ar = {
   'Dismiss': 'اقفل',
   'Rename project': 'غيّر اسم المشروع',
   'Last saved {0}': 'آخر حفظ {0}',
+  'Reading the projects from the files': 'بيقرا المشاريع من الملفات',
   'A project is created here and nowhere else.': 'المشروع بيتعمل من هنا وبس.',
   'No building yet: the project holds no geometry': 'لسه مفيش مبنى: المشروع مفيهوش هندسة',
   'Floors {0} · width {1} m · depth {2} m': 'أدوار {0} · العرض {1} م · العمق {2} م',
@@ -6065,6 +6066,8 @@ const Map<String, String> _ar = {
   'Bar extension past the tension zone, item 2 of 6-2-1-2-3': 'امتداد السيخ بعد منطقة الشد، البند 2 من \u20666-2-1-2-3\u2069',
   'Smallest main bar diameter, item 8 of 6-2-1-2-3': 'أصغر قطر للسيخ الرئيسي، البند 8 من \u20666-2-1-2-3\u2069',
   'Welded mesh route, item 6 of 6-2-1-2-3': 'مسار الشبك الملحوم، البند 6 من \u20666-2-1-2-3\u2069',
+  '{0} over its limit · {1} not computed · {2} under review · {3} passed':
+      '{0} فوق حدّها · {1} مش محسوب · {2} تحت المراجعة · {3} عدّى',
   '{0} failed · {1} not computed · {2} under review · {3} passed': '{0} فشل · {1} مش محسوب · {2} مراجعة · {3} عدّى',
   '{0} rows, the ones that failed first': '{0} صف، اللي فشل الأول',
   'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
@@ -6536,6 +6539,18 @@ const Map<String, String> _ar = {
   'the clear span': 'البحر الصافي',
   'the bottom steel stands on wl²/8 on the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي واقف على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فمحافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 مش مقروءة، فكل الأسياخ بتمشي للركيزة',
   'The worst number in the set, and every check behind it': 'أعلى رقم في المجموعة، وكل فحص وراه',
+  'per panel, {0} × {1} m, {2} mm deep, ribs at {3} mm':
+      'لكل بلاطة، {0} × {1} م، عمق {2} مم، والأعصاب كل {3} مم',
+  'the count is arithmetic · the {0} that do not run on may stop at {1} mm '
+      'from the face, where the moment passes what the others carry plus Ld · '
+      "how many run to the support is the app's own decision until 6-2-2-4 is read":
+      'العدد حساب · الـ{0} اللي مش مكملة قد ما تقف على {1} مم من الوش، حيث '
+      'العزم بيعدي اللي الباقي شايله زائد Ld · وعدد اللي بيكمل للركيزة قرار '
+      'التطبيق لحد ما البند 6-2-2-4 يتقرا',
+  '—': '—',
+  'Column {0}': 'عمود {0}',
+  'Footing {0}': 'قاعدة {0}',
+  'Slab {0}': 'بلاطة {0}',
   'Highest utilisation': 'أقصى استغلال',
   'no check carries both a number and a limit yet': 'مفيش فحص معاه رقم وحد في نفس الوقت لسه',
   'the other {0} checks': 'الفحوصات التانية: {0}',

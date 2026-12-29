@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../engine/input/project/project.dart';
+import '../engine/design/model/building_model.dart';
+import '../engine/results/checks_for_model.dart';
+import '../engine/results/project_reading.dart';
 import '../l10n/l10n.dart';
 import '../shell/routes.dart';
 import '../state/app_state.dart';
@@ -136,7 +139,7 @@ class DashboardScreen extends StatelessWidget {
 /// printed as "not computed": a beam count guessed from the spans would be a
 /// number about a building nobody designed, and it would sit beside real ones
 /// looking just as true.
-class _ProjectData extends StatelessWidget {
+class _ProjectData extends StatefulWidget {
   const _ProjectData({required this.p, required this.app, required this.t});
 
   final Project p;
@@ -144,7 +147,51 @@ class _ProjectData extends StatelessWidget {
   final AppTokens t;
 
   @override
+  State<_ProjectData> createState() => _ProjectDataState();
+}
+
+class _ProjectDataState extends State<_ProjectData> {
+  /// The design's own answer for the three lines under the plan, from the same
+  /// source the board under this card reads: `checksForModel`. They used to be
+  /// three `Not computed` literals, so the card said the columns were not
+  /// computed while 184 column checks sat two cards below it.
+  ///
+  /// Cached by the two revisions, because the chain behind it is the whole
+  /// design and a rebuild must not pay for it again.
+  List<ElementCheck> _rows = const <ElementCheck>[];
+  int? _key;
+
+  List<ElementCheck> _rowsFor(AppState app) {
+    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    if (_key == key) return _rows;
+    _key = key;
+    final BuildingModel? model = app.model;
+    final Project? project = app.project;
+    if (model == null || project == null) {
+      _rows = const <ElementCheck>[];
+      return _rows;
+    }
+    _rows = checksForModel(ProjectReading.read(project: project, model: model));
+    return _rows;
+  }
+
+  /// How many elements of one kind the design reached, by the key its rows
+  /// carry: `Column {0}`, `Footing {0}`, `Slab {0}`.
+  String _count(String key) {
+    final int n = _rows
+        .where((ElementCheck r) => r.elementKey == key)
+        .map((ElementCheck r) => r.elementId)
+        .toSet()
+        .length;
+    return n == 0 ? tr('Not computed') : '$n';
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final Project p = widget.p;
+    final AppState app = widget.app;
+    final AppTokens t = widget.t;
+    _rowsFor(app);
     final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
     final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
     final double? floors = p.maybeNumber('model', 'floors');
@@ -216,9 +263,9 @@ class _ProjectData extends StatelessWidget {
           value: floors == null ? tr('Not computed') : '${floors.toInt()}',
           t: t,
         ),
-        _Line(label: tr('Beams'), value: tr('Not computed'), t: t),
-        _Line(label: tr('Columns'), value: tr('Not computed'), t: t),
-        _Line(label: tr('Footings'), value: tr('Not computed'), t: t),
+        _Line(label: tr('Beams'), value: _count('Beam {0}'), t: t),
+        _Line(label: tr('Columns'), value: _count('Column {0}'), t: t),
+        _Line(label: tr('Footings'), value: _count('Footing {0}'), t: t),
       ],
     );
   }

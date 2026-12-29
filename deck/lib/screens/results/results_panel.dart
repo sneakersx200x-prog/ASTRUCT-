@@ -74,9 +74,21 @@ class _ResultsPanelState extends State<ResultsPanel> {
   /// Only rows that carry both numbers take part: a check that computed nothing
   /// has no ratio, and dividing by a limit it was never measured against would
   /// invent the one number this page must not invent.
+  /// The worst ratio among the rows that are a verdict on the element itself.
+  ///
+  /// A row that is not applicable, not checked, silent or not computed carries
+  /// numbers that are not a utilisation of the element: its ratio is a fact
+  /// about two numbers, not about the column, and printing it as «highest
+  /// utilisation» is a number the reader has to disbelieve.
+  static bool _isVerdict(CheckVerdict v) =>
+      v == CheckVerdict.pass ||
+      v == CheckVerdict.fail ||
+      v == CheckVerdict.review;
+
   ({ElementCheck row, double ratio})? _worst(List<ElementCheck> rows) {
     ({ElementCheck row, double ratio})? out;
     for (final ElementCheck r in rows) {
+      if (!_isVerdict(r.check.verdict)) continue;
       final double? v = r.check.value;
       final double? l = r.check.limit;
       if (v == null || l == null || l == 0) continue;
@@ -84,6 +96,21 @@ class _ResultsPanelState extends State<ResultsPanel> {
       if (out == null || ratio > out.ratio) out = (row: r, ratio: ratio);
     }
     return out;
+  }
+
+  /// The rows whose number is past its own limit, whatever the engine called
+  /// them. The headline prints the worst ratio, so the count beside it is
+  /// counted from the same numbers: a board cannot say 132 % and «nothing
+  /// failed» in one breath.
+  static int _overLimit(List<ElementCheck> rows) {
+    int n = 0;
+    for (final ElementCheck r in rows) {
+      final double? v = r.check.value;
+      final double? l = r.check.limit;
+      if (v == null || l == null || l == 0) continue;
+      if (v / l > 1 + 1e-9) n++;
+    }
+    return n;
   }
 
   @override
@@ -134,15 +161,16 @@ class _ResultsPanelState extends State<ResultsPanel> {
                   style: ts(context, size: 11.5, color: t.warn, height: 1.35))
             else
               Text(
-                '${worst.row.elementName} · '
+                '${worst.row.elementLabel(trf)} · '
                 '${CheckText.of(worst.row.check).name}',
                 style: ts(context, size: 11.5, color: t.muted, height: 1.35),
               ),
             const SizedBox(height: 8),
             Text(
-              trf('{0} failed · {1} not computed · {2} under review · {3} passed',
+              trf('{0} over its limit · {1} not computed · {2} under review · '
+                  '{3} passed',
                   <String>[
-                    '${of(CheckVerdict.fail)}',
+                    '${_overLimit(rows)}',
                     '${of(CheckVerdict.notComputed)}',
                     '${of(CheckVerdict.review)}',
                     '${of(CheckVerdict.pass)}',

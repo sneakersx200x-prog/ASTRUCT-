@@ -330,7 +330,7 @@ class CheckTile extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${row.elementName} · ${text.name}',
+                  '${row.elementLabel(trf)} · ${text.name}',
                   style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
                 ),
               ),

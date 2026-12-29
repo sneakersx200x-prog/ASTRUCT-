@@ -120,14 +120,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (saved.ok) _name.clear();
     await _reload();
     if (!mounted) return;
-    // A confirmation he can read, not a dialog that closes on silence. The
-    // banner above the screen carries the same answer and stays until closed.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(saved.ok ? '${tr('Saved')} · ${p.name}' : saved.failure!.sentence()),
-        backgroundColor: saved.ok ? tokens.ok : tokens.fail,
-      ),
-    );
+    // A failure is worth saying twice; a success is not. The banner above the
+    // screen already carries «Saved» and stays until it is closed, so the
+    // snackbar under it was the same sentence printed twice for one save.
+    if (!saved.ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(saved.failure!.sentence()),
+          backgroundColor: tokens.fail,
+        ),
+      );
+    }
   }
 
   /// The new-project form, in a sheet from the bottom.
@@ -288,7 +291,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   if (_loading)
                     Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.muted))),
+                      child: Column(
+                        children: <Widget>[
+                          SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: t.muted)),
+                          const SizedBox(height: 10),
+                          Text(
+                            tr('Reading the projects from the files'),
+                            style: TextStyle(fontSize: 12, color: t.muted),
+                          ),
+                        ],
+                      ),
                     )
                   else if (_projects.isEmpty)
                     _Empty(t: t)

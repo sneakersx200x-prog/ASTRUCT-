@@ -100,9 +100,18 @@ void main() {
     expect(expected.groups, isNotEmpty,
         reason: 'the engine must design this building; an empty table proves nothing');
 
+    // The page is a lazy ListView: a row below the fold is not built, and a
+    // finder that never scrolled reports it as missing. The table is walked
+    // from the top, so every section is scrolled to before it is asked for.
+    final Finder list = find.byType(Scrollable).first;
     for (final ColumnGroupResult g in expected.groups) {
       final String section =
           '${g.bMm.toStringAsFixed(0)}×${g.hMm.toStringAsFixed(0)}';
+      await tester.scrollUntilVisible(
+        find.textContaining(section).first,
+        220,
+        scrollable: list,
+      );
       expect(
         find.textContaining(section),
         findsWidgets,

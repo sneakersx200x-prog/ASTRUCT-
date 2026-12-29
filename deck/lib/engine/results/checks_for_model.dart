@@ -38,14 +38,29 @@ class ElementCheck {
     required this.elementId,
     required this.elementName,
     required this.check,
+    this.elementKey = '',
+    this.elementCode = '',
   });
 
   /// The engine's own name for the element: `C1-G1` for a column group,
   /// `C1-G1` for the footing under it.
   final String elementId;
 
-  /// The element as a reader knows it: `Footing C1-G1`.
+  /// The element as a reader knows it, in the engine's own language:
+  /// `Footing C1-G1`. The PDF and the English report read this.
   final String elementName;
+
+  /// The same name as a dictionary key and its argument, so a screen prints it
+  /// in the reader's language from one source: `Footing {0}` and `C1-G1`. Empty
+  /// where an element has no key yet, and the reader falls back to
+  /// [elementName].
+  final String elementKey;
+  final String elementCode;
+
+  /// The element's name in the reader's language, from [elementKey] when the
+  /// engine gave one, and the engine's own name when it did not.
+  String elementLabel(String Function(String, List<String>) trf) =>
+      elementKey.isEmpty ? elementName : trf(elementKey, <String>[elementCode]);
 
   final Check check;
 
@@ -68,6 +83,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
+          elementKey: 'Footing {0}',
+          elementCode: f.code,
         check: f.bearing,
       ));
       final FootingEquilibrium? eq = f.equilibrium;
@@ -75,6 +92,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         out.add(ElementCheck(
           elementId: f.code,
           elementName: 'Footing ${f.code}',
+          elementKey: 'Footing {0}',
+          elementCode: f.code,
           check: const Check(
             nameKey: 'sliding and overturning',
             verdict: CheckVerdict.notComputed,
@@ -88,11 +107,15 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
+          elementKey: 'Footing {0}',
+          elementCode: f.code,
         check: eq.sliding,
       ));
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
+          elementKey: 'Footing {0}',
+          elementCode: f.code,
         check: eq.overturning,
       ));
     }
@@ -116,6 +139,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         out.add(ElementCheck(
           elementId: group.code,
           elementName: 'Column ${group.code}',
+          elementKey: 'Column {0}',
+          elementCode: group.code,
           check: Check(
             nameKey: row.nameEn,
             verdict: row.verdict,
@@ -160,6 +185,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         out.add(ElementCheck(
           elementId: panel.id,
           elementName: 'Slab ${panel.id}',
+          elementKey: 'Slab {0}',
+          elementCode: panel.id,
           check: check,
         ));
       }
