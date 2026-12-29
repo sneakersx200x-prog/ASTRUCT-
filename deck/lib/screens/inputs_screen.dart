@@ -262,6 +262,7 @@ class _InputsScreenState extends State<InputsScreen> {
       state: refused
           ? CheckState.fail
           : (governing.requiredMm <= 0 ? CheckState.review : CheckState.pass),
+      chipLabel: refused || governing.requiredMm > 0 ? null : 'مش مطلوب',
     );
     if (inner >= 720) {
       // IntrinsicHeight so the two cards share a height without the Row asking
@@ -287,10 +288,14 @@ class _InputsScreenState extends State<InputsScreen> {
     required String unit,
     required String source,
     required CheckState state,
+    // A figure whose answer is "nothing is required" is not under review: the
+    // number is right and the badge said «مراجعة», which reads as a warning on
+    // a correct value. The caller that knows says so here.
+    String? chipLabel,
   }) {
     return SectionCard(
       title: label,
-      trailing: _chip(state),
+      trailing: _chip(state, label: chipLabel),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -453,7 +458,10 @@ class _InputsScreenState extends State<InputsScreen> {
     );
   }
 
-  Widget _chip(CheckState s) {
+  Widget _chip(CheckState s, {String? label}) {
+    if (label != null) {
+      return StatusChip(status: CheckStatus.ok, label: label, compact: true);
+    }
     if (s == CheckState.pass) {
       return StatusChip(status: CheckStatus.ok, label: 'مطابق', compact: true);
     }
