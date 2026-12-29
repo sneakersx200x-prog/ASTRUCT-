@@ -8,6 +8,7 @@ const Set<String> kClauseNoteHashes = {
   // The two refusals the waiver of 4-3-2 now gives when the engineer has not
   // declared the element ordinary and the finishes tolerant: the row cites the
   // clause it is not applying, and that is a promise like any other.
+  'f3f233d49f9b', // slab_engine.dart: the declaration rows cite 4-3-2, p.4-66
   '387f3a0191a1', // layout_engine.dart: the waiver of 4-3-2 is not applied
   'a9c09f503ab8', // layout_engine.dart: the same, for the finishes
   'd02d27a2084f', // effective_length.dart: the braced table's name and page
