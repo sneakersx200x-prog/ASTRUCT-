@@ -83,8 +83,6 @@ const Set<String> kClauseNoteHashes = {
   '10736737cc5e',
   // slab_clause_checks.dart - 6-2-1-2-3 item 2, with 4-2-5-4-1 item ب
   '10aa4049c261',
-  // stair_detailing.dart - q_cu = 0.16 sqrt(f_cu/gamma_c), Eq [4-29]. 4-2-2-1-1 on printed 
-  '1227153cf733',
   // combined_footing_rigidity.dart - K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid
   '12d4cd7b9706',
   // footing_seismic.dart - torsional amplification of 8-7-3-2-4, p.138-139.
@@ -145,8 +143,6 @@ const Set<String> kClauseNoteHashes = {
   '264cd9fec1b3',
   // wind_special.dart - Clause 7-6-5 says in words that this force is taken into account i
   '2757a392c01a',
-  // stair_detailing.dart - 4-2-2-1-3 on printed 4-19 (PDF 99): a section is designed for 
-  '287985f4cb3d',
   // flat_slab.dart - 6-2-5-2-d-1, p.6-19: not thinner than a quarter of the slab
   '28e8d6a2932e',
   // footing_seismic.dart - Sliding at the footing, 8-8-2-4
@@ -647,8 +643,6 @@ const Set<String> kClauseNoteHashes = {
   'd4675184a06c',
   // wind_engine.dart - the mean level of the top storey, 7-5-5-a: 
   'd48490c4b2ef',
-  // pile_cap_engine.dart - The strut and node stress is not computed: this edition prints no 
-  'd5a3188b306a',
   // combination_engine.dart - ونفس الإجابة بتغذي ψ_EI في جدول 8-7 ص.⁦1⁩34، فالسؤال واحد.
   'd5a4c3589ebc',
   // seismic_frame_geometry.dart - cl 6-8-2-1(b) p.6-81: the beam width {0} against {1}, the lesser o
@@ -837,6 +831,12 @@ const Set<String> kClauseNoteHashes = {
   'f31dac069299',
   // walls_engine.dart: s gam_c static const gamS = 1.15; // γs static const sheetCoverMm...
   'c5c60573383d',
+  // pile_cap_engine.dart: cl 6-11-3-4 on printed p.6-107, Eq [6-69] and [6-71]:
+  '08c8a1b396bf',
+  // pile_cap_engine.dart: cl 6-11-4-2 on printed p.6-110, Eq [6-73] and [6-74]:
+  'eea87604cde0',
+  // pile_cap_engine.dart: cl 6-11-4-2 on printed p.6-110: the same node clause over the
+  'aaf09769d9c0',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

@@ -59,7 +59,7 @@ void main() {
       expect(kCapServiceLoadKN.min, lessThan(kCapServiceLoadKN.max));
       expect(kCapServiceLoadKN.label, 'Service axial load on the cap');
       useLanguageForSession('ar');
-      expect(kCapServiceLoadKN.label, 'حمل الخدمة الرأسي على الكاب');
+      expect(kCapServiceLoadKN.label, 'حمل الخدمة الرأسي على الهامة');
 
       expect(kBeamSupportWidthMm.unit, 'mm');
       expect(kBeamSupportWidthMm.label, 'عرض ركيزة الارتكاز');
@@ -89,7 +89,7 @@ void main() {
       useLanguageForSession('ar');
       expect(
         kCapServiceLoadKN.validate(0)!.message,
-        contains('حمل الخدمة الرأسي على الكاب'),
+        contains('حمل الخدمة الرأسي على الهامة'),
       );
     });
 
