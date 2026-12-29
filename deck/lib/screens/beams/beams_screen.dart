@@ -260,10 +260,15 @@ class _BeamsScreenState extends State<BeamsScreen> {
     // Each identifier is isolated: inside an Arabic sentence the bidi
     // algorithm lays out a Latin run by the line's direction, and the bracket
     // after «(f_cu · f_y)» came out on the wrong side of it.
-    return <String>[
-      if (m.fcu == null) ltrIsolate('f_cu'),
-      if (m.fy == null) ltrIsolate('f_y'),
-    ].join(' · ');
+    // The whole group is one Latin run: isolated name by name, the brackets
+    // around them still laid out by the Arabic line, and the pair came out with
+    // its closing bracket after the first name. The brackets move in here, so
+    // the isolate covers them too.
+    final names = <String>[
+      if (m.fcu == null) 'f_cu',
+      if (m.fy == null) 'f_y',
+    ];
+    return ltrIsolate('(${names.join(' · ')})');
   }
 
   Widget _row(BuildContext context, AppTokens t, String label, double value, String unit) {
