@@ -142,6 +142,12 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           elementKey: 'Column {0}',
           elementCode: group.code,
           check: Check(
+            // The row's id is what the spec pairs on, and what a reader of the
+            // verification tab is looking at. It was dropped when the rows were
+            // collected, so every column row arrived with an empty id: the list
+            // showed them, and nothing could say which of the six it was.
+            id: row.id,
+            elementId: group.code,
             nameKey: row.nameEn,
             verdict: row.verdict,
             source: row.source,

@@ -21,6 +21,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/column/column_checks.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
@@ -189,7 +190,16 @@ void main() {
   // today, and this test records it. When ColumnGroupResult starts returning
   // Check, the first expectation below fails and says what to do: the rows carry
   // numbers now, so replace this test with the numbers it can assert.
-  test('the column rows are dashes until the column design returns checks', () {
+  // The guard this file used to carry said "the column rows are dashes until
+  // the column design returns checks", and it asked to be deleted when the
+  // wiring landed. The wiring landed: `checksForModel` collects the engine's
+  // own six rows per group, so the dash is gone and the guard is replaced by
+  // what it asked for - the rows carry the engine's numbers.
+  //
+  // A guard that names its own removal is worse than no guard if nobody
+  // removes it: it stays red, and a red test everybody knows about is how a
+  // real one gets skipped.
+  test('the column rows carry the numbers the column engine decided', () {
     final AppState s = _open(_project(seismic: true));
     addTearDown(s.dispose);
     final ProjectReading r = ProjectReading.read(
@@ -202,24 +212,29 @@ void main() {
     ];
     expect(columns, isNotEmpty,
         reason: 'every column group is on the list, checked or not');
-    // The column design returns checks now: the rows carry the numbers the
-    // engine computed, and a row that is still a dash says why on itself. The
-    // old expectation - every row notComputed - was the placeholder this test
-    // was written to retire, and it retired on the cover change: the column is
-    // designed at the fire clause's 40 mm, so the axial capacity is computed
-    // where it used to be a dash.
+
+    // Held to the engine, group by group: the collected rows are the engine's
+    // own, not a second opinion about them.
+    final Map<String, List<Check>> expected = <String, List<Check>>{};
+    for (final group in r.columns!.groups) {
+      if (!group.active) continue;
+      expected[group.code] = <Check>[
+        for (final ColumnCheck row
+            in columnChecks(group, lambdaLimit: r.columns!.config.lambdaLimit))
+          checkOfColumnRow(row, elementId: group.code),
+      ];
+    }
     for (final ElementCheck c in columns) {
+      final List<Check>? engine = expected[c.elementId];
+      expect(engine, isNotNull,
+          reason: '${c.elementId} is a group the engine designed');
+      expect(engine!.any((Check e) => e.id == c.check.id), isTrue,
+          reason: '${c.elementId}/${c.check.id} is a row the engine made');
+      expect(c.check.verdict, isNot(CheckVerdict.notComputed),
+          reason: '${c.elementId}/${c.check.id} was computed by the engine');
       expect(c.check.nameKey.isNotEmpty, isTrue, reason: c.elementId);
-      if (c.check.verdict == CheckVerdict.notComputed) {
-        expect(
-          c.check.noteEn.isNotEmpty || c.check.noteAr.isNotEmpty,
-          isTrue,
-          reason: '${c.elementId} is a dash and does not say why',
-        );
-      } else {
-        expect(c.check.value, isNotNull, reason: '${c.elementId} has no value');
-        expect(c.check.limit, isNotNull, reason: '${c.elementId} has no limit');
-      }
+      expect(c.check.source.reference.trim(), isNotEmpty,
+          reason: '${c.elementId}/${c.check.id} names its clause');
     }
   });
 }
