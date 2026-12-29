@@ -5,7 +5,9 @@ import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
+import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The strut row and the two node rows of the pile cap.
@@ -31,6 +33,11 @@ Project _grounded() {
   p.setValue('footings', 'serviceRatio', 1.45);
   p.setValue('footings', 'cover', 75.0);
   p.setValue('pileCap', 'aggregate', 20.0);
+  // The exposure section of table 4-11, which the crack width limit is read
+  // from. Without it the design stops before a cap exists and the three tests
+  // below failed on an empty list: `missing` named this field, and the fixture
+  // had never entered it.
+  p.setValue('cover', kCrackSectionKey, 'second');
   return p;
 }
 
@@ -53,10 +60,16 @@ void main() {
 
   late PileCapsFromModel out;
   setUpAll(() {
+    // The project, not only the grid: a model with no `inputs` has no grades
+    // and no loads, so every column refuses and `pileCapsFromColumns` returns
+    // an empty list - the three tests below then failed on `firstWhere` finding
+    // nothing, which reads as "the column is missing" and is not that.
+    final Project grounded = _grounded();
     final BuildingModel model = BuildingModel(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,
+      inputs: ProjectInputs(project: grounded),
     );
     out = pileCapsFromColumns(
       workbookReferenceDesign(config),
