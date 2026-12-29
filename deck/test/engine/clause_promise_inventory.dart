@@ -5,6 +5,8 @@
 // specs/findings.md. A new clause-citing note that is not added here fails
 // the harness, so a promise cannot be made silently.
 const Set<String> kClauseNoteHashes = {
+  'd02d27a2084f', // effective_length.dart: the braced table's name and page
+  '24d46910baf9', // effective_length.dart: the unbraced table's name and page
   '48e8a8f1a2f6', // footing_engine.dart - the columns have no stated ends
   // The overturning limit is the project's input, not a number the clause
   // prints: the check cites the clause for the check, and the factor is
