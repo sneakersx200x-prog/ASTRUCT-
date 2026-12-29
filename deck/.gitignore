@@ -9,3 +9,10 @@ test/failures/
 # merge into a change of a file nobody wrote, and a conflict in it is never a
 # real conflict.
 .flutter-plugins-dependencies
+
+# Merge debris: a `.orig`, `.rej` or `.bak` beside a live file is a copy nobody
+# maintains, and a stale dictionary next to the real one is a trap - the l10n
+# copy that sat here until 29 December was a thousand lines behind.
+*.orig
+*.rej
+*.bak
