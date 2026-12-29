@@ -328,6 +328,10 @@ class WallDesign {
     required this.steelSpacingCheck,
     required this.horizontalBarDiaMm,
     required this.horizontalBarSpacingMm,
+    required this.tieDiaMm,
+    required this.tieSpacingMm,
+    required this.endBarDiaMm,
+    required this.endBarCountPerEnd,
     required this.horizontalProvidedPerFaceMm2,
     required this.horizontalSpacingCheck,
     required this.seismic,
@@ -495,6 +499,17 @@ class WallDesign {
 
   /// 6-8-3-3-3: the concentrated steel at the ends, corners and intersections.
   final String seismicConcentratedCheck;
+
+  /// 6-8-3-3-2 (ج): the tie the row asks for, as a bar and a spacing, so the
+  /// schedule can print the steel instead of the requirement. Null when the
+  /// clause does not turn the ties on.
+  final double? tieDiaMm;
+  final double? tieSpacingMm;
+
+  /// 6-8-3-3-3: the concentrated bars at one end, as the wall holds them. Null
+  /// until the row says what the ends carry.
+  final double? endBarDiaMm;
+  final int? endBarCountPerEnd;
 
   /// The same verdicts in the one shape every screen reads, with the seven
   /// states, the limit each number was held to, and the clause behind it. The
@@ -814,6 +829,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   }
 
   final String seismicTieCheck;
+  // The tie as a bar and a spacing, for the schedule: the row and the steel it
+  // prints are the same answer, and a schedule that carried only the sentence
+  // is a wall whose ties never reach the bill.
+  double? tieBarMm;
+  double? tieSpacingMm2;
   if (seismic == null) {
     seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
   } else if (!seismic.tieApplies) {
@@ -834,6 +854,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
     final tieSpacing = (1000 /
             math.sqrt(seismic.tiePointsPerM2.toDouble()))
         .floorToDouble();
+    tieBarMm = tieBar;
+    tieSpacingMm2 = tieSpacing;
     seismicTieCheck =
         'REQUIRED T${_n(tieBar)}@${_n(tieSpacing)} both ways: closed ties >= '
         '${_n(seismic.tieMinMm)} mm '
@@ -1632,6 +1654,10 @@ const String branchUndetermined = 'the clear span and the total depth are not he
     steelSpacingCheck: steelSpacingCheck,
     horizontalBarDiaMm: horizontalBarDiaMm,
     horizontalBarSpacingMm: horizontalBarSpacingMm,
+    tieDiaMm: tieBarMm,
+    tieSpacingMm: tieSpacingMm2,
+    endBarDiaMm: w.endBarDiaMm,
+    endBarCountPerEnd: w.endBarCount,
     horizontalProvidedPerFaceMm2: horizontalProvidedPerFace,
     horizontalSpacingCheck: horizontalSpacingCheck,
     seismic: seismic,

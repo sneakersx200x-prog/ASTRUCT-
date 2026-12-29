@@ -11,6 +11,11 @@
 // notes - the count moved because three files gained one each when a clause
 // written in Arabic-Indic digits became a clause the scanner can read.
 const Set<String> kClauseNoteHashes = {
+  // bar_schedules.dart - 6-8-3-3-3: the end bars as a row the bill counts
+  '11612bc940f0',
+  '45690db3b59b',
+  // bar_schedules.dart - 6-8-3-3-2 (ج): the ties as a row the bill counts
+  '5bda30c3a5a4',
   // pile_cap_from_model.dart - cl. 6-7-1 item 5 (printed p.6-69) floor until
   // punching, the two shear planes and the two flexures closed
   '75aab0a32432',
@@ -828,6 +833,20 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
+  '11612bc940f0': (
+    who: 'bar_schedules.dart',
+    why: 'the concentrated bars printed as a schedule row; the row is counted, '
+        'the sentence about the casting joint is not asserted',
+  ),
+  '45690db3b59b': (
+    who: 'bar_schedules.dart',
+    why: 'the same row, second fragment: 6-8-3-3-3 (د) and 6-8-2-3-2',
+  ),
+  '5bda30c3a5a4': (
+    who: 'bar_schedules.dart',
+    why: 'the tie row: the bar and the spacing are asserted in '
+        'wall_seismic_ties_ends_test, the sentence is not',
+  ),
   '11e0d1306b39': (
     who: 'wall_engine.dart',
     why: 'the REVIEW row before t and L are entered; the numbers behind it are '

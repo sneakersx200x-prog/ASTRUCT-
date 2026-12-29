@@ -136,7 +136,11 @@ void main() {
     // clause that does print ratios was debt nobody could ever close. The three
     // notes that replaced them are two asserted and one owned, so the open
     // count falls by the two orphans and gains nothing.
-    expect(open.length, 370);
+    // 374 on the wall-seismic branch: the tie row and the end-bar row on the
+    // wall schedule are new clause-citing notes - four fragments between them -
+    // and each is registered as debt against bar_schedules.dart, because the
+    // numbers are asserted and the sentences beside them are not.
+    expect(open.length, 373);
   });
 }
 

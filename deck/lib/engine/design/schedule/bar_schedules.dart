@@ -1472,6 +1472,10 @@ ElementSchedule wallElementSchedule(WallDesign w) {
   final heightMm = i.height ?? 0;
   final vDia = w.barDiaMm, vSp = w.barSpacingMm;
   final hDia = w.horizontalBarDiaMm, hSp = w.horizontalBarSpacingMm;
+  // Public fields are not promoted, so the tie and the end bars are read into
+  // locals the rows can count from.
+  final tDia = w.tieDiaMm, tSp = w.tieSpacingMm;
+  final eDia = w.endBarDiaMm, eCount = w.endBarCountPerEnd;
 
   // The engine chooses the bars now (wall_bars.dart), so this schedule reads
   // its calls and never chooses one of its own: a table that picks its own bar
@@ -1569,6 +1573,53 @@ ElementSchedule wallElementSchedule(WallDesign w) {
                 '(4-2-5-4-1 item c, printed 4-58), and the joint level is the '
                 'site\'s',
       ),
+      // 6-8-3-3-3: the concentrated bars at the ends, as the wall holds them.
+      // They are a bundle at each end, not a spacing, so the row is built here
+      // rather than through the spacing counter - a bundle printed at a spacing
+      // would be counted as a curtain.
+      if (eDia != null && (eCount ?? 0) > 0)
+        BarScheduleRow(
+          mark: '$id-E',
+          role: 'concentrated, each end',
+          diameterMm: eDia,
+          spacingMm: 0,
+          cutMm: heightMm - 2 * w.coverMm + columnSpliceMm(eDia),
+          count: 2 * eCount!,
+          shape: ScheduleShape.straight,
+          rule: trf(
+            '{0} phi {1} at each of the two ends, {2} bars in all, a splice '
+            '1.3 L_d = {3} mm at the casting joints; 6-8-3-3-3 (أ) to (ج), '
+            'printed p.6-91, and the ties of (د) per 6-8-2-3-2',
+            [
+              sym('$eCount'),
+              sym(eDia.toStringAsFixed(0)),
+              sym('${2 * eCount}'),
+              sym(columnSpliceMm(eDia).toStringAsFixed(0)),
+            ],
+          ),
+        ),
+      // 6-8-3-3-2 (ج): the ties, once the vertical steel is over 1 %.
+      if (tDia != null && tSp != null)
+        BarScheduleRow(
+          mark: '$id-T',
+          role: 'ties, both faces',
+          diameterMm: tDia,
+          spacingMm: tSp,
+          cutMm: 2 * (i.t ?? 0) + 4 * w.coverMm,
+          count: 2 * ((heightMm / tSp).floor() + 1),
+          shape: ScheduleShape.closedLink,
+          rule: trf(
+            'phi {0} closed ties at {1} mm both ways, {2} up the {3} m height, '
+            'both faces: 8 mm or 0.25 d_b whichever is larger, four points a '
+            'square metre - 6-8-3-3-2 (ج), printed p.6-91',
+            [
+              sym(tDia.toStringAsFixed(0)),
+              sym(tSp.toStringAsFixed(0)),
+              sym('${(heightMm / tSp).floor() + 1}'),
+              sym((heightMm / 1000).toStringAsFixed(2)),
+            ],
+          ),
+        ),
       row(
         mark: '$id-H',
         role: 'horizontal, each face',

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/walls/wall_engine.dart';
+import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 
 // 6-8-3-3-2 (ج) and 6-8-3-3-3, both printed p.6-91.
 //
@@ -104,5 +105,38 @@ void main() {
     final w = designWall(_wall(endBarCount: 21, endBarDiaMm: 10), _cfg);
     expect(w.seismicConcentratedCheck, startsWith('FAIL'));
     expect(w.seismicConcentratedCheck, contains('10 mm against 12 mm'));
+  });
+  // The schedule is where the steel is cut from, so the rows and the engine's
+  // own answer are the same answer. A wall whose tie is a sentence on the wall
+  // sheet and no row on the schedule is a tie nobody bends.
+  test('the schedule carries the tie and the end bars as steel', () {
+    final w = designWall(_wall(rho: 1.2, endBarCount: 8, endBarDiaMm: 16), _cfg);
+    final rows = wallElementSchedule(w).rows;
+    final t = rows.firstWhere((r) => r.mark.endsWith('-T'));
+    expect(t.diameterMm, w.tieDiaMm);
+    expect(t.spacingMm, w.tieSpacingMm);
+    expect(t.count, greaterThan(0));
+    final e = rows.firstWhere((r) => r.mark.endsWith('-E'));
+    expect(e.diameterMm, 16);
+    expect(e.count, 16, reason: 'eight at each of the two ends');
+  });
+
+  test('a wall with no ties carries no tie row, and says nothing false', () {
+    final w = designWall(_wall(rho: 0.25), _cfg);
+    final rows = wallElementSchedule(w).rows;
+    expect(w.tieDiaMm, isNull);
+    expect(rows.where((r) => r.mark.endsWith('-T')), isEmpty);
+  });
+
+  test('a wall with no end bars carries no end row, and the sheet says why', () {
+    final w = designWall(_wall(), _cfg);
+    // A plate is not published with a row nobody can cut, so an end bar the
+    // wall does not hold is no row at all - and the wall's own row carries the
+    // FIELD MISSING that names 6-8-3-3-3 and the two ratios.
+    expect(
+      wallElementSchedule(w).rows.where((r) => r.mark.endsWith('-E')),
+      isEmpty,
+    );
+    expect(w.seismicConcentratedCheck, startsWith('FIELD MISSING'));
   });
 }
