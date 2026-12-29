@@ -195,6 +195,8 @@ class FootingNode {
     required this.lengthM,
     required this.depthM,
     this.columnId,
+    this.columnBMm,
+    this.columnHMm,
   });
 
   final String id;
@@ -208,6 +210,14 @@ class FootingNode {
   /// The centre of the footing, in plan, in metres.
   final double xM, yM;
   final double widthM, lengthM, depthM;
+
+  /// The section of the column it stands under, in mm, or null when the design
+  /// did not state one. A foundation plan draws the column inside the pad: a
+  /// pad with no column on it does not say where the column goes, and the man
+  /// setting out has a rectangle and a grid line and nothing to put between
+  /// them.
+  final double? columnBMm;
+  final double? columnHMm;
 
   double get x0 => xM - widthM / 2;
   double get x1 => xM + widthM / 2;

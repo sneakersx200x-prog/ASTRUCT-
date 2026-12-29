@@ -120,6 +120,8 @@ FootingsOnModel footingsOnModel(BuildingModel model, FootingsDesign design) {
         lengthM: r.sizeLM,
         depthM: r.thicknessMm / 1000,
         columnId: column.id,
+        columnBMm: r.columnBMm,
+        columnHMm: r.columnHMm,
       ),
     );
   }

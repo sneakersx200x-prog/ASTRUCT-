@@ -178,7 +178,8 @@ void main() {
     for (final p in placed.pads) {
       final cx = p.xM * 1000;
       final cy = p.yM * 1000;
-      final rect = polys.where((q) {
+      // Two rectangles share a pad's centre: the pad, and the column inside it.
+      final atCentre = polys.where((q) {
         final xs = q.points.map((e) => e.x);
         final ys = q.points.map((e) => e.y);
         final rx = (xs.reduce((a, b) => a < b ? a : b) +
@@ -189,17 +190,44 @@ void main() {
             2;
         return (rx - cx).abs() < 1 && (ry - cy).abs() < 1;
       }).toList();
+      ({double w, double l}) sizeOf(DxfPolyline q) {
+        final xs = q.points.map((e) => e.x).toList();
+        final ys = q.points.map((e) => e.y).toList();
+        return (
+          w: xs.reduce((a, b) => a > b ? a : b) -
+              xs.reduce((a, b) => a < b ? a : b),
+          l: ys.reduce((a, b) => a > b ? a : b) -
+              ys.reduce((a, b) => a < b ? a : b),
+        );
+      }
+
+      final rect = atCentre
+          .where((q) => (sizeOf(q).w - p.widthM * 1000).abs() < 0.5)
+          .toList();
       expect(rect, hasLength(1), reason: '${p.id} is not drawn once');
-      final xs = rect.first.points.map((e) => e.x).toList();
-      final ys = rect.first.points.map((e) => e.y).toList();
-      final w = xs.reduce((a, b) => a > b ? a : b) -
-          xs.reduce((a, b) => a < b ? a : b);
-      final l = ys.reduce((a, b) => a > b ? a : b) -
-          ys.reduce((a, b) => a < b ? a : b);
+      final w = sizeOf(rect.first).w;
+      final l = sizeOf(rect.first).l;
       expect(w, closeTo(p.widthM * 1000, 0.5),
           reason: '${p.id} is drawn at another width than it was designed');
       expect(l, closeTo(p.lengthM * 1000, 0.5),
           reason: '${p.id} is drawn at another length than it was designed');
+
+      // And the column it stands under is on it, at its own section, inside the
+      // pad: a pad with no column on it does not say where the column goes.
+      final cb = p.columnBMm;
+      final ch = p.columnHMm;
+      expect(cb, isNotNull, reason: '${p.id} was designed with no column section');
+      expect(ch, isNotNull, reason: '${p.id} was designed with no column section');
+      final column = atCentre
+          .where((q) =>
+              (sizeOf(q).w - cb!).abs() < 0.5 && (sizeOf(q).l - ch!).abs() < 0.5)
+          .toList();
+      expect(column, hasLength(1),
+          reason: '${p.id} does not show the column it stands under');
+      expect(cb!, lessThan(p.widthM * 1000),
+          reason: 'the column is not inside ${p.id}');
+      expect(ch!, lessThan(p.lengthM * 1000),
+          reason: 'the column is not inside ${p.id}');
     }
 
     // And the sizes on the plan are not one size: a plan that draws a 1.9 m pad
