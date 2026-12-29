@@ -27,6 +27,8 @@ import '../design/slab/slab_two_way.dart';
 import '../input/materials/material_inputs.dart';
 import '../input/project/project.dart';
 import '../input/project/project_inputs.dart';
+import '../design/foundation/tie_beam_engine.dart';
+import '../../l10n/l10n.dart';
 import 'footing_seismic.dart';
 import 'lateral_cases.dart';
 
@@ -41,6 +43,7 @@ class ProjectReading {
     required this.board,
     required this.materials,
     required this.rows,
+    required this.slabPanels,
     required this.lateralCases,
     required this.footingSeismic,
     required this.billEmpty,
@@ -58,6 +61,12 @@ class ProjectReading {
   final QuantityBoard? board;
   final ProjectMaterials? materials;
   final List<ConcreteRow> rows;
+
+  /// The panels the slab was designed on. Carried out of the reading so a check
+  /// row can compare the thickness the man entered with the one the deflection
+  /// route asks for, on the panel that decides it: the two numbers come from
+  /// one run, and a reader sees them side by side.
+  final SlabPanels slabPanels;
 
   /// The project's own lateral cases and its seismic axial, read once here so a
   /// reader does not pay for the seismic run a second time.
@@ -99,6 +108,7 @@ class ProjectReading {
     BarSchedule? schedule;
     SlabPanels? slabs;
     List<ConcreteRow> rows = const <ConcreteRow>[];
+    List<SlabPanel> slabPanelList = const <SlabPanel>[];
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project);
@@ -121,23 +131,50 @@ class ProjectReading {
         columnsConfig: columnsConfig,
         lateralCases: lateralCases.cases,
       );
+      // One design of the panels, and everything downstream reads it: the
+      // schedule's slab marks, the board's slab steel, and the check row that
+      // compares the thickness the man entered with the one the clause asks
+      // for. Designing them twice was how the concrete came to read one
+      // thickness and the steel another.
       final SlabPanels slabPanels = slabPanelsForModel(model);
       slabs = slabPanels;
-      schedule = scheduleForModel(
+      slabPanelList = slabPanels.panels;
+      final List<({String id, TwoWayDesign design})> panelList =
+          <({String id, TwoWayDesign design})>[
+            for (final SlabPanel p in slabPanels.panels) (id: p.id, design: p.design),
+          ];
+      schedule = scheduleForModel(model, panels: panelList);
+      // The ties, designed from the pads this reading already has: a family the
+      // sheet prints a row for and the bill named without counting.
+      final TieBeamDesign ties = tieBeamsForModel(
         model,
-        panels: <({String id, TwoWayDesign design})>[
-          for (final SlabPanel p in slabPanels.panels) p.forSchedule,
-        ],
+        footings,
+        config: TieBeamConfig(fcu: grades.fcu, fy: grades.fy),
       );
+      // Whether a pile cap belongs to this building at all: the cap page writes
+      // its own inputs under this module, so a project that never had one is a
+      // building with no cap - not a cap nobody measured.
+      final bool pileCapInProject =
+          project.has('pileCap', 'pileCount') || project.has('pileCap', 'thickness');
       board = QuantityBoard.of(
         model: model,
         columns: columns,
         footings: footings,
         schedule: schedule,
+        tieBeams: ties,
+        pileCapInProject: pileCapInProject,
+        panels: panelList,
       );
       rows = <ConcreteRow>[
         ...slabRows(model),
-        ...beamRows(model, model.beamDepthPerLine),
+        ...beamRows(
+          model,
+          model.beamDepthPerLine,
+          // The sheet's own measure: the whole section, the strip over the beam
+          // counted in the slab and in the beam as well. The bill prints the
+          // other measure beside it as a comparison line.
+          fullSection: true,
+        ),
         ...columnRows(columns),
         // A pad weighed on an assumed density says so on its own row: a number
         // with a source is a number the reader can accept or replace.
@@ -151,6 +188,7 @@ class ProjectReading {
                   section: r.section,
                   volumeM3: r.volumeM3,
                   missing: r.missing,
+                  missingId: r.missingId,
                   note: 'the densities are assumed, not from a soil report',
                 ),
         // A footing set that came back empty says why, on the bill, in the
@@ -160,28 +198,14 @@ class ProjectReading {
           ConcreteRow(
             id: 'footings',
             partId: 'footings',
-            member: 'Footings',
+            member: tr('Footings'),
             section: '',
             missing: footings.refusal ?? 'no footing has been designed',
+            missingId: 'footings.not_computed',
           ),
-        ...pileCapRows(null),
-        // The two parts this path does not count are rows that say so, not rows
-        // that are absent: a page that does not name a part reads as a building
-        // without one.
-        ConcreteRow(
-          id: 'stair',
-          partId: 'stair',
-          member: 'Stair',
-          section: '',
-          missing: 'no stair cell is marked, so no stair is counted',
-        ),
-        ConcreteRow(
-          id: 'tie_beams',
-          partId: 'tie_beams',
-          member: 'Tie beams',
-          section: '',
-          missing: 'no tie-beam design has run for this project',
-        ),
+        ...pileCapRows(null, inProject: pileCapInProject),
+        ...tieBeamRows(ties),
+        ...stairRows(model),
       ];
       billEmpty = rows.isEmpty;
       materials = projectMaterials(
@@ -199,6 +223,11 @@ class ProjectReading {
       materials: materials,
       slabs: slabs,
       rows: rows,
+      slabPanels: SlabPanels(
+        panels: slabPanelList,
+        missing: const <String>[],
+        refused: const <String>[],
+      ),
       lateralCases: lateralCases,
       footingSeismic: footingSeismic,
       billEmpty: billEmpty,

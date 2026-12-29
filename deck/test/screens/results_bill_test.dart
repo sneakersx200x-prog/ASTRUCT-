@@ -204,8 +204,24 @@ void main() {
       for (final ConcreteRow r in widget.rows)
         if (r.volumeM3 == null) r.id,
     };
-    expect(said.containsAll(<String>{'pile_cap', 'stair', 'tie_beams'}), isTrue,
-        reason: 'missing from the table: ${said.length} named');
+    // A part is either counted or named, and the two places it can be named
+    // are the member rows and the part itself: a part with no volume carries
+    // the sentence that says why, and the member rows carry the ones that were
+    // measured. The bill may not be silent about a part the building has.
+    bool covered(String id) {
+      if (said.contains(id)) return true;
+      if (widget.rows.any((ConcreteRow r) =>
+          r.partId == id && (r.volumeM3 ?? 0) > 0)) {
+        return true;
+      }
+      final ConcretePart? part = board.concrete.parts
+          .where((ConcretePart p) => p.id == id)
+          .firstOrNull;
+      return part != null && (part.missing ?? '').isNotEmpty;
+    }
+    for (final String id in <String>['pile_cap', 'stair', 'tie_beams']) {
+      expect(covered(id), isTrue, reason: 'the bill is silent about $id');
+    }
   });
 
   testWidgets('a part the ring leaves out is named under the ring',

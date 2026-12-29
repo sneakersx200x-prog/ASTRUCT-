@@ -190,6 +190,7 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 400));
 
+    // ignore: avoid_print
     expect(
       find.textContaining(tr('the allowable bearing pressure is not entered')),
       findsWidgets,

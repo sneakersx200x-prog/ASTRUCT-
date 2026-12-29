@@ -273,6 +273,8 @@ class ResultsData {
       cards: _cards(board, materials, builtArea: model.planAreaM2 * model.floors, why: noGrades),
       families: _families(
         columns,
+        slabPanels: reading.slabPanels,
+        slabEnteredMm: model.slabThicknessM * 1000,
         why: noGrades,
         lateral: reading.lateralCases,
         footingSeismic: reading.footingSeismic,
@@ -511,6 +513,11 @@ class ResultsData {
     LateralCases? lateral,
     FootingSeismic? footingSeismic,
     List<ElementCheck>? elementChecks,
+    // The slab's own numbers: the panels the reading designed, and the
+    // thickness the man entered. The check row compares the two with the
+    // thickness the deflection route asks for, on the panel that decides it.
+    SlabPanels? slabPanels,
+    double? slabEnteredMm,
   }) {
     // Column dimensions: a real design result when the columns were designed.
     double? columnCount;
@@ -640,6 +647,41 @@ class ResultsData {
           note: columnNote,
           missing: columnMissing.isEmpty ? null : columnMissing,
         ),
+        // The slab's thickness, checked where it is designed: the entered
+        // number, the clause's requirement and the panel that decides between
+        // them, in one line. Two sources for one thickness is what put the
+        // steel 10 mm off the concrete; the row that prints both is what makes
+        // that impossible to reintroduce quietly.
+        if (slabPanels != null && slabPanels.panels.isNotEmpty)
+          () {
+            SlabPanel thinnest = slabPanels.panels.first;
+            for (final SlabPanel p in slabPanels.panels) {
+              if (p.design.thickness - p.design.thicknessRequired <
+                  thinnest.design.thickness - thinnest.design.thicknessRequired) {
+                thinnest = p;
+              }
+            }
+            final double marginMm =
+                thinnest.design.thickness - thinnest.design.thicknessRequired;
+            return FamilyRow(
+              id: 'slab_thickness',
+              kind: FamilyKind.check,
+              label: tr('Slab thickness'),
+              unit: 'mm',
+              value: marginMm,
+              note: trf(
+                'entered {0} mm · the clause asks {1} mm · the thinnest panel {2}',
+                <String>[
+                  (slabEnteredMm ?? thinnest.design.thickness).toStringAsFixed(0),
+                  thinnest.design.thicknessRequired.toStringAsFixed(0),
+                  thinnest.id,
+                ],
+              ),
+              missing: marginMm < 0
+                  ? tr('the panel is thinner than the deflection route asks for')
+                  : null,
+            );
+          }(),
         FamilyRow(
           id: 'deflections',
           kind: FamilyKind.check,

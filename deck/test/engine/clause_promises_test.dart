@@ -76,7 +76,15 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    expect(open.length, 345);
+    // 345 on the steel-quantities port: the three clause-citing sentences it
+    // adds (the beam's anchorage, the tie beam's own two, and the steel row
+    // that names its item) are notes, not assertions, and they are counted
+    // here rather than left outside the inventory.
+    // 345 on the steel-quantities port. 355 on the stair v76 delta: the ten
+    // notes its deflection and detailing sentences add are debt still, and the
+    // thirteen keys the rewrites produced replaced three keys that no note
+    // produces any more.
+    expect(open.length, 355);
   });
 }
 

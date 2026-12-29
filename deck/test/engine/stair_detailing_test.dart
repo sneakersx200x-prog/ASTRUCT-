@@ -33,12 +33,16 @@ void main() {
     final d = _detail();
     // N1 last: the nosing bar is practice, and it is its own row so a reader
     // can tell it from the marks a clause asks for.
+    // S1A is gone: the landing's bottom steel was counted twice, once by S1A
+    // and once by S4, and the upper flight's copy was the floor slab's steel,
+    // which the slab family already carries. The corner is tied by S4A, the
+    // landing's along-flight bars, passing the kink by L_d.
     expect(d.marks.map((m) => m.mark), [
       'S1',
-      'S1A',
       'S2',
       'S3',
       'S4',
+      'S4A',
       'S5',
       'N1',
     ]);

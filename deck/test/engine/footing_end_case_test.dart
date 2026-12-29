@@ -174,7 +174,11 @@ void main() {
 
   test('every call site hands the footings the config it designs with', () {
     for (final String path in <String>[
-      'lib/screens/results/results_data.dart',
+      // The page's footings are designed in the one reading the page makes:
+      // the call moved there when results_data was handed to ProjectReading,
+      // and a scan of the old path would pass on a file that no longer designs
+      // anything.
+      'lib/engine/results/project_reading.dart',
       'lib/engine/design/model/footings_for_3d.dart',
     ]) {
       final String source = File(path).readAsStringSync();

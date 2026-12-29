@@ -33,6 +33,11 @@ const String kTieBeamClause = 'no tie-beam design has run for this project';
 /// The clause a project with no pile cap writes.
 const String kPileCapClause = 'the project has set no cap';
 
+/// The clause a footing set writes when the refusal is the columns and not the
+/// soil: the design named no input the reader can enter, so the pill falls back
+/// to one fixed sentence instead of a clause of its own.
+const String kColumnRefusalClause = 'the column design is refused';
+
 /// The cause the bill's biggest group of missing lines comes from, in the
 /// reader's language, and how many lines it holds back.
 class BillBlocker {
@@ -67,6 +72,13 @@ BillBlocker? biggestBlockerOf({
   }
   if (counts.isEmpty) return null;
 
+  // The footings part itself carries the design's own refusal - the input it
+  // waits for, named - while the lines that hang off it say their own
+  // consequence. The cause of that group is the part's clause, not the words
+  // the dependent lines use: the reader is told what to enter, and the count is
+  // every line that waits on it.
+  final String? footingsOwn = _footingsOwnClause(board);
+
   String? best;
   int bestCount = 0;
   // Ties go to the earlier family in the bill's own order, so the answer does
@@ -79,9 +91,17 @@ BillBlocker? biggestBlockerOf({
   }
   if (best == null) return null;
 
-  final String? cause = _causeKey(best, columnsDesigned, bearingEntered);
+  final bool footingsGroup = best == kFootingsClause && footingsOwn != null;
+  final String cause0 = footingsGroup ? footingsOwn : best;
+  final String? cause = _causeKey(cause0, columnsDesigned, bearingEntered);
   if (cause == null) return null;
-  return BillBlocker(cause: cause, lines: bestCount);
+  // The footings part names the input and the lines under it say what they
+  // cost: one cause, and the part is one of the lines it holds back. Counting
+  // only the dependents would print six for the seven the page shows.
+  return BillBlocker(
+    cause: cause,
+    lines: footingsGroup ? bestCount + 1 : bestCount,
+  );
 }
 
 String? _causeKey(String clause, bool columnsDesigned, bool bearingEntered) {
@@ -92,6 +112,27 @@ String? _causeKey(String clause, bool columnsDesigned, bool bearingEntered) {
   }
   if (clause == kTieBeamClause) return 'the tie-beam design has not run';
   if (clause == kPileCapClause) return 'the project has no pile cap';
+  // The design's own refusal, which names the input it waits for: the footing
+  // line and every line that hangs off it carry that sentence now, so the pill
+  // reads "the allowable bearing pressure is not entered" and counts all seven
+  // lines it holds back, instead of counting six under "no footing has been
+  // designed" - a cause nobody can enter into a field.
+  if (clause == kColumnRefusalClause) return 'the footings are not designed';
+  if (clause.isNotEmpty) return clause;
+  return null;
+}
+
+/// The footings part's own clause: the design's refusal, cut at its first
+/// colon, so it names one input. Null when there is no such part or it has a
+/// number.
+String? _footingsOwnClause(QuantityBoard board) {
+  for (final QuantityLine line in board.notMeasured) {
+    if (line.id != 'footings_rc') continue;
+    final String? why = line.missing;
+    if (why == null || why.trim().isEmpty) return null;
+    final String clause = reasonClause(why);
+    return clause == kFootingsClause ? null : clause;
+  }
   return null;
 }
 
@@ -99,11 +140,21 @@ String? _causeKey(String clause, bool columnsDesigned, bool bearingEntered) {
 /// footings page prints under the bearing pressure it is missing.
 int footingBlockedLines(QuantityBoard? board) {
   if (board == null) return 0;
+  // The clause is the footings' own, read off the footing line itself: when the
+  // design refuses it names the input it waits for, and every line that hangs
+  // off it carries that same clause. Reading it here keeps the count right
+  // whether the reason is the design's sentence or the older "no footing has
+  // been designed" - the number is the lines that wait on this one design, not
+  // the words they use.
+  final String clause = _footingsOwnClause(board) ?? kFootingsClause;
   int n = 0;
   for (final QuantityLine line in board.notMeasured) {
     final String? reason = line.missing;
     if (reason == null) continue;
-    if (reasonClause(reason) == kFootingsClause) n++;
+    final String c = reasonClause(reason);
+    // The footings part names the input; the lines that hang off it say their
+    // own consequence under the older clause. Both wait on the same design.
+    if (c == clause || c == kFootingsClause) n++;
   }
   return n;
 }

@@ -391,7 +391,21 @@ void main() {
       // The old 45.962 is the same arithmetic at the sections before a panel's
       // four edges were made to carry the panel: Y1/Y4 at 650 (0.51 -> 7.0125
       // each) and Y2/Y3 at 700 (0.56 -> 7.7 each) give 45.9625.
-      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(43.2125, 0.002));
+      // The bill's basis is the whole section, the sheet's own measure: the
+      // strip over the beam is counted in the beam and in the slab, which is
+      // what the workbook does and what the man compares against. The depth
+      // below the slab is printed beside it as a comparison line, and it is the
+      // 43.2125 this test used to assert:
+      //   X1, X3  0.45 x 0.25 x 13.5 x 5 = 7.59375 each
+      //   X2      0.50 x 0.25 x 13.5 x 5 = 8.43750
+      //   Y1, Y4  0.60 x 0.25 x 11.0 x 5 = 8.25000 each
+      //   Y2, Y3  0.65 x 0.25 x 11.0 x 5 = 8.93750 each
+      //   total                          58.00000 m3
+      expect(beamPart(model, model.beamDepthPerLine).volumeM3!, closeTo(58.0, 0.002));
+      expect(
+        beamPart(model, model.beamDepthPerLine, fullSection: false).volumeM3!,
+        closeTo(43.2125, 0.002),
+      );
       expect(slabPart(model).volumeM3!, closeTo(180 * 0.14 * 5, 1e-6));
       expect(model.planAreaM2, closeTo(180, 1e-9));
     });

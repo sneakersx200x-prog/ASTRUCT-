@@ -43,6 +43,9 @@ class Nav {
       // The workbook's Water tab: the section check of 4-3-2-7, which the
       // engine worked and no id reached until now.
       NavItem('tank', Icons.water_drop_outlined, 'Water tank', _ar('Water tank')),
+      // The stair: the bay it stands in is the page's only input, and until
+      // this row existed nothing in the app could mark one.
+      NavItem('stair', Icons.stairs_outlined, 'Stair', _ar('سلم')),
       // The seismic page and the portal frame, with the ids routes.dart opens.
       // A screen with no row is a screen nobody presses, and the counter would
       // count a page no reader can reach.

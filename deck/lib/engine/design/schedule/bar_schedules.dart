@@ -1671,8 +1671,12 @@ ElementSchedule stairScheduleForBuilding({
   required Project project,
   required double fcu,
   required double fy,
+  StairSpaceInput? spaceInput,
 }) {
-  final space = StairSpaceInput();
+  // The room the stair has. It used to be the module's default opening for
+  // every building, so a project whose plan marked a 4 x 5 bay got bars for a
+  // 3.6 x 2.6 stair. The caller that knows the bay passes it.
+  final space = spaceInput ?? StairSpaceInput();
   final base = StairInput(
     fcu: fcu,
     fy: fy,

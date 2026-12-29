@@ -18,9 +18,12 @@ import '../foundation/pile_cap_engine.dart';
 import '../foundation/tie_beam_engine.dart';
 import '../model/building_model.dart';
 import '../schedule/schedule_engine.dart';
+import '../slab/slab_two_way.dart';
 import 'concrete_quantities.dart';
 import '../stair/stair_takeoff.dart';
+import 'concrete_sensitivity.dart';
 import 'member_inventory.dart';
+import 'steel_quantities.dart';
 
 /// One line of the bill.
 class QuantityLine {
@@ -31,8 +34,11 @@ class QuantityLine {
     required this.amount,
     required this.source,
     this.missing,
+    this.missingId,
     this.isTotal = false,
     this.isComparison = false,
+    this.isDetail = false,
+    this.parentId,
   });
 
   /// A stable key for the line, so a test or a screen can name it.
@@ -54,8 +60,23 @@ class QuantityLine {
   /// Why there is no amount, when there is none.
   final String? missing;
 
+  /// The state's stable id, from `quantity_reasons.dart`, when the line has no
+  /// amount. A reader prints the dictionary's sentence for this id, so the bill
+  /// and the cards name one state one way.
+  final String? missingId;
+
   /// True on the one line a section adds up to.
   final bool isTotal;
+
+  /// True on a line that breaks a part down to its members: a footing by its
+  /// code, a beam line by its span. It is printed under the part and is never
+  /// added - the part is the sum of it, so adding both would count the steel
+  /// twice.
+  final bool isDetail;
+
+  /// The line this one belongs to, on a detail line: the family it breaks down.
+  /// A reader groups by this, not by parsing the id.
+  final String? parentId;
 
   /// True on a line printed beside a quantity and not part of it: the same
   /// design weighed the way the workbook weighs it. A comparison that joined
@@ -89,8 +110,13 @@ class QuantitySection {
 
   /// The parts, in the order the page prints them: the quantities, not the
   /// total and not the comparison lines beside them.
-  List<QuantityLine> get parts =>
-      lines.where((l) => !l.isTotal && !l.isComparison).toList(growable: false);
+  List<QuantityLine> get parts => lines
+      .where((l) => !l.isTotal && !l.isComparison && !l.isDetail)
+      .toList(growable: false);
+
+  /// The member lines of a section, in the order they were built.
+  List<QuantityLine> get details =>
+      lines.where((l) => l.isDetail).toList(growable: false);
 
   /// The comparison lines: the same design by the workbook's own formula.
   ///
@@ -121,6 +147,7 @@ class QuantityBoard {
     required this.concrete,
     required this.sections,
     required this.storeys,
+    this.tieBeams,
     this.stair,
     this.uncounted = const <String>[],
   });
@@ -130,6 +157,10 @@ class QuantityBoard {
 
   /// How many storeys the one-storey figures were multiplied by.
   final int storeys;
+
+  /// The tie-beam design this board was built with, when it had one: the
+  /// inventory asks it whether that family is counted or absent.
+  final TieBeamDesign? tieBeams;
 
   /// The stair's takeoff, or null when the project has no stair detail. Held on
   /// the board so a guard can ask whether every member the model has is counted.
@@ -172,7 +203,16 @@ class QuantityBoard {
   ///
   /// Read from the concrete measure this board already holds, so it is the same
   /// list the concrete section is the sum of.
-  MemberInventory get inventory => memberInventoryOf(concrete);
+  MemberInventory get inventory => memberInventoryOf(
+    concrete,
+    floors: storeys,
+    tieBeamsDesigned: tieBeams != null && tieBeams!.designed,
+    tieBeamsM3: tieBeams?.concreteM3,
+    tieBeamsReason: tieBeams == null
+        ? null
+        : 'the tie-beam design is refused: '
+              '${[...tieBeams!.missing, ...tieBeams!.refused.map((r) => r.$2)].join(', ')}',
+  );
 
   /// The concrete total, m3: the sum of the parts of the concrete section.
   ///
@@ -223,27 +263,36 @@ class QuantityBoard {
     // plate. The bill of the building did not see the stairs, because the only
     // place a stair's concrete was computed was inside the drawing that
     // printed it.
+    //
+    // **The stair is counted here, in ConcreteQuantities and SteelQuantities,
+    // from the bay the plan marks. `StairTakeoff` is not a source for this
+    // bill.** deck-main carries it and nothing calls it, and summing it beside
+    // these measures would put the stair on the page twice - so its two lines
+    // (concrete_stair, steel_stair) are deliberately absent from the sections
+    // below. If you wire the takeoff in later, remove the stair from the two
+    // measures in the same commit; two sources for one member is the defect
+    // this port exists to remove. The field stays for the guard that asks
+    // whether every member the model has is counted.
     StairTakeoff? stair,
+    bool? pileCapInProject,
+    List<({String id, TwoWayDesign design})> panels =
+        const <({String id, TwoWayDesign design})>[],
   }) {
     final storeys = model.floors;
+    // The what-if at the sheet's own slab thickness is a second design and is
+    // not run here: the two measures of the same panels are printed beside each
+    // other, and the split of their difference into method and thickness is
+    // absent (null) rather than zero.
+    const double? executionAtSheetThickness = null;
+    const double? sheetMethodAtSheetThickness = null;
     final concrete = ConcreteQuantities.of(
       model: model,
       columns: columns,
       footings: footings,
       pileCap: pileCap,
       tieBeams: tieBeams,
+      pileCapInProject: pileCapInProject,
     );
-
-    final footingSteel = footings.totalSteelKg;
-    final columnSteel = columns.groups.fold<double>(
-      0.0,
-      (a, g) => a + g.steelKg,
-    );
-    final capSteel = pileCap == null
-        ? null
-        : pileCap.steelBottomKg + pileCap.steelTopKg;
-    final beamSteel = schedule.steelKg * storeys;
-    final slabSteel = schedule.slabSteelKg * storeys;
 
     final concreteSection = QuantitySection(
       id: 'concrete',
@@ -258,26 +307,114 @@ class QuantityBoard {
             amount: p.volumeM3,
             source: p.source,
             missing: p.missing,
+            missingId: p.missingId,
           ),
+        // The other way of measuring the beams, printed beside them and never
+        // added: the sheet counts the beam at its whole depth, so the strip it
+        // shares with the slab is counted twice. The difference is a method, and
+        // a method a reader cannot see is a number he cannot check.
         QuantityLine(
-          id: 'concrete_stair',
-          label: tr('Concrete, stair'),
+          id: 'beams_below_slab',
+          label: tr('Beams, the depth below the slab only'),
           unit: 'm3',
-          amount: stair?.concreteM3,
-          source: stair == null
-              ? 'no stair detail has been made'
-              : 'the waist on the slope, the steps and the half landing, from '
-                    'the stair detail',
-          missing: stair == null ? 'no stair is detailed for this project' : null,
+          amount: beamPart(model, model.beamDepthPerLine, fullSection: false)
+              .volumeM3,
+          source: tr(
+            'the same lines at the depth below the slab: the strip over the beam '
+            'counted once, in the slab',
+          ),
+          isComparison: true,
         ),
         QuantityLine(
           id: 'concrete_total',
           label: tr('Concrete, total'),
           unit: 'm3',
-          amount: concrete.totalM3 + (stair?.concreteM3 ?? 0),
+          amount: concrete.totalM3,
           source: _sumNote(concrete.parts),
           isTotal: true,
         ),
+      ],
+    );
+
+    // The steel: one engine, member by member and item by item, so the bill
+    // and the sheet can be read side by side. Every line below is a row of the
+    // steel measure; the family lines are the sheet's own rows, and the
+    // allowance is its own line because the sheet applies it once at the foot.
+    final steel = SteelQuantities.of(
+      model: model,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
+      pileCap: pileCap,
+      tieBeams: tieBeams,
+      // The grade the laps are measured against. Absent is not an error here:
+      // the tension lap of cl 4-2-5-4-1 does not read it.
+      fy: model.inputs.number('slab', 'fy', 0),
+      storeys: storeys,
+      panels: panels,
+      executionAtSheetThicknessKg: executionAtSheetThickness,
+      sheetMethodAtSheetThicknessKg: sheetMethodAtSheetThickness,
+    );
+
+    /// The sheet's own row for a family, kg: what the workbook's bill prints
+    /// for the same members. It is the number the man compares against, so it
+    /// is printed beside the engine's line and never added to it.
+    double? sheetRowOf(String element) => switch (element) {
+      'Slabs' => 8649.14, // BOQ!D20
+      'Beams' => 6009.09,
+      'Columns' => 3940.90,
+      'Footings' => 1544.96,
+      'Tie beams' => 622.50,
+      _ => null,
+    };
+
+    String familySource(SteelElementTotal t) {
+      final parts = <String>[
+        if (t.mainKg > 0) 'main ${t.mainKg.toStringAsFixed(1)}',
+        if (t.stirrupsKg > 0) 'stirrups ${t.stirrupsKg.toStringAsFixed(1)}',
+        if (t.lapsKg > 0) 'laps ${t.lapsKg.toStringAsFixed(1)}',
+        if (t.anchorageKg > 0) 'anchorage ${t.anchorageKg.toStringAsFixed(1)}',
+      ];
+      final own = parts.isEmpty ? 'nothing designed' : parts.join(' · ');
+      if (t.element == 'Stair') {
+        // The number and the reason it is not in his sheet's total, on the same
+        // line: a figure that differs from the workbook without its cause
+        // beside it is a figure he has to go and check himself.
+        return '$own · '
+            '${tr('the sheet does not count stair steel in its total: its five steel items carry no stair line')}';
+      }
+      return own;
+    }
+
+    // What moves the concrete total, on this building: the three levers an
+    // engineer actually turns, each measured from the bill's own rows. It sits
+    // beside the total so a reader can see the total move before he changes an
+    // input, instead of comparing his building to a sheet's.
+    final sensitivity = concreteSensitivityFor(
+      model: model,
+      columns: columns,
+      concrete: concrete,
+    );
+    final sensitivitySection = QuantitySection(
+      id: 'concrete_sensitivity',
+      heading: tr('WHAT MOVES THE CONCRETE'),
+      unit: 'm3',
+      lines: <QuantityLine>[
+        for (final s in sensitivity)
+          QuantityLine(
+            id: s.id,
+            // The step is a number and a unit: isolated so the Arabic label
+            // keeps its order and the step keeps its own. Without the isolation
+            // the row printed 'سمك البلاطة mm 10±'.
+            label: '${s.lever} \u2066±${s.step}\u2069',
+            unit: 'm3',
+            amount: s.m3,
+            source: s.source,
+            // The specific reason, not a generic one: the line's own source
+            // already says which input is absent ("no beam line is sized").
+            missing: s.m3 == null ? s.source : null,
+            missingId: s.m3 == null ? 'sensitivity.not_computed' : null,
+          ),
       ],
     );
 
@@ -286,114 +423,127 @@ class QuantityBoard {
       heading: tr('REINFORCEMENT'),
       unit: 'kg',
       lines: <QuantityLine>[
+        for (final t in steel.byElement)
+          QuantityLine(
+            id: 'steel_${t.element.toLowerCase().replaceAll(' ', '_')}',
+            label: tr(t.element),
+            unit: 'kg',
+            amount: t.measuredKg > 0 ? t.measuredKg : null,
+            source: familySource(t),
+            missing: t.measuredKg > 0
+                ? null
+                : 'nothing of this family has been designed, so it carries no '
+                      'steel',
+            missingId: t.measuredKg > 0 ? null : 'steel.family_not_designed',
+          ),
+        // The members behind each family line: a footing by its code, a beam
+        // line by its span, a column group. The engine already weighs them; a
+        // family total with no line under it is a number the reader cannot walk
+        // back to a member.
+        for (final r in steel.rows)
+          QuantityLine(
+            id: 'steel_member_${r.element.toLowerCase().replaceAll(' ', '_')}'
+                '_${r.member.replaceAll(' ', '_')}',
+            parentId:
+                'steel_${r.element.toLowerCase().replaceAll(' ', '_')}',
+            label: '${tr(r.element)} · ${r.member}',
+            unit: 'kg',
+            amount: r.totalKg,
+            source: r.section,
+            isDetail: true,
+          ),
         QuantityLine(
-          id: 'steel_footings',
-          label: tr('Footings'),
+          id: 'steel_waste',
+          label: tr('Waste, {0} %').replaceFirst(
+            '{0}',
+            steel.wastePercent.toStringAsFixed(0),
+          ),
           unit: 'kg',
-          amount: footings.results.isEmpty ? null : footingSteel,
-          source: 'bars, dowels and mesh, summed from the Footings pages',
-          missing: footings.results.isEmpty
-              ? 'no footing has been designed, so no footing steel is counted'
+          amount: steel.kgOf(SteelItem.waste) > 0
+              ? steel.kgOf(SteelItem.waste)
               : null,
-        ),
-        QuantityLine(
-          id: 'steel_columns',
-          label: tr('Columns'),
-          unit: 'kg',
-          amount: columns.groups.isEmpty ? null : columnSteel,
-          source: 'main steel and stirrups, summed from the Column pages',
-          missing: columns.groups.isEmpty
-              ? 'no column has been designed, so no column steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_pile_cap',
-          label: tr('Pile cap'),
-          unit: 'kg',
-          amount: capSteel,
-          source: pileCap == null
-              ? 'not designed'
-              : 'bottom ${pileCap.steelBottomKg.toStringAsFixed(1)} and top '
-                    '${pileCap.steelTopKg.toStringAsFixed(1)}, from the Pile cap page',
-          missing: pileCap == null
-              ? 'the project has set no cap, so no cap steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_beams',
-          label: tr('Beams'),
-          unit: 'kg',
-          amount: schedule.rows.isEmpty ? null : beamSteel,
           source:
-              'the bar schedule is one storey: '
-              '${schedule.steelKg.toStringAsFixed(1)} kg x $storeys storeys; '
-              'the stirrups are outside that schedule',
-          missing: schedule.rows.isEmpty
-              ? 'no beam line has been designed, so the schedule has no rows'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_slabs',
-          label: tr('Slabs'),
-          unit: 'kg',
-          amount: schedule.slabMarks.isEmpty ? null : slabSteel,
-          source:
-              'the slab marks are one floor: '
-              '${schedule.slabSteelKg.toStringAsFixed(1)} kg x $storeys floors',
-          missing: schedule.slabMarks.isEmpty
-              ? 'no slab panel has been designed, so no slab steel is counted'
-              : null,
-        ),
-        QuantityLine(
-          id: 'steel_tie_beams',
-          label: tr('Tie beams'),
-          unit: 'kg',
-          amount: tieBeams?.designed == true ? tieBeams!.steelKg : null,
-          source: tieBeams == null
-              ? 'not designed'
-              : 'the bars and links of ${tieBeams.count} ties over '
-                    '${tieBeams.lengthM.toStringAsFixed(3)} m, designed on both '
-                    'faces; the sheet\'s own estimate at '
-                    '${tieBeams.config.sheetSteelRateKgM3.toStringAsFixed(0)} '
-                    'kg/m3 would be '
-                    '${tieBeams.sheetSteelKg.toStringAsFixed(1)} kg, and the two '
-                    'are not the same number',
-          missing: tieBeams == null
-              ? 'no tie-beam design has run for this project'
-              : tieBeams.designed
+              '${steel.wastePercent.toStringAsFixed(0)} % of the four measured '
+              'items, Tables!C81, applied once at the foot',
+          missing: steel.kgOf(SteelItem.waste) > 0
               ? null
-              : 'the tie-beam design is refused: '
-                    '${[...tieBeams.missing, ...tieBeams.refused.map((r) => r.$2)].join(', ')}',
-        ),
-        QuantityLine(
-          id: 'steel_stair',
-          label: tr('Steel, stair'),
-          unit: 'kg',
-          amount: stair?.steelKg,
-          source: stair == null
-              ? 'no stair detail has been made'
-              : 'the ${stair.marks} marks of the stair, each cut length times '
-                    'its count at d2/162.2',
-          missing: stair == null ? 'no stair is detailed for this project' : null,
+              : 'nothing measured, so there is no allowance to add',
+          missingId:
+              steel.kgOf(SteelItem.waste) > 0 ? null : 'steel.no_allowance',
         ),
         QuantityLine(
           id: 'steel_total',
           label: tr('Steel, total'),
           unit: 'kg',
-          amount: _sumOf(<double?>[
-            footings.results.isEmpty ? null : footingSteel,
-            columns.groups.isEmpty ? null : columnSteel,
-            capSteel,
-            schedule.rows.isEmpty ? null : beamSteel,
-            schedule.slabMarks.isEmpty ? null : slabSteel,
-            tieBeams?.designed == true ? tieBeams!.steelKg : null,
-            stair?.steelKg,
-          ]),
+          amount: steel.rows.isEmpty ? null : steel.totalKg,
           source:
-              'the lines above, added; laps are in no page of this set, and a '
-              'line with no amount adds nothing',
+              'the measured items of every family plus the allowance; the '
+              'per-item split (main · stirrups · laps · anchorage · waste) is '
+              'in the steel measure, and the sheet row beside each family is a '
+              'comparison, not a part of this total',
           isTotal: true,
         ),
+        for (final gap in steel.missing)
+          QuantityLine(
+            id: 'steel_${gap.element.toLowerCase().replaceAll(' ', '_')}',
+            label: tr(gap.element),
+            unit: 'kg',
+            amount: null,
+            source: 'not designed',
+            missing: gap.reason,
+            missingId: 'steel.gap',
+          ),
+        for (final t in steel.byElement)
+          if (sheetRowOf(t.element) != null)
+            QuantityLine(
+              id: 'steel_${t.element.toLowerCase().replaceAll(' ', '_')}_sheet',
+              label: tr('{0}, the sheet\'s row')
+                  .replaceFirst('{0}', tr(t.element)),
+              unit: 'kg',
+              amount: sheetRowOf(t.element),
+              source: t.element == 'Beams'
+                  // The sheet's beam schedule is withheld, not short: its own
+                  // cell fails cl 7-3-3-1 on clear spacing, so 6,009.09 is not
+                  // a quantity its schedule produced and this row is a
+                  // comparison against a figure with no cutting behind it.
+                  ? 'the sheet\'s beam cutting schedule is withheld (Bars!A38: '
+                        'clear spacing below cl 7-3-3-1, bottom 36.7 and top '
+                        '17.2 mm against 30.0 mm; Bars!A45: blocked, source '
+                        'failed), so its 6,009.09 kg is not a quantity its '
+                        'schedule produced; the engine\'s line is '
+                        '${t.measuredKg.toStringAsFixed(1)} kg'
+                  : 'the workbook\'s own bill row for this family; the engine\'s '
+                        'line is ${t.measuredKg.toStringAsFixed(1)} kg, a '
+                        'difference of '
+                        '${(t.measuredKg - sheetRowOf(t.element)!).toStringAsFixed(1)} kg',
+              isComparison: true,
+            ),
+        for (final c in steel.sheetMethod) ...<QuantityLine>[
+          QuantityLine(
+            id: 'steel_${c.element.toLowerCase()}_execution',
+            label: tr('{0}, execution').replaceFirst('{0}', tr(c.element)),
+            unit: 'kg',
+            amount: c.executionKg,
+            source: c.note,
+            isComparison: true,
+          ),
+          QuantityLine(
+            id: 'steel_${c.element.toLowerCase()}_ratio',
+            label: tr('{0}, method difference').replaceFirst(
+              '{0}',
+              tr(c.element),
+            ),
+            unit: 'kg',
+            amount: c.differenceKg,
+            source:
+                'cut lengths against the area formula on the same panels: '
+                '${c.executionKg.toStringAsFixed(1)} against '
+                '${c.sheetMethodKg.toStringAsFixed(1)}, a ratio of '
+                '${c.ratio.toStringAsFixed(2)}; a difference of method, not an '
+                'error in either',
+            isComparison: true,
+          ),
+        ],
       ],
     );
 
@@ -413,6 +563,9 @@ class QuantityBoard {
           missing: footings.results.isEmpty
               ? 'no footing has been designed, so it has no sides to form'
               : null,
+          missingId: footings.results.isEmpty
+              ? 'formwork.footings_not_designed'
+              : null,
         ),
         QuantityLine(
           id: 'formwork_pile_cap',
@@ -425,6 +578,8 @@ class QuantityBoard {
           missing: pileCap == null
               ? 'the project has set no cap, so no formwork is counted for one'
               : null,
+          missingId:
+              pileCap == null ? 'formwork.pile_cap_not_set' : null,
         ),
         QuantityLine(
           id: 'formwork_tie_beams',
@@ -440,6 +595,11 @@ class QuantityBoard {
               : tieBeams.designed
               ? null
               : 'the tie-beam design is refused, so it has no sides to form',
+          missingId: tieBeams == null
+              ? 'formwork.tie_beams'
+              : tieBeams.designed
+              ? null
+              : 'formwork.tie_beams',
         ),
         QuantityLine(
           id: 'formwork_stair',
@@ -486,6 +646,8 @@ class QuantityBoard {
           missing: footings.results.isEmpty
               ? 'no footing has been designed, so nothing is excavated for one'
               : null,
+          missingId:
+              footings.results.isEmpty ? 'earthwork.no_footing' : null,
         ),
         QuantityLine(
           id: 'backfill',
@@ -498,6 +660,8 @@ class QuantityBoard {
           missing: footings.results.isEmpty
               ? 'no footing has been designed, so there is no pit to backfill'
               : null,
+          missingId:
+              footings.results.isEmpty ? 'earthwork.no_backfill' : null,
         ),
       ],
     );
@@ -523,6 +687,8 @@ class QuantityBoard {
           missing: footings.results.isEmpty
               ? 'no footing has been designed, so it has no plan area'
               : null,
+          missingId:
+              footings.results.isEmpty ? 'setting_out.no_footing' : null,
         ),
       ],
     );
@@ -553,8 +719,10 @@ class QuantityBoard {
       ),
       concrete: concrete,
       storeys: storeys,
+      tieBeams: tieBeams,
       sections: List<QuantitySection>.unmodifiable(<QuantitySection>[
         concreteSection,
+        sensitivitySection,
         steelSection,
         formworkSection,
         earthworkSection,

@@ -61,6 +61,11 @@ void main() {
     expect(listed.length, 1);
     expect(listed.single.name, 'فيلا ٠٤');
     expect(listed.single.id, p.id);
+    // The stair's landing support is a value the project starts with, shown on
+    // the stair page and changeable there: a stair designed on a support he
+    // never saw is another building's stair, so it is his project's value and
+    // not a default buried in the engine.
+    expect(p.modules['stair']?['landingSupport'], 'beam');
   });
 
   test('a value written is a value read back, by a store that never saw it',

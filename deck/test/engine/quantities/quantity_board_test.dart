@@ -93,8 +93,8 @@ void main() {
       expect(slab.designed, isTrue);
     });
 
-    test('a beam is its width by the depth below the slab by the clear span',
-        () {
+    test('a beam is its width by its whole depth by the clear span, the sheet '
+        'way', () {
       // Four beam lines on a one-bay grid: two running in X, each 4 m, and two
       // in Y, each 5 m.
       final beams = beamPart(smallModel(), <String, double>{
@@ -103,9 +103,18 @@ void main() {
         'Y1': 400,
         'Y2': 400,
       });
-      // (2 x 0.250 x 0.250 x 3.6) + (2 x 0.250 x 0.250 x 4.6) = 0.450 + 0.575
-      // = 1.025 m3 a floor, 2.050 m3 over two floors.
-      expect(beams.volumeM3, closeTo(2.05, 1e-12));
+      // The whole section, which is how the sheet measures: the strip the beam
+      // shares with the slab is counted in the slab and here as well.
+      // (2 x 0.250 x 0.400 x 3.6) + (2 x 0.250 x 0.400 x 4.6) = 0.720 + 0.920
+      // = 1.640 m3 a floor, 3.280 m3 over two floors.
+      expect(beams.volumeM3, closeTo(3.28, 1e-12));
+      // The other measure, for the comparison line: each cubic metre once.
+      final below = beamPart(
+        smallModel(),
+        <String, double>{'X1': 400, 'X2': 400, 'Y1': 400, 'Y2': 400},
+        fullSection: false,
+      );
+      expect(below.volumeM3, closeTo(2.05, 1e-12));
     });
 
     test('a line with no designed depth leaves the beams unmeasured, named',
@@ -175,6 +184,29 @@ qAllow: 250,
       schedule: schedule,
     );
 
+    test('the bill says what moves its concrete, on this building', () {
+      final section = board.sectionById('concrete_sensitivity');
+      expect(section, isNotNull);
+      expect(section!.lines.length, 3);
+      // The slab: the area the bill measures, at 10 mm more thickness.
+      final slab = section.lines.firstWhere((l) => l.id == 'sensitivity_slab');
+      expect(slab.amount, isNotNull);
+      expect(slab.amount!, closeTo(9.0, 0.01),
+          reason: '900 m2 at 10 mm is 9.0 m3');
+      // Every line carries the step it was moved by, in its label.
+      for (final l in section.lines) {
+        expect(l.label, contains('±'));
+      }
+      // The three lines are not summed into the concrete total.
+      expect(
+        board
+            .sectionById('concrete')!
+            .lines
+            .any((l) => l.id.startsWith('sensitivity_')),
+        isFalse,
+      );
+    });
+
     test('the project designed, so the bill has parts to add', () {
       expect(footings.results.length, 12);
       expect(columns.groups, isNotEmpty);
@@ -208,18 +240,18 @@ qAllow: 250,
       );
     });
 
-    test('the steel total is the parts, with one storey made into five', () {
-      final columnSteel =
-          columns.groups.fold<double>(0.0, (a, g) => a + g.steelKg);
-      expect(
-        board.steelKg,
-        closeTo(
-          footings.totalSteelKg +
-              columnSteel +
-              schedule.steelKg * model.floors,
-          1e-9,
-        ),
-      );
+    test('the steel total is the measured items plus the allowance', () {
+      // The total is no longer the old sum of four family figures: the beams
+      // carry their links and their anchorage, the slabs are weighed by the
+      // sheet's own formula, and the allowance is a line of its own.
+      final section = board.sectionById('steel')!;
+      final measured = section.parts
+          .where((l) => l.id != 'steel_waste')
+          .fold<double>(0.0, (a, l) => a + l.counted);
+      expect(board.steelKg, closeTo(measured * 1.08, 1e-9));
+      // The one-storey schedule is still multiplied by the storeys, and the
+      // links are inside the total now instead of outside it.
+      expect(board.steelKg, greaterThan(schedule.steelKg * model.floors));
     });
 
     test('a family with no design is named, and adds nothing', () {
