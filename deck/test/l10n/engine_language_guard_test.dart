@@ -44,7 +44,7 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/beam/beam_design.dart': 2,
   'lib/engine/design/beam/beam_engine.dart': 2,
   'lib/engine/design/beam/panelled_beams.dart': 2,
-  'lib/engine/design/beam/panelled_math.dart': 1,
+
   'lib/engine/design/column/column_engine.dart': 16,
   'lib/engine/design/column/column_seismic_detail.dart': 3,
   'lib/engine/design/foundation/footing_engine.dart': 3,
@@ -65,9 +65,9 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // The member inventory: the list of what the building has and what the model
   // has of it, whose three sentences are printed as they are. It came in with
   // the results board and adds ten Arabic lines, no more.
-  'lib/engine/design/quantities/member_inventory.dart': 10,
+  'lib/engine/design/quantities/member_inventory.dart': 8,
   'lib/engine/design/seismic/seismic_detailing.dart': 65,
-  'lib/engine/design/seismic/seismic_engine.dart': 123,
+  'lib/engine/design/seismic/seismic_engine.dart': 122,
   'lib/engine/design/slab/slab_engine.dart': 12,
   'lib/engine/design/slab/slab_thickness_path.dart': 2,
   'lib/engine/design/slab/slab_top_mesh.dart': 6,
@@ -77,7 +77,7 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // inside it, so it cannot be a dictionary key: the English sentence is not
   // the same string twice. Same trade as the stair detailing, and the count
   // only comes down.
-  'lib/engine/design/slab/slab_clause_checks.dart': 62,
+  'lib/engine/design/slab/slab_clause_checks.dart': 45,
   // The stair's deflection sentences were Arabic in the engine and are keys
   // now: the deflection sentence and the table 4-10 exemption sentence, each
   // one key with its numbers as slots, and the Arabic in the dictionary beside
