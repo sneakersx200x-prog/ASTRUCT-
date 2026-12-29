@@ -9,7 +9,6 @@ import '../screens/foundation/footings_screen.dart';
 import '../screens/frame/portal_frame_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/loads/loads_screen.dart';
-import '../screens/layout/layout_screen.dart';
 import '../screens/mix/mix_screen.dart';
 import '../screens/model_3d_screen.dart';
 import '../screens/pile_cap_screen.dart';

@@ -206,8 +206,15 @@ class FoundationPlanDxf {
     // Outside the bubbles, not across them: the grid draws its axis bubbles at
     // the ends of the axes, and a chain at 1.4 of the room ran through them -
     // the numbers sat on the circles. 2.2 clears a bubble's centre and radius.
-    final below = minY - grid.axisRoomMm * 2.2;
-    final leftOf = minX - grid.axisRoomMm * 2.2;
+    // The chains sit *inside* the axis bubbles, not past them.
+    //
+    // A chain outside the bubbles draws an extension line up through the bubble
+    // at each axis, and the guard found exactly that on this sheet: every axis
+    // number - 1, 2, 3, 4, A, B, C - crossed by a dimension line, and the
+    // overall 15000 crossing the bay chain's own line. Drafting puts the chain
+    // between the plan and the bubble; the bubble is the last thing on the axis.
+    final below = minY - grid.chainRoomMm;
+    final leftOf = minX - grid.chainRoomMm;
     for (var i = 0; i + 1 < xs.length; i++) {
       doc.dimension(
         a: DxfPoint(xs[i], minY),
@@ -223,7 +230,7 @@ class FoundationPlanDxf {
       a: DxfPoint(xs.first, minY),
       b: DxfPoint(xs.last, minY),
       axis: DxfDimAxis.x,
-      lineAtMm: below - grid.axisRoomMm * 0.9,
+      lineAtMm: below - grid.chainRoomMm * 0.85,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,
@@ -243,7 +250,7 @@ class FoundationPlanDxf {
       a: DxfPoint(minX, ys.first),
       b: DxfPoint(minX, ys.last),
       axis: DxfDimAxis.y,
-      lineAtMm: leftOf - grid.axisRoomMm * 0.9,
+      lineAtMm: leftOf - grid.chainRoomMm * 0.85,
       layer: _layerDims,
       textHeightMm: 130,
       arrowMm: 45,
@@ -259,13 +266,13 @@ class FoundationPlanDxf {
       );
       doc.text(note,
           x: xs.first,
-          y: minY - grid.axisRoomMm * 2,
+          y: minY - grid.axisRoomMm * 1.6,
           heightMm: 130,
           layer: _layerText);
     }
 
     // The levels the engine states, and nothing else.
-    var levelY = minY - grid.axisRoomMm * 3.2;
+    var levelY = minY - grid.axisRoomMm * 2.4;
     for (final pair in [
       ('EXCAVATION LEVEL', excavationLevelMm),
       ('FOUNDATION LEVEL', foundationLevelMm),

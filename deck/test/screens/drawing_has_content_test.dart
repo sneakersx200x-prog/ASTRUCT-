@@ -52,6 +52,10 @@ Project _project() => Project(
       // which number it waits for. A fixture that leaves them out measures the
       // refusal, not the drawing.
       'storeyHeightM': 3.0,
+      // The end condition at each end of the column (cl 6-4-5-1). Without it
+      // the columns have no base numbers, and the footings table is empty for
+      // a reason the page now prints instead of leaving a heading over a zero.
+      'columnEndCase': 1,
     },
     'stair': <String, dynamic>{'landingSupport': 'beam'},
     // The soil card's number: the footings page designs on one bearing

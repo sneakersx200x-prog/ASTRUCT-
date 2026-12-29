@@ -91,11 +91,17 @@ class SheetGrid {
     // next one.
     // A centre line, not a continuous one: the axis of a member is drawn broken
     // so it is never mistaken for an edge of concrete.
+    // The axis stops at the bubble and starts again on the far side: a line
+    // drawn through the bubble crosses the number set inside it, and the guard
+    // reads that as a dimension line over a label - which, on paper, is what it
+    // looks like.
     for (final x in xs) {
-      doc.line(x, bottomTo, x, topTo, layer: layer, lineType: 'CENTER');
+      doc.line(x, bottomTo + bubbleMm, x, topTo - bubbleMm,
+          layer: layer, lineType: 'CENTER');
     }
     for (final y in ys) {
-      doc.line(leftTo, y, rightTo, y, layer: layer, lineType: 'CENTER');
+      doc.line(leftTo + bubbleMm, y, rightTo - bubbleMm, y,
+          layer: layer, lineType: 'CENTER');
     }
 
     // A bubble at each end of each axis: the reader standing at the head of a

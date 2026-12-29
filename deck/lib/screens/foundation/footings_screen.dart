@@ -465,6 +465,28 @@ class _FootingsScreenState extends State<FootingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _header(context, t),
+                // A table with no row says why it has none. The count in the
+                // card's subtitle was "0" and the reason lived in the engine's
+                // own lists, which the page never printed: an empty table under
+                // a heading reads as a broken app, not as a design waiting on a
+                // number.
+                if (pads.results.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, bottom: 2),
+                    child: BidiText(
+                      '${tr('no footing is designed')}: '
+                      '${<String>[
+                        ...pads.missing.map((String k) => tr(k)),
+                        ...pads.skipped.map(
+                          (FootingSkipped s) => '${s.column}: ${tr(s.reason)}',
+                        ),
+                        if (pads.missing.isEmpty && pads.skipped.isEmpty)
+                          tr('the columns carry no base load the footings can '
+                              'size a pad on'),
+                      ].join(' · ')}',
+                      style: ts(context, size: 12, color: t.amber),
+                    ),
+                  ),
                 for (int i = 0; i < pads.results.length; i++)
                   _row(
                     context,
