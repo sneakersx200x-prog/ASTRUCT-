@@ -6860,6 +6860,23 @@ const Map<String, String> _ar = {
   'Concentrated steel at the wall intersections': 'التسليح المركّز عند تقاطعات الحوائط',
   'no end of this wall meets another wall, so there is no intersection to detail': 'مفيش طرف من الحائط ده بيلتقي بحائط تاني، فمفيش تقاطع يتفصّل',
   'an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'طرف من الحائط ده بيلتقي بحائط تاني: {0}. البند 6-8-3-3-3 (أ) بيحط حديد مركّز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
+  // Q_u: the analysis computes the wall's share of the storey shear, and the
+  // field on the card is the engineer's override of it. One value, one writer.
+  'Q_u, the wall\'s share of the storey shear':
+      'قوة القص على الحائط، نصيبه من قوة الدور',
+  'not computed: the project holds no seismic run with a base shear, and no Q_u is entered':
+      'مش محسوب: المشروع مافيهوش تحليل زلازالي بقوة قص أساس، ومفيش قوة قص مدخلة',
+  'entered by the engineer, and it governs over the analysis\'s share of the storey shear (8-7-3-2-3 item 5, p.138)':
+      'مُدخل من المهندس، وهو الحاكم على نصيب التحليل من قوة الدور — 8-7-3-2-3 بند 5، ص.138',
+  'the wall\'s share of the storey shear, divided over the walls by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
+      'نصيب الحائط من قوة الدور، موزّعة على الحوائط بجساءتها هي — 8-7-3-2-3 بند 5، ص.138 — مع معامل اللي 8-7-3-2-4، معادلة 8-20',
+  'your override': 'تجاوزك',
+  'computed from the storey shear': 'محسوب من قوة الدور',
+  'Q_u: the analysis computes it, and a number typed here is your override':
+      'قوة القص: التحليل بيحسبها، والرقم اللي تكتبه هنا تجاوزك',
+  'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
+      'نصيب الحائط من قوة القص في الدور ⁦{0}⁩ — القوى عند الدور ده وفوقه — موزّعة على حوائط الدور ده بجساءتها هي، 8-7-3-2-3 بند 5 ص.138، مع معامل اللي 8-7-3-2-4، معادلة 8-20',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

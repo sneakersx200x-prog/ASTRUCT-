@@ -35,10 +35,11 @@ import 'clause_promise_inventory.dart';
 // until the scanner no longer sees its clause. That is not what happened here;
 // every one of the seven is a new sentence, and the inventory is generated, so
 // the number follows the sources.
-// 414: this branch's wall intersection row adds the two sentences above the
-// pin - there is no intersection, and the amount is UNDETERMINED - and both cite
-// the clause. The inventory is generated, so the number follows the sources.
-const int kNoteTotal = 414;
+// 417: this branch's walls add five sentences above the pin - the intersection
+// row's two, and the Q_u row's three: the analysis's share, the engineer's
+// override, and the not-computed case. Each cites its clause. The inventory is
+// generated, so the number follows the sources.
+const int kNoteTotal = 416;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {
@@ -51,7 +52,8 @@ void main() {
     final Set<String> missing = now.difference(kClauseNoteHashes);
     final Set<String> extra = kClauseNoteHashes.difference(now);
     expect(missing, isEmpty,
-        reason: 'a note cites a clause and the inventory does not hold it - run '
+        reason:
+            'a note cites a clause and the inventory does not hold it - run '
             'dart run tool/clause_promise_inventory.dart:\n'
             '${notes.where((ClauseNote n) => missing.contains(n.hash)).take(10).map((ClauseNote n) => '${n.path}: ${n.note}').join('\n')}');
     expect(extra, isEmpty,
@@ -86,10 +88,8 @@ void main() {
       expect(e.value.why, isNotEmpty,
           reason: '${e.key} is registered as debt with no reason');
     }
-    final bare = kClauseNoteHashes
-        .difference(verified)
-        .difference(owned)
-        .toSet();
+    final bare =
+        kClauseNoteHashes.difference(verified).difference(owned).toSet();
     // Name them, do not count them. A ceiling that reports only a number sends
     // the reader to a 400-row file with no way to tell which row is new; the
     // inventory already carries the file and the start of the sentence above
@@ -97,14 +97,16 @@ void main() {
     final Map<String, String> labelled = _labels(
         File('test/engine/clause_promise_inventory.dart').readAsStringSync());
     expect(bare.length, lessThanOrEqualTo(kUnownedCeiling),
-        reason: 'the bare promises grew from $kUnownedCeiling to ${bare.length}: '
+        reason:
+            'the bare promises grew from $kUnownedCeiling to ${bare.length}: '
             'a new clause-citing note must arrive with a test or with an owner.\n'
             '${(bare.toList()..sort()).map((String h) => '  $h  ${labelled[h] ?? '(no comment in the inventory)'}').join('\n')}');
   });
 
   test('the debt is counted, not hidden', () {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
-    expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
+    expect(
+        open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
     // The number is the report's: promises made, promises asserted, debt.
     // The footing's two equilibrium checks moved from the note set to the
     // tested one: 8-8-2-4 is asserted with numbers in
@@ -187,7 +189,8 @@ void main() {
     // passed while a promise was quietly leaving the count, because the count
     // is derived and a derived count moves with its inputs.
     expect(open, kClauseNoteHashes.difference(kTestedClauseNoteHashes));
-    expect(open.length, kClauseNoteHashes.length - kTestedClauseNoteHashes.length);
+    expect(
+        open.length, kClauseNoteHashes.length - kTestedClauseNoteHashes.length);
 
     // What the identity cannot see is the promise that stops being counted: a
     // sentence that still cites a clause but no longer matches the scanner

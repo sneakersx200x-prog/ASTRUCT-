@@ -53,6 +53,27 @@ without a footer read is marked as not read rather than computed.
 | 8-8-3-2 | 154 | 179 | +25 | verification pass |
 | 8-B-2 | 156 | 181 | +25 | 29 December: Eq (B-1), C_t and the 60 m limit |
 
+## 29 December: the one reading in the wall's share that is not confirmed on the page
+
+Clause 8-7-3-2-4 prints the torsional amplification d = 1.0 + k (x / L_e) as Eq
+(8-20), with k = 0.6, or 1.2 where the two directions are modelled separately
+(item 4 on printed 139). The pages read so far give the formula and the two
+coefficients, and **not the two symbols**: whether x and L_e are measured along
+the direction of the seismic action or across it is not transcribed anywhere in
+this record.
+
+The walls engine takes them **across the force**: for a force along X, x is the
+wall's centre in Y from the centre of stiffness, and L_e is the plan's extent in
+Y. The reason is mechanical and not textual - the torsion is a moment about the
+vertical axis, so the lever arm of an element is its distance perpendicular to
+the force - and it is the reading that errs on the high side: |x| <= L_e/2 gives
+d up to 1.30, where the along-force reading would amplify a wall at the centre of
+the plan instead of the one at its edge.
+
+**Status: UNCONFIRMED against the print.** The reading needs the page itself -
+printed 138-139, PDF 163-164, offset +25 - before it is quoted as the clause's
+own. Until then the wall's row says which reading it used.
+
 ## The clause the element-action gap cites, as it is printed
 
 Clause 8-7-3-2-3, printed page 137 (PDF 162), heading as printed:
