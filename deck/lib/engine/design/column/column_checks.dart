@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // A column group's checks, ported from the old app's verification tab.
 //
 // The six rows are ar6's own, in its order: axial capacity, the two biaxial
@@ -78,7 +79,24 @@ ColumnPosition columnPositionOf(ColumnType t) => switch (t) {
 List<ColumnCheck> columnChecks(
   ColumnGroupResult g, {
   required double lambdaLimit,
+  /// The section the engine's own design settles on for this column, when the
+  /// section being checked is the engineer's. A failing row then says what
+  /// passes on the same load instead of only what failed: the number is the
+  /// design's own answer, read from the same model and the same forces.
+  (double, double)? engineSection,
 }) {
+  // The sentence a failing row carries when the design has a section of its
+  // own. Empty when there is none, or when the engine's section is the one
+  // already being checked.
+  String advice = '';
+  if (engineSection != null &&
+      (engineSection.$1 != g.bMm || engineSection.$2 != g.hMm)) {
+    advice = trf('The section the engine designs on this load is {0} by {1} mm',
+        <String>[
+          engineSection.$1.toStringAsFixed(0),
+          engineSection.$2.toStringAsFixed(0),
+        ]);
+  }
   final bool slender = lambdaLimit > 0 && g.lambda > lambdaLimit;
   final double mu = slender ? (0.25 + 0.052 * g.lambda) : 0.80;
   // A hand-stated ke below the table's lowest cell is a review whatever the
@@ -233,12 +251,14 @@ List<ColumnCheck> columnChecks(
           'The bars sit {0} mm apart clear, round a perimeter of {1} mm with '
           '{2} bars, against the {3} mm the clause asks for at least. The '
           'aggregate limb of the same clause (one and a half times the nominal '
-          'size) is not applied: the column carries no aggregate size.',
+          'size) is not applied: the column carries no aggregate size.{4}',
       noteArgs: <String>[
         g.clearBarSpacingMm.toStringAsFixed(1),
         g.barPerimeterMm.toStringAsFixed(0),
         '${g.barCount}',
         g.barDiaMm.toStringAsFixed(0),
+        if (g.clearBarSpacingMm < g.barDiaMm - 1e-9 && advice.isNotEmpty)
+          ' $advice',
       ],
     ),
     ColumnCheck(
@@ -251,7 +271,10 @@ List<ColumnCheck> columnChecks(
       source: const SourceRef.code('6-4-7-ب', page: '6-55'),
       noteKey: "The ceiling by the column's position, with the ratio taken on "
           'the actual section. This is the ceiling; the row above is the floor, '
-          'and they are not the same check.',
+          'and they are not the same check.{0}',
+      noteArgs: <String>[
+        if (g.steelPct > g.steelMaxPct + 1e-9 && advice.isNotEmpty) ' $advice',
+      ],
       atMost: true,
     ),
     if (!g.settled || !g.sizeSettled)
@@ -286,6 +309,24 @@ List<ColumnCheck> columnChecks(
           'is a review.',
       atMost: true,
     ),
+    if (g.cappedByMaxDimMm)
+      ColumnCheck(
+        id: 'max_dim',
+        nameEn: 'Section limit',
+        // The design stopped at the limit the engineer entered. The row is a
+        // failure by his own number, not the code's: the section the design
+        // needs is larger than the one he allowed, and the design does not
+        // grow past it in silence.
+        value: math.max(g.bMm, g.hMm),
+        limit: g.limitDimMm,
+        unit: 'mm',
+        atMost: true,
+        verdict: CheckVerdict.fail,
+        source: const SourceRef.entered('the section limit entered on the card'),
+        noteKey:
+            'the section the design needs is larger than the {0} mm limit you set: the design stops here',
+        noteArgs: <String>[g.limitDimMm.toStringAsFixed(0)],
+      ),
   ];
 }
 

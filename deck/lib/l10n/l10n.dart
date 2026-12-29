@@ -935,6 +935,45 @@ const Map<String, String> _ar = {
   'every row of the section passes': 'كل صفوف القطاع عدّاية',
   'the section is {0}: {1} rows are not a pass':
       'القطاع \u2066{0}\u2069: \u2066{1}\u2069 صفوف مش عدّاية',
+  // The clear spacing between a column's bars, cl 7-3-3-1 on p.7-6. The
+  // aggregate limb is named and not applied, and the sentence says so: a note
+  // that quietly dropped half a clause reads as if the clause had one limb.
+  'The bars sit {0} mm apart clear, round a perimeter of {1} mm with {2} bars, against the {3} mm the clause asks for at least. The aggregate limb of the same clause (one and a half times the nominal size) is not applied: the column carries no aggregate size.{4}':
+      'المسافة الصافية بين الأسياخ \u2066{0}\u2069 مم، على محيط \u2066{1}\u2069 مم بعدد \u2066{2}\u2069 سيخ، مقابل \u2066{3}\u2069 مم اللي البند بيطلبها كحد أدنى. حد الركام في نفس البند — مرة ونصف المقاس الاسمي — مش مطبّق: العمود مش شايل مقاس ركام.{4}',
+
+  // Sentences the engine printed and the dictionary did not have. Found by
+  // `test/l10n/note_keys_translated_test.dart`, which reads the code's key
+  // fields and compares them with this map: 27 of them printed English on
+  // the Arabic page until they were added here.
+  'Column spacing against 1.75/beta': 'تباعد الأعمدة مقابل ⁦1.75/β⁩',
+  'Concrete shear capacity in a deep beam': 'مقاومة القص للخرسانة في كمرة عميقة',
+  'Eq 6-33a to 6-34b on p.6-44 need alpha at both ends - Eq 6-35, the joint stiffness - and nobody stated it. The tables print no cell for this pair of ends, so the column has no H0 until alpha is entered: a default alpha is a column designed on a joint nobody measured.': 'المعادلات ⁦6-33a⁩ إلى ⁦6-34b⁩ في ص.⁦6-44⁩ محتاجة α عند الطرفين — المعادلة ⁦6-35⁩، جساءة الوصلة — ومحدش كتبها. الجداول مش مطبوع فيها خلية للطرفين دول، فالعمود مالوش ⁦H0⁩ لحد ما α تتكتب: α افتراضية معناها عمود متصمم على وصلة محدش قاسها.',
+  'Horizontal closed stirrups A_h': 'كانات أفقية مقفولة ⁦A_h⁩',
+  'Horizontal web steel A_h/s_h': 'حديد الشبكة الأفقي ⁦A_h/s_h⁩',
+  'Main steel A_s': 'الحديد الرئيسي ⁦A_s⁩',
+  'Maximum soil pressure': 'أقصى ضغط تربة',
+  'Plain-concrete layer': 'طبقة خرسانة عادية',
+  'Relative stiffness K_r': 'الجساءة النسبية ⁦K_r⁩',
+  'Shear stress against the raised ceiling': 'إجهاد القص مقابل السقف المرفوع',
+  'Shear the steel has to carry': 'القص اللي الحديد بيشيله',
+  'Side steel': 'حديد جانبي',
+  'Steel ratio mu': 'نسبة التسليح ⁦μ⁩',
+  'Stirrup legs cover the bar layer': 'أفرع الكانة بتغطي طبقة الأسياخ',
+  'Strut capacity': 'مقاومة الدعامة',
+  'The beam is deep': 'الكمرة عميقة',
+  'The element is a corbel': 'العنصر كوربل',
+  'The footing is treated as': 'القاعدة بتتعامل كـ',
+  'The grade the minimum web steel is taken for': 'الرتبة اللي الحد الأدنى لحديد الشبكة محسوب عليها',
+  'The pad bears on its whole area': 'القاعدة بتستند على مساحتها كلها',
+  // What passes on the same load, on a row that failed: the design's own
+  // section, so the reader is told the answer and not only the verdict.
+  'The section the engine designs on this load is {0} by {1} mm':
+      'المقطع اللي المحرك بيصممه على الحمل ده \u2066{0}×{1}\u2069 مم',
+  'Torsion': 'الالتواء',
+  'Vertical load against the horizontal': 'الحمل الرأسي مقابل الأفقي',
+  'Vertical web steel A_v/s_v': 'حديد الشبكة الرأسي ⁦A_v/s_v⁩',
+  'beams.frame_not_converged': 'إطار الكمرات مش مستقر',
+  'sliding and overturning': 'الزحف والانقلاب',
   'The section or the concrete grade is not there to calculate on': 'القطاع أو رتبة الخرسانة مش موجودين للحساب',
   'The sustained share entered is {0}%, which is not a share between 0% and 100%': 'النسبة المكتوبة \u2068{0}\u2069٪ مش نسبة بين 0٪ و100٪',
   'The sustained share of the live load is not stated for this stair': 'نسبة الحمل الحي المستمر مش مذكورة للسلم ده',
@@ -2567,7 +2606,7 @@ const Map<String, String> _ar = {
   "The equivalent moment after beta against that direction's capacity.": 'العزم المكافئ بعد β مقابل قدرة الاتجاه.',
   'The same comparison in the other direction.': 'نفس المقارنة في الاتجاه التاني.',
   'Provided {0} mm2 against a minimum of {1} mm2, which is the greater of the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 built), and the strength limb at mu = {3} % on P_d = {4} kN, {5} mm2 ({9} % of the {10} mm2 required). Governing: {6}.': 'المُسلَّح \u2066{0}\u2069 مم² مقابل حد أدنى \u2066{1}\u2069 مم²، وهو الأعلى من أرضية على القطاع الفعلي \u2066{2}\u2069 مم² (\u2066{7}\u2069٪ من \u2066{8}\u2069 مم² المنفَّذة)، وحد المقاومة عند \u2066μ = {3}\u2069٪ على \u2066P_d = {4} kN\u2069 = \u2066{5}\u2069 مم² (\u2066{9}\u2069٪ من \u2066{10}\u2069 مم² المطلوبة). الحاكم: {6}.',
-  "The ceiling by the column's position, with the ratio taken on the actual section. This is the ceiling; the row above is the floor, and they are not the same check.": 'الحد الأقصى حسب موضع العمود، والنسبة محسوبة على القطاع الفعلي. ده السقف، والصف اللي فوقه هو الأرضية، والاتنين مش نفس الفحص.',
+  "The ceiling by the column's position, with the ratio taken on the actual section. This is the ceiling; the row above is the floor, and they are not the same check.{0}": 'الحد الأقصى حسب موضع العمود، والنسبة محسوبة على القطاع الفعلي. ده السقف، والصف اللي فوقه هو الأرضية، والاتنين مش نفس الفحص.{0}',
   'Past the table the code raises the minimum steel by Eq 6-48 or 6-49, and the column then takes an additional moment, so the state is a review.': 'لو النحافة عدّت الجدول، الكود بيرفع الحد الأدنى للتسليح بمعادلة 6-48 أو 6-49، والعمود بياخد عزم إضافي بعد كده، فالحالة مراجعة.',
   'the 0.60 % floor on the actual section': 'أرضية 0.60٪ على القطاع الفعلي',
   'the strength limb': 'حد المقاومة',
@@ -4648,6 +4687,8 @@ const Map<String, String> _ar = {
   'the moment': 'العزم',
   'kN/m²': 'kN/m²',
   'Wall weight': 'وزن الحيطة',
+  'the section the design needs is larger than the {0} mm limit you set: the design stops here':
+      'المقطع اللي التصميم محتاجه أكبر من الحد اللي كتبته {0} مم — التصميم واقف هنا',
   'not entered: the wall is weighed at the sheet\'s C43 numbers, {0} kN/m2 over {1} m, until you enter it':
       'مش مُدخل: الحيطة بتتحسب بأرقام الشيت C43، {0} kN/m² على ارتفاع {1} م، لحد ما تدخلها',
   'Wall height': 'ارتفاع الحيطة',
@@ -6992,6 +7033,9 @@ const Map<String, String> _en = {
       '{0} stands on {1} of the grid columns, so there is no span between two '
       'of them to design. The line is on the drawing and carries nothing in '
       'this floor: give it a second column or take it off the grid',
+  'beams.frame_not_converged':
+      'the beam frame did not converge, so no moment could be read from it and '
+      'the design stops here rather than printing a number it did not solve',
   'beams.no_panel':
       'the span on {0} has no slab beside it, so there is no load share to '
       'take from it. This span is designed on its own weight if we give it '

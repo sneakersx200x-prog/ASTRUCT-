@@ -1121,6 +1121,9 @@ class ColumnGroupResult {
     required this.settled,
     this.sizeSettled = true,
     this.sizeShortfallMm = 0,
+    this.demandBeforeStepMm,
+    this.cappedByMaxDimMm = false,
+    this.limitDimMm = 0,
     required this.settlePasses,
     required this.momentFactor,
     required this.mxKNm,
@@ -1220,6 +1223,18 @@ class ColumnGroupResult {
   /// the two sides. Zero when the section met its demand.
   final double sizeShortfallMm;
 
+  /// The demand, mm, at the grid size one step below the one adopted, when the
+  /// loop had to step up to carry itself. Null when no step was taken.
+  final double? demandBeforeStepMm;
+
+  /// True when the section the design needs is larger than the limit the
+  /// engineer set on the card. The loop stops at the limit and the row says so
+  /// instead of growing past a number a person chose for a reason.
+  final bool cappedByMaxDimMm;
+
+  /// The limit the section stopped at, mm: the number the engineer entered.
+  final double limitDimMm;
+
   /// How many passes it took. Six is the cap; a row that used all six and was
   /// still moving did not settle.
   final int settlePasses;
@@ -1238,6 +1253,15 @@ class ColumnGroupResult {
       : !sizeSettled
       ? 'REVIEW: the section did not meet its own demand in the passes it took '
             '(${sizeShortfallMm.toStringAsFixed(0)} mm short)'
+      : sizeCarriedByStep && demandBeforeStepMm != null
+      ? 'OK settled in $settlePasses passes. The section is one grid step above '
+            'the demand at the size below it: at ${(bMm - 50).toStringAsFixed(0)} '
+            'mm the demand was ${demandBeforeStepMm!.toStringAsFixed(0)} mm, and '
+            'at ${bMm.toStringAsFixed(0)} mm it carries itself with '
+            '${requiredBAtSizeMm.toStringAsFixed(0)} mm required. A larger side '
+            'lowers the second-order term and raises the minimum eccentricity, '
+            'so the demand falls as the section grows: the step is the smallest '
+            'one that carries itself, not a round-up.'
       : 'OK settled in $settlePasses passes';
   final double momentFactor;
   final double mxKNm;
@@ -1650,6 +1674,8 @@ class ColumnsDesign {
     // Whether each group's section meets its own demand at the size the loop
     // stopped on, and by how much it falls short when it does not.
     final sizeSettledBy = List<bool>.filled(8, true);
+    final demandBeforeStep = List<double?>.filled(8, null);
+    final List<bool> cappedByLimit = List<bool>.filled(8, false);
     final sizeShortfallBMm = List<double>.filled(8, 0);
     final sizeShortfallHMm = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
@@ -1770,8 +1796,14 @@ class ColumnsDesign {
       // leave no trace: the count was stored and nothing read it.
       while (n < 40) {
         final s = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
-        final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, _sizeStepMm));
-        final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, _sizeStepMm));
+        final nb = math.min(
+          c.maxDimMm,
+          math.max(c.minDimMm, _floorTo((b + s.$1) / 2, _sizeStepMm)),
+        );
+        final nh = math.min(
+          c.maxDimMm,
+          math.max(c.minDimMm, _floorTo((h + s.$2) / 2, _sizeStepMm)),
+        );
         n++;
         if (nb == b && nh == h) break;
         b = nb;
@@ -1793,14 +1825,26 @@ class ColumnsDesign {
       // smallest grid size that carries itself, and that is what the row
       // publishes.
       var up = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
+      // The demand at the size the last step left, kept so the row can say why
+      // the section is one grid step above what it publishes: a larger side
+      // takes the second-order term down and lifts the minimum eccentricity, so
+      // the demand FALLS as the section grows and the demand at 600 can be 650.
+      double? demandBeforeStepMm;
       while ((up.$1 > b + 1e-9 || up.$2 > h + 1e-9) && n < 44) {
-        b = b + _sizeStepMm;
-        h = h + _sizeStepMm;
+        // The engineer's limit is a decision, not a suggestion: the step stops
+        // at it and the row says the design stopped there. Growing past it in
+        // silence is a column somebody builds where it does not belong.
+        if (b >= c.maxDimMm - 1e-9 || h >= c.maxDimMm - 1e-9) break;
+        demandBeforeStepMm = up.$1 > up.$2 ? up.$1 : up.$2;
+        b = math.min(c.maxDimMm, b + _sizeStepMm);
+        h = math.min(c.maxDimMm, h + _sizeStepMm);
         tookCarryStep = true;
         n++;
         up = sizeFrom(t, factor, b, h, ex, ey, lamX, lamY);
       }
       sizeSettledBy[i] = up.$1 <= b + 1e-9 && up.$2 <= h + 1e-9;
+      cappedByLimit[i] = (b >= c.maxDimMm - 1e-9 || h >= c.maxDimMm - 1e-9) &&
+          (up.$1 > b + 1e-9 || up.$2 > h + 1e-9);
       sizeShortfallBMm[i] = up.$1 > b + 1e-9 ? up.$1 - b : 0.0;
       sizeShortfallHMm[i] = up.$2 > h + 1e-9 ? up.$2 - h : 0.0;
       an[i] = b;
@@ -1808,6 +1852,7 @@ class ColumnsDesign {
       steps[i] = n;
       iterated[i] = b != b0 || h != h0;
       carried[i] = tookCarryStep;
+      demandBeforeStep[i] = demandBeforeStepMm;
     }
 
     // A column is never smaller than the group above it.
@@ -1877,8 +1922,16 @@ class ColumnsDesign {
         // its own self weight was grown by this loop, and a row that reported
         // the first loop's count reported a size it had already left.
         while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 40) {
-          ap[i] = ap[i] + _sizeStepMm;
-          aq[i] = aq[i] + _sizeStepMm;
+          // The engineer's limit holds here too. This loop grows the section on
+          // its own corrected self weight, and it grew past the limit the
+          // sizing loop had just stopped at - the row printed 1150 for a column
+          // the card capped at 900.
+          if (ap[i] >= c.maxDimMm - 1e-9 || aq[i] >= c.maxDimMm - 1e-9) {
+            cappedByLimit[i] = true;
+            break;
+          }
+          ap[i] = math.min(c.maxDimMm, ap[i] + _sizeStepMm);
+          aq[i] = math.min(c.maxDimMm, aq[i] + _sizeStepMm);
           moved = true;
           carried[i] = true;
           steps[i] = steps[i] + 1;
@@ -2247,6 +2300,9 @@ class ColumnsDesign {
           storeyLoadKN: storeyLoad[i],
           settled: settled,
           sizeSettled: sizeSettledBy[i],
+          demandBeforeStepMm: demandBeforeStep[i],
+        cappedByMaxDimMm: cappedByLimit[i],
+        limitDimMm: c.maxDimMm,
           sizeShortfallMm: math.max(
             sizeShortfallBMm[i],
             sizeShortfallHMm[i],
@@ -2527,9 +2583,19 @@ class SectionCheck {
     required this.design,
     this.refusal,
     this.refusalArgs = const <String>[],
+    this.engineSections = const <String, (double, double)>{},
   });
 
   final ColumnsDesign design;
+
+  /// The section the engine's own design settles on for each column, by code.
+  ///
+  /// A section entered by hand is checked against the loads of a design that
+  /// has a section of its own, and a failing row that says only "8.49 against
+  /// 6.00" leaves the reader to work out what would pass. This is that answer,
+  /// read from the same model and the same forces: the section the design
+  /// itself comes to on this load.
+  final Map<String, (double, double)> engineSections;
 
   /// Set when the section cannot be built at all, and then there is nothing to
   /// read off the rows: the cover and the bars do not fit inside it, so there
@@ -2564,7 +2630,11 @@ class SectionCheck {
     for (final ColumnGroupResult g in groups) {
       if (!g.active) continue;
       for (final ColumnCheck r
-          in columnChecks(g, lambdaLimit: design.config.lambdaLimit)) {
+          in columnChecks(
+            g,
+            lambdaLimit: design.config.lambdaLimit,
+            engineSection: engineSections[g.code],
+          )) {
         switch (r.verdict) {
           case CheckVerdict.fail:
             return CheckVerdict.fail;
@@ -2622,7 +2692,11 @@ class SectionCheck {
     for (final ColumnGroupResult g in groups) {
       if (!g.active) continue;
       for (final ColumnCheck r
-          in columnChecks(g, lambdaLimit: design.config.lambdaLimit)) {
+          in columnChecks(
+            g,
+            lambdaLimit: design.config.lambdaLimit,
+            engineSection: engineSections[g.code],
+          )) {
         if (r.verdict == CheckVerdict.pass) continue;
         final double? v = r.value;
         final double? l = r.limit;
@@ -2719,12 +2793,18 @@ SectionCheck checkSection({
   }
   final ColumnsDesign plain = designWith(const <String, double>{});
   final Map<String, double> overrides = <String, double>{};
+  final Map<String, (double, double)> engineSections =
+      <String, (double, double)>{};
   for (final ColumnGroupResult g in plain.groups) {
     if (!g.active) continue;
     overrides['${g.code}:b'] = bMm;
     overrides['${g.code}:h'] = hMm;
+    engineSections[g.code] = (g.bMm, g.hMm);
   }
-  return SectionCheck(design: designWith(overrides));
+  return SectionCheck(
+    design: designWith(overrides),
+    engineSections: engineSections,
+  );
 }
 
 /// The columns of his workbook, copied cell by cell - a **reference for

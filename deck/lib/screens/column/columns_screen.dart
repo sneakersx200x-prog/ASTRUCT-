@@ -280,7 +280,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           _sectionVerdictCard(context, check),
           const SizedBox(height: 12),
           for (final ColumnGroupResult g in groups) ...<Widget>[
-            _groupCard(context, sectionConfig, g),
+            _groupCard(context, sectionConfig, g,
+                engineSection: check.engineSections[g.code]),
             const SizedBox(height: 12),
           ],
         ]);
@@ -750,7 +751,12 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     );
   }
 
-  Widget _groupCard(BuildContext context, ColumnsConfig c, ColumnGroupResult g) =>
+  Widget _groupCard(
+    BuildContext context,
+    ColumnsConfig c,
+    ColumnGroupResult g, {
+    (double, double)? engineSection,
+  }) =>
       SectionCard(
         title: '${g.code} · ${g.bMm.toStringAsFixed(0)}×'
             '${g.hMm.toStringAsFixed(0)} mm',
@@ -778,8 +784,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               ),
             ),
             _section(context, c, g),
-            for (final ColumnCheck row
-                in columnChecks(g, lambdaLimit: c.lambdaLimit))
+            for (final ColumnCheck row in columnChecks(
+              g,
+              lambdaLimit: c.lambdaLimit,
+              engineSection: engineSection,
+            ))
               _checkRow(context, row),
           ],
         ),
