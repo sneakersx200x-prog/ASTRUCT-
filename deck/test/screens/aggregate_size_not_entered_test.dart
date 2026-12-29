@@ -75,8 +75,12 @@ void main() {
 void _layoutTests() {
   testWidgets('the missing-value list is in the reader\'s language', (t) async {
     await _pumpInputs(t);
-    expect(find.textContaining('فئة التعرض'), findsOneWidget);
-    expect(find.textContaining('exposure class'), findsNothing);
+    // The list itself, not any label that happens to share a word with it: the
+    // cover card now names the crack width's own section too, and a finder
+    // that matches both proves nothing about either.
+    final missing = t.widget<Text>(find.textContaining('ناقص:')).data!;
+    expect(missing, contains('فئة التعرض للكربنة'));
+    expect(missing, isNot(contains('exposure class')));
   });
 
   testWidgets('a check reason is laid out across the card', (t) async {
