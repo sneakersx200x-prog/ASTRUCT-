@@ -1272,19 +1272,22 @@ class StairDetailer {
               iso(lim),
             ],
           ),
-          // Two sources where there are two: the code sets the bound and this
-          // app measures the value, and a row that names one of them reads as a
-          // number the clause printed. The kind follows the bound - the code's
-          // limit is what makes the row a check - and the sentence says which
-          // part is arithmetic so the reader knows where to look when it fails.
+          // The badge stays ARITHMETIC ONLY on a building-regulation limit, and
+          // the reference is named on the row as an external one.
+          //
+          // ECP 203-2025 has no stair clause, so a limit read out of the
+          // building law is a limit this app compares against - not a clause of
+          // the code the design is checked to. Calling that row CODE-VERIFIED
+          // told the reader the paper said it, and the paper did not. The
+          // citation stays visible because it is where the number came from;
+          // the sentence says what it is and what it is not.
           source: rule.source == StairRuleSource.code
-              ? '${rule.citation}$secondary. The value is this app\'s '
-                    'arithmetic from the storey height and the run the flight '
-                    'has'
+              ? '${rule.citation}$secondary. Not the approved basis: ECP '
+                    '203-2025 has no stair clause, so this is a reference for '
+                    'comparison and the row is not code-verified. The value is '
+                    'this app\'s arithmetic from the storey height and the run '
+                    'the flight has'
               : '${rule.citation}$secondary',
-          tag: rule.source == StairRuleSource.code
-              ? StairTag.codeVerified
-              : StairTag.arithmeticOnly,
         ),
       );
     }
@@ -1705,17 +1708,17 @@ class StairDetailer {
                 : '${StairRules.headroomMin.value.round()} mm',
           ],
         ),
-        // Two sources, because two things make this row: the code sets the
-        // height and the app measures the gap. Tagged as the code's check - the
-        // limit is the code's 2100 mm, not a number this app chose - and the
-        // sentence says which part is arithmetic, so a reader is not left to
-        // guess why a code row is not printed straight out of a clause.
+        // The limit is the building law's 2100 mm and the value is this app's
+        // measurement of the gap, and neither of them is an ECP 203 clause: the
+        // badge stays ARITHMETIC ONLY and the row says which code the limit is
+        // from and that it is not the approved basis.
         source:
             '${StairRules.buildingCode}: '
-            '${StairRules.headroomMin.value.round()} mm clear. The value is '
+            '${StairRules.headroomMin.value.round()} mm clear. Not the approved '
+            'basis: ECP 203-2025 has no stair clause, so this is a reference '
+            'for comparison and the row is not code-verified. The value is '
             'this app\'s arithmetic: the soffit of the flight above measured '
             'to the nosing line of the flight below, inside one storey',
-        tag: StairTag.codeVerified,
       ),
     );
     checks.add(

@@ -276,23 +276,66 @@ void stacked() {
       (c) => c.name.contains('Anchorage into the landing'),
     );
     expect(intoLanding.tag, StairTag.codeVerified);
-    // The geometry limits are the building code's, and this used to assert
-    // arithmeticOnly while the article number was treated as unconfirmed. The
-    // rule changed and the row changed with it: the bound is art. 100's, the
-    // value is this app's arithmetic from the storey height and the run, and
-    // the row now prints both sources in one sentence - including the caveat
-    // that the 119/2008 text held here came from two web sources rather than
-    // the gazette. A row whose limit is a clause is not an arithmetic row, and
-    // a row that names one of its two sources is less honest than one that
-    // names both.
+    // The geometry limits are the building law's, not ECP 203's: this edition
+    // has no stair clause, so a limit read out of 119/2008 art. 100 is a
+    // reference the app compares against and the row is not code-verified.
+    //
+    // These rows were briefly CODE-VERIFIED, and that badge told the reader the
+    // paper said the number when the paper was a different code, read from a
+    // secondary copy. The citation stays on the row - it is where the number
+    // came from - and the sentence says what it is: an external reference, not
+    // the approved basis.
     final riser = d.checks.firstWhere(
       (c) => c.name.startsWith('Riser, maximum'),
     );
-    expect(riser.tag, StairTag.codeVerified);
+    expect(riser.tag, StairTag.arithmeticOnly);
     expect(riser.source, contains('art. 100'));
     expect(riser.source, contains('secondary copy'));
+    expect(riser.source, contains('Not the approved basis'));
     expect(riser.source, contains("this app's arithmetic"));
   });
+  test('a row may wear CODE-VERIFIED only when its source is an ECP clause', () {
+    // The rule, not the row.
+    //
+    // The badge used to be asserted row by row, and when the rows changed the
+    // test changed with them: it then asserted the wrong badge and passed. A
+    // test that follows the code is a signature, not a guard. This one reads
+    // every row and applies one rule to all of them, so the next row cannot
+    // take the badge by copying the one above it.
+    //
+    // The rule: this app cites an ECP clause by its number - "4-2-5-4-1",
+    // "Eq 4-66", "printed 4-52" - and a source with no clause number in it is
+    // not a clause of this code: the building law 119/2008, a practice rule,
+    // this app's own arithmetic, or an engineering judgement. None of those is
+    // printed to a reader as code-verified, and a row whose limit is the
+    // building law's says so and wears the other badge.
+    final clause = RegExp(r'\d-\d');
+    for (final c in _detail().checks) {
+      final String source = c.source;
+      if (c.tag == StairTag.codeVerified) {
+        expect(
+          clause.hasMatch(source),
+          isTrue,
+          reason: '${c.name} wears CODE-VERIFIED but names no ECP clause: '
+              '$source',
+        );
+        expect(
+          source.contains('119/2008'),
+          isFalse,
+          reason: '${c.name}: the building law is not ECP 203',
+        );
+      }
+      if (source.contains('119/2008')) {
+        expect(
+          c.tag,
+          StairTag.arithmeticOnly,
+          reason: '${c.name}: a 119/2008 limit is not the approved basis, so '
+              'it is not code-verified',
+        );
+      }
+    }
+  });
+
   test('the drop: no drop is said in words, and a short one names its fix', () {
     // No drop is not a zero to divide by: the row says so, and it passes
     // because the ordinary stair starts at floor level.
