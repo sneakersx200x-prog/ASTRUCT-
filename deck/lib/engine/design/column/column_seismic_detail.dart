@@ -198,7 +198,7 @@ List<ColumnSeismicRow> _generalRows(double fcuMpa) => <ColumnSeismicRow>[
     // p.6-2 shear walls 0.7 and 0.35, beams 0.5, flat slabs 0.25. The row stays
     // `notApplicable` because the engine applies none of them, and now it says
     // that instead of naming a clause the print does not carry.
-    source: '6-1 item ي, pp.6-1 and 6-2 (6-1-7 is not printed)',
+    source: '6-1 item ي, pp.6-1 and 6-2 \u2066(6-1-7 is not printed)\u2069',
     verdict: ColumnSeismicVerdict.notApplicable,
   ),
 ];
@@ -418,7 +418,7 @@ ColumnSeismicDetail columnSeismicDetail({
             : ColumnSeismicVerdict.advisory,
         note: ratio + _epsilon >= 0.40
             ? ''
-            : 'the clause says «يفضل» (preferred), so this is reported and '
+            : 'the clause says «يفضل» \u2066(preferred)\u2069, so this is reported and '
                   'does not fail the design',
       ),
     );
@@ -511,7 +511,7 @@ ColumnSeismicDetail columnSeismicDetail({
         measured:
             's0 = ${_mm(s0.s0Mm)} mm, set by '
             '${_governorInEnglish(s0.governedBy)}, reached from cl 6-8-2-3-2 '
-            '(و); the row carries ${_mm(tieEndMm)} mm',
+            '(و); \u2066the\u2069 \u2066row\u2069 \u2066carries\u2069 ${_mm(tieEndMm)} \u2066mm\u2069',
         source:
             'cl 6-8-2-2-3 (أ), p.6-84, reached from cl 6-8-2-3-2 (و), p.6-87',
         verdict: tieEndMm <= s0.s0Mm + 0.5

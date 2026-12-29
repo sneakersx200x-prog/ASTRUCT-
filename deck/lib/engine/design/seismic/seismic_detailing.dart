@@ -311,7 +311,7 @@ List<DetailingItem> detailingOpen(DuctilityLevel level) => [
 String detailingReason(DuctilityLevel level) {
   final clauses = detailingClauses(level).map((c) => c.clause).join(' و');
   if (detailingMet(level)) {
-    return 'كل اشتراطات $clauses محققة في هذه النسخة، فـ R بياخد قيمته من '
+    return 'كل اشتراطات \u2066$clauses\u2069 محققة في هذه النسخة، فـ \u2066R\u2069 بياخد قيمته من '
         'جدول (8-8) على ص155.';
   }
   final c = detailingCount(level);
@@ -324,10 +324,10 @@ String detailingReason(DuctilityLevel level) {
   // The reason does not open with the number: the box and the card both print
   // "R = 4.25" on their own line above it, and a sentence that starts by
   // repeating it reads as a second, different R.
-  return 'البند 6-8-2-1 بيربط R بالالتزام باشتراطات $clauses، و'
+  return 'البند 6-8-2-1 بيربط \u2066R\u2069 بالالتزام باشتراطات \u2066$clauses\u2069، و'
       '${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
-      'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد $percent من قيمة '
-      'المطاولية المحدودة.\n$equation\n'
+      'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد \u2066$percent\u2069 من قيمة '
+      'المطاولية المحدودة.\n\u2066$equation\u2069\n'
       'المطاولية المحدودة من جدول (8-8) ص.⁦155⁩، والنسبة من البند 6-8-2-1 ص.⁦6-81⁩.';
 }
 

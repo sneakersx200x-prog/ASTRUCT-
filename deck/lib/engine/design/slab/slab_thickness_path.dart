@@ -133,7 +133,7 @@ class SlabThickness {
       final floor = floorGoverns
           ? ' The span/depth minimum governs: Eq 4-82 gives '
                 '${eq == null ? 'a value this app cannot compute' : '${eq.toStringAsFixed(1)} mm'} '
-                'on this short span, and the clause requires $t mm بأية حال.'
+                '\u2066on\u2069 \u2066this\u2069 \u2066short\u2069 \u2066span\u2069, \u2066and\u2069 \u2066the\u2069 \u2066clause\u2069 \u2066requires\u2069 \u2066$t\u2069 \u2066mm\u2069 بأية حال.'
           : '';
       return 't = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five '
           'readable conditions standing.$floor$tail';

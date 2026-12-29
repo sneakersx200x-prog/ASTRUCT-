@@ -602,7 +602,7 @@ class Emitter {
     final String sheetLabel = layout.block.sheetLabelOf();
     final String placeInSet = layout.sheetCount > 1
         ? (layout.block.language == PlateLanguage.arabic
-              ? ' (${layout.sheetNumber} من ${layout.sheetCount})'
+              ? ' (\u2066${layout.sheetNumber}\u2069 من \u2066${layout.sheetCount}\u2069)'
               : ' (${layout.sheetNumber} OF ${layout.sheetCount})')
         : '';
     for (var i = 0; i < rows.length; i++) {

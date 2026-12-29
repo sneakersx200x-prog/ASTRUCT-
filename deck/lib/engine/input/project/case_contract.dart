@@ -135,20 +135,20 @@ List<String> caseContractViolations(LoadCase c) {
   // saying so is the whole point of it. A complete case with no effects is a
   // case that cannot enter any combination, which is a violation.
   if (c.complete && c.effects.isEmpty) {
-    out.add('الحالة «${c.name}» من غير أي تأثير — مفيش قيمة تتدخل تركيبة.');
+    out.add('الحالة «\u2066${c.name}\u2069» من غير أي تأثير — مفيش قيمة تتدخل تركيبة.');
   }
   if (!c.complete && (c.reason == null || c.reason!.trim().isEmpty)) {
-    out.add('الحالة «${c.name}» ناقصة ومن غير سبب — النقص لازم يتقال.');
+    out.add('الحالة «\u2066${c.name}\u2069» ناقصة ومن غير سبب — النقص لازم يتقال.');
   }
   if (c.complete && c.reason != null && c.reason!.trim().isNotEmpty) {
-    out.add('الحالة «${c.name}» مكتملة وفيها سبب نقص — الاتنين مش مع بعض.');
+    out.add('الحالة «\u2066${c.name}\u2069» مكتملة وفيها سبب نقص — الاتنين مش مع بعض.');
   }
   for (final e in c.effects.entries) {
     if (e.key.trim().isEmpty) {
-      out.add('الحالة «${c.name}» فيها تأثير من غير اسم.');
+      out.add('الحالة «\u2066${c.name}\u2069» فيها تأثير من غير اسم.');
     }
     if (!e.value.isFinite) {
-      out.add('الحالة «${c.name}»: ${e.key} = ${e.value} — مش رقم منتهي.');
+      out.add('الحالة «\u2066${c.name}\u2069»: \u2066${e.key}\u2069 = \u2066${e.value}\u2069 — مش رقم منتهي.');
     }
   }
   return out;

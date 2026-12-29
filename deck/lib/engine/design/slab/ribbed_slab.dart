@@ -1541,7 +1541,7 @@ class RibbedThicknessWaiver {
             'and 0.80 is the conservative end of that range - the coefficient '
             'lowers the permitted ln/t, so 0.80 asks for the deepest panel the '
             'clause can ask for'
-      : 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '
+      : '\u2066Table\u2069 (4-10) \u2066row\u2069 (ب) \u2066p.4\u2069-65 \u2066is\u2069 \u2066not\u2069 \u2066applied\u2069 \u2066to\u2069 \u2066this\u2069 \u2066panel\u2069: \u2066$reason\u2069. '
             'No exemption from a deflection calculation is claimed, and the '
             'deflection of a ribbed section is not calculated in this app.';
 }

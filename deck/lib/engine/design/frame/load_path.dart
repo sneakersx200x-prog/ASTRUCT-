@@ -67,7 +67,7 @@ class LoadPath {
       return ti.compareTo(tj);
     });
     if (onLine.length < 2) onLine.addAll([a, b]);
-    return LoadPath(onLine, label: 'من العقدة $a للعقدة $b');
+    return LoadPath(onLine, label: 'من العقدة \u2066$a\u2069 للعقدة \u2066$b\u2069');
   }
 
   /// نص الورقة: `unit load path: from (0.00, 0.00) to (8.00, 0.00)`.

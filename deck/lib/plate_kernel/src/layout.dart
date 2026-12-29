@@ -732,7 +732,7 @@ class LayoutEngine {
     }
     if (best != null) {
       final String why = best.block.language == PlateLanguage.arabic
-          ? '${best.paper.size.code} على ${best.scaleLabel}: أصغر كلمة '
+          ? '\u2066${best.paper.size.code}\u2069 على \u2066${best.scaleLabel}\u2069: أصغر كلمة '
               '${best.smallestPrintedTextMm.toStringAsFixed(2)} مم، '
               'و${(best.fillRatio * 100).toStringAsFixed(0)}٪ من الورقة مستخدم.'
           : '${best.paper.size.code} at ${best.scaleLabel}: smallest word '

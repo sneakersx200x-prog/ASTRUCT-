@@ -72,8 +72,8 @@ class MemberInventory {
     'counted: ${counted.length} members · short: ${short.length} · not in this '
         'building: ${notInBuilding.length} · not represented in the model: '
         '${notRepresented.length}',
-    'محسوب: ${counted.length} عناصر · ناقص: ${short.length} · مش في المبنى: '
-        '${notInBuilding.length} · غير ممثَّل في الموديل: '
+    'محسوب: \u2066${counted.length}\u2069 عناصر · ناقص: \u2066${short.length}\u2069 · مش في المبنى: '
+        '\u2066${notInBuilding.length}\u2069 · غير ممثَّل في الموديل: '
         '${notRepresented.length}',
     const [],
   );

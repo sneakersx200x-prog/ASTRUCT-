@@ -124,7 +124,7 @@ BoreholesRead readBoreholes(String raw) {
   if (sorted.first.fromM != 0) {
     return (
       ar:
-          'الجسة $holeId: الطبقة الأولى بتبدأ من '
+          'الجسة \u2066$holeId\u2069: الطبقة الأولى بتبدأ من '
           '${sorted.first.fromM.toStringAsFixed(2)} م مش من منسوب 0. '
           'اكتب الطبقات من سطح الأرض لتحت، من غير فجوة في الأول.',
       en:
@@ -139,7 +139,7 @@ BoreholesRead readBoreholes(String raw) {
     if (cur.fromM < prev.toM) {
       return (
         ar:
-            'الجسة $holeId: الطبقة ${i + 1} بتبدأ من '
+            'الجسة \u2066$holeId\u2069: الطبقة \u2066${i + 1}\u2069 بتبدأ من '
             '${cur.fromM.toStringAsFixed(2)} م واللي قبلها بتخلص عند '
             '${prev.toM.toStringAsFixed(2)} م، يعني في تراكب. '
             'عدل الحدين لحد ما يتقابلوا.',
@@ -153,7 +153,7 @@ BoreholesRead readBoreholes(String raw) {
     if (cur.fromM > prev.toM) {
       return (
         ar:
-            'الجسة $holeId: في فجوة من '
+            'الجسة \u2066$holeId\u2069: في فجوة من '
             '${prev.toM.toStringAsFixed(2)} ل ${cur.fromM.toStringAsFixed(2)} م. '
             'كل طبقة لازم تبدأ من عند نهاية اللي فوقها.',
         en:
@@ -197,8 +197,8 @@ List<String> layerDisagreementNotesIn(
         final key = '${pair.join('|')}@${d.toStringAsFixed(2)}';
         if (!seen.add(key)) continue;
         notes.add(
-          'الجسة ${a.id} عند ${d.toStringAsFixed(2)} م: ${layer.kind.labelAr}، '
-          'والجسة ${b.id} عند نفس المنسوب: ${there.kind.labelAr} — '
+          'الجسة \u2066${a.id}\u2069 عند ${d.toStringAsFixed(2)} م: \u2066${layer.kind.labelAr}\u2069، '
+          'والجسة \u2066${b.id}\u2069 عند نفس المنسوب: \u2066${there.kind.labelAr}\u2069 — '
           'الجستان مش متفقين، راجع أنهي واحدة تحكم قبل ما تعتمد.',
         );
         notesEn.add(
@@ -418,10 +418,10 @@ const bool kSheetIsArabic = false;
 /// facts the recommendation owns. One owner, two sentences: neither is a
 /// translation of the other, and a fact changed on one side is a test failure.
 String foundationCaveatIn({required bool arabic}) => arabic
-    ? '${FoundationRecommendation.factNoGeotechClauseAr}: قدرة التحمل والهبوط '
-          'واحتكاك الخوازيق في ${FoundationRecommendation.factIsCode202Ar}. '
+    ? '\u2066${FoundationRecommendation.factNoGeotechClauseAr}\u2069: قدرة التحمل والهبوط '
+          'واحتكاك الخوازيق في \u2066${FoundationRecommendation.factIsCode202Ar}\u2069. '
           'كل أرقام التربة هنا مدخلات من تقرير الجسات، '
-          'و${FoundationRecommendation.factIsPracticeAr} — وقابلة للتغيير منك.'
+          'و\u2066${FoundationRecommendation.factIsPracticeAr}\u2069 — وقابلة للتغيير منك.'
     : 'Allowable bearing, settlement and pile friction: '
           '${FoundationRecommendation.factNoGeotechClauseEn} — '
           '${FoundationRecommendation.factIsCode202En}. Every soil number here '
@@ -561,12 +561,12 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       if (softClay || looseSand || isFill) {
         weakBelow = true;
         weakText = softClay
-            ? 'طفلة لينة cu ${l.cuKpa.toStringAsFixed(0)} kPa في الجسة ${b.id} عند '
+            ? 'طفلة لينة \u2066cu\u2069 ${l.cuKpa.toStringAsFixed(0)} \u2066kPa\u2069 في الجسة \u2066${b.id}\u2069 عند '
                   '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
             : looseSand
-            ? 'تربة سائبة SPT ${l.sptN} في الجسة ${b.id} عند '
+            ? 'تربة سائبة \u2066SPT\u2069 \u2066${l.sptN}\u2069 في الجسة \u2066${b.id}\u2069 عند '
                   '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
-            : 'ردم في الجسة ${b.id} عند ${l.fromM.toStringAsFixed(1)}–'
+            : 'ردم في الجسة \u2066${b.id}\u2069 عند ${l.fromM.toStringAsFixed(1)}–'
                   '${l.toM.toStringAsFixed(1)} م';
         weakTextEn = softClay
             ? 'soft clay cu ${l.cuKpa.toStringAsFixed(0)} kPa in borehole '
@@ -611,7 +611,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     kind = FoundationKind.piles;
     reasons.add(
       FoundationReason(
-        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} kPa أقل من 100 kPa — '
+        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} \u2066kPa\u2069 أقل من 100 \u2066kPa\u2069 — '
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
         'أصل هندسي: حد 100 kPa للتحول للخوازيق',
         textEn:
@@ -625,7 +625,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     kind = FoundationKind.piles;
     reasons.add(
       FoundationReason(
-        'طبقة ضعيفة تحت منسوب التأسيس: $weakText — الهبوط هو اللي بيحكم مش الإجهاد',
+        'طبقة ضعيفة تحت منسوب التأسيس: \u2066$weakText\u2069 — الهبوط هو اللي بيحكم مش الإجهاد',
         'مدخل من تقرير الجسات',
         textEn:
             'A weak layer under the founding level: $weakTextEn - settlement '
@@ -673,7 +673,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       kind = FoundationKind.isolated;
       reasons.add(
         FoundationReason(
-          'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa والمساحة المطلوبة '
+          'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} \u2066kPa\u2069 والمساحة المطلوبة '
               '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
               'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
           'أصل هندسي: حد 50٪ من المسقط',
@@ -692,7 +692,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     reasons.add(
       FoundationReason(
         i.allowableBearingKpa > 0
-            ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} kPa كافية لقواعد منفصلة، '
+            ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} \u2066kPa\u2069 كافية لقواعد منفصلة، '
                   'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
             : 'قدرة التحمل مش مدخلة، فالتوصية مبنية على نوع التربة بس — دخل القدرة من تقرير '
                   'الجسات وارجع للنتيجة',
@@ -715,7 +715,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
     reasons.add(
       FoundationReason(
         'منسوب المياه الجوفية ${gwt.toStringAsFixed(1)} م عند أو فوق منسوب التأسيس '
-            '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجح ${kind.labelAr} '
+            '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجح \u2066${kind.labelAr}\u2069 '
             'في التكلفة',
         'مدخل من تقرير الجسات',
         textEn:
@@ -810,7 +810,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
   FoundationKind.piles =>
     gwt > 0 && i.allowableBearingKpa >= 100
         ? (
-            'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
+            'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} \u2066kPa\u2069 '
                 'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى',
             'Piles: the capacity at the founding level is '
                 '${i.allowableBearingKpa.toStringAsFixed(0)} kPa with water at '
@@ -1251,8 +1251,8 @@ PileGroupDesign pileGroup({
 
   final line = count == 0
       ? 'مفيش سعة عند الطول المكتوب — مفيش عدد يتقال'
-      : '${n(totalLoadKN)} kN على ${n(count.toDouble())} خازوق = '
-            '${n(perPile)} kN للخازوق. الطول اللي بيشيل النصيب ده ${n(length)} م '
+      : '${n(totalLoadKN)} \u2066kN\u2069 على ${n(count.toDouble())} خازوق = '
+            '${n(perPile)} \u2066kN\u2069 للخازوق. الطول اللي بيشيل النصيب ده ${n(length)} م '
             'تحت منسوب التأسيس (قاعدة على منسوب ${n(tipLevel)})';
 
   final warnings = <String>[];
@@ -1282,8 +1282,8 @@ PileGroupDesign pileGroup({
     }
     if (stronger != null) {
       warnings.add(
-        'قاعدة الخازوق في ${designLayer.kind.labelAr}، وهي أضعف من '
-        '${stronger.kind.labelAr} اللي فوقها (${n(stronger.fromM)}–'
+        'قاعدة الخازوق في \u2066${designLayer.kind.labelAr}\u2069، وهي أضعف من '
+        '\u2066${stronger.kind.labelAr}\u2069 اللي فوقها (${n(stronger.fromM)}–'
         '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
         'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر',
       );
@@ -1297,7 +1297,7 @@ PileGroupDesign pileGroup({
   }
   if (designLayer != null && designLayer.kind == SoilKind.fill) {
     warnings.add(
-      'قاعدة الخازوق واقعة في ${designLayer.kind.labelAr} — الارتكاز في ردم مش '
+      'قاعدة الخازوق واقعة في \u2066${designLayer.kind.labelAr}\u2069 — الارتكاز في ردم مش '
       'ارتكاز، والطول لازم يزيد لحد طبقة حاملة',
     );
     warningsEn.add(
@@ -1309,7 +1309,7 @@ PileGroupDesign pileGroup({
       designLayer.kind.cohesive &&
       designLayer.cuKpa <= 0) {
     warnings.add(
-      'الطبقة اللي فيها القاعدة (${designLayer.kind.labelAr}) من غير c_u، '
+      'الطبقة اللي فيها القاعدة (\u2066${designLayer.kind.labelAr}\u2069) من غير \u2066c_u\u2069، '
       'فالارتكاز محسوب على صفر — إدخل c_u من التقرير',
     );
     warningsEn.add(
@@ -1348,7 +1348,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
     kPileBasis,
     'الاحتكاك والارتكاز أصل هندسي — الكود 203 مالوش بنود خوازيق، والكود 202 مش متوفر',
     'معاملات النوع افتراضية قابلة للتعديل، وتُستبدل بقيم تقرير الجسات لو '
-        'أعطاها: α ${alpha.toStringAsFixed(2)} و K ${k.toStringAsFixed(2)}',
+        'أعطاها: α ${alpha.toStringAsFixed(2)} و \u2066K\u2069 ${k.toStringAsFixed(2)}',
   ];
   final notesEn = <String>[
     kPileBasisEn,
@@ -1423,7 +1423,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
         } else {
           review = true;
           notes.add(
-            'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} ل'
+            'طبقة \u2066${l.kind.labelAr}\u2069 من ${from.toStringAsFixed(1)} ل'
             '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
             'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
             '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم',
@@ -1478,8 +1478,8 @@ PileCapacityResult pileCapacity(PileInputs i) {
     if (baseUnit > kPileBaseReviewKpa) {
       review = true;
       notes.add(
-        'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} kPa فوق '
-        '${kPileBaseReviewKpa.toStringAsFixed(0)} kPa: مفيش سقف مطبّق، '
+        'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} \u2066kPa\u2069 فوق '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} \u2066kPa\u2069: مفيش سقف مطبّق، '
         'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
         '(فحص ممارسة، مفيش بند)',
       );
@@ -1493,7 +1493,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
       baseUnit = i.qbCapKpa;
       notes.add(
-        'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} kPa',
+        'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} \u2066kPa\u2069',
       );
       notesEn.add(
         'The end bearing pressure is capped at '

@@ -84,7 +84,7 @@ jointEffectiveArea({
     depthMm: columnDepthMm,
     ajMm2: width * columnDepthMm,
     governing: byDepth < byDistance ? 'b + c₂' : 'b + 2x',
-    source: 'تعريف b_j و A_j، ص 6-66 (PDF 257)',
+    source: 'تعريف b_j و A_j، ص 6-66 \u2066(PDF 257)\u2069',
   );
 }
 
@@ -126,9 +126,9 @@ jointShearCheck({
     ratio: ratio,
     required: required,
     note: ok
-        ? 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
+        ? 'مساحة الكمرة ${beamAreaMm2.round()} مم² = \u2066$pct\u2069٪ من وجه الوصلة '
               '${jointFaceAreaMm2.round()} مم² ≥ 75٪ — الكمرة حاصرة'
-        : 'مساحة الكمرة ${beamAreaMm2.round()} مم² = $pct٪ من وجه الوصلة '
+        : 'مساحة الكمرة ${beamAreaMm2.round()} مم² = \u2066$pct\u2069٪ من وجه الوصلة '
               '${jointFaceAreaMm2.round()} مم²، أقل من 75٪ — الكمرة مش حاصرة، '
               'وكج بياخد صف «غير ذلك»',
   );
@@ -160,7 +160,7 @@ jointHorizontalShear({
     return (
       qUjhKN: null,
       blocked:
-          'Q_ujh محتاج مساحة حديد الكمرة عند الوش (A_s علوي وسفلي). '
+          'Q_ujh محتاج مساحة حديد الكمرة عند الوش \u2066(A_s علوي وسفلي)\u2069. '
           'الموديول مش بيصمم حديد الكمرة، فالمساحة مش محسوبة — ومش هفترضها.',
       source: source,
       formula: formula,
@@ -175,7 +175,7 @@ jointHorizontalShear({
       qUjhKN: math.max(a, b),
       blocked: null,
       source: source,
-      formula: 'أكبر من [6-57a] و[6-57b]',
+      formula: 'أكبر من \u2066[6-57a]\u2069 و\u2066[6-57b]\u2069',
     );
   }
   final top = side(asUpperMm2, 0);
@@ -202,7 +202,7 @@ jointHorizontalShear({
   double qucolKN = 0,
   double lambda = 1.0,
 }) {
-  const source = 'clause 6-6-2، PDF p. 256 (نص صيغة Qju لسه مش عندي)';
+  const source = 'clause 6-6-2، PDF p. 256 \u2066(نص صيغة Qju لسه مش عندي)\u2069';
   if (leverArmM == null || leverArmM <= 0) {
     return (
       qBeamKN: null,
@@ -271,7 +271,7 @@ criticalStirrupSpacing({
     phiTieMm: phiTieMm,
     bMinMm: bMinMm,
     terms:
-        'MIN(8×${n(phiLongMm)} = ${n(t1)}، 24×${n(phiTieMm)} = ${n(t2)}، '
+        '\u2066MIN\u2069(8×${n(phiLongMm)} = ${n(t1)}، 24×${n(phiTieMm)} = ${n(t2)}، '
         '${n(bMinMm)}/2 = ${n(t3)}، 150) = ${n(s5)} مم',
     governing: best.$1,
     source: 's5، PDF p. 282',
@@ -406,7 +406,7 @@ stirrupProposal({
       smallest: null,
       simplest: null,
       blocked:
-          'مفيش تركيبة كانات لحد $maxLegs أفرع بتغطي ${requiredMm2.toStringAsFixed(1)} مم²',
+          'مفيش تركيبة كانات لحد \u2066$maxLegs\u2069 أفرع بتغطي ${requiredMm2.toStringAsFixed(1)} مم²',
     );
   }
   opts.sort((a, b) => a.areaMm2.compareTo(b.areaMm2));

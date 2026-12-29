@@ -822,7 +822,7 @@ class SheetComposer {
         final under = place.isEmpty
             ? said
             : arabic
-            ? '$place، $said'
+            ? '\u2066$place\u2069، \u2066$said\u2069'
             : '$said, $place';
         y -= frame.u(3.4);
         y = _wrapped(doc, under, left, y, frame.u(1.9), widthMm);

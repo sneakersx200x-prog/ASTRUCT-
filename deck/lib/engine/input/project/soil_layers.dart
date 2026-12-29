@@ -261,7 +261,7 @@ BearingAtFounding bearingAtFounding(
     fromLayers: false,
     qAllSource: QAllSource.user,
     note: flatQAllKpa > 0
-        ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} kPa '
+        ? 'مفيش \u2066q_all\u2069 لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} \u2066kPa\u2069 '
               'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
         : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
     noteEn: flatQAllKpa > 0

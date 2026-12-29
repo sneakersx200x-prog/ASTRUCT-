@@ -65,8 +65,8 @@ trainSweep({
     trainLengthM: trainLength,
     method: last <= 0
         ? 'طول العربية أكبر من البحر — مفيش مواضع للمسح'
-        : 'تركيب خطي على خط التأثير ($n محور × ${axleKN.toStringAsFixed(1)} kN، مسافة '
-              '${spacingM.toStringAsFixed(2)} م) — مسح ${count + 1} موضع',
+        : 'تركيب خطي على خط التأثير (\u2066$n\u2069 محور × ${axleKN.toStringAsFixed(1)} \u2066kN\u2069، مسافة '
+              '${spacingM.toStringAsFixed(2)} م) — مسح \u2066${count + 1}\u2069 موضع',
   );
 }
 

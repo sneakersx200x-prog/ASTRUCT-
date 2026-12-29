@@ -147,7 +147,7 @@ PanelledMinSteel panelledAsMinMm2({
     muMin: muMin,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl 4-2-1-2-4-ج p.4-10: ${mm2.toStringAsFixed(0)} mm2, set by '
+        '\u2066cl\u2069 4-2-1-2-4-ج \u2066p.4\u2069-10: ${mm2.toStringAsFixed(0)} \u2066mm2\u2069, \u2066set\u2069 \u2066by\u2069 '
         '${ratioGoverns ? "mu_min b d" : "the percentage of A_c"}, $steelWord',
   );
 }

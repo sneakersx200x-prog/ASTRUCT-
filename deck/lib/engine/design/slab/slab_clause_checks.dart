@@ -101,9 +101,9 @@ Check slabTopMeshCheck({
             '${_mm(requirement.floorMm2PerM)} mm²/m',
     noteAr: ok
         ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
-            'المطلوبة في الاتجاه $dirAr (السمك ${_mm(thicknessMm)} مم > 160)'
+            'المطلوبة في الاتجاه \u2066$dirAr\u2069 (السمك ${_mm(thicknessMm)} مم > 160)'
         : 'البلاطة ${_mm(thicknessMm)} مم، فالبند 9 بيطلب ${_mm(required)} مم²/م شبكة '
-            'علوية في الاتجاه $dirAr، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
+            'علوية في الاتجاه \u2066$dirAr\u2069، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
             '${requirement.fractionGoverns ? 'الحاكم نسبة الـ20٪' : 'الحاكم أرضية 5 أسياخ 8 مم/م'}: '
             '20٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
             'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
@@ -161,9 +161,9 @@ Check slabBottomAtSupportsCheck({
             'and the clause asks for a third of the ${_mm(positiveMm2PerM)} mm²/m '
             'positive steel at midspan, which is ${_mm(third)} mm²/m',
     noteAr: ok
-        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز في الاتجاه $dirAr مقابل أرضية '
+        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز في الاتجاه \u2066$dirAr\u2069 مقابل أرضية '
             '${_mm(third)} مم²/م: ثلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر'
-        : 'واصل للركائز في الاتجاه $dirAr ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
+        : 'واصل للركائز في الاتجاه \u2066$dirAr\u2069 ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
             'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );

@@ -690,7 +690,7 @@ List<FrameJointCheck> limitedColumnChecks({
   } else {
     barNote =
         'الصفحة بتطبع 8d_b لصلب إجهاد خضوعه 420 ن/مم² و6d_b لصلب 500، '
-        'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ s_o مش محسوبة.';
+        'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ \u2066s_o\u2069 مش محسوبة.';
     barNoteEn =
         'The page prints 8 d_b for 420 N/mm² steel and 6 d_b for 500, and it '
         'has no row for ${fyColumn.toStringAsFixed(0)} N/mm², so s_o is not '
@@ -750,8 +750,8 @@ List<FrameJointCheck> limitedColumnChecks({
       note: so == null
           ? parts.first
           : providedSpacingMm == null
-          ? '$noteCommon مسافة الكانات المدخلة ناقصة، فمفيش مقارنة.'
-          : '$noteCommon المسافة المدخلة '
+          ? '\u2066$noteCommon\u2069 مسافة الكانات المدخلة ناقصة، فمفيش مقارنة.'
+          : '\u2066$noteCommon\u2069 المسافة المدخلة '
                 '${providedSpacingMm.toStringAsFixed(0)} مم.',
       noteEn: so == null
           ? partsEn.first
@@ -777,7 +777,7 @@ List<FrameJointCheck> limitedColumnChecks({
       state: stateOf(restLimit),
       note: restLimit == null
           ? 'الحد في باقي الارتفاع مبني على s_o، وs_o مش محسوبة.'
-          : '2s_o = ${(2 * so!).toStringAsFixed(0)} مم، والحد 200 مم، '
+          : '2\u2066s_o\u2069 = ${(2 * so!).toStringAsFixed(0)} مم، والحد 200 مم، '
                 'فالحاكم ${restLimit.toStringAsFixed(0)} مم.',
       noteEn: restLimit == null
           ? 'The limit over the rest of the height is built on s_o, and s_o is '
@@ -799,7 +799,7 @@ List<FrameJointCheck> limitedColumnChecks({
       state: barsPerFace >= facesMin
           ? FrameJointCheckState.passed
           : FrameJointCheckState.failed,
-      note: 'الأوجه فيها $barsPerFace سيخ، والحد 3.',
+      note: 'الأوجه فيها \u2066$barsPerFace\u2069 سيخ، والحد 3.',
       noteEn: 'Each face carries $barsPerFace bars, and the limit is 3.',
       clause: clause,
       page: page,

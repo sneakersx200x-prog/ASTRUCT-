@@ -352,7 +352,7 @@ PanelResult designOneWayPanel({
       ratio: ratio,
       applicable: false,
       note:
-          'لوح اتجاهين | two-way panel (L/S < 2): outside this module. '
+          'لوح اتجاهين | two-way panel \u2066(L/S < 2)\u2069: outside this module. '
           'Thickness checked against a/${minThickness.divisor.toStringAsFixed(0)} '
           '(cl. ${minThickness.clause}, p ${minThickness.page}); '
           'the load distribution and the moments are not designed here.',
@@ -687,7 +687,7 @@ class SlabInputs {
                   'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
       ),
       Computed.checked(
-        'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
+        'الغطاء المطلوب لفترة الحريق | \u2066Required\u2069 \u2066cover\u2069, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} \u2066h\u2069',
         covReq == null ? '—' : covReq.toStringAsFixed(0),
         'mm',
         'CHOOSE(fire band, 20,25,30,40,50)',
@@ -709,8 +709,8 @@ class SlabInputs {
             : 'the durability table for the exposure class; the cover card holds it',
         hasValue: durabilityCoverMm != null && durabilityCoverMm! > 0,
         source: durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? 'الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is (exposure class × member × condition). The table\'s own number is not established in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
-            : 'cov_s = MAX(durability, fire), بند 2-4-4-3-2-1، جدول (٢-٢٥) ص.٢-٣٩',
+            ? 'الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is \u2066(exposure class × member × condition)\u2069. The table\'s own number is not established in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
+            : 'cov_s = MAX\u2066(durability, fire)\u2069, بند 2-4-4-3-2-1، جدول (٢-٢٥) ص.٢-٣٩',
       ),
       Computed.checked(
         'حكم الغطاء | Cover verdict',

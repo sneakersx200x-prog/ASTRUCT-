@@ -315,7 +315,7 @@ class PlateBridge {
       notes: <String>[
         _allDimensions(language),
         language == PlateLanguage.arabic
-            ? 'الكمرة النموذجية ${typical.mark} من مقطع $section؛ وباقي '
+            ? 'الكمرة النموذجية \u2066${typical.mark}\u2069 من مقطع \u2066$section\u2069؛ وباقي '
                 'المقاطع على لوحاتها.'
             : 'The typical beam is ${typical.mark}, of the $section section; '
                 'the other sections are on their own sheets.',
@@ -729,7 +729,7 @@ class PlateBridge {
           notes: <String>[
             _allDimensions(language),
             language == PlateLanguage.arabic
-                ? 'الجدول على $scheduleNumber.'
+                ? 'الجدول على \u2066$scheduleNumber\u2069.'
                 : 'The schedule is on $scheduleNumber.',
           ],
         ),
@@ -759,7 +759,7 @@ class PlateBridge {
           ),
           notes: <String>[
             language == PlateLanguage.arabic
-                ? 'الجدول مش على مقياس، وتفاصيل القواعد على $sheetNo.'
+                ? 'الجدول مش على مقياس، وتفاصيل القواعد على \u2066$sheetNo\u2069.'
                 : 'Not to scale. The footing details are on $sheetNo.',
           ],
         ),
@@ -958,7 +958,7 @@ class PlateBridge {
         for (final BarRow r in page)
           if (!r.isCounted)
             language == PlateLanguage.arabic
-                ? '${r.mark}: العدد غير محسوب — ${r.uncounted}'
+                ? '\u2066${r.mark}\u2069: العدد غير محسوب — \u2066${r.uncounted}\u2069'
                 : '${r.mark}: not counted - ${r.uncounted}',
       ];
 

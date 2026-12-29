@@ -180,7 +180,7 @@ class LoadCombinations {
     ),
     const DesignCombination(
       id: '3-2',
-      label: 'U = 1.50 (D + L) — لو L ≤ 75٪ من D',
+      label: 'U = 1.50 \u2066(D + L)\u2069 — لو L ≤ 75٪ من D',
       factors: {LoadCaseType.dead: 1.50, LoadCaseType.live: 1.50},
       ultimate: true,
       needsLiveBelowThreeQuartersOfDead: true,
@@ -253,7 +253,7 @@ class LoadCombinations {
     ),
     const DesignCombination(
       id: '3-11',
-      label: 'U ≥ 1.40 (D + T) — أرضية على (3-10)',
+      label: 'U ≥ 1.40 \u2066(D + T)\u2069 — أرضية على (3-10)',
       factors: {LoadCaseType.dead: 1.40, LoadCaseType.thermal: 1.40},
       ultimate: true,
       isFloor: true,
@@ -358,7 +358,7 @@ CombinationReport runCombinations({
           clause: LoadCombinations.clause,
           page: LoadCombinations.page,
           message:
-              'الحالة «${c.name}» ناقصة: ${c.reason ?? "من غير سبب"}. '
+              'الحالة «\u2066${c.name}\u2069» ناقصة: ${c.reason ?? "من غير سبب"}. '
               'مابتتدخلش أي تركيبة، والتركيبات اللي محتاجاها مش هتتحسب.',
         ),
       );
@@ -379,7 +379,7 @@ CombinationReport runCombinations({
           clause: LoadCombinations.clause,
           page: LoadCombinations.page,
           message:
-              'أكثر من حالة من نوع ${type.symbol}: '
+              'أكثر من حالة من نوع \u2066${type.symbol}\u2069: '
               '«${list.map((c) => c.name).join("» و«")}». '
               'التركيبة بتاخد حالة واحدة لكل نوع، ومش واضح أي واحدة — '
               'لو الحالات بديلة لازم كلها تتعلّم alternative.',
@@ -396,7 +396,7 @@ CombinationReport runCombinations({
       const CombinationGate(
         clause: LoadCombinations.clause,
         page: LoadCombinations.page,
-        message: 'مفيش حالة أحمال دائمة (D) — كل معادلات البند فيها D.',
+        message: 'مفيش حالة أحمال دائمة \u2066(D)\u2069 — كل معادلات البند فيها D.',
       ),
     );
   }

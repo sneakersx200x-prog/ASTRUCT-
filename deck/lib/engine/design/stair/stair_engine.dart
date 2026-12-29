@@ -488,9 +488,9 @@ class StairResult {
     StairRestraint.continuousBothEnds =>
       'span / 40, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ب], deliberate, not a slip',
     StairRestraint.continuousOneEnd =>
-      'span / 35, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ج] (a/45), deliberate, not a slip',
+      'span / 35, 6-2-1-2-1 on printed 6-9 — thicker than [6-6ج] \u2066(a/45)\u2069, deliberate, not a slip',
     StairRestraint.simplySupported =>
-      'span / 30 for a simply supported slab, 6-2-1-2-1 on printed 6-9 — thicker than [6-6أ] (a/35), deliberate, not a slip; the /30 itself cites no clause',
+      'span / 30 for a simply supported slab, 6-2-1-2-1 on printed 6-9 — thicker than [6-6أ] \u2066(a/35)\u2069, deliberate, not a slip; the /30 itself cites no clause',
   };
 
   /// The waist thickness that was entered, which the check compares against.

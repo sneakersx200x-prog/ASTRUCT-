@@ -53,11 +53,11 @@ class HealthReport {
           out.add(HealthResult(
             c,
             ok ? HealthStatus.pass : HealthStatus.fail,
-            'طلع ${_fmt(v)} · المتوقع ${c.expected}',
+            'طلع ${_fmt(v)} · المتوقع \u2066${c.expected}\u2069',
           ));
         }
       } catch (err) {
-        out.add(HealthResult(c, HealthStatus.fail, 'وقع: $err'));
+        out.add(HealthResult(c, HealthStatus.fail, 'وقع: \u2066$err\u2069'));
       }
     }
     return HealthReport(out);

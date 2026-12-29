@@ -62,7 +62,15 @@ void main() {
             // returns are numbers, not Latin typed in this sentence. A bare
             // `$name` stays counted - that slot can hold an English identifier,
             // and nothing in the source says it does not.
-            .replaceAll(RegExp(r'\$\{[^}]*\([^}]*\}'), '\u2063');
+            .replaceAll(RegExp(r'\$\{[^}]*\([^}]*\}'), '\u2063')
+            // A slot holding an Arabic alternative - `${ok ? "مقبول" :
+            // "مرفوض"}` - prints a word. The Latin in it is the condition's
+            // own code and never reaches the reader, so it is not text this
+            // guard can count.
+            .replaceAllMapped(
+                RegExp(r'\$\{[^}]*\}'),
+                (Match m) =>
+                    _arabic.hasMatch(m.group(0)!) ? '\u2063' : m.group(0)!);
         if (_arabic.hasMatch(bare) && RegExp(r'[A-Za-z]').hasMatch(bare)) {
           undecidable++;
         }
@@ -97,11 +105,11 @@ void main() {
     // Measured on this tree. The cap may only go down: a new un-isolated group
     // fails here until someone looks at it.
     // Groups, not literals: one sentence can carry two of them.
-    const int kOffenceCap = 201;
+    const int kOffenceCap = 6;
     // The tier that reads wrong today. It only goes down, and it goes down in
     // the same commit that fixes one.
     const int kTier2Cap = 0;
-    const int kUndecidableCap = 207;
+    const int kUndecidableCap = 202;
     // ignore: avoid_print
     print('isolation guard: groups=$offences cap=$kOffenceCap '
         'tier2=$tier2 cap=$kTier2Cap '

@@ -454,23 +454,23 @@ class CoverInputs {
   };
 
   String get _slabTableText => slabPeriodInTable
-      ? 'بند 2-4-4-3-2-1، جدول \u2068(٢-٢٥)\u2069 ص.\u2068٢-٣٩\u2069 · $periodText h'
+      ? 'بند 2-4-4-3-2-1، جدول \u2068(٢-٢٥)\u2069 ص.\u2068٢-٣٩\u2069 · \u2066$periodText\u2069 \u2066h\u2069'
       : 'the table prints no row for $periodText h';
 
   String get _slabTableName => '\u2068جدول 2-25\u2069 · \u2066p. 2-39\u2069';
 
   String get _beamTableText => beamFireDashAtPeriod
-      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069: the $periodText h cell of the '
+      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069: \u2066the\u2069 \u2066$periodText\u2069 \u2066h\u2069 \u2066cell\u2069 \u2066of\u2069 \u2066the\u2069 '
             '${beamBandMm.toStringAsFixed(0)} mm '
             '${beamContinuous ? 'continuous' : 'simply supported'} row prints a dash'
       : beamPeriodInTable
-      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069 · $periodText h'
+      ? 'بند 2-4-4-3-2-2، جدول \u2068(٢-٢٦)\u2069 ص.\u2068٢-٣٩\u2069 · \u2066$periodText\u2069 \u2066h\u2069'
       : 'the table prints no row for $periodText h';
 
   String get _beamTableName => '\u2068جدول 2-26\u2069 · \u2066p. 2-39\u2069';
 
   String get _columnTableText => columnPeriodInTable
-      ? 'بند 2-4-4-3-2-4، جدول \u2068(٢-٢٨)\u2069 ص.\u2068٢-٤١\u2069 · $periodText h'
+      ? 'بند 2-4-4-3-2-4، جدول \u2068(٢-٢٨)\u2069 ص.\u2068٢-٤١\u2069 · \u2066$periodText\u2069 \u2066h\u2069'
       : 'the table prints no row for $periodText h';
 
   String get _columnTableName => '\u2068جدول 2-28\u2069 · \u2066p. 2-41\u2069';
@@ -729,7 +729,7 @@ class CoverInputs {
   /// '21-2 دجـة' - a clause reference that reads as noise, in a note whose
   /// whole point is that 25 mm is short of 40 mm at 2 hours.
   static String _tableRef(String number) =>
-      '\u2066جدول\u2069 \u2066$number\u2069';
+      '\u2066جدول\u2069 \u2066\u2066$number\u2069\u2069';
 
   /// The durability line for one element: the class, the range the table
   /// prints, the value the user read off it, and which of the two requirements

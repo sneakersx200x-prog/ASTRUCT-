@@ -116,7 +116,7 @@ class GoverningCover {
   final String governing;
 
   String get line =>
-      'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من $governing. '
+      'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من \u2066$governing\u2069. '
       'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
 }
 
@@ -137,7 +137,7 @@ GoverningCover coverGoverns({
       CoverContributor(
         mm: durabilityMm,
         what: 'الغطاء البيئي',
-        source: '${ExposureCondition.table} — وصف التعرض',
+        source: '\u2066${ExposureCondition.table}\u2069 — وصف التعرض',
       ),
     if (absoluteMinMm > 0)
       CoverContributor(

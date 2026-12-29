@@ -1966,7 +1966,7 @@ class StairDetailer {
           name: tpl('Landing beam carries the flights', 'كمرة البسطة شايلة القلبات', const []),
           passes: landingBeamDesign.passes,
           value:
-              'M ${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN·m، '
+              '\u2066M\u2069 ${landingBeamDesign.momentKnm.toStringAsFixed(1)} \u2066kN\u2069·\u2066m\u2069، '
               'V ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN',
           limit: landingBeamDesign.section,
           qualitative: true,
@@ -2063,7 +2063,7 @@ class StairDetailer {
         limit: '${ld.toStringAsFixed(0)} mm',
         detail: tpl(
           '{0} of landing available, {1} of Ld needed',
-          'البسطة فيها {0} متاحة، والمطلوب {1} تثبيت (Ld)',
+          'البسطة فيها {0} متاحة، والمطلوب {1} تثبيت \u2066(Ld)\u2069',
           [
             isArabic
                 ? '\u2066${landing.toStringAsFixed(0)} mm\u2069'
@@ -2856,11 +2856,11 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
             '4-10 is read through Eq [4-81] (0.40 + f_y/700), so the ratio this '
             'member may reach cannot be formed.',
         'مش محسوب — رتبة الحديد f_y مش في المشروع، وجدول 4-10 بيتقرأ من خلال '
-            'المعادلة [4-81] (0.40 + f_y/700)، فالنسبة اللي العنصر ده ممكن '
+            'المعادلة [4-81] \u2066(0.40 + f_y/700)\u2069، فالنسبة اللي العنصر ده ممكن '
             'يوصلها مش قابلة للتكوين.',
         const [],
       ),
-      source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)',
+      source: 'table 4-10 clause ب, Eq [4-81], printed 4-65 \u2066(PDF 145)\u2069',
       // The table and its steel-grade equation were read at printed 4-65 and
       // recorded in docs/clause-readings.md with their row values.
       tag: StairTag.codeVerified,
@@ -2952,7 +2952,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         'مش محسوب — {0}، فجدول 4-10 مش بيعفي العنصر ده والبند 4-3-1-3-1 بيطلب '
             'الحساب: الترخيم الكلي تحت كل الأحمال ما يزيدش عن L/250 (المعادلة '
             '[4-74])، وL/450 للكابولي (المعادلة [4-75])، والجزء المستمر مضروب '
-            'في alpha = xi/(1 + 50 mu-prime) (المعادلة [4-73]، xi = 2.00 عند '
+            'في alpha = xi/\u2066(1 + 50 mu-prime)\u2069 (المعادلة [4-73]، xi = 2.00 عند '
             'خمس سنين)، والفوري تحت الحمل الحي لوحده ما يزيدش عن L/360 (البند '
             '4-3-1-2 فقرة (ب) على ص.4-63، والمعادلة [4-77]). {1}، ومش مفترضة: اكتبها في «نسبة الحمل الحي المستمر» '
             'على السلم والسطر يحسب.',

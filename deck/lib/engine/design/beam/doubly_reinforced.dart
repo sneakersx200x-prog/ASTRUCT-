@@ -247,7 +247,7 @@ DoublyReinforcedResult designDoublyReinforced({
       notes: [
         'p.4-8: the moment ${muKnm.toStringAsFixed(2)} kN.m is under the singly '
             'reinforced limit ${muMax.toStringAsFixed(2)} kN.m, so the section '
-            'is the singly reinforced one (Eq [4-2]) and cl 4-2-1-2-د is not '
+            'is the singly reinforced one \u2066(Eq [4-2])\u2069 and cl 4-2-1-2-د is not '
             'used',
       ],
     );
@@ -282,7 +282,7 @@ DoublyReinforcedResult designDoublyReinforced({
   final double leverArm = d - aMax / 2;
 
   notes.add(
-    'p.4-8 [4-6], doubly reinforced (cl 4-2-1-2-د): Mu,max = kKlim f_cd b d² = '
+    'p.4-8 [4-6], doubly reinforced \u2066(cl 4-2-1-2-د)\u2069: Mu,max = kKlim f_cd b d² = '
     '${muMax.toStringAsFixed(2)} kN.m, carried on a_max '
     '${aMax.toStringAsFixed(1)} mm (c/d ${row.cmaxOverD.toStringAsFixed(2)}, '
     'kKlim ${k.toStringAsFixed(6)}'

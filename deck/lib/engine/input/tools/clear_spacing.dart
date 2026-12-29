@@ -81,8 +81,8 @@ class ClearSpacingCheck {
   /// the reason. Never REVIEW: a requirement that could not be computed is the
   /// caller's to name, not a verdict to hide behind.
   String get line => pass
-      ? 'PASS cl. 7-3-3-1 item ب: $numbers'
-      : 'FAIL cl. 7-3-3-1 item ب: $numbers - the bars as detailed cannot be '
+      ? '\u2066PASS\u2069 \u2066cl\u2069. 7-3-3-1 \u2066item\u2069 ب: \u2066$numbers\u2069'
+      : '\u2066FAIL\u2069 \u2066cl\u2069. 7-3-3-1 \u2066item\u2069 ب: \u2066$numbers\u2069 - \u2066the\u2069 \u2066bars\u2069 \u2066as\u2069 \u2066detailed\u2069 \u2066cannot\u2069 \u2066be\u2069 '
             'poured at this spacing';
 }
 

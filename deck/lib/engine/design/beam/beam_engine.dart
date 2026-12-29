@@ -799,7 +799,7 @@ BeamMinSteel beamAsMinMm2({
     acMm2: acMm2,
     governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
     note:
-        'cl 4-2-1-2-4-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        '\u2066cl\u2069 4-2-1-2-4-ج: ${mm2.toStringAsFixed(0)} \u2066mm2\u2069, \u2066set\u2069 \u2066by\u2069 '
         '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
         'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
         '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
@@ -1440,7 +1440,7 @@ BeamResult designBeam({
             '${steelLimitMm2.toStringAsFixed(0)} mm2, the 4 per cent of '
             '${width.toStringAsFixed(0)} x ${depth.toStringAsFixed(0)} mm a '
             'beam can hold. Enlarge the section; more steel is not a design '
-            '(cl 4-2-1-2-4-د, printed p.4-8, with its p.4-9 conditions)';
+            '\u2066(cl 4-2-1-2-4-د, printed p.4-8, with its p.4-9 conditions)\u2069';
   return BeamResult(
     dB,
     dT,

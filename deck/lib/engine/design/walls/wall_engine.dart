@@ -708,7 +708,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     capacityCheck = tr('REVIEW: enter Pu (kN)');
   } else if (kFactor != null && kFactor <= 0) {
     capacityCheck =
-        'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
+        'REVIEW: kH/\u2066(32t)\u2069 ≥ 1 خارج نطاق 6-56 | kH/\u2066(32t)\u2069 ≥ 1, outside Eq 6-56';
   } else if (utilisation == null) {
     capacityCheck = tr('REVIEW: enter Pu, t, L, H and k');
   } else if (utilisation <= 1) {
@@ -805,7 +805,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     final governs = seismic.verticalFromSeismic ? '6-8-3-3-1' : '6-5';
     seismicVerticalCheck =
         '${seismic.verticalOk ? 'OK' : 'FAIL'} ${_n(asProvided!)} vs '
-        '${_n(seismic.verticalSeismicMm2)} mm2 - 6-8-3-3-1 (أ) alone, judged on '
+        '${_n(seismic.verticalSeismicMm2)} \u2066mm2\u2069 - 6-8-3-3-1 (أ) \u2066alone\u2069, \u2066judged\u2069 \u2066on\u2069 '
         'its own floor; the wall needs ${_n(seismic.verticalTotalRequiredMm2)} mm2 in '
         'total and $governs governs; 6-5 asks '
         '${_n(seismic.vertical65Mm2)} mm2 ('

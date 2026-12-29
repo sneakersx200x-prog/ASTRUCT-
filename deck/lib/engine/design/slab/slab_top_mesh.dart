@@ -64,7 +64,7 @@ class SlabTopMeshRequirement {
     final which = fractionGoverns
         ? '20٪ من الرئيسي ${_f(fractionMm2PerM)} أكبر من أرضية 5 أسياخ 8 مم/م ${_f(floorMm2PerM)}'
         : 'أرضية 5 أسياخ 8 مم/م ${_f(floorMm2PerM)} أكبر من 20٪ من الرئيسي ${_f(fractionMm2PerM)}';
-    return 'شبكة علوية بند 9 (ص.⁦6⁩-7): مطلوب ${_f(requiredMm2PerM)} مم²/م — $which '
+    return 'شبكة علوية بند 9 (ص.⁦6⁩-7): مطلوب ${_f(requiredMm2PerM)} مم²/م — \u2066$which\u2069 '
         '(الرئيسي ${_f(mainMm2PerM)} مم²/م، والسمك ${_f(thicknessMm)} مم > 160). '
         'و«الرئيسي» هنا قراية: التسليح الموجب في منتصف البحر، مش نص الورق';
   }

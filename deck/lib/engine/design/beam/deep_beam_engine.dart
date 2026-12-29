@@ -361,7 +361,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
     // A/(b s), which is steel per millimetre of beam over the width, so the
     // number it gives here is an area per length and never an area per depth.
     final ratioTerm =
-        'the floor of 4-2-2-7-1-ك holds $ratioName at ${minRatio.toStringAsFixed(4)}, '
+        '\u2066the\u2069 \u2066floor\u2069 \u2066of\u2069 4-2-2-7-1-ك \u2066holds\u2069 \u2066$ratioName\u2069 \u2066at\u2069 ${minRatio.toStringAsFixed(4)}, '
         'so the steel alone needs ${minRatio.toStringAsFixed(4)} x '
         '${i.widthMm.toStringAsFixed(0)} = ${fromRatio.toStringAsFixed(3)} '
         'mm2/mm';
@@ -462,11 +462,11 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           : (qu <= quMax ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('4-2-2-7-1-ج', page: '4-40'),
       noteEn:
-          'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; '
+          '\u2066q_u\u2069 = \u2066Q_u\u2069/\u2066(\u2066b\u2069 \u2066g\u2069)\u2069 \u2066with\u2069 \u2066g\u2069 = ${g.toStringAsFixed(0)} \u2066mm\u2069, \u2066Eq\u2069 [4-56-أ]; '
           'the ceiling is Eq (4-27) times delta_d = ${deltaD.toStringAsFixed(3)}, '
           'Eq [4-56-ب]',
       noteAr:
-          'q_u = Q_u/(b g) with g = ${g.toStringAsFixed(0)} mm, Eq [4-56-أ]; the '
+          '\u2066q_u\u2069 = \u2066Q_u\u2069/\u2066(\u2066b\u2069 \u2066g\u2069)\u2069 \u2066with\u2069 \u2066g\u2069 = ${g.toStringAsFixed(0)} \u2066mm\u2069, \u2066Eq\u2069 [4-56-أ]; \u2066the\u2069 '
           'ceiling is Eq (4-27) times delta_d = ${deltaD.toStringAsFixed(3)}, '
           'Eq [4-56-ب]',
     ),
@@ -482,10 +482,10 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       source: const SourceRef.code('4-2-2-7-1-هـ', page: '4-40'),
       noteEn:
           'Eq (4-29) times delta_dc = ${deltaDc.toStringAsFixed(3)}, capped at '
-          '0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]',
+          '0.30 sqrt\u2066(f_cu/gamma_c)\u2069, Eq [4-56-د]',
       noteAr:
           'Eq (4-29) times delta_dc = ${deltaDc.toStringAsFixed(3)}, capped at '
-          '0.30 sqrt(f_cu/gamma_c), Eq [4-56-د]',
+          '0.30 sqrt\u2066(f_cu/gamma_c)\u2069, Eq [4-56-د]',
     ),
     Check(
       nameKey: 'Shear the steel has to carry',
@@ -498,13 +498,13 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       verdict: qsu > 0 ? CheckVerdict.review : CheckVerdict.notApplicable,
       source: const SourceRef.code('4-2-2-7-1-و', page: '4-40'),
       noteEn: qsu > 0
-          ? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], with q_cu(cracked) capped '
+          ? 'q_su = q_u - q_cu\u2066(cracked)\u2069, Eq [4-56-هـ], with q_cu\u2066(cracked)\u2069 capped '
                 'at 0.23 sqrt(f_cu/gamma_c); split delta_h ${deltaH.toStringAsFixed(3)} '
                 'and delta_v ${deltaV.toStringAsFixed(3)}'
           : 'the concrete alone carries it, so the steel is the minimum of '
                 '4-2-2-7-1-ك',
       noteAr: qsu > 0
-          ? 'q_su = q_u - q_cu(cracked), Eq [4-56-هـ], capped at 0.23 '
+          ? 'q_su = q_u - q_cu\u2066(cracked)\u2069, Eq [4-56-هـ], capped at 0.23 '
                 'sqrt(f_cu/gamma_c); split delta_h ${deltaH.toStringAsFixed(3)} '
                 'and delta_v ${deltaV.toStringAsFixed(3)}'
           : 'the concrete alone carries it, so the steel is the minimum',

@@ -284,7 +284,7 @@ List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
       cutMm: runningCut(runMm),
       rule: 'T${bar.toStringAsFixed(0)} @ ${spacing.toStringAsFixed(0)} mm from '
           '${areaPerM.toStringAsFixed(0)} mm2/m, capped at '
-          '${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-أ p.6-9, which is the two-way slab clause: a ribbed slab has no spacing cap of its own in 6-2-2',
+          '${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} \u2066mm\u2069 \u2066by\u2069 6-2-1-3-4-أ \u2066p.6\u2069-9, \u2066which\u2069 \u2066is\u2069 \u2066the\u2069 \u2066two\u2069-\u2066way\u2069 \u2066slab\u2069 \u2066clause\u2069: \u2066a\u2069 \u2066ribbed\u2069 \u2066slab\u2069 \u2066has\u2069 \u2066no\u2069 \u2066spacing\u2069 \u2066cap\u2069 \u2066of\u2069 \u2066its\u2069 \u2066own\u2069 \u2066in\u2069 6-2-2',
       ruleSource: '6-2-1-3-4-أ, p.6-9 - the two-way slab clause',
     ));
   }

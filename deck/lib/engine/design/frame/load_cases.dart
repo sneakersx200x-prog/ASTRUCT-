@@ -99,7 +99,7 @@ List<(String, List<BeamLoad>)> beamCases(
       (l) => l.kind == LoadKind.point || l.w1.abs() > 1e-9 || l.w2.abs() > 1e-9,
     );
     if (hasLive)
-      out.add(('دائم + حيّ على البحر ${s + 1}', [...dead, ...onSpan]));
+      out.add(('دائم + حيّ على البحر \u2066${s + 1}\u2069', [...dead, ...onSpan]));
   }
   return out;
 }

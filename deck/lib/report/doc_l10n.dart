@@ -242,7 +242,7 @@ const Map<String, String> docAr = {
   'TIES Ø{0} @ {1} c/c elsewhere': 'الكانات Ø{0} @ {1} c/c في باقي العمود',
   'As {0} mm2 provided, min {1} mm2':
       'الحديد {0} مم2 المتوفر، والحد الأدنى {1} مم2',
-  '(Pd {0} kN, mu {1} %)': '(Pd {0} kN، ميو {1} %)',
+  '(Pd {0} kN, mu {1} %)': '\u2066(Pd {0} kN، ميو {1} %)\u2069',
   '[clause - pending]': '[البند - قيد المراجعة]',
   'HEIGHT {0} m': 'الارتفاع {0} م',
   'ECP 203-2025 · dimensions in mm': 'ECP 203-2025 · الأبعاد بالمليمتر',
@@ -460,7 +460,7 @@ const Map<String, String> docAr = {
   'Schedules · bars, counts, weights': 'الجداول · الحديد والأعداد والأوزان',
   'BARS BY MEMBER': 'الحديد حسب العنصر',
   'Stirrups end / max': 'نهاية الكانة / الأقصى',
-  'ld (cl {}{}{}{}) {} mm · needs ld + {}d = {} mm · has {}(Mu/Qu) + la = {} mm ·': 'ld — بند {}{}{}{} — {} مم · يحتاج ld + {}d = {} مم · وعنده {}(Mu/Qu) + la = {} مم ·',
+  'ld (cl {}{}{}{}) {} mm · needs ld + {}d = {} mm · has {}(Mu/Qu) + la = {} mm ·': 'ld — بند {}{}{}{} — {} مم · يحتاج ld + {}d = {} مم · وعنده {}\u2066(Mu/Qu)\u2069 + la = {} مم ·',
   'Slab marks': 'علامات البلاطات',
   'ECP {}{} · bar-bending schedule · the marks of every slab sheet':
       'الكود المصري {}{} · جدول تقطيع الحديد · علامات كل ورقة بلاطة',
@@ -527,7 +527,7 @@ const Map<String, String> docAr = {
   scheduleNote:
       'سطر ld تحت كل صف هو طول التماسك من الكود مقابل ما عند السيخ: '
       'البند 4-2-5-1 بمعاملاته المكتوبة على السطر، ومقارنة البند 4-2-5-3-1 '
-      'عند ركيزة بسيطة، (Mu/Qu) + la مقابل ld + 0.30 d. '
+      'عند ركيزة بسيطة، \u2066(Mu/Qu)\u2069 + la مقابل ld + 0.30 d. '
       'والسطر لا يستطيع فحص أمرين ويقولهما: أن ثلث الحديد الموجب داخل في '
       'الركيزة، والـ150 mm من محور الركيزة لنهاية السيخ. '
       'وأطوال التراكب غير مبنية، فلا طول هنا يشمل وصلة. '
@@ -592,7 +592,7 @@ const Map<String, String> docAr = {
   'Slenderness check': 'فحص النحافة',
   'CAPACITY, EQ {}{}': 'المقاومة، معادلة {}{}',
   'Pu over {} × {} f_cu ({} − (kH/{}t)²)':
-      'Pu على {} × {} f_cu ({} − (kH/{}t)²)',
+      'Pu على {} × {} f_cu \u2066({} − (kH/{}t)\u2069²)',
   'As,min / As,max': 'As,min / As,max',
   '{} % of Areq, {} % of Ac': '{} % من Areq، و{} % من Ac',
   'the same bracket, on Ac': 'نفس الشريحة، على Ac',
@@ -656,9 +656,9 @@ const Map<String, String> docAr = {
   'CRITICAL PERIMETER AND CAPACITY, EQ {}{}':
       'المحيط الحرج والمقاومة، معادلة {}{}',
   'Fig {}{}: {}(a+b+{}d) interior, {}a+b+{}d edge, a+b+d corner':
-      'شكل {}{}: {}(a+b+{}d) داخلي، و{}a+b+{}d حافة، وa+b+d ركن',
+      'شكل {}{}: {}\u2066(a+b+{}d)\u2069 داخلي، و{}a+b+{}d حافة، وa+b+d ركن',
   '{} interior, {} edge, {} corner': '{} داخلي، و{} حافة، و{} ركن',
-  '({}/d)^{}, capped at {}': '({}/d)^{}، بحد أقصى {}',
+  '({}/d)^{}, capped at {}': '\u2066({}/d)\u2069^{}، بحد أقصى {}',
   'Eq {}{}-a, -b and -c': 'معادلة {}{}-أ و-ب و-ج',
   'qcup used': 'qcup المستخدم',
   'the smallest of the three, with the {} N/mm² cap':
@@ -674,7 +674,7 @@ const Map<String, String> docAr = {
   'his sheet computes this block only at C{} = {}, and leaves it blank otherwise':
       'ورقته تحسب هذا البلوك عند C{} = {} فقط، وتتركها فارغة فيما عدا ذلك',
   'term {} of Jcy': 'الحد {} من Jcy',
-  'd((c{}+d)/{})^{}, built as printed': 'd((c{}+d)/{})^{}، مبني كما هو مطبوع',
+  'd((c{}+d)/{})^{}, built as printed': 'd\u2066((c{}+d)\u2069/{})^{}، مبني كما هو مطبوع',
   'term {} / Jcy': 'الحد {} / Jcy',
   'from the two figures beside it on this sheet':
       'من الرقمين المجاورين له على هذه الورقة',
@@ -755,7 +755,7 @@ const Map<String, String> docAr = {
   'bored cast in situ': 'خازوق مصبوب في المكان',
   'driven precast': 'خازوق مدقوق سابق الصب',
   'micro pile': 'خازوق دقيق',
-  'continuous flight auger': 'خازوق حفر مستمر (CFA)',
+  'continuous flight auger': 'خازوق حفر مستمر \u2066(CFA)\u2069',
   'Foundation and piles': 'الأساسات والخوازيق',
   'The {} print has no pile chapter: no capacity clause, no spacings and no minimum pile reinforcement. The capacity on this sheet is an engineering practice calculation, stated as such, with its factors printed.': 'النسخة {} المطبوعة ليس فيها باب للخوازيق: لا بند مقاومة، ولا تباعدات، ولا حد أدنى لتسليح الخازوق. والمقاومة على هذه الورقة حساب ممارسة هندسية، ومكتوب ذلك، بمعاملاتها مطبوعة.',
   'Borehole {} · practice calculation, no pile clause in this print':
@@ -833,9 +833,9 @@ const Map<String, String> docAr = {
   'bottom {} and top {}, from the Pile cap pages':
       'سفلي {} وعلوي {}، من صفحات قاعدة الخازوق',
   'the bar schedule is one storey: {} x \$storeys storeys; stirrups are outside that schedule':
-      'جدول الحديد لدور واحد: {} × \$storeys دور؛ والكانات خارج هذا الجدول',
+      'جدول الحديد لدور واحد: {} × \$\u2066storeys\u2069 دور؛ والكانات خارج هذا الجدول',
   'the slab marks are one floor: {} x \$storeys floors':
-      'علامات البلاطات لدور واحد: {} × \$storeys دور',
+      'علامات البلاطات لدور واحد: {} × \$\u2066storeys\u2069 دور',
   'Steel, total': 'الحديد، الإجمالي',
   'Steel, stair': 'الحديد، السلم',
   'the five lines above, added; laps and beam stirrups are in no page of this set': 'الخمسة سطور أعلاه، مجموعة؛ والتراكب وكانات الكمرات ليس في أي صفحة في هذه المجموعة',
@@ -857,7 +857,7 @@ const Map<String, String> docAr = {
   '{} footings, {} column groups': '{} قاعدة، و{} مجموعة أعمدة',
   'NOT CARRIED, AND WHY': 'غير مُتحمَّل، وسببه',
   'no quantity': 'لا كمية',
-  '\$wallCount walls are designed on the Wall pages; that engine picks no bar and rolls up no steel or concrete, so a line would be a guess': '\$wallCount حائطًا مصممًا في صفحات الحيوط؛ وهذا المحرك لا يختار سيخًا ولا يجمع حديدًا ولا خرسانة، فالسطر سيكون تخمينًا',
+  '\$wallCount walls are designed on the Wall pages; that engine picks no bar and rolls up no steel or concrete, so a line would be a guess': '\$\u2066wallCount\u2069 حائطًا مصممًا في صفحات الحيوط؛ وهذا المحرك لا يختار سيخًا ولا يجمع حديدًا ولا خرسانة، فالسطر سيكون تخمينًا',
   'Combined footing steel': 'حديد القاعدة المشتركة',
   'the sheet designs the area per metre and the bar count, but rolls nothing into kilograms, so no line is printed': 'الورقة تصمم المساحة لكل متر وعدد الأسياخ، لكنها لا تحوّل شيئًا إلى كيلوجرام، فلا سطر مطبوع',
   'Slabs and beams, concrete': 'البلاطات والكمرات، خرسانة',
@@ -937,7 +937,7 @@ const Map<String, String> docAr = {
       'V × {} على b × d = {} × {} على {} × {}',
   'Concrete shear  q_cu': 'قص الخرسانة  q_cu',
   '{} × √(f_cu / {}) = {} × √({} / {}), {} when q exceeds it':
-      '{} × √(f_cu / {}) = {} × √({} / {})، و{} لما q يعديه',
+      '{} × √\u2066(f_cu / {})\u2069 = {} × √({} / {})، و{} لما q يعديه',
   'Stirrup spacing': 'تباعد الكانات',
   'not a design: this is the minimum-spacing fallback, and the review at the top of this sheet says why': 'ليس تصميمًا: هذا الحد الأدنى للتباعد كحل احتياطي، والمراجعة أعلى الورقة تقول لماذا',
   'from the shear the concrete does not carry':
@@ -955,7 +955,7 @@ const Map<String, String> docAr = {
   'As {} / {} mm²': 'As {} / {} مم²',
 
   'axial utilisation  Pd / P cap': 'استغلال المحوري  Pd / P cap',
-  'steel ratio  As / (b h)': 'نسبة الحديد  As / (b h)',
+  'steel ratio  As / (b h)': 'نسبة الحديد  As / \u2066(b h)\u2069',
   'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y':
       'استغلال الانحناء = الأكبر من Meq x / M cap x وMeq y / M cap y',
   'axial utilisation: Pd {} over P cap {} gives {}, the design says {}':
@@ -1027,7 +1027,7 @@ const Map<String, String> docAr = {
   'the model': 'الموديل',
   'Design load w_u': 'حمل التصميم w_u',
   'the loads screen': 'شاشة الأحمال',
-  'Shear share  ratio⁴ / ({} + ratio⁴)': 'نصيب القص  ratio⁴ / ({} + ratio⁴)',
+  'Shear share  ratio⁴ / ({} + ratio⁴)': 'نصيب القص  ratio⁴ / \u2066({} + ratio⁴)\u2069',
   '× {} for a continuous panel': '× {} للبلاطة المستمرة',
   'Effective depth d': 'العمق الفعّال d',
   'Shear stress at the support q_u': 'إجهاد القص عند الركيزة q_u',
@@ -1321,7 +1321,7 @@ const Map<String, String> docAr = {
       'أقصى Q عند حمل الخدمة مقابل مقاومة الخازوق',
   'PUNCHING AT THE COLUMN': 'الثقب عند العمود',
   '{}(b+h) + {}d, sharp corners, Fig {}{}':
-      '{}(b+h) + {}d، أركان حادة، شكل {}{}',
+      '{}\u2066(b+h)\u2069 + {}d، أركان حادة، شكل {}{}',
   'Piles deducted': 'الخوازيق المخصومة',
   'the taper runs over one pile diameter at d/{}':
       'المخروط بيمتد على قطر خازوق عند d/{}',
@@ -1348,9 +1348,9 @@ const Map<String, String> docAr = {
   'three piles beyond the section': 'تلات خوازيق بعد القاطع',
   'Q at the section over b d': 'Q عند القاطع على b d',
   '{} sqrt(fcu/γc), cl {}{} via {}{}{}{}{}':
-      '{} جذر (fcu/γc)، بند {}{} عن طريق {}{}{}{}{}',
+      '{} جذر \u2066(fcu/γc)\u2069، بند {}{} عن طريق {}{}{}{}{}',
   'q_u against q_cu, each way': 'q_u مقابل q_cu، في كل اتجاه',
-  'Every figure here is computed by the app engine, and each row names where its number comes from. The reactions are a rigid distribution: the cap and the soil are not in the calculation. The punching perimeter is the sharp corner {}(b+h) + {}d of Fig {}{}.': 'كل رقم هنا محسوب بمحرك التطبيق، وكل صف يسمّي مصدر رقمه. وردود الفعل توزيع جاسئ: القاعدة والتربة ليست في الحساب. ومحيط الثقب هو الركن الحاد {}(b+h) + {}d من شكل {}{}.',
+  'Every figure here is computed by the app engine, and each row names where its number comes from. The reactions are a rigid distribution: the cap and the soil are not in the calculation. The punching perimeter is the sharp corner {}(b+h) + {}d of Fig {}{}.': 'كل رقم هنا محسوب بمحرك التطبيق، وكل صف يسمّي مصدر رقمه. وردود الفعل توزيع جاسئ: القاعدة والتربة ليست في الحساب. ومحيط الثقب هو الركن الحاد {}\u2066(b+h)\u2069 + {}d من شكل {}{}.',
   'Pile cap, steel': 'قاعدة الخازوق، الحديد',
   'ECP {}{} · flexure {}{}{}, minimum steel {}{}{}, cracking {}{}{} and Table {}{}': 'الكود المصري {}{} · انحناء {}{}{}، حد أدنى للحديد {}{}{}، تشقق {}{}{} وجدول {}{}',
   '{} φ{} at {} mm': '{} φ{} كل {} مم',
@@ -1412,7 +1412,7 @@ const Map<String, String> docAr = {
   'Bearing area': 'مساحة الارتكاز',
   'the column footprint': 'مسقط العمود',
   'Bearing factor': 'معامل الارتكاز',
-  'sqrt(A{}/A{}) capped at {}': 'جذر (A{}/A{}) بحد أقصى {}',
+  'sqrt(A{}/A{}) capped at {}': 'جذر \u2066(A{}/A{})\u2069 بحد أقصى {}',
   'cl {}{}{}{}; Pu {} kN, ratio {}': 'بند {}{}{}{}؛ Pu {} kN، النسبة {}',
   'Eq {}{}; the minimum is {} φ = {} mm':
       'معادلة {}{}؛ والحد الأدنى {} φ = {} مم',
@@ -1481,7 +1481,7 @@ const Map<String, String> docAr = {
       'B هو اتجاه البحر القصير للقاعدة، وL هو الطويل',
   'ECP · cl. {0}': 'ECP · بند {0}',
   'ECP · cl. {0} · printed {1}': 'ECP · بند {0} · ص {1}',
-  'ECP · cl. {0} · printed {1} (PDF {2})': 'ECP · بند {0} · ص {1} (PDF {2})',
+  'ECP · cl. {0} · printed {1} (PDF {2})': 'ECP · بند {0} · ص {1} \u2066(PDF {2})\u2069',
   'sheet': 'الشيت',
   'sheet · {0}': 'الشيت · {0}',
   'engine': 'المحرك',
@@ -1632,7 +1632,7 @@ const Map<String, String> docAr = {
   'does not meet': 'غير مستوفاة',
   'passes': 'ناجح',
   'fails': 'فاشل',
-  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld — بند 4-2-5-1 — {0} مم · يحتاج ld + 0.30d = {1} مم · وعنده 1.00(Mu/Qu) + la = {2} مم · {3} · سلّمه {4} / {5} مم',
+  'ld (cl 4-2-5-1) {0} mm · needs ld + 0.30d = {1} mm · has 1.00(Mu/Qu) + la = {2} mm · {3} · his ladder {4} / {5} mm': 'ld — بند 4-2-5-1 — {0} مم · يحتاج ld + 0.30d = {1} مم · وعنده 1.00\u2066(Mu/Qu)\u2069 + la = {2} مم · {3} · سلّمه {4} / {5} مم',
   'met': 'مستوفي',
   'below': 'أقل',
   'His M294 sentence, English half: {0}':
@@ -1955,7 +1955,7 @@ const Map<String, String> docAr = {
   'round the tie': 'حول الكانة',
   'from the circular engine': 'من محرك القطاع الدائري',
   'Demand moment  M': 'عزم الطلب  M',
-  'sqrt(Mx² + My²)': 'جذر (Mx² + My²)',
+  'sqrt(Mx² + My²)': 'جذر \u2066(Mx² + My²)\u2069',
   'of the gross area': 'من مساحة المقطع الكلية',
   'Moment capacity': 'مقاومة العزم',
   'not computed (no neutral axis at this axial)':

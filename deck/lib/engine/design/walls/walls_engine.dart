@@ -579,7 +579,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_vertical_bar',
-        '6-8-3-3-1 (ب) p.6-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} 10 مم'
+        '6-8-3-3-1 (ب) \u2066p.6\u2069-91: القطر ${fmt(vb, 0)} مم ${m.verticalBarOk! ? "≥" : "أقل من"} 10 مم'
             ' · التباعد ${fmt(vs, 0)} مم ${m.verticalSpacingOk! ? "≤" : "أكبر من"} 200 مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
@@ -593,7 +593,7 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     StepValue.computed(
       'seismic_horizontal',
-      '6-8-3-3-2 (أ) p.6-91: الأفقي الموزع الكلي ≥ 0٫25٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
+      '6-8-3-3-2 (أ) \u2066p.6\u2069-91: الأفقي الموزع الكلي ≥ 0٫25٪ من المقطع = ${fmt(m.horizontalSeismicMm2, 0)} مم²'
           ' · و6-5-2-2 طالب ${fmt(m.horizontal65Pct, 2)}٪ = ${fmt(m.horizontal65Mm2, 0)} مم²'
           ' · الحاكم: ${m.horizontalFromSeismic ? "الحد الزلزالي 6-8-3-3-2" : "بند 6-5-2-2"}'
           ' = ${fmt(m.horizontalRequiredMm2, 0)} مم²'
@@ -643,7 +643,7 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_horizontal_bar',
-        '6-8-3-3-2 (ب) p.6-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} 10 مم'
+        '6-8-3-3-2 (ب) \u2066p.6\u2069-91: القطر ${fmt(hb, 0)} مم ${m.horizontalBarOk! ? "≥" : "أقل من"} 10 مم'
             ' · التباعد ${fmt(hs, 0)} مم ${m.horizontalSpacingOk! ? "≤" : "أكبر من"} 200 مم'
             ' — ${ok ? "مقبول" : "مرفوض"}',
         StepBasis.code,
@@ -674,9 +674,9 @@ List<StepValue> seismicMinimumSteps(
     out.add(
       StepValue.computed(
         'seismic_ties',
-        '6-8-3-3-2 (ج) p.6-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من 1٪ '
+        '6-8-3-3-2 (ج) \u2066p.6\u2069-91: واجبة — الرأسي الموزع ${fmt(rhoPct, 2)}٪ أكبر من 1٪ '
             '(${fmt(m.verticalProvidedMm2, 0)} > ${fmt(m.tieTriggerMm2, 0)} مم²)'
-            ' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم ($which)'
+            ' · كانتون مغلق ≥ ${fmt(m.tieMinMm, 0)} مم (\u2066$which\u2069)'
             ' · مخترق لسمك الحائط بواقع ${ar("${m.tiePointsPerM2}")} نقاط على الأقل في المتر المسطح'
             '$scope',
         StepBasis.code,
@@ -960,7 +960,7 @@ class WallsEngine {
       ' · معامل تضخيم القص للحائط المطيل = '
       '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '.')} — '
       'مطابق للمطبوع على p.6-102 (إجهاد الشد في التسليح = 1٫25 × إجهاد '
-      'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
+      'الخضوع) وللورقة \u2066(شيت المدخلات I500)\u2069. الكود مش بيقول «اضرب القص '
       'المرن في 1٫25»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
       '1٫25 f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
       'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من 1٫25 f_y في التسليح هو '
@@ -1066,7 +1066,7 @@ class WallsEngine {
           'vertical_steel',
           'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
               'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول 6-14. '
-              'ب N = ${fmt(i.n, 0)} kN وM = ${fmt(i.m, 0)} kN.m مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
+              'ب \u2066N\u2069 = ${fmt(i.n, 0)} \u2066kN\u2069 و\u2066M\u2069 = ${fmt(i.m, 0)} \u2066kN.m\u2069 مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
         ),
       ];
     }
@@ -1078,7 +1078,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         't',
-        't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم (6-5-1 p.6-58)',
+        '\u2066t\u2069 = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم \u2066(6-5-1 \u2066p.6\u2069-58)\u2069',
         StepBasis.code,
       ),
     );
@@ -1094,7 +1094,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'type',
-        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ 2" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 p.6-78 بيعرّف الحائط بنسبة lw/t ≥ 5) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من 15 · المرتبط محتاج بيانات فتحات وكمرات رابطة',
+        '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — \u2066hw/lw\u2069 = ${fmt(aspect, 2)} ${ductile ? "≥ 2" : "أقل من 2"} (تصنيف المحرك: مفيش بند بيطبع النسبة دي؛ 6-8-1-1 \u2066p.6\u2069-78 بيعرّف الحائط بنسبة \u2066lw/t\u2069 ≥ 5) · «قصير» هنا نسبة \u2066hw/lw\u2069، ومش «حائط قصير» بتاع الشيت \u2066(\u2066R10\u2069)\u2069 اللي معناها λ أقل من 15 · المرتبط محتاج بيانات فتحات وكمرات رابطة',
         StepBasis.assumption,
       ),
     );
@@ -1110,7 +1110,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'slender',
-        'λt = \u2066(k·H)\u2069 / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} (جدول 6-13-أ و6-13-ب p.6-59)',
+        'λ\u2066t\u2069 = \u2066(k·H)\u2069 / \u2066t\u2069 = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λ\u2066t\u2069 ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"} \u2066(جدول 6-13-أ و6-13-ب \u2066p.6\u2069-59)\u2069',
         StepBasis.code,
       ),
     );
@@ -1119,7 +1119,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'k',
-        'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
+        '\u2066k\u2069 = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "6-54 (أكثر من دعامة)" : "6-55 (دعامة واحدة)"}، \u2066H\u2069 / \u2066Lf\u2069 = ${fmt(i.hw / i.lf, 2)}',
         StepBasis.code,
       ),
     );
@@ -1247,7 +1247,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'thickness_6812',
-        '${thickness.governingClause}: t = ${fmt(i.t, 0)} مم مقابل '
+        '\u2066${thickness.governingClause}\u2069: \u2066t\u2069 = ${fmt(i.t, 0)} مم مقابل '
             '${fmt(thickness.governing, 0)} مم — '
             '${thickness.ok(i.t) ? "مقبول" : "مرفوض: أقل من الحد"}'
             '${thickness.floorMm == null ? "" : " · 6-8-3-2: 0.1 × الارتفاع الصافي ${fmt(i.hw, 0)} = ${fmt(thickness.floorMm!, 0)} مم"}'
@@ -1272,8 +1272,8 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'emin',
-        'e_min في اتجاه السمك = ${fmt(emin)} مم (5٪ × ${fmt(i.t, 0)}) · '
-            'e_min في اتجاه البحر = ${fmt(eminSpan)} مم (5٪ × ${fmt(i.lw, 0)}) — '
+        '\u2066e_min\u2069 في اتجاه السمك = ${fmt(emin)} مم (5٪ × ${fmt(i.t, 0)}) · '
+            '\u2066e_min\u2069 في اتجاه البحر = ${fmt(eminSpan)} مم (5٪ × ${fmt(i.lw, 0)}) — '
             'والاتنين بحد أدنى 20 مم · البند 6-4-3 مستعار من باب الأعمدة لأن بند '
             'الحوائط 6-5-3-3 مقيد بالحوائط غير المسلحة، وباب الحوائط مابيدي حد '
             'للامركزية لحائط مسلح · الحد لكل اتجاه على حدة، واتجاه البحر كان ناقص '
@@ -1309,8 +1309,8 @@ class WallsEngine {
       StepValue.computed(
         'md',
         slender
-            ? 'Md = ${fmt(md, 1)} kN.m — أكبر أربع حالات في 6-38 (M2، M1+Madd، M2+Madd/2، P·e_min في اتجاه البحر ${fmt(eminSpan)} مم) وM1 من 6-39 (p.6-46) — الحائط نحيف'
-            : 'Md = ${fmt(md, 1)} kN.m — أكبر من M2 وP·e_min في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45)'
+            ? '\u2066Md\u2069 = ${fmt(md, 1)} \u2066kN.m\u2069 — أكبر أربع حالات في 6-38 \u2066(\u2066M2\u2069، \u2066M1\u2069+\u2066Madd\u2069، \u2066M2\u2069+\u2066Madd/2\u2069، \u2066P\u2069·\u2066e_min\u2069 في اتجاه البحر ${fmt(eminSpan)} مم)\u2069 و\u2066M1\u2069 من 6-39 \u2066(\u2066p.6\u2069-46)\u2069 — الحائط نحيف'
+            : '\u2066Md\u2069 = ${fmt(md, 1)} \u2066kN.m\u2069 — أكبر من \u2066M2\u2069 و\u2066P\u2069·\u2066e_min\u2069 في اتجاه البحر (${fmt(eminSpan)} مم) بس: الحائط مش نحيف \u2066(λ\u2066t\u2069 = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)})\u2069 فمفيش \u2066Madd\u2069، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة \u2066(\u2066p.6\u2069-45)\u2069'
                   ' · المسار: ${simplifiedOk ? "الطريقة المبسطة 6-5-2-1-2" : "المسار العام 6-5-2-1-1 كقطاع عمود (6-4-4 إلى 6-4-6)"}',
         StepBasis.code,
       ),
@@ -1321,7 +1321,7 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'second_order',
-          'δ = ${fmt(delta)} مم من 6-37-أ وMadd = ${fmt(madd, 1)} kN.m من 6-36 — الحائط نحيف في مبنى مقيد جانبياً (6-4-5-2 p.6-45 و6-46)',
+          'δ = ${fmt(delta)} مم من 6-37-أ و\u2066Madd\u2069 = ${fmt(madd, 1)} \u2066kN.m\u2069 من 6-36 — الحائط نحيف في مبنى مقيد جانبياً \u2066(6-4-5-2 \u2066p.6\u2069-45 و6-46)\u2069',
           StepBasis.code,
         ),
       );
@@ -1329,7 +1329,7 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'second_order',
-          'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة (p.6-45) فـ Madd = صفر',
+          'مفيش عزم ثاني: الحائط مش نحيف — λ\u2066t\u2069 = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و6-4-5-2 مكتوب للأعمدة والحوائط النحيفة \u2066(\u2066p.6\u2069-45)\u2069 فـ \u2066Madd\u2069 = صفر',
           StepBasis.code,
         ),
       );
@@ -1340,13 +1340,13 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'vertical_steel',
-        'As ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر)، والحاكم من التلاتة اللي تحت.'
+        '\u2066As\u2069 ≥ ${fmt(asMinTotalMm2, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر)، والحاكم من التلاتة اللي تحت.'
             // One line per requirement, each with its own value and the area it
             // was multiplied by. Merged into one line, a reader cannot tell
             // which of the three failed.
-            '\n• نسبة الحالة — $caseName (جدول 6-14، ص.⁦6-62⁩): ${fmt(caseRatio, 2)}٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+            '\n• نسبة الحالة — \u2066$caseName\u2069 (جدول 6-14، ص.⁦6-62⁩): ${fmt(caseRatio, 2)}٪ × \u2066Ac\u2069 = ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
             '${asMinTotal040Mm2 > 0 ? "\n• شرط المجموع على نفس الصف (جدول 6-14، ص.⁦6-62⁩): 0٫40٪ × Ac = ${fmt(ac, 0)} مم² = ${fmt(asMinTotal040Mm2, 0)} مم²" : ""}'
-            '\n• الأرضية العامة (6-5-2-2-1، ص.⁦6-61⁩): 0٫50٪ × A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            '\n• الأرضية العامة (6-5-2-2-1، ص.⁦6-61⁩): 0٫50٪ × \u2066A_creq\u2069 = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
             '\n• الحاكم: ${floorGoverns ? "الأرضية العامة" : asMinTotal040Mm2 > asMinCase ? "شرط المجموع" : "نسبة الحالة"} = ${fmt(asMinTotalMm2, 0)} مم²، والمُدخل ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم²',
         StepBasis.code,
       ),
@@ -1358,7 +1358,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'horizontal_steel',
-        'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ 10 مم · تباعد ≤ 200 مم (6-8-3-3-2-ب p.6-91)',
+        '\u2066As\u2069 أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ 10 مم · تباعد ≤ 200 مم \u2066(6-8-3-3-2-ب \u2066p.6\u2069-91)\u2069',
         StepBasis.code,
       ),
     );
@@ -1478,7 +1478,7 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'axial',
-        'Pu = ${fmt(pu, 0)} kN مقابل N = ${fmt(i.n, 0)} kN — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
+        '\u2066Pu\u2069 = ${fmt(pu, 0)} \u2066kN\u2069 مقابل \u2066N\u2069 = ${fmt(i.n, 0)} \u2066kN\u2069 — ${i.n <= pu ? "مقبول" : "مرفوض"} · من 6-56 بمعامل نحافة ${fmt(axialFactor, 2)}',
         StepBasis.code,
       ),
     );
@@ -1493,7 +1493,7 @@ class WallsEngine {
       out.add(
         const StepValue.notComputed(
           'shear',
-          'محتاج: Q_u — قوة القص التصميمية (kN). مفيش خانة قص في الشيت، والقيمة من التحليل',
+          'محتاج: Q_u — قوة القص التصميمية \u2066(kN)\u2069. مفيش خانة قص في الشيت، والقيمة من التحليل',
         ),
       );
     } else {
@@ -1522,11 +1522,11 @@ class WallsEngine {
       out.add(
         StepValue.computed(
           'shear',
-          'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (× ${fmt(qAct, 3)} بمعامل ${fmt(ductileAmplification, 1)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
+          '\u2066q_u\u2069 = ${fmt(demand, 3)} م.ب${ductile ? " (× ${fmt(qAct, 3)} بمعامل ${fmt(ductileAmplification, 1)})" : ""} مقابل \u2066q_max\u2069 = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
               '$amplificationConflict'
-              ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = 0.9 αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
-              ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند 6-8-3-5 بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} kN أقل من 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} kN (6-8-3-5-ب، p.6-93)" : " والخرسانة محسوبة: N = ${fmt(i.n, 0)} kN ≥ 0.05 f_cu A_c = ${fmt(0.05 * i.fcu * area / 1000, 0)} kN، فالشرط اللي بيسمح بإهمالها مش متحقق (6-8-3-5-ب، p.6-93)"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+              ' · α\u2066c\u2069 = ${fmt(alphaC, 3)} عند \u2066hw/lw\u2069 = ${fmt(aspect, 2)}، و\u2066q_max\u2069 = 0.9 α\u2066c\u2069 √\u2066(\u2066fcu\u2069/γ\u2066c\u2069)\u2069 + μ\u2066st\u2069 \u2066fy\u2069/γ\u2066s\u2069${capped ? " (مسقوف عند 0.55 √(fcu/γc))" : ""}'
+              ' · المساحة \u2066t\u2069 × \u2066Lw\u2069 = ${fmt(area, 0)} مم² — البند 6-8-3-5 بيدي \u2066q_max\u2069 بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
+              '${ductile ? " · ذو مطاولة: القص التصميمي مضروب في ${fmt(ductileAmplification, 1)}${concreteMayBeDropped ? " والخرسانة مش محسوبة في المنطقة الحرجة: N = ${fmt(i.n, 0)} \u2066kN\u2069 أقل من 0.05 \u2066f_cu\u2069 \u2066A_c\u2069 = ${fmt(0.05 * i.fcu * area / 1000, 0)} \u2066kN\u2069 \u2066(6-8-3-5-ب، \u2066p.6\u2069-93)\u2069" : " والخرسانة محسوبة: \u2066N\u2069 = ${fmt(i.n, 0)} \u2066kN\u2069 ≥ 0.05 \u2066f_cu\u2069 \u2066A_c\u2069 = ${fmt(0.05 * i.fcu * area / 1000, 0)} \u2066kN\u2069، فالشرط اللي بيسمح بإهمالها مش متحقق \u2066(6-8-3-5-ب، \u2066p.6\u2069-93)\u2069"}" : " · قصير: مفيش معامل تضخيم ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),
       );
@@ -1549,7 +1549,7 @@ class WallsEngine {
       out.add(
         StepValue.notComputed(
           'cover',
-          'محتاج: قسم التعرض (1، 2، 3، 4) من جدول 4-11 p.4-68 — جدول 4-13 p.4-72 بيقراه. الشيت بياخد 25 مم ثابت، وده بيعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList للأقسام 1-4',
+          'محتاج: قسم التعرض (1، 2، 3، 4) من جدول 4-11 \u2066p.4\u2069-68 — جدول 4-13 \u2066p.4\u2069-72 بيقراه. الشيت بياخد 25 مم ثابت، وده بيعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند \u2066f_cu\u2069 \u2066$gradeWord\u2069 25 عايزة \u2066$needList\u2069 للأقسام 1-4',
         ),
       );
     } else {
@@ -1572,10 +1572,10 @@ class WallsEngine {
         StepValue.computed(
           'cover',
           'الغطاء المطلوب للقسم ${ar(section.number.toString())} = ${fmt(req.requiredMm, 0)} مم مقابل ${designed == null ? "غطا مش مدخل" : "${fmt(designed, 0)} مم"} — ${ok ? "مقبول" : "مرفوض"}'
-              ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} 25)'
+              ' · جدول 4-13 للحوائط والبلاطات المصمتة \u2066(\u2066fcu\u2069 \u2066${i.fcu <= 25.0 ? "≤" : ">"}\u2069 25)\u2069'
               '$barLine'
               ' · والشيت cov_w = 25 مم، من AH10 = 41 = cov_w + d_cs + d_c/2'
-              ' · و25 مم دي بتعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord 25 عايزة $needList للأقسام 1-4',
+              ' · و25 مم دي بتعدي ${ar(passes.toString())} قسم بس من الأربعة: الحوائط والبلاطات المصمتة عند \u2066f_cu\u2069 \u2066$gradeWord\u2069 25 عايزة \u2066$needList\u2069 للأقسام 1-4',
           StepBasis.code,
         ),
       );
@@ -1621,7 +1621,7 @@ class WallsEngine {
         out.add(
           StepValue.notComputed(
             'fire',
-            'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من 0٫4٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+            'جدول 2-29 مش بيسمح بحائط نسبة تسليحه أقل من 0٫4٪ عند \u2066${durAr[fm]}\u2069 — مفيش سمك في الجدول',
           ),
         );
       } else {
@@ -1631,9 +1631,9 @@ class WallsEngine {
         out.add(
           StepValue.computed(
             'fire',
-            'المدة ${durAr[fm]}: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} ${tOk ? "✓" : "✗"}'
-                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${designedFire == null ? "غطا مش مدخل" : fmt(designedFire, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
-                ' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 (p.2-41)',
+            'المدة \u2066${durAr[fm]}\u2069: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} \u2066${tOk ? "✓" : "✗"}\u2069'
+                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${designedFire == null ? "غطا مش مدخل" : fmt(designedFire, 0)} \u2066${cOk ? "✓" : "✗"}\u2069 — ${tOk && cOk ? "مقبول" : "مرفوض"}'
+                ' · سطر μ = ${fmt(mu, 2)}٪ في جدول 2-29 \u2066(\u2066p.2\u2069-41)\u2069',
             StepBasis.code,
           ),
         );
@@ -1655,10 +1655,10 @@ class WallsEngine {
       StepValue.computed(
         'seismic',
         ductile
-            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم ${critical.governedBy}${critical.capped ? " (السقف طبق: 2 × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} 25 (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
+            ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع الكلي (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، والحاكم \u2066${critical.governedBy}\u2069${critical.capped ? " (السقف طبق: 2 × ${fmt(i.lw, 0)} = ${fmt(2.0 * i.lw, 0)} مم، وبدون السقف كان ${fmt(i.hw / 6.0 > i.lw ? i.hw / 6.0 : i.lw, 0)} مم)" : ""} · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} 25 (معلومة: المحرك مابيمنعش التصميم على الرتبة، لأن البند اللي بيفرض الحد الأدنى لسه ما اتقرأش)'
             : 'حائط قصير (خطوة 2): الكود بيصنّفه p.6-78 ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
-                  ' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده (p.6-91)'
-                  ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس (p.6-80 وp.6-93)'
+                  ' · تسليح 6-8-3-3 العام ينطبق: الستة سطور اللي بعده، كل شرط بسنده \u2066(p.6-91)\u2069'
+                  ' · المنطقة الحرجة ومعامل تضخيم القص للحوائط ذات المطاولة بس \u2066(p.6-80 وp.6-93)\u2069'
                   ' · مفيش بند تفصيلي للحوائط القصيرة بعد p.6-80'
                   ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} 25',
         StepBasis.code,
@@ -1699,19 +1699,19 @@ class WallsEngine {
       nonSeismic.state == ClauseState.undetermined
           ? StepValue.notComputed(
               'non_seismic_element',
-              '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+              '6-8-3-6 \u2066p.6\u2069-93 — الحالة: \u2066${nonSeismic.state.ar}\u2069 (شرط، مش حساب). '
                   'محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل ولا لأ، '
-                  'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: $demands',
+                  'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: \u2066$demands\u2069',
             )
           : StepValue.computed(
               'non_seismic_element',
               i.seismicWall == true
-                  ? '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                  ? '6-8-3-6 \u2066p.6\u2069-93 — الحالة: \u2066${nonSeismic.state.ar}\u2069 (شرط، مش حساب). '
                         'الحائط متقال إنه جزء من النظام المقاوم للزلازل، والبند بيتكلم عن '
                         'العناصر اللي ما اتحسبتش كجزء من النظام — فمش على الحائط ده.'
-                  : '6-8-3-6 p.6-93 — الحالة: ${nonSeismic.state.ar} (شرط، مش حساب). '
+                  : '6-8-3-6 \u2066p.6\u2069-93 — الحالة: \u2066${nonSeismic.state.ar}\u2069 (شرط، مش حساب). '
                         'الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، والبند بيطلب عليه: '
-                        '$demands · والتلاتة دول مش حسابات، والمحرك ده مابيتحققش منهم، '
+                        '\u2066$demands\u2069 · والتلاتة دول مش حسابات، والمحرك ده مابيتحققش منهم، '
                         'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. '
                         'وكانات 6-8-2-2-2 و6-8-2-2-2-1 نفسهم لسه ما اتقروش، فحتى شرط الكانة '
                         'بيتسمّى ومش بيتفحص.',
@@ -1758,15 +1758,15 @@ class WallsEngine {
       final ratio = fmt(coupling.ratio!, 2);
       final String branch = switch (coupling.route) {
         CouplingRoute.beams =>
-          'نسبة البحر الخالص للسمك = $ratio ≥ 4 → الكمرة الرابطة تفي باشتراطات '
+          'نسبة البحر الخالص للسمك = \u2066$ratio\u2069 ≥ 4 → الكمرة الرابطة تفي باشتراطات '
               'البند 6-8-3-1 (بند الكمرات). والمحرك ده بيصمم الحائط، فالكمرة نفسها '
               'مش مصممة هنا — الفرع هو اللي محسوب.',
         CouplingRoute.either =>
-          'نسبة البحر الخالص للسمك = $ratio بين 2 و4 → يجوز إنها تفي بـ6-8-3-1 '
+          'نسبة البحر الخالص للسمك = \u2066$ratio\u2069 بين 2 و4 → يجوز إنها تفي بـ6-8-3-1 '
               'أو تتسلّح بالمجموعتين القطريتين (بند ج، ص.⁦6-94⁩). الاختيار هندسي، '
               'والسطر بيقول الفرعين ومش بيختار.',
         CouplingRoute.diagonal =>
-          'نسبة البحر الخالص للسمك = $ratio ≤ 2 → مجموعتين متقاطعتين من التسليح '
+          'نسبة البحر الخالص للسمك = \u2066$ratio\u2069 ≤ 2 → مجموعتين متقاطعتين من التسليح '
               'القطري المتماثل حول منتصف البحر (شكل 6-44).',
         CouplingRoute.undetermined => '',
       };
@@ -1780,13 +1780,13 @@ class WallsEngine {
                   'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
         final q = coupling.qU == null
             ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
-            : 'وq_u = \u2066(2A_sd / (b·d))\u2069 f_y sinα = ${fmt(coupling.qU!, 2)} ن/مم² '
-                  'مقابل الحد 0.7√(f_cu/γ_c) = ${fmt(coupling.qCap!, 2)} ن/مم² — '
+            : 'و\u2066q_u\u2069 = \u2066(2A_sd / (b·d))\u2069 \u2066f_y\u2069 \u2066sin\u2069α = ${fmt(coupling.qU!, 2)} ن/مم² '
+                  'مقابل الحد 0.7√\u2066(\u2066f_cu\u2069/γ_\u2066c\u2069)\u2069 = ${fmt(coupling.qCap!, 2)} ن/مم² — '
                   '${coupling.qOk! ? "مقبول" : "مرفوض"}';
         diagonal =
-            ' · $bars · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3، والأسياخ تمتد جوه '
+            ' · \u2066$bars\u2069 · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3، والأسياخ تمتد جوه '
             'الحائط بطول التماسك في الشد (د) — الشرطين دول تفصيل ومش حساب، فبيتسمّوا '
-            'ومش بيتفحصوا · $q';
+            'ومش بيتفحصوا · \u2066$q\u2069';
       }
       out.add(
         StepValue.computed(

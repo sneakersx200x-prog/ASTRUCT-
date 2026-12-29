@@ -322,7 +322,7 @@ class SourceRef {
             ? _referenceWords
             : '$_referenceWords$_and${pageRef(page)}';
       case SourceKind.workbook:
-        return _t('Workbook $reference', 'ورقة العمل $reference');
+        return _t('Workbook $reference', 'ورقة العمل \u2066$reference\u2069');
       case SourceKind.entered:
         // What was entered, not only that something was, and in the language
         // of the page: an Arabic gloss inside an English line was a string that
@@ -330,22 +330,22 @@ class SourceRef {
         if (_arabic) {
           return reference.isEmpty
               ? 'مُدخل على الشاشة'
-              : 'مُدخل على الشاشة: $referenceText';
+              : 'مُدخل على الشاشة: \u2066$referenceText\u2069';
         }
         return reference.isEmpty
             ? 'entered on this screen'
             : 'entered: $referenceText';
       case SourceKind.method:
-        return _t('method: $referenceText', 'طريقة: $referenceText');
+        return _t('method: $referenceText', 'طريقة: \u2066$referenceText\u2069');
       case SourceKind.office:
         // The reference on an office row is a sentence the dictionary carries,
         // not an address: translating only the wrapper printed
         // "قيمة من التطبيق: the code is silent on a plain-concrete layer...".
         // The reference is resolved through the dictionary first, then wrapped.
         final String officeRef = _arabic ? arOf(referenceText) : referenceText;
-        return _t('office value: $officeRef', 'قيمة من التطبيق: $officeRef');
+        return _t('office value: $officeRef', 'قيمة من التطبيق: \u2066$officeRef\u2069');
       case SourceKind.unaccounted:
-        return _t('NO SOURCE: $referenceText', 'بلا مصدر: $referenceText');
+        return _t('NO SOURCE: $referenceText', 'بلا مصدر: \u2066$referenceText\u2069');
     }
   }
 

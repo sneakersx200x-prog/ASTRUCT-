@@ -505,8 +505,8 @@ AggregateResult computeAggregate(AggregateInputs i) {
         atMost: false,
         missingInput: actual <= 0,
         title: i.bundle
-            ? 'أقل مسافة صافية بين الحزم (a)'
-            : 'أقل مسافة صافية بين الأسياخ (b)',
+            ? 'أقل مسافة صافية بين الحزم \u2066(a)\u2069'
+            : 'أقل مسافة صافية بين الأسياخ \u2066(b)\u2069',
         actualMm: actual,
         limitMm: req.requiredMm,
         clause: kSpacingClause,
@@ -519,9 +519,9 @@ AggregateResult computeAggregate(AggregateInputs i) {
                   '${req.note}'
             : actual >= req.requiredMm
             ? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
-                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}'
+                  '${_iso(_mm(req.requiredMm))} مم. \u2066${req.note}\u2069'
             : 'المسافة الصافية ${_iso(_mm(actual))} مم أقل من المطلوب '
-                  '${_iso(_mm(req.requiredMm))} مم. ${req.note}',
+                  '${_iso(_mm(req.requiredMm))} مم. \u2066${req.note}\u2069',
       ),
     );
   }
@@ -638,7 +638,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         variesWithAggregate: false,
         applies: false,
         text:
-            'البند 2-3-4-4 له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
+            'البند 2-3-4-4 له خمسة فروع ومفيش فيهم \u2066${member.labelAr}\u2069، فمفيش اشتراط '
             'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
       );
   }
@@ -718,7 +718,7 @@ List<SpacingFix> spacingFixes({
     if (w <= widthMm) {
       fixes.add(
         SpacingFix(
-          action: 'قلّل القطر لـ ${_mm(d)} مم في $n سيخ',
+          action: 'قلّل القطر لـ ${_mm(d)} مم في \u2066$n\u2069 سيخ',
           valueMm: w,
           why:
               'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
@@ -737,7 +737,7 @@ List<SpacingFix> spacingFixes({
     if (w <= widthMm) {
       fixes.add(
         SpacingFix(
-          action: 'وزّع الحديد على $rows صفوف ($perRow في الصف)',
+          action: 'وزّع الحديد على \u2066$rows\u2069 صفوف (\u2066$perRow\u2069 في الصف)',
           valueMm: w,
           why:
               'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
@@ -849,7 +849,7 @@ SpacingAudit spacingAudit({
       ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
             '(${req.governing}) — ${SpacingRequirement.clause}'
       : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
-            '(${req.governing}) — الحديد ده مش هيتصب';
+            '(\u2066${req.governing}\u2069) — الحديد ده مش هيتصب';
 
   return SpacingAudit(
     requirement: req,
