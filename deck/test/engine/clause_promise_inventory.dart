@@ -317,8 +317,8 @@ const Set<String> kClauseNoteHashes = {
   '64372cb080d3',
   // slab_engine.dart - cl. 6-2-1-2-1 and the span/depth rule that set it
   '6463c7836a1a',
-  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(nu, 2)} from table 8-10)
-  '64a2928f516f',
+  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(driftReductionFactor, 2)} from table 8-10)
+  'f3c254915597',
   // flat_slab.dart - 6-2-5-6, p.6-24: neighbouring panels within a tenth, and the group
   '657fae403f7f',
   // tie_beam_engine.dart - cl 6-7-1 item 2 (p.6-69) needs ${asMin.toStringAsFixed(0)}
@@ -327,8 +327,8 @@ const Set<String> kClauseNoteHashes = {
   '66a75a63e3a7',
   // stair_detailing.dart - arithmetic on Eq [4-1] at a = d: d^2 >= 2 M / (f_cd b) is the most
   '674ea185439f',
-  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)
-  '6761a233f857',
+  // seismic_engine.dart - (8-8-3-2 p.154 · ν = ${_n(driftReductionFactor, 2)} من جدول 8-10)
+  '4a9735f93f86',
   // stair_detailing.dart - table 4-10 clause ب, Eq [4-81], printed 4-65 (PDF 145)
   '690f4cb57959',
   // stair_detailing.dart - As from the one-way slab design, 6-2-1-2-1 to 6-2-1-2-3; 

@@ -1,0 +1,174 @@
+{
+  "source": "ECP 201 (2012) — الكود المصري لحساب الأحمال والقوى في الأعمال الإنشائية وأعمال المبانى",
+  "chapter": "الباب الثامن — الأحمال الناتجة عن الزلازل",
+  "print_sha256": "865118a1b4e279848daee6a6c953b5032e8e087e853db06a2c9d78ffa14ec284",
+  "offset_rule": "Chapter 8: PDF = printed + 25. Measured per page, not carried over.",
+  "read_at": "2026-12-29",
+  "read_how": "Every number below was read off the page image on 29 December and compared with the engine constant by constant. A row with a page and no value was not read.",
+  "wind_and_earthquake": {
+    "clause": "8-1",
+    "item": 8,
+    "title_ar": "البند الثامن من الباب الثامن — عدم الجمع بين الرياح والزلازل",
+    "page": "109",
+    "pdf_page": 134,
+    "offset": "+25",
+    "text_ar": "٨- يراعى عند التصميم عدم أخذ أحمال الزلازل وأحمال الرياح معا في حالة تحميل واحدة، ويؤخذ الأكبر تأثيراً منهما عند تصميم المنشآت وعناصرها المختلفة.",
+    "reading_en": "Wind and earthquake are never taken together in one loading case; the larger of their effects governs the design of the structure and of its elements.",
+    "why_it_is_here": "This is the printed basis of the decision that the wind case and the seismic case stay apart and the envelope takes the larger. It is the chapter's own sentence, not an inference from it.",
+    "engine": {
+      "file": "lib/engine/results/lateral_cases.dart",
+      "what": "wind is added as its own case and never summed with the seismic one; the envelope takes the larger"
+    }
+  },
+  "ag_table_8_2_a": {
+    "clause": "8-4-1",
+    "table": "8-2-a",
+    "page": "116",
+    "pdf_page": 141,
+    "offset": "+25",
+    "heading_ar": "تقسيم جمهورية مصر العربية من حيث التأثير الزلزالى",
+    "column_ar": "قيمة العجلة الأرضية التصميمية (a_g)",
+    "rows": [
+      { "zone": "1", "zone_ar": "المنطقة الأولى", "ag_g": 0.1 },
+      { "zone": "2", "zone_ar": "المنطقة الثانية", "ag_g": 0.125 },
+      { "zone": "3", "zone_ar": "المنطقة الثالثة", "ag_g": 0.15 },
+      { "zone": "4", "zone_ar": "المنطقة الرابعة", "ag_g": 0.2 },
+      { "zone": "5a", "zone_ar": "المنطقة الخامسة (أ)", "ag_g": 0.25 },
+      { "zone": "5b", "zone_ar": "المنطقة الخامسة (ب)", "ag_g": 0.3 }
+    ],
+    "note": "The page prints six rows under a heading that speaks of five zones: the fifth zone is printed twice, (أ) and (ب).",
+    "engine": {
+      "file": "lib/engine/input/tools/seismic_zones.dart",
+      "symbol": "kZoneAg",
+      "verdict": "match, all six rows"
+    }
+  },
+  "soil_factors_table_8_3": {
+    "clause": "8-4-2-2",
+    "table": "8-3",
+    "page": "123",
+    "pdf_page": 148,
+    "offset": "+25",
+    "heading_ar": "قيم المعاملات S و T_B و T_C و T_D لنوعيات التربة A, B, C, D & E",
+    "columns": ["Subsoil Class", "S", "T_B", "T_C", "T_D"],
+    "type1": [
+      { "soil": "A", "s": 1.0, "tb": 0.05, "tc": 0.25, "td": 1.2 },
+      { "soil": "B", "s": 1.35, "tb": 0.05, "tc": 0.25, "td": 1.2 },
+      { "soil": "C", "s": 1.5, "tb": 0.1, "tc": 0.25, "td": 1.2 },
+      { "soil": "D", "s": 1.8, "tb": 0.1, "tc": 0.3, "td": 1.2 },
+      { "soil": "E", "s": 1.6, "tb": 0.05, "tc": 0.25, "td": 1.2 }
+    ],
+    "type2": [
+      { "soil": "A", "s": 1.0, "tb": 0.15, "tc": 0.4, "td": 2.0 },
+      { "soil": "B", "s": 1.2, "tb": 0.15, "tc": 0.5, "td": 2.0 },
+      { "soil": "C", "s": 1.15, "tb": 0.2, "tc": 0.6, "td": 2.0 },
+      { "soil": "D", "s": 1.35, "tb": 0.2, "tc": 0.8, "td": 2.0 },
+      { "soil": "E", "s": 1.4, "tb": 0.15, "tc": 0.5, "td": 2.0 }
+    ],
+    "footnote_ar": "يتم تعديل قيم (S) عند وجود المبنى على جرف بناء على دراسات خاصة.",
+    "engine": {
+      "file": "lib/engine/design/seismic/seismic_engine.dart",
+      "symbol": "SeismicActions.kType1 / kType2",
+      "verdict": "match, all ten rows, both types"
+    }
+  },
+  "damping_table_8_4": {
+    "clause": "8-4-2-3",
+    "table": "8-4",
+    "page": "123",
+    "pdf_page": 148,
+    "offset": "+25",
+    "heading_ar": "قيم معامل الامتصاص التصحيحى η و η_v",
+    "note_ar": "معامل الامتصاص التصحيحى η_v , η يمكن تحديده طبقاً للجدول رقم (8-4).",
+    "columns": ["نوع المنشأ", "η", "η_v"],
+    "rows": [
+      { "type_ar": "صلب ذو وصلات ملحومة", "eta": 1.2, "eta_v": 1.0 },
+      { "type_ar": "صلب ذو وصلات بمسامير البرشام أو وصلات بمسامير القلاووظ", "eta": 1.05, "eta_v": 0.75 },
+      { "type_ar": "خرسانة مسلحة", "eta": 1.0, "eta_v": 0.7 },
+      { "type_ar": "خرسانة سابقة الإجهاد", "eta": 1.05, "eta_v": 0.75 },
+      { "type_ar": "حوائط من المباني المسلحة", "eta": 0.95, "eta_v": 0.65 }
+    ],
+    "engine": {
+      "file": "lib/engine/design/seismic/seismic_engine.dart",
+      "symbol": "SeismicActions.verticalBaseShearKN(etaV: ...)",
+      "verdict": "MISMATCH — the call passes the drift nu (0.40) where table (8-4) prints eta_v (0.70 for reinforced concrete). Reported to the user as an engine item on 29 December; the value is unchanged in this round.",
+      "impact": "E_v is 57% of its printed size for reinforced concrete, so N = 0.90 D - E_v comes out larger and the overturning and sliding factors come out higher than the code's."
+    }
+  },
+  "period_annex_8_b": {
+    "clause": "8-B-2",
+    "annex": "8-B",
+    "page": "156",
+    "pdf_page": 181,
+    "offset": "+25",
+    "heading_ar": "طرق تقريبية لحساب الزمن الدورى الأساسى للمنشآت",
+    "equation": "T_1 = C_t H^(3/4)",
+    "equation_no": "B-1",
+    "limit": "المنشآت ذات الإرتفاع حتى (٦٠.٠) متر — the formula is printed for structures up to 60.0 m",
+    "symbols": {
+      "T_1_ar": "الزمن الدورى الأساسى للمنشأ بالثوانى",
+      "C_t_ar": "معامل يتوقف على النظام الإنشائى ومادة الإنشاء تبعاً لما يأتى",
+      "H_ar": "إرتفاع المنشأ بالمتر مقاساً من منسوب ظهر الأساسات"
+    },
+    "ct_rows": [
+      { "ct": 0.085, "system_ar": "للإطارات الحديدية الفراغية المقاومة للعزوم", "system_en": "steel space frames resisting moments" },
+      { "ct": 0.075, "system_ar": "للإطارات الخرسانية الفراغية والإطارات المعدنية ذات الشكالات المحورية المقاومة للعزوم", "system_en": "reinforced concrete space frames, and steel frames with concentric bracing, resisting moments" },
+      { "ct": 0.05, "system_ar": "لكافة المنشآت الأخرى", "system_en": "all other structures" }
+    ],
+    "engine": {
+      "file": "lib/engine/design/seismic/seismic_engine.dart",
+      "symbol": "SeismicActions.periodCoefficient",
+      "verdict": "the three values are the printed ones; the mapping is not. `latticeTowers => 0.085` gives a lattice tower the steel moment-frame value, and a lattice tower is not an إطار حديدى فراغى مقاوم للعزوم — it falls under «كافة المنشآت الأخرى» at 0.050. `momentFrames => 0.075` is the concrete value on a row the input does not say is concrete.",
+      "impact": "0.085 is the longest period of the three, so the tower gets the smallest S_d and the smallest base shear: the error is unconservative."
+    }
+  },
+  "accidental_torsion_eq_8_15": {
+    "clause": "8-7-2",
+    "page": "135",
+    "pdf_page": 160,
+    "offset": "+25",
+    "heading_ar": "عزوم اللي الإضافية / Accidental Torsion",
+    "equation": "e_ai = ± 0.05 L_i",
+    "equation_no": "8-15",
+    "symbols": {
+      "e_ai_ar": "اللامركزية الإضافية لكتلة الدور i من مكانها الأساسى والمأخوذة فى نفس الاتجاه فى كافة الأدوار",
+      "L_i_ar": "بعد الدور المتعامد على إتجاه أحمال الزلازل"
+    },
+    "engine": {
+      "file": "lib/engine/design/seismic/seismic_engine.dart",
+      "symbol": "SeismicStoreyForce.eccentricityM",
+      "verdict": "match: 0.05 L, null when L was not entered"
+    }
+  },
+  "theta_8_8_2_2": {
+    "clause": "8-8-2-2",
+    "title_ar": "شروط المقاومة / Resistance Conditions",
+    "pages": ["150", "151"],
+    "pdf_pages": [175, 176],
+    "offset": "+25",
+    "equation": "theta = P_tot d_r / (V_tot h) <= 0.10",
+    "equation_no": "8-29",
+    "equation_page": "150",
+    "item_2_ar": "لا تؤخذ في الاعتبار (P-Δ) التأثيرات الثانوية إذا تحقق الشرط التالي لكل الأدوار",
+    "symbols_page": "151",
+    "symbols_ar": {
+      "theta": "معامل حساسية الحركة النسبية للدور",
+      "P_tot": "الأحمال الرأسية الكلية عند منسوب الدور تحت الدراسة طبقاً للافتراضات الموضوعة لحساب تأثير الأحمال الناتجة عن الزلازل",
+      "d_r": "الحركة النسبية التصميمية للدور مقدرة كالفرق بين متوسط الحركة الجانبية عند أعلى وأسفل الدور طبقاً للبند (٨-٧-٤)",
+      "V_tot": "إجمالي قوى القص للدور الناتجة عن الزلازل",
+      "h": "إرتفاع الدور"
+    },
+    "p_tot_ruling": "P_tot is «الأحمال الرأسية الكلية عند منسوب الدور تحت الدراسة» — the total vertical load AT the level of the storey under study. The load at a storey's level is what that level carries, so it includes the storey's own weight and everything above it. The other reading (weight above only) would have to be printed «الأحمال أعلى منسوب الدور», which is not what the page says.",
+    "bands_page": "151",
+    "bands": [
+      { "range": "0.10 <= theta <= 0.20", "rule_ar": "يمكن الأخذ في الاعتبار التأثيرات الثانوية (P-Δ) بطريقة تقريبية وذلك بضرب القوى الناتجة عن الزلازل في معامل 1/(1-theta)" },
+      { "range": "0.20 < theta <= 0.30", "rule_ar": "يجب أن يتم التحليل بإستخدام طريقة (P-Δ)" },
+      { "range": "theta > 0.30", "rule_ar": "غير مسموح أن يزيد المعامل theta عن 0.30" }
+    ],
+    "engine": {
+      "file": "lib/engine/design/seismic/seismic_engine.dart",
+      "symbol": "theta / ThetaBand / StabilityCheck",
+      "verdict": "match: the three bands are the printed ones, the storey's own weight is in P_tot as the page's wording requires, and the amplification is 1/(1-theta)"
+    }
+  }
+}

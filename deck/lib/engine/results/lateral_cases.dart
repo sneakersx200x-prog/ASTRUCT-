@@ -127,7 +127,7 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
       );
       baseOverturningKNm = forces.fold<double>(
         0,
-        (double a, SeismicStoreyForce f) => a + f.overturningKNm,
+        (double a, SeismicStoreyForce f) => a + f.momentAboutBaseKNm,
       );
       torsionReason = torsionKnown
           ? null

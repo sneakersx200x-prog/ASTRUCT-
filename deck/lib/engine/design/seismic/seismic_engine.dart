@@ -193,7 +193,7 @@ class SeismicStoreyForce {
     required this.weightKN,
     required this.forceKN,
     required this.shearKN,
-    required this.overturningKNm,
+    required this.momentAboutBaseKNm,
     required this.eccentricityM,
     required this.torsionKNm,
     this.theta,
@@ -211,8 +211,10 @@ class SeismicStoreyForce {
   /// The shear at this storey: the sum of the forces at and above it.
   final double shearKN;
 
-  /// The overturning moment at the base from this storey's force.
-  final double overturningKNm;
+  /// F_i z_i: the moment of this storey's force about the base, one storey's
+  /// own contribution. It is not the building's overturning moment; that is the
+  /// sum of these, [StabilityCheck.overturningKNm].
+  final double momentAboutBaseKNm;
 
   /// e_ai = 0.05 L (eq 8-15 p.135), or null when L was not entered. Null, not
   /// zero: an eccentricity of zero is a symmetric building, and a building
@@ -290,7 +292,7 @@ class SeismicValues {
     required this.soil,
     required this.factors,
     required this.gammaI,
-    required this.nu,
+    required this.driftReductionFactor,
     required this.r,
     required this.ct,
     required this.periodS,
@@ -328,7 +330,10 @@ class SeismicValues {
   final SoilClass soil;
   final SoilFactors factors;
   final double gammaI;
-  final double nu;
+  /// nu of table (8-10): the drift reduction factor that multiplies d_r in the
+  /// 8-8-3-2 limit. It is not the live-load mass share psi_EI of table (8-7)
+  /// and not eta_v of table (8-4) - three different quantities, three names.
+  final double driftReductionFactor;
   final double r;
   final double ct;
   final double periodS;
@@ -680,8 +685,8 @@ class SeismicActions {
         ImportanceGroup.iv => 0.80,
       };
 
-  /// Table (8-10) p.154 - the same group, a second number.
-  static double driftMultiplier(ImportanceGroup g) => switch (g) {
+  /// Table (8-10) p.154, nu - the same group, a second number.
+  static double driftReductionFactorOf(ImportanceGroup g) => switch (g) {
         ImportanceGroup.i => 0.4,
         ImportanceGroup.ii => 0.4,
         ImportanceGroup.iii => 0.5,
@@ -1248,7 +1253,8 @@ extension SeismicRun on SeismicActions {
     );
 
     final gammaI = SeismicActions.importanceFactor(i.importance!);
-    final nu = SeismicActions.driftMultiplier(i.importance!);
+    final driftReductionFactor =
+        SeismicActions.driftReductionFactorOf(i.importance!);
     final r = SeismicActions.responseFactor(i.system!, i.ductility);
     if (r == null) {
       gates.add(
@@ -1461,7 +1467,7 @@ extension SeismicRun on SeismicActions {
           weightKN: wk,
           forceKN: f,
           shearKN: shear,
-          overturningKNm: f * zs[k],
+          momentAboutBaseKNm: f * zs[k],
           eccentricityM: eccentricity,
           torsionKNm: eccentricity == null ? null : eccentricity * f,
         ),
@@ -1511,7 +1517,7 @@ extension SeismicRun on SeismicActions {
           weightKN: f.weightKN,
           forceKN: f.forceKN,
           shearKN: f.shearKN,
-          overturningKNm: f.overturningKNm,
+          momentAboutBaseKNm: f.momentAboutBaseKNm,
           eccentricityM: f.eccentricityM,
           torsionKNm: f.torsionKNm,
           theta: theta,
@@ -1581,7 +1587,7 @@ extension SeismicRun on SeismicActions {
           weightKN: f.weightKN,
           forceKN: f.forceKN * amplification,
           shearKN: f.shearKN * amplification,
-          overturningKNm: f.overturningKNm * amplification,
+          momentAboutBaseKNm: f.momentAboutBaseKNm * amplification,
           eccentricityM: f.eccentricityM,
           torsionKNm:
               f.torsionKNm == null ? null : f.torsionKNm! * amplification,
@@ -1598,7 +1604,7 @@ extension SeismicRun on SeismicActions {
     for (var k = 0; k < i.storeys.length; k++) {
       final d = drifts[k];
       if (d == null) continue;
-      final ratio = d * nu;
+      final ratio = d * driftReductionFactor;
       if (ratio > worstDrift) {
         worstDrift = ratio;
         worstHeight = i.storeys[k].heightM;
@@ -1611,12 +1617,12 @@ extension SeismicRun on SeismicActions {
           text: 'الحركة النسبية d_r ν = ${_n(worstDrift * 1000, 2)} مم في دور '
               'ارتفاعه ${_n(worstHeight, 2)} م — الحد '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} مم '
-              '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} من جدول 8-10)',
+              '(8-8-3-2 p.154 · ν = ${_n(driftReductionFactor, 2)} من جدول 8-10)',
           textEn:
               'The relative drift d_r ν = ${_n(worstDrift * 1000, 2)} mm at a '
               'storey ${_n(worstHeight, 2)} m high — the limit is '
               '${_n(driftLimitRatio * worstHeight * 1000, 2)} mm '
-              '(8-8-3-2 p.154 · ν = ${_n(nu, 2)} from table 8-10)',
+              '(8-8-3-2 p.154 · ν = ${_n(driftReductionFactor, 2)} from table 8-10)',
           clause: '8-8-3-2',
           page: 'p.154',
           value: worstDrift,
@@ -1661,7 +1667,9 @@ extension SeismicRun on SeismicActions {
               t: t1,
               avg: SeismicActions.verticalAgRatio(i.spectralType!) * ag,
               gammaI: gammaI,
-              etaV: nu,
+              // Reported as its own item: eta_v is table (8-4)'s column, not the
+              // drift nu. The value is left as it was until that item is decided.
+              etaV: driftReductionFactor,
               weightKN: weight,
             );
       final nMin = eV == null ? nStab : nStab - eV;
@@ -1671,7 +1679,7 @@ extension SeismicRun on SeismicActions {
           en: _stabilityFallbackEn,
         );
       }
-      final otm = designForces.fold<double>(0, (s, f) => s + f.overturningKNm);
+      final otm = designForces.fold<double>(0, (s, f) => s + f.momentAboutBaseKNm);
       final rm = nMin * b / 2.0;
       final sliding = designBase;
       final friction =
@@ -1845,7 +1853,7 @@ extension SeismicRun on SeismicActions {
         soil: soil,
         factors: factors,
         gammaI: gammaI,
-        nu: nu,
+        driftReductionFactor: driftReductionFactor,
         r: r,
         ct: ct,
         periodS: t1,

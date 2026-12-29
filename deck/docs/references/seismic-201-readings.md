@@ -22,6 +22,7 @@ without a footer read is marked as not read rather than computed.
 
 | clause | printed page | PDF page | offset | read |
 | --- | --- | --- | --- | --- |
+| 8-1 | 109 | 134 | +25 | 29 December: item 8, wind and earthquake never in one loading case |
 | 8-1-2 | 108 | 133 | +25 | verification pass |
 | 8-4-1 | 116 | 141 | +25 | verification pass |
 | 8-4-1-1 | 116 | 141 | +25 | verification pass |
@@ -36,6 +37,7 @@ without a footer read is marked as not read rather than computed.
 | 8-6-3-2 | 129 | 154 | +25 | verification pass |
 | 8-6-3-3 | 130 | 155 | +25 | verification pass |
 | 8-7-1 | 134 | 159 | +25 | verification pass |
+| 8-7-2 | 135 | 160 | +25 | 29 December: Eq (8-15), e_ai = ±0.05 L_i |
 | 8-7-3 | 136 and 137 | 161 and 162 | +25 | 25 December: the method starts on 136 (8-7-3-2 General, Eq 8-16), lambda is on 137 |
 | 8-7-3-2-1 | 136 | 161 | +25 | verification pass |
 | 8-7-3-2-2 | 137 | 162 | +25 | 24 December, from the image |
@@ -45,10 +47,11 @@ without a footer read is marked as not read rather than computed.
 | 8-7-3-5-1 | 143 | 168 | +25 | verification pass |
 | 8-7-3-5-2 | 145 | 170 | +25 | 24 December, from the image |
 | 8-7-4 | 146 | 171 | +25 | verification pass |
-| 8-8-2-2 | 150 | 175 | +25 | verification pass |
+| 8-8-2-2 | 150 and 151 | 175 and 176 | +25 | 29 December: Eq (8-29) and its 0.10 on 150, the symbol list and the three bands on 151 |
 | 8-8-2-4 | 151 | 176 | +25 | verification pass |
 | 8-8-2-6 | 152 | 177 | +25 | verification pass |
 | 8-8-3-2 | 154 | 179 | +25 | verification pass |
+| 8-B-2 | 156 | 181 | +25 | 29 December: Eq (B-1), C_t and the 60 m limit |
 
 ## The clause the element-action gap cites, as it is printed
 
@@ -68,6 +71,124 @@ this record.
 
 The same page carries the next heading, 8-7-3-4 «تأثير عزوم اللي الإضافية /
 Accidental Torsional Effects», with M_ti = e_ai F_i as eq (8-19).
+
+## 29 December: the five inputs the seismic run takes from the engine's own constants, read on the page
+
+The five numbers below were carried by the engine, not read off the page, so a
+check that compared the engine with itself would have passed whatever they
+said. They were read on 29 December and are transcribed here. The machine-
+readable copy is `docs/references/seismic-coefficients.json`.
+
+### a_g, table (8-2-a), printed 116 (PDF 141), offset +25
+
+Six rows under a heading that speaks of five zones: zone 1 0.10 g, zone 2
+0.125 g, zone 3 0.15 g, zone 4 0.20 g, zone 5 (أ) 0.25 g, zone 5 (ب) 0.30 g.
+The engine's `kZoneAg` carries all six as printed.
+
+### S, T_B, T_C, T_D, table (8-3), printed 123 (PDF 148), offset +25
+
+The page prints two tables, one per spectrum type. Type (1): A 1.0/0.05/0.25/
+1.2, B 1.35/0.05/0.25/1.2, C 1.5/0.10/0.25/1.2, D 1.8/0.10/0.30/1.2, E
+1.6/0.05/0.25/1.2. Type (2): A 1.0/0.15/0.4/2.0, B 1.2/0.15/0.5/2.0, C
+1.15/0.20/0.6/2.0, D 1.35/0.20/0.8/2.0, E 1.4/0.15/0.5/2.0. The footnote reads
+«يتم تعديل قيم (S) عند وجود المبنى على جرف بناء على دراسات خاصة». All ten rows
+match `kType1` and `kType2`.
+
+### eta_v, table (8-4), printed 123 (PDF 148), offset +25
+
+The same page carries the damping table, «قيم معامل الامتصاص التصحيحى η و η_v»:
+
+| نوع المنشأ | η | η_v |
+| --- | --- | --- |
+| صلب ذو وصلات ملحومة | 1.20 | 1.00 |
+| صلب ذو وصلات بمسامير البرشام أو وصلات بمسامير القلاووظ | 1.05 | 0.75 |
+| خرسانة مسلحة | 1.00 | 0.70 |
+| خرسانة سابقة الإجهاد | 1.05 | 0.75 |
+| حوائط من المباني المسلحة | 0.95 | 0.65 |
+
+**A difference, and it is in the engine.** `verticalBaseShearKN` is called with
+the drift reduction factor of table (8-10), 0.40 - the local was named `nu`
+before this round's rename, which is how the two quantities came to be the same
+variable. Table (8-4) prints eta_v as a column of its own, 0.70 for reinforced
+concrete. So E_v is computed at 57% of its printed size, N = 0.90 D - E_v comes
+out larger than it should, and the overturning and sliding factors come out
+higher. Reported to the user on 29 December as an engine item and not changed in
+this round: choosing the row needs the construction type as an input, and that is
+a decision, not a rename.
+
+### C_t, annex (8-B), printed 156 (PDF 181), offset +25
+
+T_1 = C_t H^(3/4), Eq (B-1), printed for structures up to 60.0 m, H measured
+from the top of the foundations. The three rows, as printed:
+
+- 0.085 — «للإطارات الحديدية الفراغية المقاومة للعزوم»
+- 0.075 — «للإطارات الخرسانية الفراغية والإطارات المعدنية ذات الشكالات
+  المحورية المقاومة للعزوم»
+- 0.050 — «لكافة المنشآت الأخرى»
+
+**A difference, and it is in the mapping, not in the values.**
+`periodCoefficient` gives `latticeTowers` 0.085, but 0.085 on the page belongs
+to a steel space frame resisting moments; a lattice tower is «كافة المنشآت
+الأخرى» at 0.050. 0.085 is the longest period of the three, so the tower gets
+the smallest S_d and the smallest base shear - the error is unconservative.
+`momentFrames => 0.075` is the concrete row, applied to an input that does not
+say whether the frame is concrete or steel. Reported, not changed: the row
+choice needs a material on the input.
+
+### e_ai, Eq (8-15), printed 135 (PDF 160), offset +25
+
+8-7-2 «عزوم اللي الإضافية / Accidental Torsion», Eq (8-15):
+
+> e_ai = ± 0.05 L_i
+
+«اللامركزية الإضافية لكتلة الدور i من مكانها الأساسى والمأخوذة فى نفس الاتجاه فى
+كافة الأدوار», with L_i «بعد الدور المتعامد على إتجاه أحمال الزلازل». The
+engine's `eccentricityM` is 0.05 L and null when L is not entered.
+
+### theta, 8-8-2-2, printed 150 and 151 (PDF 175 and 176), offset +25
+
+Printed 150 carries Eq (8-29), item 2 of the clause:
+
+> theta = P_tot d_r / (V_tot h) <= 0.10
+
+«لا تؤخذ في الاعتبار (P-Δ) التأثيرات الثانوية إذا تحقق الشرط التالي لكل الأدوار».
+The symbol list «حيث:» is printed overleaf, on 151:
+
+> θ — معامل حساسية الحركة النسبية للدور
+> P_tot — الأحمال الرأسية الكلية عند منسوب الدور تحت الدراسة طبقاً للافتراضات
+> الموضوعة لحساب تأثير الأحمال الناتجة عن الزلازل
+> d_r — الحركة النسبية التصميمية للدور مقدرة كالفرق بين متوسط الحركة الجانبية
+> عند أعلى وأسفل الدور طبقاً للبند (٨-٧-٤)
+> V_tot — إجمالي قوى القص للدور الناتجة عن الزلازل
+> h — إرتفاع الدور
+
+**P_tot is settled by that sentence.** «الأحمال الرأسية الكلية عند منسوب الدور
+تحت الدراسة» is the total vertical load at the level of the storey under study.
+What a level carries includes that storey's own weight and everything above it.
+The other reading - the weight above the level only - would have to be printed
+«الأحمال أعلى منسوب الدور», and it is not. The engine's theta (the storey's own
+weight included, 0.08408 on the five-storey fixture against 0.06256 without) is
+the printed reading.
+
+Item 3, 4 and 5 of the clause are the three bands, on 151 as printed:
+
+> ٣- في حالة ما إذا كانت (0.10 ≤ θ ≤ 0.20) يمكن الأخذ في الإعتبار التأثيرات
+> الثانوية (P-Δ) بطريقة تقريبية وذلك بضرب القوى الناتجة عن الزلازل في معامل
+> 1/(1 − θ)
+> ٤- في حالة ما إذا كانت (0.20 < θ ≤ 0.30) يجب أن يتم التحليل بإستخدام طريقة
+> (P-Δ).
+> ٥- غير مسموح أن يزيد المعامل θ عن 0.30
+
+The engine's three bands and its 1/(1-theta) are these three.
+
+### 8-1 item 8, printed 109 (PDF 134), offset +25: why the two cases never add
+
+> ٨- يراعى عند التصميم عدم أخذ أحمال الزلازل وأحمال الرياح معا في حالة تحميل
+> واحدة، ويؤخذ الأكبر تأثيراً منهما عند تصميم المنشآت وعناصرها المختلفة.
+
+This is the chapter's own sentence and the printed basis of the rule the lateral
+envelope follows: wind is its own case, never summed with the earthquake's, and
+the larger effect governs.
 
 ## The wind clause
 
