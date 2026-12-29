@@ -51,7 +51,9 @@ class RibbedSlabReport {
         value: value,
         unit: unit,
         source: docTr(lang, source),
-        tag: tag,
+        // The tag is a word a reader sees - "متحقق من الكود" - so it goes
+        // through the same dictionary the label and the source do.
+        tag: tag.isEmpty ? '' : docTr(lang, tag),
       );
 
   /// The verdict: a limit the panel does not meet, or a number the app does not
