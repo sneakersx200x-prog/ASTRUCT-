@@ -485,7 +485,16 @@ void main() {
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20),
     )!;
     final entry = PlateRegister.byNumber('S-03b')!;
-    final paper = _paperOf(entry.paper);
+    // This building classifies no pile: the plate is not in the set, and the
+    // register says so in words rather than leaving the row blank. A blank
+    // row is what made this test try to plot a sheet nobody draws.
+    if (entry.state == PlateState.notApplicable) {
+      expect(entry.measuredPaper, 'N/A');
+      expect(entry.measuredScale, 'N/A');
+      expect(PlateRegister.refusalFor('S-03b'), contains('S-03b'));
+      return;
+    }
+    final paper = _paperOf(entry.measuredPaper);
     final view = PileCapDxf(
       design: design,
       name: 'PC1',
@@ -511,9 +520,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
-    expect(chosen!.label, entry.scale,
+    expect(chosen!.label, entry.measuredScale,
         reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.scale}');
+            '${entry.measuredScale}');
     final composer = SheetComposer(frame: frameFor(chosen.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
