@@ -117,12 +117,21 @@ class ReportInputs {
       barDiameter: project.maybeNumber(slabModule, 'barDia')!,
       thickness: project.maybeNumber(slabModule, 'thickness')!,
     );
-    final List<String> noPanel = <String>[
-      for (final String k in slabPanelKeys)
-        if (project.maybeNumber(slabModule, k) == null) k,
-    ];
-    if (noPanel.isNotEmpty) {
-      return _SlabRead(inputs: inputs, why: _notSaved(project, noPanel));
+    // The panel's two spans are the building's, like its load: the screen's
+    // field is a copy typed on one page, and a copy that nobody refreshes is a
+    // span from another day. The stored key answers only when there is no
+    // model to ask - a project read without one, which is how a file is opened
+    // before its building is.
+    final double? spanM =
+        model?.xSpans.isNotEmpty == true
+        ? model!.xSpans.first
+        : project.maybeNumber(slabModule, 'spanM');
+    final double? otherSpanM =
+        model?.ySpans.isNotEmpty == true
+        ? model!.ySpans.first
+        : project.maybeNumber(slabModule, 'otherSpanM');
+    if (spanM == null || otherSpanM == null) {
+      return _SlabRead(inputs: inputs, why: 'span');
     }
     final double? read = panelContinuity(project);
     if (read == null) {
@@ -156,8 +165,8 @@ class ReportInputs {
       return _SlabRead(inputs: inputs, why: 'load');
     }
     final PanelResult panel = designOneWayPanel(
-      spanM: project.maybeNumber(slabModule, 'spanM')!,
-      otherSpanM: project.maybeNumber(slabModule, 'otherSpanM')!,
+      spanM: spanM,
+      otherSpanM: otherSpanM,
       wu: wu,
       fcu: inputs.fcu,
       fy: inputs.fy,

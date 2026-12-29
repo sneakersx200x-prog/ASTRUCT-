@@ -26,7 +26,7 @@ const Map<String, String> _ar = {
   'the table {0} · the general route {1} · the design is on the {2}':
       'الجدول {0} · الطريق العام {1} · التصميم على {2}',
   'table, which the page permits for ordinary buildings (item 3, p.6-45)':
-      'الجدول، لأن البند ⁦٣⁩ ص.⁦6-45⁩ بيجيز استخدام قيمه في المباني العادية',
+      'الجدول، لأن البند ⁦3⁩ ص.⁦6-45⁩ بيجيز استخدام قيمه في المباني العادية',
   'general route, because the table prints no cell for this pair of ends':
       'الطريق العام، لأن الجدول مش مطبوع فيه خلية للطرفين دول',
   // The two alpha fields on the bracing card.
@@ -2399,7 +2399,7 @@ const Map<String, String> _ar = {
   // them: an address is a field printed into a sentence, never typed into a
   // translated string, where the reversal acts on it.
   'at the face': 'عند الوش',
-  'section, vertical scale x6': 'مقطع، المقياس الرأسي ×٦',
+  'section, vertical scale x6': 'مقطع، المقياس الرأسي ×6',
   'span-middle top bars': 'حديد علوي في منتصف البحر',
   'span-middle top bars: length - the clause gives the moment, not the length':
       'حديد علوي في منتصف البحر، الطول — البند بيدي العزم مش الطول',
