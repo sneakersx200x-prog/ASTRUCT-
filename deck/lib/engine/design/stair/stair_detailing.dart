@@ -1272,7 +1272,19 @@ class StairDetailer {
               iso(lim),
             ],
           ),
-          source: '${rule.citation}$secondary',
+          // Two sources where there are two: the code sets the bound and this
+          // app measures the value, and a row that names one of them reads as a
+          // number the clause printed. The kind follows the bound - the code's
+          // limit is what makes the row a check - and the sentence says which
+          // part is arithmetic so the reader knows where to look when it fails.
+          source: rule.source == StairRuleSource.code
+              ? '${rule.citation}$secondary. The value is this app\'s '
+                    'arithmetic from the storey height and the run the flight '
+                    'has'
+              : '${rule.citation}$secondary',
+          tag: rule.source == StairRuleSource.code
+              ? StairTag.codeVerified
+              : StairTag.arithmeticOnly,
         ),
       );
     }
@@ -1693,7 +1705,17 @@ class StairDetailer {
                 : '${StairRules.headroomMin.value.round()} mm',
           ],
         ),
-        source: StairRules.buildingCode,
+        // Two sources, because two things make this row: the code sets the
+        // height and the app measures the gap. Tagged as the code's check - the
+        // limit is the code's 2100 mm, not a number this app chose - and the
+        // sentence says which part is arithmetic, so a reader is not left to
+        // guess why a code row is not printed straight out of a clause.
+        source:
+            '${StairRules.buildingCode}: '
+            '${StairRules.headroomMin.value.round()} mm clear. The value is '
+            'this app\'s arithmetic: the soffit of the flight above measured '
+            'to the nosing line of the flight below, inside one storey',
+        tag: StairTag.codeVerified,
       ),
     );
     checks.add(
