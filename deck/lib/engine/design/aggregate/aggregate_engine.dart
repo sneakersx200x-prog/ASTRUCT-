@@ -158,7 +158,7 @@ class AggregateCheck {
   /// True where the check is a REVIEW because an input it needs has not been
   /// entered, rather than because the print has not been read. The two are not
   /// the same sentence to the reader: one says «مدخلات ناقصة» and asks him for a
-  /// number, the other says «مش منفّذ» and asks the app for a page. A screen that
+  /// number, the other says «مش منفذ» and asks the app for a page. A screen that
   /// prints one word for both sends him to fill in a form that is already full.
   final bool missingInput;
 
@@ -169,7 +169,7 @@ class AggregateCheck {
   String get stateWordAr => switch (state) {
     CheckState.pass => 'مطابق',
     CheckState.fail => 'مرفوض',
-    CheckState.review => missingInput ? 'مدخل ناقص' : 'مش منفّذ',
+    CheckState.review => missingInput ? 'مدخل ناقص' : 'مش منفذ',
   };
 }
 
@@ -306,7 +306,7 @@ class AggregateResult {
     CheckState.pass => 'مطابق',
     CheckState.fail => 'مرفوض',
     CheckState.review =>
-      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفّذ',
+      missingInputChecks.isNotEmpty ? 'مدخلات ناقصة' : 'مش منفذ',
   };
 }
 
@@ -357,15 +357,15 @@ AggregateResult computeAggregate(AggregateInputs i) {
       AggregateCheck(
         id: 'formwork',
         atMost: true,
-        title: 'خُمس أصغر بُعد في الشدة',
+        title: 'خمس أصغر بعد في الشدة',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
         reason: i.nominalMaxMm <= limit
-            ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
-            : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
+            ? 'أصغر بعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
+            : 'أصغر بعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
                   'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
       ),
     );
@@ -374,14 +374,14 @@ AggregateResult computeAggregate(AggregateInputs i) {
       const AggregateCheck(
         id: 'formwork',
         atMost: true,
-        title: 'خُمس أصغر بُعد في الشدة',
+        title: 'خمس أصغر بعد في الشدة',
         actualMm: 0,
         limitMm: null,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: CheckState.review,
         missingInput: true,
-        reason: 'أصغر بُعد في الشدة غير مُدخل، فالحد مش محسوب',
+        reason: 'أصغر بعد في الشدة غير مدخل، فالحد مش محسوب',
       ),
     );
   }
@@ -394,7 +394,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         AggregateCheck(
           id: 'slab',
           atMost: true,
-          title: 'ثُلث سمك البلاطة',
+          title: 'ثلث سمك البلاطة',
           actualMm: i.nominalMaxMm,
           limitMm: limit,
           clause: kAggregateClause,
@@ -411,14 +411,14 @@ AggregateResult computeAggregate(AggregateInputs i) {
         const AggregateCheck(
           id: 'slab',
           atMost: true,
-          title: 'ثُلث سمك البلاطة',
+          title: 'ثلث سمك البلاطة',
           actualMm: 0,
           limitMm: null,
           clause: kAggregateClause,
           page: kAggregatePage,
           state: CheckState.review,
           missingInput: true,
-          reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
+          reason: 'سمك البلاطة غير مدخل، فالحد مش محسوب',
         ),
       );
     }
@@ -447,7 +447,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
                   '${_iso(_mm(limit))} مم، والمقاس ${_iso(_mm(i.nominalMaxMm))} مم يدخل.'
             : 'تلتين المسافة الصافية ${_iso(_mm(i.clearSpacingMm))} مم يسمحان بمقاس '
                   '${_iso(_mm(limit))} مم فقط، والركام ${_iso(_mm(i.nominalMaxMm))} مم '
-                  'هيعشّش بين الأسياخ.',
+                  'هيعشش بين الأسياخ.',
       ),
     );
   } else {
@@ -462,7 +462,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         page: kAggregatePage,
         state: CheckState.review,
         missingInput: true,
-        reason: 'المسافة الصافية بين الأسياخ غير مُدخلة، فالحد مش محسوب',
+        reason: 'المسافة الصافية بين الأسياخ غير مدخلة، فالحد مش محسوب',
       ),
     );
   }
@@ -489,7 +489,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         page: kSpacingPage,
         state: CheckState.review,
         missingInput: true,
-        reason: 'أكبر قطر سيخ غير مُدخل، فالحد مش محسوب',
+        reason: 'أكبر قطر سيخ غير مدخل، فالحد مش محسوب',
       ),
     );
   } else {
@@ -515,7 +515,7 @@ AggregateResult computeAggregate(AggregateInputs i) {
         // Two sentences, each whole, with the numbers isolated: a dash and a
         // second half is what came back reordered on the screen.
         reason: actual <= 0
-            ? 'المسافة الصافية غير مُدخلة، فالمطلوب ${_iso(_mm(req.requiredMm))} مم. '
+            ? 'المسافة الصافية غير مدخلة، فالمطلوب ${_iso(_mm(req.requiredMm))} مم. '
                   '${req.note}'
             : actual >= req.requiredMm
             ? 'المسافة الصافية ${_iso(_mm(actual))} مم لا تقل عن المطلوب '
@@ -543,8 +543,8 @@ AggregateResult computeAggregate(AggregateInputs i) {
           missingInput: true,
           atMost: c.atMost,
           reason: c.limitMm == null
-              ? 'المقاس الاسمي للركام مش مُدخل، فالحد مش محسوب'
-              : 'المقاس الاسمي للركام مش مُدخل، فمفيش مقاس يتقارن بالحد '
+              ? 'المقاس الاسمي للركام مش مدخل، فالحد مش محسوب'
+              : 'المقاس الاسمي للركام مش مدخل، فمفيش مقاس يتقارن بالحد '
                     '${_iso(_mm(c.limitMm!))} مم',
         ),
     ];
@@ -594,7 +594,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول 2-26',
         page: 'p.2-39',
         variesWithAggregate: false,
-        text: 'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
+        text: 'الجدول مش بيفرق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
       );
     case AggregateMember.column:
       return AggregateFireEffect(
@@ -639,7 +639,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         applies: false,
         text:
             'البند 2-3-4-4 له خمسة فروع ومفيش فيهم \u2066${member.labelAr}\u2069، فمفيش اشتراط '
-            'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
+            'حريق بيخصها والنوع مش بيغير حاجة هنا',
       );
   }
 }
@@ -718,7 +718,7 @@ List<SpacingFix> spacingFixes({
     if (w <= widthMm) {
       fixes.add(
         SpacingFix(
-          action: 'قلّل القطر لـ ${_mm(d)} مم في \u2066$n\u2069 سيخ',
+          action: 'قلل القطر لـ ${_mm(d)} مم في \u2066$n\u2069 سيخ',
           valueMm: w,
           why:
               'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
@@ -737,7 +737,7 @@ List<SpacingFix> spacingFixes({
     if (w <= widthMm) {
       fixes.add(
         SpacingFix(
-          action: 'وزّع الحديد على \u2066$rows\u2069 صفوف (\u2066$perRow\u2069 في الصف)',
+          action: 'وزع الحديد على \u2066$rows\u2069 صفوف (\u2066$perRow\u2069 في الصف)',
           valueMm: w,
           why:
               'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
@@ -751,7 +751,7 @@ List<SpacingFix> spacingFixes({
   if (rowWidth > widthMm) {
     fixes.add(
       SpacingFix(
-        action: 'زوّد عرض القطاع',
+        action: 'زود عرض القطاع',
         valueMm: rowWidth,
         why:
             'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '

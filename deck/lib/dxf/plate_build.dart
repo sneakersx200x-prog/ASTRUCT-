@@ -136,7 +136,7 @@ BuiltPlate? foundationPlanPlate({
           ? (SheetFrame.arabicOf('FOUNDATION -1.500') ?? 'FOUNDATION -1.500')
           : 'FOUNDATION -1.500',
       language: language,
-      notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+      notes: const ['كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.'],
     ),
   );
   final sheetScale = SheetScale.values.firstWhere(

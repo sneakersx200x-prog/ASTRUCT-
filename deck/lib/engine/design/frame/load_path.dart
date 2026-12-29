@@ -9,7 +9,7 @@ import 'dart:math' as math;
 
 import './truss_model.dart';
 
-/// مسار: عقد مرتّبة بالترتيب اللي الحمل بيمشي بيه.
+/// مسار: عقد مرتبة بالترتيب اللي الحمل بيمشي بيه.
 class LoadPath {
   const LoadPath(this.joints, {this.label = ''});
 
@@ -21,7 +21,7 @@ class LoadPath {
 
   bool get isEmpty => joints.length < 2;
 
-  /// المسار الافتراضي: الوتر السفلي (أقل y)، مرتّب من اليسار لليمين.
+  /// المسار الافتراضي: الوتر السفلي (أقل y)، مرتب من اليسار لليمين.
   ///
   /// ده اللي بيحصل في أغلب الحالات: جمالون، كوبري، رافعة.
   factory LoadPath.bottomChord(TrussModel model) {

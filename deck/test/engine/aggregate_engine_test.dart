@@ -452,7 +452,7 @@ void _mediumWeightTests() {
       fireHours: 2.5,
     );
     expect(off.requiredMm, 0);
-    expect(off.line, contains('لا يطبع عمودًا'));
+    expect(off.line, contains('لا يطبع عمودا'));
   });
 
   test('carbonate still gets its own 250 and siliceous its 300', () {

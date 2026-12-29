@@ -221,13 +221,13 @@ class SourceRef {
       case SourceKind.code201:
         return _t('● code 201', '● كود 201');
       case SourceKind.codeUnverified:
-        return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
+        return _t('◐ code, not verified', '◐ كود، غير متحقق');
       case SourceKind.book:
         return _t('▣ book', '▣ كتاب');
       case SourceKind.workbook:
         return _t('○ workbook', '○ ورقة العمل');
       case SourceKind.entered:
-        return _t('▷ entered', '▷ مُدخل');
+        return _t('▷ entered', '▷ مدخل');
       case SourceKind.method:
         return _t('◆ method', '◆ طريقة');
       case SourceKind.office:
@@ -256,7 +256,7 @@ class SourceRef {
       case SourceKind.workbook:
         return _t('workbook', 'ورقة العمل');
       case SourceKind.entered:
-        return _t('entered', 'مُدخل');
+        return _t('entered', 'مدخل');
       case SourceKind.method:
         return _t('method', 'طريقة');
       case SourceKind.office:
@@ -329,8 +329,8 @@ class SourceRef {
         // was never finished, and he has flagged that before.
         if (_arabic) {
           return reference.isEmpty
-              ? 'مُدخل على الشاشة'
-              : 'مُدخل على الشاشة: \u2066$referenceText\u2069';
+              ? 'مدخل على الشاشة'
+              : 'مدخل على الشاشة: \u2066$referenceText\u2069';
         }
         return reference.isEmpty
             ? 'entered on this screen'

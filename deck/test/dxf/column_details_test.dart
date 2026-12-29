@@ -126,8 +126,8 @@ void main() {
           // column headed BAR SCHEDULE reads as a schedule that never arrived.
           scheduleColumnMm: 0,
           notes: const [
-            'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
-            'حديد الأعمدة في جدول S-12، والجدول لسه مش متولّد.',
+            'كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.',
+            'حديد الأعمدة في جدول S-12، والجدول لسه مش متولد.',
           ],
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
@@ -143,7 +143,7 @@ void main() {
     print('S-06 plate: ${paper.widthMm}x${paper.heightMm} at ${chosen.label}, '
         'fill ${(composer.fillLong * 100).toStringAsFixed(0)}% x '
         '${(composer.fillShort * 100).toStringAsFixed(0)}%, '
-        'paper the fill rule would take: ${SheetComposer.paperFor(view, notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'])}');
+        'paper the fill rule would take: ${SheetComposer.paperFor(view, notes: const ['كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.'])}');
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);

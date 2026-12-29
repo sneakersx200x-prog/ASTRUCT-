@@ -1474,7 +1474,7 @@ class StairDetailer {
             return tpl(
               'PASS  {0} risers of {1} rise {2}, against a floor to floor of '
                   '{3}{4}',
-              'عدّى — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}',
+              'عدى — {0} قائمة بارتفاع {1} تساوي {2}، مقابل أرضي لسقف {3}{4}',
               [iso(risers), iso(each), iso(rise), iso(floor), drop],
             );
           }
@@ -1532,9 +1532,9 @@ class StairDetailer {
               : 'PASS  M = {0} within the section\'s limit of {1} at {2}',
           d.momentOverLimit
               ? 'فوق الحد — العزم {0} مقابل حد القطاع نفسه {1} عند {2}. مساحة '
-                    'الحديد هنا ملهاش حل حقيقي: زوّد سماكة القطاع لحد ما الحد '
+                    'الحديد هنا ملهاش حل حقيقي: زود سماكة القطاع لحد ما الحد '
                     'يبقى فوق العزم، والصف يحسب.'
-              : 'عدّى — العزم {0} جوه حد القطاع {1} عند {2}',
+              : 'عدى — العزم {0} جوه حد القطاع {1} عند {2}',
           [
             isArabic
                 ? '\u2066${d.momentDesignKnmPerM.toStringAsFixed(1)} kN.m/m\u2069'
@@ -1805,7 +1805,7 @@ class StairDetailer {
         ? tpl(
             'table 4-9 has no column at f_y {0} (the page sends it to '
                 'Eq 4-66)',
-            'جدول 4-9 مفيهوش عمود عند f_y {0} (الصفحة بتحوّله لمعادلة 4-66)',
+            'جدول 4-9 مفيهوش عمود عند f_y {0} (الصفحة بتحوله لمعادلة 4-66)',
             [
               isArabic
                   ? '\u2066${base.fy!.toStringAsFixed(0)}\u2069'
@@ -1943,7 +1943,7 @@ class StairDetailer {
                 '{0} available against {1} with a {2} deg hook ({3} straight): '
                     'short by {4}, {5}. The least that passes: {6} {7}',
                 '{0} متاحة مقابل {1} بكسرة {2}° ({3} مستقيم): ناقص {4}، {5}. '
-                    'وأقل حاجة تعدّي: {6} {7}',
+                    'وأقل حاجة تعدي: {6} {7}',
                 [
                   iso('${availableIntoSupport.toStringAsFixed(0)} mm'),
                   iso('${ldHooked.toStringAsFixed(0)} mm'),
@@ -2028,14 +2028,14 @@ class StairDetailer {
             'a beam at the landing level: the landing edge is carried, and the '
                 'flat slab at that level gets its beam even where it carries no '
                 'stair load',
-            'كمرة عند منسوب البسطة: وش البسطة متحمّل، والبلاطة المسطحة عند '
+            'كمرة عند منسوب البسطة: وش البسطة متحمل، والبلاطة المسطحة عند '
                 'المنسوب ده بتاخد كمرتها حتى لو مش شايلة حمل السلم',
             const [],
           ),
           LandingSupport.wall => tpl(
             'a wall at the landing level: the landing edge is carried on the '
                 'wall, and no beam is needed there',
-            'حيطة عند منسوب البسطة: وش البسطة متحمّل على الحيطة، ومفيش كمرة '
+            'حيطة عند منسوب البسطة: وش البسطة متحمل على الحيطة، ومفيش كمرة '
                 'مطلوبة هناك',
             const [],
           ),
@@ -2211,7 +2211,7 @@ class StairDetailer {
                       'is there) - and a smaller bar re-runs the steel design, '
                       'it is not a free pass.',
                   '{0} تثبيت رأسي في هبوط {1} مقابل {2} بكسرة 90° ({3} مستقيم): '
-                      'ناقص {4}. واللي بيعدّي: هبوط {5}، أو قطر أصغر ({6} بيتحقق '
+                      'ناقص {4}. واللي بيعدي: هبوط {5}، أو قطر أصغر ({6} بيتحقق '
                       'في اللي موجود) — والقطر الأصغر بيعيد حساب الحديد، مش '
                       'حل ببلاش.',
                   [
@@ -2598,7 +2598,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Hangers at the risers', 'المعلّقات عند القوائم', const []),
+        name: tpl('Hangers at the risers', 'المعلقات عند القوائم', const []),
         passes: hangerArea + 1e-6 >= 0.10 * design.asPerStepMm2,
         detail:
             '2 phi ${hangerDia.round()} = ${hangerArea.toStringAsFixed(0)} '
@@ -2611,7 +2611,7 @@ class StairDetailer {
     final hangerDepth = base.coverMm! + hangerDia + hangerBend;
     checks.add(
       StairCheck(
-        name: tpl('Hanger bend fits inside the tooth', 'ثنية المعلّق جوه السن', const []),
+        name: tpl('Hanger bend fits inside the tooth', 'ثنية المعلق جوه السن', const []),
         passes: hangerDepth + 1e-6 <= designT,
         detail:
             '${hangerDepth.toStringAsFixed(0)} mm needed with cover, bar and a '
@@ -2879,7 +2879,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       detail: tpl(
         'EXEMPT BY TABLE 4-10  {0}. The deemed-to-satisfy ratio governs, so no '
             'deflection is calculated.',
-        'معفي بجدول 4-10 — {0}. النسبة اللي بتعفّي من الحساب هي اللي بتحكم، '
+        'معفي بجدول 4-10 — {0}. النسبة اللي بتعفي من الحساب هي اللي بتحكم، '
             'فمفيش ترخيم بيتحسب.',
         [isArabic ? e.lineAr : e.line],
       ),
@@ -2994,7 +2994,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           'بتتعامل كعنصر في اتجاه واحد على بحرها الأفقي عند قطاع السماكة، وده '
           'قراءة التطبيق مش بند.',
       [
-        calc.ok ? tpl('PASS', 'عدّى', const []) : tpl('FAIL', 'فشل', const []),
+        calc.ok ? tpl('PASS', 'عدى', const []) : tpl('FAIL', 'فشل', const []),
         isArabic ? e.lineAr : e.line,
         isArabic ? calc.lineAr : calc.line,
         calc.elasticFactor == 5 / 384 ? '5/384' : '1/8',
@@ -3030,7 +3030,7 @@ StairCheck _crackWidthRow({
             'cannot be read across. Set the section and the width is checked.',
         'مش محسوب — قطاع التعرض من جدول 4-11 (ص.4-68) مش مذكور للسلم ده، وفحص '
             'الشرخ بيرفض من غيره: فئة الغطاء في جدول 2-1 لـ2-3 تصنيف تاني ومينفعش '
-            'يتقرا بدلًا منه. حدد القطاع والعرض بيتحسب.',
+            'يتقرا بدلا منه. حدد القطاع والعرض بيتحسب.',
         const [],
       ),
       source: source,
@@ -3142,7 +3142,7 @@ StairCheck _lapStaggerRow({required StairInput base}) {
             'Enter a lap length and a spacing between lap centres and the row '
             'judges them against item b (centres at least 1.3 lap lengths).',
         'مش منطبق — السلم ده مفيهوش أطوال متداخلة: كل علامة ماشية من بسطة '
-            'لبسطة سيخ واحد، فمفيش حاجة تتوزّع. اكتب طول التداخل والمسافة بين '
+            'لبسطة سيخ واحد، فمفيش حاجة تتوزع. اكتب طول التداخل والمسافة بين '
             'المراكز والسطر بيحكم عليهم بالبند ب (المراكز 1٫3 طول تداخل على الأقل).',
         const [],
       ),
@@ -3161,7 +3161,7 @@ StairCheck _lapStaggerRow({required StairInput base}) {
         ? tpl(
             'PASS  lap centres {0} mm against the {1} mm floor (1.3 x a {2} mm '
                 'lap)',
-            'عدّى — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2})',
+            'عدى — مراكز التداخل {0} مقابل الحد {1} (1.3 × تداخل {2})',
             [
               iso(centresMm.toStringAsFixed(0)),
               iso(required.toStringAsFixed(0)),

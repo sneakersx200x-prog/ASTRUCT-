@@ -1,7 +1,12 @@
 # Reference cases for the structural-analysis engine
 
-`structural-cases.json` holds the exact solution of 18 models (179 quantities).
+`structural-cases.json` holds the exact solution of 18 models (202 quantities).
 `verify.py` compares whatever the engine produces against them.
+
+**The suite is self-contained: three files, no dependencies.** `refdata.py` has
+no imports at all - every value is a literal, and the closed form that produced
+it is in the comment above it. `verify.py` needs only the JSON. Nothing here
+imports a generator, numpy or any other file.
 
 The numbers come from `ASTRUCT-structural-reference-cases.md`, where every case
 is derived and checked twice (closed form + an independent direct-stiffness
@@ -67,9 +72,11 @@ is wrong, and the document states which method produced each number.
 
 ## Adding a case
 
-1. add a cNN() function to the reference generator returning the quantity list
-   (name, value, unit, tol),
-2. add its META entry (name, method, inputs),
-3. regenerate the JSON and re-run --selftest.
+1. derive the case in the reference document first (closed form + an
+   independent stiffness solution), and write the model in words,
+2. add a cNN() function to `refdata.py` returning the quantity list
+   (name, value, unit, tol), with the formula in a comment above it,
+3. add the case to `CASES`, add its entry to the JSON (id, name, method,
+   inputs, quantities), and re-run `verify.py --selftest` and `audit.py`.
 
 Never add a quantity that is not derived in the reference document.

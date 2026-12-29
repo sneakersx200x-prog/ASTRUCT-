@@ -28,7 +28,7 @@ enum QAllSource { report, user, assumed }
 extension QAllSourceText on QAllSource {
   String get labelAr => switch (this) {
     QAllSource.report => 'من تقرير الجسات',
-    QAllSource.user => 'مُدخلة بإيد المهندس',
+    QAllSource.user => 'مدخلة بإيد المهندس',
     QAllSource.assumed => 'افتراض — مش من تقرير',
   };
 
@@ -262,8 +262,8 @@ BearingAtFounding bearingAtFounding(
     qAllSource: QAllSource.user,
     note: flatQAllKpa > 0
         ? 'مفيش \u2066q_all\u2069 لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} \u2066kPa\u2069 '
-              'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
-        : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
+              'المدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
+        : 'مفيش q_all لكل طبقة ولا رقم واحد مدخل، فمفيش ضغط تصميم',
     noteEn: flatQAllKpa > 0
         ? 'No layer carries its own q_all, so the design uses the one number '
               'entered, ${flatQAllKpa.toStringAsFixed(0)} kPa - and that does not '

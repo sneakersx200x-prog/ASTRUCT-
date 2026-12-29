@@ -878,7 +878,7 @@ class PlateBridge {
     if (spaceInput == null) {
       return BridgeResult(refusals: <String>[
         language == PlateLanguage.arabic
-            ? 'مفيش بيضة سلم محددة على المسقط، فمفيش سلم يتّرسم'
+            ? 'مفيش بيضة سلم محددة على المسقط، فمفيش سلم يترسم'
             : 'No stair bay is marked on the plan, so there is no stair to draw',
       ]);
     }
@@ -890,7 +890,7 @@ class PlateBridge {
     if (cover == null) {
       return BridgeResult(refusals: <String>[
         language == PlateLanguage.arabic
-            ? 'مفيش غطا مسجل للبلاطة، والسلم بيتفصّل على الغطا'
+            ? 'مفيش غطا مسجل للبلاطة، والسلم بيتفصل على الغطا'
             : 'The project has not typed a slab cover, and the stair is detailed to it',
       ]);
     }
@@ -1025,7 +1025,7 @@ class PlateBridge {
             ),
             notes: <String>[
               language == PlateLanguage.arabic
-                  ? 'الجدول مش على مقياس. العلامات هي علامات المحرّك.'
+                  ? 'الجدول مش على مقياس. العلامات هي علامات المحرك.'
                   : 'Not to scale. The marks are the engine\'s own.',
               ..._scheduleNotes(
                 rows.sublist(

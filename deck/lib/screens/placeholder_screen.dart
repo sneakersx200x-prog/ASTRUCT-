@@ -58,7 +58,7 @@ class PlaceholderScreen extends StatelessWidget {
                   border: Border.all(color: t.border),
                 ),
                 child: Text(
-                  context.tr('Coming next', 'قريبًا'),
+                  context.tr('Coming next', 'قريبا'),
                   style: ts(context, size: 12, weight: FontWeight.w600, color: t.muted),
                 ),
               ),

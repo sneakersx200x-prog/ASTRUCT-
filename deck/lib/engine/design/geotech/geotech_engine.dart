@@ -112,7 +112,7 @@ BoreholesRead readBoreholes(String raw) {
 /// طبقات الجسة لازم تتقري من فوق لتحت، من منسوب 0، من غير فجوة ولا تراكب.
 ///
 /// التكرار مسموح: رملة فوق طفلة ورملة تحتها حقيقة جيولوجية، والترتيب هو اللي
-/// بيفرّق بينهم. اللي مش مسموح إن رقمين يتساوا أو الطبقة تبدأ من غير ما اللي
+/// بيفرق بينهم. اللي مش مسموح إن رقمين يتساوا أو الطبقة تبدأ من غير ما اللي
 /// فوقها تخلص. لو ده حصل، الأرقام بتتشال من الفحص بالكامل بدل ما المحرك
 /// ياخد طبقة غلط ويطلع تصميم شكله صح.
 ({String ar, String en})? _layerOrderError(
@@ -371,7 +371,7 @@ class FoundationRecommendation {
   /// entered" while the screen listed the boreholes beside it, which is a
   /// sentence about a different situation than the one on the page.
   String assumptionLineIn({required bool arabic}) => arabic
-      ? 'فيه جسات على المشروع، بس منسوب التأسيس واقع تحت آخر طبقة مسجّلة، '
+      ? 'فيه جسات على المشروع، بس منسوب التأسيس واقع تحت آخر طبقة مسجلة، '
             'فمفيش طبقة استناد مقروءة عند المنسوب ده. التوصية مبنية على افتراض، '
             'ومش صالحة للاعتماد قبل ما تتحقق طبقة الاستناد من تقرير الجسات.'
       : 'Boreholes are on the project, but the founding level lies below the '
@@ -434,12 +434,12 @@ bool soilIsSample(List<Borehole> holes) => holes.any((b) => b.isSample);
 /// The one sentence a sample soil earns. It names what is wrong and what makes
 /// it right, because the screen it appears on is the first one he opens.
 const String kSampleSoilRefusalAr =
-    'التربة اللي على الشاشة عيّنة، مش موقعك — مفيش تصميم عليها. '
+    'التربة اللي على الشاشة عينة، مش موقعك — مفيش تصميم عليها. '
     // Every Latin token inside the Arabic sentence carries its own isolate,
     // or the closing bracket of the list lands on the wrong side of the
     // line: an unisolated run is laid out left to right, and the bracket
     // after it goes with the run instead of with the sentence.
-    'الطبقات لسه عيّنة لحد ما تعدل بيانات طبقة '
+    'الطبقات لسه عينة لحد ما تعدل بيانات طبقة '
     '(النوع، من/إلى، \u2066SPT\u2069، \u2066cu\u2069 أو \u2066φ\u2069، \u2066q_all\u2069) '
     'أو تضيف جستك؛ منسوب الأرض ومنسوب المياه لوحدهم مش بيخلوا التربة بتاعتك، '
     'لأنهم مش بيقولوا حاجة عن مقاومتها.';
@@ -1285,7 +1285,7 @@ PileGroupDesign pileGroup({
         'قاعدة الخازوق في \u2066${designLayer.kind.labelAr}\u2069، وهي أضعف من '
         '\u2066${stronger.kind.labelAr}\u2069 اللي فوقها (${n(stronger.fromM)}–'
         '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
-        'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر',
+        'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغير القطر',
       );
       warningsEn.add(
         'The tip rests in ${designLayer.kind.labelEn}, weaker than the '
@@ -1347,7 +1347,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
   final notes = <String>[
     kPileBasis,
     'الاحتكاك والارتكاز أصل هندسي — الكود 203 مالوش بنود خوازيق، والكود 202 مش متوفر',
-    'معاملات النوع افتراضية قابلة للتعديل، وتُستبدل بقيم تقرير الجسات لو '
+    'معاملات النوع افتراضية قابلة للتعديل، وتستبدل بقيم تقرير الجسات لو '
         'أعطاها: α ${alpha.toStringAsFixed(2)} و \u2066K\u2069 ${k.toStringAsFixed(2)}',
   ];
   final notesEn = <String>[
@@ -1479,7 +1479,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
       review = true;
       notes.add(
         'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} \u2066kPa\u2069 فوق '
-        '${kPileBaseReviewKpa.toStringAsFixed(0)} \u2066kPa\u2069: مفيش سقف مطبّق، '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} \u2066kPa\u2069: مفيش سقف مطبق، '
         'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
         '(فحص ممارسة، مفيش بند)',
       );
@@ -1519,7 +1519,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
   }
   if (info.bulb) {
     notes.add(
-      'النوع بقاعدة موسّعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
+      'النوع بقاعدة موسعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
       'ارتكاز مستقل بعرضها',
     );
     notesEn.add(

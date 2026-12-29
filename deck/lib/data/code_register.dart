@@ -78,7 +78,7 @@ enum ReadState {
 
 /// The register's own words for a row's state, in the order the first match
 /// wins. Longest-specific first: a row that says both «من قائمة المحتويات» and
-/// «مقروء» is an index row, and a row that says «مقروء جزئياً» is partial.
+/// «مقروء» is an index row, and a row that says «مقروء جزئيا» is partial.
 const List<(String, ReadState)> _stateWords = <(String, ReadState)>[
   ('مخترع', ReadState.invented),
   ('متنازع', ReadState.disputed),

@@ -509,7 +509,7 @@ class SeismicActions {
   /// المنشآت في حالة ما إذا كانت المركبة الرأسية للعجلة الأرضية التصميمية
   /// (a_vg) أكبر من 0.25g · العناصر الأفقية وشبه الأفقية ذات بحور (٢٠.٠) متر
   /// أو أكثر · الكوابيل ... التي تزيد على ٥٠.٠ أمتار · الكمرات سابقة الإجهاد ·
-  /// الكمرات الحاملة للأعمدة (للمباني القائمة) · المنشآت المعزولة زلزالياً».
+  /// الكمرات الحاملة للأعمدة (للمباني القائمة) · المنشآت المعزولة زلزاليا».
   ///
   /// The gate is not the size of the vertical acceleration, it is whether the
   /// acceleration is applied at all: a build that multiplies by 0.45 and stops
@@ -582,7 +582,7 @@ class SeismicActions {
       return const VerticalGate(
         applies: true,
         caseName: VerticalCase.baseIsolated,
-        reason: 'منشأ معزول زلزالياً: البند بيطلبها له بلا شرط.',
+        reason: 'منشأ معزول زلزاليا: البند بيطلبها له بلا شرط.',
       );
     }
     final unstated = <String>[
@@ -599,7 +599,7 @@ class SeismicActions {
         caseName: null,
         reason:
             'مفيش حالة من الستة اتحققت من اللي دخل، و${unstated.join(' و')} '
-            'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمّن.',
+            'مش مدخل. والحالة اللي مش مدخلة مش «لأ»: البند بيتسأل مش بيتخمن.',
       );
     }
     return const VerticalGate(
@@ -974,7 +974,7 @@ class SeismicColumnActions {
         'their actual stiffness, with the solid walls',
     message: 'قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار '
         '\u2066(F_i وV_i)\u2069 وبس. توزيعها على العناصر المقاومة محتاج تحليل الإطار '
-        'بالجساءات الفعلية \u2066(8-7-3-2-3 p.137)\u2069، وده مش منفّذ.',
+        'بالجساءات الفعلية \u2066(8-7-3-2-3 p.137)\u2069، وده مش منفذ.',
     codeRefusal: false,
   );
 
@@ -1094,7 +1094,7 @@ extension SeismicRun on SeismicActions {
           printedEn: printedEn,
           message: printed == null
               ? null
-              : 'مُدخل ناقص: \u2066$printed\u2069 — مفيش رقم بيتحسب من غيره.',
+              : 'مدخل ناقص: \u2066$printed\u2069 — مفيش رقم بيتحسب من غيره.',
           messageEn: printedEn == null
               ? null
               : 'Missing input: $printedEn — no number is computed without it.',
@@ -1147,7 +1147,7 @@ extension SeismicRun on SeismicActions {
       gates.add(
         seismicGate('regularityMethod',
             message: 'المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، '
-                'والبديل تحليل مركب متعدد الأنماط \u2066(8-7-3-3 p.139)\u2069 مش منفّذ هنا. '
+                'والبديل تحليل مركب متعدد الأنماط \u2066(8-7-3-3 p.139)\u2069 مش منفذ هنا. '
                 'مفيش قص قاعدي ولا توزيع ولا إزاحة من الموديول ده.'),
       );
       return stop(SeismicStatus.refused);
@@ -1398,7 +1398,7 @@ extension SeismicRun on SeismicActions {
         seismicGate('simplifiedMethod',
             message: '\u2066T\u2069₁ = ${_n(t1, 3)} ث > 4\u2066T_C\u2069 = ${_n(4 * factors.tc, 3)} ث '
                 'و> 2.0 ث — الطريقة المبسطة مرفوضة، والمطلوب تحليل مركب '
-                '\u2066(8-7-3-3 p.139)\u2069 مش منفّذ هنا.'),
+                '\u2066(8-7-3-3 p.139)\u2069 مش منفذ هنا.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1554,7 +1554,7 @@ extension SeismicRun on SeismicActions {
       gates.add(
         seismicGate('thetaNotPermitted',
             message: 'θ = ${_n(thetaMax, 3)} > 0.30 — المنشأ غير مسموح بالكود. '
-                'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلّم من الحالة دي.'),
+                'محتاج تقوية أو إعادة تصميم، ومفيش قوى زلزالية بتتسلم من الحالة دي.'),
       );
       return stop(SeismicStatus.refused);
     }
@@ -1568,7 +1568,7 @@ extension SeismicRun on SeismicActions {
                 'على نفس النموذج بقساوة القطاعات المشروخة (8-7-1 p.134: أعمدة 0.70 · '
                 'كمرات 0.50 · بلاطات 0.25 من العطالة الكلية، ومن غير تخفيض في مساحة '
                 'القطاع)، بالأحمال الرأسية P_tot والقوى الأفقية من 8-7-3، ويتكرر '
-                'لحد ما الإزاحة d_r تستقر؛ وبعدها يُعاد حساب θ من الإزاحة الجديدة. '
+                'لحد ما الإزاحة d_r تستقر؛ وبعدها يعاد حساب θ من الإزاحة الجديدة. '
                 'الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من '
                 'الدرجة التانية — مش المعامل.'),
       );

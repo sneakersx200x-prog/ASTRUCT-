@@ -1396,8 +1396,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final couplingDetailAr = coupling.route == CouplingRoute.beams
       ? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
       : 'وكل مجموعة ≥ ٤ أسياخ (د)'
-          '${coupling.barsOk == null ? ' (العدد مش مُدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
-          ' · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
+          '${coupling.barsOk == null ? ' (العدد مش مدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
+          ' · وكانات كل مجموعة طبقا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
           'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
           '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
 

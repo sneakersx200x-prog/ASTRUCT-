@@ -26,7 +26,7 @@ import '../../widgets/section_card.dart';
 /// so nothing said whether its shear had been entered or whether the minimum of
 /// 6-8-3-3 was met. This page is the reader and the way in.
 ///
-/// A field nobody has entered prints «مش مُدخل» and opens the editor. It never
+/// A field nobody has entered prints «مش مدخل» and opens the editor. It never
 /// prints a zero: a zero shear passes every shear check there is, and a zero
 /// moment gives a wall no moment route at all.
 class WallsScreen extends StatefulWidget {

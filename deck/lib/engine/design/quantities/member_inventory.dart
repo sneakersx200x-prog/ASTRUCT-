@@ -73,7 +73,7 @@ class MemberInventory {
         'building: ${notInBuilding.length} · not represented in the model: '
         '${notRepresented.length}',
     'محسوب: \u2066${counted.length}\u2069 عناصر · ناقص: \u2066${short.length}\u2069 · مش في المبنى: '
-        '\u2066${notInBuilding.length}\u2069 · غير ممثَّل في الموديل: '
+        '\u2066${notInBuilding.length}\u2069 · غير ممثل في الموديل: '
         '${notRepresented.length}',
     const [],
   );
@@ -84,7 +84,7 @@ class MemberInventory {
     '${short.isEmpty ? '' : 'short: ${short.map((e) => e.label).join('، ')}. '}'
         '${notRepresented.isEmpty ? '' : 'not represented in the model, so not counted at all: ${notRepresented.map((e) => e.label).join('، ')}'}',
     '${short.isEmpty ? '' : 'ناقص: ${short.map((e) => e.label).join('، ')}. '}'
-        '${notRepresented.isEmpty ? '' : 'غير ممثَّل في الموديل فلا يُحسب أصلاً: ${notRepresented.map((e) => e.label).join('، ')}'}',
+        '${notRepresented.isEmpty ? '' : 'غير ممثل في الموديل فلا يحسب أصلا: ${notRepresented.map((e) => e.label).join('، ')}'}',
     const [],
   );
 }
@@ -227,7 +227,7 @@ MemberInventory memberInventoryOf(
         reason: tpl(
           'the model has no element for it, so nothing about it is counted '
               'here',
-          'الموديل ليس فيه عنصر له، فلا يُحسب منه شيء هنا',
+          'الموديل ليس فيه عنصر له، فلا يحسب منه شيء هنا',
           const [],
         ),
       ),

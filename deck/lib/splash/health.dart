@@ -77,11 +77,11 @@ class HealthReport {
   String get label {
     switch (status) {
       case HealthStatus.pass:
-        return 'كل الفحوصات عدّت';
+        return 'كل الفحوصات عدت';
       case HealthStatus.fail:
         return 'فيه فحص وقع';
       case HealthStatus.notRun:
-        return results.isEmpty ? 'مفيش فحوصات' : 'فيه فحص ماتشغّلش';
+        return results.isEmpty ? 'مفيش فحوصات' : 'فيه فحص ماتشغلش';
     }
   }
 

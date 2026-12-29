@@ -4,7 +4,7 @@
 // is designed on the basis that the concrete ALONE resists the shear, per
 // Eq [4-29] - shear reinforcement is not counted in a slab. Eq [4-29] is on
 // printed 4-19 (PDF 99), and 4-2-2-2 was read on printed 4-25: «تصمم البلاطات
-// والقواعد ويحدد سمكها على أساس أن تتم مقاومة القص بواسطة الخرسانة فقط وطبقاً
+// والقواعد ويحدد سمكها على أساس أن تتم مقاومة القص بواسطة الخرسانة فقط وطبقا
 // للمعادلة (4-29)».
 //
 //   q_cu(uncracked) = 0.16 sqrt(f_cu / gamma_c)  N/mm2        Eq [4-29]
@@ -99,11 +99,11 @@ const String kStairShearAssumptions =
     'the inclined member needs, not clauses.';
 
 const String kStairShearAssumptionsAr =
-    'القص بيتحسب على محور الرحلة المايل، والعمق الفعّال بيتقاس عمودي على المحور '
+    'القص بيتحسب على محور الرحلة المايل، والعمق الفعال بيتقاس عمودي على المحور '
     'ده \u2066(مش السماكة الأفقية، اللي أكبر بـ 1/cos الميل)\u2069؛ والمقطع الحرج على مسافة '
     'd/2 من وش البسطة على المحور ده؛ ورد الفعل بيتحلل على المقطع، '
-    'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركّز في الموديل ده، فحالتين الحمل '
-    'المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
+    'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركز في الموديل ده، فحالتين الحمل '
+    'المركز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
     'افتراضات العنصر المايل، مش بنود.';
 
 /// A number and its unit kept left to right inside an Arabic sentence.
@@ -197,7 +197,7 @@ StairShearResult stairShearCheck({
       reason: tpl(
         'the effective depth is {0}: the cover and half the bar are thicker '
             'than the waist, so there is no section to check.',
-        'العمق الفعّال {0}: الغطاء ونص القطر أتخن من السماكة، فمفيش قطاع '
+        'العمق الفعال {0}: الغطاء ونص القطر أتخن من السماكة، فمفيش قطاع '
             'نتحقق منه.',
         [iso('${d.toStringAsFixed(0)} mm')],
       ),
@@ -232,7 +232,7 @@ StairShearResult stairShearCheck({
           cantilever: cantilever,
         );
   final head = passes
-      ? tpl('PASS', 'عدّى', const [])
+      ? tpl('PASS', 'عدى', const [])
       : tpl('FAIL', 'فشل', const []);
   final tail = passes
       ? ''
@@ -240,7 +240,7 @@ StairShearResult stairShearCheck({
           '  a waist of {0} mm would pass - the concrete carries the shear in '
               'a slab (4-2-2-2), so the thickness is what moves, not shear '
               'links',
-          '  سماكة {0} mm كانت هتعدّي — الخرسانة هي اللي شايلة القص في البلاطة '
+          '  سماكة {0} mm كانت هتعدي — الخرسانة هي اللي شايلة القص في البلاطة '
               '(4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات',
           [iso(required!.toStringAsFixed(0))],
         );

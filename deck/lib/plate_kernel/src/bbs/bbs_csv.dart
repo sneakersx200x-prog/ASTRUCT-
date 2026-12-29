@@ -18,7 +18,7 @@ class BbsRow {
   /// names it. The plate draws it; the CSV names it.
   final String shape;
 
-  /// What the bar does: توزيع · معلّق · نوزنج · رئيسي. A role is not a shape, and
+  /// What the bar does: توزيع · معلق · نوزنج · رئيسي. A role is not a shape, and
   /// the two are separate columns so neither has to stand in for the other.
   ///
   /// Null when nobody knows it. The CSV prints «غير مذكور» - an empty cell reads

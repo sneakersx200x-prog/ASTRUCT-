@@ -99,9 +99,9 @@ double? wallStiffnessKnPerM({
 /// The arithmetic is the seismic engine's [SeismicElements.torsionalAmplification]
 /// and not a copy of it. The two symbols were read on the print on 29 December
 /// 2026, printed p.139 / PDF 164: x is «بعد العنصر الإنشائي عن مركز المبنى في
-/// المسقط الأفقي مقاسًا في اتجاه متعامد على الاتجاه الذي يتم فيه حساب الأحمال
+/// المسقط الأفقي مقاسا في اتجاه متعامد على الاتجاه الذي يتم فيه حساب الأحمال
 /// الناتجة عن الزلازل», and L_e is «المسافة بين العنصرين الإنشائيين الخارجيين
-/// المقاومين للأحمال الأفقية مقاسًا في نفس الاتجاه المتعامد». So both are
+/// المقاومين للأحمال الأفقية مقاسا في نفس الاتجاه المتعامد». So both are
 /// measured across the direction of the seismic action, x from the BUILDING's
 /// centre and not from the centre of stiffness, and L_e between the outermost
 /// resisting elements. Item 3 puts the signs on the element's shear, not on x,

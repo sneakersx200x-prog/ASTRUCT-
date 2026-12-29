@@ -56,7 +56,7 @@ final RegExp _arabicWord = RegExp(r'[\u0621-\u064A]+');
 /// words inside it and by the punctuation that only a sentence carries.
 /// What it does not measure: whether the sentence is a good one, and whether the
 /// dash that replaced a bracket is in the right place in the line. A pair that
-/// holds two words of prose - `(يُعاد الحساب)` - passes this and still reads as
+/// holds two words of prose - `(يعاد الحساب)` - passes this and still reads as
 /// an aside; those are found by reading, not by counting.
 bool _isAside(String pair) {
   final String inner = pair.substring(1, pair.length - 1);

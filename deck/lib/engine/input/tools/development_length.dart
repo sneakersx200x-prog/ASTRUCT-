@@ -494,7 +494,7 @@ double table49Factor({
 
 // ---------------------------------------------------------------------------
 // The lap table, printed p.4-53 table (4-9), "طول التماسك للأسياخ المفردة L_d
-// مضاعف من قطر المَسيخ", and the floor of p.4-51 item (ج).
+// مضاعف من قطر المسيخ", and the floor of p.4-51 item (ج).
 //
 // This is the code's own source for a lap while fy <= 500, and the equation
 // [4-66] is not: the table's footnote says the equation is used where the yield

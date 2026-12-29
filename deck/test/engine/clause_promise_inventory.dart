@@ -308,7 +308,7 @@ const Set<String> kClauseNoteHashes = {
   // walls_engine.dart - بند 6-8-3-2 مش محسوب: محتاج الارتفاع الصافي للدور hu، والارتفاع ال
   '6de8433cd8bf',
   // wall_engine.dart - المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)
-  // wall_engine.dart - الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2
+  // wall_engine.dart - الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقا لـ6-8-2-2
   // strut_and_tie_engine.dart - F_c = f_cd A_c + A_s f_y/gamma_s, Eq [6-70], gamma_s = 1.3
   '6f57bcaaed8b',
   // torsion_engine.dart - cl 4-2-3-4, redistribution of torsion moments in statically 
@@ -448,7 +448,7 @@ const Set<String> kClauseNoteHashes = {
   'a3e17b62e1d9',
   // flat_slab.dart - 6-2-5-2-e, p.6-19: with no drop panel the column strip is half 
   'a426f264fc11',
-  // wall_engine.dart -  · وكانات كل مجموعة طبقًا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط
+  // wall_engine.dart -  · وكانات كل مجموعة طبقا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط
   'a4eb1337f217',
   // panelled_beams.dart - 6-2-4 p.6-16 prints no coefficient for a perimeter beam. The 
   'a53a6147dfc7',
@@ -526,7 +526,7 @@ const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - 6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، 
   // beam_engine.dart - clause applies: cl 6-8-2-2-2 is written for limited ductility 
   'bfa36d6fd506',
-  // stair_shear.dart - المركّز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة 
+  // stair_shear.dart - المركز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة 
   'c02b36bb5a91',
   // stair_detailing.dart - (Eq [4-75]), the sustained part times alpha = xi/(1 + 50 mu-prime)
   'c02ef5fa7f13',
@@ -668,7 +668,7 @@ const Set<String> kClauseNoteHashes = {
   'fbe31f18c672',
   // wall_engine.dart - 6-5-2-2-2 and 0.25 % from 6-8-3-3-2 (أ)
   'fc56483df99d',
-  // wall_clauses.dart - ج. كانات عرضية طبقًا للبند 6-8-2-2-2 أو البند 6-8-2-2-2-1 حتى يتكو
+  // wall_clauses.dart - ج. كانات عرضية طبقا للبند 6-8-2-2-2 أو البند 6-8-2-2-2-1 حتى يتكو
   'fc9e36d0549c',
   // flat_slab.dart - 6-2-5-6, p.6-24: the longer side over the shorter, 1.3 at most
   'fcaafe6f55f4',
@@ -802,7 +802,7 @@ const Set<String> kClauseNoteHashes = {
   '4c43c7bcb47d',
   // seismic_detailing.dart: فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد \u2066$percent\u20...
   'a42521eabd3a',
-  // seismic_engine.dart: بالجساءات الفعلية \u2066(8-7-3-2-3 p.137)\u2069، وده مش منفّذ.
+  // seismic_engine.dart: بالجساءات الفعلية \u2066(8-7-3-2-3 p.137)\u2069، وده مش منفذ.
   'c81d8780fa0b',
   // seismic_engine.dart: والبديل تحليل مركب متعدد الأنماط \u2066(8-7-3-3 p.139)\u2069 مش م...
   '63a8125994d6',
@@ -818,7 +818,7 @@ const Set<String> kClauseNoteHashes = {
   '42247a9ed83f',
   // seismic_engine.dart: والنوع (2) مع بعض \u2066(8-4-2-1-3 p.120)\u2069. اتحسب الاتنين:
   'd82760870027',
-  // seismic_engine.dart: \u2066(8-7-3-3 p.139)\u2069 مش منفّذ هنا.
+  // seismic_engine.dart: \u2066(8-7-3-3 p.139)\u2069 مش منفذ هنا.
   'ea7ec27ace71',
   // seismic_engine.dart: وعدد الأدوار \u2066$storeyCount\u2069 \u2066(8-7-3-2-2 \u2066p.13...
   '8d56a64b175b',

@@ -382,7 +382,7 @@ CombinationReport runCombinations({
               'أكثر من حالة من نوع \u2066${type.symbol}\u2069: '
               '«${list.map((c) => c.name).join("» و«")}». '
               'التركيبة بتاخد حالة واحدة لكل نوع، ومش واضح أي واحدة — '
-              'لو الحالات بديلة لازم كلها تتعلّم alternative.',
+              'لو الحالات بديلة لازم كلها تتعلم alternative.',
         ),
       );
     }

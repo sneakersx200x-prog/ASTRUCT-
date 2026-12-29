@@ -18,7 +18,7 @@ void main() {
       one: 'بحر واحد',
       two: 'بحرين',
       few: 'بحور',
-      many: 'بحرًا',
+      many: 'بحرا',
       overHundred: overHundred,
     );
     currentLanguage = 'en';
@@ -30,17 +30,17 @@ void main() {
     expect(ar(2), 'بحرين');
     expect(ar(3), '٣ بحور');
     expect(ar(10), '١٠ بحور');
-    expect(ar(11), '١١ بحرًا');
-    expect(ar(99), '٩٩ بحرًا');
-    expect(ar(100), '١٠٠ بحرًا');
+    expect(ar(11), '١١ بحرا');
+    expect(ar(99), '٩٩ بحرا');
+    expect(ar(100), '١٠٠ بحرا');
     expect(ar(103), '١٠٣ بحور');
-    expect(ar(111), '١١١ بحرًا');
+    expect(ar(111), '١١١ بحرا');
     expect(ar(0), '٠ بحور');
   });
 
   test('a noun whose accusative is its own word is passed overHundred', () {
     expect(ar(100, overHundred: 'بلاطة'), '١٠٠ بلاطة');
-    expect(ar(11, overHundred: 'بلاطة'), '١١ بحرًا',
+    expect(ar(11, overHundred: 'بلاطة'), '١١ بحرا',
         reason: 'overHundred is for the hundreds, not for eleven');
   });
 

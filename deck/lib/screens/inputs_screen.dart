@@ -168,7 +168,7 @@ class _InputsScreenState extends State<InputsScreen> {
               SectionCard(
                 title: 'فحوص الركام',
                 subtitle: inputs.maybeNumber('cover', 'aggregateSize') == null
-                    ? 'المقاس الاسمي للركام مش مُدخل — الفحوص مش محسوبة'
+                    ? 'المقاس الاسمي للركام مش مدخل — الفحوص مش محسوبة'
                     : 'الركام الاسمي ${_num(inputs.maybeNumber('cover', 'aggregateSize')!)} مم',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -432,7 +432,7 @@ class _InputsScreenState extends State<InputsScreen> {
     for (final AggregateCheck c in beam.checks) {
       // The reason is the sentence the reader came for, so it gets the card's
       // whole width on its own line. Beside the title and the pair it was
-      // squeezed into a column two words wide: «المقاس الاسمي للركام مش مُدخل،
+      // squeezed into a column two words wide: «المقاس الاسمي للركام مش مدخل،
       // فمفيش مقاس يتقارن بالحد 38 مم» came out as seven lines.
       rows.add(
         Padding(

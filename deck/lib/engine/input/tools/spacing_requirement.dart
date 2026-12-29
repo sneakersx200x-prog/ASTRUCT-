@@ -108,7 +108,7 @@ SpacingRequirement spacingRequirement({
   // its own: a bare «ب =» beside Arabic and digits is exactly the shape that
   // came back reordered on the screen. The requirement is said in words.
   final note = review
-      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_iso(_mm(required))} من الشرطين '
+      ? 'الحزمة: القطر المكافئ غير مدخل، فالمطلوب ${_iso(_mm(required))} من الشرطين '
             'المعلومين فقط، والحكم مراجعة حتى يتقرأ.'
       : bundle
       ? 'الحزمة: المطلوب أكبر من القطر المكافئ ${_iso(_mm(bundleEquivalentMm))}، ومن '

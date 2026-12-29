@@ -134,7 +134,7 @@ void main() {
     // language.
     expect(en, contains('not entered'), reason: 'the English sheet has no '
         'English sentence for the gate that stopped the run');
-    expect(en.contains('مُدخل ناقص'), isFalse,
+    expect(en.contains('مدخل ناقص'), isFalse,
         reason: 'the English sheet prints the gate sentence in Arabic');
     // The Arabic page is shaped into presentation forms, so the sentence comes
     // back as glyphs and not as its code points: the page is Arabic if it

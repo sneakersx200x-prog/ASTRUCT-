@@ -4,7 +4,18 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T22:08:15"
+  "generated": "2026-12-29T22:09:12"
+ },
+ "conventions": {
+  "axes": "x to the right, y upwards, +z out of the page",
+  "forces": "positive in +x / +y",
+  "moments": "counter-clockwise positive about +z",
+  "support_force": "a reaction is the force the SUPPORT APPLIES TO THE STRUCTURE, positive in +y. R_B = -8.889 means the prop pulls the beam down",
+  "internal_moment": "M_*_internal is the bending moment INSIDE the member at that station, sagging positive. At a fixed end a downward load gives a negative (hogging) value",
+  "reaction_moment": "M_*_reaction is the couple the support applies to the member = -M_*_internal. A stiffness program usually reports this one",
+  "displacement": "v positive upwards; a downward deflection is negative",
+  "rotation": "theta positive counter-clockwise",
+  "influence_ordinate": "response to a unit downward moving load at z; unit is m for a moment, - for a force"
  },
  "reject_cases": [
   {
@@ -1447,79 +1458,79 @@
    },
    "quantities": [
     {
-     "name": "point_R_B",
+     "name": "point_R_B_support_force",
      "value": 10.37037037037037,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "point_M_A",
+     "name": "point_M_A_internal",
      "value": -17.77777777777778,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "udl_R_B",
+     "name": "udl_R_B_support_force",
      "value": 22.5,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "udl_M_A",
+     "name": "udl_M_A_internal",
      "value": -45.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "tri_R_B",
+     "name": "tri_R_B_support_force",
      "value": 16.5,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "tri_M_A",
+     "name": "tri_M_A_internal",
      "value": -21.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "tri2_R_B",
+     "name": "tri2_R_B_support_force",
      "value": 6.0,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "tri2_M_A",
+     "name": "tri2_M_A_internal",
      "value": -24.0,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "partial_R_B",
+     "name": "partial_R_B_support_force",
      "value": 6.388888888888889,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "partial_M_A",
+     "name": "partial_M_A_internal",
      "value": -21.666666666666668,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "moment_R_B",
+     "name": "moment_R_B_support_force",
      "value": -8.88888888888889,
      "unit": "kN",
      "tol": 1e-09
     },
     {
-     "name": "moment_M_A",
+     "name": "moment_M_A_internal",
      "value": -13.333333333333334,
      "unit": "kN*m",
      "tol": 1e-09
     },
     {
-     "name": "moment_M_reaction",
+     "name": "moment_M_A_reaction",
      "value": 13.333333333333334,
      "unit": "kN*m",
      "tol": 1e-09

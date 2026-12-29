@@ -6,7 +6,7 @@
 // it writes the project's `walls` module, and the design reads the same module
 // through `wallsInputsOf`. One source, read by the screen and by the design.
 //
-// A field the engineer has not entered prints «مش مُدخل» and never a zero. A
+// A field the engineer has not entered prints «مش مدخل» and never a zero. A
 // wall designed on a zero k_a carries no moment, and the sheet printed from it
 // says the wall is fine.
 import 'package:flutter/material.dart';
@@ -79,7 +79,7 @@ class WallsSection extends StatelessWidget {
             _row(context, t, f),
           const SizedBox(height: 8),
           Text(
-            'الحوائط مش بتتحسب غير لما كل الأرقام دي تكون مُدخلة، '
+            'الحوائط مش بتتحسب غير لما كل الأرقام دي تكون مدخلة، '
             'والفحص بيقول اسم الناقص مش رقم افتراضي.',
             style: ts(context, size: 12, color: t.muted),
           ),
@@ -107,7 +107,7 @@ class WallsSection extends StatelessWidget {
             ),
             Text(
               v == null
-                  ? 'مش مُدخل'
+                  ? 'مش مدخل'
                   : '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2)}'
                       '${f.unit.isEmpty ? '' : ' ${f.unit}'}',
               style: ts(

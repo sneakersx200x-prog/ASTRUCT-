@@ -116,7 +116,7 @@ void main() {
     // thickness and the concrete weight all open an editor now - so the guard
     // is the other way round: no row may be left without one.
     expect(
-      find.text('مفيش شاشة بتعدّله'),
+      find.text('مفيش شاشة بتعدله'),
       findsNothing,
       reason: 'every field the summary lists has a screen that edits it now',
     );

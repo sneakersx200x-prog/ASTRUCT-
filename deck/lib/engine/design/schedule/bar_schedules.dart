@@ -42,7 +42,7 @@ import '../../input/project/crack_section.dart';
 const double columnLapMm = 1040;
 
 /// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
-/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك"). L_d for
+/// printed 4-58, read at 4x on the 2025 copy ("مساويا ١,٣ طول التماسك"). L_d for
 /// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
 /// 1011 mm, and the engine's own 1040 mm lap clears it.
 final double columnTensionSpliceMm =

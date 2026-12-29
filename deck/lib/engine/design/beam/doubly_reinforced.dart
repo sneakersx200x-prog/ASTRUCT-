@@ -26,7 +26,7 @@
 // steel's strain times E_s shall be at least f_y/γ_s, waived under d'/d of 0.20
 // (mild 240), 0.15 (350) and 0.10 (400 and 420); (2) the bars are not further
 // apart than 15 diameters of the compressed bar, so they cannot buckle; (3) the
-// conditions of forming and deflection; (4) «يُفضّل» A's is not above 4 per cent
+// conditions of forming and deflection; (4) «يفضل» A's is not above 4 per cent
 // of As - a preference, and it says so; (5) «في جميع الأحوال» there is
 // compression steel of at least 10 per cent of the tension steel in beams,
 // because it limits long-term deflection. The floor governs the steel; the

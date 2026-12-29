@@ -326,7 +326,7 @@ void main() {
     expect(texts, contains('القص، 6-8-3-5'));
     expect(texts, contains('النحافة مقابل حد الجدول 6-13'));
     // The row the reader saw as "not computed" under a printed Q_u is a verdict.
-    expect(texts, contains('عدّى'));
+    expect(texts, contains('عدى'));
     // A row nobody could compute is not left standing on its own: it says
     // which field it is waiting for.
     // The card prints the wall's own verdict at the top as well as each row's,

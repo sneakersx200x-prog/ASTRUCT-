@@ -44,7 +44,7 @@ void main() {
     // The aggregate card says the size is not entered, and prints no size.
     expect(find.textContaining('الركام الاسمي'), findsNothing);
     expect(
-      find.textContaining('المقاس الاسمي للركام مش مُدخل'),
+      find.textContaining('المقاس الاسمي للركام مش مدخل'),
       findsWidgets,
     );
     // The cover table prints no cover for a project whose cover inputs are

@@ -69,7 +69,7 @@ void main() {
     final arTitle = SheetFrame.arabicOf(title) ?? title;
     const notes = [
       'كل الأطوال بالمليمترات. الأقطار بالمليمتر.',
-      'صفوف الكمرات لسه مش متولّدة: نتايج تصميم الكمرات مش في الحساب.',
+      'صفوف الكمرات لسه مش متولدة: نتايج تصميم الكمرات مش في الحساب.',
     ];
     // The sheet is the register's, not the one this test would pick: the
     // register is the one place a plate's paper and scale are decided.

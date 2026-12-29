@@ -217,8 +217,8 @@ void main() {
       // words are in.
       notes: language == SheetLanguage.arabic
           ? const [
-              'كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.',
-              'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.',
+              'كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.',
+              'أرقام أسياخ الحديد تقرأ من الجدول على يمين اللوحة.',
             ]
           : const [
               'All dimensions in millimetres unless stated otherwise.',

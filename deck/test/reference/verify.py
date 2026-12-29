@@ -14,7 +14,7 @@ Usage
 Pass rule: abs(actual - ref) <= tol * max(1, abs(ref)), tol from the quantity
 (default 1e-9). A failure always names case and quantity.
 """
-import json, sys, math, argparse
+import json, sys, math, argparse, os
 
 def load_ref(path):
     with open(path) as f: return json.load(f)
@@ -25,7 +25,13 @@ def close(ref, act, tol):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--ref", default="test/reference/structural-cases.json")
+    here = os.path.dirname(os.path.abspath(__file__))
+    default_ref = "test/reference/structural-cases.json"
+    if not os.path.exists(default_ref):
+        alt = os.path.join(here, "structural-cases.json")
+        if os.path.exists(alt):
+            default_ref = alt
+    ap.add_argument("--ref", default=default_ref)
     ap.add_argument("--actual")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--json", action="store_true")

@@ -149,7 +149,7 @@ void main() {
         project: 'Building A',
         date: DateTime(2026, 12, 27),
         level: 'GROUND',
-        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.'],
         unitsPerMm: chosen.denominator,
         language: SheetLanguage.arabic,
       ),

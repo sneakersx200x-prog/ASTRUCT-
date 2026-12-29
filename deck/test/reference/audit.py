@@ -11,10 +11,15 @@
    against their exact value.
 
 Exit code 0 = clean."""
-import json, sys, math
+import json, sys, math, os
 import refdata
 
+_here = os.path.dirname(os.path.abspath(__file__))
 REF = "test/reference/structural-cases.json"
+if not os.path.exists(REF):
+    _alt = os.path.join(_here, "structural-cases.json")
+    if os.path.exists(_alt):
+        REF = _alt
 
 def main():
     d = json.load(open(REF)); bad = []
@@ -74,9 +79,9 @@ def main():
         ("C17.area_IL_RB",     q("C17", "area_IL_RB"),      5.0 * 6.0 / 4.0),
         ("C17.udl_MB_from_IL", q("C17", "udl_MB_from_IL"),  q("C06", "M_at_B")),
         ("C17.udl_RB_from_IL", q("C17", "udl_RB_from_IL"),  q("C06", "R_B")),
-        ("C18.tri_R_B",        q("C18", "tri_R_B"),         11.0 * 10.0 * 6.0 / 40.0),
-        ("C18.tri2_R_B",       q("C18", "tri2_R_B"),        10.0 * 6.0 / 10.0),
-        ("C18.moment_M_reaction", q("C18", "moment_M_reaction"), -q("C18", "moment_M_A")),
+        ("C18.tri_R_B_support_force",        q("C18", "tri_R_B_support_force"),         11.0 * 10.0 * 6.0 / 40.0),
+        ("C18.tri2_R_B_support_force",       q("C18", "tri2_R_B_support_force"),        10.0 * 6.0 / 10.0),
+        ("C18.moment_M_A_reaction", q("C18", "moment_M_A_reaction"), -q("C18", "moment_M_A_internal")),
     ]
     for name, got_v, want in exact:
         ok = abs(got_v - want) <= 1e-12 * max(1.0, abs(want))

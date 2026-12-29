@@ -314,7 +314,7 @@ void main() {
     expect(third.why, isNotNull);
     expect(third.why, contains('مفيش تصميم'));
     expect(third.next, isNotNull);
-    expect(third.next, contains('شغّل تصميمه'));
+    expect(third.next, contains('شغل تصميمه'));
     // A page with rows says nothing: the two lines are for the empty page, and
     // a reason printed over a list of rows is a page contradicting itself.
     final ({String? why, String? next}) full = verificationEmpty(

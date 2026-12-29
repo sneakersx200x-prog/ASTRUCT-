@@ -152,7 +152,7 @@ void main() {
         project: 'Building A',
         date: DateTime(2026, 12, 27),
         level: SheetFrame.arabicOf('FOUNDATION -1.500') ?? 'FOUNDATION -1.500',
-        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذُكر غير ذلك.'],
+        notes: const ['كل الأبعاد بالمليمترات إلا إذا ذكر غير ذلك.'],
         language: SheetLanguage.arabic,
       ),
     )..place(view,

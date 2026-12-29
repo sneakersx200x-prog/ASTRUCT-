@@ -149,7 +149,7 @@ const String kEffectiveLengthGeneralUnbraced =
 ///
 /// The page prints the RANGE, not a value per case: cl 6-4-5-1 on p.6-44 (رقم
 /// الصفحة ٤٤-٦), the sentence after Eq [6-35], keeps alpha between 1 «للعناصر
-/// المثبتة تثبيتاً كلياً» and 10 «للعناصر المثبتة مفصلياً». Putting a case on
+/// المثبتة تثبيتا كليا» and 10 «للعناصر المثبتة مفصليا». Putting a case on
 /// one end of that range is this file's reading, not a printed cell: case 1 -
 /// monolithic with beams at least as deep as the column, a moment-designed
 /// footing counting here - is the most restrained end the page defines, so it

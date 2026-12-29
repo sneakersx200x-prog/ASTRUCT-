@@ -17,7 +17,7 @@ import 'source_ref.dart';
 /// How a check came out. Seven states, because "no" is seven different answers.
 enum CheckVerdict {
   /// Compared against its limit and inside it.
-  pass('PASS', 'عدّى'),
+  pass('PASS', 'عدى'),
 
   /// Compared against its limit and outside it. The only state that is a
   /// verdict on the element itself.

@@ -17,7 +17,7 @@
 // The page prints three more things with Eq [6-27b], all on p.6-39:
 //   * L2 is estimated at 0.70 of the effective span for a beam continuous at
 //     both ends, 0.80 for one continuous at one end.
-//   * «ولا يزيد العرض الفعال لشفة القطاع على عرض الجذع b مضافاً إليه نصف
+//   * «ولا يزيد العرض الفعال لشفة القطاع على عرض الجذع b مضافا إليه نصف
 //     المسافة بين الكمرتين المجاورتين من الجانبين» - the third limit,
 //     b + s/2, with s the distance between the two adjacent beams.
 //   * «وفي حالة مشاركة الأسقف الخرسانية المتصلة بالكمرات في مقاومة قوى القص

@@ -35,7 +35,7 @@ CrackWidthResult _width({
 void main() {
   _lineTests();
 
-  // The card said «عدّى» beside 0.000 / 0.30 mm: the section never cracked, so
+  // The card said «عدى» beside 0.000 / 0.30 mm: the section never cracked, so
   // the engine computed a zero, and the row printed that zero as if it were a
   // width. A reader takes it for a measurement and for a member that passed
   // one. The engine's own line already refuses to print it; the row now agrees.

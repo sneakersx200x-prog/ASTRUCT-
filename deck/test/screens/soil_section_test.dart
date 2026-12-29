@@ -42,7 +42,7 @@ void main() {
     for (final String cell in <String>['Inputs!C90', 'Inputs!C91', 'Inputs!C92']) {
       expect(find.text(cell), findsOneWidget, reason: cell);
     }
-    expect(find.text('غير مُدخل'), findsNWidgets(3));
+    expect(find.text('غير مدخل'), findsNWidgets(3));
     expect(find.text('—'), findsNothing);
     expect(find.text('0'), findsNothing);
     expect(find.textContaining('تصميم القواعد لا يتم'), findsOneWidget);
@@ -58,7 +58,7 @@ void main() {
     expect(find.text('250'), findsOneWidget);
     expect(find.text('1.5'), findsOneWidget);
     expect(find.text('18'), findsOneWidget);
-    expect(find.text('غير مُدخل'), findsNothing);
+    expect(find.text('غير مدخل'), findsNothing);
     expect(find.textContaining('تصميم القواعد لا يتم'), findsNothing);
   });
 

@@ -178,7 +178,7 @@ List<FrameJointCheck> frameJointChecks({
         ? 'الإطار معلن محدود المطاولة، والحاكم على أعمدة ده البند 6-8-2-2-3 '
               '(ص.⁦6⁩-84)، وهو بيسأل عن مسافات الكانات مش عن الأرقام دي. '
               'مفيش رقم من طبقة تانية بيتكتب على العمود هنا.'
-        : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده: '
+        : 'مستوى المطاولة مش معلن، فالبند مش موجه للعمود ده: '
               'من غير إعلان المطاولة الكافية مفيش حكم، ومفيش تمرير بالصمت.';
     final whyEn = grade == DuctilityLevel.limited
         ? 'The frame is declared of limited ductility, and what governs its '
@@ -472,7 +472,7 @@ const List<(String, String, String, bool)> _rows = [
 /// The page prints them as what the members of a seismic-resisting frame must
 /// satisfy:
 ///   أ. «ألا تزيد المسافة بين محور الكمرة ومنتصف قطاع العمود في المسقط الأفقي
-///      على ربع بُعد العمود مقاسًا في الاتجاه العمودي على محور الكمرة كما هو
+///      على ربع بعد العمود مقاسا في الاتجاه العمودي على محور الكمرة كما هو
 ///      موضح بشكل (٣٦-٦)»
 ///   ب. «ألا يزيد عرض الكمرة على الأقل من: عرض العمود + عمق الكمرة، أو ضعف عرض
 ///      العمود»
@@ -618,7 +618,7 @@ List<FrameJointCheck> limitedColumnChecks({
         ? 'الإطار معلن كافي المطاولة، والحاكم على أعمدته البند 6-8-2-3-2 '
               '(ص.⁦6⁩-87)، ومسافات كاناته أوسع: 8d_b و24d_b ونصف البعد و150 مم '
               'من غير شرط على إجهاد الخضوع.'
-        : 'مستوى المطاولة مش معلن، فالبند مش موجّه للعمود ده.';
+        : 'مستوى المطاولة مش معلن، فالبند مش موجه للعمود ده.';
     final whyEn = grade == DuctilityLevel.adequate
         ? 'The frame is declared of adequate ductility, and its columns are '
               'governed by clause 6-8-2-3-2 (p.6-87), whose stirrup spacings '

@@ -1120,7 +1120,7 @@ class ColumnLocation {
 ///
 /// cl 6-8-2, printed p.6-80 (PDF 271), in words: «في الأعمدة: مسافة ... من وجه
 /// اتصال العمود مع الكمرة عند كل من طرفي العمود ... حيث (t) تساوي القيمة الأكبر
-/// من: سُدس الارتفاع الصافي للعمود، البُعد الأكبر لقطاع العمود، ٥٠٠ مم». So the
+/// من: سدس الارتفاع الصافي للعمود، البعد الأكبر لقطاع العمود، ٥٠٠ مم». So the
 /// region at each end is the largest of a sixth of the column's clear height,
 /// its largest section dimension, and 500 mm.
 double confinementRegionMm({

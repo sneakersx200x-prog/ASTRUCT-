@@ -25,7 +25,7 @@ void main() {
       }
     }
 
-    const note3 = 'أرقام أسياخ الحديد تُقرأ من الجدول على يمين اللوحة.';
+    const note3 = 'أرقام أسياخ الحديد تقرأ من الجدول على يمين اللوحة.';
     for (final maxChars in [20, 26, 32]) {
       final lines = SheetFrame.wrap(note3, maxChars);
       expect(lines.last.trim().length, greaterThan(3),

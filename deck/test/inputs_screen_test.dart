@@ -199,7 +199,7 @@ void main() {
 
     // Nothing entered yet: every check says so and no limit is printed as if
     // the engineer had typed the number.
-    expect(find.textContaining('المقاس الاسمي للركام مش مُدخل'), findsWidgets,
+    expect(find.textContaining('المقاس الاسمي للركام مش مدخل'), findsWidgets,
         reason: 'with no size the checks refuse, they do not guess');
 
     await tester.enterText(
@@ -208,7 +208,7 @@ void main() {
 
     expect(p.maybeNumber('cover', 'aggregateSize'), 20,
         reason: 'the field writes the key the engine reads');
-    expect(find.textContaining('المقاس الاسمي للركام مش مُدخل'), findsNothing,
+    expect(find.textContaining('المقاس الاسمي للركام مش مدخل'), findsNothing,
         reason: 'the checks now have a size to compare against');
     final String expected = _engineAnswer(i);
     expect(expected, isNot('—'));
