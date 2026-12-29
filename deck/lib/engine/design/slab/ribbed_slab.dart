@@ -1570,7 +1570,15 @@ class RibbedThicknessWaiver {
             'and 0.80 is the conservative end of that range - the coefficient '
             'lowers the permitted ln/t, so 0.80 asks for the deepest panel the '
             'clause can ask for'
-      : '\u2066Table\u2069 (4-10) \u2066row\u2069 (ب) \u2066p.4\u2069-65 \u2066is\u2069 \u2066not\u2069 \u2066applied\u2069 \u2066to\u2069 \u2066this\u2069 \u2066panel\u2069: \u2066$reason\u2069. '
+      // The words are the sentence, not one isolate each. They were written
+            // out with a \u2066/\u2069 pair around every English word, which
+            // reads as Latin on a page but is not the sentence any more: a
+            // search for "not applied" finds nothing, a copy pastes the marks
+            // into the next document, and the numbers between them were left
+            // outside the isolates so they took the paragraph's direction
+            // anyway. The isolate belongs to the whole run, and the display
+            // path (`ltrRefs`) puts one there.
+      : 'Table (4-10) row (ب) p.4-65 is not applied to this panel: $reason. '
             'No exemption from a deflection calculation is claimed, and the '
             'deflection of a ribbed section is not calculated in this app.';
 }
