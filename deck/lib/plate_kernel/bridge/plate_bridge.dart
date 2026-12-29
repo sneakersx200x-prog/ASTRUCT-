@@ -1377,6 +1377,7 @@ class PlateExporter {
       final pdfs = <Uint8List>[];
       final dxfs = <String>[];
       final lines = <String>[];
+      final unprintable = <String>[];
       var bad = <String>[];
       for (final sheet in result.sheets) {
         final tally = <String, int>{};
@@ -1393,11 +1394,12 @@ class PlateExporter {
               .write(prims, sheet.paper, title: sheet.block.title);
         } on UnsupportedError catch (e) {
           // The sheet is drawn but cannot be printed: the writer has no glyph
-          // for one of its words. Say which sheet and why, rather than hand
-          // over a PDF of empty boxes.
-          return ExportResult(
-            refusals: <String>['Sheet ${sheet.sheetNumber}: ${e.message}'],
-          );
+          // for one of its words. Say which sheet and why, and leave that sheet
+          // out - the other sheets are drawn and printable, and one unprintable
+          // plate must not take the set with it.
+          unprintable
+              .add('Sheet ${sheet.sheetNumber} is not drawn: ${e.message}');
+          continue;
         }
         pdfs.add(pdf);
         dxfs.add(const DxfWriter().write(prims));
@@ -1412,7 +1414,15 @@ class PlateExporter {
           ..addAll(bad);
         continue;
       }
-      return ExportResult(pdfs: pdfs, dxfs: dxfs, lines: lines);
+      if (unprintable.isNotEmpty && pdfs.isEmpty) {
+        return ExportResult(refusals: unprintable);
+      }
+      return ExportResult(
+        pdfs: pdfs,
+        dxfs: dxfs,
+        lines: lines,
+        refusals: unprintable,
+      );
     }
     return ExportResult(refusals: refusals);
   }

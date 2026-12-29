@@ -275,7 +275,9 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       _last = out;
       _refusals = allRefusals;
     });
-    if (!out.ok) return;
+    // A refusal on one sheet does not stop the set: the sheets that were drawn
+    // are saved, and the ones that were not are on the page under "Not drawn".
+    if (out.pdfs.isEmpty) return;
     // Saved where the app saves every report, and shared so the file reaches
     // the engineer: a PDF written into a folder nothing opens is a file nobody
     // has.
