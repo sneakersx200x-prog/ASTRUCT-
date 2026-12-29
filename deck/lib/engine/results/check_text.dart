@@ -16,6 +16,7 @@ class CheckText {
   const CheckText({
     required this.name,
     required this.value,
+    required this.hasValue,
     required this.limit,
     required this.verdict,
     required this.source,
@@ -26,6 +27,7 @@ class CheckText {
   factory CheckText.of(Check check) => CheckText(
     name: check.name(),
     value: _valueCell(check),
+    hasValue: _hasValue(check),
     limit: _limitCell(check),
     verdict: check.verdict.label(),
     source: check.source.label,
@@ -39,6 +41,11 @@ class CheckText {
   /// This project's number, or the words the cell holds, or the verdict when
   /// nothing was computed.
   final String value;
+
+  /// Whether this row holds a number of its own. A row that computed nothing
+  /// prints words in the value cell instead - the verdict, or the reason - and
+  /// a screen that draws a number against a limit has to know which it has.
+  final bool hasValue;
 
   /// What the value was held to, or [kNoCell] where the clause states none.
   final String limit;
@@ -62,6 +69,9 @@ class CheckText {
     if (note.isNotEmpty) note,
     if (fillIn.isNotEmpty) fillIn,
   ].join(' · ');
+
+  static bool _hasValue(Check check) =>
+      check.valueText.isNotEmpty || check.value != null;
 
   static String _valueCell(Check check) {
     if (check.valueText.isNotEmpty) return check.valueText;

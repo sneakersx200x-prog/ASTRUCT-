@@ -40,7 +40,7 @@ import 'arabic_scan.dart';
 ///
 /// The tree holds 1273 Arabic lines in `lib/engine`, across 50 files.
 const Map<String, int> _arabicCeilings = <String, int>{
-  'lib/engine/design/aggregate/aggregate_engine.dart': 101,
+  'lib/engine/design/aggregate/aggregate_engine.dart': 98,
   'lib/engine/design/beam/beam_design.dart': 2,
   'lib/engine/design/beam/beam_engine.dart': 2,
   'lib/engine/design/beam/panelled_beams.dart': 2,
@@ -71,9 +71,15 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/slab/slab_engine.dart': 12,
   'lib/engine/design/slab/slab_thickness_path.dart': 2,
   'lib/engine/design/slab/slab_top_mesh.dart': 6,
+  // The two quoted items of 6-2-1-2-3, the shape slab_top_mesh.dart carries its
+  // own item in, and the Arabic half of the eleven notes the rows print. The
+  // note is what the engineer reads on an Arabic phone, and it carries numbers
+  // inside it, so it cannot be a dictionary key: the English sentence is not
+  // the same string twice. Same trade as the stair detailing, and the count
+  // only comes down.
   'lib/engine/design/slab/slab_clause_checks.dart': 62,
-  'lib/engine/design/stair/stair_deflection.dart': 25,
-  'lib/engine/design/stair/stair_detailing.dart': 151,
+  'lib/engine/design/stair/stair_deflection.dart': 18,
+  'lib/engine/design/stair/stair_detailing.dart': 150,
   'lib/engine/design/stair/stair_engine.dart': 3,
   'lib/engine/design/stair/stair_shear.dart': 19,
   'lib/engine/design/torsion/torsion_engine.dart': 1,

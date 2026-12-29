@@ -590,8 +590,7 @@ class _FamilyTile extends StatelessWidget {
   final FamilyRow row;
   final bool narrow;
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _body(BuildContext context) {
     final AppTokens t = context.tokens;
 
     final Widget value = row.computed
@@ -662,6 +661,20 @@ class _FamilyTile extends StatelessWidget {
       ),
     );
   }
+  @override
+  Widget build(BuildContext context) {
+    final Widget body = _body(context);
+    final String? navId = row.navId;
+    if (navId == null) return body;
+    // The element-checks row is a count of the rows on the verification tab:
+    // the number says there is a problem, and the row takes the reader to it.
+    return InkWell(
+      key: ValueKey<String>('family-${row.id}'),
+      onTap: () => context.app.setNav(navId),
+      child: body,
+    );
+  }
+
 }
 
 /// The structural plan, drawn by the plan page's own canvas.

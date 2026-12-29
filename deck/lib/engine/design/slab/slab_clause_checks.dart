@@ -43,7 +43,16 @@ Check slabTopMeshCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
-  final String nameKey = 'Top mesh, $dir direction, item 9 of 6-2-1-2-3';
+  // The direction in the page's own words. The Arabic notes carried the English
+  // token - «في الاتجاه short» - inside an Arabic sentence, which is the same
+  // defect the row's name had one line up.
+  final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
+  // The name is a whole string per direction, not one string with the direction
+  // inside it: a key the dictionary can hold. A name with a variable in it is a
+  // name the Arabic screen prints in English.
+  final String nameKey = dir == 'long'
+      ? 'Top mesh, long direction, item 9 of 6-2-1-2-3'
+      : 'Top mesh, short direction, item 9 of 6-2-1-2-3';
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 9',
     page: '6-7',
@@ -92,9 +101,9 @@ Check slabTopMeshCheck({
             '${_mm(requirement.floorMm2PerM)} mm²/m',
     noteAr: ok
         ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
-            'المطلوبة في الاتجاه $dir (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
+            'المطلوبة في الاتجاه $dirAr (السمك ${_mm(thicknessMm)} مم > ١٦٠)'
         : 'البلاطة ${_mm(thicknessMm)} مم، فالبند ٩ بيطلب ${_mm(required)} مم²/م شبكة '
-            'علوية في الاتجاه $dir، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
+            'علوية في الاتجاه $dirAr، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
             '${requirement.fractionGoverns ? 'الحاكم نسبة الـ٢٠٪' : 'الحاكم أرضية ٥ أسياخ ٨ مم/م'}: '
             '٢٠٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
             'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
@@ -126,12 +135,15 @@ Check slabBottomAtSupportsCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
+  final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
   final double third = positiveMm2PerM / 3;
   final bool ok = atSupportsMm2PerM + 1e-6 >= third;
   return Check(
     id: 'bottom_at_supports_$dir',
     elementId: elementId,
-    nameKey: 'Bottom steel reaching the supports, $dir direction, item 5 of 6-2-1-2-3',
+    nameKey: dir == 'long'
+        ? 'Bottom steel reaching the supports, long direction, item 5 of 6-2-1-2-3'
+        : 'Bottom steel reaching the supports, short direction, item 5 of 6-2-1-2-3',
     verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
     source: const SourceRef.code(
       '6-2-1-2-3 item 5',
@@ -142,16 +154,16 @@ Check slabBottomAtSupportsCheck({
     limit: third,
     unit: 'mm²/m',
     noteEn: ok
-        ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports '
+        ? '${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports in the $dir direction '
             'against the ${_mm(third)} mm²/m floor: a third of the '
             '${_mm(positiveMm2PerM)} mm²/m positive steel at midspan'
-        : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports, '
+        : 'only ${_mm(atSupportsMm2PerM)} mm²/m of bottom steel reaches the supports in the $dir direction, '
             'and the clause asks for a third of the ${_mm(positiveMm2PerM)} mm²/m '
             'positive steel at midspan, which is ${_mm(third)} mm²/m',
     noteAr: ok
-        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز مقابل أرضية '
+        ? '${_mm(atSupportsMm2PerM)} مم²/م حديد سفلي واصل للركائز في الاتجاه $dirAr مقابل أرضية '
             '${_mm(third)} مم²/م: ثلث الحديد الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر'
-        : 'واصل للركائز ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
+        : 'واصل للركائز في الاتجاه $dirAr ${_mm(atSupportsMm2PerM)} مم²/م بس، والبند بيطلب ثلث الحديد '
             'الموجب ${_mm(positiveMm2PerM)} مم²/م في منتصف البحر، يعني ${_mm(third)} مم²/م',
     evidence: CheckEvidence.code,
   );
@@ -336,24 +348,19 @@ Check slabBarExtensionCheck({
           'from that end to the end of the bar is not held',
       fillInAr: 'ليه تحت المراجعة: الجدول بيرسم أطوال قطع ثابتة ومبيحسبش فين '
           'بتنتهي منطقة الشد، فالمسافة من نهايتها لنهاية السيخ مش معلومة',
-      noteEn: 'The clause holds the run past the end of a tension zone to the lap '
-          'length of 4-2-5, which is ${_mm(lap)} mm on a ${_mm(barMm)} mm bar '
-          '(L_b = ${_mm(ld)} mm). The schedule draws span + 2 x 0.75 Ld for a '
-          'bottom bar and span/4 + 0.15 m for a top one, and neither is measured '
-          'from a tension-zone end. The same 0.75 is used twice in the workbook '
-          'and the two are not the same thing: in Bars!N39 to N41 it is the '
-          'CHECK threshold (at or above 0.75 Ld the bar needs its hook), and in '
-          'Bars!I46 it is a CUT LENGTH (span + 2 x 0.75 Ld). A threshold decides '
-          'whether a bar is anchored; a cut length is how long the bar is. '
-          'Neither is an extension past a tension zone, so neither is compared '
-          'to the lap here: the comparison needs the zone end first. Read from '
-          'PDF 198 and recorded in specs/findings.md #34.',
-      noteAr: 'البند بيحكم الامتداد بعد نهاية منطقة الشد بطول الرباط من 4-2-5، '
-          'وهو ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم (L_b = ${_mm(ld)} مم). '
-          'الجدول بيرسم البحر + 2 × ٠٫٧٥ Ld للسفلي وربع البحر + ٠٫١٥ م للعلوي، '
-          'ومفيش واحد منهم بيتقاس من نهاية منطقة شد. والـ٠٫٧٥ دي حد فحص الكعب في '
-          'الشيت (Bars!N39 إلى N41، منقولة في ld_rule.dart)، مش امتداد. ونفس الـ٠٫٧٥ مستعملة مرتين في الشيت والاتنين مش نفس الحاجة: في Bars!N39 إلى N41 هي عتبة فحص (عند ٠٫٧٥ Ld أو أكتر السيخ محتاج كعبه)، وفي Bars!I46 هي طول قطع (البحر + 2 × ٠٫٧٥ Ld). العتبة بتقرر إذا كان السيخ مثبت، وطول القطع هو طول السيخ، ومفيش واحد منهم امتداد بعد منطقة شد، فمش '
-          'بتتقارن بالرباط هنا: المقارنة محتاجة نهاية المنطقة الأول.',
+      // The row is under review for one reason, and the note says that reason
+      // and stops: the schedule does not compute where a tension zone ends, so
+      // the run past it is not held. The rest - the 0.75 being a check
+      // threshold in Bars!N39 to N41 and a cut length in Bars!I46 - is the
+      // workbook's business and lives in the register, not in a row that has to
+      // be read on a phone.
+      noteEn: 'The clause holds the bar\'s run past its tension zone to the lap '
+          '4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The schedule draws '
+          'fixed cut lengths and does not compute where the zone ends, so the '
+          'run past it is not held.',
+      noteAr: 'البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5 '
+          '(\u2066L_b\u2069 = ${_mm(lap)} مم). الجدول بيرسم أطوال قطع ثابتة '
+          'ومبيحسبش فين بتنتهي منطقة الشد، فالمسافة اللي البند بيقيسها مش معلومة.',
       evidence: CheckEvidence.code,
     );
   }
@@ -619,4 +626,9 @@ List<Check> slabClauseChecks(
   return out;
 }
 
-String _mm(double v) => v.toStringAsFixed(1);
+/// A number as the notes print it: one decimal, wrapped in U+2066 ... U+2069
+/// so it keeps its own direction inside an Arabic sentence. Isolated here,
+/// once, because every note that carries a number goes through this function:
+/// a number that reaches an Arabic line without its mark reads 115.0 mm as
+/// mm 115.0.
+String _mm(double v) => '\u2066${v.toStringAsFixed(1)}\u2069';

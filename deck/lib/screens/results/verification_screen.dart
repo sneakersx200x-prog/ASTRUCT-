@@ -1,0 +1,291 @@
+// The verification tab: every check the designs made, on one page.
+//
+// The rows existed and nothing showed them. `checksForModel` collected them, the
+// results board turned the list into a count - "48 of 60 elements" - and the
+// count says there is a problem without saying where. A slab 180 mm thick was
+// designed, its top mesh was computed, the row said FAIL, and no page in the app
+// printed it: the app knew the slab was over the clause and kept it to itself.
+//
+// The order is the reader's, not the engine's: what failed, then what could not
+// be computed, then everything else, and the rows that passed last. An engineer
+// opens this page to find the problem; a page that starts with ninety green rows
+// makes him scroll for it.
+import 'package:flutter/material.dart';
+
+import 'package:astruct/l10n/l10n.dart';
+import '../../engine/results/check.dart';
+import '../../engine/results/check_text.dart';
+import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/source_ref.dart';
+import '../../engine/results/project_reading.dart';
+import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/section_card.dart';
+
+/// The page's own order: a failure first, then a row that could not be
+/// computed, then the states that are not a verdict on the element, and a pass
+/// last. Ties keep the engine's order, which groups an element's rows together.
+int verificationRank(CheckVerdict v) => switch (v) {
+  CheckVerdict.fail => 0,
+  CheckVerdict.notComputed => 1,
+  CheckVerdict.review => 2,
+  CheckVerdict.notChecked => 3,
+  CheckVerdict.notApplicable => 4,
+  CheckVerdict.silent => 5,
+  CheckVerdict.pass => 6,
+};
+
+/// The rows in the page's order. Stable: two rows of one element that rank the
+/// same keep the order their engine made them in.
+List<ElementCheck> verificationOrder(List<ElementCheck> rows) {
+  final List<ElementCheck> out = List<ElementCheck>.of(rows);
+  final Map<ElementCheck, int> seat = <ElementCheck, int>{
+    for (int i = 0; i < rows.length; i++) rows[i]: i,
+  };
+  out.sort((ElementCheck a, ElementCheck b) {
+    final int byRank =
+        verificationRank(a.check.verdict).compareTo(verificationRank(b.check.verdict));
+    if (byRank != 0) return byRank;
+    return seat[a]!.compareTo(seat[b]!);
+  });
+  return out;
+}
+
+class VerificationScreen extends StatefulWidget {
+  const VerificationScreen({super.key});
+
+  @override
+  State<VerificationScreen> createState() => _VerificationScreenState();
+}
+
+class _VerificationScreenState extends State<VerificationScreen> {
+  List<ElementCheck>? _rows;
+  int? _key;
+  String? _why;
+
+  /// The rows, read once per change of the project's values: the column design
+  /// and the footings chain are what this page costs, and a theme or a scroll
+  /// must not pay for them again.
+  List<ElementCheck> _rowsFor(AppState app) {
+    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    if (_rows != null && _key == key) return _rows!;
+    _key = key;
+    final project = app.project;
+    final model = app.model;
+    if (project == null || model == null) {
+      _rows = const <ElementCheck>[];
+      _why = project == null
+          ? tr('no project is open')
+          : tr('the project has no grid yet: no spans are entered');
+      return _rows!;
+    }
+    final ProjectReading reading = ProjectReading.read(
+      project: project,
+      model: model,
+    );
+    _rows = verificationOrder(checksForModel(reading));
+    _why = _rows!.isEmpty
+        ? tr('no element design has run: nothing has been checked yet')
+        : null;
+    return _rows!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final List<ElementCheck> rows = _rowsFor(app);
+
+    int of(CheckVerdict v) =>
+        rows.where((ElementCheck r) => r.check.verdict == v).length;
+    final String counts = trf(
+      '{0} failed · {1} not computed · {2} under review · {3} passed',
+      <String>[
+        '${of(CheckVerdict.fail)}',
+        '${of(CheckVerdict.notComputed)}',
+        '${of(CheckVerdict.review)}',
+        '${of(CheckVerdict.pass)}',
+      ],
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        SectionCard(
+          title: tr('Verification'),
+          subtitle: counts,
+          child: _why != null
+              ? Text(_why!, style: ts(context, size: 12.5, color: t.warn))
+              : Text(
+                  trf('{0} rows, the ones that failed first', <String>[
+                    '${rows.length}',
+                  ]),
+                  style: ts(context, size: 12.5, color: t.muted),
+                ),
+        ),
+        const SizedBox(height: 12),
+        VerificationList(rows: rows),
+      ],
+    );
+  }
+}
+
+/// The glyph for a verdict, as an icon: the same seven shapes the model's own
+/// marks draw, from a font the app ships rather than from the text.
+IconData _markIcon(CheckVerdict v) => switch (v) {
+  CheckVerdict.pass => Icons.check,
+  CheckVerdict.fail => Icons.close,
+  CheckVerdict.notComputed => Icons.remove,
+  CheckVerdict.review => Icons.help_outline,
+  CheckVerdict.silent => Icons.block,
+  CheckVerdict.notChecked => Icons.not_interested,
+  CheckVerdict.notApplicable => Icons.circle_outlined,
+};
+
+/// The rows, as the page draws them. One widget, so a golden can show the list
+/// the screen shows without standing up a whole project behind it.
+class VerificationList extends StatelessWidget {
+  const VerificationList({super.key, required this.rows});
+
+  final List<ElementCheck> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final ElementCheck row in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CheckTile(row: row),
+          ),
+      ],
+    );
+  }
+}
+
+/// The clause a reference opens with, and the item it names: the reference
+/// `6-2-1-2-3 item 2, with 4-2-5-4-1 item ب` opens with `6-2-1-2-3 item 2`.
+/// Empty when the reference does not open with a clause number at all.
+String _openingClause(String reference) {
+  final Match? m =
+      RegExp(r'^[0-9]+(?:-[0-9]+)+(?:\s+item\s+[^\s,]+)?').firstMatch(reference);
+  return m?.group(0) ?? '';
+}
+
+/// The line under a row: the book and the page, and a second clause when the
+/// row stands on one.
+///
+/// The row's own name already says its clause - "امتداد السيخ بعد منطقة الشد،
+/// البند ٢ من 6-2-1-2-3" - and the line under it said it again, in English and
+/// in Latin digits: one clause printed twice in one card. The name keeps the
+/// clause; this line keeps the book, the page and whatever the name does not
+/// say. A row whose name carries no clause prints the whole citation as before,
+/// so nothing loses its reference.
+String _sourceLine(Check check, CheckText text) {
+  final SourceRef src = check.source;
+  final String opening = _openingClause(src.reference);
+  if (src.edition.isEmpty || opening.isEmpty || !text.name.contains(opening.split(' ').first)) {
+    return src.label;
+  }
+  final String rest = src.reference
+      .substring(opening.length)
+      .replaceFirst(RegExp(r'^[\s,]+'), '')
+      .trim();
+  return <String>[
+    src.edition,
+    if (rest.isNotEmpty) rest,
+    // The page is isolated where it sits, not the line it sits in: a hyphen
+    // between two digits is neutral, so in an Arabic paragraph "6-7" printed
+    // "7-6" the moment the Latin clause that used to anchor it left the line.
+    // The mark belongs to the number, so the number reads the same in any
+    // sentence that later puts it somewhere else.
+    if (src.page.isNotEmpty) '${tr('p.')} \u2066${src.page}\u2069',
+  ].join('  ·  ');
+}
+
+/// The row's number against what it was held to.
+///
+/// A row that computed nothing has no number, and the value cell said so by
+/// printing the verdict word in the number's place: a review row read
+/// "660  /  مراجعة", a number and a word in one cell, with the verdict printed
+/// again at the top of the same card. The cell now says there is no number to
+/// compare, and the limit the row will be held to follows it, so the sentence
+/// is the row's own and not a verdict read twice.
+String _valueLine(CheckText text) {
+  if (text.hasValue) return '${text.value}  /  ${text.limit}';
+  final String none = tr('no number to compare');
+  return text.limit == kNoCell ? none : '$none  ·  ${tr('limit')}: ${text.limit}';
+}
+
+class CheckTile extends StatelessWidget {
+  const CheckTile({super.key, required this.row});
+
+  final ElementCheck row;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Check check = row.check;
+    final CheckText text = CheckText.of(check);
+    final Color colour = switch (check.verdict) {
+      CheckVerdict.fail => t.rose,
+      CheckVerdict.notComputed => t.warn,
+      CheckVerdict.review => t.amber,
+      CheckVerdict.pass => t.muted,
+      _ => t.faint,
+    };
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // The mark is drawn, not typed. The seven glyphs the model
+              // carries are missing from both faces the app ships, and an Arabic
+              // phone printed a box where the verdict should be - the one place
+              // a reader looks first. An icon has no font to be missing from.
+              Icon(_markIcon(check.verdict), size: 16, color: colour),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${row.elementName} · ${text.name}',
+                  style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                text.verdict,
+                style: ts(context, size: 10.5, weight: FontWeight.w700, color: colour),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _valueLine(text),
+            style: ts(context, size: 12, color: t.text),
+          ),
+          if (text.note.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(text.note, style: ts(context, size: 11, color: t.muted, height: 1.35)),
+          ],
+          if (text.fillIn.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
+          ],
+          const SizedBox(height: 4),
+          Text(_sourceLine(check, text),
+              style: ts(context, size: 10.5, color: t.faint)),
+        ],
+      ),
+    );
+  }
+}

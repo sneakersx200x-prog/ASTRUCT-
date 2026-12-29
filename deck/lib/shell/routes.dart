@@ -16,6 +16,7 @@ import '../screens/plan_editor_screen.dart';
 import '../screens/plates/plate_sheets_screen.dart';
 import '../screens/project_data/project_data_screen.dart';
 import '../screens/results/quantities_screen.dart';
+import '../screens/results/verification_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/stair/stair_screen.dart';
@@ -59,6 +60,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // member by member and the plan. The row used to open the placeholder, which
   // is the defect this map exists to stop: a nav row that opens nothing.
   'boq' => const QuantitiesScreen(),
+  // The verification tab: every check the designs made, failures first. The
+  // rows were collected and printed nowhere - a slab over its clause said so to
+  // no one - and this is the page that shows them.
+  'checks' => const VerificationScreen(),
   // The plate sheets: the open project's beams drawn as a plate set, with
   // its own row beside the results board. It was written and left in the
   // tree with nothing importing it; the guard on this branch is what said

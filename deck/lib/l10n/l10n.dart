@@ -18,6 +18,12 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The verification tab's two small words. The page under a clause is «ص.»,
+  // and a row that computed no number says so in words instead of borrowing
+  // the verdict for its value cell.
+  'p.': 'ص.',
+  'no number to compare': 'مفيش رقم نقارن بيه',
+  'limit': 'الحد',
   // The water section's card: the inputs, the two checks of 4-3-2-7, and the
   // two rows that say what the code says about a tank and what it does not.
   'THE SECTION': 'المقطع',
@@ -5296,6 +5302,18 @@ const Map<String, String> _ar = {
   'Dead part of the load': 'الجزء الميت من الحمل',
   'Live part of the load': 'الجزء الحي من الحمل',
   'End of tension zone, from the support face': 'نهاية منطقة الشد من وجه الركيزة',
+  'Verification': 'التحقق',
+  'Top mesh, short direction, item 9 of 6-2-1-2-3': 'شبكة علوية، الاتجاه القصير، البند ٩ من \u20666-2-1-2-3\u2069',
+  'Top mesh, long direction, item 9 of 6-2-1-2-3': 'شبكة علوية، الاتجاه الطويل، البند ٩ من \u20666-2-1-2-3\u2069',
+  'Bottom steel reaching the supports, short direction, item 5 of 6-2-1-2-3': 'الحديد السفلي الواصل للركائز، الاتجاه القصير، البند ٥ من \u20666-2-1-2-3\u2069',
+  'Bottom steel reaching the supports, long direction, item 5 of 6-2-1-2-3': 'الحديد السفلي الواصل للركائز، الاتجاه الطويل، البند ٥ من \u20666-2-1-2-3\u2069',
+  'Curtailment at the fifth of the clear span, item 3 of 6-2-1-2-3': 'الكمس عند خُمس البحر الخالص، البند ٣ من \u20666-2-1-2-3\u2069',
+  'Bar extension past the tension zone, item 2 of 6-2-1-2-3': 'امتداد السيخ بعد منطقة الشد، البند ٢ من \u20666-2-1-2-3\u2069',
+  'Smallest main bar diameter, item 8 of 6-2-1-2-3': 'أصغر قطر للسيخ الرئيسي، البند ٨ من \u20666-2-1-2-3\u2069',
+  'Welded mesh route, item 6 of 6-2-1-2-3': 'مسار الشبك الملحوم، البند ٦ من \u20666-2-1-2-3\u2069',
+  '{0} failed · {1} not computed · {2} under review · {3} passed': '{0} فشل · {1} مش محسوب · {2} مراجعة · {3} عدّى',
+  '{0} rows, the ones that failed first': '{0} صف، اللي فشل الأول',
+  'no element design has run: nothing has been checked yet': 'مفيش تصميم عنصر اشتغل: مفيش حاجة اتفحصت لسه',
   'The panel and the materials': 'البلاطة والمواد',
   'The exposure class, and the cover the table prints for it': 'فئة التعرض، والغطاء اللي الجدول بيطبعه لها',
   'Cover to durability': 'الغطاء للدوام',

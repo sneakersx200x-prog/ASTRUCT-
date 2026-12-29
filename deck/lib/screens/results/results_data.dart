@@ -106,6 +106,7 @@ class FamilyRow {
     this.decimals = 1,
     this.note,
     this.missing,
+    this.navId,
   });
 
   final String id;
@@ -119,6 +120,11 @@ class FamilyRow {
   final double? value;
   final int decimals;
   final String? note;
+
+  /// The page this row opens, when it opens one. The element-checks row is a
+  /// count of the rows on the verification tab: the number says there is a
+  /// problem, and this is what takes the reader to where it is.
+  final String? navId;
 
   /// The input or the engine this family is waiting for. Required: a row with
   /// no number and no reason is the thing this page exists to stop.
@@ -456,6 +462,11 @@ class ResultsData {
 
   /// The ten families the board does not reach yet, each with the input or the
   /// engine it is waiting for.
+  /// The families with no reading behind them, for a test that judges the rows
+  /// themselves - which page a row opens - without paying for a design.
+  static List<FamilyRow> familiesForTest() =>
+      _families(null, why: 'no project is open');
+
   static List<FamilyRow> _families(
     ColumnsDesign? columns, {
     String? why,
@@ -527,6 +538,7 @@ class ResultsData {
         // silent about it, and silence reads as a pass.
         FamilyRow(
           id: 'element_checks',
+          navId: 'checks',
           kind: FamilyKind.check,
           label: tr('Element checks'),
           unit: '',
