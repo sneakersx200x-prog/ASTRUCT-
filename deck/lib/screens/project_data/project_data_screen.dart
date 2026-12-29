@@ -585,6 +585,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 ),
                 const SizedBox(height: 10),
                 _TextField(
+                  key: const ValueKey<String>('project-data-client'),
                   label: tr('Client'),
                   controller: _client,
                   onChanged: (String v) => _writeText('client', v),
@@ -695,6 +696,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 ProjectChoice(
+                  key: const ValueKey<String>('project-data-fcu'),
                   label: tr('Concrete grade'),
                   module: 'slab',
                   keyName: 'fcu',
@@ -705,6 +707,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   onSaved: () => setState(() {}),
                 ),
                 ProjectChoice(
+                  key: const ValueKey<String>('project-data-fy'),
                   label: tr('Steel grade'),
                   module: 'slab',
                   keyName: 'fy',
@@ -999,7 +1002,10 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
 
 class _TextField extends StatelessWidget {
   const _TextField(
-      {required this.label, required this.controller, required this.onChanged});
+      {super.key,
+      required this.label,
+      required this.controller,
+      required this.onChanged});
 
   final String label;
   final TextEditingController controller;

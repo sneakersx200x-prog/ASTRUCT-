@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/project_data/project_data_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
@@ -40,11 +41,21 @@ void main() {
     )));
     await tester.pump();
 
-    await tester.tap(find.text('35').first);
+    // By the field, not by the first '35' on the page. A finder that counts
+    // rows breaks the day a row is added, and rows are added: this test failed
+    // when the slab's ground question arrived, and it would have failed again
+    // for every field after it. The key names the field; the page may grow.
+    final Finder fcu = find.byKey(const ValueKey<String>('project-data-fcu'));
+    await tester.ensureVisible(fcu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: fcu, matching: find.text('35')));
     await tester.pump();
     expect(p.maybeNumber('slab', 'fcu'), 35);
 
-    await tester.tap(find.text('420').first);
+    final Finder fy = find.byKey(const ValueKey<String>('project-data-fy'));
+    await tester.ensureVisible(fy);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: fy, matching: find.text('420')));
     await tester.pump();
     expect(p.maybeNumber('slab', 'fy'), 420);
 
@@ -111,7 +122,15 @@ void main() {
     await tester.tap(columnCoverRow);
     await tester.pumpAndSettle();
     final Rect viewport = tester.getRect(find.byType(SingleChildScrollView));
-    final Rect columnCoverEditor = tester.getRect(find.byType(ProjectChoice).last);
+    // The column cover's own choice, by its label: `ProjectChoice.last` was the
+    // one the page happened to end with, and the page grows - a field added
+    // below it would have made this assert about the wrong widget.
+    final Rect columnCoverEditor = tester.getRect(
+      find.ancestor(
+        of: find.text(tr('Column cover')),
+        matching: find.byType(ProjectChoice),
+      ),
+    );
     expect(columnCoverEditor.overlaps(viewport), isTrue);
 
     final Finder storeyHeightsRow =
@@ -133,7 +152,16 @@ void main() {
     )));
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField).at(1), 'م. سامي');
+    // The second TextField on the page was the client's until a field was
+    // added above it. The key names the field; the page may grow.
+    final Finder client =
+        find.byKey(const ValueKey<String>('project-data-client'));
+    await tester.ensureVisible(client);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: client, matching: find.byType(TextField)),
+      'م. سامي',
+    );
     await tester.pump();
     expect(p.modules['meta']?['client'], 'م. سامي');
   });
