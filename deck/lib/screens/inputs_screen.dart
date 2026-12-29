@@ -298,40 +298,46 @@ class _InputsScreenState extends State<InputsScreen> {
   Widget _checksTable(BuildContext context, AppTokens t, AggregateResult beam) {
     final List<Widget> rows = <Widget>[];
     for (final AggregateCheck c in beam.checks) {
+      // The reason is the sentence the reader came for, so it gets the card's
+      // whole width on its own line. Beside the title and the pair it was
+      // squeezed into a column two words wide: «المقاس الاسمي للركام مش مُدخل،
+      // فمفيش مقاس يتقارن بالحد 38 مم» came out as seven lines.
       rows.add(
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _chip(c.state),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(c.title, style: ts(context, size: 13)),
-                    const SizedBox(height: 2),
-                    Text(
-                      c.reason,
-                      style: ts(context, size: 11.5, color: t.muted),
-                    ),
-                  ],
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _chip(c.state),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(c.title, style: ts(context, size: 13)),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              const SizedBox(height: 5),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: <Widget>[
                   Text(
                     c.missingInput || c.limitMm == null ? '—' : _pair(c),
                     style: ts(context, size: 12.5),
                   ),
-                  const SizedBox(height: 2),
-                  Text('${c.clause} · ${c.page}', style: ts(context, size: 10.5, color: t.faint)),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${c.clause} · ${c.page}',
+                    style: ts(context, size: 10.5, color: t.faint),
+                  ),
                 ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                c.reason,
+                style: ts(context, size: 11.5, color: t.muted, height: 1.45),
               ),
             ],
           ),

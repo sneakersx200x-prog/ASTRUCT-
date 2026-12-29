@@ -7,6 +7,7 @@
 // not computed, not passed.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/models.dart';
@@ -51,6 +52,8 @@ void main() {
     expect(find.textContaining('20 مم'), findsNothing);
   });
 
+  _layoutTests();
+
   test('a size nobody entered passes no check', () {
     const i = AggregateInputs(
       nominalMaxMm: 20,
@@ -64,5 +67,34 @@ void main() {
     final r = computeAggregate(i);
     expect(r.checks.where((c) => c.state == CheckState.pass), isEmpty);
     expect(r.checks.every((c) => c.state == CheckState.review), isTrue);
+  });
+}
+
+// The card's own layout: a check's reason is a sentence, and a sentence in a
+// column two words wide is not read. It gets the card's width on its own line.
+void _layoutTests() {
+  testWidgets('a check reason is laid out across the card', (t) async {
+    await _pumpInputs(t);
+    final reason = find.textContaining('فمفيش مقاس يتقارن بالحد').first;
+    final width = t.getSize(reason).width;
+    expect(
+      width,
+      greaterThan(240),
+      reason: 'the reason is squeezed into a column beside the title',
+    );
+  });
+
+  testWidgets('the cover card names every missing value, cut nowhere', (
+    t,
+  ) async {
+    await _pumpInputs(t);
+    final finder = find.textContaining('slab thickness');
+    expect(finder, findsOneWidget);
+    debugPrint('TEXT: ${t.widget<Text>(finder).data}');
+    debugPrint('SIZE: ${t.getSize(finder)}');
+    final para = t.renderObject<RenderParagraph>(
+      find.descendant(of: finder, matching: find.byType(RichText)),
+    );
+    expect(para.didExceedMaxLines, isFalse);
   });
 }
