@@ -1524,7 +1524,7 @@ class WallsEngine {
         StepValue.computed(
           'cover',
           'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
-              ' · جدول 4-13 للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
+              ' · جدول 4-13 للحوائط والبلاطات المصمتة \u2066(fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)\u2069'
               ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
               ' · و٢٥ مم دي بتعدي ${ar(passes.toString())} فئة بس من الأربعة: الحوائط والبلاطات المصمتة عند f_cu $gradeWord ٢٥ عايزة $needList',
           StepBasis.code,

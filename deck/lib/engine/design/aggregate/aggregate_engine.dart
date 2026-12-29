@@ -988,9 +988,9 @@ SpacingAudit spacingAudit({
       ? 'سيخ واحد في الصف: مفيش مسافة صافية تتحقق'
       : pass
       ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
-            '(${req.governing}) — ${SpacingRequirement.clause}'
+            '\u2066(${req.governing})\u2069 — ${SpacingRequirement.clause}'
       : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
-            '(${req.governing}) — الحديد ده مش هيتصب';
+            '\u2066(${req.governing})\u2069 — الحديد ده مش هيتصب';
 
   return SpacingAudit(
     requirement: req,
