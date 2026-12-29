@@ -4,7 +4,7 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T23:45:32"
+  "generated": "2026-12-29T23:51:55"
  },
  "conventions": {
   "axes": "x to the right, y upwards, +z out of the page",
@@ -12,11 +12,11 @@
   "moments": "counter-clockwise positive about +z",
   "support_force": "a reaction is the force the SUPPORT APPLIES TO THE STRUCTURE, positive in +y. R_B = -8.889 means the prop pulls the beam down",
   "internal_moment": "M_*_internal is the bending moment INSIDE the member at that station, sagging positive. At a fixed end a downward load gives a negative (hogging) value",
-  "axial": "N positive in TENSION: a tie reads +, a strut reads -. The engine reports N positive in COMPRESSION; the one conversion between them is axialForReference in lib/engine/design/analysis/axial_convention.dart, and no comparison negates a number at its own call site.",
   "reaction_moment": "M_*_reaction is the couple the support applies to the member = -M_*_internal. A stiffness program usually reports this one",
   "displacement": "v positive upwards; a downward deflection is negative",
   "rotation": "theta positive counter-clockwise",
-  "influence_ordinate": "response to a unit downward moving load at z; unit is m for a moment, - for a force"
+  "influence_ordinate": "response to a unit downward moving load at z; unit is m for a moment, - for a force",
+  "axial": "axial force N is TENSION POSITIVE: a negative value is compression. Never report compression as positive"
  },
  "reject_cases": [
   {

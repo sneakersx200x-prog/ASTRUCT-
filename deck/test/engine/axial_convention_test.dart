@@ -43,7 +43,10 @@ void main() {
         reason: 'a file of force values that does not say which way they point '
             'is four cases waiting to be read backwards');
     expect(axial!.toUpperCase(), contains('TENSION'));
-    expect(axial, contains('axialForReference'));
+    // No assertion on a Dart symbol. A data file that names a function ties the
+    // reference to one implementation detail, and renaming the function breaks
+    // the reference. The conversion is named where the code is:
+    // lib/engine/design/analysis/axial_convention.dart.
     // The engine's side of it, in the one place the sign flips.
     expect(axialFromReference(1).isNegative, isTrue);
     expect(axialForReference(-1), greaterThan(0));
