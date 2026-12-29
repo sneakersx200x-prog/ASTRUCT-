@@ -20,10 +20,15 @@ import 'clause_promise_inventory.dart';
 /// is the one this file exists to catch. It may move, with a reason written
 /// here in the same commit as the sentence that moved it.
 ///
-/// 394 on 29 December, after the stair and chapter-6 rewrites. The same day it
-/// read 393 while a rewritten sentence cited «6-1 item ي» in a form the scanner
-/// did not see - which is the case this pin is for.
-const int kNoteTotal = 394;
+/// 394 on my branch on 29 December, after the stair and chapter-6 rewrites;
+/// 405 on the merged head the same day, where the bay-grid branch added eleven
+/// clause-citing sentences. The number is the merged tree's, because that is
+/// where this file runs: 394 + 11.
+///
+/// The same day it read 393 on my branch while a rewritten sentence cited
+/// «6-1 item ي» in a form the scanner did not see - which is the case this pin
+/// is for.
+const int kNoteTotal = 405;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {

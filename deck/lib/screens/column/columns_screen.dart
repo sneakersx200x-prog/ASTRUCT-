@@ -426,6 +426,13 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         const SizedBox(height: 14),
       ],
       if (d.groups.isNotEmpty) ...<Widget>[
+        // The verdict belongs above the table, because the table is what the
+        // page opens on: the check page had the card and the design page - the
+        // one an engineer actually lands on - printed a table of rows and left
+        // the sum to the reader. A red row under a heading that says the
+        // section was designed is the defect the card exists to stop.
+        _sectionVerdictCard(context, SectionCheck(design: d)),
+        const SizedBox(height: 12),
         SectionCard(
           title: tr('The design'),
           subtitle: '${d.groups.length}',
@@ -433,7 +440,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               _header(context, t),
-              for (final ColumnGroupResult g in d.groups) _tableRow(context, t, g),
+              for (final ColumnGroupResult g in d.groups) _tableRow(context, t, g, c),
             ],
           ),
         ),
@@ -959,8 +966,46 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
       );
 
-  Widget _tableRow(BuildContext context, AppTokens t, ColumnGroupResult g) {
+  Widget _tableRow(
+    BuildContext context,
+    AppTokens t,
+    ColumnGroupResult g,
+    ColumnsConfig c,
+  ) {
     final double util = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
+    // The margin, in the governing row's own unit, on the rows that are at the
+    // limit: a ratio says 0.97 and leaves the reader to work out what that is
+    // in kN. The governing row is the one the ratio came from, so the margin
+    // and the ratio are the same check and cannot disagree.
+    String margin = '';
+    if (util >= 0.95) {
+      final List<ColumnCheck> rows = columnChecks(
+        g,
+        lambdaLimit: c.lambdaLimit,
+      );
+      ColumnCheck? governing;
+      double governingRatio = 0;
+      for (final ColumnCheck r in rows) {
+        final double? v = r.value;
+        final double? l = r.limit;
+        if (v == null || l == null || l == 0) continue;
+        final double ratio = r.atMost ? v / l : l / v;
+        if (governing == null || ratio > governingRatio) {
+          governing = r;
+          governingRatio = ratio;
+        }
+      }
+      if (governing != null && governing.value != null && governing.limit != null) {
+        final double required =
+            governing.atMost ? governing.value! : governing.limit!;
+        final double available =
+            governing.atMost ? governing.limit! : governing.value!;
+        final double left = available - required;
+        margin = left >= 0
+            ? trf('spare {0} {1}', <String>[left.toStringAsFixed(1), governing.unit])
+            : trf('over by {0} {1}', <String>[(-left).toStringAsFixed(1), governing.unit]);
+      }
+    }
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
@@ -1006,6 +1051,21 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 ),
             ],
           ),
+          if (margin.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              // Its own line, in the page's direction: the row's cells are
+              // numbers, and an Arabic sentence inside a numeric cell is the
+              // one language split this page does not do.
+              child: BidiText(
+                margin,
+                style: ts(
+                  context,
+                  size: 11,
+                  color: util > 1.0 ? t.rose : t.amber,
+                ),
+              ),
+            ),
           if (g.keMark != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),

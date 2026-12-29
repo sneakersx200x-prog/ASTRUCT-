@@ -864,6 +864,46 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
+  // The bay-grid branch's nine clause-citing sentences, listed by the run on
+  // the merged tree on 29 December. Each cites a clause with a page and none of
+  // them is asserted yet: the sentences are debt with the file that prints them
+  // as the owner, which is what this register is for.
+  '226ea80effae': (
+    who: 'ribbed_slab.dart',
+    why: 'the panel is the branch of 6-2-2-3: the sentence names the branch, '
+        'the number it decides is not asserted',
+  ),
+  '227e4100d870': (
+    who: 'ribbed_slab.dart',
+    why: '6-2-1-2 p.6-4 makes it a two-way panel; the sentence is the reason '
+        'the row prints, and no test reads it',
+  ),
+  '5788f3bc2dfd': (
+    who: 'ribbed_slab.dart',
+    why: 'the bay is two-way by 6-2-1-2 p.6-4 - the same rule in the other '
+        'direction, asserted nowhere',
+  ),
+  '6cbffd213ec5': (
+    who: 'ribbed_slab.dart',
+    why: '6-2-2-3, only the short direction carries ribs',
+  ),
+  '8ad789be51a1': (
+    who: 'ribbed_slab.dart',
+    why: '6-2-1-3-1 p.6-7, the spacing the ribbed slab is held to',
+  ),
+  '8d904654a69f': (
+    who: 'ribbed_slab.dart',
+    why: '6-2-1-3-4-أ p.6-9, the two-way mesh cap in the ribbed panel',
+  ),
+  '4385472f26f2': (
+    who: 'slab_engine.dart',
+    why: 'Slabs!M13, the cover against the greater of two dimensions: the cell '
+        'is transcribed, the sentence is not asserted',
+  ),
+  '339a80a1eaad': (
+    who: 'slab_panels_for_model.dart',
+    why: 'the dimensions of 6-2-2 p.6-14 that make a panel two-way',
+  ),
   'f35ece464d7e': (
     who: 'bar_schedules.dart',
     why: 'the concentrated bars printed as a schedule row; the row is counted, '
