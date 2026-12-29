@@ -2,7 +2,7 @@
 //
 // The row that stood here said EXEMPT whenever the waist met the span/30
 // thickness minimum of 6-2-1-2-2. That is not what exempts a member from a
-// deflection calculation. The exemption is table 4-10 on printed 4-65 (PDF 145),
+// deflection calculation. The exemption is table 4-10 on printed 4-65 (PDF 145), [[tag:page-from-register:4-65]]
 // whose caption is «نسبة البحر الخالص إلى العمق الكلي (t/h) لما لم يتم حساب
 // الترخيم», and item 1 of the minimum-thickness clause on printed 6-4 says the
 // calculation may be waived when the slab's thickness is not less than the
@@ -23,10 +23,10 @@
 // the old row called it exempt on that basis alone. At the default 150 mm the
 // ratio is 21.0 and the member is exempt on both counts.
 //
-// Where the ratio is exceeded, cl. 4-3-1-3-1 applies: total deflection under all
-// loads, measured from the support level, not more than L/250 (Eq [4-74]) for
-// beams and one-way and two-way slabs, L/450 (Eq [4-75]) for a cantilever, with
-// the long-term part multiplied by alpha = xi / (1 + 50 mu') (Eq [4-73], printed
+// Where the ratio is exceeded, cl. 4-3-1-3-1 applies: total deflection under all [[tag:page-from-register:4-65]]
+// loads, measured from the support level, not more than L/250 (Eq [4-74]) for [[tag:page-from-register:4-63]]
+// beams and one-way and two-way slabs, L/450 (Eq [4-75]) for a cantilever, with [[tag:page-from-register:4-63]]
+// the long-term part multiplied by alpha = xi / (1 + 50 mu') (Eq [4-73], printed [[tag:page-from-register:4-62]]
 // 4-62) and xi = 2.00 at five years or more from figure 4-31. That calculation
 // is not made here yet: it needs the sustained share of the live load, which no
 // stair input carries, and this module does not invent it.
@@ -45,13 +45,13 @@ import './stair_engine.dart';
 /// A number and its unit kept left to right inside an Arabic sentence.
 String _iso(String v) => '\u2066$v\u2069';
 
-/// The limit cl. 4-3-1-2 item (ب) sets on the instantaneous deflection under
-/// the live load alone: L/360, on printed 4-63. Eq [4-77] defines the quantity
+/// The limit cl. 4-3-1-2 item (ب) sets on the instantaneous deflection under [[tag:page-from-register:4-63]]
+/// the live load alone: L/360, on printed 4-63. Eq [4-77] defines the quantity [[tag:page-from-register:4-63]]
 /// it governs as the deflection under dead plus live minus the deflection under
 /// dead alone - which is not the immediate deflection under all loads, and not
 /// the same check as L/250.
 ///
-/// The slab's own [kLimitLiveInstant] is L/360 too, cited to Eq [4-76] for the
+/// The slab's own [kLimitLiveInstant] is L/360 too, cited to Eq [4-76] for the [[tag:page-from-register:4-63]]
 /// case where the non-structural elements do not tolerate deflection. The stair
 /// row cites item (ب) and [4-77] because that is the clause it is read from; the
 /// number is the same and the source is not.
@@ -79,7 +79,7 @@ class StairDeflectionExemption {
   /// The table's own number for this element and support condition.
   final double tableRatio;
 
-  /// Eq [4-81]: 0.40 + f_y / 700. It is 1.00 at f_y = 420, which is the grade
+  /// Eq [4-81]: 0.40 + f_y / 700. It is 1.00 at f_y = 420, which is the grade [[tag:page-from-register:4-62]]
   /// the table was printed for.
   final double steelFactor;
 
@@ -92,7 +92,7 @@ class StairDeflectionExemption {
   /// Clear span over the total depth, the ratio the table's caption names.
   double get ratio => spanMm / totalDepthMm;
 
-  /// The table value divided by Eq [4-81]'s factor: the ratio this member may
+  /// The table value divided by Eq [4-81]'s factor: the ratio this member may [[tag:page-from-register:4-62]]
   /// reach and still be exempt.
   double get allowedRatio => tableRatio / steelFactor;
 
@@ -152,11 +152,11 @@ StairDeflectionExemption stairDeflectionExemption({
   );
 }
 
-/// The calculation cl. 4-3-1-3-1 asks for when table 4-10 does not exempt the
+/// The calculation cl. 4-3-1-3-1 asks for when table 4-10 does not exempt the [[tag:page-from-register:4-65]]
 /// member, with every term it used kept on the object so the row can print them.
 ///
-/// What the code gives: the limit (L/250, Eq [4-74], and L/450, Eq [4-75], for
-/// a cantilever), the creep factor alpha = xi / (1 + 50 mu') (Eq [4-73]), and xi
+/// What the code gives: the limit (L/250, Eq [4-74], and L/450, Eq [4-75], for [[tag:page-from-register:4-63]]
+/// a cantilever), the creep factor alpha = xi / (1 + 50 mu') (Eq [4-73]), and xi [[tag:page-from-register:4-62]]
 /// = 2.00 at five years or more. What it does not give: the elastic coefficient
 /// of the span, the cracked inertia, and the modular ratio - those are
 /// structural analysis, and the row says so instead of citing a clause.
@@ -194,20 +194,20 @@ class StairDeflectionCalculation {
   final double deltaTotalImmediateMm, deltaSustainedImmediateMm;
 
   /// The immediate deflection under the dead load alone. It is what makes
-  /// Eq [4-77]'s difference a number rather than an assertion: the live-load
+  /// Eq [4-77]'s difference a number rather than an assertion: the live-load [[tag:page-from-register:4-63]]
   /// part is this quantity subtracted from the total immediate deflection, not
   /// a separate analysis with its own assumptions.
   final double deltaDeadImmediateMm;
 
   final double alpha, deltaTotalMm;
 
-  /// L/250, Eq [4-74], or L/450, Eq [4-75], for a cantilever.
+  /// L/250, Eq [4-74], or L/450, Eq [4-75], for a cantilever. [[tag:page-from-register:4-63]]
   final DeflectionLimit limit;
 
-  /// L/360, cl. 4-3-1-2 item (ب), on printed 4-63.
+  /// L/360, cl. 4-3-1-2 item (ب), on printed 4-63. [[tag:page-from-register:4-63]]
   final DeflectionLimit liveLimit;
 
-  /// mu-prime = A_s' / (b d), the compression steel ratio Eq [4-73] asks for.
+  /// mu-prime = A_s' / (b d), the compression steel ratio Eq [4-73] asks for. [[tag:page-from-register:4-62]]
   final double muDash;
 
   /// The compression steel the ratio came from, or null when it was not given
@@ -222,7 +222,7 @@ class StairDeflectionCalculation {
 
   double get allowedMm => limit.of(spanMm);
 
-  /// The instantaneous deflection under the live load alone, Eq [4-77]:
+  /// The instantaneous deflection under the live load alone, Eq [4-77]: [[tag:page-from-register:4-63]]
   /// delta under dead plus live, minus delta under dead.
   double get deltaLiveMm => deltaTotalImmediateMm - deltaDeadImmediateMm;
 
@@ -309,7 +309,7 @@ class StairDeflectionCalculation {
   String get lineAr => arf(_sentence, _sentenceArgs(ar: true));
 }
 
-/// The cl. 4-3-1-3-1 calculation for a flight, or null when an input it needs is
+/// The cl. 4-3-1-3-1 calculation for a flight, or null when an input it needs is [[tag:page-from-register:4-65]]
 /// not there. The caller names what is missing; nothing here is assumed.
 ///
 /// The flight is treated as a one-way member on its horizontal span, at its
@@ -383,7 +383,7 @@ StairDeflectionCalculation? stairDeflectionCalculation({
     factor: factor,
   );
   if (dTotal.isNaN || dSustained.isNaN) return null;
-  // The dead-load deflection on its own, so Eq [4-77]'s difference is measured
+  // The dead-load deflection on its own, so Eq [4-77]'s difference is measured [[tag:page-from-register:4-63]]
   // and not asserted. Same section, same I_e: the difference is the load's, not
   // the analysis's.
   final dDead = elasticDeflectionMm(

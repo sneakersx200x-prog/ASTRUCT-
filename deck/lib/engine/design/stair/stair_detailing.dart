@@ -1346,7 +1346,7 @@ class StairDetailer {
     );
 
     // ---- Lap splices -------------------------------------------------------
-    // Item ب of 4-2-5-4-1 on printed 4-57 (PDF 137) with fig (4-28-c): tension
+    // Item ب of 4-2-5-4-1 on printed 4-57 (PDF 137) with fig (4-28-c): tension [[tag:page-from-register:4-57]]
     // laps are staggered, centres at least 1.3 lap lengths apart. It is not the
     // same rule as item ج on 4-58 (the lap length is 1.3 Ld under its two
     // conditions), and the two are printed as separate rows so neither can be
@@ -1354,7 +1354,7 @@ class StairDetailer {
     checks.add(_lapStaggerRow(base: base));
 
     // ---- Crack width -------------------------------------------------------
-    // cl. 4-3-2 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from
+    // cl. 4-3-2 (printed 4-66 to 4-70): w_k = beta s_rm eps_sm, with s_rm from [[tag:page-from-register:4-66]]
     // Eq [4-84] and eps_sm from Eq [4-85]. Two inputs the module refuses to
     // invent: the exposure section of table 4-11 (p.4-68), which sets w_max, and
     // Ec, which is Eq [2-1] on p.2-23 - the code's own number, wired here
@@ -1362,9 +1362,9 @@ class StairDetailer {
     checks.add(_crackWidthRow(base: base, design: d));
 
     // ---- Deflection --------------------------------------------------------
-    // The exemption is table 4-10 on printed 4-65 (PDF 145), read on the
+    // The exemption is table 4-10 on printed 4-65 (PDF 145), read on the [[tag:page-from-register:4-65]]
     // total depth - 25 / 28 / 31 for a simply supported, one-side and two-side
-    // continuous solid slab, 10 for a cantilever - divided by Eq [4-81]
+    // continuous solid slab, 10 for a cantilever - divided by Eq [4-81] [[tag:page-from-register:4-62]]
     // (0.40 + f_y/700) when the steel is not 420. The table's caption names the
     // total depth, and item 1 of the minimum-thickness clause on printed 6-4
     // waives the calculation on the thickness against this table. It is not the span/30
@@ -1376,8 +1376,8 @@ class StairDetailer {
     checks.add(_deflectionRow(base: base, d: d));
 
     // ---- Shear in the flight ----------------------------------------------
-    // The clause the code has for a slab's shear (4-2-2-1-3 on printed 4-19)
-    // and the section it is taken at (4-2-2-1-1 on printed 4-17) are read; what
+    // The clause the code has for a slab's shear (4-2-2-1-3 on printed 4-19) [[tag:page-from-register:4-19]]
+    // and the section it is taken at (4-2-2-1-1 on printed 4-17) are read; what [[tag:page-from-register:4-17]]
     // the code does not have is a clause for an inclined member. The assumptions that fills
     // are printed on the row with the numbers, not kept in the module, so a
     // reader can object to the one he disagrees with. The verdict is one of
@@ -2794,12 +2794,12 @@ class StairDetailer {
 /// The service moment is the unfactored one: (dead + live) over the flight's own
 /// span, with the same cos(theta) the ultimate moment carries, because the
 /// section that is checked is cut normal to the slope.
-/// The deflection row: table 4-10's ratio, and what happens when it is over.
+/// The deflection row: table 4-10's ratio, and what happens when it is over. [[tag:page-from-register:4-65]]
 ///
 /// Above the ratio the member is exempt and the row says so with the ratio and
-/// the table number. Below it the calculation of cl. 4-3-1-3-1 is required, and this
+/// the table number. Below it the calculation of cl. 4-3-1-3-1 is required, and this [[tag:page-from-register:4-65]]
 /// app does not make it yet: the sustained share of the live load is not an input
-/// on the stair, and the long-term term of Eq [4-73] cannot be formed without it.
+/// on the stair, and the long-term term of Eq [4-73] cannot be formed without it. [[tag:page-from-register:4-62]]
 /// The row says that by name rather than printing a verdict, and it names the
 /// limits the calculation would be judged against so a reader can make it by hand
 /// and check the route.
@@ -2847,7 +2847,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       tag: StairTag.codeVerified,
     );
   }
-  // The table does not exempt the member, so cl. 4-3-1-3-1 asks for the
+  // The table does not exempt the member, so cl. 4-3-1-3-1 asks for the [[tag:page-from-register:4-65]]
   // calculation. It needs the sustained share of the live load, which is a
   // field on the stair and not a number this row may choose.
   final share = base.liveSustainedShare;
@@ -3080,7 +3080,7 @@ StairCheck _crackWidthRow({
 /// has no lap splices and the row says NOT APPLICABLE - it does not say PASS,
 /// because there is nothing to have passed, and it does not go quiet, because a
 /// silent row reads as a check that was made. When a lap is entered the row
-/// judges it against item ب of 4-2-5-4-1 (printed 4-57): centres at least 1.3
+/// judges it against item ب of 4-2-5-4-1 (printed 4-57): centres at least 1.3 [[tag:page-from-register:4-57]]
 /// lap lengths apart.
 StairCheck _lapStaggerRow({required StairInput base}) {
   final source =
@@ -3105,7 +3105,7 @@ StairCheck _lapStaggerRow({required StairInput base}) {
         const [],
       ),
       source: source,
-      // Item ب of 4-2-5-4-1 was read at printed 4-57 (PDF 137) and is recorded
+      // Item ب of 4-2-5-4-1 was read at printed 4-57 (PDF 137) and is recorded [[tag:page-from-register:4-57]]
       // in docs/references/ecp203-readings.md, so the row is the code's.
       tag: StairTag.codeVerified,
     );

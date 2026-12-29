@@ -216,7 +216,7 @@ class StairLap {
 
 /// The bond length the table prints, by diameter, at fcu = 30 with ribbed bars.
 ///
-/// Read from item 4-2-5-4, printed pages 4-57 to 4-59, and from table (4-9) on
+/// Read from item 4-2-5-4, printed pages 4-57 to 4-59, and from table (4-9) on [[tag:page-from-register:4-57]]
 /// printed 4-53. A diameter the table was not read for comes back null: a bond
 /// length for T16 is not this file's to guess.
 double? stairBondLengthMm(double diameterMm) => switch (diameterMm) {
