@@ -688,7 +688,8 @@ const Map<String, String> _ar = {
   'Legs per hoop': 'أرجل الكانة',
   'Hoops across the joint': 'عدد الكانات على عمق الوصلة',
   'Joint depth tied': 'عمق الوصلة المربوط',
-  'Confinement, 0.75 of the joint face': 'الإحاطة، 0.75 من وش الوصلة',
+  'Confinement of the joint face': 'الإحاطة من وش الوصلة',
+  'Eq [6-58]: Met': 'التحقق [6-58]: مستوفي',
   'Eq [6-58] fails: the clause\'s answer is to enlarge the joint, not to add steel.':
       'معادلة [⁦6-58⁩] مش متحققة: حل البند هو توسيع الوصلة، مش زيادة حديد.',
   'It needs A_j = {0} mm2, so b_j = {1} mm, which at this column depth is a beam {2} mm wide or a column {3} mm deep.': 'محتاجة A_j = {0} مم²، يعني b_j = {1} مم، واللي عند عمق العمود ده معناه كمرة بعرض {2} مم أو عمود بعمق {3} مم.',

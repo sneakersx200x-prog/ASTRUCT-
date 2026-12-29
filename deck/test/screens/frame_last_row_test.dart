@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/screens/frame/portal_frame_screen.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -91,9 +92,13 @@ void main() {
       await tester.drag(page, const Offset(0, -700));
       await tester.pump();
     }
+    // The page, not the shell. A golden of AppShell made this test fail when
+    // the navigation rail gained an entry - a change that says nothing about
+    // the frame tab - and a test whose name is "the last row of the frame"
+    // has no business measuring the rail. The page is what is measured here.
     await expectLater(
-      find.byType(AppShell),
-      matchesGoldenFile('goldens/frame_1080x2400_last_row.png'),
+      find.byType(PortalFrameScreen),
+      matchesGoldenFile('goldens/portal_frame_page_1080x2400.png'),
     );
   });
 }

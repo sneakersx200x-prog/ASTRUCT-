@@ -294,15 +294,24 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 _row(context, tr('b_j'), '${_k(d.joint.bjMm)} mm'),
                 _row(context, tr('A_j = b_j c2'), '${_k(d.joint.ajMm2)} mm²'),
                 _row(context, tr('k_j, table 6-15'), d.joint.kj.toStringAsFixed(3)),
+                // The 0.75 is the limit and the ratio is the value, and the
+                // row used to put the limit inside the name: a reader saw
+                // "0.75" and "1.20" side by side and could not tell which was
+                // which, or whether the check compared them at all. The
+                // comparison is on the row now.
                 _row(
                   context,
-                  tr('Confinement, 0.75 of the joint face'),
-                  d.joint.confinementRatio.toStringAsFixed(2),
+                  tr('Confinement of the joint face'),
+                  '${d.joint.confinementRatio.toStringAsFixed(2)} '
+                      '${d.joint.confined ? '≥' : '<'} 0.75',
                 ),
                 const SizedBox(height: 6),
+                // One word on a pass and a sentence on a failure reads as a
+                // row with a name and no value. Both branches say what was
+                // checked.
                 Text(
                   d.joint.passes
-                      ? tr('Met')
+                      ? tr('Eq [6-58]: Met')
                       : tr('Eq [6-58] fails: the clause\'s answer is to enlarge '
                           'the joint, not to add steel.'),
                   style: Theme.of(context).textTheme.bodySmall,
