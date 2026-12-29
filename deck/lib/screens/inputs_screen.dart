@@ -155,12 +155,18 @@ class _InputsScreenState extends State<InputsScreen> {
               const SizedBox(height: 18),
               SoilSection(
                 project: inputs.project,
-                onChanged: () => setState(() {}),
+                onChanged: () {
+                  context.app.noteValueWritten();
+                  setState(() {});
+                },
               ),
               const SizedBox(height: 18),
               FloorsSection(
                 project: inputs.project,
-                onChanged: () => setState(() {}),
+                onChanged: () {
+                  context.app.noteValueWritten();
+                  setState(() {});
+                },
               ),
               const SizedBox(height: 18),
               WallsSection(

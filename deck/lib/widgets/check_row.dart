@@ -117,13 +117,19 @@ class CheckRow extends StatelessWidget {
               if (stackValue || stackVerdict)
                 Padding(
                   padding: EdgeInsets.only(top: 2, right: noteIndent),
-                  child: Row(
+                  // A wrap and not a row: a long number and a long verdict
+                  // together are wider than a narrow page, and a row cut the
+                  // verdict off at the edge. Wrapping keeps both, and the
+                  // number is never elided - a truncated demand is a wrong one.
+                  child: Wrap(
                     // The page's own direction, not the card body's: the body
                     // lays numbers out left to right, and a stacked line
                     // starting at the left of an Arabic card reads as a
                     // stray word rather than as the row's answer.
                     textDirection: Directionality.of(context),
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    alignment: WrapAlignment.start,
+                    spacing: gap,
+                    runSpacing: 2,
                     children: <Widget>[
                       if (stackValue)
                         Text(
@@ -135,7 +141,6 @@ class CheckRow extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (stackValue && stackVerdict) SizedBox(width: gap),
                       if (stackVerdict)
                         Text(
                           _iso(verdict),

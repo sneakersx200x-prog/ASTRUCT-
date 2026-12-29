@@ -29,6 +29,7 @@
 // reads it, so the day an item becomes `applied` the number moves by itself and
 // nobody has to remember to move it.
 
+import '../foundation/footing_engine.dart';
 import './seismic_engine.dart';
 
 /// Table (8-8) of ECP 201, printed p.155: the response factor a grade earns when
@@ -328,4 +329,64 @@ String detailingReason(DuctilityLevel level) {
       'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد $percent من قيمة '
       'المطاولية المحدودة.\n$equation\n'
       'المطاولية المحدودة من جدول (8-8) ص.155، والنسبة من البند 6-8-2-1 ص.6-81.';
+}
+
+/// 6-7-5-1, printed p.6-77: the footings of a building under seismic action.
+///
+/// The clause prints three items on the same page. The first two are about the
+/// bars of the element above reaching into the base: -1 the column's and the
+/// wall's, -2 the pile's. A pad carries no pile, so -2 has nothing to ask of it
+/// and is not listed here; -1 and -3 are computed from this footing's own
+/// numbers.
+///
+/// -3 is the one that decides a design: where a column may see tension from the
+/// earthquake, the base carries top steel for the moment that tension makes.
+/// This engine does not design that steel, and says so on the row rather than
+/// leaving a reader to assume the bottom mat covers it.
+DetailingClause footingSeismicDetailing(FootingResult r) {
+  final double? axial = r.equilibrium?.axialKN;
+  final double required = r.dowelInTension
+      ? r.dowelTensionMm
+      : r.dowelCompressionMm;
+  final bool longEnough = r.availableEmbedmentMm + 1e-9 >= required;
+
+  return DetailingClause(
+    clause: '6-7-5-1',
+    page: 'p.6-77',
+    title: 'القواعد وأساسات اللبشة وهامات الخوازيق تحت أحمال الزلازل',
+    items: <DetailingItem>[
+      DetailingItem(
+        item: 'أ',
+        text:
+            'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك مع رجل بزاوية قائمة',
+        state: !longEnough
+            ? DetailingState.missing
+            : (r.dowelBent ? DetailingState.applied : DetailingState.partial),
+        where: 'footing_engine.dart: availableEmbedmentMm / dowelTensionMm',
+        note:
+            'المتاح ${r.availableEmbedmentMm.toStringAsFixed(0)} مم والمطلوب '
+            '${required.toStringAsFixed(0)} مم '
+            '${r.dowelInTension ? '(شد)' : '(ضغط)'}'
+            '${r.dowelBent ? '، والرجل القائمة مرسومة' : '، والرجل القائمة مش مرسومة'}',
+      ),
+      DetailingItem(
+        item: 'ج',
+        text:
+            'قاعدة يرتكز عليها عمود قد يتعرض لقوى شد من الزلازل: تسليح علوي لعزم الشد',
+        state: axial == null
+            ? DetailingState.missing
+            : (axial <= 0 ? DetailingState.missing : DetailingState.applied),
+        where: 'footing_engine.dart: FootingEquilibrium.axialKN',
+        note: axial == null
+            ? 'مفيش حالة زلزالية معلنة، فمش معروف إذا كان العمود بيتعرض لشد، '
+                  'والتسليح العلوي مش مصمم'
+            : (axial <= 0
+                  ? 'العمود في شد ${(-axial).toStringAsFixed(1)} kN تحت '
+                        '0.90D − E_v، والبند بيطلب تسليح علوي، والمحرك '
+                        'مابيصممهوش'
+                  : 'المحوري الزلزالي +${axial.toStringAsFixed(1)} kN: مفيش شد، '
+                        'فمفيش تسليح علوي مطلوب'),
+      ),
+    ],
+  );
 }

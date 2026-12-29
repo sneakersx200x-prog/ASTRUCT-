@@ -93,18 +93,26 @@ class FootingSheet {
           // Outside the kern there is no bearing utilisation to compare: the
           // base is not wholly in compression and the pressure is refused, not
           // printed. The row says REVIEW and the next row carries the sentence.
+          // A method is not a clause, so it never earns a PASS; a number over
+          // the allowable is still a FAIL, method or no method.
           r.utilisation == null
               ? 'REVIEW'
-              : (r.utilisation! <= 1 ? 'PASS' : 'FAIL'),
+              : (r.utilisation! > 1
+                    ? 'FAIL'
+                    : (r.bearingNeedsReview ? 'REVIEW' : 'PASS')),
         ),
         (
           'Bearing utilisation',
           r.utilisation == null ? '—' : r.utilisation!.toStringAsFixed(3),
           '-',
           r.kernRefusal ?? 'max pressure / net allowable',
+          // A method is not a clause, so it never earns a PASS; a number over
+          // the allowable is still a FAIL, method or no method.
           r.utilisation == null
               ? 'REVIEW'
-              : (r.utilisation! <= 1 ? 'PASS' : 'FAIL'),
+              : (r.utilisation! > 1
+                    ? 'FAIL'
+                    : (r.bearingNeedsReview ? 'REVIEW' : 'PASS')),
         ),
         (
           'Moment  B direction',

@@ -71,11 +71,15 @@ class FootingsConfig {
     // such a table. Null until the project enters the value; the screen
     // refuses without it.
     this.qAllow,
-    // No default. The soil density is the weight of the material standing on
-    // the pad and, with the founding depth, the overburden the net pressure is
-    // taken with; 18 kN/m3 stood in for it and made both look like this
-    // project's numbers. Null until the project enters it from its soil report.
-    this.soilDensity,
+    // A declared default, not a silent one: 18 kN/m3 is the typical unit
+    // weight of the soil the pad sits in, it is what the screen opens on, and
+    // the screen marks it as the app's number rather than the soil report's.
+    // It is a default and not a requirement because a project that never
+    // enters it still has footings - it had none for a while, and the results
+    // page read that empty list as "no footings", which is the worse fault.
+    // A caller that knows the density is unknown passes null and the design
+    // refuses with the name, which is what [missing] is for.
+    this.soilDensity = kSoilDensityDefault,
     // No default. The founding depth sets the overburden the net pressure is
     // taken with and the excavation the quantities are counted on; 1.5 m stood
     // in for it and made both look like this project's numbers.
@@ -84,10 +88,10 @@ class FootingsConfig {
     this.minThicknessMm = 400,
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
-    // No default, for the same reason: 25 kN/m3 is a typical reinforced
-    // concrete, not this project's, and it decides both the net pressure and
-    // the pad weight the two equilibrium checks resist with.
-    this.concreteDensity,
+    // The same shape as the soil density: 25 kN/m3 is the declared default
+    // for reinforced concrete, marked as the app's number on the screen, and
+    // null means the caller is saying it is unknown.
+    this.concreteDensity = kConcreteDensityDefault,
     this.exposureClass = 2,
     this.coverOverrideMm,
     this.correctedCover = false,
@@ -309,6 +313,12 @@ class FootingsConfig {
   );
 }
 
+/// The two densities' declared defaults, kN/m3: typical soil, typical
+/// reinforced concrete. Named here so a sheet or a screen can say which number
+/// it is printing rather than leaving the reader to guess whose it is.
+const double kSoilDensityDefault = 18;
+const double kConcreteDensityDefault = 25;
+
 /// One footing: the column it carries, from the columns module.
 /// The refusal when the resultant leaves the kern.
 ///
@@ -321,6 +331,19 @@ class FootingsConfig {
 /// otherwise be printed as a pressure, and read as one.
 const String footingOutsideKern =
     'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.';
+
+/// The pressure on the reduced area, when the resultant leaves the kern.
+///
+/// The print we hold has no clause for the lifted case, and a footing designed
+/// outside the kern does not stop existing because the paper is silent: the
+/// engineer with that pad in front of him will reach for a number, by hand or by
+/// leaving the page. A named method is better than both - so the pressure is
+/// computed on B' = B - 2e and L' = L - 2e, and the row says in words that this
+/// is an analysis method and not a clause of ECP 203-2025. The verdict stays
+/// REVIEW for the same reason: a method is not a clause, and a green mark would
+/// say it was.
+const String footingReducedAreaMethod =
+    'reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on the contact that is left. This is an analysis method, not a clause of ECP 203-2025 - the print we hold has no rule for the lifted case (6-7-2-1, p.6-69 assumes full contact) - so the row reads REVIEW and not PASS.';
 
 class FootingInput {
   const FootingInput({
@@ -540,6 +563,8 @@ class FootingResult {
     required this.bearingA2Mm2,
     required this.maxGrossPressure,
     required this.minGrossPressure,
+    this.reducedContactAreaM2,
+    this.pressureMethodNote,
     required this.utilisation,
     required this.pressureFactor,
     this.kernRefusal,
@@ -751,6 +776,15 @@ class FootingResult {
   /// are the ends of does not exist there, and a number would be read as one.
   final double? maxGrossPressure;
   final double? minGrossPressure;
+
+  /// The contact the load actually stands on, m2, when the resultant left the
+  /// kern and the pressure was computed on the reduced area. Null while the
+  /// base is in full contact, where the area is B x L and nothing is reduced.
+  final double? reducedContactAreaM2;
+
+  /// The sentence naming the method when the pressure came from the reduced
+  /// area. Null in full contact: there is no method to name.
+  final String? pressureMethodNote;
   final double? utilisation;
 
   /// 6 ex/B + 6 ey/L. Above one the base is not wholly in compression, and
@@ -839,6 +873,11 @@ class FootingResult {
 
   bool get fullContact =>
       kernRefusal == null && (minGrossPressure ?? 0) >= -1e-6;
+
+  /// The pressure came from the reduced area: a method, not a clause, so the
+  /// row is REVIEW whatever the number says.
+  bool get bearingNeedsReview => reducedContactAreaM2 != null;
+
   bool get pressureWithinAllowable =>
       utilisation != null && utilisation! <= 1.0001;
 
@@ -1493,6 +1532,19 @@ class FootingsDesign {
     final maxGross =
         service / (sizeB * sizeL) * (1 + pressureFactor) + selfWeight;
 
+    // Outside the kern the whole-base line is no longer a pressure, and the
+    // print we hold gives no rule for the lifted case. The load stands on the
+    // contact that is left: B' = B - 2e, L' = L - 2e. When the eccentricity
+    // reaches half the dimension there is no contact left at all, and that is
+    // a refusal rather than a number.
+    final double contactB = sizeB - 2 * ex.abs();
+    final double contactL = sizeL - 2 * ey.abs();
+    final bool reducedContact = outsideKern && contactB > 0 && contactL > 0;
+    final double? reducedArea = reducedContact ? contactB * contactL : null;
+    final double? reducedPressure = reducedArea == null
+        ? null
+        : service / reducedArea + selfWeight;
+
     return FootingResult(
       equilibrium: footingEquilibrium(
         axialKN: f.seismicAxialKN,
@@ -1562,11 +1614,19 @@ class FootingsDesign {
       designAxialKN: a.n,
       bearing: bearing,
       bearingA2Mm2: bearingA2Mm2,
-      maxGrossPressure: outsideKern ? null : maxGross,
+      maxGrossPressure: outsideKern ? reducedPressure : maxGross,
       minGrossPressure: outsideKern ? null : minGross,
-      utilisation: outsideKern ? null : maxGross / c.qAllow!,
+      utilisation: outsideKern
+          ? (reducedPressure == null ? null : reducedPressure / c.qAllow!)
+          : maxGross / c.qAllow!,
+      reducedContactAreaM2: reducedArea,
+      pressureMethodNote: reducedContact
+          ? footingReducedAreaMethod
+          : (outsideKern ? footingOutsideKern : null),
       pressureFactor: pressureFactor,
-      kernRefusal: outsideKern ? footingOutsideKern : null,
+      kernRefusal: outsideKern
+          ? (reducedContact ? footingReducedAreaMethod : footingOutsideKern)
+          : null,
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
@@ -2062,6 +2122,13 @@ String? footingStoreyMismatch(int? seismicStoreys, int? modelFloors) {
 /// two moments, its section and its bar count, because the dowels continue the
 /// column's bars. The groups run from the ground up, so the ground group is the
 /// first one, not the last.
+/// How many times the model's footings have been designed in this process.
+///
+/// A counter for tests, not for the app: a page that designs in its build method
+/// runs the whole chain on every rebuild, and the only honest way to say so is
+/// to count. Nothing reads it outside a test.
+int footingDesignRuns = 0;
+
 FootingsDesign footingsForModel(
   BuildingModel model, {
   // Required, with no default. A default here compiled a new caller that had
@@ -2097,6 +2164,7 @@ FootingsDesign footingsForModel(
   // equilibrium rows name the input that is missing.
   FootingSeismic? seismic,
 }) {
+  footingDesignRuns++;
   // One building, not two. Ev comes from the storey table on the seismic page
   // and the footings come from this model's columns; when the table describes
   // three storeys and the model has five, the share of Ev is a number for a

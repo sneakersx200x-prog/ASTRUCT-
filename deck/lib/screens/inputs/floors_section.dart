@@ -101,8 +101,7 @@ class FloorsSection extends StatelessWidget {
         }
       }
     }
-    p.modules['model'] ??= <String, dynamic>{};
-    p.modules['model']!['storeyHeights'] = h;
+    p.setValue('model', 'storeyHeights', h);
     final Future<SaveResult> Function(Project) writer = save ?? ProjectStore().save;
     final SaveResult r = await writer(p);
     if (r.ok) onChanged?.call();

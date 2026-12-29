@@ -114,10 +114,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
     if (p == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.modules[_module]?.remove(key);
+      p.clear(_module, key);
     } else {
       p.setValue(_module, key, v);
     }
+    // The pages that cache a design key on the project's write stamp, and this
+    // one tells them to look: a span typed here is a footing the results page
+    // must size again.
+    context.app.noteValueWritten();
     ProjectStore().save(p);
   }
 

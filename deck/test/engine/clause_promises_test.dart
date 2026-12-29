@@ -54,6 +54,34 @@ void main() {
             '${untracked.take(10).join('\n')}');
   });
 
+  test('every promise is verified, owned, or counted as bare', () {
+    // Three states and no fourth: a promise with a test is verified, a promise
+    // in the register is debt with an owner, and the rest are bare - counted,
+    // and held by a ceiling that may only fall. A register that knew only
+    // "tracked" said every promise had been looked at, which is the same lie as
+    // a clause-citing note with nobody behind it.
+    final owned = kRegisteredDebt.keys.toSet();
+    final verified = kTestedClauseNoteHashes;
+    expect(owned.difference(kClauseNoteHashes), isEmpty,
+        reason: 'the register names a note the inventory does not hold');
+    expect(owned.intersection(verified), isEmpty,
+        reason: 'a note cannot be both asserted and open debt');
+    for (final MapEntry<String, ({String who, String why})> e
+        in kRegisteredDebt.entries) {
+      expect(e.value.who, isNotEmpty,
+          reason: '${e.key} is registered as debt with no owner');
+      expect(e.value.why, isNotEmpty,
+          reason: '${e.key} is registered as debt with no reason');
+    }
+    final bare = kClauseNoteHashes
+        .difference(verified)
+        .difference(owned)
+        .length;
+    expect(bare, lessThanOrEqualTo(kUnownedCeiling),
+        reason: 'the bare promises grew from $kUnownedCeiling to $bare: a new '
+            'clause-citing note must arrive with a test or with an owner');
+  });
+
   test('the debt is counted, not hidden', () {
     final open = kClauseNoteHashes.difference(kTestedClauseNoteHashes);
     expect(open.length + kTestedClauseNoteHashes.length, kClauseNoteHashes.length);
@@ -76,15 +104,14 @@ void main() {
     // 342 on the deep-beam branch: the four notes that design the web steel of
     // 4-2-2-7-1-ك add four promises, and the numbers inside them are asserted
     // in deep_beam_engine_test.dart while the sentences stay debt.
-    // 345 on the steel-quantities port: the three clause-citing sentences it
-    // adds (the beam's anchorage, the tie beam's own two, and the steel row
-    // that names its item) are notes, not assertions, and they are counted
-    // here rather than left outside the inventory.
-    // 345 on the steel-quantities port. 355 on the stair v76 delta: the ten
-    // notes its deflection and detailing sentences add are debt still, and the
-    // thirteen keys the rewrites produced replaced three keys that no note
-    // produces any more.
-    expect(open.length, 355);
+    // 369 on the tree this lands on: the stair v76 delta registered its own
+    // thirteen notes, and six of them it then rewrote from cl. 4-3-1-3-2 to
+    // cl. 4-3-1-2 without moving their keys, so the inventory held six keys no
+    // note produces and missed the six that do. Two more are this branch's: the
+    // sentence that says a pass outside the kern is a pass on the factor alone
+    // cites 6-7-2-1, and the reduced-area method names 6-7-2-1 in its own
+    // sentence.
+    expect(open.length, 371);
   });
 }
 

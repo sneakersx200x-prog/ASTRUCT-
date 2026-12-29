@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/design/model/building_model.dart';
 import '../../engine/design/seismic/seismic_detailing.dart';
 import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/seismic/seismic_gates.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/project_inputs.dart';
+import '../../engine/results/footing_seismic.dart';
+import '../../engine/results/lateral_cases.dart';
+import '../../engine/results/project_reading.dart';
 import '../../engine/input/project/seismic_project.dart';
 import '../../engine/results/seismic_base_shear.dart';
 import '../../engine/input/tools/number_input.dart';
@@ -74,6 +81,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final AppState app0 = context.app;
+    if (!identical(app0, _app)) {
+      _app?.valueRevision.removeListener(_valuesChanged);
+      _app = app0..valueRevision.addListener(_valuesChanged);
+    }
     if (_loaded) return;
     _loaded = true;
     final Project? p = context.app.project;
@@ -130,8 +142,18 @@ class _SeismicScreenState extends State<SeismicScreen> {
     if (_storeys.isEmpty) _storeys.add(_StoreyRow());
   }
 
+  /// The app whose values this page follows, so a value written on another
+  /// page - a bearing pressure, a density, a grade - brings the bases listed
+  /// here back to design on it.
+  AppState? _app;
+
+  void _valuesChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _app?.valueRevision.removeListener(_valuesChanged);
     for (final TextEditingController c in <TextEditingController>[
       _place,
       _ag,
@@ -398,17 +420,137 @@ class _SeismicScreenState extends State<SeismicScreen> {
           SectionCard(
             title: tr('THE DETAILING THE GRADE ASKS FOR'),
             subtitle: tr('R, and why it is this number'),
-            child: _detailing(context, _ductility),
+            child: _detailing(context, _ductility, _footings()),
           ),
         ],
       ),
     );
   }
 
+  /// The footings the open project's own model gives, or null when it has none.
+  ///
+  /// The detailing of a base belongs in the same list as the beams' and the
+  /// columns': the engineer asking whether 6-7-5-1 is met looks in one place,
+  /// not one for the frame and one under the pad table. The design is read once
+  /// per write stamp, like the pad page and the bill, so a rebuild of this page
+  /// (a theme, a language, a scroll) does not solve the building again.
+  FootingsDesign? _footingsCache;
+  int _footingsKey = 0;
+
+  FootingsDesign? _footings() {
+    final AppState app = context.app;
+    final Project? project = app.project;
+    final BuildingModel? model = app.model;
+    if (project == null || model == null) return null;
+    final int key = Object.hash(
+      app.revision.value,
+      app.valueRevision.value,
+      project.writeCount,
+    );
+    if (_footingsCache == null || _footingsKey != key) {
+      _footingsKey = key;
+      _footingsCache = _designFootings(project, model);
+    }
+    return _footingsCache;
+  }
+
+  /// The footing design on the project's own inputs, or null while a grade it
+  /// needs is missing: a base listed as detailed on a design that did not run
+  /// would be a claim about nothing.
+  FootingsDesign? _designFootings(Project project, BuildingModel model) {
+    final MaterialsReadiness grades = materialsReadiness(
+      ProjectInputs(
+        project: project,
+        beamWidthMm: model.beamWidthM * 1000,
+        columnLeastDimensionMm: model.columnSideM * 1000,
+      ),
+    );
+    if (!grades.complete) return null;
+    final ({FootingsConfig config, List<String> assumed}) inputs =
+        footingsConfigOf(project, grades);
+    return footingsForModel(
+      model,
+      config: inputs.config,
+      seismic: footingSeismicOf(project),
+      columnsConfig: columnsConfigOf(
+        model: model,
+        project: project,
+        fcu: grades.fcu,
+        fy: grades.fy,
+      ),
+      lateralCases: lateralCasesOf(project).cases,
+    );
+  }
+
+  /// The footing the clause is read on: the one under the least axial, because
+  /// a base in tension is the case 6-7-5-1 asks about. A design whose footings
+  /// carry no equilibrium falls back to the first by code.
+  FootingResult _worstFooting(FootingsDesign design) {
+    final List<FootingResult> results = design.results;
+    FootingResult worst = results.first;
+    double lowest = worst.equilibrium?.axialKN ?? double.infinity;
+    for (final FootingResult r in results.skip(1)) {
+      final double a = r.equilibrium?.axialKN ?? double.infinity;
+      if (a < lowest) {
+        lowest = a;
+        worst = r;
+      }
+    }
+    return worst;
+  }
+
+  /// 6-7-5-1 with the footing it was read on in its title: a verdict on a
+  /// clause for a set of bases has to say which base carried it.
+  DetailingClause _footingClause(FootingResult r) {
+    final DetailingClause c = footingSeismicDetailing(r);
+    return DetailingClause(
+      clause: c.clause,
+      page: c.page,
+      title: '${c.title} - ${r.code}',
+      items: c.items,
+    );
+  }
+
   /// Every item of the grade's clauses, with its state: this is the list the
   /// page owes the engineer who asks why R is not the table's value.
-  Widget _detailing(BuildContext context, DuctilityLevel? level) {
-    final List<DetailingClause> clauses = detailingClauses(level);
+  /// 6-7-5-1 when the bases it asks about were not designed: the clause is
+  /// printed as not computed, with the input that is missing named. A clause
+  /// left off the list reads as a clause that does not apply.
+  DetailingClause _footingNotComputed(String? refusal) => DetailingClause(
+    clause: '6-7-5-1',
+    page: 'p.6-77',
+    title: 'القواعد وأساسات اللبشة وهامات الخوازيق تحت أحمال الزلازل',
+    items: <DetailingItem>[
+      DetailingItem(
+        item: 'أ',
+        text: 'عمود أو حائط: أسياخه تمتد داخل القاعدة بطول التماسك',
+        state: DetailingState.missing,
+        where: 'footing_engine.dart: FootingsDesign.refusal',
+        note: 'مش محسوب: ${refusal ?? 'مفيش تصميم للقواعد'}',
+      ),
+      DetailingItem(
+        item: 'ج',
+        text: 'قاعدة يرتكز عليها عمود قد يتعرض لقوى شد من الزلازل: '
+            'تسليح علوي لعزم الشد',
+        state: DetailingState.missing,
+        where: 'footing_engine.dart: FootingsDesign.refusal',
+        note: 'مش محسوب: مفيش قاعدة مصممة أقرأ عليها حالة الشد',
+      ),
+    ],
+  );
+
+  Widget _detailing(
+    BuildContext context,
+    DuctilityLevel? level,
+    FootingsDesign? footings,
+  ) {
+    final List<DetailingClause> clauses = <DetailingClause>[
+      ...detailingClauses(level),
+      if (footings != null && footings.results.isNotEmpty)
+        _footingClause(_worstFooting(footings))
+      else if (footings != null)
+        _footingNotComputed(footings.refusal),
+    ];
     final ({int applied, int all}) count = detailingCount(level ?? DuctilityLevel.limited);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,6 +568,11 @@ class _SeismicScreenState extends State<SeismicScreen> {
             '${c.clause} · ${c.page}',
             style: Theme.of(context).textTheme.labelLarge,
           ),
+          // What the clause is about, and - for a base - which footing the
+          // verdict was read on: a clause number alone leaves the reader to
+          // guess which of the two lists he is looking at.
+          if (c.title.isNotEmpty)
+            Text(c.title, style: Theme.of(context).textTheme.bodySmall),
           for (final DetailingItem i in c.items)
             Padding(
               padding: const EdgeInsets.only(top: 4, left: 8),
