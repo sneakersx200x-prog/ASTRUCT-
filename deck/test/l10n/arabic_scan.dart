@@ -44,11 +44,15 @@ final RegExp _itemLetter = RegExp(r'\bitem\s*[\u0621-\u064A]');
 final RegExp _bareItemLetter = RegExp(r'\(\s*[\u0621-\u064A]\s*\)');
 
 bool onlyCitationArabic(String line) => !arabic.hasMatch(
+  // The tatweel comes off first: هـ is two code points, and a citation
+  // pattern that sees the ه still glued to the tatweel does not match it, so
+  // `(هـ)` failed the guard as prose and `(ه)` - what is left after the
+  // tatweel is stripped at the end - was never re-read. The order is the rule.
   line
+      .replaceAll('\u0640', '')
       .replaceAll(_citationLetter, '')
       .replaceAll(_itemLetter, '')
-      .replaceAll(_bareItemLetter, '')
-      .replaceAll('\u0640', ''),
+      .replaceAll(_bareItemLetter, ''),
 );
 
 /// The lines of one file that carry Arabic this rule does not allow, as
