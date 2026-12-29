@@ -7,7 +7,17 @@ import './slab_thickness_path.dart'
         kSpanDepthDivisor;
 import '../../results/slab_thickness_verdict.dart';
 // The deflection waiver of Table 4-10, so the two paths read one function.
-import '../layout/layout_engine.dart' show deflectionWaiver;
+import '../layout/layout_engine.dart'
+    show DeflectionTableRow, deflectionWaiver;
+
+/// The table's row names travel with the engine, so a caller that designs a
+/// panel states its row without a second import of the layout engine.
+export '../layout/layout_engine.dart' show DeflectionTableRow;
+import './slab_deflection.dart' show SlabDeflectionState;
+
+/// The deflection answer's own vocabulary, exported with the engine that
+/// returns it: exempt, computed, not computed.
+export './slab_deflection.dart' show SlabDeflectionState;
 
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -151,6 +161,8 @@ class PanelResult {
     required this.thickness,
     this.waiverApplies = false,
     this.waiverRequiredMm = 0,
+    this.waiverReason = '',
+    this.waiverMissing = '',
   });
   final double spanM;
   final double ratio;
@@ -197,6 +209,22 @@ class PanelResult {
   final bool waiverApplies;
   final double waiverRequiredMm;
 
+  /// Why Table 4-10 did or did not apply, in the function's own words. Empty
+  /// when the table applied with nothing to add.
+  final String waiverReason;
+
+  /// The value the table could not be read for, when one is missing. It is not
+  /// the same as a refusal: a table nobody could read is not a table that said
+  /// no, and the row prints the two differently.
+  final String waiverMissing;
+
+  /// The deflection answer: exempt where the table waives the calculation, and
+  /// not computed where it does not - which is not a pass. An exemption and a
+  /// pass are two different sentences and used to be one row.
+  SlabDeflectionState get deflectionState => waiverApplies
+      ? SlabDeflectionState.exempt
+      : SlabDeflectionState.notComputed;
+
   /// True when this panel's deflection was actually calculated. **False, and
   /// it is false on purpose:** `slab_deflection.dart` computes it, and nothing
   /// in this path calls it yet. The flag exists so a screen cannot imply the
@@ -205,17 +233,24 @@ class PanelResult {
 
   String get thicknessVerdict {
     final base = minThickness.verdict(thickness);
+    // Three sentences, because there are three answers: the table waived the
+    // calculation, the table refused it, or the table could not be read. The
+    // middle and the last both leave the number not computed, and neither is a
+    // pass; the last is not even a verdict about the clause.
     if (waiverApplies) {
-      return '$base  ·  Table 4-10 lets the deflection calculation be skipped at '
-          '${waiverRequiredMm.toStringAsFixed(0)} mm';
+      return '$base  ·  the deflection is EXEMPT: Table 4-10 waives the '
+          'calculation at ${waiverRequiredMm.toStringAsFixed(0)} mm'
+          '${waiverReason.isEmpty ? '' : ' ($waiverReason)'}';
     }
-    // "Not waived" says what the table did, not what the app did. A reader took
-    // it to mean the calculation had run, so the sentence says the other half
-    // out loud: the number is not there.
+    if (waiverMissing.isNotEmpty) {
+      return '$base  ·  the deflection is NOT COMPUTED: Table 4-10 could not be '
+          'read (${waiverMissing} is not entered), and this path does not run '
+          'the calculation that replaces the waiver';
+    }
     return '$base  ·  the deflection is NOT COMPUTED: Table 4-10 does not waive '
         'the calculation at this thickness (it would need '
-        '${waiverRequiredMm.toStringAsFixed(0)} mm), and this path does not run '
-        'the calculation that replaces the waiver';
+        '${waiverRequiredMm.toStringAsFixed(0)} mm: $waiverReason), and this '
+        'path does not run the calculation that replaces the waiver';
   }
 }
 
@@ -261,6 +296,19 @@ PanelResult designOneWayPanel({
   required double cover,
   required double barDiameter,
   required int continuity,
+
+  /// The live load the deflection waiver is checked against, kN/m2, from the
+  /// project's loads. **Required and nullable:** the table stops at 5 kN/m2 and
+  /// a stand-in 2.0 gave its exemption to slabs nobody checked. Null is "he has
+  /// not entered it", and then the table is not applied and the row names it.
+  required double? liveKnm2,
+
+  /// Which row of Table (4-10) this element is read against.
+  required DeflectionTableRow waiverRow,
+
+  /// The para (هـ) section factor, 1.00 for the solid rectangular slab this
+  /// engine designs.
+  required double? teeFactor,
   bool dynamicLoads = false,
 }) {
   final fcd = 0.67 * fcu / 1.5;
@@ -294,6 +342,9 @@ PanelResult designOneWayPanel({
     shortSpanM: spanM,
     fyMpa: fy,
     shortContinuity: continuity,
+    row: waiverRow,
+    liveKnm2: liveKnm2,
+    teeFactor: teeFactor,
   );
   if (twoWay) {
     return PanelResult(
@@ -316,6 +367,8 @@ PanelResult designOneWayPanel({
       minThickness: minThickness,
       waiverApplies: waiver.applies,
       waiverRequiredMm: waiver.requiredMm,
+      waiverReason: waiver.reason,
+      waiverMissing: waiver.missing,
       thickness: thickness,
     );
   }
@@ -351,6 +404,11 @@ PanelResult designOneWayPanel({
     // this slab is thick enough for it: the comparison is here, once.
     waiverApplies: waiver.applies && thickness + 1e-9 >= waiver.requiredMm,
     waiverRequiredMm: waiver.requiredMm,
+    waiverReason: waiver.applies && thickness + 1e-9 < waiver.requiredMm
+        ? 'the table applies, and this slab is thinner than the '
+              '${waiver.requiredMm.toStringAsFixed(0)} mm it asks for'
+        : waiver.reason,
+    waiverMissing: waiver.missing,
     thickness: thickness,
   );
 }

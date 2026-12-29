@@ -23,6 +23,11 @@ import 'dart:math' as math;
 import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
+import './slab_deflection.dart' show SlabDeflectionState;
+
+/// The deflection vocabulary is the calculation's, not this file's: the
+/// one-way panel and the beam name their answer with the same enum.
+export './slab_deflection.dart' show SlabDeflectionState;
 import './slab_thickness_path.dart';
 import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
@@ -59,9 +64,6 @@ class ReviewLine {
 bool flexureWithin(double momentKNm, double muLimKNm) =>
     momentKNm <= muLimKNm + 1e-9;
 
-/// The three answers a deflection can have. The third is not a boolean, and
-/// collapsing it into one is how a check that was never run reads as a pass.
-enum SlabDeflectionState { exempt, computed, notComputed }
 
 class TwoWayDesign {
   const TwoWayDesign({

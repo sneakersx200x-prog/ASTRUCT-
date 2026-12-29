@@ -35,6 +35,9 @@ void main() {
     cover: inputs.cover,
     barDiameter: inputs.barDiameter,
     continuity: 1,
+  liveKnm2: 2.0,
+  waiverRow: DeflectionTableRow.solid,
+  teeFactor: 1.0,
   );
 
   /// Names that are data, not language: the project's own name and the man

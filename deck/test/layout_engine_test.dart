@@ -159,28 +159,25 @@ void main() {
       },
     );
 
-    test(
-      'a panel on Eq 4-82 is held to the 100 mm printed on p.4-66',
-      () {
-        // cl. 4-3-1-5-2 on printed p.4-66 (PDF 146) carries the equation and
-        // prints "t not less than 100 mm" under it. A 3 x 3 m simply supported
-        // panel: Eq 4-82 gives 82.5 mm and a/35 gives 85.71 mm, both under the
-        // printed floor, so the floor is the number. At 80 mm this panel came
-        // out at 85.71 and was under the code by 14 mm.
-        final p = panelThickness(
-          shortSpanM: 3,
-          longSpanM: 3,
-          fyMpa: 400,
-          shortContinuity: 0,
-          longContinuity: 0,
-        );
-        expect(p.eqMm, closeTo(3000 * 1.1 / 40, 1e-6));
-        expect(p.ratioMm, closeTo(3000 / 35, 1e-6));
-        expect(p.floorMm, 100);
-        expect(p.requiredMm, 100);
-        expect(p.governedBy, 'floor');
-      },
-    );
+    test('a panel on Eq 4-82 is held to the 100 mm printed on p.4-66', () {
+      // cl. 4-3-1-5-2 on printed p.4-66 (PDF 146) carries the equation and
+      // prints "t not less than 100 mm" under it. A 3 x 3 m simply supported
+      // panel: Eq 4-82 gives 82.5 mm and a/35 gives 85.71 mm, both under the
+      // printed floor, so the floor is the number. At 80 mm this panel came
+      // out at 85.71 and was under the code by 14 mm.
+      final p = panelThickness(
+        shortSpanM: 3,
+        longSpanM: 3,
+        fyMpa: 400,
+        shortContinuity: 0,
+        longContinuity: 0,
+      );
+      expect(p.eqMm, closeTo(3000 * 1.1 / 40, 1e-6));
+      expect(p.ratioMm, closeTo(3000 / 35, 1e-6));
+      expect(p.floorMm, 100);
+      expect(p.requiredMm, 100);
+      expect(p.governedBy, 'floor');
+    });
 
     test(
       'a panel off the equation keeps the 80 mm of cl. 6-2-1-2-1 item 3',
@@ -201,35 +198,32 @@ void main() {
       },
     );
 
-    test(
-      'the floor is 100 mm on the equation route, and 120 where the slab '
-      'carries live or dynamic load',
-      () {
-        // A 1.40 m panel inside the clause: every limit gives under 100, so the
-        // floor is the number, and it is Eq 4-82's 100 and not the 80 of the
-        // one-way clause.
-        final small = panelThickness(
-          shortSpanM: 1.4,
-          longSpanM: 1.4,
-          fyMpa: 400,
-          shortContinuity: 2,
-          longContinuity: 2,
-        );
-        expect(small.floorMm, 100);
-        expect(small.requiredMm, 100);
-        expect(small.governedBy, 'floor');
-        final live = panelThickness(
-          shortSpanM: 1.4,
-          longSpanM: 1.4,
-          fyMpa: 400,
-          shortContinuity: 2,
-          longContinuity: 2,
-          dynamicOrMovingLoads: true,
-        );
-        expect(live.requiredMm, 120);
-        expect(live.governedBy, 'floor');
-      },
-    );
+    test('the floor is 100 mm on the equation route, and 120 where the slab '
+        'carries live or dynamic load', () {
+      // A 1.40 m panel inside the clause: every limit gives under 100, so the
+      // floor is the number, and it is Eq 4-82's 100 and not the 80 of the
+      // one-way clause.
+      final small = panelThickness(
+        shortSpanM: 1.4,
+        longSpanM: 1.4,
+        fyMpa: 400,
+        shortContinuity: 2,
+        longContinuity: 2,
+      );
+      expect(small.floorMm, 100);
+      expect(small.requiredMm, 100);
+      expect(small.governedBy, 'floor');
+      final live = panelThickness(
+        shortSpanM: 1.4,
+        longSpanM: 1.4,
+        fyMpa: 400,
+        shortContinuity: 2,
+        longContinuity: 2,
+        dynamicOrMovingLoads: true,
+      );
+      expect(live.requiredMm, 120);
+      expect(live.governedBy, 'floor');
+    });
 
     test(
       'at 6.00 m the equation is out of its licence and the panel says so',
@@ -1018,6 +1012,10 @@ void main() {
         shortSpanM: 6.0,
         fyMpa: 420,
         shortContinuity: 0,
+
+        row: DeflectionTableRow.solid,
+        teeFactor: 1.0,
+        liveKnm2: 2.0,
       );
       expect(w.applies, isTrue);
       expect(w.ratio, closeTo(25, 1e-9));
@@ -1032,6 +1030,10 @@ void main() {
         shortSpanM: 4.0,
         fyMpa: 420,
         shortContinuity: 2,
+
+        row: DeflectionTableRow.solid,
+        teeFactor: 1.0,
+        liveKnm2: 2.0,
       );
       expect(w.ratio, closeTo(31, 1e-9));
       expect(w.requiredMm, closeTo(4000 / 31, 1e-9));
@@ -1047,6 +1049,10 @@ void main() {
         shortSpanM: 4.0,
         fyMpa: 400,
         shortContinuity: 0,
+
+        row: DeflectionTableRow.solid,
+        teeFactor: 1.0,
+        liveKnm2: 2.0,
       );
       expect(w.ratio, closeTo(25 / (0.40 + 400 / 700), 1e-9));
       expect(w.fyCorrectionPending, isTrue);
@@ -1054,6 +1060,10 @@ void main() {
         shortSpanM: 4.0,
         fyMpa: 420,
         shortContinuity: 0,
+
+        row: DeflectionTableRow.solid,
+        teeFactor: 1.0,
+        liveKnm2: 2.0,
       );
       expect(at420.fyCorrectionPending, isFalse);
     });
@@ -1066,6 +1076,10 @@ void main() {
             shortSpanM: 4,
             fyMpa: 520,
             shortContinuity: 1,
+
+            row: DeflectionTableRow.solid,
+            teeFactor: 1.0,
+            liveKnm2: 2.0,
           ).applies,
           isFalse,
         );
@@ -1074,6 +1088,10 @@ void main() {
             shortSpanM: 6.5,
             fyMpa: 420,
             shortContinuity: 1,
+
+            row: DeflectionTableRow.solid,
+            teeFactor: 1.0,
+            liveKnm2: 2.0,
           ).applies,
           isFalse,
         );
@@ -1083,6 +1101,9 @@ void main() {
             fyMpa: 420,
             shortContinuity: 1,
             liveKnm2: 6,
+
+            row: DeflectionTableRow.solid,
+            teeFactor: 1.0,
           ).applies,
           isFalse,
         );
@@ -1128,7 +1149,6 @@ void main() {
     });
   });
 
-
   group('the ground slope that was never entered', () {
     test('is not flat ground: no level is stated, and the drawing says why', () {
       // rectangle() enters no slope at all. It used to come back as 0.0 - the
@@ -1147,7 +1167,8 @@ void main() {
       expect(
         s.levelsIncompleteReason,
         contains('slope is not entered'),
-        reason: 'the screen has to be able to say it, not leave it looking flat',
+        reason:
+            'the screen has to be able to say it, not leave it looking flat',
       );
     });
 

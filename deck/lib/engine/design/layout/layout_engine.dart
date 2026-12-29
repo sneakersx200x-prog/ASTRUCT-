@@ -292,25 +292,58 @@ const double kEq482MinThicknessMm = 100;
 const double kCodeCantileverLimitM = 2.0;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
-/// Table (4-10), p. 4-65: the L/t ratio at which a solid slab needs no
-/// deflection calculation, under cl. 4-3-1-3-1. The fy correction of para (b) is
-/// Eq [4-81], 0.40 + fy/700, printed on the same page; Eq 4-82 of
-/// cl. 4-3-1-3-2 on the next page is the two-way route this file does not take.
-/// The ratios are the table's own, at the fy = 420 the table is stated for.
+/// Table (4-10), p. 4-65: the L/t ratio at which an element needs no
+/// deflection calculation, under cl. 4-3-1-3-1, row by row.
+///
+/// The table prints three rows and they are not interchangeable: a solid slab
+/// at 25/28/31/10, a ribbed or buried slab at 20/23/24/8, and stiff beams at
+/// 12/14/16/5. The fy correction of para (b) is Eq [4-81], 0.40 + fy/700,
+/// printed on the same page; Eq 4-82 of cl. 4-3-1-3-2 on the next page is the
+/// two-way route this file does not take. The ratios are the table's own, at
+/// the fy = 420 the table is stated for.
+///
+/// The row is a parameter, not a default: read against the solid row, a ribbed
+/// slab is allowed 25 where the page allows 20, which is a thinner slab than
+/// the code asks for and nothing on the row would show it.
 ///
 /// Para (b) prints 'divide the table's values by Eq (4-81), 0.40 + fy/700', and
-/// that is what this does. It used to multiply, on the argument that dividing
-/// lets weaker steel buy a thinner slab; the printed direction is the safe one
-/// for the case that matters, because above fy = 420 dividing shrinks the ratio
-/// and so asks for a thicker slab, where multiplying allowed a thinner one than
-/// the code does. At fy = 420 the factor is 1.000 and nothing changes.
-/// [fyCorrectionPending] marks a project whose fy is not 420, so the screen can
-/// say which way the table was corrected.
-const Map<String, double> kDeflectionWaiverRatio = {
-  'simply supported': 25,
-  'one end continuous': 28,
-  'both ends continuous': 31,
-  'cantilever': 10,
+/// that is what [deflectionWaiver] does. It used to multiply, on the argument
+/// that dividing lets weaker steel buy a thinner slab; the printed direction is
+/// the safe one for the case that matters, because above fy = 420 dividing
+/// shrinks the ratio and so asks for a thicker slab, where multiplying allowed
+/// a thinner one than the code does. At fy = 420 the factor is 1.000 and
+/// nothing changes. `fyCorrectionPending` marks a project whose fy is not 420,
+/// so the screen can say which way the table was corrected.
+enum DeflectionTableRow {
+  /// Table (4-10) row (أ): 25 / 28 / 31 / 10.
+  solid,
+
+  /// Row (ب), ribbed or buried slabs: 20 / 23 / 24 / 8.
+  ribbedOrBuried,
+
+  /// Row (ج), stiff beams: 12 / 14 / 16 / 5.
+  stiffBeams,
+}
+
+const Map<DeflectionTableRow, Map<String, double>> kDeflectionWaiverRatio = {
+  DeflectionTableRow.solid: {
+    'simply supported': 25,
+    'one end continuous': 28,
+    'both ends continuous': 31,
+    'cantilever': 10,
+  },
+  DeflectionTableRow.ribbedOrBuried: {
+    'simply supported': 20,
+    'one end continuous': 23,
+    'both ends continuous': 24,
+    'cantilever': 8,
+  },
+  DeflectionTableRow.stiffBeams: {
+    'simply supported': 12,
+    'one end continuous': 14,
+    'both ends continuous': 16,
+    'cantilever': 5,
+  },
 };
 
 /// What table (4-10) asks of one solid slab, and whether it applies at all.
@@ -338,24 +371,45 @@ const Map<String, double> kDeflectionWaiverRatio = {
   bool applies,
   bool atSixMetreBoundary,
   bool fyCorrectionPending,
+
+  /// The input the table could not be read for, in the loads screen's own
+  /// words, or empty. Non-empty with [applies] false means the table was not
+  /// applied because a value is missing, not because the clause refused it.
+  String missing,
   String reason,
 })
 deflectionWaiver({
   required double shortSpanM,
   required double fyMpa,
   required int shortContinuity,
-  double liveKnm2 = 2.0,
+
+  /// Which row of Table (4-10) this element is read against.
+  required DeflectionTableRow row,
+
+  /// The live load, kN/m2, from the project's loads.
+  ///
+  /// **Required, and nullable on purpose.** The table stops at 5 kN/m2, so the
+  /// limit it is granted under cannot be checked without this number, and a
+  /// waiver computed on a stand-in 2.0 is a waiver given to a slab nobody
+  /// checked: a panel carrying 6 kN/m2 took the table's exemption while the page
+  /// says the table does not reach there. Null is "he has not entered it", and
+  /// then the table is not applied and [missing] names it.
+  required double? liveKnm2,
+
+  /// Para (هـ): the factor a T section takes, 0.80 to 1.00 by its flange width,
+  /// 1.00 for a rectangular section. Null is "the caller did not say which
+  /// section this is", and then the table is not applied either.
+  required double? teeFactor,
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool cantilever = false,
-  double teeFactor = 1.0,
 }) {
   final key = cantilever
       ? 'cantilever'
       : shortContinuity <= 0
       ? 'simply supported'
       : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
-  var ratio = kDeflectionWaiverRatio[key]!;
+  var ratio = kDeflectionWaiverRatio[row]![key]!;
   // Para (b): divide the table's values by Eq [4-81], as the page prints it.
   // At 420 the factor is 1.000, so the table stands exactly as printed.
   final fyCorrectionPending = (fyMpa - 420).abs() > 1e-6;
@@ -363,11 +417,40 @@ deflectionWaiver({
   // table stops above 500, not at it. Skipping 500 left one value where the
   // sheet printed the raw ratio and the warning said a correction was pending.
   if (fyMpa <= 500) ratio = ratio / (0.40 + fyMpa / 700);
-  // Para (e): a T section takes a factor between 0.80 and 1.00 by its flange
+  // Para (هـ): a T section takes a factor between 0.80 and 1.00 by its flange
   // width; 1.00 is the rectangular case and is what a solid slab is.
-  ratio = ratio * teeFactor;
+  ratio = ratio * (teeFactor ?? 1.0);
 
   final atSix = (shortSpanM - kCodeSpanLimitM).abs() < 1e-9;
+  // A value he has not entered comes before every verdict: the table is not
+  // refused by the clause, it is not read at all, and the two are not the same
+  // sentence on the row.
+  if (liveKnm2 == null) {
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      missing: 'the live load',
+      reason:
+          'the live load is not entered, so the table cannot be checked '
+          'against the 5 kN/m2 it stops at',
+    );
+  }
+  if (teeFactor == null) {
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      missing: 'the section factor of para (هـ)',
+      reason:
+          'the section is not stated, so the para (هـ) factor of 0.80 to '
+          '1.00 cannot be applied',
+    );
+  }
   if (fyMpa > 500) {
     return (
       ratio: ratio,
@@ -375,7 +458,10 @@ deflectionWaiver({
       applies: false,
       atSixMetreBoundary: atSix,
       fyCorrectionPending: fyCorrectionPending,
-      reason: 'fy is over 500 MPa, so the table does not apply and the deflection is calculated',
+      missing: '',
+      reason:
+          'fy is over 500 MPa, so the table does not apply and the deflection '
+          'is calculated',
     );
   }
   if (shortSpanM > kCodeSpanLimitM) {
@@ -385,6 +471,7 @@ deflectionWaiver({
       applies: false,
       atSixMetreBoundary: false,
       fyCorrectionPending: fyCorrectionPending,
+      missing: '',
       reason: 'the span is over 6 m, so the table does not apply',
     );
   }
@@ -397,6 +484,7 @@ deflectionWaiver({
       applies: false,
       atSixMetreBoundary: false,
       fyCorrectionPending: fyCorrectionPending,
+      missing: '',
       reason: 'the cantilever is over 2 m, so the table does not apply',
     );
   }
@@ -407,6 +495,7 @@ deflectionWaiver({
       applies: false,
       atSixMetreBoundary: atSix,
       fyCorrectionPending: fyCorrectionPending,
+      missing: '',
       reason: 'the live load is over 5 kN/m2, so the table does not apply',
     );
   }
@@ -417,7 +506,10 @@ deflectionWaiver({
       applies: false,
       atSixMetreBoundary: atSix,
       fyCorrectionPending: fyCorrectionPending,
-      reason: 'the element is not an ordinary one whose finishes tolerate deflection',
+      missing: '',
+      reason:
+          'the element is not an ordinary one whose finishes tolerate '
+          'deflection',
     );
   }
   return (
@@ -426,8 +518,10 @@ deflectionWaiver({
     applies: true,
     atSixMetreBoundary: atSix,
     fyCorrectionPending: fyCorrectionPending,
+    missing: '',
     reason: atSix
-        ? 'at exactly 6.00 m the clause is not consistent (para (a) under 6 m, para (d) over 6 m, the table title up to 6 m)'
+        ? 'at exactly 6.00 m the clause is not consistent (para (a) under 6 m, '
+              'para (d) over 6 m, the table title up to 6 m)'
         : '',
   );
 }
@@ -1686,7 +1780,13 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         shortSpanM: s,
         fyMpa: fy,
         shortContinuity: nSides,
+        // The layout plans a solid rectangular slab, so it is the table's own
+        // row and the rectangular case of para (هـ). Both are stated here
+        // rather than defaulted inside the function: a ribbed slab read against
+        // the solid row is a thinner slab than the page allows.
+        row: DeflectionTableRow.solid,
         liveKnm2: live,
+        teeFactor: 1.0,
       );
       final tReq = t.requiredMm;
       final cellArea = polygonArea(cell);

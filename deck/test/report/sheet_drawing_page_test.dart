@@ -149,6 +149,9 @@ void main() {
       cover: inputs.cover,
       barDiameter: inputs.barDiameter,
       continuity: 1,
+    liveKnm2: 2.0,
+    waiverRow: DeflectionTableRow.solid,
+    teeFactor: 1.0,
     );
     final Uint8List bytes = await ReportBuild.slabSheet(
       lang: 'ar',

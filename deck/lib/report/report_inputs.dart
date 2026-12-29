@@ -134,6 +134,11 @@ class ReportInputs {
         why: 'End continuity (0, 1 or 2)',
       );
     }
+    // The live load the deflection waiver is checked against, from the loads
+    // module: the same `live` number every other element reads. It used to be a
+    // 2.0 default inside deflectionWaiver, so a slab carrying 6 kN/m2 took the
+    // table's exemption while the page says the table stops at 5.
+    final double? liveKnm2 = project.maybeNumber('loads', 'live');
     final PanelResult panel = designOneWayPanel(
       spanM: project.maybeNumber(slabModule, 'spanM')!,
       otherSpanM: project.maybeNumber(slabModule, 'otherSpanM')!,
@@ -144,6 +149,11 @@ class ReportInputs {
       cover: inputs.cover,
       barDiameter: inputs.barDiameter,
       continuity: continuity.round(),
+      liveKnm2: liveKnm2,
+      // A solid rectangular slab: the table's own row and the rectangular case
+      // of para (هـ). Stated, not defaulted.
+      waiverRow: DeflectionTableRow.solid,
+      teeFactor: 1.0,
     );
     return _SlabRead(inputs: inputs, panel: panel);
   }

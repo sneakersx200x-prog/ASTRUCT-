@@ -26,6 +26,13 @@ import '../../input/tools/concrete_strength.dart';
 export '../../input/tools/concrete_strength.dart';
 import '../../input/tools/ec_modulus.dart';
 
+/// The three answers a deflection can have.
+///
+/// The third is not a boolean, and collapsing it into one is how a check that
+/// was never run reads as a pass. It lives here, beside the calculation, so the
+/// one-way slab, the two-way slab and the beam name their answer the same way.
+enum SlabDeflectionState { exempt, computed, notComputed }
+
 /// The deflection limits of pp. 4-63 and 4-64, each with the equation that
 /// states it. The limit is the span divided by the divisor.
 class DeflectionLimit {

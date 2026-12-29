@@ -29,6 +29,9 @@ PanelResult _panel({required double thickness, required double span}) =>
       cover: 25,
       barDiameter: 12,
       continuity: 2,
+      liveKnm2: 2.0,
+      waiverRow: DeflectionTableRow.solid,
+      teeFactor: 1.0,
     );
 
 void main() {
@@ -65,13 +68,26 @@ void main() {
     expect(p.waiverApplies, isTrue);
     expect(
       p.thicknessVerdict,
-      contains('skipped'),
-      reason: 'the table lets the calculation be skipped, and the row says so',
+      contains('EXEMPT'),
+      reason:
+          'the row says the deflection is exempt, which is the table '
+          'waiving the calculation - not a pass and not a computed number',
+    );
+    expect(
+      p.thicknessVerdict,
+      contains('waives the calculation'),
+      reason: 'and it names what waived it',
+    );
+    expect(
+      p.deflectionState,
+      SlabDeflectionState.exempt,
+      reason: 'an exemption is its own answer, not a pass',
     );
     expect(
       p.deflectionComputed,
       isFalse,
-      reason: 'a waived slab has no number because none is needed, not because '
+      reason:
+          'a waived slab has no number because none is needed, not because '
           'one was computed',
     );
   });
