@@ -531,6 +531,8 @@ const Map<String, String> _ar = {
   'the project has set no cap': 'المشروع محددش كاب',
   'no beam line has been designed': 'مفيش خط كمرة اتصمّم',
   'beam lines have no designed depth': 'خطوط كمرات من غير عمق متصمّم',
+  'slab {0}': 'بلاطة {0}',
+  'footing {0}': 'قاعدة {0}',
   'no column group has been designed': 'مفيش مجموعة أعمدة اتصمّمت',
   'no stair bay is marked on the plan': 'مفيش بيضة سلم متعلّمة على المسقط',
   'no stair is detailed for this project': 'مفيش سلم متفوّت للمشروع ده',
