@@ -389,30 +389,32 @@ class SheetComposer {
           // A plate that states no scale does not name one in its own notes
           // either: the words and the ratio would be two answers on one sheet.
           final String atScale = _notToScale ? '' : ' at ${scale.label}';
-          _notes.add(
-            '${v.label}: its words print at ${printed.toStringAsFixed(1)} mm'
-            '$atScale, below the plate\'s '
-            '${textMm.toStringAsFixed(1)} mm. '
-            // sheet: deliberately English - a composer's diagnostic: returned to the
-            // caller and never drawn on a plate.
-            'They are not enlarged - that runs each line into the one under it - '
-            'so the drawing\'s own text size is what has to change, or the view '
-            'drawn at a finer scale.',
-          );
+          // One sentence in the dictionary, with its numbers as slots: the note
+          // is read by the man the plate is for, and a note built out of
+          // fragments is a note no translator can see whole.
+          _notes.add(frame.language.say(
+            '{0}: its words print at {1} mm{2}, below the plate\'s {3} mm. They are not enlarged - that runs each line into the one under it - so the drawing\'s own text size is what has to change, or the view drawn at a finer scale.',
+            <String>[
+              v.label,
+              printed.toStringAsFixed(1),
+              atScale,
+              textMm.toStringAsFixed(1),
+            ],
+          ));
           // And the floor the whole set is printed at: a word under it is a word
           // a man on site asks somebody else to read for him. The scale cannot
           // fix it - the scale is already the finest that fits this sheet - so
           // the sheet is what has to grow, and the plate says so.
           if (printed < sheet_fit.kMinTextMm - 1e-9) {
-            _notes.add(
-              '${v.label}: the smallest word prints at ${printed.toStringAsFixed(1)} '
-              'mm$atScale, under the '
-              '${sheet_fit.kMinTextMm.toStringAsFixed(1)} '
-              // sheet: deliberately English - a composer's diagnostic: returned to the
-              // caller and never drawn on a plate.
-              'mm floor this set is printed at. The scale is already the finest '
-              'this sheet carries, so the sheet has to be larger.',
-            );
+            _notes.add(frame.language.say(
+              '{0}: the smallest word prints at {1} mm{2}, under the {3} mm floor this set is printed at. The scale is already the finest this sheet carries, so the sheet has to be larger.',
+              <String>[
+                v.label,
+                printed.toStringAsFixed(1),
+                atScale,
+                sheet_fit.kMinTextMm.toStringAsFixed(1),
+              ],
+            ));
           }
         }
       }
@@ -771,11 +773,9 @@ class SheetComposer {
       // nothing else: the words are printed in the scale cell, and no view
       // printed a ratio under its label.
       if (frame.scaleText.trim().isEmpty) {
-        _problems.add(
-          // sheet: deliberately English - a composer's diagnostic: returned to
-          // the caller and never drawn on a plate.
+        _problems.add(frame.language.say(
           'the title block states no scale and does not say so',
-        );
+        ));
       }
       // And nothing on the sheet carries a ratio, wherever it came from: a
       // drawing whose own text says 1:20 states a scale this plate says it
@@ -783,11 +783,9 @@ class SheetComposer {
       for (final e in doc.entities) {
         if (e is! DxfText) continue;
         if (!RegExp(r'\b1\s*:\s*\d+').hasMatch(e.text)) continue;
-        _problems.add(
-          // sheet: deliberately English - a composer's diagnostic: returned to
-          // the caller and never drawn on a plate.
-          'the title block states no scale and the sheet prints one: '
-          '"${e.text.trim()}"',
+        _problems.add(frame.language.say(
+          'the title block states no scale and the sheet prints one: {0}',
+          <String>['"${e.text.trim()}"'],
         );
       }
       return;
