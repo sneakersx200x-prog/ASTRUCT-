@@ -46,14 +46,13 @@ void main() {
   test('a 250 web gets two legs and a 600 web gets four', () {
     _pin(
       'a 250 mm web',
-      'the engineering constant in beam_design.dart (no clause: see the file '
-          'header of this test)',
+      'cl 4-2-2-1-6-ب, printed p.4-23: under both of its conditions, two legs',
       2,
       stirrupLegsForWidth(250),
     );
     _pin(
       'a 600 mm web',
-      'the same constant',
+      'the same clause, its first condition: 400 mm or wider is four branches',
       4,
       stirrupLegsForWidth(600),
     );
@@ -69,8 +68,8 @@ void main() {
 
   test('the boundary is 400, and it belongs to the four-leg side', () {
     _pin(
-      'the constant',
-      'kStirrupLegsWidthMm, the shared home in stirrup_legs.dart',
+      'the boundary',
+      'kStirrupLegsWidthMm, the clause 4-2-2-1-6-ب width, in stirrup_legs.dart',
       400,
       stirrupLegsForWidth(400) == 4 ? 400 : 0,
     );

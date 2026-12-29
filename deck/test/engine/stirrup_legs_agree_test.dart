@@ -53,6 +53,18 @@ void main() {
     expect(stirrupLegsForWidth(600), 4);
   });
 
+  test('a web wider than the beam is deep gets four legs under the 400 line', () {
+    // cl 4-2-2-1-6-ب prints two conditions joined by "or": a web 400 mm or
+    // wider, **or** a web wider than the beam is deep. A 300 x 250 beam meets
+    // the second and not the first. A width-only reading gave it two legs and
+    // the row read as detailed, which is short shear steel on a beam that is
+    // wider than it is deep.
+    expect(stirrupLegsForWidth(300, depthMm: 250), 4);
+    expect(stirrupLegsForWidth(250, depthMm: 250), 2);
+    expect(stirrupLegsForWidth(300, depthMm: 600), 2);
+    expect(stirrupLegsForWidth(400, depthMm: 900), 4);
+  });
+
   test('a 500 mm beam gets four legs from both engines', () {
     // The section search widens this beam to 600 mm, and a 600 mm web is four
     // legs; the panelled engine is asked for the same 500 mm web the report

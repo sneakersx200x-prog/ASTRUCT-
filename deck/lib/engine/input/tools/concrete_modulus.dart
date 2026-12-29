@@ -1,6 +1,6 @@
 // The concrete's modulus of elasticity, from the code rather than from a form.
 //
-// Read at printed 2-23 (PDF 51), cl. 2-3-3-1 «معايير المرونة», Eq [2-1]:
+// Read at printed 2-22 (PDF 50), cl. 2-3-3-1 «معايير المرونة», Eq [2-1]:
 //
 //   E_c = 4400 sqrt(f_cu)   N/mm2
 //
@@ -28,7 +28,7 @@ import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
 
-/// Eq [2-1] on printed 2-23 (PDF 51), cl. 2-3-3-1: E_c in N/mm2.
+/// Eq [2-1] on printed 2-22 (PDF 50), cl. 2-3-3-1: E_c in N/mm2.
 double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
 
 /// Where the number came from, in the words a reader checks it against.
@@ -36,8 +36,8 @@ double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
 /// sub-heading and it belongs in the Arabic sentence; in an English sentence it
 /// is a script the reader is not in - and one Arabic word inside an English line
 /// is exactly the leak the language guard is for.
-const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
-const String kEcBasisAr = 'Eq [2-1], ص.⁦2-23⁩ (PDF 51)، «معايير المرونة» 2-3-3-1';
+const String kEcBasisEn = 'Eq [2-1], p.2-22 (PDF 50), 2-3-3-1';
+const String kEcBasisAr = 'Eq [2-1], ص.⁦2-22⁩ (PDF 50)، «معايير المرونة» 2-3-3-1';
 String get kEcBasis => isArabic ? kEcBasisAr : kEcBasisEn;
 
 /// Ec for a design: the code's value unless the engineer measured one.

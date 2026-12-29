@@ -471,7 +471,7 @@ PanelledBeamDesign? panelledBeamFor({
   // width by cl 4-2-2-1-6-b, through the same rule the section search uses
   // (input/tools/stirrup_legs.dart): a fixed two here designed the panel's
   // shear on half the steel the main engine puts in the same 500 mm beam.
-  final stirrupLegs = stirrupLegsForWidth(beamWidthMm);
+  final stirrupLegs = stirrupLegsForWidth(beamWidthMm, depthMm: beamDepthMm);
   final stirrupArea = stirrupLegs * math.pi * stirrupMm * stirrupMm / 4;
   final stirrupSpacing = qSu <= 0
       ? double.infinity

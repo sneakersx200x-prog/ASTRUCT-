@@ -409,25 +409,24 @@ class BeamDesign {
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
-/// The least number of stirrup legs a web of this width is detailed with.
+/// The least number of stirrup legs a beam of this section is detailed with.
 ///
-/// **The 400 is an engineering constant. The code prints no such rule.**
+/// cl. 4-2-2-1-6-ب, printed p.4-23 (PDF 102), read on the page on 29 December:
+/// «في الكمرات التي يساوي أو يزيد عرض جذعها على ٤٠٠ مم والكمرات التي يزيد
+/// عرضها على ارتفاعها، يجب وضع كانات ذات أربعة فروع على الأقل بحيث لا تزيد
+/// المسافة بين الفروع على ٢٥٠ مم.» Two conditions, joined by "or": a web 400 mm
+/// or wider, or a web wider than the beam is deep. Either one is four branches,
+/// and 250 mm is the ceiling on the branch spacing.
 ///
-/// The line this replaced cited cl. 4-2-2-1-6-ب, and neither that clause nor the
-/// one it was confused with says anything about a width. 4-2-2-1-6 is recorded
-/// in `docs/references/ch4-page-reads.tsv:44` as «مقروء-بالرقم» - its text never
-/// opened - and its heading is «متطلبات عامة في اختيار وترتيب التسليح الجذعي»,
-/// the arrangement of the longitudinal steel.
+/// **An earlier version of this comment said the 400 was this app's own
+/// constant and that the clause said nothing about a width.** That was wrong,
+/// and wrong in the dangerous direction: it named a printed rule as an
+/// invention, so the second condition was never applied and a 300 x 250 beam -
+/// wider than it is deep - kept two legs and read as detailed.
 ///
-/// The page that does print branches was opened on 29 December: p.4-46 (PDF
-/// 126), cl. 4-2-3-2, and it prints three things about stirrups - the area
-/// (2 A_str + A_st) >= 0.4 s b / f_y-st, a spacing of p_h/8 or 200 mm whichever
-/// is smaller, and, for a section with more than two branches, that **only the
-/// outer two-legged stirrup counts** in torsion. That last one is a penalty on
-/// extra legs, not a width that requires them. So there is no code rule here,
-/// and the 400 is this app's own: a web 400 mm or wider is detailed with four
-/// branches. It is named so a reader can overrule it, and the test pins 250 -> 2
-/// and 600 -> 4 so a change to it is visible.
+/// The clause is 4-2-2-1-6 «متطلبات عامة في اختيار وترتيب التسليح الجذعي», a
+/// general requirement on the arrangement of the longitudinal steel. It is not
+/// 6-8's, so it governs every beam and not a ductile frame's alone.
 
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
@@ -589,7 +588,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     // cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
     // not two, so the search does not offer a two-leg stirrup at that width.
     // The rule is one home, shared with the panelled-beam engine.
-    final legsFrom = stirrupLegsForWidth(w);
+    final legsFrom = stirrupLegsForWidth(w, depthMm: depth);
     for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
         BeamResult run({double? dB, double? dT}) => designBeam(

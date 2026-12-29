@@ -87,15 +87,13 @@ const Set<String> kPrintedOther = {
 /// docs/references/partial-matches-ch2.tsv and kept out of every defect count -
 /// counting them here would build a defect list that is not real, the same
 /// mistake the shape-based 74 made.
-const int kCitedNotPrintedSize = 9;
+const int kCitedNotPrintedSize = 4;
 
 const List<String> kCitedNotPrinted = <String>[
-  // Chapter 2, each read on its page: ص.2-٢٣ (PDF ٥١) and ص.2-٤٦ (PDF ٧٤).
-  '2-4-4-3-2-1',
-  '2-4-4-3-2-2',
-  '2-4-4-3-2-3',
-  '2-4-4-3-2-4',
-  '2-4-4-3-2-5',
+  // Chapter 2's five 2-4-4-3-2-x came off this list on 29 December: they are
+  // printed, each read on its page - 2-4-4-3-2-1 and -2 on ص.2-٣٨, -3, -4 and
+  // -5 on ص.2-٤٠, and the tables they point at on ص.٢-٣٩. A table cell that
+  // cited the clause had been read as a clause the print does not carry.
   // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
   // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.3-٦.
   '3-2-1-1-3',
