@@ -50,7 +50,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   final TextEditingController _storeyH = TextEditingController(text: '3.1');
   final TextEditingController _columnSide = TextEditingController(text: '0.50');
   final TextEditingController _beamWidth = TextEditingController(text: '0.25');
-  final TextEditingController _slabT = TextEditingController(text: '0.14');
+  // Empty, and it stays empty until he writes in it. This is the one number in
+  // the form that decides a design nobody asked it to decide: a project created
+  // with 0.14 printed in the box was designed on 140 mm that no one entered and
+  // no sheet ever showed. A field with no value is a gap the screens name; a
+  // field with a value nobody wrote is a decision taken in his name.
+  final TextEditingController _slabT = TextEditingController();
   List<Project> _projects = const <Project>[];
   bool _loading = true;
   bool _busy = false;

@@ -27,6 +27,18 @@ Set<String> _dictionaryKeys() {
   };
 }
 
+/// Every key of the dictionary, single words included. The multi-word set above
+/// is what a literal finder has to be matched against; a finder that goes
+/// through `ar()`/`tr()` carries its key as written, and «Create» is a key.
+Set<String> _allKeys() {
+  final src = File('lib/l10n/l10n.dart').readAsStringSync();
+  final key = RegExp(r"^\s*'([^']{1,200})':\s*'", multiLine: true);
+  return <String>{
+    for (final m in key.allMatches(src))
+      if (RegExp(r'[A-Za-z]').hasMatch(m.group(1)!)) m.group(1)!,
+  };
+}
+
 bool _runsArabic(String src) =>
     src.contains('isAr: true') || src.contains("useLanguageForSession('ar')");
 
@@ -35,6 +47,7 @@ int _lineOf(String src, int offset) => src.substring(0, offset).split('\n').leng
 void main() {
   test('no test pins an English dictionary key on an Arabic screen', () {
     final keys = _dictionaryKeys();
+    final allKeys = _allKeys();
     expect(keys.length, greaterThan(1000), reason: 'the dictionary was not read');
     // Single and double quotes both: a finder in double quotes is the same
     // assertion, and a guard that reads one of them says «green» about the
@@ -43,7 +56,22 @@ void main() {
       "find\\.(?:text|textContaining)\\(\\s*(?:'([^']{3,120})'|\"([^\"]{3,120})\")",
     );
     final anyFinder = RegExp(r'find\.(?:text|textContaining)\(');
+    // A finder that looks the text up first is not outside the guard: the
+    // argument is a dictionary key, and the guard can decide it. What it has to
+    // decide is whether the key resolves - `ar()` and `tr()` both fall back to
+    // the English they were given when the dictionary has no entry, so a key
+    // that is missing from the map prints English on an Arabic screen.
+    final wrapped = RegExp(
+      "find\\.(?:text|textContaining)\\(\\s*(?:ar|tr|trf)\\(\\s*"
+      "(?:'([^']{1,200})'|\"([^\"]{1,200})\")",
+    );
+    // A finder of a value rather than a text: a number, a count, an id. It can
+    // never match an English key, so it is named apart and not counted as work.
+    final valueExpr = RegExp(r'toString|toStringAsFixed|\$\{|^\d');
     final offences = <String>[];
+    final values = <String>[];
+    final resolved = <String>[];
+    final negatives = <String>[];
     final skipped = <String>[];
     for (final f in Directory('test').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
@@ -59,6 +87,23 @@ void main() {
       }
       final body = code.join('\n');
       final seen = <int>{};
+      for (final m in wrapped.allMatches(body)) {
+        seen.add(m.start);
+        final arg = m.group(1) ?? m.group(2)!;
+        final line = '${f.path}:${_lineOf(body, m.start)}';
+        final after = body.substring(m.end, (m.end + 80).clamp(0, body.length));
+        if (allKeys.contains(arg)) {
+          resolved.add('$line  «$arg»');
+        } else if (after.contains('findsNothing')) {
+          // A negative assertion is the one that keeps the English out: it
+          // says the sentence has gone, and a fragment of a key is exactly
+          // what a `findsNothing` looks for.
+          negatives.add('$line  «$arg»');
+        } else {
+          offences.add('$line  «$arg» is not a dictionary key, so the Arabic '
+              'screen prints it in English');
+        }
+      }
       for (final m in literal.allMatches(body)) {
         seen.add(m.start);
         final arg = m.group(1) ?? m.group(2)!;
@@ -74,7 +119,15 @@ void main() {
         if (seen.contains(m.start)) continue;
         final rest = body.substring(m.end).trimLeft();
         if (rest.startsWith("'") || rest.startsWith('"')) continue;
-        skipped.add('${f.path}:${_lineOf(body, m.start)}');
+        final line = '${f.path}:${_lineOf(body, m.start)}';
+        // The argument as written, so the two lists below are names and not
+        // numbers: a reader has to be able to see what the finder holds.
+        final arg = rest.split(RegExp(r'[,)]')).first.trim();
+        if (valueExpr.hasMatch(arg)) {
+          values.add('$line  $arg');
+        } else {
+          skipped.add('$line  $arg');
+        }
       }
     }
     // 41 is the number measured on this tree, and it may only go down: a new finder
@@ -99,8 +152,9 @@ void main() {
             .where((String l) => l.trimLeft().startsWith('test/'))
             .length;
     // ignore: avoid_print
-    print('guard: offences=${offences.length} skipped=${skipped.length} '
-        'cap=$kSkippedCap');
+    print('guard: offences=${offences.length} resolved=${resolved.length} '
+        'negatives=${negatives.length} values=${values.length} '
+        'skipped=${skipped.length} cap=$kSkippedCap');
     if (skipped.isNotEmpty) {
       // ignore: avoid_print
       print('skipped finders:\n${skipped.join('\n')}');

@@ -44,6 +44,17 @@ class SlabSectionGeometry {
   /// Where a leader starts on the left, past the end of the text.
   static const double leaderStartMm = 31;
 
+  /// The pitch of the mark column: the type's own size plus air. A fixed
+  /// pitch is what puts one layer's face on the next layer's call when the
+  /// two layers are a cover apart.
+  static double markPitchMm(double textSizeMm) => math.max(4.6, textSizeMm * 1.55);
+
+  /// The paper height the mark column needs - two calls, two faces, the cover
+  /// and the air under them - so a caller sizes the page to its own type
+  /// instead of printing the last line off the sheet.
+  static double markColumnHeightMm(double textSizeMm) =>
+      4 * markPitchMm(textSizeMm) + textSizeMm + 6;
+
   static SlabSectionGeometry build({
     required double paperW,
     required double paperH,
@@ -59,12 +70,25 @@ class SlabSectionGeometry {
     required String barCallTop,
     required String barFaceBottom,
     required String barFaceTop,
+    double textSizeMm = 2.6,
+    /// How much taller the section is drawn than it is wide, in millimetres of
+    /// paper per real millimetre. A 140 mm slab at 1:34 is four millimetres of
+    /// paper: the cover, the two layers and the thickness all land on top of
+    /// each other. The width keeps the true scale and the depth is enlarged -
+    /// the note under the detail says so - so the drawing reads without
+    /// lying about the span.
+    double verticalExaggeration = 1,
+    /// Says so on the sheet when the depth is enlarged: a drawing that
+    /// enlarges one axis and keeps quiet is a drawing that lies about its
+    /// dimensions.
+    String? depthNote,
   }) {
     final List<SheetMark> marks = <SheetMark>[];
     final List<SheetLabel> labels = <SheetLabel>[];
     final double den = scaleDenominator <= 0 ? 10 : scaleDenominator;
     final double t = thicknessMm <= 0 ? 1 : thicknessMm;
-    final double h = t / den;
+    final double vex = verticalExaggeration <= 0 ? 1 : verticalExaggeration;
+    final double h = t / den * vex;
     final double w = shownMm / den;
     final double boxW = paperW - gutterLeftMm - gutterRightMm;
     final double boxH = paperH - padTopMm - underMm;
@@ -93,13 +117,18 @@ class SlabSectionGeometry {
     // bottom layer at the soffit, the top layer over the support. A section
     // that draws the bottom steel at the top face is a section a fixer sets
     // the wrong way up.
-    final double r = math.max(0.9, barDiaMm / 2 / den);
-    final double yBottomBars = soffit - coverMm / den - r;
-    final double yTopBars = y0 + coverMm / den + r;
+    // The bar's own diameter at this page's scale: a Ø12 bar is a 0.35 mm
+    // circle at 1:34, which prints as a speck. It is drawn at the enlarged
+    // depth, with a floor a printer can hold, and ringed so it reads as a cut
+    // bar and not a stray dot.
+    final double r = math.max(0.9, barDiaMm / 2 / den * vex);
+    final double yBottomBars = soffit - coverMm / den * vex - r;
+    final double yTopBars = y0 + coverMm / den * vex + r;
     void layer(double y, double spacingMm) {
       final double step = math.max(4, spacingMm / den);
       for (double x = x0 + step / 2; x < x1; x += step) {
         marks.add(SheetCircle(x, y, r, ink: SheetInk.bar, filled: true));
+        marks.add(SheetCircle(x, y, r, ink: SheetInk.outline));
       }
     }
 
@@ -122,45 +151,79 @@ class SlabSectionGeometry {
       maxWidthMm: 26,
     ));
 
+    if (depthNote != null && depthNote.isNotEmpty) {
+      labels.add(SheetLabel(
+        depthNote,
+        x: (x0 + x1) / 2,
+        y: dimY + 6.4,
+        sizeMm: math.max(2.2, textSizeMm * 0.8),
+        align: SheetLabelAlign.centre,
+        maxWidthMm: x1 - x0,
+      ));
+    }
+
     // The thickness, at the right break.
     addDimV(marks, labels, y0, soffit, x1, 't = ${t.round()}',
-        paperW: paperW);
+        paperW: paperW, textSizeMm: textSizeMm);
 
     // The bar marks: one line per layer, in a column outside the strip, each
     // on a leader that ends at the layer it names. Inside the strip there is
     // no room for them, and a mark laid over the bars is a mark a fixer reads
     // on the wrong layer.
-    void mark(double y, String call, String face) {
-      marks.add(SheetLine(leaderStartMm, y, x0 - 1.5, y, ink: SheetInk.thin));
-      marks.add(SheetCircle(x0 - 1.5, y, 0.4, ink: SheetInk.thin,
-          filled: true));
+    //
+    // The two layers sit a cover apart, which at this scale is under a
+    // millimetre of paper: a column that hangs every line off its own layer
+    // prints the top layer's face on the bottom layer's call. The lines are
+    // set on a pitch of the type's own size and the leaders step down to the
+    // layer each one names.
+    final double pitch = markPitchMm(textSizeMm);
+    double columnY = math.max(
+      2.0,
+      math.min(yTopBars - 0.6, paperH - (4 * pitch + textSizeMm + 2)),
+    );
+
+    void mark(double layerY, String call, String face) {
+      final double callY = columnY;
+      final double faceY = columnY + pitch;
+      columnY += 2 * pitch;
+      // A stepped leader: along the label's own line, across to the strip, and
+      // onto the layer, so the text stays beside its mark and the mark still
+      // ends on the bar it names.
+      final double jogX = math.max(leaderStartMm - 4, x0 - 9);
+      marks.add(
+          SheetLine(leaderStartMm, callY, jogX, callY, ink: SheetInk.thin));
+      if ((layerY - callY).abs() > 0.2) {
+        marks.add(SheetLine(jogX, callY, jogX, layerY, ink: SheetInk.thin));
+      }
+      marks
+          .add(SheetLine(jogX, layerY, x0 - 1.5, layerY, ink: SheetInk.thin));
+      marks.add(SheetCircle(x0 - 1.5, layerY, 0.4,
+          ink: SheetInk.thin, filled: true));
       labels.add(SheetLabel(
         call,
         x: 4.5,
-        y: y,
-        sizeMm: 2.5,
+        y: callY,
+        sizeMm: textSizeMm,
         align: SheetLabelAlign.centreLeft,
-        maxWidthMm: labelTextWidthMm(call, 2.5),
+        maxWidthMm: labelTextWidthMm(call, textSizeMm),
       ));
       labels.add(SheetLabel(
         face,
         x: 4.5,
-        y: y + 4.6,
-        sizeMm: 2.5,
+        y: faceY,
+        sizeMm: textSizeMm,
         align: SheetLabelAlign.centreLeft,
-        maxWidthMm: labelTextWidthMm(face, 2.5),
+        maxWidthMm: labelTextWidthMm(face, textSizeMm),
       ));
     }
 
-    // The top layer's mark sits above the bottom layer's, and both stay inside
-    // the sheet: a label past the paper edge prints as a cut word.
-    mark(yTopBars - 0.6, barCallTop, barFaceTop);
-    mark(yBottomBars + 2.6, barCallBottom, barFaceBottom);
+    mark(yTopBars, barCallTop, barFaceTop);
+    mark(yBottomBars, barCallBottom, barFaceBottom);
 
     // The cover: a dimension too short to arrow at this scale - 25 mm is
     // 2.5 mm of paper - so it is a leader from the soffit to its number, and
-    // the number sits in the same left column as the bar marks.
-    final double coverY = math.min(soffit + 12.0, paperH - 4);
+    // the number sits in the same left column as the bar marks, below them.
+    final double coverY = math.min(columnY, paperH - textSizeMm / 2 - 1);
     marks.add(SheetLine(leaderStartMm, coverY, x0 - 1.5, soffit + 0.8,
         ink: SheetInk.thin));
     marks.add(SheetCircle(x0 - 1.5, soffit + 0.8, 0.4, ink: SheetInk.thin,
@@ -169,9 +232,9 @@ class SlabSectionGeometry {
       'c = ${coverMm.round()}',
       x: 4.5,
       y: coverY,
-      sizeMm: 2.5,
+      sizeMm: textSizeMm,
       align: SheetLabelAlign.centreLeft,
-      maxWidthMm: labelTextWidthMm('c = ${coverMm.round()}', 2.5),
+      maxWidthMm: labelTextWidthMm('c = ${coverMm.round()}', textSizeMm),
     ));
 
     return SlabSectionGeometry._(marks, labels, 1 / den, soffit);

@@ -78,6 +78,47 @@ void main() {
     expect(model.slabThicknessM, 0.16);
   });
 
+  test('a slab thickness the form offered is not a thickness he entered',
+      () async {
+    // The new-project form opens the field on 0.14. A project created without
+    // touching it carries no thickness: the number on screen was a suggestion,
+    // and a design built on a suggestion is a design nobody asked for.
+    final app = AppState(store: ProjectStore(files: files));
+    final (Project p, _) = await app.createProject(
+      'Villa 06',
+      xSpans: <double>[4, 4],
+      ySpans: <double>[5, 5],
+      floors: 3,
+      storeyHeightM: 3.0,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+    );
+    expect(p.maybeNumber('model', 'slabThicknessM'), isNull,
+        reason: 'the form offers 0.14 and saves nothing when it is untouched');
+    app.openProject(p);
+    expect(app.model, isNull,
+        reason: 'no thickness was entered, so the building is not built on one');
+    expect(app.modelGaps, contains('slabThicknessM'));
+  });
+
+  test('a slab thickness he typed is the one the model carries', () async {
+    final app = AppState(store: ProjectStore(files: files));
+    final (Project p, _) = await app.createProject(
+      'Villa 07',
+      xSpans: <double>[4, 4],
+      ySpans: <double>[5, 5],
+      floors: 3,
+      storeyHeightM: 3.0,
+      columnSideM: 0.50,
+      beamWidthM: 0.25,
+      slabThicknessM: 0.18,
+    );
+    expect(p.maybeNumber('model', 'slabThicknessM'), 0.18);
+    app.openProject(p);
+    expect(app.model!.slabThicknessM, 0.18);
+    expect(app.modelGaps, isNot(contains('slabThicknessM')));
+  });
+
   test('a project with no geometry has no model, not a default building',
       () async {
     final app = AppState(store: ProjectStore(files: files));

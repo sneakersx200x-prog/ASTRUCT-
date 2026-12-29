@@ -640,14 +640,27 @@ class ResultsData {
               label: tr('Slab thickness'),
               unit: 'mm',
               value: marginMm,
-              note: trf(
-                'entered {0} mm · the clause asks {1} mm · the thinnest panel {2}',
-                <String>[
-                  (slabEnteredMm ?? thinnest.design.thickness).toStringAsFixed(0),
-                  thinnest.design.thicknessRequired.toStringAsFixed(0),
-                  thinnest.id,
-                ],
-              ),
+              // A thickness nobody entered is not the designed one. The
+              // sheet said «entered 250 mm» on a project where nothing was
+              // entered: the number was the engine's, printed as the man's.
+              // The row names the gap and leaves the engine's number to the
+              // panel that decides it.
+              note: slabEnteredMm != null && slabEnteredMm > 0
+                  ? trf(
+                      'entered {0} mm · the clause asks {1} mm · the thinnest panel {2}',
+                      <String>[
+                        slabEnteredMm.toStringAsFixed(0),
+                        thinnest.design.thicknessRequired.toStringAsFixed(0),
+                        thinnest.id,
+                      ],
+                    )
+                  : trf(
+                      'no thickness entered · the clause asks {0} mm · the thinnest panel {1}',
+                      <String>[
+                        thinnest.design.thicknessRequired.toStringAsFixed(0),
+                        thinnest.id,
+                      ],
+                    ),
               missing: marginMm < 0
                   ? tr('the panel is thinner than the deflection route asks for')
                   : null,

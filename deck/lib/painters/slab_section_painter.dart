@@ -89,17 +89,59 @@ class SlabSectionPainter extends CustomPainter {
     }
 
     for (final SheetLabel l in geometry.labels) {
-      final double size = screen
+      final double fontPx = screen
           ? math.max(l.sizeMm * ppm, _screenLabelPx)
           : l.sizeMm * ppm;
+      // A label is measured before it is placed: the page's lane is sized for
+      // 3 mm of paper type, and a screen's 9 px number is wider than that, so
+      // the lane is widened with it and a label that would run off the card is
+      // pulled back inside it. A dimension cut to "2..." is a number nobody can
+      // read.
+      final double lane = screen
+          ? math.max(l.maxWidthMm * ppm, _screenLabelPx * 10)
+          : l.maxWidthMm * ppm;
+      final TextPainter probe = TextPainter(
+        text: TextSpan(
+          text: l.text,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
+            fontSize: fontPx,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout(maxWidth: lane);
+      // Kept inside the card by the side it actually hangs from. The geometry
+      // places a label by an anchor and an alignment - a dimension to the right
+      // of its line is right-aligned to it, a bar call is left-aligned - so the
+      // bound is that side's, not half the width: with a half-width bound the
+      // thickness number still lost its first character off the right edge,
+      // and with a whole-width bound the bar calls were pushed over the
+      // concrete. Each alignment gets the bound it needs.
+      final double w = probe.width;
+      final double ax;
+      if (!screen) {
+        ax = l.x * ppm;
+      } else {
+        switch (l.align) {
+          case SheetLabelAlign.centreLeft:
+            ax = math.min(math.max(l.x * ppm, 1), size.width - w - 1);
+          case SheetLabelAlign.centreRight:
+            ax = math.min(math.max(l.x * ppm, w + 1), size.width - 1);
+          default:
+            ax = math.min(
+                math.max(l.x * ppm, w / 2 + 1), size.width - w / 2 - 1);
+        }
+      }
       drawSheetText(
         canvas,
         l.text,
-        Offset(l.x * ppm, l.y * ppm),
+        Offset(ax, l.y * ppm),
         TextStyle(
           fontFamily: 'Inter',
           fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
-          fontSize: size,
+          fontSize: fontPx,
           color: const Color(0xFF11161C),
           height: 1.0,
         ),
@@ -113,9 +155,7 @@ class SlabSectionPainter extends CustomPainter {
         // A screen's number is bigger than the lane the geometry reserved for
         // it, so the lane is widened with it: a dimension cut to "2..." is a
         // number nobody can read.
-        maxWidth: screen
-            ? math.max(l.maxWidthMm * ppm, _screenLabelPx * 5)
-            : l.maxWidthMm * ppm,
+        maxWidth: lane,
         background: l.clearBehind ? const Color(0xFFFFFFFF) : null,
       );
     }

@@ -13,6 +13,9 @@ import '../../engine/design/schedule/bar_schedules.dart' show ribbedPanelSteelKg
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import '../../engine/design/slab/slab_engine.dart';
+import '../../engine/design/slab/slab_two_way.dart';
+import '../../painters/slab_section_geometry.dart';
+import '../../painters/slab_section_painter.dart';
 import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -272,6 +275,99 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   /// The ribbed panel's rows, in the same table the solid panel uses.
+  /// The two-way solid panel, designed by the engine from the fields on this
+  /// page. Null when a field the engine needs is not stated: the page then
+  /// names the field and draws nothing, which is a refusal and not a design.
+  TwoWayDesign? get _twoWay {
+    if (_type != 0) return null;
+    final double? s = _byKey('spanM');
+    final double? l = _byKey('otherSpanM');
+    final double? wu = _byKey('wu');
+    final double? live = _byKey('wLive');
+    final double? fcu = _byKey('fcu');
+    final double? fy = _byKey('fy');
+    final double? cover = _byKey('cover');
+    final double? bar = _byKey('barDia');
+    if (s == null || l == null || wu == null || live == null ||
+        fcu == null || fy == null || cover == null || bar == null) {
+      return null;
+    }
+    // The dead part is the total less the live part: arithmetic on two numbers
+    // he stated, not a default standing in for one he did not.
+    return designTwoWaySolid(
+      shortSpan: s,
+      longSpan: l,
+      wuKnm2: wu,
+      wDeadKnm2: math.max(0, wu - live),
+      wLiveKnm2: live,
+      fcu: fcu,
+      fy: fy,
+      coverMm: cover,
+      barMm: bar,
+      shortContinuity: (_byKey('shortContinuity') ?? 0).round(),
+      longContinuity: (_byKey('longContinuity') ?? 0).round(),
+      thicknessOverrideMm: _byKey('thickness'),
+    );
+  }
+
+  /// The two-way panel's rows: every number comes from [TwoWayDesign]. A
+  /// thickness he typed below what the route requires is a row in REVIEW, not
+  /// a pass and not a silent correction: the code's span/depth ratio is the
+  /// only deflection control this panel has, and the program tells him where he
+  /// stands instead of changing his input.
+  List<Computed> get _twoWayRows {
+    final TwoWayDesign? d = _twoWay;
+    if (d == null) return const <Computed>[];
+    String n(double v) => v.toStringAsFixed(v.abs() >= 100 ? 0 : 2);
+    final double? typed = _byKey('thickness');
+    final bool under =
+        typed != null && typed > 0 && typed + 0.5 < d.thicknessRequired;
+    return <Computed>[
+      Computed(
+        tr('Thickness required'),
+        n(d.thicknessRequired),
+        'mm',
+        tr(d.thicknessPath.failedCondition == null
+            ? 'the span/depth route of the code'
+            : 'the fallback route: a condition of the equation did not hold'),
+        Verification.codeVerified,
+        '',
+      ),
+      Computed(
+        tr('Thickness used'),
+        n(d.thickness),
+        'mm',
+        under
+            ? tr('the thickness typed on this page is below what the route '
+                'requires, so the span/depth control does not hold')
+            : tr('the thickness the design used'),
+        under ? Verification.review : Verification.codeVerified,
+        '',
+      ),
+      Computed(tr('L/t'), n(d.ltRatio), '', '', Verification.definition, ''),
+      Computed(tr('M short, +'), n(d.mPosShort), 'kN.m/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('M short, -'), n(d.mNegShort), 'kN.m/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('M long, +'), n(d.mPosLong), 'kN.m/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('M long, -'), n(d.mNegLong), 'kN.m/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('A_s short, +'), n(d.asPosShort), 'mm2/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('A_s long, +'), n(d.asPosLong), 'mm2/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('Minimum steel'), n(d.asMinPerMetreMm2), 'mm2/m', '',
+          Verification.codeVerified, ''),
+      Computed(tr('Shear q_u'), n(d.qu), 'kN/m2', '',
+          Verification.codeVerified, ''),
+      Computed(tr('Shear q_cu'), n(d.qcu), 'kN/m2', '',
+          Verification.codeVerified, ''),
+      for (final ReviewLine r in d.reviews)
+        Computed(trf(r.key, r.values), '', '', '', Verification.review, ''),
+    ];
+  }
+
   List<Computed> get _ribbedRows {
     final RibbedPanelDesign? d = _ribbed;
     if (d == null) return const <Computed>[];
@@ -795,9 +891,12 @@ class _SlabScreenState extends State<SlabScreen> {
     final AppTokens t = context.tokens;
     final SlabInputs? inputs = _inputs;
     final bool ribbed = _type != 0;
+    final TwoWayDesign? twoWay = ribbed ? null : _twoWay;
     final List<Computed> rows = ribbed
         ? _ribbedRows
-        : (inputs == null ? const <Computed>[] : inputs.results);
+        : (twoWay != null
+            ? _twoWayRows
+            : (inputs == null ? const <Computed>[] : inputs.results));
     return ListView(
       padding: const EdgeInsets.all(16),
       children: <Widget>[
@@ -1080,6 +1179,8 @@ class _SlabScreenState extends State<SlabScreen> {
         // thing a ribbed page was missing is a picture of what it just
         // designed. A waffle's section is not the one-way ribbed one, so it
         // gets the sentence instead of a drawing that would be wrong.
+        if (!ribbed && twoWay != null) const SizedBox(height: 18),
+        if (!ribbed && twoWay != null) _solidSection(context, t, twoWay),
         if (ribbed)
           const SizedBox(height: 18),
         if (ribbed)
@@ -1158,6 +1259,110 @@ class _SlabScreenState extends State<SlabScreen> {
   /// A value that is the verdict word is not a value: the engine hands back its
   /// own verdict in `value` on a few rows, and printing it there puts the same
   /// word on the row twice. An em dash stands where a number should be.
+  /// The solid panel's section, drawn from the geometry the report prints: the
+  /// concrete strip, the two layers of steel, the cover, the thickness and the
+  /// length of strip the detail covers. Every number is the engine's.
+  Widget _solidSection(BuildContext context, AppTokens t, TwoWayDesign d) {
+    final double shownMm = math.min(d.shortSpan * 1000, 1500.0);
+    // The scale the detail is drawn at on a phone, not the sheet's 1:10.
+    //
+    // A 1:10 strip of 1.5 m is 150 mm of paper plus 62 mm of gutters: on a
+    // 320 px card that is 1.5 px per paper millimetre, and the page's own 3 mm
+    // numbers land at 4 px - clipped to "Ø12 @ 2...". The card is laid out at
+    // 3 px per paper millimetre, which is what a 3 mm number needs to be read,
+    // and the denominator is chosen to fit that page.
+    const double ppm = 3;
+    const double cardPx = 320;
+    final double pageW = cardPx / ppm;
+    final double den = math.max(
+        10.0,
+        (shownMm /
+                math.max(
+                    10.0,
+                    pageW -
+                        SlabSectionGeometry.gutterLeftMm -
+                        SlabSectionGeometry.gutterRightMm))
+            .ceilToDouble());
+    final double paperW = shownMm / den +
+        SlabSectionGeometry.gutterLeftMm +
+        SlabSectionGeometry.gutterRightMm;
+    // The depth is drawn taller than the width's scale, so a 140 mm slab is a
+    // band a phone can read instead of a hairline. The note under the detail
+    // says the depth is enlarged - a drawing that enlarges one axis silently
+    // is a drawing that lies about its dimensions.
+    final double vex = (9.0 / (d.thickness / den)).clamp(1.0, 4.0);
+    final double paperH = math.max(
+      SlabSectionGeometry.padTopMm +
+          d.thickness / den * vex +
+          SlabSectionGeometry.underMm +
+          6,
+      // The mark column is set in the caller's type, so the page has to be
+      // tall enough for that type: a 3 mm column needs more paper than the
+      // sheet's 2.6 mm one did.
+      SlabSectionGeometry.markColumnHeightMm(3.0),
+    );
+    final double spacingBottom = _spacingFor(d.asPosShort, d.barMm);
+    final double spacingTop = _spacingFor(d.asNegShort, d.barMm);
+    const String call = '\u00d8{0} @ {1} c/c';
+    final SlabSectionGeometry g = SlabSectionGeometry.build(
+      paperW: paperW,
+      paperH: paperH,
+      thicknessMm: d.thickness,
+      coverMm: _byKey('cover') ?? 0,
+      barDiaMm: d.barMm,
+      spacingPosMm: spacingBottom,
+      spacingNegMm: spacingTop,
+      hasTopSteel: d.asNegShort > 0,
+      shownMm: shownMm,
+      scaleDenominator: den,
+      // The card prints its numbers at 9 px, which is 3 mm of paper at
+      // this page's scale: the geometry measures the lanes for the type
+      // it will actually be set in, not for the sheet's 2.6 mm.
+      textSizeMm: 3.0,
+      verticalExaggeration: vex,
+      depthNote: vex > 1.01
+          ? trf('the depth is enlarged ×{0}',
+              <String>[vex.toStringAsFixed(1)])
+          : null,
+      barCallBottom: trf(call, <String>[
+        d.barMm.toStringAsFixed(0),
+        spacingBottom.toStringAsFixed(0),
+      ]),
+      barCallTop: d.asNegShort > 0
+          ? trf(call, <String>[
+              d.barMm.toStringAsFixed(0),
+              spacingTop.toStringAsFixed(0),
+            ])
+          : tr('no top steel required'),
+      barFaceBottom: tr('bottom'),
+      barFaceTop: d.asNegShort > 0 ? tr('top') : tr('no top steel required'),
+    );
+    return SectionCard(
+      title: tr('SECTION'),
+      subtitle: tr('the panel, its steel and the two numbers that decide them'),
+      child: SizedBox(
+        height: paperH * ppm,
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: SlabSectionPainter(
+            geometry: g,
+            paperWidthMm: paperW,
+            paperHeightMm: paperH,
+            t: t,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The spacing that carries [asMm2] per metre with [barMm] bars, rounded down
+  /// to ten: the engine's steel turned into the call a bar-bender reads.
+  static double _spacingFor(double asMm2, double barMm) {
+    final double barArea = math.pi * barMm * barMm / 4;
+    if (asMm2 <= 0 || barArea <= 0) return 0;
+    return (barArea * 1000 / asMm2 / 10).floorToDouble() * 10;
+  }
+
   String _valueText(Computed r) {
     final String v = r.value.trim();
     if (v.isEmpty) return '—';

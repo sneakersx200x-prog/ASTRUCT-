@@ -273,13 +273,17 @@ void addDimV(
   // line when it fits, left of it when that is the side with room, and on the
   // line when the drawing fills the sheet.
   final double width = labelTextWidthMm(text, textSizeMm);
-  final double right = x + 0.8 + width;
+  // The gap between the line and its number is set in the type's own size: a
+  // 0.8 mm gap is right for 2.6 mm paper type and puts a 3 mm screen number's
+  // first glyph under the line.
+  final double lead = math.max(0.8, textSizeMm);
+  final double right = x + lead + width;
   final double left = atX - gap - width;
   final SheetLabelAlign align;
   final double labelX;
   if (right <= paperW - edge) {
     align = SheetLabelAlign.centreLeft;
-    labelX = x + 0.8;
+    labelX = x + lead;
   } else if (left >= edge) {
     align = SheetLabelAlign.centreLeft;
     labelX = left;

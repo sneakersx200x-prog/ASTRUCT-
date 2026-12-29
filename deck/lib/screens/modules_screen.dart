@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/nav_items.dart';
 import '../l10n/l10n.dart';
+import '../painters/module_mark_painter.dart';
 import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
@@ -95,7 +96,22 @@ class ModuleRow extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Icon(item.icon, size: 20, color: wired ? t.blue : t.faint),
+            // The module's own mark where it has one, its icon where it does
+            // not: a list of eight drawings says what the app designs, and a
+            // list of eight folders says what the menu holds.
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: hasModuleMark(item.id)
+                  ? CustomPaint(
+                      painter: ModuleMarkPainter(
+                        id: item.id,
+                        ink: wired ? t.blue : t.faint,
+                        steel: wired ? t.rose : t.faint,
+                      ),
+                    )
+                  : Icon(item.icon, size: 20, color: wired ? t.blue : t.faint),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(item.label(context.isAr),

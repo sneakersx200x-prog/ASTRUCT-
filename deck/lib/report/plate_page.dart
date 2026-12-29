@@ -83,9 +83,16 @@ class PlatePage {
             if (part is DxfText) part,
     ];
     for (final e in words) {
-      final arabic = _isArabic(e.text);
+      // A plate's words carry the isolate marks that keep a Latin run from
+      // being reordered on the screen, and a PDF has no bidi: the marks are
+      // drawn, the face has no glyph for them, and every isolated run came out
+      // between two empty boxes. They are formatting, not text, and they are
+      // dropped here.
+      final String clean = e.text.replaceAll(
+          RegExp(r'[\u200e\u200f\u202a-\u202e\u2066-\u2069]'), '');
+      final arabic = _isArabic(clean);
       final size = ink.pt(e.heightMm) * 1.32;
-      final text = arabic ? shapeArabic(e.text) : e.text;
+      final text = arabic ? shapeArabic(clean) : clean;
       final width = _width(text, size, arabic);
       var left = ink.x(e.at.x);
       switch (e.align) {
