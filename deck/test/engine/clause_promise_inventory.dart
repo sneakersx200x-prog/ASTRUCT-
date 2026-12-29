@@ -8,6 +8,19 @@ const Set<String> kClauseNoteHashes = {
   // The two refusals the waiver of 4-3-2 now gives when the engineer has not
   // declared the element ordinary and the finishes tolerant: the row cites the
   // clause it is not applying, and that is a promise like any other.
+  '16a7f80d8ac1', // stair_deflection.dart: carried by deck-main's stair work, tracked here
+  'd5f0a3015603', // stair_deflection.dart: carried by deck-main's stair work, tracked here
+  'b5af84baae5e', // stair_deflection.dart: carried by deck-main's stair work, tracked here
+  '1d4d40bc8bda', // stair_deflection.dart: carried by deck-main's stair work, tracked here
+  '6210d14991d9', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '6c6107cb0514', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '85eebdabfc31', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '17915a6a6cb7', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  'b0f9ed82fcd1', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '95d73dc1b3a6', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '0e6b51e4a808', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '8445fdb5b10f', // stair_detailing.dart: carried by deck-main's stair work, tracked here
+  '0e4be5a76912', // stair_takeoff.dart: carried by deck-main's stair work, tracked here
   'f3f233d49f9b', // slab_engine.dart: the declaration rows cite 4-3-2, p.4-66
   '387f3a0191a1', // layout_engine.dart: the waiver of 4-3-2 is not applied
   'a9c09f503ab8', // layout_engine.dart: the same, for the finishes
@@ -175,7 +188,6 @@ const Set<String> kClauseNoteHashes = {
   '72ff486ad437', // walls_engine.dart
   '73f1b8264f54', // stair_detailing.dart
   '749465cf349a', // footing_engine.dart
-  '75ac15659306', // stair_deflection.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
   '782d8395a1bc', // panelled_beams.dart
@@ -279,7 +291,6 @@ const Set<String> kClauseNoteHashes = {
   'da3dc29b2975', // seismic_engine.dart
   'da80b114faa7', // ribbed_slab.dart
   'db0c8b95b30b', // seismic_engine.dart
-  'db75ac9eb69d', // stair_detailing.dart
   'dc340c5773e7', // ribbed_slab.dart
   'dd2d322ff849', // column_seismic_detail.dart
   'dec7f3afdc33', // slab_two_way.dart
@@ -381,7 +392,6 @@ const Set<String> kClauseNoteHashes = {
   '86ecc8862b97', // stair_detailing.dart
   '8cc988b9c09a', // stair_detailing.dart
   '9018b93ffab7', // stair_detailing.dart
-  '9a6935e7c6ac', // stair_detailing.dart
 
   // The cover verdict's note was rewritten once more: the comparison is cover
   // against the greater of the durability table and Table 2-x, and the row says
