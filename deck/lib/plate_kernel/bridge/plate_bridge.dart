@@ -1342,7 +1342,12 @@ class ExportResult {
 class PlateExporter {
   const PlateExporter();
 
-  ExportResult write(List<BridgePlate> plates, {PaperSize size = PaperSize.a1}) {
+  ExportResult write(
+    List<BridgePlate> plates, {
+    PaperSize size = PaperSize.a1,
+    Uint8List? fontTtf,
+    String fontName = 'PlateFace',
+  }) {
     if (plates.isEmpty) {
       return const ExportResult(refusals: <String>['There is no plate to draw']);
     }
@@ -1390,8 +1395,13 @@ class PlateExporter {
         if (bad.isNotEmpty) break;
         final Uint8List pdf;
         try {
-          pdf = const PdfWriter()
-              .write(prims, sheet.paper, title: sheet.block.title);
+          pdf = const PdfWriter().write(
+            prims,
+            sheet.paper,
+            title: sheet.block.title,
+            fontTtf: fontTtf,
+            fontName: fontName,
+          );
         } on UnsupportedError catch (e) {
           // The sheet is drawn but cannot be printed: the writer has no glyph
           // for one of its words. Say which sheet and why, and leave that sheet

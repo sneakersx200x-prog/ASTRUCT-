@@ -864,13 +864,166 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
+  // The seismic engine's bare promises, one by one, on 29 December. Each
+  // entry names the clause and the printed page the fragment cites; the pages
+  // here are the 202 edition's own numbering, which is what these sentences
+  // carry.
+  'd22b10b22910': (
+    who: 'seismic_engine.dart',
+    why: 'the comparison against 8-8-2-4 p.151\'s 0.90D - E_v, and the sentence that says the number here is higher',
+  ),
+  'c81d8780fa0b': (
+    who: 'seismic_engine.dart',
+    why: 'the effective-stiffness analysis of 8-7-3-2-3 p.137, and that it is not implemented',
+  ),
+  'db0c8b95b30b': (
+    who: 'seismic_engine.dart',
+    why: 'the ordinary frame, with no detailing, under 6-8-2-2',
+  ),
+  '358ddf8bf254': (
+    who: 'seismic_engine.dart',
+    why: 'the intermediate frame: limited ductility, 6-8-2-2',
+  ),
+  'e8e2b1721665': (
+    who: 'seismic_engine.dart',
+    why: 'the special frame: adequate ductility, 6-8-2-3',
+  ),
+  '63a8125994d6': (
+    who: 'seismic_engine.dart',
+    why: 'the modal alternative of 8-7-3-3 p.139, and that it is not implemented here',
+  ),
+  'a5c8eab49fb0': (
+    who: 'seismic_engine.dart',
+    why: 'table (8-2-b) p.119 printing more than one zone for the governorate, and the choice inside it',
+  ),
+  'b518b2b29641': (
+    who: 'seismic_engine.dart',
+    why: 'the computation runs on the a_g written from the map, figure 8-1 p.118',
+  ),
+  'e0d40e4c1a49': (
+    who: 'seismic_engine.dart',
+    why: 'the written a_g governing while table (8-2-a) p.116 prints another value for the governorate',
+  ),
+  'bdb976c010a3': (
+    who: 'seismic_engine.dart',
+    why: 'the written a_g matching table (8-2-a) p.116',
+  ),
+  'a239fcb36d48': (
+    who: 'seismic_engine.dart',
+    why: 'the engine taking one zone of table (8-2-b) p.119',
+  ),
+  'f1d89d07328d': (
+    who: 'seismic_engine.dart',
+    why: 'the governing, highest, zone of table (8-2-b), which is what 8-4-1-4 p.117 asks for',
+  ),
+  '10736737cc5e': (
+    who: 'seismic_engine.dart',
+    why: 'the same sentence in English: design on the maximum of 8-4-1-4 p.117',
+  ),
+  'da3dc29b2975': (
+    who: 'seismic_engine.dart',
+    why: 'the floor of 8-4-2-1-4 p.120: a_g not below 0.15',
+  ),
+  '42247a9ed83f': (
+    who: 'seismic_engine.dart',
+    why: 'the time-history analysis 8-4-3 p.126 requires',
+  ),
+  'd82760870027': (
+    who: 'seismic_engine.dart',
+    why: 'types (1) and (2) of 8-4-2-1-3 p.120 computed together, in Arabic',
+  ),
+  'efa3b5342888': (
+    who: 'seismic_engine.dart',
+    why: 'the same sentence in English: types (1) and (2) both computed',
+  ),
+  'ea7ec27ace71': (
+    who: 'seismic_engine.dart',
+    why: 'the alternative of 8-7-3-3 p.139, and that it is not implemented here',
+  ),
+  '8d56a64b175b': (
+    who: 'seismic_engine.dart',
+    why: 'the storey count inside the 8-7-3-2-2 p.137 formula',
+  ),
+  '7f8ed32bdde7': (
+    who: 'seismic_engine.dart',
+    why: 'the cracked-section stiffnesses of 8-7-1 p.134 applied to the model',
+  ),
+  '5c7869dfd8ad': (
+    who: 'seismic_engine.dart',
+    why: 'the vertical loads and the 8-7-3 horizontal forces, and the iteration',
+  ),
+  '17a57a5f7194': (
+    who: 'seismic_engine.dart',
+    why: 'the amplification 1/(1-theta) of 8-8-2-2 item 3 p.151, in Arabic',
+  ),
+  '4eee651fb97b': (
+    who: 'seismic_engine.dart',
+    why: 'the same amplification in English: 1/(1-theta) of 8-8-2-2 item 3 p.151',
+  ),
+  '4a9735f93f86': (
+    who: 'seismic_engine.dart',
+    why: 'the drift reduction nu of 8-8-3-2 p.154, from table 8-10, in Arabic',
+  ),
+  'f3c254915597': (
+    who: 'seismic_engine.dart',
+    why: 'the same drift reduction in English, from table 8-10',
+  ),
+  '01e5c14f3673': (
+    who: 'seismic_engine.dart',
+    why: 'the sentence that says 8-8-2-4 p.151 asks for both checks under the 8-5 combinations, so this is a gap in the output and not a pass',
+  ),
+  '17a2fcd7bb40': (
+    who: 'seismic_engine.dart',
+    why: 'the same gap in English: clause 8-8-2-4 p.151 asks for both',
+  ),
+  'c5e4dc7308b0': (
+    who: 'seismic_engine.dart',
+    why: 'the factor is the project\'s input, as 8-8-2-4 p.151 asks, in Arabic',
+  ),
+  '7cb6ccd36322': (
+    who: 'seismic_engine.dart',
+    why: '8-8-2-4 p.151 asks for the check and gives no factor',
+  ),
+  '3994f382387b': (
+    who: 'seismic_engine.dart',
+    why: 'the same sentence in English: the factor is the project\'s input',
+  ),
+  'b94917526e6d': (
+    who: 'seismic_engine.dart',
+    why: 'the factor\'s value against 8-8-2-4 p.151',
+  ),
+  '01a4fdfda796': (
+    who: 'seismic_engine.dart',
+    why: 'the theta band of 8-8-2-2 pp.150-151 and what each band means',
+  ),
+  '259023dcb0aa': (
+    who: 'seismic_engine.dart',
+    why: 'the pile resistance R of 8-8-2-6 p.152',
+  ),
+  '1df4e5fd12d7': (
+    who: 'seismic_engine.dart',
+    why: 'the elastic drift d_r of 8-8-2-2 p.150 and the forces below it',
+  ),
+  'db6311d046b0': (
+    who: 'seismic_engine.dart',
+    why: 'the sentence that says the drift is verified against 8-8-2-2 pp.150-151',
+  ),
   // The wall's bare promises, one by one, on 29 December. The wall is the one
   // element the shear distribution does not carry yet, so its sentences are
   // read next: each entry says which clause the fragment promises and on which
   // page, and none of them is asserted.
+  // The rows that cannot judge - «REVIEW: enter t, L and rho».
+  //
+  // A row that says it has no input is not a row that compared and failed: the
+  // first says «I do not know», the second says «I know and there is no
+  // evidence». Mixing them in one bucket is what empties REVIEW of meaning.
+  // They stay in the debt register because the sentence is real, and each
+  // carries `unstated - the row cannot judge`, so that when the check model
+  // grows its third state (LimitKind.unstated, which enters no ratio at all)
+  // they move in one step and in one place.
   'c4075a134aa0': (
     who: 'wall_engine.dart',
-    why: 'the REVIEW row before t, L and rho are entered: 6-8-3-3-1\'s vertical steel cannot be judged without them',
+    why: 'unstated - the row cannot judge: 6-8-3-3-1 p.6-91 cannot be judged before t, L and rho are entered',
   ),
   '00c8a7e62b89': (
     who: 'wall_engine.dart',
@@ -890,7 +1043,7 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   ),
   '99fa9efb6294': (
     who: 'wall_engine.dart',
-    why: 'the REVIEW row before t and L are entered, against 6-8-3-3-2',
+    why: 'unstated - the row cannot judge: 6-8-3-3-2 p.6-91 cannot be judged before t and L are entered',
   ),
   'fdc5b082b3a7': (
     who: 'wall_engine.dart',
@@ -910,7 +1063,7 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   ),
   '073bc5525345': (
     who: 'wall_engine.dart',
-    why: 'the REVIEW row before t, L and rho are entered, against 6-8-3-3-2',
+    why: 'unstated - the row cannot judge: 6-8-3-3-2 p.6-91 cannot be judged before t, L and rho are entered',
   ),
   '9532ce5c8283': (
     who: 'wall_engine.dart',
@@ -918,7 +1071,7 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   ),
   '69f1a91b38d9': (
     who: 'wall_engine.dart',
-    why: 'the REVIEW row before t, L and rho are entered, against 6-5-2-2-1',
+    why: 'unstated - the row cannot judge: 6-5-2-2-1 p.6-61 cannot be judged before t, L and rho are entered',
   ),
   '9a21437797c3': (
     who: 'wall_engine.dart',
@@ -930,7 +1083,7 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
   ),
   '6846a88fbab0': (
     who: 'wall_engine.dart',
-    why: 'the REVIEW row before t, L, H and rho % are entered, against 6-8-3-5 on p.6-92',
+    why: 'unstated - the row cannot judge: 6-8-3-5 p.6-92 cannot be judged before t, L, H and rho % are entered',
   ),
   '9846186fa943': (
     who: 'wall_engine.dart',

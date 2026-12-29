@@ -12,7 +12,9 @@
 //
 // What this page still does not do, and says so on the page: the slab plates
 // are not wired to it. The stair, the footings and the columns are.
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
@@ -26,6 +28,7 @@ import '../../painters/plate_plan_painter.dart';
 import '../../plate_kernel/bridge/pile_rows.dart';
 import '../../plate_kernel/plate_kernel.dart';
 import '../../report/report_action.dart';
+import '../../report/report_fonts.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -173,6 +176,16 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     return plates;
   }
 
+  /// The face the sheets print Arabic in, read from the app's own bundle.
+  Future<Uint8List?> _plateFace() async {
+    try {
+      final ByteData b = await rootBundle.load(ReportFonts.arabicAsset);
+      return b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _draw() async {
     setState(() {
       _busy = true;
@@ -265,8 +278,18 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...pilePlates,
       ...schedule.plates,
     ];
+    // The set's title block carries the project's own name, which is Arabic,
+    // and the writer's standard face has no glyph for it: the Arabic face goes
+    // into the file so the sheet prints the name it was given instead of
+    // refusing the set. A build with no asset bundle has no face to hand over,
+    // and the writer then refuses the word by name rather than print a box.
+    final Uint8List? face = await _plateFace();
     final ExportResult out = plates.isNotEmpty
-        ? const PlateExporter().write(plates)
+        ? const PlateExporter().write(
+            plates,
+            fontTtf: face,
+            fontName: 'NotoSansArabic',
+          )
         : ExportResult(refusals: allRefusals);
     if (!out.ok) allRefusals.addAll(out.refusals);
     if (!mounted) return;
