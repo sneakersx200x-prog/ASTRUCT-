@@ -1757,7 +1757,6 @@ const Map<String, String> _ar = {
   'fy (MPa)': 'fy، ميجا باسكال',
   'Aggregate (mm)': 'أقصى مقاس ركام، مم',
   'Exposure section': 'قسم التعرض',
-  'Not set': 'مش محدد',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول ٦-٣، ص.٦-١٨: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
   '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '٦-٢-٥-٢-ب، ص.٦-١٨: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و٢٠٠ مم',
   '6-2-5-6, p.6-24: three rows of panels at least in both directions': '٦-٢-٥-٦، ص.٦-٢٤: تلات صفوف بلاطات على الأقل في الاتجاهين',
@@ -4685,6 +4684,10 @@ const Map<String, String> _ar = {
       'الكمرة ملهاش رتبة خرسانة أو صلب، وعرض الشرخ بيتبع الاتنين',
   'the exposure section is not chosen: Table 4-11 gives four and the app does not pick one':
       'فئة التعرض مش مختارة: جدول \u2066(4-11)\u2069 فيه أربعة والتطبيق مابيختارش واحد',
+  'Exposure section, Table 4-11': 'فئة التعرض لجدول 4-11',
+  'the limit the crack width is held to': 'الحد اللي بيتقارن بيه عرض الشرخ',
+  'Change in inputs': 'غيّرها في المدخلات',
+  'Not set': 'مش محدد',
   'the service moment is not held, so there is nothing that cracks the section':
       'عزم التشغيل مش مدخل، فمفيش حاجة تشقّق القطاع',
   'no crack: the section is at or below its cracking moment (M_cr/M >= 1), so no width was computed; {0}':

@@ -7,7 +7,6 @@
 // the reader cannot tell it was ever there.
 import 'package:flutter/material.dart';
 
-import '../../engine/design/beam/beam_design.dart';
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project_inputs.dart';
@@ -22,6 +21,7 @@ import '../../widgets/check_row.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/crack_section.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -137,6 +137,31 @@ class _BeamsScreenState extends State<BeamsScreen> {
         // The crack width the design already computes, and printed nowhere:
         // the number, the limit it is held to, and where each of the two came
         // from. A computed check with no row is a check the engineer never saw.
+        // Where the crack width's limit comes from, shown here and changed
+        // there: the section is a property of the building's environment, so
+        // it is one field on the project, and this screen only reads it. The
+        // key goes to the place it is set.
+        SectionCard(
+          title: tr('Exposure section, Table 4-11'),
+          subtitle: tr('the limit the crack width is held to'),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  projectExposureSection(app.project) == null
+                      ? tr('Not set')
+                      : '${projectExposureSection(app.project)!.number} · '
+                            '${projectExposureSection(app.project)!.wMaxMm.toStringAsFixed(2)} mm',
+                  style: ts(context, size: 12.5),
+                ),
+              ),
+              TextButton(
+                onPressed: () => app.setNav('inputs'),
+                child: Text(tr('Change in inputs')),
+              ),
+            ],
+          ),
+        ),
         SectionCard(
           title: tr('Crack width'),
           subtitle: tr('clause 4-3-2, eq [4-83], printed p.4-67'),

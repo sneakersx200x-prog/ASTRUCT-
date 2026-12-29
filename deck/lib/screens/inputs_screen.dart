@@ -5,6 +5,8 @@ import '../engine/input/covers/cover_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
+import '../engine/input/project/crack_section.dart';
+import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
@@ -382,6 +384,33 @@ class _InputsScreenState extends State<InputsScreen> {
         row('عمود', complete ? '${_num(c.columnMm)} مم' : '—'),
         row('قاعدة', complete ? '${_num(c.footingMm)} مم' : '—'),
         row('مدة الحريق', complete ? '${_num(c.fireHours)} ساعة' : '—'),
+        const SizedBox(height: 12),
+        // The exposure section of Table 4-11: the classification the crack
+        // width is held to. It is a property of the environment, so it lives
+        // here once and every beam reads it - not a dropdown on each beam.
+        // It is not the carbonation class above, and it is not derived from a
+        // cover: the two are different tables of the code.
+        DropdownButtonFormField<String>(
+          initialValue: projectExposureSection(context.app.project)?.name ?? '',
+          isDense: true,
+          decoration: const InputDecoration(
+            labelText: 'فئة التعرض لجدول 4-11',
+            isDense: true,
+          ),
+          items: <DropdownMenuItem<String>>[
+            const DropdownMenuItem<String>(
+              value: '',
+              child: Text('مش محدد'),
+            ),
+            for (final ExposureSection s in ExposureSection.values)
+              DropdownMenuItem<String>(
+                value: s.name,
+                child: Text('${s.number} · ${s.wMaxMm.toStringAsFixed(2)} mm'),
+              ),
+          ],
+          onChanged: (String? v) => context.app
+              .writeValue('cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v),
+        ),
       ],
     );
   }

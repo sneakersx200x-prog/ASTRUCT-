@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
 
+import '../../input/project/crack_section.dart';
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -520,6 +521,11 @@ BeamLineDesign? designBeamLineWithLoads(
       // The cantilever's load was built on a width, and a two-way panel over it
       // is the case that width is an approximation for. Carried into the design
       // so the row holds REVIEW and prints the width.
+      // The exposure section the crack width is held to, from the project
+      // and from nowhere else: it is a property of the environment, so one
+      // field on the cover module serves every beam, and no screen picks its
+      // own. Absent, the engine refuses the check with the reason it prints.
+      exposureSection: projectExposureSection(inputs.project),
       cantileverApproximate: slab.cantileverApproximate,
       cantileverWidthM:
           slab.cantileverWidthM.isEmpty ? 0 : slab.cantileverWidthM.last,
