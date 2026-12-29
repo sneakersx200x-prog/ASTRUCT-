@@ -185,9 +185,20 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 300));
 
-    // The badge says the number is the analysis's, and the number is on screen.
+    // One badge on the card, on the row the analysis writes: «محسوب». The rows
+    // that are the engineer's by nature carry none, and the line under the
+    // title says so instead.
     expect(find.text('محسوب'), findsOneWidget);
-    expect(find.text('مكتوب بإيدك'), findsNothing);
+    expect(
+      find.text('مكتوب بإيدك'),
+      findsNothing,
+      reason: 'a badge on every row is a badge nobody reads',
+    );
+    expect(
+      find.textContaining('التحليل بيحسب'),
+      findsOneWidget,
+      reason: 'the line that turns an absent badge into a stated fact',
+    );
 
     await expectLater(
       find.byType(MaterialApp),

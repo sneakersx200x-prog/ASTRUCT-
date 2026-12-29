@@ -56,3 +56,43 @@ number into the title block by hand (`block('S-10', ...)`) while the set printed
 the register's number beside it. A number typed next to a number computed is
 two numbers, and the one on the paper is the one nobody checked. If a tool
 renders a sheet, it takes the number from the register like the sheet does.
+
+## A measurement proves the design ran before it measures anything
+
+> أي تست بيقيس كمية لازم يتأكد الأول إن التصميم عدّى، والتست يقول اسم اللي ناقص.
+
+Four tests measured a wall's bar diameters and its steel in kilos. Every one of
+them was red, and none of them failed on a bar: the wall was refused at the
+fixture - `The walls are not computed: dc is not entered` - so the schedule was
+empty and the assertions about 8 mm, 10 mm and 125.6 kg never ran. The names on
+those tests described what they were looking for, not what happened, and a
+fixture with one more input would have turned them green without anyone
+noticing they were not measuring anything.
+
+So a test that measures a quantity asserts the design passed first, and the
+guard carries the refusal:
+
+```dart
+expect(
+  refusals,
+  isEmpty,
+  reason: 'the wall was refused: ${refusals.join(' · ')}',
+);
+```
+
+or, where the function returns rows rather than a refusal list,
+
+```dart
+expect(rows, isNotEmpty, reason: refusals.join('\n'));
+```
+
+A bare `expect(refusals, isEmpty)` is a guard that hides its own reason: the
+report reads "Expected: empty / Actual: [...]" in a test called *the horizontal
+bars go from 8 mm to 10 mm*, and the reader looks at the bars.
+
+The sweep at the time this was written: ten files pass a `refusals:` list. Four
+guarded it with the refusal in the reason already (`slab_ribbed_model_test`,
+`bar_rows_per_element_test`, `plate_marks_test`, `slab_shrinkage_test`), three
+carried a bare guard (`walls_steel_kg_test`, `walls_page_verdicts_test`,
+`walls_path_test`), and the rest either refuse nothing in their fixture or
+measure nothing.

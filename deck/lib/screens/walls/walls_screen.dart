@@ -18,6 +18,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/value_source_badge.dart';
 
 /// الحوائط — the walls the model holds, entered, designed, checked, detailed
 /// and drawn.
@@ -422,22 +423,44 @@ class _WallsScreenState extends State<WallsScreen> {
     // No number, no badge. The badge separates two numbers that both exist -
     // the analysis's and the engineer's - and a dash in a box next to "not
     // entered" is an empty frame beside a sentence that already said it.
-    final String qUHint = d.input.qU == null
-        ? ''
-        : (d.input.qUOverridden ? tr('typed by hand') : tr('computed'));
-    final List<(String, String, double?, String, String, String)> loads =
-        <(String, String, double?, String, String, String)>[
+    // Every row declares whether the analysis writes it and whether the
+    // engineer typed over it. The badge and the line under the title are both
+    // generated from this list, so a value the analysis starts computing says
+    // so on its own: a sentence typed by hand describing a state that moves is
+    // the defect this list exists to prevent.
+    final List<
+      (
+        String,
+        String,
+        double?,
+        String,
+        String,
+        bool,
+        bool,
+      )
+    >
+    loads = <(String, String, double?, String, String, bool, bool)>[
+      // Q_u: the share of the storey shear the analysis computed, and the
+      // engineer's override when he typed one.
       (
         'qU',
         tr('Shear force'),
         d.input.qU,
         'kN',
         '8-7-3-2-3',
-        qUHint,
+        true,
+        d.input.qUOverridden,
       ),
-      ('pu', tr('P_u'), d.input.puKn, 'kN', '6-5', ''),
-      ('m2', tr('M2'), d.input.m2Knm, 'kN·m', '6-5', ''),
-      ('m1', tr('M1'), d.input.m1Knm, 'kN·m', '6-5', ''),
+      ('pu', tr('P_u'), d.input.puKn, 'kN', '6-5', false, true),
+      ('m2', tr('M2'), d.input.m2Knm, 'kN·m', '6-5', false, true),
+      ('m1', tr('M1'), d.input.m1Knm, 'kN·m', '6-5', false, true),
+    ];
+    // The line under the title, from the rows themselves: what the analysis
+    // computes, and that everything else is the engineer's.
+    final List<String> byAnalysis = <String>[
+      for (final (String key, String label, double? value, String unit,
+              String clause, bool fromAnalysis, bool overridden) in loads)
+        if (fromAnalysis) label,
     ];
 
     return Padding(
@@ -466,13 +489,30 @@ class _WallsScreenState extends State<WallsScreen> {
             ],
           ),
           const SizedBox(height: 6),
+          // What the analysis writes, and that the rest is the engineer's. The
+          // absence of a badge on the other rows is a fact the card states, not
+          // something the reader has to wonder about - and the sentence is
+          // built from the rows, so a value the analysis starts computing
+          // appears here without anyone editing it.
+          if (byAnalysis.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                trf(
+                  'The analysis computes {0}; the rest is typed by hand',
+                  <String>[byAnalysis.join(' · ')],
+                ),
+                style: TextStyle(color: t.faint, fontSize: 11),
+              ),
+            ),
           for (final (
                 String key,
                 String label,
                 double? value,
                 String unit,
                 String clause,
-                String hint,
+                bool fromAnalysis,
+                bool overridden,
               ) in loads)
             InkWell(
               onTap: project == null
@@ -535,31 +575,14 @@ class _WallsScreenState extends State<WallsScreen> {
                         ),
                       ),
                     ),
-                    if (hint.isNotEmpty) ...<Widget>[
+                    // The source, beside the number it belongs to, and only on
+                    // a row the analysis writes: a row that is the engineer's
+                    // by nature says nothing, because a badge on every row is
+                    // a badge nobody reads. No number, no badge either.
+                    if (fromAnalysis && value != null) ...<Widget>[
                       const SizedBox(width: 8),
-                      // The source, beside the number it belongs to: computed
-                      // is the analysis's, typed is the engineer's own, and a
-                      // dash is a number nobody computed. A reader has to be
-                      // able to tell whose number he is looking at without
-                      // reading a sentence.
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: t.muted,
-                          ),
-                        ),
-                        child: Text(
-                          hint,
-                          style: TextStyle(
-                            color: hint == tr('typed by hand') ? t.warn : t.faint,
-                            fontSize: 10,
-                          ),
-                        ),
+                      ValueSourceBadge(
+                        overridden ? ValueSource.typed : ValueSource.computed,
                       ),
                     ],
                   ],

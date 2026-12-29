@@ -114,7 +114,15 @@ WallDesign _design(Project p) {
     inputs: wallsInputsOf(p, m),
     refusals: refusals,
   );
-  expect(refusals, isEmpty);
+  // The guard before every number below. A refused wall has no schedule, and
+  // the four measurements in this file then assert nothing at all - which is
+  // how they stayed red for an hour reading "Expected: empty / Actual: [...dc
+  // is not entered...]" inside a test about bar diameters.
+  expect(
+    refusals,
+    isEmpty,
+    reason: 'the wall was refused: ${refusals.join(' · ')}',
+  );
   return ds.single;
 }
 

@@ -107,7 +107,11 @@ WallDesign _design(Project p) {
     inputs: wallsInputsOf(p, m),
     refusals: refusals,
   );
-  expect(refusals, isEmpty);
+  expect(
+    refusals,
+    isEmpty,
+    reason: 'the wall was refused: ${refusals.join(' · ')}',
+  );
   expect(ds, hasLength(1));
   return ds.single;
 }

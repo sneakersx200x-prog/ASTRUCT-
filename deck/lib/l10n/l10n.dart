@@ -6965,6 +6965,7 @@ const Map<String, String> _ar = {
   'Shear force': 'قوة القص',
   'typed by hand': 'مكتوب بإيدك',
   'steel ratio': 'نسبة التسليح',
+  'The analysis computes {0}; the rest is typed by hand': 'التحليل بيحسب: {0}. الباقي مكتوب بإيدك',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
