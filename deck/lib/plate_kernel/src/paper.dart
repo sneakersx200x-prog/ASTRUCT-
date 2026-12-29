@@ -142,6 +142,10 @@ class TitleBlock {
     _label('CHECKED'): checked ?? '',
   };
 
+  /// The name the SHEET field prints in this block's language: the emitter
+  /// needs it to know which row carries the sheet's number.
+  String sheetLabelOf() => _label('SHEET');
+
   /// The field's name in the block's language.
   String _label(String english) {
     if (language == PlateLanguage.english) return english;

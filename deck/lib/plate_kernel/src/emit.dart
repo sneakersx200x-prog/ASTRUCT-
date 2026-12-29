@@ -544,8 +544,22 @@ class Emitter {
     out.add(Prim.line(layer: LayerCatalog.title, weightMm: lw, lineType: LineType.continuous, pts: <Pt>[Pt(tb.minX, tb.minY), Pt(tb.maxX, tb.minY), tb.upperRight, Pt(tb.minX, tb.maxY), Pt(tb.minX, tb.minY)]));
 
     // Two columns of fields inside the block, and the sheet's place in the set.
+    //
+    // The place in the set is printed in the SHEET field, beside the number it
+    // belongs to: "S-04  (1 OF 2)". It used to be a sentence of its own at the
+    // bottom of the block, where it printed on the rule of the CHECKED row and
+    // the self-check refused the sheet - "SHEET S-04 OF 2" on a line of title.
+    // The block has no free row to give it, and squeezing one in shrinks every
+    // field until the values touch: the field that already answers "which
+    // sheet is this" is the field it goes in.
     final rows = layout.block.fields.entries.toList();
-    final rowH = tb.h / math.max(rows.length, 1);
+    final double rowH = tb.h / math.max(rows.length, 1);
+    final String sheetLabel = layout.block.sheetLabelOf();
+    final String placeInSet = layout.sheetCount > 1
+        ? (layout.block.language == PlateLanguage.arabic
+              ? ' (${layout.sheetNumber} من ${layout.sheetCount})'
+              : ' (${layout.sheetNumber} OF ${layout.sheetCount})')
+        : '';
     for (var i = 0; i < rows.length; i++) {
       final y = tb.maxY - rowH * (i + 0.5);
       out.add(Prim.text(
@@ -572,24 +586,16 @@ class Emitter {
       } else {
         out.add(Prim.text(
           layer: LayerCatalog.title,
-          text: rows[i].value,
+          text: rows[i].key == sheetLabel
+              ? '${rows[i].value}$placeInSet'
+              : rows[i].value,
           at: Pt(tb.minX + 34, y),
           heightMm: 3.2,
           valign: VAlign.middle,
         ));
       }
     }
-    if (layout.sheetCount > 1) {
-      out.add(Prim.text(
-        layer: LayerCatalog.title,
-        text: 'SHEET ${layout.sheetLabel.isEmpty ? '${layout.sheetNumber}' : layout.sheetLabel}'
-            ' OF ${layout.sheetCount}',
-        at: Pt(tb.maxX - 3, tb.minY + 3),
-        heightMm: 2.5,
-        align: HAlign.right,
-        valign: VAlign.bottom,
-      ));
-    }
+
     if (layout.notes.isNotEmpty) {
       var y = p.drawingBox.minY + 3;
       // A note is wrapped to the frame before it is measured: an unwrapped

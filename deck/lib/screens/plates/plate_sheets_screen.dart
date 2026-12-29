@@ -12,8 +12,6 @@
 //
 // What this page does not do yet, and says so on the page: the column and slab
 // plates are not wired to it. The bridge carries them; this page draws beams.
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_engine.dart';
@@ -197,26 +195,17 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       ...refusals,
       ...built.refusals,
     ];
-    // The beam set and each pile plate are exported one set at a time. A set
-    // of more than one sheet prints a "SHEET n OF m" stamp inside the title
-    // block, and on this branch that stamp lands on one of the block's own
-    // rules - the self-check refuses the sheet for a word on a line. One plate
-    // per call keeps the stamp off the paper until the kernel's stamp is fixed.
-    final List<Uint8List> pdfs = <Uint8List>[];
-    final List<String> dxfs = <String>[];
-    if (built.ok) {
-      final ExportResult beamOut = const PlateExporter().write(built.plates);
-      pdfs.addAll(beamOut.pdfs);
-      dxfs.addAll(beamOut.dxfs);
-      allRefusals.addAll(beamOut.refusals);
-    }
-    for (final BridgePlate plate in pilePlates) {
-      final ExportResult one = const PlateExporter().write(<BridgePlate>[plate]);
-      pdfs.addAll(one.pdfs);
-      dxfs.addAll(one.dxfs);
-      allRefusals.addAll(one.refusals);
-    }
-    final ExportResult out = ExportResult(pdfs: pdfs, dxfs: dxfs);
+    // One set, in the order a reader opens it: the beam sheet, the pile
+    // layout, then a cap detail per size. Every sheet carries its own place in
+    // the set, and the exporter numbers them from the order they arrive in.
+    final List<BridgePlate> plates = <BridgePlate>[
+      ...built.plates,
+      ...pilePlates,
+    ];
+    final ExportResult out = plates.isNotEmpty
+        ? const PlateExporter().write(plates)
+        : ExportResult(refusals: allRefusals);
+    if (!out.ok) allRefusals.addAll(out.refusals);
     if (!mounted) return;
     setState(() {
       _busy = false;

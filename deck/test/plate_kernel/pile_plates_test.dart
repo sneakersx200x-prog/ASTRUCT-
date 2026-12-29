@@ -202,4 +202,74 @@ void main() {
       expectCleanInk(plate.section(d), d);
     }
   });
+
+  test('the pile plates export as one set, with the place in the set printed', () {
+    // The set the plates page writes: the layout and the cap detail together.
+    // A set of more than one sheet carries each sheet's place, and the place
+    // goes in the SHEET field - printed as its own sentence at the bottom of
+    // the block it landed on the rule of the CHECKED row and the self-check
+    // refused the sheet.
+    final PileLayoutPlate layout = PileLayoutPlate(
+      xAtMm: pileAxisXmm(model),
+      yAtMm: pileAxisYmm(model),
+      caps: onPlan.caps,
+      pileCapacityKn: caps.decision?.capacityKN,
+      unplaced: onPlan.unplaced,
+    );
+    final PileCapPlate detail = pileCapPlateOf(caps.caps.first);
+    final ExportResult out = const PlateExporter().write(<BridgePlate>[
+      BridgePlate(
+        viewsAt: layout.viewsAt,
+        block: const TitleBlock(
+          project: 'ASTRUCT',
+          title: 'PILE LAYOUT',
+          sheetNo: 'S-04',
+        ),
+      ),
+      BridgePlate(
+        viewsAt: detail.viewsAt,
+        block: const TitleBlock(
+          project: 'ASTRUCT',
+          title: 'PILE CAP C1',
+          sheetNo: 'S-03b',
+        ),
+      ),
+    ]);
+    expect(out.refusals, isEmpty);
+    expect(out.pdfs.length, 2);
+    expect(out.dxfs.length, 2);
+    // The place in the set is printed in the SHEET field, beside the number:
+    // the block has no free row to give a sentence of its own.
+    final LayoutResult laid = const LayoutEngine().composeSet(
+      plates: <PlateRequest>[
+        PlateRequest(
+          views: layout.viewsAt(50),
+          viewsAt: layout.viewsAt,
+          block: const TitleBlock(
+            project: 'ASTRUCT',
+            title: 'PILE LAYOUT',
+            sheetNo: 'S-04',
+          ),
+        ),
+        PlateRequest(
+          views: detail.viewsAt(20),
+          viewsAt: detail.viewsAt,
+          block: const TitleBlock(
+            project: 'ASTRUCT',
+            title: 'PILE CAP C1',
+            sheetNo: 'S-03b',
+          ),
+        ),
+      ],
+      paper: const Paper(size: PaperSize.a2),
+    );
+    expect(laid.sheets.length, 2);
+    final List<String> words = <String>[
+      for (final SheetLayout sheet in laid.sheets)
+        for (final Prim p in const Emitter().sheet(sheet, tally: <String, int>{}))
+          if (p.text != null) p.text!,
+    ];
+    expect(words, contains('S-04 (1 OF 2)'));
+    expect(words, contains('S-03b (2 OF 2)'));
+  });
 }
