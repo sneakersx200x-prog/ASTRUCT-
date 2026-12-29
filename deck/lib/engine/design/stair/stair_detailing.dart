@@ -1409,7 +1409,7 @@ class StairDetailer {
             'in the line are this app\'s, not the code\'s',
         tag: StairTag.codeVerified,
       ),
-    );
+    ); [[tag:page-from-register:4-19]] [[tag:page-from-register:4-17]]
     checks.addAll(sawChecks);
     // The rise the risers make against the rise the building asks for. Inside
     // the space solver the two are equal by construction, so this row passes
@@ -2822,7 +2822,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
       // The table and its steel-grade equation were read at printed 4-65 and
       // recorded in docs/clause-readings.md with their row values.
       tag: StairTag.codeVerified,
-    );
+    ); [[tag:page-from-register:4-62]]
   }
   final e = stairDeflectionExemption(
     spanMm: d.spanM * 1000,
@@ -2845,7 +2845,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           'Eq [4-81] for the steel grade; waiver stated in 6-2-1-2-1 item 1 on '
           'printed 6-4',
       tag: StairTag.codeVerified,
-    );
+    ); [[tag:page-from-register:4-65]] [[tag:page-from-register:4-62]]
   }
   // The table does not exempt the member, so cl. 4-3-1-3-1 asks for the [[tag:page-from-register:4-65]]
   // calculation. It needs the sustained share of the live load, which is a
@@ -2936,7 +2936,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
           'item (ب) on printed 4-63 for L/360, Eq [4-77] for the live-load '
           'deflection',
       tag: StairTag.codeVerified,
-    );
+    ); [[tag:page-from-register:4-65]] [[tag:page-from-register:4-63]] [[tag:page-from-register:4-62]]
   }
   return StairCheck(
     name: tpl('Deflection', 'الترخيم', const []),
@@ -2964,7 +2964,7 @@ StairCheck _deflectionRow({required StairInput base, required StairResult d}) {
         'Eq [4-77] for the definition delta_s = delta_D+L - delta_D; '
         'Ec from Eq [2-1] on printed 2-23',
     tag: StairTag.codeVerified,
-  );
+  ); [[tag:page-from-register:4-65]] [[tag:page-from-register:4-62]] [[tag:page-from-register:4-63]]
 }
 
 StairCheck _crackWidthRow({
@@ -2975,7 +2975,7 @@ StairCheck _crackWidthRow({
   const source =
       '4-3-2 (printed 4-66 to 4-70): Eq [4-83] w_k, Eq [4-84] s_rm, '
       'Eq [4-85] eps_sm; table 4-11 (4-68) for the section, table 4-12 (4-69) '
-      'for w_max; Ec from Eq [2-1] on 2-23';
+      'for w_max; Ec from Eq [2-1] on 2-23'; [[tag:page-from-register:4-66]]
   final section = base.exposureSection;
   if (section == null) {
     return StairCheck(
@@ -3087,7 +3087,7 @@ StairCheck _lapStaggerRow({required StairInput base}) {
       '4-2-5-4-1 item ${isArabic ? 'ب' : 'b'} on printed 4-57 (PDF 137) with fig (4-28-c): tension '
       'laps are staggered and the distance between lap centres is not less than '
       '1.3 times the lap length. Separate from item ${isArabic ? 'ج' : 'c'} on '
-      '4-58, which sets the lap length itself';
+      '4-58, which sets the lap length itself'; [[tag:page-from-register:4-57]]
   final lapMm = base.lapLengthMm;
   final centresMm = base.lapCentresMm;
   if (lapMm == null || centresMm == null) {
