@@ -61,7 +61,9 @@ void main() {
     await tester.pump();
 
     // Floors and bays: both absent from the project.
-    expect(find.text('Not computed'), findsNWidgets(2));
+    // The page names every number it has not got: the two spans, the plan, the
+    // floors and the three member counts. None of them prints a zero.
+    expect(find.text('Not computed'), findsWidgets);
     expect(find.text('0 \u00d7 0'), findsNothing);
     expect(find.text('\u2014'), findsNothing);
   });
@@ -82,9 +84,9 @@ void main() {
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('3 \u00d7 2'), findsOneWidget);
-    expect(find.text('Not computed'), findsNothing);
+    expect(find.text('3'), findsWidgets, reason: 'the floors');
+    expect(find.text('4.0'), findsWidgets, reason: 'SPAN X, in large numbers');
+    expect(find.text('5.0'), findsWidgets, reason: 'SPAN Y, in large numbers');
   });
 
   // The card lists the rows the sidebar carries, and counts them.

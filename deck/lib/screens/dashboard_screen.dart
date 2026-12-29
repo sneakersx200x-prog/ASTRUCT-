@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 // The dashboard: the open project, and which screens are wired to an engine.
 //
 // There is no sample data here. Every number comes from the project the user
@@ -90,59 +91,25 @@ class DashboardScreen extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => app.setNav(p == null ? 'projects' : 'project'),
           child: SectionCard(
-          title: tr('Open project'),
-          subtitle: p == null ? tr('No project open') : p.name,
-          child: p == null
-              ? Text(
-                  tr('Open a project to see its numbers'),
-                  style: ts(context, size: 12.5, color: t.muted),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _facts(context, t, app, p),
-                ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(tr('Projects'),
-                  style: ts(context, size: 12.5, weight: FontWeight.w700,
-                      color: t.blue)),
-              Icon(Icons.chevron_right, size: 18, color: t.blue),
-            ],
+            title: tr('Open project'),
+            subtitle: p == null ? tr('No project open') : p.name,
+            child: p == null
+                ? Text(tr('Open a project to see its numbers'),
+                    style: ts(context, size: 12.5, color: t.muted))
+                : _ProjectData(p: p, app: app, t: t),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(tr('Projects'),
+                    style: ts(context, size: 12.5,
+                        weight: FontWeight.w700, color: t.blue)),
+                Icon(Icons.chevron_right, size: 18, color: t.blue),
+              ],
+            ),
           ),
         ),
-        ),
-        const SizedBox(height: 14),
       ],
     );
-  }
-
-  /// The project's own facts, and the word for a fact it does not hold.
-  ///
-  /// A number the project has not got is not computed. A zero would read as a
-  /// building with no floors and no bays, and a dash reads as nothing at all:
-  /// both let the reader believe the app looked and found something.
-  List<Widget> _facts(BuildContext context, AppTokens t, AppState app, Project p) {
-    final double? floors = p.maybeNumber('model', 'floors');
-    final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
-    final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
-    return <Widget>[
-      _line(context, t, tr('Floors'), floors == null ? tr('Not computed') : '${floors.toInt()}'),
-      _line(
-        context,
-        t,
-        tr('Bays'),
-        xs.isEmpty || ys.isEmpty ? tr('Not computed') : '${xs.length} × ${ys.length}',
-      ),
-      if (app.modelGaps.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            '${tr('Missing inputs')}: ${app.modelGaps.map(tr).join(' · ')}',
-            style: ts(context, size: 12, color: t.amber),
-          ),
-        ),
-    ];
   }
 
   Widget _line(BuildContext context, AppTokens t, String label, String value) => Padding(
@@ -154,4 +121,154 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       );
+}
+
+
+/// The project's own data, above its results: the two spans in large numbers,
+/// the wireframe drawn from the same spans, and the floors.
+///
+/// Every number here is the project's. A count the engine has not produced is
+/// printed as "not computed": a beam count guessed from the spans would be a
+/// number about a building nobody designed, and it would sit beside real ones
+/// looking just as true.
+class _ProjectData extends StatelessWidget {
+  const _ProjectData({required this.p, required this.app, required this.t});
+
+  final Project p;
+  final AppState app;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
+    final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
+    final double? floors = p.maybeNumber('model', 'floors');
+    final bool hasPlan = xs.isNotEmpty && ys.isNotEmpty;
+
+    Widget span(String label, List<double> spans) {
+      final String value =
+          spans.isEmpty ? tr('Not computed') : spans.first.toStringAsFixed(1);
+      final String under =
+          spans.isEmpty ? tr('Not computed') : '${spans.length} x ${tr('Span')}';
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(label,
+                style: ts(context, size: 11, weight: FontWeight.w600, color: t.muted)),
+            const SizedBox(height: 2),
+            // A span is a number in large type; a span the project has not got
+            // is the words 'not computed', and those words at 30 pt run off the
+            // card. The number is the one that gets the size.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(value,
+                        maxLines: 1,
+                        style: ts(context,
+                            size: spans.isEmpty ? 15 : 30,
+                            weight: FontWeight.w700,
+                            color: spans.isEmpty ? t.muted : t.text)),
+                  ),
+                ),
+                if (spans.isNotEmpty) ...<Widget>[
+                  const SizedBox(width: 4),
+                  Text(tr('m'), style: ts(context, size: 13, color: t.muted)),
+                ],
+              ],
+            ),
+            Text(under, style: ts(context, size: 11, color: t.faint)),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(children: <Widget>[
+          span('SPAN X', xs),
+          const SizedBox(width: 16),
+          span('SPAN Y', ys),
+        ]),
+        const SizedBox(height: 10),
+        if (hasPlan)
+          SizedBox(
+            height: 120,
+            child: CustomPaint(
+                painter: _Wireframe(xs: xs, ys: ys, ink: t.blue)),
+          )
+        else
+          Text(tr('Not computed'), style: ts(context, size: 12, color: t.muted)),
+        const SizedBox(height: 10),
+        _Line(
+          label: tr('Floors'),
+          value: floors == null ? tr('Not computed') : '${floors.toInt()}',
+          t: t,
+        ),
+        _Line(label: tr('Beams'), value: tr('Not computed'), t: t),
+        _Line(label: tr('Columns'), value: tr('Not computed'), t: t),
+        _Line(label: tr('Footings'), value: tr('Not computed'), t: t),
+      ],
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.label, required this.value, required this.t});
+  final String label;
+  final String value;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: <Widget>[
+            Expanded(child: Text(label, style: ts(context, size: 12.5, color: t.muted))),
+            Text(value,
+                style: ts(context, size: 13, weight: FontWeight.w600, color: t.text)),
+          ],
+        ),
+      );
+}
+
+/// The plan as the project's spans draw it: one rectangle per bay, to scale.
+class _Wireframe extends CustomPainter {
+  _Wireframe({required this.xs, required this.ys, required this.ink});
+  final List<double> xs, ys;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double totalX = xs.fold<double>(0, (double a, double b) => a + b);
+    final double totalY = ys.fold<double>(0, (double a, double b) => a + b);
+    if (totalX <= 0 || totalY <= 0) return;
+    final double s = math.min(size.width / totalX, size.height / totalY);
+    final double w = totalX * s, h = totalY * s;
+    final double ox = (size.width - w) / 2, oy = (size.height - h) / 2;
+    final Paint p = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    canvas.drawRect(Rect.fromLTWH(ox, oy, w, h), p);
+    double x = ox;
+    for (final double span in xs) {
+      x += span * s;
+      canvas.drawLine(Offset(x, oy), Offset(x, oy + h), p);
+    }
+    double y = oy;
+    for (final double span in ys) {
+      y += span * s;
+      canvas.drawLine(Offset(ox, y), Offset(ox + w, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Wireframe old) => old.xs != xs || old.ys != ys;
 }
