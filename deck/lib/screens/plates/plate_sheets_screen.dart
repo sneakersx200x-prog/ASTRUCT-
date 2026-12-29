@@ -277,7 +277,11 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           Text(tr('Plate sheets'), style: ts(context, size: 20)),
           const SizedBox(height: 6),
           Text(
-            '${tr('Beam lines')}: $_lines · ${tr('spans')}: $_spans',
+            // Read from the model here, not from a field another method sets
+            // while this one is building: the header printed 0 lines beside a
+            // beams page that printed 7, because the count was one build behind.
+            '${tr('Beam lines')}: ${context.app.model?.beamLines.length ?? 0}'
+            ' · ${tr('spans')}: $_spans',
             style: ts(context, size: 13, color: t.muted),
           ),
           const SizedBox(height: 8),
