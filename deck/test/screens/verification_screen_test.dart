@@ -5,11 +5,17 @@
 // The rows were collected for weeks and printed nowhere. The slab's clause rows
 // are the case that proved it: a 180 mm panel said FAIL on item 9 and no page in
 // the app showed the sentence.
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/design/slab/slab_clause_checks.dart';
+import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
 import 'package:astruct/engine/results/source_ref.dart';
 import 'package:astruct/screens/results/results_data.dart';
@@ -17,6 +23,34 @@ import 'package:astruct/screens/results/verification_screen.dart';
 import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+
+/// The fonts the app ships, loaded into the test binding so a golden shows the
+/// words and not the boxes the test engine draws without a font.
+String _materialIcons() {
+  // The Flutter SDK's own copy, found from the tool's location: the test
+  // binding does not ship it, and an icon without it is a box.
+  final String sdk = Platform.environment['FLUTTER_ROOT'] ?? '';
+  if (sdk.isNotEmpty) {
+    final String p = '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+    if (File(p).existsSync()) return p;
+  }
+  return 'assets/fonts/IBMPlexSansArabic-Regular.ttf';
+}
+
+Future<void> _loadFonts() async {
+  for (final MapEntry<String, String> f in <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    // The icon font the app ships with its icons; without it a golden draws a
+    // box where a verdict's mark belongs.
+    'MaterialIcons': _materialIcons(),
+  }.entries) {
+    final FontLoader loader = FontLoader(f.key);
+    final Uint8List bytes = File(f.value).readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.view(bytes.buffer)));
+    await loader.load();
+  }
+}
 
 ElementCheck _row(String id, CheckVerdict v) => ElementCheck(
       elementId: id,
@@ -30,12 +64,12 @@ ElementCheck _row(String id, CheckVerdict v) => ElementCheck(
       ),
     );
 
-Widget _host(Widget child) {
-  final AppState s = AppState(webFonts: false)..isAr = false;
+Widget _host(Widget child, {bool isAr = false}) {
+  final AppState s = AppState(webFonts: false)..isAr = isAr;
   return AppScope(
     state: s,
     child: MaterialApp(
-      theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+      theme: AppTheme.build(Brightness.dark, isAr: isAr, webFonts: false),
       debugShowCheckedModeBanner: false,
       home: Scaffold(body: child),
     ),
@@ -81,6 +115,7 @@ void main() {
     // the page's own tile: the mark, the element and the row's name, the two
     // numbers, the sentence, the line that says what would compute it, and the
     // clause with its page.
+    await _loadFonts();
     await tester.binding.setSurfaceSize(const Size(390, 720));
     await tester.pumpWidget(_host(Column(children: <Widget>[
       for (final ElementCheck r in verificationOrder(<ElementCheck>[
@@ -93,6 +128,45 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(Column).first,
         matchesGoldenFile('goldens/verification_tab.png'));
+  });
+
+
+  testWidgets('a real clause row, in Arabic, with its numbers isolated',
+      (WidgetTester tester) async {
+    // Field moved: the language, to Arabic, and the row, to a real one the
+    // engine made - item 9 on a 180 mm panel. This is the golden that shows the
+    // sentence an Arabic phone prints, with each number in its own isolate so it
+    // does not read backwards inside the line.
+    await _loadFonts();
+    useLanguageForSession('ar');
+    final TwoWayDesign d = designTwoWaySolid(
+      shortSpan: 4.0,
+      longSpan: 5.0,
+      wuKnm2: 12.0,
+      wDeadKnm2: 6.0,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 400,
+      coverMm: 25,
+      barMm: 12,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: 180,
+    )!;
+    final Check top = slabClauseChecks(d, elementId: 'S1')
+        .firstWhere((Check c) => c.id == 'top_mesh_short');
+    await tester.binding.setSurfaceSize(const Size(390, 340));
+    await tester.pumpWidget(_host(Column(children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.all(8),
+        child: CheckTile(
+          row: ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: top),
+        ),
+      ),
+    ]), isAr: true));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(Column).first,
+        matchesGoldenFile('goldens/verification_tab_ar.png'));
   });
 
   testWidgets('the page opens, and says why when there is no project',

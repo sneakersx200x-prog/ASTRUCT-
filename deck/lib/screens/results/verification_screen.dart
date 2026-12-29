@@ -134,6 +134,18 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }
 }
 
+/// The glyph for a verdict, as an icon: the same seven shapes the model's own
+/// marks draw, from a font the app ships rather than from the text.
+IconData _markIcon(CheckVerdict v) => switch (v) {
+  CheckVerdict.pass => Icons.check,
+  CheckVerdict.fail => Icons.close,
+  CheckVerdict.notComputed => Icons.remove,
+  CheckVerdict.review => Icons.help_outline,
+  CheckVerdict.silent => Icons.block,
+  CheckVerdict.notChecked => Icons.not_interested,
+  CheckVerdict.notApplicable => Icons.circle_outlined,
+};
+
 class CheckTile extends StatelessWidget {
   const CheckTile({required this.row});
 
@@ -164,10 +176,11 @@ class CheckTile extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                check.verdict.mark,
-                style: ts(context, size: 15, weight: FontWeight.w700, color: colour),
-              ),
+              // The mark is drawn, not typed. The seven glyphs the model
+              // carries are missing from both faces the app ships, and an Arabic
+              // phone printed a box where the verdict should be - the one place
+              // a reader looks first. An icon has no font to be missing from.
+              Icon(_markIcon(check.verdict), size: 16, color: colour),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
