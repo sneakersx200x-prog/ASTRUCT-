@@ -97,6 +97,8 @@ class TwoWayDesign {
     required this.muLimLong,
     required this.qu,
     required this.qcu,
+    this.fcu = 0,
+    this.fy = 0,
     this.wuKnm2 = 0,
     this.shearShare = 0,
     this.shearFactor = 1,
@@ -136,6 +138,11 @@ class TwoWayDesign {
   /// بند ٩ ص.٦-٧: the top mesh each direction needs above 160 mm thickness.
   /// Null where the clause does not reach the slab.
   final SlabTopMeshRequirement? topMeshShort, topMeshLong;
+  /// The grades the panel was designed with. Carried so a clause check that
+  /// needs them (the lap length of 4-2-5 needs f_y and f_cu) reads them off the
+  /// design instead of being handed a second copy that can drift.
+  final double fcu, fy;
+
   final double muLim, muLimLong, qu, qcu;
 
   /// The factored load the shear stress was computed from, in kN/m², and the
@@ -618,6 +625,8 @@ TwoWayDesign? designTwoWaySolid({
     asPosLong: asPosLong,
     asNegLong: asNegLong,
     asMinPerMetreMm2: asMinPerMetreMm2,
+    fcu: fcu,
+    fy: fy,
     muLim: muLim,
     muLimLong: muLimLong,
     qu: qu,
