@@ -104,6 +104,18 @@ void main() {
       final List<String> violations = arabicViolations(e.path, e.readAsLinesSync());
       if (violations.isNotEmpty) now[e.path] = violations.length;
     }
+    // The number this guard compares against is measured, not remembered: it
+    // prints what each file holds every run, so a ceiling that has drifted from
+    // its file is visible in the log before it is a red. A comment line is not
+    // counted at all (arabic_scan skips `//`), so every line here is code - a
+    // sentence the engine would print - and that is the debt this number is.
+    final List<String> measured = <String>[
+      for (final MapEntry<String, int> e in now.entries)
+        if ((_arabicCeilings[e.key] ?? 0) > 0)
+          '${e.key} = ${e.value} / ${_arabicCeilings[e.key]}',
+    ]..sort();
+    // ignore: avoid_print
+    print('engine arabic (code lines, comments excluded):\n${measured.join('\n')}');
     final List<String> grown = <String>[];
     int total = 0;
     now.forEach((String path, int count) {
