@@ -417,6 +417,20 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     );
   }
   notes.add('elastic coefficient: ${i.elasticFactorBasis}');
+  // The duration term of Eq 4-73 is an assumption, not a project input: the
+  // page gives the factor per duration and the app takes five years or more,
+  // the value the total limit is read at. A number built on it says so.
+  notes.add(
+    'the creep factor is read at zeta = ${i.zeta.toStringAsFixed(2)}, '
+    'five years or more (Eq 4-73): the duration is assumed, not entered',
+  );
+  if (i.zeta1 != null && i.zeta2 != null) {
+    notes.add(
+      'Eq 4-80 compares zeta1 = ${i.zeta1!.toStringAsFixed(2)} (five years or '
+      'more) with zeta2 = ${i.zeta2!.toStringAsFixed(2)} (three months, the age '
+      'the finishes are taken to go on): both durations are assumed',
+    );
+  }
   notes.add(
     'the instantaneous part is the dead-plus-live deflection less the dead '
     'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',

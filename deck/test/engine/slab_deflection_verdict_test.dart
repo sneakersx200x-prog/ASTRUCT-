@@ -65,9 +65,12 @@ void main() {
         reason: 'a 7 m span is outside the exemption');
     expect(d.deflectionState, SlabDeflectionState.notComputed);
     expect(d.deflectionOk, isFalse);
-    expect(d.deflectionMissingInput, contains('service moment'));
+    // The service moment is computed now: the panel's own service loads reach
+    // `slabPanelDeflection`. What is still missing is the sustained share of the
+    // live load, which the code leaves to the designer.
+    expect(d.deflectionMissingInput, contains('sustained share'));
     expect(d.deflectionLine, contains('not computed'));
-    expect(d.deflectionLine, contains('service moment'));
+    expect(d.deflectionLine, contains('sustained share'));
   });
 
   test('a passing thickness never makes the deflection pass', () {

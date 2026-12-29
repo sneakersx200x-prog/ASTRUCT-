@@ -27,6 +27,11 @@ class SlabKeys {
   static const String thickness = 'thickness';
   static const String deadLoad = 'wDead';
   static const String liveLoad = 'wLive';
+
+  /// The part of the live load that stays on the panel, 0 to 1. The code leaves
+  /// it to the designer, so it has no default: absent is "not entered", and the
+  /// deflection's after-finishes part is then not computed.
+  static const String sustainedLiveFraction = 'sustainedLiveFraction';
 }
 
 /// What the project holds for one slab panel.
@@ -40,6 +45,7 @@ class SlabFromProject {
     required this.barMm,
     required this.wDeadKnm2,
     required this.wLiveKnm2,
+    this.sustainedLiveFraction,
     this.thicknessMm,
   });
 
@@ -51,6 +57,11 @@ class SlabFromProject {
   final double? barMm;
   final double? wDeadKnm2;
   final double? wLiveKnm2;
+
+  /// The part of the live load that stays on the panel, 0 to 1, or null when it
+  /// is not entered. A panel without it is still designed; its deflection says
+  /// which part it could not compute.
+  final double? sustainedLiveFraction;
 
   /// The thickness the engineer entered, if any. Not a gap when it is absent:
   /// the engine sizes one and says so. When it is there the design uses it,
@@ -104,6 +115,7 @@ SlabFromProject slabFromProject(Project? project) {
     barMm: num(SlabKeys.barDia),
     wDeadKnm2: num(SlabKeys.deadLoad),
     wLiveKnm2: num(SlabKeys.liveLoad),
+    sustainedLiveFraction: num(SlabKeys.sustainedLiveFraction),
     thicknessMm: num(SlabKeys.thickness),
   );
 }

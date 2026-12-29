@@ -23,7 +23,13 @@ import 'dart:math' as math;
 import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
-import './slab_deflection.dart' show SlabDeflectionState;
+import './slab_deflection.dart'
+    show
+        LoadDuration,
+        SlabDeflectionState,
+        SlabPanelDeflection,
+        SlabPanelDeflectionInput,
+        slabPanelDeflection;
 
 /// The deflection vocabulary is the calculation's, not this file's: the
 /// one-way panel and the beam name their answer with the same enum.
@@ -111,6 +117,7 @@ class TwoWayDesign {
     required this.reviews,
     this.topMeshShort,
     this.topMeshLong,
+    this.deflection,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -141,6 +148,10 @@ class TwoWayDesign {
   /// بند ٩ ص.6-٧: the top mesh each direction needs above 160 mm thickness.
   /// Null where the clause does not reach the slab.
   final SlabTopMeshRequirement? topMeshShort, topMeshLong;
+
+  /// The deflection the panel's own service loads give, or null when one of its
+  /// inputs is not there. Null is named on the row and is not a zero.
+  final SlabPanelDeflection? deflection;
   /// The grades the panel was designed with. Carried so a clause check that
   /// needs them (the lap length of 4-2-5 needs f_y and f_cu) reads them off the
   /// design instead of being handed a second copy that can drift.
@@ -198,18 +209,25 @@ class TwoWayDesign {
     if (thicknessPath.skipDeflectionAvailable) {
       return SlabDeflectionState.exempt;
     }
-    // This design carries no service moment (the app's slab did:
-    // serviceMPosShort and its three siblings), so [slabPanelDeflection] has
-    // nothing to read. That is the one input the calculation opens with, and it
-    // is named below rather than left as a bare "not computed".
+    // The panel's deflection is computed from its own service loads. The
+    // after-finishes part is not: the sustained share of the live load is a
+    // project input the code leaves to the designer, so the panel is not closed
+    // by this file until it is entered - and the row says which part is missing
+    // instead of calling the whole thing not computed.
+    if (deflection != null && deflection!.longTermComputed) {
+      return SlabDeflectionState.computed;
+    }
     return SlabDeflectionState.notComputed;
   }
 
   /// The input the calculation is waiting for, named. Null when it is exempt.
-  String? get deflectionMissingInput =>
-      deflectionState == SlabDeflectionState.notComputed
-          ? 'the service moment (this design carries no service loads yet)'
-          : null;
+  String? get deflectionMissingInput => switch (deflectionState) {
+    SlabDeflectionState.notComputed => deflection == null
+        ? 'a deflection input (the panel has no service loads or section yet)'
+        : 'the sustained share of the live load, which the code leaves to the '
+              'designer, so the after-finishes part is not computed',
+    _ => null,
+  };
 
   /// A pass only when a deflection was computed and came within its limit. An
   /// exempt panel is exempt, not passing; a panel with no calculation is not
@@ -221,9 +239,17 @@ class TwoWayDesign {
     SlabDeflectionState.exempt =>
       'deflection: exempt - the span/depth rule covers this panel, so no '
           'calculation is required',
-    SlabDeflectionState.computed => 'deflection: computed, within its limit',
-    SlabDeflectionState.notComputed =>
-      'deflection: not computed - missing ${deflectionMissingInput!}',
+    SlabDeflectionState.computed =>
+      'deflection: computed - ${deflection!.line}, and the after-finishes part '
+          'is within L/480',
+    SlabDeflectionState.notComputed => deflection == null
+        ? 'deflection: not computed - missing ${deflectionMissingInput!}'
+        // The number is there: it is printed with the limits it was read
+        // against and every assumption behind it, and the part that is not
+        // computed is named.
+        : 'deflection: ${deflection!.line} - the after-finishes part is NOT '
+              'computed, missing ${deflectionMissingInput!}. Assumptions: '
+              '${deflection!.notes.join('; ')}',
   };
   /// Each direction is judged against its own section's limit. The long
   /// direction's steel sits below the short direction's, so its effective depth
@@ -462,6 +488,13 @@ TwoWayDesign? designTwoWaySolid({
   required int shortContinuity,
   required int longContinuity,
   double? thicknessOverrideMm,
+
+  /// The part of the live load that stays on the panel, 0 to 1. **Null is "not
+  /// entered"**, and the code leaves the value to the designer, so there is no
+  /// default: zero would say the whole live load is transient, which no
+  /// residential floor is. While it is null the after-finishes part of the
+  /// deflection is not computed and the row names it.
+  double? sustainedLiveFraction,
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
@@ -590,6 +623,49 @@ TwoWayDesign? designTwoWaySolid({
     mainMm2PerM: asPosLong,
   );
 
+  // The deflection of this panel, from its own service loads: the service
+  // moment in the short direction at the same span denominator the design uses,
+  // and the elastic coefficient the end condition gives. The coefficient is
+  // structural analysis, not a code value, and the basis string says so.
+  // `sustainedLiveFraction` is not passed: the code leaves that share to the
+  // designer, so the after-finishes part is not computed and the row says so.
+  final double serviceMomentShort =
+      (wDeadKnm2 + wLiveKnm2) * s * s / _spanDenominator[n];
+  final double elasticFactor = n == 0
+      ? 5 / 384
+      : (n == 1 ? 1 / 185 : 1 / 384);
+  final String elasticBasis = n == 0
+      ? 'simply supported at both ends, 5/384 (structural analysis)'
+      : (n == 1
+            ? 'one end continuous, 1/185 (structural analysis)'
+            : 'both ends continuous, 1/384 (structural analysis)');
+  final SlabPanelDeflection? panelDeflection = slabPanelDeflection(
+    SlabPanelDeflectionInput(
+      shortSpanMm: s * 1000,
+      thicknessMm: thickness,
+      effectiveDepthMm: dShort,
+      fcu: fcu,
+      fy: fy,
+      asProvidedMm2: asPosShort,
+      momentServiceKnm: serviceMomentShort,
+      wDeadKnm2: wDeadKnm2,
+      wLiveKnm2: wLiveKnm2,
+      // The creep factor's duration term: five years or more, the value the
+      // total limit of Eq 4-74 is read at. It reaches only the after-finishes
+      // part, which is not computed here.
+      zeta: LoadDuration.fiveYearsOrMore.zeta,
+      muDash: 0,
+      sustainedLiveFraction: sustainedLiveFraction,
+      // Eq 4-73's two times: the long-term factor, and the factor at the age
+      // the finishes went on. The duration is assumed, not entered, and the
+      // note on the row says so.
+      zeta1: LoadDuration.fiveYearsOrMore.zeta,
+      zeta2: LoadDuration.threeMonths.zeta,
+      elasticFactor: elasticFactor,
+      elasticFactorBasis: elasticBasis,
+    ),
+  );
+
   final muLim = kKlimFor(fy) * fcd * 1000 * dShort * dShort / 1e6;
   final muLimLong = kKlimFor(fy) * fcd * 1000 * dLong * dLong / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
@@ -645,6 +721,7 @@ TwoWayDesign? designTwoWaySolid({
     shearFactor: n >= 1 ? 1.15 : 1.0,
     dShortMm: dShort,
     topMeshShort: topMeshShort,
+    deflection: panelDeflection,
     topMeshLong: topMeshLong,
     dLongMm: dLong,
     caseNumber: caseNumber,
