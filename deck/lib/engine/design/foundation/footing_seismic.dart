@@ -266,6 +266,7 @@ FootingEquilibrium footingEquilibrium({
           source: kEquilibriumSource,
           value: eRatio,
           limit: 1 / 6,
+          unit: '-',
           noteEn: kernNote(false),
           noteAr: kernNote(true),
         )
@@ -275,6 +276,7 @@ FootingEquilibrium footingEquilibrium({
           source: kEquilibriumSource,
           value: eRatio,
           limit: 1 / 6,
+          unit: '-',
           noteEn: 'e/B ${eRatio.toStringAsFixed(3)} is inside the kern, so the '
               'base is wholly in compression',
           noteAr: 'e/B ${eRatio.toStringAsFixed(3)} داخل نواة القاعدة، فالقاعدة '
