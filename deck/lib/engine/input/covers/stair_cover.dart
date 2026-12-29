@@ -2,11 +2,8 @@
 // default in the stair.
 //
 // A stair's waist is a slab, so its cover is the slab's cover: the fire row of
-// جدول ٢-٢٥, table (4-13)'s cell for the project's exposure section, and the
-// environment's row from tables (2-21) to (2-23) all have to be met, and the
-// requirement is the greatest of them. The environment row is the one the
-// project's condition names - (2-21) carbonation, (2-22) chlorides, (2-23) sea
-// water - and it is read in durability_table.dart, one row per condition. The plaster note on p 2-41 lets a
+// جدول ٢-٢٥ and the durability row of جدول ٢-١ to ٢-٣ both have to be met, and
+// the requirement is the greater of the two. The plaster note on p 2-41 lets a
 // plaster layer count at 0.6 of its thickness, so 20 mm of concrete plus 25 mm
 // of cement mortar reaches the 35 mm the durability table asks for.
 //
@@ -40,9 +37,7 @@ class StairCover {
   /// The fire row for this member at this period, or 0 when no row applies.
   final double fireMm;
 
-  /// The durability row for the project's condition, or 0 when no condition is
-  /// chosen: a table that does not apply is not a floor of zero, it is absent,
-  /// and the line says which of the two it is. For this member's exposure
+  /// The durability row for this member's exposure class, or 0 when it has not
   /// been read off the table.
   final double durabilityMm;
 
@@ -90,20 +85,9 @@ class StairCover {
       'column' => 'Table 2-28',
       _ => '',
     };
-    // The table named is the one that governs: a line that says the fire table
-    // while the environment row set the number sends the reader to the wrong
-    // page, and the number he finds there will not be this one.
-    final String durabilityTable = covers.durabilityCondition == null
+    final basis = table.isEmpty
         ? ''
-        : 'table (${covers.durabilityCondition!.exposure.table}) '
-              'p.${covers.durabilityCondition!.exposure.page}';
-    final String governingTable = f.durabilityGoverns
-        ? durabilityTable
-        : table;
-    final basis = governingTable.isEmpty
-        ? ''
-        : '${covers.aggregate.label} aggregate, ${covers.periodText} h, '
-              '$governingTable';
+        : '${covers.aggregate.label} aggregate, ${covers.periodText} h, $table';
     final required = f.governingCoverMm;
     final effective = f.effectiveCoverMm;
     final mm = required <= 0 ? f.mm : (effective >= required ? f.mm : required);

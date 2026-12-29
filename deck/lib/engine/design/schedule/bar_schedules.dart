@@ -16,7 +16,6 @@ import '../model/building_model.dart';
 import '../column/column_engine.dart';
 import '../walls/wall_bars.dart';
 import '../../input/covers/cover_inputs.dart';
-import '../../input/covers/stair_cover.dart';
 import '../../input/tools/development_length.dart';
 import '../stair/stair_detailing.dart';
 import '../stair/stair_engine.dart';
@@ -1978,21 +1977,8 @@ StairDetail? stairDetailForSchedule({
   // The cover is the project's, raised by the code: the stair is a slab-shaped
   // member inside the building and reads the slab field. No cover typed, no
   // stair - the caller says so instead of detailing one on the app's default.
-  // The cover the stair is detailed to is the governing one, not the typed
-  // one: the fire clause's row, table (4-13)'s cell for the project's section,
-  // and the environment's row from tables (2-21) to (2-23). StairCover existed
-  // to apply exactly that rule and nothing called it, so a stair in an
-  // aggressive environment was detailed to the typed 25 while the cover card
-  // asked for 60 - the steel sat closer to the surface than the code allows.
-  //
-  // No typed cover is still no stair: the caller says so rather than detailing
-  // one on a number nobody entered.
-  final double? typed = slabCoverMmFor(project);
-  if (typed == null) return null;
-  final StairCover stairCover = StairCover.forStair(
-    coverReadiness(ProjectInputs(project: project)).covers,
-  );
-  final double cover = stairCover.mm;
+  final double? cover = slabCoverMmFor(project);
+  if (cover == null) return null;
   final base = StairInput(
     fcu: fcu,
     fy: fy,
