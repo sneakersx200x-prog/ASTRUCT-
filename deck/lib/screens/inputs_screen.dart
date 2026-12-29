@@ -142,7 +142,10 @@ class _InputsScreenState extends State<InputsScreen> {
                 title: 'الغطاء',
                 subtitle: covers.complete
                     ? 'كل قيم الغطاء موجودة في المشروع'
-                    : 'ناقص: ${covers.unset.join(' · ')}',
+                    // The names come from the engine in English, as keys; the
+                    // card prints them in the reader's language, the same way
+                    // every other label on the screen arrives.
+                    : 'ناقص: ${covers.unset.map(tr).join(' · ')}',
                 child: _coverTable(context, t, covers.covers, governing,
                     complete: covers.complete),
               ),

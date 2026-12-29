@@ -73,6 +73,12 @@ void main() {
 // The card's own layout: a check's reason is a sentence, and a sentence in a
 // column two words wide is not read. It gets the card's width on its own line.
 void _layoutTests() {
+  testWidgets('the missing-value list is in the reader\'s language', (t) async {
+    await _pumpInputs(t);
+    expect(find.textContaining('فئة التعرض'), findsOneWidget);
+    expect(find.textContaining('exposure class'), findsNothing);
+  });
+
   testWidgets('a check reason is laid out across the card', (t) async {
     await _pumpInputs(t);
     final reason = find.textContaining('فمفيش مقاس يتقارن بالحد').first;
@@ -88,10 +94,8 @@ void _layoutTests() {
     t,
   ) async {
     await _pumpInputs(t);
-    final finder = find.textContaining('slab thickness');
+    final finder = find.textContaining('سمك البلاطة');
     expect(finder, findsOneWidget);
-    debugPrint('TEXT: ${t.widget<Text>(finder).data}');
-    debugPrint('SIZE: ${t.getSize(finder)}');
     final para = t.renderObject<RenderParagraph>(
       find.descendant(of: finder, matching: find.byType(RichText)),
     );
