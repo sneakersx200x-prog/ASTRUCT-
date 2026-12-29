@@ -284,6 +284,38 @@ void main() {
     }
   });
 
+  test('the title block English line keeps its label first', () {
+    // The English line sits in a right-to-left paragraph on an Arabic plate,
+    // and the bidi moved the colon to the front of it: the block printed
+    // ':Level'. The run is isolated now, and this reads the written sheet.
+    final frame = SheetFrame(
+      paper: SheetPaper.a1,
+      title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
+      number: 'S-02',
+      scale: '1:50',
+      project: 'Building A',
+      date: DateTime(2026, 12, 27),
+      level: 'FOUNDATION -1.500',
+      language: SheetLanguage.arabic,
+    );
+    final doc = DxfDocument(title: 'frame', paperWidthMm: 841, paperHeightMm: 594);
+    frame.draw(doc);
+    final lines = [
+      for (final t in readDxf(doc.toDxf()).texts)
+        if (t.text.contains('Level')) t.text,
+    ];
+    expect(lines, isNotEmpty, reason: 'the block prints no level line');
+    for (final line in lines) {
+      final stripped = line.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+      expect(stripped.startsWith('Level:'), isTrue,
+          reason: 'the label does not come first: $stripped');
+      // And the isolation is in the string that was written, not only in the
+      // one the reader sees: without the marks the paragraph decides again.
+      expect(line.startsWith('\u2066'), isTrue,
+          reason: 'the English run is not isolated: $line');
+    }
+  });
+
   test('the axes carry their distances, in millimetres', () {
     // The sheet's note says every dimension is in millimetres. A plan with no
     // distance between two axes is a plan nobody sets out from.

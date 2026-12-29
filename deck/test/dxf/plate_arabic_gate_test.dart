@@ -156,6 +156,12 @@ void main() {
   /// What may stand in Latin on an Arabic plate, and nothing else: the mark,
   /// the sheet's number, the project's name, the code, a unit, and the English
   /// twin of a line whose Arabic is on the same plate.
+  /// The line as a reader sees it, without the direction marks a writer puts
+  /// round an English run: LRI/PDI are not English on an Arabic plate, they are
+  /// what keeps the run's own order, and a gate that counted them would fail
+  /// the fix that stops ':Level' printing.
+  String plain(String s) => s.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
+
   final allowed = <RegExp>[
     RegExp(r'^W1\b'), // the mark and its dimensions
     RegExp(r'^WALL W1$'), // the view's label: the mark a schedule is keyed by
@@ -424,8 +430,8 @@ void main() {
         if (!arabicScript.hasMatch(t.text) &&
             latinWord.hasMatch(t.text) &&
             !onlySymbols(t.text) &&
-            !allowed.any((r) => r.hasMatch(t.text.trim())))
-          t.text.trim(),
+            !allowed.any((r) => r.hasMatch(plain(t.text).trim())))
+          plain(t.text).trim(),
     ]..sort();
     final file = File(baselinePath);
     final baseline = file.existsSync()
@@ -452,8 +458,8 @@ void main() {
         if (!arabicScript.hasMatch(t.text) &&
             latinWord.hasMatch(t.text) &&
             !onlySymbols(t.text) &&
-            !allowed.any((r) => r.hasMatch(t.text.trim())))
-          t.text.trim(),
+            !allowed.any((r) => r.hasMatch(plain(t.text).trim())))
+          plain(t.text).trim(),
     ]..sort();
 
     final baselineFile =
