@@ -23,7 +23,9 @@ import 'package:astruct/engine/input/project/project_inputs.dart'
     show MaterialsReadiness;
 import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/engine/results/project_reading.dart' as reading;
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
+import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -152,6 +154,40 @@ void main() {
     expect(writers, isNot(contains('bearing')),
         reason: 'the bearing capacity is written by the soil card alone; this '
             'card reads it and says where it came from');
+  });
+
+  testWidgets('the soil card reads the old field too, and says the same '
+      'sentence the footings card says', (WidgetTester tester) async {
+    // The two cards on one project must not show a number and a dash for the
+    // same value: the footings card said 'from the footings field of an older
+    // project' while the soil card, which reads its own key only, showed an
+    // empty cell.
+    final Project p = _project(legacyBearing: 250);
+    final AppState state = AppState(isAr: false, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(p);
+
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+          home: Scaffold(body: SoilSection(project: state.project)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('250'), findsOneWidget,
+        reason: 'the number the design runs on is the number this card shows, '
+            'even when it still lives in the older field');
+    expect(
+      find.text(tr('from the footings field of an older project')),
+      findsOneWidget,
+      reason: 'and it says where it came from, in the same words the footings '
+          'card uses',
+    );
   });
 
   testWidgets('the footings page prints the soil card\'s number, not the old '

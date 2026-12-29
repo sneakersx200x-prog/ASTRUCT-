@@ -72,7 +72,27 @@ class SoilSection extends StatelessWidget {
   /// Called after a value is written, so the screen above can rebuild.
   final VoidCallback? onChanged;
 
-  double? _value(String key) => project?.maybeNumber(kSoilModule, key);
+  /// The value the card shows and the editor opens on.
+  ///
+  /// The bearing capacity is the one value whose home moved: a project saved
+  /// before the move holds it under the footings module, and the footings card
+  /// already reads it from there and says so. This card has to read the same
+  /// number and say the same sentence - two cards on one project showing a
+  /// number and a dash for the same value is the bug this whole change is
+  /// about, one layer up. The old key is read here; nothing writes it.
+  double? _value(String key) {
+    final Project? p = project;
+    if (p == null) return null;
+    if (key == kSoilBearingKey) return typedBearingOf(p).value;
+    return p.maybeNumber(kSoilModule, key);
+  }
+
+  /// True when the number shown came from the older home.
+  bool get _bearingIsLegacy {
+    final Project? p = project;
+    if (p == null) return false;
+    return typedBearingOf(p).source == BearingSource.legacy;
+  }
 
   Future<void> _edit(BuildContext context, SoilField f) async {
     final Project? p = project;
@@ -124,6 +144,11 @@ class SoilSection extends StatelessWidget {
                           Text(tr(f.labelEn), style: ts(context, size: 13)),
                           const SizedBox(height: 2),
                           Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
+                          if (f.key == kSoilBearingKey && _bearingIsLegacy)
+                            Text(
+                              tr('from the footings field of an older project'),
+                              style: ts(context, size: 9.5, color: t.warn),
+                            ),
                         ],
                       ),
                     ),
