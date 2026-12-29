@@ -43,7 +43,12 @@ Check slabTopMeshCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
-  final String nameKey = 'Top mesh, $dir direction, item 9 of 6-2-1-2-3';
+  // The name is a whole string per direction, not one string with the direction
+  // inside it: a key the dictionary can hold. A name with a variable in it is a
+  // name the Arabic screen prints in English.
+  final String nameKey = dir == 'long'
+      ? 'Top mesh, long direction, item 9 of 6-2-1-2-3'
+      : 'Top mesh, short direction, item 9 of 6-2-1-2-3';
   const SourceRef source = SourceRef.code(
     '6-2-1-2-3 item 9',
     page: '6-7',
@@ -131,7 +136,9 @@ Check slabBottomAtSupportsCheck({
   return Check(
     id: 'bottom_at_supports_$dir',
     elementId: elementId,
-    nameKey: 'Bottom steel reaching the supports, $dir direction, item 5 of 6-2-1-2-3',
+    nameKey: dir == 'long'
+        ? 'Bottom steel reaching the supports, long direction, item 5 of 6-2-1-2-3'
+        : 'Bottom steel reaching the supports, short direction, item 5 of 6-2-1-2-3',
     verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
     source: const SourceRef.code(
       '6-2-1-2-3 item 5',
