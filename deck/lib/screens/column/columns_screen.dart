@@ -330,15 +330,22 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
         const SizedBox(height: 14),
       ],
-      if (c.effectiveLengthGeneralComparison != null) ...<Widget>[
+      // The card is the route's own answer, and a route that could not run
+      // says what it is waiting for: a card that vanishes when alpha is
+      // missing reads as a screen that does nothing.
+      if (c.effectiveLength.ratio != null) ...<Widget>[
         _card(
           context,
           t,
           tr('Effective length'),
-          trf('the table {0} · the general route {1} · on the table', <String>[
-            c.effectiveLength.ratio!.toStringAsFixed(2),
-            c.effectiveLengthGeneralComparison!.ratio!.toStringAsFixed(2),
-          ]),
+          c.effectiveLengthGeneralComparison == null
+              ? tr('not computed: the general route needs alpha at the base '
+                  'and at the top, Eq 6-35')
+              : trf('the table {0} · the general route {1} · on the table',
+                  <String>[
+                    c.effectiveLength.ratio!.toStringAsFixed(2),
+                    c.effectiveLengthGeneralComparison!.ratio!.toStringAsFixed(2),
+                  ]),
         ),
         const SizedBox(height: 14),
       ],

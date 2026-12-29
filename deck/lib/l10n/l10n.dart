@@ -3284,6 +3284,12 @@ const Map<String, String> _ar = {
   'case 2: monolithic with beams or slabs at least the column side deep; a '
       'footing designed for moments counts here':
       'حالة 2: مصبوب ميلليثيا مع كمرات أو بلاطات بعمق لا يقل عن بعد العمود',
+  'case 1: monolithic with beams or slabs at least the column side deep; a footing designed for moments counts here':
+      'حالة 1: متصلة مونوليثيًا بكمرات أو بلاطات بعمق لا يقل عن بعد العمود؛ والقاعدة المصممة للعزوم تُحسب هنا',
+  'case 2: monolithic with beams or slabs shallower than the column':
+      'حالة 2: متصلة مونوليثيًا بكمرات أو بلاطات أقل عمقًا من العمود',
+  'not computed: the general route needs alpha at the base and at the top, Eq 6-35':
+      'مش محسوب: الطريق العام محتاج α عند القاعدة وعند الطرف العلوي — معادلة 6-35',
   'case 3: members not designed to prevent rotation': 'حالة 3: العناصر غير مصممة لمنع الدوران',
   'case 4: not restrained against sway or rotation': 'حالة 4: غير مقيدة ضد الانسياب أو الدوران',
   'the column ends are not stated, so there is no effective length and no column is designed':
