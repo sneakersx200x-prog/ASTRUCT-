@@ -1,0 +1,30 @@
+# Anchors read from the print, one row per page whose footer was actually read.
+# pdf | printed | dpi | how | note
+# printed = "<chapter>-<page>" as the citation writes it. The footer prints it
+# page-then-chapter, so a footer that reads "43-6" is 6-43 here.
+# "none" = the page was looked at and carries no printed page number.
+# dpi must be >= 600: a number read below that is a question mark, not a number.
+# A repeated number is legal only when BOTH pages are read rows: the print does
+# repeat a number, and a derived row must never be allowed to repeat one.
+232	6-41	600	read	footer read on the bottom band
+233	6-42	600	read	footer read on the bottom band
+234	6-43	900	read	standalone footer read at 900 dpi (f234b.png)
+235	6-44	600	read	footer read on the bottom band
+246	6-55	600	read	footer read on the bottom band
+257	6-66	600	read	read by Main on the current head; confirms the derived row
+259	6-68	600	read	read by Main on the current head; confirms the derived row
+269	6-78	600	read	footer read after the locator missed it: the page DOES carry a number
+270	6-79	600	read	footer read in the 13-row montage (f270.png)
+271	6-80	600	read	footer read in the 13-row montage (f270.png)
+272	6-81	600	read	footer read in the 13-row montage (f270.png)
+273	6-82	600	read	footer read in the 13-row montage (f270.png)
+274	6-83	600	read	footer read in the 13-row montage (f270.png)
+275	6-84	600	read	footer read in the 13-row montage (f270.png)
+276	6-85	600	read	footer read in the 13-row montage (f270.png)
+277	6-84	600	read	footer read in the 13-row montage (f270.png) - the print repeats this number
+278	6-85	600	read	footer read in the 13-row montage (f270.png)
+279	6-86	600	read	footer read in the 13-row montage (f270.png)
+280	6-87	600	read	footer read in the 13-row montage (f270.png)
+281	6-88	600	read	footer read in the 13-row montage (f270.png)
+282	6-89	600	read	footer read in the 13-row montage (f270.png)
+287	6-94	900	read	standalone footer read at 900 dpi (f282_287.png); 282-287 closes: 89+5=94
