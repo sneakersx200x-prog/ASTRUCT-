@@ -138,6 +138,15 @@ class ColumnSheet {
           'DESIGN',
         ),
         (
+          'Design moment basis',
+          group.momentShare == 1.0 ? '100 %' : '50 %',
+          '-',
+          'the design moment is this share of the analysis joint moment: the '
+              'analysis distributes a joint over the members meeting there, and '
+              'the whole on one column counts it twice',
+          'DESIGN',
+        ),
+        (
           'Moment capacity  Mx / My',
           '${group.mCapXKNm.toStringAsFixed(1)} / '
               '${group.mCapYKNm.toStringAsFixed(1)}',

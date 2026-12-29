@@ -122,7 +122,11 @@ void main() {
     // The two sizes the section is dimensioned by, from the group.
     expect(group.bMm, greaterThan(0));
     expect(group.hMm, greaterThan(0));
-    expect(rows.length, 12);
+    // 13: the design-moment basis row says which share of the analysis joint
+    // moment the design moment is, and it is a row of the group's own fields
+    // like the rest.
+    expect(rows.length, 13);
+    expect(byLabel['Design moment basis'], group.momentShare == 1.0 ? '100 %' : '50 %');
   });
 
   test('the section carries one circle per bar the engine designed', () {

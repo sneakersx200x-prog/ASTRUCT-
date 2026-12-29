@@ -1839,6 +1839,8 @@ const Map<String, String> docAr = {
   'memo.headroom': 'صافي الارتفاع',
   'memo.selfweight': 'الوزن الذاتي',
   'memo.dead': 'الحمل الميت الكلي',
+  'Design moment basis': 'أساس عزم التصميم',
+  'the design moment is this share of the analysis joint moment: the analysis distributes a joint over the members meeting there, and the whole on one column counts it twice': 'عزم التصميم نصيب من عزم الوصلة من التحليل: التحليل بيوزّع عزم الوصلة على الأعضاء الملتقية هناك، وأخده كامل على عمود واحد بيعدّه مرتين',
   'memo.factored': 'الحمل التصميمي',
   'memo.span': 'البحر الفعّال',
   'memo.moment': 'العزم',

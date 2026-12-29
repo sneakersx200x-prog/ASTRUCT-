@@ -887,7 +887,14 @@ SlendernessVerdict slendernessVerdict({
 }
 
 class ColumnGroupResult {
+  /// The share of the analysis joint moment this group is designed on: 1.0 for
+  /// the top group, 0.5 for every group below it. The sheet prints it beside
+  /// the design moment, because a moment that is a share of another number is a
+  /// number the reader has to know the share of.
+  final double momentShare;
+
   ColumnGroupResult({
+    required this.momentShare,
     required this.code,
     required this.type,
     required this.group,
@@ -1482,10 +1489,16 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      // The frame's own moment, whole. The sheet halves every group but the
-      // top one; that halving is kept below as the comparison row and is not
-      // used to size anything.
-      const double share = 1.0;
+      // The design moment at the joint is a **share** of the analysis moment,
+      // not the whole of it: the frame analysis distributes a joint's moment
+      // over the members that meet there by their stiffness, and taking the
+      // whole moment on one column counts it twice - once in the analysis and
+      // again in the design. The top group takes the whole joint (there is
+      // nothing above it to share with); every group below takes half, because
+      // the column above and the column below carry the same joint between
+      // them. ECP 2025, 6-4: the column's design moment is the one the analysis
+      // gives at its end.
+      final double share = i + 1 == ng ? 1.0 : 0.5;
       final double sheetShare = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
       final lam = ho.ratio! * clear[i] * 1000;
@@ -1594,9 +1607,13 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        // The frame's moment governs whole. The sheet's halving is the
-        // comparison row below, never a design value (decision, 26 December).
-        const double share = 1.0;
+        // The design moment at the joint is a share of the analysis moment:
+        // the analysis distributes it over the members that meet there, and
+        // taking it whole counts it twice. The top group has nothing above it
+        // and takes the whole; every group below shares the joint with the
+        // column above and takes half. ECP 2025, 6-4: the column's design
+        // moment is the one the analysis gives at its end.
+        final double share = i + 1 == ng ? 1.0 : 0.5;
         final lam = ho.ratio! * clear[i] * 1000;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
@@ -1663,9 +1680,11 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      // The frame's moment governs whole; the sheet's halving is
-      // `sheetMxKNm`/`sheetMyKNm`, the comparison row and nothing else.
-      const double share = 1.0;
+      // A share of the analysis moment, not the whole: the analysis has
+      // already distributed the joint over the members meeting there, so the
+      // whole on one column counts it twice. The top group takes the whole, and
+      // the sheet's own halving stays beside it as `sheetMxKNm`/`sheetMyKNm`.
+      final double share = i + 1 == ng ? 1.0 : 0.5;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
@@ -1985,6 +2004,7 @@ class ColumnsDesign {
           steelOverMax: steelPct > c.muMaxFor(loc.type) * 100 + 1e-9,
           pCapKN: pCap,
           pdKN: pd,
+        momentShare: share,
           axialUtil: axialUtil,
           mCapXKNm: mCapX,
           mCapYKNm: mCapY,

@@ -367,45 +367,6 @@ EffectiveLength effectiveLengthRatio({
       args: <String>['${top.number}', '${bottom.number}'],
     );
   }
-  // The general route first, when alpha is known: p.6-45 permits the tables for
-  // an ordinary building, and this one carries seismic cases and the additional
-  // torsion of 8-7-3-2-4 - the equation is the route that is always available,
-  // and the table is kept beside it as a comparison.
-  if (alphaTop != null && alphaBottom != null) {
-    final EffectiveLength general = effectiveLengthGeneral(
-      braced: braced,
-      top: top,
-      bottom: bottom,
-      alphaTop: alphaForEnd(
-        baseNotDesignedForMoment: top == ColumnEndCase.one,
-        stated: alphaTop,
-      ),
-      alphaBottom: alphaForEnd(
-        baseNotDesignedForMoment: bottom == ColumnEndCase.one,
-        stated: alphaBottom,
-      ),
-    );
-    // The equation may come out below the floor the table prints for the very
-    // case pair the engineer chose - a joint stiffer than the case assumes. The
-    // floor for that pair is the least the clause allows that end condition to
-    // be, so the design takes the larger of the two and the row says which one
-    // it took.
-    final double? floor = _cellFor(braced, top, bottom);
-    if (floor == null || general.ratio == null) return general;
-    if (general.ratio! >= floor) return general;
-    // Which of the two the clause allows is the reader's to see: the tables are
-    // a permitted alternative to the equation, not a floor under it, so taking
-    // the larger is this app's conservative choice and the line says so.
-    return EffectiveLength(
-      ratio: floor,
-      source: '${_tableName(braced)}, ends ${top.number}-${bottom.number} '
-          '($floor) over Eq ${braced ? '6-33' : '6-34'}a '
-          '(${general.ratio!.toStringAsFixed(3)}) - the larger of the two, a '
-          'conservative choice where the clause allows either',
-      topCase: top,
-      bottomCase: bottom,
-    );
-  }
   if (bottom == ColumnEndCase.four) {
     // No cell in either table. The page prints the general route for it, and
     // a case-1 bottom end is exactly the end its omega = 10 is written for.
