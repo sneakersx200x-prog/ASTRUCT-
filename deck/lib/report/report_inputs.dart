@@ -128,7 +128,7 @@ class ReportInputs {
     if (read == null) {
       return _SlabRead(
         inputs: inputs,
-        why: docTr(lang, 'End continuity (0, 1 or 2)'),
+        why: 'continuity',
       );
     }
     final double continuity = read;
@@ -139,7 +139,7 @@ class ReportInputs {
         !<double>[0, 1, 2].contains(continuity)) {
       return _SlabRead(
         inputs: inputs,
-        why: docTr(lang, 'End continuity (0, 1 or 2)'),
+        why: 'continuity',
       );
     }
     // The live load the deflection waiver is checked against, from the loads
@@ -153,7 +153,7 @@ class ReportInputs {
     final double? wu =
         model?.loads.factoredKnm2 ?? project.maybeNumber(slabModule, 'wu');
     if (wu == null) {
-      return _SlabRead(inputs: inputs, why: 'the design load');
+      return _SlabRead(inputs: inputs, why: 'load');
     }
     final PanelResult panel = designOneWayPanel(
       spanM: project.maybeNumber(slabModule, 'spanM')!,
@@ -179,6 +179,14 @@ class ReportInputs {
   /// Nothing is said about a module the engineer has not touched: a project
   /// with no slab is a project with no report, and an index of modules nobody
   /// filled in reads as a set that lost them.
+  /// A reason is a code, not a sentence: `continuity`, `load`.
+  ///
+  /// This file reads a project; it does not write a sheet. A sentence written
+  /// here prints in one language whatever the sheet's language is, and the
+  /// cover cannot translate a sentence it did not write. The cover turns the
+  /// code into the sheet's words (docGap), so the Arabic lives with the rest of
+  /// the Arabic and this file holds none.
+  ///
   /// Why the member is not computed, in words the sheet may print.
   ///
   /// Null for a module the engineer has not touched: nothing is said about a

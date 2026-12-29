@@ -44,7 +44,6 @@ const Map<String, int> _debt = <String, int>{
   'lib/report/drawing_palette.dart': 1,
   'lib/report/identity.dart': 2,
   'lib/report/report_build.dart': 1,
-  'lib/report/report_inputs.dart': 1,
   'lib/report/report_shell.dart': 6,
   // HANDED OVER, not this patch's debt: the ribbed slab sheet is being
   // translated by its own agent, who holds the sixteen rows that have no Arabic

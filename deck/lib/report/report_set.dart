@@ -142,7 +142,7 @@ class ReportSet {
           title: docTr(lang, _memberTitle(e.key)),
           subtitle: '',
           absent: true,
-          reason: e.value,
+          reason: docGap(lang, e.value),
           pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
         ),
       );
