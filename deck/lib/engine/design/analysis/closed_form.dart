@@ -269,8 +269,52 @@ ClosedFormCheck? closedFormCheck(
       }
       return null;
 
-    case LineShapeKind.overhang:
     case LineShapeKind.propped:
+      // Fixed at A, roller at B. The three results below are the standard ones
+      // for a propped cantilever and were checked against the reference file
+      // (C07 and C18) before they were written here: 3wL/8 = 22.5 and
+      // -wL^2/8 = -45 for a uniform load on L = 6, w = 10.
+      //
+      // The shear rows are the two the diagram has: R_A at the fixed end and
+      // -R_B at the prop. A point load adds the step's two sides - the cut just
+      // left of the load and the cut just right of it - because a single value
+      // at a step is neither side of it.
+      if (isUniform) {
+        final double wl = p * l;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, uniform load',
+          expression: 'R_B = 3 w L / 8,  M_A = -w L² / 8,  R_A = 5 w L / 8',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', 3 * wl / 8, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', -wl * l / 8, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', 5 * wl / 8, solved.reactions[0][1]),
+            CheckRow('Shear at the fixed end', 5 * wl / 8, solved.shear[0].maxValue),
+            CheckRow('Shear at the prop', -3 * wl / 8, solved.shear[0].minValue),
+            CheckRow('M at the prop', 0, solved.at(0, l).momentKNm),
+          ],
+        );
+      }
+      if (isPoint) {
+        final double rb = p * a * a * (3 * l - a) / (2 * l * l * l);
+        final double ma = -p * a * b * (l + b) / (2 * l * l);
+        final double ra = p - rb;
+        return ClosedFormCheck(
+          caseKey: 'Propped cantilever, point load',
+          expression: 'R_B = P a² (3L - a) / 2L³,  '
+              'M_A = -P a b (L + b) / 2L²,  R_A = P - R_B',
+          rows: <CheckRow>[
+            CheckRow('Reaction at the prop', rb, solved.reactions[1][1]),
+            CheckRow('M at the fixed end', ma, solved.at(0, 0).momentKNm),
+            CheckRow('Reaction at the fixed end', ra, solved.reactions[0][1]),
+            CheckRow('Shear just left of the load', ra, solved.at(0, a - 1e-9).shearKN),
+            CheckRow('Shear just right of the load', ra - p, solved.at(0, a + 1e-9).shearKN),
+            CheckRow('Shear at the prop', -rb, solved.shear[0].minValue),
+          ],
+        );
+      }
+      return null;
+
+    case LineShapeKind.overhang:
     case LineShapeKind.truss:
       return null;
   }

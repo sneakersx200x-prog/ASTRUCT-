@@ -1,0 +1,103 @@
+// The propped cantilever: the shape the screen offers and nothing compared.
+//
+// It returned null from closed_form for every load - one of the eight shapes a
+// reader can pick, and the one whose answer nobody was checking. The formulas
+// are the standard ones and they were checked against the reference file before
+// they were written (C07: 3wL/8 = 22.5, -wL^2/8 = -45 on L = 6, w = 10).
+//
+// The shear rows are here for the same reason: shear is what the links are
+// designed on, and a closed form that compares only moments checks half of what
+// the engine is used for. At a point load the step is two rows - just left and
+// just right - because one value at a step is neither side of it.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/analysis/closed_form.dart';
+import 'package:astruct/engine/design/analysis/line_shapes.dart';
+import 'package:astruct/engine/design/analysis/line_solver.dart';
+
+const double _l = 6;
+const double _w = 10;
+const double _p = 20;
+const double _a = 4;
+
+LineSolution _solved(LineShape shape, List<MemberLoad> loads) =>
+    solveLineModel(shape.model.withLoads(loads));
+
+void main() {
+  final LineShape propped = buildShape(LineShapeKind.propped, spanM: _l);
+
+  test('a uniform load: the closed form is offered and the engine agrees', () {
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.uniform, kN: _w);
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const UniformLoad(member: 0, fromM: 0, toM: _l, kNPerM: _w),
+    ]);
+    final ClosedFormCheck? check = closedFormCheck(propped, load, s);
+    expect(check, isNotNull,
+        reason: 'the shape the screen offers has a closed form now');
+    expect(check!.agrees, isTrue, reason: check.rows
+        .map((CheckRow r) =>
+            '${r.label}: ref ${r.reference} engine ${r.engine}')
+        .join('\n'));
+
+    // The reference's own numbers, not the formulas again.
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check.rows) r.label: r,
+    };
+    expect(byLabel['Reaction at the prop']!.reference, closeTo(22.5, 1e-9));
+    expect(byLabel['M at the fixed end']!.reference, closeTo(-45.0, 1e-9));
+    expect(byLabel['Reaction at the fixed end']!.reference, closeTo(37.5, 1e-9));
+  });
+
+  test('the shear rows are the two ends of the diagram', () {
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.uniform, kN: _w);
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const UniformLoad(member: 0, fromM: 0, toM: _l, kNPerM: _w),
+    ]);
+    final ClosedFormCheck check = closedFormCheck(propped, load, s)!;
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check.rows) r.label: r,
+    };
+    expect(byLabel['Shear at the fixed end']!.reference, closeTo(37.5, 1e-9));
+    expect(byLabel['Shear at the prop']!.reference, closeTo(-22.5, 1e-9));
+    // And the engine's own diagram agrees at both ends.
+    expect(s.shear[0].maxValue, closeTo(37.5, 1e-6));
+    expect(s.shear[0].minValue, closeTo(-22.5, 1e-6));
+  });
+
+  test('a point load: two shear rows, one on each side of the step', () {
+    final ShapeLoad load = ShapeLoad(kind: LoadKind.point, kN: _p, atM: _a);
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const PointLoad(member: 0, atM: _a, kN: _p),
+    ]);
+    final ClosedFormCheck? check = closedFormCheck(propped, load, s);
+    expect(check, isNotNull);
+    final Map<String, CheckRow> byLabel = <String, CheckRow>{
+      for (final CheckRow r in check!.rows) r.label: r,
+    };
+    // R_B = P a^2 (3L - a) / 2L^3 and M_A = -P a b (L + b) / 2L^2, both from the
+    // reference (C18: 10.370370376088598 and -17.777777743468413).
+    expect(byLabel['Reaction at the prop']!.reference,
+        closeTo(10.37037037037037, 1e-9));
+    expect(byLabel['M at the fixed end']!.reference,
+        closeTo(-17.77777777777778, 1e-9));
+    final CheckRow left = byLabel['Shear just left of the load']!;
+    final CheckRow right = byLabel['Shear just right of the load']!;
+    expect(left.reference - right.reference, closeTo(_p, 1e-9),
+        reason: 'the step is the load itself, and a single row would hide it');
+  });
+
+  test('the propped shape still refuses a load it has no formula for', () {
+    final ShapeLoad partial = ShapeLoad(
+      kind: LoadKind.partial,
+      kN: _w,
+      atM: 2,
+      lengthM: 2,
+    );
+    final LineSolution s = _solved(propped, <MemberLoad>[
+      const UniformLoad(member: 0, fromM: 2, toM: 4, kNPerM: _w),
+    ]);
+    expect(closedFormCheck(propped, partial, s), isNull,
+        reason: 'a null is said out loud rather than filled with the number '
+            'from a case that is not this one');
+  });
+}
