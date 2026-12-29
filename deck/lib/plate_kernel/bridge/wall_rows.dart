@@ -14,6 +14,66 @@ import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../plate_kernel.dart';
 
+/// The model's walls, designed.
+///
+/// One reader of the design step: the wall plate takes the designs for the
+/// drawing it makes, and the general bar schedule takes the same designs for
+/// the rows it prints. Two calls to `designWalls` would be two walls with one
+/// name, and the bar on the plate would not be the bar in the schedule.
+List<WallDesign> wallDesignsForModel({
+  required List<WallNode> walls,
+  required WallInputsOfProject inputs,
+  List<String>? refusals,
+}) {
+  if (walls.isEmpty) {
+    refusals?.add('The model holds no wall, so there is no wall plate');
+    return const <WallDesign>[];
+  }
+  final List<String> missing = inputs.missing;
+  if (missing.isNotEmpty) {
+    refusals?.add(
+      'The walls are not computed: ${missing.join(', ')} '
+      '${missing.length == 1 ? 'is' : 'are'} not entered',
+    );
+    return const <WallDesign>[];
+  }
+  final Outcome<List<WallDesign>> designed = designWalls(
+    <WallInput>[
+      for (final WallNode w in walls)
+        WallInput(
+          id: w.id,
+          x0: w.x0,
+          y0: w.y0,
+          x1: w.x1,
+          y1: w.y1,
+          t: w.thicknessM * 1000,
+          length: _lengthMm(w),
+          height: w.heightM * 1000,
+          barDiaMm: inputs.verticalBarMm,
+          barSpacingMm: inputs.verticalSpacingMm,
+          hBarDiaMm: inputs.horizontalBarMm,
+          hBarSpacingMm: inputs.horizontalSpacingMm,
+          rhoPct: inputs.rhoPct,
+        ),
+    ],
+    WallConfig(
+      fcu: inputs.fcu!,
+      fy: inputs.fy!,
+      fcd: inputs.fcd!,
+      dc: inputs.dc!,
+      dcs: inputs.dcs!,
+      ka: inputs.ka!,
+      cbd: inputs.cbd!,
+      cover: inputs.coverMm!,
+    ),
+  );
+  if (designed is Refused<List<WallDesign>>) {
+    refusals?.add('The walls are not computed: ${designed.detail}');
+    return const <WallDesign>[];
+  }
+  return (designed as Settled<List<WallDesign>>).value;
+}
+
 /// The wall plates' inputs, from the model's walls and a complete config.
 ///
 /// Every refusal names the wall and the number it is waiting for: a set that
@@ -33,48 +93,8 @@ List<WallPlateInput> wallPlateInputsFor({
     refusals?.add('The model holds no wall, so there is no wall plate');
     return const <WallPlateInput>[];
   }
-  final List<String> missing = inputs.missing;
-  if (missing.isNotEmpty) {
-    refusals?.add(
-      'The walls are not computed: ${missing.join(', ')} '
-      '${missing.length == 1 ? 'is' : 'are'} not entered',
-    );
-    return const <WallPlateInput>[];
-  }
-  final Outcome<List<WallDesign>> designed =
-      designWalls(<WallInput>[
-    for (final WallNode w in walls)
-      WallInput(
-        id: w.id,
-        x0: w.x0,
-        y0: w.y0,
-        x1: w.x1,
-        y1: w.y1,
-        t: w.thicknessM * 1000,
-        length: _lengthMm(w),
-        height: w.heightM * 1000,
-        barDiaMm: inputs.verticalBarMm,
-        barSpacingMm: inputs.verticalSpacingMm,
-        hBarDiaMm: inputs.horizontalBarMm,
-        hBarSpacingMm: inputs.horizontalSpacingMm,
-        rhoPct: inputs.rhoPct,
-      ),
-  ], WallConfig(
-    fcu: inputs.fcu!,
-    fy: inputs.fy!,
-    fcd: inputs.fcd!,
-    dc: inputs.dc!,
-    dcs: inputs.dcs!,
-    ka: inputs.ka!,
-    cbd: inputs.cbd!,
-    cover: inputs.coverMm!,
-  ));
-  if (designed is Refused<List<WallDesign>>) {
-    refusals?.add('The walls are not computed: ${designed.detail}');
-    return const <WallPlateInput>[];
-  }
   final List<WallDesign> designs =
-      (designed as Settled<List<WallDesign>>).value;
+      wallDesignsForModel(walls: walls, inputs: inputs, refusals: refusals);
   if (designs.isEmpty) return const <WallPlateInput>[];
 
   // The lap: the engine's development length for this bar, and the splice rule

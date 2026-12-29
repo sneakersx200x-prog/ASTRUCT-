@@ -136,6 +136,10 @@ const Map<String, String> _ar = {
   'a tie beam between footings exists to carry the frame\'s lateral action into the ground, and that force needs a lateral analysis per member. This design carries the tie\'s own weight only, and says so': 'كمرة الربط بين القواعد موجودة عشان تنقل الأثر الجانبي للإطار للأرض، والقوة دي محتاجة تحليل جانبي لكل عنصر. التصميم ده شايل الوزن الذاتي بس، وبيقول كده',
   'Soil': 'التربة',
   'No project open': 'مفيش مشروع مفتوح',
+  'The wall design reads these, and nothing else':
+      'تصميم الحيطة بيقرا الأرقام دي وبس',
+  "This stair is not detailed: {0} is not entered. Every one of those is the project's to state, so the stair waits for them rather than designing on a number this app picked.":
+      'السلم ده مش متفوّت: {0} مش مُدخل. كل واحد من دول المشروع بيقوله، فالسلم بيستنى بدل ما يتصمم على رقم التطبيق اختاره.',
   'Founding depth': 'عمق التأسيس',
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
@@ -3642,7 +3646,6 @@ const Map<String, String> _ar = {
   'the stair schedule ({0} rows) on the bay the plan marks, one run per floor, {1} runs': 'جدول مقاسات السلم ⁨{0}⁩ صفوف على الخلية المعلّمة، شحطة لكل دور، ⁨{1}⁩ شحطات',
   'the sheet does not count stair steel in its total: its five steel items carry no stair line': 'الشيت مش بيحسب حديد السلم في إجماليه: بنود الحديد الخمسة فيه مفيهاش بند سلم',
   'tap the bay the stair stands in': 'دوس على الخلية اللي السلم واقف فيها',
-  'This stair is not detailed: {0} is not entered. Every one of those is the project\'s to state, so the stair waits for them rather than designing on a number this app picked.': 'السلم ده مش مفصّل: {0} مش مُدخلة. كل واحدة من دول المشروع هو اللي بيقولها، فالسلم بيستنى بدل ما يتصمّم على رقم التطبيق اختاره.',
   'The support at the landing': 'السند عند منسوب البسطة',
   'what carries the landing': 'اللي شايل بسطة الشحطة',
   'Formwork, stair': 'الشدات، السلم',

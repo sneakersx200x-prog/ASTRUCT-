@@ -355,12 +355,12 @@ class SheetFrame {
       // Two lines need the height of two lines: at 6 mm on a 16 mm band the
       // Arabic's own top crossed the block's edge, so the pair is 5.2 over 3.0
       // with a millimetre of air between them.
-      doc.text(titleAr,
+      doc.text(SheetFrame.isolateLatin(titleAr),
           x: left + u(3), y: titleRule + u(10.4), heightMm: u(5.2), layer: textLayer);
-      doc.text(title,
+      doc.text(SheetFrame.isolateLatin(title),
           x: left + u(3), y: titleRule + u(4.2), heightMm: u(3.0), layer: textLayer);
     } else {
-      doc.text(title,
+      doc.text(SheetFrame.isolateLatin(title),
           x: left + u(3), y: titleRule + u(5), heightMm: u(6), layer: textLayer);
     }
 
@@ -391,18 +391,18 @@ class SheetFrame {
         // the rule under it: 0.36 of the row for the Arabic's baseline, 0.84 for
         // the English's, and the English's top stays inside the row.
         final rowMm = rowH / u(1);
-        doc.text(a,
+        doc.text(SheetFrame.isolateLatin(a),
             x: x,
             y: rowTop - u(rowMm * 0.36),
             heightMm: u(rowMm * 0.30),
             layer: textLayer);
-        doc.text(s,
+        doc.text(SheetFrame.isolateLatin(s),
             x: x,
             y: rowTop - u(rowMm * 0.84),
             heightMm: u(rowMm * 0.19),
             layer: textLayer);
       } else {
-        doc.text(s,
+        doc.text(SheetFrame.isolateLatin(s),
             x: x, y: rowTop - u(7.5), heightMm: u(3.6), layer: textLayer);
       }
     }
@@ -427,17 +427,17 @@ class SheetFrame {
     final sheetAr = _bothLanguages ? arabicOf('Sheet') : null;
     if (sheetAr != null) {
       final rowMm = rowH / u(1);
-      doc.text(sheetAr,
+      doc.text(SheetFrame.isolateLatin(sheetAr),
           x: left + u(3),
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
-      doc.text(number,
+      doc.text(SheetFrame.isolateLatin(number),
           x: left + u(22),
           y: rowsTop - rowH * 2 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
-      doc.text('Sheet $number',
+      doc.text(SheetFrame.isolateLatin('Sheet $number'),
           x: left + u(3),
           y: rowsTop - rowH * 2 - u(rowMm * 0.84),
           heightMm: u(rowMm * 0.19),
@@ -465,17 +465,17 @@ class SheetFrame {
     final dateAr = _bothLanguages ? arabicOf('Date') : null;
     if (dateAr != null) {
       final rowMm = rowH / u(1);
-      doc.text(dateAr,
+      doc.text(SheetFrame.isolateLatin(dateAr),
           x: mid + u(3),
           y: rowsTop - rowH * 3 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
-      doc.text(_dateOnly(),
+      doc.text(SheetFrame.isolateLatin(_dateOnly()),
           x: mid + u(24),
           y: rowsTop - rowH * 3 - u(rowMm * 0.36),
           heightMm: u(rowMm * 0.30),
           layer: textLayer);
-      doc.text(_dateLine(),
+      doc.text(SheetFrame.isolateLatin(_dateLine()),
           x: mid + u(3),
           y: rowsTop - rowH * 3 - u(rowMm * 0.84),
           heightMm: u(rowMm * 0.19),
@@ -486,8 +486,8 @@ class SheetFrame {
 
     // The bar at the foot: what made the sheet and to what code.
     doc.line(left, rowsBottom, left + blockW, rowsBottom, layer: frameLayer);
-    doc.text(
-      '$kAppName   ECP 203-2025',
+    doc.text(SheetFrame.isolateLatin(
+      '$kAppName   ECP 203-2025'),
       x: left + u(3),
       y: bottom + u(2.4),
       heightMm: u(3.0),
