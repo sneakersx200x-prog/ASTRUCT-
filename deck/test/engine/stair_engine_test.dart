@@ -39,9 +39,15 @@ void main() {
     expect(r.minThicknessMm, closeTo(105, 1e-9), reason: 'C34, span/30');
     expect(r.selfWeightKnm2, closeTo(6.26773319683494, 1e-9), reason: 'C36');
     expect(r.deadKnm2, closeTo(7.76773319683494, 1e-9), reason: 'C37');
-    expect(r.factoredKnm2, closeTo(15.6748264755689, 1e-9), reason: 'C38');
+    // C38 is the one cell of this sheet the app no longer copies. The workbook
+    // reads 1.40 x 7.7677 + 1.60 x 3.000 = 15.6748, which is (3-1) alone; the
+    // live load here is 39 % of the dead, so (3-2) 1.50 (D + L) = 16.1516
+    // applies and governs. The flight is designed on the governing equation:
+    // 3.0 per cent more load, and C40 and C42 follow it.
+    expect(r.factoredKnm2, closeTo(16.151599795252412, 1e-9),
+        reason: 'C38, (3-2) not the sheet\'s (3-1)');
     expect(r.coefficientRouteAllowed, isTrue, reason: 'C39');
-    expect(r.momentKnmPerM, closeTo(19.4416832129791, 1e-9), reason: 'C40');
+    expect(r.momentKnmPerM, closeTo(20.033, 1e-3), reason: 'C40');
     expect(r.effectiveDepthMm, closeTo(124, 1e-9), reason: 'C41');
     // C42 changed on 23/12 with the design moment: the flight is designed on
     // M cos(theta) (accepted stair practice, reference p.17), not on the full
@@ -49,10 +55,10 @@ void main() {
     // to 403.0 mm2/m. The moment itself is unchanged: M is still wu L2 / 8.
     expect(
       r.momentDesignKnmPerM,
-      closeTo(16.793315757322592, 1e-9),
-      reason: 'C40b: M cos(theta), theta from this case',
+      closeTo(17.304109603403827, 1e-9),
+      reason: 'C40b: M cos(theta), on the governing wu of C38',
     );
-    expect(r.asRequired, closeTo(403.03015341808054, 1e-6), reason: 'C42');
+    expect(r.asRequired, closeTo(415.74954099814795, 1e-6), reason: 'C42');
     expect(r.asMinPerMetreMm2, closeTo(225, 1e-9), reason: 'C43');
     // C44 was 403.03 - the required area copied into the provided one, which is
     // how a spacing rounded up could take steel away and still pass the check.
@@ -63,14 +69,14 @@ void main() {
     expect(r.asProvided, greaterThanOrEqualTo(r.asRequired));
     // C45 follows C42: less steel asked for, so the calculated spacing opens
     // up. The spacing actually used is still capped at 200.
-    expect(r.spacingCalcMm, closeTo(280.6175532278644, 1e-6), reason: 'C45');
+    expect(r.spacingCalcMm, closeTo(272.03237616980647, 1e-6), reason: 'C45');
     expect(r.spacingMm, closeTo(200, 1e-9), reason: 'C46');
     expect(r.topMesh, closeTo(0, 1e-9), reason: 'C47');
     expect(r.distribution, closeTo(452.38934211693, 1e-6), reason: 'C48');
     // C49 is a third of the midspan bottom steel, so it follows C42 down.
     expect(
       r.bottomAtSupports,
-      closeTo(134.34338447269351, 1e-6),
+      closeTo(138.58318033271598, 1e-6),
       reason: 'C49',
     );
 

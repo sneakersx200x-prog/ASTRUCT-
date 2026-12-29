@@ -14,6 +14,48 @@
 // Pure Dart: no Flutter, no file.
 
 import 'loads_inputs.dart';
+import '../project/project.dart';
+
+/// One gravity equation of Table 3-1, evaluated on the loads of a project.
+///
+/// [knm2] is what the equation gives for the areal load, and [id] is the
+/// equation's own number, so a sheet can print which one it used instead of
+/// the value alone.
+class GravityCombination {
+  const GravityCombination({
+    required this.id,
+    required this.label,
+    required this.deadFactor,
+    required this.liveFactor,
+    required this.knm2,
+  });
+
+  final String id;
+  final String label;
+  final double deadFactor;
+  final double liveFactor;
+  final double knm2;
+
+  /// "3-2 1.50 (D + L) = 13.342 kN/m2", the one line a sheet prints.
+  String get line =>
+      '$id $label = ${knm2.toStringAsFixed(3)} kN/m2';
+}
+
+/// The gravity equations an element with no lateral case can be asked for,
+/// and the one of them that governs.
+///
+/// [all] is kept beside [governing] so a sheet can print every equation it
+/// weighed and the number each gave, not only the winner: a governing
+/// combination the engineer cannot check against its rival is a number with
+/// no derivation.
+class GravityCombinations {
+  const GravityCombinations({required this.all, required this.governing});
+
+  final List<GravityCombination> all;
+  final GravityCombination governing;
+
+  String get why => governing.line;
+}
 
 class LoadModel {
   const LoadModel({
@@ -26,6 +68,61 @@ class LoadModel {
     required this.wallKnm2,
     required this.wallHeightM,
   });
+
+  /// The loads the open project holds, read from the keys the Loads screen
+  /// writes.
+  ///
+  /// One reader for the two places that build a building from a project - the
+  /// screen's model and the 3D's. Two copies of these eight reads are two
+  /// answers to one question, and the day one of them gains a key the other
+  /// keeps designing on the old set.
+  ///
+  /// A load the project has not entered is a gap and not a default: the model
+  /// then carries [LoadModel.none] and every engine refuses by name, instead of
+  /// designing another building's floor on the reference 12.853 kN/m2.
+  factory LoadModel.ofProject(
+    Project p, {
+    required double slabThicknessM,
+  }) {
+    final double? gConc = p.maybeNumber('loads', 'gConc');
+    final double? finishes = p.maybeNumber('loads', 'finishes');
+    final double? plaster = p.maybeNumber('loads', 'plaster');
+    final double? partitions = p.maybeNumber('loads', 'partitions');
+    final double? extra = p.maybeNumber('loads', 'extra');
+    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
+    final double? live = p.maybeNumber('loads', 'live');
+    final double? roofLive = p.maybeNumber('loads', 'roofLive');
+    if (gConc == null ||
+        finishes == null ||
+        plaster == null ||
+        partitions == null ||
+        extra == null ||
+        roofFinishes == null ||
+        live == null ||
+        roofLive == null) {
+      return LoadModel.none(slabThicknessM: slabThicknessM);
+    }
+    return LoadModel.of(
+      LoadsInputs(
+        gConc: gConc,
+        tSlab: slabThicknessM * 1000,
+        finishes: finishes,
+        plaster: plaster,
+        partitions: partitions,
+        extra: extra,
+        roofFinishes: roofFinishes,
+        live: live,
+        roofLive: roofLive,
+      ),
+      slabThicknessM: slabThicknessM,
+      // The wall's line load and its clear height, from the project when it
+      // holds them and the sheet's C43 numbers when it does not: the wall
+      // module has no input of its own yet, and a wall nobody entered must not
+      // silently weigh nothing.
+      wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
+      wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+    );
+  }
 
   /// The project's loads: the seven inputs of the Loads screen, the slab's
   /// thickness from the model, and the code's two factors.
@@ -126,6 +223,12 @@ class LoadModel {
   /// His Loads C32: the factored areal design load, kN/m2. 1.4 x 6.895 +
   /// 1.6 x 2.000 = 12.853, the number his sheet prints.
   ///
+  /// This is equation (3-1) by name and nothing else. It is the number the
+  /// sheet shows, and it is **not** the design load: (3-2) governs whenever the
+  /// live load is 75 % of the dead or less, and on this building it does. A
+  /// design that stops here is a design on the smaller equation - see
+  /// [gravityCombinations] and [governingKnm2].
+  ///
   /// Null while one of the two it needs is missing. A design load built on an
   /// unknown would be inherited by every element in the building, which is the
   /// defect this whole round is about.
@@ -135,6 +238,81 @@ class LoadModel {
     if (dead == null || live == null) return null;
     return deadFactor * dead + liveFactor * live;
   }
+
+  /// Table 3-1's gravity equations on these loads: (3-1) always, and (3-2)
+  /// 1.50 (D + L) while the live load is 75 % of the dead or less, which is
+  /// the condition the equation itself carries.
+  ///
+  /// These two are the whole set an element with no lateral case can be asked
+  /// for. (3-4) to (3-12) each carry wind, seismic, earth, thermal or dynamic
+  /// terms, and a slab or a beam under gravity holds none of those; the frame
+  /// carries them and answers them in `runCombinations`.
+  ///
+  /// Null while a load it needs is missing - not one equation, because a
+  /// governing combination picked from an incomplete set is worse than none.
+  GravityCombinations? get gravityCombinations {
+    final dead = totalDeadKnm2;
+    final live = liveKnm2;
+    if (dead == null || live == null) return null;
+    return gravityFor(
+      deadKnm2: dead,
+      liveKnm2: live,
+      deadFactor: deadFactor,
+      liveFactor: liveFactor,
+    );
+  }
+
+  /// The same two equations on any pair of dead and live areal loads.
+  ///
+  /// The slab's loads come from [gravityCombinations]; a stair's dead load is
+  /// its own waist, treads and finishes, and it is not the slab's. One rule in
+  /// one place, so the flight and the floor it hangs off cannot answer the 75 %
+  /// question differently.
+  static GravityCombinations gravityFor({
+    required double deadKnm2,
+    required double liveKnm2,
+    double deadFactor = 1.40,
+    double liveFactor = 1.60,
+  }) {
+    final List<GravityCombination> all = <GravityCombination>[
+      GravityCombination(
+        id: '3-1',
+        label: '1.40 D + 1.60 L',
+        deadFactor: deadFactor,
+        liveFactor: liveFactor,
+        knm2: deadFactor * deadKnm2 + liveFactor * liveKnm2,
+      ),
+      if (liveKnm2 <= 0.75 * deadKnm2)
+        GravityCombination(
+          id: '3-2',
+          label: '1.50 (D + L)',
+          deadFactor: 1.50,
+          liveFactor: 1.50,
+          knm2: 1.50 * (deadKnm2 + liveKnm2),
+        ),
+    ];
+    GravityCombination governing = all.first;
+    for (final GravityCombination c in all) {
+      if (c.knm2 > governing.knm2) governing = c;
+    }
+    return GravityCombinations(all: all, governing: governing);
+  }
+
+  /// The design areal load, kN/m2: the largest of the gravity equations the
+  /// code produces for this project, and the only figure an element with no
+  /// lateral case may be designed on.
+  ///
+  /// On the reference building this is 13.342 from (3-2), not the 12.853 of
+  /// (3-1): the live load is 2.000 against 6.895 dead, 29 % of it, so (3-2)
+  /// applies and gives the larger value.
+  double? get governingKnm2 => gravityCombinations?.governing.knm2;
+
+  /// The dead-load factor of the governing gravity equation: 1.40 under (3-1),
+  /// 1.50 under (3-2). Read by the elements that add their own dead weight to
+  /// the slab's load - a beam's self weight and the wall on its line are dead,
+  /// and they are factored by the equation the member is designed under.
+  double? get governingDeadFactor =>
+      gravityCombinations?.governing.deadFactor;
 
   /// The inputs this model is still missing, in the screen's own words.
   List<String> get missing => [
