@@ -134,13 +134,21 @@ class PlateRegister {
       // to detail - the same answer as S-04, and the two must not disagree: a
       // reader who sees the layout marked N/A and its detail marked TO COME
       // waits for a sheet that is never coming.
+      //
+      // No paper and no scale, said out loud: a blank is not a state, and a
+      // reader (or a test) that turns the words on the sheet into a size
+      // cannot tell a blank from a measurement nobody took.
       state: PlateState.notApplicable,
+      measuredPaper: 'N/A',
+      measuredScale: 'N/A',
     ),
     PlateEntry(
       number: 'S-04',
       title: 'Pile layout',
       titleAr: 'توزيع الخوازيق',
       state: PlateState.notApplicable,
+      measuredPaper: 'N/A',
+      measuredScale: 'N/A',
     ),
     PlateEntry(
       number: 'S-05',

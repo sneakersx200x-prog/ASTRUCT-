@@ -73,7 +73,7 @@ void main() {
     // The sheet is the register's, not the one this test would pick: the
     // register is the one place a plate's paper and scale are decided.
     final entry = PlateRegister.byNumber('S-12')!;
-    final paper = _paperOf(entry.paper);
+    final paper = _paperOf(entry.measuredPaper);
     SheetFrame frameFor(String scale) => SheetFrame(
           paper: paper,
           title: arTitle,
@@ -88,9 +88,9 @@ void main() {
         );
     final chosen = SheetComposer(frame: frameFor('as noted')).scaleFor(view);
     expect(chosen, isNotNull);
-    expect(chosen!.label, entry.scale,
+    expect(chosen!.label, entry.measuredScale,
         reason: 'the plate prints at ${chosen.label} and the register says '
-            '${entry.scale}');
+            '${entry.measuredScale}');
     final composer = SheetComposer(frame: frameFor(chosen!.label))
       ..place(view, label: arTitle, scale: chosen);
     final doc = composer.build();
