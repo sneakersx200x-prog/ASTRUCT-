@@ -343,6 +343,30 @@ const Map<String, String> _ar = {
       'الرسمة محتاجة الارتفاع والعرض المقابل للرياح',
   'H {0} m · B {1} m across the wind':
       'الارتفاع {0} م · العرض المقابل للرياح {1} م',
+  'clause {0}, printed on pages 3-2 to 3-4':
+      'البند {0}، مطبوع على ص.3-2 إلى 3-4',
+  'LOAD COMBINATIONS':
+      'تركيبات الأحمال',
+  'clause {0}, printed {1}':
+      'البند {0}، المطبوع {1}',
+  'the chain is not computed, so there is nothing to combine':
+      'السلسلة مش محسوبة، فمفيش حاجة تتجمع',
+  'the largest value':
+      'القيمة الأكبر',
+  'the smallest value':
+      'القيمة الأصغر',
+  'equation {0}':
+      'المعادلة {0}',
+  'not produced: this project has no {0} case':
+      'مش محسوبة: المشروع مفيهوش حالة {0}',
+  'not produced: its condition is not met - the live load is above three quarters of the dead load':
+      'مش محسوبة: شرطها مش متحقق — الحمل الحي أكتر من تلات تربع الحمل الدائم',
+  'a floor on 3-10, not a combination of its own':
+      'أرضية على 3-10، مش تركيبة لوحدها',
+  'raised by the 3-1 floor':
+      'رفعتها أرضية 3-1',
+  'The building use is not entered on Seismic, so alpha is not known and the seismic equations are not listed: alpha is 0.25 residential, 0.50 general, 1.00 long-term loads, and it has no default.':
+      'نوع المنشأ مش مدخل في شاشة الزلازل، فـα مش معروف ومعادلات الزلزال مش معروضة: α = 0.25 سكني · 0.50 عام · 1.00 أحمال طويلة، ومفيش قيمة افتراضية.',
   'the project holds no saved design, so there is no sheet for the cover to index':
       'المشروع مش حافظ تصميم، فمفيش ورقة الفهرس يعرضها',
   'Step: open Slabs, enter the five numbers and the panel, and the report is built from them':

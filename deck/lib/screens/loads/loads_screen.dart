@@ -10,9 +10,13 @@ import 'package:flutter/material.dart';
 
 import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
+import '../../engine/design/loads/loads_combinations.dart';
 import '../../engine/design/loads/loads_engine.dart';
 import '../../engine/input/loads/loads_inputs.dart';
+import '../../engine/input/project/case_contract.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/seismic_inputs.dart';
+import '../../engine/input/project/seismic_project.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
@@ -105,6 +109,19 @@ class _LoadsScreenState extends State<LoadsScreen> {
     return m * 1000;
   }
 
+  /// The building's use, when the project states one on the seismic page.
+  ///
+  /// It is the one answer that gives alpha in (3-5), and alpha is the same
+  /// answer that gives psi_EI in table 8-7: a default of 0.25 on a hospital
+  /// halves the live load in every seismic combination, so there is no default.
+  /// Null here means the seismic equations are not listed, and the card says so.
+  BuildingUse? get _buildingUse {
+    final Project? p = widget.project ?? context.app.project;
+    if (p == null) return null;
+    return decodeSeismicInput(p.value<String>(kSeismicModule, kSeismicInputKey))
+        ?.use;
+  }
+
   /// The inputs the chain is given, or null while a number it needs is not the
   /// engineer's yet.
   LoadsInputs? get _inputs {
@@ -147,6 +164,8 @@ class _LoadsScreenState extends State<LoadsScreen> {
     final LoadsInputs? inputs = _inputs;
     final LoadsResult? r = inputs == null ? null : computeLoads(inputs);
     final ServiceRatio? ratio = r == null ? null : serviceRatioOf(r);
+    final LoadsCombinationReport? combos =
+        r == null ? null : loadsCombinationsOf(chain: r, use: _buildingUse);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -179,6 +198,21 @@ class _LoadsScreenState extends State<LoadsScreen> {
               ? tr('not computed')
               : tr('every step, in the cell the sheet stores it in'),
           child: r == null ? _waiting(context, t) : _chain(context, r, ratio),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: tr('LOAD COMBINATIONS'),
+          subtitle: combos == null
+              ? tr('not computed')
+              : trf('clause {0}, printed on pages 3-2 to 3-4',
+                  <String>[combos.clause]),
+          child: combos == null
+              ? Text(
+                  tr('the chain is not computed, so there is nothing to '
+                      'combine'),
+                  style: ts(context, size: 12, color: t.muted),
+                )
+              : _combinations(context, t, combos),
         ),
         const SizedBox(height: 12),
         Text(
@@ -246,6 +280,128 @@ class _LoadsScreenState extends State<LoadsScreen> {
           ),
       ],
     );
+  }
+
+  /// Every equation of the clause, with this project's answer beside it.
+  ///
+  /// The value is the engine's: `runCombinations` applies the factors and the
+  /// (3-1) floor, and the envelope takes the largest and the smallest. What
+  /// this page adds is the reason a line has no number - a case the project
+  /// does not have, or (3-2)'s own condition - because a combination that
+  /// silently disappears is worse than one that is visibly missing.
+  Widget _combinations(
+    BuildContext context,
+    AppTokens t,
+    LoadsCombinationReport report,
+  ) {
+    final List<Widget> rows = <Widget>[];
+    for (final LoadsCombinationRow row in report.rows) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: <Widget>[
+                  // A formula, not a sentence: trKey returns it as written.
+                  Expanded(
+                    child: Text(
+                      trKey(row.equation),
+                      style: ts(context, size: 12.5, tnum: true),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    row.produced
+                        ? row.value!.toStringAsFixed(2)
+                        : SheetValue.missingValue,
+                    textAlign: TextAlign.end,
+                    style: ts(context,
+                        size: 13,
+                        weight: FontWeight.w600,
+                        tnum: true,
+                        color: row.produced ? t.text : t.muted),
+                  ),
+                  if (row.produced)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: Text('kN/m2',
+                          style: ts(context, size: 10.5, color: t.muted)),
+                    ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  _rowNote(row),
+                  style: ts(context,
+                      size: 10.5,
+                      color: row.produced ? t.faint : t.amber),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (report.governingValue != null)
+          SheetValue(
+            label: tr('the largest value'),
+            value: report.governingValue!.toStringAsFixed(2),
+            unit: 'kN/m2',
+            source: trf('equation {0}',
+                <String>[report.governingCombination ?? '']),
+          ),
+        if (report.smallestValue != null)
+          SheetValue(
+            label: tr('the smallest value'),
+            value: report.smallestValue!.toStringAsFixed(2),
+            unit: 'kN/m2',
+            source: trf('equation {0}',
+                <String>[report.smallestCombination ?? '']),
+          ),
+        const SizedBox(height: 6),
+        for (final Widget row in rows) row,
+        if (report.alpha == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              tr('The building use is not entered on Seismic, so alpha is not '
+                  'known and the seismic equations are not listed: alpha is '
+                  '0.25 residential, 0.50 general, 1.00 long-term loads, and it '
+                  'has no default.'),
+              style: ts(context, size: 11, color: t.amber),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Why a row has the number it has, in one line.
+  String _rowNote(LoadsCombinationRow row) {
+    if (row.missing.isNotEmpty) {
+      return trf('not produced: this project has no {0} case',
+          <String>[row.missing.map((LoadCaseType t) => t.symbol).join(', ')]);
+    }
+    if (row.conditionNotMet) {
+      return tr('not produced: its condition is not met - the live load is '
+          'above three quarters of the dead load');
+    }
+    if (row.isFloor) {
+      return tr('a floor on 3-10, not a combination of its own');
+    }
+    final String eq = trf('equation {0}', <String>[row.id]);
+    if (row.floorGoverns) {
+      return '$eq · ${tr('raised by the 3-1 floor')}';
+    }
+    return eq;
   }
 
   Widget _field(String label, String key, {String unit = ''}) => SheetField(
