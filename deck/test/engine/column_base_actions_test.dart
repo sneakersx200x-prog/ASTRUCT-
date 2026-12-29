@@ -11,6 +11,7 @@
 // the assertion below flips and says the wiring can start.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/frame/frame3d.dart';
+import 'package:astruct/engine/design/frame/stiffness_factors.dart';
 import 'package:astruct/engine/design/misc/frame3_for_model.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
@@ -104,7 +105,7 @@ void main() {
       model,
       probe,
       lateral.cases.first,
-      kWallCrackedStiffness,
+      StiffnessFactors.cracked.wall,
     ).fold<double>(0, (double s, Frame3Load l) => s + l.fx);
 
     // ignore: avoid_print
@@ -127,7 +128,7 @@ void main() {
       fcuForBeams: 30,
       fyForBeams: 400,
       spanLiveFactor: (String _, int __) => 1.0,
-      loads: lateralLoads(model, probe, lateral.cases.first, kWallCrackedStiffness),
+      loads: lateralLoads(model, probe, lateral.cases.first, StiffnessFactors.cracked.wall),
     );
     final Frame3Result rr = dbg.frame.solve();
     // ignore: avoid_print

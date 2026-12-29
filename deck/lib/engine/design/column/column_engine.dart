@@ -22,6 +22,7 @@ import '../../input/tools/outcome.dart';
 import '../loads/beam_loads.dart';
 import '../beam/continuous_beam.dart';
 import '../model/building_model.dart';
+import '../frame/stiffness_factors.dart';
 import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
@@ -286,7 +287,17 @@ class ColumnsConfig {
     // argument rather than a constant so the stop can be tested from outside:
     // a cap nobody can reach is a guard nobody has seen work.
     this.settlePassCap = 6,
+    // cl. 6-1(ي): the effective second moments the frame is solved with. The
+    // clause's cracked set is the default; the uncracked one is stated.
+    this.stiffness = StiffnessFactors.cracked,
   });
+
+  /// cl. 6-1(ي): what the frame multiplies each member's I_g by.
+  ///
+  /// Carried here, not read inside the frame builder, so one choice reaches
+  /// the space frame, the plane frame and the walls together - three paths
+  /// that would otherwise each keep their own idea of what is cracked.
+  final StiffnessFactors stiffness;
 
   /// The two grades, from the project. Null when the project has not entered
   /// them, and then no column is designed.
@@ -2734,6 +2745,7 @@ ColumnsDesign modelColumnDesign(
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: config.floorsPerGroup,
         cache: frameCache,
+        stiffness: config.stiffness,
         // The config's grades, not the project's: a caller that stated them has
         // already answered the question the project read was asking.
         fcu: config.fcu,
@@ -2760,6 +2772,7 @@ ColumnsDesign modelColumnDesign(
       fcuMpa: fcuForFrame,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: config.floorsPerGroup,
+      stiffness: config.stiffness,
       fcuForBeams: config.fcu,
       fyForBeams: config.fy,
       lateralCases: lateralCases,

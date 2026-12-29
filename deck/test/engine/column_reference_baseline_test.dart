@@ -62,7 +62,14 @@ void main() {
     // 4682.5, not 4393.5: cl 6-4-7 item و forces intermediate bars on a side
     // over 300 mm, so ten of the upper-storey groups carry two more bars than
     // their area asked for. The sections did not move; the steel did.
-    expect(total, closeTo(4682.5, 0.5));
+    //
+    // 4577.97 from 4682.5 when the frame started solving on cl. 6-1(ي)'s
+    // effective second moments: no section here moves - the five pinned above
+    // are unchanged - but every group's moment comes off the frame, and the
+    // bars that moment asks for are 104.5 kg less over the twenty-four groups.
+    // The steel is read off the cracked frame now, so the total is the cracked
+    // building's.
+    expect(total, closeTo(4577.97, 0.5));
   });
 
   test('the group load and the floor reaction are different numbers', () {

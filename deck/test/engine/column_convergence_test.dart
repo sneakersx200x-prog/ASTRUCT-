@@ -3,8 +3,20 @@
 // One pass designs a building whose columns are all the model's single side;
 // the frame is then solved on that one section, so the moments belong to a
 // building the table does not show. On the reference building the first pass
-// differs from the settled design in six of twelve columns: C5 600 -> 700,
-// C8 600 -> 650, C6/C9/C10/C11 550 -> 500, C12 500 -> 450.
+// differs from the settled design in seven of twelve columns: C5 600 -> 700,
+// C8 600 -> 650, C6/C9/C10/C11 550 -> 500, C12 500 -> 400.
+//
+// These numbers are the cracked frame's, and they moved when cl. 6-1(ي) came
+// in: the frame now solves on 0.5 I_g for a column and 0.5 for a beam instead
+// of the gross section. The corner column is what moved - C12 450 -> 400 and
+// its worst moment 56.05 -> 43.72 kN.m - and the pass count fell from five to
+// four because the first pass lands nearer the settled design.
+//
+// The mechanism, measured rather than argued: a factor on I alone is not a
+// scalar on the stiffness matrix, because A and J stay gross. Scaling all
+// three together reproduces the uncracked answer to the last digit (C12 450,
+// 56.05, five passes), so the whole change is the clause's reduction of I
+// while the axial area stays the section's own.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
@@ -122,8 +134,8 @@ void main() {
     final ColumnConvergence result =
         convergeColumnDesign(model, lc.cases, config: cfg);
     expect(result.settled, isTrue);
-    expect(result.passes, 5, reason: result.verdict);
-    expect(result.verdict, contains('settled at pass 5'));
+    expect(result.passes, 4, reason: result.verdict);
+    expect(result.verdict, contains('settled at pass 4'));
     expect(result.model.columnSectionsRecorded, isTrue);
 
     // The settled sections, against the one pass that starts on 500.
@@ -141,7 +153,7 @@ void main() {
         reason: 'six of twelve columns move: $before -> $after');
     expect(after['C5-G1'], 700);
     expect(after['C8-G1'], 650);
-    expect(after['C12-G1'], 450);
+    expect(after['C12-G1'], 400);
 
     // A cap the design cannot meet says so instead of calling the last pass
     // the answer.

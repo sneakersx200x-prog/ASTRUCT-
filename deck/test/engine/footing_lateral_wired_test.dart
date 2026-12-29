@@ -122,9 +122,22 @@ qAllow: 250,
     // load by a span's share: the column's dead fell from 535.1 kN to 408.8,
     // the stabilising dead on this footing fell with it, and the resultant
     // moved out. The eccentricity is computed on the corrected dead.
+    //
+    // Moved to 1.841 when the frame started solving on cl. 6-1(ي)'s effective
+    // second moments. The reactions themselves moved about one per cent, but
+    // this row is chosen by the largest H and the two largest were a tie:
+    // C4-G1 at 183.73 kN against C1-G1 at 182.21. The one per cent crossed
+    // them, so the row this test reads is now C1-G1 - a corner column carrying
+    // 654.5 kN of axial against C4's 1113.2 - and the same order of moment on
+    // 41 per cent less axial puts the resultant at e/B 0.511, past the middle
+    // of the base and not merely outside the kern.
+    //
+    // A row chosen by the largest H is a row chosen by a near-tie, and the two
+    // neighbours carry very different axial. That fragility is the finding
+    // here, not the eccentricity itself.
     expect(e.eccentricityM, isNotNull);
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.286');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.357');
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.841');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.511');
 
     expect(e.computed, isTrue, reason: 'both checks must compute');
     expect(e.horizontalKN, isNotNull);

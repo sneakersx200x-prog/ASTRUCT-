@@ -170,9 +170,17 @@ void main() {
     expect(base.momentXKNm, closeTo(200.5, 1));
     // Gravity on its own is a fraction of it, and it is the same number the
     // fixture gave: the model's loads did not change, only the weight did.
+    //
+    // Moved from 12.31 to 13.93 when the plane frame started solving on
+    // cl. 6-1(ي)'s 0.5 I_g. Gravity's joint moment is the difference between
+    // the two beam hogging moments either side of the column, and that split
+    // follows the column-to-beam stiffness ratio: with the column's I halved
+    // and its axial area left gross, the column takes a larger share of the
+    // joint and C8's gravity moment rises 13 per cent. The seismic moment
+    // above it is unchanged, so the column is still governed by the quake.
     final ColumnsDesign gravityOnly = modelColumnDesign(model, const [], cfg);
     final ColumnGroupResult c8 = gravityOnly.groups
         .firstWhere((ColumnGroupResult g) => g.code.startsWith('C8'));
-    expect(c8.mxKNm, closeTo(12.31, 0.05));
+    expect(c8.mxKNm, closeTo(13.93, 0.05));
   });
 }

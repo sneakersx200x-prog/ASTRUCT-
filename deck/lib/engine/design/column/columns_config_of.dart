@@ -21,6 +21,7 @@ import '../../input/covers/cover_table.dart'
 import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
+import '../frame/stiffness_factors.dart';
 import '../misc/frame3_for_model.dart' show LateralCase;
 import '../model/building_model.dart';
 import 'column_engine.dart';
@@ -47,6 +48,23 @@ import 'effective_length.dart';
   }
 
   return (x: read('columnBraceX'), y: read('columnBraceY'));
+}
+
+/// The stiffness set the frame is solved with, cl. 6-1(ي) on p.6-1 and 6-2.
+///
+/// The project answers with `frame.stiffness`: 1 for the clause's cracked set
+/// (columns 0.5 I_g, walls 0.35) and 2 for the uncracked one (0.7 and 0.7).
+/// Absent, or anything else, is the cracked set - not a guess, but the clause's
+/// own requirement: the analysis is asked to take cracking into account, and a
+/// building being designed is cracked under service load. The uncracked set is
+/// the exception and a project that wants it says so.
+///
+/// Read here rather than in each path, so the space frame, the plane frame and
+/// the wall share cannot be solved with three different ideas of what is
+/// cracked.
+StiffnessFactors stiffnessOf(Project? p) {
+  final int? v = p?.maybeNumber('frame', 'stiffness')?.round();
+  return v == 2 ? StiffnessFactors.uncracked : StiffnessFactors.cracked;
 }
 
 /// The building's own column config: one set of grades, one cover, one floor
@@ -143,6 +161,7 @@ ColumnsConfig columnsConfigOf({
     braceNoLargeOpenings: braceConditionsConfirmed,
     braceNoSuddenStiffness: braceConditionsConfirmed,
     braceUniformLoads: braceConditionsConfirmed,
+    stiffness: stiffnessOf(project),
   );
 }
 

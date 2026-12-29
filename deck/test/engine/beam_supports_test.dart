@@ -99,7 +99,7 @@ double _carried(BeamLine line) => line.beams.fold<double>(
 /// base over the storeys. A line whose support is not a column reads short
 /// here, which is the fault this file exists for.
 double _reachesColumns(BuildingModel m, BeamLine line) {
-  final frame = solveLineFrame(m, line);
+  final frame = solveLineFrame(m, line, fcuMpa: 30);
   if (frame == null) return 0;
   var sum = 0.0;
   for (var s = 0; s < line.supports.length; s++) {
@@ -142,7 +142,7 @@ void main() {
 
     test('every line carries its load to its own columns', () {
       for (final line in model.beamLines) {
-        final frame = solveLineFrame(model, line)!;
+        final frame = solveLineFrame(model, line, fcuMpa: 30)!;
         expect(
           frame.totalReactionKN,
           closeTo(frame.totalLoadKN, 1e-6),
@@ -247,7 +247,7 @@ void main() {
       // Every line still balances, and everything it carries arrives at one of
       // its own columns: the support that has no column is not in the frame.
       for (final line in cut.beamLines) {
-        final frame = solveLineFrame(cut, line)!;
+        final frame = solveLineFrame(cut, line, fcuMpa: 30)!;
         expect(
           frame.totalReactionKN,
           closeTo(frame.totalLoadKN, 1e-6),

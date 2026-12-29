@@ -2,6 +2,7 @@ import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
 import '../../input/tools/column_sections.dart';
 import '../frame/frame3d.dart';
+import '../frame/stiffness_factors.dart';
 
 // The whole building as one 3D frame.
 //
@@ -61,6 +62,10 @@ ModelFrame3 frame3ForModel(
   // project's grade or does not build the frame.
   required double fcuMpa,
   double gRatio = 2.4,
+
+  /// cl. 6-1(ي): the effective second moments this frame is solved with. The
+  /// clause's cracked set is the default; see [StiffnessFactors].
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
   List<Frame3Load> loads = const [],
 
   /// The width each line is solved with, mm, keyed by line name. Absent,
@@ -94,7 +99,7 @@ ModelFrame3 frame3ForModel(
   final columns = model.columns;
   final levels = model.floors + 1;
   final heights = model.storeyHeights;
-  final eModulus = 4700 * _sqrt(fcuMpa) * 1000; // MPa -> kN/m2
+  final eModulus = concreteModulusKNm2(fcuMpa);
   final gModulus = eModulus / gRatio;
 
   // Level heights, base at 0.
@@ -192,7 +197,7 @@ ModelFrame3 frame3ForModel(
             _recordedSection(model, c.id, l + 1);
         side = (recorded?.$1 ?? model.columnSideM * 1000) / 1000;
       }
-      final inertia = side * side * side * side / 12;
+      final inertia = side * side * side * side / 12 * stiffness.column;
       row.add(members.length);
       members.add(
         Frame3Member(
@@ -250,7 +255,7 @@ ModelFrame3 frame3ForModel(
 
     final depth = (depthMm[line.name] ?? model.beamDepthM * 1000) / 1000;
     final beamB = beamWidthM[line.name] ?? model.beamWidthM;
-    final inertia = beamB * depth * depth * depth / 12;
+    final inertia = beamB * depth * depth * depth / 12 * StiffnessFactors.beam;
     // The floors this entry is built over: a banded line is built on its own
     // band, and its load is that band's, not the building's.
     final bandFloors = line.floorsOf(model.floors);
@@ -332,14 +337,6 @@ int? _columnIndexIn(List<ColumnNode> columns, BeamLine line, int support) {
   return null;
 }
 
-double _sqrt(double v) {
-  if (v <= 0) return 0;
-  var x = v;
-  for (var i = 0; i < 40; i++) {
-    x = 0.5 * (x + v / x);
-  }
-  return x;
-}
 
 /// The section the model records for one column at one storey, or null.
 ///
@@ -536,17 +533,11 @@ class LateralCase {
   bool get isSeismic => name.toLowerCase().contains('seismic');
 }
 
-/// How much of an uncracked wall's lateral stiffness a cracked wall keeps.
-///
-/// This is an assumption and it is named as one: no clause in the project's
-/// codes gives a factor for a wall's stiffness in a frame analysis, so a value
-/// here would be a clause invented. A half is the conservative first step - it
-/// takes the walls' share down, which moves the centre of rigidity back toward
-/// the columns and puts more of the torsion on them.
-///
-/// The day a clause is read into the register, this constant becomes that
-/// clause's number and the tests that use it say which.
-const double kWallCrackedStiffness = 0.5;
+/// The wall's stiffness factor is not a constant of this file any more. It was
+/// 0.5, an assumption this comment said was not a clause - and it stood beside
+/// a column at 1.0, so one comparison held two different ideas of what is
+/// cracked. cl. 6-1(ي) prints 0.35 for a cracked wall and 0.7 for an uncracked
+/// one, and [StiffnessFactors] carries both.
 
 /// The column moments over the cases that break the symmetry.
 ///
@@ -580,11 +571,16 @@ Frame3Envelope frame3Envelope(
   /// then reads as gravity-only, and nothing on the sheet says so.
   required List<LateralCase> lateralCases,
 
+  /// cl. 6-1(ي): the effective second moments every case below is solved with.
+  /// The clause's cracked set by default; [StiffnessFactors.uncracked] is the
+  /// exception a caller states.
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+
   /// How much of a wall's uncracked lateral stiffness it keeps when the centre
-  /// of rigidity is worked out. Defaults to [kWallCrackedStiffness]; a caller
+  /// of rigidity is worked out. Null takes the set's own wall factor; a caller
   /// that has read a clause passes that clause's factor instead, and a test
   /// passes 1.0 to see the uncracked answer beside the cracked one.
-  double wallStiffnessFactor = kWallCrackedStiffness,
+  double? wallStiffnessFactor,
 
   /// The width each line is solved with, mm. Forwarded to every case's
   /// build, so the envelope is the envelope of the sections the design
@@ -599,10 +595,12 @@ Frame3Envelope frame3Envelope(
   // belongs to. The node numbering comes off the model and the sections, both
   // of which every case here shares, so the same index is the same column and
   // the same storey in every solve below.
+  final double wallFactor = wallStiffnessFactor ?? stiffness.wall;
   final probe = frame3ForModel(
     model,
     fcuMpa: fcuMpa,
     gRatio: gRatio,
+    stiffness: stiffness,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
@@ -637,7 +635,7 @@ Frame3Envelope frame3Envelope(
         model,
         probe,
         c,
-        wallStiffnessFactor,
+        wallFactor,
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: floorsPerGroup,
       );
@@ -688,6 +686,7 @@ Frame3Envelope frame3Envelope(
       model,
       fcuMpa: fcuMpa,
       gRatio: gRatio,
+      stiffness: stiffness,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: floorsPerGroup,
       spanLiveFactor: entry.live,
@@ -1172,7 +1171,8 @@ LateralBaseActions columnBaseActionsForCase(
   double gRatio = 2.4,
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
-  double wallStiffnessFactor = kWallCrackedStiffness,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+  double? wallStiffnessFactor,
   // The beams' grades, required and not defaulted. Without them a beam line
   // has no design, a beam with no design gives the frame no load, and the frame
   // comes back weightless - measured: a 20 kN push on a weightless frame came
@@ -1187,6 +1187,7 @@ LateralBaseActions columnBaseActionsForCase(
     model,
     fcuMpa: fcuMpa,
     gRatio: gRatio,
+    stiffness: stiffness,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
     fcuForBeams: fcuForBeams,
@@ -1196,7 +1197,7 @@ LateralBaseActions columnBaseActionsForCase(
     model,
     probe,
     c,
-    wallStiffnessFactor,
+    wallStiffnessFactor ?? stiffness.wall,
     columnSideMmByCode: columnSideMmByCode,
     floorsPerGroup: floorsPerGroup,
   );
@@ -1349,7 +1350,8 @@ StoreywiseLateral storeywiseLateralActions(
   double gRatio = 2.4,
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
-  double wallStiffnessFactor = kWallCrackedStiffness,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+  double? wallStiffnessFactor,
 }) {
   final List<double> heights = model.heightsM;
   final int n = c.storeyForcesKN.length;
@@ -1407,6 +1409,7 @@ StoreywiseLateral storeywiseLateralActions(
       gRatio: gRatio,
       columnSideMmByCode: columnSideMmByCode,
       floorsPerGroup: floorsPerGroup,
+      stiffness: stiffness,
       wallStiffnessFactor: wallStiffnessFactor,
       fcuForBeams: fcuForBeams,
       fyForBeams: fyForBeams,

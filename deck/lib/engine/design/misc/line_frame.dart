@@ -3,6 +3,7 @@ import '../model/building_model.dart';
 import 'frame_loads.dart';
 import '../../input/tools/column_sections.dart';
 import '../frame/frame_solver.dart';
+import '../frame/stiffness_factors.dart';
 
 // One beam line and the columns under it, as a plane frame.
 //
@@ -121,8 +122,14 @@ class LineFrameMesh {
 LineFrameMesh buildLineFrame(
   BuildingModel model,
   BeamLine line,
-  List<double> w,
-) {
+  List<double> w, {
+
+  /// The grade the concrete is, not an E. This frame used to carry
+  /// `30000.0` - 30 MPa, some 850 times under the concrete's own modulus - and
+  /// a caller that states a grade cannot state a modulus that disagrees with it.
+  required double fcuMpa,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
+}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   // The frame is the band's, not the building's: a line that is only built on
@@ -132,11 +139,13 @@ LineFrameMesh buildLineFrame(
   final storeys = line.floorsOf(model.floors).clamp(1, 20);
   final columnWidth = model.columnSideM;
   final area = columnWidth * columnWidth;
-  final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12;
-  const eModulus = 30000.0;
+  final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12 *
+      stiffness.column;
+  final eModulus = concreteModulusKNm2(fcuMpa);
   final beamWidth = model.beamWidthM;
   final beamDepth = designDepthOf(model, line);
-  final beamInertia = beamWidth * beamDepth * beamDepth * beamDepth / 12;
+  final beamInertia =
+      beamWidth * beamDepth * beamDepth * beamDepth / 12 * StiffnessFactors.beam;
 
   int node(int support, int level) => support * (storeys + 1) + level;
 
@@ -299,6 +308,8 @@ LineFrameResult? solveLineFrame(
   int floorsPerGroup = 3,
   List<double>? loadKNm,
   double? beamDepthOverride,
+  required double fcuMpa,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
 }) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
@@ -336,7 +347,7 @@ LineFrameResult? solveLineFrame(
   if (w == null) return null;
 
   final uniformWidth = model.columnSideM;
-  const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
+  final eModulus = concreteModulusKNm2(fcuMpa);
   // The section is read per storey band, not once per column: a column that
   // steps down between bands is stiffer at the bottom than at the top, and a
   // frame solved on one section for the whole height is solved on a column the
@@ -360,7 +371,8 @@ LineFrameResult? solveLineFrame(
   final beamWidth = model.beamWidthM;
   final design = beamDepthOverride ?? designDepthOf(model, line);
   final beamDepth = design;
-  final beamInertia = beamWidth * beamDepth * beamDepth * beamDepth / 12;
+  final beamInertia =
+      beamWidth * beamDepth * beamDepth * beamDepth / 12 * StiffnessFactors.beam;
 
   int node(int support, int level) => support * (storeys + 1) + level;
 
@@ -399,7 +411,7 @@ LineFrameResult? solveLineFrame(
           j: node(i, l + 1),
           eModulusKNm2: eModulus,
           areaM2: side * side,
-          inertiaM4: side * side * side * side / 12,
+          inertiaM4: side * side * side * side / 12 * stiffness.column,
         ),
       );
     }
@@ -492,7 +504,12 @@ LineFrameResult? solveLineFrameEnveloped(
   Map<String, LineFrameResult>? cache,
   double? fcu,
   double? fy,
+  StiffnessFactors stiffness = StiffnessFactors.cracked,
 }) {
+  // No grade, no frame. The modulus is the concrete's, and this frame used to
+  // solve on a constant instead, so a caller with no grade got a frame of a
+  // material nobody stated. Refused here rather than defaulted.
+  if (fcu == null) return null;
   // The convergence solves the same line again in every pass, and most lines do
   // not change between passes. The cache is keyed on everything that can change
   // the answer for this line: its name, the floors-per-group that decides which
@@ -511,7 +528,7 @@ LineFrameResult? solveLineFrameEnveloped(
   // lives only inside one convergeColumns call, so it cannot carry a result
   // from one model to another.
   final key =
-      '$floorsPerGroup|'
+      '$floorsPerGroup|${stiffness.key}|'
       '${(columnSideMmByCode ?? const <String, int>{}).entries.map((e) => '${e.key}=${e.value}').toList()..sort()}|'
       '${base.dead}|${base.live}';
   final hit = cache?[key];
@@ -540,6 +557,8 @@ LineFrameResult? solveLineFrameEnveloped(
       floorsPerGroup: floorsPerGroup,
       loadKNm: w,
       beamDepthOverride: depth,
+      fcuMpa: fcu,
+      stiffness: stiffness,
     );
     if (r == null) return null;
     full = r;
