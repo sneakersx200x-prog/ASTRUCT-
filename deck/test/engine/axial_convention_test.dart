@@ -29,25 +29,21 @@ double? _quantity(String caseId, String name) {
 }
 
 void main() {
-  test('the reference states its axial convention', () {
-    // It is stated in one of the two places a reader looks: the JSON's own
-    // conventions block, or the table at the top of the markdown. The owner's
-    // regenerated file keeps it in the markdown («Axial N | tension positive»),
-    // which is why this reads both - a test that insisted on the JSON alone
-    // would fail every time the file is regenerated from the owner's source,
-    // and a convention that lives only in a test is no convention at all.
+  test('the reference states its axial convention, and names the conversion',
+      () {
+    // Strict on purpose: the convention is the rule every axial number in the
+    // engine is measured against, not a detail of a data file. If the JSON does
+    // not declare it, the JSON is incomplete - the test is not too narrow. The
+    // markdown states it too, and that is not enough: a comparison reads the
+    // JSON.
     final Map<String, dynamic> conventions =
         _load()['conventions'] as Map<String, dynamic>;
-    final String fromJson = (conventions['axial'] as String?) ?? '';
-    final String fromMd = File('test/reference/ASTRUCT-structural-reference-cases.md')
-        .readAsLinesSync()
-        .firstWhere((String l) => l.contains('Axial N'), orElse: () => '');
-    expect(
-      '$fromJson $fromMd'.toUpperCase(),
-      contains('TENSION'),
-      reason: 'a file of force values that does not say which way they point is '
-          'four cases waiting to be read backwards',
-    );
+    final String? axial = conventions['axial'] as String?;
+    expect(axial, isNotNull,
+        reason: 'a file of force values that does not say which way they point '
+            'is four cases waiting to be read backwards');
+    expect(axial!.toUpperCase(), contains('TENSION'));
+    expect(axial, contains('axialForReference'));
     // The engine's side of it, in the one place the sign flips.
     expect(axialFromReference(1).isNegative, isTrue);
     expect(axialForReference(-1), greaterThan(0));
