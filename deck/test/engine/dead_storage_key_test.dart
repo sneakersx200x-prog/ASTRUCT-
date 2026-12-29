@@ -11,6 +11,7 @@
 // day the key moves, the test is what says the move is wrong. So the rule is a
 // list, not a principle: the keys below have no writer in the app, and a write
 // to one of them from a test is a failure that names the file and the line.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -86,5 +87,43 @@ void main() {
       }
     }
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  // The stronger rule, as a ratchet: a test may not write a storage key by
+  // hand at all. It should call the same save the screen calls, and a key with
+  // no save function is a key with no legitimate writer - that is the defect,
+  // not the test.
+  //
+  // There are 723 such calls across 95 files today. A blind sweep of them is a
+  // different job from this one, so the rule lands as a ratchet: every file may
+  // hold no more than the count recorded in the baseline, the total only goes
+  // down, and a new file with a direct write fails on the day it is added. The
+  // number is the debt, and it is visible.
+  test('no file writes more storage keys by hand than it did yesterday', () {
+    final File baseline = File('test/engine/direct_storage_writes_baseline.json');
+    expect(baseline.existsSync(), isTrue);
+    final Map<String, dynamic> recorded =
+        (jsonDecode(baseline.readAsStringSync()) as Map<String, dynamic>);
+    final Map<String, dynamic> counts = recorded['files'] as Map<String, dynamic>;
+
+    final RegExp write = RegExp(r'(?:setValue|writeValue)\(');
+    final List<String> worse = <String>[];
+    int total = 0;
+    for (final FileSystemEntity e
+        in Directory('test').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      final int now = write.allMatches(e.readAsStringSync()).length;
+      if (now == 0) continue;
+      total += now;
+      final int? before = (counts[e.path] as num?)?.toInt();
+      if (before == null) {
+        worse.add('${e.path}: $now direct writes, and it is not in the baseline');
+      } else if (now > before) {
+        worse.add('${e.path}: $now, was $before');
+      }
+    }
+    expect(worse, isEmpty, reason: worse.join('\n'));
+    expect(total, lessThanOrEqualTo((recorded['total'] as num).toInt()),
+        reason: 'the debt only goes down');
   });
 }
