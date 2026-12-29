@@ -124,11 +124,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 ),
         ),
         const SizedBox(height: 12),
-        for (final ElementCheck row in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: CheckTile(row: row),
-          ),
+        VerificationList(rows: rows),
       ],
     );
   }
@@ -146,8 +142,30 @@ IconData _markIcon(CheckVerdict v) => switch (v) {
   CheckVerdict.notApplicable => Icons.circle_outlined,
 };
 
+/// The rows, as the page draws them. One widget, so a golden can show the list
+/// the screen shows without standing up a whole project behind it.
+class VerificationList extends StatelessWidget {
+  const VerificationList({super.key, required this.rows});
+
+  final List<ElementCheck> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final ElementCheck row in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CheckTile(row: row),
+          ),
+      ],
+    );
+  }
+}
+
 class CheckTile extends StatelessWidget {
-  const CheckTile({required this.row});
+  const CheckTile({super.key, required this.row});
 
   final ElementCheck row;
 

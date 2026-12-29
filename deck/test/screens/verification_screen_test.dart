@@ -169,6 +169,66 @@ void main() {
         matchesGoldenFile('goldens/verification_tab_ar.png'));
   });
 
+
+  testWidgets('the whole tab, in Arabic: every clause row the panel makes',
+      (WidgetTester tester) async {
+    // Field moved: the list, from three invented rows to the eight a real panel
+    // makes. This is the picture of the page: element and row name in Arabic,
+    // the verdict, the two numbers, the sentence, and the clause with its page.
+    await _loadFonts();
+    useLanguageForSession('ar');
+    final TwoWayDesign d = designTwoWaySolid(
+      shortSpan: 4.0,
+      longSpan: 5.0,
+      wuKnm2: 12.0,
+      wDeadKnm2: 6.0,
+      wLiveKnm2: 2.0,
+      fcu: 25,
+      fy: 400,
+      coverMm: 25,
+      barMm: 12,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: 180,
+    )!;
+    final List<ElementCheck> rows = verificationOrder(<ElementCheck>[
+      for (final Check c in slabClauseChecks(d, elementId: 'S1'))
+        ElementCheck(elementId: 'S1', elementName: 'بلاطة S1', check: c),
+    ]);
+    await tester.binding.setSurfaceSize(const Size(390, 1500));
+    await tester.pumpWidget(_host(
+      ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          Text('التحقق · ${rows.length} صف، اللي فشل الأول',
+              style: const TextStyle(fontSize: 14, color: Colors.white)),
+          const SizedBox(height: 12),
+          VerificationList(rows: rows.take(4).toList()),
+        ],
+      ),
+      isAr: true,
+    ));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(ListView).first,
+        matchesGoldenFile('goldens/verification_tab_ar_full_1.png'));
+
+    await tester.pumpWidget(_host(
+      ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          Text('التحقق · بقية الصفوف',
+              style: const TextStyle(fontSize: 14, color: Colors.white)),
+          const SizedBox(height: 12),
+          VerificationList(rows: rows.skip(4).toList()),
+        ],
+      ),
+      isAr: true,
+    ));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(ListView).first,
+        matchesGoldenFile('goldens/verification_tab_ar_full_2.png'));
+  });
+
   testWidgets('the page opens, and says why when there is no project',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1200));
