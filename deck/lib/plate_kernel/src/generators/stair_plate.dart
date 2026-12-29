@@ -637,12 +637,24 @@ class StairPlate {
       ));
       x += spacing;
     }
-    ents.add(Seg(
-      id: Ids.next('secB'),
-      layer: LayerCatalog.mesh,
-      a: Pt(input.coverMm, th - input.coverMm - input.barMm),
-      b: Pt(w - input.coverMm, th - input.coverMm - input.barMm),
-    ));
+    // The upper layer, as dots too: a distribution bar runs along the flight,
+    // so the section cuts it, and a cut bar is a dot. It was drawn as one long
+    // line, which reads as the top of the hatch and left the section looking
+    // like a single-layer slab.
+    // Only when the design has top steel: a section that draws a second layer
+    // nobody designed is a claim about steel that is not in the schedule.
+    final bool hasTop =
+        detail.marks.any((StairBarMark m) => (m.role ?? '').contains('top'));
+    var xt = input.coverMm + input.barMm / 2;
+    while (hasTop && xt < w - input.coverMm) {
+      ents.add(CircleE(
+        id: Ids.next('secB'),
+        layer: LayerCatalog.mesh,
+        center: Pt(xt, th - input.coverMm - input.barMm / 2),
+        radiusMm: math.max(input.barMm / 2, _model(0.6)),
+      ));
+      xt += spacing;
+    }
 
     ents.add(DimE(
       id: Ids.next('secB'),

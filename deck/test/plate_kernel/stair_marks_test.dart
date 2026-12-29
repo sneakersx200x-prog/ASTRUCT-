@@ -74,6 +74,26 @@ void main() {
         reason: 'these marks are on a drawing and in no schedule');
   });
 
+  // The bars sit where the cover puts them, measured from the soffit: cover
+  // plus half a bar. A section that draws them in the middle of the slab has
+  // the note right and the drawing wrong, and the fixer places by the drawing.
+  test('the first bar sits at the cover, not in the middle of the slab', () {
+    final PlateView cross =
+        views.firstWhere((PlateView v) => v.label.contains('(CROSS)'));
+    final List<CircleE> bars = cross.view.entities.whereType<CircleE>().toList();
+    expect(bars, isNotEmpty);
+    final double lowest = bars.map((CircleE c) => c.center.y).reduce(
+        (double a, double b) => a < b ? a : b);
+    expect(lowest, closeTo(25 + 12 / 2, 0.01),
+        reason: 'cover 25 plus half of a 12 mm bar, in model millimetres');
+    // And the upper layer, because the design carries top steel: one layer in
+    // a section of a stair with top steel is a section of a different stair.
+    final double highest = bars.map((CircleE c) => c.center.y).reduce(
+        (double a, double b) => a > b ? a : b);
+    expect(highest, greaterThan(60),
+        reason: 'the top layer is drawn, at the far face');
+  });
+
   // The cross section states the bars: drawn at their true radius a 12 mm bar
   // is 0.6 mm at 1:20, and a section of dots that small reads as hatch.
   test('the cross section draws its bars at a size a reader can see', () {
