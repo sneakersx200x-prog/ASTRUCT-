@@ -63,14 +63,24 @@ void main() {
             // `$name` stays counted - that slot can hold an English identifier,
             // and nothing in the source says it does not.
             .replaceAll(RegExp(r'\$\{[^}]*\([^}]*\}'), '\u2063')
-            // A slot holding an Arabic alternative - `${ok ? "مقبول" :
-            // "مرفوض"}` - prints a word. The Latin in it is the condition's
-            // own code and never reaches the reader, so it is not text this
-            // guard can count.
-            .replaceAllMapped(
-                RegExp(r'\$\{[^}]*\}'),
-                (Match m) =>
-                    _arabic.hasMatch(m.group(0)!) ? '\u2063' : m.group(0)!);
+            // A `${...}` is an expression, and an expression is code. What
+            // the reader sees is its result, or the string literals written
+            // inside it. The expression's own identifiers - `ok`,
+            // `m.verticalBarOk`, `bestKind?.labelAr` - are not words on the
+            // page, and counting them reported forty-five Arabic lines as
+            // Latin.
+            //
+            // What this rule cannot see: a variable whose value is English.
+            // `labelEn` reads exactly like `labelAr` from the source. That is
+            // the tree guard's job, not this one's - see the header.
+            .replaceAllMapped(RegExp(r'\$\{[^}]*\}'), (Match m) {
+              final String slot = m.group(0)!;
+              final String inside = RegExp(r'"([^"]*)"')
+                  .allMatches(slot)
+                  .map((RegExpMatch x) => x.group(1)!)
+                  .join();
+              return inside.isEmpty ? '\u2063' : inside;
+            });
         if (_arabic.hasMatch(bare) && RegExp(r'[A-Za-z]').hasMatch(bare)) {
           undecidable++;
         }
