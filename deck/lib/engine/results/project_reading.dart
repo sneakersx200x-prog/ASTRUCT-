@@ -154,7 +154,7 @@ class ProjectReading {
       // app built carried no `seismic` at all, and a 64 m building - whose
       // seismic run stops at 8-b-2 p.156, the 60 m limit of the period formula
       // - was designed on gravity with a table that read complete.
-      final ColumnsConfig columnsConfig = columnsConfigOf(
+      ColumnsConfig columnsConfig = columnsConfigOf(
         model: model,
         project: project,
         fcu: grades.fcu,
@@ -162,7 +162,26 @@ class ProjectReading {
         seismicProject: seismicReportOf(project) != null,
         lateralCases: lateralCases.cases,
       );
-      columns = modelColumnDesign(model, lateralCases.cases, columnsConfig);
+      // The bar is a design output and the cover is a function of the bar: the
+      // loop runs the design, reads the cover for the bar it settled on, and
+      // runs it again. It lives in the engine, where it is tested without a
+      // project and a screen.
+      columns = designWithCoverForItsBar(
+        designAt: (ColumnsConfig c) =>
+            modelColumnDesign(model, lateralCases.cases, c),
+        configFor: (double largestBarMm) => columnsConfigOf(
+          model: model,
+          project: project,
+          fcu: grades.fcu,
+          fy: grades.fy,
+          seismicProject: seismicReportOf(project) != null,
+          lateralCases: lateralCases.cases,
+          largestBarMm: largestBarMm == 0
+              ? ColumnsConfig.defaultBarDiaMm
+              : largestBarMm,
+        ),
+      );
+      columnsConfig = columns!.config;
       // One design per beam line, from the same loads the beam's own page
       // reads: a second load build here would be a second number for one beam.
       final List<({BeamLine line, BeamLineDesign design})> built =

@@ -124,7 +124,10 @@ List<Check> combinedFootingRigidityChecks({
       limit: limit,
       unit: 'm',
       atMost: true,
-      verdict: limit <= 0
+      // A spacing of zero or less is not "under the limit" and rigid: it is a
+      // column that is not there, and the row cannot be met by a number below
+      // the limit that no geometry can produce.
+      verdict: limit <= 0 || spacingM <= 0
           ? CheckVerdict.notComputed
           : (spacingM < limit ? CheckVerdict.pass : CheckVerdict.fail),
       source: const SourceRef.code('6-7-3-2-ب', page: '6-74'),

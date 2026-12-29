@@ -808,6 +808,19 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
       );
     }
+    // A section that cannot hold what the design put in it is not drawn. The
+    // picture of 66 bars in a 300 square is a drawing of a column that cannot
+    // be built, and a reader takes the picture for the design: the row says the
+    // section is too small and the space where the picture was says why.
+    if (g.sectionTooSmall) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          '${tr('Not drawn')}: ${tr('the section is too small: make the column bigger')}',
+          style: TextStyle(color: t.rose, fontSize: 12),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: AspectRatio(

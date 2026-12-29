@@ -820,8 +820,12 @@ class BiaxialContour {
 
   /// The plotted point: each demand over the capacity that direction carries
   /// on its own at this axial.
-  double get ratioX => m0xKNm <= 1e-9 ? 0 : mxKNm / m0xKNm;
-  double get ratioY => m0yKNm <= 1e-9 ? 0 : myKNm / m0yKNm;
+  // A capacity of zero with a demand on it is outside the diagram, not inside
+  // it: returning 0 put the point at the origin, where every interaction curve
+  // passes, and the section read as though it had room left. Same reading as
+  // [utilisation] below.
+  double get ratioX => m0xKNm <= 1e-9 ? (mxKNm > 0 ? 99.0 : 0.0) : mxKNm / m0xKNm;
+  double get ratioY => m0yKNm <= 1e-9 ? (myKNm > 0 ? 99.0 : 0.0) : myKNm / m0yKNm;
 
   /// The chord's far end on the other axis, in the ratio space: the line the
   /// engine's inequality draws. On the major axis it runs from 1 to this.

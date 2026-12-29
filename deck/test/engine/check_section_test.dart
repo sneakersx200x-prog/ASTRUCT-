@@ -172,9 +172,13 @@ void main() {
         s.rowsNotPassing.where((r) => r.verdict == CheckVerdict.fail).toList();
     expect(failing, isNotEmpty);
     // The row that goes over is the steel percentage: the load the engineer
-    // typed needs 4.17% of the section, past the 4% the page allows.
-    expect('${failing.single.group}/${failing.single.id}', 'C9-G1/steel_pct');
-    expect(failing.single.ratio, greaterThan(1.0));
+    // typed needs 4.17% of the section, past the 4% the page allows. The
+    // section-too-small row is beside it and not instead of it: the two say
+    // different things about the same section.
+    final ({String group, String id, String name, CheckVerdict verdict, double ratio, double? value, double? limit, String unit}) steel =
+        failing.firstWhere((r) => r.id == 'steel_pct');
+    expect('${steel.group}/${steel.id}', 'C9-G1/steel_pct');
+    expect(steel.ratio, greaterThan(1.0));
   });
 
   test('a 300 square the engineer drew is refused, row by row', () {
@@ -186,7 +190,15 @@ void main() {
             workbookReferenceDesign(_config, ov),
       );
     final (int rows, int nc, int pass, int fail) = _counts(s);
-    expect(rows, 168);
+    // The six rows a group carried, plus the section-too-small row on every
+    // group the 300 square cannot hold.
+    expect(
+      rows,
+      168 +
+          s.groups
+              .where((ColumnGroupResult g) => g.active && g.sectionTooSmall)
+              .length,
+    );
     expect(fail, greaterThan(0), reason: 'the point of the path');
     // Steel percentage is the first row that goes: the bars a 300 square needs
     // are more than six per cent of its concrete, and that is a property of the

@@ -116,6 +116,12 @@ CheckVerdict verdictAgainst({
   bool overIsReview = false,
 }) {
   if (value == null || limit == null) return CheckVerdict.notComputed;
+  // A floor against a measured length: nothing can be at least 16 mm apart at
+  // -2.8 mm. The ratio below divides the limit by the value, and a negative
+  // value gave a negative ratio - under 0.95, so the row came out a PASS. The
+  // card printed "pass" beside a gap of minus three millimetres and the
+  // drawing showed bars on top of one another.
+  if (!atMost && value <= 0) return CheckVerdict.fail;
   final double ratio = atMost
       ? (limit == 0 ? (value == 0 ? 0 : 2) : value / limit)
       : (value == 0 ? 0 : limit / value);
@@ -276,6 +282,11 @@ class Check {
     if (qualitative) return null;
     final v = value, l = limit;
     if (v == null || l == null || v == 0 || l == 0) return null;
+    // A floor against a non-positive value is not met, and it is not a small
+    // ratio either: dividing the limit by -2.8 gave -5.7, and every reader of a
+    // ratio reads "at or under 1" as met. Infinity says the same thing the
+    // verdict does.
+    if (!atMost && v < 0) return double.infinity;
     return atMost ? v / l : l / v;
   }
 

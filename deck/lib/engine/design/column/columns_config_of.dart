@@ -90,6 +90,12 @@ ColumnsConfig columnsConfigOf({
   // the table came out complete.
   bool? seismicProject,
   List<LateralCase>? lateralCases,
+  // The bar the cover is read for. The cover is a function of the largest bar
+  // in the section, and the bar is a design output: the design runs, the bar it
+  // chose is passed back in here, and the cover is read for that bar. A cover
+  // read for the default 16 under a section built with 25 is 5 mm shallow on
+  // every drawing of it.
+  double largestBarMm = ColumnsConfig.defaultBarDiaMm,
 }) {
   final ProjectInputs inputs = ProjectInputs(
     project: project,
@@ -114,12 +120,13 @@ ColumnsConfig columnsConfigOf({
     // column's own bar. 25 mm alone is a cover the table allows for section 1
     // at f_cu > 25 and for nothing else, so a section-3 building was designed
     // and drawn 5 mm shallow.
+    coverBarMm: largestBarMm,
     coverMm: designCover(
       typedMm: coverInputs(inputs).columnMm,
       section: projectExposureSection(project),
       column: CoverColumn.general,
       fcu: fcu ?? 0,
-      largestBarMm: ColumnsConfig.defaultBarDiaMm,
+      largestBarMm: largestBarMm,
       fireMm: designFireMm(inputs, 'column'),
     ).mm,
     nFloors: model?.floors ?? 5,

@@ -309,6 +309,49 @@ List<ColumnCheck> columnChecks(
           'is a review.',
       atMost: true,
     ),
+    if (g.sectionTooSmall)
+      ColumnCheck(
+        id: 'small_section',
+        nameEn: 'Section too small',
+        // One sentence instead of four failures: the section cannot hold what
+        // the design put in it, and no bar choice fixes a section that is too
+        // small for the bars it already has.
+        value: g.barCount.toDouble(),
+        limit: g.barsThePerimeterHolds,
+        unit: '',
+        atMost: true,
+        verdict: CheckVerdict.fail,
+        source: const SourceRef.code('7-3-3-1', page: '7-6'),
+        noteKey:
+            'the section is too small: make the column bigger. {0} bars of {1} mm need {2} mm of perimeter at the clear spacing the clause asks for and this section gives {3} mm; the steel is {4} % against a {5} % ceiling',
+        noteArgs: <String>[
+          '${g.barCount}',
+          g.barDiaMm.toStringAsFixed(0),
+          (g.barCount * 2 * g.barDiaMm).toStringAsFixed(0),
+          g.barPerimeterMm.toStringAsFixed(0),
+          g.steelPct.toStringAsFixed(2),
+          g.steelMaxPct.toStringAsFixed(2),
+        ],
+      ),
+    if (!g.coverBarSettled)
+      ColumnCheck(
+        id: 'bar_cover',
+        nameEn: 'Cover and bar',
+        // The cover is read from the largest bar in the section (table 4-13),
+        // and the bar is a design output. A design that settles on a bar larger
+        // than the one the cover was read for has a cover that is short by the
+        // difference, and this row is what stops that drawing going out as if
+        // it were right.
+        value: g.barDiaMm,
+        limit: g.barDiaMm,
+        unit: 'mm',
+        atMost: true,
+        verdict: CheckVerdict.fail,
+        source: const SourceRef.method('the cover was read for another bar'),
+        noteKey:
+            'the cover was read for the bar the config carried and this section is built with {0} mm: the cover was not re-read for it',
+        noteArgs: <String>[g.barDiaMm.toStringAsFixed(0)],
+      ),
     if (g.cappedByMaxDimMm)
       ColumnCheck(
         id: 'max_dim',

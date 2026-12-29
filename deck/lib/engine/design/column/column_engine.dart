@@ -218,6 +218,7 @@ class ColumnsConfig {
     /// own cover.
     required this.coverMm,
     this.barDiaMm = defaultBarDiaMm,
+    this.coverBarMm = defaultBarDiaMm,
     this.stirrupDiaMm = 8,
     this.nFloors = 5,
     this.floorsPerGroup = 3,
@@ -334,6 +335,12 @@ class ColumnsConfig {
 
   final double coverMm;
   final double barDiaMm;
+
+  /// The bar the cover was read for, mm. The cover is a function of the bar -
+  /// table 4-13 raises it to the largest bar in the section - and the bar is a
+  /// design output: a design that settles on a bar larger than this one has a
+  /// cover read for a bar it is not built with.
+  final double coverBarMm;
   final double stirrupDiaMm;
   final int nFloors;
   final int floorsPerGroup;
@@ -808,6 +815,7 @@ class ColumnsConfig {
     fy: fy,
     coverMm: coverMm,
     barDiaMm: barDiaMm,
+    coverBarMm: coverBarMm,
     stirrupDiaMm: stirrupDiaMm,
     nFloors: nFloors,
     floorsPerGroup: floorsPerGroup,
@@ -849,7 +857,145 @@ class ColumnsConfig {
     floorFactor: floorFactor,
     fireHours: fireHours,
   );
+
+  /// The same config with one number changed: the column's main bar, mm. The
+  /// diameter is a design output, so the design has to be able to run the same
+  /// location at another bar without rebuilding every other field by hand.
+  ColumnsConfig withBarDiameter(double phiMm) => ColumnsConfig(
+    fcu: fcu,
+    fy: fy,
+    coverMm: coverMm,
+    barDiaMm: phiMm,
+    coverBarMm: coverBarMm,
+    stirrupDiaMm: stirrupDiaMm,
+    nFloors: nFloors,
+    floorsPerGroup: floorsPerGroup,
+    hGroundM: hGroundM,
+    hTypicalM: hTypicalM,
+    beamMaxDepthMm: beamMaxDepthMm,
+    brace: brace,
+    braceX: braceX,
+    braceY: braceY,
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+    braced: braced,
+    lambdaBraced: lambdaBraced,
+    lambdaUnbraced: lambdaUnbraced,
+    muMin: muMin,
+    muActive: muActive,
+    muMax: muMax,
+    minDimMm: minDimMm,
+    maxDimMm: maxDimMm,
+    k1: k1,
+    k2: k2,
+    rhoTrial: rhoTrial,
+    areaRatio: areaRatio,
+    deadFactor: deadFactor,
+    concreteDensity: concreteDensity,
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
+    keManual: keManual,
+    stirrupFactor: stirrupFactor,
+    stirrupMaxMm: stirrupMaxMm,
+    stirrupEndMm: stirrupEndMm,
+    confineMinMm: confineMinMm,
+    minBars: minBars,
+    momentInterior: momentInterior,
+    momentEdge: momentEdge,
+    momentCorner: momentCorner,
+    firstStoreyFactor: firstStoreyFactor,
+    floorFactor: floorFactor,
+    fireHours: fireHours,
+  );
+
+  /// The same config with the cover read for another bar: the two numbers the
+  /// cover is a function of, changed together.
+  ColumnsConfig withCover({
+    required double coverMm,
+    required double coverBarMm,
+  }) => ColumnsConfig(
+    fcu: fcu,
+    fy: fy,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    coverBarMm: coverBarMm,
+    stirrupDiaMm: stirrupDiaMm,
+    nFloors: nFloors,
+    floorsPerGroup: floorsPerGroup,
+    hGroundM: hGroundM,
+    hTypicalM: hTypicalM,
+    beamMaxDepthMm: beamMaxDepthMm,
+    brace: brace,
+    braceX: braceX,
+    braceY: braceY,
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+    braced: braced,
+    lambdaBraced: lambdaBraced,
+    lambdaUnbraced: lambdaUnbraced,
+    muMin: muMin,
+    muActive: muActive,
+    muMax: muMax,
+    minDimMm: minDimMm,
+    maxDimMm: maxDimMm,
+    k1: k1,
+    k2: k2,
+    rhoTrial: rhoTrial,
+    areaRatio: areaRatio,
+    deadFactor: deadFactor,
+    concreteDensity: concreteDensity,
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
+    keManual: keManual,
+    stirrupFactor: stirrupFactor,
+    stirrupMaxMm: stirrupMaxMm,
+    stirrupEndMm: stirrupEndMm,
+    confineMinMm: confineMinMm,
+    minBars: minBars,
+    momentInterior: momentInterior,
+    momentEdge: momentEdge,
+    momentCorner: momentCorner,
+    firstStoreyFactor: firstStoreyFactor,
+    floorFactor: floorFactor,
+    fireHours: fireHours,
+  );
 }
+
+/// The design with the cover read for the bar it settles on.
+///
+/// The cover is a function of the largest bar in the section (table 4-13) and
+/// the bar is a design output, so the two are joined by running the design,
+/// reading the cover for the bar it settled on, and running it again. Three
+/// passes; a design that still carries a bar larger than its cover after them
+/// is returned as it is, and every group whose bar is past its cover says so on
+/// its own row. A loop that took the last number and stayed quiet would publish
+/// a drawing with a cover nobody read.
+ColumnsDesign designWithCoverForItsBar({
+  required ColumnsDesign Function(ColumnsConfig) designAt,
+  required ColumnsConfig Function(double largestBarMm) configFor,
+  int passes = 3,
+}) {
+  ColumnsDesign design = designAt(configFor(0));
+  for (var pass = 0; pass < passes; pass++) {
+    final double chosen = design.largestBarDiaMm;
+    if (chosen <= 0 || chosen <= design.config.coverBarMm + 1e-9) break;
+    design = designAt(configFor(chosen));
+  }
+  return design;
+}
+
+/// The bars the engine may design a column with, mm, tried smallest first.
+///
+/// A section that cannot hold Ø16 can hold Ø12: the clear spacing between bars
+/// is what a bar diameter decides on its own, and the engine used to print the
+/// failing row instead of the bar that fits.
+const List<double> kColumnBarCandidates = <double>[12, 16, 20, 25];
 
 /// One column location: the reaction and moments the beam analysis gives it.
 /// The reaction is O on the sheet, which the workbook reads from two hand-mapped
@@ -1124,6 +1270,7 @@ class ColumnGroupResult {
     this.demandBeforeStepMm,
     this.cappedByMaxDimMm = false,
     this.limitDimMm = 0,
+    this.coverBarSettled = true,
     required this.settlePasses,
     required this.momentFactor,
     required this.mxKNm,
@@ -1234,6 +1381,29 @@ class ColumnGroupResult {
 
   /// The limit the section stopped at, mm: the number the engineer entered.
   final double limitDimMm;
+
+  /// The most bars this section's perimeter can hold at the clause's clear
+  /// spacing: each bar takes its own diameter plus the same again as the gap
+  /// cl 7-3-3-1 asks for, so the perimeter holds half of itself divided by the
+  /// bar. Not a chosen number - the geometry of the section.
+  double get barsThePerimeterHolds =>
+      barDiaMm <= 0 ? 0 : (barPerimeterMm / (2 * barDiaMm)).floorToDouble();
+
+  /// The section cannot hold what the design put in it: the steel is past the
+  /// ceiling, the bars are closer than the clause allows, or there are more of
+  /// them than the perimeter holds. The card says so in one sentence instead of
+  /// printing four failures and drawing a section that cannot be built.
+  bool get sectionTooSmall =>
+      active &&
+      (steelPct > steelMaxPct + 1e-9 ||
+          clearBarSpacingMm < barDiaMm - 1e-9 ||
+          barCount > barsThePerimeterHolds + 1e-9);
+
+  /// False when the bar this group is built with is larger than the bar the
+  /// cover was read for. The cover is a function of the bar, so a group here
+  /// has a cover read for a bar it is not built with - the row says so and the
+  /// drawing is not published as if it were right.
+  final bool coverBarSettled;
 
   /// How many passes it took. Six is the cap; a row that used all six and was
   /// still moving did not settle.
@@ -1637,19 +1807,73 @@ class ColumnsDesign {
   double get minDimUsedMm =>
       groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
+
+  /// The largest bar the design settled on, mm. The cover is a function of the
+  /// largest bar in the section, so this is the number the cover is read for
+  /// after the design has run.
+  double get largestBarDiaMm => groups.isEmpty
+      ? 0
+      : groups
+            .where((g) => g.active)
+            .map((g) => g.barDiaMm)
+            .fold<double>(0, math.max);
   bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
 
   void _run() {
     for (final loc in locations) {
-      final rows = _designLocation(loc);
+      final rows = _designLocationAtBar(loc);
       byLocation.add(rows);
       groups.addAll(rows);
     }
   }
 
-  List<ColumnGroupResult> _designLocation(ColumnLocation loc) {
+  /// Every group of this location is live and no row it prints fails. A row in
+  /// `review` is not a failure: it is a number the engineer reads twice, and a
+  /// bar chosen to turn a review green would be a bar chosen for nothing.
+  bool _passesAt(List<ColumnGroupResult> rows, ColumnsConfig c) => rows.every(
+    (g) =>
+        !g.active ||
+        columnChecks(g, lambdaLimit: c.lambdaLimit).every(
+          // Two rows are consequences of the choice, not evidence against it.
+          // The section limit is the engineer's own number and no bar fixes it.
+          // The cover row says the cover was read for another bar - which is
+          // true of every candidate before the cover is re-read, so counting it
+          // here would make the first bar above the cover unchosen forever.
+          (r) =>
+              r.verdict != CheckVerdict.fail ||
+              r.id == 'max_dim' ||
+              r.id == 'bar_cover',
+        ),
+  );
+
+  /// The location designed at the bar its own section passes at.
+  ///
+  /// The bar is a design output, not an input: the engineer's own diameter is
+  /// tried first, so a design that holds today at the configured bar is the
+  /// same design tomorrow, and only where that bar fails does the engine look
+  /// at the candidates. They are tried smallest first because the failure a
+  /// bar can fix on its own is clear spacing - a bigger bar makes that worse -
+  /// while capacity is the section's business, and the loop has already grown
+  /// it. Nothing here re-solves the frame: the moment on a column does not
+  /// change with the bar inside it.
+  List<ColumnGroupResult> _designLocationAtBar(ColumnLocation loc) {
     if (!loc.active) return const [];
-    final c = config;
+    final atConfigured = _designLocation(loc, config);
+    if (_passesAt(atConfigured, config)) return atConfigured;
+    for (final phi in kColumnBarCandidates) {
+      if (phi == config.barDiaMm) continue;
+      final c = config.withBarDiameter(phi);
+      final rows = _designLocation(loc, c);
+      if (_passesAt(rows, c)) return rows;
+    }
+    // No bar the engine holds passes at this location. The configured one is
+    // returned, so the rows still say what fails rather than the design going
+    // silent about a section that was never found.
+    return atConfigured;
+  }
+
+  List<ColumnGroupResult> _designLocation(ColumnLocation loc, ColumnsConfig c) {
+    if (!loc.active) return const [];
     // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
     // computed, and every number below - the section, the steel, the verdict -
     // is sized on it.
@@ -2303,6 +2527,7 @@ class ColumnsDesign {
           demandBeforeStepMm: demandBeforeStep[i],
         cappedByMaxDimMm: cappedByLimit[i],
         limitDimMm: c.maxDimMm,
+        coverBarSettled: c.barDiaMm <= c.coverBarMm + 1e-9,
           sizeShortfallMm: math.max(
             sizeShortfallBMm[i],
             sizeShortfallHMm[i],

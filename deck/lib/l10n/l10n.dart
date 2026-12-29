@@ -6943,6 +6943,15 @@ const Map<String, String> _ar = {
   'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.138) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة القص في الدور ⁦{0}⁩ — القوى عند الدور ده وفوقه — موزّعة على حوائط الدور ده بجساءتها هي، 8-7-3-2-3 بند 5 ص.138، مع معامل اللي 8-7-3-2-4، معادلة 8-20',
 
+  'Section too small': 'المقطع صغير',
+  'the section is too small: make the column bigger':
+      'المقطع صغير — كبّر العمود',
+  'Cover and bar': 'الغطا والسيخ',
+  'Section limit': 'حد المقطع',
+  'the section is too small: make the column bigger. {0} bars of {1} mm need {2} mm of perimeter at the clear spacing the clause asks for and this section gives {3} mm; the steel is {4} % against a {5} % ceiling':
+      'المقطع صغير — كبّر العمود. {0} سيخ قطر {1} مم محتاجين {2} مم محيط على التباعد الصافي اللي البند بيطلبه، والمقطع ده بيدّي {3} مم؛ والحديد {4} ٪ مقابل سقف {5} ٪',
+  'the cover was read for the bar the config carried and this section is built with {0} mm: the cover was not re-read for it':
+      'الغطا اتحسب لسيخ تاني والمقطع ده مبني بـ{0} مم: الغطا ما اتحسبش ليه تاني',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

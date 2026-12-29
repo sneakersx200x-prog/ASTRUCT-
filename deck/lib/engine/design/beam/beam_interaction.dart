@@ -164,8 +164,12 @@ class BeamPoint {
 
   bool get carries => momentKNm + 1e-9 >= demandKNm;
 
-  double get utilisation =>
-      momentKNm <= 1e-9 ? double.nan : demandKNm / momentKNm;
+  /// A capacity of zero against a demand is outside, and it has to say so in a
+  /// number: NaN compared with 1 is false, and every reader of this ratio reads
+  /// "not over 1" as carried.
+  double get utilisation => momentKNm <= 1e-9
+      ? (demandKNm > 0 ? double.infinity : 0)
+      : demandKNm / momentKNm;
 }
 
 /// What the section carries against the stirrup spacing.
