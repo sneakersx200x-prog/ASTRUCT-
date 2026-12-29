@@ -399,13 +399,33 @@ class WallPlate {
     // at the vertical bars' own spacing, which is the design's number, not a
     // number this file made up.
     final double? vSpace = vertical.isEmpty ? null : vertical.first.spacingMm;
+    final double vMeshDiameter =
+        vertical.isEmpty ? 0 : vertical.first.diameterMm;
     if (vSpace != null && vSpace > 0) {
+      // The link itself, with a hook at each end: a line between the curtains
+      // is the bar, and the hooks are what hold the two curtains at the
+      // thickness. Drawn on the main-steel weight, because a link on the mesh
+      // weight is a line the reader cannot see at 1:20 - and a label over a
+      // line nobody can see is a note about nothing.
+      final double hook = math.max(vMeshDiameter * 4, 40);
       for (var y = cover + vSpace; y < _h - cover; y += vSpace) {
         ents.add(Seg(
           id: Ids.next('sec'),
-          layer: LayerCatalog.mesh,
+          layer: LayerCatalog.mainSteel,
           a: Pt(cover, y),
           b: Pt(_t - cover, y),
+        ));
+        ents.add(Seg(
+          id: Ids.next('sec'),
+          layer: LayerCatalog.mainSteel,
+          a: Pt(cover, y),
+          b: Pt(cover, y + hook),
+        ));
+        ents.add(Seg(
+          id: Ids.next('sec'),
+          layer: LayerCatalog.mainSteel,
+          a: Pt(_t - cover, y),
+          b: Pt(_t - cover, y - hook),
         ));
       }
       ents.add(Txt(
@@ -429,12 +449,23 @@ class WallPlate {
       labelOutside: true,
       labelAtFraction: 0.5,
     ));
+    // The cover's own leader: from the words, across the band, and stopping in
+    // the gap between the concrete face and the first bar - which is the thing
+    // the number measures. An arrow that ends in the middle of the hatch
+    // points at concrete.
+    ents.add(Seg(
+      id: Ids.next('sec'),
+      layer: LayerCatalog.dims,
+      a: Pt(-small * 3, _h * 0.45),
+      b: Pt(cover * 0.5, _h * 0.45),
+    ));
     ents.add(Txt(
       id: Ids.next('sec'),
       layer: LayerCatalog.text,
       text: 'COVER ${cover.toStringAsFixed(0)}',
-      at: Pt(_t + small * 4, _h * 0.5),
+      at: Pt(-small * 4, _h * 0.45),
       heightMm: t,
+      align: HAlign.right,
     ));
 
     return PlateView(
