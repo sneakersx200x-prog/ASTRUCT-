@@ -94,7 +94,8 @@ void main() {
     // The register is the whole list the chapter can stop on, and the page
     // prints every row of it: a page that printed the one gate that fired
     // printed a summary of a chapter with one condition in it.
-    expect(seismicGateRegister.length, 25,
+    // 26 since the storey-height gate (8-b-2, p.156) joined the register.
+    expect(seismicGateRegister.length, 26,
         reason: 'the gates the run can stop on: a gate that leaves the register '
             'is a question the page no longer asks');
     expect(report.checks.length, greaterThan(0));

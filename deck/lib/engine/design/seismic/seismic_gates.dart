@@ -208,7 +208,7 @@ const List<SeismicGateSpec> seismicGateRegister = <SeismicGateSpec>[
     key: 'storeyHeight',
     clause: '8-b-2',
     page: 'p.156',
-    printed: 'T1 = C_t H^0.75 needs a height at every storey',
+    printed: 'A height is required at every storey',
     codeRefusal: false,
   ),
   SeismicGateSpec(

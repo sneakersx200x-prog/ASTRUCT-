@@ -1884,8 +1884,8 @@ const String _thetaMissingEn =
 /// The refusal for a storey that has no height: the height is an input, and a
 /// zero is not a measurement of one.
 const String _storeyHeightEn =
-    'Storey {0} is {1} m high - the height is required, and there is no period, '
-    'no spectrum and no base shear without it.';
+    'Storey {0} is {1} m high, and every storey needs a height: without one '
+    'there is no period, no spectrum and no base shear.';
 const String _thetaStepEn =
     'θ is not computed - no d_r, and the second-order effects are not '
     'verified (8-8-2-2 p.150-151)';
