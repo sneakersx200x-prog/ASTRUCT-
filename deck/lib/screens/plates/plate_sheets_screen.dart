@@ -264,6 +264,24 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     ];
   }
 
+  int? _headerStamp;
+  List<BeamRow>? _headerCache;
+
+  /// The rows the header counts, built once per project change.
+  ///
+  /// `_spans` was set inside `_rows()`, and `_rows()` was called by the export
+  /// button alone - so the header printed "spans: 0" until the reader pressed a
+  /// button he had no reason to press. The count is read here, and cached on
+  /// the project's own write stamp so a frame does not re-design every line.
+  List<BeamRow> _headerRows(AppState app) {
+    final int stamp = app.valueRevision.value * 31 + app.revision.value;
+    if (_headerStamp == stamp && _headerCache != null) return _headerCache!;
+    final List<BeamRow> rows = _rows(app, <String>[]);
+    _headerStamp = stamp;
+    _headerCache = rows;
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -281,7 +299,7 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
             // while this one is building: the header printed 0 lines beside a
             // beams page that printed 7, because the count was one build behind.
             '${tr('Beam lines')}: ${context.app.model?.beamLines.length ?? 0}'
-            ' · ${tr('spans')}: $_spans',
+            ' · ${tr('spans')}: ${_headerRows(context.app).length}',
             style: ts(context, size: 13, color: t.muted),
           ),
           const SizedBox(height: 8),

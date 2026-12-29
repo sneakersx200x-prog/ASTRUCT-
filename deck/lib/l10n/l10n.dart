@@ -519,6 +519,9 @@ const Map<String, String> _ar = {
   'The design is refused': 'التصميم مرفوض',
   'the column design is refused': 'تصميم الأعمدة مرفوض',
   'Beam plan': 'مسقط الكمرات',
+  'What moves the concrete total · not computed: the bill has no rows to compare':
+      'اللي بيحرّك إجمالي الخرسانة · مش محسوب: مفيش سطور في الحصر تتحاك',
+  '{0} · this build does not enter it': '{0} · البناء ده مش بيدخله',
   'No beam line to draw yet': 'مفيش خط كمرة يترسم لسه',
   'No tie here': 'مفيش كمرة ربط هنا',
   'The estimate and the design': 'التقدير والتصميم',
