@@ -800,7 +800,8 @@ class LayoutEngine {
   /// The band under a view: its title, its scale, and every line the generator
   /// wrote about it. A view that carries notes needs a taller band, or the notes
   /// print over the drawing above.
-  double _bandMm(PlateView v) => titleHeightMm + v.notes.length * 3.6;
+  double _bandMm(PlateView v, double widthMm) =>
+      titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
 
   SheetLayout? _tryPlace(
     List<PlateView> views,
@@ -842,7 +843,7 @@ class LayoutEngine {
           return null;
         }
         final vw = v.extentW / d;
-        final vh = v.extentH / d + titleGapMm + _bandMm(v);
+        final vh = v.extentH / d + titleGapMm + _bandMm(v, vw);
         if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
@@ -893,7 +894,7 @@ class LayoutEngine {
           final w = v.extentW / d;
           final h = v.extentH / d;
           final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
-          final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v),
+          final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v, w),
               innerX + w, rowTop - h - titleGapMm);
           placed.add(
             PlacedView(

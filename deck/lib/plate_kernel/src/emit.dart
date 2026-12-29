@@ -488,6 +488,8 @@ class Emitter {
   /// The label under a view: what it is, and the scale it is drawn at.
   List<Prim> _viewTitle(PlacedView placed, PlateLanguage language) {
     final b = placed.titleBox;
+    // The same wrapping the composer measured the band with.
+    final List<String> lines = placed.view.notesWrapped(b.w);
     return <Prim>[
       Prim.text(
         layer: LayerCatalog.title,
@@ -520,10 +522,10 @@ class Emitter {
       // detail is taken from. A generator hands these over with the drawing and
       // the emitter dropped them, so every plate printed a title and a scale
       // and nothing about the thing it draws.
-      for (var i = 0; i < placed.view.notes.length; i++)
+      for (var i = 0; i < lines.length; i++)
         Prim.text(
           layer: LayerCatalog.text,
-          text: placed.view.notes[i],
+          text: lines[i],
           at: Pt(b.minX, b.maxY - 5.6 - 3.6 * i),
           heightMm: 2.5,
           valign: VAlign.top,
