@@ -548,7 +548,30 @@ class SlabInputs {
     }
     final covReq = requiredCover;
     final as = asMinPerMetreMm2;
+    // The two declarations the waiver of 4-3-2 rests on, on the page that is
+    // judged by them. Three states, not two: declared, declared not, and not
+    // stated - and not stated is the one that says the calculation cannot
+    // decide, rather than quietly skipping it.
+    String declared(bool? v) => v == null
+        ? 'مش متقال | not stated'
+        : (v ? 'معلن | declared' : 'معلن لا | declared not');
     return [
+      Computed(
+        'مبنى عادي | Ordinary building',
+        declared(ordinaryUse),
+        '',
+        'the waiver of 4-3-2 needs this declaration; not stated means it is not applied',
+        ordinaryUse == null ? Verification.review : Verification.definition,
+        'ECP 2025, 4-3-2, p.4-66',
+      ),
+      Computed(
+        'التشطيبات تتحمل الترخيم | Finishes tolerate deflection',
+        declared(finishesTolerate),
+        '',
+        'the waiver of 4-3-2 needs this declaration; not stated means it is not applied',
+        finishesTolerate == null ? Verification.review : Verification.definition,
+        'ECP 2025, 4-3-2, p.4-66',
+      ),
       Computed(
         'العمق الفعال | Effective depth d',
         d.toStringAsFixed(1),

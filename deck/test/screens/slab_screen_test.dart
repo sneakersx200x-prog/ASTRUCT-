@@ -76,4 +76,14 @@ void main() {
     expect(find.textContaining('ناقص'), findsOneWidget);
     expect(find.text('0 mm'), findsNothing);
   });
+
+  // The two declarations the waiver of 4-3-2 rests on: the screen asks, and a
+  // blank field is "not stated" - not a default, and not a silent yes.
+  testWidgets('the declaration rows say not stated until the engineer answers',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_host(SlabScreen(project: _p(), save: (Project q) async => SaveResult.saved(DateTime(2026, 12, 29)))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('not stated'), findsWidgets,
+        reason: 'a blank field must read not stated, not declared');
+  });
 }

@@ -53,6 +53,12 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
   SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
   SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
+  // The two declarations 4-3-2's waiver rests on. 1 = yes, 0 = no, and a blank
+  // field is **not stated** - which is a third answer, not a missing one: the
+  // waiver is not applied, and the row says nobody has said. A checkbox that
+  // starts unticked would answer "no" on the engineer's behalf.
+  SlabField('ordinaryUse', 'Ordinary building (1 yes / 0 no)', '-', required: false),
+  SlabField('finishesTolerate', 'Finishes tolerate deflection (1 yes / 0 no)', '-', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -120,6 +126,17 @@ class _SlabScreenState extends State<SlabScreen> {
 
   double? _value(int i) => double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
 
+  /// A declaration read off its field: 1 is yes, 0 is no, and a blank field is
+  /// null - not stated. Null is not false: an engine that read a blank as "no"
+  /// would refuse a waiver nobody refused.
+  bool? _flag(int i) {
+    final double? v = _value(i);
+    if (v == null) return null;
+    if (v == 1) return true;
+    if (v == 0) return false;
+    return null;
+  }
+
   List<SlabField> get _missing {
     final List<SlabField> out = <SlabField>[];
     for (int i = 0; i < kSlabFields.length; i++) {
@@ -141,6 +158,8 @@ class _SlabScreenState extends State<SlabScreen> {
     );
     final double durability = covers.slab.durabilityMinimumMm;
     return SlabInputs(
+      ordinaryUse: _flag(9),
+      finishesTolerate: _flag(10),
       fcu: _value(0)!,
       fy: _value(1)!,
       cover: _value(2)!,
