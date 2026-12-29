@@ -96,3 +96,38 @@ guarded it with the refusal in the reason already (`slab_ribbed_model_test`,
 carried a bare guard (`walls_steel_kg_test`, `walls_page_verdicts_test`,
 `walls_path_test`), and the rest either refuse nothing in their fixture or
 measure nothing.
+
+## A screen that prints a moving time cannot be photographed
+
+> أي شاشة بتعرض وقت متغير مش قابلة للاختبار، والوقت بياخده من مصدر واحد.
+
+The census changed sixty of sixty-one images on every run. The screens had
+not changed: the save banner printed when the save landed, and the store
+stamped it with `DateTime.now()`, so every baseline carried the wall clock
+and the diff said "everything moved" about a run where nothing had.
+
+The store reads one clock, `saveClock`, and a test fixes it. The rule is
+wider than the census: any screen that prints a time, a date or an "in three
+minutes" takes it from a source a test can set, and no widget calls
+`DateTime.now()` to print one. A relative time is the same defect in
+disguise - it moves without a write.
+
+The other half of the same lesson, found in the same run: a picture taken
+while the screen is still loading is a picture of the loading state. The
+census waits until no progress indicator is on the screen, bounded, and then
+fails if one still is.
+
+## The page is drawn in the direction the app runs in
+
+The app wraps its tree in a Directionality from `isAr`; the census built its
+own MaterialApp, took its direction from a locale it never set, and drew
+sixty-one Arabic screens left-to-right. The words were right and the order
+was not, and every census image was a picture of an app nobody runs. The
+census now wraps the shell the same way and asserts
+`Directionality.of(AppShell)` is `rtl`, so the harness cannot drift back.
+
+The correction also exposed what a wrong direction hides: the value line
+under each check, «83.04 kNm / 120.556 kNm», printed as «kNm / 120.556 kNm
+83.04» - value and limit swapped, which reads as a failed check. A Latin
+pair inside an Arabic row is isolated LTR, or the numbers tell a different
+story from the one the row means.
