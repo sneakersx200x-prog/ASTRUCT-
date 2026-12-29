@@ -364,10 +364,11 @@ String footingEquilibriumLine(Iterable<FootingEquilibrium?> rows) {
     );
   }
   return enf(
-    'Sliding and overturning at the footing are not computed yet: they need the '
-    'horizontal load, distributed over the lateral elements by their stiffness '
-    '(8-7-3-2-3 item 5, p.138) with the torsional amplification of 8-7-3-2-4, '
-    'p.138-139, and that load is not wired to the footing.',
+    'Sliding and overturning at the footing are not computed: the distribution '
+    'of the horizontal load over the lateral elements by their stiffness '
+    '(8-7-3-2-3 item 5, p.138), with the torsional amplification of 8-7-3-2-4, '
+    'p.138-139, has not reached this footing. The gap is the wiring, not the '
+    'input.',
     const <String>[],
   );
 }
