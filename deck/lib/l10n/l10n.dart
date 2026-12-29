@@ -1770,6 +1770,10 @@ const Map<String, String> _ar = {
 
   'Loads': 'الأحمال',
   'New project': 'مشروع جديد',
+  // The reference building: a project that is designed the moment it opens, so
+  // the page names it as a ready building and not as one he made.
+  'Reference building - 15x12 m, 5 storeys': 'مشروع مرجعي — مبنى ١٥×١٢، ٥ أدوار',
+  'Reference building 15x12, 5 storeys': 'مشروع مرجعي — مبنى ١٥×١٢، ٥ أدوار',
 
   // Home
   'CURRENT PROJECT': 'المشروع الحالي',

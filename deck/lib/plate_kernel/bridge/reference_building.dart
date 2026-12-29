@@ -17,70 +17,23 @@ library;
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
 import '../../engine/design/loads/beam_loads.dart';
-import '../../engine/design/loads/loads_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/loads/load_model.dart';
 import '../../engine/input/loads/loads_inputs.dart';
+import '../../data/reference_project.dart' as reference_data show referenceProject;
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../plate_kernel.dart';
 
 /// The project: grid, storeys, loads, grades, the column's ends.
-Project referenceProject() {
-  final Project p = Project(name: 'REFERENCE 15x12');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  // Without the ends the column design has no effective length, and it refuses
-  // every column rather than sizing one on an assumed end condition.
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('cover', 'slab', 20);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
-  // The footings inputs, by name: the eight numbers the footings screen writes
-  // as they are typed, and the design refuses by name without them.
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
-  // The soil the fixture stands on. The engine fills in no typical value for
-  // this one, so a fixture has to state it: 18 kN/m3 is the sand the reference
-  // site is described as, not a default anybody gets.
-  p.setValue('footings', 'soilDensity', 18.0);
-  // The concrete's own weight is the project's own unit weight, not a second
-  // number: the loads and the pad are the same concrete.
-  p.setValue('footings', 'concreteDensity', 25.0);
-  // The dead-to-live split the service load is taken with, from the loads
-  // themselves rather than from a number copied off a sheet.
-  final LoadsResult? loads = computeLoads(LoadsInputs(
-    gConc: 25.0,
-    tSlab: 140,
-    finishes: 1.995,
-    plaster: 0.4,
-    partitions: 1.0,
-    extra: 0.0,
-    roofFinishes: 2.0,
-    live: 2.0,
-    roofLive: 2.0,
-  ));
-  final ServiceRatio? ratio = loads == null ? null : serviceRatioOf(loads);
-  if (ratio != null) p.setValue('footings', 'serviceRatio', ratio.ratio);
-  return p;
-}
+///
+/// The building itself lives in `lib/data/reference_project.dart`, because the
+/// app offers it on the Projects page, and a second copy here would be a copy
+/// that drifts from the one he opens. The name stays for the plate
+/// measurements that already call it, and the numbers are the same ones.
+Project referenceProject() =>
+    reference_data.referenceProject(name: 'REFERENCE 15x12');
 
 /// The model the screens design on: geometry and loads from the project, the
 /// project itself for the grades, and the sections a design already reached.

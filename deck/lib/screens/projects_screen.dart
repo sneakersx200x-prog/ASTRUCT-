@@ -16,6 +16,7 @@
 //    until he closes it, and it names the step, the path and the reason.
 import 'package:flutter/material.dart';
 
+import '../data/reference_project.dart';
 import '../engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../state/app_state.dart';
@@ -92,6 +93,40 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final double? l = _num(bay);
     if (n == null || l == null || n < 1 || l <= 0) return null;
     return List<double>.filled(n.round(), l);
+  }
+
+  /// The reference building: a project that is designed the moment it opens.
+  ///
+  /// He asked to see the app working before typing nine numbers into four
+  /// screens, and this is that building. It is made the same way his own is -
+  /// through the store, so it is a file on the phone he can open, rename or
+  /// delete - and then every number the engines read is written into it.
+  ///
+  /// Nothing here is a page of its own: the reference is the same screens with
+  /// a building behind them, which is the only way it can show what the app
+  /// does. The numbers come from the one builder the plate measurements use,
+  /// so the building he opens is the building those were measured on.
+  Future<void> _openReference() async {
+    final AppState app = context.app;
+    final AppTokens tokens = context.tokens;
+    setState(() => _busy = true);
+    final (Project p, SaveResult created) =
+        await app.createProject(tr(kReferenceProjectName));
+    writeReferenceValues(p);
+    final SaveResult saved = created.ok ? await app.saveProject(p) : created;
+    if (!mounted) return;
+    setState(() => _busy = false);
+    app.openProject(p);
+    await _reload();
+    if (!mounted) return;
+    if (!saved.ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(saved.failure!.sentence()),
+          backgroundColor: tokens.fail,
+        ),
+      );
+    }
   }
 
   Future<void> _reload() async {
@@ -288,6 +323,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ),
                   const SizedBox(height: 14),
                   _NewProjectButton(onTap: _busy ? null : _newProjectSheet, t: t),
+                  const SizedBox(height: 8),
+                  // A building he can open and read before typing nine numbers
+                  // into four screens. Named as a reference and not as his own:
+                  // a ready building that looked like his project would be a
+                  // project he did not make.
+                  _ReferenceButton(onTap: _busy ? null : _openReference, t: t),
                   const SizedBox(height: 16),
 
                   const SizedBox(height: 16),
@@ -634,6 +675,44 @@ class _NewProjectButton extends StatelessWidget {
             tr('New project'),
             style: TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w700, color: t.bg),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The reference building's button: the second door on this page, and the only
+/// one that opens a project already designed.
+///
+/// It is drawn as an outline rather than as the page's solid action, because
+/// the solid one makes a project of his and this one opens a building that
+/// already exists.
+class _ReferenceButton extends StatelessWidget {
+  const _ReferenceButton({required this.onTap, required this.t});
+
+  final VoidCallback? onTap;
+  final AppTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      radius: 12,
+      color: t.surfaceAlt,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Icon(Icons.auto_awesome_outlined, size: 16, color: t.text),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              tr('Reference building - 15x12 m, 5 storeys'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: t.text),
+            ),
           ),
         ],
       ),
