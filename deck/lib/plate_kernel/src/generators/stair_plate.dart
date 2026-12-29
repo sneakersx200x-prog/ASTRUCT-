@@ -135,13 +135,57 @@ class StairPlate {
     return out;
   }
 
-  List<PlateView> views() => <PlateView>[
-    _plan(),
-    _longitudinal(flights.first, 'A'),
-    if (flights.length > 1) _longitudinal(flights[1], 'B'),
-    _cross('C'),
-    schedule(),
-  ];
+  List<PlateView> views() {
+    // A design with no flights has no stair to draw. The plate says so on a
+    // view of its own instead of throwing: a generator that crashes leaves the
+    // whole set without a sheet, and a sheet that says NOT DRAWN is a sheet a
+    // reader can act on.
+    if (detail.flights.isEmpty) return <PlateView>[_notDrawn()];
+    return <PlateView>[
+      _plan(),
+      _longitudinal(flights.first, 'A'),
+      if (flights.length > 1) _longitudinal(flights[1], 'B'),
+      _cross('C'),
+      schedule(),
+    ];
+  }
+
+  /// The view a plate carries when the design has nothing to draw.
+  PlateView _notDrawn() {
+    // A not-to-scale view is placed as printed millimetres at 1:1, so its words
+    // are written at the size they print, not at a model size divided by a
+    // scale the sheet does not carry.
+    const double t = textMm;
+    const double small = smallMm;
+    return PlateView(
+      label: 'STAIR $mark - NOT DRAWN',
+      view: View(
+        name: 'NOT DRAWN',
+        title: 'NOT DRAWN',
+        scaleDenominator: 1,
+        entities: <Ent>[
+          Txt(
+            id: Ids.next('nd'),
+            layer: LayerCatalog.title,
+            text: 'STAIR $mark - NOT DRAWN',
+            at: Pt(0, small * 6),
+            heightMm: t,
+          ),
+          Txt(
+            id: Ids.next('nd'),
+            layer: LayerCatalog.text,
+            text: 'The design reached no flights for this stair, so there is '
+                'nothing to draw. The reason is on the stair page.',
+            at: Pt(0, 0),
+            heightMm: small,
+          ),
+        ],
+      ),
+      elementRef: mark,
+      layerSet: LayerCatalog.standard,
+      notToScale: true,
+    );
+  }
 
   // ---------------------------------------------------------------- the plan
 
