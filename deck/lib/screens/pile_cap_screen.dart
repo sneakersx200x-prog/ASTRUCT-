@@ -5,6 +5,7 @@ import '../engine/input/project/element_fields.dart';
 import '../engine/input/project/project.dart';
 import '../l10n/l10n.dart';
 import '../engine/input/tools/crack_width.dart';
+import '../engine/input/project/crack_section.dart';
 import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
@@ -18,10 +19,6 @@ import '../widgets/section_card.dart';
 /// not compute anything: every number is a [CapCheck] from [designPileCap], and
 /// a check the engine did not compute is printed with the sentence that says
 /// why.
-/// The engine's own default for the exposure limit, read from it rather than
-/// copied: a screen that invents 0.2 would disagree the day the engine changes.
-final double _defaultExposureWmaxMm = PileCapInput().exposureWmaxMm;
-
 class PileCapScreen extends StatefulWidget {
   const PileCapScreen({super.key, this.initial});
 
@@ -55,6 +52,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
         _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
       }
     }
+    // The crack limit is the project's exposure section of table 4-11, not a
+    // number this page carries: the cap was designed on 0.2 mm whatever the
+    // project said, and a cap's crack row is a clause limit, not a preference.
+    _exposure ??= projectExposureSection(p)?.wMaxMm;
   }
 
   String _ar(String en) => translations[en] ?? en;
@@ -146,8 +147,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
     return double.tryParse(t);
   }
 
-  PileCapInput get _input {
+  PileCapInput? get _input {
     if (widget.initial != null) return widget.initial!;
+    // No section, no cap: the engine would design a crack width nobody set.
+    final double? wmax = _exposure;
+    if (wmax == null) return null;
     return PileCapInput(
       lengthMm: _v('length') ?? 0,
       widthMm: _v('width') ?? 0,
@@ -166,14 +170,14 @@ class _PileCapScreenState extends State<PileCapScreen> {
       fcu: _v('fcu'),
       fy: _v('fy'),
       maxAggregateMm: _v('aggregate'),
-      exposureWmaxMm: _exposure ?? _defaultExposureWmaxMm,
+      exposureWmaxMm: wmax,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final input = _input;
-    final result = designPileCap(input);
+    final PileCapInput? input = _input;
+    final result = input == null ? null : designPileCap(input);
 
     // Material, so the page renders on its own as well as inside the shell's
     // Scaffold: a screen that only works in one parent cannot be photographed
@@ -276,7 +280,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
           SectionCard(
             title: _ar('CHECKS'),
             child: Text(
-              '${_ar('No design: ')}${input.missing.join(', ')}',
+              input == null
+                  ? '${_ar('No design: ')}'
+                      '${_ar('the exposure section of table 4-11 is not set for this project, and the crack width limit is read from it')}'
+                  : '${_ar('No design: ')}${input.missing.join(', ')}',
             ),
           )
         else

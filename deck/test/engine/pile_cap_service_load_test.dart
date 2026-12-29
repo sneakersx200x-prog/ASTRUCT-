@@ -8,11 +8,13 @@
 // loaded pile is still in compression, so the uplift row is not applicable
 // rather than a zero it invented.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
 
 PileCapInput _cap({double? psKn}) => PileCapInput(
+  exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,
   fcu: 30,

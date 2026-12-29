@@ -6,6 +6,7 @@
 // relation gets right - and the case where the computed steel is under the
 // floor, because a floor that never governs is a number nobody has checked.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -19,6 +20,7 @@ PileCapInput _cap({
   double thicknessMm = 1500,
   double columnMm = 600,
 }) => PileCapInput(
+  exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,
   fcu: fcu,
@@ -128,6 +130,7 @@ void main() {
       // crack width and the minimum it never had.
       final PileCapResult r = designPileCap(
         const PileCapInput(
+          exposureWmaxMm: 0.20, // section 2 of table 4-11
           lengthMm: 790,
           widthMm: 790,
           thicknessMm: 450,
@@ -163,6 +166,7 @@ void main() {
       // next and no reason for either.
       final PileCapResult light = designPileCap(
         const PileCapInput(
+          exposureWmaxMm: 0.20, // section 2 of table 4-11
           lengthMm: 790,
           widthMm: 790,
           thicknessMm: 450,

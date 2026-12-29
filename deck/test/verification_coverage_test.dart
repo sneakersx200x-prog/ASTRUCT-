@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_checks.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
@@ -40,6 +41,7 @@ void main() {
     coverage = _jsonMap('specs/check-coverage.json');
     cap = designPileCap(
       const PileCapInput(
+        exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 420, maxAggregateMm: 20),
     )!;

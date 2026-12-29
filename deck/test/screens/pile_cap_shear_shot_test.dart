@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -74,6 +75,7 @@ Widget _host(Widget child) {
 /// The load is what moved, and it is stated here so the next reader does not
 /// take 20000 for the load the cap was designed for.
 PileCapInput _cap({double puKn = 20000}) => PileCapInput(
+  exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,
   fcu: 30,

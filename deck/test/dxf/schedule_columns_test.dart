@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/dxf/sheet_frame.dart';
@@ -19,6 +20,7 @@ import 'dxf_guard.dart';
 // where the words land on the paper.
 void main() {
   const capInput = PileCapInput(
+    exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
 

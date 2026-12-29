@@ -174,17 +174,13 @@ StairShearResult stairShearCheck({
       qcuNmm2: null,
       dMm: null,
       requiredThicknessMm: null,
-      reason: tpl(
+      // The sentence is the dictionary's, not the engine's: an engine file
+      // carries no Arabic, and `tpl` here put the Arabic inside one.
+      reason: tr(
         'the cover is not stated, so the effective depth is not known and the '
-            'shear is not calculated.',
-        'الغطا مش مذكور، فالعمق الفعال مش معروف والقص مش محسوب.',
-        const [],
+        'shear is not calculated.',
       ),
-      verdict: tpl(
-        'NOT CALCULATED  the cover is not stated',
-        'مش محسوب — الغطا مش مذكور',
-        const [],
-      ),
+      verdict: tr('NOT CALCULATED  the cover is not stated'),
     );
   }
   final theta = slopeDeg * math.pi / 180;

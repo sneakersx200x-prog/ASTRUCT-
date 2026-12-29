@@ -13,6 +13,7 @@ import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/input/tools/foundation_steel.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 import '../fixtures/cover_fixture.dart';
 
 Borehole _clayHole() => const Borehole(
@@ -69,6 +70,7 @@ PileDesignConfig _config({
   double? serviceRatio = 1.45,
   double? aggregateMm = 20,
 }) => PileDesignConfig(
+  exposureSection: ExposureSection.second,
   soil: soil ?? <Borehole>[_clayHole()],
   foundingDepthM: foundingDepthM,
   aggregateMm: aggregateMm,

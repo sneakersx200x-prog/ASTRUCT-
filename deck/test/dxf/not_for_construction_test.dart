@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/dxf/dxf_document.dart' hide DxfText;
 import 'package:astruct/dxf/pile_cap_dxf.dart';
@@ -15,6 +16,7 @@ import 'dxf_guard.dart';
 // that places the drawing draws the bar. One condition, so the two cannot part.
 void main() {
   const capInput = PileCapInput(
+    exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
   final cap = PileCapDesign.tryFrom(capInput)!;

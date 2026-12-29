@@ -4,6 +4,8 @@
 // engine: 6-7-4-3 gives 0.15 % at f_cu <= 30 and 0.18 % at f_cu >= 40 with a
 // straight line between, 0.25 % for mild steel whatever the grade, and never
 // fewer than five 10 mm bars a metre each way.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/shrinkage/shrinkage_steel.dart';
@@ -43,8 +45,14 @@ void main() {
     expect(c.verdict, CheckVerdict.fail);
   });
 
-  test('a thick slab is held to the ratio, not the floor', () {
-    // 0.18 % of 400 mm is 720 mm2 a metre, over the floor of 392.7.
+  test('a thick slab is held to Eq [6-61-b], and 800 mm2 no longer passes', () {
+    // Three limbs, and the row takes the greatest: 0.18 % of 400 mm is 720 mm2
+    // a metre, the floor of five 10 mm bars is 392.7, and 6-7-4-4 - read on
+    // p.6-76 - asks 0.3 f_ctr/f_y = 0.3 x 0.6 sqrt(40) / 420 = 0.271 % of the
+    // same section, 1084 mm2. It governs.
+    //
+    // This test used to expect 720 and pass on 800 mm2: the row was the grade
+    // ratio and the floor, and 6-7-4-4's own floor was not in it.
     final Check c = slabShrinkageCheck(
       elementId: 'S2',
       which: SlabShrinkage.onGround,
@@ -53,8 +61,22 @@ void main() {
       providedMm2PerMetre: 800,
       fy: 420,
     );
-    expect(c.limit, closeTo(720, 1e-9));
-    expect(c.verdict, CheckVerdict.pass);
+    expect(c.limit, closeTo(0.3 * 0.6 * math.sqrt(40) / 420 * 400000, 1e-6));
+    expect(c.verdict, CheckVerdict.fail);
+
+    // And a slab that places more than the clause asks passes on the same row.
+    // 1200 and not 1100: the row calls anything within 5 per cent of its limit
+    // a review rather than a pass, which is the shared rule and not this
+    // clause's.
+    final Check ok = slabShrinkageCheck(
+      elementId: 'S2',
+      which: SlabShrinkage.onGround,
+      fcu: 40,
+      thicknessMm: 400,
+      providedMm2PerMetre: 1200,
+      fy: 420,
+    );
+    expect(ok.verdict, CheckVerdict.pass);
   });
 
   test('a footing is held to 0.10 per cent, a different clause', () {

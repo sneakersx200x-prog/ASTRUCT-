@@ -10,13 +10,16 @@
 //   6-7-4-3, p.6-75/76  the slabs cast on the ground, 0.25 % for mild steel,
 //                       0.15 % at f_cu <= 30, 0.18 % at f_cu >= 40, linear
 //                       between them, and never fewer than five 10 mm bars per
-//                       metre each way;
+//                       metre each way - and 6-7-4-4 on the same page, which
+//                       puts a floor of 0.3 f_ctr/f_y under the reinforced slab
+//                       on grade, Eq [6-61-b];
 //   6-2-1-2-6           the same ratios for a suspended slab - the same
 //                       numbers, a different element;
 //   6-7-1 item 3, p.6-69  the footings, 0.10 % of the gross section.
 //
 // An element none of them reaches gets a row that says so and why, not a gap:
 // an element missing from a table reads as one that passed.
+import '../../input/tools/concrete_strength.dart' show fctrNmm2;
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
@@ -38,8 +41,20 @@ double shrinkageRatio({required double fcu, bool mildSteel = false}) {
 
 /// The clause a slab's row cites, and the page it is on.
 enum SlabShrinkage {
-  /// A slab cast on the ground: 6-7-4-3, p.6-75/76.
-  onGround('6-7-4-3', '6-75/76', 'a slab cast on the ground'),
+  /// A slab cast on the ground: 6-7-4-3, p.6-75/76, and 6-7-4-4 on the same
+  /// page for the reinforced slab's own floor of 0.3 f_ctr/f_y, Eq [6-61-b].
+  ///
+  /// Read on the page on 29 Dec 2026: 6-7-4-4 prints «ولا تقل نسبة صلب
+  /// التسليح في هذه البلاطات عن» followed by mu = 0.3 f_ctr/f_y, with mu not
+  /// under 0.25 % for mild steel, 0.15 % at f_cu <= 30 and 0.18 % at f_cu >= 40
+  /// between them, and not fewer than five 10 mm bars a metre each way. The
+  /// ratio is the greater of the limbs, which is what this row takes.
+  onGround(
+    '6-7-4-3 and 6-7-4-4',
+    '6-75/76',
+    'a slab cast on the ground',
+    hasPointThreeFctrOverFy: true,
+  ),
 
   /// A suspended slab: 6-2-1-2-6, p.6-6.
   ///
@@ -61,6 +76,7 @@ enum SlabShrinkage {
     this.what, {
     this.hasFiveBarFloor = true,
     this.hasPointSixOverFy = false,
+    this.hasPointThreeFctrOverFy = false,
   });
 
   final String clause;
@@ -74,6 +90,9 @@ enum SlabShrinkage {
 
   /// Whether the clause carries the 0.6/f_y limb of 6-2-1-2-6.
   final bool hasPointSixOverFy;
+
+  /// Whether the clause carries 6-7-4-4's floor of 0.3 f_ctr/f_y, Eq [6-61-b].
+  final bool hasPointThreeFctrOverFy;
 }
 
 /// The slab's shrinkage row: the steel placed against the ratio and the floor.
@@ -130,9 +149,31 @@ Check slabShrinkageCheck({
     if (fromFy > required) required = fromFy;
     limbs.add('0.6/f_y of it, ${fromFy.toStringAsFixed(0)} mm2 a metre');
   }
+  // 6-7-4-4, Eq [6-61-b] on p.6-76: the reinforced slab on grade carries at
+  // least 0.3 f_ctr/f_y. Without it the row asked 0.15 per cent of a 140 mm
+  // slab - 210 mm2 a metre - where the code asks 329 on the same section.
+  if (which.hasPointThreeFctrOverFy) {
+    if (fy == null || fy <= 0) {
+      return Check(
+        id: 'shrinkage',
+        elementId: elementId,
+        nameKey: 'Shrinkage and temperature steel',
+        verdict: CheckVerdict.notComputed,
+        source: source,
+        noteEn: 'Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not '
+            'held',
+        atMost: false,
+      );
+    }
+    final double fctr = fctrNmm2(fcu: fcu, fy: fy);
+    final double fromFctr = 0.3 * fctr / fy * gross;
+    if (fromFctr > required) required = fromFctr;
+    limbs.add('0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76, '
+        '${fromFctr.toStringAsFixed(0)} mm2 a metre');
+  }
   if (which.hasFiveBarFloor && kFiveBars10PerMetreMm2 > required) {
     required = kFiveBars10PerMetreMm2;
-    limbs.add('and never fewer than five 10 mm bars a metre, '
+    limbs.add('never fewer than five 10 mm bars a metre, '
         '${kFiveBars10PerMetreMm2.toStringAsFixed(0)} mm2');
   }
   // The requirement is known and the placed steel is not: the row carries the

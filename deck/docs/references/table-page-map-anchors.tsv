@@ -6,8 +6,82 @@
 # dpi must be >= 600: a number read below that is a question mark, not a number.
 # A repeated number is legal only when BOTH pages are read rows: the print does
 # repeat a number, and a derived row must never be allowed to repeat one.
+6	letter:أ	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+8	letter:ب	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+9	letter:ج	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+10	letter:د	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+11	letter:هـ	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+12	letter:و	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
+13	letter:ز	600	read	footer prints an abjad letter, not a chapter-page (n1/n2.png)
 25	1-1	600	read	footer read in the 13-row montage (m2.png); chapter 1 opens here
 26	1-2	600	read	footer read in the 13-row montage (m2.png)
+27	1-3	600	read	footer read in the 7-row montage (m3/m4.png)
+28	2-1	600	read	footer read in the 7-row montage (m3/m4.png)
+29	2-2	600	read	footer read in the 7-row montage (m3/m4.png)
+30	2-3	600	read	footer read in the 7-row montage (m3/m4.png)
+31	2-4	600	read	footer read in the 7-row montage (m3/m4.png)
+32	2-5	600	read	footer read in the 7-row montage (m3/m4.png)
+33	2-5	900	read	standalone footer read at 900 dpi (p33.png): the print repeats 2-5, PDF 32 prints it too
+34	2-6	600	read	footer read in the 7-row montage (m3/m4.png)
+35	2-7	600	read	footer read in the 7-row montage (m3/m4.png)
+36	2-8	600	read	footer read in the 7-row montage (m3/m4.png)
+37	2-9	600	read	footer read in the 7-row montage (m3/m4.png)
+38	2-10	600	read	footer read in the 7-row montage (m3/m4.png)
+39	2-11	600	read	footer read in the 7-row montage (m3/m4.png)
+40	2-12	600	read	footer read in the 7-row montage (m3/m4.png)
+43	2-15	600	read	footer read in the 7-row montage (m5/m6.png); the digits were ambiguous at this size and the sequence from 40=2-12 settled them
+44	2-16	600	read	footer read in the 7-row montage (m5/m6.png); the digits were ambiguous at this size and the sequence from 40=2-12 settled them
+45	2-17	600	read	footer read in the 7-row montage (m5/m6.png); the digits were ambiguous at this size and the sequence from 40=2-12 settled them
+46	2-18	600	read	footer read in the 7-row montage (m5/m6.png); the digits were ambiguous at this size and the sequence from 40=2-12 settled them
+47	2-19	600	read	footer read in the 7-row montage (m5/m6.png); the digits were ambiguous at this size and the sequence from 40=2-12 settled them
+49	2-21	600	read	footer read in the 7-row montage (m5/m6.png)
+50	2-22	600	read	footer read in the 7-row montage (m5/m6.png)
+51	2-23	600	read	footer read in the 7-row montage (m5/m6.png)
+52	2-24	600	read	footer read in the 7-row montage (m5/m6.png)
+53	2-25	600	read	footer read in the 7-row montage (m5/m6.png)
+54	2-26	600	read	footer read in the 7-row montage (m5/m6.png)
+55	2-27	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+56	2-28	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+57	2-29	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+58	2-30	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+59	2-31	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+60	2-32	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+61	2-33	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+62	2-34	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+63	2-35	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+64	2-36	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+65	2-37	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+66	2-38	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+67	2-39	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+68	2-40	600	read	footer read in the 7-row montage (q1/q2.png); the run is consecutive
+69	2-41	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+70	2-42	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+71	2-43	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+72	2-44	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+73	2-45	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+74	2-46	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+75	3-1	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+76	3-2	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+77	3-3	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+78	3-4	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+79	3-5	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+80	3-6	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+81	4-1	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+82	4-2	600	read	footer read in the 7-row montage (q3/q4.png); the run is consecutive
+83	4-3	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+84	4-4	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+85	4-5	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+86	4-6	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+87	4-7	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+88	4-8	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+89	4-9	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+90	4-10	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+91	4-11	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+92	4-12	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+93	4-13	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+94	4-14	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+95	4-15	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
+96	4-16	600	read	footer read in the 7-row montage (r1/r2.png); the run is consecutive
 232	6-41	600	read	footer read on the bottom band
 233	6-42	600	read	footer read on the bottom band
 234	6-43	900	read	standalone footer read at 900 dpi (f234b.png)

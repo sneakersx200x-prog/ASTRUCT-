@@ -5,6 +5,7 @@
 // page's language, and computes the moment the field holds a number. A field
 // that reaches the screen and not the engine is a field that changes nothing.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/beam/beam_engine.dart';
 import 'package:astruct/engine/design/loads/beam_loads.dart';
@@ -19,6 +20,7 @@ import 'package:astruct/engine/results/check.dart';
 Project _project() => Project(name: 'a building');
 
 PileCapInput _cap() => const PileCapInput(
+  exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 420, maxAggregateMm: 20);
 

@@ -6,12 +6,14 @@
 // test the change is not covered: the next person to open the file can put the
 // 25 back and nothing goes red.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
 
 PileCapInput _cap({required double bottomBarMm, required double maxAggMm}) =>
     PileCapInput(
+      exposureWmaxMm: 0.20, // section 2 of table 4-11
       fcu: 30,
       fy: 420,
       maxAggregateMm: maxAggMm,

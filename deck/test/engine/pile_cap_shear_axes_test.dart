@@ -9,11 +9,13 @@
 // the three piles beyond the section carry 2000 kN between them; and the stress
 // is that load over the width of the plane it crosses.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
 PileCapInput _cap({double lengthMm = 5200, double widthMm = 5200}) =>
     PileCapInput(
+      exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,
       fcu: 30,

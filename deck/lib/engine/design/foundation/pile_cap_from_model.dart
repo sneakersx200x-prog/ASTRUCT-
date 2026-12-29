@@ -45,6 +45,8 @@ import '../geotech/geotech_engine.dart';
 import '../model/building_model.dart';
 import '../model/model_footings.dart' show gridLines;
 import 'pile_cap_engine.dart';
+import '../../input/project/crack_section.dart';
+import '../../input/tools/crack_width.dart';
 
 /// The spacing between pile centres this engine draws, as a multiple of the
 /// diameter. Practice: ECP 203 sets no pile spacing, and the number is printed
@@ -92,7 +94,7 @@ class PileDesignConfig {
     this.gammaS = 1.15,
     this.serviceRatio,
     this.spacingFactor = kPilePracticeSpacingFactor,
-    this.exposureWmaxMm = 0.2,
+    required this.exposureSection,
   });
 
   /// The boreholes, as the project keeps them.
@@ -127,7 +129,12 @@ class PileDesignConfig {
   final double? serviceRatio;
 
   final double spacingFactor;
-  final double exposureWmaxMm;
+
+  /// The project's exposure section of table 4-11, which is where a crack
+  /// width limit comes from. It was a flat 0.2 mm for every cap, so a project
+  /// in section 4 was designed to a limit the code does not give it and one in
+  /// section 1 was given steel it did not need.
+  final ExposureSection? exposureSection;
 
   /// What this config is missing, named one at a time.
   List<String> get missing => <String>[
@@ -138,6 +145,9 @@ class PileDesignConfig {
     if (aggregateMm == null) 'the nominal maximum aggregate size',
     if (serviceRatio == null || serviceRatio! <= 0)
       'the dead-to-live split the service load is taken with',
+    if (exposureSection == null)
+      'the exposure section of table 4-11, which the crack width limit w_max '
+          'is read from',
   ];
 }
 
@@ -768,7 +778,7 @@ PileCapsFromModel pileCapsFromColumns(
         pileFractions: geometry.fractions,
         bottomBarMm: config.bottomBarMm,
         maxAggregateMm: config.aggregateMm,
-        exposureWmaxMm: config.exposureWmaxMm,
+        exposureWmaxMm: config.exposureSection!.wMaxMm,
       );
       final r = designPileCap(i);
       input = i;
@@ -871,5 +881,6 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
     fcu: p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu'),
     fy: p?.maybeNumber('slab', 'fy') ?? p?.maybeNumber('footings', 'fy'),
     serviceRatio: serviceRatioReadOf(p).ratio,
+    exposureSection: projectExposureSection(p),
   );
 }

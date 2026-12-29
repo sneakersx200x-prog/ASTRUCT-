@@ -91,7 +91,7 @@ class StairDxf {
     // the way the shear row says it is not calculated.
     if (input.coverMm == null) {
       doc.text(
-        'COVER NOT ENTERED - the section is not drawn',
+        language.say('COVER NOT ENTERED - the section is not drawn'),
         x: 400,
         y: 400,
         heightMm: 70,

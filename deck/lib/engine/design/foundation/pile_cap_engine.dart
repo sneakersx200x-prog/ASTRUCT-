@@ -116,7 +116,7 @@ class PileCapInput {
     this.bottomBarMm = 20,
     this.topBarMm,
     this.maxAggregateMm,
-    this.exposureWmaxMm = 0.2,
+    required this.exposureWmaxMm,
   });
 
   final double lengthMm, widthMm, thicknessMm, coverMm;

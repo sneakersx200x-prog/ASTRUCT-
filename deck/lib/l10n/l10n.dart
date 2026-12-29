@@ -2869,6 +2869,12 @@ const Map<String, String> _ar = {
   'NOT FOR CONSTRUCTION - the seismic case is not in this design':
       'مش للتنفيذ — حمل الزلازل مش داخل في التصميم ده',
   'COVER: {0} mm': 'الغطاء: {0} mm',
+  'the cover to the reinforcement': 'الغطا لحديد التسليح',
+  'the cover is not stated, so the effective depth is not known and the shear is not calculated.':
+      'الغطا مش مذكور، فالعمق الفعال مش معروف والقص مش محسوب.',
+  'NOT CALCULATED  the cover is not stated': 'مش محسوب — الغطا مش مذكور',
+  'COVER NOT ENTERED - the section is not drawn':
+      'الغطا مش مدخل — القطاع مش مرسوم',
   'The column bars run down to the bottom mat - longer than the anchorage required':
       'أشاير العمود نازلة لحد الشبكة السفلية — أطول من طول التثبيت المطلوب',
   'COLUMN: {0} x {1}': 'العمود: {0} × {1}',

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 
@@ -13,6 +14,7 @@ import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 void main() {
   // A 5.2 m square cap, nine piles at 0.15 / 0.5 / 0.85 of the side.
   const cap = PileCapInput(
+    exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCount: 9,
     fcu: 30,
     fy: 400,

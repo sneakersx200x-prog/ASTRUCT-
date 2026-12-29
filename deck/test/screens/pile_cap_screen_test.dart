@@ -5,8 +5,10 @@
 // a field that changes changes them.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/pile_cap_screen.dart';
 import 'package:astruct/state/app_state.dart';
@@ -14,6 +16,16 @@ import 'package:astruct/theme/app_theme.dart';
 
 Widget _host(Widget child) {
   final AppState s = AppState(webFonts: false);
+  // The cap's crack limit is the project's exposure section of table 4-11 and
+  // the page carries none of its own: without a project the page has no limit
+  // to design to and says so, which is the point of the change this test sits
+  // under. Section 2 is the 0.20 mm the input below is written to.
+  s.openProject(Project(
+    name: 'test',
+    modules: <String, Map<String, dynamic>>{
+      'cover': <String, dynamic>{'crackSection': 'second'},
+    },
+  ));
   return AppScope(
     state: s,
     child: MaterialApp(
@@ -42,7 +54,7 @@ PileCapInput _input({double puKn = 6000}) => PileCapInput(
   fcu: 30,
   fy: 420,
   maxAggregateMm: 20,
-  exposureWmaxMm: PileCapInput().exposureWmaxMm,
+  exposureWmaxMm: 0.20, // section 2 of table 4-11
 );
 
 /// The count and the allowable capacity used to open on 9 and 1500 kN: a

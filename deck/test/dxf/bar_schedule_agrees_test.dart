@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 
 import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
@@ -118,6 +119,7 @@ void main() {
     // built from designPileCap, which wraps that same design and adds the crack
     // checks - so the two must carry one bar, and this is where that is held.
     const input = PileCapInput(
+      exposureWmaxMm: 0.20, // section 2 of table 4-11
         pileCapacityKn: 1500,
         pileCount: 9,fcu: 30, fy: 400, maxAggregateMm: 20);
     final design = PileCapDesign.tryFrom(input)!;
