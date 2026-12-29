@@ -118,6 +118,30 @@ void main() {
     expect(pass, 138, reason: 'the 144 rows less the six in the review band');
   });
 
+  test('the minimum steel row names the area each limb is a percentage of', () {
+    // It printed the minimum in mm2 and the ratio in per cent, on two different
+    // areas: 0.79 % of the section built beside a 0.80 % floor that is a
+    // percentage of the section required. The row passed and read as a
+    // violation. Each limb now prints the area it is a percentage of.
+    final SectionCheck s = checkSection(
+      bMm: 450,
+      hMm: 450,
+      config: _config,
+      designWith: (Map<String, double> ov) => workbookReferenceDesign(_config, ov),
+    );
+    final ColumnGroupResult g =
+        s.groups.firstWhere((ColumnGroupResult r) => r.code == 'C1-G1');
+    final ColumnCheck row = columnChecks(g, lambdaLimit: _config.lambdaLimit)
+        .firstWhere((ColumnCheck r) => r.id == 'steel_min');
+    final String note = row.note();
+    expect(note, contains((g.bMm * g.hMm).toStringAsFixed(0)),
+        reason: 'the section built, which the floor is a percentage of');
+    expect(note, contains(g.requiredAreaMm2.toStringAsFixed(0)),
+        reason: 'the section required, which the strength limb is a percentage of');
+    expect(note, contains('0.60 %'),
+        reason: 'the floor as a percentage of the section built');
+  });
+
   test('one failing row is the section\'s verdict, whatever the other rows say',
       () {
     // The aggregate is what makes "the section does not hold" visible: before

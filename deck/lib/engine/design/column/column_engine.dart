@@ -1363,6 +1363,12 @@ class ColumnGroupResult {
 /// the next. One function, both branches.
 double minEccentricityMm(double sideMm) => math.max(0.05 * sideMm, 20);
 
+/// DEAD CODE, kept on purpose. Nothing in `lib/` calls this: the live minimum
+/// is [columnMinSteelLimbs], called from the design loop, and its two limbs are
+/// what the page prints. A fix made here changes nothing on any screen - the
+/// only caller is `test/engine/column_min_steel_test.dart`. Left in place with
+/// this note so the next reader does not spend an afternoon on it, and so the
+/// test that pins the formula keeps a name to call.
 double columnMinSteelMm2({
   required double mu,
   required double pdKN,

@@ -153,10 +153,17 @@ List<ColumnCheck> columnChecks(
         atMost: false,
       ),
       source: const SourceRef.code('6-4-7-أ', page: '6-55'),
+      // Each limb prints the area it is a percentage of, because the two limbs
+      // are percentages of two different sections: the floor is 0.60 per cent
+      // of the section built, the strength limb is mu per cent of the section
+      // the load requires. A page that printed the minimum in mm2 and the
+      // ratio in per cent left the reader comparing 0.79 against 0.80 on two
+      // different areas - a row that reads as a violation and is not one.
       noteKey:
           'Provided {0} mm2 against a minimum of {1} mm2, which is the greater '
-          'of the floor on the actual section, {2} mm2, and the strength limb '
-          'at mu = {3} % on P_d = {4} kN, {5} mm2. Governing: {6}.',
+          'of the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 '
+          'built), and the strength limb at mu = {3} % on P_d = {4} kN, '
+          '{5} mm2 ({9} % of the {10} mm2 required). Governing: {6}.',
       noteArgs: <String>[
         g.asProvidedMm2.toStringAsFixed(0),
         g.asMinMm2.toStringAsFixed(0),
@@ -169,6 +176,14 @@ List<ColumnCheck> columnChecks(
         g.asMinFloorMm2 >= g.asMinStrengthMm2
             ? tr('the 0.60 % floor on the actual section')
             : tr('the strength limb'),
+        (g.bMm * g.hMm) <= 0
+            ? ''
+            : (g.asMinFloorMm2 / (g.bMm * g.hMm) * 100).toStringAsFixed(2),
+        (g.bMm * g.hMm).toStringAsFixed(0),
+        g.requiredAreaMm2 <= 0
+            ? ''
+            : (g.asMinStrengthMm2 / g.requiredAreaMm2 * 100).toStringAsFixed(2),
+        g.requiredAreaMm2.toStringAsFixed(0),
       ],
     ),
     ColumnCheck(
