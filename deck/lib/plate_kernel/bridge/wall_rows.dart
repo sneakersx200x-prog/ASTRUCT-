@@ -9,6 +9,7 @@
 
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
+import '../../engine/input/tools/development_length.dart';
 import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../plate_kernel.dart';
@@ -22,6 +23,11 @@ List<WallPlateInput> wallPlateInputsFor({
   required List<WallNode> walls,
   required WallInputsOfProject inputs,
   List<String>? refusals,
+  // The plan's grid, when the caller has it: a wall's axis is the line it
+  // stands on, and the plan already names those lines. A wall that lies on no
+  // line gets no name rather than a guessed one.
+  List<GridLine> xLines = const <GridLine>[],
+  List<GridLine> yLines = const <GridLine>[],
 }) {
   if (walls.isEmpty) {
     refusals?.add('The model holds no wall, so there is no wall plate');
@@ -71,6 +77,11 @@ List<WallPlateInput> wallPlateInputsFor({
       (designed as Settled<List<WallDesign>>).value;
   if (designs.isEmpty) return const <WallPlateInput>[];
 
+  // The lap: the engine's development length for this bar, and the splice rule
+  // of item ج on 4-58. Whether the steel at the section is less than twice what
+  // is required is read from the design's own two areas, not assumed; a wall's
+  // vertical bars are all spliced at the floor, which is what makes the second
+  // condition true.
   final List<WallPlateInput> out = <WallPlateInput>[];
   for (final WallDesign d in designs) {
     final double? vDia = d.barDiaMm;
@@ -80,6 +91,29 @@ List<WallPlateInput> wallPlateInputsFor({
     if (vDia == null || vSpace == null || hDia == null || hSpace == null) {
       refusals?.add('${d.input.id}: the design placed no distributed steel');
       continue;
+    }
+    final double ld = developmentLengthMm(
+      phiMm: vDia,
+      fy: inputs.fy!,
+      fcu: inputs.fcu!,
+      surface: BarSurface.deformed,
+    );
+    final double provided = d.asProvidedPerFaceMm2 ?? 0;
+    final double required = d.areq ?? 0;
+    final double lap = tensionLapMm(
+      ldMm: ld,
+      lessThanTwiceRequired: required > 0 && provided < 2 * required,
+      moreThanHalfSpliced: true,
+    );
+    final WallNode node = walls.firstWhere((WallNode w) => w.id == d.input.id);
+    final bool horizontal = (node.y0 - node.y1).abs() < 0.01;
+    String? axis;
+    for (final GridLine l in horizontal ? yLines : xLines) {
+      // The node is in metres and the plan's lines are in millimetres.
+      if ((l.atMm - (horizontal ? node.y0 : node.x0) * 1000).abs() < 1) {
+        axis = l.name;
+        break;
+      }
     }
     out.add(WallPlateInput(
       mark: d.input.id,
@@ -113,6 +147,10 @@ List<WallPlateInput> wallPlateInputsFor({
       ],
       fcu: inputs.fcu,
       fy: inputs.fy,
+      ldMm: ld,
+      lapMm: lap,
+      axisLabel: axis,
+      rhoPct: inputs.rhoPct,
     ));
   }
   return out;

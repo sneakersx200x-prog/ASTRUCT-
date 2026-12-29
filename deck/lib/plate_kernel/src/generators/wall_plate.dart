@@ -41,12 +41,28 @@ class WallPlateInput {
     required this.meshes,
     this.fcu,
     this.fy,
+    this.ldMm,
+    this.lapMm,
+    this.axisLabel,
+    this.rhoPct,
   });
 
   final String mark;
   final double lengthMm, heightMm, thicknessMm, coverMm;
   final List<WallMesh> meshes;
   final double? fcu, fy;
+
+  /// The development length and the lap the bars are fixed with, from the
+  /// engine's own code module. Null when the design has not given them: a lap
+  /// the drawing made up is a lap nobody checked.
+  final double? ldMm, lapMm;
+
+  /// The wall's axis, as the plan names it. A wall drawn without one is a wall
+  /// the reader has to find on another sheet.
+  final String? axisLabel;
+
+  /// The steel ratio the design was held to, per cent.
+  final double? rhoPct;
 }
 
 /// Builds the views of one wall.
@@ -100,10 +116,91 @@ class WallPlate {
       }
     }
 
+    // The first bar's set-out from the face: without it the fixer starts
+    // wherever he likes. It is the cover plus half the bar, read off the
+    // section the plate draws beside it - not a number typed here.
+    final WallMesh? vMesh = input.meshes
+        .cast<WallMesh?>()
+        .firstWhere((m) => m!.direction == 'vertical', orElse: () => null);
+    final double firstBar = from + (vMesh?.diameterMm ?? 0) / 2;
+    if (vMesh != null) {
+      // A leader, not a dimension: 30 mm at 1:20 is 1.5 mm on the paper, and a
+      // dimension that narrow prints its number on the wall's own edge line.
+      // The leader takes the number outside, where nothing is drawn.
+      ents.add(Seg(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.dims,
+        a: Pt(firstBar, 0),
+        b: Pt(-small * 12, -small * 10),
+      ));
+      ents.add(Txt(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.text,
+        text: 'FIRST BAR ${firstBar.toStringAsFixed(0)} FROM FACE',
+        at: Pt(-small * 13, -small * 11),
+        heightMm: t,
+        align: HAlign.right,
+      ));
+    }
+
+    // The lap at the floor: the vertical bars of this storey are spliced to the
+    // starters below, and the length is the code's, from the engine, not this
+    // file's. The band is drawn where the splice is so the fixer can see how
+    // far it reaches up the wall.
+    final double? lap = input.lapMm;
+    if (lap != null && lap > 0) {
+      final band = <Pt>[const Pt(0, 0), Pt(_l, 0), Pt(_l, lap), Pt(0, lap)];
+      ents.add(Poly(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.hatch,
+        points: band,
+        closed: true,
+      ));
+      // The words stand outside the wall, clear of the two curtains: a label
+      // set inside a wall's face lands on a bar at one scale or another, and
+      // the plate's own check refuses a word crossed by a line.
+      ents.add(Txt(
+        id: Ids.next('wall'),
+        layer: LayerCatalog.text,
+        text: 'LAP ${lap.toStringAsFixed(0)} - SPLICE ZONE',
+        at: Pt(_l + small * 2, lap * 0.5),
+        heightMm: t,
+        align: HAlign.left,
+      ));
+      // And the starters themselves, below the floor line: the bars this
+      // storey laps onto. They come out of the slab under it.
+      if (vMesh != null) {
+        for (var p = firstBar; p <= _l - from + 0.01; p += vMesh.spacingMm) {
+          ents.add(Seg(
+            id: Ids.next('wall'),
+            layer: LayerCatalog.mainSteel,
+            a: Pt(p, -lap),
+            b: Pt(p, 0),
+          ));
+        }
+      }
+    }
+
+    // The axis the wall stands on, as the plan names it: a wall drawn without
+    // one is a wall the reader has to go and find on another sheet.
+    final String? axis = input.axisLabel;
+    if (axis != null && axis.isNotEmpty) {
+      for (final x in <double>[0, _l]) {
+        ents.add(Txt(
+          id: Ids.next('wall'),
+          layer: LayerCatalog.text,
+          text: 'AXIS $axis',
+          at: Pt(x, _h + small * 9),
+          heightMm: t,
+          align: x == 0 ? HAlign.left : HAlign.right,
+        ));
+      }
+    }
+
     // The marks, in the margin above the wall.
     var k = 0;
     for (final m in input.meshes) {
-      final at = Pt(_l * (0.3 + 0.25 * k), _h + small * 8);
+      final at = Pt(_l * (0.28 + 0.4 * k), _h + small * 18);
       ents.add(BarMarkE(
         id: Ids.next('mark'),
         layer: LayerCatalog.rebar,
@@ -123,7 +220,7 @@ class WallPlate {
         text: '${m.direction == 'vertical' ? 'V' : 'H'} \u00D8'
             '${m.diameterMm.toStringAsFixed(0)}'
             '@${m.spacingMm.toStringAsFixed(0)}',
-        at: Pt(at.x, at.y - t * 3),
+        at: Pt(at.x, at.y - t * 4),
         heightMm: t,
         align: HAlign.center,
       ));
@@ -135,9 +232,12 @@ class WallPlate {
       id: Ids.next('wall'),
       layer: LayerCatalog.dims,
       dimKind: DimKind.aligned,
-      p1: const Pt(0, 0),
-      p2: Pt(_l, 0),
-      offsetMm: -small * 4,
+      // Along the top edge: below the wall is the starter zone, and a
+      // dimension line drawn through the bars is a line the reader reads as a
+      // bar. Set inside the wall it crosses the curtains instead.
+      p1: Pt(0, _h),
+      p2: Pt(_l, _h),
+      offsetMm: small * 4,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
@@ -149,7 +249,7 @@ class WallPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(0, _h),
-      offsetMm: small * 4,
+      offsetMm: -small * 4,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
@@ -167,6 +267,20 @@ class WallPlate {
       elementRef: input.mark,
       minScaleDenominator: 20,
       layerSet: LayerCatalog.standard,
+      notes: <String>[
+        'COVER ${input.coverMm.toStringAsFixed(0)} MM TO ALL REINFORCEMENT.',
+        if (input.lapMm != null && input.lapMm! > 0)
+          'VERTICAL BARS SPLICED AT EVERY FLOOR: LAP '
+              '${input.lapMm!.toStringAsFixed(0)} MM (4-58).',
+        if (input.ldMm != null)
+          'DEVELOPMENT LENGTH '
+              '${input.ldMm!.toStringAsFixed(0)} MM INTO THE SUPPORT.',
+        if (input.rhoPct != null)
+          'STEEL RATIO NOT LESS THAN '
+              '${input.rhoPct!.toStringAsFixed(2)} PER CENT, EACH FACE, EACH '
+              'DIRECTION.',
+        'THE TWO CURTAINS ARE LINKED THROUGH THE WALL THICKNESS.',
+      ],
     );
   }
 

@@ -263,10 +263,16 @@ class PlateRegister {
       title: 'Wall details',
       titleAr: 'تفاصيل الحوائط',
       // Two walls of the sample building, designed: the face and the section
-      // of each, at 1:20 on A2. The reference building's model carries no wall,
-      // so this is measured on the sample the tool states.
+      // of each. The reference building's model carries no wall, so this is
+      // measured on the sample the tool states.
+      //
+      // A1, not A2: the elevation now carries what a fixer needs - the first
+      // bar's set-out, the splice zone at the floor with its lap, the starters
+      // below it, the axis, and the notes - and those took the room A2 had
+      // left. Measured again after the detailing went in: A2 refuses the plate
+      // at 2.00 mm, A1 holds it at 1:20.
       state: PlateState.built,
-      measuredPaper: 'A2',
+      measuredPaper: 'A1',
       measuredScale: '1:20',
     ),
     PlateEntry(
