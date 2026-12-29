@@ -575,6 +575,7 @@ class ColumnSheet {
         circularRows(result, input);
     final int split = math.min(4, rows.length);
     final pw.Document doc = pw.Document(
+      theme: f.theme(),
       title: '$member — ${project.name}',
       author: kAppName,
       creator: kAppName,
@@ -670,6 +671,7 @@ class ColumnSheet {
   }) async {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
+      theme: f.theme(),
       title: '$member — ${project.name}',
       author: kAppName,
       creator: kAppName,

@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'identity.dart';
 import 'arabic_shape.dart';
+import 'bidi_runs.dart';
 import 'bar_shape.dart';
 import 'citation.dart';
 import '../engine/input/tools/bar_schedule.dart';
@@ -191,6 +192,46 @@ class ReportShell {
   /// The style the document's language is set in: the Arabic face when the
   /// sheet is Arabic, the Latin one when it is English. A translated sentence
   /// set in the Latin face is boxes, so the two always move together.
+  /// The subtitle line, set run by run.
+  ///
+  /// The line names the code, the member, the panel and the grades in one
+  /// string: `… · t 300 mm, fcu 30, fy 420`. Printed as one string inside the
+  /// sheet's right-to-left block, the writer placed the neutral punctuation by
+  /// the paragraph's direction: `fcu` and `fy` swapped and the comma before
+  /// `fy` disappeared into the run beside it. Each run of one script is set in
+  /// its own direction here, and the runs are laid out in the order the line
+  /// was written, so the grades keep their order and the commas keep their
+  /// place.
+  static pw.Widget _subtitleLine(ReportFonts f, String lang, String text) {
+    final bool arabic = DocLang.isArabic(lang);
+    final pw.TextStyle style = _style(f, lang, 7.6, color: muted);
+    final List<BidiRun> runs = bidiRuns(withoutIsolates(text));
+    if (runs.length < 2) {
+      return pw.Text(_s(lang, text), style: style);
+    }
+    final List<pw.Widget> parts = <pw.Widget>[
+      for (final BidiRun r in runs)
+        pw.Text(
+          r.text,
+          style: style,
+          // The direction is the run's own, not the paragraph's: a run of
+          // digits has no strong character to place it, so it takes the
+          // paragraph's direction and a year came out as `2025-203`.
+          textDirection: r.rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        ),
+    ];
+    // The runs are laid out in the order the line was written. An Arabic line
+    // reads from the right, so its first run is its rightmost: the list is
+    // handed over reversed and the line ends at the right margin.
+    return pw.Wrap(
+      alignment: arabic ? pw.WrapAlignment.end : pw.WrapAlignment.start,
+      // The space between two runs: the runs carry none, because a run's own
+      // direction decides which end its first character sits at.
+      spacing: 2.1,
+      children: arabic ? parts.reversed.toList() : parts,
+    );
+  }
+
   static pw.TextStyle _style(
     ReportFonts f,
     String lang,
@@ -592,10 +633,7 @@ class ReportShell {
                 _s(lang, _cap(member)),
                 style: _style(f, lang, 11.5, weight: pw.FontWeight.bold),
               ),
-              pw.Text(
-                _s(lang, _cap(subtitle)),
-                style: _style(f, lang, 7.6, color: muted),
-              ),
+              _subtitleLine(f, lang, _cap(subtitle)),
             ],
           ),
         ],

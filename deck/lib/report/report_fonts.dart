@@ -72,6 +72,20 @@ class ReportFonts {
   /// The instance once [load] has run, for code that draws after it.
   static ReportFonts? get current => _cached;
 
+  /// The document's own default style: the Latin face, with the Arabic face
+  /// behind it.
+  ///
+  /// Every text in a report names a style, and every style names a face, so
+  /// this changes nothing on a page that is set properly. It is the floor
+  /// under a text that reaches a page without one: the pdf library sets such a
+  /// text in the standard face, which has no Arabic glyph at all, and draws a
+  /// placeholder box for every letter.
+  pw.ThemeData theme() => pw.ThemeData.withFont(
+    base: latin,
+    bold: bold,
+    fontFallback: <pw.Font>[arabic],
+  );
+
   /// A style for Latin text, with the Arabic face behind it for the marks
   /// Manrope does not carry.
   pw.TextStyle t(

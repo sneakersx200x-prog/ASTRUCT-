@@ -408,6 +408,7 @@ class FootingSheet {
   }) async {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
+      theme: f.theme(),
       title: '$member — ${project.name}',
       author: kAppName,
       creator: kAppName,

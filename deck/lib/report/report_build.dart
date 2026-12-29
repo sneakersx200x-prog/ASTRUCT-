@@ -39,6 +39,7 @@ class ReportBuild {
     // happens to be English: the guard on sheet labels counts a bare string.
     final String name = member ?? docTr(lang, 'Seismic design sheet');
     final doc = pw.Document(
+      theme: f.theme(),
       compress: compress,
       title: '$member — ${project.name}',
       author: kAppName,
@@ -77,6 +78,8 @@ class ReportBuild {
     String revision = 'A',
     bool isDemo = false,
     DateTime? date,
+    int sheetNumber = 1,
+    int sheetCount = 1,
   }) =>
       SlabReport(
         lang: lang,
@@ -87,6 +90,8 @@ class ReportBuild {
         revision: revision,
         isDemo: isDemo,
         date: date,
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
       ).page(f);
 
   /// The ribbed panel's sheet, from the design the building holds.
@@ -99,6 +104,8 @@ class ReportBuild {
     String revision = 'A',
     bool isDemo = false,
     DateTime? date,
+    int sheetNumber = 1,
+    int sheetCount = 1,
   }) =>
       RibbedSlabReport(
         lang: lang,
@@ -108,6 +115,8 @@ class ReportBuild {
         revision: revision,
         isDemo: isDemo,
         date: date,
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
       ).page(f);
 
   /// The seismic sheet, from the engine's own report.
@@ -126,6 +135,7 @@ class ReportBuild {
     // happens to be English: the guard on sheet labels counts a bare string.
     final String name = member ?? docTr(lang, 'Seismic design sheet');
     final doc = pw.Document(
+      theme: f.theme(),
       compress: compress,
       title: '$name — ${project.name}',
       author: kAppName,

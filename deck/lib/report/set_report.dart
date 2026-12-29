@@ -133,16 +133,24 @@ class SetReport {
   /// How many sheets each member really takes, once [build] has laid them out.
   List<int>? _printed;
 
-  /// The number of sheets the set will have, cover included.
+  /// The number of drawing sheets the set will have.
+  ///
+  /// The cover is the index, not a sheet: it used to count itself, so a file of
+  /// a cover and one sheet said "2 sheets" on the cover, numbered that sheet 2
+  /// in the index, and printed "1 of 1" in the sheet's own title block - one
+  /// file, two numbers. The title block is the document the reviewer reads and
+  /// the number a site instruction names, so the drawing sheets are what the
+  /// set counts.
   int get sheetCount {
     final List<int>? printed = _printed;
-    if (printed != null) return 1 + printed.fold<int>(0, (int a, int b) => a + b);
-    return 1 + members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
+    if (printed != null) return printed.fold<int>(0, (int a, int b) => a + b);
+    return members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
   }
 
   Future<List<int>> build() async {
     final ReportFonts f = await ReportFonts.load();
     final pw.Document doc = pw.Document(
+      theme: f.theme(),
       compress: compress,
       title: '${titleText} — ${project.name}',
       author: author,
@@ -176,7 +184,7 @@ class SetReport {
     // names: a man looking for the column sheet should not have to page through
     // thirty sheets to find it.
     final List<int> firstPage = <int>[];
-    int p = 2;
+    int p = 1;
     for (int i = 0; i < members.length; i++) {
       firstPage.add(p);
       p += printed[i];

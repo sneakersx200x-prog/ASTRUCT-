@@ -560,6 +560,7 @@ Future<Uint8List> influenceSheetDocument({
 }) async {
   final ReportFonts f = await ReportFonts.load();
   final pw.Document doc = pw.Document(
+    theme: f.theme(),
     compress: compress,
     title: '${docTr(lang, member ?? 'Influence lines')} — ${project.name}',
     author: kAppName,

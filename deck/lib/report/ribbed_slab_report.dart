@@ -26,6 +26,8 @@ class RibbedSlabReport {
     this.revision = 'A',
     this.isDemo = false,
     this.date,
+    this.sheetNumber = 1,
+    this.sheetCount = 1,
   });
 
   final String lang;
@@ -35,6 +37,12 @@ class RibbedSlabReport {
   final String revision;
   final bool isDemo;
   final DateTime? date;
+
+  /// The sheet's place in the set, printed in its title block. The set numbers
+  /// its drawing sheets; a sheet that prints "1 of 1" beside a cover that counts
+  /// two is the same file saying two different things.
+  final int sheetNumber;
+  final int sheetCount;
 
   String get projectName => project.name;
 
@@ -213,6 +221,8 @@ class RibbedSlabReport {
       // that says what it holds.
       drawing: (double height) => pw.SizedBox(height: height),
       showDrawing: false,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
       note: docTr(lang, 'The section is drawn on the screen from the same '
           'numbers; the plate is a separate file.'),
       documentTitle: docTr(lang, 'Ribbed slab panel'),
