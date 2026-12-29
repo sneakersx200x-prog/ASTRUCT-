@@ -86,6 +86,16 @@ void main() {
         '${totalAfter.toStringAsFixed(0)} mm2');
 
     expect(rows.length, greaterThan(1));
+    // The number, by hand, not path against path. The reference loads are dead
+    // 6.895 (slab 0.140 x 25 = 3.500, plus finishes 1.995, plaster 0.400 and
+    // partitions 1.000) and live 2.000. Live is 29 % of dead, so (3-2) applies:
+    // 1.50 x (6.895 + 2.000) = 13.3425, against (3-1)'s 1.40 x 6.895 + 1.60 x
+    // 2.000 = 12.853. The larger governs, and this is the assertion that fails
+    // if the design ever goes back to (3-1) alone. ECP 2025, 3-2-1-1, p.3-2.
+    expect(m.loads.gravityCombinations!.governing.id, '3-2');
+    expect(m.loads.gravityCombinations!.governing.knm2, closeTo(13.3425, 1e-9));
+    expect(m.designLoadKnm2, closeTo(13.3425, 1e-9),
+        reason: 'the design load is the governing equation, not 12.853');
     // The envelope may only add: see the note at the top of the file.
     expect(lighter, 0, reason: 'a line came out lighter than (3-1)');
     expect(totalAfter, greaterThanOrEqualTo(totalBefore - 1e-9));
