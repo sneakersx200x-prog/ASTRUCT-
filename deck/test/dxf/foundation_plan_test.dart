@@ -134,7 +134,10 @@ void main() {
         paper: paper,
         title: SheetFrame.arabicOf('FOUNDATION PLAN') ?? 'FOUNDATION PLAN',
         number: 'S-02',
-        scale: 'as noted',
+        // The scale the plate is drawn at, not 'as noted': one view at one
+        // scale is a plate that can state its own ratio, and the register
+        // already says 1:50 for S-02.
+        scale: '1:50',
         language: SheetLanguage.arabic,
       ),
     );
@@ -167,7 +170,7 @@ void main() {
     final bytes = await PlatePage.pdf(doc);
     expect(String.fromCharCodes(bytes).startsWith('%PDF'), isTrue);
     final out = Directory('/tmp/astruct-plate')..createSync(recursive: true);
-    File('${out.path}/S-03-plan.pdf').writeAsBytesSync(bytes);
+    File('${out.path}/S-02-plan.pdf').writeAsBytesSync(bytes);
   });
 
   test('each pad is drawn at its own size, and the sizes differ', () {
@@ -278,6 +281,36 @@ void main() {
     for (final n in ['1', '2', '3', '4', 'A', 'B', 'C']) {
       expect(read.texts.where((t) => t.text.trim() == n), isNotEmpty,
           reason: 'axis $n is not on the plan');
+    }
+  });
+
+  test('the axes carry their distances, in millimetres', () {
+    // The sheet's note says every dimension is in millimetres. A plan with no
+    // distance between two axes is a plan nobody sets out from.
+    final plan = FoundationPlanDxf(model: m, pads: placed.pads);
+    final dims = plan.build(sheet: false).entities.whereType<DxfDimension>();
+    double span(DxfDimension d) => d.axis == DxfDimAxis.x
+        ? (d.b.x - d.a.x).abs()
+        : (d.b.y - d.a.y).abs();
+    final horizontal = [
+      for (final d in dims)
+        if (d.axis == DxfDimAxis.x) span(d),
+    ];
+    final vertical = [
+      for (final d in dims)
+        if (d.axis == DxfDimAxis.y) span(d),
+    ];
+    // Three bays of 5 m and the overall 15, along X; two of 6 and the overall
+    // 12, along Y - beside the pads' own dimensions, which are not these.
+    expect(horizontal.where((s) => (s - 5000).abs() < 0.5), hasLength(3));
+    expect(horizontal.where((s) => (s - 15000).abs() < 0.5), hasLength(1));
+    expect(vertical.where((s) => (s - 6000).abs() < 0.5), hasLength(2));
+    expect(vertical.where((s) => (s - 12000).abs() < 0.5), hasLength(1));
+    // And the numbers are written on the sheet, not only in the entity list.
+    final read = readDxf(plan.build().toDxf());
+    for (final n in ['5000', '6000', '15000', '12000']) {
+      expect(read.texts.where((t) => t.text.trim() == n), isNotEmpty,
+          reason: 'the $n dimension is not written on the sheet');
     }
   });
 

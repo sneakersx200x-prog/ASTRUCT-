@@ -112,6 +112,27 @@ class FoundationPlanDxf {
       if (cb != null && ch != null && cb > 0 && ch > 0) {
         doc.rect(cx - cb / 2, cy - ch / 2, cb, ch, layer: _layerColumn);
       }
+      // The pad's own size, on the pad. The schedule's row is where the steel
+      // is read; this is where the size is read, and the sheet's note says every
+      // dimension is in millimetres unless it says otherwise.
+      doc.dimension(
+        a: DxfPoint(cx - w / 2, cy - l / 2),
+        b: DxfPoint(cx + w / 2, cy - l / 2),
+        axis: DxfDimAxis.x,
+        lineAtMm: cy - l / 2 - 240,
+        layer: _layerDims,
+        textHeightMm: 110,
+        arrowMm: 40,
+      );
+      doc.dimension(
+        a: DxfPoint(cx - w / 2, cy - l / 2),
+        b: DxfPoint(cx - w / 2, cy + l / 2),
+        axis: DxfDimAxis.y,
+        lineAtMm: cx - w / 2 - 240,
+        layer: _layerDims,
+        textHeightMm: 110,
+        arrowMm: 40,
+      );
       // The tag names the schedule row, not the steel: a tag is read at the pad
       // and the steel is read off the row it names. Pads of one size carry one
       // tag, because they are one row.
@@ -123,6 +144,53 @@ class FoundationPlanDxf {
         layer: _layerText,
       );
     }
+
+    // The axes' own dimensions: the bays and the overall. A plan whose only
+    // distances are the pads' sizes is a plan a man cannot set out, and the
+    // note on the sheet says every dimension is in millimetres - which is a
+    // promise this is the only place that keeps.
+    final below = minY - grid.axisRoomMm * 1.4;
+    final leftOf = minX - grid.axisRoomMm * 1.4;
+    for (var i = 0; i + 1 < xs.length; i++) {
+      doc.dimension(
+        a: DxfPoint(xs[i], minY),
+        b: DxfPoint(xs[i + 1], minY),
+        axis: DxfDimAxis.x,
+        lineAtMm: below,
+        layer: _layerDims,
+        textHeightMm: 130,
+        arrowMm: 45,
+      );
+    }
+    doc.dimension(
+      a: DxfPoint(xs.first, minY),
+      b: DxfPoint(xs.last, minY),
+      axis: DxfDimAxis.x,
+      lineAtMm: below - grid.axisRoomMm * 0.8,
+      layer: _layerDims,
+      textHeightMm: 130,
+      arrowMm: 45,
+    );
+    for (var i = 0; i + 1 < ys.length; i++) {
+      doc.dimension(
+        a: DxfPoint(minX, ys[i]),
+        b: DxfPoint(minX, ys[i + 1]),
+        axis: DxfDimAxis.y,
+        lineAtMm: leftOf,
+        layer: _layerDims,
+        textHeightMm: 130,
+        arrowMm: 45,
+      );
+    }
+    doc.dimension(
+      a: DxfPoint(minX, ys.first),
+      b: DxfPoint(minX, ys.last),
+      axis: DxfDimAxis.y,
+      lineAtMm: leftOf - grid.axisRoomMm * 0.8,
+      layer: _layerDims,
+      textHeightMm: 130,
+      arrowMm: 45,
+    );
 
     // What the plan does not carry, said in words: a sheet that stays silent
     // about a footing it could not place reads as a sheet that has them all.
