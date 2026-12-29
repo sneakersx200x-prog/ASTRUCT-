@@ -525,16 +525,33 @@ class LayoutEngine {
           }
         }
         for (final d in attempts) {
-          final sheet = _tryPlace(
-            viewsAt == null ? views : viewsAt(d),
-            p.drawingBox,
-            d,
-            p,
-            block,
-            notes,
-          );
-          if (sheet == null) continue;
-          if (sheetHere == null || _better(sheet, sheetHere)) sheetHere = sheet;
+          final List<PlateView> at = viewsAt == null ? views : viewsAt(d);
+          // More than one arrangement is tried. The rows fill greedily by
+          // default, which puts everything on one line and leaves the sheet
+          // half empty; a plate of five views wants two columns or one, and
+          // which one it wants is a property of the paper it is on, not of the
+          // code. The first arrangement that fits, at the largest scale, wins.
+          final List<int?> arrangements = <int?>[
+            null,
+            2,
+            1,
+          ];
+          for (final int? cols in arrangements) {
+            final sheet = _tryPlace(
+              at,
+              p.drawingBox,
+              d,
+              p,
+              block,
+              notes,
+              maxCols: cols,
+            );
+            if (sheet == null) continue;
+            if (sheetHere == null || _better(sheet, sheetHere)) {
+              sheetHere = sheet;
+            }
+            break;
+          }
         }
       }
       if (sheetHere != null &&
@@ -780,14 +797,20 @@ class LayoutEngine {
         b.paper.widthMm * b.paper.heightMm;
   }
 
+  /// The band under a view: its title, its scale, and every line the generator
+  /// wrote about it. A view that carries notes needs a taller band, or the notes
+  /// print over the drawing above.
+  double _bandMm(PlateView v) => titleHeightMm + v.notes.length * 3.6;
+
   SheetLayout? _tryPlace(
     List<PlateView> views,
     BBox area,
     double d,
     Paper paper,
     TitleBlock block,
-    List<String> notes,
-  ) {
+    List<String> notes, {
+    int? maxCols,
+  }) {
     final placed = <PlacedView>[];
     // Groups, not a shelf. Views that belong together - a footing's plan and
     // the section cut through it - carry the same group key and are laid out
@@ -819,7 +842,7 @@ class LayoutEngine {
           return null;
         }
         final vw = v.extentW / d;
-        final vh = v.extentH / d + titleGapMm + titleHeightMm;
+        final vh = v.extentH / d + titleGapMm + _bandMm(v);
         if (vw > area.w + 1e-9 || vh > area.h + 1e-9) return null;
         w += vw + (w == 0 ? 0 : gutterMm);
         if (vh > h) h = vh;
@@ -837,7 +860,9 @@ class LayoutEngine {
       final double withIt = rows.isEmpty
           ? groupW[i]
           : rowW.last + gutterMm + groupW[i];
-      if (rows.isEmpty || withIt > area.w + 1e-9) {
+      final bool rowFull =
+          maxCols != null && rows.isNotEmpty && rows.last.length >= maxCols;
+      if (rows.isEmpty || withIt > area.w + 1e-9 || rowFull) {
         rows.add(<int>[i]);
         rowW.add(groupW[i]);
         rowH.add(groupH[i]);
@@ -868,7 +893,7 @@ class LayoutEngine {
           final w = v.extentW / d;
           final h = v.extentH / d;
           final box = BBox(innerX, rowTop - h, innerX + w, rowTop);
-          final titleBox = BBox(innerX, rowTop - h - titleGapMm - titleHeightMm,
+          final titleBox = BBox(innerX, rowTop - h - titleGapMm - _bandMm(v),
               innerX + w, rowTop - h - titleGapMm);
           placed.add(
             PlacedView(
