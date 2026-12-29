@@ -135,4 +135,71 @@ void main() {
     );
 
   });
+
+  /// Every scale the composer may try, checked on the drawing that came out.
+  ///
+  /// The overlap and the line-through-a-word checks are the two the composer
+  /// refuses a sheet for, and a generator that passes at 1:50 and fails at 1:20
+  /// is a plate that prints once and not the next time. The layout here is the
+  /// view placed on its own paper: what is measured is the drawing, not a
+  /// sheet the composer happened to pick.
+  void expectCleanInk(PlateView view, double d) {
+    final BBox b = view.view.bounds;
+    final double w = view.extentW / d, h = view.extentH / d;
+    final layout = SheetLayout(
+      paper: const Paper(size: PaperSize.a0),
+      block: const TitleBlock(
+        project: 'ASTRUCT',
+        title: 'PILE LAYOUT',
+        sheetNo: 'S-04',
+      ),
+      views: <PlacedView>[
+        PlacedView(
+          view: view,
+          scaleDenominator: d,
+          box: BBox(0, 0, w, h),
+          map: PaperMap(
+            origin: const Pt(100, 100),
+            modelMin: b.lowerLeft - Pt(view.padMm, view.padMm),
+            scale: d,
+          ),
+          titleBox: BBox(0, -1, w, 0),
+        ),
+      ],
+      sheetNumber: 1,
+      sheetCount: 1,
+      sheetLabel: 'S-04',
+    );
+    final tally = <String, int>{};
+    final prims = const Emitter().sheet(layout, tally: tally);
+    final findings = const SelfCheck().run(layout, prims, tally: tally);
+    for (final Finding f in findings) {
+      if (f.check == 'no word sits on another word' ||
+          f.check == 'no word sits on a line') {
+        expect(f.pass, isTrue, reason: 'at 1:${d.toStringAsFixed(0)}: ${f.detail}');
+      }
+    }
+  }
+
+  test('no word sits on a word or a line at any scale the composer tries', () {
+    final plate = PileLayoutPlate(
+      xAtMm: pileAxisXmm(model),
+      yAtMm: pileAxisYmm(model),
+      caps: onPlan.caps,
+      pileCapacityKn: caps.decision?.capacityKN,
+      notes: const <String>['the spacing is practice: ECP 203 has no pile clause'],
+    );
+    for (double d = 20; d <= 200; d += 10) {
+      expectCleanInk(plate.plan(d), d);
+      expectCleanInk(plate.schedule(d), d);
+    }
+  });
+
+  test('the cap detail keeps its words apart at every scale', () {
+    final plate = pileCapPlateOf(caps.caps.first);
+    for (double d = 20; d <= 200; d += 10) {
+      expectCleanInk(plate.plan(d), d);
+      expectCleanInk(plate.section(d), d);
+    }
+  });
 }

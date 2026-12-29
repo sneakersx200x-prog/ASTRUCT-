@@ -1073,7 +1073,16 @@ List<String> thicknessDrivenCapChecks() => <String>[
 ];
 
 /// The word a check earns, in four classes.
-enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
+enum CapVerdict {
+  withinLimit,
+  overLimit,
+  notComputed,
+  notApplicable,
+
+  /// Computed, and the answer is a question for the detail rather than a
+  /// verdict on the section: a bar that has to be bent is not a failed cap.
+  review,
+}
 
 /// One row of the screen's check list: a demand against a capacity, the unit
 /// they share, and the word it earns.
@@ -1189,6 +1198,13 @@ class PileCapResult {
   final double barSpacing, asProvidedPerM, clearSpacing;
   final double sRm, fs, wk, wMax, wkFlexureOnly;
   final double bearingCapacity, ld, ldAvailable;
+
+  /// What a bent bar has to make up: L_d less the straight length the section
+  /// gives, and the bottom bar's total cut length with that tail at both ends.
+  /// Arithmetic on the two numbers above - no clause gives the bend's allowance,
+  /// so none is added here.
+  double get anchorTailMm => math.max(0.0, ld - ldAvailable);
+  double get barTotalLengthMm => ldAvailable + 2 * anchorTailMm;
   final double strutArm, strutTan, strutTension;
   final double minEdge, minSpacing;
 
@@ -1202,6 +1218,11 @@ class PileCapResult {
       checks.where((c) => c.verdict == CapVerdict.overLimit).length;
   int get notComputed =>
       checks.where((c) => c.verdict == CapVerdict.notComputed).length;
+
+  /// Rows computed and left open for the detail or the engineer: not a pass,
+  /// and not a failure of the section.
+  int get reviewCount =>
+      checks.where((c) => c.verdict == CapVerdict.review).length;
 
   /// How many of the over-limit rows a thicker cap could still answer. The
   /// thickness loop reads this, not [overLimit]: a bar spacing does not close
@@ -1495,12 +1516,30 @@ PileCapResult? designPileCap(PileCapInput input) {
         'kN',
         note: tr('cl 4-2-4-1 with the factor of 2.'),
       ),
-      check(
-        tr('ANCHORAGE'),
-        d.ldAdopted,
-        d.availableAnchorage,
-        'mm',
-        note: tr('L_d against the length from the column face to the cap edge less the cover.'),
+      // A bar that cannot be straight is not a failed cap: it is a bar with a
+      // hook. The row keeps both numbers and says what the detail has to do,
+      // and it is REVIEW - not PASS, because the straight length is genuinely
+      // short, and not FAIL, because nothing about the concrete is wrong.
+      CapCheck(
+        name: tr('ANCHORAGE'),
+        verdict: d.ldAdopted <= d.availableAnchorage
+            ? CapVerdict.withinLimit
+            : CapVerdict.review,
+        demand: d.ldAdopted,
+        capacity: d.availableAnchorage,
+        unit: 'mm',
+        note: d.ldAdopted <= d.availableAnchorage
+            ? tr('L_d against the length from the column face to the cap edge less the cover.')
+            : trf(
+                'The straight length available is {0} mm and L_d is {1} mm: the '
+                'bar cannot be straight, it is bent. The tail the detail has to '
+                'state is {2} mm.',
+                <String>[
+                  d.availableAnchorage.toStringAsFixed(0),
+                  d.ldAdopted.toStringAsFixed(0),
+                  (d.ldAdopted - d.availableAnchorage).toStringAsFixed(0),
+                ],
+              ),
       ),
       CapCheck(
         name: tr('STRUT AND TIE'),

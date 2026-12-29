@@ -591,8 +591,16 @@ class PileCapAtColumn {
   double get widthMm => geometry.widthMm;
   double get thicknessMm => input.thicknessMm;
 
-  /// True when the cap's own checks all computed and all within limit.
+  /// True when no row on the cap is over its limit. The cap may still carry a
+  /// review row - the anchorage a bent bar answers - and [needsReview] says so.
   bool get closes => result != null && result!.overLimit == 0;
+
+  /// True when the section is sound but the detail owes an answer: the bottom
+  /// bar cannot be straight in this cap, and the tail is the detail's to state.
+  bool get needsReview => closes && result!.reviewCount > 0;
+
+  /// True when a row is over its limit: the section itself is not enough.
+  bool get fails => result != null && result!.overLimit > 0;
 }
 
 /// The caps, and the columns that get none.

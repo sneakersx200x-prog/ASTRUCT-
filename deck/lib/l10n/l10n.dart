@@ -2186,6 +2186,7 @@ const Map<String, String> _ar = {
   // the app's voice. specs/arabic-notes-batch.md is the batch they came in.
   'cl 4-2-4-1 with the factor of 2.': 'البند 4-2-4-1 بمعامل 2.',
   'L_d against the length from the column face to the cap edge less the cover.': 'L_d مقابل الطول من وش العمود لحرف الكاب ناقص الغطاء.',
+  'The straight length available is {0} mm and L_d is {1} mm: the bar cannot be straight, it is bent. The tail the detail has to state is {2} mm.': 'الطول المستقيم المتاح {0} مم والمطلوب L_d = {1} مم: السيخ مش ممكن يبقى مستقيم، بيتعمل بعكفة. طول الذيل اللي الديتيل لازم يقوله {2} مم.',
   'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند 6-7-2-4 (البند الفرعي 3، مطبوع ص.6-73) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
   '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '3 φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني 1820 على 1800.',
   '3 φ = {0} mm between pile centres; {1} mm available.':

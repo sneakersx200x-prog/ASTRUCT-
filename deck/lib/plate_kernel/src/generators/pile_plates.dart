@@ -86,6 +86,7 @@ class PileLayoutPlate {
     this.scaleDenominator = 50,
     this.printedTextMm = 2.5,
     this.pileCapacityKn,
+    this.unplaced = const <String>[],
     this.notes = const <String>[],
   });
 
@@ -99,6 +100,10 @@ class PileLayoutPlate {
   /// The allowable capacity one pile was counted against, kN. Printed because a
   /// checker asks for it and it is the number the count came from.
   final double? pileCapacityKn;
+
+  /// The caps the design made that this grid has no column for: named, and not
+  /// drawn. A cap drawn at the origin is a cap at a place somebody will build.
+  final List<String> unplaced;
 
   /// Sentences the plate owes its reader, in the language it is printed in.
   final List<String> notes;
@@ -140,10 +145,13 @@ class PileLayoutPlate {
       ents.add(Seg(id: next(), layer: _layerGrid, a: Pt(leftTo, y), b: Pt(rightTo, y)));
     }
     // The bubbles: a number under the plan, a letter at its side, at both ends
-    // so a reader at either edge can follow the axis.
+    // so a reader at either edge can follow the axis. They stand past the end
+    // of the grid line, not on it: a number with a grid line through it is the
+    // one thing the self-check refuses and the one thing a reader cannot read.
     final double bubble = m(4.5);
+    final double bubbleGap = m(2);
     for (var i = 0; i < xAtMm.length; i++) {
-      for (final double y in <double>[bottomTo, topTo]) {
+      for (final double y in <double>[bottomTo - bubble - bubbleGap, topTo + bubble + bubbleGap]) {
         ents.add(CircleE(
           id: next(),
           layer: _layerGrid,
@@ -154,14 +162,14 @@ class PileLayoutPlate {
           id: next(),
           layer: _layerText,
           text: _axisNumber(i),
-          at: Pt(xAtMm[i], y - m(1.4)),
+          at: Pt(xAtMm[i], y - m(1.2)),
           heightMm: m(3.2),
           align: HAlign.center,
         ));
       }
     }
     for (var i = 0; i < yAtMm.length; i++) {
-      for (final double x in <double>[leftTo, rightTo]) {
+      for (final double x in <double>[leftTo - bubble - bubbleGap, rightTo + bubble + bubbleGap]) {
         ents.add(CircleE(
           id: next(),
           layer: _layerGrid,
@@ -172,7 +180,7 @@ class PileLayoutPlate {
           id: next(),
           layer: _layerText,
           text: _axisLetter(i),
-          at: Pt(x, yAtMm[i] - m(1.4)),
+          at: Pt(x, yAtMm[i] - m(1.2)),
           heightMm: m(3.2),
           align: HAlign.center,
         ));
@@ -203,26 +211,30 @@ class PileLayoutPlate {
         ));
       }
       // The tag is the column's own code, and the count and the diameter stand
-      // beside it: the two numbers a piling rig orders from.
+      // under it: the two numbers a piling rig orders from. The two words are
+      // set apart by more than a line height - written 2 mm apart they printed
+      // one on the other, which is the pair the self-check named.
       ents.add(Txt(
         id: next(),
         layer: _layerText,
         text: c.mark,
-        at: Pt(c.xMm + l / 2 + m(1), c.yMm + w / 2 + m(2.6)),
+        at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(5.4)),
         heightMm: m(3.2),
       ));
       ents.add(Txt(
         id: next(),
         layer: _layerText,
         text: '${c.count} \u00d7 \u03c6${c.pileDiameterMm.toStringAsFixed(0)}',
-        at: Pt(c.xMm + l / 2 + m(1), c.yMm + w / 2 + m(0.6)),
+        at: Pt(c.xMm + l / 2 + m(1.5), c.yMm + w / 2 + m(1.6)),
         heightMm: m(2.6),
       ));
     }
 
     // The bays and the overall, outside the bubbles: a plan whose only
     // distances are the caps' sizes is a plan a man cannot set out.
-    final double chainY = bottomTo - m(7);
+    // The chain runs past the bubbles, not through them: the bubble stands
+    // 6.5 mm outside the grid and a chain at 7 mm cut every axis number.
+    final double chainY = bottomTo - m(14);
     for (var i = 0; i + 1 < xAtMm.length; i++) {
       ents.add(Seg(
         id: next(),
@@ -234,7 +246,7 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (xAtMm[i + 1] - xAtMm[i]).toStringAsFixed(0),
-        at: Pt((xAtMm[i] + xAtMm[i + 1]) / 2, chainY + m(0.8)),
+        at: Pt((xAtMm[i] + xAtMm[i + 1]) / 2, chainY + m(1.4)),
         heightMm: m(2.6),
         align: HAlign.center,
       ));
@@ -251,12 +263,12 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (xAtMm.last - xAtMm.first).toStringAsFixed(0),
-        at: Pt((xAtMm.first + xAtMm.last) / 2, overallY + m(0.8)),
+        at: Pt((xAtMm.first + xAtMm.last) / 2, overallY + m(1.4)),
         heightMm: m(2.6),
         align: HAlign.center,
       ));
     }
-    final double chainX = leftTo - m(7);
+    final double chainX = leftTo - m(14);
     for (var i = 0; i + 1 < yAtMm.length; i++) {
       ents.add(Seg(
         id: next(),
@@ -268,7 +280,7 @@ class PileLayoutPlate {
         id: next(),
         layer: _layerDims,
         text: (yAtMm[i + 1] - yAtMm[i]).toStringAsFixed(0),
-        at: Pt(chainX - m(0.6), (yAtMm[i] + yAtMm[i + 1]) / 2),
+        at: Pt(chainX - m(1.4), (yAtMm[i] + yAtMm[i + 1]) / 2),
         heightMm: m(2.6),
         align: HAlign.right,
       ));
@@ -277,7 +289,12 @@ class PileLayoutPlate {
     return PlateView(
       label: 'PILE LAYOUT',
       elementRef: 'S-04',
-      notes: notes,
+      notes: <String>[
+        ...notes,
+        if (unplaced.isNotEmpty)
+          '${unplaced.length} cap(s) are not on this grid and are not drawn: '
+              '${unplaced.join(', ')}',
+      ],
       maxScaleDenominator: 100,
       view: View(
         name: 'PILE LAYOUT',
@@ -390,13 +407,6 @@ class PileCapPlate {
         radiusMm: pileDiameterMm / 2,
       ));
     }
-    ents.add(Txt(
-      id: next(),
-      layer: _layerText,
-      text: '$mark  PLAN',
-      at: Pt(0, -m(4)),
-      heightMm: m(3),
-    ));
     ents.add(Txt(
       id: next(),
       layer: _layerDims,

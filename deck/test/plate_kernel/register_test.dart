@@ -52,6 +52,7 @@ void main() {
     for (final String n in <String>[
       'S-05', 'S-06', 'S-08', 'S-08b', 'S-08c', 'S-08d', 'S-09', 'S-10',
       'S-12', 'S-03a', 'S-03a-c', 'S-07', 'S-00', 'S-01', 'S-02', 'S-11',
+      'S-03b', 'S-04',
     ]) {
       expect(PlateRegister.byNumber(n)!.state, PlateState.built,
           reason: '$n has a generator in this kernel');
@@ -62,10 +63,10 @@ void main() {
       expect(PlateRegister.byNumber(n)!.state, PlateState.todo,
           reason: '$n has no generator');
     }
-    expect(PlateRegister.byNumber('S-04')!.state, PlateState.notApplicable);
-    // Its detail goes with it: no pile-classified footing means no pile layout
-    // and no pile cap, and the two must not disagree.
-    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.notApplicable);
+    // The two pile plates are built now, and they agree: the layout draws the
+    // caps the design made and the detail draws one of them.
+    expect(PlateRegister.byNumber('S-04')!.state, PlateState.built);
+    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.built);
   });
 
   test('the register holds the set, in the order a reader reads it', () {
@@ -153,11 +154,9 @@ void main() {
   });
 
   test('a plate with no content is refused by name, not drawn empty', () {
-    // S-04 has nothing: there is no pile-classified footing in the building.
-    final String? s04 = PlateRegister.refusalFor('S-04');
-    expect(s04, isNotNull);
-    expect(s04, contains('S-04'));
-    expect(s04, contains('توزيع الخوازيق'));
+    // S-04 is drawn now - the caps engine designs a cap per column and the
+    // layout composes on A2 at 1:50 - so it refuses nothing.
+    expect(PlateRegister.refusalFor('S-04'), isNull);
     // S-10 is the stair plate: the kernel draws it, and the register said todo
     // until a rendered sheet proved otherwise.
     expect(PlateRegister.byNumber('S-10')!.state, PlateState.built);
@@ -165,9 +164,10 @@ void main() {
     // grid and beam lines, so the register no longer refuses it.
     expect(PlateRegister.refusalFor('S-07'), isNull);
     expect(PlateRegister.byNumber('S-07')!.state, PlateState.built);
-    // S-04 will not come at all on this building, and says so in other words:
-    // a plate nobody is going to draw is not a plate someone is waiting for.
-    expect(PlateRegister.refusalFor('S-04'), contains('does not apply'));
+    // S-03b and S-04 are both built: the cap detail and the layout that names
+    // the caps it details, and neither refuses.
+    expect(PlateRegister.byNumber('S-03b')!.state, PlateState.built);
+    expect(PlateRegister.byNumber('S-04')!.state, PlateState.built);
     // A plate the kernel draws is not refused: S-08 is the beam details, and
     // the beam generator draws it.
     expect(PlateRegister.refusalFor('S-08'), isNull);

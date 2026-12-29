@@ -1,15 +1,10 @@
-// A picture of S-04, for a human to look at.
+// A picture of S-04 and S-03b, for a human to look at.
 //
-// The plate is a DXF, and a DXF has no renderer in this tree. This walks the
-// drawing's own entities and writes an SVG of them - the same shapes, the same
-// coordinates - so the sheet can be looked at before it is sent. It is a tool,
-// not a deliverable: nothing in lib imports it, and it draws nothing the
-// drawing does not already carry.
+// Composes each plate through the kernel at the paper the set gives it and
+// writes the sheet's own SVG. A tool, not a deliverable: nothing in lib
+// imports it.
 import 'dart:io';
 
-import 'package:astruct/dxf/dxf_document.dart';
-import 'package:astruct/dxf/pile_layout_dxf.dart';
-import 'package:astruct/dxf/sheet_frame.dart';
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
@@ -17,15 +12,11 @@ import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/plate_kernel/bridge/pile_rows.dart';
+import 'package:astruct/plate_kernel/plate_kernel.dart';
 
-String _esc(String s) => s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-
-void main(List<String> args) {
-  final bool arabic = args.contains('--ar');
-  final Project p = Project(name: 'render');
+void main() {
+  final p = Project(name: 'render');
   p.setValue(kGeotechModule, 'foundingDepth', 2.0);
   p.setValue(kGeotechModule, 'gwt', 6.0);
   p.setValue(kGeotechModule, 'soilKind', SoilKind.clay.index);
@@ -47,81 +38,81 @@ void main(List<String> args) {
     bottomEndCase: ColumnEndCase.two,
   );
   final design = workbookReferenceDesign(columns);
-  final model = BuildingModel(xSpans: const <double>[5, 5, 5], ySpans: const <double>[6, 6], floors: 5);
-  final caps = pileCapsFromColumns(design, config: pileDesignConfigOf(p), model: model);
-  final onPlan = pileCapsOnModel(model, caps.caps);
-  final plate = PileLayoutDxf(
+  final model = BuildingModel(
+    xSpans: const <double>[5, 5, 5],
+    ySpans: const <double>[6, 6],
+    floors: 5,
+  );
+  final caps = pileCapsFromColumns(
+    design,
+    config: pileDesignConfigOf(p),
     model: model,
+  );
+  final onPlan = pilePlanCapsOf(model, caps.caps);
+  final layoutPlate = PileLayoutPlate(
+    xAtMm: pileAxisXmm(model),
+    yAtMm: pileAxisYmm(model),
     caps: onPlan.caps,
-    unplaced: onPlan.unplaced,
-    language: arabic ? SheetLanguage.arabic : SheetLanguage.english,
     pileCapacityKn: caps.decision?.capacityKN,
-  ).build();
-
-  // The drawing's own bounds, with a margin for the notes.
-  var minX = double.infinity, maxX = -double.infinity;
-  var minY = double.infinity, maxY = -double.infinity;
-  void take(double x, double y) {
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-  }
-
-  final b = StringBuffer();
-  for (final e in plate.entities) {
-    if (e is DxfLine) {
-      take(e.a.x, e.a.y);
-      take(e.b.x, e.b.y);
-      b.writeln('<line x1="${e.a.x}" y1="${-e.a.y}" x2="${e.b.x}" y2="${-e.b.y}" stroke="#888" stroke-width="12"/>');
-    } else if (e is DxfPolyline) {
-      final pts = e.points.map((DxfPoint q) {
-        take(q.x, q.y);
-        return '${q.x},${-q.y}';
-      }).join(' ');
-      b.writeln('<polygon points="$pts" fill="none" stroke="#111" stroke-width="20"/>');
-    } else if (e is DxfCircle) {
-      take(e.centre.x - e.radiusMm, e.centre.y - e.radiusMm);
-      take(e.centre.x + e.radiusMm, e.centre.y + e.radiusMm);
-      b.writeln('<circle cx="${e.centre.x}" cy="${-e.centre.y}" r="${e.radiusMm}" fill="none" stroke="#c00" stroke-width="16"/>');
-    } else if (e is DxfText) {
-      take(e.at.x, e.at.y);
-      take(e.at.x + e.heightMm * e.text.length * 0.6, e.at.y + e.heightMm);
-      b.writeln('<text x="${e.at.x}" y="${-e.at.y}" font-size="${e.heightMm}" '
-          'font-family="DejaVu Sans, sans-serif" fill="#000">${_esc(e.text)}</text>');
-    } else if (e is DxfDimension) {
-      take(e.a.x, e.a.y);
-      take(e.b.x, e.b.y);
-      final double x1 = e.a.x, y1 = e.a.y, x2 = e.b.x, y2 = e.b.y;
-      if (e.axis == DxfDimAxis.x) {
-        take(x1, e.lineAtMm);
-        take(x2, e.lineAtMm);
-        b.writeln('<line x1="$x1" y1="${-y1}" x2="$x1" y2="${-e.lineAtMm}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<line x1="$x2" y1="${-y2}" x2="$x2" y2="${-e.lineAtMm}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<line x1="$x1" y1="${-e.lineAtMm}" x2="$x2" y2="${-e.lineAtMm}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<text x="${(x1 + x2) / 2}" y="${-e.lineAtMm - 60}" font-size="${e.textHeightMm}" '
-            'text-anchor="middle" font-family="DejaVu Sans, sans-serif" fill="#06c">${e.measuredMm.toStringAsFixed(0)}</text>');
-      } else if (e.axis == DxfDimAxis.y) {
-        take(e.lineAtMm, y1);
-        take(e.lineAtMm, y2);
-        b.writeln('<line x1="$x1" y1="${-y1}" x2="${e.lineAtMm}" y2="${-y1}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<line x1="$x2" y1="${-y2}" x2="${e.lineAtMm}" y2="${-y2}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<line x1="${e.lineAtMm}" y1="${-y1}" x2="${e.lineAtMm}" y2="${-y2}" stroke="#06c" stroke-width="8"/>');
-        b.writeln('<text x="${e.lineAtMm - 60}" y="${-(y1 + y2) / 2}" font-size="${e.textHeightMm}" '
-            'text-anchor="end" font-family="DejaVu Sans, sans-serif" fill="#06c">${e.measuredMm.toStringAsFixed(0)}</text>');
-      }
-    }
-  }
-  final double w = maxX - minX, h = maxY - minY;
-  final svg = StringBuffer()
-    ..writeln('<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - 500} ${-maxY - 500} ${w + 1000} ${h + 1000}" width="2400">')
-    ..writeln('<rect x="${minX - 500}" y="${-maxY - 500}" width="${w + 1000}" height="${h + 1000}" fill="#fff"/>')
-    ..write(b)
-    ..writeln('</svg>');
-  File(args.contains('--ar') ? '/tmp/pile_plate_ar.svg' : '/tmp/pile_plate.svg')
-      .writeAsStringSync(svg.toString());
+    unplaced: onPlan.unplaced,
+    notes: const <String>['the spacing is practice: ECP 203 has no pile clause'],
+  );
+  final capPlate = pileCapPlateOf(caps.caps.first);
   // ignore: avoid_print
-  print('caps=${onPlan.caps.length} unplaced=${onPlan.unplaced.length} '
-      'piles=${onPlan.caps.fold<int>(0, (int s, PileCapOnPlan c) => s + c.count)} '
-      'size=${w.toStringAsFixed(0)}x${h.toStringAsFixed(0)}');
+  print('caps designed=${caps.caps.length} onPlan=${onPlan.caps.length} '
+      'firstCap=${caps.caps.first.column} t=${caps.caps.first.thicknessMm} '
+      'plate t=${capPlate.thicknessMm}');
+  // ignore: avoid_print
+  print('designed codes=${caps.caps.map((c) => c.column).join(',')}');
+  // ignore: avoid_print
+  print('model ids=${model.columns.map((c) => c.id).join(',')}');
+  // ignore: avoid_print
+  print('unplaced=${onPlan.unplaced.join(',')}');
+
+  void render(
+    String name,
+    List<PlateView> Function(double) viewsAt,
+    PaperSize paper,
+    String title,
+    String sheetNo,
+  ) {
+    final result = const LayoutEngine().compose(
+      views: viewsAt(50),
+      viewsAt: viewsAt,
+      paper: Paper(size: paper),
+      block: TitleBlock(
+        project: 'ASTRUCT',
+        title: title,
+        sheetNo: sheetNo,
+        revision: 'A',
+      ),
+    );
+    if (result.sheets.isEmpty) {
+      // ignore: avoid_print
+      print('$name: refused: ${result.refusals.join('; ')}');
+      return;
+    }
+    final sheet = result.sheets.first;
+    final tally = <String, int>{};
+    final prims = const Emitter().sheet(sheet, tally: tally);
+    File('/tmp/$name.svg').writeAsStringSync(
+      const SvgWriter().write(prims, sheet.paper),
+    );
+    final fails = const SelfCheck()
+        .run(sheet, prims, tally: tally)
+        .where((f) => !f.pass)
+        .length;
+    // ignore: avoid_print
+    print('$name: ${sheet.paper.size.name} scale=${sheet.block.scale} '
+        'views=${sheet.views.length} fails=$fails');
+  }
+
+  render('s04', layoutPlate.viewsAt, PaperSize.a1, 'PILE LAYOUT', 'S-04');
+  render(
+    's03b',
+    capPlate.viewsAt,
+    PaperSize.a2,
+    'PILE CAP ${capPlate.mark}',
+    'S-03b',
+  );
 }

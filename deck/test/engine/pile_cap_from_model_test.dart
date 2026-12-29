@@ -8,6 +8,7 @@
 
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/design/foundation/pile_cap_engine.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/input/tools/foundation_steel.dart';
@@ -258,5 +259,61 @@ void main() {
     expect(out.caps, isEmpty);
     expect(out.missing, isNotEmpty);
     expect(out.refused, isEmpty);
+  });
+
+  test('a one-pile cap is a bent bar, not a failed section', () {
+    // The bar cannot be straight in a cap 790 mm square on a 450 mm column:
+    // 95 mm from the column face to the edge against an L_d of 972. That is a
+    // hook on the detail, so the row is REVIEW with both numbers and the tail
+    // it owes - never FAIL, which said the concrete was wrong, and never PASS,
+    // which hid a bar that does not fit straight.
+    const config = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      topEndCase: ColumnEndCase.two,
+      bottomEndCase: ColumnEndCase.two,
+    );
+    final design = workbookReferenceDesign(config);
+    final out = pileCapsFromColumns(design, config: _config());
+    final one = out.caps.firstWhere((PileCapAtColumn c) => c.count == 1);
+    expect(one.closes, isTrue, reason: 'no row is over its limit');
+    expect(one.fails, isFalse);
+    expect(one.needsReview, isTrue);
+    final CapCheck anchor = one.result!.checks.firstWhere(
+      (CapCheck k) => k.name.contains('ANCHORAGE'),
+    );
+    expect(anchor.verdict, CapVerdict.review);
+    expect(anchor.demand, one.result!.ld);
+    expect(anchor.capacity, one.result!.ldAvailable);
+    expect(one.result!.anchorTailMm, greaterThan(0));
+    expect(one.result!.barTotalLengthMm, greaterThan(one.result!.ldAvailable));
+  });
+
+  test('the caps that close and the caps that fail are counted apart', () {
+    // The three numbers a report owes: how many caps close, how many close
+    // with a review row, and how many are over a limit. A cap in the first two
+    // has no failing row; only the third does.
+    const config = ColumnsConfig(
+      fcu: 30,
+      fy: 400,
+      topEndCase: ColumnEndCase.two,
+      bottomEndCase: ColumnEndCase.two,
+    );
+    final design = workbookReferenceDesign(config);
+    final out = pileCapsFromColumns(design, config: _config());
+    final closed = out.caps
+        .where((PileCapAtColumn c) => c.closes && !c.needsReview)
+        .length;
+    final review = out.caps.where((PileCapAtColumn c) => c.needsReview).length;
+    final failed = out.caps.where((PileCapAtColumn c) => c.fails).length;
+    expect(closed + review + failed, out.caps.length);
+    expect(failed, 0);
+    expect(closed, greaterThan(0));
+    // Every cap whose rows are all within closes, and none of them sits at the
+    // old ceiling: the loop stopped where the section was enough.
+    for (final PileCapAtColumn c in out.caps) {
+      expect(c.thicknessMm, lessThan(1500));
+      expect(c.thicknessSteps, lessThan(20));
+    }
   });
 }

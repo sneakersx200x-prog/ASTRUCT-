@@ -359,5 +359,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
     CapVerdict.overLimit => _ar('OVER LIMIT'),
     CapVerdict.notComputed => _ar('NOT COMPUTED'),
     CapVerdict.notApplicable => _ar('NOT APPLICABLE'),
+    CapVerdict.review => _ar('REVIEW'),
   };
 }

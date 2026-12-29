@@ -14,8 +14,8 @@ import 'pile_cap_engine.dart';
 
 /// The state a cap row earns, in the seven words every screen reads.
 ///
-/// The cap's own four are a subset: it has no silent, no not-checked and no
-/// review, because a row it does not compute it says so about. The mapping is
+/// The cap's own five are a subset: it has no silent and no not-checked,
+/// because a row it does not compute it says so about. The mapping is
 /// total, so a fifth state added to [CapVerdict] fails to compile here rather
 /// than falling through to a pass.
 CheckVerdict checkVerdictOfCap(CapVerdict verdict) => switch (verdict) {
@@ -23,6 +23,7 @@ CheckVerdict checkVerdictOfCap(CapVerdict verdict) => switch (verdict) {
   CapVerdict.overLimit => CheckVerdict.fail,
   CapVerdict.notComputed => CheckVerdict.notComputed,
   CapVerdict.notApplicable => CheckVerdict.notApplicable,
+  CapVerdict.review => CheckVerdict.review,
 };
 
 /// One cap row, with the identity and the citation the spec gives it.

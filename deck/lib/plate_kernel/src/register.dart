@@ -130,25 +130,27 @@ class PlateRegister {
       number: 'S-03b',
       title: 'Pile cap details',
       titleAr: 'تفاصيل قاعدة الخازوق',
-      // The building has no pile-classified footing, so there is no pile cap
-      // to detail - the same answer as S-04, and the two must not disagree: a
-      // reader who sees the layout marked N/A and its detail marked TO COME
-      // waits for a sheet that is never coming.
-      //
-      // No paper and no scale, said out loud: a blank is not a state, and a
-      // reader (or a test) that turns the words on the sheet into a size
-      // cannot tell a blank from a measurement nobody took.
-      state: PlateState.notApplicable,
-      measuredPaper: 'N/A',
-      measuredScale: 'N/A',
+      // The caps engine designs a cap per column on the soil's own capacity,
+      // and the detail plate composes it: one cap's plan and section, 2 views,
+      // no refusal, and the kernel's own check passes on the sheet that came
+      // out. Measured on the reference building's C1.
+      state: PlateState.built,
+      // A3 at 1:5: the composer took the biggest scale that holds, which is
+      // what a cap 790 mm square is read at. A2 was one size more paper than
+      // the plate needs.
+      measuredPaper: 'A3',
+      measuredScale: '1:5',
     ),
     PlateEntry(
       number: 'S-04',
       title: 'Pile layout',
       titleAr: 'توزيع الخوازيق',
-      state: PlateState.notApplicable,
-      measuredPaper: 'N/A',
-      measuredScale: 'N/A',
+      // The layout composes too: the grid, every cap the design made, every
+      // pile at the centre it was checked at, and the schedule. A2 at 1:50
+      // with 2 views, no refusal and no failed check.
+      state: PlateState.built,
+      measuredPaper: 'A2',
+      measuredScale: '1:50',
     ),
     PlateEntry(
       number: 'S-05',
