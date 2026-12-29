@@ -61,6 +61,33 @@ void main() {
     expect(find.textContaining('رتب الخرسانة والحديد مش مدخلة'), findsOneWidget);
   });
 
+  // The card held «2 · 0.20 mm»: a section and a width on one line, read as
+  // one measurement. The section is not a measurement at all. Two facts, two
+  // lines, and the limit says it is a limit.
+  testWidgets('the exposure section and its limit are two lines, not one',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 2400));
+    final s = AppState(webFonts: false)..isAr = true;
+    s.openProject(Project(name: 'فيلا ٣', modules: <String, Map<String, dynamic>>{
+      'cover': <String, dynamic>{'crackSection': 'second'},
+    }));
+    await tester.pumpWidget(AppScope(
+      state: s,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        builder: (BuildContext c, Widget? w) =>
+            Directionality(textDirection: TextDirection.rtl, child: w!),
+        home: Scaffold(body: BeamsScreen(model: _model())),
+      ),
+    ));
+    await tester.pump();
+    expect(find.textContaining('القسم'), findsOneWidget);
+    // The defect itself: the section and the width glued on one line.
+    expect(find.textContaining('2 · 0.20'), findsNothing);
+    expect(find.textContaining('0.20 mm'), findsOneWidget);
+  });
+
   testWidgets('a model that is missing inputs says which, and computes nothing', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     await tester.pumpWidget(_host(const BeamsScreen(model: null, gaps: <String>['storeyHeights'])));
