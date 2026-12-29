@@ -489,7 +489,13 @@ class _FootingsScreenState extends State<FootingsScreen> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Row(
           children: <Widget>[
+            // The state first, then the code, then the numbers: a reader opens
+            // this page asking which footing is not right, not what Pu is. The
+            // table scrolls, and a state behind a scroll is a state nobody
+            // reads.
             for (final (String label, int flex) in <(String, int)>[
+              ('Eq', 1),
+              ('B', 1),
               ('Code', 2),
               ('Pu', 3),
               ('Mx', 3),
@@ -498,8 +504,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('q max', 3),
               ('Uti', 3),
               ('Ns', 2),
-              ('Eq', 1),
-              ('B', 1),
             ])
               Expanded(
                 flex: flex,
@@ -553,6 +557,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
           Row(
             children: <Widget>[
               for (final (String text, int flex) in <(String, int)>[
+                (eqCell, 2),
+                (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
                 (r.code, 2),
                 (n(r.puKN), 3),
                 (f.momentsEntered ? n(f.mxKNm) : '—', 3),
@@ -574,8 +580,6 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   3,
                 ),
                 (f.seismicAxialKN == null ? '—' : n(f.seismicAxialKN!), 2),
-                (eqCell, 2),
-                (r.bearing.verdict == CheckVerdict.fail ? '✗' : '✓', 2),
               ])
                 Expanded(
                   flex: flex,
