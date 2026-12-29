@@ -179,12 +179,19 @@ void main() {
     expect(stirrups, closeTo(fromSchedule, 1e-6));
   });
 
-  test('a beam bar is anchored Ld + 0.30 d at each end that stops', () {
+  test('only a bar that stops is anchored, and only at the end that stops', () {
     // cl 4-2-5-3-a: the extension is Ld + 0.30 d, per bar, per stopped end.
+    //
+    // A bar that runs through the support is developed by its continuity: the
+    // span between centre lines already holds half a support at each end, so
+    // charging Ld there counts the same length twice. The row's note said 'each
+    // end that stops' while the number charged every end of every group, and
+    // the test agreed with the number - 1,737 kg on the reference building.
     final row = built.schedule.rows.first;
     var expected = 0.0;
     for (final g in row.bars) {
       if (g.count <= 0 || g.diameterMm <= 0) continue;
+      if (!g.position.startsWith('extra')) continue;
       final ldM = row.ldCodeMm / 1000;
       final extension = ldM + 0.30 * g.diameterMm / 1000;
       expected +=
@@ -195,6 +202,9 @@ void main() {
       (r) => r.member == row.mark,
     );
     expect(beamRow.kgOf(SteelItem.anchorage), closeTo(expected, 1e-6));
+    // And the row has a bar that does not stop: if it did, this test would
+    // pass on a rule it never exercised.
+    expect(row.bars.any((g) => !g.position.startsWith('extra')), isTrue);
   });
 
   test('a 5 m span carries no splice: the stock is 12 m', () {
