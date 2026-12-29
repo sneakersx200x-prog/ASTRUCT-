@@ -13,11 +13,14 @@ import '../../input/tools/bar_spacing.dart';
 import '../../input/project/project_inputs.dart';
 import '../model/building_model.dart';
 import 'ribbed_slab.dart';
+import 'slab_waiver_declarations.dart';
 import 'slab_two_way.dart';
 
 /// Everything one ribbed panel is designed from, in one place.
 class RibbedInputs {
   const RibbedInputs({
+    this.ordinaryUse,
+    this.finishesTolerate,
     required this.kind,
     required this.spacingMm,
     required this.ribWidthMm,
@@ -43,6 +46,13 @@ class RibbedInputs {
   /// The panel's type: the ribbed slab measures the clear space e between ribs,
   /// a waffle measures the spacing S between centres. One number, two meanings,
   /// and the field's own name changes with the kind.
+  /// cl 4-3-2's two declarations, as the project answers them. Null is
+  /// "nobody said", and the table is not applied until both are answered: the
+  /// exemption from the deflection calculation is the engineer's statement, not
+  /// this engine's default.
+  final bool? ordinaryUse;
+  final bool? finishesTolerate;
+
   final RibbedKind kind;
   final double spacingMm;
   final double ribWidthMm;
@@ -161,7 +171,11 @@ class RibbedInputs {
         !liveKnm2.isFinite) {
       return null;
     }
+    final ({bool? ordinaryUse, bool? finishesTolerate}) waiver =
+        slabWaiverDeclarationsOf(p);
     return RibbedInputs(
+      ordinaryUse: waiver.ordinaryUse,
+      finishesTolerate: waiver.finishesTolerate,
       kind: kind,
       spacingMm: spacing!,
       ribWidthMm: width!,
@@ -218,6 +232,11 @@ RibbedPanelDesign ribbedDesignFrom(RibbedInputs i) => ribbedPanelDesign(
       // bay is half a panel.
       oneWay: i.longSpanM > 2 * i.shortSpanM,
       support: i.support,
+      // The two declarations the table's application rests on. They were not
+      // passed here at all, so `deflectionWaiver` returned applies: false with
+      // requiredMm: 0 on every ribbed panel - the row never reached the table.
+      ordinaryUse: i.ordinaryUse,
+      finishesTolerate: i.finishesTolerate,
       // 6-2-1-1-1: without these two the design span is the clear span, and the
       // clear span is the smaller of the two numbers the clause names.
       ccSpanShortM: i.ccSpanShortM,

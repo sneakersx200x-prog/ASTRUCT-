@@ -36,6 +36,12 @@ RibbedPanelDesign design({
   double fy = 420,
   RibbedSupportState support = RibbedSupportState.simplySupported,
   bool oneWay = true,
+  // cl 4-3-2's two declarations. The table is applied only where the finishes
+  // tolerate the deflection and the use is ordinary, and the engine answers an
+  // absent declaration with "not applied" - which is what the last test in the
+  // table group checks.
+  bool? ordinaryUse = true,
+  bool? finishesTolerate = true,
 }) =>
     ribbedPanelDesign(
       dimensions: RibbedDimensions(
@@ -57,6 +63,8 @@ RibbedPanelDesign design({
       fy: fy,
       oneWay: oneWay,
       support: support,
+      ordinaryUse: ordinaryUse,
+      finishesTolerate: finishesTolerate,
     );
 
 Project _project({num? type}) {
@@ -168,6 +176,17 @@ void main() {
       // caveat says the exemption was not claimed.
       expect(d.refusalReason, isNot(contains('4-10')));
     });
+  });
+
+  test('a panel nobody declared ordinary is not given the table', () {
+    // The wiring defect this test was written for: the two declarations were
+    // not passed into the waiver at all, so it answered applies: false and
+    // requiredMm: 0 on every ribbed panel, and a zero read as "no requirement".
+    final d = design(shortSpan: 4.0, ordinaryUse: null, finishesTolerate: null);
+    expect(d.thicknessWaiver.applies, isFalse);
+    expect(d.thicknessWaiver.requiredMm, 0);
+    expect(d.thicknessWaiver.reason, contains('4-3-2'));
+    expect(d.thicknessWaiver.met, isFalse);
   });
 
   group('the direction is the bay ratio of 6-2-1-2 p.6-4', () {

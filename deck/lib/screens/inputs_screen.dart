@@ -13,12 +13,10 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/model_size_field.dart';
-import '../widgets/focus_on_request.dart';
 import '../widgets/section_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/tag.dart';
 import 'inputs/floors_section.dart';
-import 'inputs/slab_thickness_row.dart';
 import 'inputs/materials_section.dart';
 import 'inputs/soil_section.dart';
 import 'inputs/walls_section.dart';
@@ -208,11 +206,6 @@ class _InputsScreenState extends State<InputsScreen> {
                     // The names come from the engine in English, as keys; the
                     // card prints them in the reader's language, the same way
                     // every other label on the screen arrives.
-                    // The missing names are joined into a variable first: a
-                    // function call inside the literal puts parentheses and a
-                    // quote into the sentence the reader never sees, and the
-                    // isolation guard counted them as a Latin group to isolate.
-                    // The words are the same words; only the call moved out.
                     : 'ناقص: $missingCovers',
                 child: _coverTable(context, t, covers.covers, governing,
                     complete: covers.complete, unsetChoices: unsetChoices),
@@ -244,30 +237,12 @@ class _InputsScreenState extends State<InputsScreen> {
                 },
               ),
               const SizedBox(height: 18),
-              FocusOnRequest(
-                fieldKey: 'storeyHeights',
-                child: FloorsSection(
+              FloorsSection(
                 project: inputs.project,
                 onChanged: () {
                   context.app.noteValueWritten();
                   setState(() {});
                 },
-                ),
-              ),
-              const SizedBox(height: 18),
-              // The slab thickness: the element number this page holds, and the
-              // only place it is typed. The project data page reads it and
-              // sends the reader back here.
-              SectionCard(
-                title: tr('The slab'),
-                subtitle: tr('the thickness every slab check reads'),
-                child: SlabThicknessRow(
-                  project: inputs.project,
-                  onChanged: () {
-                    context.app.noteValueWritten();
-                    setState(() {});
-                  },
-                ),
               ),
               const SizedBox(height: 18),
               WallsSection(

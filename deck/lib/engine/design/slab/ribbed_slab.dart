@@ -1495,6 +1495,15 @@ TransverseRib? transverseRibFor({
   );
 }
 
+/// The T-section coefficient of Table (4-10) item هـ, taken at the strict end
+/// of the figure's 0.80 to 1.00 range **because the figure is not read here**.
+///
+/// It is a default, not a reading. The figure the clause takes the coefficient
+/// from is not in this app's page reads, and a number a clause derives from a
+/// figure cannot be presented as if the figure had been opened. The row prints
+/// this as an unread default so the engineer sees which number is standing in.
+const double kTeeFactorUnread = 0.80;
+
 /// Table (4-10) row (ب), printed p.4-65, read against a ribbed panel.
 ///
 /// The row is 20 for a simply supported panel, 23 with one end continuous, 24
@@ -1565,7 +1574,10 @@ class RibbedThicknessWaiver {
   String get caveat => applies
       ? 'the depth is held to Table (4-10) row (ب) p.4-65 at the ratio of '
             '${ratio.toStringAsFixed(2)}, which is the table\'s value times '
-            '0.80: item هـ modifies the row by a coefficient C from Fig (3-24) '
+            '0.80: item هـ modifies the row by a coefficient C taken from a '
+            'figure, and the figure is not read in this app - 0.80 is a '
+            'default standing in at the strict end of its 0.80 to 1.00 range, '
+            'not a number read off the page. '
             'between 0.80 and 1.00 on b/B, the figure is not read in this app, '
             'and 0.80 is the conservative end of that range - the coefficient '
             'lowers the permitted ln/t, so 0.80 asks for the deepest panel the '
@@ -1593,6 +1605,12 @@ RibbedThicknessWaiver ribbedThicknessWaiver({
   required int continuity,
   required double fyMpa,
   required double liveKnm2,
+  /// cl 4-3-2's two declarations. They were missing from this call entirely,
+  /// and `deflectionWaiver` answers an absent declaration with applies: false
+  /// and requiredMm: 0 - so every ribbed panel carried a row saying the table
+  /// was not applied, whatever its depth, and a zero read as "no requirement".
+  bool? ordinaryUse,
+  bool? finishesTolerate,
 }) {
   final w = deflectionWaiver(
     shortSpanM: clearSpanM,
@@ -1600,9 +1618,11 @@ RibbedThicknessWaiver ribbedThicknessWaiver({
     shortContinuity: continuity,
     row: DeflectionTableRow.ribbedOrBuried,
     liveKnm2: liveKnm2,
+    ordinaryUse: ordinaryUse,
+    finishesTolerate: finishesTolerate,
     // Item هـ: C runs 0.80 to 1.00 on b/B and Fig (3-24) is not read here, so
     // the row takes the strict end of the range. See the class.
-    teeFactor: 0.80,
+    teeFactor: kTeeFactorUnread,
   );
   return RibbedThicknessWaiver(
     ratio: w.ratio,
@@ -1882,6 +1902,10 @@ RibbedPanelDesign ribbedPanelDesign({
   List<double> columnWidthsLongMm = const [],
   double? bearingMm,
   RibbedSupportState? support,
+  /// cl 4-3-2's two declarations, from the project. Null is "nobody said", and
+  /// then the table is not applied and the row says which one is missing.
+  bool? ordinaryUse,
+  bool? finishesTolerate,
 }) {
   final spanCheck = ccSpanShortM == null
       ? null
@@ -1933,6 +1957,8 @@ RibbedPanelDesign ribbedPanelDesign({
           continuity: continuity,
           fyMpa: fy,
           liveKnm2: liveLoadKnm2,
+          ordinaryUse: ordinaryUse,
+          finishesTolerate: finishesTolerate,
         );
   final branch = oneWay
       ? null
