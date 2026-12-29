@@ -228,31 +228,40 @@ void main() {
 
   // ---- items 2, 6 and 8 ---------------------------------------------------
 
-  test('item 2: the extension past the tension zone is held to the 4-2-5 lap',
+  test('item 2: under review by default, and compared when the zone end is held',
       () {
-    // Field moved: `extensionBeyondTensionZoneMm`, from what the drawing gives
-    // (0.75 of the workbook's ladder: 40 d or 300 mm) to the lap the code puts
-    // on the bar. The default is the schedule's own extension, so the row the
-    // app makes today is the one under test.
+    // Field moved: `extensionBeyondTensionZoneMm`, left null. The schedule does
+    // not compute where a tension zone ends, so the row must say it is under
+    // review and name what it waits on - not FAIL on the schedule's 0.75 Ld,
+    // which is the workbook's hooked-bar check threshold and not an extension.
     final TwoWayDesign d = _panel(thicknessMm: 180);
-    final Check drawn = slabClauseChecks(d, mainBarMm: 12)
+    final Check waiting = slabClauseChecks(d, mainBarMm: 12)
         .firstWhere((Check c) => c.id == 'bar_extension');
-    expect(drawn.source.page, contains('4-57'));
-    expect(drawn.limit, greaterThan(0));
-    // The workbook credits 0.75 of max(40 d, 300) = 0.75 x 480 = 360 mm; the
-    // code's tension lap on a 12 mm deformed bar in fcu 25 is well over it.
-    expect(drawn.value, closeTo(360, 1e-6));
-    expect(drawn.verdict, CheckVerdict.fail,
-        reason: 'a 0.75 L_d hook credit is not the lap length 4-2-5 asks for');
+    expect(waiting.verdict, CheckVerdict.review);
+    expect(waiting.hasFillIn, isTrue);
+    expect(waiting.fillInEn, startsWith('Why it is under review'));
+    expect(waiting.source.page, contains('4-57'));
+    expect(waiting.value, isNull, reason: 'no number was held, so no value');
 
-    // Field moved: the extension, up to the lap the row itself states. At the
-    // lap the row passes, which proves the comparison and not just the red.
+    // Field moved: `extensionBeyondTensionZoneMm`, now the lap the row itself
+    // states. The comparison runs and passes at the lap.
     final Check atLap = slabClauseChecks(
       d,
       mainBarMm: 12,
-      extensionBeyondTensionZoneMm: drawn.limit,
+      extensionBeyondTensionZoneMm: waiting.limit,
     ).firstWhere((Check c) => c.id == 'bar_extension');
     expect(atLap.verdict, CheckVerdict.pass);
+    expect(atLap.value, closeTo(waiting.limit!, 1e-6));
+
+    // Field moved: the same field, one millimetre under the lap. A held number
+    // under the lap is a real failure, and the row says which number broke.
+    final Check short = slabClauseChecks(
+      d,
+      mainBarMm: 12,
+      extensionBeyondTensionZoneMm: waiting.limit! - 1,
+    ).firstWhere((Check c) => c.id == 'bar_extension');
+    expect(short.verdict, CheckVerdict.fail);
+    expect(short.noteEn, contains('4-2-5'));
   });
 
   test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
