@@ -58,14 +58,28 @@ import '../../input/project/project.dart';
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
 enum ColumnEndCase {
+  // The four cases of p.6-45, in the page's own words. Case 1 used to carry the
+  // footing clause inside it and case 2 carried case 1's text, so a chip that
+  // said "base not designed to resist moments" gave alpha = 1 - the shortest
+  // effective length and the lightest column - to an engineer who picked it
+  // believing he had picked the worst end. The footing is its own question now
+  // (see [ColumnsConfig.baseMomentDesigned]), because the page makes it one:
+  // item ب gives alpha = 10 at an end on a base not designed for moment,
+  // whatever case that end is.
   one(
     1,
-    'case 1: monolithic with beams or slabs at least the column side deep; '
-        'a footing designed for moments counts here',
+    'case 1: monolithic with beams or slabs at least the column side deep',
   ),
   two(2, 'case 2: monolithic with beams or slabs shallower than the column'),
-  three(3, 'case 3: members not designed to prevent rotation'),
-  four(4, 'case 4: not restrained against sway or rotation');
+  three(
+    3,
+    'case 3: members not designed to prevent rotation but giving some '
+        'resistance',
+  ),
+  four(
+    4,
+    'case 4: not restrained against sway or rotation, like a cantilever column',
+  );
 
   const ColumnEndCase(this.number, this.label);
 

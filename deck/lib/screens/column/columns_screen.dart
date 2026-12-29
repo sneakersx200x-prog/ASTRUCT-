@@ -397,48 +397,88 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     ];
   }
 
-  /// One group's clauses: the same card, the same rows, the same order in both
-  /// modes. A row's section came from the engine in one and from the engineer
-  /// in the other, and the clauses are held to the section on the row.
-  /// Table 6-1's four cases, as chips, written to the project's own key.
+  /// The four cases of p.6-45, as chips, written to the project's own key, and
+  /// under them the page's item ب asked as its own question: a base not designed
+  /// for moment puts alpha at 10 at that end whatever case the end carries.
+  ///
+  /// The footing is not a fifth case. A case says what the members at the end
+  /// are; the footing question says what the thing under the column was designed
+  /// for, and the page gives it a number of its own. A chip that mixed the two
+  /// gave alpha = 1 - the shortest effective length and the lightest column - to
+  /// an engineer who read "base not designed to resist moments" as the worst end
+  /// and picked it for that.
   Widget _endCaseCard(BuildContext context, AppTokens t) {
     final Project? p = context.app.project;
     final int? current = p?.maybeNumber('model', 'columnEndCase')?.round();
+    final bool? base = p?.maybeBool('column', 'baseMomentDesigned');
+    Widget chip(String key, String label, bool selected, Future<void> Function() onPick,
+            {double maxWidth = 210}) =>
+        ChoiceChip(
+          key: ValueKey<String>(key),
+          // Two lines, never an ellipsis: the four cases are read to be chosen
+          // between, and a chip cut at "resist mo…" is a chip the engineer
+          // cannot choose from. A constrained width lets the label wrap inside
+          // the chip instead of running off it.
+          // BidiText, because the head's rule is that a clause number stays on
+          // the side of the sentence it belongs to - and a case label carries
+          // numbers ("6-10-1", "0.05"). The width lets it wrap instead of being
+          // cut: a chip cut at "resist mo…" is a chip nobody can choose from.
+          label: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: BidiText(
+              tr(label),
+              maxLines: 3,
+              overflow: TextOverflow.visible,
+              style: ts(context, size: 11.5),
+            ),
+          ),
+          selected: selected,
+          onSelected: (_) async {
+            await onPick();
+            if (mounted) setState(() {});
+          },
+        );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SectionCard(
         title: tr('Column end case'),
-        subtitle: tr('Table 6-1: the effective length follows the ends, not a guess'),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
+        subtitle: tr(
+            'tables 6-10-1-a and 6-10-1-b, p.6-45: the ratio follows the two ends, the top end in the rows and the bottom end in the columns'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            for (final ColumnEndCase c in ColumnEndCase.values)
-              ChoiceChip(
-                key: ValueKey<String>('end-case-${c.number}'),
-                // Two lines, never an ellipsis: the four cases are read to be
-                // chosen between, and a chip cut at "resist mo…" is a chip the
-                // engineer cannot choose from. A constrained width is what lets
-                // the label wrap inside the chip instead of running off it.
-                // Both rules, because both are the same chip: the width that
-                // lets it wrap, and the renderer that keeps a clause number on
-                // the side of the sentence it belongs to.
-                label: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 210),
-                  child: BidiText(
-                    tr(c.label),
-                    maxLines: 2,
-                    overflow: TextOverflow.visible,
-                    style: ts(context, size: 11.5),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final ColumnEndCase c in ColumnEndCase.values)
+                  chip(
+                    'end-case-${c.number}',
+                    c.label,
+                    current == c.number,
+                    () => context.app.writeValue(
+                        'model', 'columnEndCase', c.number.toDouble()),
                   ),
-                ),
-                selected: current == c.number,
-                onSelected: (_) async {
-                  await context.app.writeValue(
-                      'model', 'columnEndCase', c.number.toDouble());
-                  if (mounted) setState(() {});
-                },
-              ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(tr('footing designed for moments?'),
+                    style: ts(context, size: 12)),
+                chip('base-moment-yes', 'yes', base == true,
+                    () => context.app.writeValue(
+                        'column', 'baseMomentDesigned', true),
+                    maxWidth: 80),
+                chip('base-moment-no', 'no', base == false,
+                    () => context.app.writeValue(
+                        'column', 'baseMomentDesigned', false),
+                    maxWidth: 80),
+              ],
+            ),
           ],
         ),
       ),
@@ -460,9 +500,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
     final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
     final bool conditions = p?.maybeBool('model', 'braceConditions') ?? false;
+    // A Wrap, not a Row: a Row with two chips and their label overflows the
+    // card on a narrow phone by 17 px, and a chip pushed past the edge is a
+    // chip the engineer cannot press. The row takes what is in it instead.
     Widget row(String axis, int? current, String key) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Row(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               SizedBox(
                 width: 84,
@@ -471,14 +517,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   style: ts(context, size: 12),
                 ),
               ),
-              // The two chips wrap rather than run off the card: the Arabic
-              // «غير مقيد» is wider than «unbraced», and a Row of fixed parts
-              // overflowed the card by 17 px at 420 wide.
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: <Widget>[
+              // The row is a Wrap, so the two chips go to the next line rather
+              // than run off the card: the Arabic «غير مقيد» is wider than
+              // «unbraced», and a Row of fixed parts overflowed it by 17 px at
+              // 420 wide. They are direct children - an Expanded inside a Wrap
+              // is the ParentDataWidget error this test caught.
               ChoiceChip(
                 key: ValueKey<String>('brace-$axis-braced'),
                 label: Text(tr('braced')),
@@ -488,7 +531,6 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   if (mounted) setState(() {});
                 },
               ),
-              const SizedBox(width: 6),
               ChoiceChip(
                 key: ValueKey<String>('brace-$axis-unbraced'),
                 label: Text(tr('unbraced')),
@@ -497,9 +539,6 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   await context.app.writeValue('model', key, 2);
                   if (mounted) setState(() {});
                 },
-              ),
-                  ],
-                ),
               ),
             ],
           ),

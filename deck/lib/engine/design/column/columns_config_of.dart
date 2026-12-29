@@ -125,6 +125,7 @@ ColumnsConfig columnsConfigOf({
     // printed tables do not carry.
     alphaTop: project?.maybeNumber('column', 'alphaTop'),
     alphaBottom: project?.maybeNumber('column', 'alphaBottom'),
+    baseMomentDesigned: project?.maybeBool('column', 'baseMomentDesigned'),
     // The bracing is the project's own answer, per direction and reduced to
     // the one that governs. It used to be passed by nobody at all: every
     // config took `BraceState.unknown`, every column was read from the

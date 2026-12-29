@@ -245,6 +245,7 @@ class ColumnsConfig {
     this.keManual,
     this.alphaTop,
     this.alphaBottom,
+    this.baseMomentDesigned,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
     this.stirrupEndMm = 100,
@@ -445,6 +446,22 @@ class ColumnsConfig {
   /// moment, and an end nothing restrains) and refuses for the rest.
   final double? alphaTop;
   final double? alphaBottom;
+
+  /// Whether the footing under this column is designed to resist moments.
+  ///
+  /// It is the page's own question, not a case: item ب of p.6-45 gives alpha =
+  /// 10 at a column end connected to a base not designed for moment, whatever
+  /// case that end carries. False therefore overrides the bottom end's case;
+  /// true leaves the case to say what it says; null is nobody having answered,
+  /// and then the case's own value stands rather than a guess about the base.
+  final bool? baseMomentDesigned;
+
+  /// alpha at the bottom end: the page's 10 when the base is stated as not
+  /// designed for moment, which beats any case, and otherwise the case's own
+  /// value or the number stated by hand.
+  double? get alphaAtBottomEnd => baseMomentDesigned == false
+      ? kAlphaBaseNotDesignedForMoment
+      : alphaForEndCase(bottomEndCase, stated: alphaBottom);
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;
@@ -614,7 +631,7 @@ class ColumnsConfig {
       top: topEndCase,
       bottom: bottomEndCase,
       alphaTop: alphaForEndCase(topEndCase, stated: alphaTop),
-      alphaBottom: alphaForEndCase(bottomEndCase, stated: alphaBottom),
+      alphaBottom: alphaAtBottomEnd,
     );
     return g.ok ? g : null;
   }
@@ -634,19 +651,26 @@ class ColumnsConfig {
       top: topEndCase,
       bottom: bottomEndCase,
     );
-    if (table.ok) return table;
     // The tables print no cell for a case-4 bottom end, and a cantilever column
     // was refused outright. p.6-44 prints the general route for exactly the
     // pairs the tables do not carry, and it is written for the unbraced
     // building a case-4 end belongs to; a braced building with a case-4 end is
     // a contradiction the table's refusal names, and it keeps it.
-    if (topEndCase == null || bottomEndCase == null || braced) return table;
+    //
+    // A base stated as not designed for moment takes the general route too, and
+    // that is the page's own reading: case 1 covers a footing only «إذا كانت
+    // الأساسات مصممة لتحمل العزوم», and item ب then gives that end alpha = 10.
+    // Reading the table's case-1 cell anyway would hand back 1.20 for an end the
+    // page has just taken out of case 1.
+    if (table.ok && baseMomentDesigned != false) return table;
+    if (topEndCase == null || bottomEndCase == null) return table;
+    if (braced && baseMomentDesigned != false) return table;
     return effectiveLengthGeneral(
-      braced: false,
+      braced: braced,
       top: topEndCase,
       bottom: bottomEndCase,
       alphaTop: alphaForEndCase(topEndCase, stated: alphaTop),
-      alphaBottom: alphaForEndCase(bottomEndCase, stated: alphaBottom),
+      alphaBottom: alphaAtBottomEnd,
     );
   }
 

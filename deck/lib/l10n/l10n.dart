@@ -3277,7 +3277,17 @@ const Map<String, String> _ar = {
   'the column design returns numbers, not checks':
       'تصميم العمود بيرجّع أرقام، مش فحوصات',
   'Column end case': 'حالة نهاية العمود',
-  'Table 6-1: the effective length follows the ends, not a guess': 'جدول 6-1: الطول الفعال بيتبع حالات النهاية، مش تخمين',
+  'tables 6-10-1-a and 6-10-1-b, p.6-45: the ratio follows the two ends, the top end in the rows and the bottom end in the columns':
+      'الجدولين 6-10-1-a و6-10-1-b، ص.6-45: النسبة بتتبع الطرفين، الطرف العلوي في الصفوف والطرف السفلي في الأعمدة',
+  'footing designed for moments?': 'الأساس مصمم للعزم؟',
+  'case 1: monolithic with beams or slabs at least the column side deep':
+      'حالة 1: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها لا يقل عن بعد العمود في اتجاه التحليل',
+  'case 2: monolithic with beams or slabs shallower than the column':
+      'حالة 2: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها أقل من بعد قطاع العمود أو الحائط في اتجاه التحليل',
+  'case 3: members not designed to prevent rotation but giving some resistance':
+      'حالة 3: طرف العمود أو الحائط متصل بأعضاء غير مصممة لمنع الدوران ولكن لتعطي بعض المقاومة',
+  'case 4: not restrained against sway or rotation, like a cantilever column':
+      'حالة 4: العمود غير مقيد لمنع الحركة الأفقية أو الدوران مثل الأعمدة الكابولية',
   'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
   'case 2: monolithic with beams or slabs of the column side': 'حالة 2: مونوليث مع كمرات أو بلاطات بعرض العمود',
   'case 1: base not designed to resist moments':
@@ -3287,8 +3297,6 @@ const Map<String, String> _ar = {
       'حالة 2: مصبوب ميلليثيا مع كمرات أو بلاطات بعمق لا يقل عن بعد العمود',
   'case 1: monolithic with beams or slabs at least the column side deep; a footing designed for moments counts here':
       'حالة 1: متصلة مونوليثيًا بكمرات أو بلاطات بعمق لا يقل عن بعد العمود؛ والقاعدة المصممة للعزوم تُحسب هنا',
-  'case 2: monolithic with beams or slabs shallower than the column':
-      'حالة 2: متصلة مونوليثيًا بكمرات أو بلاطات أقل عمقًا من العمود',
   'not computed: the general route needs alpha at the base and at the top, Eq 6-35':
       'مش محسوب: الطريق العام محتاج α عند القاعدة وعند الطرف العلوي — معادلة 6-35',
   'case 3: members not designed to prevent rotation': 'حالة 3: العناصر غير مصممة لمنع الدوران',
