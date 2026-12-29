@@ -118,6 +118,31 @@ class PlateView {
         groupKey: groupKey,
       );
 
+  /// The notes this view prints, wrapped to a band [widthMm] wide.
+  ///
+  /// The band under a view has to be as tall as the text that lands in it, and
+  /// a line of text is not a line on the paper: a note that runs past the band
+  /// wraps, and a band measured on the number of notes is short by every wrap.
+  /// The wrapping is one function so the composer and the emitter agree on it.
+  List<String> notesWrapped(double widthMm, {double textMm = 2.5}) {
+    final List<String> out = <String>[];
+    for (final String note in notes) {
+      final List<String> words = note.split(' ');
+      var line = '';
+      for (final String word in words) {
+        final String trial = line.isEmpty ? word : '$line $word';
+        if (TextMetrics.widthMm(trial, textMm) > widthMm && line.isNotEmpty) {
+          out.add(line);
+          line = word;
+        } else {
+          line = trial;
+        }
+      }
+      if (line.isNotEmpty) out.add(line);
+    }
+    return out;
+  }
+
   String get name => view.name;
   double get scaleDenominator => view.scaleDenominator;
 

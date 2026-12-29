@@ -96,7 +96,11 @@ int barCount(double areaMm2, double barMm) {
 /// between a record and a guess.
 void report(String plate, List<PlateView> Function(double) build, {String? note}) {
   final results = <String>[];
-  final views = build(20);
+  // A plate that is not to scale is built at 1:1: its geometry is printed
+  // millimetres, and building it at 1:20 multiplies every table by twenty and
+  // measures a sheet nobody would draw.
+  final bool nts = build(1).any((PlateView v) => v.notToScale);
+  final views = build(nts ? 1 : 20);
   for (final size in <PaperSize>[PaperSize.a4, PaperSize.a3, PaperSize.a2, PaperSize.a1, PaperSize.a0]) {
     // The plate is offered every standard scale, rebuilt at each: a generator
     // sizes its words in printed millimetres, so a plate measured only at the
