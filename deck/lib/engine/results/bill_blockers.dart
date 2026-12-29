@@ -21,7 +21,16 @@ String reasonClause(String reason) {
   int cut = reason.length;
   if (comma >= 0) cut = comma;
   if (colon >= 0 && colon < cut) cut = colon;
-  return reason.substring(0, cut).trim();
+  final String clause = reason.substring(0, cut).trim();
+  // A clause that carries counts is not a sentence the dictionary can hold:
+  // «6 of 6 beam lines have no designed depth» has one entry per building. The
+  // counted form is recognised and answered with the clause that stands for
+  // it, so the pill prints Arabic instead of the English it fell back to.
+  if (RegExp(r'^\d+ of \d+ beam lines have no designed depth')
+      .hasMatch(clause)) {
+    return kBeamDepthClause;
+  }
+  return clause;
 }
 
 /// The clause the footings design writes when it has not run.
@@ -37,6 +46,10 @@ const String kPileCapClause = 'the project has set no cap';
 /// soil: the design named no input the reader can enter, so the pill falls back
 /// to one fixed sentence instead of a clause of its own.
 const String kColumnRefusalClause = 'the column design is refused';
+
+/// The clause the beam-depth reason takes when it arrives with its counts in
+/// it: one key for every building, instead of a sentence per count.
+const String kBeamDepthClause = 'beam lines have no designed depth';
 
 /// The cause the bill's biggest group of missing lines comes from, in the
 /// reader's language, and how many lines it holds back.

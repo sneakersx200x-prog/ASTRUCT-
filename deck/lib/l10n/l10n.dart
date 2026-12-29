@@ -529,6 +529,17 @@ const Map<String, String> _ar = {
   'the columns have no stated ends': 'الأعمدة ملهاش نهايات متسجّلة',
   'no footing has been designed': 'مفيش قاعدة اتصمّمت',
   'the project has set no cap': 'المشروع محددش كاب',
+  'no beam line has been designed': 'مفيش خط كمرة اتصمّم',
+  'beam lines have no designed depth': 'خطوط كمرات من غير عمق متصمّم',
+  'no column group has been designed': 'مفيش مجموعة أعمدة اتصمّمت',
+  'no stair bay is marked on the plan': 'مفيش بيضة سلم متعلّمة على المسقط',
+  'no stair is detailed for this project': 'مفيش سلم متفوّت للمشروع ده',
+  'nothing measured': 'مفيش حاجة اتقاست',
+  'nothing of this family has been designed': 'مفيش حاجة من العيلة دي اتصمّمت',
+  'the bill has no beam volume to scale': 'مفيش حجم كمرات في الحصر يتقاس عليه',
+  'the design produced no run': 'التصميم مطلعش أي تشغيل',
+  'the foundation here is the footings on the Footings page':
+      'الأساس هنا هو القواعد اللي في صفحة القواعد',
   'Beam plan': 'مسقط الكمرات',
   'What moves the concrete total · not computed: the bill has no rows to compare':
       'اللي بيحرّك إجمالي الخرسانة · مش محسوب: مفيش سطور في الحصر تتحاك',
