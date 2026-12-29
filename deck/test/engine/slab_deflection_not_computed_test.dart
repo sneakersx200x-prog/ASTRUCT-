@@ -32,9 +32,44 @@ PanelResult _panel({required double thickness, required double span}) =>
       liveKnm2: 2.0,
       waiverRow: DeflectionTableRow.solid,
       teeFactor: 1.0,
+      // cl 4-3-2's two declarations, declared here: this test is about the
+      // thickness the table asks for, so the declarations are made and the
+      // exemption is not refused for the other reason.
+      ordinaryUse: true,
+      finishesTolerate: true,
     );
 
 void main() {
+  test('an undeclared 4-3-2 declaration is not an answer, and no exemption', () {
+    // The same panel that takes the exemption when both declarations are made,
+    // with one of them unstated: cl 4-3-2 grants the exemption only where the
+    // finishes tolerate the deflection and the use is ordinary, so an unstated
+    // declaration is not a yes. The row names the one that is missing.
+    final PanelResult declared = _panel(thickness: 160, span: 4.5);
+    expect(declared.waiverApplies, isTrue,
+        reason: 'the table covers this slab at this thickness');
+    final PanelResult undeclared = designOneWayPanel(
+      spanM: 4.5,
+      otherSpanM: 11.25,
+      wu: 12,
+      fcu: 30,
+      fy: 400,
+      thickness: 160,
+      cover: 25,
+      barDiameter: 12,
+      continuity: 2,
+      liveKnm2: 2.0,
+      waiverRow: DeflectionTableRow.solid,
+      teeFactor: 1.0,
+      ordinaryUse: true,
+      finishesTolerate: null,
+    );
+    expect(undeclared.waiverApplies, isFalse,
+        reason: 'one declaration unstated, so the calculation is not waived');
+    expect(undeclared.waiverMissing, contains('finishes tolerate'));
+    expect(undeclared.thicknessVerdict, contains('NOT COMPUTED'));
+  });
+
   test('a slab the table does not waive says NOT COMPUTED, in those words', () {
     // A 6 m span needs a thick slab for Table 4-10; 120 mm is far under it.
     final p = _panel(thickness: 120, span: 6.0);

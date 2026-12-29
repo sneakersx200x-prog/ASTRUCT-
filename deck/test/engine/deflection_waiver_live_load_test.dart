@@ -15,12 +15,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/slab/slab_engine.dart';
 
 /// A one-way panel at [span] m carrying [live] kN/m2 of live load.
+///
+/// cl 4-3-2's two declarations are made by default here, because every case in
+/// this file is about ONE other input - the live load, the section factor, the
+/// table row - and a case that also left the declarations unstated would be
+/// refused for that reason instead, and would test nothing about its own
+/// subject. The one case that is about the declarations passes them as null.
 PanelResult _panel({
   required double span,
   required double thickness,
   required double? live,
   double? teeFactor = 1.0,
   DeflectionTableRow row = DeflectionTableRow.solid,
+  bool? ordinaryUse = true,
+  bool? finishesTolerate = true,
 }) => designOneWayPanel(
   spanM: span,
   otherSpanM: span * 2.5,
@@ -34,6 +42,8 @@ PanelResult _panel({
   liveKnm2: live,
   waiverRow: row,
   teeFactor: teeFactor,
+  ordinaryUse: ordinaryUse,
+  finishesTolerate: finishesTolerate,
 );
 
 void main() {

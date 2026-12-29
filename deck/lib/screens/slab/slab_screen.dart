@@ -196,6 +196,27 @@ class _SlabScreenState extends State<SlabScreen> {
     return double.tryParse(raw.trim().replaceAll(',', '.'));
   }
 
+  /// One of cl 4-3-2's two declarations: true, false, or null for "not stated",
+  /// which is what the project holds when the key is absent.
+  bool? _waiverValue(String key) {
+    final Object? v = _project?.modules['slab']?[key];
+    return v is bool ? v : null;
+  }
+
+  void _writeWaiverDeclaration(String key, bool? v) {
+    final Project? p = _project;
+    if (p == null) return;
+    setState(() {
+      if (v == null) {
+        p.clear('slab', key);
+      } else {
+        p.setValue('slab', key, v);
+      }
+    });
+    context.app.noteValueWritten();
+    _save(p);
+  }
+
   void _writeRib(String key, String raw) {
     final Project? p = _project;
     setState(() {});
@@ -1148,6 +1169,57 @@ class _SlabScreenState extends State<SlabScreen> {
                   ),
                 ],
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        // cl 4-3-2's two declarations. The clause exempts the slab from the
+        // deflection calculation only where the finishes tolerate the
+        // deflection and the use is ordinary; both used to be assumed, and the
+        // exemption was granted on two answers nobody had given. Three states
+        // each, because "not stated" is a state: the exemption is not granted
+        // on it, and the row says which one is missing.
+        SectionCard(
+          title: tr('The deflection exemption, cl 4-3-2'),
+          subtitle: tr(
+              'The clause waives the deflection calculation only where these two hold'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final (String label, String key) in <(String, String)>[
+                ('the use is ordinary', 'waiverOrdinaryUse'),
+                ('the finishes tolerate the deflection',
+                    'waiverFinishesTolerate'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(tr(label), style: ts(context, size: 13)),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          for (final (String chip, bool? v)
+                              in <(String, bool?)>[
+                            ('yes', true),
+                            ('no', false),
+                            ('not stated', null),
+                          ])
+                            ChoiceChip(
+                              key: ValueKey<String>('waiver-$key-$chip'),
+                              labelStyle: ts(context, size: 12),
+                              label: Text(tr(chip)),
+                              selected: _waiverValue(key) == v,
+                              onSelected: (_) => _writeWaiverDeclaration(key, v),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),

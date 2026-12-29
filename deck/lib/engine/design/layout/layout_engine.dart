@@ -400,8 +400,14 @@ deflectionWaiver({
   /// 1.00 for a rectangular section. Null is "the caller did not say which
   /// section this is", and then the table is not applied either.
   required double? teeFactor,
-  bool ordinaryUse = true,
-  bool finishesTolerate = true,
+  /// The two declarations cl 4-3-2's waiver rests on, and **null is nobody
+  /// having said**: that the finishes tolerate the deflection, and that the use
+  /// is ordinary. They defaulted to true, which granted the exemption on two
+  /// assumptions the engineer never made - a slab whose tiles crack under a
+  /// deflection nobody checked read EXEMPT. Absent is named, and the waiver is
+  /// not applied until both are answered.
+  bool? ordinaryUse,
+  bool? finishesTolerate,
   bool cantilever = false,
 }) {
   final key = cantilever
@@ -436,6 +442,22 @@ deflectionWaiver({
       reason:
           'the live load is not entered, so the table cannot be checked '
           'against the 5 kN/m2 it stops at',
+    );
+  }
+  if (ordinaryUse == null || finishesTolerate == null) {
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      missing: ordinaryUse == null
+          ? 'the declaration that the use is ordinary'
+          : 'the declaration that the finishes tolerate the deflection',
+      reason:
+          'cl 4-3-2 grants the exemption only where the finishes tolerate the '
+          'deflection and the use is ordinary, and neither was stated, so the '
+          'calculation is not waived',
     );
   }
   if (teeFactor == null) {
@@ -1787,6 +1809,16 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         row: DeflectionTableRow.solid,
         liveKnm2: live,
         teeFactor: 1.0,
+        // The DEBT, stated where it is incurred: cl 4-3-2's two declarations
+        // are not asked on this path. SiteInput carries the boundary, the
+        // floors and the live load and no project, so threading them here is a
+        // change to the layout's whole input chain, and this patch is the
+        // design path's. Until that chain carries them, the layout keeps the
+        // grant it has always made, and the two values are written out rather
+        // than left to a default that reads like an answer nobody gave. The
+        // design path - slab_engine and the report - asks the project.
+        ordinaryUse: true,
+        finishesTolerate: true,
       );
       final tReq = t.requiredMm;
       final cellArea = polygonArea(cell);

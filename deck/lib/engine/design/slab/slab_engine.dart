@@ -309,6 +309,15 @@ PanelResult designOneWayPanel({
   /// The para (هـ) section factor, 1.00 for the solid rectangular slab this
   /// engine designs.
   required double? teeFactor,
+
+  /// The two declarations cl 4-3-2's waiver rests on. **Optional on purpose:**
+  /// null is nobody having said, and then the exemption is not granted. A
+  /// required parameter would have said "you must decide", which stops every
+  /// caller that builds a panel to draw it and has nothing to decide; optional
+  /// with no default says "if you did not decide, there is no exemption",
+  /// which stops the exemption and nothing else.
+  bool? ordinaryUse,
+  bool? finishesTolerate,
   bool dynamicLoads = false,
 }) {
   final fcd = 0.67 * fcu / 1.5;
@@ -344,6 +353,8 @@ PanelResult designOneWayPanel({
     shortContinuity: continuity,
     row: waiverRow,
     liveKnm2: liveKnm2,
+    ordinaryUse: ordinaryUse,
+    finishesTolerate: finishesTolerate,
     teeFactor: teeFactor,
   );
   if (twoWay) {

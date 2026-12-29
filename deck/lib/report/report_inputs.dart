@@ -1,4 +1,5 @@
 import '../engine/design/slab/slab_engine.dart';
+import '../engine/design/slab/slab_waiver_declarations.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
@@ -164,6 +165,8 @@ class ReportInputs {
     if (wu == null) {
       return _SlabRead(inputs: inputs, why: 'load');
     }
+    final ({bool? ordinaryUse, bool? finishesTolerate}) waiverDeclarations =
+        slabWaiverDeclarationsOf(project);
     final PanelResult panel = designOneWayPanel(
       spanM: spanM,
       otherSpanM: otherSpanM,
@@ -179,6 +182,10 @@ class ReportInputs {
       // of para (هـ). Stated, not defaulted.
       waiverRow: DeflectionTableRow.solid,
       teeFactor: 1.0,
+      // cl 4-3-2's two declarations, from the project: absent is nobody
+      // having said, and then the exemption is not granted.
+      ordinaryUse: waiverDeclarations.ordinaryUse,
+      finishesTolerate: waiverDeclarations.finishesTolerate,
     );
     return _SlabRead(inputs: inputs, panel: panel);
   }
