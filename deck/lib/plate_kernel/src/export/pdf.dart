@@ -18,6 +18,43 @@ import '../paper.dart';
 
 const double _ptPerMm = 72 / 25.4;
 
+/// The runes the drawing uses that Latin-1 does not carry, and what the
+/// printed sheet shows instead.
+///
+/// One table, at the encoding boundary: the generators write the symbol the
+/// drawing means (phi for a bar or a pile diameter, an en or em dash in a
+/// range) and the writer prints the character this encoding can carry. The
+/// alternative - writing the substitute in every generator - put two symbols
+/// for one thing across the app, and the DXF and the screen kept the other one.
+const Map<int, String> kPdfSubstitutes = <int, String>{
+  0x03C6: '\u00f8', // phi -> the slashed o, Latin-1's diameter sign
+  0x00D8: '\u00f8',
+  0x2013: '-', // en dash
+  0x2014: '-', // em dash
+  0x2212: '-', // minus sign
+  0x2264: '<=',
+  0x2265: '>=',
+  0x00B5: 'u', // micro sign as the unit it stands for
+};
+
+/// The text as the printed sheet carries it.
+String printableText(String text) {
+  final StringBuffer b = StringBuffer();
+  for (final int rune in text.runes) {
+    final String? sub = kPdfSubstitutes[rune];
+    b.write(sub ?? String.fromCharCode(rune));
+  }
+  return b.toString();
+}
+
+/// True when every rune of [text] is either Latin-1 or one the table answers.
+bool _printable(String text) {
+  for (final int rune in text.runes) {
+    if (rune > 0xFF && !kPdfSubstitutes.containsKey(rune)) return false;
+  }
+  return true;
+}
+
 class PdfWriter {
   const PdfWriter();
 
@@ -32,21 +69,23 @@ class PdfWriter {
     final h = paper.heightMm * _ptPerMm;
     // The writer prints the standard-14 face and encodes Latin-1: a character
     // outside it would go out as a blank box, which is a word the reader does
-    // not have. It refuses by name instead, and the caller says why.
-    for (final p in prims) {
-      final String? text = p.text;
-      if (text == null) continue;
-      for (final int rune in text.runes) {
-        if (rune > 0xFF) {
+    // not have. A rune Latin-1 does carry and that means the same thing in the
+    // drawing is printed as itself - the diameter sign phi is a slashed o in
+    // this encoding, and the two are the same symbol on paper. Anything else
+    // still refuses by name: a box on a structural sheet is worse than a
+    // refusal, because the reader measures off it.
+    final printed = <Prim>[
+      for (final Prim p in prims)
+        if (p.text == null || _printable(p.text!))
+          p
+        else
           throw UnsupportedError(
-            'The PDF writer prints Helvetica and encodes Latin-1: "$text" '
+            'The PDF writer prints Helvetica and encodes Latin-1: "${p.text}" '
             'carries a character outside it. Embed a font before printing '
             'this sheet.',
-          );
-        }
-      }
-    }
-    final content = _content(prims, h);
+          ),
+    ];
+    final content = _content(printed, h);
     final bytes = content.codeUnits.isEmpty
         ? <int>[]
         : latin1.encode(content);
@@ -166,7 +205,10 @@ class PdfWriter {
   void _text(StringBuffer b, Prim p, double pageH) {
     final size = p.heightMm * _ptPerMm;
     if (size <= 0) return;
-    final text = p.text ?? '';
+    // The printed form, not the source form: the width is measured on the
+    // characters that go on the paper, so a centred word stays centred after
+    // the substitution.
+    final text = printableText(p.text ?? '');
     if (text.isEmpty) return;
     final width = TextMetrics.widthMm(text, p.heightMm) * _ptPerMm;
     var dx = 0.0;
@@ -212,17 +254,19 @@ class PdfWriter {
       if (r == 0x28 || r == 0x29 || r == 0x5C) {
         out.write('\\');
         out.writeCharCode(r);
-      } else if (r < 128) {
+      } else if (r < 128 || (r >= 0xA0 && r <= 0xFF)) {
+        // WinAnsi and Latin-1 agree from 0xA0 up, which is every symbol a plate
+        // prints: the degree, the slashed o for a diameter, the middle dot. The
+        // range used to be three hand-listed runes, so a multiplication sign
+        // (0xD7) and a lower-case slashed o (0xF8) both printed as a question
+        // mark - a callout that read "1 ? ?600" on the sheet and passed every
+        // check, because a question mark is a printable character.
         out.writeCharCode(r);
       } else {
-        // WinAnsi covers the few symbols a plate uses: degree, Oslash, dot.
-        final b = switch (r) {
-          0xB0 => 0xB0,
-          0xD8 => 0xD8,
-          0xB7 => 0xB7,
-          _ => 0x3F,
-        };
-        out.writeCharCode(b);
+        // A control range Latin-1 and WinAnsi disagree on: a question mark is
+        // the honest placeholder, and the writer has already refused anything
+        // that is not in the encoding at all.
+        out.writeCharCode(0x3F);
       }
     }
     return out.toString();
