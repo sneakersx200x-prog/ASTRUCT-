@@ -97,7 +97,8 @@ class SheetComposer {
 
   /// The scale each view was actually drawn at, in placement order, so the
   /// title block can be held against the drawing and not against the wish.
-  final List<({String label, SheetScale scale})> _placed = [];
+  final List<({String label, SheetScale scale, double l, double b, double r, double t})>
+      _placed = [];
 
   /// True when a view printed its ratio under its label. A plate that states
   /// no scale must not have printed one: the words and the ratio would be two
@@ -111,6 +112,21 @@ class SheetComposer {
   /// plate with an empty list, or tells the man what is wrong with it: a sheet
   /// that quietly drops a view is worse than a sheet that refuses to be made.
   List<String> get problems => List.unmodifiable(_problems);
+
+  /// The sheet's faults of position, as against [problems], which are its
+  /// faults of fit.
+  ///
+  /// A view that is drawn where it was told to be, at the scale the block
+  /// states, is not a problem - and two views drawn on top of each other are
+  /// exactly that: every check above passes and the sheet is unreadable. The
+  /// same for text: a label over a bar, or a note over another note, is two
+  /// entities that were each placed correctly.
+  ///
+  /// Kept apart from [problems] on purpose. A diagnostic that turns an
+  /// existing plate red is a change to that plate's contract, and this one is
+  /// a report first: nothing here moves a view or refuses a sheet.
+  final List<String> _layoutProblems = [];
+  List<String> get layoutProblems => List.unmodifiable(_layoutProblems);
 
   /// What is true of the plate without stopping it: a view whose words print
   /// smaller than the plate's own text, a scale the caller had to take because
@@ -278,6 +294,75 @@ class SheetComposer {
     _checkStatedScale(doc);
     _checkSchedules();
     _checkFill();
+
+    // Views over each other, and text over text.
+    //
+    // Both are invisible to the fit checks: a view is placed inside its cell,
+    // at its scale, and a text is placed at its point. What is not checked
+    // anywhere is whether the boxes those produced touch. Measured here from
+    // the rectangles the placement recorded and from the entities the writer
+    // produced, so a sheet that has drifted says so instead of printing.
+    _layoutProblems.clear();
+    for (var i = 0; i < _placed.length; i++) {
+      for (var j = i + 1; j < _placed.length; j++) {
+        final a = _placed[i], b = _placed[j];
+        if (a.l < b.r - 0.01 &&
+            b.l < a.r - 0.01 &&
+            a.b < b.t - 0.01 &&
+            b.b < a.t - 0.01) {
+          _layoutProblems.add(
+            '${a.label} and ${b.label} are drawn over each other',
+          );
+        }
+      }
+    }
+    // Only the drawing area's own text. The title block is the frame's, laid
+    // out cell by cell by the frame itself: its labels and their values sit in
+    // adjacent cells by design, and the composer's width estimate - a letter
+    // count times a height, with an Arabic factor - reads them as touching.
+    // A check that reports the frame's own layout is a check nobody reads.
+    final area = frame.drawingArea;
+    bool inArea(DxfText e) {
+      final w = _inkMm(e.text, e.heightMm);
+      final l = switch (e.align) {
+        DxfAlign.centre => e.at.x - w / 2,
+        DxfAlign.right => e.at.x - w,
+        _ => e.at.x,
+      };
+      return l >= area.left - 0.5 &&
+          l + w <= area.right + 0.5 &&
+          e.at.y >= area.bottom - 0.5 &&
+          e.at.y + e.heightMm <= area.top + 0.5;
+    }
+
+    final texts = [
+      for (final e in doc.entities)
+        if (e is DxfText && inArea(e)) e,
+    ];
+    final boxes = <({int i, double l, double b, double r, double t})>[];
+    for (var i = 0; i < texts.length; i++) {
+      final e = texts[i];
+      final w = _inkMm(e.text, e.heightMm);
+      final l = switch (e.align) {
+        DxfAlign.centre => e.at.x - w / 2,
+        DxfAlign.right => e.at.x - w,
+        _ => e.at.x,
+      };
+      boxes.add((i: i, l: l, b: e.at.y, r: l + w, t: e.at.y + e.heightMm));
+    }
+    for (var i = 0; i < boxes.length; i++) {
+      for (var j = i + 1; j < boxes.length; j++) {
+        final a = boxes[i], b = boxes[j];
+        if (a.l < b.r - 0.01 &&
+            b.l < a.r - 0.01 &&
+            a.b < b.t - 0.01 &&
+            b.b < a.t - 0.01) {
+          _layoutProblems.add(
+            'text "${texts[a.i].text}" is over text "${texts[b.i].text}"',
+          );
+        }
+      }
+    }
     return doc;
   }
 
@@ -426,7 +511,14 @@ class SheetComposer {
         dy: bottom - e.minY * f,
         scale: f,
       );
-      _placed.add((label: v.label, scale: scale));
+      _placed.add((
+        label: v.label,
+        scale: scale,
+        l: left,
+        b: bottom,
+        r: left + placedW,
+        t: bottom + placedH,
+      ));
 
       // What the plate is worth reading: the drawing against the cell it was
       // given. Kept as the largest of the views, so a plate of two views is

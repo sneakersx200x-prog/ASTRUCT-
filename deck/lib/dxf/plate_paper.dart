@@ -29,3 +29,37 @@ import '../plate_kernel/plate_kernel.dart' show PlateRegister;
         'paper this stack can plot'),
   };
 }
+
+/// The scales a plate is plotted at. A drawing at a ratio nobody's rule book
+/// names is a drawing a site cannot measure off, so the ladder is fixed here
+/// and a plate is printed at one of these or not at all.
+const List<double> standardScales = <double>[10, 20, 25, 50, 100];
+
+/// The largest standard scale at which a drawing of [contentWidthMm] by
+/// [contentHeightMm] fills a sheet, as the denominator: 20 for 1:20.
+///
+/// The sheet's drawing area is the paper less a margin and the strip the title
+/// block and the notes take. Both are stated here, once, rather than at each
+/// writer: a second copy of "how much of the paper is drawing" is how one plate
+/// ends up plotted into a corner.
+///
+/// Null when even the smallest standard scale does not fit. A plate that does
+/// not fit is refused by name - a drawing printed at 1:137 to make it fit is a
+/// drawing nobody can measure.
+double? standardScaleFor({
+  required double contentWidthMm,
+  required double contentHeightMm,
+  required double paperWidthMm,
+  required double paperHeightMm,
+  double marginMm = 10,
+  double titleStripMm = 40,
+}) {
+  if (contentWidthMm <= 0 || contentHeightMm <= 0) return null;
+  final areaW = paperWidthMm - marginMm * 2;
+  final areaH = paperHeightMm - marginMm * 2 - titleStripMm;
+  if (areaW <= 0 || areaH <= 0) return null;
+  for (final d in standardScales) {
+    if (contentWidthMm / d <= areaW && contentHeightMm / d <= areaH) return d;
+  }
+  return null;
+}
