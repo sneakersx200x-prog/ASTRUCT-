@@ -6,6 +6,8 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/foundation/footing_seismic.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
+import 'package:astruct/engine/input/loads/load_model.dart';
+import 'package:astruct/engine/input/loads/loads_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -38,23 +40,79 @@ const SeismicInput _stated = SeismicInput(
   requiredSlidingFactor: 1.5,
 );
 
+/// The building the app builds from the same project, and not a second one.
+///
+/// This test used to build a model with spans and floors and no loads, no
+/// column side and no slab thickness: the engine filled its own, and the
+/// footings came out of a building the page never shows. The page measured
+/// e/B 0.472 on the same project and this file pinned 0.484 - two numbers for
+/// one footing, and the reader gets the screen's. So the model is built here
+/// the way AppState.model builds it: the project's own loads, the wall's line
+/// load and the model's own sizes.
+BuildingModel _appModel(Project p) {
+  final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
+  final LoadModel loads = LoadModel.of(
+    LoadsInputs(
+      gConc: p.maybeNumber('loads', 'gConc')!,
+      tSlab: tSlabM * 1000,
+      finishes: p.maybeNumber('loads', 'finishes')!,
+      plaster: p.maybeNumber('loads', 'plaster')!,
+      partitions: p.maybeNumber('loads', 'partitions')!,
+      extra: p.maybeNumber('loads', 'extra')!,
+      roofFinishes: p.maybeNumber('loads', 'roofFinishes')!,
+      live: p.maybeNumber('loads', 'live')!,
+      roofLive: p.maybeNumber('loads', 'roofLive')!,
+    ),
+    slabThicknessM: tSlabM,
+    wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
+    wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+  );
+  return BuildingModel(
+    xSpans: p.numbers('model', 'xSpans', const <double>[]),
+    ySpans: p.numbers('model', 'ySpans', const <double>[]),
+    floors: p.maybeNumber('model', 'floors')!.round(),
+    storeyHeightM: p.numbers('model', 'storeyHeights', const <double>[]).first,
+    storeyHeights: p.numbers('model', 'storeyHeights', const <double>[]),
+    columnSideM: p.maybeNumber('model', 'columnSideM')!,
+    beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
+    slabThicknessM: tSlabM,
+    loads: loads,
+    inputs: ProjectInputs(
+      project: p,
+      beamWidthMm: p.maybeNumber('model', 'beamWidthM')! * 1000,
+      columnLeastDimensionMm: p.maybeNumber('model', 'columnSideM')! * 1000,
+    ),
+  );
+}
+
 void main() {
   final Project p = Project(name: 'wired')
+    ..modules['model'] = <String, dynamic>{
+      'xSpans': <double>[5, 5, 5],
+      'ySpans': <double>[6, 6],
+      'floors': 5,
+      'storeyHeights': <double>[3.2, 3.2, 3.2, 3.2, 3.2],
+      'columnSideM': 0.5,
+      'beamWidthM': 0.25,
+      'slabThicknessM': 0.14,
+      'columnEndCase': 1,
+    }
+    ..modules['loads'] = <String, dynamic>{
+      'gConc': 25.0,
+      'finishes': 1.995,
+      'plaster': 0.4,
+      'partitions': 1.0,
+      'extra': 0.0,
+      'roofFinishes': 2.0,
+      'live': 2.0,
+      'roofLive': 2.0,
+    }
     ..modules[kSeismicModule] = <String, dynamic>{
       kSeismicInputKey: encodeSeismicInput(_stated),
     };
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
-  final BuildingModel model = BuildingModel(
-    xSpans: const <double>[5, 5, 5],
-    ySpans: const <double>[6, 6],
-    floors: 5,
-    inputs: ProjectInputs(
-      project: p,
-      beamWidthMm: 250,
-      columnLeastDimensionMm: 500,
-    ),
-  );
+  final BuildingModel model = _appModel(p);
 
   test('a footing carries its own column\'s shear and moment, and the checks '
       'compute', () {
@@ -117,18 +175,17 @@ qAllow: 250,
     // from C4 to C1 when the weights moved; naming it keeps that move loud.
     expect(worst.code, 'C1-G1');
     expect(e.eccentricityM, isNotNull);
-    // 1.718 after the port, 1.751 on deck-main: the service axial on every
-    // footing rose about 10 % (C1 714.3 -> 799.3 kN) because the port carries
-    // the deeper beams and the base dead load, while the moment stayed put
-    // (1941.6 -> 2010.1 kNm), so e fell. C4 went 1.168 -> 1.079.
-    expect(e.eccentricityM!.toStringAsFixed(3), '1.718');
-    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.484');
+    // 1.700 and 0.472 are the page's own numbers for this project: the model
+    // is built here the way AppState builds it, so the screen and this file
+    // cannot print two eccentricities for one footing.
+    expect(e.eccentricityM!.toStringAsFixed(3), '1.700');
+    expect(e.eccentricityOverB(worst.sizeBM)!.toStringAsFixed(3), '0.472');
 
     // The kern, under the lateral case: the resultant is outside it, and the
     // row is a question for the engineer, not a pass. The print gives no rule
     // for the lifted base, and the app does not invent one.
     expect(e.outsideKern, isTrue);
-    expect(e.eccentricityRatio!.toStringAsFixed(3), '0.484');
+    expect(e.eccentricityRatio!.toStringAsFixed(3), '0.472');
     expect(e.kern.verdict, CheckVerdict.review,
         reason: 'a tick here says the base is wholly in compression, and it is '
             'not');

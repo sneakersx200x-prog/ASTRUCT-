@@ -301,9 +301,13 @@ void main() {
   test('the page line says not computed, and names the clauses', () {
     final String line =
         footingEquilibriumLine(const <FootingEquilibrium?>[null]);
-    expect(line, contains('not computed yet'));
+    expect(line, contains('are not computed'));
     expect(line, contains('8-7-3-2-3'));
     expect(line, contains('8-7-3-2-4'));
+    // The page used to say the equilibrium "needs the horizontal load" when the
+    // load was already entered, and the engineer went looking for an input he
+    // had already given. The line says the wiring is the gap now.
+    expect(line, contains('The gap is the wiring, not the input'));
   });
 
   test('the page line says computed only over a computed row', () {
