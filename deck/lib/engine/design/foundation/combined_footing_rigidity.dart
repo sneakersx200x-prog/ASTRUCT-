@@ -1,6 +1,6 @@
-// Rigid or flexible: the test of 6-7-3-2, read off ص.6-74.
+// Rigid or flexible: the test of 6-7-3-2, read off ص.⁦6-74⁩.
 //
-// 6-7-3-1 (ص.6-73) forbids analysing a combined footing or a raft as a slab of
+// 6-7-3-1 (ص.⁦6-73⁩) forbids analysing a combined footing or a raft as a slab of
 // 6-2, a flat slab of 6-5-2 or a beam of 6-3, and sends the design to the
 // relative stiffness between the footings and the soil. 6-7-3-2 then says when
 // the footing may be treated as rigid, with the soil pressure linear:
@@ -10,7 +10,7 @@
 //   ب. «متوسط المسافة بين أي عمود والأعمدة المجاورة له في الاتجاهين تكون أقل
 //      من 1.75/beta»   with   beta = (K_r b / (4 E_c I))^(1/4)          [6-60b]
 //
-// and 6-7-3-3 (ص.6-74) sends everything else to a stiffness model, and gives
+// and 6-7-3-3 (ص.⁦6-74⁩) sends everything else to a stiffness model, and gives
 // none: the clause names no spring model and no modulus for one. The spring
 // model this engine carries is called Winkler here, and that is this engine's
 // word and not the clause's.
@@ -35,10 +35,10 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// «الجساءة النسبية K_r أكبر من أو تساوي 0.50» — 6-7-3-2-أ, ص.6-74.
+/// «الجساءة النسبية K_r أكبر من أو تساوي 0.50» — 6-7-3-2-أ, ص.⁦6-74⁩.
 const double kRigidStiffnessFloor = 0.50;
 
-/// K_r = E_c I_b / (E_soil b^3), Eq [6-60a], ص.6-74. SI: N, m.
+/// K_r = E_c I_b / (E_soil b^3), Eq [6-60a], ص.⁦6-74⁩. SI: N, m.
 double relativeStiffness({
   required double ecNPerM2,
   required double ibM4,
@@ -49,7 +49,7 @@ double relativeStiffness({
   return ecNPerM2 * ibM4 / (esoilNPerM2 * math.pow(bM, 3));
 }
 
-/// beta = (K_r b / (4 E_c I))^(1/4), Eq [6-60b], ص.6-74.
+/// beta = (K_r b / (4 E_c I))^(1/4), Eq [6-60b], ص.⁦6-74⁩.
 double stiffnessBeta({
   required double kr,
   required double bM,

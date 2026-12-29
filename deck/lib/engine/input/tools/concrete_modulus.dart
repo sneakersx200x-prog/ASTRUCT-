@@ -37,7 +37,7 @@ double ecMpaFromCode({required double fcu}) => 4400 * math.sqrt(fcu);
 /// is a script the reader is not in - and one Arabic word inside an English line
 /// is exactly the leak the language guard is for.
 const String kEcBasisEn = 'Eq [2-1], p.2-23 (PDF 51), 2-3-3-1';
-const String kEcBasisAr = 'Eq [2-1], ص.2-23 (PDF 51)، «معايير المرونة» 2-3-3-1';
+const String kEcBasisAr = 'Eq [2-1], ص.⁦2-23⁩ (PDF 51)، «معايير المرونة» 2-3-3-1';
 String get kEcBasis => isArabic ? kEcBasisAr : kEcBasisEn;
 
 /// Ec for a design: the code's value unless the engineer measured one.

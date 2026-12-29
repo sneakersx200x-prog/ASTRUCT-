@@ -1,15 +1,15 @@
-// A corbel: the short cantilever of 4-2-2-5, ص.4-34..4-35.
+// A corbel: the short cantilever of 4-2-2-5, ص.⁦4-34⁩..4-35.
 //
 // The clause, in the order it prints:
 //   1. what counts as a corbel - a <= d, N_u <= Q_u, and a height at mid-length
-//      not less than half the height at the face (شكل 4-16-أ), ص.4-34
+//      not less than half the height at the face (شكل 4-16-أ), ص.⁦4-34⁩
 //   2. two routes - strut and tie of 6-11 for any corbel, and the same route up
-//      to a <= 2d under the conditions of item 4, ص.4-34
-//   3. the capacity is the least of four, ص.4-34
+//      to a <= 2d under the conditions of item 4, ص.⁦4-34⁩
+//   3. the capacity is the least of four, ص.⁦4-34⁩
 //   4. the steel: Eqs [4-49] and [4-50], M_u [4-51], A_n [4-52] with the
 //      0.20 Q_u floor, friction shear [4-48-ب], and A_h [4-53], pp.4-34..4-35
 //
-// The bearing check is 4-2-4 on ص.4-49 and lives in foundation/bearing_engine.
+// The bearing check is 4-2-4 on ص.⁦4-49⁩ and lives in foundation/bearing_engine.
 // The strut-and-tie capacities are 6-11 on pp.6-103..6-110 and live in
 // strut_and_tie/strut_and_tie_engine. This file is the clause's own arithmetic
 // and the verdicts it produces.
@@ -17,13 +17,13 @@
 // The three citations this file leans on, verbatim, because a number without
 // its sentence is a number a reader has to take on trust:
 //   the f_y cap, friction shear: «هـ. يجب ألا تؤخذ قيمة f_y أكبر من 420 ن/مم².»
-//     - 4-2-2-4-هـ, ص.4-34; and again for the corbel's steel as 4-2-2-5-هـ,
-//     ص.4-35; and for the strut's longitudinal steel as 6-11-3-2-2-ب, ص.6-107.
-//   the two routes, 4-2-2-5 item 2, ص.4-34: strut and tie «طبقاً للبند (11-6)»
+//     - 4-2-2-4-هـ, ص.⁦4-34⁩; and again for the corbel's steel as 4-2-2-5-هـ,
+//     ص.⁦4-35⁩; and for the strut's longitudinal steel as 6-11-3-2-2-ب, ص.⁦6-107⁩.
+//   the two routes, 4-2-2-5 item 2, ص.⁦4-34⁩: strut and tie «طبقاً للبند (11-6)»
 //     for a corbel, and the same route permitted where a <= 2d «مع مراعاة ما جاء
 //     في البندين (أ) و(ب) من البند رقم (4) واستيفاء المعادلتين (4-48-أ)،
 //     (4-48-ب)».
-//   the N_u floor, item 4-ج on ص.4-35: «على أن تعامل القوة N_u على أساس حمل حي
+//   the N_u floor, item 4-ج on ص.⁦4-35⁩: «على أن تعامل القوة N_u على أساس حمل حي
 //     وألا تقل قيمتها في التصميم عن 0.20 Q_u» - a floor on the FORCE, before it
 //     is divided by f_yd to give A_n, which is why the two sides of that
 //     comparison are both newtons.
@@ -38,7 +38,7 @@
 // Taking the whole A_sf in [4-49] would count N_u twice: once in A_n and once
 // in the friction steel. The clause does not.
 //
-// One item has no clause at all. Item ج on ص.4-35 says the side steel is not
+// One item has no clause at all. Item ج on ص.⁦4-35⁩ says the side steel is not
 // less than the minimum of «بند (3-2-4)», and chapter 3 of this edition has
 // 3-1, 3-2-1 and 3-3 - no 3-2-4. The row says so in words and carries no
 // clause number: an acknowledgement, not a citation.
@@ -47,7 +47,7 @@ import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import '../foundation/bearing_engine.dart';
 
-/// The friction coefficients of 4-2-2-4, ص.4-33, by how the joint was cast.
+/// The friction coefficients of 4-2-2-4, ص.⁦4-33⁩, by how the joint was cast.
 enum FrictionSurface {
   castInPlace(1.20, 'cast in place'),
   roughenedJoint(0.80, 'construction joint, roughened about 6 mm'),
@@ -82,7 +82,7 @@ class CorbelGeometry {
   /// Item 1 of the clause: a <= d, and the height at the corbel's free end is
   /// not under half the height at the face of the support.
   ///
-  /// The print (ص.4-34, item 1): «وعلى ألا يقل الارتفاع الكلي عند نهايتها عن
+  /// The print (ص.⁦4-34⁩, item 1): «وعلى ألا يقل الارتفاع الكلي عند نهايتها عن
   /// نصف نظيره عند وجه الركيزة». The station is the **end**, not the mid-length:
   /// a corbel can carry a mid-length height that clears the half while its end
   /// does not, and that shape is not the clause's corbel.
@@ -117,7 +117,7 @@ class CorbelInput {
   final double fcuNPerMm2, fyNPerMm2;
 
   /// gamma_s of Eqs [4-48-ب], [4-52]: the clause prints it and the value read
-  /// here is 1.15, the one the same code uses for a tie in 6-11-3-3 (ص.6-108).
+  /// here is 1.15, the one the same code uses for a tie in 6-11-3-3 (ص.⁦6-108⁩).
   final double gammaS;
 
   final FrictionSurface frictionSurface;
@@ -177,14 +177,14 @@ CorbelDesign designCorbel(CorbelInput i) {
   final fyd = fyEff / i.gammaS;
 
   // Eq [4-52]: «A_n = N_u/(f_y/gamma_s)», and the floor «ألا تقل قيمتها في
-  // التصميم عن 0.20 Q_u» - ص.4-35.
+  // التصميم عن 0.20 Q_u» - ص.⁦4-35⁩.
   final nuFloor = 0.20 * i.quN;
   final nuForSteel = i.nuN > nuFloor ? i.nuN : nuFloor;
   final an = nuForSteel / fyd;
 
-  // 4-2-2-4-ب-1 on ص.4-33, vertical steel, Eq [4-48-أ]:
+  // 4-2-2-4-ب-1 on ص.⁦4-33⁩, vertical steel, Eq [4-48-أ]:
   //   A_sf = Q_u/[mu_f (f_y/gamma_s)] + N_u/(f_y/gamma_s)
-  // and 4-2-2-4-ب-2 on ص.4-34, inclined steel, Eq [4-48-ب]:
+  // and 4-2-2-4-ب-2 on ص.⁦4-34⁩, inclined steel, Eq [4-48-ب]:
   //   A_sf = Q_u/[(f_y/gamma_s)(mu_f sin a_f + cos a_f)] + N_u/[(f_y/gamma_s) sin a_f]
   final angle = i.frictionAngleDeg * 3.141592653589793 / 180;
   final sin = _sin(angle);
@@ -195,7 +195,7 @@ CorbelDesign designCorbel(CorbelInput i) {
   final af = i.quN / denom;
   // A_sf of Eq [4-50]: the whole equation, the N_u term included, and the
   // N_u in it is the same design value the floor of [4-52] sets: «تعامل القوة
-  // N_u على أساس حمل، وألا تقل قيمتها في التصميم عن 0.20 Q_u», ص.4-35. The
+  // N_u على أساس حمل، وألا تقل قيمتها في التصميم عن 0.20 Q_u», ص.⁦4-35⁩. The
   // floor is on the force, not on A_n alone.
   final asf = af + (sin > 0 ? nuForSteel / (fyd * sin) : 0);
 

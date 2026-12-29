@@ -14,7 +14,7 @@
 // defect this whole round is about.
 //
 // The concrete's own density is an input too: ECP 201 gives the unit weights in
-// جدول (1-3), ص.17..23, and the project carries the value it read there.
+// جدول (1-3), ص.⁦17⁩..23, and the project carries the value it read there.
 import 'dart:math' as math;
 
 /// The two floors this app can weigh. The name is about the construction, not
@@ -62,7 +62,7 @@ class SlabSelfInputs {
   /// [depthMm] and this is not read.
   final double thicknessM;
 
-  /// kN/m3, from the project's reading of جدول (1-3), ص.17..23.
+  /// kN/m3, from the project's reading of جدول (1-3), ص.⁦17⁩..23.
   final double concreteKnm3;
 
   /// The topping over the blocks, mm.

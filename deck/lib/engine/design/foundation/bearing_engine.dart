@@ -1,4 +1,4 @@
-// The bearing check of 4-2-4, read off ص.4-49.
+// The bearing check of 4-2-4, read off ص.⁦4-49⁩.
 //
 // The clause prints two numbers and one shape:
 //   4-2-4-1: «يجب ألا يزيد الحد التصميمي الأقصى لحمل الارتكاز على 0.67 A1 f_cu/gamma_c»
@@ -17,14 +17,14 @@ import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// The coefficient 4-2-4-1 prints: 0.67, on ص.4-49.
+/// The coefficient 4-2-4-1 prints: 0.67, on ص.⁦4-49⁩.
 const double kBearingCoefficient = 0.67;
 
 /// The ceiling on the confinement factor: «على ألا يزيد هذا المعامل على اثنين»
-/// — 4-2-4-1 item 1, ص.4-49.
+/// — 4-2-4-1 item 1, ص.⁦4-49⁩.
 const double kBearingConfinementCap = 2.0;
 
-/// The spread of item 2: «وله ميل جانبي بنسبة 1 رأسي إلى 2 أفقي» — ص.4-49, so a
+/// The spread of item 2: «وله ميل جانبي بنسبة 1 رأسي إلى 2 أفقي» — ص.⁦4-49⁩, so a
 /// depth d spreads the loaded area by 2d on every side.
 const double kBearingSpreadPerDepth = 2.0;
 

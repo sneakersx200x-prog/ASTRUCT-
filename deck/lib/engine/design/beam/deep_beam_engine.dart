@@ -1,4 +1,4 @@
-// A deep beam: the shear of 4-2-2-7-1, ص.4-40..4-42.
+// A deep beam: the shear of 4-2-2-7-1, ص.⁦4-40⁩..4-42.
 //
 // The clause changes the shear the ordinary beam equations give, and it says so
 // with two coefficients:
@@ -15,17 +15,17 @@
 //
 // What this file is not: the strut-and-tie route of 4-2-2-7-2. That route is
 // strut_and_tie/strut_and_tie_engine (6-11, pp.6-103..6-110), called by whoever
-// chooses it; 6-3-2-3 on ص.6-41 only permits it and cites the minimums.
+// chooses it; 6-3-2-3 on ص.⁦6-41⁩ only permits it and cites the minimums.
 import 'package:astruct/l10n/l10n.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 
-/// The l/d limits of 4-2-2-7-1-أ, ص.4-40: a beam is deep at 1.25 simply
+/// The l/d limits of 4-2-2-7-1-أ, ص.⁦4-40⁩: a beam is deep at 1.25 simply
 /// supported and 2.5 continuous.
 const double kDeepBeamRatioSimplySupported = 1.25;
 const double kDeepBeamRatioContinuous = 2.5;
 
-/// The minimum steel of 4-2-2-7-1-ك, ص.4-42: 0.0030 for mild steel, 0.0025 for
+/// The minimum steel of 4-2-2-7-1-ك, ص.⁦4-42⁩: 0.0030 for mild steel, 0.0025 for
 /// high strength, with s_v and s_h not over 200 mm.
 const double kDeepBeamMinRatioMild = 0.0030;
 const double kDeepBeamMinRatioHigh = 0.0025;
@@ -34,7 +34,7 @@ const double kDeepBeamMaxSpacingMm = 200;
 /// Which of the two grades the ratio above is taken for. The clause names a
 /// grade, not a threshold: 240 is the lowest grade in the code (B240) and 350
 /// the first of the high-strength family (B350DWR), with no grade between them
-/// (ص.2-15). The app splits at the same two numbers in
+/// (ص.⁦2-15⁩). The app splits at the same two numbers in
 /// `engine/input/tools/development_length.dart`, so there is one idea of the
 /// boundary and not two.
 const double kDeepBeamMildSteelFyMax = 240;
@@ -48,7 +48,7 @@ const double kDeepBeamSpacingStepMm = 25;
 /// so instead of printing a number nobody can place.
 const double kDeepBeamMinBuildableSpacingMm = 50;
 
-/// delta_d = (7/8) + 0.5/(l_n/d), Eq [4-56-ب], ص.4-40.
+/// delta_d = (7/8) + 0.5/(l_n/d), Eq [4-56-ب], ص.⁦4-40⁩.
 double deepBeamDeltaD(double spanToDepth) =>
     spanToDepth <= 0 ? double.nan : 7 / 8 + 0.5 / spanToDepth;
 
@@ -67,7 +67,7 @@ double deepBeamDeltaDc({
 }
 
 /// The split of the shear steel between the two directions, Eqs [4-56-ط] and
-/// [4-56-ي], ص.4-41. They add to 1: a shallow deep beam leans on the vertical
+/// [4-56-ي], ص.⁦4-41⁩. They add to 1: a shallow deep beam leans on the vertical
 /// steel, a very deep one on the horizontal.
 double deepBeamDeltaH(double spanToDepth) => (9 - spanToDepth) / 10;
 double deepBeamDeltaV(double spanToDepth) => (1 + spanToDepth) / 10;
@@ -509,7 +509,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
                 'and delta_v ${deltaV.toStringAsFixed(3)}'
           : 'the concrete alone carries it, so the steel is the minimum',
     ),
-    // ---- The web steel the clause asks for, 4-2-2-7-1-ك, ص.4-42 ----------
+    // ---- The web steel the clause asks for, 4-2-2-7-1-ك, ص.⁦4-42⁩ ----------
     //
     // Three facts and no fourth: which grade the ratio was taken for and why,
     // what each direction needs, and the spacing that comes of a stated bar.

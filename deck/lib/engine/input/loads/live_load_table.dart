@@ -106,7 +106,7 @@ class LiveLoadTable {
 
   static const String sourceEn =
       'ECP 201/2011, table (4-1), printed p.31-32';
-  static const String sourceAr = 'الكود المصري 201/2011، جدول (4-1)، ص.31-32';
+  static const String sourceAr = 'الكود المصري 201/2011، جدول (4-1)، ص.⁦31-32⁩';
 
   static const String footnoteEn =
       'For roofs, both the uniform and the concentrated cases of the actual '

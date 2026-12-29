@@ -686,7 +686,7 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
-/// cl 4-2-1-2-4-ج, ص.4-10: the percentage floor on the actual concrete
+/// cl 4-2-1-2-4-ج, ص.⁦4-10⁩: the percentage floor on the actual concrete
 /// section. The clause gives it per steel: 0.25 percent for mild steel, and for
 /// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
 /// and a straight line between the two.

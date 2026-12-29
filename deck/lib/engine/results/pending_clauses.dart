@@ -61,7 +61,7 @@ const Set<String> kPendingClauses = {
 /// print's own reversed setting.
 const Set<String> kPrintedOther = {
   '3-2-2-6',
-  // The print's reversed setting of 6-4-7 items أ and ب on ص.6-55. The code
+  // The print's reversed setting of 6-4-7 items أ and ب on ص.⁦6-55⁩. The code
   // cited these spellings until 2026-12-28; they are kept here so the reader
   // who meets the old spelling on an old screen finds the clause it means.
   '7-4-6-أ',
@@ -87,14 +87,14 @@ const Set<String> kPrintedOther = {
 const int kCitedNotPrintedSize = 9;
 
 const List<String> kCitedNotPrinted = <String>[
-  // Chapter 2, each read on its page: ص.٢-٢٣ (PDF ٥١) and ص.٢-٤٦ (PDF ٧٤).
+  // Chapter 2, each read on its page: ص.⁦⁩-٢٣ (PDF ٥١) and ص.⁦⁩-٤٦ (PDF ٧٤).
   '2-4-4-3-2-1',
   '2-4-4-3-2-2',
   '2-4-4-3-2-3',
   '2-4-4-3-2-4',
   '2-4-4-3-2-5',
   // Chapter 3, read whole on ٢٨ ديسمبر ٢٠٢٦: PDF ٧٥–٨٠, footers ٣-١ to ٣-٦, and
-  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.٣-٦.
+  // the chapter's own index (PDF ٩–١٠) ends at 3-3 ص.⁦⁩-٦.
   '3-2-1-1-3',
   '3-3-4-3-ب',
   '3-5-3',

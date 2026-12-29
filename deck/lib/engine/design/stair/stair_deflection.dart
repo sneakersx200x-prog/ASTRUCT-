@@ -284,7 +284,7 @@ class StairDeflectionCalculation {
       '${_iso(deltaDeadImmediateMm.toStringAsFixed(1))} = '
       '${_iso('${deltaLiveMm.toStringAsFixed(1)} mm')} مقابل '
       '${_iso('${liveAllowedMm.toStringAsFixed(1)} mm')} '
-      '(L/360، البند 4-3-1-3-2 فقرة (ب) على ص.4-63)، و'
+      '(L/360، البند 4-3-1-3-2 فقرة (ب) على ص.⁦4-63⁩)، و'
       '${liveOk ? 'بيمسك' : 'بيفشل'}. الاتنين فحصين: عدّي الأشد لوحده مش بيغطي '
       'على الأقل.';
 }
