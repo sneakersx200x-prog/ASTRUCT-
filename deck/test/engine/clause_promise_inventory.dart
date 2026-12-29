@@ -175,6 +175,11 @@ const Set<String> kClauseNoteHashes = {
   '6463c7836a1a', // slab_engine.dart
   '657fae403f7f', // flat_slab.dart
   '66a26be27224', // tie_beam_engine.dart
+  // The tie's two sentences on 6-11-3-3, eq [6-72]: the force it is designed
+  // on, and the refusal sentence for a tie no lateral case reached. Asserted
+  // in tie_seismic_axial_test.dart, so they are also in the tested set.
+  '2805e70bd39f', // tie_beam_engine.dart
+  'eee3a99bf73a', // tie_beam_engine.dart
   '66a75a63e3a7', // pile_cap_engine.dart
   '674ea185439f', // stair_detailing.dart
   '6761a233f857', // seismic_engine.dart
@@ -418,6 +423,13 @@ const Set<String> kClauseNoteHashes = {
 
 /// Notes whose effect a test asserts today.
 const Set<String> kTestedClauseNoteHashes = {
+  // The tie's two sentences on 6-11-3-3, eq [6-72], p.6-108: the note names
+  // the force, gamma_s and the steel a face, and
+  // test/engine/tie_seismic_axial_test.dart asserts all three by hand
+  // (137.81 kN x 1.15 / 400 = 396 mm2), so they are claims with numbers, not
+  // debt. The compression sentence beside them cites no clause.
+  '2805e70bd39f', // tie_beam_engine.dart
+  'eee3a99bf73a', // tie_beam_engine.dart
   // The footing's two equilibrium checks, 8-8-2-4 p.151: not notes but claims
   // with numbers behind them. footing_equilibrium_test.dart asserts both, with
   // the division printed - sliding 550 against 150, overturning against its

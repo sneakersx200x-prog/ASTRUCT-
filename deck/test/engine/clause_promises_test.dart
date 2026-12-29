@@ -63,7 +63,7 @@ void main() {
     // footing_equilibrium_test.dart, so it is a claim and not a note. That is a
     // reclassification, not a raised ceiling: the total grew by the four the
     // footing branch added, and two of those four are now counted as asserted.
-    expect(kTestedClauseNoteHashes.length, 14);
+    expect(kTestedClauseNoteHashes.length, 16);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the
@@ -87,6 +87,9 @@ void main() {
     // 363 after the bracing refusal: its sentence cites 6-4-2 and is read by
     // the columns page. The count was 362 when the lateral kern added its two,
     // and 360 after the rebase onto fc41146ba.
+    // Still 363 with the tie's 6-11-3-3: its two sentences arrive asserted by
+    // tie_seismic_axial_test.dart, so the total grows by two and the debt does
+    // not.
     expect(open.length, 363);
   });
 }

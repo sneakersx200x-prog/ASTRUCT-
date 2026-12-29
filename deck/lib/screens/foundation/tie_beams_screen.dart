@@ -476,6 +476,11 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
           ('Between', 3),
           ('Clear', 2),
           ('M', 2),
+          // The force the tie is designed on, and the compression the same
+          // force puts on the section. Both on the row, because a bar count
+          // with no force beside it is a number with no reason.
+          ('N, kN', 2),
+          ('C, MPa', 2),
           ('Bars', 3),
           ('kg', 2),
         ])
@@ -500,21 +505,48 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     decoration: BoxDecoration(
       border: Border(top: BorderSide(color: t.border, width: 0.5)),
     ),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (final (String text, int flex) in <(String, int)>[
-          (r.id, 2),
-          ('${r.fromColumn}-${r.toColumn} ${r.axis}', 3),
-          ('${r.clearLengthM.toStringAsFixed(2)} m', 2),
-          (r.momentKNm.toStringAsFixed(1), 2),
-          ('${r.barCount}T${r.barMm.toStringAsFixed(0)}', 3),
-          (r.steelKg.toStringAsFixed(1), 2),
-        ])
-          Expanded(
-            flex: flex,
-            child: Text(text, style: ts(context, size: 12)),
+        Row(
+          children: <Widget>[
+            for (final (String text, int flex) in <(String, int)>[
+              (r.id, 2),
+              ('${r.fromColumn}-${r.toColumn} ${r.axis}', 3),
+              ('${r.clearLengthM.toStringAsFixed(2)} m', 2),
+              (r.momentKNm.toStringAsFixed(1), 2),
+              (r.tensionKN?.toStringAsFixed(1) ?? '—', 2),
+              (r.compressionMpa?.toStringAsFixed(2) ?? '—', 2),
+              ('${r.barCount}T${r.barMm.toStringAsFixed(0)}', 3),
+              (r.steelKg.toStringAsFixed(1), 2),
+            ])
+              Expanded(
+                flex: flex,
+                child: Text(text, style: ts(context, size: 12)),
+              ),
+          ],
+        ),
+        // What set the steel, and the compression when the section cannot take
+        // it: the two things a reader needs to trust the bar count above.
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(
+            '${tr(_governingLabel(r.governing))}'
+            '${r.compressionOk ? '' : ' · ${tr('the compression is over the concrete')}'}',
+            style: ts(
+              context,
+              size: 10.5,
+              color: r.compressionOk ? t.muted : t.amber,
+            ),
           ),
+        ),
       ],
     ),
   );
+
+  String _governingLabel(TieBeamLimit limit) => switch (limit) {
+        TieBeamLimit.tension => 'governed by the tie force, eq [6-72]',
+        TieBeamLimit.flexure => 'governed by its own weight moment',
+        TieBeamLimit.minimum => 'on the minimum, cl 6-7-1',
+      };
 }

@@ -47,6 +47,7 @@ import 'dart:math' as math;
 
 import '../../input/tools/bar_schedule.dart' show barDiameters, barKgPerM;
 import '../../input/tools/stirrup_detail.dart';
+import '../misc/frame3_for_model.dart';
 import '../model/building_model.dart';
 import 'footing_engine.dart' show FootingsDesign;
 
@@ -70,6 +71,9 @@ class TieBeamConfig {
     this.concreteUnitWeightKNM3 = 25,
     this.sheetSteelRateKgM3 = 100,
     this.minBarCount = 2,
+    // 6-11-3-3, p.6-108, eq [6-72]: T_ud = A_s f_y / gamma_s. The clause prints
+    // 1.15 for a tie, and it is not a factor the project states.
+    this.gammaS = 1.15,
   });
 
   /// `Inputs` C97: «كمرات ربط بين القواعد». Off means the building has none and
@@ -107,6 +111,9 @@ class TieBeamConfig {
   final double sheetSteelRateKgM3;
 
   final int minBarCount;
+
+  /// gamma_s of eq [6-72] for a tie, printed 1.15 in 6-11-3-3.
+  final double gammaS;
 
   TieBeamConfig copyWith({
     bool? enabled,
@@ -172,6 +179,9 @@ class TieBeamPoint {
   final double footingLengthM;
 }
 
+/// The term that set the steel a face.
+enum TieBeamLimit { flexure, tension, minimum }
+
 /// One tie: two footings, and what the design made of the run between them.
 class TieBeamRun {
   const TieBeamRun({
@@ -186,7 +196,12 @@ class TieBeamRun {
     required this.momentKNm,
     required this.shearKN,
     required this.asFlexureMm2,
+    required this.asTensionMm2,
     required this.asMinMm2,
+    this.tensionKN,
+    this.compressionMpa,
+    this.compressionOk = true,
+    this.governing = TieBeamLimit.minimum,
     required this.asPerFaceMm2,
     required this.barCount,
     required this.barMm,
@@ -198,6 +213,33 @@ class TieBeamRun {
   });
 
   final String id;
+
+  /// The largest axial force the beam carries under the lateral cases, kN:
+  /// tension positive, and the steel is designed on it as tension through
+  /// 6-11-3-3, eq [6-72], T_ud = A_s f_y / gamma_s with gamma_s = 1.15.
+  ///
+  /// It is the largest of |N|, not the tension alone: the beam reverses with
+  /// the earthquake, the steel in it is the same in both halves of the cycle,
+  /// and designing on the tension of one direction leaves the other short.
+  /// The compression that comes with it is carried by the concrete and is
+  /// printed beside it, not ignored.
+  final double? tensionKN;
+
+  /// The compression the same force puts on the section, MPa, against the
+  /// concrete's own f_cd. Null when no lateral case reached the tie.
+  final double? compressionMpa;
+
+  /// Whether the concrete takes that compression. A tie sized on its tension
+  /// alone, with a compression it cannot carry, is half a design.
+  final bool compressionOk;
+
+  /// Which term set the steel a face: the tension of eq [6-72], the moment of
+  /// its own weight, or cl 6-7-1 item 2's minimum. The row prints it, because
+  /// a bar count with no governing term is a number with no reason.
+  final TieBeamLimit governing;
+
+  /// The steel the tension asks for, mm2 a face, from eq [6-72].
+  final double asTensionMm2;
   final String fromColumn;
   final String toColumn;
 
@@ -282,6 +324,10 @@ class TieBeamDesign {
 TieBeamDesign designTieBeams(
   List<TieBeamPoint> points, {
   TieBeamConfig config = const TieBeamConfig(),
+  // The axial force every beam carries under the lateral cases, from the
+  // frame's own joint equilibrium (see [TieAxial]). Empty leaves the ties on
+  // their own weight and the minimum, and the note says so.
+  List<TieAxial> tieAxials = const <TieAxial>[],
 }) {
   if (!config.enabled) {
     return TieBeamDesign(
@@ -321,7 +367,32 @@ TieBeamDesign designTieBeams(
       return;
     }
     n++;
-    runs.add(_designRun('T$n', a.column, b.column, axis, clear, centre, config));
+    // The beam's own axial: the largest |N| over the storeys of every case,
+    // with the most compressive one beside it. The pair is matched in either
+    // direction, because a beam from A to B is the same beam as one from B to
+    // A and the frame may hand it either way round.
+    double? tension;
+    for (final TieAxial x in tieAxials) {
+      final bool same =
+          (x.fromColumn == a.column && x.toColumn == b.column) ||
+          (x.fromColumn == b.column && x.toColumn == a.column);
+      if (!same) continue;
+      if (tension == null || x.axialKN.abs() > tension) {
+        tension = x.axialKN.abs();
+      }
+    }
+    runs.add(
+      _designRun(
+        'T$n',
+        a.column,
+        b.column,
+        axis,
+        clear,
+        centre,
+        config,
+        tensionKN: tension,
+      ),
+    );
   }
 
   final byKey = <String, TieBeamPoint>{
@@ -349,8 +420,9 @@ TieBeamRun _designRun(
   String axis,
   double clearM,
   double centreM,
-  TieBeamConfig c,
-) {
+  TieBeamConfig c, {
+  double? tensionKN,
+}) {
   final b = c.widthMm;
   final h = c.depthMm;
   final d = c.dMm;
@@ -380,8 +452,24 @@ TieBeamRun _designRun(
     5 * math.pi * 12 * 12 / 4 * (b / 1000),
   ].reduce(math.max);
 
-  final asPerFace = math.max(asFlex, asMin);
+  // 6-11-3-3, p.6-108, eq [6-72]: T_ud = A_s f_y / gamma_s, so the steel the
+  // tie's own tension asks for is T gamma_s / f_y. gamma_s is the 1.15 the
+  // clause prints, and the axial is the largest |N| of the lateral cases.
+  final gammaS = c.gammaS;
+  final asTension = tensionKN == null
+      ? 0.0
+      : tensionKN * 1000 * gammaS / c.fy!;
+  final asPerFace = math.max(math.max(asFlex, asTension), asMin);
   final bars = _barsFor(asPerFace, c.minBarCount);
+  // The other half of the cycle: the same force comes back as compression, and
+  // the concrete is what carries it. The stress is that force over the whole
+  // section, printed on the row against f_cd, so a reader sees the compression
+  // was checked and not skipped.
+  final compMpa = tensionKN == null ? null : tensionKN * 1000 / (b * h);
+  final compOk = compMpa == null || compMpa <= c.fcd;
+  final TieBeamLimit governing = asTension >= asFlex && asTension >= asMin
+      ? TieBeamLimit.tension
+      : (asFlex >= asMin ? TieBeamLimit.flexure : TieBeamLimit.minimum);
 
   // The tie is designed on both faces: a foundation tie carries the frame's
   // reversing action, and a section with steel in the bottom only is a section
@@ -403,12 +491,27 @@ TieBeamRun _designRun(
   );
 
   final notes = <String>[
-    if (asFlex < asMin)
-      'the section governs: the moment needs '
-          '${asFlex.toStringAsFixed(0)} mm2 a face, the minimum of '
+    if (tensionKN != null)
+      'designed on the largest axial of the lateral cases, '
+          '${tensionKN.toStringAsFixed(1)} kN as tension through 6-11-3-3, '
+          'eq [6-72] (gamma_s = ${gammaS.toStringAsFixed(2)}): '
+          '${asTension.toStringAsFixed(0)} mm2 a face'
+      else
+      'no lateral case reached this tie: the steel is its own weight and the '
+          'minimum, and 6-11-3-3 is not applied',
+    if (compMpa != null)
+      'the same ${tensionKN!.toStringAsFixed(1)} kN comes back as compression '
+          'when the push reverses: ${compMpa.toStringAsFixed(2)} MPa on '
+          '${b.toStringAsFixed(0)} x ${h.toStringAsFixed(0)}, '
+          '${compOk ? 'within' : 'over'} the concrete '
+          '${c.fcd.toStringAsFixed(2)} MPa'
+          '${compOk ? ', so the concrete takes it and the steel stays on the '
+              'tension' : ': the section is short of the force it carries'}',
+    if (asFlex < asMin && asTension < asMin)
+      'the minimum governs: the moment needs '
+          '${asFlex.toStringAsFixed(0)} mm2 a face and the tension '
+          '${asTension.toStringAsFixed(0)}, and the minimum of '
           'cl 6-7-1 item 2 (p.6-69) needs ${asMin.toStringAsFixed(0)}',
-    'its own weight only: the soil above the tie and the seismic axial force '
-        'are not in this number',
   ];
 
   return TieBeamRun(
@@ -423,7 +526,12 @@ TieBeamRun _designRun(
     momentKNm: m,
     shearKN: v,
     asFlexureMm2: asFlex,
+    asTensionMm2: asTension,
     asMinMm2: asMin,
+    tensionKN: tensionKN,
+    compressionMpa: compMpa,
+    compressionOk: compOk,
+    governing: governing,
     asPerFaceMm2: asPerFace,
     barCount: bars.count,
     barMm: bars.diaMm,
@@ -500,9 +608,14 @@ TieBeamDesign tieBeamsForModel(
   BuildingModel model,
   FootingsDesign footings, {
   TieBeamConfig config = const TieBeamConfig(),
+  List<TieAxial> tieAxials = const <TieAxial>[],
 }) {
   final p = tieBeamPoints(model, footings);
-  final design = designTieBeams(p.points, config: config);
+  final design = designTieBeams(
+    p.points,
+    config: config,
+    tieAxials: tieAxials,
+  );
   if (p.refused.isEmpty) return design;
   return TieBeamDesign(
     config: design.config,
