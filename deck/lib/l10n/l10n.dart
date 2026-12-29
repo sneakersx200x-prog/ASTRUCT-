@@ -2507,6 +2507,31 @@ const Map<String, String> _ar = {
   'fy (MPa)': 'fy، ميجا باسكال',
   'Aggregate (mm)': 'أقصى مقاس ركام، مم',
   'Exposure section': 'قسم التعرض',
+  // The durability condition of tables (2-21) to (2-23): the environment the
+  // concrete has to survive, and the third of the three covers a member
+  // answers to. The keys are the ids the project stores and the tsv names
+  // (docs/references/durability-cover.tsv, column condition_id), so the row on
+  // the screen and the row in the reference are the same row. The Arabic is
+  // the print's own condition column, with its brackets opened out: a bracketed
+  // group inside an Arabic value is what the bidi guards exist to stop.
+  'Durability condition, tables 2-21 to 2-23':
+      'شرط الدوامة، جداول ٢-٢١ إلى ٢-٢٣',
+  'carbonation_severe_dry': 'بيئة شديدة الجفاف، رطوبة نسبية أقل من ٣٠٪',
+  'carbonation_dry_or_permanently_wet':
+      'جفاف رطوبة نسبية من ٣٠ إلى ٥٠٪، أو بلل دائم',
+  'carbonation_near_continuous_wet': 'بلل شبه مستمر ونادر الجفاف',
+  'carbonation_moderate_humidity': 'رطوبة معتدلة، رطوبة نسبية من ٥٠ إلى ٧٠٪',
+  'carbonation_wet_dry_cycles': 'دورات من البلل والجفاف',
+  'chlorides_moderate_humidity': 'أجواء رطوبة معتدلة محملة بالكلوريدات',
+  'chlorides_pools_industrial_waste':
+      'أحواض سباحة وعناصر معرضة لمخلفات صناعية بها كلوريدات',
+  'chlorides_wet_dry_cycles':
+      'دورات بلل وجفاف مع كلوريدات، كباري ورصف طرق وممرات طائرات ومواقف',
+  'seawater_salt_laden_air': 'أجواء محملة بالأملاح',
+  'seawater_continuous_immersion_precast':
+      'غمر مستمر بماء البحر، خرسانة سابقة الصب',
+  'seawater_continuous_immersion_in_situ': 'غمر مستمر بماء البحر، صب في الموقع',
+  'seawater_tidal_and_splash': 'مناطق المد والجزر وتلاطم الأمواج',
   'table 6-3, p.6-18: Ln/{0} for f_y {1}, {2} {3}, on the clear span {4} mm': 'جدول 6-3، ص.6-18: Ln/‎{0}‎ لـf_y ‎{1}‎، {2} {3}، على البحر الصافي ‎{4}‎ مم',
   '6-2-5-2-b, p.6-18: the larger of a twentieth of the panel, a fifteenth of the storey height and 200 mm': '6-2-5-2-ب، ص.6-18: الأكبر من عُشر البحر، وسُدس ارتفاع الدور، و200 مم',
   '6-2-5-6, p.6-24: three rows of panels at least in both directions': '6-2-5-6، ص.6-24: تلات صفوف بلاطات على الأقل في الاتجاهين',

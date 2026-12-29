@@ -1034,12 +1034,17 @@ String _fireLine(
         if (table != null)
           '${table.tableMm.toStringAsFixed(0)} mm from table 4-13 (section '
               '${table.section.number})',
+        if (design.durabilityMm > 0)
+          '${design.durabilityMm.toStringAsFixed(0)} mm from the durability '
+              'tables (2-21 to 2-23)',
         '${design.typedMm.toStringAsFixed(0)} mm typed',
       ];
       final governs = switch (design.governs) {
         CoverGoverns.fire => 'the fire clause governs',
         CoverGoverns.table => 'table 4-13 governs',
         CoverGoverns.bar => 'the largest bar governs',
+        CoverGoverns.durability => 'the durability tables (2-21 to 2-23) '
+            'govern',
         CoverGoverns.typed => 'the typed cover governs',
       };
       final fireState = fire <= 0

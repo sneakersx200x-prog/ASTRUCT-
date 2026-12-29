@@ -222,12 +222,28 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     // column's least section dimension, 200 to 450 mm in جدول ٢-٢٨ - so a
     // screen writing a cover into it would have been wrong twice.
     columnLeastDimensionMm: a.columnLeastDimensionMm,
-    durabilityCoverMm: a.number('cover', 'durability', 0),
+    // The environment's cover comes from the condition the project chose,
+    // read off tables (2-21) to (2-23) with its own prestressed column. It used
+    // to come from `cover/durability`, a bare number no screen wrote, so the
+    // card's headline was the fire cover on every project while the row that
+    // sets the condition wrote a key only the stair path read.
+    durabilityCoverMm:
+        projectDurabilityCondition(p)?.coverMm(
+          prestressed:
+              a.text('cover', 'prestressed', 'no') == 'yes' ||
+              a.text('cover', 'prestressed', 'no') == 'true',
+        ) ??
+        a.number('cover', 'durability', 0),
     // The environment is the project's, and tables (2-21) to (2-23) give the
     // cover from it. Null is "not stated", and the field prints that rather
     // than a zero that reads as nothing asked.
     durabilityCondition: projectDurabilityCondition(p),
-    prestressed: a.text('cover', 'prestressed', 'false') == 'true',
+    // The card writes `yes`/`no`; older projects hold `true`/`false`. Both are
+    // read, because a prestressed member read as reinforced takes the
+    // reinforced column of every table it answers to.
+    prestressed:
+        a.text('cover', 'prestressed', 'no') == 'yes' ||
+        a.text('cover', 'prestressed', 'no') == 'true',
     exposure: ExposureClass.values.firstWhere(
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,

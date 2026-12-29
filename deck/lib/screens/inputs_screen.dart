@@ -6,6 +6,7 @@ import '../engine/input/covers/cover_table.dart' show CoverColumn, CoverGoverns,
 import 'package:astruct/l10n/l10n.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
+import '../engine/input/covers/durability_table.dart';
 import '../engine/input/project/crack_section.dart';
 import '../engine/input/tools/crack_width.dart';
 import '../state/app_state.dart';
@@ -511,6 +512,17 @@ class _InputsScreenState extends State<InputsScreen> {
     final ProjectInputs pi = ProjectInputs(project: project);
     final ExposureSection? section = projectExposureSection(project);
     final double fcu = project?.value<num>('slab', 'fcu')?.toDouble() ?? 0;
+    // The environment tables (2-21) to (2-23) ask for a cover of their own, and
+    // it is a floor beside the fire clause's, not a second check: a member
+    // designed at 25 under a condition that asks 60 is a member designed short.
+    // The condition is one choice for the building, so every member reads the
+    // same row; what differs per member is the prestressed column, which the
+    // table prints separately.
+    final DurabilityCondition? condition = projectDurabilityCondition(project);
+    final bool prestressed =
+        project?.value<String>('cover', 'prestressed') == 'yes';
+    final double durabilityMm =
+        condition?.coverMm(prestressed: prestressed) ?? 0;
     DesignCover designOf(String key, CoverColumn column, double typed, double bar) =>
         designCover(
           typedMm: typed,
@@ -519,6 +531,7 @@ class _InputsScreenState extends State<InputsScreen> {
           fcu: fcu,
           largestBarMm: bar,
           fireMm: designFireMm(pi, key),
+          durabilityMm: durabilityMm,
         );
     final DesignCover slab = designOf(
       'slab',
@@ -570,23 +583,31 @@ class _InputsScreenState extends State<InputsScreen> {
         row('بلاطة',
             complete && !unread('slab') ? '${_num(slab.mm)} مم' : '—',
             governs:
-                complete && !unread('slab') && slab.governs == CoverGoverns.fire),
+                complete &&
+                    !unread('slab') &&
+                    (slab.governs == CoverGoverns.fire ||
+                        slab.governs == CoverGoverns.durability)),
         row(
           'كمرة',
           complete && !unread('beam') ? '${_num(beam.mm)} مم' : '—',
           governs:
-              complete && !unread('beam') && beam.governs == CoverGoverns.fire,
+              complete &&
+                  !unread('beam') &&
+                  (beam.governs == CoverGoverns.fire ||
+                      beam.governs == CoverGoverns.durability),
         ),
         row('عمود',
             complete && !unread('column') ? '${_num(column.mm)} مم' : '—',
             governs: complete &&
                 !unread('column') &&
-                column.governs == CoverGoverns.fire),
+                (column.governs == CoverGoverns.fire ||
+                    column.governs == CoverGoverns.durability)),
         row('قاعدة',
             complete && !unread('footing') ? '${_num(footing.mm)} مم' : '—',
             governs: complete &&
                 !unread('footing') &&
-                footing.governs == CoverGoverns.fire),
+                (footing.governs == CoverGoverns.fire ||
+                    footing.governs == CoverGoverns.durability)),
         if (unsetChoices.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -663,6 +684,25 @@ class _InputsScreenState extends State<InputsScreen> {
                   ),
             style: ts(context, size: 11.5, color: t.muted),
           ),
+        ),
+        const SizedBox(height: 12),
+        // The durability condition of tables (2-21) to (2-23). A third table
+        // and a third question: table 4-11 above is the crack width a member
+        // may show, the fire table is the fire, and this one is the
+        // environment the concrete has to survive - carbonation, chlorides,
+        // sea water. The engine reads `cover/durabilityCondition` and takes
+        // the greatest of the three covers; until this row existed nothing on
+        // any screen wrote the key, so the engine read a condition no project
+        // had chosen and the third cover was silently absent.
+        _choice(
+          context,
+          t,
+          label: 'Durability condition, tables 2-21 to 2-23',
+          key: kDurabilityConditionKey,
+          options: <String, String>{
+            for (final DurabilityCondition c in kDurabilityConditions)
+              c.id: c.id,
+          },
         ),
         const SizedBox(height: 12),
         // The three choices the fire rows read, each with a "not set" state.
