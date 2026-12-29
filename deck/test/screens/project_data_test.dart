@@ -94,7 +94,15 @@ void main() {
     expect(find.textContaining('180'), findsNothing);
     expect(find.text('ناقص: نوع التربة · منسوب المياه الجوفية · منسوب الأساس'),
         findsOneWidget);
-    expect(find.text('مفيش شاشة بتعدّله'), findsWidgets);
+    // The sentence said a field had no screen that edits it. The building
+    // patch gave every field one - the column section, the beam width, the slab
+    // thickness and the concrete weight all open an editor now - so the guard
+    // is the other way round: no row may be left without one.
+    expect(
+      find.text('مفيش شاشة بتعدّله'),
+      findsNothing,
+      reason: 'every field the summary lists has a screen that edits it now',
+    );
 
     final Finder columnCoverRow =
         find.byKey(const ValueKey<String>('project-data-column-cover'));
