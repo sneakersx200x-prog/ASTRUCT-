@@ -74,6 +74,18 @@ jobs:
 
       - name: dependencies
         run: flutter pub get
+      # TEMPORARY, 29 Dec 2026: the service-ratio probe, so the two numbers in
+      # the report come from a run and not from a hand calculation. It prints
+      # and never fails the gate, and it comes out of this file as soon as the
+      # numbers are taken. `dart run` here is the Flutter SDK's dart, which is
+      # what the tool needs; no emulator and no device.
+      - name: the service ratio, before and after
+        if: github.ref == 'refs/heads/integ/round-fixed'
+        continue-on-error: true
+        run: |
+          echo '=== SERVICE RATIO PROBE ==='
+          dart run tool/service_ratio_probe.dart
+          echo '=== END SERVICE RATIO PROBE ==='
       # Errors block. Warnings do not: the engine layer was carried over with
       # 285 of them and none is a reason to hold a branch. The counts are
       # printed so the debt stays visible instead of becoming a silent
