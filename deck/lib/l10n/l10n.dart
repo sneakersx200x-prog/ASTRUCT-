@@ -758,6 +758,9 @@ const Map<String, String> _ar = {
       'الصفحة دي لسه مش هتتطبع. المشروع مش كاتب:',
   'The bars are cut from this page, so nothing is printed until these are entered.':
       'الحديد بيتقطع من الصفحة دي، فمفيش طباعة لحد ما دي تتكتب.',
+  'Crack width': 'عرض الشرخ',
+  'clause 4-3-2, eq [4-83], printed p.4-67':
+      'البند \u20684-3-2\u2069، معادلة \u2068[4-83]\u2069، في الصفحة المطبوعة \u20684-67\u2069',
   'exposure class': 'فئة التعرض',
   'aggregate type': 'نوع الركام',
   'slab cover': 'غطاء البلاطة',

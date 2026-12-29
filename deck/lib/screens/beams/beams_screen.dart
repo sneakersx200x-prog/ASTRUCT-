@@ -15,7 +15,10 @@ import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../engine/results/check.dart';
+import '../../engine/results/crack_card.dart';
 import '../../widgets/beam_section_drawing.dart';
+import '../../widgets/check_row.dart';
 import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
@@ -131,6 +134,41 @@ class _BeamsScreenState extends State<BeamsScreen> {
               scaleDenominator: 10,
             ),
       sections: <Widget>[
+        // The crack width the design already computes, and printed nowhere:
+        // the number, the limit it is held to, and where each of the two came
+        // from. A computed check with no row is a check the engineer never saw.
+        SectionCard(
+          title: tr('Crack width'),
+          subtitle: tr('clause 4-3-2, eq [4-83], printed p.4-67'),
+          child: design == null
+              ? Text(
+                  refusal ?? tr('Not computed'),
+                  style: ts(context, size: 12.5, color: t.amber),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    for (final Check c in crackCardChecksOrRefusal(design.design.crack))
+                      CheckRow(
+                        name: tr(c.nameKey),
+                        // No number where none was computed: a zero beside
+                        // «not computed» is read as the result.
+                        value: c.value == null
+                            ? ''
+                            : '${c.value!.toStringAsFixed(3)}'
+                                  '${c.limit == null ? '' : ' / ${c.limit!.toStringAsFixed(2)}'}'
+                                  ' ${c.unit}',
+                        verdict: c.verdict.label(),
+                        verdictColor: c.verdict.isFailure
+                            ? t.rose
+                            : c.verdict == CheckVerdict.review
+                            ? t.warn
+                            : null,
+                        note: c.note(),
+                      ),
+                  ],
+                ),
+        ),
         SectionCard(
           title: tr('Beam width'),
           subtitle: tr('the width the design starts from'),

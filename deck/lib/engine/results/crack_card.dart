@@ -17,6 +17,7 @@
 // Nothing here invents a limit. A zero is not a limit, and a card that prints
 // 0.000 mm against 0.00 mm reads as a member that passed.
 
+import '../../l10n/l10n.dart';
 import '../design/beam/beam_crack.dart';
 import 'check.dart';
 import 'source_ref.dart';
@@ -29,6 +30,44 @@ const String kCrackPage = '4-67';
 /// w_kmax; the number itself is the table's.
 const String kCrackLimitNote =
     'the limit is Table 4-12, p.4-69: w_kmax for the exposure section';
+
+/// Said when a width came back with no limit at all.
+const String kCrackNoLimitNote =
+    'the engine returned a width with no limit to compare it against, so '
+    'nothing has been checked';
+
+/// The rows for a design that may hold no crack check at all.
+///
+/// A null is not a pass: a design that never ran the check prints the same
+/// «not computed» row with its reason, so a screen cannot show an empty card
+/// that reads as nothing to report.
+List<Check> crackCardChecksOrRefusal(
+  BeamCrackResult? result, {
+  String elementId = 'beam',
+  String id = 'crack',
+}) {
+  if (result != null) {
+    return crackCardChecks(result, elementId: elementId, id: id);
+  }
+  return <Check>[
+    Check(
+      nameKey: 'Crack width',
+      verdict: CheckVerdict.notComputed,
+      value: null,
+      limit: null,
+      unit: 'mm',
+      id: id,
+      elementId: elementId,
+      noteEn: kCrackNoDesignNote,
+      noteAr: tr(kCrackNoDesignNote),
+      source: const SourceRef.code(kCrackClause, page: kCrackPage),
+    ),
+  ];
+}
+
+/// Said when the design carries no crack check.
+const String kCrackNoDesignNote =
+    'the design holds no crack check, so no width was computed';
 
 /// The row a screen prints for one beam's crack check.
 List<Check> crackCardChecks(
@@ -69,9 +108,8 @@ List<Check> crackCardChecks(
         unit: 'mm',
         id: id,
         elementId: elementId,
-        noteEn: 'the engine returned a width with no limit to compare it '
-            'against, so nothing has been checked; $kCrackLimitNote',
-        noteAr: '',
+        noteEn: kCrackNoLimitNote,
+        noteAr: tr(kCrackNoLimitNote),
         source: const SourceRef.code(kCrackClause, page: kCrackPage),
       ),
     ];
@@ -87,7 +125,7 @@ List<Check> crackCardChecks(
       id: id,
       elementId: elementId,
       noteEn: kCrackLimitNote,
-      noteAr: '',
+      noteAr: tr(kCrackLimitNote),
       source: const SourceRef.code(kCrackClause, page: kCrackPage),
     ),
   ];
