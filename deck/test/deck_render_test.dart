@@ -181,7 +181,6 @@ void main() {
     // boxes says only that they are empty, and the table is what this shot is
     // for. They are typed, not defaulted, because that is how they arrive.
     for (final (String key, String value) in <(String, String)>[
-      ('qAllow', '250'),
       ('foundingDepth', '1.5'),
       ('cover', '75'),
       ('serviceRatio', '1.444969'),
