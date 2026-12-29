@@ -235,16 +235,18 @@ FootingEquilibrium footingEquilibrium({
   final bool? outside = eRatio == null ? null : eRatio > 1 / 6;
   String kernNote(bool arabic) => arabic
       ? arf(
-          'الناتج برّه الـkern تحت الحالة الجانبية: {0} > 1/6. 6-7-2-1 ص.6-69 '
-          'بيدي توزيع خطي على القاعدة كلها، والطبعة مالهاش حكم للحالة اللي '
-          'القاعدة فيها بتتشال، فمفيش ضغط محسوب هنا. القرار للمهندس.',
+          'الناتج خارج نواة القاعدة تحت الحالة الجانبية: {0} > 1/6. البند '
+          '6-7-2-1، ص.6-69، يفترض توزيع ضغط خطيًّا على كامل القاعدة، ولا '
+          'تتضمن الطبعة 2025 حكمًا لحالة ارتفاع جزء من القاعدة عن التربة، فلا '
+          'يُحسب ضغط هنا. القرار للمهندس.',
           <String>[eRatio!.toStringAsFixed(3)],
         )
       : enf(
           'the resultant is outside the kern under the lateral case: {0} > 1/6. '
-          '6-7-2-1, p.6-69, gives a linear distribution over the whole base, and '
-          'the print carries no rule for the case where the base lifts off, so '
-          'no pressure is computed here. The decision is the engineer\'s.',
+          '6-7-2-1, p.6-69, assumes a linear pressure distribution over the '
+          'whole base and carries no rule for the case where part of the base '
+          'lifts off the soil, so no pressure is computed here. The decision is '
+          'the engineer\'s.',
           <String>[eRatio!.toStringAsFixed(3)],
         );
   final Check kern = eRatio == null
@@ -255,7 +257,7 @@ FootingEquilibrium footingEquilibrium({
           noteEn:
               'the eccentricity or the footing size is not held, so the kern '
               'was not measured',
-          noteAr: 'اللامركزية أو مقاس القاعدة مش موجود، فالـkern ما اتقاسش',
+          noteAr: 'اللامركزية أو مقاس القاعدة غير متاح، فلم تُقَس النواة',
         )
       : outside!
       ? Check(
@@ -275,8 +277,8 @@ FootingEquilibrium footingEquilibrium({
           limit: 1 / 6,
           noteEn: 'e/B ${eRatio.toStringAsFixed(3)} is inside the kern, so the '
               'base is wholly in compression',
-          noteAr: 'e/B ${eRatio.toStringAsFixed(3)} جوه الـkern، فالقاعدة كلها '
-              'تحت ضغط',
+          noteAr: 'e/B ${eRatio.toStringAsFixed(3)} داخل نواة القاعدة، فالقاعدة '
+              'كلها تحت ضغط',
         );
 
   if (uplift) {

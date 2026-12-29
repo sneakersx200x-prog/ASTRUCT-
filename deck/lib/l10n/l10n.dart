@@ -5201,7 +5201,7 @@ const Map<String, String> _ar = {
   'Cover to durability': 'الغطاء للدوام',
   // The footing kern: the engine returns the English key, the dictionary holds
   // the Arabic. 6-7-2-1, p.6-69.
-  'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'القاعدة فصلت عن التربة: اللامركزية خارج النواة (6 ex/B + 6 ey/L > 1)، فجزء من القاعدة بيشيل من غير تربة. البند 6-7-2-1 ص.6-69 بيفترض توزيع ضغط خطي على القاعدة كلها، والطبعة 2025 مفيهاش حكم للحالة دي، فمفيش ضغط بيتطبع هنا بدل رقم التربة مش قادرة تستحمله.',
+  'the resultant is outside the kern (6 ex/B + 6 ey/L > 1), so part of the base lifts off the soil. 6-7-2-1, p.6-69, assumes a linear pressure over the whole base, and the 2025 print carries no rule for the lifted case, so no pressure is given here rather than a number the soil cannot take.': 'الناتج خارج نواة القاعدة (6 ex/B + 6 ey/L > 1)، فلا تحمل التربة جزءًا من القاعدة. البند 6-7-2-1، ص.6-69، يفترض توزيع ضغط خطيًّا على كامل القاعدة، ولا تتضمن الطبعة 2025 حكمًا لهذه الحالة، فلا يُطبع ضغط هنا بدلًا من رقم لا تتحمله التربة.',
   // The results board (the 'boq' page): the six cards, the ten families,
   // the bill's own table and its steel lines, ported onto this engine.
   'Neck columns': 'ميدات',
