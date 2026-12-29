@@ -79,7 +79,7 @@ List<BarRow> barRowsForModel(
     fcu: project.value<num>('slab', 'fcu')?.toDouble(),
     fy: project.value<num>('slab', 'fy')?.toDouble(),
   );
-  final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project).cases, config);
+  final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project, model: model).cases, config);
   if (columns.refusal != null) {
     refusals?.add(columns.refusal!);
   } else {

@@ -14,7 +14,6 @@ import 'dart:convert';
 
 import 'wind_inputs.dart';
 import '../tools/wind_tables.dart';
-import '../tools/wind_tables.dart';
 
 /// The module name in the project file.
 const String kWindModule = 'wind';
@@ -31,6 +30,18 @@ T? _enumOf<T extends Enum>(List<T> values, Object? name) {
 }
 
 double? _d(Object? v) => v is num ? v.toDouble() : null;
+
+/// The levels as the project stores them: numbers only, and an entry that is
+/// not a number is dropped rather than read as zero.
+List<double> _levels(Object? v) {
+  if (v is! List) return const <double>[];
+  final out = <double>[];
+  for (final e in v) {
+    final double? d = _d(e);
+    if (d != null) out.add(d);
+  }
+  return out;
+}
 bool _b(Object? v) => v is bool && v;
 
 /// Everything the wind page holds: the ordinary building, and the one special
@@ -90,6 +101,11 @@ String encodeWindPage(WindPage page) {
     'cs': i.csEntered,
     'material': i.material?.name,
     'separated': i.separatedStoreys,
+    // The storey levels: the internal k of a building with separated storeys
+    // reads them, and so does the force each storey carries. They were not
+    // written, so a project reopened on this page lost the distribution and
+    // the frame below it had no wind.
+    'storeys': i.storeyLevelsM,
     'lattice': i.latticeTower,
     'internalZ': i.internalHeightM,
     'case': page.caseName,
@@ -143,6 +159,7 @@ WindPage? decodeWindPage(String? raw) {
       csEntered: _d(m['cs']),
       material: _enumOf(WindStructureMaterial.values, m['material']),
       separatedStoreys: _b(m['separated']),
+      storeyLevelsM: _levels(m['storeys']),
       latticeTower: _b(m['lattice']),
       internalHeightM: _d(m['internalZ']),
     ),

@@ -19,9 +19,12 @@
 // diagonally.
 
 import '../design/misc/frame3_for_model.dart';
+import '../design/model/building_model.dart';
+import '../design/wind/wind_engine.dart';
 import '../design/seismic/seismic_engine.dart';
 import '../input/project/project.dart';
 import 'seismic_base_shear.dart';
+import 'wind_base.dart';
 
 /// The lateral cases this project's run produces, or the reason it has none.
 ///
@@ -71,72 +74,113 @@ class LateralCases {
 /// [project] is nullable because the callers hold a nullable project: a screen
 /// with no project open is not an error, and it gets a reason like every other
 /// empty case.
-LateralCases lateralCasesOf(Project? project) {
+LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
+  final List<LateralCase> cases = <LateralCase>[];
+  String? reason;
+  String? torsionReason;
+  double? baseShearKN;
+  double? baseOverturningKNm;
+
   if (project == null) {
-    return const LateralCases(
-      cases: <LateralCase>[],
-      reason: 'no project is open',
-    );
-  }
-  final SeismicReport? report = seismicReportOf(project);
-  if (report == null) {
-    return const LateralCases(
-      cases: <LateralCase>[],
-      reason: 'the seismic page has no input for this project',
-    );
-  }
-  final SeismicValues? values = report.values;
-  if (values == null) {
-    // The run's own words: a gate carries the message the caller passed and
-    // the line the clause prints, and a gate that stopped the run without a
-    // caller message has only the second. Printing the first alone gave
-    // 'the seismic run stopped: ' - a stop with nothing behind it, which is
-    // the shape this reason exists to prevent.
-    final SeismicGate? stop = report.gates.isEmpty ? null : report.gates.first;
-    final String why = stop == null
-        ? 'the seismic run produced no numbers'
-        : 'the seismic run stopped at ${stop.clause} ${stop.page}: '
-            '${stop.message.isNotEmpty ? stop.message : stop.printed}';
-    return LateralCases(cases: const <LateralCase>[], reason: why);
-  }
-  final List<SeismicStoreyForce> forces = values.designForces;
-  if (forces.isEmpty) {
-    return const LateralCases(
-      cases: <LateralCase>[],
-      reason: 'the seismic run has no storey forces',
-    );
+    reason = 'no project is open';
+  } else {
+    final SeismicReport? report = seismicReportOf(project);
+    final SeismicValues? values = report?.values;
+    if (report == null) {
+      reason = 'the seismic page has no input for this project';
+    } else if (values == null) {
+      // The run's own words: a gate carries the message the caller passed and
+      // the line the clause prints, and a gate that stopped the run without a
+      // caller message has only the second. Printing the first alone gave
+      // 'the seismic run stopped: ' - a stop with nothing behind it, which is
+      // the shape this reason exists to prevent.
+      final SeismicGate? stop = report.gates.isEmpty ? null : report.gates.first;
+      reason = stop == null
+          ? 'the seismic run produced no numbers'
+          : 'the seismic run stopped at ${stop.clause} ${stop.page}: '
+              '${stop.message.isNotEmpty ? stop.message : stop.printed}';
+    } else if (values.designForces.isEmpty) {
+      reason = 'the seismic run has no storey forces';
+    } else {
+      final List<SeismicStoreyForce> forces = values.designForces;
+      // The torsion each storey carries, when every storey has one. One storey
+      // without it means the plan dimension is not entered, and a list padded
+      // with zeros would read as a symmetric building.
+      final bool torsionKnown =
+          forces.every((SeismicStoreyForce f) => f.torsionKNm != null);
+      final List<double> torsion = torsionKnown
+          ? <double>[for (final SeismicStoreyForce f in forces) f.torsionKNm!]
+          : const <double>[];
+      LateralCase build(String axis) => LateralCase(
+        name: 'seismic $axis',
+        axis: axis,
+        storeyForcesKN: <double>[
+          for (final SeismicStoreyForce f in forces) f.forceKN,
+        ],
+        storeyTorsionKNm: torsion,
+      );
+      cases.add(build('x'));
+      cases.add(build('y'));
+      baseShearKN = forces.fold<double>(
+        0,
+        (double a, SeismicStoreyForce f) => a + f.forceKN,
+      );
+      baseOverturningKNm = forces.fold<double>(
+        0,
+        (double a, SeismicStoreyForce f) => a + f.overturningKNm,
+      );
+      torsionReason = torsionKnown
+          ? null
+          : 'the building plan length is not entered, so e_ai = 0.05 L and the '
+                'torsional moment are not computed - not zero torsion';
+    }
   }
 
-  // The torsion each storey carries, when every storey has one. One storey
-  // without it means the plan dimension is not entered, and a list padded with
-  // zeros would read as a symmetric building.
-  final bool torsionKnown = forces.every((SeismicStoreyForce f) => f.torsionKNm != null);
-  final List<double> torsion = torsionKnown
-      ? <double>[for (final SeismicStoreyForce f in forces) f.torsionKNm!]
-      : const <double>[];
-
-  LateralCase build(String axis) => LateralCase(
-    name: 'seismic $axis',
-    axis: axis,
-    storeyForcesKN: <double>[
-      for (final SeismicStoreyForce f in forces) f.forceKN,
-    ],
-    storeyTorsionKNm: torsion,
-  );
+  // The wind, as its own case and never added to the earthquake's: 203
+  // 3-2-1-1 item 4 keeps the two apart and the envelope takes the larger. A
+  // page that summed them would design for a storm and an earthquake at once.
+  final WindRun wind = windRunOf(project);
+  final WindPath? windPath = wind.path;
+  final String? windAxis = windAxisOf(model, wind.page?.inputs.direction);
+  if (windPath != null &&
+      windPath.storeyForcesKN.isNotEmpty &&
+      windAxis != null) {
+    cases.add(
+      LateralCase(
+        name: 'wind',
+        axis: windAxis,
+        storeyForcesKN: windPath.storeyForcesKN,
+      ),
+    );
+    // The seismic base shear stays the seismic base shear: it is what the
+    // seismic page prints, and the wind is a second case beside it.
+  }
 
   return LateralCases(
-    cases: <LateralCase>[build('x'), build('y')],
-    baseShearKN: forces.fold<double>(
-      0,
-      (double a, SeismicStoreyForce f) => a + f.forceKN,
-    ),
-    baseOverturningKNm: forces.fold<double>(
-      0,
-      (double a, SeismicStoreyForce f) => a + f.overturningKNm,
-    ),
-    torsionReason: torsionKnown
-        ? null
-        : 'the building plan length is not entered, so e_ai = 0.05 L and the '
-              'torsional moment are not computed - not zero torsion',
+    cases: cases,
+    reason: cases.isEmpty ? reason : null,
+    torsionReason: torsionReason,
+    baseShearKN: baseShearKN,
+    baseOverturningKNm: baseOverturningKNm,
   );
+}
+
+/// The axis the wind pushes along, from the plan the model holds.
+///
+/// The wind page states which face the wind strikes, and a face is long or
+/// short: wind on the long face pushes along the short plan dimension. The
+/// model is the only place the plan's orientation is known, so a project whose
+/// model has no spans gets no axis and no wind case - a force pushed along a
+/// guessed axis is a column designed for the wrong direction. A square plan has
+/// no long face, and the question has no answer either.
+String? windAxisOf(BuildingModel? model, WindDirection? direction) {
+  if (model == null || direction == null) return null;
+  if (model.xSpans.isEmpty || model.ySpans.isEmpty) return null;
+  final double x = model.xSpans.fold<double>(0, (double a, double b) => a + b);
+  final double y = model.ySpans.fold<double>(0, (double a, double b) => a + b);
+  if (x <= 0 || y <= 0 || (x - y).abs() < 1e-9) return null;
+  final bool xIsLong = x > y;
+  return direction == WindDirection.onLongFace
+      ? (xIsLong ? 'y' : 'x')
+      : (xIsLong ? 'x' : 'y');
 }

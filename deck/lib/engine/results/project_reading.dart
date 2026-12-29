@@ -118,7 +118,7 @@ class ProjectReading {
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
-    final LateralCases lateralCases = lateralCasesOf(project);
+    final LateralCases lateralCases = lateralCasesOf(project, model: model);
     final FootingSeismic? footingSeismic = footingSeismicOf(project);
     if (grades.complete) {
       final ColumnsConfig columnsConfig = columnsConfigOf(

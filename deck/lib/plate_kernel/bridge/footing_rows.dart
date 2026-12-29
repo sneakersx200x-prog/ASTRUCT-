@@ -46,7 +46,7 @@ FootingsDesign footingsDesignForModel(
     // a pad sized on gravity beside a pad sized on 0.90 D -/+ E is two pads
     // for one column.
     seismic: footingSeismicOf(project),
-    lateralCases: lateralCasesOf(project).cases,
+    lateralCases: lateralCasesOf(project, model: model).cases,
   );
 }
 

@@ -147,7 +147,7 @@ BuildingModel plannedReferenceBuilding(Project p) {
     fy: p.value<num>('slab', 'fy')?.toDouble(),
   );
   final ColumnsDesign columns =
-      modelColumnDesign(model, lateralCasesOf(p).cases, config);
+      modelColumnDesign(model, lateralCasesOf(p, model: model).cases, config);
 
   // The section of each column, matched to the model's node by the design's own
   // row code ('C8-G1'), never by position: a plan whose columns took their
@@ -204,7 +204,7 @@ List<ColumnRow> columnRowsForModel(
     fy: p.value<num>('slab', 'fy')?.toDouble(),
   );
   final ColumnsDesign design =
-      modelColumnDesign(model, lateralCasesOf(p).cases, config);
+      modelColumnDesign(model, lateralCasesOf(p, model: model).cases, config);
   if (design.refusal != null) {
     refusals?.add(design.refusal!);
     return const <ColumnRow>[];

@@ -490,7 +490,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
         fcu: grades.fcu,
         fy: grades.fy,
       ),
-      lateralCases: lateralCasesOf(project).cases,
+      lateralCases: lateralCasesOf(project, model: model).cases,
     );
   }
 

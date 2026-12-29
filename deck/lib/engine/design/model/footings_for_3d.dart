@@ -140,7 +140,7 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
     config: config,
     columnsConfig: columnsConfig,
     seismic: footingSeismicOf(p),
-    lateralCases: lateralCasesOf(p).cases,
+    lateralCases: lateralCasesOf(p, model: model).cases,
   );
   final String? refusal = design.refusal;
   if (refusal != null) {

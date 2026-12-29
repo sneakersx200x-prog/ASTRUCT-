@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 
 import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
+import '../../engine/design/model/building_model.dart';
 import '../../engine/design/wind/wind_engine.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/wind_project.dart';
@@ -90,7 +91,6 @@ class _WindScreenState extends State<WindScreen> {
   final TextEditingController _height = TextEditingController();
   final TextEditingController _length = TextEditingController();
   final TextEditingController _width = TextEditingController();
-  final TextEditingController _base = TextEditingController();
   final TextEditingController _slope = TextEditingController();
   final TextEditingController _cs = TextEditingController();
   final TextEditingController _internal = TextEditingController();
@@ -148,9 +148,6 @@ class _WindScreenState extends State<WindScreen> {
     _height.text = fieldText(i.heightM);
     _length.text = fieldText(i.lengthM);
     _width.text = fieldText(i.widthM);
-    // Zero is the engine's own starting value and not a level he typed: an
-    // empty field is the honest picture of a project that never stated one.
-    _base.text = i.baseLevelM == 0 ? '' : fieldText(i.baseLevelM);
     _slope.text = fieldText(i.roofSlopeDeg);
     _cs.text = fieldText(i.csEntered);
     _internal.text = fieldText(i.internalHeightM);
@@ -162,7 +159,6 @@ class _WindScreenState extends State<WindScreen> {
       _height,
       _length,
       _width,
-      _base,
       _slope,
       _cs,
       _internal,
@@ -176,6 +172,23 @@ class _WindScreenState extends State<WindScreen> {
     final String raw = c.text.trim();
     if (raw.isEmpty) return null;
     return parseNumber(raw);
+  }
+
+  /// The levels the building's own storeys give: one per storey, the ground at
+  /// zero. The wind is shared out on these, so a building whose storeys are not
+  /// entered gets no distribution and the page says which input it is waiting
+  /// for. A second copy of the heights on this page would be a second building.
+  List<double> get _storeyLevels {
+    final BuildingModel? model = context.app.model;
+    if (model == null) return const <double>[];
+    final out = <double>[0];
+    var z = 0.0;
+    for (final double h in model.heightsM) {
+      if (h <= 0) return const <double>[];
+      z += h;
+      out.add(z);
+    }
+    return out;
   }
 
   WindInputs get _inputs => WindInputs(
@@ -195,8 +208,8 @@ class _WindScreenState extends State<WindScreen> {
     material: _material,
     separatedStoreys: _separated,
     latticeTower: _lattice,
-    baseLevelM: _n(_base) ?? 0,
     internalHeightM: _n(_internal),
+    storeyLevelsM: _storeyLevels,
   );
 
   WindPage get _page => WindPage(inputs: _inputs);
@@ -273,28 +286,21 @@ class _WindScreenState extends State<WindScreen> {
               SheetField(
                 label: tr('The building height'),
                 unit: 'm',
-                hint: tr('not stated'),
+                hint: tr('not recorded'),
                 controller: _height,
-                onChanged: (String _) => _changed(),
-              ),
-              SheetField(
-                label: tr('The building level above the ground'),
-                unit: 'm',
-                hint: tr('not stated'),
-                controller: _base,
                 onChanged: (String _) => _changed(),
               ),
               SheetField(
                 label: tr('The plan length'),
                 unit: 'm',
-                hint: tr('not stated'),
+                hint: tr('not recorded'),
                 controller: _length,
                 onChanged: (String _) => _changed(),
               ),
               SheetField(
                 label: tr('The plan width'),
                 unit: 'm',
-                hint: tr('not stated'),
+                hint: tr('not recorded'),
                 controller: _width,
                 onChanged: (String _) => _changed(),
               ),
@@ -343,7 +349,7 @@ class _WindScreenState extends State<WindScreen> {
                 SheetField(
                   label: tr('The roof slope'),
                   unit: 'deg',
-                  hint: tr('not stated'),
+                  hint: tr('not recorded'),
                   controller: _slope,
                   onChanged: (String _) => _changed(),
                 ),
@@ -365,7 +371,7 @@ class _WindScreenState extends State<WindScreen> {
               const SizedBox(height: 6),
               SheetField(
                 label: tr('C_s, the structure coefficient, annex 7-A'),
-                hint: tr('not stated'),
+                hint: tr('not recorded'),
                 controller: _cs,
                 source: tr('the annex prints 1.00 for three classes of building; it is entered, not assumed'),
                 onChanged: (String _) => _changed(),
@@ -387,7 +393,7 @@ class _WindScreenState extends State<WindScreen> {
               SheetField(
                 label: tr('The height the internal pressure is read at, 7-5-5'),
                 unit: 'm',
-                hint: tr('not stated'),
+                hint: tr('not recorded'),
                 controller: _internal,
                 source: tr('entered directly; the storey mean and the openings mean are the chapter\'s other two routes'),
                 onChanged: (String _) => _changed(),
@@ -421,6 +427,14 @@ class _WindScreenState extends State<WindScreen> {
             title: tr('THE FACES'),
             subtitle: tr('the outside pressure, the inside one, and the net the face is designed for'),
             child: _faces(context, t, path),
+          ),
+        ],
+        if (path != null) ...<Widget>[
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('WIND ON THE STOREYS'),
+            subtitle: tr('the total shared out by the coefficient at each level'),
+            child: _storeyForces(context, t, path),
           ),
         ],
         if (result.refusals.isNotEmpty) ...<Widget>[
@@ -743,6 +757,55 @@ class _WindScreenState extends State<WindScreen> {
               ]),
             ),
           ),
+      ],
+    );
+  }
+
+  /// The force each storey carries.
+  ///
+  /// The chapter reads k at the height of the point (7-5-4), so a storey's
+  /// share is its mean height's k times its own height, and the shares are
+  /// normalised to the total on the building. A frame takes these as the nodal
+  /// loads it is solved with, which is what makes the wind a load and not a
+  /// number on a page.
+  Widget _storeyForces(BuildContext context, AppTokens t, WindPath path) {
+    if (path.storeyForcesKN.isEmpty) {
+      return Text(
+        tr('not computed: the storey heights are not in the model'),
+        style: ts(context, size: 12, color: t.amber),
+      );
+    }
+    final WindExposure? exposure = _inputs.exposure;
+    var sum = 0.0;
+    for (final double f in path.storeyForcesKN) {
+      sum += f;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int i = 0; i < path.storeyForcesKN.length; i++)
+          SheetValue(
+            label: trf('Storey at {0} m', <String>[
+              path.storeyLevelsM[i].toStringAsFixed(2),
+            ]),
+            value: path.storeyForcesKN[i].toStringAsFixed(1),
+            unit: 'kN',
+            source: exposure == null
+                ? ''
+                : ltrIsolate(
+                    kAt(zM: path.storeyLevelsM[i], exposure: exposure)?.source ??
+                        '',
+                  ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            trf('the sum is {0} kN, the total on the building', <String>[
+              sum.toStringAsFixed(1),
+            ]),
+            style: ts(context, size: 11.5, color: t.muted),
+          ),
+        ),
       ],
     );
   }

@@ -247,7 +247,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
         topEndCase: endCase,
         bottomEndCase: endCase,
         seismic: project == null ? null : footingSeismicOf(project),
-        lateralCases: lateralCasesOf(project).cases,
+        lateralCases: lateralCasesOf(project, model: model).cases,
       );
       _padsKey = key;
     }

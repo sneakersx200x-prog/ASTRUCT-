@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/wind/wind_engine.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/wind_project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/input/tools/wind_tables.dart';
@@ -45,8 +46,27 @@ const WindInputs _stated = WindInputs(
   internalHeightM: 6,
 );
 
-Widget _app(Widget child) {
+/// A project with a building in it: four storeys of 3 m, 30 m by 12 m. The
+/// wind page takes the storey levels from the model and not from itself, so the
+/// distribution is only drawn when the model has one.
+Project _building() => Project(
+  name: 'B',
+  modules: <String, Map<String, dynamic>>{
+    'model': <String, dynamic>{
+      'xSpans': <double>[10, 10, 10],
+      'ySpans': <double>[6, 6],
+      'floors': 4,
+      'storeyHeights': <double>[3, 3, 3, 3],
+      'columnSideM': 0.5,
+      'beamWidthM': 0.25,
+      'slabThicknessM': 0.14,
+    },
+  },
+);
+
+Widget _app(Widget child, {Project? project}) {
   final AppState s = AppState(webFonts: false)..isAr = true;
+  if (project != null) s.openProject(project);
   addTearDown(s.dispose);
   return AppScope(
     state: s,
@@ -143,6 +163,42 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -2600));
     await tester.pumpAndSettle();
     await shot('wind-screen-ar-numbers.png');
+  });
+
+  testWidgets('the storeys, as a picture: the force each one carries', (
+    WidgetTester tester,
+  ) async {
+    useLanguageForSession('ar');
+    addTearDown(clearLanguageOverride);
+    await tester.binding.setSurfaceSize(const Size(390, 1500));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        const WindScreen(initial: WindPage(inputs: _stated)),
+        project: _building(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -3200));
+    await tester.pumpAndSettle();
+    final RenderRepaintBoundary boundary =
+        tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(const ValueKey<String>('shot')),
+    );
+    final Uint8List? bytes = await tester.runAsync<Uint8List?>(() async {
+      final ui.Image image = await boundary.toImage(pixelRatio: 1.5);
+      final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data?.buffer.asUint8List();
+    });
+    expect(bytes, isNotNull);
+    try {
+      Directory('/downloads').createSync(recursive: true);
+      File('/downloads/wind-screen-ar-storeys.png').writeAsBytesSync(bytes!);
+      // ignore: avoid_print
+      print('SHOT /downloads/wind-screen-ar-storeys.png');
+    } on FileSystemException {
+      // A runner without the folder still ran the page.
+    }
 
   });
 }

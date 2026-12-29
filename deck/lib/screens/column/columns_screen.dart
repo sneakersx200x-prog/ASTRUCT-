@@ -159,7 +159,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // frozen cells here, which is a design of another building shown as this
     // one's. Null reaches the "No project open" card below, which names it.
     // The project's own lateral cases, from the one place that builds them.
-    final List<LateralCase> lateralCases = lateralCasesOf(project).cases;
+    final List<LateralCase> lateralCases = lateralCasesOf(project, model: model).cases;
     final ColumnsDesign? design = widget.design ??
         (model != null
             ? modelColumnDesign(model, lateralCases, engineConfig)

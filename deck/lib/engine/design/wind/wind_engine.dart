@@ -108,6 +108,8 @@ class WindPath {
     required this.exposedAreaM2,
     required this.cfNote,
     required this.notes,
+    this.storeyForcesKN = const <double>[],
+    this.storeyLevelsM = const <double>[],
   });
 
   final double vMps;
@@ -134,6 +136,16 @@ class WindPath {
   final double exposedAreaM2;
   final String cfNote;
   final List<String> notes;
+
+  /// The total force shared out over the storeys, kN, index 0 the first storey
+  /// above the base. Empty when the storey levels are not entered: a frame
+  /// cannot be loaded by a distribution nobody stated, and a list of zeros
+  /// would read as a building that carries no wind.
+  final List<double> storeyForcesKN;
+
+  /// The level each storey's force acts at, m: the storey's mean height, which
+  /// is where its k is read.
+  final List<double> storeyLevelsM;
 
   SurfacePressure? surface(WindSurface s) {
     for (final x in surfaces) {
@@ -253,6 +265,58 @@ String annexExemptions(WindInputs i) {
   }
   return 'the page prints three: ${out.join('; ')}; ${applying.join(' and ')} '
       'is met by the values entered';
+}
+
+// ---------------------------------------------------------------------------
+// The total force, shared out over the storeys.
+// ---------------------------------------------------------------------------
+
+/// The total force distributed over the storeys by table (7-3)'s own profile.
+///
+/// Clause 7-5-4 reads k at the height of the point, so what a storey carries is
+/// its mean height's k times its own height: the same pressure the chapter
+/// gives at that level, summed. The shares are then normalised to the total the
+/// chapter's own total force gives - and that total is read at the building's
+/// height, which is the largest k on the building. A distribution that added up
+/// to the integral of k would be smaller than the total, and a frame designed
+/// on it would carry less wind than the chapter asks for.
+///
+/// A level whose mean height is above the table's 240 m has no k, and the
+/// distribution is not computed: half a profile is not a profile.
+///
+/// [levelsM] is the storey levels, ascending, the ground being 0. The list is
+/// the same one the internal k reads for a building with separated storeys -
+/// the levels are the building's, and a second copy of them would drift.
+({List<double> forces, List<double> levels}) windStoreyForces({
+  required double totalKN,
+  required List<double> levelsM,
+  required WindExposure exposure,
+}) {
+  const empty = (forces: <double>[], levels: <double>[]);
+  if (levelsM.length < 2) return empty;
+  final sorted = [...levelsM]..sort();
+  final levels = <double>[];
+  final weights = <double>[];
+  for (int i = 1; i < sorted.length; i++) {
+    final double bottom = sorted[i - 1];
+    final double top = sorted[i];
+    final double height = top - bottom;
+    if (height <= 0) return empty;
+    final double mean = (top + bottom) / 2;
+    final TableReading? k = kAt(zM: mean, exposure: exposure);
+    if (k == null) return empty;
+    levels.add(mean);
+    weights.add(k.low * height);
+  }
+  var sum = 0.0;
+  for (final w in weights) {
+    sum += w;
+  }
+  if (sum <= 0) return empty;
+  return (
+    forces: <double>[for (final w in weights) totalKN * w / sum],
+    levels: levels,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -641,6 +705,14 @@ WindResult windFor(WindInputs i) {
     'one coefficient.',
   );
 
+  // The total, shared out over the storeys the building has: a frame is solved
+  // on these, and a page that printed the total alone left it a number.
+  final distribution = windStoreyForces(
+    totalKN: totalForce,
+    levelsM: i.storeyLevelsM,
+    exposure: exposure,
+  );
+
   return WindResult(
     refusals: const [],
     notes: notes,
@@ -667,6 +739,8 @@ WindResult windFor(WindInputs i) {
           'the total force is read from the two external faces, not from a C_f: '
           'the chapter prints a total-force coefficient for a fence, a chimney, '
           'a tower and a canopy, and none for an ordinary building',
+      storeyForcesKN: distribution.forces,
+      storeyLevelsM: distribution.levels,
       notes: notes,
     ),
   );
