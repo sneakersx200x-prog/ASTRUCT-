@@ -391,7 +391,10 @@ const String kEffectiveLengthManualInvalid =
 const String kEffectiveLengthBelowTable =
     'ke = {0} is stated by hand. The lowest cell of {1} is {2}: the value is '
     'below the table for this building, so the column is designed on the '
-    'stated factor and the basis of that number is to be reviewed.';
+    'stated factor and the basis of that number is to be reviewed. That number '
+    'usually comes from a frame analysis: the table is a simplification and the '
+    'analysis is the sharper one, so the stated factor has to arrive with the '
+    'analysis that produced it.';
 
 /// The ratio H0/H for one column, or the reason there is none.
 ///

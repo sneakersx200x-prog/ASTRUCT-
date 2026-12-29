@@ -81,6 +81,22 @@ List<ColumnCheck> columnChecks(
 }) {
   final bool slender = lambdaLimit > 0 && g.lambda > lambdaLimit;
   final double mu = slender ? (0.25 + 0.052 * g.lambda) : 0.80;
+  // A hand-stated ke below the table's lowest cell is a review whatever the
+  // ratio says, and it does not become a pass by arriving with a frame
+  // analysis: the lower factor shortens the effective length, so the number is
+  // a claim about the frame that the table never made. The row shows it and the
+  // engineer signs it. Not computed stays not computed - a row with no limit
+  // has nothing to review.
+  final CheckVerdict byRatio = verdictAgainst(
+    value: g.lambda,
+    limit: lambdaLimit <= 0 ? null : lambdaLimit,
+    overIsReview: true,
+  );
+  final CheckVerdict slenderVerdict =
+      g.keMark != null && byRatio != CheckVerdict.notComputed
+          ? CheckVerdict.review
+          : byRatio;
+
   return <ColumnCheck>[
     ColumnCheck(
       id: 'axial',
@@ -219,11 +235,12 @@ List<ColumnCheck> columnChecks(
       // Past the table is a review, not a failure: the clause raises the
       // minimum steel by Eq 6-48 or 6-49 and the column takes an additional
       // moment, so the row asks the engineer rather than condemning the column.
-      verdict: verdictAgainst(
-        value: g.lambda,
-        limit: lambdaLimit <= 0 ? null : lambdaLimit,
-        overIsReview: true,
-      ),
+      // A hand-stated ke below the table's lowest cell is a review whatever the
+      // ratio is, and it does not become a pass by arriving with a frame
+      // analysis: the lower factor shortens the effective length, so the number
+      // is a claim about the frame that the table never made. The row shows it
+      // and the engineer signs it.
+      verdict: slenderVerdict,
       source: const SourceRef.code('Table 6-7, p.6-43'),
       noteKey: 'Past the table the code raises the minimum steel by Eq 6-48 or '
           '6-49, and the column then takes an additional moment, so the state '
