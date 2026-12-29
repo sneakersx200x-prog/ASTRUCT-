@@ -44,6 +44,13 @@ Project _project({int? stairI, int? stairJ, String? landingSupport = 'beam'}) =>
     'stair': <String, dynamic>{
       if (landingSupport != null) 'landingSupport': landingSupport,
     },
+    // The grades the page designs on. Without them the stair page has no
+    // concrete and no steel, and the picture it draws is a page with a
+    // refusal on it rather than a stair.
+    'slab': <String, dynamic>{
+      'fcu': 30,
+      'fy': 420,
+    },
     'model': <String, dynamic>{
       'xSpans': <double>[4, 4],
       'ySpans': <double>[5],
