@@ -173,17 +173,27 @@ void main() {
   });
 
   test('every call site hands the footings the config it designs with', () {
-    for (final String path in <String>[
-      'lib/screens/results/results_data.dart',
-      'lib/engine/design/model/footings_for_3d.dart',
-    ]) {
-      final String source = File(path).readAsStringSync();
-      final String call = footingCallIn(source);
-      expect(call, isNotEmpty, reason: '$path has no footingsForModel call');
-      expect(call, contains('columnsConfig:'),
-          reason: '$path designs footings on a config of its own, not the '
-              'columns\' own');
+    // The call sites are collected from the code, not written here: a list of
+    // two files outlived the calls it named, and the call that was left out
+    // designed footings on a config of its own for as long as nobody looked.
+    final List<String> sites = <String>[];
+    for (final FileSystemEntity e
+        in Directory('lib').listSync(recursive: true)) {
+      if (e is! File || !e.path.endsWith('.dart')) continue;
+      if (e.path.endsWith('footing_engine.dart')) continue; // the definition
+      if (!e.readAsStringSync().contains('footingsForModel(')) continue;
+      sites.add(e.path);
     }
+    expect(sites, isNotEmpty, reason: 'no call site found at all');
+    final List<String> missing = <String>[];
+    for (final String path in sites) {
+      final String call = footingCallIn(File(path).readAsStringSync());
+      expect(call, isNotEmpty, reason: '$path has no footingsForModel call');
+      if (!call.contains('columnsConfig:')) missing.add(path);
+    }
+    expect(missing, isEmpty,
+        reason: 'these call sites design footings on a config of their own, '
+            'not the columns\' own: $missing');
   });
 
   test('the scan fails a call that leaves the config out', () {

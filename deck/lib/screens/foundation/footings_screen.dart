@@ -202,6 +202,10 @@ class _FootingsScreenState extends State<FootingsScreen> {
         : footingsForModel(
             model,
             config: config,
+            // The columns' own config, not a second one built here: the pad's
+            // load is the column's base load, and two configs for one building
+            // is two buildings.
+            columnsConfig: design?.config,
             topEndCase: endCase,
             bottomEndCase: endCase,
             seismic: project == null ? null : footingSeismicOf(project),
