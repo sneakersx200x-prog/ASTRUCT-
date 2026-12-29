@@ -485,7 +485,16 @@ class _WallsScreenState extends State<WallsScreen> {
                 // up vertically is a screen that looks less tidy. The minimum
                 // is a number on the screen, not a principle: 110 covers the
                 // short labels, and a long one takes the row.
-                child: Row(
+                // The hint is not in the row. Inside it, it took the label
+                // column's width - 60 px - so a sentence wrapped once per word
+                // and its last word fell onto a line of its own: «رقمك انت» and
+                // «على» are the same defect. Under the row it has the whole
+                // card, and it is the line that says whether the number above
+                // was computed or typed by hand, so it has to read in one go.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
                   children: <Widget>[
                     ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 60),
@@ -493,11 +502,6 @@ class _WallsScreenState extends State<WallsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(label, style: TextStyle(color: t.muted)),
-                          if (hint.isNotEmpty)
-                            Text(
-                              hint,
-                              style: TextStyle(color: t.faint, fontSize: 11),
-                            ),
                           // An override does not hide the analysis: the number
                           // the engineer's governs over is printed under it, so
                           // he can see what he is overriding.
@@ -527,6 +531,16 @@ class _WallsScreenState extends State<WallsScreen> {
                         ),
                       ),
                     ),
+                  ],
+                    ),
+                    if (hint.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          hint,
+                          style: TextStyle(color: t.faint, fontSize: 11),
+                        ),
+                      ),
                   ],
                 ),
               ),
