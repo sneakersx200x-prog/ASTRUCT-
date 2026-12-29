@@ -16,6 +16,26 @@ import '../../lib/engine/results/pending_clauses.dart';
 /// in the explicit list below, and every entry of the explicit list must still
 /// be cited. When the register is regenerated, the entries it picks up fail the
 /// second test and the list has to shrink by hand, on purpose.
+/// The contradictions in the rows that share one address.
+///
+/// Each row is [page, printed]. `—` is "not recorded" and contradicts nothing:
+/// a generated row knows the page and not the number, and a written row adds
+/// the number without repeating the page.
+List<String> contradictions(String address, List<List<String>> rows) {
+  final List<String> bad = <String>[];
+  for (int i = 1; i < rows.length; i++) {
+    final String p0 = rows[0][0], p1 = rows[i][0];
+    if (p0 != p1 && p0 != '—' && p1 != '—') {
+      bad.add('$address: page $p0 against $p1');
+    }
+    final String n0 = rows[0][1], n1 = rows[i][1];
+    if (n0 != n1 && n0 != '—' && n1 != '—') {
+      bad.add('$address: printed $n0 against $n1');
+    }
+  }
+  return bad;
+}
+
 void main() {
   // \d in Dart is 0-9 only, and the 2025 print numbers its clauses in
   // Arabic-Indic digits as often as in Latin ones: the same address is written
@@ -203,25 +223,63 @@ Set<String> register() {
     return out.isEmpty ? 'none' : out.join(' · ');
   }
 
-  /// No address appears twice in the register, whatever put it there.
+  /// Two rows for one address are allowed; two rows that disagree are not.
   ///
-  /// A duplicate is not a cosmetic defect: the two rows can disagree, and then
-  /// whichever one a reader lands on decides what the page says. It happened on
-  /// 2026-12-28 when a rollback of the register restored rows the register
-  /// already had: the rollback cleaned up what was missing and duplicated what
-  /// was present.
-  test('no address appears twice in the register', () {
-    final seen = <String, int>{};
-    final dup = <String>{};
-    for (final m in registerRows()) {
-      final a = key(m.group(1)!, m.group(2)!);
-      final n = (seen[a] ?? 0) + 1;
-      seen[a] = n;
-      if (n > 1) dup.add(a);
+  /// The rule used to be "never twice", and that forbade the addition rather
+  /// than the contradiction. A generated row that names the clause and a
+  /// written row that records what the same page prints are one answer in two
+  /// rows, and forbidding the second sends the reading into a code comment,
+  /// where no register reader will find it. What cannot stand is two rows that
+  /// give the same address two different pages, or two different numbers for
+  /// what the print carries. `—` is "not recorded" and never contradicts.
+  test('an address appears twice only when the two rows agree', () {
+    final Map<String, List<List<String>>> byAddress = <String, List<List<String>>>{};
+    for (final String line in File('docs/clause-readings.md').readAsLinesSync()) {
+      if (!isRegisterRow(line)) continue;
+      final List<String> cells =
+          line.split('|').map((String c) => c.trim()).toList();
+      final RegExpMatch m = row.firstMatch(line)!;
+      final String a = key(m.group(1)!, m.group(2)!);
+      // cells: ['', address, item, page, printed, text, note, evidence, '']
+      byAddress.putIfAbsent(a, () => <List<String>>[]).add(
+            <String>[cells[3], cells[4]],
+          );
     }
-    expect(dup, isEmpty,
-        reason: 'these addresses appear more than once in the register, so two '
-            'rows can disagree about the same page:\n${dup.join('\n')}');
+    final List<String> bad = <String>[];
+    byAddress.forEach((String a, List<List<String>> rows) {
+      bad.addAll(contradictions(a, rows));
+    });
+    expect(bad, isEmpty,
+        reason: 'two rows for one address disagree, so whichever a reader lands '
+            'on decides what the page says:\n${bad.join('\n')}');
+  });
+
+  test('the contradiction rule catches a page and a number, and nothing else',
+      () {
+    expect(
+      contradictions('6-4-5-1', <List<String>>[
+        <String>['ص.6-44', '—'],
+        <String>['ص.6-44', '١-٥-٤-٦'],
+      ]),
+      isEmpty,
+      reason: 'the same page, one row not recording the printed number',
+    );
+    expect(
+      contradictions('6-4-5-1', <List<String>>[
+        <String>['ص.6-44', '—'],
+        <String>['ص.6-43', '—'],
+      ]).length,
+      1,
+      reason: 'two pages for one address',
+    );
+    expect(
+      contradictions('6-4-5-1', <List<String>>[
+        <String>['ص.6-44', '١-٥-٤-٦'],
+        <String>['ص.6-44', '٢-٥-٤-٦'],
+      ]).length,
+      1,
+      reason: 'two printed numbers for one address',
+    );
   });
 
   /// The address column holds digits and dashes. The letter is the item column.
