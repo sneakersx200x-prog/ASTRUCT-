@@ -19,7 +19,7 @@ class BarRow {
     required this.element,
     this.spacingMm,
     this.role,
-
+    this.uncounted,
   });
 
   /// The bar's mark, as the engine writes it ('B1', 'S2-3').
@@ -41,6 +41,18 @@ class BarRow {
   /// nobody knows, which is not the same as a bar with no job - a blank cell
   /// reads as a claim, so a caller that does not know prints that it does not.
   final String? role;
+
+  /// Why this row carries no number, when the engine could not count it.
+  ///
+  /// A row the design could not count is not a row the schedule may drop: the
+  /// table printed without it says the building has fewer bars than it has,
+  /// and nothing on the paper says which one went missing. It stays, with a
+  /// dash where its count would be and the engine's own words beside it, and
+  /// [count] is zero so no total counts it as a bar of no length.
+  final String? uncounted;
+
+  /// Whether this row is a bar with a number, or a row waiting on one.
+  bool get isCounted => uncounted == null;
 }
 
 /// A framed bar schedule in real millimetres.
@@ -325,7 +337,12 @@ class BarScheduleTable {
           total: '',
           cell: (row) => '\u00D8${_number(row.diameterMm)}',
         ),
-        (head: 'No.', right: true, total: '', cell: (row) => '${row.count}'),
+        (
+          head: 'No.',
+          right: true,
+          total: '',
+          cell: (row) => row.isCounted ? '${row.count}' : '-',
+        ),
         if (spacingColumn)
           (
             head: 'SPACING',
@@ -341,7 +358,8 @@ class BarScheduleTable {
           head: 'CUT LEN',
           right: false,
           total: '',
-          cell: (row) => row.cutLengthMm.toStringAsFixed(0),
+          cell: (row) =>
+              row.isCounted ? row.cutLengthMm.toStringAsFixed(0) : '-',
         ),
         (
           head: 'SHAPE',

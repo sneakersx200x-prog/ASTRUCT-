@@ -36,23 +36,51 @@ int _bends(ScheduleShape shape) => switch (shape) {
     };
 
 /// The rows of one element schedule, as kernel bar rows.
-List<BarRow> _rowsOf(ElementSchedule s) => <BarRow>[
-      for (final BarScheduleRow r in s.rows)
-        // A row the app could not count is not a bar: it carries the reason it
-        // has no number, and a zero in its place would be a bar of no length.
-        if (r.cannotCount.isEmpty && r.cutMm > 0 && r.count > 0)
-          BarRow(
-            mark: r.mark,
-            diameterMm: r.diameterMm,
-            count: r.count,
-            cutLengthMm: r.cutMm,
-            shape: r.shape.letter,
-            bends: _bends(r.shape),
-            element: s.code,
-            spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
-            role: r.role.isEmpty ? null : r.role,
-          ),
-    ];
+///
+/// A row the engine could not count keeps its place, carrying the engine's own
+/// reason, and the reason goes to [refusals] with the mark in front of it so the
+/// plate prints it beside the sheet. It used to be dropped here, and a drop is
+/// the one thing a schedule may not do: the table then said the building held
+/// fewer bars than the design does, and no line on the paper named the one that
+/// went missing.
+List<BarRow> _rowsOf(ElementSchedule s, {List<String>? refusals}) {
+  final List<BarRow> out = <BarRow>[];
+  for (final BarScheduleRow r in s.rows) {
+    if (r.cannotCount.isNotEmpty) {
+      out.add(
+        BarRow(
+          mark: r.mark,
+          diameterMm: r.diameterMm,
+          count: 0,
+          cutLengthMm: r.cutMm > 0 ? r.cutMm : 0,
+          shape: r.shape.letter,
+          bends: _bends(r.shape),
+          element: s.code,
+          spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
+          role: r.role.isEmpty ? null : r.role,
+          uncounted: r.cannotCount,
+        ),
+      );
+      refusals?.add('${r.mark}: ${r.cannotCount}');
+      continue;
+    }
+    if (r.cutMm <= 0 || r.count <= 0) continue;
+    out.add(
+      BarRow(
+        mark: r.mark,
+        diameterMm: r.diameterMm,
+        count: r.count,
+        cutLengthMm: r.cutMm,
+        shape: r.shape.letter,
+        bends: _bends(r.shape),
+        element: s.code,
+        spacingMm: r.spacingMm > 0 ? r.spacingMm : null,
+        role: r.role.isEmpty ? null : r.role,
+      ),
+    );
+  }
+  return out;
+}
 
 /// Every bar of the building, in the order the schedule prints them: columns,
 /// then beams, then slabs.
@@ -86,7 +114,7 @@ List<BarRow> barRowsForModel(
   } else {
     for (final ColumnGroupResult g in columns.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
-      rows.addAll(_rowsOf(columnElementSchedule(g)));
+      rows.addAll(_rowsOf(columnElementSchedule(g), refusals: refusals));
     }
   }
 
@@ -105,7 +133,7 @@ List<BarRow> barRowsForModel(
       project: project,
       coverMm: design.inputs.coverMm,
     )) {
-      rows.addAll(_rowsOf(s));
+      rows.addAll(_rowsOf(s, refusals: refusals));
     }
   }
 
@@ -123,8 +151,8 @@ List<BarRow> barRowsForModel(
     refusals?.add(r);
   }
   for (final SlabPanel panel in panels.panels) {
-    if (ribbedProject) break;
-    rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id)));
+    rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id),
+        refusals: refusals));
   }
 
   // The ribbed panels, from the design the model holds. A panel that could not
@@ -165,7 +193,7 @@ List<BarRow> barRowsForModel(
           refusals: refusals,
         );
   for (final WallDesign d in wallDesigns) {
-    rows.addAll(_rowsOf(wallElementSchedule(d)));
+    rows.addAll(_rowsOf(wallElementSchedule(d), refusals: refusals));
   }
 
   // Footings: the same design the footing plate draws.
@@ -175,7 +203,8 @@ List<BarRow> barRowsForModel(
   } else {
     for (final FootingResult f in footings.results) {
       if (f.sizeBM <= 0 || f.sizeLM <= 0) continue;
-      rows.addAll(_rowsOf(footingElementSchedule(footings.config, f)));
+      rows.addAll(_rowsOf(footingElementSchedule(footings.config, f),
+          refusals: refusals));
     }
   }
 
@@ -189,10 +218,7 @@ List<BarRow> barRowsForModel(
       fcu: fcu.toDouble(),
       fy: fy.toDouble(),
     );
-    rows.addAll(_rowsOf(stair));
-    for (final BarScheduleRow r in stair.rows) {
-      if (r.cannotCount.isNotEmpty) refusals?.add('${r.mark}: ${r.cannotCount}');
-    }
+    rows.addAll(_rowsOf(stair, refusals: refusals));
   }
 
   return rows;

@@ -93,6 +93,11 @@ BuildingModel referenceBuilding(
   Project p, {
   Map<String, (double, double)> columnSectionsMm = const {},
   Map<String, double> beamWidthMmPerLine = const {},
+  // The walls the building has, handed in: the plan editor is where a wall's
+  // place comes from, and a fixture that invented one would be measuring a
+  // building nobody drew. Null is a building with no wall, which is what the
+  // reference building is.
+  List<WallNode>? walls,
 }) {
   final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
   final List<double> heights =
@@ -126,6 +131,7 @@ BuildingModel referenceBuilding(
     slabThicknessM: tSlabM,
     loads: loads,
     columnSectionsMm: columnSectionsMm,
+    walls: walls,
     inputs: ProjectInputs(project: p),
   );
 }
