@@ -141,17 +141,16 @@ void main() {
 
     expect(find.text('Slab sheet'), findsOneWidget);
     expect(find.text('not in the set'), findsWidgets);
-    // The reason is the set's own answer: either the engine names the keys the
-    // project lacks, or it says the project does not hold the slab at all.
-    // Both are reasons; neither is a blank line.
-    final int reasons =
-        find.textContaining('the project does not hold these yet').evaluate().length +
-            find
-                .text('the set reads the slab from the project and the project '
-                    'does not hold it')
-                .evaluate()
-                .length;
-    expect(reasons, 1);
+    // The reason is the root cause and the step: the project holds no slab
+    // section, and the line says which screen makes one. A reason that said
+    // "the set refuses to print a cover over no sheets" was the resulting
+    // state, not the cause, and left the reader with nothing to do.
+    expect(find.textContaining('Step: open Slabs'), findsWidgets);
+    expect(
+      find.textContaining('the project holds no slab section yet').evaluate().length +
+          find.textContaining('the project does not hold these yet').evaluate().length,
+      1,
+    );
     final FilledButton button =
         tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull,

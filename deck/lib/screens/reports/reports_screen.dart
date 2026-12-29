@@ -68,7 +68,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   reason: slabReady
                       ? tr('the set opens with the project, the date and a '
                           'line for every member')
-                      : tr('the set refuses to print a cover over no sheets'),
+                      : tr('the project holds no saved design, so there is no '
+                          'sheet for the cover to index'),
+                  step: slabReady
+                      ? null
+                      : tr('Step: open Slabs, enter the five numbers and the '
+                          'panel, and the report is built from them'),
                 ),
                 _member(
                   context,
@@ -78,23 +83,31 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   reason: slabReady
                       ? tr('the five numbers and the panel, from the project')
                       : _slabReason(context, read),
+                  step: slabReady
+                      ? null
+                      : tr('Step: open Slabs, enter the five numbers and the '
+                          'panel, and the report is built from them'),
                 ),
                 _member(
                   context,
                   t,
                   title: tr('Shop drawings'),
                   present: false,
-                  reason: tr('the plate composer hands the set no pages in '
-                      'this build, so the set carries none'),
+                  reason: tr('no plate set has been laid out for this project, '
+                      'and this build hands the set no pages from the composer'),
+                  step: tr('No step here: the wiring is missing in this build, '
+                      'not in the project'),
                 ),
                 _member(
                   context,
                   t,
                   title: tr('Column, beam and footing sheets'),
                   present: false,
-                  reason: tr('their builders are in the tree and the set does '
-                      'not call them: the project does not hold their designs '
-                      'yet'),
+                  reason: tr('the project holds no designs for them: each '
+                      'screen designs from its own inputs and does not save the '
+                      'result'),
+                  step: tr('No step here: the set has no reader for those '
+                      'designs in this build'),
                 ),
               ],
             ],
@@ -147,10 +160,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String _slabReason(BuildContext context, ReportInputs? read) {
     final String why = read?.absent['slab'] ?? '';
     if (why.isEmpty) {
-      return tr('the set reads the slab from the project and the project does '
-          'not hold it');
+      return tr('the project holds no slab section yet');
     }
-    return '${tr('the project does not hold these yet:')} $why';
+    return trf('the project does not hold these yet: {0}', <String>[why]);
   }
 
   Widget _member(
@@ -159,6 +171,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     required String title,
     required bool present,
     required String reason,
+    String? step,
   }) {
     final Color c = present ? t.ok : t.muted;
     return Padding(
@@ -196,6 +209,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
             child:
                 Text(reason, style: ts(context, size: 11.5, color: t.muted)),
           ),
+          // The line a reader can act on. A reason that says why the sheet is
+          // missing and not what makes it appear is half an answer: the reader
+          // knows the set is short and still does not know what to do. Where
+          // there is no step - the wiring is missing in this build, not in the
+          // project - the line says that instead of inventing one.
+          if (step != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(step, style: ts(context, size: 11, color: t.faint)),
+            ),
         ],
       ),
     );

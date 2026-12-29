@@ -18,6 +18,22 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'the project holds no saved design, so there is no sheet for the cover to index':
+      'المشروع مش حافظ تصميم، فمفيش ورقة الفهرس يعرضها',
+  'Step: open Slabs, enter the five numbers and the panel, and the report is built from them':
+      'الخطوة: افتح شاشة البلاطة، دخّل الخمس أرقام والبلاطة، والتقرير بيتبني منهم',
+  'no plate set has been laid out for this project, and this build hands the set no pages from the composer':
+      'مفيش طقم لوحات متعمول للمشروع ده، والبناء ده مابيدّيش المجموعة صفحات من مجمّع اللوحات',
+  'No step here: the wiring is missing in this build, not in the project':
+      'مفيش خطوة هنا: التوصيل ناقص في البناء ده، مش في المشروع',
+  'the project holds no designs for them: each screen designs from its own inputs and does not save the result':
+      'المشروع مش حافظ لهم تصميمات: كل شاشة بتصمّم من مدخلاتها وبتحفظش النتيجة',
+  'No step here: the set has no reader for those designs in this build':
+      'مفيش خطوة هنا: المجموعة مفيهاش قارئ للتصميمات دي في البناء ده',
+  'the project holds no slab section yet':
+      'المشروع لسه مفيهوش قطاع بلاطة',
+  'the project does not hold these yet: {0}':
+      'المشروع لسه مش حافظ دول: {0}',
   '{0} rows have no state in the register: nobody has opened a page for them, and they are printed as unstated rather than as read':
       '{0} صف مفيهمش حالة في السجل: محدش فتح لهم صفحة، وبيطلعوا مكتوبين «مفيش حالة» مش «مقروء»',
   // The code tables page and the reports page. A register row says how it
