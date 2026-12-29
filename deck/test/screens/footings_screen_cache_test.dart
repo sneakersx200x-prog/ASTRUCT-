@@ -85,6 +85,11 @@ void main() {
       'fcu': '30',
       'fy': '400',
       'serviceRatio': '1.4',
+      // The engine holds no default for the two densities, so a page that does
+      // not state them has no design to cache and this test would measure a
+      // counter that never moves.
+      'soilDensity': '18',
+      'concreteDensity': '25',
     }.entries) {
       await tester.enterText(find.byKey(ValueKey<String>(e.key)), e.value);
       await tester.pumpAndSettle();
