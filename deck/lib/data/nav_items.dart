@@ -25,6 +25,9 @@ class Nav {
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
       NavItem('model3d', Icons.view_in_ar_outlined, 'Model 3D', _ar('المجسم ثلاثي الأبعاد')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
+      // The mix is an input: the grade the design reads. It sat under Output,
+      // where a value the user types reads as one the engine computed.
+      NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
       NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
@@ -75,7 +78,6 @@ class Nav {
       // The plate sheets, beside the results board: the drawings the numbers on
       // that page are built from.
       NavItem('plates', Icons.architecture, 'Plate sheets', _ar('Plate sheets')),
-      NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
       NavItem('reports', Icons.description_outlined, 'Reports', _ar('Reports')),
       NavItem('tables', Icons.table_chart_outlined, 'Code tables', _ar('Code tables')),
     ]),

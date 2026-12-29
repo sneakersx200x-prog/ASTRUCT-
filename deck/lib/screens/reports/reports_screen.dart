@@ -62,7 +62,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final Project? p = _project;
-    final ReportInputs? read = p == null ? null : ReportInputs.of(p);
+    // The building is handed in as well as the stored keys: a panel whose
+    // design load lives in the model was read as absent, and the whole set -
+    // the cover, the index and the slab sheet - said the project held no
+    // design while the slab page was showing one.
+    final ReportInputs? read =
+        p == null ? null : ReportInputs.of(p, model: context.app.model);
     final bool slabReady = read?.slab != null && read?.panel != null;
     // The designs the project already computed. The set reads them from here
     // rather than claiming the project has none: the column design had every
@@ -184,6 +189,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     project: p,
                     lang: currentLanguage,
                     reading: reading,
+                    // The same building the reading was taken from, so the
+                    // panel's load and the sheets that print it come from one
+                    // run and not from a stored copy.
+                    model: context.app.model,
                   ),
                 )
               else
