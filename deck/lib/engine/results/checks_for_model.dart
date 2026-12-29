@@ -14,6 +14,8 @@
 // elements nobody checked would be a card reassuring the reader about work that
 // has not been done.
 
+import '../design/column/column_checks.dart';
+import '../design/column/column_engine.dart';
 import '../design/foundation/footing_engine.dart';
 import '../design/slab/slab_clause_checks.dart';
 import '../design/slab/slab_panels_for_model.dart';
@@ -90,19 +92,35 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
 
   // The columns: their groups carry the numbers and the verdicts, but not as
   // Check objects. The row says that instead of being absent or green.
+  // The columns: the six rows the design already computes for its group card,
+  // carried into the shared shape.
+  //
+  // They were a placeholder per group - "this element's design does not produce
+  // its checks in the shared model yet" - while `columnChecks` next door built
+  // all six with their values, limits, verdicts and clause references. The
+  // verification page read 24 rows of nothing over a column design that had
+  // every number in it.
   final columns = reading.columns;
   if (columns != null) {
+    final double lambdaLimit = columns.config?.lambdaLimit ?? 0;
     for (final group in columns.groups) {
       if (!group.active) continue;
-      out.add(ElementCheck(
-        elementId: group.code,
-        elementName: 'Column ${group.code}',
-        check: const Check(
-          nameKey: kChecksNotCollected,
-          verdict: CheckVerdict.notComputed,
-          source: SourceRef.method('the column design returns numbers, not checks'),
-        ),
-      ));
+      for (final ColumnCheck row
+          in columnChecks(group, lambdaLimit: lambdaLimit)) {
+        out.add(ElementCheck(
+          elementId: group.code,
+          elementName: 'Column ${group.code}',
+          check: Check(
+            nameKey: row.nameEn,
+            verdict: row.verdict,
+            source: row.source,
+            value: row.value,
+            limit: row.limit,
+            unit: row.unit,
+            atMost: row.atMost,
+          ),
+        ));
+      }
     }
   }
 
