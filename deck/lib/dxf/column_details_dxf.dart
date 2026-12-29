@@ -25,7 +25,7 @@ import 'dxf_document.dart';
 class ColumnDetailsDxf {
   const ColumnDetailsDxf({
     required this.groups,
-    this.coverMm = 25,
+    required this.coverMm,
     this.perRow = 3,
     this.title = 'COLUMN DETAILS',
   });

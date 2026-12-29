@@ -460,12 +460,18 @@ class _StairDrawingCard extends StatelessWidget {
         style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
       );
     }
-    final StairDetail detail = stairDetailForSchedule(
+    final StairDetail? detail = stairDetailForSchedule(
       project: p,
       fcu: fcu,
       fy: fy,
       spaceInput: room,
     );
+    if (detail == null) {
+      return Text(
+        '${tr('Not drawn')}: ${tr('the project has not typed a slab cover, and the stair is detailed to it')}',
+        style: TextStyle(color: t.amber, fontSize: 12.5, height: 1.4),
+      );
+    }
     if (detail.refused) {
       return Text(
         '${tr('Not drawn')}: ${detail.refusal ?? tr('the stair is refused')}',

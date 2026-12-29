@@ -40,6 +40,16 @@ import './stair_takeoff.dart';
     fy: fy,
     spaceInput: spaceInput,
   );
+  // No cover typed, no stair: the detail comes back null rather than detailed
+  // on the app's default, and the bill says which input is missing.
+  if (detail == null) {
+    return (
+      takeoff: null,
+      missing: 'the project has not typed a slab cover, and the stair is '
+          'detailed to it: Table 4-13 raises a typed number, it does not '
+          'replace one nobody entered',
+    );
+  }
   if (detail.refused) {
     return (
       takeoff: null,

@@ -31,8 +31,10 @@ import '../slab/slab_schedule.dart';
 import '../slab/ribbed_slab.dart';
 import '../slab/slab_ribbed_for_model.dart';
 import '../slab/slab_two_way.dart';
+import '../slab/slab_panels_for_model.dart' as slab_panel;
 import '../walls/wall_engine.dart';
 import '../torsion/torsion_engine.dart';
+import '../../input/project/crack_section.dart';
 
 /// The lap the column engine adds to a main bar, mm, from its own mainKg
 /// expression: his 1040 mm column lap, which is the larger of the two terms
@@ -1957,7 +1959,7 @@ LandingSupport landingSupportOf(Project project) {
   return LandingSupport.notStated;
 }
 
-StairDetail stairDetailForSchedule({
+StairDetail? stairDetailForSchedule({
   required Project project,
   required double fcu,
   required double fy,
@@ -1972,13 +1974,19 @@ StairDetail stairDetailForSchedule({
   // here any more: the space input carries the room and the project carries the
   // storey.
   final space = spaceInput ?? StairSpaceInput();
-  // The cover is the cover module's, not the stair's own default: the stair is
-  // a slab-shaped member inside the building, and the module's slab field is
-  // the one that governs it (fire first, durability when it is set).
+  // The cover is the project's, raised by the code: the stair is a slab-shaped
+  // member inside the building and reads the slab field. No cover typed, no
+  // stair - the caller says so instead of detailing one on the app's default.
+  final double? cover = slabCoverMmFor(project);
+  if (cover == null) return null;
   final base = StairInput(
     fcu: fcu,
     fy: fy,
-    coverMm: slabCoverMm(),
+    coverMm: cover,
+    // The exposure class, جدول ٤-١١, as the axis the stair's crack row reads.
+    // Left out, the stair refused its crack check for a section the project had
+    // chosen - a refusal that names the user for a field nobody had dropped.
+    exposureSection: projectExposureSection(project),
     landingSupport: landingSupportOf(project),
   );
   return StairDetailer.detail(
@@ -2008,10 +2016,38 @@ ElementSchedule stairScheduleForBuilding({
   // every building, so a project whose plan marked a 4 x 5 bay got bars for a
   // 3.6 x 2.6 stair. The caller that knows the bay passes it.
   final space = spaceInput ?? StairSpaceInput();
+  final double? cover = slabCoverMmFor(project);
+  if (cover == null) {
+    return ElementSchedule(
+      code: 'ST1',
+      kind: 'Stair',
+      gap: GapKind.notBuiltYet,
+      basis: trf('per stair, {0} m floor to floor', [
+        sym(((StairSpaceSolver.solve(space, project: project).storeyHeightMm ?? 0) / 1000)
+            .toStringAsFixed(2)),
+      ]),
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: 'ST1-1',
+          role: 'all bars',
+          gap: GapKind.notBuiltYet,
+          cannotCount: trf(
+            'the stair cannot be counted because this project has not typed a slab cover: the cover is the number the stair is detailed to, and Table 4-13 raises a typed number, it does not replace one nobody entered',
+            const [],
+          ),
+        ),
+      ],
+      notes: const [],
+    );
+  }
   final base = StairInput(
     fcu: fcu,
     fy: fy,
-    coverMm: slabCoverMm(),
+    coverMm: cover,
+    // The exposure class, جدول ٤-١١, as the axis the stair's crack row reads.
+    // Left out, the stair refused its crack check for a section the project had
+    // chosen - a refusal that names the user for a field nobody had dropped.
+    exposureSection: projectExposureSection(project),
     landingSupport: landingSupportOf(project),
   );
   final solved = StairSpaceSolver.solve(space, project: project);
@@ -2044,11 +2080,11 @@ ElementSchedule stairScheduleForBuilding({
       ],
       notes: [
         trf(
-          'The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module\'s slab field, the same module the columns and footings read.',
+          'The cover this stair is built to is {0} mm: raised to Table 4-13 p.4-72 in the walls-and-solid-slabs column for exposure section {1} of Table 4-11, and never below the fire cover at {2} hours. It is measured to the outside of the links.',
           [
-            sym(slabCoverMm().toStringAsFixed(0)),
+            sym(cover.toStringAsFixed(0)),
+            sym('${projectExposureSection(project)?.number ?? 0}'),
             sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
-            sym(slabCoverField().table),
           ],
         ),
         trf(
@@ -2087,13 +2123,18 @@ ElementSchedule stairScheduleForBuilding({
   return stairElementSchedule(d, space: space, base: base);
 }
 
-/// The cover the slab-shaped members of this building are built to, mm, and the
-/// field it came from: the greater of the fire requirement and the durability
-/// one, from the app's cover module rather than a number typed here.
-CoverField slabCoverField() =>
-    const CoverInputs().fields.firstWhere((f) => f.key == 'slab');
-
-double slabCoverMm() => slabCoverField().governingCoverMm;
+/// The cover the slab-shaped members of this building are built to, mm: the
+/// project's typed slab cover raised to جدول (٤-١٣) ص.٤-٧٢ in the
+/// walls-and-solid-slabs column, by the same function the slab design reads, so
+/// the printed cover and the designed cover cannot differ.
+///
+/// Null when the project has not typed a cover. What stood here was
+/// `const CoverInputs()` - the app's own default object, exposure class
+/// carbonation, durability unset - and it printed 25 mm with a note saying fire
+/// governed. On a project whose section 2 asks for more, that is a cover the
+/// site builds to and the design never chose.
+double? slabCoverMmFor(Project project) =>
+    slab_panel.slabCoverMm(ProjectInputs(project: project));
 
 /// The stair, in the same six columns as every other element: the marks the
 /// stair engine returns, each with its own cut length and count, and the checks
@@ -2144,28 +2185,25 @@ ElementSchedule stairElementSchedule(
     ],
     rows: rows,
     notes: [
-      // Which of the two requirements governs is a fact about this member, not
-      // a phrase: with no durability value read off the table, fire governs and
-      // the line says so rather than leaving a reader to work it out.
-      if (slabCoverField().durabilitySet)
+      // The cover is the project's number raised by the code, so the line
+      // names the two clauses that set it and not a phrase about defaults: a
+      // section stated means جدول (٤-١٣) was read, and no section means it was
+      // not, which is a different sentence.
+      if (base.exposureSection != null)
         trf(
-          'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.',
+          'The cover this stair is built to is {0} mm: raised to Table 4-13 p.4-72 in the walls-and-solid-slabs column for exposure section {1} of Table 4-11, and never below the fire cover at {2} hours. It is measured to the outside of the links.',
           [
             sym(d.coverMm.toStringAsFixed(0)),
-            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
+            sym('${base.exposureSection!.number}'),
             sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
-            sym(slabCoverField().table),
-            sym(slabCoverField().durabilityMinimumMm.toStringAsFixed(0)),
           ],
         )
       else
         trf(
-          'The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module\'s, the same module the columns and footings read, and it is measured to the outside of the links.',
+          'The cover this stair is built to is {0} mm, and no exposure section of Table 4-11 is stated for this project: Table 4-13 was not read, and the number is the greater of what was typed and the fire cover at {1} hours. It is measured to the outside of the links.',
           [
             sym(d.coverMm.toStringAsFixed(0)),
-            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
             sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
-            sym(slabCoverField().table),
           ],
         ),
       trf(

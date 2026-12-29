@@ -12,7 +12,7 @@ import 'dart:typed_data';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInputFor;
 import '../../engine/design/schedule/bar_schedules.dart'
-    show landingSupportOf, slabCoverMm;
+    show landingSupportOf, slabCoverMmFor;
 import '../../engine/design/stair/stair_detailing.dart'
     show StairDetail, StairDetailer;
 import '../../engine/design/stair/stair_engine.dart' show StairInput;
@@ -23,6 +23,7 @@ import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
 import '../src/generators/stair_plate.dart' show StairPlate;
 import '../src/generators/stair_plate_notes.dart' show stairViewsWithNotes;
+import '../../engine/input/project/crack_section.dart';
 
 /// One beam as the app's model states it. Millimetres throughout.
 class BeamRow {
@@ -811,10 +812,19 @@ class PlateBridge {
     // with the same sources: the grade the caller handed the beams, the cover
     // the cover module governs, the support the project states, and the space
     // the bay allows.
+    final double? cover = slabCoverMmFor(project);
+    if (cover == null) {
+      return BridgeResult(refusals: <String>[
+        language == PlateLanguage.arabic
+            ? 'مفيش غطا مسجل للبلاطة، والسلم بيتفصّل على الغطا'
+            : 'The project has not typed a slab cover, and the stair is detailed to it',
+      ]);
+    }
     final StairInput base = StairInput(
       fcu: fcu,
       fy: fy,
-      coverMm: slabCoverMm(),
+      coverMm: cover,
+      exposureSection: projectExposureSection(project),
       landingSupport: landingSupportOf(project),
     );
     // The floor-to-floor is the building's, and the building is the model: the
