@@ -13,8 +13,8 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 
-Widget _host(Widget child) {
-  final AppState s = AppState(webFonts: false)..isAr = true;
+Widget _host(Widget child, {AppState? state}) {
+  final AppState s = state ?? (AppState(webFonts: false)..isAr = true);
   return AppScope(
     state: s,
     child: MaterialApp(
@@ -54,7 +54,69 @@ void main() {
     expect(m.fy, 420);
   });
 
-  testWidgets('the name and the client are written and read back', (WidgetTester tester) async {
+  testWidgets(
+      'the project summary reads the stored fields and opens their editors',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1400));
+    final Project p = Project(
+      name: 'p',
+      modules: <String, Map<String, dynamic>>{
+        'model': <String, dynamic>{
+          'xSpans': <double>[5, 10],
+          'ySpans': <double>[6],
+          'floors': 2,
+          'storeyHeights': <double>[3.1, 3.0],
+          'columnSideM': 0.5,
+          'beamWidthM': 0.25,
+          'slabThicknessM': 0.14,
+        },
+        'slab': <String, dynamic>{
+          'fcu': 30.0,
+          'fy': 400.0,
+          'barDia': 16.0,
+          'cover': 25.0,
+        },
+        'cover': <String, dynamic>{'column': 25.0},
+        'loads': <String, dynamic>{'extra': 1.5, 'live': 3.0},
+        'footings': <String, dynamic>{'qAllow': 250.0, 'cover': 50.0},
+        'soil': <String, dynamic>{'bearing': 180.0},
+      },
+    );
+    final AppState app = AppState(webFonts: false)..isAr = true;
+    app.openProject(p);
+    await tester.pumpWidget(_host(ProjectDataScreen(project: p), state: app));
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey<String>('project-data-x-length')),
+        findsOneWidget);
+    expect(find.textContaining('15'), findsOneWidget);
+    expect(find.textContaining('250'), findsOneWidget);
+    expect(find.textContaining('180'), findsNothing);
+    expect(find.text('ناقص: نوع التربة · منسوب المياه الجوفية · منسوب الأساس'),
+        findsOneWidget);
+    expect(find.text('مفيش شاشة بتعدّله'), findsWidgets);
+
+    final Finder columnCoverRow =
+        find.byKey(const ValueKey<String>('project-data-column-cover'));
+    await tester.ensureVisible(columnCoverRow);
+    await tester.pumpAndSettle();
+    await tester.tap(columnCoverRow);
+    await tester.pumpAndSettle();
+    final Rect viewport = tester.getRect(find.byType(SingleChildScrollView));
+    final Rect columnCoverEditor = tester.getRect(find.byType(ProjectChoice).last);
+    expect(columnCoverEditor.overlaps(viewport), isTrue);
+
+    final Finder storeyHeightsRow =
+        find.byKey(const ValueKey<String>('project-data-storey-heights'));
+    await tester.ensureVisible(storeyHeightsRow);
+    await tester.pumpAndSettle();
+    await tester.tap(storeyHeightsRow);
+    await tester.pump();
+    expect(app.navId, 'inputs');
+  });
+
+  testWidgets('the name and the client are written and read back',
+      (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1400));
     final Project p = Project(name: 'p');
     await tester.pumpWidget(_host(ProjectDataScreen(

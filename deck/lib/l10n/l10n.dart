@@ -5047,6 +5047,36 @@ const Map<String, String> _ar = {
   'The detail needs fcu and fy from the project':
       'التفصيلة محتاجة fcu و fy من المشروع',
   'Project data': 'بيانات المشروع',
+  'Geometry': 'الهندسة',
+  'Values read from the project geometry': 'القيم المقروءة من هندسة المشروع',
+  'Values read from the project load and wind inputs':
+      'القيم المقروءة من مدخلات الأحمال والرياح في المشروع',
+  'Inputs and results from the project seismic run':
+      'المدخلات والنتائج من حساب الزلازل المحفوظ في المشروع',
+  'Heights by floor': 'ارتفاعات الأدوار',
+  'Length X': 'الطول في اتجاه X',
+  'Length Y': 'الطول في اتجاه Y',
+  'X bays': 'عدد البحور في اتجاه X',
+  'Y bays': 'عدد البحور في اتجاه Y',
+  'Covers': 'الغطاء',
+  'Current cover inputs for each member': 'قيم الغطاء الحالية لكل عنصر',
+  'Use type': 'نوع الاستخدام',
+  'Region': 'المنطقة',
+  'Wind load': 'حمل الرياح',
+  'Wind exposure class': 'فئة تعرض الرياح',
+  'The bearing pressure used by the footing design':
+      'قدرة التحمل التي يستخدمها تصميم القواعد',
+  'The footing design uses allowable bearing from footing data. The value in soil data is not used by design.':
+      'قدرة التحمل المصمَّم عليها من بيانات القواعد. القيمة المكتوبة في بيانات التربة مش هي اللي التصميم بيستخدمها.',
+  'Missing: soil type · groundwater level · foundation level':
+      'ناقص: نوع التربة · منسوب المياه الجوفية · منسوب الأساس',
+  'Response factor R': 'معامل الاستجابة R',
+  'Importance factor': 'معامل الأهمية',
+  'Spectral soil type': 'نوع التربة الطيفية',
+  'Seismic weight': 'الوزن الزلزالي',
+  'Counts from the project geometry and designs':
+      'الأعداد من هندسة المشروع وتصميم عناصره',
+  'No screen edits this field': 'مفيش شاشة بتعدّله',
   'PROJECT DATA / EVERY NUMBER THE PROJECT HOLDS':
       'بيانات المشروع / كل رقم في المشروع',
   'the building the modules design': 'المبنى اللي الموديولات بتصممه',

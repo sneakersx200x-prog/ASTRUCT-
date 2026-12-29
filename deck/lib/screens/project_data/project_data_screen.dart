@@ -8,15 +8,24 @@
 // Every field shows a name a person uses ('رتبة الخرسانة'), never the key it is
 // stored under ('f_cu'): the reader is an engineer, and the storage key is the
 // program's word for it, not his.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
+import '../../engine/design/model/building_model.dart';
+import '../../engine/design/seismic/seismic_engine.dart';
+import '../../engine/design/wind/wind_engine.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/wind_base.dart';
 import '../../design/sheet_value.dart';
+import '../../engine/input/project/seismic_project.dart';
+import '../../engine/input/project/wind_project.dart';
+import '../../engine/results/project_reading.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
+import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
@@ -32,6 +41,16 @@ const List<double> kConcreteGradesMpa = <double>[20, 25, 30, 35, 40, 45, 50];
 const List<double> kSteelGradesMpa = <double>[240, 400, 420, 500];
 const List<double> kBarDiametersMm = <double>[10, 12, 16, 20, 25];
 const List<double> kColumnCoversMm = <double>[25, 30, 35, 40, 50];
+
+bool _hasStoredKeys(Object? raw, List<String> keys) {
+  if (raw is! String) return false;
+  try {
+    final Object? decoded = jsonDecode(raw);
+    return decoded is Map && keys.every(decoded.containsKey);
+  } on FormatException {
+    return false;
+  }
+}
 
 /// One project value: the common values as choices, and the field for a grade
 /// that comes from the design rather than from the list.
@@ -67,7 +86,8 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   @override
   void initState() {
     super.initState();
-    final double? v = widget.project?.maybeNumber(widget.module, widget.keyName);
+    final double? v =
+        widget.project?.maybeNumber(widget.module, widget.keyName);
     _c = TextEditingController(text: v == null ? '' : _plain(v));
   }
 
@@ -111,10 +131,11 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final double? current = double.tryParse(_c.text.trim().replaceAll(',', '.'));
+    final double? current =
+        double.tryParse(_c.text.trim().replaceAll(',', '.'));
     // Four to a row, and three when four would leave one alone on the last row:
     // a line with one chip in it reads as a field missing its other values.
-    final int _perRow = widget.choices.length % 4 == 1 ? 3 : 4;
+    final int perRow = widget.choices.length % 4 == 1 ? 3 : 4;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -127,7 +148,9 @@ class _ProjectChoiceState extends State<ProjectChoice> {
               // the line and reads as a stray glyph.
               Expanded(
                 child: Text(
-                  widget.unit.isEmpty ? widget.label : '${widget.label} (${ltrIsolate(widget.unit)})',
+                  widget.unit.isEmpty
+                      ? widget.label
+                      : '${widget.label} (${ltrIsolate(widget.unit)})',
                   style: ts(context, size: 12.5),
                 ),
               ),
@@ -136,7 +159,8 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                 child: TextField(
                   controller: _c,
                   textAlign: TextAlign.center,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   style: ts(
                     context,
                     size: 13.5,
@@ -149,7 +173,8 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                     hintStyle: ts(context, size: 11, color: t.amber),
                   ),
                   onChanged: (String raw) {
-                    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+                    final double? v =
+                        double.tryParse(raw.trim().replaceAll(',', '.'));
                     _set(v == null || v <= 0 ? null : v);
                   },
                 ),
@@ -160,12 +185,12 @@ class _ProjectChoiceState extends State<ProjectChoice> {
           // Four to a row, whatever the width: a Wrap leaves one chip alone on
           // the last line, and a line with one chip in it reads as a field that
           // is missing its other values.
-          for (int row = 0; row < widget.choices.length; row += _perRow)
+          for (int row = 0; row < widget.choices.length; row += perRow)
             Padding(
               padding: EdgeInsets.only(top: row == 0 ? 0 : 6),
               child: Row(
                 children: <Widget>[
-                  for (final double v in widget.choices.skip(row).take(_perRow))
+                  for (final double v in widget.choices.skip(row).take(perRow))
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6),
                       child: _Chip(
@@ -184,7 +209,8 @@ class _ProjectChoiceState extends State<ProjectChoice> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
+  const _Chip(
+      {required this.label, required this.selected, required this.onTap});
 
   final String label;
   final bool selected;
@@ -226,9 +252,94 @@ class ProjectDataScreen extends StatefulWidget {
   State<ProjectDataScreen> createState() => _ProjectDataScreenState();
 }
 
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.unit = '',
+    this.onTap,
+    this.detail,
+    this.labelSuffix,
+  });
+
+  final String label;
+  final String? labelSuffix;
+  final String? value;
+  final String unit;
+  final VoidCallback? onTap;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final bool missing = value == null || value!.isEmpty;
+    return Pressable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    '${tr(label)}${labelSuffix == null ? '' : ' ${ltrIsolate(labelSuffix!)}'}',
+                    style: ts(context, size: 12.5),
+                  ),
+                  if (detail != null) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(detail!),
+                      style: ts(
+                        context,
+                        size: 10.5,
+                        color: onTap == null ? t.amber : t.faint,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                missing
+                    ? tr('missing')
+                    : (unit.isEmpty ? value! : ltrIsolate('$value $unit')),
+                textAlign: TextAlign.end,
+                style: ts(
+                  context,
+                  size: missing ? 12.5 : 14,
+                  weight: FontWeight.w600,
+                  color: missing ? t.amber : t.text,
+                  tnum: true,
+                ),
+              ),
+            ),
+            if (onTap != null) ...<Widget>[
+              const SizedBox(width: 4),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Icon(Icons.chevron_left, size: 16, color: t.muted),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ProjectDataScreenState extends State<ProjectDataScreen> {
   late final TextEditingController _name;
   late final TextEditingController _client;
+  final GlobalKey _columnCoverField = GlobalKey();
+
+  Project? _readingProject;
+  int _readingWriteCount = -1;
+  ProjectReading? _reading;
 
   bool _filled = false;
 
@@ -279,6 +390,79 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     setState(() {});
   }
 
+  String? _wholeNumberText(Project p, String module, String key) {
+    final double? value = p.maybeNumber(module, key);
+    if (value == null || !value.isFinite || value != value.roundToDouble()) {
+      return null;
+    }
+    return fieldText(value);
+  }
+
+  String? _spanLengthText(List<double> spans) {
+    if (spans.isEmpty || spans.any((double value) => !value.isFinite)) {
+      return null;
+    }
+    final double total =
+        spans.fold<double>(0, (double sum, double value) => sum + value);
+    final String bays = spans.map(fieldText).join(' + ');
+    return '${fieldText(total)} ($bays)';
+  }
+
+  String? _storeyHeightsText(List<double> heights) {
+    if (heights.isEmpty || heights.any((double value) => !value.isFinite)) {
+      return null;
+    }
+    final List<String> groups = <String>[];
+    double current = heights.first;
+    int count = 1;
+    for (final double value in heights.skip(1)) {
+      if (value == current) {
+        count++;
+      } else {
+        groups.add(
+            count == 1 ? fieldText(current) : '${fieldText(current)} × $count');
+        current = value;
+        count = 1;
+      }
+    }
+    groups.add(
+        count == 1 ? fieldText(current) : '${fieldText(current)} × $count');
+    return groups.join(' · ');
+  }
+
+  ProjectReading? _readingFor(
+    Project p,
+    BuildingModel? model,
+    MaterialsReadiness materials,
+  ) {
+    if (model == null || !materials.complete) return null;
+    final List<double?> footingInputs = <double?>[
+      p.maybeNumber('footings', 'qAllow'),
+      p.maybeNumber('footings', 'foundingDepth'),
+      p.maybeNumber('footings', 'cover'),
+      p.maybeNumber('footings', 'serviceRatio'),
+      p.maybeNumber('footings', 'soilDensity'),
+      p.maybeNumber('footings', 'concreteDensity'),
+    ];
+    if (footingInputs.any((double? value) => value == null)) return null;
+    if (!identical(_readingProject, p) || _readingWriteCount != p.writeCount) {
+      _readingProject = p;
+      _readingWriteCount = p.writeCount;
+      _reading = ProjectReading.read(project: p, model: model);
+    }
+    return _reading;
+  }
+
+  Future<void> _showColumnCoverEditor() async {
+    final BuildContext? target = _columnCoverField.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 180),
+      alignment: 0.35,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -305,101 +489,437 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     final List<String> gaps = <String>[
       for (final String k in m.unset) k,
     ];
+    final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
+    final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
+    final List<double> storeyHeights =
+        p.numbers('model', 'storeyHeights', const <double>[]);
+    final String? floorsText = _wholeNumberText(p, 'model', 'floors');
+    final double? floorsValue = p.maybeNumber('model', 'floors');
+    final bool hasUsableFloors = floorsValue != null &&
+        floorsValue > 0 &&
+        floorsValue == floorsValue.roundToDouble();
+    final BuildingModel? model =
+        !hasUsableFloors || !identical(app.project, p) ? null : app.model;
+    final int? slabCount = model == null
+        ? null
+        : List<int>.generate(
+                model.floors, (int i) => model.panelsOn(i + 1).length)
+            .fold<int>(0, (int sum, int count) => sum + count);
+    final int? beamCount = model == null
+        ? null
+        : List<int>.generate(
+            model.floors,
+            (int i) => model.beamLinesOn(i + 1).fold<int>(
+                  0,
+                  (int sum, BeamLine line) => sum + line.beams.length,
+                ),
+          ).fold<int>(0, (int sum, int count) => sum + count);
+    final int? columnCount = model == null
+        ? null
+        : List<int>.generate(
+            model.floors,
+            (int i) => model.columnsOn(i + 1).length,
+          ).fold<int>(0, (int sum, int count) => sum + count);
+    final ProjectReading? reading = _readingFor(p, model, m);
+    final int? footingCount = reading == null ||
+            reading.footings == null ||
+            reading.footings!.results.isEmpty ||
+            reading.footings!.skipped.isNotEmpty
+        ? null
+        : reading.footings!.results.length;
+    final Object? windRaw = p.modules[kWindModule]?[kWindInputKey];
+    final String? windJson = windRaw is String ? windRaw : null;
+    final WindPage? wind = decodeWindPage(windJson);
+    final WindResult? windResult = wind == null ||
+            !_hasStoredKeys(windJson, const <String>['separated', 'lattice'])
+        ? null
+        : windFor(wind.inputs);
+    final Object? seismicRaw = p.modules[kSeismicModule]?[kSeismicInputKey];
+    final String? seismicJson = seismicRaw is String ? seismicRaw : null;
+    final SeismicInput? seismic = decodeSeismicInput(seismicJson);
+    final bool seismicFlagsStored = _hasStoredKeys(
+      seismicJson,
+      const <String>['coast', 'safaga', 'flatSlab', 'baseIsolated'],
+    );
+    final SeismicValues? seismicValues = seismic == null || !seismicFlagsStored
+        ? null
+        : SeismicActions.run(seismic).values;
+    final String? seismicRegion = seismic?.place?.trim().isNotEmpty == true
+        ? seismic!.place!.trim()
+        : (seismicValues == null || seismicValues.zone == '—'
+            ? null
+            : seismicValues.zone);
+    final String? useLabel = switch (seismic?.use?.name) {
+      'residential' => tr('Residential'),
+      'general' => tr('General'),
+      'longTerm' => tr('Long-term loads'),
+      _ => null,
+    };
 
-    return ListView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        SectionCard(
-          title: tr('Project'),
-          subtitle: gaps.isEmpty ? tr('every value is entered') : '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _TextField(
-                label: tr('Project name'),
-                controller: _name,
-                onChanged: (String v) => _writeText('name', v),
-              ),
-              const SizedBox(height: 10),
-              _TextField(
-                label: tr('Client'),
-                controller: _client,
-                onChanged: (String v) => _writeText('client', v),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SectionCard(
+            title: tr('Project'),
+            subtitle: gaps.isEmpty
+                ? tr('every value is entered')
+                : '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _TextField(
+                  label: tr('Project name'),
+                  controller: _name,
+                  onChanged: (String v) => _writeText('name', v),
+                ),
+                const SizedBox(height: 10),
+                _TextField(
+                  label: tr('Client'),
+                  controller: _client,
+                  onChanged: (String v) => _writeText('client', v),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        SectionCard(
-          title: tr('Materials'),
-          subtitle: tr('the numbers every element shares'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              ProjectChoice(
-                label: tr('Concrete grade'),
-                module: 'slab',
-                keyName: 'fcu',
-                choices: kConcreteGradesMpa,
-                unit: 'MPa',
-                project: p,
-                save: widget.save,
-                onSaved: () => setState(() {}),
-              ),
-              ProjectChoice(
-                label: tr('Steel grade'),
-                module: 'slab',
-                keyName: 'fy',
-                choices: kSteelGradesMpa,
-                unit: 'MPa',
-                project: p,
-                save: widget.save,
-                onSaved: () => setState(() {}),
-              ),
-              ProjectChoice(
-                label: tr('Bar diameter'),
-                module: 'slab',
-                keyName: 'barDia',
-                choices: kBarDiametersMm,
-                unit: 'mm',
-                project: p,
-                save: widget.save,
-                onSaved: () => setState(() {}),
-              ),
-              ProjectChoice(
-                label: tr('Column cover'),
-                module: 'cover',
-                keyName: 'column',
-                choices: kColumnCoversMm,
-                unit: 'mm',
-                project: p,
-                save: widget.save,
-                onSaved: () => setState(() {}),
-              ),
-            ],
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Geometry'),
+            subtitle: tr('Values read from the project geometry'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-x-length'),
+                  label: 'Length X',
+                  value: _spanLengthText(xSpans),
+                  unit: 'm',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-y-length'),
+                  label: 'Length Y',
+                  value: _spanLengthText(ySpans),
+                  unit: 'm',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-x-bays'),
+                  label: 'X bays',
+                  value: xSpans.isEmpty ? null : '${xSpans.length}',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-y-bays'),
+                  label: 'Y bays',
+                  value: ySpans.isEmpty ? null : '${ySpans.length}',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-storey-heights'),
+                  label: 'Heights by floor',
+                  value: _storeyHeightsText(storeyHeights),
+                  unit: 'm',
+                  onTap: () => app.setNav('inputs'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-storeys'),
+                  label: 'Storeys',
+                  value: floorsText,
+                  detail: tr('No screen edits this field'),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        // The wind the project carries, or the word for its absence.
-        //
-        // The chapter's inputs live on the wind page and not here: they are the
-        // chapter's own questions, and this page holds what every element
-        // shares. What it owes the reader is whether the project has a wind
-        // design at all, and the way to it - a project with no wind page is a
-        // project whose lateral load is missing, and that is worth one row.
-        _WindCard(project: p),
-        const SizedBox(height: 12),
-        Text(
-          tr('A number that decides every element is entered here. A number that belongs to one element is entered on that element\'s screen.'),
-          style: ts(context, size: 11.5, color: t.faint),
-        ),
-      ],
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Materials'),
+            subtitle: tr('the numbers every element shares'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                ProjectChoice(
+                  label: tr('Concrete grade'),
+                  module: 'slab',
+                  keyName: 'fcu',
+                  choices: kConcreteGradesMpa,
+                  unit: 'MPa',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+                ProjectChoice(
+                  label: tr('Steel grade'),
+                  module: 'slab',
+                  keyName: 'fy',
+                  choices: kSteelGradesMpa,
+                  unit: 'MPa',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+                ProjectChoice(
+                  label: tr('Bar diameter'),
+                  module: 'slab',
+                  keyName: 'barDia',
+                  choices: kBarDiametersMm,
+                  unit: 'mm',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+                ProjectChoice(
+                  key: _columnCoverField,
+                  label: tr('Column cover'),
+                  module: 'cover',
+                  keyName: 'column',
+                  choices: kColumnCoversMm,
+                  unit: 'mm',
+                  project: p,
+                  save: widget.save,
+                  onSaved: () => setState(() {}),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Covers'),
+            subtitle: tr('Current cover inputs for each member'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-slab-cover'),
+                  label: 'Slab cover',
+                  value: p.maybeNumber('slab', 'cover') == null
+                      ? null
+                      : fieldText(p.maybeNumber('slab', 'cover')),
+                  unit: 'mm',
+                  onTap: () => app.setNav('slab'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-beam-cover'),
+                  label: 'Beam cover',
+                  value: p.maybeNumber('cover', 'beam') == null
+                      ? null
+                      : fieldText(p.maybeNumber('cover', 'beam')),
+                  unit: 'mm',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-column-cover'),
+                  label: 'Column cover',
+                  value: p.maybeNumber('cover', 'column') == null
+                      ? null
+                      : fieldText(p.maybeNumber('cover', 'column')),
+                  unit: 'mm',
+                  onTap: _showColumnCoverEditor,
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-footing-cover'),
+                  label: 'Footing cover',
+                  value: p.maybeNumber('footings', 'cover') == null
+                      ? null
+                      : fieldText(p.maybeNumber('footings', 'cover')),
+                  unit: 'mm',
+                  onTap: () => app.setNav('footings'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Loads'),
+            subtitle: tr('Values read from the project load and wind inputs'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-extra-dead'),
+                  label: 'Other dead load',
+                  value: p.maybeNumber('loads', 'extra') == null
+                      ? null
+                      : fieldText(p.maybeNumber('loads', 'extra')),
+                  unit: 'kN/m²',
+                  onTap: () => app.setNav('loads'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-live-load'),
+                  label: 'Live load',
+                  value: p.maybeNumber('loads', 'live') == null
+                      ? null
+                      : fieldText(p.maybeNumber('loads', 'live')),
+                  unit: 'kN/m²',
+                  onTap: () => app.setNav('loads'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-use-type'),
+                  label: 'Use type',
+                  value: useLabel,
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-wind-load'),
+                  label: 'Wind load',
+                  value: windResult?.path == null
+                      ? null
+                      : fieldText(windResult!.path!.totalForceKn),
+                  unit: 'kN',
+                  detail: tr('No screen edits this field'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-wind-exposure'),
+                  label: 'Wind exposure class',
+                  value: wind?.inputs.exposure?.name.toUpperCase(),
+                  detail: tr('No screen edits this field'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Soil'),
+            subtitle: tr('The bearing pressure used by the footing design'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-bearing'),
+                  label: 'Allowable bearing pressure',
+                  value: p.maybeNumber('footings', 'qAllow') == null
+                      ? null
+                      : fieldText(p.maybeNumber('footings', 'qAllow')),
+                  unit: 'kN/m²',
+                  onTap: () => app.setNav('footings'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 5, bottom: 8),
+                  child: Text(
+                    tr('The footing design uses allowable bearing from footing data. The value in soil data is not used by design.'),
+                    style: ts(context, size: 11.5, color: t.muted, height: 1.4),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    tr('Missing: soil type · groundwater level · foundation level'),
+                    style: ts(context, size: 11.5, color: t.amber, height: 1.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            title: tr('Seismic'),
+            subtitle: tr('Inputs and results from the project seismic run'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-seismic-region'),
+                  label: 'Region',
+                  value: seismicRegion,
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-spectral-soil'),
+                  label: 'Spectral soil type',
+                  value: seismic?.soil?.name.toUpperCase(),
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-r'),
+                  label: 'Response factor R',
+                  value: seismicValues == null
+                      ? null
+                      : fieldText(seismicValues.r, places: 2),
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-gamma-i'),
+                  label: 'Importance factor',
+                  labelSuffix: 'γI',
+                  value: seismicValues == null
+                      ? null
+                      : fieldText(seismicValues.gammaI, places: 2),
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-seismic-weight'),
+                  label: 'Seismic weight',
+                  value: seismicValues == null
+                      ? null
+                      : fieldText(seismicValues.weightKN),
+                  unit: 'kN',
+                  onTap: () => app.setNav('seismic'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-base-shear'),
+                  label: 'Base shear',
+                  value: seismicValues == null
+                      ? null
+                      : fieldText(seismicValues.baseShearKN),
+                  unit: 'kN',
+                  onTap: () => app.setNav('seismic'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionCard(
+            key: const ValueKey<String>('project-data-elements'),
+            title: tr('Elements'),
+            subtitle: tr('Counts from the project geometry and designs'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-slab-count'),
+                  label: 'Slabs',
+                  value: slabCount?.toString(),
+                  onTap: () => app.setNav('slab'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-beam-count'),
+                  label: 'Beams',
+                  value: beamCount?.toString(),
+                  onTap: () => app.setNav('beams'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-column-count'),
+                  label: 'Columns',
+                  value: columnCount?.toString(),
+                  onTap: () => app.setNav('columns'),
+                ),
+                _SummaryRow(
+                  key: const ValueKey<String>('project-data-footing-count'),
+                  label: 'Footings',
+                  value: footingCount?.toString(),
+                  onTap: () => app.setNav('footings'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _WindCard(project: p),
+          const SizedBox(height: 12),
+          Text(
+            key: const ValueKey<String>('project-data-footer'),
+            tr('A number that decides every element is entered here. A number that belongs to one element is entered on that element\'s screen.'),
+            style: ts(context, size: 11.5, color: t.faint),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _TextField extends StatelessWidget {
-  const _TextField({required this.label, required this.controller, required this.onChanged});
+  const _TextField(
+      {required this.label, required this.controller, required this.onChanged});
 
   final String label;
   final TextEditingController controller;
@@ -409,7 +929,8 @@ class _TextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        SizedBox(width: 110, child: Text(label, style: ts(context, size: 12.5))),
+        SizedBox(
+            width: 110, child: Text(label, style: ts(context, size: 12.5))),
         Expanded(
           child: TextField(
             controller: controller,
@@ -422,7 +943,6 @@ class _TextField extends StatelessWidget {
     );
   }
 }
-
 
 /// The project's wind design, in one row: what it has, or the word for what it
 /// does not.
@@ -457,7 +977,8 @@ class _WindCard extends StatelessWidget {
               label: tr('The velocity pressure'),
               value: wind.qKnm2!.toStringAsFixed(2),
               unit: 'kN/m2',
-              source: tr('Eq. (7-4), p. 7-85: q = 0.5 x 1.25 x V^2 x C_t x C_s'),
+              source:
+                  tr('Eq. (7-4), p. 7-85: q = 0.5 x 1.25 x V^2 x C_t x C_s'),
             ),
             SheetValue(
               label: tr('The total force'),
@@ -476,7 +997,8 @@ class _WindCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     tr('Open the wind page'),
-                    style: ts(context, size: 12.5, weight: FontWeight.w600, color: t.blue),
+                    style: ts(context,
+                        size: 12.5, weight: FontWeight.w600, color: t.blue),
                   ),
                 ],
               ),
