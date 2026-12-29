@@ -48,6 +48,10 @@ Project _fixture({bool withLoads = true, bool withDesign = true}) {
         'level': 0,
       },
     ],
+    // The bar the walls are detailed to. The page used to read the config's
+    // 16 mm default, so no fixture typed it; it is stated here now, at the same
+    // 16 mm, because a number the design reads belongs in the project.
+    'dc': 16.0,
     'ka': 0.8,
     'cbd': 0.85,
     'verticalBarMm': 12.0,

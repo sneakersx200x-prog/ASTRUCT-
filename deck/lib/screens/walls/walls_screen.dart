@@ -4,6 +4,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/model_from_project.dart';
 import '../../engine/design/schedule/bar_schedules.dart'
     show wallElementSchedule;
+import '../../engine/design/column/column_bar_of.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
@@ -15,6 +16,7 @@ import '../../state/app_state.dart';
 import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 
 /// الحوائط — the walls the model holds, entered, designed, checked, detailed
@@ -271,6 +273,10 @@ class _WallsScreenState extends State<WallsScreen> {
       );
     }
 
+    // The bar the walls are detailed to: the column design's when there is one,
+    // and a field on this page when there is not. A refusal with nowhere to
+    // answer it is a dead page.
+    final double columnBar = columnBarFor(project, model);
     final WallInputsOfProject inputs = wallsInputsOf(project, model);
     final List<String> refusals = <String>[];
     final List<WallDesign> designs = wallDesignsForModel(
@@ -294,6 +300,30 @@ class _WallsScreenState extends State<WallsScreen> {
                     for (int i = 0; i < designs.length; i++)
                       _wall(context, t, designs[i], walls[i], project),
                   ],
+                ),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: tr('The column bar the walls are detailed to'),
+          subtitle: columnBar > 0
+              ? trf(
+                  'the column design chose {0} mm, so the walls are detailed to it',
+                  <String>[columnBar.toStringAsFixed(0)],
+                )
+              : tr(
+                  'no column design has chosen a bar yet: type the bar the '
+                  'walls are detailed to, and the walls design on it',
+                ),
+          child: columnBar > 0
+              ? const SizedBox.shrink()
+              : ModelSizeField(
+                  key: const ValueKey<String>('walls-dc'),
+                  label: tr('Bar diameter, mm'),
+                  module: 'walls',
+                  keyName: 'dc',
+                  project: project,
+                  factor: 1,
+                  onSaved: () => setState(() {}),
                 ),
         ),
         const SizedBox(height: 16),

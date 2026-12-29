@@ -136,7 +136,14 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // `columnBarFor` runs the design once and caches it against the project's
     // write count; 0 is "no column design", and null here makes the walls
     // refuse by name (`dc` is in `missing`).
-    dc: columnBar > 0 ? columnBar : null,
+    // The design's bar when there is a design, and the bar typed on the walls
+    // page when there is not: a refusal with no way to answer it is a dead
+    // page, and a project whose columns are not designed yet still has walls to
+    // detail. The design wins when it exists - it is the number the column is
+    // built with.
+    dc: columnBar > 0
+        ? columnBar
+        : project?.value<num>('walls', 'dc')?.toDouble(),
     dcs: columns.stirrupDiaMm,
     ka: project?.value<num>('walls', 'ka')?.toDouble(),
     cbd: project?.value<num>('walls', 'cbd')?.toDouble(),

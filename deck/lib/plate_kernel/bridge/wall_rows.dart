@@ -11,6 +11,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/walls/lateral_share.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
+import '../../l10n/l10n.dart';
 import '../../engine/input/project/seismic_project.dart'
     show decodeSeismicInput, kSeismicInputKey, kSeismicModule;
 import '../../engine/design/seismic/seismic_engine.dart'
@@ -39,15 +40,19 @@ List<WallDesign> wallDesignsForModel({
   Project? project,
 }) {
   if (walls.isEmpty) {
-    refusals?.add('The model holds no wall, so there is no wall plate');
+    refusals?.add(tr('The model holds no wall, so there is no wall plate'));
     return const <WallDesign>[];
   }
   final List<String> missing = inputs.missing;
   if (missing.isNotEmpty) {
-    refusals?.add(
-      'The walls are not computed: ${missing.join(', ')} '
-      '${missing.length == 1 ? 'is' : 'are'} not entered',
-    );
+    // The sentence goes through the dictionary, both limbs: a refusal printed
+    // in English inside an Arabic page is the one failure a reader sees at once.
+    refusals?.add(trf(
+      missing.length == 1
+          ? 'The walls are not computed: {0} is not entered'
+          : 'The walls are not computed: {0} are not entered',
+      <String>[missing.join(', ')],
+    ));
     return const <WallDesign>[];
   }
   // Where the walls meet, from the plan the model holds: a wall's own ends are
@@ -163,7 +168,7 @@ List<WallDesign> wallDesignsForModel({
     ),
   );
   if (designed is Refused<List<WallDesign>>) {
-    refusals?.add('The walls are not computed: ${designed.detail}');
+    refusals?.add(trf('The walls are not computed: {0}', <String>[designed.detail ?? '']));
     return const <WallDesign>[];
   }
   return (designed as Settled<List<WallDesign>>).value;
@@ -362,7 +367,7 @@ List<WallPlateInput> wallPlateInputsFor({
   Project? project,
 }) {
   if (walls.isEmpty) {
-    refusals?.add('The model holds no wall, so there is no wall plate');
+    refusals?.add(tr('The model holds no wall, so there is no wall plate'));
     return const <WallPlateInput>[];
   }
   final List<WallDesign> designs = wallDesignsForModel(

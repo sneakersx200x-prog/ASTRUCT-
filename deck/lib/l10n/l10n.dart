@@ -6952,6 +6952,14 @@ const Map<String, String> _ar = {
       'المقطع صغير — كبّر العمود. {0} سيخ قطر {1} مم محتاجين {2} مم محيط على التباعد الصافي اللي البند بيطلبه، والمقطع ده بيدّي {3} مم؛ والحديد {4} ٪ مقابل سقف {5} ٪',
   'the cover was read for the bar the config carried and this section is built with {0} mm: the cover was not re-read for it':
       'الغطا اتحسب لسيخ تاني والمقطع ده مبني بـ{0} مم: الغطا ما اتحسبش ليه تاني',
+  'The model holds no wall, so there is no wall plate': 'الموديل مفيهوش ولا حائط، فمفيش لوحة حوائط',
+  'The walls are not computed: {0} is not entered': 'الحوائط مش محسوبة: {0} مش مُدخل',
+  'The walls are not computed: {0} are not entered': 'الحوائط مش محسوبة: {0} مش مُدخلة',
+  'The walls are not computed: {0}': 'الحوائط مش محسوبة: {0}',
+  'The column bar the walls are detailed to': 'سيخ العمود اللي الحوائط بتتقطّع عليه',
+  'Bar diameter, mm': 'قطر السيخ، مم',
+  'the column design chose {0} mm, so the walls are detailed to it': 'تصميم الأعمدة اختار {0} مم، فالحوائط بتتقطّع عليه',
+  'no column design has chosen a bar yet: type the bar the walls are detailed to, and the walls design on it': 'تصميم الأعمدة لسه مااختارش سيخ: اكتب السيخ اللي الحوائط بتتقطّع عليه، والحوائط تتصمم عليه',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
