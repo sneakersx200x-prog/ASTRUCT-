@@ -375,4 +375,31 @@ void main() {
     expect(row.note(), isNotEmpty);
   });
 
+  test('every number in an Arabic note is isolated, and every isolate closes',
+      () {
+    // Field moved: the language, to Arabic. Each note is a sentence with numbers
+    // in it, and a number that is not isolated is read from the paragraph's
+    // direction - "115.0 mm" prints as "mm 115.0". The isolation is in _mm, so
+    // this holds for every note the file prints.
+    final TwoWayDesign d = _panel(thicknessMm: 180);
+    useLanguageForSession('ar');
+    int isolated = 0;
+    for (final Check c in slabClauseChecks(d)) {
+      final String n = c.note();
+      int depth = 0;
+      for (int i = 0; i < n.length; i++) {
+        if (n[i] == '\u2066') depth++;
+        if (n[i] == '\u2069') depth--;
+        if (depth < 0) break;
+      }
+      expect(depth, 0, reason: '${c.id}: an isolate opens and never closes');
+      if (n.contains('\u2066')) isolated++;
+    }
+    expect(isolated, greaterThan(0), reason: 'no note carried an isolated number');
+
+    final Check top = slabClauseChecks(d)
+        .firstWhere((Check c) => c.id == 'top_mesh_short');
+    expect(top.note(), contains('\u2066${top.limit!.toStringAsFixed(1)}\u2069'));
+  });
+
 }

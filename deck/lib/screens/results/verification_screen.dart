@@ -1,0 +1,204 @@
+// The verification tab: every check the designs made, on one page.
+//
+// The rows existed and nothing showed them. `checksForModel` collected them, the
+// results board turned the list into a count - "48 of 60 elements" - and the
+// count says there is a problem without saying where. A slab 180 mm thick was
+// designed, its top mesh was computed, the row said FAIL, and no page in the app
+// printed it: the app knew the slab was over the clause and kept it to itself.
+//
+// The order is the reader's, not the engine's: what failed, then what could not
+// be computed, then everything else, and the rows that passed last. An engineer
+// opens this page to find the problem; a page that starts with ninety green rows
+// makes him scroll for it.
+import 'package:flutter/material.dart';
+
+import 'package:astruct/l10n/l10n.dart';
+import '../../engine/results/check.dart';
+import '../../engine/results/check_text.dart';
+import '../../engine/results/checks_for_model.dart';
+import '../../engine/results/project_reading.dart';
+import '../../state/app_state.dart';
+import '../../theme/text.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/section_card.dart';
+
+/// The page's own order: a failure first, then a row that could not be
+/// computed, then the states that are not a verdict on the element, and a pass
+/// last. Ties keep the engine's order, which groups an element's rows together.
+int verificationRank(CheckVerdict v) => switch (v) {
+  CheckVerdict.fail => 0,
+  CheckVerdict.notComputed => 1,
+  CheckVerdict.review => 2,
+  CheckVerdict.notChecked => 3,
+  CheckVerdict.notApplicable => 4,
+  CheckVerdict.silent => 5,
+  CheckVerdict.pass => 6,
+};
+
+/// The rows in the page's order. Stable: two rows of one element that rank the
+/// same keep the order their engine made them in.
+List<ElementCheck> verificationOrder(List<ElementCheck> rows) {
+  final List<ElementCheck> out = List<ElementCheck>.of(rows);
+  final Map<ElementCheck, int> seat = <ElementCheck, int>{
+    for (int i = 0; i < rows.length; i++) rows[i]: i,
+  };
+  out.sort((ElementCheck a, ElementCheck b) {
+    final int byRank =
+        verificationRank(a.check.verdict).compareTo(verificationRank(b.check.verdict));
+    if (byRank != 0) return byRank;
+    return seat[a]!.compareTo(seat[b]!);
+  });
+  return out;
+}
+
+class VerificationScreen extends StatefulWidget {
+  const VerificationScreen({super.key});
+
+  @override
+  State<VerificationScreen> createState() => _VerificationScreenState();
+}
+
+class _VerificationScreenState extends State<VerificationScreen> {
+  List<ElementCheck>? _rows;
+  int? _key;
+  String? _why;
+
+  /// The rows, read once per change of the project's values: the column design
+  /// and the footings chain are what this page costs, and a theme or a scroll
+  /// must not pay for them again.
+  List<ElementCheck> _rowsFor(AppState app) {
+    final int key = Object.hash(app.revision.value, app.valueRevision.value);
+    if (_rows != null && _key == key) return _rows!;
+    _key = key;
+    final project = app.project;
+    final model = app.model;
+    if (project == null || model == null) {
+      _rows = const <ElementCheck>[];
+      _why = project == null
+          ? tr('no project is open')
+          : tr('the project has no grid yet: no spans are entered');
+      return _rows!;
+    }
+    final ProjectReading reading = ProjectReading.read(
+      project: project,
+      model: model,
+    );
+    _rows = verificationOrder(checksForModel(reading));
+    _why = _rows!.isEmpty
+        ? tr('no element design has run: nothing has been checked yet')
+        : null;
+    return _rows!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final AppState app = context.app;
+    final List<ElementCheck> rows = _rowsFor(app);
+
+    int of(CheckVerdict v) =>
+        rows.where((ElementCheck r) => r.check.verdict == v).length;
+    final String counts = trf(
+      '{0} failed · {1} not computed · {2} under review · {3} passed',
+      <String>[
+        '${of(CheckVerdict.fail)}',
+        '${of(CheckVerdict.notComputed)}',
+        '${of(CheckVerdict.review)}',
+        '${of(CheckVerdict.pass)}',
+      ],
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: <Widget>[
+        SectionCard(
+          title: tr('Verification'),
+          subtitle: counts,
+          child: _why != null
+              ? Text(_why!, style: ts(context, size: 12.5, color: t.warn))
+              : Text(
+                  trf('{0} rows, the ones that failed first', <String>[
+                    '${rows.length}',
+                  ]),
+                  style: ts(context, size: 12.5, color: t.muted),
+                ),
+        ),
+        const SizedBox(height: 12),
+        for (final ElementCheck row in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CheckTile(row: row),
+          ),
+      ],
+    );
+  }
+}
+
+class CheckTile extends StatelessWidget {
+  const CheckTile({required this.row});
+
+  final ElementCheck row;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Check check = row.check;
+    final CheckText text = CheckText.of(check);
+    final Color colour = switch (check.verdict) {
+      CheckVerdict.fail => t.rose,
+      CheckVerdict.notComputed => t.warn,
+      CheckVerdict.review => t.amber,
+      CheckVerdict.pass => t.muted,
+      _ => t.faint,
+    };
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                check.verdict.mark,
+                style: ts(context, size: 15, weight: FontWeight.w700, color: colour),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${row.elementName} · ${text.name}',
+                  style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                text.verdict,
+                style: ts(context, size: 10.5, weight: FontWeight.w700, color: colour),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${text.value}  /  ${text.limit}',
+            style: ts(context, size: 12, color: t.text),
+          ),
+          if (text.note.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(text.note, style: ts(context, size: 11, color: t.muted, height: 1.35)),
+          ],
+          if (text.fillIn.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
+          ],
+          const SizedBox(height: 4),
+          Text(text.source, style: ts(context, size: 10.5, color: t.faint)),
+        ],
+      ),
+    );
+  }
+}

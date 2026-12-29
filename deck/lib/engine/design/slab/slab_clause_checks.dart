@@ -619,4 +619,9 @@ List<Check> slabClauseChecks(
   return out;
 }
 
-String _mm(double v) => v.toStringAsFixed(1);
+/// A number as the notes print it: one decimal, wrapped in U+2066 ... U+2069
+/// so it keeps its own direction inside an Arabic sentence. Isolated here,
+/// once, because every note that carries a number goes through this function:
+/// a number that reaches an Arabic line without its mark reads 115.0 mm as
+/// mm 115.0.
+String _mm(double v) => '\u2066${v.toStringAsFixed(1)}\u2069';
