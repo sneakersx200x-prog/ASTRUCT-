@@ -31,6 +31,14 @@ const Map<String, String> _ar = {
   'the sum is {0} kN, the total on the building':
       'المجموع {0} kN، وهو الإجمالي على المبنى',
   'The roof': 'السقف',
+  'Column sheets': 'أوراق الأعمدة',
+  'Footing sheets': 'أوراق القواعد',
+  'the footing design the project computed, one sheet per footing': 'تصميم القواعد اللي المشروع حسبه، ورقة لكل قاعدة',
+  'the project holds no footing design yet: open Footings and enter the bearing pressure': 'المشروع لسه مفيهوش تصميم قواعد: افتح القواعد واكتب ضغط التحمل',
+  'Step: open Footings and enter the bearing pressure': 'الخطوة: افتح القواعد واكتب ضغط التحمل',
+  'the column design the project computed, one sheet per group': 'تصميم الأعمدة اللي المشروع حسبه، ورقة لكل مجموعة',
+  'the project holds no column design yet: open Columns, state the end case, and the sheets follow': 'المشروع لسه مفيهوش تصميم أعمدة: افتح الأعمدة، حدد حالة النهاية، والأوراق بتتبعها',
+  'Step: open Columns and choose the end case': 'الخطوة: افتح الأعمدة واختار حالة النهاية',
   // The wind page's neighbours: the row on the project page and the
   // wind-against-earthquake card on the seismic page.
   'the wind page has no input for this project':

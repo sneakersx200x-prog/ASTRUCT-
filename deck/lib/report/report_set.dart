@@ -2,8 +2,11 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
+import '../engine/design/column/column_engine.dart';
 import '../engine/input/project/project.dart';
+import '../engine/results/project_reading.dart';
 import 'doc_l10n.dart';
+import 'column_report.dart';
 import 'report_build.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
@@ -34,6 +37,11 @@ class ReportSet {
     /// parameter rather than a second entry point, so there is one place that
     /// decides what the project's report contains.
     List<pw.Page> Function(ReportFonts fonts)? plates,
+    /// The designs the project already computed, when the caller has them.
+    /// A caller that hands the reading here gets the column sheets in the set;
+    /// nothing is solved twice, and the pages are the same design the screens
+    /// showed.
+    ProjectReading? reading,
   }) async {
     final ReportInputs read = inputs ?? ReportInputs.of(project);
     final List<SetMember> members = <SetMember>[];
@@ -56,6 +64,40 @@ class ReportSet {
         ),
       );
     }
+    // The column sheets: the groups the design already made, one page each.
+    //
+    // The set said "the project holds no designs for them" over a column
+    // design the app had already computed and printed on its own page. The
+    // reading carries it; this is the reader.
+    final ColumnsDesign? columns = reading?.columns;
+    if (columns != null) {
+      final List<ColumnGroupResult> active = <ColumnGroupResult>[
+        for (final ColumnGroupResult g in columns.groups)
+          if (g.active) g,
+      ];
+      if (active.isNotEmpty) {
+        members.add(
+          SetMember(
+            title: docTr(lang, 'Columns'),
+            subtitle: project.name,
+            pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+              for (int i = 0; i < active.length; i++)
+                ColumnSheet.page(
+                  f: fonts,
+                  lang: lang,
+                  project: project,
+                  group: active[i],
+                  coverMm: columns.config?.coverMm ?? 25,
+                  date: date,
+                  sheetNumber: firstPage + i,
+                  sheetCount: sheetCount,
+                ),
+            ],
+          ),
+        );
+      }
+    }
+
     for (final MapEntry<String, String> e in read.absent.entries) {
       if (e.value.isEmpty) continue;
       members.add(

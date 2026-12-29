@@ -12,7 +12,10 @@
 // leaves out the columns reads as a set that has no columns.
 import 'package:flutter/material.dart';
 
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/results/project_reading.dart';
 import '../../engine/input/text/language.dart';
 import '../../l10n/l10n.dart';
 import '../../report/report_inputs.dart';
@@ -35,12 +38,41 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   Project? get _project => widget.project ?? context.app.project;
 
+  ProjectReading? _cachedReading;
+  int? _cachedStamp;
+
+  /// The project's designs, solved once per change of its values.
+  ///
+  /// `ProjectReading.read` solves every beam line and the whole footing chain,
+  /// so it is not run per rebuild: the stamp is the project's own write
+  /// revision, the same one the pages that cache a design key on.
+  ProjectReading? _reading(Project? p) {
+    final BuildingModel? model = context.app.model;
+    if (p == null || model == null) return null;
+    final int stamp = context.app.valueRevision.value * 31 +
+        context.app.revision.value;
+    if (_cachedStamp == stamp && _cachedReading != null) return _cachedReading;
+    final ProjectReading reading = ProjectReading.read(project: p, model: model);
+    _cachedStamp = stamp;
+    _cachedReading = reading;
+    return reading;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final Project? p = _project;
     final ReportInputs? read = p == null ? null : ReportInputs.of(p);
     final bool slabReady = read?.slab != null && read?.panel != null;
+    // The designs the project already computed. The set reads them from here
+    // rather than claiming the project has none: the column design had every
+    // number in it while this page said "the project holds no designs".
+    final ProjectReading? reading = _reading(p);
+    final bool columnsReady =
+        reading?.columns?.groups.any((ColumnGroupResult g) => g.active) ??
+            false;
+    final bool footingsReady =
+        reading?.footings?.results.isNotEmpty ?? false;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -98,16 +130,37 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   step: tr('No step here: the wiring is missing in this build, '
                       'not in the project'),
                 ),
+                // One member per family. "Columns and footings" in one row
+                // answered for the columns and said nothing about the
+                // footings: a member that is half present is a claim the set
+                // cannot keep.
                 _member(
                   context,
                   t,
-                  title: tr('Column, beam and footing sheets'),
-                  present: false,
-                  reason: tr('the project holds no designs for them: each '
-                      'screen designs from its own inputs and does not save the '
-                      'result'),
-                  step: tr('No step here: the set has no reader for those '
-                      'designs in this build'),
+                  title: tr('Column sheets'),
+                  present: columnsReady,
+                  reason: columnsReady
+                      ? tr('the column design the project computed, one sheet '
+                          'per group')
+                      : tr('the project holds no column design yet: open '
+                          'Columns, state the end case, and the sheets follow'),
+                  step: columnsReady
+                      ? null
+                      : tr('Step: open Columns and choose the end case'),
+                ),
+                _member(
+                  context,
+                  t,
+                  title: tr('Footing sheets'),
+                  present: footingsReady,
+                  reason: footingsReady
+                      ? tr('the footing design the project computed, one sheet '
+                          'per footing')
+                      : tr('the project holds no footing design yet: open '
+                          'Footings and enter the bearing pressure'),
+                  step: footingsReady
+                      ? null
+                      : tr('Step: open Footings and enter the bearing pressure'),
                 ),
               ],
             ],
@@ -130,6 +183,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   build: () => ReportSet.build(
                     project: p,
                     lang: currentLanguage,
+                    reading: reading,
                   ),
                 )
               else
