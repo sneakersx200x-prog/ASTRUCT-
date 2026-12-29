@@ -14,7 +14,6 @@ import '../shell/routes.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
-import 'modules_screen.dart';
 import '../widgets/section_card.dart';
 
 /// A screen and whether it is wired to an engine yet.
@@ -114,14 +113,6 @@ class DashboardScreen extends StatelessWidget {
         ),
         ),
         const SizedBox(height: 14),
-        SectionCard(
-          title: tr('Screens'),
-          // The same rows the modules page shows, and every one of them opens
-          // its screen. The counter that stood here described a parallel list
-          // and printed '8 not in this build' beside rows the app has; a number
-          // beside a list is a second answer, and the list is the answer.
-          child: const ModuleList(showGroups: true),
-        ),
       ],
     );
   }

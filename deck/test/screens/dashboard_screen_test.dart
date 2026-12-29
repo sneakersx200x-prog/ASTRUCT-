@@ -96,23 +96,17 @@ void main() {
   // 'design_system') and false of a page that exists ('footings', printed
   // missing because the old list spells it 'footing'). The card asks the nav
   // now, so a row that opens nothing is a row that is not in the nav at all.
-  testWidgets('the card lists the rows the sidebar carries, and counts none',
+  testWidgets('the dashboard carries the project, not a list of the modules',
       (WidgetTester tester) async {
     final AppState app = AppState(store: ProjectStore(files: IoProjectFiles(dir)));
     await tester.pumpWidget(_host(app));
     await tester.pump();
 
-    // No fraction and no badge: the rows are the answer, and a number beside a
-    // list is a second answer that can drift from it. 'Connected' went with the
-    // counter - every row opens its screen, so saying so on each row is a word
-    // the reader stops reading.
+    // The modules are a page of their own. A grid of every screen on the page
+    // the reader opens first is the nav printed twice, and the spec for this
+    // page is the project's numbers above and its results below.
+    expect(find.text('Screens'), findsNothing);
     expect(find.text('Not in this build'), findsNothing);
     expect(find.text('Connected'), findsNothing);
-    for (final NavItem i in Nav.all) {
-      // 'Projects' also names the open-project card's own button, so the row
-      // is one of at least one rather than the only one.
-      expect(find.text(i.label(false)), findsWidgets,
-          reason: '${i.id} is a row of the sidebar and not on the card');
-    }
   });
 }
