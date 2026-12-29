@@ -171,11 +171,15 @@ class StairPlate {
             at: Pt(0, small * 6),
             heightMm: t,
           ),
+          // The design's own words, not the plate's: the refusal already says
+          // which input is missing, and a plate that paraphrases it sends the
+          // reader to the stair page for a sentence it could have printed.
           Txt(
             id: Ids.next('nd'),
             layer: LayerCatalog.text,
-            text: 'The design reached no flights for this stair, so there is '
-                'nothing to draw. The reason is on the stair page.',
+            text: detail.refusal ??
+                'The design reached no flights for this stair, so there is '
+                    'nothing to draw.',
             at: Pt(0, 0),
             heightMm: small,
           ),
