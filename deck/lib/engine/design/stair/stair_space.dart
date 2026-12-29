@@ -432,10 +432,18 @@ class StairSpaceSolver {
     // The storey height belongs to the building project, not this stair's
     // saved space. `has` distinguishes an entered value from an app default.
     final projectHeight = project.value<num>('model', 'storeyHeightM');
-    final enteredHeight =
-        project.has('model', 'storeyHeightM') && projectHeight != null
+    // A project may state the heights as one per storey and no single value:
+    // the model reads the first entry as its storey height, and the stair read
+    // only the scalar - so a building that states 3.1 m five times was told its
+    // storey height was not entered, and the drawing on the page said the space
+    // refused a stair nobody had measured. One number, read the way the model
+    // reads it.
+    final List<double> listedHeights =
+        project.numbers('model', 'storeyHeights', const <double>[]);
+    final double? projectHeightMm = projectHeight != null
         ? projectHeight.toDouble() * 1000
-        : null;
+        : (listedHeights.isEmpty ? null : listedHeights.first * 1000);
+    final double? enteredHeight = projectHeightMm;
     if (enteredHeight == null ||
         !enteredHeight.isFinite ||
         enteredHeight <= 0) {

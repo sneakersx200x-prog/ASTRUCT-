@@ -10,8 +10,8 @@
 // and is NOT drawn: a plate that quietly leaves a beam out is a plate a fixer
 // builds a building without.
 //
-// What this page does not do yet, and says so on the page: the column and slab
-// plates are not wired to it. The bridge carries them; this page draws beams.
+// What this page still does not do, and says so on the page: the slab plates
+// are not wired to it. The stair, the footings and the columns are.
 import 'package:flutter/material.dart';
 
 import '../../engine/design/column/column_engine.dart';
@@ -211,46 +211,59 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       );
     }
 
-    // S-03a and its schedule: the pads the engine designed, one plate with a
-    // view per size, and the table on S-03a-c.
-    //
-    // `footingSheet` had no caller at all - the definition and nothing else - so
-    // the app exported the beam sheet and the piles and never asked for the
-    // drawing a site opens first. The refusals are put beside the plates rather
-    // than dropped: a sheet that could not be built is a sheet the engineer has
-    // to know is missing, and a refusal read only in a log is a silent one.
-    final List<String> footingRefusals = <String>[];
-    final BuildingModel? footingModel = app.model;
-    final Project? footingProject = app.project;
-    BridgeResult footingBuilt = const BridgeResult();
-    if (footingModel != null && footingProject != null) {
-      final List<FootingPlateInput> footingInputs = footingInputsForModel(
-        footingModel,
-        footingProject,
-        refusals: footingRefusals,
+    // The stair, the footings and the columns. The bridge carried all three and
+    // this page drew none of them: the set it printed was the beams, the piles
+    // and the schedule, and a member with no plate is a member nobody builds
+    // from a drawing. Each comes from the same model and project the rest of the
+    // page reads, and each refuses by name rather than leaving a plate out.
+    BridgeResult stair = const BridgeResult();
+    BridgeResult footings = const BridgeResult();
+    BridgeResult columns = const BridgeResult();
+    if (openModel != null && openProject != null) {
+      final double? fcu = openModel.inputs.maybeNumber('slab', 'fcu');
+      final double? fy = openModel.inputs.maybeNumber('slab', 'fy');
+      if (fcu == null || fy == null) {
+        refusals.add(
+          tr('the stair plate needs the concrete grade f_cu and the steel grade f_y'),
+        );
+      } else {
+        stair = const PlateBridge().stairSheet(
+          model: openModel,
+          project: openProject,
+          fcu: fcu,
+          fy: fy,
+        );
+      }
+      footings = const PlateBridge().footingSheet(
+        footings: footingInputsForModel(openModel, openProject, refusals: refusals),
+        sheetNo: 'S-03a',
+        project: openProject.name,
       );
-      footingBuilt = footingInputs.isEmpty
-          ? BridgeResult(refusals: footingRefusals)
-          : const PlateBridge().footingSheet(
-              footings: footingInputs,
-              sheetNo: 'S-03a',
-            );
+      columns = const PlateBridge().columnSheet(
+        rows: columnRowsForModel(openModel, openProject, refusals: refusals),
+        sheetNo: 'S-05',
+      );
     }
+
     final List<String> allRefusals = <String>[
       ...refusals,
+      ...stair.refusals,
+      ...footings.refusals,
+      ...columns.refusals,
       ...built.refusals,
-      ...footingRefusals,
-      ...footingBuilt.refusals,
       ...schedule.refusals,
     ];
-    // One set, in the order a reader opens it: the beam sheet, the pile
-    // layout, then a cap detail per size. Every sheet carries its own place in
-    // the set, and the exporter numbers them from the order they arrive in.
+    // One set, in the order a reader opens it: the stair, the footings and their
+    // schedule, the columns, the beam sheet, the pile layout, then a cap detail
+    // per size. Every sheet carries its own place in the set, and the exporter
+    // numbers them from the order they arrive in.
     final List<BridgePlate> plates = <BridgePlate>[
+      ...stair.plates,
+      ...footings.plates,
+      ...columns.plates,
       ...built.plates,
       ...pilePlates,
       ...schedule.plates,
-      ...footingBuilt.plates,
     ];
     final ExportResult out = plates.isNotEmpty
         ? const PlateExporter().write(plates)
