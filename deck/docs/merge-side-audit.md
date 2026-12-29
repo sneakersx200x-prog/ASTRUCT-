@@ -254,3 +254,11 @@ Measured on `5b7be9fba`, the tree this round started from, with the guard's own 
 | 1 | 0 | 1 | `lib/engine/design/beam/panelled_math.dart` |
 
 At the head of this branch the same measurement shows 11 files with slack and two over their ceiling: `aggregate_engine` 101/98 and `seismic_detailing` 81/65. Both of those were exact on `5b7be9fba`, so the growth is this round's work and belongs to the files' owners.
+
+## The analyze gate counts errors and stays quiet about the rest
+
+`flutter analyze` on this tree reports **0 errors and 769 warnings+info**. The gate greps `^ *error`, so it prints "0 errors" and a reader hears "clean". Both numbers are true and only one is printed, which is the same defect as a guard that counts its skipped work and does not say the number.
+
+The gate stays on errors: widening it to warnings would make it red on the first day and a gate people switch off is worse than a narrow one. What changes is that the line printed with the result carries both numbers.
+
+`lib/engine/design/walls/wall_engine.dart` carries 11 `unnecessary_non_null_assertion` warnings (949:63, 949:77, 1174:24, 1174:72, 1178:52, 1182:64, 1386:43, 1387:26, 1393:42, 1397:98, 1398:72) that predate this round. They are debt, recorded here by number and line, not repaired tonight.

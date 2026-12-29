@@ -1097,15 +1097,15 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final couplingRatio = coupling.ratio?.toStringAsFixed(2);
 /// The coupling route's sentence: one key per route, the ratio its slot, and
 /// the Arabic in the dictionary. The engine holds no sentence in one language.
-const String _branchBeams = 'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1';
-const String _branchEither = 'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)';
-const String _branchDiagonal = 'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44';
-const String _branchUndetermined = 'the clear span and the total depth are not held';
+const String branchBeams = 'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1';
+const String branchEither = 'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)';
+const String branchDiagonal = 'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44';
+const String branchUndetermined = 'the clear span and the total depth are not held';
   final String couplingBranchKey = switch (coupling.route) {
-    CouplingRoute.beams => _branchBeams,
-    CouplingRoute.either => _branchEither,
-    CouplingRoute.diagonal => _branchDiagonal,
-    CouplingRoute.undetermined => _branchUndetermined,
+    CouplingRoute.beams => branchBeams,
+    CouplingRoute.either => branchEither,
+    CouplingRoute.diagonal => branchDiagonal,
+    CouplingRoute.undetermined => branchUndetermined,
   };
   final couplingBranchEn =
       fillSlots(couplingBranchKey, <String>['$couplingRatio']);
