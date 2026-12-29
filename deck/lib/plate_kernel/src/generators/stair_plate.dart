@@ -365,7 +365,7 @@ class StairPlate {
     final double bayX2 = s4Xs.length >= 3 ? (s4Xs[1] + s4Xs[2]) / 2 : bayX;
     final Map<String, Pt> markAt = <String, Pt>{
       'S1A': Pt(bayX, sp1 * 4.5),
-      'S4': Pt(bayX2, sp1 * 1.5),
+      'S4': Pt(bayX2, sp1 * 2.5),
       'S5': Pt(bayX, sp1 * 7),
     };
 
