@@ -95,6 +95,38 @@ def main():
         if not ok:
             bad.append("%s: %.12g != exact %.12g" % (name, got_v, want))
 
+    # ---- 5. a fixed base: the internal moment at the base is minus the
+    # reaction couple. C16 carried the top-of-column value under a _base name
+    # until this line existed.
+    for cid, mname, rname in (("C16", "M_colAB_base", "R_Az"),
+                              ("C16", "M_colDC_base", "R_Dz")):
+        if mname in by[cid] and rname in by[cid]:
+            got_v, rev = q(cid, mname), q(cid, rname)
+            ok = abs(got_v + rev) <= 1e-9 * max(1.0, abs(rev))
+            print("%-22s %16.10f   -reaction %16.10f  %s"
+                  % (cid + "." + mname, got_v, -rev, "OK" if ok else "MISMATCH"))
+            if not ok:
+                bad.append("%s.%s = %.12g but -%s = %.12g: a base moment is minus the reaction couple"
+                           % (cid, mname, got_v, rname, -rev))
+
+    # ---- 6. stations: every case measures x from one declared origin
+    for c in d["cases"]:
+        stationed = [qq["name"] for qq in c["quantities"]
+                     if qq["name"].startswith("x_") or "_at_x_" in qq["name"]
+                     or qq["name"].endswith("_at_z")]
+        if not stationed:
+            continue
+        origin = c.get("station_origin")
+        if not origin:
+            bad.append("%s: %d station quantities but no station_origin declared"
+                       % (c["id"], len(stationed)))
+            continue
+        mixed = [qq["name"] for qq in c["quantities"]
+                 if qq.get("from") and qq["from"] != origin]
+        if mixed:
+            bad.append("%s: %s measured from another origin than %s"
+                       % (c["id"], ",".join(mixed), origin))
+
     print("\n%d quantities audited" % sum(len(c["quantities"]) for c in d["cases"]))
     if bad:
         print("PROBLEMS:"); [print("  " + b) for b in bad]; return 1

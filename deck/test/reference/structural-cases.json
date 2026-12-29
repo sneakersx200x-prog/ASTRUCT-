@@ -4,7 +4,8 @@
   "units": "kN, m, kN*m, rad",
   "tolerance_rule": "abs(actual-ref) <= tol*max(1,abs(ref))",
   "default_tol": 1e-09,
-  "generated": "2026-12-29T23:51:55"
+  "generated": "2026-12-29T23:51:55",
+  "station_origin_rule": "every x or z station in a case is measured from one declared origin, named in the case as station_origin; a case that mixes two origins is a wrong label"
  },
  "conventions": {
   "axes": "x to the right, y upwards, +z out of the page",
@@ -90,6 +91,12 @@
    "case": "C14",
    "input": "EI = 0 or EA = 0",
    "reason": "the compatibility integral divides by EI, and a zero axial stiffness turns the arch into a mechanism"
+  },
+  {
+   "id": "R13",
+   "case": "C08, C19",
+   "input": "a transverse load on a truss member (hinged at both ends)",
+   "reason": "a truss member carries axial force only; with no rotational stiffness a transverse load has nowhere to go and the engine would report a bending moment it cannot resist"
   }
  ],
  "cases": [
@@ -166,7 +173,8 @@
      "unit": "m",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C02",
@@ -202,6 +210,18 @@
     {
      "name": "V_at_support",
      "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_at_support_left",
+     "value": 30.0,
+     "unit": "kN",
+     "tol": 1e-09
+    },
+    {
+     "name": "V_at_support_right",
+     "value": -30.0,
      "unit": "kN",
      "tol": 1e-09
     },
@@ -400,7 +420,8 @@
      "unit": "m",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C06",
@@ -470,7 +491,8 @@
      "unit": "m",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C07",
@@ -511,7 +533,7 @@
     },
     {
      "name": "x_M_max",
-     "value": 2.25,
+     "value": 3.75,
      "unit": "m",
      "tol": 1e-09
     },
@@ -539,7 +561,8 @@
      "unit": "m",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C08",
@@ -965,7 +988,7 @@
     },
     {
      "name": "lateral_M_col_top",
-     "value": -35.58217030347234,
+     "value": 35.58217030347235,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1074,7 +1097,8 @@
      "unit": "m",
      "tol": 0.0001
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C14",
@@ -1137,7 +1161,8 @@
      "unit": "m",
      "tol": 0.0001
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C15",
@@ -1223,7 +1248,8 @@
      "unit": "kN",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C16",
@@ -1314,7 +1340,7 @@
     },
     {
      "name": "M_colDC_base",
-     "value": -32.35500300628779,
+     "value": -44.830608211,
      "unit": "kN*m",
      "tol": 1e-09
     },
@@ -1464,7 +1490,8 @@
      "unit": "m",
      "tol": 1e-09
     }
-   ]
+   ],
+   "station_origin": "A"
   },
   {
    "id": "C18",

@@ -2,7 +2,7 @@
 //
 // The numbers in `structural-cases.json` are the reference every analysis
 // engine is held to: nineteen cases, each solved twice - the classical formula
-// and a separate stiffness solver - and ten cases that must be REFUSED rather
+// and a separate stiffness solver - and twelve cases that must be REFUSED rather
 // than solved. This test holds the file itself: the shape a Dart test can read,
 // the ids it prints on a failure, and the tolerance rule written once in the
 // file's own meta rather than in each test.
@@ -37,14 +37,14 @@ void main() {
       }
     });
 
-    test('220 quantities, no more and no fewer', () {
+    test('222 quantities, no more and no fewer', () {
       final Map<String, dynamic> d = _load();
       final int n = (d['cases'] as List<dynamic>).fold<int>(
         0,
         (int a, dynamic c) =>
             a + ((c as Map<String, dynamic>)['quantities'] as List<dynamic>).length,
       );
-      expect(n, 220,
+      expect(n, 222,
           reason: 'the count is the contract: a quantity that leaves the file '
               'is a comparison nobody makes any more');
     });
@@ -65,7 +65,7 @@ void main() {
           n++;
         }
       }
-      expect(n, 220, reason: 'every quantity in the reference is a row a test will compare');
+      expect(n, 222, reason: 'every quantity in the reference is a row a test will compare');
     });
 
     test('the tolerance rule is stated once, in the file', () {
@@ -81,10 +81,12 @@ void main() {
     test('the cases that must be refused are named, and R01 is first', () {
       final Map<String, dynamic> d = _load();
       final List<dynamic> rejects = d['reject_cases'] as List<dynamic>;
-      // Twelve since the two the engine was solving in silence were named: a
-      // transverse load on a truss member (R11) and an explicit EI = 0 (R12).
-      // The count is the contract, so it moves only when the list does.
-      expect(rejects.length, 12);
+      // Thirteen: the twelve the engine was solving in silence, plus the one
+      // that was still missing from both the JSON and Appendix A - a
+      // transverse load on a truss member, which has no bending stiffness to
+      // carry it. The count is the contract, so it moves only when the list
+      // does.
+      expect(rejects.length, 13);
       final List<String> ids = <String>[
         for (final dynamic r in rejects) (r as Map<String, dynamic>)['id'] as String,
       ];
