@@ -592,7 +592,26 @@ class Emitter {
     }
     if (layout.notes.isNotEmpty) {
       var y = p.drawingBox.minY + 3;
-      for (final n in layout.notes.reversed) {
+      // A note is wrapped to the frame before it is measured: an unwrapped
+      // line runs off the sheet, and the composer measures the sheet it was
+      // given - a note wider than the paper refuses a plate over a sentence.
+      final double noteWidth = f.maxX - f.minX - 4;
+      final List<String> wrapped = <String>[];
+      for (final String note in layout.notes) {
+        final List<String> words = note.split(' ');
+        var line = '';
+        for (final String word in words) {
+          final String trial = line.isEmpty ? word : '$line $word';
+          if (TextMetrics.widthMm(trial, 2.5) > noteWidth && line.isNotEmpty) {
+            wrapped.add(line);
+            line = word;
+          } else {
+            line = trial;
+          }
+        }
+        if (line.isNotEmpty) wrapped.add(line);
+      }
+      for (final n in wrapped.reversed) {
         out.add(Prim.text(
           layer: LayerCatalog.text,
           text: n,
