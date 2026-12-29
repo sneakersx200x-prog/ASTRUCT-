@@ -21,10 +21,22 @@ void main() {
   test('a failed fetch carries its reason instead of throwing', () async {
     final ReleaseCheck result = await checkForLatestRelease(
       fetch: (String url, Duration timeout) async =>
-          const FetchBody.failed(CheckFailure.notFound),
+          const FetchBody.failed(CheckFailure.server),
     );
     expect(result.isOk, isFalse);
-    expect(result.failure, CheckFailure.notFound);
+    expect(result.failure, CheckFailure.server);
+  });
+
+  test('a 404 is nothing published, not a failed fetch', () async {
+    // releases/latest answers 404 while the repository holds only prereleases,
+    // which is the normal state between rounds.
+    final ReleaseCheck result = await checkForLatestRelease(
+      fetch: (String url, Duration timeout) async =>
+          const FetchBody.failed(CheckFailure.notFound),
+    );
+    expect(result.noRelease, isTrue);
+    expect(result.isFailure, isFalse);
+    expect(result.release, isNull);
   });
 
   test('an answer that is not a release is named as that', () async {

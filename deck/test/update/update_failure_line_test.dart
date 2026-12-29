@@ -6,6 +6,7 @@
 // stays on an old build with nobody knowing.
 import 'dart:io';
 
+import 'package:astruct/app_version.dart';
 import 'package:astruct/diagnostics/crash_log.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/update/check_log.dart';
@@ -200,6 +201,8 @@ void main() {
     });
 
     test('it is recorded as a fact, and nothing is said on screen', () async {
+      final int faultsBefore =
+          CrashLog.recent.where((CrashEntry e) => e.kind == 'update').length;
       final CheckOutcome? outcome = await UpdateGate.checkWithAnswer(
         logPath: dir.path,
         ask: () async => const ReleaseCheck.noRelease(),
@@ -216,8 +219,8 @@ void main() {
       expect(UpdateGate.failureLineDue(log), isFalse,
           reason: 'silence means "you are on the newest build"');
       expect(
-        CrashLog.recent.where((CrashEntry e) => e.kind == 'update'),
-        isEmpty,
+        CrashLog.recent.where((CrashEntry e) => e.kind == 'update').length,
+        faultsBefore,
         reason: 'nothing is published is not a fault',
       );
     });
@@ -260,7 +263,7 @@ void main() {
           ((tester.widget<SnackBar>(snack).content as Text).data) ?? '';
       expect(text, contains('Could not check for updates'));
       expect(text, contains('no connection'));
-      expect(text, contains('build 47'));
+      expect(text, contains('build $kAppBuild'));
       expect(
         find.byType(TextButton),
         findsNothing,
