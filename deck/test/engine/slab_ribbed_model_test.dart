@@ -138,12 +138,13 @@ void main() {
     final List<BarRow> rows = barRowsForModel(m, p, refusals: refusals);
 
     final RibbedPanel one = ribbedPanelsForModel(m).panels.first;
-    final int ribs =
-        (one.inputs.shortSpanM * 1000 /
-                    (one.design.dimensions.clearSpaceMm +
-                        one.design.dimensions.ribWidthMm))
-                .floor() +
-            1;
+    // The ribs span the short side and are spread over the long one, so the
+    // count is read on the long side - the side they are spaced along.
+    final int ribs = ribCountAcross(
+      widthMm: one.inputs.longSpanM * 1000,
+      pitchMm: one.design.dimensions.clearSpaceMm +
+          one.design.dimensions.ribWidthMm,
+    );
     final BarRow rib = rows.firstWhere((BarRow r) => r.mark.endsWith('-RB1'),
         orElse: () => throw StateError('no rib bottom row: $refusals'));
     expect(rib.diameterMm, 12);
@@ -183,11 +184,11 @@ void main() {
     final BarRow lb1 = rows.firstWhere((BarRow r) => r.mark.endsWith('-LB1'),
         orElse: () => throw StateError('no long-direction rib row: '
             '${rows.map((BarRow r) => r.mark).toList()}'));
-    final int ribsLong = (one.inputs.longSpanM * 1000 /
-                (one.design.dimensions.clearSpaceMm +
-                    one.design.dimensions.ribWidthMm))
-            .floor() +
-        1;
+    final int ribsLong = ribCountAcross(
+      widthMm: one.inputs.shortSpanM * 1000,
+      pitchMm: one.design.dimensions.clearSpaceMm +
+          one.design.dimensions.ribWidthMm,
+    );
     final int perRib =
         (one.design.longRib!.asRequiredMm2 / (math.pi * 12 * 12 / 4)).ceil();
     expect(lb1.count, perRib * ribsLong);

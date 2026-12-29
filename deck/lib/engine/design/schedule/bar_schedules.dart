@@ -176,7 +176,9 @@ List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
   final double barMm = i.barMm;
   final double barArea = math.pi * barMm * barMm / 4;
   final double pitchMm = d.dimensions.clearSpaceMm + d.dimensions.ribWidthMm;
-  final int ribs = pitchMm <= 0 ? 0 : (shortMm / pitchMm).floor() + 1;
+  // The ribs span the short side and are spread over the long one: the count
+  // is read on the side they are spaced along, not the side they carry.
+  final int ribs = ribCountAcross(widthMm: longMm, pitchMm: pitchMm);
 
   final double ld = anchorageLengthMm(barMm: barMm, fcu: i.fcu);
   final double embed = 0.75 * ld;
@@ -225,7 +227,7 @@ List<SlabScheduleRow> ribbedSlabBarSchedule(RibbedPanel panel) {
   // number in it.
   if (!d.oneWay) {
     final RibSteel? longRib = d.longRib;
-    final int ribsLong = pitchMm <= 0 ? 0 : (longMm / pitchMm).floor() + 1;
+    final int ribsLong = ribCountAcross(widthMm: shortMm, pitchMm: pitchMm);
     final double areaLong = longRib?.asRequiredMm2 ?? 0;
     final int barsLong =
         areaLong > 0 && areaLong.isFinite ? (areaLong / barArea).ceil() : 0;

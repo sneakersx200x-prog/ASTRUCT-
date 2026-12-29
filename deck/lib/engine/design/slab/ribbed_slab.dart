@@ -998,6 +998,20 @@ class RibSteel {
   final String basis;
 }
 
+/// How many ribs cross a panel, counted over the run the ribs are SPACED
+/// along.
+///
+/// A rib spans the panel one way and is repeated across it the other way, so
+/// the count is read on the side PERPENDICULAR to the span the rib carries:
+/// a 4.75 x 5.75 m bay with ribs on the short span has them spread over the
+/// 5.75 m, not the 4.75. The drawing and the schedule both ask here, so a plate
+/// and a bill cannot disagree about how many ribs a panel has.
+int ribCountAcross({required double widthMm, required double pitchMm}) {
+  if (!(widthMm > 0) || !(pitchMm > 0)) return 0;
+  if (!widthMm.isFinite || !pitchMm.isFinite) return 0;
+  return (widthMm / pitchMm).floor() + 1;
+}
+
 /// Whether the bars a rib asks for fit across the rib, and how many do.
 ///
 /// A rib is not a beam: it has no links, its bars sit between two faces with
@@ -1015,6 +1029,7 @@ class RibBarFit {
     required this.coverMm,
     required this.barMm,
     required this.areaMm2,
+    required this.aggregateMm,
   });
 
   /// The bars the steel area needs, at [barMm].
@@ -1029,6 +1044,11 @@ class RibBarFit {
   /// The clear gap the code asks between two of them.
   final double gapMm;
   final double widthMm, coverMm, barMm;
+
+  /// The mix's nominal maximum aggregate the gap was read with, mm. Zero when
+  /// the panel was designed without one, and then [gapMm] is the bar's own
+  /// diameter with a 25 mm floor - an assumption the sheet has to print.
+  final double aggregateMm;
 
   /// The area the count was made for, mm2.
   final double areaMm2;
@@ -1055,8 +1075,16 @@ RibBarFit ribBarFitFor({
   required double widthMm,
   required double coverMm,
   required double barMm,
+  double aggregateMm = 0,
 }) {
-  final double gap = math.max(25.0, barMm);
+  // With the mix's aggregate the gap is the clause's own: the greater of the
+  // bar and one and a half times the aggregate. Without it the bar's diameter
+  // stands, with 25 mm as the floor the schedules already use - and that is an
+  // assumption, not the clause, so [RibBarFit.aggregateMm] stays zero and the
+  // sheet says which gap it was checked against.
+  final double gap = aggregateMm > 0 && aggregateMm.isFinite
+      ? math.max(barMm, 1.5 * aggregateMm)
+      : math.max(25.0, barMm);
   final double barArea = math.pi * barMm * barMm / 4;
   final bool areaOk = areaMm2 > 0 && areaMm2.isFinite;
   final bool barOk = barMm > 0 && barMm.isFinite;
@@ -1074,6 +1102,7 @@ RibBarFit ribBarFitFor({
     coverMm: coverMm,
     barMm: barMm,
     areaMm2: areaMm2,
+    aggregateMm: aggregateMm > 0 && aggregateMm.isFinite ? aggregateMm : 0,
   );
 }
 
@@ -1711,6 +1740,13 @@ class RibbedPanelDesign {
     if (spanCheck != null) spanCheck!.caveat,
     if (topping != null && topping!.missing.isNotEmpty) topping!.missing,
     if (transverse != null) transverse!.caveat,
+    if (ribFit != null && ribFit!.aggregateMm <= 0)
+      'the clear gap between the rib\'s bars is checked against the bar\'s own '
+          'diameter with 25 mm as the floor: the mix\'s nominal maximum '
+          'aggregate is not entered for this panel, and 7-3-3-1 item ب p.7-6 '
+          'asks the greater of the bar and one and a half times the aggregate. '
+          'A 20 mm aggregate asks 30 mm and a 25 mm one asks 37.5 mm, so a '
+          'coarser mix can refuse a rib this check passes.',
     if (moments != null && moments!.interpolated)
       'alpha and beta were interpolated between two printed rows of '
           '${moments!.basis}: the sheet says so because the code prints no '
@@ -1775,7 +1811,7 @@ class RibbedPanelDesign {
           '${f.widthMm.toStringAsFixed(0)} mm rib with '
           '${f.coverMm.toStringAsFixed(0)} mm cover each side: '
           '${f.barsRequired} bars and the ${f.gapMm.toStringAsFixed(0)} mm gap '
-          'between them need '
+          'between them (${f.aggregateMm > 0 ? '1.5 x the ${f.aggregateMm.toStringAsFixed(0)} mm aggregate' : 'the bar\'s diameter with a 25 mm floor: the mix\'s aggregate is not entered'}) need '
           '${(f.barsRequired * f.barMm + (f.barsRequired - 1) * f.gapMm).toStringAsFixed(0)} '
           'mm of the ${f.usableMm.toStringAsFixed(0)} mm the cover leaves. The '
           'rib must be at least ${f.widthRequiredMm.ceil()} mm wide, or the '
@@ -1828,6 +1864,10 @@ RibbedPanelDesign ribbedPanelDesign({
   required double fcu,
   required double fy,
   required bool oneWay,
+  /// The mix's nominal maximum aggregate, mm. Zero when the caller has none:
+  /// the fit is then checked against the bar's own diameter and the sheet says
+  /// so, because a gap nobody entered is not a gap the code asked for.
+  double aggregateMm = 0,
   double? ccSpanShortM,
   double? ccSpanLongM,
   List<double> columnWidthsShortMm = const [],
@@ -1941,6 +1981,7 @@ RibbedPanelDesign ribbedPanelDesign({
           widthMm: dimensions.ribWidthMm,
           coverMm: coverMm,
           barMm: barMm,
+          aggregateMm: aggregateMm,
         );
   final longRibFit = longRib == null
       ? null
@@ -1949,6 +1990,7 @@ RibbedPanelDesign ribbedPanelDesign({
           widthMm: dimensions.ribWidthMm,
           coverMm: coverMm,
           barMm: barMm,
+          aggregateMm: aggregateMm,
         );
   // The support moment: the case the entered support state gives, and none
   // when the state is not entered. A panel whose support is unknown has no

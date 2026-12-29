@@ -56,7 +56,10 @@ class RibbedSlabDxf {
     doc.layer(notes, 30, lineWeightMm: 0.18);
     doc.layer(title, 7, lineWeightMm: 0.25);
 
-    final double bayMm = i.shortSpanM * 1000;
+    // The strip is cut ACROSS the ribs, so its length is the side the ribs are
+    // spaced along: the long one. A strip drawn on the short side shows a panel
+    // narrower than the one the schedule counts ribs over.
+    final double bayMm = i.longSpanM * 1000;
     final double shownMm = bayMm > 0 && bayMm < stripMm ? bayMm : stripMm;
     final double pitchMm = d.dimensions.clearSpaceMm + i.ribWidthMm;
     final double ts = i.toppingMm;
@@ -74,7 +77,7 @@ class RibbedSlabDxf {
       ..line(x0, yTop, x1, yTop, layer: outline);
 
     // The ribs and the blocks between them, at the pitch the design states.
-    final int ribCount = pitchMm <= 0 ? 0 : (shownMm / pitchMm).floor() + 1;
+    final int ribCount = ribCountAcross(widthMm: shownMm, pitchMm: pitchMm);
     for (int k = 0; k < ribCount; k++) {
       final double xr = x0 + k * pitchMm;
       final double xrEnd = math.min(xr + i.ribWidthMm, x1);

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dxf_guard.dart';
@@ -84,5 +86,21 @@ void main() {
         isTrue);
     expect(read.lines.any((DxfLine l) => l.layer == RibbedSlabDxf.blocks),
         isTrue);
+
+    // The ribs on the plate are the ribs the schedule counts, from one rule:
+    // the strip is cut across them, so its length is the side they are spread
+    // over (the long one), and the count is the same function the schedule
+    // calls. A plate that draws one rib fewer than the bill counts is a bar
+    // nobody bends.
+    final double stripMm = math.min(i.longSpanM * 1000, RibbedSlabDxf.stripMm);
+    final int drawn = read.lines
+            .where((DxfLine l) => l.layer == RibbedSlabDxf.ribs)
+            .length ~/
+        3; // each rib is two faces and its bottom
+    expect(
+        drawn,
+        ribCountAcross(
+            widthMm: stripMm,
+            pitchMm: panel.design.dimensions.clearSpaceMm + i.ribWidthMm));
   });
 }
