@@ -55,6 +55,10 @@ class _LoadsScreenState extends State<LoadsScreen> {
     'gConc': TextEditingController(text: '25'),
     for (final (String key, String _) in kLoadFields)
       key: TextEditingController(text: ''),
+    // The wall's own weight, in the model but not in the chain's seven: the
+    // chain adds what a square metre of floor carries, and the wall is a line
+    // on the beam, not a layer on the slab.
+    'wallKnm2': TextEditingController(text: ''),
   };
 
   bool _loaded = false;
@@ -188,6 +192,17 @@ class _LoadsScreenState extends State<LoadsScreen> {
               const SizedBox(height: 8),
               for (final (String key, String label) in kLoadFields)
                 _field(label, key, unit: 'kN/m2'),
+              const SizedBox(height: 8),
+              // The wall the model carries as a line load. `loads/wallKnm2` was
+              // read by the load model and written by no screen in the app, so
+              // every project designed its walls on the reference building's
+              // 11.024 / 2.96 - a weight nobody entered, multiplied by the wall
+              // height into the line the beams are designed under.
+              //
+              // It is not one of [kLoadFields]: those seven are the areal chain,
+              // and a field the chain does not add would make the page demand
+              // an input the chain never reads.
+              _field('Wall weight', 'wallKnm2', unit: 'kN/m2'),
             ],
           ),
         ),
