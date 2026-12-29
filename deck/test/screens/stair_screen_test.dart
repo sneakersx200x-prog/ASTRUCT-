@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/stair/stair_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -36,9 +37,13 @@ Future<void> _fonts() async {
   }
 }
 
-Project _project({int? stairI, int? stairJ}) => Project(
+Project _project({int? stairI, int? stairJ, String? landingSupport = 'beam'}) =>
+    Project(
   name: 'عبدالرحمن',
   modules: <String, Map<String, dynamic>>{
+    'stair': <String, dynamic>{
+      if (landingSupport != null) 'landingSupport': landingSupport,
+    },
     'model': <String, dynamic>{
       'xSpans': <double>[4, 4],
       'ySpans': <double>[5],
@@ -72,6 +77,8 @@ void main() {
 
   testWidgets('with no bay marked the page prints a dash and says why',
       (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
@@ -86,6 +93,8 @@ void main() {
 
   testWidgets('tapping a bay writes both keys to the project, in one save',
       (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
@@ -107,6 +116,8 @@ void main() {
 
   testWidgets('the grid is drawn to one scale: a 4 x 5 bay is 4 to 5 on '
       'screen', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
@@ -124,8 +135,45 @@ void main() {
         reason: 'the vertical scale is not the horizontal one');
   });
 
+  testWidgets('tapping the support writes it to the project, where the stair '
+      'design reads it', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_page(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('stair-landing-wall')));
+    await tester.pumpAndSettle();
+
+    expect(state.project!.modules['stair']!['landingSupport'], 'wall');
+  });
+
+  testWidgets('with no support stated the page prints a dash and the sentence '
+      'that names the input', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project(landingSupport: null));
+    await tester.pumpWidget(_page(state));
+    await tester.pumpAndSettle();
+
+    // The bay is unmarked too, so two dashes: one for the bay and one for the
+    // support. The support's carries the input's name, not a zero.
+    expect(find.text('—'), findsNWidgets(2));
+    expect(
+      find.text(tr('the support at the landing level, a beam or a wall')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the marked bay, in Arabic', (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
+    await tester.binding.setSurfaceSize(const Size(390, 1300));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project(stairI: 0, stairJ: 0));

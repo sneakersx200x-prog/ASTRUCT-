@@ -17,6 +17,10 @@ const Set<String> kPendingClauses = {
   '4-2-5-1',
   '4-2-5-2',
   '4-2-5-3-2',
+  // Cited by the stair takeoff's note on the minimum steel of a slab-shaped
+  // member, at printed 4-57 to 4-59. The stair v76 delta added the citation;
+  // nobody has read that page against the print, so the row says unread.
+  '4-2-5-4',
   '4-3-1-2-4',
   '4-3-2-3',
   '4-3-4',

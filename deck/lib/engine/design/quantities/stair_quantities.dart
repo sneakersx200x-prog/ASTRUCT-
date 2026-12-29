@@ -152,13 +152,23 @@ StairSteel stairSteelFor(BuildingModel model, {required double fy}) {
       ];
   final double perRun = rows.fold<double>(0.0, (double a, r) => a + r.kg);
   if (perRun <= 0) {
+    // The schedule's own sentence, word for word. It names the input that
+    // refused the stair - 'the support at the landing level, a beam or a wall'
+    // - and a reader told which input to enter can enter it. A generic 'not
+    // designed' beside the dash tells him nothing he can act on, and the
+    // engine already wrote the sentence this line would be overwriting.
+    final String named = schedule.rows
+        .map((BarScheduleRow r) => r.cannotCount)
+        .firstWhere((String s) => s.trim().isNotEmpty, orElse: () => '');
     return StairSteel(
       kg: null,
       runs: 0,
       perRunKg: 0,
       rows: rows,
       source: '',
-      missing: schedule.gap != null
+      missing: named.isNotEmpty
+          ? named
+          : schedule.gap != null
           ? tr('the stair is not designed: the schedule says why on its rows')
           : tr('the schedule cut no bar for the stair'),
     );

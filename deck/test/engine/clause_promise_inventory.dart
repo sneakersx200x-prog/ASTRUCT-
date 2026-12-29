@@ -167,7 +167,6 @@ const Set<String> kClauseNoteHashes = {
   '72ff486ad437', // walls_engine.dart
   '73f1b8264f54', // stair_detailing.dart
   '749465cf349a', // footing_engine.dart
-  '75ac15659306', // stair_deflection.dart
   '7605e386e0dd', // column_seismic_detail.dart
   '7671d0e7f1d8', // ribbed_slab.dart
   '782d8395a1bc', // panelled_beams.dart
@@ -271,7 +270,6 @@ const Set<String> kClauseNoteHashes = {
   'da3dc29b2975', // seismic_engine.dart
   'da80b114faa7', // ribbed_slab.dart
   'db0c8b95b30b', // seismic_engine.dart
-  'db75ac9eb69d', // stair_detailing.dart
   'dc340c5773e7', // ribbed_slab.dart
   'dd2d322ff849', // column_seismic_detail.dart
   'dec7f3afdc33', // slab_two_way.dart
@@ -373,7 +371,6 @@ const Set<String> kClauseNoteHashes = {
   '86ecc8862b97', // stair_detailing.dart
   '8cc988b9c09a', // stair_detailing.dart
   '9018b93ffab7', // stair_detailing.dart
-  '9a6935e7c6ac', // stair_detailing.dart
 
   // The cover verdict's note was rewritten once more: the comparison is cover
   // against the greater of the durability table and Table 2-x, and the row says
@@ -391,6 +388,23 @@ const Set<String> kClauseNoteHashes = {
   '5d11a381ccf1',
   'f84fc62cf3bf',
   '1d5f70185f1f',
+  // The stair v76 delta rewrote these notes, so their keys are new: the old
+  // keys it replaced are gone rather than left behind, because an inventory
+  // entry that no note produces reads as a promise the code still makes.
+  '16a7f80d8ac1', // stair_deflection.dart
+  'd5f0a3015603', // stair_deflection.dart
+  'b5af84baae5e', // stair_deflection.dart
+  '1d4d40bc8bda', // stair_deflection.dart
+  '6210d14991d9', // stair_detailing.dart
+  '6c6107cb0514', // stair_detailing.dart
+  '85eebdabfc31', // stair_detailing.dart
+  '17915a6a6cb7', // stair_detailing.dart
+  'b0f9ed82fcd1', // stair_detailing.dart
+  '95d73dc1b3a6', // stair_detailing.dart
+  '0e6b51e4a808', // stair_detailing.dart
+  '8445fdb5b10f', // stair_detailing.dart
+  '0e4be5a76912', // stair_takeoff.dart
+
 };
 
 /// Notes whose effect a test asserts today.

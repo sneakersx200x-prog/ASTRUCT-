@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
+import '../../engine/design/schedule/bar_schedules.dart' show landingSupportOf;
+import '../../engine/design/stair/stair_engine.dart' show LandingSupport;
 import '../../engine/input/project/project.dart';
 import '../../engine/design/quantities/stair_quantities.dart';
 import '../../l10n/l10n.dart';
@@ -57,6 +59,12 @@ class StairScreen extends StatelessWidget {
           title: tr('Stair'),
           subtitle: tr('tap the bay the stair stands in'),
           child: _BayGrid(model: model, app: app),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: tr('The support at the landing'),
+          subtitle: tr('what carries the landing'),
+          child: _LandingSupport(app: app, project: app.project),
         ),
         const SizedBox(height: 16),
         SectionCard(
@@ -131,6 +139,85 @@ class StairScreen extends StatelessWidget {
           stair.source,
           style: TextStyle(color: t.faint, fontSize: 12),
         ),
+      ],
+    );
+  }
+}
+
+/// What carries the landing edge, and the dash when nothing says.
+///
+/// The engine refuses a stair whose landing stands on nothing and it refuses it
+/// by name. A refusal that names an input no screen can take is a dead end, so
+/// the input is here, in the project, where he can see it and change it - and
+/// until he does, the page prints the same dash and the same sentence the bill's
+/// steel row prints, never a zero and never a stair the app placed.
+class _LandingSupport extends StatelessWidget {
+  const _LandingSupport({required this.app, required this.project});
+
+  final AppState app;
+  final Project? project;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    final Project? p = project;
+    if (p == null) {
+      return Text(
+        tr('the project holds no grid yet'),
+        style: TextStyle(color: t.muted),
+      );
+    }
+    final LandingSupport stated = landingSupportOf(p);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final LandingSupport s in const <LandingSupport>[
+              LandingSupport.beam,
+              LandingSupport.wall,
+              LandingSupport.slabOnly,
+            ])
+              ChoiceChip(
+                key: ValueKey<String>('stair-landing-${s.name}'),
+                label: Text(switch (s) {
+                  LandingSupport.beam => tr('a beam'),
+                  LandingSupport.wall => tr('a wall'),
+                  LandingSupport.slabOnly => tr('the landing alone'),
+                  LandingSupport.notStated => tr('not stated'),
+                }),
+                selected: stated == s,
+                onSelected: (bool _) =>
+                    app.writeValue('stair', 'landingSupport', s.name),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          tr(
+            'the reference details carry a beam there, and a stair carried by '
+            'nothing is not designed',
+          ),
+          style: TextStyle(color: t.faint, fontSize: 12, height: 1.35),
+        ),
+        if (stated == LandingSupport.notStated) ...<Widget>[
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text('—', style: TextStyle(color: t.faint, fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  tr('the support at the landing level, a beam or a wall'),
+                  style: TextStyle(color: t.muted),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

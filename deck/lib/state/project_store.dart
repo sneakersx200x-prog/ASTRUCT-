@@ -123,6 +123,13 @@ class ProjectStore {
   Future<(Project, SaveResult)> create(String name) async {
     final String label = name.trim();
     final Project p = Project(name: label.isEmpty ? tr('Untitled project') : label);
+    // What carries the stair's landing. The stair engine refuses a stair whose
+    // landing edge stands on nothing, and it refuses it by naming that input;
+    // a refusal that names an input no screen can take is a dead end. So the
+    // value starts in the project, where the stair page shows it and he can
+    // change it. It is a value in his project, not a default in the engine: a
+    // stair designed on a support he never saw is another building's stair.
+    p.setValue('stair', 'landingSupport', 'beam');
     final SaveResult saved = await save(p);
     _active = p;
     return (p, saved);

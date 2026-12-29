@@ -33,6 +33,7 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/l10n/l10n.dart';
 
 /// The sheet's bill, cell by cell.
 const double kSheetSlabs = 8649.14; // BOQ!D20
@@ -232,6 +233,10 @@ void main() {
 
   test('the stair is a family of its own, and the total carries it', () {
     project.setValue('model', 'storeyHeightM', model.storeyHeightM);
+    // The stair engine refuses a stair whose landing edge stands on nothing.
+    // A project that expects a stair states what carries it - the value the
+    // stair page shows and the user can change.
+    project.setValue('stair', 'landingSupport', 'beam');
     final marked = BuildingModel(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
@@ -261,5 +266,41 @@ void main() {
       withStair.totalKg - steel.totalKg,
       closeTo(stairKg * (1 + steelWastePercentFromSheet / 100), 0.5),
     );
+  });
+
+  test('a stair with no support stated is a dash that names the input, not a '
+      'zero', () {
+    project.setValue('model', 'storeyHeightM', model.storeyHeightM);
+    project.setValue('stair', 'landingSupport', null);
+    final marked = BuildingModel(
+      xSpans: const <double>[5, 5, 5],
+      ySpans: const <double>[6, 6],
+      floors: 5,
+      columnSideM: 0.4,
+      stairI: 0,
+      stairJ: 0,
+      inputs: model.inputs,
+    );
+    final unanswered = SteelQuantities.of(
+      model: marked,
+      columns: columns,
+      footings: footings,
+      schedule: schedule,
+      tieBeams: ties,
+      fy: 400,
+      storeys: marked.floors,
+      panels: panelList,
+    );
+    final gap = unanswered.missing.firstWhere((g) => g.element == 'Stair');
+    // The sentence the engine wrote, which names the input: a reader told which
+    // input to enter can enter it.
+    expect(
+      gap.reason,
+      contains(tr('the support at the landing level, a beam or a wall')),
+    );
+    // And no family row claims a stair number.
+    for (final t in unanswered.byElement) {
+      expect(t.element == 'Stair', isFalse, reason: 'the stair was counted');
+    }
   });
 }

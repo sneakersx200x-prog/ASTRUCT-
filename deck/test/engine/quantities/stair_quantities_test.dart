@@ -4,6 +4,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/design/quantities/stair_quantities.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The building this file measures: one bay of 4 m by 5 m, five floors, and the
@@ -101,6 +102,10 @@ void main() {
       // The stair's design reads the floor-to-floor from the project, the way
       // the app's own project carries it.
       p.setValue('model', 'storeyHeightM', 3.1);
+      // What carries the landing edge. The stair engine refuses a stair whose
+      // landing stands on nothing, so a fixture that expects a design states
+      // it - the same way the stair page states it.
+      p.setValue('stair', 'landingSupport', 'beam');
       return BuildingModel(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
@@ -127,6 +132,34 @@ void main() {
       final steel = stairSteelFor(model, fy: 400);
       expect(steel.kg, isNull);
       expect(steel.missing, isNotNull);
+    });
+
+    test('with no support stated the steel is a dash, and the reason names '
+        'the input', () {
+      final Project p = Project(name: 'no support');
+      p.setValue('slab', 'fcu', 30);
+      p.setValue('slab', 'fy', 400);
+      p.setValue('model', 'storeyHeightM', 3.1);
+      final BuildingModel model = BuildingModel(
+        xSpans: const <double>[4],
+        ySpans: const <double>[5],
+        floors: 5,
+        slabThicknessM: 0.15,
+        columnSideM: 0.4,
+        beamWidthM: 0.25,
+        storeyHeightM: 3.1,
+        stairI: 0,
+        stairJ: 0,
+        inputs: ProjectInputs(project: p),
+      );
+      final StairSteel steel = stairSteelFor(model, fy: 400);
+      expect(steel.kg, isNull);
+      // Not 'the design refused': the engine's own sentence, which names the
+      // input a reader can enter.
+      expect(
+        steel.missing,
+        contains(tr('the support at the landing level, a beam or a wall')),
+      );
     });
 
     test('a marked bay with grades weighs the schedule\'s own rows', () {

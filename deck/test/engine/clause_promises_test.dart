@@ -80,7 +80,11 @@ void main() {
     // adds (the beam's anchorage, the tie beam's own two, and the steel row
     // that names its item) are notes, not assertions, and they are counted
     // here rather than left outside the inventory.
-    expect(open.length, 345);
+    // 345 on the steel-quantities port. 355 on the stair v76 delta: the ten
+    // notes its deflection and detailing sentences add are debt still, and the
+    // thirteen keys the rewrites produced replaced three keys that no note
+    // produces any more.
+    expect(open.length, 355);
   });
 }
 
