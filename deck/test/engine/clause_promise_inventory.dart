@@ -811,8 +811,10 @@ const Set<String> kClauseNoteHashes = {
   '90a88c22e0c6',
   // column_engine.dart: four conditions of cl 6-4-2, p.6-41), and the column is not designed
   '5f133731fa77',
-  // bar_schedules.dart: ${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-a p.6-9
-  '7f3c6fa1bd76',
+  // bar_schedules.dart: ${kSlabMeshMaxSpacingMm.toStringAsFixed(0)} mm by 6-2-1-3-4-a p.6...
+  '6301d4595ff6',
+  // bar_schedules.dart: 6-2-1-3-4-a, p.6-9 - the two-way slab clause
+  '878778477d91',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

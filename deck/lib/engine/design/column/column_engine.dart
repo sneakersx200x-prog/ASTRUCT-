@@ -462,6 +462,38 @@ class ColumnsConfig {
   double? get alphaAtBottomEnd => baseMomentDesigned == false
       ? kAlphaBaseNotDesignedForMoment
       : alphaForEndCase(bottomEndCase, stated: alphaBottom);
+
+  /// The alpha the design actually used at each end, after the page's range.
+  double? get alphaTopUsed => alphaForEndCase(topEndCase, stated: alphaTop);
+  double? get alphaBottomUsed => alphaAtBottomEnd;
+
+  /// A number was typed outside the page's range and replaced, and the screen
+  /// says so rather than printing a joint the page does not allow: 0.8 entered
+  /// and 1.00 used is a column designed on a different joint than the engineer
+  /// asked for, silently.
+  ({String key, List<String> args})? get alphaClampNote {
+    String f(double v) => v.toStringAsFixed(2);
+    final double? topUsed = alphaTopUsed;
+    final double? bottomUsed = alphaBottomUsed;
+    if (alphaTop != null && topUsed != null && (alphaTop! - topUsed).abs() > 1e-9) {
+      return (
+        key: 'alpha at the top was stated {0}; the page keeps alpha between 1 '
+            'and 10, so the design uses {1}',
+        args: <String>[f(alphaTop!), f(topUsed)],
+      );
+    }
+    if (baseMomentDesigned != false &&
+        alphaBottom != null &&
+        bottomUsed != null &&
+        (alphaBottom! - bottomUsed).abs() > 1e-9) {
+      return (
+        key: 'alpha at the base was stated {0}; the page keeps alpha between 1 '
+            'and 10, so the design uses {1}',
+        args: <String>[f(alphaBottom!), f(bottomUsed)],
+      );
+    }
+    return null;
+  }
   final double stirrupFactor;
   final double stirrupMaxMm;
   final double stirrupEndMm;

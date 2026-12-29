@@ -23,21 +23,33 @@ const Map<String, String> _ar = {
       'حمل المجموعة {0} كN · رد فعل الدور {1} كN',
   // The effective length, table against the general route of p.6-44.
   'Effective length': 'الطول الفعّال',
-  'the table {0} · the general route {1} · on the table':
-      'الجدول {0} · الطريق العام {1} · ماشي على الجدول',
+  'the table {0} · the general route {1} · the design is on the {2}':
+      'الجدول {0} · الطريق العام {1} · التصميم على {2}',
+  'table, which the page permits for ordinary buildings (item 3, p.6-45)':
+      'الجدول، لأن البند ٣ ص.6-45 بيجيز استخدام قيمه في المباني العادية',
+  'general route, because the table prints no cell for this pair of ends':
+      'الطريق العام، لأن الجدول مش مطبوع فيه خلية للطرفين دول',
   // The two alpha fields on the bracing card.
   'alpha at the base (Eq 6-35)': 'α عند القاعدة (6-35)',
   'alpha at the top (Eq 6-35)': 'α عند الطرف العلوي (6-35)',
+  // A stated alpha outside the page's own range, named rather than silently
+  // replaced: the page caps alpha at 10 (a pinned end) and floors it at 1 (a
+  // fully fixed one), so a typed 0.8 is not a joint the code allows.
+  'alpha at the top was stated {0}; the page keeps alpha between 1 and 10, so the design uses {1}':
+      'α عند الطرف العلوي مكتوب {0}، والصفحة بتحصر α بين 1 و10، فالتصميم بيستخدم {1}',
+  'alpha at the base was stated {0}; the page keeps alpha between 1 and 10, so the design uses {1}':
+      'α عند القاعدة مكتوب {0}، والصفحة بتحصر α بين 1 و10، فالتصميم بيستخدم {1}',
   // The bracing card on the columns page: the two directions, and the one line
   // that stands for the five conditions of cl 6-4-2.
   'direction': 'اتجاه',
   'cl 6-4-2, p.6-41: braced is a claim about the walls and four conditions, '
       'asked for each direction':
-      'البند 6-4-2 ص.6-41: «مقيد» دعوى عن الحوائط والأربع شروط، وبتتسأل لكل اتجاه',
+      'البند 6-4-2 ص.6-41 بيقول: الاتجاه يبقى «مقيد» لو الحوائط الخرسانية شايلة كل القوة الأفقية فيه، وأربع شروط متحققة. بنسأل عن كل اتجاه لوحده، لأن مبنى ممكن يكون مقيد في X ومش مقيد في Y.',
   'the concrete walls carry every horizontal force, and the four conditions of '
       'cl 6-4-2 hold':
-      'الحوائط الخرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند 6-4-2 '
-      'متحققة',
+      'الحوائط الخرسانية شايلة كل القوة الأفقية، والشروط الأربعة متحققة: توزيع '
+      'متماثل، مفيش فتحات كبيرة، مفيش تغيّر مفاجئ في الجساءة، والأحمال موزّعة '
+      'بانتظام.',
   // The unbraced state as a word, so the sentence that names it is translated
   // in the reader's language instead of carrying an English word inside an
   // Arabic line. 'braced' is already in the table further down.
@@ -49,16 +61,16 @@ const Map<String, String> _ar = {
       'in that direction (concrete walls carrying every horizontal force, and '
       'the four conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
-      'التقييد مش مسجل في اتجاه \u2068{0}\u2069: قول المبنى مقيد في الاتجاه '
-      'ده ولا لأ (حوائط خرسانية بتنقل كل القوى الأفقية، والشروط الأربعة في البند '
-      '6-4-2 ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
+      'التقييد مش مسجل في اتجاه \u2068{0}\u2069. حدد لكل اتجاه: مقيد ولا لأ؟ '
+      '(مقيد = حوائط خرسانية شايلة القوة الأفقية، والشروط الأربعة متحققة.) '
+      'والعمود مش هيتصمم قبل ما تحدد.',
   'bracing not stated in directions {0} and {1}: say whether the building is '
       'braced in each (concrete walls carrying every horizontal force, and the '
       'four conditions of cl 6-4-2, p.6-41), and the column is not designed '
       'until you do':
-      'التقييد مش مسجل في الاتجاهين \u2068{0}\u2069 و\u2068{1}\u2069: قول '
-      'المبنى مقيد في كل اتجاه ولا لأ (حوائط خرسانية بتنقل كل القوى الأفقية، '
-      'والشروط الأربعة في البند 6-4-2 ص.6-41)، والعمود مش متصمم لحد ما تجاوب.',
+      'التقييد مش مسجل في الاتجاهين \u2068{0}\u2069 و\u2068{1}\u2069. حدد '
+      'لكل اتجاه: مقيد ولا لأ؟ (مقيد = حوائط خرسانية شايلة القوة الأفقية، '
+      'والشروط الأربعة متحققة.) والعمود مش هيتصمم قبل ما تحدد.',
   'braced in X: {0}, braced in Y: {1} - designed on the {2} state, because '
       'one H0 is used about both axes today. The other direction could be '
       'shorter.':

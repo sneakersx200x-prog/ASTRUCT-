@@ -141,7 +141,10 @@ void main() {
     // bar_schedules.dart (6-2-1-3-4-a, p.6-9) without regenerating the
     // inventory, so the head's own copy of this test was red by one. The
     // inventory here is regenerated from the sources and holds it.
-    expect(open.length, 376);
+    // 377, not 376: the mesh-clause patch gave the ribbed slab's spacing cap
+    // its own note (6-2-1-3-4-a, the two-way slab clause, in bar_schedules),
+    // and the inventory was regenerated from the sources after it.
+    expect(open.length, 377);
   });
 }
 

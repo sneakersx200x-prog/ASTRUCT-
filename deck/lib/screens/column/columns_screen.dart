@@ -241,7 +241,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       // ran. The key it writes is the one `columnsConfigOf` and the footings
       // page already read; what was missing was a door to it.
       body.add(_endCaseCard(context, t));
-      body.add(_braceCard(context, t));
+      body.add(_braceCard(context, t, engineConfig));
       if (design == null) {
         body.add(project == null
             ? _card(context, t, tr('No project open'),
@@ -385,11 +385,24 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           c.effectiveLengthGeneralComparison == null
               ? tr('not computed: the general route needs alpha at the base '
                   'and at the top, Eq 6-35')
-              : trf('the table {0} · the general route {1} · on the table',
-                  <String>[
-                    c.effectiveLength.ratio!.toStringAsFixed(2),
-                    c.effectiveLengthGeneralComparison!.ratio!.toStringAsFixed(2),
-                  ]),
+              // Both routes, and which one the design is on, with the reason.
+              // The two are alternatives, not two halves of one answer: the
+              // page permits the tables for ordinary buildings (item 3 on
+              // p.6-45) and gives the equations of 6-33 and 6-34 for the pairs
+              // they do not print. Nothing on the page says take the smaller of
+              // the two, and taking it would be a choice for the lighter column
+              // dressed up as the code's.
+              : trf('the table {0} · the general route {1} · the design is on '
+                  'the {2}', <String>[
+                  c.effectiveLength.ratio!.toStringAsFixed(2),
+                  c.effectiveLengthGeneralComparison!.ratio!.toStringAsFixed(2),
+                  tr(c.effectiveLength.source == kEffectiveLengthTableBraced ||
+                          c.effectiveLength.source == kEffectiveLengthTableUnbraced
+                      ? 'table, which the page permits for ordinary buildings '
+                          '(item 3, p.6-45)'
+                      : 'general route, because the table prints no cell for '
+                          'this pair of ends'),
+                ]),
         ),
         const SizedBox(height: 14),
       ],
@@ -548,7 +561,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// card carries them: the walls that carry every horizontal force and the
   /// four conditions. Ticking that line is the engineer saying he has looked at
   /// them; the engine will not take the word 'braced' without it.
-  Widget _braceCard(BuildContext context, AppTokens t) {
+  Widget _braceCard(BuildContext context, AppTokens t, ColumnsConfig config) {
     final Project? p = context.app.project;
     final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
     final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
@@ -620,24 +633,25 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             ])
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: TextField(
-                  key: ValueKey<String>('alpha-$key'),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    labelText: tr(label),
-                    hintText: current == null
-                        ? tr('not stated')
-                        : current.toStringAsFixed(2),
-                    border: const OutlineInputBorder(),
-                  ),
-                  onSubmitted: (String v) async {
-                    final double? n = double.tryParse(v.trim());
-                    if (n == null || n <= 0) return;
+                child: _AlphaField(
+                  fieldKey: 'alpha-$key',
+                  label: tr(label),
+                  stated: current,
+                  onCommit: (double? n) async {
                     await context.app.writeValue('column', key, n);
                     if (mounted) setState(() {});
                   },
+                ),
+              ),
+            // A number typed outside the page's range is replaced, and the card
+            // says so: an alpha of 0.80 entered and 1.00 used is a column
+            // designed on a different joint than the engineer asked for.
+            if (config.alphaClampNote != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  trf(config.alphaClampNote!.key, config.alphaClampNote!.args),
+                  style: ts(context, size: 11.5, color: t.amber),
                 ),
               ),
             // A ListTile paints its splash on the nearest Material, and the
@@ -888,6 +902,85 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// A number field that keeps what was typed, not what was submitted.
+///
+/// The alpha fields wrote on submit only, so a number typed into the box and
+/// left there - the normal way anyone fills a form - was never stored: the
+/// engine saw no alpha and the card said "the general route needs alpha at the
+/// base and at the top" while the two numbers sat in the boxes in front of it.
+/// The field now commits when it is submitted, when it loses focus, and when
+/// the engineer taps anywhere else. A half-typed number is not stored: only a
+/// value that parses is written, and an emptied box clears the key.
+class _AlphaField extends StatefulWidget {
+  const _AlphaField({
+    required this.fieldKey,
+    required this.label,
+    required this.stated,
+    required this.onCommit,
+  });
+
+  final String fieldKey;
+  final String label;
+  final double? stated;
+  final Future<void> Function(double? value) onCommit;
+
+  @override
+  State<_AlphaField> createState() => _AlphaFieldState();
+}
+
+class _AlphaFieldState extends State<_AlphaField> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.stated == null ? '' : widget.stated!.toStringAsFixed(2),
+  );
+  final FocusNode _focus = FocusNode();
+  double? _lastCommitted;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastCommitted = widget.stated;
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _commit();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _commit() async {
+    final String text = _c.text.trim().replaceAll(',', '.');
+    final double? n = text.isEmpty ? null : double.tryParse(text);
+    if (text.isNotEmpty && n == null) return;
+    if (n == _lastCommitted) return;
+    _lastCommitted = n;
+    await widget.onCommit(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: ValueKey<String>(widget.fieldKey),
+      controller: _c,
+      focusNode: _focus,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.done,
+      decoration: InputDecoration(
+        isDense: true,
+        labelText: widget.label,
+        hintText: tr('not stated'),
+        border: const OutlineInputBorder(),
+      ),
+      onSubmitted: (_) => _commit(),
+      onEditingComplete: _commit,
+      onTapOutside: (_) => _focus.unfocus(),
     );
   }
 }

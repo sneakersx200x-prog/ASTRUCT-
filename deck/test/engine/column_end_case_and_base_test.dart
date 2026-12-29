@@ -86,4 +86,80 @@ void main() {
           reason: 'a footing clause inside a case is the confusion this guards');
     }
   });
+
+  test('alpha typed outside the page range is clamped, and the card says so', () {
+    // 0.80 at the top is under the page's floor of 1 (a fully fixed end), so
+    // 6-34b takes 2 + 0.3 x 1 = 2.30, not 2 + 0.3 x 0.8 = 2.24. The number is
+    // the page's, and the engineer is told his 0.80 was not used as typed.
+    final ColumnsConfig c = ColumnsConfig(
+      fcu: 30,
+      fy: 420,
+      hGroundM: 6.0,
+      hTypicalM: 6.0,
+      beamMaxDepthMm: 300,
+      braceX: BraceState.unbraced,
+      braceY: BraceState.unbraced,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+      alphaTop: 0.8,
+      alphaBottom: 10,
+    );
+    expect(c.alphaTopUsed, 1.0);
+    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(2.30, 1e-9));
+    expect(c.effectiveLength.ratio, 1.20, reason: 'the table still governs');
+    expect(c.alphaClampNote, isNotNull);
+    expect(c.alphaClampNote!.args, <String>['0.80', '1.00']);
+  });
+
+  test('alpha inside the page range is used as typed, with no note', () {
+    final ColumnsConfig c = ColumnsConfig(
+      fcu: 30,
+      fy: 420,
+      hGroundM: 6.0,
+      hTypicalM: 6.0,
+      beamMaxDepthMm: 300,
+      braceX: BraceState.unbraced,
+      braceY: BraceState.unbraced,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+      alphaTop: 1.2,
+      alphaBottom: 10,
+    );
+    expect(c.alphaClampNote, isNull);
+    // 6-34a: 1 + 0.15 x 11.2 = 2.68; 6-34b: 2 + 0.3 x 1.2 = 2.36; the smaller.
+    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(2.36, 1e-9));
+  });
+
+  test('the table governs where it prints a cell - the two routes are not '
+      'combined', () {
+    // Braced, case 1 at both ends: the table prints 0.75, and the general route
+    // with alpha 1 at both ends is the smaller of 0.7 + 0.05 x 2 = 0.80 and
+    // 0.85 + 0.05 x 1 = 0.90, so 0.80. A design that took the smaller of the two
+    // routes would take 0.75 by accident here; one that took the larger would
+    // take 0.80. The page says neither: the tables are permitted for ordinary
+    // buildings (item 3, p.6-45) and the equations are for the pairs the tables
+    // do not print, so the table's cell is the answer and the route is printed
+    // beside it for the engineer to see.
+    final ColumnsConfig c = ColumnsConfig(
+      fcu: 30,
+      fy: 420,
+      hGroundM: 6.0,
+      hTypicalM: 6.0,
+      beamMaxDepthMm: 300,
+      braceX: BraceState.braced,
+      braceY: BraceState.braced,
+      braceWallsConcrete: true,
+      braceSymmetric: true,
+      braceNoLargeOpenings: true,
+      braceNoSuddenStiffness: true,
+      braceUniformLoads: true,
+      topEndCase: ColumnEndCase.one,
+      bottomEndCase: ColumnEndCase.one,
+      alphaTop: 1,
+      alphaBottom: 1,
+    );
+    expect(c.effectiveLength.ratio, 0.75);
+    expect(c.effectiveLengthGeneralComparison!.ratio, closeTo(0.80, 1e-9));
+    expect(c.effectiveLength.source, kEffectiveLengthTableBraced);
+  });
 }
