@@ -20,13 +20,13 @@ const String kWaiverFyCorrectionNote =
 const Map<String, String> _ar = {
   // The two loads of a column group, named apart.
   'group load {0} kN · floor reaction {1} kN':
-      'حمل المجموعة {0} كN · رد فعل الدور {1} كN',
+      'حمل المجموعة ⁦{0} kN⁩ · رد فعل الدور ⁦{1} kN⁩',
   // The effective length, table against the general route of p.6-44.
   'Effective length': 'الطول الفعّال',
   'the table {0} · the general route {1} · the design is on the {2}':
       'الجدول {0} · الطريق العام {1} · التصميم على {2}',
   'table, which the page permits for ordinary buildings (item 3, p.6-45)':
-      'الجدول، لأن البند ٣ ص.6-45 بيجيز استخدام قيمه في المباني العادية',
+      'الجدول، لأن البند ⁦٣⁩ ص.⁦6-45⁩ بيجيز استخدام قيمه في المباني العادية',
   'general route, because the table prints no cell for this pair of ends':
       'الطريق العام، لأن الجدول مش مطبوع فيه خلية للطرفين دول',
   // The two alpha fields on the bracing card.
@@ -36,9 +36,9 @@ const Map<String, String> _ar = {
   // replaced: the page caps alpha at 10 (a pinned end) and floors it at 1 (a
   // fully fixed one), so a typed 0.8 is not a joint the code allows.
   'alpha at the top was stated {0}; the page keeps alpha between 1 and 10, so the design uses {1}':
-      'α عند الطرف العلوي مكتوب {0}، والصفحة بتحصر α بين 1 و10، فالتصميم بيستخدم {1}',
+      'α عند الطرف العلوي مكتوب ⁦{0}⁩، والصفحة بتحصر α بين ⁦1⁩ و⁦10⁩، فالتصميم بيستخدم ⁦{1}⁩',
   'alpha at the base was stated {0}; the page keeps alpha between 1 and 10, so the design uses {1}':
-      'α عند القاعدة مكتوب {0}، والصفحة بتحصر α بين 1 و10، فالتصميم بيستخدم {1}',
+      'α عند القاعدة مكتوب ⁦{0}⁩، والصفحة بتحصر α بين ⁦1⁩ و⁦10⁩، فالتصميم بيستخدم ⁦{1}⁩',
   // The bracing card on the columns page: the two directions, and the one line
   // that stands for the five conditions of cl 6-4-2.
   'direction': 'اتجاه',
@@ -3318,16 +3318,16 @@ const Map<String, String> _ar = {
       'تصميم العمود بيرجّع أرقام، مش فحوصات',
   'Column end case': 'حالة نهاية العمود',
   'tables 6-10-1-a and 6-10-1-b, p.6-45: the ratio follows the two ends, the top end in the rows and the bottom end in the columns':
-      'الجدولين 6-10-1-a و6-10-1-b، ص.6-45: النسبة بتتبع الطرفين، الطرف العلوي في الصفوف والطرف السفلي في الأعمدة',
+      'الجدولين ⁦6-10-1-a⁩ و⁦6-10-1-b⁩، ص.⁦6-45⁩: النسبة بتتبع الطرفين، الطرف العلوي في الصفوف والطرف السفلي في الأعمدة',
   'footing designed for moments?': 'الأساس مصمم للعزم؟',
   'case 1: monolithic with beams or slabs at least the column side deep':
-      'حالة 1: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها لا يقل عن بعد العمود في اتجاه التحليل',
+      'حالة ⁦1⁩: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها لا يقل عن بعد العمود في اتجاه التحليل',
   'case 2: monolithic with beams or slabs shallower than the column':
-      'حالة 2: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها أقل من بعد قطاع العمود أو الحائط في اتجاه التحليل',
+      'حالة ⁦2⁩: طرف العمود أو الحائط مصبوب مبيليثيا مع كمرات أو بلاطات عمقها أقل من بعد قطاع العمود أو الحائط في اتجاه التحليل',
   'case 3: members not designed to prevent rotation but giving some resistance':
-      'حالة 3: طرف العمود أو الحائط متصل بأعضاء غير مصممة لمنع الدوران ولكن لتعطي بعض المقاومة',
+      'حالة ⁦3⁩: طرف العمود أو الحائط متصل بأعضاء غير مصممة لمنع الدوران ولكن لتعطي بعض المقاومة',
   'case 4: not restrained against sway or rotation, like a cantilever column':
-      'حالة 4: العمود غير مقيد لمنع الحركة الأفقية أو الدوران مثل الأعمدة الكابولية',
+      'حالة ⁦4⁩: العمود غير مقيد لمنع الحركة الأفقية أو الدوران مثل الأعمدة الكابولية',
   'case 1: base not designed for moment': 'حالة 1: القاعدة غير مصممة للعزم',
   'case 2: monolithic with beams or slabs of the column side': 'حالة 2: مونوليث مع كمرات أو بلاطات بعرض العمود',
   'case 1: base not designed to resist moments':

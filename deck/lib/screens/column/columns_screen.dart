@@ -654,28 +654,43 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   style: ts(context, size: 11.5, color: t.amber),
                 ),
               ),
-            // A ListTile paints its splash on the nearest Material, and the
-            // card's coloured DecoratedBox hides it - Flutter asserts on that
-            // in debug and the tick has no feedback in release. Its own
-            // transparent Material is the fix the assertion names.
-            Material(
-              type: MaterialType.transparency,
-              child: CheckboxListTile(
-              key: const ValueKey<String>('brace-conditions'),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: conditions,
-              title: Text(
-                tr(
-                    'the concrete walls carry every horizontal force, and the four conditions of cl 6-4-2 hold'),
-                style: ts(context, size: 11.5),
-              ),
-              onChanged: (bool? v) async {
-                await context.app
-                    .writeValue('model', 'braceConditions', v ?? false);
-                if (mounted) setState(() {});
-              },
-              ),
+            // A plain row, not a ListTile. A ListTile inside the card's
+            // coloured DecoratedBox asserts on every frame - its ink is painted
+            // on a surface the card covers, so Flutter warns that the splash is
+            // invisible - and a transparent Material above it does not answer
+            // the warning, because that Material paints nothing either. The
+            // tick needs no ink: a Checkbox and the sentence beside it, with the
+            // sentence tappable so the whole line is the target.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Checkbox(
+                  key: const ValueKey<String>('brace-conditions'),
+                  value: conditions,
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: (bool? v) async {
+                    await context.app
+                        .writeValue('model', 'braceConditions', v ?? false);
+                    if (mounted) setState(() {});
+                  },
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () async {
+                      await context.app.writeValue(
+                          'model', 'braceConditions', !conditions);
+                      if (mounted) setState(() {});
+                    },
+                    child: Text(
+                      tr(
+                          'the concrete walls carry every horizontal force, and the four conditions of cl 6-4-2 hold'),
+                      style: ts(context, size: 11.5),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
