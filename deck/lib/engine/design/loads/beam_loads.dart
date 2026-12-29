@@ -369,7 +369,7 @@ BeamLineDesign? designBeamLineWithLoads(
   /// silently, because a beam designed without its frame is a beam standing in
   /// a building nobody solved.
   double? frameBeamMomentKNm,
-  double columnWidthM = 0.5,
+  double? columnWidthM,
   double? fcu,
   double? fy,
 
@@ -399,6 +399,15 @@ BeamLineDesign? designBeamLineWithLoads(
   String? combinationId,
 }) {
   final inputs = model.inputs;
+  // The column the beam bears on, in metres: the model's own unless the caller
+  // states another.
+  //
+  // The default used to be the literal 0.5, which is the model's default and
+  // not the model's value: a project stating a 600 mm column had its beams'
+  // clear spans, shear envelopes and bearing worked on a 500 mm one here, while
+  // `schedule_engine` passed `model.columnSideM` and designed the same beam on
+  // the other. One beam, two clear spans.
+  final double beamColumnWidthM = columnWidthM ?? model.columnSideM;
   // A caller that does not name the grades means the project's. There is no
   // fallback past that: the section depth, the steel and the lever arm all come
   // off the two grades, and 30/400 used to stand in for them - so the beam was
@@ -522,7 +531,7 @@ BeamLineDesign? designBeamLineWithLoads(
       wLiveKnm: [
         for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
       ],
-      columnWidthM: columnWidthM,
+      columnWidthM: beamColumnWidthM,
       freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     final shearEnvelope = envelopeBeam(
@@ -534,7 +543,7 @@ BeamLineDesign? designBeamLineWithLoads(
       wLiveKnm: [
         for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL,
       ],
-      columnWidthM: columnWidthM,
+      columnWidthM: beamColumnWidthM,
       freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
     );
     // The same envelope on the unfactored loads, for the crack width. The
@@ -558,7 +567,7 @@ BeamLineDesign? designBeamLineWithLoads(
             for (var i = 0; i < line.beams.length; i++)
               liveSlab.momentKNm[i],
           ],
-          columnWidthM: columnWidthM,
+          columnWidthM: beamColumnWidthM,
           freeEnd: line.beams.isNotEmpty && line.beams.last.endIsFree,
         );
         return e.maxAbsMomentKNm;
@@ -616,7 +625,7 @@ BeamLineDesign? designBeamLineWithLoads(
               model.slabThicknessM -
               2.1) *
           1000,
-      columnWidthM: columnWidthM,
+      columnWidthM: beamColumnWidthM,
       // The bearing length is the width the beam actually bears on, which is a
       // typed input: the column in the model is not that length, because a
       // 300 x 600 column carrying a beam on its 300 face bears on 300 and a
@@ -626,9 +635,10 @@ BeamLineDesign? designBeamLineWithLoads(
       // were a reading is the defect, and a check nobody can run is the other.
       supportWidthMm:
           kBeamSupportWidthMm.read(inputs.project) ??
-          (columnWidthM > 0 ? columnWidthM * 1000 : 0),
+          (beamColumnWidthM > 0 ? beamColumnWidthM * 1000 : 0),
       supportWidthAssumed:
-          kBeamSupportWidthMm.read(inputs.project) == null && columnWidthM > 0,
+          kBeamSupportWidthMm.read(inputs.project) == null &&
+              beamColumnWidthM > 0,
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
       ductility: ductility,
@@ -856,7 +866,7 @@ BeamLineCombinations? designBeamLineOnCombinations(
   BeamLine line, {
   double? firePeriodHours = CoverInputs.firePeriodHours,
   double? frameBeamMomentKNm,
-  double columnWidthM = 0.5,
+  double? columnWidthM,
   double? fcu,
   double? fy,
   bool? seismicBeam,
