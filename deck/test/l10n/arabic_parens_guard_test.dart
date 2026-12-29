@@ -41,12 +41,25 @@ final RegExp _arabicPair = RegExp(r'\([^()]*[\u0621-\u064A]{2,}[^()]*\)');
 final RegExp _itemLetter = RegExp(r'^\(\s*[\u0621-\u064A]\s*\)$');
 
 /// Lines of the dictionary that bracket Arabic, one per line, as `line: text`.
+/// The line with its escapes resolved and its isolate marks removed.
+String _clean(String raw) => raw
+    .replaceAll(r'\u2066', '\u2066')
+    .replaceAll(r'\u2068', '\u2068')
+    .replaceAll(r'\u2069', '\u2069')
+    .replaceAll('\u2066', '')
+    .replaceAll('\u2068', '')
+    .replaceAll('\u2069', '');
+
 List<String> bracketedArabic(String path) {
   final List<String> out = <String>[];
   if (!File(path).existsSync()) return out;
   final List<String> lines = File(path).readAsLinesSync();
   for (int i = 0; i < lines.length; i++) {
-    final String line = lines[i];
+    // The line as the compiler reads it, with the bidi marks taken out. An
+    // isolate is formatting, not text: counted as part of the brackets it made
+    // the number move whenever someone isolated a group, and a guard whose
+    // number moves for a fix it never asked about is a guard nobody trusts.
+    final String line = _clean(lines[i]);
     if (!line.trimLeft().startsWith("'")) continue;
     for (final RegExpMatch m in _arabicPair.allMatches(line)) {
       final String found = m.group(0)!;
