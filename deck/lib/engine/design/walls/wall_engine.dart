@@ -40,6 +40,11 @@ import './wall_clauses.dart';
 // length and the rest of the code already use.
 import '../../input/tools/development_length.dart' show kGammaC;
 
+/// One sentence of the report in both languages: the English is the key, and
+/// the Arabic is the dictionary's entry for it, so the engine carries one
+/// sentence and the dictionary carries the pair.
+(String, String) _pair(String en) => (en, arf(en, const <String>[]));
+
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
   const WallInput({
@@ -1045,31 +1050,23 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // and the row says in words that it is a condition.
   final nonSeismic = NonSeismicElement.of(seismicWall: w.seismicWall);
   final (nonSeismicEn, nonSeismicAr) = switch (nonSeismic.state) {
-    ClauseState.notApplicable => (
+    ClauseState.notApplicable => _pair(
       'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of '
           'the seismic-resisting system, and the clause is about the elements '
-          'that were not. A condition, not a computation.',
-      'الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-8-3-6 '
-          'بيتكلم عن العناصر اللي ما اتحسبتش كجزء من النظام. شرط، مش حساب.',
+          'that were not. A condition, not a computation.'
     ),
-    ClauseState.undetermined => (
+    ClauseState.undetermined => _pair(
       'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall '
           'is part of the seismic-resisting system, so it is not known whether '
           'the clause is about this wall at all. The clause asks for a minimum '
           'ductility, a design for the moments and shears from the lateral '
           'displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A '
-          'condition, not a computation.',
-      'الحالة: مش محدد — محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل، '
-          'فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: '
-          'أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة الجانبية أو تفاصيل '
-          'تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. '
-          'شرط، مش حساب.',
+          'condition, not a computation.'
     ),
-    ClauseState.met => (
-      'cl 6-8-3-6, p.6-93: state MET.',
-      'الحالة: محقق.',
+    ClauseState.met => _pair(
+      'cl 6-8-3-6, p.6-93: state MET.'
     ),
-    ClauseState.notMet => (
+    ClauseState.notMet => _pair(
       'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside '
           'the seismic-resisting system, and the clause still asks it for a '
           'minimum ductility, a design for the moments and shears the lateral '
@@ -1077,12 +1074,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
           'and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is '
           'arithmetic and this engine checks none of them, so "not verified" is '
           'about the engine, not a defect it found in the wall. A condition, not '
-          'a computation.',
-      'الحالة: غير محقق — الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، '
-          'والبند بيطلب عليه: أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة '
-          'الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو '
-          '6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، '
-          'فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. شرط، مش حساب.',
+          'a computation.'
     ),
   };
 

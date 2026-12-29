@@ -2997,6 +2997,12 @@ const Map<String, String> _ar = {
   'as a stated assumption: no compression steel is given at mid-span, and at mu-prime = 0.01 alpha would be 1.33':
       'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33',
   'holds': 'بيمسك',
+  // The wall's 6-8-3-6 row: the state is a sentence, and the English is the
+  // key the engine holds.
+  'cl 6-8-3-6, p.6-93: state NOT APPLICABLE - the wall was taken as part of the seismic-resisting system, and the clause is about the elements that were not. A condition, not a computation.': 'الحالة: مش منطبق — الحائط جزء من النظام المقاوم للزلازل، والبند 6-8-3-6 بيتكلم عن العناصر اللي ما اتحسبتش كجزء من النظام. شرط، مش حساب.',
+  'cl 6-8-3-6, p.6-93: state UNDETERMINED - nobody has said whether the wall is part of the seismic-resisting system, so it is not known whether the clause is about this wall at all. The clause asks for a minimum ductility, a design for the moments and shears from the lateral displacement, and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. A condition, not a computation.': 'الحالة: مش محدد — محدش قال إذا كان الحائط جزء من النظام المقاوم للزلازل، فمش معروف إذا كان البند ده بيتكلم عن الحائط أصلاً. والبند بيطلب: أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. شرط، مش حساب.',
+  'cl 6-8-3-6, p.6-93: state MET.': 'الحالة: محقق.',
+  'cl 6-8-3-6, p.6-93: state NOT VERIFIED - the wall was stated as outside the seismic-resisting system, and the clause still asks it for a minimum ductility, a design for the moments and shears the lateral displacement produces (or detailing that lets a plastic hinge form), and transverse ties to 6-8-2-2-2 or 6-8-2-2-2-1. None of the three is arithmetic and this engine checks none of them, so "not verified" is about the engine, not a defect it found in the wall. A condition, not a computation.': 'الحالة: غير محقق — الحائط متقال إنه مش جزء من النظام المقاوم للزلازل، والبند بيطلب عليه: أ. حد أدنى من المطاولة · ب. تصميم على عزوم وقص الإزاحة الجانبية أو تفاصيل تسمح بمفصل لدن · ج. كانات عرضية طبقًا لـ6-8-2-2-2 أو 6-8-2-2-2-1. والتلاتة دول مش حسابات والمحرك مابيتحققش منهم، فـ«غير محقق» معناها إن المحرك ما تحقّقش — مش إن الحائط غلط. شرط، مش حساب.',
   // Table (4-1) of ECP 201/2011: the row names and the footnote, English
   // key and Arabic entry, so the table carries one sentence per row.
   'ECP 201/2011, table (4-1), printed p.31-32': 'الكود المصري 201/2011، جدول (4-1)، ص.31-32',

@@ -90,7 +90,12 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/stair/stair_shear.dart': 19,
   'lib/engine/design/torsion/torsion_engine.dart': 1,
   'lib/engine/design/walls/wall_clauses.dart': 13,
-  'lib/engine/design/walls/wall_engine.dart': 33,
+  // The 6-8-3-6 row's four states are a record of two strings no longer: the
+  // engine holds the English key, the dictionary the Arabic, and _pair() puts
+  // them together. Four arms, thirteen lines. The other twenty are the coupling
+  // switches, whose Arabic is a sentence of its own with the ratio inside it,
+  // and the two wall labels: those need a template and a decision, not a move.
+  'lib/engine/design/walls/wall_engine.dart': 20,
   'lib/engine/design/walls/walls_engine.dart': 180,
   'lib/engine/input/covers/cover_inputs.dart': 9,
   // Table (4-1) carries one sentence per row, in English, and the Arabic is
