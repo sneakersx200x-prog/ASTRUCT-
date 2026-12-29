@@ -9,7 +9,6 @@ library;
 
 import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/column/columns_config_of.dart';
-import '../../engine/design/column/effective_length.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/results/footing_seismic.dart';
@@ -17,6 +16,39 @@ import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/project.dart';
 import '../plate_kernel.dart';
+
+/// The building's footings, designed once.
+///
+/// The plate and the general bar schedule both read this: a footing drawn on
+/// its own sheet and the bars counted in the schedule have to be the same pad,
+/// and two calls to the engine would be two pads with one name.
+FootingsDesign footingsDesignForModel(
+  BuildingModel model,
+  Project project, {
+  FootingsConfig? config,
+  ColumnsConfig? columnsConfig,
+}) {
+  final FootingsConfig c = config ?? footingsConfigOf(project);
+  final ({double? fcu, double? fy}) grades =
+      gradesOf(model: model, project: project);
+  final ColumnsConfig columns = columnsConfig ??
+      columnsConfigOf(
+        model: model,
+        project: project,
+        fcu: grades.fcu ?? c.fcu,
+        fy: grades.fy ?? c.fy,
+      );
+  return footingsForModel(
+    model,
+    config: c,
+    columnsConfig: columns,
+    // The project's own seismic run, the same one the footings screen passes:
+    // a pad sized on gravity beside a pad sized on 0.90 D -/+ E is two pads
+    // for one column.
+    seismic: footingSeismicOf(project),
+    lateralCases: lateralCasesOf(project).cases,
+  );
+}
 
 /// Every footing the design reached, as a plate input.
 ///
@@ -42,15 +74,11 @@ List<FootingPlateInput> footingInputsForModel(
     fcu: grades.fcu ?? config.fcu,
     fy: grades.fy ?? config.fy,
   );
-  final FootingsDesign design = footingsForModel(
+  final FootingsDesign design = footingsDesignForModel(
     model,
+    project,
     config: config,
     columnsConfig: columnsConfig,
-    // The project's own seismic run, the same one the footings screen passes:
-    // a pad sized on gravity beside a pad sized on 0.90 D -/+ E is two pads
-    // for one column.
-    seismic: footingSeismicOf(project),
-    lateralCases: lateralCasesOf(project).cases,
   );
   if (design.refusal != null) {
     refusals?.add(design.refusal!);

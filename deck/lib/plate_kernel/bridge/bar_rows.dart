@@ -18,6 +18,9 @@ import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_panels_for_model.dart';
 import '../../engine/design/schedule/bar_schedules.dart';
+import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/design/walls/wall_engine.dart';
+import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../plate_kernel.dart';
@@ -115,6 +118,51 @@ List<BarRow> barRowsForModel(
   }
   for (final SlabPanel panel in panels.panels) {
     rows.addAll(_rowsOf(slabElementSchedule(panel.design, code: panel.id)));
+  }
+
+  // Walls: one schedule per wall the design reached. The designs are the wall
+  // plate's own - `wallDesignsForModel` - so the bar on the wall sheet and the
+  // bar in this schedule are one bar with one name.
+  // A building with no walls is a building with no wall bars, not a schedule
+  // with a hole in it: the refusal is for the wall plate, which cannot exist
+  // without a wall. Walls that exist and cannot be designed are named.
+  final List<WallNode> wallNodes = model.walls ?? const <WallNode>[];
+  final List<WallDesign> wallDesigns = wallNodes.isEmpty
+      ? const <WallDesign>[]
+      : wallDesignsForModel(
+          walls: wallNodes,
+          inputs: wallsInputsOf(project, model),
+          refusals: refusals,
+        );
+  for (final WallDesign d in wallDesigns) {
+    rows.addAll(_rowsOf(wallElementSchedule(d)));
+  }
+
+  // Footings: the same design the footing plate draws.
+  final FootingsDesign footings = footingsDesignForModel(model, project);
+  if (footings.refusal != null) {
+    refusals?.add(footings.refusal!);
+  } else {
+    for (final FootingResult f in footings.results) {
+      if (f.sizeBM <= 0 || f.sizeLM <= 0) continue;
+      rows.addAll(_rowsOf(footingElementSchedule(footings.config, f)));
+    }
+  }
+
+  // The stair: the building's own, through the one entry that knows whether the
+  // space holds it.
+  final num? fcu = project.value<num>('slab', 'fcu');
+  final num? fy = project.value<num>('slab', 'fy');
+  if (fcu != null && fy != null) {
+    final ElementSchedule stair = stairScheduleForBuilding(
+      project: project,
+      fcu: fcu.toDouble(),
+      fy: fy.toDouble(),
+    );
+    rows.addAll(_rowsOf(stair));
+    for (final BarScheduleRow r in stair.rows) {
+      if (r.cannotCount.isNotEmpty) refusals?.add('${r.mark}: ${r.cannotCount}');
+    }
   }
 
   return rows;
