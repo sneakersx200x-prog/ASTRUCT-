@@ -75,6 +75,75 @@ void main() {
     expect(r.sheets.first.fillRatio, greaterThan(0.02));
   });
 
+  test('a view that carries notes gets a band as tall as the notes print', () {
+    // A note is a sentence: one note can print as three lines, and a band
+    // measured on the number of notes is short by every wrap - the text then
+    // lands on the drawing above it, or below the box it belongs to.
+    final PlateView withNotes = PlateView(
+      label: 'A PAD',
+      notes: const <String>[
+        'Cover 25 mm to the main bar on every face, 30 mm where the pad sits '
+            'on blinding.',
+        'Flight 1: 9 risers at 170 mm and 8 goings at 290 mm; run 2320 mm, rise '
+            '1530 mm, slope 30.38 degrees.',
+        'Reinforcement: Egyptian Building Code 15/2008, art. 100 (secondary '
+            'say the 15/2008 bars here came from two bent sources).',
+      ],
+      view: View(
+        name: 'A PAD',
+        title: 'A PAD',
+        scaleDenominator: 20,
+        entities: <Ent>[
+          Poly(
+            id: Ids.next('t'),
+            layer: LayerCatalog.outline,
+            points: <Pt>[
+              const Pt(0, 0),
+              const Pt(1500, 0),
+              const Pt(1500, 1500),
+              const Pt(0, 1500),
+            ],
+            closed: true,
+          ),
+          Txt(
+            id: Ids.next('t'),
+            layer: LayerCatalog.text,
+            text: 'PAD',
+            at: const Pt(750, 750),
+            heightMm: 50,
+          ),
+        ],
+      ),
+      minScaleDenominator: 20,
+      maxScaleDenominator: 20,
+    );
+    final LayoutResult r = const LayoutEngine().compose(
+      views: <PlateView>[withNotes],
+      paper: const Paper(size: PaperSize.a4),
+      block: const TitleBlock(project: 'P', title: 'T', sheetNo: 'S-03a'),
+    );
+    expect(r.sheets, isNotEmpty, reason: r.refusals.join('\n'));
+    final sheet = r.sheets.first;
+    final tally = <String, int>{};
+    final prims = const Emitter().sheet(sheet, tally: tally);
+    final PlacedView placed = sheet.views.single;
+    final int wrapped = withNotes.notesWrapped(placed.box.w).length;
+    expect(wrapped, greaterThan(withNotes.notes.length),
+        reason: 'the notes are long enough to wrap, or this test proves nothing');
+    // Every printed note line is inside the band the composer reserved.
+    final List<Prim> noteTexts = prims
+        .where((Prim p) =>
+            p.kind == PrimKind.text &&
+            withNotes.notesWrapped(placed.box.w).contains(p.text))
+        .toList();
+    expect(noteTexts.length, wrapped);
+    for (final Prim p in noteTexts) {
+      expect(p.bounds.minY, greaterThanOrEqualTo(placed.titleBox.minY - 1e-6),
+          reason: 'a note line printed below the band it was measured for');
+      expect(p.bounds.maxY, lessThanOrEqualTo(placed.titleBox.maxY + 1e-6));
+    }
+  });
+
   test('a drawing whose words print under two millimetres at its own scale is '
       'refused with a reason, not drawn at another scale', () {
     // 1.5 mm at 1:20 is under the floor. The composer used to answer by
