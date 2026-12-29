@@ -529,10 +529,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'N/mm2',
       i.isHollow
           ? const TorsionSource.clause(
-              'Eq. 4-59',
+              'Eq. 4-59', page: '4-44',
               note: 'hollow section: the stresses add, they do not combine as a root',
             )
-          : const TorsionSource.clause('Eq. 4-58'),
+          : const TorsionSource.clause('Eq. 4-58', page: '4-44'),
     ),
   );
 
@@ -753,7 +753,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       asvTotal,
       'mm2/mm',
       const TorsionSource.clause(
-        'Eq. 4-62',
+        'Eq. 4-62', page: '4-46',
         note: '(2 A_str + A_st) >= 0.4 s b / f_yst, taken per millimetre',
       ),
       note: 'MAX(2 A_str/s + shear, 0.4 b / f_yst); a closed stirrup carries the torsion on both legs',
@@ -815,7 +815,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       asl,
       'mm2',
       const TorsionSource.clause(
-        'Eq. 4-63-a and Eq. 4-63-b, the greater of the two',
+        'Eq. 4-63-a and Eq. 4-63-b, the greater of the two', page: '4-46',
       ),
       note: 'additional longitudinal steel, added to the bending steel, not instead of it',
     ),
@@ -960,7 +960,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
       clearSpacing,
       'mm',
       const TorsionSource.clause(
-        'Table 4-5',
+        'Table 4-5', page: '4-45',
         note: 'clear spacing not less than 8 mm, and the spacing around the perimeter not more than 300 mm',
       ),
       decimals: 1,

@@ -443,6 +443,23 @@ double maxOf4(double a, double b, double c, double d) {
   return m;
 }
 
+/// Whether a row's own source names a clause **and** the printed page it was
+/// read on.
+///
+/// The page is not a detail: a clause number with no page is a number that was
+/// written down, not one that was read, and a reader who wants to check it has
+/// nowhere to look. The digits may be Arabic-Indic, because half of this tree's
+/// citations are, and the page is written three ways here: `printed 4-63`,
+/// `(4-50)` after an equation number, and `ص.٢-٣٩`.
+bool provesAClauseAndPage(String source) {
+  final clause = RegExp(r'\d-\d');
+  final page = RegExp(
+    r'(printed\s+\d-\d)|(\(\d-\d+\))|(pp?\.?\s*\d)|(PDF\s+\d)'
+    r'|(ص\.\s*[\u0660-\u0669])',
+  );
+  return clause.hasMatch(source) && page.hasMatch(source);
+}
+
 enum Verification {
   codeVerified('CODE-VERIFIED'),
 
@@ -472,6 +489,35 @@ class Computed {
     this.formula,
     this.state,
     this.note,
+  );
+
+  /// A row whose badge is read from its own source.
+  ///
+  /// The badge used to be the word written at the call site, and a badge
+  /// written by hand is a claim about the paper that nothing checks - the stair
+  /// sheet's rows wore CODE-VERIFIED for a limit that came out of another code,
+  /// and the test that should have caught it had been changed with the code.
+  /// Here the row's own source decides: CODE-VERIFIED when it names a clause
+  /// and the printed page, REVIEW when it names a clause with no page, and
+  /// REVIEW when there is no value to badge at all.
+  factory Computed.checked(
+    String label,
+    String value,
+    String unit,
+    String formula, {
+    required String source,
+    required bool hasValue,
+  }) => Computed(
+    label,
+    value,
+    unit,
+    formula,
+    !hasValue
+        ? Verification.review
+        : (provesAClauseAndPage(source)
+              ? Verification.codeVerified
+              : Verification.review),
+    source,
   );
   final String label;
   final String value;
@@ -640,19 +686,19 @@ class SlabInputs {
                   'than from the steel type, which is open until the steel-type read lands. The area is '
                   'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
       ),
-      Computed(
+      Computed.checked(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
         covReq == null ? '—' : covReq.toStringAsFixed(0),
         'mm',
         'CHOOSE(fire band, 20,25,30,40,50)',
-        covReq == null ? Verification.review : Verification.codeVerified,
-        covReq == null
+        hasValue: covReq != null,
+        source: covReq == null
             ? 'السلسلة لم تحل | the cover chain did not resolve'
             : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
                   'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
                   'the operative one.',
       ),
-      Computed(
+      Computed.checked(
         'الغطاء المطلوب للدوام | Required cover, durability',
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? '—'
@@ -661,14 +707,12 @@ class SlabInputs {
         durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? 'the durability table is not established in this tree yet'
             : 'the durability table for the exposure class; the cover card holds it',
-        durabilityCoverMm == null || durabilityCoverMm! <= 0
-            ? Verification.review
-            : Verification.codeVerified,
-        durabilityCoverMm == null || durabilityCoverMm! <= 0
+        hasValue: durabilityCoverMm != null && durabilityCoverMm! > 0,
+        source: durabilityCoverMm == null || durabilityCoverMm! <= 0
             ? 'الغطاء للدوام بييجي من جدول الدوام، والخلية محتاجة (فئة التعرض × العضو × الشرط). رقم الجدول نفسه لسه مش مثبت في الشجرة، فالرقم بيتقرا من النسخة المطبوعة على صفحة الغطاء، والفحص واقف لحد ما يتكتب | the durability cover comes from the durability table, and the cell it needs is (exposure class × member × condition). The table\'s own number is not established in this tree yet, so the value is read off the printed copy on the cover page and this check waits for it'
             : 'cov_s = MAX(durability, fire), بند 2-4-4-3-2-1، جدول (٢-٢٥) ص.٢-٣٩',
       ),
-      Computed(
+      Computed.checked(
         'حكم الغطاء | Cover verdict',
         governingCover == null
             ? 'REVIEW'
@@ -679,12 +723,10 @@ class SlabInputs {
         governingCover == null
             ? 'cover ≥ MAX(durability, fire), the durability cell is not established yet'
             : 'cover ≥ MAX(durability, fire)',
-        governingCover == null
-            ? Verification.review
-            : Verification.codeVerified,
-        governingCover == null
+        hasValue: governingCover != null,
+        source: governingCover == null
             ? 'حكم الغطاء موقوف: خلية الغطاء للدوام مش مقروءة، وجدول الدوام نفسه لسه مش مثبت في الشجرة | the cover verdict is held open because the durability cell is not read here yet - the durability table is not established in this tree'
-            : 'Slabs!M13; the comparison is cover against the greater of the durability table and Table 2-25, cl 2-4-4-3-2-1',
+            : 'Slabs!M13; the comparison is cover against the greater of the durability table and Table 2-25, cl 2-4-4-3-2-1, pp 2-38 and 2-39',
       ),
     ];
   }
