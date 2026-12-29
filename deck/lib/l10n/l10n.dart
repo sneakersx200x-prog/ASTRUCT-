@@ -135,7 +135,7 @@ const Map<String, String> _ar = {
   'Foundation tie beam': 'كمرة ربط القواعد',
   'ECP 203-2025 has no clause for foundation tie beams: the minimum steel is 6-7-1 item 2 (p.6-69), and the design follows the rectangular-section rules': 'الكود مالهوش بند لكمرات ربط القواعد — الحد الأدنى من 6-7-1، والتصميم بقواعد القطاع المستطيل',
   'Shear-wall coupling beams': 'الكمرات الرابطة بين حوائط القص',
-  'a different member: the tie between two coupled shear walls, read on p.6-93 and p.6-94 (figure 6-44, Eq 6-66). It is not the tie between two footings': 'عنصر تاني: الكمرة الرابطة بين حائطي قص مترابطين، مقروءة على ص.6-93 و6-94 (شكل 6-44، معادلة 6-66). مش كمرة الربط بين قاعدتين',
+  'a different member: the tie between two coupled shear walls, read on p.6-93 and p.6-94 (figure 6-44, Eq 6-66). It is not the tie between two footings': 'عنصر تاني: الكمرة الرابطة بين حائطي قص مترابطين، مقروءة على ص.6-93 و6-94 — شكل 6-44، معادلة 6-66 —. مش كمرة الربط بين قاعدتين',
   'Minimum steel': 'الحد الأدنى للحديد',
   '0.25 % of the concrete section for mild steel, 0.15 % rising to 0.18 % for ribbed steel at f_cu 30 to 40, and never fewer than five 12 mm bars per metre': '0.25٪ من مقطع الخرسانة للصلب العادي، و0.15٪ لحد 0.18٪ للصلب عالي المقاومة عند f_cu من 30 لـ40، ومش أقل من خمسة أسياخ 12 مم في المتر',
   'Seismic axial force': 'القوة المحورية الزلزالية',
@@ -153,7 +153,7 @@ const Map<String, String> _ar = {
   'passes on the factor alone, and the resultant is outside the kern (e/B = {0}, above 1/6): the factor asks whether the footing turns over, not whether the soil at the toe can carry the pressure, and that pressure is not computed for the lifted case (6-7-2-1, p.6-69)':
       'بيعدّي على المعامل لوحده، والمحصلة بره الـkern (e/B = {0}، فوق 1/6): المعامل بيسأل إذا كانت القاعدة بتتقلب ولا لأ، مش إذا كان التراب تحت الطرف يقدر يشيل الضغط، والضغط ده مش محسوب لحالة الرفع (6-7-2-1، ص.6-69)',
   'reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on the contact that is left. This is an analysis method, not a clause of ECP 203-2025 - the print we hold has no rule for the lifted case (6-7-2-1, p.6-69 assumes full contact) - so the row reads REVIEW and not PASS.':
-      'مساحة مخفّضة: B\' = B − 2e و L\' = L − 2e، والحمل على التلامس الباقي. دي طريقة تحليل، مش بند في ECP 203-2025 — الطبعة اللي في إيدينا مالهاش حكم للحالة المرفوعة (6-7-2-1، ص.6-69 بتفترض تلامس كامل) — فالصف بيتقري REVIEW مش PASS.',
+      'مساحة مخفّضة: B\' = B − 2e و L\' = L − 2e، والحمل على التلامس الباقي. دي طريقة تحليل، مش بند في ECP 203-2025 — الطبعة اللي في إيدينا مالهاش حكم للحالة المرفوعة — 6-7-2-1، ص.6-69 بتفترض تلامس كامل — — فالصف بيتقري REVIEW مش PASS.',
   'Soil density': 'كثافة التربة',
   'Concrete density': 'كثافة الخرسانة',
   'the soil density': 'كثافة التربة',
@@ -368,11 +368,11 @@ const Map<String, String> _ar = {
   'Qup from the chain': '\u2068Qup\u2069 من السلسلة',
   'Qup is below the chain': '\u2068Qup\u2069 أقل من السلسلة',
   'Bar lengths carry the anchorage of cl. 4-2-5-3-a (p.4-54): Ld + 0.30 d at each end that terminates, with Ld from eqs [4-66] and [4-67] (p.4-50, p.4-51) and the As(required)/As(provided) reduction of p.4-51 item z. No lap is added: this beam is carried in one length, and a lap in a member in axial tension is not offered at all, because p.4-58 item e forbids it.': 'أطوال الأسياخ بتحمل تماسك البند 4-2-5-3-أ (ص.4-54): Ld + 0٫30d عند كل طرف بيتوقف، وLd من المعادلتين [4-66] و[4-67] (ص.4-50، ص.4-51) مع تخفيض نسبة As المطلوبة إلى As المقدمة في ص.4-51 بند ز. مفيش تراكب مضاف: الكمرة دي متحمّلة في طول واحد، والتراكب في عنصر معرض لشد محوري مش مطروح خالص، لأن ص.4-58 بند هـ بيمنعه.',
-  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة (شكل 8-1 ص.118).',
+  'Table (8-2-b) p.119 prints more than one zone for this governorate, and the choice inside it is the site\'s. The calculation here is on the a_g typed from the map (figure 8-1 p.118).': 'الجدول (8-2-b) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والاختيار جواها للموقع نفسه. والحساب هنا على a_g المكتوبة من الخريطة — شكل 8-1 ص.118 —.',
   'The a_g typed in governs, and table (8-2-a) p.116 prints a different value for this governorate. Both are shown because the difference is the engineer\'s decision: the typed number is the site reading, the table is the governorate value.': 'a_g المكتوبة هي اللي بتحكم، والجدول (8-2-a) ص.116 بيطبع قيمة تانية للمحافظة دي. والاتنين معروضين لأن الفرق قرار المهندس: الرقم المكتوب قراءة الموقع، والجدول قيمة المحافظة.',
   'The a_g typed matches table (8-2-a) p.116 for this governorate.':
       'a_g المكتوبة مطابقة لجدول (8-2-a) ص.116 للمحافظة دي.',
-  'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading': 'جدول (7-1) ص.7-86 مافيهوش سطر ل{0}، فالتطبيق ماعندوش سرعة ليها: حدد السرعة بنفسك باختيار الموقع المطبوع اللي المكان أقرب له (بند 7-4-2)، والسطر هيقول إنها قراءتك',
+  'table (7-1) p.7-86 prints no row for {0}, so the app has no speed for it: set the speed yourself by picking the printed site it is nearest to (clause 7-4-2), and the row will say it was your reading': 'جدول (7-1) ص.7-86 مافيهوش سطر ل{0}، فالتطبيق ماعندوش سرعة ليها: حدد السرعة بنفسك باختيار الموقع المطبوع اللي المكان أقرب له — بند 7-4-2 —، والسطر هيقول إنها قراءتك',
   'The design temperature range, concrete': 'مدى حرارة التصميم للخرسانة',
   'A range you enter instead': 'مدى تكتبه بدله',
   'The page prints one range for the whole country and carries no map and no governorate, so this number is the same in every place: the governorate does not move it. Steel and composite structures take ±{0} K on the same item, and a concrete column ±{1} K between opposite faces.': 'الصفحة بتطبع مدى واحد للبلد كله ومفيهاش خريطة ولا محافظة، فالرقم ده واحد في كل مكان: المحافظة مابتحركهوش. المنشآت المعدنية والمركبة بتاخد ±{0} K في نفس البند، والعمود الخرساني ±{1} K بين الوشين المتقابلين.',
@@ -420,7 +420,7 @@ const Map<String, String> _ar = {
       'المحافظة دي فيها {0} سطر مطبوع، فالجدول مابيقولش أنهي واحد الموقع',
   'It does not compute a wind pressure. The wind page reads the site from this record and does the chapter-7 arithmetic on its own page.': 'مابيحسبش ضغط رياح. شاشة الرياح بتقرا الموقع من السجل ده وتعمل حساب الباب السابع في صفحتها.',
   'It does not design for the earthquake. The seismic page reads the place from this record and designs; the zone and a_g here are the table rows it starts from.': 'مابيصممش للزلزال. شاشة الزلازل بتقرا المنطقة من السجل ده وتصمم؛ والمنطقة وa_g هنا هما سطور الجدول اللي بتبدأ منها.',
-  'It does not interpolate a governorate the tables do not print, and it does not read the seismic map (figure 8-1) that covers them.': 'مابيعملش استيفاء لمحافظة الجداول ماطبعتهاش، ومابيقراش خريطة الزلازل (شكل 8-1) اللي بتغطيها.',
+  'It does not interpolate a governorate the tables do not print, and it does not read the seismic map (figure 8-1) that covers them.': 'مابيعملش استيفاء لمحافظة الجداول ماطبعتهاش، ومابيقراش خريطة الزلازل — شكل 8-1 — اللي بتغطيها.',
   'Table (8-2-b) p.119 prints more than one zone for this governorate, and the engine takes the governing (higher) of the named zones, which is what clause 8-4-1-4 p.117 asks: design on the maximum design ground acceleration. If the site is in the lower zone, type its a_g from the map and it governs.': 'الجدول (8-2-ب) ص.119 بيطبع أكتر من منطقة للمحافظة دي، والمحرك بياخد الحاكم — الأعلى — من المناطق المذكورة، وده اللي بيطلبه البند 8-4-1-4 ص.117 (التصميم على القيمة القصوى للعجلة الأرضية التصميمية). ولو الموقع في المنطقة الأقل، اكتب a_g بتاعته من الخريطة وهي اللي تحكم.',
   'NOT READ YET': 'لسه ما اتقريتش',
   'NAMED, WITH ITS PAGE': 'بالاسم وبصفحته',
@@ -491,7 +491,7 @@ const Map<String, String> _ar = {
       'خطوط التأثير — حمل وحدة بيتحرك على البحر',
   'Reactions (R)': 'ردود الأفعال (R)',
   'Free truss - joints and members': 'جمالون حر — العقد والأعضاء',
-  'Unit load path (the influence line)': 'مسار حمل الوحدة (خط التأثير)',
+  'Unit load path (the influence line)': 'مسار حمل الوحدة — خط التأثير —',
   'Pick a member - its influence line': 'اختر العضو — خط تأثير العضو',
   'Supports - largest and smallest reaction, with the case':
       'الركائز — أقصى وأقل رد فعل مع الحالة',
@@ -5959,14 +5959,31 @@ String ltrLine(String s) {
 /// isolate; the words around them are the sentence.
 String ltrIsolate(String text) => '\u2066$text\u2069';
 
-/// A page citation. The number is the file's own and does not move; the
-/// prefix is presentation, so it follows the language: `p.4-72` on an English
-/// screen and «ص.4-72» on an Arabic one. Changing the constant instead would
-/// print «ص.» on the English screen and break it.
+/// A page citation: the book's own number, in the book's own digits, in an
+/// isolate of its own.
+///
+/// The digits are Latin because the book prints them Latin. A page headed 6-7
+/// that the app calls «٦-٧» sends a man looking in the book for a number that
+/// is not there, so the Arabic side keeps the page as the book has it and
+/// speaks Arabic around it.
+///
+/// The isolate goes round the number and not round the citation. A golden
+/// printed «\u2066ص. 6-7\u2069» as 7-6: inside one isolate the Arabic prefix
+/// still carries its own direction and reorders the digits beside it. Round the
+/// digits alone the page reads 6-7 in any sentence that holds it.
 String pageRef(String page) {
-  final digits = page.replaceFirst(RegExp(r'^p\.'), '');
-  return isArabic ? ltrIsolate('ص.$digits') : page;
+  final String digits =
+      latinDigits(page.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), ''));
+  return isArabic ? 'ص.${ltrIsolate(digits)}' : 'p.$digits';
 }
+
+/// A number written the way a printed book writes it: the digits a page and a
+/// clause are addressed by. Not a display choice - the reverse of [arDigits],
+/// and the only direction a reference travels.
+String latinDigits(String s) => s.replaceAllMapped(
+      RegExp(r'[\u0660-\u0669]'),
+      (Match m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+    );
 
 const List<String> _arabicDigit =
     <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
