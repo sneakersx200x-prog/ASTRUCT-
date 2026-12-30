@@ -123,7 +123,11 @@ void main() {
     // promise left "asserted" against a hash no note produces is the lie this
     // count exists to stop, so the number comes down with the sentences it
     // names, not to keep a total level.
-    expect(kTestedClauseNoteHashes.length, 15);
+    // 13: those two hashes left the set on 30 December - the register was
+    // regenerated on this head and both were dead, one of them because its
+    // sentence no longer scans as a clause-citing note at all. The number comes
+    // down with them, for the reason above.
+    expect(kTestedClauseNoteHashes.length, 13);
     // 331 on deck-main; the footing kern refusal adds one clause-citing note.
     // 332 before this branch's combined-footing and horizontal-load notes; the
     // four they add are all debt still: the footing's horizontal-load key, the

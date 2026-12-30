@@ -244,6 +244,61 @@ class BeamResult {
   /// rather than adding a weight his sheet does not have.
   final double legs;
 
+  /// Which of the numbers the spacing at the support is the smallest of set it:
+  /// 'shear', 'maximum', 'minimum', 'compression' or 'torsion'.
+  ///
+  /// The spacing is the smallest of four numbers - what the shear asks for, the
+  /// 15-diameter limit over the compression bars, the torsion's own spacing, and
+  /// the clause maximum - and the row used to print only the spacing and the
+  /// maximum. Three different meanings printed identically there: the maximum
+  /// governing with the shear asking three times as much, the shear's own
+  /// requirement governing inside the maximum, and a beam whose concrete alone
+  /// carries the shear, where [sCalc] is the guard 9999 and no spacing is asked
+  /// for at all. A reader cannot tell those apart from "200 / 200", and the
+  /// first reads as a requirement sitting exactly on its limit.
+  String get stirrupGovernor {
+    final bool cracked = q > qcu;
+    final double asked = cracked ? sCalc : double.infinity;
+    final double compression =
+        compressionStirrupLimitMm > 0 ? compressionStirrupLimitMm : double.infinity;
+    final double torsionSpacing = torsion?.steel?.spacingMm ?? double.infinity;
+    if (torsionSpacing < asked && torsionSpacing < compression && torsionSpacing < sMax) {
+      return 'torsion';
+    }
+    if (compression < asked && compression < sMax) return 'compression';
+    if (!cracked) return 'minimum';
+    if (asked < sMax) return 'shear';
+    return 'maximum';
+  }
+
+  /// [stirrupGovernor] in words, with the requirement printed beside the
+  /// maximum so a reader sees which of the two set the spacing.
+  String get stirrupSpacingLine {
+    final String cap = sMax.toStringAsFixed(0);
+    final double asked = q > qcu ? sCalc : double.infinity;
+    final double compression = compressionStirrupLimitMm;
+    final double torsionSpacing = torsion?.steel?.spacingMm ?? double.infinity;
+    switch (stirrupGovernor) {
+      case 'torsion':
+        return 'the torsion spacing ${torsionSpacing.toStringAsFixed(0)} mm governs '
+            '(cl 4-2-3-3), inside the $cap mm maximum';
+      case 'compression':
+        return 'the ${compression.toStringAsFixed(0)} mm limit over the compression '
+            'bars governs (p.4-9 item 2), inside the $cap mm maximum';
+      case 'minimum':
+        return 'minimum shear reinforcement at the maximum spacing, $cap mm '
+            '(cl 4-2-2-1-6-و): the concrete alone carries the shear, so the shear '
+            'asks for no spacing at all';
+      case 'shear':
+        return 'the shear asks ${asked.toStringAsFixed(0)} mm and that governs, '
+            'inside the $cap mm maximum (cl 4-2-2-1-6-و)';
+      default:
+        return 'the shear asks ${asked.toStringAsFixed(0)} mm, and the $cap mm '
+            'maximum (cl 4-2-2-1-6-و) governs: '
+            '${(asked / sMax).toStringAsFixed(1)} times closer than the shear needs';
+    }
+  }
+
   /// Why this row has no design, or null when it has one. A review is not a
   /// warning: it says the numbers on the row are not a design and nothing on
   /// it may be used. It exists because the engine used to answer a path it
@@ -1352,6 +1407,12 @@ BeamResult designBeam({
   // where s_max is the named range جداول Tables!C32 = 200. The two 200s are
   // the clause limit and the table value, not a copy-paste: named here so they
   // cannot drift apart the way two bare 200s would.
+  //
+  // The clause limit is cl 4-2-2-1-6 branch و, printed p.4-23 (PDF 103), read
+  // on the page at 600 dpi: «يجب ألا تزيد المسافة الأفقية بين الكانات الرأسية
+  // على ٢٠٠ مم في اتجاه محور العنصر، وبالنسبة للأسياخ المكسحة يجب ألا تزيد هذه
+  // المسافة على قيمة الارتفاع الفعال d.» Until it was read there this was a
+  // bare 200 with no clause behind it, which is a number with no source.
   const sMaxClause = 200.0;
   const sMaxTable = 200.0; // جداول Tables!C32, s_max
   final sMax = minOf4(sMaxClause, sMaxTable, asv / (width * den), 9999);

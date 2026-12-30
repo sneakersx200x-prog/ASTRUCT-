@@ -19,6 +19,58 @@ import 'report_shell.dart';
 import 'sheet_drawing_page.dart';
 import 'arabic_shape.dart';
 
+/// The sentence under the stirrups row: which number set the spacing, with the
+/// requirement printed beside the clause maximum.
+String _stirrupSpacingNote(String lang, BeamDesign design) {
+  final String cap = docNumber(lang, design.stirrupMaxSpacingMm.toStringAsFixed(0));
+  final double asked = design.result?.sCalc ?? 0;
+  final String askedMm = docNumber(lang, asked.toStringAsFixed(0));
+  switch (design.stirrupGovernor) {
+    case 'shear':
+      return docTrf(
+        lang,
+        'the shear asks {0} mm and that governs, against a maximum of {1} mm',
+        <String>[askedMm, cap],
+      );
+    case 'minimum':
+      return docTrf(
+        lang,
+        'minimum shear reinforcement at the maximum spacing, {0} mm',
+        <String>[cap],
+      );
+    case 'torsion':
+      return docTrf(
+        lang,
+        'the torsion spacing {0} mm governs, against a maximum of {1} mm',
+        <String>[
+          docNumber(
+            lang,
+            (design.result?.torsion?.steel?.spacingMm ?? 0).toStringAsFixed(0),
+          ),
+          cap,
+        ],
+      );
+    case 'compression':
+      return docTrf(
+        lang,
+        'the {0} mm limit over the compression bars governs, against a maximum of {1} mm',
+        <String>[
+          docNumber(
+            lang,
+            (design.result?.compressionStirrupLimitMm ?? 0).toStringAsFixed(0),
+          ),
+          cap,
+        ],
+      );
+    default:
+      return docTrf(
+        lang,
+        'the shear asks {0} mm, against a maximum of {1} mm',
+        <String>[askedMm, cap],
+      );
+  }
+}
+
 /// One beam as a sheet: the loads it carries, the section that came out, the
 /// steel, and the shear, every number read from the engine's own result.
 ///
@@ -355,8 +407,12 @@ class BeamSheet {
             'Ø${docNumber(lang, inputs.stirrupMm.toStringAsFixed(0))} @ '
                 '${docNumber(lang, design.stirrupSpacingMm.toStringAsFixed(0))}',
             'mm',
-            'spacing required, against a maximum of '
-                '${docNumber(lang, design.stirrupMaxSpacingMm.toStringAsFixed(0))} mm',
+            // The spacing on the row is the smallest of four numbers, and the
+            // note used to call it "spacing required" beside the maximum, which
+            // is the one reading it is not: on a beam at 180 per cent of q_cu the
+            // shear asks 604 mm and the 200 mm maximum governs. The note names
+            // the number that set it, with the requirement beside the maximum.
+            _stirrupSpacingNote(lang, design),
             'DESIGN',
           ),
         ]),

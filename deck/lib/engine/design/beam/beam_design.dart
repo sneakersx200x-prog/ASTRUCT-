@@ -427,20 +427,32 @@ class BeamDesign {
   bool get sectionFound => depthMm > 0;
 
   /// What the shear row says, without a bare FAIL next to a finished section.
+  ///
+  /// The spacing on the row is the smallest of four numbers, and the row used to
+  /// print two of them - the spacing and the maximum - with nothing saying which
+  /// of the two set it. [BeamResult.stirrupSpacingLine] names the one that did,
+  /// beside the requirement it was chosen over.
   String get shearLine {
     if (qUmaxMPa > 0 && qMPa > qUmaxMPa) {
       return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
           '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
           'shear, and no stirrup spacing is given for it';
     }
-    final carried = qMPa <= qcuMPa
-        ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
-        : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
-              'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+    final String head =
+        'q ${qMPa.toStringAsFixed(2)} MPa against q_cu ${qcuMPa.toStringAsFixed(2)} MPa';
+    final String? spacing = result?.stirrupSpacingLine;
+    final String body = spacing == null
+        ? '$head: this row carries ${stirrupSpacingMm.toStringAsFixed(0)} mm and no '
+              'requirement behind it was computed'
+        : '$head: $spacing';
     return qUmaxMPa > 0
-        ? '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
-        : carried;
+        ? '$body · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
+        : body;
   }
+
+  /// Which number set the stirrup spacing, as a key the sheet can choose a
+  /// sentence by: 'shear', 'maximum', 'minimum', 'compression' or 'torsion'.
+  String get stirrupGovernor => result?.stirrupGovernor ?? 'maximum';
 
   /// Whether each face's own moment is inside the balanced limit of the
   /// section as detailed. This is the over-reinforcement question. It is not

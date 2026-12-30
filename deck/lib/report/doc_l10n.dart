@@ -556,6 +556,19 @@ const Map<String, String> docAr = {
   'against q cu {} and q u,max {}': 'مقابل q cu {} و q u,max {}',
   'spacing required, against a maximum of {} mm':
       'التقسيط المطلوب، مقابل حد أقصى {} مم',
+  // The stirrups row names the number that set the spacing, because the
+  // spacing, the requirement and the maximum are three different numbers and
+  // the row used to print two of them with no word saying which governed.
+  'the shear asks {0} mm, against a maximum of {1} mm':
+      'القص بيطلب {0} مم، مقابل حد أقصى {1} مم',
+  'the shear asks {0} mm and that governs, against a maximum of {1} mm':
+      'القص بيطلب {0} مم وهو الحاكم، مقابل حد أقصى {1} مم',
+  'minimum shear reinforcement at the maximum spacing, {0} mm':
+      'حد أدنى لتسليح القص على أقصى مسافة، {0} مم',
+  'the torsion spacing {0} mm governs, against a maximum of {1} mm':
+      'مسافة كانات الالتواء {0} مم هي الحاكمة، مقابل حد أقصى {1} مم',
+  'the {0} mm limit over the compression bars governs, against a maximum of {1} mm':
+      'حد {0} مم فوق أسياخ الضغط هو الحاكم، مقابل حد أقصى {1} مم',
   'ARITHMETIC ONLY': 'حساب فقط',
   'no section to draw. Enter the section and print again.':
       'لا يوجد قطاع يرسم. أدخل القطاع واطبع مرة أخرى.',
