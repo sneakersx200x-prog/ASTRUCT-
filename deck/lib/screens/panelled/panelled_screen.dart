@@ -11,15 +11,19 @@
 // beta come from (practice, with clause 6-2-4 sending a crossing grid to an
 // elastic analysis), and the page prints that sentence rather than presenting a
 // lecture's coefficient as a clause.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../engine/design/beam/panelled_beams.dart';
+import '../../engine/results/check.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/tools/number_input.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/beam_section_drawing.dart';
 import '../../widgets/section_card.dart';
 
 class PanelledScreen extends StatefulWidget {
@@ -270,26 +274,79 @@ class _PanelledScreenState extends State<PanelledScreen> {
           const SizedBox(height: 12),
           SectionCard(
             title: tr('The checks'),
-            subtitle: tr('the demand against the capacity, in the code\'s own terms'),
+            subtitle: tr('the demand against the capacity, and a word for the state, so a printed sheet still says it'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _row(
+                _checkRow(
                   context,
-                  tr('the shear against the concrete'),
+                  tr('the shear against the section'),
                   'N/mm2',
-                  '${design.qU.toStringAsFixed(2)} / ${design.qCu.toStringAsFixed(2)}',
+                  '${design.qU.toStringAsFixed(2)} / ${design.qUmax.toStringAsFixed(2)}',
+                  design.qU > design.qUmax ? CheckVerdict.fail : CheckVerdict.pass,
+                  design.qU > design.qUmax
+                      ? tr('the shear is over what the section takes, and no stirrup helps')
+                      : tr('the section takes the shear'),
                 ),
-                _row(
+                _checkRow(
+                  context,
+                  tr('who carries the shear'),
+                  '',
+                  design.qSu <= 0
+                      ? tr('the concrete alone')
+                      : '${tr('the stirrups, at')} ${design.stirrupSpacingMm.toStringAsFixed(0)} mm',
+                  CheckVerdict.pass,
+                  design.qSu <= 0
+                      ? tr('the concrete alone carries the shear, so the spacing above is the minimum')
+                      : tr('the stirrups carry the shear, at the spacing above'),
+                ),
+                _checkRow(
                   context,
                   tr('the bars in a layer against the legs'),
-                  '',
+                  tr('legs'),
                   '${design.legsCheck.value?.toStringAsFixed(0) ?? '—'} / '
                       '${design.legsCheck.limit?.toStringAsFixed(0) ?? '—'}',
+                  design.legsCheck.verdict,
+                  design.legsCheck.verdict == CheckVerdict.review
+                      ? tr('more bars than legs is a detailing decision: raise the legs, or accept the bars between them')
+                      : tr('the legs take the bars of one layer'),
                 ),
-                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+
+          SectionCard(
+            title: tr('The drawing'),
+            subtitle: tr('the section the numbers above belong to, with its dimensions on it'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: BeamSectionDrawing(
+                    widthMm: _num('width'),
+                    depthMm: _num('depth'),
+                    coverMm: _num('cover'),
+                    barDiaMm: _num('bar'),
+                    barCount: _barCount(design.asMm2, _num('bar')),
+                    topBarCount: 2,
+                    stirrupDiaMm: _num('stirrup'),
+                    stirrupLegs: design.stirrupLegs.toInt(),
+                    stirrupSpacingMm: design.stirrupSpacingMm.isFinite
+                        ? design.stirrupSpacingMm
+                        : null,
+                    // 320/340 is a cap, not the size: the drawing picks its
+                    // own scale from these, and at 1:5 a 250x600 section is
+                    // 50x120 points, which prints numbers nobody can read.
+                    // These caps land it on 1:2, where the bars are 8 points
+                    // across and the dimensions are legible.
+                    maxHeightDp: 320,
+                    maxWidthDp: 340,
+                    sourceNote: tr('the section and the steel are the engine\'s, on the clauses above'),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Text(
-                  tr('a layer that holds more bars than legs is a detailing decision, named and not passed silently'),
+                  tr('the drawing is not to scale on a screen; the dimensions printed on it are the design\'s'),
                   style: ts(context, size: 10, color: t.faint),
                 ),
               ],
@@ -318,6 +375,59 @@ class _PanelledScreenState extends State<PanelledScreen> {
           },
         ),
       );
+
+  /// A row that carries the engine's verdict as a word and a mark, not as a
+  /// colour: the sheet prints black and white, and "مراجعة" and "فشل" are two
+  /// different facts that a red dot makes look like one.
+  Widget _checkRow(
+    BuildContext context,
+    String label,
+    String unit,
+    String value,
+    CheckVerdict verdict,
+    String word,
+  ) {
+    final AppTokens t = context.tokens;
+    final Color tone = verdict.isFailure
+        ? t.rose
+        : verdict == CheckVerdict.pass
+        ? t.green
+        : t.amber;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(ltrIsolate(verdict.mark), style: ts(context, size: 12, weight: FontWeight.w700, color: tone)),
+              const SizedBox(width: 6),
+              Expanded(child: Text(label, style: ts(context, size: 11.5, color: t.muted))),
+              Text(ltrIsolate(unit), style: ts(context, size: 10, color: t.faint)),
+              const SizedBox(width: 8),
+              Text(ltrIsolate(value), style: ts(context, size: 12, weight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Text(verdict.label(), style: ts(context, size: 11, weight: FontWeight.w700, color: tone)),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 18, top: 2),
+            child: Text(word, style: ts(context, size: 10, color: t.faint)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The number the page is designing with for one field. The drawing takes
+  /// the same values the engine was handed, read back from the same fields, so
+  /// a picture can never show a section the numbers above do not.
+  double _num(String key) => double.tryParse(_c[key]?.text ?? '') ?? 0;
+
+  int _barCount(double asMm2, double diaMm) {
+    final double area = math.pi * diaMm * diaMm / 4;
+    return area <= 0 ? 0 : (asMm2 / area).ceil();
+  }
 
   Widget _row(BuildContext context, String label, String unit, String value) {
     final AppTokens t = context.tokens;

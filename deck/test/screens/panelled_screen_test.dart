@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/beam/panelled_beams.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/screens/panelled/panelled_screen.dart';
+import 'package:astruct/widgets/beam_section_drawing.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
@@ -81,6 +82,22 @@ void main() {
     expect(find.textContaining(design.designMomentKNm.toStringAsFixed(2)), findsWidgets);
     expect(find.textContaining(design.asMm2.toStringAsFixed(0)), findsWidgets);
     expect(find.textContaining(design.effectiveDepthMm.toStringAsFixed(0)), findsWidgets);
+    // The verdict is a word on the sheet, not a colour: the legs row says
+    // REVIEW because four bars over two legs is a detailing decision, and the
+    // shear row says the section takes it.
+    expect(find.text('REVIEW'), findsWidgets);
+    expect(find.text('PASS'), findsWidgets);
+    expect(find.textContaining('more bars than legs'), findsWidgets);
+    // The page draws the section it designed: a module whose numbers print and
+    // whose picture is missing leaves half the sheet empty.
+    expect(find.byType(BeamSectionDrawing), findsOneWidget);
+    expect(find.text('The drawing'), findsWidgets);
+    final Size drawn = tester.getSize(find.byType(BeamSectionDrawing));
+    // A drawing squeezed to a thumbnail is not a drawing: the section and its
+    // numbers have to be readable at the size the page gives it.
+    debugPrint('drawing on the page: ${drawn.width} x ${drawn.height} points');
+    expect(drawn.width, greaterThanOrEqualTo(150));
+    expect(drawn.height, greaterThanOrEqualTo(250));
     await expectLater(
       find.byType(PanelledScreen),
       matchesGoldenFile('goldens/panelled_screen_en.png'),

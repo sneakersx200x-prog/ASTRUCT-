@@ -9,18 +9,33 @@
 // It is a floor, not a review: four strings and eighty characters is a low bar,
 // and it is meant to be. A page that clears it can still be wrong; a page that
 // does not clear it is empty, and that is the defect this catches.
+//
+// Text is only half of it. The plan, the 3D model and the sheet set paint
+// geometry and print almost no words, so each screen is measured twice: the
+// strings it paints, and the edges in the picture it paints. A page clears the
+// guard on either, and the edge count is why the plan stopped being listed as
+// thin - it was drawing a whole floor of beams and columns all along.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/data/code_register.dart';
 import 'package:astruct/data/models.dart';
 import 'package:astruct/data/nav_items.dart';
 import 'package:astruct/engine/input/project/climate_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plan_editor/plan_source.dart';
 import 'package:astruct/screens/placeholder_screen.dart';
+import 'package:astruct/screens/tables/tables_screen.dart';
 import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+
+/// The registers, read once on the real clock for the page that parses them.
+CodeRegister? _registers;
 
 /// A project with numbers in it, so a screen that reads the project has
 /// something to read. A screen measured on an empty project would be measured
@@ -122,7 +137,9 @@ void _emptyProjectCase() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final Widget? screen = screenFor(id);
+      final Widget? screen = id == 'tables' && _registers != null
+          ? TablesScreen(register: _registers)
+          : screenFor(id);
       if (screen == null || screen is PlaceholderScreen) return;
 
       final AppState state = AppState(webFonts: false)..isAr = false;
@@ -153,21 +170,67 @@ void _emptyProjectCase() {
   }
 }
 
+
+/// What a page puts on the screen, as the number of edges in it.
+///
+/// Text is one way a page shows content and a drawing is the other: the plan,
+/// the 3D model and the sheet set paint geometry, and counting their strings
+/// measures a canvas by its captions. Distance from the background is not the
+/// measure either - a flat coloured panel is far from the background and says
+/// nothing. An edge is: two neighbouring pixels that differ in brightness, the
+/// mark a letter, a bar line and a dimension line all leave, and that a panel
+/// does not.
+Future<int> _edgePixels(WidgetTester tester, GlobalKey key) async {
+  final RenderObject? found = key.currentContext?.findRenderObject();
+  if (found is! RenderRepaintBoundary) return 0;
+  int edges = 0;
+  await tester.runAsync(() async {
+    final ui.Image image = await found.toImage();
+    final ByteData? raw = await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    );
+    if (raw == null) return;
+    final Uint8List bytes = raw.buffer.asUint8List();
+    final int width = image.width, height = image.height;
+    int lum(int x, int y) {
+      final int i = (y * width + x) * 4;
+      return (bytes[i] * 299 + bytes[i + 1] * 587 + bytes[i + 2] * 114) ~/ 1000;
+    }
+
+    for (int y = 0; y < height - 2; y += 2) {
+      for (int x = 0; x < width - 2; x += 2) {
+        final int a = lum(x, y);
+        if ((lum(x + 2, y) - a).abs() > 18 ||
+            (lum(x, y + 2) - a).abs() > 18) {
+          edges++;
+        }
+      }
+    }
+    image.dispose();
+  });
+  return edges;
+}
+
 /// The screens that read thin on a full project, by name and with the reason.
 /// The count may only go down: a screen that fails and is not on this list
 /// stops the build, and a screen that passes while it is still listed fails
 /// until the line is deleted.
 const Map<String, String> kThinBaseline = <String, String>{
-  'assistant': 'five strings: the answer strip and the question box, no list',
-  'model3d': 'six strings and fifty-three characters: the layer chips only',
-  'plan': 'five strings: the toolbar and the wall count, no drawing on a fixture',
-  'plates': 'four strings: the sheet set needs plates laid out, which the fixture has not',
-  'reports': 'twenty-five strings and no number: it describes the set, it does not show one',
-  'tables': 'three strings: the registers page needs a reading to print',
+  'assistant':
+      'one intro paragraph and the question box, 5 strings, 7,094 edges: the '
+          'fixture has no conversation for it to print. The page is the '
+          'assistant screen\'s own work, tracked on its own task, not fixed here.',
 };
 
 void main() {
   _emptyProjectCase();
+  // The code tables page parses three assets when it opens, and a page built
+  // in the fake clock stays in its "reading" state forever. The registers are
+  // read once, on the real clock, and handed to that page: the guard measures
+  // the page, not the test harness's asset timing.
+  setUpAll(() async {
+    _registers = await loadCodeRegister();
+  });
   final List<String> empty = <String>[];
   final List<String> threw = <String>[];
   final List<String> placeholders = <String>[];
@@ -191,25 +254,54 @@ void main() {
       state.openProject(_project());
       addTearDown(state.dispose);
 
-      await tester.pumpWidget(
-        AppScope(
-          state: state,
-          child: MaterialApp(
-            theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
-            debugShowCheckedModeBanner: false,
-            home: Scaffold(body: screen),
-          ),
+      final GlobalKey boundary = GlobalKey();
+      final Widget host = AppScope(
+        state: state,
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+          debugShowCheckedModeBanner: false,
+          home: RepaintBoundary(key: boundary, child: Scaffold(body: screen)),
         ),
       );
+      // The page is built inside runAsync so a screen that reads its content
+      // - the code tables page parses three assets when it opens - gets real
+      // time to land. Built in the fake clock it stays in its "reading" state
+      // forever, and the guard called a working page thin.
+      await tester.runAsync(() async {
+        await tester.pumpWidget(host);
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      });
       await tester.pump(const Duration(milliseconds: 400));
+      // A page that reads its content needs as long as the read takes, and a
+      // fixed sleep makes the guard pass or fail on how warm the isolate is.
+      // So it waits for the page to stop growing, bounded: a page still
+      // printing its "reading" line after three seconds is a page that does
+      // not read, and it is measured as it stands.
+      List<String> painted = _painted(tester);
+      for (int attempt = 0; attempt < 15 && painted.length < 6; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        painted = _painted(tester);
+      }
+      final int ink = await _edgePixels(tester, boundary);
+      // A run can ask for the picture of every screen, which is how the
+      // numbers above were checked by eye rather than trusted.
+      if (const bool.fromEnvironment('CAPTURE')) {
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/guard_$id.png'),
+        );
+      }
 
       final Object? error = tester.takeException();
-      final List<String> strings = _painted(tester);
+      final List<String> strings = painted;
       final int chars = strings.fold<int>(0, (int a, String s) => a + s.length);
       // The whole table, printed: a reader of a red run wants the number for
       // every screen, not only for the ones that failed.
       // ignore: avoid_print
-      print('screen $id: ${strings.length} strings, $chars chars');
+      print('screen $id: ${strings.length} strings, $chars chars, $ink edges');
 
       if (error != null) {
         threw.add('$id: $error');
@@ -234,7 +326,13 @@ void main() {
       );
       final int minStrings = listScreens.contains(id) ? 4 : 6;
       final int minChars = listScreens.contains(id) ? 100 : 200;
-      if (strings.length < minStrings || chars < minChars || !hasNumber) {
+      // A page that draws is not measured by its captions: the edges on it are
+      // the content. The floor is 10,000, and it is where it is because the
+      // screens were measured: the thinnest page that draws a building is the
+      // 3D model at 11,206 edges, and the thickest page that draws nothing but
+      // a paragraph is the assistant at 7,094. A blank page is under 100.
+      final bool draws = ink >= 10000;
+      if (!draws && (strings.length < minStrings || chars < minChars || !hasNumber)) {
         empty.add('$id: ${strings.length} strings, $chars chars, number=$hasNumber');
         if (kThinBaseline.containsKey(id)) {
           // Known thin, with its reason written above. Not a pass: a line in
