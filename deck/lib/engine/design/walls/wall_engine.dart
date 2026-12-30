@@ -77,11 +77,24 @@ class WallEndJoint {
     required this.kind,
     this.otherIds = const <String>[],
     this.alongM,
+    this.endingAcMm2,
   });
 
   /// How far along the wall the joint is, in metres, when the joint is on the
   /// wall's length and not at its end. Null for an end: the end is the end.
   final double? alongM;
+
+  /// The gross section, in mm2, of the wall whose own END is at this joint.
+  ///
+  /// cl 6-8-3-3-3 (أ) puts concentrated vertical steel at every wall end, at
+  /// the corners and at the intersections, and (ج) is the only amount the
+  /// clause prints: 0.2 per cent of the section inside the critical region,
+  /// 0.1 per cent outside it, at every end of a wall. So a joint is quantified
+  /// exactly when a wall ends at it - this wall, whose own end steel is on the
+  /// end row, or another wall, whose section this is. A crossing is the one
+  /// joint nobody ends at, and there (ج) prints no ratio and figure 6-43
+  /// prints no amount: the steel stays UNDETERMINED.
+  final double? endingAcMm2;
 
   /// tee, junction or cross. A corner is an end meeting an end, which the
   /// end-of-wall rule already covers; loose is an end meeting nothing.
@@ -687,6 +700,48 @@ double? _computedEndSteelMm2(double? ac, double? enteredDia) {
 }
 
 /// Designs one wall exactly as the sheet does. Pure: no state, no I/O.
+/// The same closing sentence in Arabic, so the screen does not say
+/// UNDETERMINED beside a number the row has just printed.
+String _intersectionSteelSentenceAr(WallInput w) {
+  final bool anyUnquantified =
+      w.spanJoints.any((WallEndJoint j) => j.endingAcMm2 == null);
+  if (anyUnquantified) {
+    return tr('cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and '
+        'the pages this engine holds do not state how much, so the amount is '
+        'UNDETERMINED');
+  }
+  return tr('every joint on this wall is an end of a wall, so 6-8-3-3-3 (c) '
+      'states the concentrated steel at each one: 0.2 per cent inside the '
+      'critical region and 0.1 per cent outside it; how long the critical '
+      'region is at a wall end is not stated on the pages this engine holds');
+}
+
+/// The sentence that closes the intersection row: whether the clause states an
+/// amount for the joints this wall has.
+///
+/// 6-8-3-3-3 (أ) puts concentrated vertical steel at the wall ends, at the
+/// corners and at the intersections, and (ج) prints the only amount in the
+/// clause - 0.2 per cent of the section inside the critical region, 0.1 per
+/// cent outside it, at every end of a wall. A joint where a wall ends is
+/// therefore quantified, and the crossing is the one joint where no wall ends:
+/// there (ج) has no end to attach to and figure 6-43 prints no amount, so the
+/// steel stays UNDETERMINED and the row says so instead of inventing a ratio.
+String _intersectionSteelSentence(WallInput w) {
+  final bool anyUnquantified =
+      w.spanJoints.any((WallEndJoint j) => j.endingAcMm2 == null);
+  if (anyUnquantified) {
+    return 'cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and '
+        'the pages this engine holds do not state how much, so the amount '
+        'is UNDETERMINED - not the end rule, and not a number chosen here';
+  }
+  return 'every joint on this wall is an end of a wall, so 6-8-3-3-3 (ج) '
+      'states the concentrated steel at each one - 0.2 per cent of the section '
+      'of the wall that ends inside the critical region and 0.1 per cent '
+      'outside it, bar 12 mm by (ب), tied by (د). How long the critical region '
+      'is at a wall end is not stated on the pages this engine holds, so both '
+      'ratios are printed and neither stands in for the other';
+}
+
 WallDesign designWall(WallInput w, WallConfig c) {
   // M: r = H / Lf
   final r = (w.height != null && w.lf != null && w.lf! > 0)
@@ -2083,27 +2138,26 @@ WallDesign designWall(WallInput w, WallConfig c) {
                 for (final WallEndJoint j in w.spanJoints)
                   '${j.kind} with '
                       '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')}'
-                      '${j.alongM == null ? ' along its length' : ' at ${j.alongM!.toStringAsFixed(2)} m along its length'}',
+                      '${j.alongM == null ? ' along its length' : ' at ${j.alongM!.toStringAsFixed(2)} m along its length'}'
+                      '${j.endingAcMm2 == null ? '' : ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ${_n(0.002 * j.endingAcMm2!)} mm2 inside the critical region (0.2 per cent of its section) and ${_n(0.001 * j.endingAcMm2!)} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'}'
               ].join('; ')}. '
-              'cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and '
-              'the pages this engine holds do not state how much, so the amount '
-              'is UNDETERMINED - not the end rule, and not a number chosen here',
+              '${_intersectionSteelSentence(w)}',
       noteAr: w.intersectionJoints.isEmpty && w.spanJoints.isEmpty
           ? tr('no end of this wall meets another wall, so there is no '
               'intersection to detail')
           : trf(
-              'this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts '
-              'concentrated steel at the intersections and the pages this engine '
-              'holds do not state how much, so the amount is UNDETERMINED',
+              'this wall meets another wall: {0}. {1}',
               <String>[
                 <String>[
                   for (final WallEndJoint j in w.intersectionJoints)
                     '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}',
                   for (final WallEndJoint j in w.spanJoints)
                     '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}'
-                        '${j.alongM == null ? '' : ' at ${j.alongM!.toStringAsFixed(2)} m'}',
-                ].join('; '),
-              ],
+                        '${j.alongM == null ? '' : ' at ${j.alongM!.toStringAsFixed(2)} m'}'
+                    '${j.endingAcMm2 == null ? '' : '، ' + trf('and the wall that ends there carries the steel of 6-8-3-3-3 (c): {0} mm2 inside the critical region (0.2 per cent of its section) and {1} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (d)', <String>[_n(0.002 * j.endingAcMm2!), _n(0.001 * j.endingAcMm2!)])}',
+                  ].join('; '),
+                  _intersectionSteelSentenceAr(w),
+                ],
             ),
     ),
     // 6-8-3-6, printed p.6-93: a condition, not a number. The verdict carries

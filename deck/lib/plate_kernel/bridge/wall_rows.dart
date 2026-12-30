@@ -95,6 +95,11 @@ List<WallDesign> wallDesignsForModel({
   // joint at either of its own ends - so the end list alone would leave the
   // most common intersection in a plan unmentioned. `meetsOf` is every joint
   // the wall touches; what is left after the ends are taken out is the length.
+  // The section of each wall, so a joint can carry the one that ends there:
+  // 6-8-3-3-3 (ج) is a percentage of that wall's own section.
+  final Map<String, double> acOf = <String, double>{
+    for (final WallNode w in walls) w.id: w.thicknessM * 1000 * _lengthMm(w),
+  };
   Map<String, List<WallEndJoint>> spanJointsOf = <String, List<WallEndJoint>>{
     for (final WallNode w in walls)
       w.id: <WallEndJoint>[
@@ -104,6 +109,7 @@ List<WallDesign> wallDesignsForModel({
               kind: j.kind.name,
               otherIds: j.others(w.id),
               alongM: PlanPoint(w.x0, w.y0).distanceTo(j.at),
+              endingAcMm2: j.endsOf.isEmpty ? null : acOf[j.endsOf.first],
             ),
       ],
   };

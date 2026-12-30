@@ -59,6 +59,9 @@ WallInput _wall({
   hBarSpacingMm: hBarSpacingMm,
 );
 
+Check _row(WallDesign d, String id) =>
+    d.checks.firstWhere((Check c) => c.id == id);
+
 void main() {
   test('6-8-3-3-2 (ج): over 1 % the row carries a tie a fixer can set out', () {
     final w = designWall(_wall(rho: 1.2), _cfg);
@@ -300,5 +303,40 @@ void main() {
     final w = designWall(_wall(barDiaMm: 10, hBarSpacingMm: 200), _cfg);
     final c = w.checks.firstWhere((Check c) => c.id == 'horizontal_bar_spacing');
     expect(c.limit, 150);
+  });
+
+  test('a joint where a wall ends carries (ج)\'s steel, and a crossing does not', () {
+    // The reference plan's tee: W2's own end dies into W1's length at 3.00 m.
+    // 6-8-3-3-3 (أ) puts concentrated steel at the intersection and (ج) is the
+    // only amount in the clause, at every end of a wall - so the joint is
+    // quantified by W2's section, 200 x 4000 = 800,000 mm2.
+    final tee = designWall(
+      _wall(spanJoints: const <WallEndJoint>[
+        WallEndJoint(
+          kind: 'tee',
+          otherIds: <String>['W2'],
+          alongM: 3.0,
+          endingAcMm2: 800000,
+        ),
+      ]),
+      _cfg,
+    );
+    final String note = _row(tee, 'seismic_intersections').noteEn;
+    expect(note, contains('1600 mm2 inside the critical region'));
+    expect(note, contains('800 mm2 outside it'));
+    expect(note, contains('critical region'));
+    expect(note, isNot(contains('UNDETERMINED')));
+
+    // A crossing: no wall ends at it, so (ج) has no end to attach to and
+    // figure 6-43 prints no amount. The row says so and prints no ratio.
+    final cross = designWall(
+      _wall(spanJoints: const <WallEndJoint>[
+        WallEndJoint(kind: 'cross', otherIds: <String>['W3'], alongM: 2.0),
+      ]),
+      _cfg,
+    );
+    final String crossNote = _row(cross, 'seismic_intersections').noteEn;
+    expect(crossNote, contains('UNDETERMINED'));
+    expect(crossNote, isNot(contains('0.2 per cent of its section')));
   });
 }

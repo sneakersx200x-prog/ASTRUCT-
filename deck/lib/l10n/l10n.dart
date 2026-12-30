@@ -7628,7 +7628,10 @@ const Map<String, String> _ar = {
   'Concentrated steel at the wall intersections': 'التسليح المركز عند تقاطعات الحوائط',
   'no end of this wall meets another wall, so there is no intersection to detail': 'مفيش طرف من الحائط ده بيلتقي بحائط تاني، فمفيش تقاطع يتفصل',
   'an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'طرف من الحائط ده بيلتقي بحائط تاني: {0}. البند 6-8-3-3-3 (أ) بيحط حديد مركز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
-  'this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'الحائط ده بيلتقي بحائط تاني: {0}. البند 6-8-3-3-3 (أ) بيحط حديد مركز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
+  'this wall meets another wall: {0}. {1}': 'الحائط ده بيلتقي بحائط تاني: {0}. {1}',
+  'cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'البند 6-8-3-3-3 (أ) بيحط حديد مركز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
+  'every joint on this wall is an end of a wall, so 6-8-3-3-3 (c) states the concentrated steel at each one: 0.2 per cent inside the critical region and 0.1 per cent outside it; how long the critical region is at a wall end is not stated on the pages this engine holds': 'كل تقاطع على الحائط ده هو نهاية حائط، فالبند 6-8-3-3-3 (ج) بيقول مقدار الحديد المركز عند كل واحد منهم: ٠٫٢٪ جوا المنطقة الحرجة و٠٫١٪ براها؛ وطول المنطقة الحرجة عند نهاية الحائط مش مذكور في الصفحات اللي المحرك معاه',
+  'and the wall that ends there carries the steel of 6-8-3-3-3 (c): {0} mm2 inside the critical region (0.2 per cent of its section) and {1} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (d)': 'والحائط اللي بينتهي عنده شايل حديد البند 6-8-3-3-3 (ج): {0} مم² جوا المنطقة الحرجة (٠٫٢٪ من مقطعه) و{1} مم² براها (٠٫١٪)، ومربوط بكانات حسب 6-8-3-3-3 (د)',
   // Q_u: the analysis computes the wall's share of the storey shear, and the
   // field on the card is the engineer's override of it. One value, one writer.
   'Q_u, the wall\'s share of the storey shear':
