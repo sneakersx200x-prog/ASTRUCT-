@@ -378,6 +378,16 @@ class SeismicValues {
 
 /// What one run returns: the status, the gates that stopped it, the trace, the
 /// declared assumptions, and the numbers when there are any.
+/// One comparison as a single protected run.
+///
+/// A Latin symbol, a number and a comparison operator inside an Arabic sentence
+/// are reordered by the bidi algorithm, and a `≤` inside a right-to-left run
+/// renders as its mirror: the row then prints «T ≥ 4» over a code that tests
+/// `T > 4` on the other side. The isolate is not cosmetic - it is what keeps
+/// the operator meaning what the code means.
+String comparisonRun(String left, String op, String right) =>
+    '\u2066$left $op $right\u2069';
+
 class SeismicReport {
   const SeismicReport({
     required this.status,
@@ -386,6 +396,7 @@ class SeismicReport {
     required this.notes,
     this.checks = const [],
     this.values,
+    this.compared = const <String, String>{},
   });
 
   final SeismicStatus status;
@@ -397,6 +408,13 @@ class SeismicReport {
   /// failed check is why [status] is [SeismicStatus.failed].
   final List<SeismicCheck> checks;
   final SeismicValues? values;
+
+  /// The numbers each gate compared, by gate key, as one isolated run.
+  ///
+  /// A gate the run went past printed nothing about what it tested, so a green
+  /// row sat on a comparison nobody could see. The numbers are recorded here
+  /// whether the gate fired or not, and the row prints them in both states.
+  final Map<String, String> compared;
 
   /// True only when the run refused: the code forbids the structure, or an
   /// input the clause demands cannot be read. A run that computed its forces
@@ -1055,6 +1073,7 @@ extension SeismicRun on SeismicActions {
     final steps = <SeismicStep>[];
     final notes = <SeismicNote>[];
     final checks = <SeismicCheck>[];
+    final compared = <String, String>{};
 
     void note(String ar, {String? en}) => notes.add(SeismicNote(ar, en: en));
 
@@ -1064,6 +1083,7 @@ extension SeismicRun on SeismicActions {
           steps: steps,
           notes: notes,
           checks: checks,
+          compared: compared,
         );
 
     // 8-4-2-5 item 3 p.126: the spectrum is not sufficient for a base-isolated
@@ -1129,6 +1149,10 @@ extension SeismicRun on SeismicActions {
     // than 90% of the mass. Below that the period is not admissible and every
     // number after it is wrong however right it is.
     final massRatio = i.participatingMassRatio;
+    if (massRatio != null) {
+      compared['massRatioFloor'] =
+          comparisonRun(_pct(massRatio), '≥', '90%');
+    }
     if (massRatio != null && massRatio <= 0.90) {
       gates.add(
         seismicGate('massRatioFloor',
@@ -1317,6 +1341,8 @@ extension SeismicRun on SeismicActions {
 
     double t1;
     if (i.periodSource == PeriodSource.codeFormula) {
+      compared['periodHeight'] =
+          comparisonRun('h = ${_n(heightM, 1)} m', '≤', '60 m');
       if (heightM > 60.0) {
         gates.add(
           seismicGate('periodHeight',
@@ -1329,6 +1355,11 @@ extension SeismicRun on SeismicActions {
       t1 = codeT;
     } else {
       final ta = i.analysisPeriodS!;
+      compared['analysisPeriodCap'] = comparisonRun(
+        'T = ${_n(ta, 3)} s',
+        '≤',
+        '1.2 × (B-1) = ${_n(1.2 * codeT, 3)} s',
+      );
       if (ta > 1.2 * codeT) {
         gates.add(
           seismicGate('analysisPeriodCap',
@@ -1341,6 +1372,7 @@ extension SeismicRun on SeismicActions {
     }
 
     // No equation past 4 s (8-5 p.122, 8-14 p.125).
+    compared['periodLimit'] = comparisonRun('T₁ = ${_n(t1, 3)} s', '≤', '4.0 s');
     if (t1 > 4.0) {
       gates.add(
         seismicGate('periodLimit',
@@ -1393,6 +1425,11 @@ extension SeismicRun on SeismicActions {
     // The "or" is the print's: either one admits the method.
     final simplifiedByTc = t1 <= 4.0 * factors.tc;
     final simplifiedByTime = t1 <= 2.0;
+    compared['simplifiedMethod'] = comparisonRun(
+      'T₁ = ${_n(t1, 3)} s',
+      '≤',
+      'min(4T_C = ${_n(4 * factors.tc, 3)} s, 2.0 s)',
+    );
     if (!simplifiedByTc && !simplifiedByTime) {
       gates.add(
         seismicGate('simplifiedMethod',
@@ -1857,6 +1894,7 @@ extension SeismicRun on SeismicActions {
       steps: steps,
       notes: notes,
       checks: checks,
+      compared: compared,
       values: SeismicValues(
         zone: entry?.zone ?? '—',
         agG: ag,

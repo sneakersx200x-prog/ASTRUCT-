@@ -3266,7 +3266,7 @@ const Map<String, String> _ar = {
   'DIST: {0}': 'توزيع: {0}',
   'TOP MESH {0}': 'شبكة علوية {0}',
   'TOP MESH: {0}': 'شبكة علوية: {0}',
-  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (السمك {0} ≤ 160)',
+  'TOP MESH: none (waist {0} <= 160)': 'شبكة علوية: لا يوجد (\u2066السمك {0} ≤ 160\u2069)',
   'Required: DIST {0} mm2/m, over supports {1} mm2/m':
       'المطلوب: توزيع {0} mm2/m، على الركائز {1} mm2/m',
   'ELEVATION AND PLAN': 'واجهة ومسقط',
@@ -4088,9 +4088,9 @@ const Map<String, String> _ar = {
       'كافتراض مكتوب: مفيش حديد ضغط مذكور في منتصف البحر، وعند mu-prime = 0.01 بيبقى alpha = 1.33',
   'holds': 'بيمسك',
   // The coupled-wall route sentence, one key per route.
-  'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1': 'نسبة البحر الخالص للسمك = {0} ≥ 4 → الكمرة الرابطة تفي باشتراطات البند 6-8-3-1',
+  'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1': 'نسبة البحر الخالص للسمك = \u2066{0} ≥ 4\u2069 → الكمرة الرابطة تفي باشتراطات البند 6-8-3-1',
   'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (⁨item ج, p.6-94⁩)': 'نسبة البحر الخالص للسمك = {0} بين 2 و4 → يجوز 6-8-3-1 أو المجموعتين القطريتين (بند ج، ص.⁦6-94⁩)',
-  'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44': 'نسبة البحر الخالص للسمك = {0} ≤ 2 → مجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
+  'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44': 'نسبة البحر الخالص للسمك = \u2066{0} ≤ 2\u2069 → مجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر (شكل 6-44)',
   'the clear span and the total depth are not held': 'البحر الخالص والسمك الكلي للكمرة الرابطة مش مدخلين',
   // The wall's 6-8-3-6 row: the state is a sentence, and the English is the
   // key the engine holds.
@@ -4264,7 +4264,7 @@ const Map<String, String> _ar = {
       '0.10 ≤ θ ≤ 0.20: القوى مضروبة في 1/(1−θ)',
   '0.20 < θ ≤ 0.30: a P-Delta analysis is required':
       '0.20 < θ ≤ 0.30: تحليل \u2066(P-Δ)\u2069 مطلوب',
-  'θ > 0.30: not permitted': 'θ > 0.30: غير مسموح',
+  'θ > 0.30: not permitted': '\u2066θ > 0.30\u2069: غير مسموح',
   'Base shear': 'القص القاعدي',
   // The seismic drawing.
   // Both headers already exist in this map: `Clear length` and `Moment`.
@@ -4312,7 +4312,7 @@ const Map<String, String> _ar = {
   'The multimodal method': 'التحليل متعدد الأنماط',
   'An irregular building is refused above, and the method the chapter sends it to is not implemented, so it gets no base shear here.': 'المبنى غير المنتظم مرفوض فوق، والطريقة اللي الباب بيحوله لها مش منفذة، فمفيش قص قاعدي ليه هنا.',
   'The P-Delta analysis': 'تحليل \u2066(P-Δ)\u2069',
-  'When 0.20 < theta <= 0.30 the chapter asks for a second-order analysis. The module has P_tot and V_tot per storey; the second-order displacement is what is missing.': 'لما 0.20 < θ ≤ 0.30 الباب بيطلب تحليل من الدرجة التانية. الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من الدرجة التانية.',
+  'When 0.20 < theta <= 0.30 the chapter asks for a second-order analysis. The module has P_tot and V_tot per storey; the second-order displacement is what is missing.': 'لما \u20660.20 < θ ≤ 0.30\u2069 الباب بيطلب تحليل من الدرجة التانية. الموديول عنده P_tot وV_tot لكل دور، والناقص هو الإزاحة من الدرجة التانية.',
   'The elastic drift': 'الإزاحة المرنة',
   'The module runs no analysis: d_e per storey is the engineer\'s number from his own model, and without it there is no theta and no drift check.': 'الموديول مابيشغلش تحليل: الإزاحة المرنة d_e لكل دور رقم المهندس من موديله، ومن غيرها مفيش θ ولا فحص إزاحة.',
   'The map of figure 8-1': 'خريطة شكل (8-1)',
@@ -6590,10 +6590,10 @@ const Map<String, String> _ar = {
   'against a plan of': 'مقابل مسطح',
   'slab.cover.durabilityNotSet': 'مش محدد في المشروع ده',
   'slab.cover.chainNotResolved': 'سلسلة الغطاء مش محلولة',
-  'slab.cover.fireRequirement': 'الغطاء ≥ المطلوب لفترة الحريق',
-  'slab.cover.durabilityRequirement': 'الغطاء ≥ المطلوب للدوام',
-  'slab.cover.bothLegs': 'الغطاء ≥ الأكبر بين الدوام والحريق',
-  'slab.cover.oneLegUnknown': 'الغطاء ≥ الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
+  'slab.cover.fireRequirement': 'الغطاء \u2066≥\u2069 المطلوب لفترة الحريق',
+  'slab.cover.durabilityRequirement': 'الغطاء \u2066≥\u2069 المطلوب للدوام',
+  'slab.cover.bothLegs': 'الغطاء \u2066≥\u2069 الأكبر بين الدوام والحريق',
+  'slab.cover.oneLegUnknown': 'الغطاء \u2066≥\u2069 الأكبر بين الدوام والحريق، ورجل واحدة مش محددة',
   'columns.missing.floors': 'عدد الأدوار',
   'columns.missing.hGround': 'ارتفاع الدور الأرضي',
   'columns.missing.hTypical': 'ارتفاع الدور المتكرر',
@@ -6666,7 +6666,7 @@ const Map<String, String> _ar = {
   'the design chose no bars, so there is no count to judge': 'التصميم ماختارش أسياخ، فمفيش عدد يتحكم عليه',
   'the short direction': 'الاتجاه القصير',
   'the clause reaches slabs thicker than 160 mm, and this one is {0} mm, so no top mesh is asked for': 'البند بيوصل للبلاطات اللي سمكها أكتر من 160 مم، والبلاطة دي {0} مم، فمفيش شبكة علوية مطلوبة',
-  '{0} mm2/m of top mesh against the {1} mm2/m the clause asks in the {2} (thickness {3} mm > 160)': '{0} مم²/م شبكة علوية مقابل {1} مم²/م المطلوبة في {2} (السمك {3} مم > 160)',
+  '{0} mm2/m of top mesh against the {1} mm2/m the clause asks in the {2} (thickness {3} mm > 160)': '{0} مم²/م شبكة علوية مقابل {1} مم²/م المطلوبة في {2} (\u2066السمك {3} مم > 160\u2069)',
   'the panel is {0} mm thick, so item 9 asks for {1} mm2/m of top mesh in the {2}, and the design places {3} mm2/m.': 'البلاطة {0} مم، فالبند 9 بيطلب {1} مم²/م شبكة علوية في {2}، والتصميم بيحط {3} مم²/م.',
   'The 20 per cent share governs: 20 per cent of the {0} mm2/m main steel is {1} mm2/m, and the floor is {2} mm2/m': 'الحاكم نسبة الـ20٪: 20٪ من الرئيسي {0} مم²/م = {1} مم²/م، والأرضية {2} مم²/م',
   'The five 8 bars a metre floor governs: 20 per cent of the {0} mm2/m main steel is {1} mm2/m, and the floor is {2} mm2/m': 'الحاكم أرضية 5 أسياخ 8 مم/م: 20٪ من الرئيسي {0} مم²/م = {1} مم²/م، والأرضية {2} مم²/م',

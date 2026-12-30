@@ -797,9 +797,14 @@ class _SeismicScreenState extends State<SeismicScreen> {
         : notReached
         ? tr('the run stopped above it, so it was not asked')
         : tr('not read');
+    // The numbers the gate compared, whether it fired or not. A green row that
+    // printed only its clause was a tick on a comparison nobody could see, and
+    // the numbers were already in the engine - they were only written into the
+    // sentence the row prints when it fails.
+    final String? numbers = report.compared[spec.key];
     return CheckRow(
       name: rtlSentence(tr(spec.printed)),
-      value: '${spec.clause} · ${spec.page}',
+      value: numbers ?? '${spec.clause} · ${spec.page}',
       verdict: verdict,
       verdictColor: fired != null && spec.codeRefusal
           ? Theme.of(context).colorScheme.error
@@ -808,7 +813,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
       // reason to give, and printing the register's "missing input" sentence
       // under a gate that was answered is a row that contradicts itself.
       note: fired == null
-          ? null
+          ? (numbers == null ? null : '${spec.clause} · ${spec.page}')
           : rtlSentence(fired.messageIn(arabic: isArabic)),
     );
   }
