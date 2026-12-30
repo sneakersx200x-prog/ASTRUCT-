@@ -25,6 +25,7 @@ import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/foundation/tie_beam_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/storage_keys.dart';
 import '../../l10n/l10n.dart';
 // context.tokens is AppContext in state/app_state.dart; theme/tokens.dart holds
 // the AppTokens class and not the getter.
@@ -36,9 +37,13 @@ import '../../widgets/section_card.dart';
 
 /// One field the engineer sets on this screen.
 class TieBeamField {
-  const TieBeamField(this.key, this.labelEn, this.unit, this.start);
+  const TieBeamField(this.key, this.storage, this.labelEn, this.unit, this.start);
 
+  /// The name the page shows and matches its rows on.
   final String key;
+
+  /// The key the number is stored under, from the registry.
+  final StorageKey storage;
   final String labelEn;
   final String unit;
 
@@ -51,11 +56,11 @@ class TieBeamField {
 /// The sheet's cells: `Inputs` C98 and C99, and the grades the rest of the
 /// project is designed on.
 const List<TieBeamField> kTieBeamFields = <TieBeamField>[
-  TieBeamField('width', 'Tie beam width (Inputs C98)', 'mm', 250),
-  TieBeamField('depth', 'Tie beam depth (Inputs C99)', 'mm', 500),
-  TieBeamField('cover', 'Cover to the link', 'mm', 50),
-  TieBeamField('fcu', 'Concrete fcu', 'MPa', 30),
-  TieBeamField('fy', 'Steel fy', 'MPa', 400),
+  TieBeamField('width', StorageKey.tieBeamsWidth, 'Tie beam width (Inputs C98)', 'mm', 250),
+  TieBeamField('depth', StorageKey.tieBeamsDepth, 'Tie beam depth (Inputs C99)', 'mm', 500),
+  TieBeamField('cover', StorageKey.tieBeamsCover, 'Cover to the link', 'mm', 50),
+  TieBeamField('fcu', StorageKey.tieBeamsFcu, 'Concrete fcu', 'MPa', 30),
+  TieBeamField('fy', StorageKey.tieBeamsFy, 'Steel fy', 'MPa', 400),
 ];
 
 class TieBeamsScreen extends StatefulWidget {
@@ -99,11 +104,11 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     if (p == null) return;
     for (int i = 0; i < kTieBeamFields.length; i++) {
       final TieBeamField f = kTieBeamFields[i];
-      final double? v = p.maybeNumber(_module, f.key);
+      final double? v = p.numberAt(f.storage);
       if (v != null) {
         _c[i].text = fieldText(v);
       } else if (f.start != null) {
-        Future<void>.microtask(() => app.writeValue(_module, f.key, f.start));
+        Future<void>.microtask(() => app.put(f.storage, f.start));
       }
     }
   }
@@ -403,7 +408,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                 // as zero: a tie with no depth is not a tie of depth 0.
                 final double? v =
                     double.tryParse(raw.trim().replaceAll(',', '.'));
-                context.app.writeValue(_module, f.key, v);
+                context.app.put(f.storage, v);
                 setState(() {});
               },
             ),
