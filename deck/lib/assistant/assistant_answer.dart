@@ -115,7 +115,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     return AssistantAnswer(
       question: question,
       text: arabic
-          ? 'اكتب سؤالاً عن فحص أو حديد أو بند في التطبيق.'
+          ? 'اكتب سؤالا عن فحص أو حديد أو بند في التطبيق.'
           : 'Ask about a check, a bar row or a clause the app cites.',
       found: false,
     );
@@ -128,7 +128,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? 'مفيش مشروع مفتوح. افتح مشروعاً أولاً، وبعدها المساعد بيجاوب من فحوصه.'
+            ? 'مفيش مشروع مفتوح. افتح مشروعا أولا، وبعدها المساعد بيجاوب من فحوصه.'
             : 'No project is open. Open one first, and the assistant answers from its checks.',
         found: false,
       );
@@ -201,7 +201,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
         return AssistantAnswer(
           question: question,
           text: arabic
-              ? '$element: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكماً.'
+              ? '$element: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكما.'
               : '$element: nothing the app reports as missing; every check its engine ran '
                   'returned a verdict.',
           found: true,
@@ -219,7 +219,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? '$element: التطبيق لم يجرِ على العنصر ده أي فحص.'
+            ? '$element: التطبيق لم يجر على العنصر ده أي فحص.'
             : '$element: the app has run no check on this element.',
         found: false,
       );
@@ -241,7 +241,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? 'مفيش صفوف لـ$kind لأن التطبيق مستني: ${ltrRefs(index.gaps.join('، '))}.'
+            ? 'مفيش صفوف ل$kind لأن التطبيق مستني: ${ltrRefs(index.gaps.join('، '))}.'
             : 'There are no $kind rows because the app is waiting for: '
                 '${index.gaps.join(', ')}.',
         found: false,
@@ -290,8 +290,8 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     question: question,
     text: arabic
         ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «$question». المساعد بيجاوب من '
-            'فحوص التطبيق وجدول الحديد والبنود اللي التطبيق نفسه بيستشهد بها، ومش بيخمّن. '
-            'سمّي عنصراً (${ltrRefs(index.elementIds.take(4).join('، '))}) أو بنداً.' +
+            'فحوص التطبيق وجدول الحديد والبنود اللي التطبيق نفسه بيستشهد بها، ومش بيخمن. '
+            'سمي عنصرا (${ltrRefs(index.elementIds.take(4).join('، '))}) أو بندا.' +
                 gapLine
         : 'The app holds no answer to this. Nothing in its data matches "$question". The '
             'assistant answers only from the app\'s checks, its bar schedule and the clauses the '
@@ -427,7 +427,7 @@ String _checkText(String id, List<ElementCheck> rows, bool arabic) {
       b.write('. ');
     }
     if (passes.isNotEmpty && fails.isNotEmpty) {
-      b.write('واللي عدّى: ');
+      b.write('واللي عدى: ');
       b.write(passes.take(3).map((ElementCheck c) => _line(c, true)).join('؛ '));
       b.write('.');
     }
