@@ -14,6 +14,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:path_provider/path_provider.dart';
 
 import '../engine/input/project/project.dart';
@@ -208,7 +210,7 @@ Future<ProjectFiles> openProjectFiles({String? rootPath}) async {
   final Directory next = Directory('${base.path}/$kProjectsFolder');
   final Directory legacy = Directory('${base.path}/$kLegacyProjectsFolder');
   try {
-    return IoProjectFiles(await _openOrMigrate(next, legacy));
+    return IoProjectFiles(await openOrMigrate(next, legacy));
   } catch (e) {
     throw StorageFailure('open the projects folder', next.path, '$e');
   }
@@ -220,12 +222,25 @@ Future<ProjectFiles> openProjectFiles({String? rootPath}) async {
 /// and losing one of those is not acceptable. Every file the new folder does
 /// not already hold is copied over; nothing is deleted from the old one, so a
 /// failed copy leaves the original where it was.
-Future<Directory> _openOrMigrate(Directory next, Directory legacy) async {
+/// Visible so the marker can be tested: the bug it carried - a marker written
+/// and never read, so the copy was redone on every launch - is invisible from
+/// the outside, because the copy is idempotent and only slow.
+@visibleForTesting
+Future<Directory> openOrMigrate(Directory next, Directory legacy) async {
   if (!await next.exists()) await next.create(recursive: true);
+  // The marker is read before anything else. It says the old folder has been
+  // carried over already, and it used to be read AFTER the copy loop - so the
+  // marker it wrote was never consulted, the listing and the comparison ran on
+  // every launch forever, and the cost grew with every project he saved. A
+  // marker that is written and never read is not a marker.
+  final File marker = File('${next.path}/$kMigrationMarker');
+  if (await marker.exists()) return next;
   if (!await legacy.exists()) return next;
 
+  // Async listing: `listSync` on the main isolate blocks the frame that is
+  // waiting for this to finish, and the whole launch waits on it.
   final Set<String> have = <String>{
-    for (final FileSystemEntity e in next.listSync())
+    await for (final FileSystemEntity e in next.list())
       if (e is File) e.uri.pathSegments.last,
   };
   await for (final FileSystemEntity e in legacy.list()) {
@@ -234,12 +249,9 @@ Future<Directory> _openOrMigrate(Directory next, Directory legacy) async {
     if (have.contains(name)) continue;
     await e.copy('${next.path}/$name');
   }
-  final File marker = File('${next.path}/$kMigrationMarker');
-  if (!await marker.exists()) {
-    await marker.writeAsString(
-      jsonEncode(<String, String>{'from': legacy.path}),
-      flush: true,
-    );
-  }
+  await marker.writeAsString(
+    jsonEncode(<String, String>{'from': legacy.path}),
+    flush: true,
+  );
   return next;
 }
