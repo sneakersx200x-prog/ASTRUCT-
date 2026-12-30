@@ -27,7 +27,6 @@ const Set<String> kUnpaired = <String>{
   'beam/clearSpacing',
   'column/alphaBottom',
   'column/alphaTop',
-  'cover/${member}PlasterType',
   'cover/aggregateSize',
   'cover/beam',
   'cover/beamPlaster',
