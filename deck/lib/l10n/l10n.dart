@@ -7388,6 +7388,24 @@ const Map<String, String> _ar = {
   'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take':
       'الأعمدة ملهاش نهايات مذكورة: حالة النهاية عند كل طرف، البند 6-4-5-1، مش مدخلة، والعمود اللي نهاياته مش مذكورة مالوش أرقام أساس القاعدة تاخدها',
 
+
+  'the exposure section of table 4-11 is not set for this project, and the crack width limit is read from it':
+      'قسم التعرض من جدول ⁦4-11⁩ مش متحدد للمشروع ده، وحد عرض الشرخ بيتقرا منه',
+
+  'exterior, no edge beam': 'خارجي، من غير كمرة حافة',
+
+  'Tie beam depth (Inputs C99)': 'عمق كمرة الربط (⁦Inputs C99⁩)',
+
+  '0.15 % at 200 mm, 0.30 % at 600 mm, linear between, per face and direction':
+      '⁦0.15 %⁩ عند ⁦200⁩ مم، و⁦0.30 %⁩ عند ⁦600⁩ مم، وخط مستقيم بينهم، لكل وش واتجاه',
+
+  'No design: ': 'مفيش تصميم: ',
+  // The keys this patch adds; a duplicate key is a compile error, so each one
+  // is written only when the map does not already carry it.
+  'exterior, with an edge beam': 'خارجي، بكمرة حافة',
+  'Tie beam width (Inputs C98)': 'عرض كمرة الربط (⁦Inputs C98⁩)',
+  'Cover to the link': 'الغطاء للكانة',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

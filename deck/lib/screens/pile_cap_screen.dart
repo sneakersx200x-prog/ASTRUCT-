@@ -338,7 +338,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
               input == null
                   ? '${_ar('No design: ')}'
                       '${_ar('the exposure section of table 4-11 is not set for this project, and the crack width limit is read from it')}'
-                  : '${_ar('No design: ')}${input.missing.join(', ')}',
+                  : '${_ar('No design: ')}'
+                      '${input.missing.map(_ar).join(', ')}',
             ),
           )
         else
