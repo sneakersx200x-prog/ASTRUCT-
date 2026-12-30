@@ -31,7 +31,7 @@ const Map<String, String> _ar = {
   'the zone is the governorate row: its coordinate is the governorate capital, not the project site': 'المنطقة من سطر المحافظة — إحداثياته عاصمة المحافظة مش موقع المشروع',
   'the nearest printed wind site is farther than the auto distance, so this reading waits for your approval': 'أقرب موقع رياح مطبوع أبعد من المسافة التلقائية، فالقراية دي مستنية موافقتك',
   'I approve this printed site': 'موافق على الموقع المطبوع ده',
-  'coordinates: GeoNames, CC BY 4.0, downloaded 30 December 2026': 'الإحداثيات من GeoNames، رخصة CC BY 4.0، تحميل ٣٠ ديسمبر ٢٠٢٦',
+  'coordinates: GeoNames, CC BY 4.0, downloaded 30 December 2026': 'الإحداثيات من GeoNames، رخصة CC BY 4.0، تحميل 30 ديسمبر 2026',
   'The city inside the governorate': 'المدينة داخل المحافظة',
   'typed by you': 'مكتوب بيدك',
   'the table prints': 'الجدول بيطبع',
@@ -44,7 +44,7 @@ const Map<String, String> _ar = {
       'H0/H = ⁦{2}⁩. {3}{4}',
   'The cap is what governs: 6-33 does not let the ratio pass 1.000, so a joint at alpha 4 or more reads the same length as one at 4.':
       'السقف هو الحاكم: معادلة 6-33 مابتسيبش النسبة تعدي 1.000، فالوصلة عند '
-      'ألفا ٤ أو أكتر بتقرا نفس الطول اللي بتقراه عند ٤.',
+      'ألفا 4 أو أكتر بتقرا نفس الطول اللي بتقراه عند 4.',
   'The beam depth is provisional: the model has not sized a beam yet, so the ratio is read on the depth the config carries.':
       'عمق الكمرة مؤقت: الموديل لسه ماصممش كمرة، فالنسبة متقراة على العمق '
       'اللي في الإعداد.',
