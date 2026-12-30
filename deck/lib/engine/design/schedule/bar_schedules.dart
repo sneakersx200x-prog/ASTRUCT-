@@ -26,6 +26,8 @@ import '../foundation/footing_engine.dart';
 import '../../../l10n/l10n.dart';
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
+import '../../input/materials/material_tables.dart'
+    show concreteWastePercentFromSheet, steelWastePercentFromSheet;
 import '../foundation/pile_cap_engine.dart';
 import '../slab/slab_engine.dart';
 import '../slab/slab_schedule.dart';
@@ -1140,98 +1142,36 @@ ElementSchedule footingsRefusedSchedule(
   );
 }
 
-/// A cap the project has set but not given the grades for.
+/// A saved manual cap whose pile-cap module has not supplied both grades.
 ///
-/// The cap's capacity goes with sqrt(fcu / gamma_c) and its steel with 1/fy, so
-/// a schedule counted from a cap with no grades is a schedule for a cap of some
-/// other concrete. The row names the missing input instead.
-ElementSchedule noPileCapGradesSchedule(PileCapInput i) => ElementSchedule(
-  code: 'PC—0',
+/// This row is distinct from model-generated pile caps, which use the model
+/// and soil design path.
+ElementSchedule noPileCapGradesSchedule({
+  required double? fcu,
+  required double? fy,
+}) => ElementSchedule(
+  code: 'PC-M',
   kind: 'Pile cap',
   gap: GapKind.noProjectInput,
   basis: tr('per cap'),
   rows: [
     BarScheduleRow.uncounted(
-      mark: 'PC—01',
+      mark: 'PC-M-01',
       role: 'all cap bars',
       gap: GapKind.noProjectInput,
       cannotCount: trf(
-        'Not entered: {0}. No cap is scheduled: the capacity is q_cup ~ '
+        'Not entered: {0}. No manual cap is scheduled: the capacity is q_cup ~ '
         'sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so a cap without its '
         'grades has no bars to count. Enter them on the pile cap screen.',
         [
           sym(
             [
-              if (i.fcu == null) tr('the concrete grade f_cu'),
-              if (i.fy == null) tr('the steel grade f_y'),
+              if (fcu == null) tr('the concrete grade f_cu'),
+              if (fy == null) tr('the steel grade f_y'),
             ].join(' · '),
           ),
         ],
       ),
-    ),
-  ],
-);
-
-/// A combined footing the project has set but given no soil report or grades
-/// for. Its size comes from the bearing pressure, so a schedule counted from it
-/// is a schedule for a footing on somebody else's soil.
-ElementSchedule noCombinedFootingValuesSchedule(
-  CombinedFootingInput i,
-) => ElementSchedule(
-  code: 'CF—0',
-  kind: 'Combined footing',
-  gap: GapKind.noProjectInput,
-  basis: tr('per footing'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'CF—01',
-      role: 'all footing bars',
-      gap: GapKind.noProjectInput,
-      cannotCount: trf(
-        'Not entered: {0}. No combined footing is scheduled: its size comes '
-        'from the soil report\'s bearing pressure and its steel from the '
-        'two grades, and the project holds none of them for it yet.',
-        [
-          sym(
-            [
-              if (i.qAllKnm2 == null) tr('the bearing capacity from the soil report'),
-              if (i.fcu == null) tr('the concrete grade f_cu'),
-              if (i.fy == null) tr('the steel grade f_y'),
-            ].join(' · '),
-          ),
-        ],
-      ),
-    ),
-  ],
-);
-
-/// A project with no cap in it: the page says so rather than printing the
-/// starter cap as if the engineer had designed it.
-ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
-  code: 'PC—0',
-  kind: 'Pile cap',
-  basis: tr('per cap'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'PC—01',
-      role: 'all cap bars',
-      gap: GapKind.notBuiltYet,
-      cannotCount: 'there is no pile cap in the project yet, so there is nothing to schedule',
-    ),
-  ],
-);
-
-/// The same for a project with no combined footing of its own.
-ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
-  code: 'CF—0',
-  kind: 'Combined footing',
-  basis: tr('per footing'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'CF—01',
-      role: 'all combined-footing bars',
-      gap: GapKind.notBuiltYet,
-      cannotCount: 'there is no combined footing in the project yet, so there is nothing to schedule',
     ),
   ],
 );
@@ -1441,12 +1381,11 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 
 /// His allowance, as a row of its own.
 ///
-/// The waste allowance is an input of the app's, not a cell: the app reads no
-/// workbook, so 8% on steel and 3% on concrete are practice stated as practice,
-/// never a code value and never a cell reference. They are not applied to any
-/// element row - a factor folded into a cut length is invisible, and a reader
-/// cannot tell whether a bar is long or the number is inflated. The row states
-/// the allowance and what it would be, and the elements stay as they are.
+/// The sheet-based percentages are practice stated as practice, never a code
+/// value. They are not applied to any element row - a factor folded into a cut
+/// length is invisible, and a reader cannot tell whether a bar is long or the
+/// number is inflated. The row states the allowance and what it would be, and
+/// the elements stay as they are.
 ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
   code: 'WASTE',
   kind: 'Waste allowance',
@@ -1456,20 +1395,23 @@ ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
       mark: 'WASTE-S',
       role: 'steel',
       cannotCount: trf(
-        'the steel waste allowance, {0}% of the steel in these rows: {1} kg. The percentage is '
-        'the app\'s own input - practice, not a code value - and it is not folded into any '
+        'the steel waste allowance from the sheet\'s practice value, {0}% of the steel in '
+        'these rows: {1} kg. It is not a code value and is not folded into any '
         'element row above',
-        [sym('8'), sym((steelKg * 0.08).toStringAsFixed(1))],
+        [
+          sym(steelWastePercentFromSheet.toStringAsFixed(0)),
+          sym((steelKg * steelWastePercentFromSheet / 100).toStringAsFixed(1)),
+        ],
       ),
     ),
     BarScheduleRow.uncounted(
       mark: 'WASTE-C',
       role: 'concrete',
       cannotCount: trf(
-        'the concrete waste allowance, {0}%, is the app\'s own input - practice, not a code '
-        'value. No row in this set carries a concrete volume, so there is nothing here for the '
-        'percentage to act on',
-        [sym('3')],
+        'the concrete waste allowance from the sheet\'s practice value, {0}%. It is not a '
+        'code value. No row in this set carries a concrete volume, so there is nothing here for '
+        'the percentage to act on',
+        [sym(concreteWastePercentFromSheet.toStringAsFixed(0))],
       ),
     ),
   ],
@@ -1495,7 +1437,7 @@ ElementSchedule oneWayPanelSchedule(
   required double shortSpan,
   required double longSpan,
   String code = '',
-  double fcu = 30,
+  required double fcu,
 }) {
   final id = code;
   final prefix = id.isEmpty ? '' : '$id-';
@@ -1844,7 +1786,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
             : 'the engine\'s own call against the '
                 '${w.asPerFace == null ? 'area' : '${w.asPerFace!.toStringAsFixed(0)} mm2'} '
                 'it requires a face; two laps a bar at the casting joints, '
-                '1.3 L_d = ${columnSpliceMm(vDia!).toStringAsFixed(0)} mm a lap '
+                '1.3 L_d = ${columnSpliceMm(vDia).toStringAsFixed(0)} mm a lap '
                 '(4-2-5-4-1 item c, printed 4-58), and the joint level is the '
                 'site\'s',
       ),
@@ -2276,33 +2218,6 @@ ElementSchedule stairElementSchedule(
     ],
   );
 }
-
-/// The stair, which the app does not design, sized rather than blanked: what the
-/// module needs before a schedule of its bars can exist at all.
-ElementSchedule stairGapSchedule() => ElementSchedule(
-  code: 'ST1',
-  kind: 'Stair',
-  gap: GapKind.notBuiltYet,
-  basis: tr('per element'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'ST1-1',
-      role: 'all bars',
-      gap: GapKind.notBuiltYet,
-      cannotCount:
-          'the stair bars are chosen by the app\'s own stair engine; this row carries no length '
-          'and no weight yet, because the stair\'s marks and their cut lengths are not wired into '
-          'this schedule. That is a wiring gap, not a missing design; his workbook designs '
-          'stairs on tab 29 "Stairs", a real design sheet that cites 6-2-1-1-1, '
-          '6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in '
-          'the app, not a feature the product never had',
-    ),
-  ],
-  notes: [
-    'A stair module would need four things the app does not have: the flight geometry, the '
-        'loads, the design itself, and the bar layout rules.',
-  ],
-);
 
 // ---------------------------------------------------------------------------
 // The call a drawing writes

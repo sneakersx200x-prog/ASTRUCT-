@@ -161,7 +161,125 @@ void main() {
     expect(printed.where((String t) => t == '-'), isNotEmpty);
   });
 
-  test('a row with no count is not counted in the total', () {
+  test('an empty wall set prints its truthful absence row', () {
+    final BuildingModel noWalls = referenceBuilding(
+      project,
+      walls: const <WallNode>[],
+    );
+    final List<BarRow> noWallRows = barRowsForModel(noWalls, project);
+    final List<String> page = <String>[
+      for (final PlateView v in GeneralSchedulePlate(
+        rows: noWallRows,
+      ).viewsAt(1))
+        ...v.view.entities.whereType<Txt>().map((Txt t) => t.text),
+    ];
+    expect(page, contains('W—01'));
+    final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+      rows: noWallRows,
+      sheetNo: 'S-12',
+    );
+    expect(
+      schedule.plates
+          .expand((BridgePlate p) => p.notes)
+          .any(
+            (String note) =>
+                note.contains('W—01') && note.contains('there are no walls'),
+          ),
+      isTrue,
+    );
+  });
+
+  test('a saved manual pile cap without grades prints its refusal row', () {
+    final Project manualCap = _projectWithWalls();
+    manualCap.setValue('pileCap', 'pileCount', 3);
+    final List<BarRow> capRows = barRowsForModel(
+      _building(manualCap),
+      manualCap,
+    );
+    final BarRow refusal = capRows.singleWhere(
+      (BarRow row) => row.mark == 'PC-M-01',
+    );
+    expect(refusal.isCounted, isFalse);
+    final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+      rows: capRows,
+      sheetNo: 'S-12',
+    );
+    expect(
+      schedule.plates
+          .expand((BridgePlate p) => p.notes)
+          .any(
+            (String note) =>
+                note.contains('PC-M-01') &&
+                note.contains('concrete grade') &&
+                note.contains('not counted'),
+          ),
+      isTrue,
+    );
+  });
+
+  test('a refused wall design is a printed, named row', () {
+    final Project missingWallInputs = referenceProject();
+    final BuildingModel withWall = _building(missingWallInputs);
+    final List<BarRow> refusedRows = barRowsForModel(
+      withWall,
+      missingWallInputs,
+    );
+    final List<String> page = <String>[
+      for (final PlateView v in GeneralSchedulePlate(
+        rows: refusedRows,
+      ).viewsAt(1))
+        ...v.view.entities.whereType<Txt>().map((Txt t) => t.text),
+    ];
+    final BarRow refusal = refusedRows.firstWhere(
+      (BarRow row) => row.element.startsWith('WALL-REFUSED-'),
+    );
+    expect(refusal.isCounted, isFalse);
+    expect(page, contains(refusal.mark));
+    final BridgeResult schedule = const PlateBridge().generalScheduleSheet(
+      rows: refusedRows,
+      sheetNo: 'S-12',
+    );
+    expect(
+      schedule.plates
+          .expand((BridgePlate p) => p.notes)
+          .any(
+            (String note) =>
+                note.contains(refusal.mark) && note.contains('not counted'),
+          ),
+      isTrue,
+    );
+  });
+
+  test('uncounted rows print dashes instead of zero quantities', () {
+    final BarScheduleTable table = BarScheduleTable(
+      rows: const <BarRow>[
+        BarRow(
+          mark: 'W1',
+          diameterMm: 0,
+          count: 0,
+          cutLengthMm: 0,
+          shape: '',
+          bends: 0,
+          element: 'W1',
+          uncounted: 'design refused',
+        ),
+      ],
+      title: '',
+      showTotals: false,
+    );
+    final List<String> cells = table
+        .entities(at: const Pt(0, 100))
+        .whereType<Txt>()
+        .map((Txt text) => text.text)
+        .toList(growable: false);
+    expect(cells, isNot(contains('Ø0')));
+    expect(cells, isNot(contains('0.0')));
+    expect(cells, isNot(contains('0')));
+    expect(
+      cells.where((String cell) => cell == '-').length,
+      greaterThanOrEqualTo(6),
+    );
+  });  test('a row with no count is not counted in the total', () {
     // A dash in the count column that the mass total still adds is a bar of no
     // length priced as zero, and a total that quietly includes it is wrong by
     // nothing a reader can see. The total is the counted rows' own sum, rounded

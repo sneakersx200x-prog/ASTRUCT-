@@ -22,12 +22,7 @@ import '../../engine/design/quantities/stair_quantities.dart' show stairSpaceInp
 import '../../engine/design/schedule/bar_schedules.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/walls/wall_engine.dart';
-import '../../engine/design/walls/walls_inputs_of.dart';
 import '../../engine/input/project/project.dart';
-import '../../engine/input/project/project_inputs.dart';
-import '../../engine/input/project/crack_section.dart';
-import '../../engine/input/covers/cover_inputs.dart';
-import '../../engine/input/covers/cover_table.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../plate_kernel.dart';
 
@@ -116,6 +111,13 @@ List<BarRow> barRowsForModel(
 }) {
   final rows = <BarRow>[];
 
+  void addRefusal(String kind, String code, String reason) {
+    rows.addAll(_rowsOf(
+      notDesignedElementSchedule(kind, code, note: reason),
+      refusals: refusals,
+    ));
+  }
+
   // Columns: one schedule per storey group the design reached.
   final ColumnsConfig config = columnsConfigOf(
     model: model,
@@ -125,7 +127,7 @@ List<BarRow> barRowsForModel(
   );
   final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project, model: model).cases, config);
   if (columns.refusal != null) {
-    refusals?.add(columns.refusal!);
+    addRefusal('Column', 'COL', columns.refusal!);
   } else {
     for (final ColumnGroupResult g in columns.groups) {
       if (!g.active || g.bMm <= 0 || g.hMm <= 0) continue;
@@ -137,8 +139,11 @@ List<BarRow> barRowsForModel(
   for (final BeamLine line in model.beamLines) {
     final BeamLineDesign? design = designBeamLineWithLoads(model, line);
     if (design == null) {
-      refusals?.add('${line.name}: '
-          '${beamLineRefusalKey(model, line) ?? 'the design gave no section'}');
+      addRefusal(
+        'Beam',
+        line.name,
+        beamLineRefusalKey(model, line) ?? 'the design gave no section',
+      );
       continue;
     }
     for (final ElementSchedule s in beamElementSchedules(
@@ -159,11 +164,12 @@ List<BarRow> barRowsForModel(
   final bool ribbedProject =
       RibbedInputs.kindFor(project.value<num>('slab', 'type')) != null;
   final SlabPanels panels = slabPanelsForModel(model);
-  for (final String m in panels.missing) {
-    refusals?.add('The slab design is missing $m');
+  if (panels.missing.isNotEmpty) {
+    addRefusal('Slab', 'SLAB-MISSING',
+        'The slab design is missing ${panels.missing.join('; ')}');
   }
-  for (final String r in panels.refused) {
-    refusals?.add(r);
+  for (var i = 0; i < panels.refused.length; i++) {
+    addRefusal('Slab', 'SLAB-REFUSED-${i + 1}', panels.refused[i]);
   }
   for (final SlabPanel panel in panels.panels) {
     if (ribbedProject) break;
@@ -175,11 +181,12 @@ List<BarRow> barRowsForModel(
   // be designed is named, and a row that could not be counted is named too: a
   // schedule that prints nothing where a bar should be reads as a building
   // with no steel there.
-  for (final String m in ribbedPanels.missing) {
-    refusals?.add('The ribbed slab design is missing $m');
+  if (ribbedPanels.missing.isNotEmpty) {
+    addRefusal('Ribbed slab', 'RIB-MISSING',
+        'The ribbed slab design is missing ${ribbedPanels.missing.join('; ')}');
   }
-  for (final String r in ribbedPanels.refused) {
-    refusals?.add(r);
+  for (var i = 0; i < ribbedPanels.refused.length; i++) {
+    addRefusal('Ribbed slab', 'RIB-REFUSED-${i + 1}', ribbedPanels.refused[i]);
   }
   for (final RibbedPanel panel in ribbedPanels.panels) {
     final ElementSchedule s = ribbedElementSchedule(
@@ -199,23 +206,63 @@ List<BarRow> barRowsForModel(
   // with a hole in it: the refusal is for the wall plate, which cannot exist
   // without a wall. Walls that exist and cannot be designed are named.
   final List<WallNode> wallNodes = model.walls ?? const <WallNode>[];
+  if (wallNodes.isEmpty) {
+    rows.addAll(_rowsOf(noWallsInProjectSchedule(), refusals: refusals));
+  }
+  final List<String> wallRefusals = <String>[];
   final List<WallDesign> wallDesigns = wallNodes.isEmpty
       ? const <WallDesign>[]
       : wallDesignsForModel(
           walls: wallNodes,
           inputs: wallsInputsOf(project, model),
-          refusals: refusals,
+          refusals: wallRefusals,
           project: project,
         );
+  for (var i = 0; i < wallRefusals.length; i++) {
+    addRefusal('Wall', 'WALL-REFUSED-${i + 1}', wallRefusals[i]);
+  }
   for (final WallDesign d in wallDesigns) {
     rows.addAll(_rowsOf(wallElementSchedule(d), refusals: refusals));
   }
 
+  // Pile caps may be generated from the model and soil path, so absence from
+  // the manual pileCap module is not proof that the building has no cap. The
+  // saved manual cap's grade refusal is still printed when that module exists.
+  // Combined-footing values have no persisted Project reader, so the removed
+  // combined-footing absence/refusal builders could only describe an
+  // unsupported one-off input, not this schedule's project state.
+  final bool manualPileCapInProject = project.has('pileCap', 'pileCount') ||
+      project.has('pileCap', 'thickness');
+  final double? manualPileCapFcu = project.maybeNumber('pileCap', 'fcu');
+  final double? manualPileCapFy = project.maybeNumber('pileCap', 'fy');
+  if (manualPileCapInProject &&
+      (manualPileCapFcu == null || manualPileCapFy == null)) {
+    rows.addAll(_rowsOf(
+      noPileCapGradesSchedule(fcu: manualPileCapFcu, fy: manualPileCapFy),
+      refusals: refusals,
+    ));
+  }
+
   // Footings: the same design the footing plate draws.
   final FootingsDesign footings = footingsDesignForModel(model, project);
-  if (footings.refusal != null) {
-    refusals?.add(footings.refusal!);
+  if (model.columnsOnBase.isEmpty) {
+    if (model.footings?.isNotEmpty == true) {
+      addRefusal('Footing', 'F-NO-COLUMN',
+          'The model has footing nodes but no ground-floor column locations to design them under.');
+    } else {
+      rows.addAll(_rowsOf(noFootingsInModelSchedule(), refusals: refusals));
+    }
+  } else if (footings.refusal != null) {
+    addRefusal('Footing', 'F-REFUSED', footings.refusal!);
   } else {
+    for (var i = 0; i < footings.skipped.length; i++) {
+      final skipped = footings.skipped[i];
+      final String reasons = skipped.reasons
+          .map((FootingReason reason) => reason.en)
+          .join('; ');
+      addRefusal('Footing', 'F-SKIPPED-${i + 1}',
+          '${skipped.column}: $reasons');
+    }
     // A pad is named F1, F2 ... in the order the design returns them, and not
     // after the column it carries: its schedule is called C1-G1 because that is
     // the column, and a schedule whose ELEMENT column says C1-G1 for a pad bar
@@ -234,11 +281,18 @@ List<BarRow> barRowsForModel(
     }
   }
 
-  // The stair: the building's own, through the one entry that knows whether the
-  // space holds it.
+  // The stair schedule is wired to the building's own space input here, so
+  // the former generic stair-gap row is no longer truthful.
   final num? fcu = project.value<num>('slab', 'fcu');
   final num? fy = project.value<num>('slab', 'fy');
-  if (fcu != null && fy != null) {
+  if (fcu == null || fy == null) {
+    final missing = <String>[
+      if (fcu == null) 'the concrete grade f_cu',
+      if (fy == null) 'the steel grade f_y',
+    ];
+    addRefusal('Stair', 'ST1',
+        'The stair schedule is not designed: ${missing.join(' and ')} is not entered');
+  } else {
     // The room the stair has: the bay the plan marks. Without it the schedule
     // designed the stair for the module's own 3.60 m opening, so a building
     // whose bay allows a 5.47 m run got no stair bars at all - the schedule
@@ -250,6 +304,18 @@ List<BarRow> barRowsForModel(
       spaceInput: stairSpaceInputFor(model),
     );
     rows.addAll(_rowsOf(stair, refusals: refusals));
+  }
+
+  // The allowance is informational and deliberately uncounted. Calculate it
+  // from counted bars only, so refusals and the allowance itself do not
+  // inflate the steel basis.
+  final double steelKg = rows.where((BarRow row) => row.isCounted).fold<double>(
+        0,
+        (double sum, BarRow row) =>
+            sum + row.count * row.cutLengthMm / 1000 * row.diameterMm * row.diameterMm / 162,
+      );
+  if (steelKg > 0) {
+    rows.addAll(_rowsOf(wasteAllowanceSchedule(steelKg), refusals: refusals));
   }
 
   return rows;

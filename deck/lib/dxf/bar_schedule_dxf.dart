@@ -96,12 +96,12 @@ class BarScheduleDxf {
   List<String> cellsOf(BarScheduleRow r) => [
         r.mark,
         _role(r.role),
-        r.diameterMm.toStringAsFixed(0),
-        r.cutMm.toStringAsFixed(0),
-        '${r.count}',
+        r.cannotCount.isNotEmpty ? '-' : r.diameterMm.toStringAsFixed(0),
+        r.cannotCount.isNotEmpty ? '-' : r.cutMm.toStringAsFixed(0),
+        r.cannotCount.isNotEmpty ? '-' : '${r.count}',
         // The set's own letter for a shape, from the schedule's extension: a
         // second vocabulary for the same shapes is two names for one bar.
-        r.shape.letter,
+        r.cannotCount.isNotEmpty ? '-' : r.shape.letter,
       ];
 
   /// The width of a text in model units, from its own characters: a column is

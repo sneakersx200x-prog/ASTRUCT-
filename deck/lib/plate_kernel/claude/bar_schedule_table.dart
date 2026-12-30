@@ -335,7 +335,7 @@ class BarScheduleTable {
           head: 'BAR',
           right: false,
           total: '',
-          cell: (row) => '\u00D8${_number(row.diameterMm)}',
+          cell: (row) => row.isCounted ? '\u00D8${_number(row.diameterMm)}' : '-',
         ),
         (
           head: 'No.',
@@ -351,7 +351,7 @@ class BarScheduleTable {
             cell: (row) {
 
               final spacing = row.spacingMm;
-              return spacing == null ? '-' : '@${_number(spacing)}';
+              return !row.isCounted || spacing == null ? '-' : '@${_number(spacing)}';
             },
           ),
         (
@@ -365,15 +365,15 @@ class BarScheduleTable {
           head: 'SHAPE',
           right: false,
           total: '',
-          cell: (row) => _clean(row.shape),
+          cell: (row) => row.isCounted ? _clean(row.shape) : '-',
         ),
 
-        (head: 'BENDS', right: true, total: '', cell: (row) => '${row.bends}'),
+        (head: 'BENDS', right: true, total: '', cell: (row) => row.isCounted ? '${row.bends}' : '-'),
         (
           head: 'MASS kg',
           right: true,
           total: totalMassKg.toStringAsFixed(1),
-          cell: (row) => _massKg(row).toStringAsFixed(1),
+          cell: (row) => row.isCounted ? _massKg(row).toStringAsFixed(1) : '-',
         ),
         if (elementColumn)
           (
