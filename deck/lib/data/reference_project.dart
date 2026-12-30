@@ -128,15 +128,15 @@ void writeReferenceValues(Project p) {
   // typed, and the design refuses by name without them. The three that live on
   // the soil card are written there, through the one writer, so this fixture is
   // not an old project on the pages that print where a number came from.
-  setSoilNumber(p, kSoilBearingKey, 250);
-  setSoilNumber(p, kSoilFoundingDepthKey, 1.5);
+  setSoilNumber(p, StorageKey.soilBearing, 250);
+  setSoilNumber(p, StorageKey.soilFoundingDepth, 1.5);
   p.put(StorageKey.footingsCover, 50);
   p.put(StorageKey.footingsFcu, 30);
   p.put(StorageKey.footingsFy, 400);
   // The soil the reference site stands on. The engine fills in no typical value
   // for this one, so the building has to state it: 18 kN/m3 is the sand the
   // reference site is described as, not a default anybody gets.
-  setSoilNumber(p, kSoilUnitWeightKey, 18.0);
+  setSoilNumber(p, StorageKey.soilUnitWeight, 18.0);
   // The concrete's own weight is the project's own unit weight, not a second
   // number: the loads and the pad are the same concrete.
   p.put(StorageKey.footingsConcreteDensity, 25.0);
