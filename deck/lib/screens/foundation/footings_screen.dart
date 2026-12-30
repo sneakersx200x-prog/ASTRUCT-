@@ -781,7 +781,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   ),
                 if (_ratioNote(context.app.project, f) != null)
                   Text(
-                    _ratioNote(context.app.project, f)!,
+                    // Through the dictionary: the note is composed in English
+                    // and printed here, so without tr() the one line that says
+                    // why the ratio is a dash was the line an Arabic reader
+                    // could not read. The dictionary has both sentences.
+                    tr(_ratioNote(context.app.project, f)!),
                     style: ts(
                       context,
                       size: 9.5,
