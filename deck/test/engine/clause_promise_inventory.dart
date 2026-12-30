@@ -188,10 +188,6 @@ const Set<String> kClauseNoteHashes = {
   // (8-8-2-2 pp.150-151); the sentences are debt like the rest - no test
   // asserts the wording, only that θ is null and the forces stand.
   '01a4fdfda796',
-  // wall_engine.dart: clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1
-  'e121664e7715',
-  // wall_engine.dart: clear span / total depth = {0} is between 2 and 4, so the beam ma...
-  '893fd4d6336f',
   // bar_schedules.dart: 6-2-1-3-4-أ, p.6-9 - the two-way slab clause
   '0127fe6d2f50',
   // ribbed_slab.dart: Table (4-10) p.4-65, cl. 4-3-1-3
@@ -828,6 +824,10 @@ const Set<String> kClauseNoteHashes = {
   'a782272b1c1b',
   // wall_engine.dart: , where the wall that ends carries the steel of 6-8-3-3-3 (ج) at ...
   '6ced26344ae4',
+  // wall_engine.dart: clear span / total depth = {0} >= 4, so the beam satisfies 6-8-2-3-1
+  '8bb5c2bda6ca',
+  // wall_engine.dart: clear span / total depth = {0} is between 2 and 4, so the beam ma...
+  '22aa5e239eee',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
@@ -1058,13 +1058,13 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
     why: 'the state row of 6-8-3-6: NOT VERIFIED, because the wall was stated as outside its scope',
     // second fragment of the same sentence: why: 'the same ties sentence, in the fragment that says none of the three is met',
   ),
-  'e121664e7715': (
+  '8bb5c2bda6ca': (
     who: 'wall_engine.dart',
-    why: 'the clear span over total depth >= 4, and the beam satisfying 6-8-3-1 on that ratio',
+    why: 'the clear span over total depth >= 4, and the beam satisfying 6-8-2-3-1 on that ratio',
   ),
-  '893fd4d6336f': (
+  '22aa5e239eee': (
     who: 'wall_engine.dart',
-    why: 'the same ratio between 2 and 4, where the beam may take 6-8-3-1 or the two crossing sets of item ج on p.6-94',
+    why: 'the same ratio between 2 and 4, where the beam may take 6-8-2-3-1 or the two crossing sets of item ج on p.6-94',
   ),
   '3c5c6f13ec8b': (
     who: 'wall_engine.dart',
