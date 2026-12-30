@@ -44,7 +44,7 @@ void main() {
     ..modules[kSeismicModule] = <String, dynamic>{
       kSeismicInputKey: encodeSeismicInput(_stated),
     };
-  final BuildingModel model = BuildingModel(
+  final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

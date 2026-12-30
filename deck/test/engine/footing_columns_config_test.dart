@@ -47,7 +47,7 @@ BuildingModel _model({
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   project.setValue('model', 'columnEndCase', 1);
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: x,
     ySpans: y,
     floors: floors,

@@ -26,7 +26,7 @@ BuildingModel modelWith({
   List<double> y = const <double>[8],
   Project? project,
 }) =>
-    BuildingModel(
+    BuildingModel.forTests(
       xSpans: x,
       ySpans: y,
       floors: 1,

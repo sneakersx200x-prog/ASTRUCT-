@@ -395,6 +395,65 @@ class DrawnColumn {
 enum OpeningKind { lightwell, stair, shaft }
 
 class BuildingModel {
+  /// A building for a test: the reference building's loads, the app's opening
+  /// geometry, by name.
+  ///
+  /// The production constructor refuses a model handed no loads, because a
+  /// building designed on another building's loads is a wrong number that reads
+  /// as a real one. A test that wants a known building to measure something
+  /// else says so here, and `no_for_tests_in_lib_test` holds this name to
+  /// `test/`: a call in `lib` would put the same fallback back into the app
+  /// under a name that sounds like it belongs to tests.
+  factory BuildingModel.forTests({
+    List<double>? xSpans,
+    List<double>? ySpans,
+    double? designLoadKnm2,
+    double? roofTanSlope,
+    LoadModel? loads,
+    int? floors,
+    double storeyHeightM = 3.1,
+    List<double>? storeyHeights,
+    double columnSideM = kColumnSideM,
+    double beamWidthM = kBeamWidthM,
+    double? slabThicknessM,
+    int? stairI,
+    int? stairJ,
+    List<WallNode>? walls,
+    Map<String, (double, double)> columnSectionsMm = const <String, (double, double)>{},
+    Map<String, double> beamOverhangsM = const <String, double>{},
+    List<FootingNode>? footings,
+    SiteModel? site,
+    List<BuildingOpening> openings = const <BuildingOpening>[],
+    List<ColumnNode>? explicitColumns,
+    List<DrawnColumn>? drawnColumns,
+    List<DrawnBeam>? drawnBeams,
+    ProjectInputs inputs = const ProjectInputs.empty(),
+  }) => BuildingModel(
+    xSpans: xSpans,
+    ySpans: ySpans,
+    designLoadKnm2: designLoadKnm2,
+    roofTanSlope: roofTanSlope,
+    loads: loads ?? LoadModel.reference(),
+    floors: floors,
+    storeyHeightM: storeyHeightM,
+    storeyHeights: storeyHeights,
+    columnSideM: columnSideM,
+    beamWidthM: beamWidthM,
+    slabThicknessM: slabThicknessM,
+    stairI: stairI,
+    stairJ: stairJ,
+    walls: walls,
+    columnSectionsMm: columnSectionsMm,
+    beamOverhangsM: beamOverhangsM,
+    footings: footings,
+    site: site,
+    openings: openings,
+    explicitColumns: explicitColumns,
+    drawnColumns: drawnColumns,
+    drawnBeams: drawnBeams,
+    inputs: inputs,
+  );
+
   BuildingModel({
     List<double>? xSpans,
     List<double>? ySpans,
@@ -436,9 +495,17 @@ class BuildingModel {
         // The slab thickness has one owner: the loads. A thickness handed in
         // beside them is folded into them here, so the design, the dead load,
         // the quantities and the drawing cannot read two numbers for one slab.
+        //
+        // A model handed no loads gets NONE, not the reference building. The
+        // reference building is a real building with a real factored load
+        // (12.853 kN/m2, his sheet's own figure), and a model that falls back to
+        // it designs every element of a project on another building's loads
+        // without saying so. `app_state` stopped substituting it; this line was
+        // the substitution, one layer under the one that was fixed. A building
+        // with no loads now refuses by name, which is what an engine can act on.
         loads = slabThicknessM == null
-            ? (loads ?? LoadModel.reference())
-            : (loads ?? LoadModel.reference()).copyWith(
+            ? (loads ?? LoadModel.none(slabThicknessM: kSlabThicknessM))
+            : (loads ?? LoadModel.none(slabThicknessM: slabThicknessM)).copyWith(
                 slabThicknessM: slabThicknessM,
               ),
         // A design load handed in beside the loads is checked against them, not

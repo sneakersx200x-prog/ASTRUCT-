@@ -28,7 +28,7 @@ void main() {
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
   );
-  final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
+  final m = BuildingModel.forTests(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
   final design = modelColumnDesign(m, const [], config);
   final schedules = [for (final g in design.groups) columnElementSchedule(g)];
 

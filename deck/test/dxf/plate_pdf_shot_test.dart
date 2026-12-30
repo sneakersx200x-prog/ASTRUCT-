@@ -30,7 +30,7 @@ void main() {
   );
 
   test('the foundation plan, as a PDF', () async {
-    final BuildingModel m = BuildingModel(
+    final BuildingModel m = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

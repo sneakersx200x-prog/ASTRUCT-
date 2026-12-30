@@ -31,7 +31,7 @@ Project _grounded() {
 void main() {
   test('dbg s04 ink', () {
     const columns = ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400, topEndCase: ColumnEndCase.two, bottomEndCase: ColumnEndCase.two);
-    final model = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
+    final model = BuildingModel.forTests(xSpans: const [5, 5, 5], ySpans: const [6, 6], floors: 5);
     final design = workbookReferenceDesign(columns);
     final caps = pileCapsFromColumns(design, config: pileDesignConfigOf(_grounded()), model: model);
     final onPlan = pilePlanCapsOf(model, caps.caps);

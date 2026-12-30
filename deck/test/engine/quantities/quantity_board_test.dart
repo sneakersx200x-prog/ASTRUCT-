@@ -66,7 +66,7 @@ const MaterialInputs hisMaterials = MaterialInputs(
   mix: hisBlock,
 );
 
-BuildingModel smallModel() => BuildingModel(
+BuildingModel smallModel() => BuildingModel.forTests(
   xSpans: const <double>[4],
   ySpans: const <double>[5],
   floors: 2,
@@ -127,7 +127,7 @@ void main() {
     });
 
     test('a slab with no thickness is missing, not zero', () {
-      final none = BuildingModel(
+      final none = BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         slabThicknessM: 0,
@@ -140,7 +140,7 @@ void main() {
 
   group('the bill of quantities', () {
     final project = projectWithHisValues();
-    final model = BuildingModel(
+    final model = BuildingModel.forTests(
       inputs: ProjectInputs(
         project: project,
         beamWidthMm: 250,

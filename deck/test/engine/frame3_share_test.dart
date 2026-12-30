@@ -14,7 +14,7 @@ import 'package:astruct/engine/design/frame/frame3d.dart';
 
 void main() {
   test('a shared reduction answers exactly as its own does', () {
-    final model = BuildingModel();
+    final model = BuildingModel.forTests();
     final mf = frame3ForModel(
       model,
       fcuMpa: 30,
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('the envelope keeps its moments when the reduction is shared', () {
-    final model = BuildingModel();
+    final model = BuildingModel.forTests();
     Frame3Envelope envelope() => frame3Envelope(lateralCases: const [], 
       model,
       fcuMpa: 30,

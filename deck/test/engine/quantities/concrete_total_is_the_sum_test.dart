@@ -33,7 +33,7 @@ void main() {
     // whose landing stands on nothing, and a project that expects a stair says
     // what carries it - the value the stair page shows.
     p.setValue('stair', 'landingSupport', 'beam');
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

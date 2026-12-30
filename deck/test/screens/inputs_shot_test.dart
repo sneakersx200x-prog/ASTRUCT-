@@ -139,7 +139,7 @@ void main() {
     await tester.pumpWidget(_app(SizedBox(
       height: 1160,
       child: BeamsScreen(
-        model: BuildingModel(
+        model: BuildingModel.forTests(
           xSpans: <double>[5, 5],
           ySpans: <double>[6],
           floors: 2,

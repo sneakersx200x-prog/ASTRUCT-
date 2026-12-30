@@ -51,7 +51,7 @@ void main() {
   test('every element of the reference building has a section the card draws',
       () {
     final Project p = project();
-    final BuildingModel m = BuildingModel(
+    final BuildingModel m = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[4, 4],
       floors: 3,

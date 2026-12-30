@@ -26,7 +26,7 @@ Project _project() {
   return p;
 }
 
-BuildingModel _model({required double slabThicknessM}) => BuildingModel(
+BuildingModel _model({required double slabThicknessM}) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 5,

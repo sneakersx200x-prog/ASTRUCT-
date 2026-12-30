@@ -60,7 +60,7 @@ void main() {
     p.setValue('slab', 'fcu', 30);
     p.setValue('slab', 'fy', 400);
     const double t = 0.14;
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

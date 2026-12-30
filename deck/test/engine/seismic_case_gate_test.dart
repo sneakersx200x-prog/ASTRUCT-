@@ -20,7 +20,7 @@ import 'package:astruct/engine/results/lateral_cases.dart';
 
 BuildingModel _model(Project p, {int floors = 20}) {
   const double h = 3.2;
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5, 5],
     ySpans: const <double>[6, 6, 6],
     floors: floors,

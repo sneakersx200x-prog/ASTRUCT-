@@ -12,7 +12,7 @@ import '../fixtures/cover_fixture.dart';
 // column is named wrongly - so the position is stated on the location itself
 // and checked here against the model's own grid.
 void main() {
-  BuildingModel model() => BuildingModel(
+  BuildingModel model() => BuildingModel.forTests(
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         floors: 5,

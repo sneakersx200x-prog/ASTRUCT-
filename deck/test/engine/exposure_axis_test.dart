@@ -26,7 +26,7 @@ import 'package:astruct/engine/input/tools/crack_width.dart';
 
 /// His reference building: 5 + 5 + 5 by 6 + 6, three floors, a 250 mm beam and
 /// a 140 mm slab, on the sheet's own loads.
-BuildingModel _model(Project project) => BuildingModel(
+BuildingModel _model(Project project) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 3,

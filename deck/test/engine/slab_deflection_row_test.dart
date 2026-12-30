@@ -137,7 +137,7 @@ Future<Project> _projectFromPage(
   return project;
 }
 
-BuildingModel _model(Project project) => BuildingModel(
+BuildingModel _model(Project project) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 5,

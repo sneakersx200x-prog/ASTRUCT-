@@ -77,7 +77,7 @@ void main() {
     // comes from the exposure section. A project that holds no section gets no
     // caps and a reason that names the section - not a design on a default
     // cover, which would be a cap judged against a limit nobody chose.
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('one circle per pile, one rectangle per cap, and the cap tags', () {
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,
@@ -168,7 +168,7 @@ void main() {
   });
 
   test('the plate carries its own number and its words in Arabic', () {
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[5],
       floors: 2,
@@ -212,7 +212,7 @@ void main() {
   });
 
   test('a cap with no column is named, not drawn at the origin', () {
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[5],
       floors: 2,
@@ -223,7 +223,7 @@ void main() {
     expect(onPlan.unplaced, isEmpty);
 
     // A cap whose code names a column the model does not have.
-    final BuildingModel empty = BuildingModel(
+    final BuildingModel empty = BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[5],
       floors: 2,

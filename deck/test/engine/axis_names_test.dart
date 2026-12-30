@@ -9,7 +9,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 // name for the same axis, so the names are made in one place and this test
 // holds the sheet and the model to it.
 void main() {
-  BuildingModel model() => BuildingModel(
+  BuildingModel model() => BuildingModel.forTests(
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         floors: 5,

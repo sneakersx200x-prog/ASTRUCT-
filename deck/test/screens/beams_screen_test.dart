@@ -27,7 +27,7 @@ Widget _host(Widget child) {
   );
 }
 
-BuildingModel _model() => BuildingModel(
+BuildingModel _model() => BuildingModel.forTests(
       xSpans: <double>[5, 5],
       ySpans: <double>[6],
       floors: 2,

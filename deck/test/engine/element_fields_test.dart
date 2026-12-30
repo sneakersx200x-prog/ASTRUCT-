@@ -233,7 +233,7 @@ void main() {
     test('the field reaches the beam design through the model the screens '
         'build, and the column only ever stands in as a stated assumption', () {
       BeamLineDesign design({Project? project, double columnWidthM = 0.5}) {
-        final BuildingModel model = BuildingModel(
+        final BuildingModel model = BuildingModel.forTests(
           inputs: project == null
               ? const ProjectInputs.empty()
               : ProjectInputs(project: project),

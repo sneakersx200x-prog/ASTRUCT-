@@ -39,7 +39,7 @@ void main() {
   });
 
   test('no marked stair bay is a row, not an empty list', () {
-    final rows = stairRows(BuildingModel(
+    final rows = stairRows(BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[6],
       floors: 3,

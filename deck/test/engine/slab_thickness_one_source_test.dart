@@ -41,7 +41,7 @@ Project _project() {
 }
 
 BuildingModel _model({double? loadsThickness, double? modelThickness}) =>
-    BuildingModel(
+    BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

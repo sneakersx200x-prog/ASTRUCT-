@@ -67,7 +67,7 @@ BuildingModel hisBuilding({int floors = 5}) {
   project.setValue('loads', 'roofFinishes', 2.0);
   project.setValue('loads', 'live', 2.0);
   project.setValue('loads', 'roofLive', 2.0);
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: floors,

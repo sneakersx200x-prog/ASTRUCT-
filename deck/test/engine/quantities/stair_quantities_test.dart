@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The building this file measures: one bay of 4 m by 5 m, five floors, and the
 /// stair marked in that bay.
 BuildingModel modelWithStair({int floors = 5, double storeyHeightM = 3.1}) =>
-    BuildingModel(
+    BuildingModel.forTests(
       xSpans: const <double>[4],
       ySpans: const <double>[5],
       floors: floors,
@@ -25,7 +25,7 @@ BuildingModel modelWithStair({int floors = 5, double storeyHeightM = 3.1}) =>
 void main() {
   group('the stair concrete', () {
     test('a plan with no stair bay marked counts no stair, and says so', () {
-      final model = BuildingModel(
+      final model = BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         floors: 5,
@@ -116,7 +116,7 @@ void main() {
       // landing stands on nothing, so a fixture that expects a design states
       // it - the same way the stair page states it.
       p.setValue('stair', 'landingSupport', 'beam');
-      return BuildingModel(
+      return BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         floors: 5,
@@ -131,7 +131,7 @@ void main() {
     }
 
     test('no bay, no steel, and the reason is the bay', () {
-      final model = BuildingModel(
+      final model = BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         floors: 5,
@@ -158,7 +158,7 @@ void main() {
       p.setValue('slab', 'fcu', 30);
       p.setValue('slab', 'fy', 400);
       p.setValue('model', 'storeyHeightM', 3.1);
-      final BuildingModel model = BuildingModel(
+      final BuildingModel model = BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
         floors: 5,

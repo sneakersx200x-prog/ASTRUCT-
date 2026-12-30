@@ -74,7 +74,7 @@ void main() {
     topEndCase: ColumnEndCase.two,
     bottomEndCase: ColumnEndCase.two,
   );
-  final BuildingModel model = BuildingModel(
+  final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,

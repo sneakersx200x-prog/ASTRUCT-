@@ -44,7 +44,7 @@ const SeismicInput _stated = SeismicInput(
   requiredSlidingFactor: 1.5,
 );
 
-BuildingModel _model(Project p) => BuildingModel(
+BuildingModel _model(Project p) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 5,

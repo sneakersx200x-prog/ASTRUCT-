@@ -65,7 +65,7 @@ void main() {
     // an empty list - the three tests below then failed on `firstWhere` finding
     // nothing, which reads as "the column is missing" and is not that.
     final Project grounded = _grounded();
-    final BuildingModel model = BuildingModel(
+    final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

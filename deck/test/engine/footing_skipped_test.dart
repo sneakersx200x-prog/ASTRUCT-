@@ -33,7 +33,7 @@ void main() {
     final d = footingsForModel(
       lateralCases: const [],
       config: const FootingsConfig(),
-      BuildingModel(),
+      BuildingModel.forTests(),
     );
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
@@ -46,7 +46,7 @@ void main() {
 
   test('a project with grades gets a footing under every column', () {
     final d = footingsForModel(lateralCases: const [], 
-      BuildingModel(),
+      BuildingModel.forTests(),
       config: _config,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
@@ -62,7 +62,7 @@ void main() {
   });
 
   test('every column in the model is either designed or named', () {
-    final model = BuildingModel();
+    final model = BuildingModel.forTests();
     final d = footingsForModel(lateralCases: const [], 
       model,
       config: _config,
@@ -88,7 +88,7 @@ void main() {
       serviceRatio: 1.4,
     );
     final d = footingsForModel(lateralCases: const [], 
-      BuildingModel(),
+      BuildingModel.forTests(),
       config: bare,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,

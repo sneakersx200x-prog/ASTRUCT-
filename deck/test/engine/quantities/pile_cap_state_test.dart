@@ -17,7 +17,7 @@ import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/design/quantities/quantity_reasons.dart';
 import '../../fixtures/cover_fixture.dart';
 
-BuildingModel _model() => BuildingModel(
+BuildingModel _model() => BuildingModel.forTests(
   xSpans: const <double>[4],
   ySpans: const <double>[5],
   floors: 2,

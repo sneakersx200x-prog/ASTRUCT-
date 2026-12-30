@@ -38,9 +38,9 @@ const Map<String, String> _ar = {
       'the sustained share of the live load, which the print leaves to the '
       'designer. The instantaneous part is {0} mm against {1} mm (L/360, '
       'Eq 4-76).':
-      'الكلي مش محسوب: معادلة \u20684-80\u2069 بتضيف جزء ما بعد التشطيبات، '
+      'الكلي مش محسوب: معادلة \u20664-80\u2069 بتضيف جزء ما بعد التشطيبات، '
           'وهو مبني على الجزء الدائم من الحمل الحي، والورق بيسيبه للمصمم. '
-          'والجزء اللحظي {0} مم مقابل {1} مم (حد \u2068L/360\u2069، معادلة '
+          'والجزء اللحظي {0} مم مقابل {1} مم (حد \u2066L/360\u2069، معادلة '
           '\u20684-76\u2069).',
   'the total: {0} mm instantaneous + {1} mm after the finishes = {2} mm '
       'against {3} mm (L/250, Eq 4-74)\n'
@@ -54,11 +54,11 @@ const Map<String, String> _ar = {
   // a key with slots, so the Arabic page prints Arabic: the row shows them
   // behind a disclosure instead of opening on a paragraph.
   'E_c = {0} N/mm2, the code value 4400 sqrt(fcu): Eq 2-1, cl. 2-3-3-1, p.2-23':
-      'معامل المرونة \u2068E_c\u00a0=\u00a0{0}\u00a0N/mm2\u2069، قيمة الكود '
+      'معامل المرونة \u2066E_c\u00a0=\u00a0{0}\u00a0N/mm2\u2069، قيمة الكود '
           '\u20684400\u00a0×\u00a0الجذر التربيعي لf_cu\u2069: معادلة \u20682-1\u2069، '
           'البند \u20682-3-3-1\u2069، ص.\u20682-23\u2069',
   'the slab carries no compression steel at the section Eq 4-73 names, so the compression-steel ratio is zero and the creep factor equals the time factor':
-      'البلاطة مالهاش تسليح ضغط في القطاع اللي معادلة \u20684-73\u2069 بتسميه، '
+      'البلاطة مالهاش تسليح ضغط في القطاع اللي معادلة \u20664-73\u2069 بتسميه، '
           'فنسبة تسليح الضغط صفر، ومعامل الترخيم بيساوي معامل الزمن من غير قسمة',
   // NOT "elastic coefficient": 1/185 is the continuity coefficient of the
   // deflection formula, not a modulus. Two lines named «معامل المرونة» with two
@@ -67,26 +67,26 @@ const Map<String, String> _ar = {
       'أساس المعامل المرن للبحر: {0} — معامل صلابة بيوزن نصيب البحر في حد '
           'الانحناء، من تحليل إنشائي ومش مطبوع في الكود',
   'simply supported at both ends, 5/384 (structural analysis)':
-      'بسيط الارتكاز من الطرفين، \u20685/384\u2069، من تحليل إنشائي',
+      'بسيط الارتكاز من الطرفين، \u20665/384\u2069، من تحليل إنشائي',
   'one end continuous, 1/185 (structural analysis)':
-      'طرف مستمر، \u20681/185\u2069، من تحليل إنشائي',
+      'طرف مستمر، \u20661/185\u2069، من تحليل إنشائي',
   'both ends continuous, 1/384 (structural analysis)':
-      'الطرفين مستمرين، \u20681/384\u2069، من تحليل إنشائي',
+      'الطرفين مستمرين، \u20661/384\u2069، من تحليل إنشائي',
   'the creep factor is read at zeta = {0}, the age {1} (Eq 4-73)':
-      'معامل الزحف مقروء عند \u2068zeta\u00a0=\u00a0{0}\u2069، عند عمر {1} '
+      'معامل الزحف مقروء عند \u2066zeta\u00a0=\u00a0{0}\u2069، عند عمر {1} '
           '(معادلة \u20684-73\u2069)',
   'Eq 4-80: zeta1 = {0} at {1}, the whole time; zeta2 = {2} at {3}, the '
       'age the finishes are taken to go on':
       'معادلة \u20684-80\u2069: \u2068zeta1\u00a0=\u00a0{0}\u2069 عند {1}، '
-          'الزمن الكلي؛ و\u2068zeta2\u00a0=\u00a0{2}\u2069 عند {3}، العمر اللي '
+          'الزمن الكلي؛ و\u2066zeta2\u00a0=\u00a0{2}\u2069 عند {3}، العمر اللي '
           'التشطيبات بتتحط عنده',
   'an age the figure does not print': 'عمر مش مطبوع في الشكل',
   'the dead load behind this number: {0} kN/m2, the project\'s own (the slab\'s weight plus what the project carries), not a stand-in':
-      'الحمل الميت اللي الرقم ده مبني عليه: \u2068{0}\u00a0كن/م²\u2069، وهو حمل '
+      'الحمل الميت اللي الرقم ده مبني عليه: \u2066{0}\u00a0كن/م²\u2069، وهو حمل '
           'المشروع نفسه: وزن البلاطة واللي المشروع بيحمله، مش رقم بديل',
   'the instantaneous part is the dead-plus-live deflection less the dead alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it':
       'الجزء اللحظي هو ترخيم (الميت + الحي) ناقص الميت لوحده، معادلة '
-          '\u20684-77\u2069؛ ومعامل الزحف بتاع معادلة \u20684-73\u2069 '
+          '\u20664-77\u2069؛ ومعامل الزحف بتاع معادلة \u20664-73\u2069 '
           'مش بيتطبق عليه',
   'the long-term part is not computed: the sustained share of the live load is a project input the code leaves to the designer, and it is not entered':
       'الجزء الطويل الأمد مش محسوب: الجزء الدائم من الحمل الحي مدخل مشروع، والكود '
@@ -96,7 +96,7 @@ const Map<String, String> _ar = {
       'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
       'Eq 4-76)':
       'البحر {0} من {1} هو اللي بيحكم.\n'
-          'الكلي: {2} مم مقابل {3} مم (حد \u2068L/{4}\u2069، معادلة '
+          'الكلي: {2} مم مقابل {3} مم (حد \u2066L/{4}\u2069، معادلة '
           '\u2068{5}\u2069)\n'
           'الجزء اللحظي من الحمل الحي: {6} مم مقابل {7} مم (حد '
           '\u2068L/360\u2069، معادلة \u20684-76\u2069)',
@@ -105,7 +105,7 @@ const Map<String, String> _ar = {
       'مفيش بحر على الخط ده ليه ترخيم: {0} مش موجود، وترخيم مبني على رقم بديل '
           'يبقى رقم عن كمرة تانية',
   'E_c is the code value 4400 sqrt(fcu), Eq 2-1 p.2-23':
-      'معامل المرونة \u2068E_c\u2069 من الكود: \u20684400 sqrt(fcu)\u2069، '
+      'معامل المرونة \u2066E_c\u2069 من الكود: \u20664400 sqrt(fcu)\u2069، '
           'معادلة \u20682-1\u2069 ص.\u20682-23\u2069',
   'a span on this line: a beam needs two supports':
       'بحر على الخط ده: الكمرة محتاجة ركيزتين',
@@ -1834,7 +1834,7 @@ const Map<String, String> _ar = {
   'No.': 'العدد',
   'Weight': 'الوزن',
   'Total': 'الإجمالي',
-  'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².': 'أطوال القص: السيخ السفلي يساوي البحر زائد \u20680.75 Ld\u2069 عند كل طرف مع خطاف \u2066(شيت الحديد I46)\u2069؛ والسيخ العلوي يساوي ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة \u2066(شيت الحديد I42)\u2069. و\u2068Ld\u2069 من سلم الشيت نفسه، L39 وL40: \u206850 d\u2069 عند \u2068fcu 30\u2069، ومضروب في \u20681.3\u2069 للسيخ العلوي. والمسقط يطبع إجمالي كل علامة علوية، وهي شريحتان، واحدة عند كل ركيزة. الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
+  'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².': 'أطوال القص: السيخ السفلي يساوي البحر زائد \u20660.75 Ld\u2069 عند كل طرف مع خطاف \u2066(شيت الحديد I46)\u2069؛ والسيخ العلوي يساوي ربع البحر زائد \u20660.15\u2069 م بعد محور الركيزة \u2066(شيت الحديد I42)\u2069. و\u2066Ld\u2069 من سلم الشيت نفسه، L39 وL40: \u206650 d\u2069 عند \u2066fcu 30\u2069، ومضروب في \u20661.3\u2069 للسيخ العلوي. والمسقط يطبع إجمالي كل علامة علوية، وهي شريحتان، واحدة عند كل ركيزة. الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
 
   'top, short': 'علوي، القصير',
   'bottom, long': 'سفلي، الطويل',
@@ -2217,7 +2217,7 @@ const Map<String, String> _ar = {
   'NUMERIC': 'رقمي',
   'The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. Panel {1} x {2} m, {0} mm thick.': 'البلاطة مفتوحة: الوجه العلوي بشرائحه فوق، وشبكة الحديد السفلي تحت، والمسافة بينهما \u2068{0}\u2069 مم. والفاصل مرسوم أوسع من حقيقته حتى يرى، و\u2068{0}\u2069 مم هي المسافة الحقيقية. البلاطة \u2068{1}\u2069 × \u2068{2}\u2069 م، وسمكها \u2068{0}\u2069 مم.',
   '{0} kg/m², top steel at 0.4': '\u2068{0}\u2069 كجم/م²، والحديد العلوي بنسبة \u20680.4\u2069 من مساحة البلاطة.',
-  'REVIEW: his workbook has no rule for a slab top strip. The length used is his own extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause for how far a slab top bar runs is not stated here.': 'مراجعة: لا توجد في الشيت قاعدة لشريحة الحديد العلوي في البلاطة. والطول المستخدم هو قاعدة الشيت نفسها للسيخ العلوي الإضافي في الكمرات \u2066(Bars!I42)\u2069: ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة. أما بند الكود الذي يحدد امتداد سيخ البلاطة العلوي فغير مذكور هنا.',
+  'REVIEW: his workbook has no rule for a slab top strip. The length used is his own extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause for how far a slab top bar runs is not stated here.': 'مراجعة: لا توجد في الشيت قاعدة لشريحة الحديد العلوي في البلاطة. والطول المستخدم هو قاعدة الشيت نفسها للسيخ العلوي الإضافي في الكمرات \u2066(Bars!I42)\u2069: ربع البحر زائد \u20660.15\u2069 م بعد محور الركيزة. أما بند الكود الذي يحدد امتداد سيخ البلاطة العلوي فغير مذكور هنا.',
   'Steel weight, his formula': 'وزن الحديد بمعادلة الشيت',
   'Steel to order, from the schedule': 'الحديد المطلوب حسب جدول التفريد',
   'kg/m², top steel at 0.4': 'كجم/م²، والحديد العلوي ب 0.4',

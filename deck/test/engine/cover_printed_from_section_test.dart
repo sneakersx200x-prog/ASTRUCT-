@@ -13,7 +13,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
 
-BuildingModel _model(Project project) => BuildingModel(
+BuildingModel _model(Project project) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 3,

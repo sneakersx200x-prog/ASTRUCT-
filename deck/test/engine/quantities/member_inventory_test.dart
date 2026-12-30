@@ -16,7 +16,7 @@ import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import '../../fixtures/cover_fixture.dart';
 
-BuildingModel _model() => BuildingModel(
+BuildingModel _model() => BuildingModel.forTests(
   xSpans: const <double>[4],
   ySpans: const <double>[5],
   floors: 2,

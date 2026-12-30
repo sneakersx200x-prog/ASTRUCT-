@@ -24,7 +24,7 @@ const BeamSection section = BeamSection(
 );
 
 /// Two bays in X, one in Y: X1 and X2 carry two spans, the Y lines one each.
-BuildingModel model() => BuildingModel(
+BuildingModel model() => BuildingModel.forTests(
       xSpans: <double>[6.0, 4.0],
       ySpans: <double>[5.0],
       floors: 1,
@@ -139,7 +139,7 @@ void generalPlanTests() {
     // The sections and the line widths key off the ids the model itself makes,
     // so the model is built twice: once to read its ids, once with them sized.
     final BuildingModel bare = model();
-    final BuildingModel m = BuildingModel(
+    final BuildingModel m = BuildingModel.forTests(
       xSpans: <double>[6.0, 4.0],
       ySpans: <double>[5.0],
       floors: 1,
@@ -168,7 +168,7 @@ void generalPlanTests() {
 
   test('a column is centred on its intersection, not off it', () {
     final BuildingModel bare = model();
-    final BuildingModel m = BuildingModel(
+    final BuildingModel m = BuildingModel.forTests(
       xSpans: <double>[6.0, 4.0],
       ySpans: <double>[5.0],
       floors: 1,
@@ -201,7 +201,7 @@ void generalPlanTests() {
     // gap stop agreeing here, which is the case that tells the two apart.
     final BuildingModel bare = model();
     final List<ColumnNode> cols = bare.columns;
-    final BuildingModel m = BuildingModel(
+    final BuildingModel m = BuildingModel.forTests(
       xSpans: <double>[6.0, 4.0],
       ySpans: <double>[5.0],
       floors: 1,

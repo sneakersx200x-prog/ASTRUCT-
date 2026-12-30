@@ -79,7 +79,7 @@ Project _project({num? type}) {
   return p;
 }
 
-BuildingModel _model(Project p) => BuildingModel(
+BuildingModel _model(Project p) => BuildingModel.forTests(
       xSpans: const <double>[4],
       ySpans: const <double>[5],
       floors: 1,

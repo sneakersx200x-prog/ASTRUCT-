@@ -9,12 +9,12 @@ import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 BuildingModel model() {
-  final BuildingModel bare = BuildingModel(
+  final BuildingModel bare = BuildingModel.forTests(
     xSpans: <double>[6.0, 4.0],
     ySpans: <double>[5.0],
     floors: 1,
   );
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: <double>[6.0, 4.0],
     ySpans: <double>[5.0],
     floors: 1,

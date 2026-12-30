@@ -34,7 +34,7 @@ Project _project({num? type}) {
 }
 
 BuildingModel _model(Project p, {List<double> x = const <double>[4], List<double> y = const <double>[5]}) =>
-    BuildingModel(
+    BuildingModel.forTests(
       xSpans: x,
       ySpans: y,
       floors: 1,

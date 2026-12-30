@@ -18,7 +18,7 @@ BuildingModel _model() {
   final Project p = Project(name: 'lateral share');
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,
@@ -109,7 +109,7 @@ void main() {
     // only thing solved, carrying 0.1 %. Until the wall is a member of the
     // frame it stays out, and the row says why.
     final BuildingModel bare = _model();
-    final BuildingModel walled = BuildingModel(
+    final BuildingModel walled = BuildingModel.forTests(
       xSpans: bare.xSpans,
       ySpans: bare.ySpans,
       floors: bare.floors,

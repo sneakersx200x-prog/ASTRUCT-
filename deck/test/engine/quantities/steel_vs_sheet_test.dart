@@ -52,7 +52,7 @@ void main() {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   project.setValue('cover', 'slab', 20);
-  final model = BuildingModel(
+  final model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 5,
@@ -238,7 +238,7 @@ void main() {
     // A project that expects a stair states what carries it - the value the
     // stair page shows and the user can change.
     project.setValue('stair', 'landingSupport', 'beam');
-    final marked = BuildingModel(
+    final marked = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,
@@ -273,7 +273,7 @@ void main() {
       'zero', () {
     project.setValue('model', 'storeyHeightM', model.storeyHeightM);
     project.setValue('stair', 'landingSupport', null);
-    final marked = BuildingModel(
+    final marked = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: 5,

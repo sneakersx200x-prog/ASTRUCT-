@@ -38,7 +38,7 @@ void main() {
     concreteDensity: 25,
   );
 
-  BuildingModel model() => BuildingModel(
+  BuildingModel model() => BuildingModel.forTests(
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         floors: 5,

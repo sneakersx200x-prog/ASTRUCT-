@@ -36,7 +36,7 @@ Future<void> _loadFonts() async {
 /// The same building with a pad under every column: the footing path is a
 /// separate list on the model and it is drawn by resolving each pad to its
 /// column, so it is tested on its own rather than assumed.
-BuildingModel _withFootings(BuildingModel m) => BuildingModel(
+BuildingModel _withFootings(BuildingModel m) => BuildingModel.forTests(
   xSpans: m.xSpans,
   ySpans: m.ySpans,
   floors: m.floors,
@@ -60,7 +60,7 @@ BuildingModel _withFootings(BuildingModel m) => BuildingModel(
   ],
 );
 
-BuildingModel _model() => BuildingModel(
+BuildingModel _model() => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
   ySpans: const <double>[6, 6],
   floors: 3,
@@ -395,7 +395,7 @@ void main() {
     final BuildingModel m = _model();
     // A pad naming a column the model does not have: it stays in the model and
     // the drawing leaves it out rather than putting it somewhere plausible.
-    final BuildingModel withOrphan = BuildingModel(
+    final BuildingModel withOrphan = BuildingModel.forTests(
       xSpans: m.xSpans,
       ySpans: m.ySpans,
       floors: m.floors,

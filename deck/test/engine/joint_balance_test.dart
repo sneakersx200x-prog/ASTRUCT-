@@ -21,7 +21,7 @@ BuildingModel _model() {
   final Project project = Project(name: 'joint balance');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
     floors: 3,

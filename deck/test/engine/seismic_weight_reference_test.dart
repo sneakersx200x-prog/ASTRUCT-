@@ -26,7 +26,7 @@ const double _h = 3.2;
 const int _floors = 5;
 const double _t = 0.14;
 
-BuildingModel _model(Project p) => BuildingModel(
+BuildingModel _model(Project p) => BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
       floors: _floors,

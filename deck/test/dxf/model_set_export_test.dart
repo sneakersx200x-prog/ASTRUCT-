@@ -27,7 +27,7 @@ void main() {
     // The building: five storeys at 3.2 m, three bays of 5 m by two of 6 m. It
     // is the model the drawing set would be made from, not a set of numbers
     // chosen to make one sheet work.
-    final model = BuildingModel(
+    final model = BuildingModel.forTests(
       xSpans: const [5, 5, 5],
       ySpans: const [6, 6],
       floors: 5,

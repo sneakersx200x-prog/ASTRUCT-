@@ -35,7 +35,7 @@ const WindInputs _wind = WindInputs(
 /// pushes along y.
 BuildingModel _model({double xTotal = 30, double yTotal = 12}) {
   final Project project = Project(name: 'm');
-  return BuildingModel(
+  return BuildingModel.forTests(
     xSpans: <double>[xTotal / 3, xTotal / 3, xTotal / 3],
     ySpans: <double>[yTotal / 2, yTotal / 2],
     floors: 4,
