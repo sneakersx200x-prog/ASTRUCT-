@@ -1486,7 +1486,10 @@ const Map<String, String> docAr = {
   'Ø{0} @ {1} c/c (top)': 'Ø{0} @ {1} c/c علوي',
   'no top steel required': 'لا حديد علوي مطلوب',
   'B is the short direction of the pad, L is the long one':
-      'B هو اتجاه البحر القصير للقاعدة، وL هو الطويل',
+      // The pad has no بحر: a بحر is the span a beam or a slab runs over, and
+      // an isolated footing has none. The key says the words the man on site
+      // says, not a translation of the English.
+      'B هو الاتجاه القصير للقاعدة، وL هو الطويل',
   'ECP · cl. {0}': 'ECP · بند {0}',
   'ECP · cl. {0} · printed {1}': 'ECP · بند {0} · ص {1}',
   'ECP · cl. {0} · printed {1} (PDF {2})': 'ECP · بند {0} · ص {1} \u2066(PDF {2})\u2069',
