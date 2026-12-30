@@ -291,10 +291,19 @@ void main() {
     // stair has no design to count and the schedule says so by name: a general
     // schedule that leaves the stair out in silence is a schedule that says the
     // building has no stair.
+    // The stair must be named, and nothing may be dropped in silence. It used
+    // to demand that EVERY refusal was the stair's, which failed the moment
+    // the schedule also named the walls it has none of and the waste
+    // allowances it carries: those are named rows, not silence.
     expect(
-      refusals.every((String r) => r.startsWith('ST1-1:')),
+      refusals.any((String r) => r.startsWith('ST1-1:')),
       isTrue,
       reason: refusals.join('\n'),
+    );
+    expect(
+      refusals.every((String r) => r.contains(':')),
+      isTrue,
+      reason: 'a refusal with no name is silence: ${refusals.join('\n')}',
     );
     expect(rows.length, greaterThan(150));
 
