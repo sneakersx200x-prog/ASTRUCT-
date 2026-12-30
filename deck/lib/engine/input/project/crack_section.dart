@@ -16,13 +16,14 @@
 
 import '../tools/crack_width.dart';
 import 'project.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// `cover/crackSection`, holding an [ExposureSection] name.
 const String kCrackSectionKey = 'crackSection';
 
 /// The project's exposure section, or null when it holds none.
 ExposureSection? projectExposureSection(Project? p) {
-  final String? v = p?.value<String>('cover', kCrackSectionKey);
+  final String? v = p?.get<String>(StorageKey.coverCrackSection);
   if (v == null || v.isEmpty) return null;
   for (final ExposureSection s in ExposureSection.values) {
     if (s.name == v) return s;

@@ -14,6 +14,7 @@ import '../design/seismic/seismic_engine.dart';
 import '../input/project/project.dart';
 import '../input/project/seismic_project.dart';
 import 'seismic_base_shear.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// What the footings take from the seismic design: Ev, the use, and the base
 /// shear they were formed against, so a footing row can print where its number
@@ -80,7 +81,7 @@ FootingSeismic? footingSeismicOf(Project project) {
   final SeismicReport? report = seismicReportOf(project);
   if (report == null) return null;
   final SeismicInput? input = decodeSeismicInput(
-    project.value<String>(kSeismicModule, kSeismicInputKey),
+    project.get<String>(StorageKey.seismicInput),
   );
   final SeismicValues? values = report.values;
   return FootingSeismic(

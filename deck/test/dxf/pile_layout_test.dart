@@ -60,7 +60,7 @@ Project _grounded() {
   // pile cap with no section is refused by name rather than designed on a
   // default. This fixture stands in the open air with a 75 mm cover, which is
   // section 2 (w_max 0.20 mm): the same section the cover thickness belongs to.
-  p.setValue('cover', kCrackSectionKey, ExposureSection.second.name);
+  p.put(StorageKey.coverCrackSection, ExposureSection.second.name);
   p.put(StorageKey.pileCapAggregate, 20.0);
   return p;
 }
@@ -84,7 +84,7 @@ void main() {
       ySpans: const <double>[6, 6],
       floors: 5,
     );
-    final Project noSection = _grounded()..setValue('cover', kCrackSectionKey, '');
+    final Project noSection = _grounded()..put(StorageKey.coverCrackSection, '');
     final PileCapsFromModel caps = pileCapsFromColumns(
       workbookReferenceDesign(columns),
       config: pileDesignConfigOf(noSection),

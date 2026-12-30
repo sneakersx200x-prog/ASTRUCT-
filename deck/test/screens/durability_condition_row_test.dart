@@ -28,6 +28,7 @@ import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/inputs_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The row's label as the card paints it: the dictionary's Arabic, not the
 /// English key it is written with.
@@ -156,7 +157,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      p.value<String>('cover', kDurabilityConditionKey),
+      p.get<String>(StorageKey.coverDurabilityCondition),
       'chlorides_wet_dry_cycles',
       reason: 'the row did not write the key the engine reads',
     );
@@ -204,7 +205,7 @@ void main() {
     // The row writes the key; this is the number that has to follow it. A row
     // that writes a key nothing reads is an input that changes nothing.
     final Project p = _project();
-    p.setValue('cover', kDurabilityConditionKey, 'chlorides_wet_dry_cycles');
+    p.put(StorageKey.coverDurabilityCondition, 'chlorides_wet_dry_cycles');
     await _pump(tester, p);
 
     expect(

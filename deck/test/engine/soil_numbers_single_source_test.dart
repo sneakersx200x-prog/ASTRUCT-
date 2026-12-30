@@ -128,17 +128,17 @@ void main() {
     final Project p = _project(oldDepth: 2.0, blockDepth: 2.5, oldDensity: 20);
 
     setSoilNumber(p, StorageKey.soilFoundingDepth, 1.8);
-    expect(p.maybeNumber(kSoilModule, kSoilFoundingDepthKey), 1.8);
-    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyFoundingDepthKey), isNull,
+    expect(p.numberAt(StorageKey.soilFoundingDepth), 1.8);
+    expect(p.numberAt(StorageKey.footingsFoundingDepth), isNull,
         reason: 'the project cannot carry the founding level twice');
-    expect(p.maybeNumber(kGeotechModule, kGroundBlockFoundingDepthKey), isNull,
+    expect(p.numberAt(StorageKey.geotechFoundingDepth), isNull,
         reason: 'the block\'s record of the level goes with the write too, or '
             'an emptied card would bring the old level back');
     expect(foundingDepthOf(p).source, SoilSource.card);
 
     setSoilNumber(p, StorageKey.soilUnitWeight, 19);
-    expect(p.maybeNumber(kSoilModule, kSoilUnitWeightKey), 19);
-    expect(p.maybeNumber(kLegacyFootingsModule, kLegacySoilDensityKey), isNull);
+    expect(p.numberAt(StorageKey.soilUnitWeight), 19);
+    expect(p.numberAt(StorageKey.footingsSoilDensity), isNull);
   });
 
   test('an emptied card is a number withdrawn, not a zero', () {

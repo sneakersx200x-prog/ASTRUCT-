@@ -114,8 +114,8 @@ ServiceRatioRead serviceRatioReadOf(Project? p) {
   final ServiceRatio? loads = serviceRatioFromLoads(p);
   final double? computed = loads?.ratio;
   final bool overrideOn =
-      p?.value<bool>(kFootingsModule, kServiceRatioOverrideKey) ?? false;
-  final double? typed = p?.maybeNumber(kFootingsModule, kServiceRatioKey);
+      p?.get<bool>(StorageKey.footingsServiceRatioOverride) ?? false;
+  final double? typed = p?.numberAt(StorageKey.footingsServiceRatio);
   if (overrideOn && typed != null && typed > 0) {
     return ServiceRatioRead(
       ratio: typed,

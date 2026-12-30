@@ -25,6 +25,7 @@ import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The seismic module, end to end: the questions, the base shear, and every
 /// reason the number is the number.
@@ -211,8 +212,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
   void _changed() {
     setState(() {});
     final AppState app = context.app;
-    app.writeValue(_module, kSeismicInputKey, encodeSeismicInput(_input));
-    app.writeValue(_module, kFramesInDirectionKey, _n(_frames)?.round());
+    app.put(StorageKey.seismicInput, encodeSeismicInput(_input));
+    app.put(StorageKey.seismicFramesInDirection, _n(_frames)?.round());
   }
 
   @override

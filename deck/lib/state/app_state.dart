@@ -395,11 +395,11 @@ class AppState extends ChangeNotifier {
       return saveProject();
     }
     if (value == null) {
-      p.clear(kFootingsModule, kServiceRatioKey);
-      p.clear(kFootingsModule, kServiceRatioOverrideKey);
+      p.take(StorageKey.footingsServiceRatio);
+      p.take(StorageKey.footingsServiceRatioOverride);
     } else {
-      p.setValue(kFootingsModule, kServiceRatioKey, value);
-      p.setValue(kFootingsModule, kServiceRatioOverrideKey, true);
+      p.put(StorageKey.footingsServiceRatio, value);
+      p.put(StorageKey.footingsServiceRatioOverride, true);
     }
     valueRevision.value++;
     notifyListeners();

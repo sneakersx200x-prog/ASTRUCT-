@@ -43,7 +43,7 @@ Project _project({ExposureSection? section}) {
   p.put(StorageKey.slabFcu, 30);
   p.put(StorageKey.slabFy, 400);
   if (section != null) {
-    p.setValue('cover', kCrackSectionKey, section.name);
+    p.put(StorageKey.coverCrackSection, section.name);
   }
   return p;
 }

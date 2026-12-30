@@ -22,6 +22,7 @@ import '../../engine/input/tools/development_length.dart';
 import '../../engine/input/tools/outcome.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../plate_kernel.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The model's walls, designed.
 ///
@@ -346,7 +347,7 @@ double? _planExtentM(List<WallNode> walls, {required bool alongX}) {
 /// modelled separately. It is the seismic input's own flag; a project that
 /// never set it is not the separate-models case.
 bool _separateModels(Project project) {
-  final String? raw = project.value<String>(kSeismicModule, kSeismicInputKey);
+  final String? raw = project.get<String>(StorageKey.seismicInput);
   return decodeSeismicInput(raw)?.separateModels ?? false;
 }
 

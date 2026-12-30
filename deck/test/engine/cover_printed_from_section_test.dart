@@ -31,7 +31,7 @@ Project _project({required ExposureSection section, required num hours}) {
   final Project p = Project(name: 'reference');
   p.put(StorageKey.slabFcu, 30);
   p.put(StorageKey.slabFy, 400);
-  p.setValue('cover', kCrackSectionKey, section.name);
+  p.put(StorageKey.coverCrackSection, section.name);
   p.put(StorageKey.coverFireHours, hours);
   p.put(StorageKey.coverColumn, 25);
   p.put(StorageKey.coverBeam, 25);

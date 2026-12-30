@@ -18,6 +18,7 @@
 // split - slabs, beams and columns, footings - is table 4-13's, and it is
 // applied there. A cover that is not in this table is not invented here.
 import '../project/project.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The three environments the tables are printed for.
 enum DurabilityExposure {
@@ -181,4 +182,4 @@ DurabilityCondition? durabilityConditionById(String? id) {
 /// not the member. The member's own share of the cover is table 4-13's, and the
 /// fire cover is the fire table's; this one answers the third question.
 DurabilityCondition? projectDurabilityCondition(Project? p) =>
-    durabilityConditionById(p?.value<String>('cover', kDurabilityConditionKey));
+    durabilityConditionById(p?.get<String>(StorageKey.coverDurabilityCondition));

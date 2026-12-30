@@ -9,6 +9,7 @@ import '../design/model/building_model.dart';
 import '../input/project/project.dart';
 import '../input/project/seismic_inputs.dart';
 import '../input/project/seismic_project.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The seismic run this project's own inputs produce, or null when the project
 /// never had any.
@@ -22,7 +23,7 @@ import '../input/project/seismic_project.dart';
 /// nobody stated is the plausible-but-wrong number this module exists to stop:
 /// 0.12 W is a number, it prints, and it is nobody's design.
 SeismicReport? seismicReportOf(Project project) {
-  final String? raw = project.value<String>(kSeismicModule, kSeismicInputKey);
+  final String? raw = project.get<String>(StorageKey.seismicInput);
   final SeismicInput? input = decodeSeismicInput(raw);
   if (input == null) return null;
   return SeismicActions.run(input);

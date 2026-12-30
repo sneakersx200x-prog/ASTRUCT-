@@ -237,7 +237,7 @@ void main() {
     // Once the number is entered the sentence goes: it described a state, and
     // the state is over. It is entered where it lives - the soil card - and
     // this page reads it: the page has no field of its own for it.
-    state.writeValue(kSoilModule, kSoilBearingKey, 250);
+    state.put(StorageKey.soilBearing, 250);
     await t.pump(const Duration(milliseconds: 200));
     expect(
       find.textContaining(tr('without it the footings are not designed')),

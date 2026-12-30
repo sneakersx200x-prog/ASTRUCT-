@@ -29,6 +29,7 @@ import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// A project with the soil card filled in and every footings field the design
 /// needs, so a test can change one number and read the design back.
@@ -118,9 +119,9 @@ void main() {
       },
     });
 
-    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey), isNull,
+    expect(p.numberAt(StorageKey.footingsQAllow), isNull,
         reason: 'the old home is taken out of the file');
-    expect(p.maybeNumber(kSoilModule, kSoilBearingKey), 250,
+    expect(p.numberAt(StorageKey.soilBearing), 250,
         reason: 'the number the engineer entered is where the design reads it');
     expect(typedBearingOf(p).value, 250);
     expect(bearingKpaOf(p).kpa, 250);
@@ -135,10 +136,10 @@ void main() {
         'footings': <String, dynamic>{'qAllow': 200},
       },
     });
-    expect(p.maybeNumber(kSoilModule, kSoilBearingKey), 175,
+    expect(p.numberAt(StorageKey.soilBearing), 175,
         reason: 'two keys with two numbers is the bug this test exists for: '
             'the one the engineer sees on the soil card is the one that wins');
-    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey), isNull);
+    expect(p.numberAt(StorageKey.footingsQAllow), isNull);
     expect(typedBearingOf(p).source, BearingSource.soil);
   });
 
@@ -151,8 +152,8 @@ void main() {
     expect(bearingKpaOf(p).kpa, 175);
 
     setBearing(p, 180);
-    expect(p.maybeNumber(kSoilModule, kSoilBearingKey), 180);
-    expect(p.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey), isNull,
+    expect(p.numberAt(StorageKey.soilBearing), 180);
+    expect(p.numberAt(StorageKey.footingsQAllow), isNull,
         reason: 'the old home is taken out, so the project cannot carry two '
             'bearing capacities again');
     expect(typedBearingOf(p).source, BearingSource.soil);
@@ -261,7 +262,7 @@ void main() {
 
     // And the page did not write a second home while it was on screen.
     expect(
-      state.project!.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey),
+      state.project!.numberAt(StorageKey.footingsQAllow),
       200,
       reason: 'this card does not write the bearing capacity at all',
     );

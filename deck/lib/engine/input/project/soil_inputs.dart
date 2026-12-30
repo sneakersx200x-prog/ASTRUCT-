@@ -182,11 +182,11 @@ SoilNumberRead foundingDepthOf(Project? p) {
   if (p == null) {
     return const SoilNumberRead(value: null, source: SoilSource.none);
   }
-  final double? card = p.maybeNumber(kSoilModule, kSoilFoundingDepthKey);
+  final double? card = p.numberAt(StorageKey.soilFoundingDepth);
   if (card != null) {
     return SoilNumberRead(value: card, source: SoilSource.card);
   }
-  final double? block = p.maybeNumber(kGeotechModule, kGroundBlockFoundingDepthKey);
+  final double? block = p.numberAt(StorageKey.geotechFoundingDepth);
   if (block != null) {
     return SoilNumberRead(value: block, source: SoilSource.groundBlock);
   }
@@ -194,7 +194,7 @@ SoilNumberRead foundingDepthOf(Project? p) {
   // the card and after the ground block, so no project that answers today
   // answers differently: this only fills a null.
   final double? old =
-      p.maybeNumber(kLegacyFootingsModule, kLegacyFoundingDepthKey);
+      p.numberAt(StorageKey.footingsFoundingDepth);
   if (old != null) {
     return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
   }
@@ -212,7 +212,7 @@ SoilNumberRead soilDensityOf(Project? p) {
   if (p == null) {
     return const SoilNumberRead(value: null, source: SoilSource.none);
   }
-  final double? card = p.maybeNumber(kSoilModule, kSoilUnitWeightKey);
+  final double? card = p.numberAt(StorageKey.soilUnitWeight);
   if (card != null) {
     return SoilNumberRead(value: card, source: SoilSource.card);
   }
@@ -225,7 +225,7 @@ SoilNumberRead soilDensityOf(Project? p) {
   // that golden fails the same two pixels with this fallback and without it,
   // so it does not answer for this key either way.
   final double? old =
-      p.maybeNumber(kLegacyFootingsModule, kLegacySoilDensityKey);
+      p.numberAt(StorageKey.footingsSoilDensity);
   if (old != null) {
     return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
   }

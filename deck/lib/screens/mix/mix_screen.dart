@@ -27,6 +27,7 @@ import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The unit each number of the block is entered in. The block itself carries no
 /// units - it is fifteen numbers - so the unit is stated here, once, beside the
@@ -84,7 +85,7 @@ class _MixScreenState extends State<MixScreen> {
     super.didChangeDependencies();
     if (_loaded) return;
     _loaded = true;
-    final Object? stored = _project?.value<Object?>(_module, _key);
+    final Object? stored = _project?.get<Object?>(StorageKey.materialsMix);
     if (stored is! Map) return;
     for (final String key in kMixNumberKeys) {
       final Object? v = stored[key];
@@ -115,7 +116,7 @@ class _MixScreenState extends State<MixScreen> {
   void _persist() {
     final Project? p = _project;
     if (p == null) return;
-    p.setValue(_module, _key, _block);
+    p.put(StorageKey.materialsMix, _block);
     context.app.noteValueWritten();
     context.app.saveProject(p);
   }

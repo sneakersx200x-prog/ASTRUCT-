@@ -132,7 +132,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   BuildingUse? get _buildingUse {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return null;
-    return decodeSeismicInput(p.value<String>(kSeismicModule, kSeismicInputKey))
+    return decodeSeismicInput(p.get<String>(StorageKey.seismicInput))
         ?.use;
   }
 

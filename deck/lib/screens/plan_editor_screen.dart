@@ -317,9 +317,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (p == null) return;
     final List<Map<String, dynamic>> rows = wallRows(p);
     _remember(rows);
-    app.writeValue(
-      kWallModule,
-      kWallRowsKey,
+    app.put(StorageKey.wallsRows,
       withWallRow(
         rows,
         wallRow(id: nextWallId(rows), a: a, b: b, heightMm: _storeyMm),
@@ -364,9 +362,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final String id = 'O${rows.length + 1}';
     final double from = (wall.lengthM - widthM) / 2;
     _remember(wallRows(p), key: kOpeningRowsKey);
-    app.writeValue(
-      kWallModule,
-      kOpeningRowsKey,
+    app.put(StorageKey.wallsOpenings,
       <Map<String, dynamic>>[
         ...rows,
         <String, dynamic>{
@@ -392,9 +388,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (p == null) return;
     final List<Map<String, dynamic>> rows = itemRows(p);
     final Offset at = _canvas.currentState?.centre ?? Offset.zero;
-    app.writeValue(
-      kPlanModule,
-      kItemRowsKey,
+    app.put(StorageKey.planItems,
       withItemRow(rows, itemRow(id: nextItemId(rows, prefix), kind: kind, at: at, wM: w, dM: d)),
     );
     setState(() {});
@@ -436,11 +430,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       );
     }
     _remember(rows);
-    app.writeValue(kWallModule, kWallRowsKey, <Map<String, dynamic>>[...rows, ...made]);
+    app.put(StorageKey.wallsRows, <Map<String, dynamic>>[...rows, ...made]);
     final List<Map<String, dynamic>> openings = openingRows(p);
-    app.writeValue(
-      kWallModule,
-      kOpeningRowsKey,
+    app.put(StorageKey.wallsOpenings,
       <Map<String, dynamic>>[
         ...openings,
         <String, dynamic>{
@@ -471,7 +463,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     row['angle'] = ((a % 360) + 360) % 360;
     _remember(itemRows(p), module: kPlanModule, key: kItemRowsKey);
     rows[i] = row;
-    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
+    context.app.put(StorageKey.planItems, rows);
     setState(() {});
   }
 
@@ -480,7 +472,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final Project? p = context.app.project;
     if (id == null || p == null) return;
     _remember(itemRows(p), module: kPlanModule, key: kItemRowsKey);
-    context.app.writeValue(kPlanModule, kItemRowsKey, withoutItemRow(itemRows(p), id));
+    context.app.put(StorageKey.planItems, withoutItemRow(itemRows(p), id));
     setState(() => _selectedItem = null);
   }
 
@@ -494,7 +486,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     row['x'] = to.dx;
     row['y'] = to.dy;
     rows[i] = row;
-    context.app.writeValue(kPlanModule, kItemRowsKey, rows);
+    context.app.put(StorageKey.planItems, rows);
     setState(() {});
   }
 
@@ -523,7 +515,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     if (p == null) return;
     final List<Map<String, dynamic>> rows = wallRows(p);
     _remember(rows);
-    app.writeValue(kWallModule, kWallRowsKey, withoutWallRow(rows, id));
+    app.put(StorageKey.wallsRows, withoutWallRow(rows, id));
     setState(() => _selected = null);
   }
 
@@ -574,7 +566,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     row['x1'] = next.b.dx;
     row['y1'] = next.b.dy;
     _remember(rows);
-    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    app.put(StorageKey.wallsRows, withWallRow(rows, row));
     setState(() => _trimming = false);
   }
 
@@ -621,7 +613,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     row['x1'] = next.b.dx;
     row['y1'] = next.b.dy;
     _remember(rows);
-    app.writeValue(kWallModule, kWallRowsKey, withWallRow(rows, row));
+    app.put(StorageKey.wallsRows, withWallRow(rows, row));
     setState(() => _extending = false);
   }
 
@@ -717,9 +709,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       left: pick.$2,
     );
     _remember(rows);
-    app.writeValue(
-      kWallModule,
-      kWallRowsKey,
+    app.put(StorageKey.wallsRows,
       withWallRow(
         rows,
         wallRow(
@@ -754,7 +744,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     }
     _remember(rows);
     rows[i] = row;
-    app.writeValue(kWallModule, kWallRowsKey, rows);
+    app.put(StorageKey.wallsRows, rows);
     setState(() {});
   }
 
@@ -815,7 +805,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       if (from != null) {
         _remember(from, module: kPlanModule, key: kItemRowsKey);
       }
-      app.writeValue(kPlanModule, kItemRowsKey, next);
+      app.put(StorageKey.planItems, next);
       if (mounted) setState(() {});
     });
   }

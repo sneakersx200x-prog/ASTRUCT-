@@ -116,7 +116,7 @@ void writeReferenceValues(Project p) {
   // One field for the project, not one per member: two slabs in one building
   // are exposed the same way, and a value written on each of them is two
   // values that drift.
-  p.setValue('cover', kCrackSectionKey, 'second');
+  p.put(StorageKey.coverCrackSection, 'second');
   p.put(StorageKey.slabFcu, 30);
   p.put(StorageKey.slabFy, 400);
 

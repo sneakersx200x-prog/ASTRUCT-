@@ -117,13 +117,13 @@ Project _project() {
   _materials.saveTo(p);
 
   // A room 6 x 5 m, four walls, and one door 1.40 m wide in the south wall.
-  p.setValue(kWallModule, kWallRowsKey, <Map<String, dynamic>>[
+  p.put(StorageKey.wallsRows, <Map<String, dynamic>>[
     wallRow(id: 'W1', a: const Offset(0, 0), b: const Offset(6, 0), heightMm: 3100),
     wallRow(id: 'W2', a: const Offset(6, 0), b: const Offset(6, 5), heightMm: 3100),
     wallRow(id: 'W3', a: const Offset(6, 5), b: const Offset(0, 5), heightMm: 3100),
     wallRow(id: 'W4', a: const Offset(0, 5), b: const Offset(0, 0), heightMm: 3100),
   ]);
-  p.setValue(kWallModule, kOpeningRowsKey, <Map<String, dynamic>>[
+  p.put(StorageKey.wallsOpenings, <Map<String, dynamic>>[
     <String, dynamic>{
       'id': 'D1',
       'wallId': 'W1',

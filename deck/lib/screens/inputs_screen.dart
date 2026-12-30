@@ -699,7 +699,7 @@ class _InputsScreenState extends State<InputsScreen> {
               ),
           ],
           onChanged: (String? v) => context.app
-              .writeValue('cover', kCrackSectionKey, (v ?? '').isEmpty ? null : v),
+              .put(StorageKey.coverCrackSection, (v ?? '').isEmpty ? null : v),
         ),
         // The limit the section sets, on its own line and labelled as a limit:
         // it is a width, not part of the section's name.

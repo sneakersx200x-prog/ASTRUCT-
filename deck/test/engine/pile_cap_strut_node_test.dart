@@ -38,7 +38,7 @@ Project _grounded() {
   // from. Without it the design stops before a cap exists and the three tests
   // below failed on an empty list: `missing` named this field, and the fixture
   // had never entered it.
-  p.setValue('cover', kCrackSectionKey, 'second');
+  p.put(StorageKey.coverCrackSection, 'second');
   return p;
 }
 
