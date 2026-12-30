@@ -24,6 +24,7 @@ dependencies:
   geolocator: ^13.0.1
 
 dev_dependencies:
+  analyzer: ^14.0.0
   flutter_test:
     sdk: flutter
   # The full export path - button, sheet, file - is only provable on a device.
