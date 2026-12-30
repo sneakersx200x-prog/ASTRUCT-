@@ -8,7 +8,9 @@ import '../../engine/design/seismic/seismic_detailing.dart';
 import 'footing_detailing_clause.dart';
 import '../../engine/design/seismic/seismic_engine.dart';
 import '../../engine/design/seismic/seismic_gates.dart';
+import '../../engine/input/project/climate_project.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/site/place_table.dart';
 import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -48,6 +50,9 @@ class _SeismicScreenState extends State<SeismicScreen> {
   static const String _module = kSeismicModule;
 
   final TextEditingController _place = TextEditingController();
+
+  /// The line under the place field when the place came from the site page.
+  String? _siteNote;
   final TextEditingController _ag = TextEditingController();
   final TextEditingController _planL = TextEditingController();
   /// How many frames resist lateral load in this direction. Required by the
@@ -110,6 +115,23 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final String? raw = p.modules[_module]?[kSeismicInputKey] as String?;
     final SeismicInput? saved = decodeSeismicInput(raw);
     if (saved != null) _apply(saved);
+    // The site page is the one record of the place, so this page does not ask
+    // the same question a second time: a project whose site was read there
+    // opens here on that place, and the line under the field says where it
+    // came from. A field the engineer already filled is left as he left it.
+    final ClimateInput? climate = decodeClimateInput(
+      p.value<String>(kClimateModule, kClimateInputKey),
+    );
+    final CodePlace? place = codePlaceById(climate?.placeId);
+    if (place != null) {
+      if (_place.text.trim().isEmpty) _place.text = place.labelAr;
+      if (_ag.text.trim().isEmpty && climate?.agManual != null) {
+        _ag.text = '${climate!.agManual}';
+      }
+      _siteNote = trf('the site page holds this place: {0}', <String>[
+        place.labelAr,
+      ]);
+    }
     final int? frames = framesInDirectionOf(p);
     if (frames != null) _frames.text = '$frames';
   }
@@ -256,6 +278,14 @@ class _SeismicScreenState extends State<SeismicScreen> {
                 _answerStrip(context, v, report),
                 const SizedBox(height: 12),
                 _field(context, tr('The place'), _place),
+                if (_siteNote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '$_siteNote · ${ltrIsolate('table (8-2-b) p.119, a_g table (8-2-a) p.116')}',
+                      style: ts(context, size: 10.5, color: t.faint),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 _field(context, tr('a_g from the map, figure 8-1'), _ag),
                 const SizedBox(height: 12),

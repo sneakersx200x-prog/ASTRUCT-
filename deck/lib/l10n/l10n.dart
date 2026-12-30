@@ -19,6 +19,9 @@ const String kWaiverFyCorrectionNote =
 
 const Map<String, String> _ar = {
   'The site': 'الموقع',
+  'the site page holds this place: {0}': 'صفحة الموقع شايلة المكان ده: {0}',
+  'Your own numbers, if you have them': 'أرقامك إنت، لو عندك',
+  'the speed is typed by you, not the table\'s: the row above is the site it was typed for': 'السرعة مكتوبة بيدك، مش من الجدول: السطر اللي فوق هو الموقع اللي اتكتبت له',
   'one row of the table gives the wind speed, the seismic zone and the design ground acceleration': 'سطر واحد من الجدول بيدي سرعة الرياح والمنطقة الزلزالية وعجلة التصميم الأرضية',
   'Use my location': 'استخدم موقعي',
   'the fix is not accurate enough to be a site': 'قراية الموقع مش دقيقة كفاية تبقى موقع',
