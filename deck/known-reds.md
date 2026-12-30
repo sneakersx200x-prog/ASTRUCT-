@@ -1,0 +1,68 @@
+# Known reds
+
+Every red in this file is red **before** the branch it is read on, and is
+listed with its reason and the date it was checked. The gate reads this file:
+a red on this list is reported as `known`, and a red that is not on it is
+reported as `new` and fails. A list that grows is a warning; a list that is
+silent is a lie.
+
+The rule for removing an entry is the rule for adding one: fix it, or fix the
+test that describes an interface the app no longer has, and delete the line in
+the same commit that makes it green.
+
+Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
+
+## Application defects, not yet fixed
+
+- `test/screens/aggregate_size_not_entered_test.dart`
+  `a project with no aggregate size prints no size`,
+  `the cover card names every missing value, cut nowhere`
+  The test looks for the slab-third row of the aggregate card, and
+  `lib/screens/inputs_screen.dart` asks the engine for
+  `member: AggregateMember.beam` while
+  `aggregate_engine.dart:390` adds that row for `AggregateMember.slab` only.
+  No screen asks for a slab, so the row has no consumer at all. The card is not
+  broken; the row is unreachable. Red at `6e08dca79` as well.
+
+- `test/screens/model_3d_screen_test.dart`
+  `the soil entered: the pads the design made stand under the columns, and the
+  layer can be turned on`
+  The test writes `qAllow` under `footings`; the footing config reads the
+  allowable bearing pressure from the soil report, so the design refuses with
+  "the allowable bearing pressure is not entered" and no pad is drawn. The
+  refusal sentence is Arabic now (cc9103fa8); the test still writes the old key.
+  Red at `6e08dca79` as well.
+
+## Tests that describe an interface the app no longer has
+
+- `test/screens/durability_condition_row_test.dart`
+  `choosing a condition writes the key, and its cover follows`,
+  `the row is on the card, and it starts not set`
+  Looks for `DropdownButtonFormField<String>`; the durability condition is a
+  row of ChoiceChips now. The screen is right and the test is old.
+
+- `test/screens/code_tables_and_reports_test.dart`
+  `a project with no slab section makes no report, and says why`
+  `expect(<something>, isNull)` finds a `Closure: () => Future<void> from
+  Function 'run'` - not a rendering failure. The assertion is reading a field
+  that now holds a callback. Not yet read closely enough to say which side is
+  wrong.
+
+## Engine reds, older than this round
+
+- `test/engine/column_checks_test.dart` - `every row cites the clause and the
+  page the print gives it`
+- `test/engine/column_checks_test.dart` - `the rows print as Checks with their
+  Arabic names and their state`
+- `test/engine/column_size_loop_test.dart` - `the pass cap is not reachable
+  today, and this holds that as a fact rather than a hope`
+- `test/engine/column_size_published_test.dart` - `the published size carries
+  its own demand`
+- `test/engine/geotech_project_test.dart` - `a cap is designed from the project
+  block, with no typed capacity`
+- `test/engine/load_cases_closed_form_test.dart` - `two spans give four cases:
+  dead, dead+live, and one per span`
+- `test/engine/project_store_test.dart` - `the inputs are built from the project
+  that was loaded`
+- `test/engine/soil_numbers_single_source_test.dart` - `a project saved before
+  the move keeps its numbers, and says which old field they came from`
