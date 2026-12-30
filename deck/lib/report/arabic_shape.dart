@@ -179,6 +179,13 @@ String shapeArabic(String input) {
 /// is part of the run it sits in, not a break in it.
 bool _isLatin(int c) =>
     (c >= 0x30 && c <= 0x39) || // 0-9
+    // The Arabic-Indic digits, and the extended set. They are digits: a number
+    // written ٤-١٣ is one object, and read as Arabic letters it was reversed
+    // into ٣١-٤ - the table number on the sheet pointed at another table. Every
+    // shaped sentence in the app goes through this one list, so this is where
+    // the fix belongs rather than at each sentence.
+    (c >= 0x0660 && c <= 0x0669) || // ٠-٩
+    (c >= 0x06F0 && c <= 0x06F9) || // ۰-۹
     (c >= 0x41 && c <= 0x5A) || // A-Z
     (c >= 0x61 && c <= 0x7A) || // a-z
     (c >= 0x370 && c <= 0x3FF) || // Greek
