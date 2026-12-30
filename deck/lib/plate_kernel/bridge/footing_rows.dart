@@ -15,6 +15,7 @@ import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/input/project/project.dart';
+import '../../l10n/l10n.dart';
 import '../plate_kernel.dart';
 
 /// The building's footings, designed once.
@@ -85,8 +86,11 @@ List<FootingPlateInput> footingInputsForModel(
     return const <FootingPlateInput>[];
   }
   for (final FootingSkipped s in design.skipped) {
-    refusals?.add(
-        '${s.column}: ${s.reasons.map((FootingReason r) => r.en).join('; ')}');
+    // These refusals are printed on a page, not drawn: each reason is a
+    // dictionary key and the page translates it. Filling the key here printed
+    // «C1: the column has no design rows…» nine times on an Arabic screen.
+    refusals?.add('${s.column}: '
+        '${s.reasons.map((FootingReason r) => trf(r.key, r.args)).join(' · ')}');
   }
   return <FootingPlateInput>[
     for (final FootingResult f in design.results)
