@@ -246,6 +246,9 @@ class ColumnsConfig {
     this.braceNoSuddenStiffness = false,
     this.braceUniformLoads = false,
     this.braced = false,
+    // Table 6-7, printed p.6-43: the short-column limit on lambda_t. The field
+    // declarations carry the full reading, including the two columns this
+    // engine does not measure.
     this.lambdaBraced = 15,
     this.lambdaUnbraced = 10,
     this.muMin = 0.008,
@@ -481,7 +484,31 @@ class ColumnsConfig {
   /// The old two-state flag, kept so the wall screen and the tests that set it
   /// keep working. [brace] decides; this only fills it when the caller sets it.
   final bool braced;
+
+  /// The short-column limit on lambda_t = H_e/t for a building braced in the
+  /// direction, read from Table 6-7, printed p.6-43 (PDF 234). The page prints
+  /// the table's number reversed, «جدول ٧-٦», the same way it prints every
+  /// clause; the address is 6-7.
+  ///
+  /// The table has three columns: 15 is lambda_t (15 braced, 10 unbraced),
+  /// beside it lambda_D = 12 for a circular section and lambda_i = 50 for the
+  /// general radius-of-gyration ratio (8 and 35 unbraced). This file is the
+  /// rectangular path and measures lambda_t, which is the code's measure for a
+  /// rectangle; a circular section goes through `circular_column.dart`, where
+  /// lambda_D is checked against the same table's 12 and 8.
+  ///
+  /// lambda_i is not a third check this app is missing. It is the same limit in
+  /// other units: with i = 0.30 b (Eq 6-32-a) lambda_i = lambda_t / 0.30, so the
+  /// table's 50 and 35 come to lambda_t 15.0 and 10.5, and the lambda_t cell
+  /// (15 and 10) is the stricter of the two; with i = 0.25 D (Eq 6-32-b)
+  /// lambda_i = 4 lambda_D, so 50 and 35 come to lambda_D 12.5 and 8.75, and the
+  /// lambda_D cell (12 and 8) is stricter again. Arithmetic on the table's own
+  /// numbers, not a second reading of the page.
   final double lambdaBraced;
+
+  /// The same table's unbraced cell: 10 on lambda_t, Table 6-7, p.6-43. The
+  /// slender ceiling above it is Table 6-8 on the same page (30 braced, 23
+  /// unbraced on lambda_t; 25 and 18 on lambda_D; 100 and 70 on lambda_i).
   final double lambdaUnbraced;
   final double muMin;
   final double muActive;
@@ -683,6 +710,11 @@ class ColumnsConfig {
   /// The slenderness cap, or null when the bracing is not stated: 15/30 braced
   /// against 10/23 unbraced, so a cap here would be the missing answer wearing
   /// a number.
+  ///
+  /// The first of each pair is the short-column limit from Table 6-7 and the
+  /// second is the slender ceiling from Table 6-8, both printed on p.6-43
+  /// (PDF 234). This getter returns the short-column limit only; the ceiling is
+  /// [slendernessVerdict]'s, which reads the same page.
   double? get lambdaLimit => switch (isBraced) {
     true => lambdaBraced,
     false => lambdaUnbraced,

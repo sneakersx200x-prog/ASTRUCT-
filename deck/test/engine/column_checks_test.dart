@@ -128,6 +128,46 @@ void main() {
     expect(note, contains(g.asMinFloorMm2.toStringAsFixed(0)));
     expect(note, contains(g.asMinStrengthMm2.toStringAsFixed(0)));
     expect(note, anyOf(contains('0.60 % floor'), contains('strength limb')));
+    // Each limb is a percentage of a different section, so the row prints each
+    // percentage beside the area it is taken on. The pair read the other way -
+    // 0.79 % of the section built against a "minimum 0.80 %" of the section the
+    // load requires - reads as a violation on a row that passed, and sent a
+    // reader looking for a bar that was not missing.
+    final double builtMm2 = g.bMm * g.hMm;
+    if (builtMm2 > 0) {
+      expect(
+        note,
+        contains((g.asMinFloorMm2 / builtMm2 * 100).toStringAsFixed(2)),
+        reason: 'the floor limb prints its percentage of the built section',
+      );
+      expect(note, contains(builtMm2.toStringAsFixed(0)));
+    }
+    if (g.requiredAreaMm2 > 0) {
+      expect(
+        note,
+        contains(
+          (g.asMinStrengthMm2 / g.requiredAreaMm2 * 100).toStringAsFixed(2),
+        ),
+        reason: 'the strength limb prints its percentage of the required area',
+      );
+      expect(note, contains(g.requiredAreaMm2.toStringAsFixed(0)));
+    }
+  });
+
+  test('the short-column limit is Table 6-7 on p.6-43, not a bare number', () {
+    // The two limits that decide every column's slenderness are constants, and
+    // a constant with no page is a number nobody can check. Table 6-7 on
+    // printed p.6-43 gives 15 braced and 10 unbraced on lambda_t, and the row
+    // that applies them cites the same table and page.
+    expect(design.config.lambdaBraced, 15);
+    expect(design.config.lambdaUnbraced, 10);
+    expect(design.config.lambdaLimit, 10);
+    final ColumnCheck row = columnChecks(
+      groups.first,
+      lambdaLimit: design.config.lambdaLimit!,
+    ).firstWhere((ColumnCheck r) => r.id == 'slenderness');
+    expect(row.source.reference, contains('Table 6-7'));
+    expect(row.source.reference, contains('6-43'));
   });
 
   test('the rows print as Checks with their Arabic names and their state', () {

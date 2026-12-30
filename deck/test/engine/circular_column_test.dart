@@ -82,13 +82,41 @@ void main() {
     expect(result.slendernessLimit, isNull);
   });
 
-  test('lambda_D over 12 fails a braced column', () {
+  test('lambda_D over 12 is a review, not a failure: the code permits it', () {
+    // Table 6-7 on p.6-43 makes 13.3 a slender column, and Table 6-8 on the
+    // same page permits a slender circular column up to 25 braced. Failing it
+    // at 12 condemned a column the code designs with the additional moment of
+    // 6-4-5-2; this module does not compute that moment, so the honest state
+    // is a review that says it was not designed here.
     final result = circularColumnDesign(
       column(clearHeight: 8000, diameter: 600),
     );
     final check = result.checks.firstWhere((c) => c.name == 'slenderness');
     expect(check.value!, closeTo(13.333, 0.01));
+    expect(check.state, CircularState.review);
+    expect(check.note, contains('6-4-5-2'));
+    expect(check.note, contains('Table 6-7'));
+    expect(check.note, contains('Table 6-8'));
+  });
+
+  test('lambda_D over the Table 6-8 ceiling of 25 fails', () {
+    final result = circularColumnDesign(
+      column(clearHeight: 16000, diameter: 600),
+    );
+    final check = result.checks.firstWhere((c) => c.name == 'slenderness');
+    expect(check.value!, closeTo(26.667, 0.01));
     expect(check.state, CircularState.fail);
+  });
+
+  test('unbraced, the ceiling is 18 and the short limit is 8', () {
+    CircularCheck slenderness(double clearHeight) =>
+        circularColumnDesign(
+          column(clearHeight: clearHeight, diameter: 600, braced: false),
+        ).checks.firstWhere((c) => c.name == 'slenderness');
+
+    expect(slenderness(4500).state, CircularState.pass); // 7.5
+    expect(slenderness(6000).state, CircularState.review); // 10.0
+    expect(slenderness(11400).state, CircularState.fail); // 19.0
   });
 
   test(

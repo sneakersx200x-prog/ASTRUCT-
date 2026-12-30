@@ -139,6 +139,7 @@ class CircularColumnResult {
     required this.steelRatio,
     required this.slenderness,
     required this.slendernessLimit,
+    required this.slenderCeiling,
   });
 
   final List<CircularDirection> directions;
@@ -157,8 +158,13 @@ class CircularColumnResult {
   /// lambda_D = the clear height over the diameter.
   final double? slenderness;
 
-  /// 12 braced, 8 unbraced, null when the bracing is unknown.
+  /// 12 braced, 8 unbraced, null when the bracing is unknown. Table 6-7,
+  /// printed p.6-43.
   final double? slendernessLimit;
+
+  /// 25 braced, 18 unbraced: the ceiling on a slender circular column, Table
+  /// 6-8 on the same page. Null when the bracing is unknown.
+  final double? slenderCeiling;
 }
 
 const double _es = 200000.0;
@@ -379,27 +385,74 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
     ),
   );
 
-  // Slenderness, lambda_D = the clear height over the diameter. The circular
-  // limits are 12 braced and 8 unbraced; an unknown bracing takes neither.
+  // Slenderness, lambda_D = the clear height over the diameter. Table 6-7,
+  // printed p.6-43 (PDF 234): a short circular column is 12 braced and 8
+  // unbraced. Past that limit the column is slender, and Table 6-8 on the same
+  // page carries a slender circular column up to 25 braced and 18 unbraced,
+  // with the additional moment of cl 6-4-5-2. This module designs the short
+  // range and does not compute that moment, so the band between the two tables
+  // is a review that says which number it did not design - failing it there
+  // condemned a column the code permits, and passing it would carry one the
+  // code does not. An unknown bracing takes neither table.
   final slenderness = input.diameterMm > 0
       ? input.clearHeightMm / input.diameterMm
       : null;
   final double? slendernessLimit = input.braced == null
       ? null
       : (input.braced! ? 12.0 : 8.0);
+  // Table 6-8, the same page: 25 braced, 18 unbraced on lambda_D.
+  final double? slenderCeiling = input.braced == null
+      ? null
+      : (input.braced! ? 25.0 : 18.0);
+  // One state and one sentence, decided once: the row and its note cannot
+  // disagree about which band the column is in, and the two nulls are answered
+  // before anything is compared.
+  final double? lambdaD = slenderness;
+  final double? shortLimit = slendernessLimit;
+  final double? ceiling = slenderCeiling;
+  final CircularState slendernessState;
+  final String slendernessNote;
+  if (lambdaD == null) {
+    slendernessState = CircularState.notComputed;
+    slendernessNote =
+        'lambda_D = the clear height over the diameter; the clear height or '
+        'the diameter is not entered, so there is no ratio to compare';
+  } else if (shortLimit == null) {
+    slendernessState = CircularState.notComputed;
+    slendernessNote =
+        'lambda_D = the clear height over the diameter; the bracing is '
+        'unknown, and unknown does not get the braced limit of 12 '
+        '(Table 6-7, p.6-43)';
+  } else if (lambdaD <= shortLimit) {
+    slendernessState = CircularState.pass;
+    slendernessNote =
+        'lambda_D against ${shortLimit.toStringAsFixed(0)} (Table 6-7, '
+        'p.6-43: 12 braced, 8 unbraced; the slender ceiling of Table 6-8 is '
+        '25 and 18)';
+  } else if (lambdaD <= (ceiling ?? shortLimit)) {
+    slendernessState = CircularState.review;
+    slendernessNote =
+        'lambda_D ${lambdaD.toStringAsFixed(1)} is past the short-column '
+        'limit of ${shortLimit.toStringAsFixed(0)} (Table 6-7, p.6-43) and '
+        'inside the slender ceiling of '
+        '${(ceiling ?? shortLimit).toStringAsFixed(0)} (Table 6-8, same '
+        'page). The code designs this range with the additional moment of '
+        '6-4-5-2; this module does not compute it, so the column is not '
+        'designed here rather than passed or failed';
+  } else {
+    slendernessState = CircularState.fail;
+    slendernessNote =
+        'lambda_D ${lambdaD.toStringAsFixed(1)} is over the slender ceiling '
+        'of ${(ceiling ?? shortLimit).toStringAsFixed(0)} (Table 6-8, '
+        'p.6-43), the last value the code designs at';
+  }
   checks.add(
     CircularCheck(
       name: 'slenderness',
-      state: slenderness == null || slendernessLimit == null
-          ? CircularState.notComputed
-          : (slenderness <= slendernessLimit
-                ? CircularState.pass
-                : CircularState.fail),
+      state: slendernessState,
       value: slenderness,
       limit: slendernessLimit,
-      note: slendernessLimit == null
-          ? 'lambda_D = the clear height over the diameter; the bracing is unknown, and unknown does not get the braced limit of 12'
-          : 'lambda_D against ${slendernessLimit.toStringAsFixed(0)} (12 braced, 8 unbraced)',
+      note: slendernessNote,
     ),
   );
 
@@ -423,6 +476,7 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
       steelRatio: steelRatio,
       slenderness: slenderness,
       slendernessLimit: slendernessLimit,
+      slenderCeiling: slenderCeiling,
     );
   }
 
@@ -462,5 +516,6 @@ CircularColumnResult circularColumnDesign(CircularColumnInput input) {
     steelRatio: steelRatio,
     slenderness: slenderness,
     slendernessLimit: slendernessLimit,
+    slenderCeiling: slenderCeiling,
   );
 }

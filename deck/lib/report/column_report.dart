@@ -566,12 +566,18 @@ class ColumnSheet {
           '-',
           result.slendernessLimit == null
               ? 'the bracing was never stated, so there is no limit'
-              : 'clear height over the diameter',
+              : 'clear height over the diameter; Table 6-7 p.6-43 for the '
+                    'short-column limit, Table 6-8 for the ceiling '
+                    '${result.slenderCeiling?.toStringAsFixed(0) ?? '?'}',
           result.slenderness == null || result.slendernessLimit == null
               ? 'NOT COMPUTED'
               : (result.slenderness! <= result.slendernessLimit!
-                  ? 'PASS'
-                  : 'FAIL'),
+                    ? 'PASS'
+                    : (result.slenderness! <=
+                              (result.slenderCeiling ??
+                                  result.slendernessLimit!)
+                          ? 'REVIEW'
+                          : 'FAIL')),
         ),
         for (final CircularCheck c in result.checks)
           (
