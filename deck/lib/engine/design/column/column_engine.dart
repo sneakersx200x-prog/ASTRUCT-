@@ -148,7 +148,6 @@ const String kBraceNoteFold =
 class BraceCondition {
   const BraceCondition({
     required this.code,
-    required this.clause,
     required this.clauseEn,
     required this.key,
     required this.confirmed,
@@ -156,9 +155,6 @@ class BraceCondition {
 
   /// The clause's own number and item, as the page prints it.
   final String code;
-
-  /// The clause's wording in Arabic, taken from the page and not renamed.
-  final String clause;
 
   /// The same wording in English: the key the screen translates, so a row is
   /// one language and never a line of Arabic inside an English card.
@@ -404,10 +400,7 @@ class ColumnsConfig {
   /// gets ticked by someone who does not know what it means.
   List<BraceCondition> get braceChecklist => [
     BraceCondition(
-      code: '6-4-2 · و',
-      clause:
-          'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
-          'القوى الأفقية',
+      code: '6-4-2 (و)',
       clauseEn:
           'concrete walls continuous over the full height of the building, '
           'connected to the foundations, carrying every horizontal force',
@@ -415,29 +408,25 @@ class ColumnsConfig {
       confirmed: braceWallsConcrete,
     ),
     BraceCondition(
-      code: '6-4-2 · 1',
-      clause: 'توزيع متماثل تقريبا في المسقط',
+      code: '6-4-2 (١)',
       clauseEn: 'a roughly symmetric layout in plan',
       key: 'braceConditionSymmetric',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
-      code: '6-4-2 · 2',
-      clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
+      code: '6-4-2 (٢)',
       clauseEn: 'no large openings that disturb the shear deformation',
       key: 'braceConditionNoLargeOpenings',
       confirmed: braceNoLargeOpenings,
     ),
     BraceCondition(
-      code: '6-4-2 · 3',
-      clause: 'لا تغير فجائي في الجساءة على الارتفاع',
+      code: '6-4-2 (٣)',
       clauseEn: 'no sudden change of stiffness up the height',
       key: 'braceConditionNoSuddenStiffness',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
-      code: '6-4-2 · 4',
-      clause: 'انتظام الأحمال على كامل الارتفاع',
+      code: '6-4-2 (٤)',
       clauseEn: 'loads even over the full height',
       key: 'braceConditionUniformLoads',
       confirmed: braceUniformLoads,
