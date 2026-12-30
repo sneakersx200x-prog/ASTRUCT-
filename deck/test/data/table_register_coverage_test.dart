@@ -11,6 +11,16 @@
 // each one. A row may say UNREAD and carry no page; that is an honest record.
 // Having no row at all is what fails.
 //
+// **In code, not in prose.** A number written inside `//` or `///` is a note
+// about a reading - "the citation this used to carry named a page that holds
+// table 2-1-20" - and it is not the app citing that table. Counting the two
+// alike made the guard red on `2-1-20`, which no code path names and which the
+// register has no row for: a false positive, and a guard that fails on prose
+// teaches its reader to stop reading it. The comment-only numbers are printed
+// as a report instead. That is not a licence: a number in prose that describes
+// what the code does is still a wrong citation - it belongs in a report, not in
+// a red build.
+//
 // The reading is the source, so the test never invents a page: it reports the
 // file and line that named the number and leaves the row to whoever opens the
 // page.
@@ -93,7 +103,10 @@ void main() {
     expect(registered, isNotEmpty,
         reason: 'the register parsed no row: $_registerPath');
 
+    // Two sets: a number the code names, which the register must carry, and a
+    // number only prose names, which is reported and does not fail the build.
     final Map<String, List<String>> named = <String, List<String>>{};
+    final Map<String, List<String>> prose = <String, List<String>>{};
     final Directory lib = Directory('lib');
     expect(lib.existsSync(), isTrue, reason: 'no lib/ to scan');
     for (final FileSystemEntity entity
@@ -112,18 +125,38 @@ void main() {
         continue;
       }
       for (int i = 0; i < lines.length; i++) {
-        final String line = _normalise(lines[i]);
+        final String raw = lines[i];
+        final String line = _normalise(raw);
         if (!line.contains('جدول') && !line.contains('able')) continue;
+        // A comment line is prose. A literal inside code - a dictionary entry,
+        // a message, a key - is the app citing the table, and it counts.
+        final bool isProse = raw.trimLeft().startsWith('//');
         for (final RegExpMatch match in _namedTable.allMatches(line)) {
           final String number = _key(match.group(1)!.replaceAll('–', '-'));
           if (!_tableShape.hasMatch(number)) continue;
-          named.putIfAbsent(number, () => <String>[]).add('${entity.path}:${i + 1}');
+          (isProse ? prose : named)
+              .putIfAbsent(number, () => <String>[])
+              .add('${entity.path}:${i + 1}');
         }
       }
     }
 
     expect(named, isNotEmpty,
         reason: 'no table number was found in lib/, so this test proves nothing');
+
+    // The prose report, printed and not asserted: it is information for whoever
+    // owns the register, and a number only a comment names is not a citation.
+    final List<String> proseOnly = <String>[
+      for (final String number in prose.keys)
+        if (!named.containsKey(number) && !registered.contains(number))
+          '  $number  (${prose[number]!.length} mention'
+              '${prose[number]!.length == 1 ? '' : 's'})  first at ${prose[number]!.first}',
+    ]..sort();
+    // ignore: avoid_print
+    print('table register: ${registered.length} rows; '
+        '${named.length} numbers named in code; '
+        '${proseOnly.length} named only in comment prose and not in the register'
+        '${proseOnly.isEmpty ? '' : ':\n${proseOnly.join('\n')}'}');
 
     final List<String> missing = <String>[];
     for (final String number in named.keys) {
