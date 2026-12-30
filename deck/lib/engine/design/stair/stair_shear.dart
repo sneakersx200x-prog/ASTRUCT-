@@ -102,7 +102,7 @@ const String kStairShearAssumptionsAr =
     'القص بيتحسب على محور الرحلة المايل، والعمق الفعال بيتقاس عمودي على المحور '
     'ده \u2066(مش السماكة الأفقية، اللي أكبر بـ 1/cos الميل)\u2069؛ والمقطع الحرج على مسافة '
     'd/2 من وش البسطة على المحور ده؛ ورد الفعل بيتحلل على المقطع، '
-    'V = R cos(الميل)؛ والرحلة مفيهاش حمل مركز في الموديل ده، فحالتين الحمل '
+    'V = ⁦R⁩ ⁦cos(⁩الميل)؛ والرحلة مفيهاش حمل مركز في الموديل ده، فحالتين الحمل '
     'المركز في شكل (4-9) مش واصلين. البند 4-2-2 في الكود مكتوب لبلاطة أفقية: دي '
     'افتراضات العنصر المايل، مش بنود.';
 
@@ -155,7 +155,7 @@ StairShearResult stairShearCheck({
       reason: tpl(
         'the concrete grade is not stated, so there is no q_cu to compare '
             'with. Enter fcu in the project.',
-        'رتبة الخرسانة مش مذكورة، فمفيش q_cu نقارن بيه. اكتب fcu في المشروع.',
+        'رتبة الخرسانة مش مذكورة، فمفيش ⁦q_cu⁩ نقارن بيه. اكتب ⁦fcu⁩ في المشروع.',
         const [],
       ),
       verdict: tpl(
@@ -203,7 +203,7 @@ StairShearResult stairShearCheck({
       ),
       verdict: tpl(
         'NOT CALCULATED  d = {0} mm, no section',
-        'مش محسوب — d = {0} mm، مفيش قطاع',
+        'مش محسوب — ⁦d⁩ = {0} ⁦mm⁩، مفيش قطاع',
         [iso(d.toStringAsFixed(0))],
       ),
     );
@@ -240,7 +240,7 @@ StairShearResult stairShearCheck({
           '  a waist of {0} mm would pass - the concrete carries the shear in '
               'a slab (4-2-2-2), so the thickness is what moves, not shear '
               'links',
-          '  سماكة {0} mm كانت هتعدي — الخرسانة هي اللي شايلة القص في البلاطة '
+          '  سماكة {0} ⁦mm⁩ كانت هتعدي — الخرسانة هي اللي شايلة القص في البلاطة '
               '(4-2-2-2)، فاللي بيتحرك هو السماكة مش الكانات',
           [iso(required!.toStringAsFixed(0))],
         );
@@ -259,7 +259,7 @@ StairShearResult stairShearCheck({
           'slope ({5} deg), f_cu = {6}{7}',
       '{0} — q_u = {1} N/mm2 مقابل q_cu = {2} N/mm2 \u2066(0.16 جذر(f_cu/gamma_c)\u2069، '
           'معادلة [4-29] في 4-19؛ البلاطات بتقاوم القص بالخرسانة لوحدها، 4-2-2-2 '
-          'في 4-25). V = {3} kN على d/2 من الوش، و d = {4} mm عمودي على الميل '
+          'في 4-25). ⁦V⁩ = {3} ⁦kN⁩ على ⁦d/2⁩ من الوش، و ⁦d⁩ = {4} ⁦mm⁩ عمودي على الميل '
           '({8})، و f_cu = {6}{7}',
       [
         head,

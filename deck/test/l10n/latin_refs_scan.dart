@@ -25,15 +25,28 @@ final RegExp _latinWord = RegExp(r'[A-Za-z]{2,}');
 final RegExp _letterRef =
     RegExp(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z]|[A-Za-z][\d\s\-–]*\d|\d[\d\s\-–]*[A-Za-z])');
 final RegExp _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*');
+
+/// An interpolation that opens in one literal and closes in another. A long
+/// sentence written as adjacent literals splits it, and everything after the
+/// `$` is code, not text.
+final RegExp _openInterpolation = RegExp(r'\$\{[^}]*$');
+final RegExp _entryLine = RegExp(r"^\s*'(?:[^'\\]|\\.)*':\s*'");
 final RegExp _literal = RegExp(
   r"'((?:[^'\\]|\\.)*)'" r'|"((?:[^"\\]|\\.)*)"',
 );
 
 class LatinRef {
-  const LatinRef(this.file, this.line, this.text);
+  const LatinRef(this.file, this.line, this.text, {this.continuation = false});
   final String file;
   final int line;
   final String text;
+
+  /// True when the hit sits on a line that is not a dictionary entry of its
+  /// own - the second and later lines of a value written as adjacent string
+  /// literals. The first pass over the dictionary walked the `'key': 'value',`
+  /// shape only and 106 of 134 hits went straight through it: this flag is
+  /// how the guard sees the class that was invisible.
+  final bool continuation;
 
   /// What the baseline holds: the file and the string, not the line. A line
   /// number moves when anything above it is edited, and a baseline that moves
@@ -84,8 +97,12 @@ List<LatinRef> scanLatinRefs(Directory root) {
         if (body.isEmpty || !_isArabic(body)) continue;
         if (_isolate.hasMatch(body)) continue;
         if (_isBilingualPair(body)) continue;
-        if (!_isReference(body.replaceAll(_interpolation, ''))) continue;
-        hits.add(LatinRef(f.path, i + 1, body));
+        if (!_isReference(
+            body.replaceAll(_openInterpolation, '').replaceAll(_interpolation, ''))) {
+          continue;
+        }
+        hits.add(LatinRef(f.path, i + 1, body,
+            continuation: !_entryLine.hasMatch(line)));
       }
     }
   }

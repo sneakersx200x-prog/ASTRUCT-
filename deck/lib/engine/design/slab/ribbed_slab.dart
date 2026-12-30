@@ -1462,7 +1462,7 @@ ToppingSteel? toppingSteelFor({
         'topping: the app flexureAs on a one-metre strip spanning the clear '
         'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
         'metre; perpendicular steel: 6-2-2-2 p.6-14 sends it to «القيم '
-        'المغطاة في البند (6-2-1-3-1)» and 6-2-1-3-1 p.6-7 carries no values - '
+        'المغطاة في البند (6-2-1-3-1)» ⁦and⁩ 6-2-1-3-1 ⁦p.6-7⁩ ⁦carries⁩ ⁦no⁩ ⁦values⁩ - '
         'three items on classification, elastic analysis and scope - so the '
         'only printed numbers for that steel are 6-2-1-3-4-أ p.6-9: a quarter '
         'of the main steel, five bars a metre and 200 mm, and those are what '

@@ -235,7 +235,7 @@ List<String> layerDisagreementNotesIn(
   return (
     figures: 'q_all = $q kPa ÷ cu = $cu kPa = ${ratio.toStringAsFixed(0)}',
     explanation:
-        'قدرة الانهيار للتربة المتماسكة في حدود 5–6 أضعاف cu، '
+        'قدرة الانهيار للتربة المتماسكة في حدود 5–6 أضعاف ⁦cu⁩، '
         'فالرقم ده مش معقول. راجع الرقم أو الوحدة.',
     explanationEn:
         'The bearing capacity of cohesive soil is typically 5-6 times cu, so this '
@@ -613,7 +613,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
       FoundationReason(
         'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} \u2066kPa\u2069 أقل من 100 \u2066kPa\u2069 — '
             'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
-        'أصل هندسي: حد 100 kPa للتحول للخوازيق',
+        'أصل هندسي: حد 100 ⁦kPa⁩ للتحول للخوازيق',
         textEn:
             'Allowable bearing pressure ${i.allowableBearingKpa.toStringAsFixed(0)} kPa '
             'is below 100 kPa - the surface layer cannot carry the structure, and '

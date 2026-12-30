@@ -1414,7 +1414,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
         'crossing the wall thickness at >= ${seismic.tiePointsPerM2} points per '
         'm2 - the vertical distributed steel is '
         '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, over 1 % '
-        '(6-8-3-3-2 (ج), p.6-91)';
+        '(6-8-3-3-2 (ج), ⁦p.6-91)⁩';
   }
 
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
@@ -2142,7 +2142,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
                       endBarDiaOut! >= 12)
                   ? CheckVerdict.pass
                   : CheckVerdict.fail)),
-      source: const SourceRef.code('6-8-3-3-3 (ب) and (ج)', page: '6-91'),
+      source: const SourceRef.code('6-8-3-3-3 (ب) ⁦and⁩ (ج)', page: '6-91'),
       value: endSteelOutMm2 == null ? null : endSteelOutMm2 / 2,
       limit: ac == null ? null : 0.002 * ac,
       unit: 'mm2',

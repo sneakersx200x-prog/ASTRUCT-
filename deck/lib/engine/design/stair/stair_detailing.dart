@@ -1398,7 +1398,7 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
-        name: tpl('Comfort relation 2R + T', 'علاقة الراحة 2R + T', const []),
+        name: tpl('Comfort relation 2R + T', 'علاقة الراحة ⁦2R⁩ + ⁦T⁩', const []),
         passes:
             space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
@@ -1411,7 +1411,7 @@ class StairDetailer {
         qualitative: true,
         detail: tpl(
           '{0} mm inside {1} to {2} mm',
-          '{0} mm جوه من {1} لـ{2} mm',
+          '{0} ⁦mm⁩ جوه من {1} لـ{2} ⁦mm⁩',
           [
             isArabic ? '\u2066${space.comfortMm.toStringAsFixed(0)}\u2069' : '${space.comfortMm.toStringAsFixed(0)}',
             isArabic ? '\u2066${StairRules.comfortMin.value.round()}\u2069' : '${StairRules.comfortMin.value.round()}',
@@ -1898,7 +1898,7 @@ class StairDetailer {
           )
         : tpl(
             'table 4-9 {0} mm',
-            'جدول 4-9 فيه {0} mm',
+            'جدول 4-9 فيه {0} ⁦mm⁩',
             [
               isArabic
                   ? '\u2066${hookParts.table!.toStringAsFixed(0)}\u2069'
@@ -1909,8 +1909,8 @@ class StairDetailer {
       'L_d is the greater of three rules, and {0} governs: 40 phi = {1} mm '
           '(item c on 4-51), Eq 4-66 {2} mm, {3}, at phi {4} mm, f_y {5} and '
           'fcu {6}',
-      'طول التثبيت L_d هو أكبر تلات قواعد، و{0} هي اللي بتحكم: 40 phi = {1} mm '
-          '(بند ج في 4-51)، ومعادلة 4-66 {2} mm، و{3}، عند phi {4} mm و f_y {5} '
+      'طول التثبيت ⁦L_d⁩ هو أكبر تلات قواعد، و{0} هي اللي بتحكم: 40 ⁦phi⁩ = {1} ⁦mm⁩ '
+          '(بند ج في 4-51)، ومعادلة 4-66 {2} ⁦mm⁩، و{3}، عند ⁦phi⁩ {4} ⁦mm⁩ و ⁦f_y⁩ {5} '
           'و fcu {6}',
       [
         isArabic ? hookParts.governsAr : hookParts.governs,
@@ -1995,7 +1995,7 @@ class StairDetailer {
                     '{2} deg hook, measured from the bearing ({3}) into the beam '
                     'or wall, at {4}. Enter that width in the project and the '
                     'check judges it.',
-                'عرض الركيزة اللي البسطة قاعدة عليها مش مذكور. طول التثبيت Ld '
+                'عرض الركيزة اللي البسطة قاعدة عليها مش مذكور. طول التثبيت ⁦Ld⁩ '
                     'بيتقاس من وش الركيزة: {0} مستقيم، و{1} بكسرة {2}°، من '
                     'التحمل ({3}) جوه الكمرة أو الحيطة، عند {4}. اكتب العرض ده '
                     'في المشروع والصف يحكم.',

@@ -717,7 +717,7 @@ class SlabInputs {
         'Slabs!I17',
       ),
       Computed(
-        'العمق d1 لمعادلة الحد الأدنى | d1 for minimum steel',
+        'العمق ⁦d1⁩ لمعادلة الحد الأدنى | ⁦d1⁩ ⁦for⁩ ⁦minimum⁩ ⁦steel⁩',
         d1.toStringAsFixed(1),
         'mm',
         'd1 = d - db',

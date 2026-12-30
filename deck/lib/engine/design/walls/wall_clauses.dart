@@ -211,7 +211,7 @@ class CouplingBeam {
     // of one diagonal set, the beam's width, its effective depth and the angle
     // of the bars. Anything less is not a partial answer, it is no answer.
     final qMissing = <String>[
-      if (diagonalSetAreaMm2 == null) 'مساحة القطرية في المجموعة الواحدة A_sd (مم²)',
+      if (diagonalSetAreaMm2 == null) 'مساحة القطرية في المجموعة الواحدة ⁦A_sd⁩ (مم²)',
       if (beamWidthMm == null) 'عرض الكمرة الرابطة b (مم)',
       if (effectiveDepthMm == null) 'العمق الفعال للكمرة الرابطة d (مم)',
       if (angleDeg == null) 'زاوية الأسياخ القطرية α (درجة)',

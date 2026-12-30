@@ -365,7 +365,7 @@ List<FrameJointCheck> frameJointChecks({
     state = FrameJointCheckState.notAsked;
     note =
         'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
-        'A_g f_cu، أي أقل من 0.04: البند مش بيطلب الشرط ده هنا. '
+        'A_g ⁦f_cu⁩، أي أقل من 0.04: البند مش بيطلب الشرط ده هنا. '
         'ومش طلب مش تمرير.';
   } else {
     state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;
@@ -641,7 +641,7 @@ List<FrameJointCheck> limitedColumnChecks({
       FrameJointCheck(
         key: 'soRest',
         item: 'أ',
-        text: 'المسافة في باقي ارتفاع العمود ≤ 2s_o وبحد أقصى 200 مم',
+        text: 'المسافة في باقي ارتفاع العمود ≤ ⁦2s_o⁩ وبحد أقصى 200 مم',
         textEn:
             'Spacing over the rest of the column height ≤ 2 s_o, and not more '
             'than 200 mm',
@@ -689,7 +689,7 @@ List<FrameJointCheck> limitedColumnChecks({
         '${barRow.toStringAsFixed(0)} mm for 500 steel';
   } else {
     barNote =
-        'الصفحة بتطبع 8d_b لصلب إجهاد خضوعه 420 ن/مم² و6d_b لصلب 500، '
+        'الصفحة بتطبع ⁦8d_b⁩ لصلب إجهاد خضوعه 420 ن/مم² و⁦6d_b⁩ لصلب 500، '
         'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ \u2066s_o\u2069 مش محسوبة.';
     barNoteEn =
         'The page prints 8 d_b for 420 N/mm² steel and 6 d_b for 500, and it '
@@ -766,7 +766,7 @@ List<FrameJointCheck> limitedColumnChecks({
     FrameJointCheck(
       key: 'soRest',
       item: 'أ',
-      text: 'المسافة في باقي ارتفاع العمود ≤ 2s_o وبحد أقصى 200 مم',
+      text: 'المسافة في باقي ارتفاع العمود ≤ ⁦2s_o⁩ وبحد أقصى 200 مم',
       textEn:
           'Spacing over the rest of the column height ≤ 2 s_o, and not more '
           'than 200 mm',

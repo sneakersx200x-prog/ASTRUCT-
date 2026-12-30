@@ -119,7 +119,7 @@ class PlateRegister {
     PlateEntry(
       number: 'S-03a-c',
       title: 'Footing schedule - follows S-03a',
-      titleAr: 'جدول القواعد - تابع لـS-03a',
+      titleAr: 'جدول القواعد - تابع لـ⁦S-03a⁩',
       // The schedule composes (A4, not to scale, 28 per cent) and the detail it
       // belongs to composes too, so the pair come in together.
       state: PlateState.built,

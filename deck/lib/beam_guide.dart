@@ -69,7 +69,7 @@ const List<BeamClause> beamGuideClauses = [
     '6-3-1-7',
     'ص.⁦6⁩-38',
     provenance: ClauseProvenance.read,
-    engineValue: 'حد النحافة: 40b_c و200b_c²/d للمستمرة، و20b_c و80b_c²/d للكابولي',
+    engineValue: 'حد النحافة: ⁦40b_c⁩ و200b_c²/d للمستمرة، و⁦20b_c⁩ و80b_c²/d للكابولي',
   ),
   BeamClause('6-3-1-9', 'ص.⁦6⁩-39', provenance: ClauseProvenance.read),
   BeamClause(

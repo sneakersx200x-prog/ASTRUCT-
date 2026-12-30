@@ -1042,7 +1042,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           'left open: his sheet marks it not yet checked, so no deflection number is claimed. '
           'The print gives two clauses the same number on this page, so the row cites the equations. '
           'Torsion is not in this design yet and is not claimed.',
-      'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
+      'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش ⁦Ld⁩ ولا ⁦lap⁩ ولا '
           'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
     ],
   );

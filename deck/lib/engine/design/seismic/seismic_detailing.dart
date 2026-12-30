@@ -245,7 +245,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
       state: DetailingState.partial,
       where: 'column/column_seismic_detail.dart#columnSeismicDetail',
       note:
-          'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
+          'الرقمين بيتطبعوا على شيت العمود وجنبهم ⁦OK⁩ أو ⁦REVIEW⁩، ومفيش '
           'واحد منهم بيرفض القطاع.',
     ),
     DetailingItem(

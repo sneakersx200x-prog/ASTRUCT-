@@ -212,7 +212,7 @@ jointHorizontalShear({
     blocked: null,
     source: source,
     formula:
-        'وصلة خارجية: Q_ujh = A_sR·λ·f_y/γ_s − Q_uCol (علوي وسفلي، الأكبر)',
+        'وصلة خارجية: ⁦Q_ujh⁩ = ⁦A_sR·⁩λ⁦·f_y/⁩γ⁦_s⁩ − ⁦Q_uCol⁩ (علوي وسفلي، الأكبر)',
   );
 }
 
@@ -234,7 +234,7 @@ jointHorizontalShear({
     return (
       qBeamKN: null,
       blocked:
-          'الذراع المستخدم في صيغة Qju مش محدد: نص الصيغة مش عندي، '
+          'الذراع المستخدم في صيغة ⁦Qju⁩ مش محدد: نص الصيغة مش عندي، '
           'والافتراض هنا هيكون تخمين',
       source: source,
     );

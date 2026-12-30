@@ -253,7 +253,7 @@ class LoadCombinations {
       ),
     const DesignCombination(
       id: '3-6',
-      label: 'U = 0.90 D — بديل (3-1) لما الدائم يزيد الثبات',
+      label: 'U = 0.90 ⁦D⁩ — بديل (3-1) لما الدائم يزيد الثبات',
       factors: {LoadCaseType.dead: 0.90},
       ultimate: true,
     ),
@@ -417,7 +417,7 @@ CombinationReport runCombinations({
               'أكثر من حالة من نوع \u2066${type.symbol}\u2069: '
               '«${list.map((c) => c.name).join("» و«")}». '
               'التركيبة بتاخد حالة واحدة لكل نوع، ومش واضح أي واحدة — '
-              'لو الحالات بديلة لازم كلها تتعلم alternative.',
+              'لو الحالات بديلة لازم كلها تتعلم ⁦alternative.⁩',
         ),
       );
     }

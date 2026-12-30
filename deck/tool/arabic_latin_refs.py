@@ -58,6 +58,11 @@ ISOLATE = re.compile(r'[\u2066-\u2069]|\\u206[6-9]')
 # the expression is not what the reader sees, so it is taken out before the
 # Latin letters are counted.
 INTERPOLATION = re.compile(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*')
+# An interpolation that opens in one literal and closes in another: a long
+# sentence written as adjacent literals splits it, and the rest of the literal
+# after the `$` is code. Cutting there is what keeps `${parts.join(` from being
+# counted as a reference.
+OPEN_INTERPOLATION = re.compile(r'\$\{[^}]*$')
 LATIN_WORD = re.compile(r'[A-Za-z]{2,}')
 # A Latin letter inside a digit run is a reference whatever punctuation sits
 # between them: `p.6-44` and `(8-2-a)` are the same shape of hazard, and a rule
@@ -111,7 +116,7 @@ def scan(root: pathlib.Path, here: pathlib.Path):
                     continue
                 if _is_bilingual_pair(body):
                     continue
-                if not is_reference(INTERPOLATION.sub('', body)):
+                if not is_reference(OPEN_INTERPOLATION.sub('', INTERPOLATION.sub('', body))):
                     continue
                 rows.append({
                     'file': path.relative_to(here).as_posix(),

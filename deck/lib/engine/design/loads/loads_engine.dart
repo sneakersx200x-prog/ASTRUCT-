@@ -171,9 +171,9 @@ double? _num(Workbook wb, String sheet, String ref) {
 /// The inputs as the workbook holds them. A missing cell leaves the value null
 /// rather than guessing, and the caller says which one is missing.
 LoadsInputs? workbookLoads(Workbook wb) {
-  const inputs = 'المدخلات Inputs';
-  const loads = 'الأحمال Loads';
-  const slabs = 'البلاطات Slabs';
+  const inputs = 'المدخلات ⁦Inputs⁩';
+  const loads = 'الأحمال ⁦Loads⁩';
+  const slabs = 'البلاطات ⁦Slabs⁩';
   final gConc = _num(wb, inputs, 'C30');
   final tSlab = _num(wb, slabs, 'I11');
   final finishes = _num(wb, loads, 'C23');

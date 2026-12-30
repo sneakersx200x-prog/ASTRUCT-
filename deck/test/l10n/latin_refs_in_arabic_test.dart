@@ -19,7 +19,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'latin_refs_scan.dart';
 
 /// The number the list held when this guard was written. It only goes down.
-const int _ceiling = 444;
+const int _ceiling = 73;
+
+/// How many of the list sit on a continuation line. It only goes down.
+const int _continuationCeiling = 24;
 
 void main() {
   test('every Latin reference inside Arabic is on the list, and the list '
@@ -45,5 +48,14 @@ void main() {
             'commit - the file only shrinks:\n${gone.take(10).join('\n')}');
     expect(current.length, lessThanOrEqualTo(_ceiling),
         reason: 'the list is ${current.length}, the ceiling is $_ceiling');
+
+    // The class the first pass could not see: a value written as adjacent
+    // string literals. The pass walked the `'key': 'value',` shape and every
+    // continuation line went through it, so this counter exists to keep them
+    // countable. It only goes down.
+    final int onContinuation = hits.where((LatinRef h) => h.continuation).length;
+    expect(onContinuation, lessThanOrEqualTo(_continuationCeiling),
+        reason: 'Latin references on a continuation line: $onContinuation, '
+            'the ceiling is $_continuationCeiling');
   });
 }

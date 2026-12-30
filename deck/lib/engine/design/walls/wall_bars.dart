@@ -312,7 +312,7 @@ class WallBars {
   }
   return (
     mm: 200.0,
-    clause: '6-8-3-3-1-ب p.6-91',
+    clause: '6-8-3-3-1-ب ⁦p.6-91⁩',
     assumed: seismicWall == null,
   );
 }
@@ -342,7 +342,7 @@ class WallBars {
   if (verticalBarMm <= 0) {
     return (
       mm: 200.0,
-      clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
+      clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب ⁦p.6-91⁩',
       fromFifteen: false,
     );
   }
@@ -352,7 +352,7 @@ class WallBars {
   }
   return (
     mm: 200.0,
-    clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
+    clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب ⁦p.6-91⁩',
     fromFifteen: false,
   );
 }
