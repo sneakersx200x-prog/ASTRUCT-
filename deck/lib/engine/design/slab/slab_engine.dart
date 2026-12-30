@@ -14,6 +14,7 @@ import '../layout/layout_engine.dart'
 /// panel states its row without a second import of the layout engine.
 export '../layout/layout_engine.dart' show DeflectionTableRow;
 import './slab_deflection.dart' show SlabDeflectionState;
+import './slab_two_way.dart' show BarLine, SlabBarChoice, chooseBar;
 
 /// The deflection answer's own vocabulary, exported with the engine that
 /// returns it: exempt, computed, not computed.
@@ -189,6 +190,40 @@ class PanelResult {
 
   /// The thickness that was entered.
   final double thickness;
+
+  /// The bars the design calls for, chosen by the app.
+  ///
+  /// The panel used to hand out an area and stop there: the schedule had no
+  /// diameter and no spacing to print, the drawing had nothing to draw, and a
+  /// check on the spacing had nothing to read. It is the same picker the
+  /// two-way panel uses - one rule for a slab's bars - so the two designs
+  /// cannot drift apart on how a 437 mm2/m becomes a bar.
+  ///
+  /// Bottom steel first, then the top steel over the support when the panel
+  /// carries one (a simply supported panel has none, and `asNeg` is zero).
+  List<BarLine> get bars {
+    final List<BarLine> out = <BarLine>[];
+    final BarLine? bottom = chooseBar(asPos).line;
+    if (bottom != null) out.add(bottom);
+    if (asNeg > 0) {
+      final BarLine? top = chooseBar(asNeg).line;
+      if (top != null) out.add(top);
+    }
+    return out;
+  }
+
+  /// The first area the schedule cannot build at a spacing a slab bar may be
+  /// called at, or null when every one of them can. A refused panel has no
+  /// bars, and this is what says why instead of leaving an empty list.
+  SlabBarChoice? get barRefusal {
+    final SlabBarChoice bottom = chooseBar(asPos);
+    if (bottom.refused) return bottom;
+    if (asNeg > 0) {
+      final SlabBarChoice top = chooseBar(asNeg);
+      if (top.refused) return top;
+    }
+    return null;
+  }
 
   bool get flexureOk => mPos <= muLim;
   bool get shearOk => q <= qcu;

@@ -13,13 +13,34 @@
 // that follow.
 // ---------------------------------------------------------------------------
 
+import 'package:astruct/l10n/l10n.dart';
+
 import '../../input/tools/development_length.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import 'slab_deflection_check.dart';
+import 'slab_detailing.dart';
 import 'slab_top_mesh.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
+
+const String kSlabDirectionLong = 'the long direction';
+const String kSlabDirectionShort = 'the short direction';
+const String kTopMeshNotApplicable =
+    'the clause reaches slabs thicker than 160 mm, and this one is {0} mm, so '
+    'no top mesh is asked for';
+const String kTopMeshPass =
+    '{0} mm2/m of top mesh against the {1} mm2/m the clause asks in the {2} '
+    '(thickness {3} mm > 160)';
+const String kTopMeshFail =
+    'the panel is {0} mm thick, so item 9 asks for {1} mm2/m of top mesh in the '
+    '{2}, and the design places {3} mm2/m.';
+const String kTopMeshGovernsShare =
+    'The 20 per cent share governs: 20 per cent of the {0} mm2/m main steel is '
+    '{1} mm2/m, and the floor is {2} mm2/m';
+const String kTopMeshGovernsFloor =
+    'The five 8 bars a metre floor governs: 20 per cent of the {0} mm2/m main '
+    'steel is {1} mm2/m, and the floor is {2} mm2/m';
 
 /// Item 9 of 6-2-1-2-3, printed 6-7 (PDF 198):
 ///
@@ -44,10 +65,10 @@ Check slabTopMeshCheck({
   String elementId = '',
 }) {
   final String dir = direction == 'long' ? 'long' : 'short';
-  // The direction in the page's own words. The Arabic notes carried the English
-  // token - «في الاتجاه short» - inside an Arabic sentence, which is the same
-  // defect the row's name had one line up.
-  final String dirAr = dir == 'long' ? 'الطويل' : 'القصير';
+  // The direction as a key, not as an Arabic word in this file: the engine
+  // holds no Arabic, and a ternary between two Arabic words is still Arabic in
+  // the engine. The dictionary carries both words.
+  final String dirKey = dir == 'long' ? kSlabDirectionLong : kSlabDirectionShort;
   // The name is a whole string per direction, not one string with the direction
   // inside it: a key the dictionary can hold. A name with a variable in it is a
   // name the Arabic screen prints in English.
@@ -73,8 +94,7 @@ Check slabTopMeshCheck({
       atMost: false,
       noteEn: 'the clause reaches slabs thicker than 160 mm, and this one is '
           '${_mm(thicknessMm)} mm, so no top mesh is asked for',
-      noteAr: 'البند بيوصل للبلاطات اللي سمكها أكتر من 160 مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
-          'فمفيش شبكة علوية مطلوبة',
+      noteAr: arf(kTopMeshNotApplicable, <String>[_mm(thicknessMm)]),
       evidence: CheckEvidence.code,
     );
   }
@@ -101,13 +121,28 @@ Check slabTopMeshCheck({
             '${_mm(requirement.fractionMm2PerM)} mm²/m, and the floor is '
             '${_mm(requirement.floorMm2PerM)} mm²/m',
     noteAr: ok
-        ? '${_mm(providedMm2PerM)} مم²/م شبكة علوية مقابل ${_mm(required)} مم²/م '
-            'المطلوبة في الاتجاه \u2066$dirAr\u2069 (السمك ${_mm(thicknessMm)} مم > 160)'
-        : 'البلاطة ${_mm(thicknessMm)} مم، فالبند 9 بيطلب ${_mm(required)} مم²/م شبكة '
-            'علوية في الاتجاه \u2066$dirAr\u2069، والتصميم بيحط ${_mm(providedMm2PerM)} مم²/م. '
-            '${requirement.fractionGoverns ? 'الحاكم نسبة الـ20٪' : 'الحاكم أرضية 5 أسياخ 8 مم/م'}: '
-            '20٪ من الرئيسي ${_mm(requirement.mainMm2PerM)} = ${_mm(requirement.fractionMm2PerM)} مم²/م، '
-            'والأرضية ${_mm(requirement.floorMm2PerM)} مم²/م',
+        ? arf(kTopMeshPass, <String>[
+            _mm(providedMm2PerM),
+            _mm(required),
+            arf(dirKey, const <String>[]),
+            _mm(thicknessMm),
+          ])
+        : '${arf(kTopMeshFail, <String>[
+            _mm(thicknessMm),
+            _mm(required),
+            arf(dirKey, const <String>[]),
+            _mm(providedMm2PerM),
+          ])} '
+            '${arf(
+              requirement.fractionGoverns
+                  ? kTopMeshGovernsShare
+                  : kTopMeshGovernsFloor,
+              <String>[
+                _mm(requirement.mainMm2PerM),
+                _mm(requirement.fractionMm2PerM),
+                _mm(requirement.floorMm2PerM),
+              ],
+            )}',
     evidence: CheckEvidence.code,
   );
 }
@@ -170,6 +205,289 @@ Check slabBottomAtSupportsCheck({
   );
 }
 
+
+/// The sentences of item أ of 6-2-1-3-4, as keys: the engine holds no Arabic.
+///
+/// The notes were written inline in Arabic first, and the guard that keeps the
+/// engine free of it counted three more lines than the file is allowed - which
+/// is the guard doing its job. The Arabic lives in the dictionary, and the row
+/// reads it through `arf`.
+const String kSlabSpacingPass =
+    'the widest spacing between the main bars in the moment regions is {0} mm, '
+    'against the {1} mm the clause allows';
+const String kSlabSpacingFail =
+    'the main bars are {0} mm apart in the moment regions, and the clause '
+    'allows {1} mm';
+const String kSlabNoBars = 'the design chose no bars, so there is no spacing '
+    'to judge';
+const String kSlabSharePass =
+    'the secondary direction carries {0} mm2 a metre against {1} mm2 a metre '
+    'in the main one, a share of {2} per cent against the quarter the clause '
+    'asks for';
+const String kSlabShareFail =
+    'the secondary direction carries only {0} mm2 a metre against {1} mm2 a '
+    'metre in the main one, {2} per cent where the clause asks for a quarter';
+const String kSlabOneDirectionEmpty =
+    'one direction has no steel in the design, so there is no ratio between '
+    'the two to judge';
+const String kSlabCountPass =
+    '{0} bars a metre at the widest spacing, against the five the clause asks '
+    'for - the same limit as the {1} mm, stated as a count';
+const String kSlabCountFail =
+    '{0} bars a metre at the widest spacing, and the clause asks for five - '
+    'the same limit as the {1} mm, stated as a count';
+const String kSlabBarRefusal =
+    'the schedule cannot build one of the areas at a spacing a slab bar may be '
+    'called at: it needs {0} mm2/m, the largest bar at the tightest legal '
+    'spacing provides {1} mm2/m, a shortfall of {2} mm2/m';
+const String kSlabBarLine =
+    '{0} mm2/m needed, {1} chosen, {2} mm2/m provided';
+const String kSlabNoBarsChosen =
+    'the design chose no bars, so there is no bar to print';
+const String kSlabNoBarsCount =
+    'the design chose no bars, so there is no count to judge';
+
+/// Item أ of 6-2-1-3-4, printed p.6-9 (PDF 200): the largest spacing between
+/// the main bars in the moment regions does not exceed 200 mm.
+///
+/// The page card prints this through `slabDetailing`, and the verification tab
+/// had no row for it at all: a panel whose bars are drawn at 250 mm read green
+/// in the tab, and the one place the limit lived was a card the reader has to
+/// already be on. The number is the bars the design chose, not the area it
+/// needs - an area says nothing about how it is arranged.
+///
+/// The same limit is item 4 of 6-2-1-2-3 (p.6-7) for the solid slab, and item
+/// أ of 6-2-1-3-4 (p.6-9) for the two-way one. This design is the two-way one,
+/// so the row cites the clause the page already cites for it.
+Check slabMainSpacingCheck({
+  required double spacingShortMm,
+  required double spacingLongMm,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code(
+    '6-2-1-3-4 item a',
+    page: '6-9',
+    note: 'the same 200 mm is item 4 of 6-2-1-2-3, p.6-7, for a solid slab',
+  );
+  const String nameKey =
+      'Largest main-bar spacing in the moment regions, item a of 6-2-1-3-4';
+  if (spacingShortMm <= 0 && spacingLongMm <= 0) {
+    return Check(
+      id: 'two_way_max_spacing',
+      elementId: elementId,
+      nameKey: nameKey,
+      verdict: CheckVerdict.notComputed,
+      source: source,
+      atMost: true,
+      noteEn: enf(kSlabNoBars, const <String>[]),
+      noteAr: arf(kSlabNoBars, const <String>[]),
+    );
+  }
+  final double widest =
+      spacingShortMm > spacingLongMm ? spacingShortMm : spacingLongMm;
+  final bool ok = widest <= kSlabMainBarSpacingMaxMm + 1e-9;
+  return Check(
+    id: 'two_way_max_spacing',
+    elementId: elementId,
+    nameKey: nameKey,
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: widest,
+    limit: kSlabMainBarSpacingMaxMm,
+    unit: 'mm',
+    atMost: true,
+    noteEn: enf(ok ? kSlabSpacingPass : kSlabSpacingFail, <String>[
+      _mm(widest),
+      _mm(kSlabMainBarSpacingMaxMm),
+    ]),
+    noteAr: arf(ok ? kSlabSpacingPass : kSlabSpacingFail, <String>[
+      _mm(widest),
+      _mm(kSlabMainBarSpacingMaxMm),
+    ]),
+    evidence: CheckEvidence.code,
+  );
+}
+
+/// The bar the app chose for each of the four areas, and what it provides.
+///
+/// The design computes four areas and `chooseBar` turns each into a diameter
+/// and a spacing; without this row the tab judged the areas and never said
+/// which bar carries them - and a panel whose area the schedule cannot build at
+/// a legal spacing had an empty bar list and no line anywhere saying why. The
+/// row prints the rule it chose by, area against bar against provided, and a
+/// refusal prints its shortfall.
+Check slabBarChoiceCheck({
+  required List<double> requiredAreasMm2PerM,
+  required List<BarLine> bars,
+  required SlabBarChoice? refusal,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code(
+    '6-2-1-2-3',
+    page: '6-6',
+    note: 'the bar is chosen from the area by the same rule the sheet uses: '
+        'the diameter that lands the area on a 5 mm spacing grid, never above '
+        '200 mm, never below 75',
+  );
+  const String nameKey = 'The bar chosen for each area, and what it provides';
+  final List<String> lines = <String>[];
+  final List<String> linesAr = <String>[];
+  for (int k = 0; k < requiredAreasMm2PerM.length && k < bars.length; k++) {
+    final List<String> args = <String>[
+      _mm(requiredAreasMm2PerM[k]),
+      bars[k].call,
+      _mm(bars[k].providedMm2),
+    ];
+    lines.add(enf(kSlabBarLine, args));
+    linesAr.add(arf(kSlabBarLine, args));
+  }
+  if (refusal != null) {
+    return Check(
+      id: 'bar_choice',
+      elementId: elementId,
+      nameKey: nameKey,
+      verdict: CheckVerdict.fail,
+      source: source,
+      value: refusal.maxProvidedMm2,
+      limit: refusal.requiredMm2,
+      unit: 'mm2/m',
+      atMost: false,
+      noteEn: enf(kSlabBarRefusal, <String>[
+        _mm(refusal.requiredMm2),
+        _mm(refusal.maxProvidedMm2),
+        _mm(refusal.shortfallMm2),
+      ]),
+      noteAr: arf(kSlabBarRefusal, <String>[
+        _mm(refusal.requiredMm2),
+        _mm(refusal.maxProvidedMm2),
+        _mm(refusal.shortfallMm2),
+      ]),
+      evidence: CheckEvidence.code,
+    );
+  }
+  return Check(
+    id: 'bar_choice',
+    elementId: elementId,
+    nameKey: nameKey,
+    verdict: lines.isEmpty ? CheckVerdict.notComputed : CheckVerdict.pass,
+    source: source,
+    atMost: false,
+    noteEn: lines.isEmpty
+        ? enf(kSlabNoBarsChosen, const <String>[])
+        : lines.join('; '),
+    noteAr: linesAr.isEmpty
+        ? arf(kSlabNoBarsChosen, const <String>[])
+        : linesAr.join('; '),
+    evidence: CheckEvidence.code,
+  );
+}
+
+/// Item أ of 6-2-1-3-4, printed p.6-9 (PDF 200): the steel in the secondary
+/// direction is at least a quarter of the main direction's.
+///
+/// The clause names a ratio between the two directions, not a floor under each:
+/// the weaker direction is measured against the stronger one, so a panel that
+/// put half its steel in the long direction fails here even though both areas
+/// clear the minimum.
+Check slabSecondaryShareCheck({
+  required double shortMm2PerM,
+  required double longMm2PerM,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code('6-2-1-3-4 item a', page: '6-9');
+  const String nameKey =
+      'Secondary steel against the main direction, item a of 6-2-1-3-4';
+  if (shortMm2PerM <= 0 || longMm2PerM <= 0) {
+    return Check(
+      id: 'secondary_share',
+      elementId: elementId,
+      nameKey: nameKey,
+      verdict: CheckVerdict.notComputed,
+      source: source,
+      atMost: false,
+      noteEn: enf(kSlabOneDirectionEmpty, const <String>[]),
+      noteAr: arf(kSlabOneDirectionEmpty, const <String>[]),
+    );
+  }
+  final bool shortIsMain = shortMm2PerM >= longMm2PerM;
+  final double main = shortIsMain ? shortMm2PerM : longMm2PerM;
+  final double secondary = shortIsMain ? longMm2PerM : shortMm2PerM;
+  final double share = secondary / main;
+  final bool ok = share + 1e-9 >= kSlabSecondaryShareMin;
+  return Check(
+    id: 'secondary_share',
+    elementId: elementId,
+    nameKey: nameKey,
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: share,
+    limit: kSlabSecondaryShareMin,
+    atMost: false,
+    noteEn: enf(ok ? kSlabSharePass : kSlabShareFail, <String>[
+      _mm(secondary),
+      _mm(main),
+      (share * 100).toStringAsFixed(0),
+    ]),
+    noteAr: arf(ok ? kSlabSharePass : kSlabShareFail, <String>[
+      _mm(secondary),
+      _mm(main),
+      (share * 100).toStringAsFixed(0),
+    ]),
+    evidence: CheckEvidence.code,
+  );
+}
+
+/// Item أ of 6-2-1-3-4, printed p.6-9 (PDF 200): at least five bars a metre in
+/// the moment regions.
+///
+/// It is the 200 mm of the spacing row stated as a count - 1000 / 200 is
+/// exactly five - and the row says so in its note, so a reader who sees two
+/// rows does not go looking for a second condition that is not there.
+Check slabMainBarCountCheck({
+  required double spacingShortMm,
+  required double spacingLongMm,
+  String elementId = '',
+}) {
+  const SourceRef source = SourceRef.code('6-2-1-3-4 item a', page: '6-9');
+  const String nameKey =
+      'Bars per metre in the moment regions, item a of 6-2-1-3-4';
+  if (spacingShortMm <= 0 && spacingLongMm <= 0) {
+    return Check(
+      id: 'main_bar_count',
+      elementId: elementId,
+      nameKey: nameKey,
+      verdict: CheckVerdict.notComputed,
+      source: source,
+      atMost: false,
+      noteEn: enf(kSlabNoBarsCount, const <String>[]),
+      noteAr: arf(kSlabNoBarsCount, const <String>[]),
+    );
+  }
+  final double widest =
+      spacingShortMm > spacingLongMm ? spacingShortMm : spacingLongMm;
+  final double count = widest > 0 ? 1000 / widest : 0;
+  final bool ok = count + 1e-9 >= kSlabMainBarCountMin;
+  return Check(
+    id: 'main_bar_count',
+    elementId: elementId,
+    nameKey: nameKey,
+    verdict: ok ? CheckVerdict.pass : CheckVerdict.fail,
+    source: source,
+    value: count,
+    limit: kSlabMainBarCountMin,
+    unit: '/m',
+    atMost: false,
+    noteEn: enf(ok ? kSlabCountPass : kSlabCountFail, <String>[
+      count.toStringAsFixed(1),
+      _mm(kSlabMainBarSpacingMaxMm),
+    ]),
+    noteAr: arf(ok ? kSlabCountPass : kSlabCountFail, <String>[
+      count.toStringAsFixed(1),
+      _mm(kSlabMainBarSpacingMaxMm),
+    ]),
+    evidence: CheckEvidence.code,
+  );
+}
 
 /// Item 3 of 6-2-1-2-3, printed 6-7 (PDF 198):
 ///
@@ -687,6 +1005,31 @@ List<Check> slabClauseChecks(
     direction: 'long',
     positiveMm2PerM: design.asPosLong,
     atSupportsMm2PerM: bottomAtSupportsLongMm2PerM ?? design.asPosLong,
+    elementId: elementId,
+  ));
+  final List<BarLine> mainBars = design.bars;
+  out.add(slabBarChoiceCheck(
+    requiredAreasMm2PerM: design.requiredAreas,
+    bars: design.bars,
+    refusal: design.barRefusal,
+    elementId: elementId,
+  ));
+
+  out.add(slabMainSpacingCheck(
+    spacingShortMm: mainBars.isEmpty ? 0 : mainBars[0].spacingMm,
+    spacingLongMm: mainBars.length > 1 ? mainBars[1].spacingMm : (mainBars.isEmpty ? 0 : mainBars[0].spacingMm),
+    elementId: elementId,
+  ));
+  out.add(slabSecondaryShareCheck(
+    shortMm2PerM: design.asPosShort,
+    longMm2PerM: design.asPosLong,
+    elementId: elementId,
+  ));
+  out.add(slabMainBarCountCheck(
+    spacingShortMm: mainBars.isEmpty ? 0 : mainBars[0].spacingMm,
+    spacingLongMm: mainBars.length > 1
+        ? mainBars[1].spacingMm
+        : (mainBars.isEmpty ? 0 : mainBars[0].spacingMm),
     elementId: elementId,
   ));
   if (longMesh != null) {
