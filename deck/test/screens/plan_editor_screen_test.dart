@@ -1551,18 +1551,18 @@ void main() {
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     // Before the pen: the bar carries the one instruction a new sheet needs.
-    expect(find.text(tr('no walls yet: tap twice to draw one')), findsOneWidget);
+    expect(find.text(tr('to draw a wall: + then Wall, then drag on the sheet')), findsOneWidget);
     expect(find.text(tr('Drawing on: two taps stop it')), findsNothing);
     // At its own size, not shrunk to fit beside seven controls: a sentence a
     // reader has to guess at is worse than a shorter one.
-    final Rect hint = tester.getRect(find.text(tr('no walls yet: tap twice to draw one')));
+    final Rect hint = tester.getRect(find.text(tr('to draw a wall: + then Wall, then drag on the sheet')));
     expect(hint.height, greaterThanOrEqualTo(24));
 
     await _arm(tester);
     // After it: the badge says it, the bar does not say it again.
     expect(find.text(tr('Drawing on: two taps stop it')), findsOneWidget);
     expect(
-      find.text(tr('no walls yet: tap twice to draw one')),
+      find.text(tr('to draw a wall: + then Wall, then drag on the sheet')),
       findsNothing,
       reason: 'two copies of one instruction on a 360 px phone are two unreadable copies',
     );

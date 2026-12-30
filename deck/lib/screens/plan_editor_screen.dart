@@ -953,10 +953,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             // The whole instruction: clipped at one line it read "no walls yet:
             // tap twice to dr", and the half a reader keeps is not the half
             // that tells him what to do.
-            // The truth about the gesture that exists now: the pen is in the
-            // Add menu, and a drag on the sheet draws. The old line told him to
-            // tap twice, which armed a pen he did not know he had armed.
-            tr('no walls yet: tap twice to draw one'),
+            // The line names the door that exists: Wall in the Add menu, then
+            // a drag. It used to say "tap twice", which was the hidden gesture
+            // and not the menu - a man read it, tapped twice, and armed a pen
+            // he did not know he had armed.
+            tr('to draw a wall: + then Wall, then drag on the sheet'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: ts(context, size: 11, color: t.muted),
