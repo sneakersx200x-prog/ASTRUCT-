@@ -55,9 +55,9 @@ const Map<String, String> _ar = {
       'العقد: عزم واحد لكل عقدة، والعضو اللي جابه',
   'end': 'النهاية',
   'NOT ENTERED | torsion: no torque is entered for this beam, so the design carries no torsion steel and claims none (cl 4-2-3, p.4-43)':
-      'الفتل مش مدخل | مفيش عزم فتل متسجل للكمرة دي، فالتصميم مالوش حديد فتل ومش بيدّعي إنه فيه (بند 4-2-3، ص.4-43)',
+      'الفتل مش مدخل | مفيش عزم فتل متسجل للكمرة دي، فالتصميم مالوش حديد فتل ومش بيدعي إنه فيه (بند 4-2-3، ص.4-43)',
   'STATED | torsion: 0.0 kNm, stated for this beam. No torsion steel is designed, and the zero is his statement, not an absence':
-      'مُقرَّر | الفتل 0.0 kN.m، متقرر للكمرة دي. مفيش حديد فتل مصمم، والصفر ده قراره هو مش غياب',
+      'مقرر | الفتل 0.0 kN.m، متقرر للكمرة دي. مفيش حديد فتل مصمم، والصفر ده قراره هو مش غياب',
   'sum': 'المجموع',
   "The joint's number is the drawing's; the members' ends are each member's own sign, and the sum under them is over those.":
       'رقم العقدة زي ما هو على الرسمة؛ أطراف الأعضاء بإشارة كل عضو، والمجموع تحتها هو مجموعها',
@@ -7090,11 +7090,11 @@ const Map<String, String> _ar = {
       'الارتفاع الصافي على القطر؛ جدول 6-7 ص.6-43 لحد العمود القصير، وجدول 6-8 للسقف',
   'the design is being computed': 'التصميم بيتحسب',
   'the numbers fill this page when the run finishes; there is nothing to type or open':
-      'الأرقام هتكمّل الصفحة دي لما التشغيل يخلص؛ مفيش حاجة تتكتب أو تتفتح',
-  'the design has not run yet': 'التصميم لسه ماتشغّلش',
+      'الأرقام هتكمل الصفحة دي لما التشغيل يخلص؛ مفيش حاجة تتكتب أو تتفتح',
+  'the design has not run yet': 'التصميم لسه ماتشغلش',
   'Computing': 'بيتحسب',
   'the columns are being designed; the page fills itself when the run finishes':
-      'الأعمدة بتتصمم؛ الصفحة هتكمّل لوحدها لما التشغيل يخلص',
+      'الأعمدة بتتصمم؛ الصفحة هتكمل لوحدها لما التشغيل يخلص',
   'Section limit  Mu lim': 'حد المقطع  Mu lim',
   'the balanced limit of the section as detailed': 'حد الاتزان للمقطع كما هو مفصل',
   'Moment against the section limit': 'العزم مقابل حد المقطع',
