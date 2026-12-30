@@ -311,6 +311,23 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
               children: <Widget>[
                 _header(context, t),
                 for (final TieBeamRun r in design.runs) _row(context, t, r),
+                // The engine sizes every tie on its own weight and says so in
+                // its own note; the note was written and read by nobody, so the
+                // page printed a bar with no word about where it came from. A
+                // minimum read as a design is the defect, not the number.
+                if (design.runs.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      tr(
+                        'the tie is sized on its own weight: the soil above it '
+                        'and the seismic axial force are not in this number, so '
+                        'this reinforcement is the clause minimum and not an '
+                        'analysis',
+                      ),
+                      style: ts(context, size: 10.5, color: t.warn, height: 1.4),
+                    ),
+                  ),
               ],
             ),
           ),

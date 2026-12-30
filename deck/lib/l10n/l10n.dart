@@ -801,6 +801,8 @@ const Map<String, String> _ar = {
 
   'Ties': 'كمرات الربط',
   'The ties': 'كمرات الربط',
+  'the tie is sized on its own weight: the soil above it and the seismic axial force are not in this number, so this reinforcement is the clause minimum and not an analysis':
+      'الميدة محسوبة على وزنها الذاتي: التراب اللي فوقها وقوة الشد الزلزالية مش في الرقم، فالتسليح ده حد أدنى من الكود ومش ناتج تحليل',
   'Formwork, tie beams': 'شدة كمرات الربط',
   'The section and the materials': 'المقطع والمواد',
   'From the sheet and the project': 'من الشيت والمشروع',
