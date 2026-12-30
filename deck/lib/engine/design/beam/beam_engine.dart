@@ -1134,12 +1134,34 @@ BeamResult designBeam({
   final double asPos = doublyPos != null
       ? maxOf2(doublyPos.as, asMinTotalMm2)
       : (asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2);
+  // The hogging face gets the same floor, and it did not have one. cl
+  // 4-2-1-2-4-ج is a minimum on the longitudinal steel in tension, and the top
+  // bars are tension steel: a 300x500 carrying 40 kN.m came back with 269 mm2
+  // where the clause's floor is 375. The floor is taken on the face's own
+  // effective depth and against the face's own flexural steel, because part 2
+  // of the clause is stated against the computed ratio - the top face is not
+  // the bottom face with a different number in it.
+  final double asNegFlexLeft = flexureAs(muNegLeft, dT, fcd, fyd, b: width);
+  final double asNegFlexRight = flexureAs(muNegRight, dT, fcd, fyd, b: width);
+  BeamMinSteel asMinForTop(double asFlexMm2) => beamAsMinMm2(
+    widthMm: width,
+    effectiveDepthMm: dT,
+    depthMm: depth,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: width,
+    flangeThicknessMm: 0,
+    mildSteel: mildSteel,
+  );
+  final double asMinTopLeft = asMinForTop(asNegFlexLeft).mm2;
+  final double asMinTopRight = asMinForTop(asNegFlexRight).mm2;
   final double asNegLeftMm2 = doublyNegLeft != null
-      ? doublyNegLeft.as
-      : flexureAs(muNegLeft, dT, fcd, fyd, b: width);
+      ? maxOf2(doublyNegLeft.as, asMinTopLeft)
+      : (asNegFlexLeft > asMinTopLeft ? asNegFlexLeft : asMinTopLeft);
   final double asNegRightMm2 = doublyNegRight != null
-      ? doublyNegRight.as
-      : flexureAs(muNegRight, dT, fcd, fyd, b: width);
+      ? maxOf2(doublyNegRight.as, asMinTopRight)
+      : (asNegFlexRight > asMinTopRight ? asNegFlexRight : asMinTopRight);
 
   // cl 6-3-1-9 (5) and (6), printed p.6-39: a beam deeper than 600 mm gets side
   // shrinkage bars on each face, 300 mm apart or closer, of a diameter not less
