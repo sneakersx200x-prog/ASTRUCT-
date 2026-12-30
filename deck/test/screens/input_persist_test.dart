@@ -16,6 +16,7 @@ import 'package:astruct/screens/foundation/tie_beams_screen.dart';
 import 'package:astruct/screens/pile_cap_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(
   name: 'P',
@@ -64,7 +65,7 @@ Future<void> _roundTrip(
   await tester.pumpAndSettle();
 
   expect(
-    state.project!.maybeNumber(module, key),
+    state.project!.numberAt(StorageKey.of(module, key)!),
     double.parse(typed),
     reason: '$module.$key did not reach the project',
   );

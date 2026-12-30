@@ -26,6 +26,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -238,7 +239,7 @@ void main() {
     await shoot('02_ribbed_type_card');
     log('rib fields visible while ribbed: '
         '${find.byKey(const ValueKey<String>('ribSpacingMm')).evaluate().length}');
-    log("project slab type now: ${state.project?.maybeNumber("slab", "type")}");
+    log("project slab type now: ${state.project?.numberAt(StorageKey.of("slab", "type")!)}");
 
     await type(<String, String>{
       'ribSpacingMm': '500',
@@ -315,10 +316,10 @@ void main() {
       ribTexts.add(
           '$key=${found.isEmpty ? 'MISSING' : ((found.first.widget as TextField).controller?.text ?? '')}');
     }
-    log('after restart: type=${state2.project?.maybeNumber("slab", "type")}');
+    log('after restart: type=${state2.project?.numberAt(StorageKey.of("slab", "type")!)}');
     log('after restart, the card shows: $ribTexts');
-    log('project still holds: ${state2.project?.maybeNumber("slab", "ribSpacingMm")} / '
-        '${state2.project?.maybeNumber("slab", "toppingBarMm")}');
+    log('project still holds: ${state2.project?.numberAt(StorageKey.of("slab", "ribSpacingMm")!)} / '
+        '${state2.project?.numberAt(StorageKey.of("slab", "toppingBarMm")!)}');
 
     // The acceptance number: the panel's steel on the page, in the schedule and
     // in the bill, for this project, from this project's own model.
@@ -328,7 +329,7 @@ void main() {
       final ProjectReading reading =
           ProjectReading.read(project: state2.project!, model: model);
       log('ACCEPT panels=${ribbed.panels.length} missing=${ribbed.missing} '
-          'refused=${ribbed.refused} type=${state2.project?.maybeNumber("slab", "type")}');
+          'refused=${ribbed.refused} type=${state2.project?.numberAt(StorageKey.of("slab", "type")!)}');
       for (final RibbedPanel p in ribbed.panels) {
         final double page = ribbedPanelSteelKg(p);
         final double bill = reading.schedule!.slabMarks
@@ -411,6 +412,6 @@ void main() {
     await t.pump();
     await realWait(2);
     await shoot('05_waffle_note');
-    log('project slab type now: ${state.project?.maybeNumber("slab", "type")}');
+    log('project slab type now: ${state.project?.numberAt(StorageKey.of("slab", "type")!)}');
   });
 }

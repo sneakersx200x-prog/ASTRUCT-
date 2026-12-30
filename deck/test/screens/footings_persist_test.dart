@@ -75,7 +75,7 @@ void main() {
     for (final MapEntry<String, String> e in typed.entries) {
       final String module = e.key == kSoilFoundingDepthKey ? kSoilModule : 'footings';
       expect(
-        state.project!.maybeNumber(module, e.key),
+        state.project!.numberAt(StorageKey.of(module, e.key)!),
         double.parse(e.value),
         reason: '${e.key} did not reach $module',
       );

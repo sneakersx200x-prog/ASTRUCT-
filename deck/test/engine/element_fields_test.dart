@@ -16,6 +16,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(name: 'a building');
 
@@ -181,7 +182,7 @@ void main() {
       expect(saved.keys.toSet(), kPileCapKeys.toSet(),
           reason: 'the screen and the reader are two ends of one key list');
       for (final MapEntry<String, double> e in saved.entries) {
-        p.setValue(kPileCapModule, e.key, e.value);
+        p.put(StorageKey.of(kPileCapModule, e.key)!,  e.value);
       }
 
       final PileCapInput i = _cap().withProjectFields(p);

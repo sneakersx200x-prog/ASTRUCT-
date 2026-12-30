@@ -45,12 +45,12 @@ void main() {
       'fcu': 30, 'fy': 420, 'cover': 25, 'barDia': 12, 'thickness': 140,
       'spanM': 5, 'otherSpanM': 6, 'wu': 12.5,
       'shortContinuity': 0, 'longContinuity': 0, 'wDead': 9.0, 'wLive': 2.0,
-    }.entries) { p.setValue('slab', v.key, v.value); }
+    }.entries) { p.put(StorageKey.of('slab', v.key)!,  v.value); }
     collect();
     for (final MapEntry<String, double> v in <String, double>{
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
-    }.entries) { p.setValue('loads', v.key, v.value); }
+    }.entries) { p.put(StorageKey.of('loads', v.key)!,  v.value); }
     collect();
     final List<String> missing = <String>[
       for (final String c in all) if (!translations.containsKey(c)) c,

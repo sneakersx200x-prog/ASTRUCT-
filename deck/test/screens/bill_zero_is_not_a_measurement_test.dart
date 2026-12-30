@@ -14,6 +14,7 @@ import 'package:astruct/screens/results/results_data.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<AppState> _open({required bool withLoads}) async {
   final Directory dir = Directory.systemTemp.createTempSync('billzero');
@@ -36,13 +37,13 @@ Future<AppState> _open({required bool withLoads}) async {
     'fcu': 30, 'fy': 420, 'cover': 25, 'barDia': 12, 'thickness': 140,
     'spanM': 5, 'otherSpanM': 6, 'wu': 12.5, 'shortContinuity': 0,
     'longContinuity': 0, 'wDead': 9.0, 'wLive': 2.0}.entries) {
-    p.setValue('slab', v.key, v.value);
+    p.put(StorageKey.of('slab', v.key)!,  v.value);
   }
   if (withLoads) {
     for (final MapEntry<String, double> v in <String, double>{
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5}.entries) {
-      p.setValue('loads', v.key, v.value);
+      p.put(StorageKey.of('loads', v.key)!,  v.value);
     }
   }
   await state.store.save(p);

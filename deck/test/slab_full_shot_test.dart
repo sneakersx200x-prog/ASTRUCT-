@@ -16,6 +16,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -153,7 +154,7 @@ void main() {
     
     log('rib fields visible while ribbed: '
         '${find.byKey(const ValueKey<String>('ribSpacingMm')).evaluate().length}');
-    log("project slab type now: ${state.project?.maybeNumber("slab", "type")}");
+    log("project slab type now: ${state.project?.numberAt(StorageKey.of("slab", "type")!)}");
 
     await type(<String, String>{
       'ribSpacingMm': '500',
@@ -195,6 +196,6 @@ void main() {
     await t.pump();
     await realWait(2);
     
-    log('project slab type now: ${state.project?.maybeNumber("slab", "type")}');
+    log('project slab type now: ${state.project?.numberAt(StorageKey.of("slab", "type")!)}');
   });
 }

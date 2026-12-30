@@ -32,7 +32,7 @@ void main() {
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
     }.entries) {
-      p.setValue('loads', v.key, v.value);
+      p.put(StorageKey.of('loads', v.key)!,  v.value);
     }
     p.put(StorageKey.slabFcu, 30.0);
     p.put(StorageKey.slabFy, 420.0);
@@ -56,7 +56,7 @@ void main() {
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
     }.entries) {
-      project.setValue('loads', v.key, v.value);
+      project.put(StorageKey.of('loads', v.key)!,  v.value);
     }
     project.put(StorageKey.slabFcu, 30.0);
     project.put(StorageKey.slabFy, 420.0);

@@ -25,6 +25,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The numbers the slab and the loads have carried since the first census, so
 /// the building with a wall is the building the older images were drawn on.
@@ -75,10 +76,10 @@ Future<Project> censusProject(
     slabThicknessM: 0.14,
   );
   for (final MapEntry<String, double> v in _slab.entries) {
-    p.setValue('slab', v.key, v.value);
+    p.put(StorageKey.of('slab', v.key)!,  v.value);
   }
   for (final MapEntry<String, double> v in _loads.entries) {
-    p.setValue('loads', v.key, v.value);
+    p.put(StorageKey.of('loads', v.key)!,  v.value);
   }
   if (withWall) p.modules['walls'] = censusWall();
   await store.save(p);

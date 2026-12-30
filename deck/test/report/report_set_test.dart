@@ -18,6 +18,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_inputs.dart';
 import 'package:astruct/report/report_set.dart';
 import 'package:astruct/report/set_report.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The building the report's panel comes from: its spans and its design load
 /// are the model's, not a project key a screen wrote.
@@ -47,7 +48,7 @@ BuildingModel modelWith({
 
 Project projectWith(Map<String, Map<String, dynamic>> modules) {
   final Project p = Project(name: 'Nile building');
-  modules.forEach((m, kv) => kv.forEach((k, v) => p.setValue(m, k, v)));
+  modules.forEach((m, kv) => kv.forEach((k, v) => p.put(StorageKey.of(m, k)!,  v)));
   return p;
 }
 

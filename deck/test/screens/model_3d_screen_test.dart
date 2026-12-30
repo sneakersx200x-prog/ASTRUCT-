@@ -247,7 +247,7 @@ void main() {
       'soilDensity': 18,
       'concreteDensity': 25,
     }.entries) {
-      p.setValue('footings', e.key, e.value);
+      p.put(StorageKey.of('footings', e.key)!,  e.value);
     }
     // The ends the columns stand on: the footing design runs the column design
     // inside itself, and a column with no stated ends has no base numbers for
