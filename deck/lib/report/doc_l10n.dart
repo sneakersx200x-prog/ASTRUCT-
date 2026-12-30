@@ -226,6 +226,19 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'The governorate': 'المحافظة',
+  'The seismic zone': 'المنطقة الزلزالية',
+  'The design ground acceleration': 'عجلة التصميم الأرضية',
+  'typed by you': 'مكتوب بيدك',
+  'the table prints': 'الجدول بيطبع',
+  'The basic wind speed': 'سرعة الرياح الأساسية',
+  'the nearest printed site': 'أقرب موقع مطبوع',
+  'clause 7-4-2': 'بند 7-4-2',
+  'approved by you': 'بموافقتك',
+  'The coordinate the site was read from': 'الإحداثي اللي اتقرا منه الموقع',
+  'The zone is the governorate row': 'المنطقة من سطر المحافظة',
+  'its coordinate is the governorate capital, not the project site': 'إحداثياته عاصمة المحافظة مش موقع المشروع',
+  'The coordinates came from': 'الإحداثيات من',
   // S-04, the pile layout: what the plate says about the piles it draws.
   '{0} piles \u03c6{1}': '{0} خازوق \u03c6{1}',
   '{0} pile \u03c6{1}': '{0} خازوق \u03c6{1}',
