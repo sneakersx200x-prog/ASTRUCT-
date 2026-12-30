@@ -324,6 +324,7 @@ class SlabPanelDeflectionInput {
     required this.fy,
     required this.asProvidedMm2,
     required this.momentServiceKnm,
+    required this.loadShare,
     required this.wDeadKnm2,
     required this.wLiveKnm2,
     required this.zeta,
@@ -346,6 +347,18 @@ class SlabPanelDeflectionInput {
 
   /// The service moment in the short direction, kN.m per metre.
   final double momentServiceKnm;
+
+  /// The share of the panel's load the short direction carries: table (6-1)'s
+  /// alpha, p.6-8, read at the panel's own r. Eq [6-7-a] writes the short
+  /// direction's moment as alpha w a^2 / 8, so the strip that carries that
+  /// moment is a strip under alpha w - and the deflection of the panel is the
+  /// deflection of that strip. Without it the deflection was the deflection of
+  /// a one-way strip under the whole load, which is a different panel: the same
+  /// panel was designed on 12.66 kN.m and checked on 28.13.
+  ///
+  /// Required and with no default: a share this file invented would be a
+  /// deflection about another building.
+  final double loadShare;
 
   /// The service loads, kN/m2.
   final double wDeadKnm2, wLiveKnm2;
@@ -472,6 +485,8 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
       i.fy <= 0 ||
       i.asProvidedMm2 <= 0 ||
       i.momentServiceKnm <= 0 ||
+      i.loadShare <= 0 ||
+      i.loadShare > 1 ||
       i.wDeadKnm2 < 0 ||
       i.wLiveKnm2 < 0 ||
       i.elasticFactor <= 0) {
@@ -496,15 +511,18 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
     igMm4: ig,
     icrMm4: icr,
   );
+  // The strip that carries the short direction's moment carries alpha of the
+  // panel's load (Eq [6-7-a], p.6-8): the deflection is that strip's, not a
+  // one-way strip's under the whole load.
   final deadPlusLive = elasticDeflectionMm(
-    wKnm2: i.wDeadKnm2 + i.wLiveKnm2,
+    wKnm2: i.loadShare * (i.wDeadKnm2 + i.wLiveKnm2),
     spanMm: i.shortSpanMm,
     eNmm2: ec,
     inertiaMm4: ie,
     factor: i.elasticFactor,
   );
   final dead = elasticDeflectionMm(
-    wKnm2: i.wDeadKnm2,
+    wKnm2: i.loadShare * i.wDeadKnm2,
     spanMm: i.shortSpanMm,
     eNmm2: ec,
     inertiaMm4: ie,
@@ -570,6 +588,13 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
       'the dead load behind this number: {0} kN/m2, the project\'s own (the '
       'slab\'s weight plus what the project carries), not a stand-in',
       <String>[i.wDeadKnm2.toStringAsFixed(2)],
+    ),
+  );
+  notes.add(
+    SlabDeflectionNote(
+      'the short direction carries {0} of the panel load - alpha of table (6-1), '
+      'Eq [6-7-a], p.6-8 - so the deflection and the moment are the same strip\'s',
+      <String>[i.loadShare.toStringAsFixed(2)],
     ),
   );
   notes.add(

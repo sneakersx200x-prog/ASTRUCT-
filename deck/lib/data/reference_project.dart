@@ -129,6 +129,25 @@ void writeReferenceValues(Project p) {
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
 
+  // The deflection's three designer's inputs, and they are **sample entries**,
+  // not code values. ECP 203-2025 p.4-64 names «الجزء الدائم من الأحمال الحية»
+  // and gives it no number: the fraction is the designer's, and the print has
+  // no table for it (checked - table (4-1), pp.31-32, is live loads by
+  // occupancy and has no such column). Without a value the reference building's
+  // deflection row reads "not computed" on every panel, which is honest and
+  // useless for a building whose whole job is to be designed the moment it
+  // opens.
+  //
+  // So the example carries an example's number, and it is written here as
+  // exactly that: 0.30 of the live load sustained, the long-term age five years
+  // or more (xi = 2.00) and the finishes going on at six months (xi = 1.20),
+  // both read off figure (4-31) p.4-62. A real project gets none of this from
+  // here - the fields are its own, with no default, and a project that has not
+  // entered them says so on the row.
+  p.setValue('slab', 'sustainedLiveFraction', 0.30);
+  p.setValue('slab', 'zeta1', 2.00);
+  p.setValue('slab', 'zeta2', 1.20);
+
   // The stair's landing, which the detailing reads and the page refuses by
   // name without.
   p.setValue('stair', 'landingSupport', 'beam');

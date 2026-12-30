@@ -21,7 +21,7 @@
 // the inventory on 48bc2771d (the shrinkage sentences) are the same defect
 // seen from the other side. Nothing was dropped: 376 sentences, each one
 // whole.
-const int kNoteCountFloor = 378;
+const int kNoteCountFloor = 379;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -790,6 +790,8 @@ const Set<String> kClauseNoteHashes = {
   '72fb4c31a694',
   // seismic_engine.dart: Sliding: the horizontal force ${_n(sliding, 1)} kN against a fric...
   'd6617c1d8544',
+  // slab_deflection.dart: the short direction carries {0} of the panel load - alpha of tabl...
+  '20929aacb68f',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

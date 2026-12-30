@@ -249,10 +249,15 @@ class TwoWayDesign {
     _ => null,
   };
 
-  /// A pass only when a deflection was computed and came within its limit. An
-  /// exempt panel is exempt, not passing; a panel with no calculation is not
+  /// A pass only when a deflection was computed **and came within its limit**.
+  /// An exempt panel is exempt, not passing; a panel with no calculation is not
   /// computed, and it is not a pass either.
-  bool get deflectionOk => deflectionState == SlabDeflectionState.computed;
+  ///
+  /// This returned true for every panel that had a number, so a panel at 43.4
+  /// mm against a 20.0 mm limit answered "ok" - a function named Ok that says
+  /// yes to a failure is the trap that lets a screen print a pass.
+  bool get deflectionOk =>
+      deflectionState == SlabDeflectionState.computed && deflection!.ok;
 
   /// The line a screen or a sheet prints for the deflection.
   String get deflectionLine => switch (deflectionState) {
@@ -690,8 +695,17 @@ TwoWayDesign? designTwoWaySolid({
   // structural analysis, not a code value, and the basis string says so.
   // `sustainedLiveFraction` is not passed: the code leaves that share to the
   // designer, so the after-finishes part is not computed and the row says so.
+  //
+  // The moment is the panel's own: Eq [6-7-a] (p.6-8) writes the short
+  // direction's moment as alpha w a^2 / 8, with alpha from table (6-1) at the
+  // panel's r - 0.45 at r = 1.2. The deflection used to take the whole load
+  // over the short span (w a^2 / 8, the one-way strip), so the same panel was
+  // designed on 12.66 kN.m and checked on 28.13: two panels on one page, and
+  // the check refused panels the design had just called sound. The strip that
+  // carries alpha w is the strip the deflection belongs to, and `loadShare`
+  // carries alpha to it.
   final double serviceMomentShort =
-      (wDeadKnm2 + wLiveKnm2) * s * s / _spanDenominator[n];
+      alpha * (wDeadKnm2 + wLiveKnm2) * s * s / _spanDenominator[n];
   final double elasticFactor = n == 0
       ? 5 / 384
       : (n == 1 ? 1 / 185 : 1 / 384);
@@ -709,6 +723,7 @@ TwoWayDesign? designTwoWaySolid({
       fy: fy,
       asProvidedMm2: asPosShort,
       momentServiceKnm: serviceMomentShort,
+      loadShare: alpha,
       wDeadKnm2: wDeadKnm2,
       wLiveKnm2: wLiveKnm2,
       // The creep factor's duration term: five years or more, the value the

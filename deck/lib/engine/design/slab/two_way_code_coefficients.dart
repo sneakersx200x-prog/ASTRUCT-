@@ -10,16 +10,23 @@
 // names. The clause says the table's values are the ones used, and the two do
 // not agree everywhere:
 //
-//   r        1.1    1.2    1.3    1.4    1.5    1.6    1.7    1.8    1.9    2.0
-//   table    0.29   0.25   0.21   0.18   0.16   0.14   0.12   0.11   0.09   0.08
-//   Eq 6-8   0.289  0.243  0.207  0.179  0.156  0.137  0.121  0.108  0.097  0.0875
-//   table/Eq  +0.3%  +2.9%  +1.4%  +0.8%  +2.9%  +2.4%  -0.9%  +1.8%  -7.2%  -8.6%
+// The row below is the **beta** row (the long direction), not alpha: the page
+// prints alpha on the line above it, 0.35 to 0.85 rising with r. Read on the
+// page itself, table (6-1), printed p.6-8 = PDF 199:
 //
-// So the table is up to 2.9 per cent above the equation in the middle of the
+//   r        1.0    1.1    1.2    1.3    1.4    1.5    1.6    1.7    1.8    1.9    2.0
+//   alpha    0.35   0.40   0.45   0.50   0.55   0.60   0.65   0.70   0.75   0.80   0.85
+//   beta     0.35   0.29   0.25   0.21   0.18   0.16   0.14   0.12   0.11   0.09   0.08
+//   Eq 6-8   -      0.289  0.243  0.207  0.179  0.156  0.137  0.121  0.108  0.097  0.0875
+//
+// So the printed beta is up to 2.9 per cent above Eq [6-8] in the middle of the
 // range, and the equation is 7 to 9 per cent above the table at the top, where
 // the moment is smallest. Reading the table therefore lowers the moment at
 // r >= 1.9: that is matching the printed code, not a safety margin given up.
-// alpha is the same on both routes at every printed r.
+// Eq [6-8] gives alpha = 0.5 r - 0.15, which is the printed alpha row exactly
+// at every column. The two tables are NOT the same on alpha: (6-1) at r = 1.2
+// gives 0.45 and (6-2-b) gives 0.672, which is the whole point of the clause
+// sending a heavy live load to the second one.
 //
 // Table (6-1), p.6-8 - solid slabs cast monolithically with beams, live load
 // 5 kN/m2 or less. Read off the page right to left, listed here at the printed r.
