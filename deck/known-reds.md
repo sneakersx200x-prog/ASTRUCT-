@@ -162,22 +162,40 @@ the digits swapped for Latin ones and nothing else touched.
 
 ## Engine reds, older than this round
 
+Read on 30 December, each on its own file, each with what it says:
+
 - `test/engine/column_checks_test.dart` - `every row cites the clause and the
   page the print gives it`
+  `Bad state: No element`: the test looks a row up by its citation and the row
+  is not in the list at all. A check the sheet prints is missing from the set
+  the test walks.
 - `test/engine/column_checks_test.dart` - `the rows print as Checks with their
   Arabic names and their state`
+  The reference prints `ECP 203-2025 Eq 4-12-a, p.4-11` where the test wants
+  `203-2025` wrapped in the isolation marks an Arabic line needs. A Latin run
+  inside an Arabic sentence with no isolation is the defect the marks are for.
 - `test/engine/column_size_loop_test.dart` - `the pass cap is not reachable
   today, and this holds that as a fact rather than a hope`
+  The test asserts the cap is not reachable; the flag it reads says it is.
 - `test/engine/column_size_published_test.dart` - `the published size carries
   its own demand`
+  1050 against a ceiling of 1000: the size the sheet publishes does not carry
+  the demand at that same size.
 - `test/engine/geotech_project_test.dart` - `a cap is designed from the project
   block, with no typed capacity`
+  The cap refuses, and the sentence is the reason: `the exposure section of
+  table 4-11, which the crack width limit w_max is read from`. Same shape as
+  the stair's cover - a member that will not design until an input on another
+  card is stated.
 - `test/engine/load_cases_closed_form_test.dart` - `two spans give four cases:
   dead, dead+live, and one per span`
-- `test/engine/project_store_test.dart` - `the inputs are built from the project
-  that was loaded`
-- `test/engine/soil_numbers_single_source_test.dart` - `a project saved before
-  the move keeps its numbers, and says which old field they came from`
+  The app's case names now carry isolation marks around the digit
+  (`دائم + حي على البحر ⁦1⁩`) and the test's expected strings do not. The
+  marks are the newer, correct thing; this is a stale test.
+- `test/engine/project_store_test.dart` - `the inputs are built from the
+  project that was loaded`
+  The inputs the app builds do not read back as built from the project that
+  was loaded.
 
 ## The list the gate reads
 
