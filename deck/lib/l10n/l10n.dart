@@ -1037,6 +1037,7 @@ const Map<String, String> _ar = {
   'cl {0}': 'بند {0}',
   'The stair is detailed': 'السلم متعمول تفصيله',
   'read {0}': 'قراءة {0}',
+  'read': 'مقروء من الورق',
   'The footing design does not run until all three are entered': 'تصميم القواعد لا يتم حتى تدخل القيم الثلاث',
   'Cell in the sheet: {0}': 'الخلية في الشيت: {0}',
   'Save': 'حفظ',

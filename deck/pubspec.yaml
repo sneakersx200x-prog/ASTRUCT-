@@ -48,5 +48,6 @@ flutter:
     # launch, so a row has one home and a copy cannot drift from it.
     - docs/references/pdf-page-map.tsv
     - docs/references/table-page-map.tsv
+    - docs/references/code-tables.json
     - docs/clause-readings.md
     - docs/references/ch4-page-reads.tsv

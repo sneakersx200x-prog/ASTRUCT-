@@ -52,7 +52,13 @@ List<String> registerRowKeys(CodeRegister r, RegisterFilter filter) {
 }
 
 class TablesScreen extends StatefulWidget {
-  const TablesScreen({super.key, this.register, this.loader});
+  const TablesScreen({
+    super.key,
+    this.register,
+    this.loader,
+    this.tablesLoader,
+    this.cells,
+  });
 
   /// Given in a test; the shipped registers otherwise.
   final CodeRegister? register;
@@ -61,12 +67,19 @@ class TablesScreen extends StatefulWidget {
   /// app reads the bundle.
   final Future<CodeRegister> Function()? loader;
 
+  /// How the cells are read. A test hands its own; the app reads the bundle.
+  final Future<Map<String, CodeTable>> Function()? tablesLoader;
+
+  /// Given in a test, so a card can be drawn without a bundle.
+  final Map<String, CodeTable>? cells;
+
   @override
   State<TablesScreen> createState() => _TablesScreenState();
 }
 
 class _TablesScreenState extends State<TablesScreen> {
   CodeRegister? _register;
+  Map<String, CodeTable> _cells = codeTables;
   String? _failure;
   RegisterFilter _filter = RegisterFilter.all;
 
@@ -76,6 +89,7 @@ class _TablesScreenState extends State<TablesScreen> {
     final CodeRegister? given = widget.register;
     if (given != null) {
       _register = given;
+      _cells = widget.cells ?? codeTables;
       return;
     }
     _read();
@@ -85,8 +99,17 @@ class _TablesScreenState extends State<TablesScreen> {
     try {
       final CodeRegister r =
           await (widget.loader ?? loadCodeRegister)();
+      // The cells, from their own file, parsed once here rather than in build.
+      // A missing asset throws, and the catch below shows it: a page that said
+      // "no tables" for a missing file would report a packaging mistake as the
+      // state of the code.
+      final Map<String, CodeTable> cells =
+          await (widget.tablesLoader ?? loadCodeTables)();
       if (!mounted) return;
-      setState(() => _register = r);
+      setState(() {
+        _register = r;
+        _cells = cells;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _failure = '$e');
@@ -284,7 +307,7 @@ class _TablesScreenState extends State<TablesScreen> {
   Widget _tableRow(BuildContext context, AppTokens t, CodeTableRow row) {
     // The cells, when the app holds them: the card is the table, and the
     // evidence goes small under it instead of in a paragraph on its face.
-    final CodeTable? cells = codeTables[row.number];
+    final CodeTable? cells = _cells[row.number];
     if (cells != null) return CodeTableCard(table: cells);
     return _Row(
       state: row.state,
