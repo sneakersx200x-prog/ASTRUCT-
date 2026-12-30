@@ -10,6 +10,7 @@ import '../covers/cover_inputs.dart';
 import '../dimensions.dart';
 import '../tools/bar_schedule.dart' show hisBeamBottomMm, hisBeamTopMm;
 import 'project.dart';
+import 'storage_keys.dart';
 import '../covers/durability_table.dart';
 import '../../../engine/input/project/storage_keys.dart';
 
@@ -87,6 +88,18 @@ class ProjectInputs {
   /// The project's own value, or null when the project does not hold one. Use
   /// this wherever the screen has to tell an empty field from a typed zero.
   double? maybeNumber(String module, String key) => project?.maybeNumber(module, key);
+
+  /// The number under a registry key, or null when the project holds none.
+  ///
+  /// ProjectInputs is the door a design reads the project through, so it
+  /// carries the same registry names as the project: a design that reads a key
+  /// spells it once, in the registry.
+  double? numberAt(StorageKey key) => project?.numberAt(key);
+
+  /// The number under a registry key, or [fallback] when the project holds
+  /// none.
+  double numberOr(StorageKey key, double fallback) =>
+      project?.numberOr(key, fallback) ?? fallback;
 
   /// A value the project holds, spelled the way the app prints it: a whole
   /// number without a decimal tail, anything else as it is.
