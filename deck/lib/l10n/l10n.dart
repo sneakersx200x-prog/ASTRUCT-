@@ -6823,6 +6823,12 @@ const Map<String, String> _ar = {
   'no top steel required': 'مش مطلوب حديد علوي',
   'the panel, its steel and the two numbers that decide them': 'البلاطة وحديدها والرقمين اللي بيحكموا عليهم',
   'the capacity is {0} kN': 'والقدرة {0} kN',
+  'the resistance is {0} kN': 'المقاومة {0} kN',
+  'Soil capacity': 'قدرة التربة',
+  'the pressure is {0} ≤ the allowable {1} kN/m2':
+      'الضغط {0} ≤ المسموح {1} \u2066kN/m2\u2069',
+  'Concrete bearing under the column': 'ارتكاز الخرسانة تحت العمود',
+  'clause': 'بند',
   // The slab's shrinkage and temperature check: the engine names it and the
   'Shrinkage and temperature steel': 'حديد الانكماش ودرجة الحرارة',
   'the net allowable is {0} kPa': 'المسموح الصافي {0} ك.باسكال',

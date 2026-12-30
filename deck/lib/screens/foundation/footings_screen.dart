@@ -1165,6 +1165,25 @@ class _FootingsScreenState extends State<FootingsScreen> {
           // the `?? 0` here would print `0 kN <= 0 kN`, and that division reads
           // as a pass on a check nobody made. The guard is what stops the zero
           // from ever standing in for an answer.
+          // The soil's own capacity, named as the soil's: the concrete bearing
+          // line below it carries a number in the thousands of kN, and a reader
+          // who takes that number for the ground's capacity reads a footing as
+          // ten times safer than the soil it stands on. One line each, each
+          // saying which check it is.
+          if (r.maxGrossPressure != null && _bearing.known)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: BidiText(
+                '${tr('Soil capacity')}: '
+                '${trf('the pressure is {0} ≤ the allowable {1} kN/m2', <String>[
+                  r.maxGrossPressure!.toStringAsFixed(0),
+                  _bearing.kpa.toStringAsFixed(0),
+                ])}'
+                ' · ${tr('utilisation')} '
+                '${r.utilisation?.toStringAsFixed(2) ?? '-'}',
+                style: ts(context, size: 10.5, color: t.faint),
+              ),
+            ),
           if (r.bearing.value != null && r.bearing.limit != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -1175,11 +1194,11 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // line - the capacity came first and a passing footing read as
                 // a failing one - and the engine's numbers are newtons while
                 // the row said kN, which is the same defect one digit over.
-                '${tr(r.bearing.nameKey)}: '
+                '${tr('Concrete bearing under the column')}: '
                 '${trf('the demand is {0} kN', <String>[((r.bearing.value ?? 0) / 1000).toStringAsFixed(0)])} '
                 '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
-                '${trf('the capacity is {0} kN', <String>[((r.bearing.limit ?? 0) / 1000).toStringAsFixed(0)])}'
-                ' · ${r.bearing.source.reference}',
+                '${trf('the resistance is {0} kN', <String>[((r.bearing.limit ?? 0) / 1000).toStringAsFixed(0)])}'
+                ' · ${tr('clause')} ${r.bearing.source.reference}',
                 style: ts(
                   context,
                   size: 10.5,
