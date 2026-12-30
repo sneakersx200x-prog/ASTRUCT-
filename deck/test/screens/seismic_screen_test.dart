@@ -122,7 +122,10 @@ void main() {
   testWidgets('a run stopped on a missing input still prints its gates, and '
       'says which one stopped it', (WidgetTester tester) async {
     useLanguageForSession('ar');
-    await tester.binding.setSurfaceSize(const Size(360, 2400));
+    // The page carries two more fields than it did, and a list builds only what
+    // it shows: the window is sized for the page so the gate count below is a
+    // count of the page and not of the window.
+    await tester.binding.setSurfaceSize(const Size(360, 3000));
     // No soil class: the spectrum has no row to read, so the run stops.
     const SeismicInput refused = SeismicInput(
       place: 'القاهرة',

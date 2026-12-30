@@ -59,6 +59,15 @@ class _SeismicScreenState extends State<SeismicScreen> {
   final TextEditingController _massRatio = TextEditingController();
   final TextEditingController _friction = TextEditingController();
 
+  /// The two factors the equilibrium checks are held to. They are the
+  /// engineer's, not the code's: the code asks for the check and prints no
+  /// factor, so a project without them prints "not computed" for sliding and
+  /// overturning on every footing - and until these two fields existed there
+  /// was nowhere to put them, so no project this app could produce ever
+  /// computed either check.
+  final TextEditingController _reqOverturning = TextEditingController();
+  final TextEditingController _reqSliding = TextEditingController();
+
   /// The storey rows, each its own four controllers so a rebuild never loses
   /// what was typed.
   final List<_StoreyRow> _storeys = <_StoreyRow>[];
@@ -119,6 +128,12 @@ class _SeismicScreenState extends State<SeismicScreen> {
     _friction.text = i.frictionCoefficient == null
         ? ''
         : '${i.frictionCoefficient}';
+    _reqOverturning.text = i.requiredOverturningFactor == null
+        ? ''
+        : '${i.requiredOverturningFactor}';
+    _reqSliding.text = i.requiredSlidingFactor == null
+        ? ''
+        : '${i.requiredSlidingFactor}';
     _type = i.spectralType;
     _soil = i.soil;
     _importance = i.importance;
@@ -171,6 +186,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
       _analysisPeriod,
       _massRatio,
       _friction,
+      _reqOverturning,
+      _reqSliding,
     ]) {
       c.dispose();
     }
@@ -206,6 +223,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
       analysisPeriodS: _n(_analysisPeriod),
       participatingMassRatio: _n(_massRatio),
       frictionCoefficient: _n(_friction),
+      requiredOverturningFactor: _n(_reqOverturning),
+      requiredSlidingFactor: _n(_reqSliding),
     );
   }
 
@@ -383,6 +402,18 @@ class _SeismicScreenState extends State<SeismicScreen> {
                   context,
                   tr('Friction coefficient, mu'),
                   _friction,
+                ),
+                const SizedBox(height: 8),
+                _field(
+                  context,
+                  tr('Required factor against overturning'),
+                  _reqOverturning,
+                ),
+                const SizedBox(height: 8),
+                _field(
+                  context,
+                  tr('Required factor against sliding'),
+                  _reqSliding,
                 ),
               ],
             ),

@@ -309,10 +309,12 @@ class Check {
   /// The fill-in line in the page's language. A row that carries one language
   /// only prints that one rather than nothing: a line in the other language is
   /// still the step, and a blank line is worse than a red mark.
-  String fillIn() =>
-      currentLanguage == 'ar'
-          ? (fillInAr.isNotEmpty ? fillInAr : fillInEn)
-          : (fillInEn.isNotEmpty ? fillInEn : fillInAr);
+  String fillIn() {
+    if (currentLanguage == 'ar') {
+      return fillInAr.isNotEmpty ? ltrRefs(fillInAr) : fillInEn;
+    }
+    return fillInEn.isNotEmpty ? fillInEn : fillInAr;
+  }
 
   /// The note in the page's language. An Arabic page with no Arabic note falls
   /// back to the English one rather than to a blank line: a row that prints
@@ -322,8 +324,17 @@ class Check {
   // No direction marks here: the note is the sentence, and the row that prints
   // it isolates the run. A mark inside the string travels into every comparison
   // and every export that reads it.
-  String note() =>
-      currentLanguage == 'ar' ? (noteAr.isNotEmpty ? noteAr : noteEn) : noteEn;
+  /// The isolation is at the point the row is read out, and not in the text.
+  ///
+  /// A clause number written into an Arabic sentence by hand is still text, and
+  /// the next one will be written by hand too: `noteAr` holds the sentence as
+  /// the engine wrote it, and this is where it is made printable. The English
+  /// fallback is left alone - it is a whole Latin sentence, and isolating it
+  /// word by word draws the marks the report used to show.
+  String note() {
+    if (currentLanguage != 'ar') return noteEn;
+    return noteAr.isNotEmpty ? ltrRefs(noteAr) : noteEn;
+  }
 
   /// How much of the allowance the value uses, in one direction of reading:
   /// 1.0 is exactly at the limit and anything above 1.0 is over it, for a floor

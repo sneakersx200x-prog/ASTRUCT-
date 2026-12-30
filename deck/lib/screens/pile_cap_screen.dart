@@ -47,11 +47,34 @@ class _PileCapScreenState extends State<PileCapScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
+    // A number the page shows is a number the project holds.
+    //
+    // The page opens on the engine's starting values, and they used to be the
+    // screen's alone: the sheet, the report and every other page are built from
+    // the project, so a project saved without the engineer touching a field
+    // held no cap and the paper was made from the engine's defaults - equal to
+    // the page today, and free to drift tomorrow. What he sees is what is
+    // saved, from the first frame.
+    final List<MapEntry<String, double>> toWrite = <MapEntry<String, double>>[];
     for (final String key in _c.keys) {
       final double? v = p.maybeNumber(_module, key);
       if (v != null) {
         _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+        continue;
       }
+      final double? shown =
+          double.tryParse(_c[key]!.text.trim().replaceAll(',', '.'));
+      if (shown != null) toWrite.add(MapEntry<String, double>(key, shown));
+    }
+    if (toWrite.isNotEmpty) {
+      // After the frame: a write notifies the app, and notifying while the tree
+      // is building is the one place a write is not allowed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final MapEntry<String, double> e in toWrite) {
+          context.app.writeValue(_module, e.key, e.value);
+        }
+      });
     }
     // The crack limit is the project's exposure section of table 4-11, not a
     // number this page carries: the cap was designed on 0.2 mm whatever the

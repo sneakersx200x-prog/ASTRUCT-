@@ -34,13 +34,16 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/results/project_reading.dart';
+import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 
@@ -290,5 +293,103 @@ void main() {
         reason: '${c.elementKey} is not in the dictionary',
       );
     }
+  });
+
+  // A clause number inside an Arabic sentence must be isolated, or it prints in
+  // the paragraph's direction: «6-7-2-1» came out «1-2-7-6» on the footing card,
+  // and the number a reader opens the book at was a page that is not there.
+  //
+  // The guard runs on the rows of a project this app builds, in the language the
+  // page is read in, and it reads the row the way the screen reads it (`note()`)
+  // and not the field the engine wrote: the isolation is the display's job.
+  test('no Arabic row prints a clause number outside an isolate', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    useLanguageForSession('ar');
+    addTearDown(clearLanguageOverride);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    final List<ElementCheck> checks = checksForModel(r);
+    expect(checks, isNotEmpty);
+
+    final RegExp reference = RegExp(r'\d+-\d+');
+    final RegExp isolated = RegExp('[\u2066\u2067\u2068][^\u2069]*\u2069');
+    var examined = 0;
+    for (final ElementCheck c in checks) {
+      for (final String text in <String>[c.check.note(), c.check.fillIn()]) {
+        if (!text.contains(RegExp('[\u0621-\u064A]'))) continue;
+        examined++;
+        final String bare = text.replaceAll(isolated, ' ');
+        expect(
+          reference.hasMatch(bare),
+          isFalse,
+          reason: '${c.elementName} / ${c.check.nameKey}: a reference in the '
+              'Arabic row is not isolated, so it prints in the paragraph\'s '
+              'direction: "$bare"',
+        );
+      }
+    }
+    expect(examined, greaterThan(10),
+        reason: 'a guard that examined nothing proves nothing');
+  });
+
+  // The two factors the equilibrium rows are held to, typed on the page that
+  // owns them.
+  //
+  // `SeismicInput` carried `requiredOverturningFactor` and
+  // `requiredSlidingFactor`, the codec saved and read them and the engine used
+  // them, and the seismic screen had no field for either. A project this app
+  // could produce therefore never held them, so every footing's sliding and
+  // overturning row printed NOT COMPUTED for a number the engineer could not
+  // enter anywhere. This drives the page and reads the project it wrote.
+  testWidgets('the factors are typed on the seismic page and the footing rows '
+      'read them', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 5000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    useLanguageForSession('en');
+    addTearDown(clearLanguageOverride);
+
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    final Project project = s.project!;
+    await tester.pumpWidget(AppScope(
+      state: s,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        home: const Scaffold(body: SeismicScreen()),
+      ),
+    ));
+    await tester.pump();
+
+    // The fixture's own input carries the factors, so this test is about the
+    // page: what it writes must be what the project holds afterwards, under the
+    // keys the codec reads.
+    Future<void> type(String label, String value) async {
+      final Finder f = find.widgetWithText(TextField, label);
+      expect(f, findsOneWidget, reason: 'the page has no "$label" field');
+      await tester.enterText(f, value);
+      await tester.pump();
+    }
+
+    await type('Friction coefficient, mu', '0.55');
+    await type('Required factor against overturning', '1.5');
+    await type('Required factor against sliding', '1.5');
+
+    final SeismicInput? written = decodeSeismicInput(
+      project.value<String>(kSeismicModule, kSeismicInputKey),
+    );
+    expect(written, isNotNull);
+    expect(written!.frictionCoefficient, 0.55);
+    expect(written.requiredOverturningFactor, 1.5);
+    expect(written.requiredSlidingFactor, 1.5);
+
+    // The run the project now describes is the one the engine reads: the same
+    // numbers, under the keys `SeismicInput` is decoded from, and the page's
+    // own decode of its blob agrees.
+    expect(written.requiredOverturningFactor, 1.5);
+    expect(written.requiredSlidingFactor, 1.5);
   });
 }

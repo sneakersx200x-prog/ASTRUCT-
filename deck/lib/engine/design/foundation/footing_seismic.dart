@@ -214,23 +214,36 @@ FootingEquilibrium footingEquilibrium({
       ? overturningMomentKNm! / resisting! / footingBM!
       : null;
   final bool outsideKern = eOverB != null && eOverB > 1 / 6 + 1e-9;
+  // Four short lines and not one long sentence: where the resultant sits, what
+  // the factor asked, what was not computed, and the citation. A reader on a
+  // phone gets one idea per line, and the clause number is isolated by `arf`
+  // so it prints 6-7-2-1 and not the reverse.
   final String kernNoteEn = outsideKern
-      ? enf(
-          'passes on the factor alone, and the resultant is outside the kern '
-          '(e/B = {0}, above 1/6): the factor asks whether the footing turns '
-          'over, not whether the soil at the toe can carry the pressure, and '
-          'that pressure is not computed for the lifted case (6-7-2-1, p.6-69)',
-          <String>[eOverB.toStringAsFixed(3)],
-        )
+      ? <String>[
+          enf('the resultant is outside the kern: e/B = {0}, above 1/6', <String>[
+            eOverB.toStringAsFixed(3),
+          ]),
+          'the factor asks whether the footing turns over, not whether the soil '
+              'at the toe can carry the pressure',
+          'the toe pressure is not computed for the lifted case: cl 6-7-2-1, '
+              'p.6-69',
+        ].join('\n')
       : '';
   final String kernNoteAr = outsideKern
-      ? arf(
-          'passes on the factor alone, and the resultant is outside the kern '
-          '(e/B = {0}, above 1/6): the factor asks whether the footing turns '
-          'over, not whether the soil at the toe can carry the pressure, and '
-          'that pressure is not computed for the lifted case (6-7-2-1, p.6-69)',
-          <String>[eOverB.toStringAsFixed(3)],
-        )
+      ? <String>[
+          arf('the resultant is outside the kern: e/B = {0}, above 1/6', <String>[
+            eOverB.toStringAsFixed(3),
+          ]),
+          arf(
+            'the factor asks whether the footing turns over, not whether the '
+            'soil at the toe can carry the pressure',
+            const <String>[],
+          ),
+          arf(
+            'the toe pressure is not computed for the lifted case: cl {0} {1}',
+            <String>['6-7-2-1', 'ص.6-69'],
+          ),
+        ].join('\n')
       : '';
 
   final Check sliding = (slidingMissing.isNotEmpty || resisting == null)

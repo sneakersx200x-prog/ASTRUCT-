@@ -662,16 +662,12 @@ const Map<String, String> _ar = {
       'ورقة البلاطة',
   'the five numbers and the panel, from the project':
       'الخمس أرقام والبلاطة، من المشروع',
-  'the set reads the slab from the project and the project does not hold it':
-      'المجموعة بتقرا البلاطة من المشروع والمشروع مش حافظها',
   'Shop drawings':
       'لوحات التنفيذ',
   'the plate composer hands the set no pages in this build, so the set carries none':
       'مجمع اللوحات مابيديش المجموعة صفحات في البناء ده، فالمجموعة مابتحملش ولا صفحة',
   'Column, beam and footing sheets':
       'أوراق الأعمدة والكمرات والقواعد',
-  'their builders are in the tree and the set does not call them: the project does not hold their designs yet':
-      'بناءاتهم موجودة في الشجرة والمجموعة مش بتنادي عليهم: المشروع لسه مش حافظ تصميماتهم',
   'THE FILE':
       'الملف',
   'a PDF, written on the phone and handed to its share sheet':
@@ -852,6 +848,10 @@ const Map<String, String> _ar = {
   // The soil card on the inputs screen: three values, each with its cell.
   'Every value and its cell in the sheet': 'كل قيمة وخليتها في الشيت',
   'Allowable bearing': 'قدرة تحمل التربة المسموحة',
+  'the resultant is outside the kern: e/B = {0}, above 1/6': 'المحصلة بره قلب القاعدة: e/B = {0}، أكبر من 1/6',
+  'the factor asks whether the footing turns over, not whether the soil at the toe can carry the pressure':
+      'المعامل بيسأل هل القاعدة بتتقلب، مش هل التربة عند الطرف تشيل الضغط',
+  'the toe pressure is not computed for the lifted case: cl {0} {1}': 'الضغط عند الطرف: مش محسوب لحالة الرفع، البند {0} {1}',
   'passes on the factor alone, and the resultant is outside the kern (e/B = {0}, above 1/6): the factor asks whether the footing turns over, not whether the soil at the toe can carry the pressure, and that pressure is not computed for the lifted case (6-7-2-1, p.6-69)':
       'بيعدي على المعامل لوحده، والمحصلة بره الkern \u2066(e/B = {0}، فوق 1/6)\u2069: المعامل بيسأل إذا كانت القاعدة بتتقلب ولا لأ، مش إذا كان التراب تحت الطرف يقدر يشيل الضغط، والضغط ده مش محسوب لحالة الرفع (6-7-2-1، ص.6-69)',
   'reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on the contact that is left. This is an analysis method, not a clause of ECP 203-2025 - the print we hold has no rule for the lifted case (6-7-2-1, p.6-69 assumes full contact) - so the row reads REVIEW and not PASS.':
@@ -2668,8 +2668,6 @@ const Map<String, String> _ar = {
   'cl 4-2-4-1 with the factor of 2.': 'البند 4-2-4-1 بمعامل 2.',
   'L_d against the length from the column face to the cap edge less the cover.': 'L_d مقابل الطول من وش العمود لحرف الهامة ناقص الغطاء.',
   'The straight length available is {0} mm and L_d is {1} mm: the bar cannot be straight, it is bent. The tail the detail has to state is {2} mm.': 'الطول المستقيم المتاح {0} مم والمطلوب L_d = {1} مم: السيخ مش ممكن يبقى مستقيم، بيتعمل بعكفة. طول الذيل اللي الديتيل لازم يقوله {2} مم.',
-  'The strut and node stress is not computed: this edition prints no strut or node stress limit, and 6-7-2-4 (item 3, printed p.6-73) permits the model without one. The tie is sized from statics only.': 'إجهاد الشديلة والعقدة مش محسوب: الطبعة دي مش بتطبع حد إجهاد للشديلة ولا للعقدة، والبند 6-7-2-4 (البند الفرعي 3، مطبوع ص.6-73) بيسمح بالموديل من غير حد. والشدادة متحسبة من الاتزان بس.',
-  '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.': '3 φ مقابل المسافة بين المراكز؛ والنسبة المطبوعة طلب على سعة، يعني 1820 على 1800.',
   '3 φ = {0} mm between pile centres; {1} mm available.':
       '3 φ = {0} مم بين مراكز الخوازيق؛ والمتاح {1} مم.',
   // The cap page's own lines. Each one was printing English on the Arabic
@@ -4145,6 +4143,8 @@ const Map<String, String> _ar = {
   'Base isolated or damped': 'عزل قاعدي أو مخمدات',
   'Elements fixed so they cannot move': 'عناصر مثبتة ما تقدرش تتحرك',
   'Friction coefficient, mu': 'معامل الاحتكاك μ',
+  'Required factor against overturning': 'معامل الأمان المطلوب ضد الإقلاب',
+  'Required factor against sliding': 'معامل الأمان المطلوب ضد الانزلاق',
   'Required overturning factor': 'معامل الانقلاب المطلوب',
   'Required sliding factor': 'معامل الانزلاق المطلوب',
   'The storey drift, 8-8-3-2': 'الحركة النسبية للدور، 8-8-3-2',
@@ -7650,8 +7650,18 @@ String pickText(String ar, String en) => isArabic ? ar : en;
 ///
 /// A line with no Arabic in it is one unit from end to end: it has one
 /// direction, and that direction is the one it was written in.
-String ltrRefs(String s) {
-  if (!isArabic || s.isEmpty) return s;
+String ltrRefs(String s) => isArabic ? isolateLtrRuns(s) : s;
+
+/// The isolation itself, with no question about the page's language.
+///
+/// [arf] builds the Arabic twin of a sentence that a plate prints later, in a
+/// language chosen when the sheet is made, so the twin has to be isolated when
+/// it is written and not when it is read. Without this, a clause number written
+/// into an Arabic sentence by an engine printed in the paragraph's direction:
+/// «6-7-2-1» came out «1-2-7-6» on the footing card, and the number a reader
+/// opens the book at was a page that is not there.
+String isolateLtrRuns(String s) {
+  if (s.isEmpty) return s;
   if (_isOneIsolate(s)) return s;
   // The isolates already in the line are the old rule's, one per token, and a
   // number written `\u2068{0}\u2069` carries one of its own. They are read as
@@ -7976,7 +7986,12 @@ String arf(String en, List<String> args) {
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', args[i]);
   }
-  return s;
+  // Every Arabic sentence the engines build passes through here, and a clause
+  // number inside one of them prints backwards without the isolate. Doing it at
+  // this one seam covers the sentences already written and the ones nobody has
+  // written yet; doing it at a call site covers the call site that was looked
+  // at.
+  return isolateLtrRuns(s);
 }
 
 /// The English side of a key with its slots filled: the key itself, since the
