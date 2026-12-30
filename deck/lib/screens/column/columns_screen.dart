@@ -847,12 +847,28 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// to. A group with no section yet says so instead of drawing an empty box.
   Widget _section(BuildContext context, ColumnsConfig c, ColumnGroupResult g) {
     final AppTokens t = context.tokens;
+    // The sentence under a group the page could not draw says which column it
+    // is about: nine identical 450 squares, and "the section is too small" with
+    // no name over it is a reason that belongs to nobody.
+    final Widget caption = Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        g.code,
+        style: ts(context, size: 12, weight: FontWeight.w600, tnum: true),
+      ),
+    );
     if (g.bMm <= 0 || g.hMm <= 0 || g.barCount <= 0) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          '${tr('Not drawn')}: ${tr('the column has no section yet')}',
-          style: TextStyle(color: t.amber, fontSize: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            caption,
+            Text(
+              '${tr('Not drawn')}: ${tr('the column has no section yet')}',
+              style: TextStyle(color: t.amber, fontSize: 12),
+            ),
+          ],
         ),
       );
     }
@@ -863,9 +879,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     if (g.sectionTooSmall) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          '${tr('Not drawn')}: ${tr('the section is too small: make the column bigger')}',
-          style: TextStyle(color: t.rose, fontSize: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            caption,
+            Text(
+              '${tr('Not drawn')}: ${tr('the section is too small: make the column bigger')}',
+              style: TextStyle(color: t.rose, fontSize: 12),
+            ),
+          ],
         ),
       );
     }
@@ -879,6 +901,10 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       tieDiaMm: c.stirrupDiaMm,
       t: t,
       selectedBar: picked,
+      // The drawing carries the column's name, so the picture says which
+      // column it is wherever it is read - the title above it says it too, and
+      // that is the card, not the drawing.
+      code: g.code,
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

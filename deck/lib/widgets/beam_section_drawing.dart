@@ -7,7 +7,6 @@
 // under the picture, where a reader has to carry them back up. And it must not
 // draw the steel as dots: a bar has a diameter and a count, and both are written
 // beside it the way a draftsman writes them.
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -15,6 +14,7 @@ import '../l10n/l10n.dart';
 import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../painters/beam_section_painter.dart';
 
 class BeamSectionDrawing extends StatelessWidget {
   const BeamSectionDrawing({
@@ -64,26 +64,33 @@ class BeamSectionDrawing extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final int d = scaleDenominator;
+    // The drawing itself lives in `BeamSectionPainter`, the one the report
+    // prints. This widget was a second copy of it - the same outline, the same
+    // stirrup, the same bars, written twice - and two drawings of one beam
+    // agree until the day one of them is fixed. What is left here is the
+    // screen's paper: the labels, the face, and the size.
     return CustomPaint(
       size: Size(widthMm / d + 62, depthMm / d + 62),
-      painter: _SectionPainter(
+      painter: BeamSectionPainter.screen(
         widthMm: widthMm,
         depthMm: depthMm,
         coverMm: coverMm,
-        barDiaMm: barDiaMm,
-        barCount: barCount,
-        topBarCount: topBarCount,
+        bottomBarMm: barDiaMm,
+        bottomBars: barCount,
+        topBarMm: topBarDiaMm ?? barDiaMm,
+        topBars: topBarCount,
         stirrupDiaMm: stirrupDiaMm,
         stirrupLegs: stirrupLegs,
         scale: d.toDouble(),
+        t: t,
+        labelStyle: ts(context, size: 9),
         outline: t.muted,
         steel: t.blue,
-        ink: t.text,
+        inkColor: t.text,
         faint: t.faint,
         bottomLabel: '$barCount Ø${_n(barDiaMm)} ${tr('bottom')}',
         topLabel: '$topBarCount Ø${_n(topBarDiaMm ?? barDiaMm)} ${tr('top')}',
         coverLabel: tr('cover'),
-        labelStyle: ts(context, size: 9),
         stirrupLabel:
             'Ø${_n(stirrupDiaMm)} @ ${stirrupSpacingMm == null ? '—' : _n(stirrupSpacingMm!)} · $stirrupLegs ${tr('legs')}',
       ),
@@ -150,155 +157,3 @@ String beamSectionCaption({
       scaleDenominator: scaleDenominator,
     ).join('\n');
 
-class _SectionPainter extends CustomPainter {
-  _SectionPainter({
-    required this.widthMm,
-    required this.depthMm,
-    required this.coverMm,
-    required this.barDiaMm,
-    required this.barCount,
-    required this.topBarCount,
-    required this.stirrupDiaMm,
-    required this.stirrupLegs,
-    required this.scale,
-    required this.outline,
-    required this.steel,
-    required this.ink,
-    required this.faint,
-    required this.bottomLabel,
-    required this.topLabel,
-    required this.coverLabel,
-    required this.stirrupLabel,
-    required this.labelStyle,
-  });
-
-  final double widthMm, depthMm, coverMm, barDiaMm, stirrupDiaMm, scale;
-  final int barCount, topBarCount, stirrupLegs;
-  final Color outline, steel, ink, faint;
-  final String bottomLabel, topLabel, coverLabel, stirrupLabel;
-
-  /// The app's own text style, so Arabic in the drawing is drawn with the font
-  /// the app registers. A TextPainter with no family renders Arabic as boxes.
-  final TextStyle labelStyle;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double left = 26, top = 16;
-    final Rect r = Rect.fromLTWH(left, top, widthMm / scale, depthMm / scale);
-
-    canvas.drawRect(
-      r,
-      Paint()
-        ..color = outline
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-
-    // The stirrup: inside the cover, rounded at the corners, and its legs are
-    // counted in the label - a section without a stirrup is not a beam section.
-    final double c = coverMm / scale;
-    final Rect s = r.deflate(c);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(s, Radius.circular(math.min(8, s.width / 6))),
-      Paint()
-        ..color = steel.withValues(alpha: 0.75)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    // Legs drawn as vertical strokes through the stirrup, so the count is visible.
-    for (int i = 0; i < stirrupLegs; i++) {
-      final double x = stirrupLegs == 1 ? s.center.dx : s.left + s.width * i / (stirrupLegs - 1);
-      canvas.drawLine(
-        Offset(x, s.top),
-        Offset(x, s.bottom),
-        Paint()
-          ..color = steel.withValues(alpha: 0.22)
-          ..strokeWidth = 0.9,
-      );
-    }
-
-    final Paint bar = Paint()..color = steel;
-    final double barR = math.max(2.4, (barDiaMm / scale) / 2);
-    final double inset = c + stirrupDiaMm / scale + barR;
-    final int n = barCount < 2 ? 2 : barCount;
-    for (int i = 0; i < n; i++) {
-      final double x = r.left + inset + (r.width - 2 * inset) * i / (n - 1);
-      canvas.drawCircle(Offset(x, r.bottom - inset), barR, bar);
-    }
-    // No top steel in the schedule is no top steel on the drawing. The loop
-    // used to force at least one bar, and the plan editor handed it a count of
-    // 2 when the schedule carried no top row at all: a bar call on a section
-    // nobody had scheduled.
-    for (int i = 0; i < topBarCount; i++) {
-      final double x = topBarCount == 1
-          ? r.center.dx
-          : r.left + inset + (r.width - 2 * inset) * i / (topBarCount - 1);
-      canvas.drawCircle(Offset(x, r.top + inset), barR, bar);
-    }
-
-    // Dimensions on the drawing: the width under it, the depth beside it, and
-    // the cover as a short dimension at the bottom-left corner.
-    _dimension(canvas, Offset(r.left, r.bottom + 10), Offset(r.right, r.bottom + 10), _n(widthMm));
-    _dimension(canvas, Offset(r.right + 10, r.top), Offset(r.right + 10, r.bottom), _n(depthMm), vertical: true);
-    // The cover measures a short distance inside the element, so its dimension
-    // goes outside the section with leader lines - drawn inside, it sits on the
-    // corner of the stirrup and reads as part of it.
-    final double leaderX = r.left - 16;
-    final Paint leader = Paint()
-      ..color = faint
-      ..strokeWidth = 0.7;
-    canvas.drawLine(Offset(r.left, r.top), Offset(leaderX, r.top), leader);
-    canvas.drawLine(Offset(r.left, r.top + c), Offset(leaderX, r.top + c), leader);
-    _dimension(canvas, Offset(leaderX, r.top), Offset(leaderX, r.top + c), _n(coverMm), vertical: true);
-
-    // The bar and stirrup labels sit on their own lines under the drawing, not
-    // over it: a label on top of a dimension is two numbers the reader cannot
-    // tell apart.
-    _text(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
-    if (topBarCount > 0) {
-      _text(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
-    }
-  }
-
-  void _dimension(Canvas canvas, Offset a, Offset b, String label, {bool vertical = false}) {
-    final Paint p = Paint()
-      ..color = faint
-      ..strokeWidth = 0.8;
-    canvas.drawLine(a, b, p);
-    if (vertical) {
-      canvas.drawLine(a.translate(-3, 0), a.translate(3, 0), p);
-      canvas.drawLine(b.translate(-3, 0), b.translate(3, 0), p);
-    } else {
-      canvas.drawLine(a.translate(0, -3), a.translate(0, 3), p);
-      canvas.drawLine(b.translate(0, -3), b.translate(0, 3), p);
-    }
-    final TextPainter tp = TextPainter(
-      text: TextSpan(text: label, style: labelStyle.copyWith(color: ink, fontSize: 9)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final Offset at = vertical
-        ? Offset(a.dx + 3, (a.dy + b.dy) / 2 - tp.height / 2)
-        : Offset((a.dx + b.dx) / 2 - tp.width / 2, a.dy + 2);
-    tp.paint(canvas, at);
-  }
-
-  void _text(Canvas canvas, String s, Offset at, Color color, double size) {
-    TextPainter(
-      text: TextSpan(text: s, style: labelStyle.copyWith(color: color, fontSize: size)),
-      textDirection: TextDirection.ltr,
-    )
-      ..layout()
-      ..paint(canvas, at);
-  }
-
-  @override
-  bool shouldRepaint(_SectionPainter old) =>
-      old.widthMm != widthMm ||
-      old.depthMm != depthMm ||
-      old.coverMm != coverMm ||
-      old.barDiaMm != barDiaMm ||
-      old.barCount != barCount ||
-      old.topBarCount != topBarCount ||
-      old.stirrupLegs != stirrupLegs ||
-      old.scale != scale;
-}

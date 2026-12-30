@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../painters/text_direction.dart';
+import '../painters/drawing_words.dart';
 
 class BidiText extends StatelessWidget {
   const BidiText(
@@ -45,7 +46,11 @@ class BidiText extends StatelessWidget {
       textDirection: direction,
       child: Text(
         line,
-        style: style,
+        // The style a caller passes is a face and a size, not a promise that
+        // the face has Arabic glyphs: this widget exists to draw Arabic, and
+        // it was the last place an Arabic label could still come out as empty
+        // boxes.
+        style: style == null ? null : arabicReady(style),
         maxLines: maxLines,
         overflow: overflow,
         textAlign: textAlign ?? TextAlign.start,

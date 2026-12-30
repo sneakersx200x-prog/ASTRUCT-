@@ -19,6 +19,7 @@ import '../engine/design/frame/influence_line.dart';
 import '../report/arabic_shape.dart';
 import '../theme/tokens.dart';
 import 'influence_line_painter.dart';
+import 'drawing_words.dart';
 
 class InfluenceSheetPainter extends CustomPainter {
   InfluenceSheetPainter({
@@ -130,7 +131,7 @@ class InfluenceSheetPainter extends CustomPainter {
     double size = 9,
   }) {
     final arabic = _isArabic(text);
-    final style = ((arabic ? (arabicStyle ?? labelStyle) : labelStyle) ??
+    final style = arabicReady((arabic ? (arabicStyle ?? labelStyle) : labelStyle) ??
             const TextStyle(fontFamily: 'Inter', fontSize: 9))
         .copyWith(
           color: color ?? t.muted,

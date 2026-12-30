@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/painters/water_section_geometry.dart';
 import 'package:astruct/painters/water_section_painter.dart';
 import 'package:astruct/theme/tokens.dart';
@@ -19,6 +20,7 @@ void main() {
   testWidgets('the water section draws its rectangle and its stress line', (
     WidgetTester tester,
   ) async {
+    useLanguageForSession('en');
     const WaterSectionGeometry g = WaterSectionGeometry(
       bMm: 1000,
       tMm: 850,
@@ -49,7 +51,6 @@ void main() {
     WaterSectionPainter(
       g: g,
       t: AppTokens.light,
-      ar: false,
     ).paint(canvas, const Size(1000, 360));
     final ui.Image image = await recorder.endRecording().toImage(w, h);
     final ByteData? png =

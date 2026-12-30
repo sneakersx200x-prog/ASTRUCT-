@@ -38,12 +38,56 @@ void main() {
       // thrown at a caller is not printed on the sheet.
       if (f.path.endsWith('drawing_words.dart')) continue;
       final List<String> lines = f.readAsLinesSync();
+      // A list of dictionary keys is a table of what the sheet may say, not a
+      // sentence printed as it stands: `kStairSheetRows` holds the five view
+      // titles and each one reaches the sheet through `drawingText`.
+      bool inKeyList = false;
+      // A sentence too long for one line continues on the next, and the rest of
+      // it is a bare literal with no call in sight: the first half is a key the
+      // dictionary knows and the second half read as English the painter wrote
+      // itself. An odd number of quotes opens a literal; the line that closes it
+      // ends the run.
+      bool inLiteral = false;
       for (int i = 0; i < lines.length; i++) {
         final String line = lines[i];
         final String t = line.trimLeft();
+        final bool closes = RegExp(r"'").allMatches(line).length.isOdd;
+        // A call that opens on one line and closes on another: `trf(` alone is
+        // a key with no phrase in sight, and the phrase on the next line read
+        // as English the painter wrote itself.
+        final bool open = line.split('(').length != line.split(')').length;
+        if (inLiteral) {
+          if (closes && !open) inLiteral = false;
+          continue;
+        }
+        if (RegExp(r'^const .*List<.*>\s+\w+\s*=').hasMatch(t)) inKeyList = true;
+        if (inKeyList) {
+          if (t == '];') inKeyList = false;
+          continue;
+        }
         if (t.startsWith('//') || t.startsWith('import ') || t.startsWith('export ')) continue;
-        if (line.contains('drawingText(')) continue;
-        if (line.contains('Exception(') || line.contains('throw ') || line.contains('assert(')) continue;
+        // A call into the dictionary is a key, not a word on the sheet. The
+        // first version of this guard knew one of them, `drawingText`, and
+        // counted every phrase a painter handed to `L(`, `tr(`, `trf(` or
+        // `arOf(` as English it printed itself - twenty strings of debt that
+        // were already Arabic on the page.
+        if (line.contains('drawingText(') ||
+            line.contains('L(') ||
+            line.contains('tr(') ||
+            line.contains('trf(') ||
+            line.contains('arOf(') ||
+            line.contains('_t(')) {
+          if (closes || open) inLiteral = true;
+          continue;
+        }
+        // A refusal thrown at the caller is not printed on the sheet.
+        if (line.contains('Exception(') ||
+            line.contains('StateError(') ||
+            line.contains('throw ') ||
+            line.contains('assert(')) {
+          if (closes || open) inLiteral = true;
+          continue;
+        }
         for (final RegExpMatch m in literal.allMatches(line)) {
           final String text = m.group(1)!;
           // A key in a map is a lookup, not a word on the sheet.
@@ -58,14 +102,12 @@ void main() {
     // The debt, by file: a painter that still prints English, and how many
     // strings. The numbers only come down: a new painter with an English
     // sentence, or a new sentence in one of these, fails here.
-    const Map<String, int> debt = <String, int>{
-      'lib/painters/flat_slab_section_painter.dart': 6,
-      'lib/painters/slab_panel_3d_painter.dart': 3,
-      'lib/painters/stair_view_painter.dart': 4,
-      'lib/painters/frame_section_painter.dart': 5,
-      'lib/painters/aggregate_iso_painter.dart': 1,
-      'lib/painters/water_section_painter.dart': 1,
-    };
+    // Empty, and it was not empty before: it counted twenty strings across six
+    // painters that were never English on the sheet. Every one of them was a
+    // phrase handed to the dictionary (`L(`, `trf(`, `arOf(`), the second half
+    // of a sentence that began on the line above, or a `StateError` thrown at
+    // the caller. The guard knew one dictionary call and read the rest as debt.
+    const Map<String, int> debt = <String, int>{};
     final Map<String, int> byFile = <String, int>{};
     for (final String f in found) {
       final String path = f.split(':').first;

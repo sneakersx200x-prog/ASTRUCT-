@@ -23,16 +23,85 @@ import 'draw_leader.dart';
 /// that needed 900 mm² of steel shows the bars that carry 900.
 class BeamSectionPainter extends CustomPainter {
   BeamSectionPainter({
-    required this.design,
-    required this.inputs,
+    required BeamDesign this.design,
+    required BeamDesignInputs this.inputs,
     required this.t,
     this.paperPxPerMm = 12,
     this.fontFamily = 'Inter',
     this.withBarCall = true,
-  });
+  })  : screen = false,
+        widthMm = 0,
+        depthMm = 0,
+        coverMm = 0,
+        bottomBarMm = 0,
+        screenBottomBars = 0,
+        topBarMm = 0,
+        screenTopBars = 0,
+        stirrupDiaMm = 0,
+        stirrupLegs = 0,
+        scale = 0,
+        labelStyle = const TextStyle(),
+        outline = const Color(0xFF000000),
+        steel = const Color(0xFF1565C0),
+        inkColor = const Color(0xFF000000),
+        faint = const Color(0xFF888888),
+        bottomLabel = '',
+        topLabel = '',
+        coverLabel = '',
+        stirrupLabel = '';
 
-  final BeamDesign design;
-  final BeamDesignInputs inputs;
+  /// The same drawing on a screen, from the numbers a screen has.
+  ///
+  /// One drawing, two papers. The sheet's section is laid out in paper
+  /// millimetres because the PDF prints it at a fixed size, and it carries the
+  /// two dimensions and the bar call. The screen's is laid out in pixels at the
+  /// scale the caption prints, and it carries the labels a reader on a phone
+  /// needs - bottom, top, cover, the stirrup. Those are two papers, not two
+  /// drawings: the geometry below is one, and the widget that showed the second
+  /// copy is a thin `CustomPaint` around this class now.
+  BeamSectionPainter.screen({
+    required this.widthMm,
+    required this.depthMm,
+    required this.coverMm,
+    required this.bottomBarMm,
+    required int bottomBars,
+    required this.topBarMm,
+    required int topBars,
+    required this.stirrupDiaMm,
+    required this.stirrupLegs,
+    required this.scale,
+    required this.t,
+    required this.labelStyle,
+    required this.outline,
+    required this.steel,
+    required this.inkColor,
+    required this.faint,
+    required this.bottomLabel,
+    required this.topLabel,
+    required this.coverLabel,
+    required this.stirrupLabel,
+  })  : screen = true,
+        screenBottomBars = bottomBars,
+        screenTopBars = topBars,
+        design = null,
+        inputs = null,
+        paperPxPerMm = 0,
+        fontFamily = 'Inter',
+        withBarCall = false;
+
+  /// True when this is the screen's paper: pixels, labels, no paper millimetres.
+  final bool screen;
+
+  final BeamDesign? design;
+  final BeamDesignInputs? inputs;
+
+  // The numbers the screen's section is drawn from. Zero on the sheet's paper,
+  // which reads its own from [design] and [inputs].
+  final double widthMm, depthMm, coverMm, bottomBarMm, topBarMm, stirrupDiaMm, scale;
+  final int screenBottomBars, screenTopBars, stirrupLegs;
+  final TextStyle labelStyle;
+  final Color outline, steel, inkColor, faint;
+  final String bottomLabel, topLabel, coverLabel, stirrupLabel;
   final AppTokens t;
 
   /// Pixels per paper millimetre. The drawing's pen weights, pads and label
@@ -61,11 +130,15 @@ class BeamSectionPainter extends CustomPainter {
     return math.max(2, (asMm2 / barArea(diaMm)).ceil());
   }
 
-  int get bottomBars => barCount(design.asPosMm2, inputs.bottomBarMm);
-  int get topBars => barCount(design.asNegMm2, inputs.topBarMm);
+  int get bottomBars => screen
+      ? screenBottomBars
+      : barCount(design!.asPosMm2, inputs!.bottomBarMm);
+  int get topBars => screen
+      ? screenTopBars
+      : barCount(design!.asNegMm2, inputs!.topBarMm);
 
   /// The bar call, as one line: how many bars, how big, and the stirrup.
-  String get barCall => barCallFor(design, inputs);
+  String get barCall => barCallFor(design!, inputs!);
 
   /// The same line for a caller that has the design but no painter - the sheet
   /// prints it under the section in the page's own text, where it stays
@@ -93,6 +166,7 @@ class BeamSectionPainter extends CustomPainter {
 
   static TextStyle _dimStyle(String family, double ppm) => TextStyle(
         fontFamily: family,
+        fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         fontSize: 3.0 * ppm,
         color: const Color(0xFF000000),
         height: 1.0,
@@ -167,9 +241,13 @@ class BeamSectionPainter extends CustomPainter {
     // is laid out for the size it will be printed at, so a 3 mm number is 3 mm
     // on the page. Laying it out in image pixels and letting the page shrink it
     // is what made the first version's labels unreadable.
+    if (screen) {
+      _paintScreen(canvas, size);
+      return;
+    }
     final double ppm = paperPxPerMm;
-    final double widthMm = inputs.widthMm;
-    final double depthMm = design.depthMm;
+    final double widthMm = inputs!.widthMm;
+    final double depthMm = design!.depthMm;
     if (widthMm <= 0 || depthMm <= 0 || ppm <= 0) return;
 
     const double padMm = 3;
@@ -195,7 +273,7 @@ class BeamSectionPainter extends CustomPainter {
 
     // The concrete, and the stirrup at the cover.
     canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, w, h), line);
-    final double c = inputs.coverMm * scale;
+    final double c = inputs!.coverMm * scale;
     canvas.drawRect(
       Rect.fromLTWH(o.dx + c, o.dy + c, w - 2 * c, h - 2 * c),
       light,
@@ -216,11 +294,12 @@ class BeamSectionPainter extends CustomPainter {
       }
     }
 
+    final BeamDesignInputs inp = inputs!;
     final double bottomY =
-        depthMm - inputs.coverMm - inputs.stirrupMm - inputs.bottomBarMm / 2;
-    final double topY = inputs.coverMm + inputs.stirrupMm + inputs.topBarMm / 2;
-    row(bottomBars, inputs.bottomBarMm, bottomY);
-    row(topBars, inputs.topBarMm, topY);
+        depthMm - inp.coverMm - inp.stirrupMm - inp.bottomBarMm / 2;
+    final double topY = inp.coverMm + inp.stirrupMm + inp.topBarMm / 2;
+    row(bottomBars, inp.bottomBarMm, bottomY);
+    row(topBars, inp.topBarMm, topY);
 
     // What the section is: the two dimensions a man sets the formwork by, and
     // the bar call under them.
@@ -244,6 +323,7 @@ class BeamSectionPainter extends CustomPainter {
       Offset(size.width / 2, o.dy + h + 8.5 * ppm),
       TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         fontSize: 2.6 * ppm,
         height: 1.0,
         color: const Color(0xFF000000),
@@ -255,12 +335,143 @@ class BeamSectionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BeamSectionPainter old) =>
+      old.screen != screen ||
+      old.widthMm != widthMm ||
+      old.depthMm != depthMm ||
+      old.coverMm != coverMm ||
+      old.bottomBars != bottomBars ||
+      old.topBars != topBars ||
+      old.stirrupLegs != stirrupLegs ||
+      old.scale != scale ||
       old.design != design ||
       old.inputs != inputs ||
       old.t != t ||
       old.paperPxPerMm != paperPxPerMm ||
       old.fontFamily != fontFamily ||
       old.withBarCall != withBarCall;
+
+
+  /// The screen's paper: pixels at [scale], the labels a reader on a phone
+  /// needs, and no paper millimetres. This was `_SectionPainter` inside the
+  /// widget, and the two drew the same beam; a beam section on the screen and
+  /// the same section on the sheet that the contractor builds from are one
+  /// drawing or they are two answers.
+  void _paintScreen(Canvas canvas, Size size) {
+    final double left = 26, top = 16;
+    final Rect r = Rect.fromLTWH(left, top, widthMm / scale, depthMm / scale);
+
+    canvas.drawRect(
+      r,
+      Paint()
+        ..color = outline
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+
+    // The stirrup: inside the cover, rounded at the corners, and its legs are
+    // counted in the label - a section without a stirrup is not a beam section.
+    final double c = coverMm / scale;
+    final Rect s = r.deflate(c);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(s, Radius.circular(math.min(8, s.width / 6))),
+      Paint()
+        ..color = steel.withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+    // Legs drawn as vertical strokes through the stirrup, so the count is visible.
+    for (int i = 0; i < stirrupLegs; i++) {
+      final double x = stirrupLegs == 1
+          ? s.center.dx
+          : s.left + s.width * i / (stirrupLegs - 1);
+      canvas.drawLine(
+        Offset(x, s.top),
+        Offset(x, s.bottom),
+        Paint()
+          ..color = steel.withValues(alpha: 0.22)
+          ..strokeWidth = 0.9,
+      );
+    }
+
+    final Paint bar = Paint()..color = steel;
+    final double barR = math.max(2.4, (bottomBarMm / scale) / 2);
+    final double inset = c + stirrupDiaMm / scale + barR;
+    final int n = bottomBars < 2 ? 2 : bottomBars;
+    for (int i = 0; i < n; i++) {
+      final double x = r.left + inset + (r.width - 2 * inset) * i / (n - 1);
+      canvas.drawCircle(Offset(x, r.bottom - inset), barR, bar);
+    }
+    // No top steel in the schedule is no top steel on the drawing.
+    for (int i = 0; i < topBars; i++) {
+      final double x = topBars == 1
+          ? r.center.dx
+          : r.left + inset + (r.width - 2 * inset) * i / (topBars - 1);
+      canvas.drawCircle(Offset(x, r.top + inset), barR, bar);
+    }
+
+    // Dimensions on the drawing: the width under it, the depth beside it, and
+    // the cover as a short dimension at the bottom-left corner.
+    _screenDim(canvas, Offset(r.left, r.bottom + 10),
+        Offset(r.right, r.bottom + 10), _num(widthMm));
+    _screenDim(canvas, Offset(r.right + 10, r.top),
+        Offset(r.right + 10, r.bottom), _num(depthMm), vertical: true);
+    // The cover measures a short distance inside the element, so its dimension
+    // goes outside the section with leader lines - drawn inside, it sits on the
+    // corner of the stirrup and reads as part of it.
+    final double leaderX = r.left - 16;
+    final Paint leader = Paint()
+      ..color = faint
+      ..strokeWidth = 0.7;
+    canvas.drawLine(Offset(r.left, r.top), Offset(leaderX, r.top), leader);
+    canvas.drawLine(Offset(r.left, r.top + c), Offset(leaderX, r.top + c), leader);
+    _screenDim(canvas, Offset(leaderX, r.top), Offset(leaderX, r.top + c),
+        _num(coverMm), vertical: true);
+
+    // The bar and stirrup labels sit on their own lines under the drawing, not
+    // over it: a label on top of a dimension is two numbers the reader cannot
+    // tell apart.
+    _screenText(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
+    if (topBars > 0) {
+      _screenText(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
+    }
+  }
+
+  static String _num(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+  void _screenDim(Canvas canvas, Offset a, Offset b, String label,
+      {bool vertical = false}) {
+    final Paint p = Paint()
+      ..color = faint
+      ..strokeWidth = 0.8;
+    canvas.drawLine(a, b, p);
+    if (vertical) {
+      canvas.drawLine(a.translate(-3, 0), a.translate(3, 0), p);
+      canvas.drawLine(b.translate(-3, 0), b.translate(3, 0), p);
+    } else {
+      canvas.drawLine(a.translate(0, -3), a.translate(0, 3), p);
+      canvas.drawLine(b.translate(0, -3), b.translate(0, 3), p);
+    }
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+          text: label, style: labelStyle.copyWith(color: inkColor, fontSize: 9)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final Offset at = vertical
+        ? Offset(a.dx + 3, (a.dy + b.dy) / 2 - tp.height / 2)
+        : Offset((a.dx + b.dx) / 2 - tp.width / 2, a.dy + 2);
+    tp.paint(canvas, at);
+  }
+
+  void _screenText(Canvas canvas, String s, Offset at, Color color, double size) {
+    TextPainter(
+      text: TextSpan(
+          text: s, style: labelStyle.copyWith(color: color, fontSize: size)),
+      textDirection: TextDirection.ltr,
+    )
+      ..layout()
+      ..paint(canvas, at);
+  }
 
   /// The section as a PNG for a PDF page, authored at the size it will print:
   /// [heightMm] tall on paper at [dpi]. A drawing laid out at one size and
@@ -297,7 +508,7 @@ class BeamSectionPainter extends CustomPainter {
       final TextPainter tp = TextPainter(
         text: TextSpan(
           text: barCallFor(design, inputs),
-          style: TextStyle(fontFamily: fontFamily, fontSize: 2.6 * ppm),
+          style: TextStyle(fontFamily: fontFamily, fontFamilyFallback: const <String>['IBM Plex Sans Arabic'], fontSize: 2.6 * ppm),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

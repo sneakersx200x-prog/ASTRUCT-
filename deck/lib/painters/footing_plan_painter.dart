@@ -178,6 +178,7 @@ class FootingPlanPainter extends CustomPainter {
     for (final SheetLabel l in g.labels) {
       final TextStyle style = TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         fontSize: screen
             ? math.max(l.sizeMm * ppm, screenLabelPx)
             : l.sizeMm * ppm,

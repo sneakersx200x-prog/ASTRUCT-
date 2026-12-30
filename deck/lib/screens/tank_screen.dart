@@ -201,7 +201,6 @@ class _TankScreenState extends State<TankScreen> {
                       rhoMinPercent: checks[1].limit ?? 0,
                     ),
                     t: context.tokens,
-                    ar: context.isAr,
                   ),
                 ),
               ),

@@ -9,11 +9,15 @@
 // So the drawing's words live here, and a painter asks this file for them. The
 // bar marks stay as they are: S1, S2, Ld, T, R, mm and the numbers are marks,
 // not words, and a mark translated is a mark the workshop cannot find.
+import 'package:flutter/material.dart';
+
 import 'package:astruct/l10n/l10n.dart';
 
 /// The whole phrases first: a phrase translated word by word comes out in the
 /// wrong order often enough to be worth writing down once.
 const Map<String, String> _phrases = <String, String>{
+  'tension face': 'وش الشد',
+  'f_ct of Eq [4-88]': 'f_ct من [4-88]',
   'PLAN': 'مسقط',
   'SIDE VIEW': 'مقطع جانبي',
   'SECTION': 'مقطع',
@@ -112,3 +116,23 @@ final RegExp _mark = RegExp(
 /// The words a drawing can print, for the test that keeps a painter from
 /// writing an English sentence into an Arabic sheet.
 Map<String, String> get drawingWords => _phrases;
+
+/// The faces a drawing falls back to when its own face has no Arabic glyphs.
+///
+/// Inter, Roboto and the sheet's Latin face have none of them an Arabic glyph,
+/// and a label set in them prints a row of empty boxes: the words were there
+/// all along. NotoSansArabic first, then the app's own Arabic family.
+const List<String> kArabicFallback = <String>[
+  'NotoSansArabic',
+  'IBM Plex Sans Arabic',
+];
+
+/// A style that can draw Arabic, whatever face it was given.
+///
+/// A caller's style is a face and a size, not a promise that the face carries
+/// Arabic. Every painter that takes a style from outside passes it through
+/// here, so the fallback is added once and a style that brings its own keeps
+/// it. The guard test refuses a painter that takes a `TextStyle?` and does not
+/// use this.
+TextStyle arabicReady(TextStyle? base) => (base ?? const TextStyle())
+    .copyWith(fontFamilyFallback: base?.fontFamilyFallback ?? kArabicFallback);

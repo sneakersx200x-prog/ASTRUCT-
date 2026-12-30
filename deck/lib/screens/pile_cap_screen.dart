@@ -9,6 +9,7 @@ import '../engine/input/project/crack_section.dart';
 import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
+import '../painters/drawing_words.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
 /// earns.
@@ -357,8 +358,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// The three columns' names, so the pair of numbers in a row is read in the
   /// order it is printed and not the order the reader assumes.
   Widget _header() {
-    final TextStyle? style = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontWeight: FontWeight.w600,
+    final TextStyle? style = arabicReady(
+      Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
     );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {

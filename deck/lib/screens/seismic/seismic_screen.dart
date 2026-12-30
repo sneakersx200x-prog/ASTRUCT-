@@ -25,6 +25,7 @@ import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../painters/drawing_words.dart';
 
 /// The seismic module, end to end: the questions, the base shear, and every
 /// reason the number is the number.
@@ -788,7 +789,8 @@ class _SeismicScreenState extends State<SeismicScreen> {
     SeismicValues? v,
     SeismicReport report,
   ) {
-    final TextStyle? style = Theme.of(context).textTheme.titleMedium;
+    final TextStyle? style =
+        arabicReady(Theme.of(context).textTheme.titleMedium);
     Widget cell(String label, String symbol, String value) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,6 +24,7 @@ import '../engine/design/slab/slab_schedule.dart';
 import '../engine/design/slab/slab_two_way.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../theme/tokens.dart';
+import 'drawing_words.dart';
 
 class SlabPanel3D extends StatelessWidget {
   const SlabPanel3D({
@@ -194,7 +195,7 @@ class SlabPanel3DPainter extends CustomPainter {
   final TextStyle? textStyle;
 
   TextStyle get _numberStyle =>
-      (textStyle ?? const TextStyle()).copyWith(fontSize: 9, color: soft);
+      arabicReady(textStyle).copyWith(fontSize: 9, color: soft);
 
   Color get ink => t.text;
   Color get soft => t.muted;

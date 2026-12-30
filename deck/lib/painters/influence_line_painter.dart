@@ -19,6 +19,7 @@ import '../engine/design/frame/beam_model.dart';
 import '../engine/design/frame/influence_line.dart';
 import '../report/arabic_shape.dart';
 import '../theme/tokens.dart';
+import 'drawing_words.dart';
 
 /// The smallest a number is set at, in points on the sheet.
 const double kInfluenceMinTextPt = 7;
@@ -100,7 +101,7 @@ class InfluenceLinePainter extends CustomPainter {
       '${_n(v)}${ordinateUnit.isEmpty ? '' : ' $ordinateUnit'}';
 
   TextStyle _style(Color color, double size, {bool arabic = false}) =>
-      ((arabic ? (arabicStyle ?? labelStyle) : labelStyle) ??
+      arabicReady((arabic ? (arabicStyle ?? labelStyle) : labelStyle) ??
               const TextStyle(fontFamily: 'Inter', fontSize: 9))
           .copyWith(color: color, fontSize: math.max(size, kInfluenceMinTextPt));
 

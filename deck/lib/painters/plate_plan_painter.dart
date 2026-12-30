@@ -140,7 +140,12 @@ class PlatePlanPainter extends CustomPainter {
       TextPainter(
         text: TextSpan(
           text: s,
-          style: TextStyle(fontSize: size, color: color, fontFamily: fontFamily),
+          style: TextStyle(
+            fontSize: size,
+            color: color,
+            fontFamily: fontFamily,
+            fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
+          ),
         ),
         textDirection: TextDirection.ltr,
         maxLines: 1,

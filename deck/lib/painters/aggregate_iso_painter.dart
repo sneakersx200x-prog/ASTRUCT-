@@ -7,6 +7,7 @@ import '../engine/input/tools/aggregate_iso_geometry.dart';
 import '../theme/tokens.dart';
 import 'draw_utils.dart';
 import 'text_direction.dart';
+import 'drawing_words.dart';
 
 /// The aggregate, drawn: the grains in isometric beside a cube of known size.
 ///
@@ -226,7 +227,7 @@ class AggregateIsoPainter extends CustomPainter {
   );
 
   void _label(Canvas canvas, String text, Offset at, double maxWidth) {
-    final TextStyle base = labelStyle ?? const TextStyle();
+    final TextStyle base = arabicReady(labelStyle);
     final tp = TextPainter(
       text: TextSpan(
         text: text,

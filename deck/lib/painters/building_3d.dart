@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/model/building_model.dart';
 import '../engine/design/model/model_footings.dart';
+import 'drawing_words.dart';
 
 // The building as a picture, built from boxes.
 //
@@ -1373,7 +1374,7 @@ class Building3DPainter extends CustomPainter {
       // A number only where it is needed: a failing column carries its code in
       // the model. Every column labelled turns the model into a table.
       if (!m.failed) continue;
-      final style = (labelStyle ?? const TextStyle()).copyWith(
+      final style = arabicReady(labelStyle).copyWith(
         color: ground,
         fontSize: 10,
         fontWeight: FontWeight.w700,

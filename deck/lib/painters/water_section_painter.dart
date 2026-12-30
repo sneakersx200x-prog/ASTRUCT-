@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import 'drawing_words.dart';
 import '../theme/tokens.dart';
 import 'water_section_geometry.dart';
 
@@ -19,19 +21,13 @@ class WaterSectionPainter extends CustomPainter {
   WaterSectionPainter({
     required this.g,
     required this.t,
-    required this.ar,
     this.fontFamily = 'Inter',
   });
 
   final WaterSectionGeometry g;
   final AppTokens t;
 
-  /// The page's language: the labels are the reader's, the dimensions and the
-  /// units stay Latin, because b, t, mm and N/mm2 are not words.
-  final bool ar;
   final String fontFamily;
-
-  String _t(String en, String arabic) => ar ? arabic : en;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -98,7 +94,7 @@ class WaterSectionPainter extends CustomPainter {
     // whole point of the section.
     _text(
       canvas,
-      _t('tension face', 'وش الشد'),
+      drawingText('tension face'),
       Offset(rect.left, rect.bottom + 4),
       t.muted,
       9,
@@ -164,7 +160,7 @@ class WaterSectionPainter extends CustomPainter {
     );
     _text(
       canvas,
-      _t('f_ct of Eq [4-88]', 'f_ct من [4-88]'),
+      drawingText('f_ct of Eq [4-88]'),
       Offset(dx0 + 4, rect.bottom + 17),
       t.muted,
       9,
@@ -206,10 +202,14 @@ class WaterSectionPainter extends CustomPainter {
           color: color,
           fontSize: size,
           fontFamily: fontFamily,
+          // The Arabic labels are Arabic: Inter has no Arabic glyphs, and a
+          // label handed to a font that cannot draw it prints a row of boxes -
+          // the drawing was already in Arabic and read as empty squares.
+          fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
           height: 1.1,
         ),
       ),
-      textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       textAlign: align,
     )..layout(maxWidth: width ?? 200);
     tp.paint(canvas, at);
@@ -222,6 +222,5 @@ class WaterSectionPainter extends CustomPainter {
       old.g.axialStress != g.axialStress ||
       old.g.bendingStress != g.bendingStress ||
       old.g.limitStress != g.limitStress ||
-      old.g.rhoMinPercent != g.rhoMinPercent ||
-      old.ar != ar;
+      old.g.rhoMinPercent != g.rhoMinPercent;
 }

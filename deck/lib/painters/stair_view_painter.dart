@@ -33,6 +33,16 @@ import 'draw_leader.dart';
 import 'text_direction.dart';
 import 'drawing_scale.dart';
 
+/// A label style that can draw Arabic.
+///
+/// A caller's style is a face and a size, not a promise that the face has
+/// Arabic glyphs: the sheet's Latin face has none, and every Arabic title on it
+/// printed as a row of empty boxes - the words were there all along. The
+/// fallback is added in one place instead of at each label, and a style that
+/// brings its own fallback keeps it.
+TextStyle _arabic(TextStyle? base) => arabicReady(base);
+
+
 /// The scale each stair view is printed at, on the A3 sheet.
 ///
 /// Fixed, and printed: a view that fills whatever box it is given has a
@@ -661,8 +671,7 @@ class StairViewPainter extends CustomPainter {
     return v;
   }
 
-  TextStyle _style(double size, {bool bold = false}) => (labelStyle ??
-          TextStyle(fontFamilyFallback: const <String>['NotoSansArabic']))
+  TextStyle _style(double size, {bool bold = false}) => _arabic(labelStyle)
       .copyWith(
         fontSize: size,
         fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
@@ -1599,8 +1608,7 @@ class StairSheetPainter extends CustomPainter {
       final TextPainter tp = TextPainter(
         text: TextSpan(
           text: s.text,
-          style: (labelStyle ??
-                  const TextStyle(fontFamilyFallback: <String>['NotoSansArabic']))
+          style: _arabic(labelStyle)
               .copyWith(fontSize: paperMm, fontWeight: s.bold ? FontWeight.w800 : FontWeight.w600),
         ),
         textDirection: directionOf(drawingText(s.text)),
@@ -1641,9 +1649,7 @@ class StairSheetPainter extends CustomPainter {
           final TextPainter tp = TextPainter(
             text: TextSpan(
               text: n.text,
-              style: (labelStyle ??
-                      const TextStyle(
-                          fontFamilyFallback: <String>['NotoSansArabic']))
+              style: _arabic(labelStyle)
                   .copyWith(fontSize: DrawingScale.minTextMm),
             ),
             textDirection: directionOf(drawingText(n.text)),
@@ -1757,6 +1763,7 @@ class StairSheetPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
           color: ink.text,
           fontFamily: labelStyle?.fontFamily,
+          fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1822,6 +1829,7 @@ class StairSheetPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
           color: ink.muted,
           fontFamily: labelStyle?.fontFamily,
+          fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         ),
         align: Alignment.bottomLeft,
         maxWidth: labelW,
@@ -1836,6 +1844,7 @@ class StairSheetPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
           color: ink.text,
           fontFamily: labelStyle?.fontFamily,
+          fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         ),
         align: Alignment.bottomLeft,
         maxWidth: w - labelW - sheet.px(4),
@@ -1857,6 +1866,7 @@ class StairSheetPainter extends CustomPainter {
           fontWeight: FontWeight.w700,
           color: ink.text,
           fontFamily: labelStyle?.fontFamily,
+          fontFamilyFallback: const <String>['IBM Plex Sans Arabic'],
         ),
         align: Alignment.bottomLeft,
         maxWidth: w,

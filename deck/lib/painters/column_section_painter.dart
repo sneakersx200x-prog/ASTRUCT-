@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 
 import '../theme/tokens.dart';
 import 'draw_leader.dart';
+import 'drawing_words.dart';
 
 /// Where the section sits in the box it is drawn into.
 class _SectionFit {
@@ -53,7 +54,26 @@ class ColumnSectionPainter extends CustomPainter {
     this.tieMidMm,
     this.confineLengthMm,
     this.selectedBar,
+    this.code,
+    this.fontFamilyFallback,
   });
+
+  /// The faces to fall back to when [fontFamily] has no Arabic glyph.
+  ///
+  /// A caller that names a face names one face; the code label and the bar call
+  /// on this drawing are Arabic in an Arabic session, and a face without Arabic
+  /// glyphs prints them as empty boxes. Null is the app's own chain.
+  final List<String>? fontFamilyFallback;
+
+  /// The column's own name - `C1-G1` - drawn inside the drawing.
+  ///
+  /// The card prints it in its title too, and that is not a duplicate on the
+  /// sheet: a section is cropped out of the page, printed, and pinned to a wall
+  /// beside five others that are the same 450 square, and a section with no
+  /// name on it is one nobody can say belongs to the column it was designed
+  /// for. It sits in the drawing, not over it, so the picture carries it
+  /// wherever the picture goes.
+  final String? code;
 
   /// The bar the screen has selected, by its place in [barPositions]. Null is
   /// no selection, and the number is the same one the finger reports: the
@@ -265,9 +285,11 @@ class ColumnSectionPainter extends CustomPainter {
     double unit,
     double textPx,
     Color color,
+    List<String> fallback,
   ) =>
       TextStyle(
         fontFamily: family,
+        fontFamilyFallback: fallback,
         fontSize: textPx,
         color: color,
         height: 1.0,
@@ -409,7 +431,38 @@ class ColumnSectionPainter extends CustomPainter {
     }
 
     final Paint dimInk = Paint()..color = inkColor;
-    final TextStyle dimStyle = _dimStyle(fontFamily, unit, textPx, inkColor);
+    final TextStyle dimStyle = _dimStyle(fontFamily, unit, textPx, inkColor,
+        fontFamilyFallback ?? kArabicFallback);
+
+    // The column's code, inside the concrete and clear of the bars that ring
+    // the perimeter: the picture has to say which column it is.
+    final String? name = code;
+    if (name != null && name.trim().isNotEmpty) {
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: name,
+          style: TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback ?? kArabicFallback,
+            fontSize: textPx * (screen ? 1.1 : 1.25),
+            fontWeight: FontWeight.w600,
+            color: inkColor,
+            height: 1.0,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final double pad = screen ? 3 : 1.2 * ppm;
+      // A rectangle has a corner to sit in; a circle has none, and the corner
+      // of its bounding box is outside the concrete - the name goes at the top
+      // of the circle instead, over the middle of it.
+      // Clear of the corner bar: the code is a name on the drawing, not ink
+      // laid over a bar the bar-bender has to count.
+      final Offset at = shape == ColumnShape.circular
+          ? Offset(o.dx + (w - tp.width) / 2, o.dy + c + pad)
+          : Offset(o.dx + c + 2.4 * r + pad, o.dy + c + pad);
+      tp.paint(canvas, at);
+    }
     if (shape == ColumnShape.circular) {
       // One diameter, dimensioned under the circle: a line through the section
       // crosses the bars and reads as geometry that is not there.
@@ -444,6 +497,7 @@ class ColumnSectionPainter extends CustomPainter {
       Offset(size.width / 2, o.dy + h + (screen ? 30 : 12.0 * ppm)),
       TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback ?? kArabicFallback,
         fontSize: screen ? 11 : 2.6 * ppm,
         height: 1.0,
         color: screen ? t.text : const Color(0xFF000000),
@@ -530,7 +584,7 @@ class ColumnSectionPainter extends CustomPainter {
       final TextPainter tp = TextPainter(
         text: TextSpan(
           text: probe.barCall,
-          style: TextStyle(fontFamily: fontFamily, fontSize: 2.6 * ppm),
+          style: TextStyle(fontFamily: fontFamily, fontFamilyFallback: kArabicFallback, fontSize: 2.6 * ppm),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

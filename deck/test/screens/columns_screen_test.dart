@@ -10,6 +10,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/painters/column_section_painter.dart';
 import 'package:astruct/screens/column/columns_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -34,6 +35,13 @@ Project _project({double ke = 1.0}) => Project(
           'floors': 5.0,
           'storeyHeights': <double>[3.5, 3, 3, 3, 3],
           'columnSideM': 0.5,
+          // The page designs nothing until the end case and the bracing are
+          // answered: the bracing became a question of its own, and a fixture
+          // that leaves it unstated now measures a page with no groups on it.
+          'columnEndCase': 1,
+          'columnBraceX': 1,
+          'columnBraceY': 1,
+          'braceConditions': true,
           'beamWidthM': 0.25,
           'slabThicknessM': 0.14,
         },
@@ -107,25 +115,75 @@ void main() {
     // sections are then asked for in that collection. Scrolling per section
     // does not work: the same section is printed by several groups, and a
     // finder for it is not unique.
-    final Finder list = find.byType(Scrollable).first;
+    // The page's own scrollable, not the first one in the tree: the mode
+    // buttons and the cards bring their own, and a drag aimed at one of those
+    // moves nothing - the page never scrolled, so the cards under the fold were
+    // never built and the test called the page silent.
+    final Finder list = find.byType(ListView).first;
     final Set<String> printed = <String>{};
+    // The codes the drawings themselves carry, gathered while the page is
+    // walked: a section off the viewport is disposed, so its painter is read
+    // here and not after the scroll.
+    final Set<String> drawnCodes = <String>{};
     void collect() {
       for (final Element e in find.byType(Text).evaluate()) {
         final String? d = (e.widget as Text).data;
         if (d != null) printed.add(d);
       }
+      for (final Element e in find
+          .byWidgetPredicate(
+            (Widget w) => w is CustomPaint && w.painter is ColumnSectionPainter,
+          )
+          .evaluate()) {
+        final ColumnSectionPainter p =
+            (e.widget as CustomPaint).painter! as ColumnSectionPainter;
+        if (p.code != null) drawnCodes.add(p.code!);
+      }
     }
 
     collect();
-    for (int i = 0; i < 40; i++) {
-      await tester.drag(list, const Offset(0, -220));
-      await tester.pump();
+    // To the end of the page, by the scroll position and not by drags. A drag
+    // is a gesture, and the section drawings take gestures of their own (a bar
+    // is picked by a finger on it): over a card the drag went to the drawing
+    // and the page stood still, so the walk stopped fourteen groups short and
+    // the last cards read as pages that print nothing.
+    final ScrollableState sc = tester.state<ScrollableState>(
+      find.descendant(of: list, matching: find.byType(Scrollable)).first,
+    );
+    double at = 0;
+    for (int i = 0; i < 400; i++) {
       collect();
+      final double max = sc.position.maxScrollExtent;
+      if (at >= max) break;
+      at = at + 300 > max ? max : at + 300;
+      sc.position.jumpTo(at);
+      await tester.pump();
     }
+    collect();
     final String page = printed.join('\n');
     for (final ColumnGroupResult g in expected.groups) {
       final String section =
           '${g.bMm.toStringAsFixed(0)}×${g.hMm.toStringAsFixed(0)}';
+      // The card carries the group's code in its own title, and under it the
+      // section the engine designed. A card that prints a section without the
+      // code it belongs to is a number with no owner: nine identical sections
+      // on one page, and no way to say which column the failing one is.
+      expect(
+        page.contains(g.code),
+        isTrue,
+        reason: 'the page has no card naming column ${g.code}',
+      );
+      // The drawing carries the code itself, not a label floating over it: a
+      // section cropped out of the page - a screenshot of the picture alone -
+      // says which column it is. A group the page refused to draw has no
+      // painter, and there the sentence above it carries the code.
+      if (g.bMm > 0 && g.hMm > 0 && g.barCount > 0 && !g.sectionTooSmall) {
+        expect(
+          drawnCodes.contains(g.code),
+          isTrue,
+          reason: 'the drawing of column ${g.code} does not carry its code',
+        );
+      }
       expect(
         page.contains(section),
         isTrue,
