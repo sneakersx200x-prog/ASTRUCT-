@@ -857,7 +857,7 @@ class _InputsScreenState extends State<InputsScreen> {
     required Map<String, String> options,
   }) {
     final Project? p = widget.inputs?.project ?? context.app.project;
-    final String? stored = p?.value<String>('cover', key);
+    final String? stored = p?.get<String>(StorageKey.of('cover', key)!);
     return DropdownButtonFormField<String>(
       initialValue: stored,
       isDense: true,

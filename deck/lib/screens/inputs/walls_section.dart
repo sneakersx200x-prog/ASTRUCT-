@@ -55,7 +55,7 @@ class WallsSection extends StatelessWidget {
   final VoidCallback? onChanged;
 
   double? _value(String key) =>
-      project?.value<num>('walls', key)?.toDouble();
+      project?.get<num>(StorageKey.of('walls', key)!)?.toDouble();
 
   List<String> get _missing => <String>[
         for (final WallField f in wallFields)

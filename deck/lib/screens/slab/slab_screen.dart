@@ -165,8 +165,9 @@ class _SlabScreenState extends State<SlabScreen> {
   Project? get _project => widget.project ?? context.app.project;
 
   double? _read(String key) {
+    final StorageKey? sk = StorageKey.of('slab', key);
     final int i = kSlabFields.indexWhere((SlabField f) => f.key == key);
-    if (i < 0) return _project?.maybeNumber('slab', key);
+    if (i < 0) return sk == null ? null : _project?.numberAt(sk);
     final SlabField f = kSlabFields[i];
     return _project?.numberAt(f.storage);
   }
@@ -274,10 +275,12 @@ class _SlabScreenState extends State<SlabScreen> {
     final Project? p = _project;
     if (p == null) return;
     setState(() {
+      final StorageKey? sk = StorageKey.of('slab', key);
+      if (sk == null) return;
       if (v == null) {
-        p.clear('slab', key);
+        p.take(sk);
       } else {
-        p.setValue('slab', key, v);
+        p.put(sk, v);
       }
     });
     context.app.noteValueWritten();
@@ -289,10 +292,12 @@ class _SlabScreenState extends State<SlabScreen> {
     setState(() {});
     if (p == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final StorageKey? sk = StorageKey.of('slab', key);
+    if (sk == null) return;
     if (v == null) {
-      p.clear('slab', key);
+      p.take(sk);
     } else {
-      p.setValue('slab', key, v);
+      p.put(sk, v);
     }
     context.app.noteValueWritten();
     _save(p);
