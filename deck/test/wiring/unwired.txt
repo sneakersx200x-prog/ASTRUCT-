@@ -1,0 +1,121 @@
+# Files under deck/lib that no live path reaches - one line each.
+#
+# Source of truth for test/wiring/unwired_from_lib_test.dart. The test walks
+# lib/, works out what is reachable from lib/main.dart, and fails when a file is
+# dead and not on this list, when a line here is no longer dead (a stale line is
+# a list that never shrinks), or when a line carries no decision or no reason.
+#
+# Format: path|decision|reason
+#   path      as it is under deck/, e.g. lib/dxf/beam_dxf.dart
+#   decision  wire        it should be called from the place named in the reason
+#             superseded  a live file does its job; delete it when the owner says so
+#             remove      nothing needs it; delete it
+#   reason    what it holds and why it is not reachable. "unused" alone is not a
+#             reason: say what the file decides and what would call it.
+#
+# "Dead" here means unreachable from lib/main.dart through imports, exports and
+# parts, not "imported by nobody": 47 of these files are imported by other dead
+# files, so an import-by-import count calls the island wired.
+lib/beam_guide.dart|wire|the beams' clause guide (10 clauses, same shape as wall_guide.dart, which is live through screens/walls_clause_guide_screen.dart); it has no screen and no route, so the beam clauses reach the engineer only through the walls guide
+lib/diagnostics/feedback_files_io.dart|wire|where a defect report is written on the phone; only feedback_store.dart imports it and feedback_store.dart has no screen, so no report can be written
+lib/diagnostics/feedback_files_web.dart|wire|the browser's defect report, behind the same interface; same gap as the io file, no screen calls the store
+lib/diagnostics/feedback_store.dart|wire|the folder of defect reports the app owns; nothing in the app opens it, and there is no button that sends a report
+lib/dxf/bar_schedule_dxf.dart|superseded|the general bar schedule as DXF; the kernel draws it (plate_kernel/src/generators/general_schedule_plate.dart) and screens/plates/plate_sheets_screen.dart exports it; only test/dxf/bar_schedule_test.dart imports this
+lib/dxf/beam_dxf.dart|superseded|one beam line as a shop drawing; the kernel's beam plate does this now (plate_kernel/src/generators/beam_plate.dart); imported only by its own test
+lib/dxf/column_details_dxf.dart|superseded|column sections as details; the kernel's column_plate.dart and column_plan_plate.dart draw them; imported only by its own test
+lib/dxf/column_dxf.dart|superseded|one column as a shop drawing; the kernel's column plate replaces it; its importers are plate_build.dart (itself superseded) and a test
+lib/dxf/combined_footing_dxf.dart|superseded|a combined footing as a shop drawing; the kernel's footing plate draws the pads the engine designed; imported by plate_build.dart and tests only
+lib/dxf/footing_dxf.dart|superseded|one footing as a shop drawing, replaced by the kernel's footing plate; imported by plate_build.dart and a test
+lib/dxf/foundation_plan_dxf.dart|superseded|the foundation plan on the building grid; the kernel's general_plan.dart and the footing bridge draw it; imported by plate_build.dart and a test
+lib/dxf/pile_cap_dxf.dart|superseded|a pile cap as a shop drawing, replaced by plate_kernel/src/generators/pile_plates.dart; eight tests import this file and no screen does
+lib/dxf/pile_layout_dxf.dart|superseded|S-04, the pile layout, and the note it prints is now the kernel's pile plate; imported only by its own test
+lib/dxf/plate_build.dart|superseded|builds a plate from the model before anything is written; the kernel's bridge/plate_bridge.dart is that builder now, and this file is imported only by tests
+lib/dxf/plate_paper.dart|superseded|the paper a sheet is printed on, read from the old register; the kernel's src/paper.dart and register.dart carry the paper and the scale
+lib/dxf/ribbed_slab_dxf.dart|superseded|the ribbed panel as a DXF; the kernel's slab_plate.dart draws the slab plates; its clause note has to be checked against the kernel's plate before this file goes
+lib/dxf/sheet_compose.dart|superseded|composes one element's drawing into a sheet frame at a standard scale; plate_kernel/src/plate_view.dart and bridge/plate_bridge.dart compose the sheets the app exports, so this 1085-line composer is the retired one
+lib/dxf/sheet_register.dart|superseded|the set's plates in reading order with their S numbers; the register moved to plate_kernel/src/register.dart, whose own header says it left this file because nothing imported it
+lib/dxf/slab_dxf.dart|superseded|the slab's shop drawing as DXF; the kernel's slab_plate.dart and slab_plan_plate.dart draw them; imported only by tests
+lib/dxf/stair_dxf.dart|superseded|one stair flight as a shop drawing; the kernel's stair_plate.dart draws the flight the plates page exports; its clause note has to be checked against the kernel's plate first
+lib/dxf/wall_dxf.dart|superseded|a wall as elevation and plan; the kernel's wall_plate.dart draws it and bridge/wall_rows.dart feeds it; nothing imports this one but a test
+lib/engine/design/analysis/arch_kernel.dart|wire|the three-hinged and two-hinged arch solved by statics; no screen offers an arch, so the only caller is its own closed-form test
+lib/engine/design/analysis/axial_convention.dart|wire|which way an axial force points, written once for the frame and the truss; the internal-forces screen does not read it, so the convention is only asserted in a test
+lib/engine/design/analysis/closed_form.dart|wire|the closed-form answers the screen checks itself against; the frame screen compares nothing against them today
+lib/engine/design/analysis/free_shape.dart|wire|a line the engineer draws: nodes, members, supports; the line editor screens that would hold it are on the line-free-* branches and none of them has landed
+lib/engine/design/analysis/line_envelope.dart|wire|the envelope of N, Q and M a section can see; it has no importer at all and the branch line-envelope exists for it
+lib/engine/design/analysis/line_shapes.dart|wire|the load shapes the screen offers; it is the table free_shape.dart and the solver read, and it reaches neither
+lib/engine/design/analysis/line_solver.dart|wire|the 2D direct-stiffness solver for a line of nodes and members (1106 lines); the internal-forces screen solves elsewhere, so this solver is the one the line editor is meant to call
+lib/engine/design/beam/beam_interaction.dart|wire|the beam's flexure and shear charts from the beam engine's own arithmetic; the beams screen draws no chart, so the charts exist only for a test
+lib/engine/design/beam/corbel_engine.dart|wire|a corbel: 4-2-2-5, ص.4-34..4-35, ten clause references and a design; no screen offers a corbel and only its own test calls it
+lib/engine/design/beam/deep_beam_engine.dart|wire|a deep beam: 4-2-2-7-1, ص.4-40..4-42, the shear model that changes when span/depth falls under the clause; the beams screen classifies deep beams but does not run this engine
+lib/engine/design/beam/panelled_beams.dart|wire|panelled beams (الكمرات المتقاطعة), 1148 lines and fifteen clause references; branches panelled-beams and panelled-engine exist and neither has landed, so the module is written and unreachable
+lib/engine/design/beam/panelled_math.dart|wire|the arithmetic the panelled module stands on; reachable only through panelled_beams.dart, which is itself unreachable
+lib/engine/design/column/column_seismic_detail.dart|wire|the column's seismic detailing held to the frame's ductility grade, six clause references; the columns screen does not call it, so the detailing rules only exist for a test
+lib/engine/design/foundation/combined_footing_rigidity.dart|wire|rigid-or-flexible: the test of 6-7-3-2 read off ص.6-74, six clause references; the combined footing screen designs the footing without asking this question
+lib/engine/design/foundation/fence_pad_engine.dart|wire|a fence post's pad: soil pressure and the plain-concrete check, six clause references; no screen offers a fence pad
+lib/engine/design/frame/beam_model.dart|wire|beams for the internal-force (N, Q, M) screen and its influence line; the screen that would read it is on the line-free-* branches
+lib/engine/design/frame/beam_solver.dart|wire|the Euler-Bernoulli beam solver behind the internal-force screen; imported only by the frame files that are themselves unreachable
+lib/engine/design/frame/influence_line.dart|wire|influence lines for one unit load travelling a span; the influence branch work has not landed
+lib/engine/design/frame/joint_design.dart|wire|one beam-column joint designed: shear, confinement, anchorage; the joint screen work is on deck/frame-joint and has not landed
+lib/engine/design/frame/load_cases.dart|wire|the design envelope of the worst and least load case; imported only by its own tests, so the envelope the screen shows is built elsewhere
+lib/engine/design/frame/load_path.dart|wire|the path a unit load walks along an influence line; reachable only from truss_solver.dart, which nothing imports
+lib/engine/design/frame/load_train.dart|wire|a travelling load train: several loads moving together at fixed spacings; it has no importer and the loads screen has no train
+lib/engine/design/frame/member_graph.dart|wire|which columns a drawn member actually reaches; only a test reads it, so the drawn member and the model are not joined anywhere in the app
+lib/engine/design/frame/truss_model.dart|wire|plane trusses for the internal-force screen; imported only by load_path.dart and truss_solver.dart, both unreachable
+lib/engine/design/frame/truss_solver.dart|wire|the plane-truss direct-stiffness solver; it has no importer at all
+lib/engine/design/loads/cases_for_line.dart|wire|the cases one line is designed on, split out of the load it carries; imported only by its closed-form test, so the line design runs on another path
+lib/engine/design/misc/frame_beam_pass.dart|wire|the frame and the beams in one loop, the widths iterating with the frame; only a width-iteration test calls it
+lib/engine/design/model/model_walls.dart|wire|the walls the project holds, as the drawing needs them; the wall plate path is on the walls branches and this reader has no caller
+lib/engine/design/quantities/project_cost.dart|wire|what the building costs in materials, from the bill's own quantities; the bill screen does not read it
+lib/engine/design/seismic/seismic_note_text.dart|wire|the one sentence about seismic actions, kept free of Flutter so a test can read it; only the DXF files (superseded) import it
+lib/engine/design/slab/slab_panel_continuity.dart|wire|which edges a panel shares with its neighbour and what that does to its moments; the slab screen designs without it
+lib/engine/design/slab/slab_project_design.dart|wire|the slab's design off the values the input layer read; imported by slab_from_project.dart (unreachable) and one persistence test
+lib/engine/design/slab/slab_self_weight.dart|wire|the slab's own weight by the floor this building actually has; only its own test calls it
+lib/engine/design/slab/slab_yield_line.dart|wire|the yield-line condition for a panel, two clause references; no screen runs a yield-line check
+lib/engine/design/stair/stair_bars.dart|wire|the stair's bar calls in one place, so the schedule and the drawing cannot disagree; imported only by the superseded stair DXF and a test
+lib/engine/design/stair/stair_board_link.dart|wire|the stair's takeoff for the bill of quantities; the board counts a stair without it
+lib/engine/design/wind/wind_gates.dart|wire|the checks that decide whether a wind table may be used at all, six clause references, branch fix/wind-gate-codes; imported only by wind_special.dart, which is itself unreachable
+lib/engine/design/wind/wind_special.dart|wire|the special cases of 7-6-5 to 7-6-11 (canopy, chimney, dome, fence, frame, tower, vault), 1460 lines and nineteen clause references; five tests import it and no screen does
+lib/engine/input/covers/stair_cover.dart|wire|the cover a stair is designed to, decided by the cover module; only the stair view painter's test imports it
+lib/engine/input/project/project_store.dart|superseded|a second ProjectStore class; the live one is lib/state/project_store.dart with lib/state/project_files.dart, and two classes of the same name is the drift this register exists to stop
+lib/engine/input/project/slab_from_project.dart|superseded|reads the slab off the project; the live read goes through the input layer the slab screen uses, and this one is imported only by slab_project_design.dart (also dead) and a test
+lib/engine/input/project/storage/project_files.dart|superseded|four file operations and a name; lib/state/project_files.dart is the live one
+lib/engine/input/project/storage/project_files_io.dart|superseded|the phone's folders for project files; the live store writes through lib/state/project_files.dart
+lib/engine/input/project/storage/project_files_web.dart|superseded|the browser's storage behind the same interface; same replacement as the io file
+lib/engine/input/site/location_source.dart|wire|the device's coordinate, read when the engineer asks for it; the site record that would consume it is being built now (the wind and seismic from GPS work), so this is in flight rather than abandoned
+lib/engine/input/tools/aggregate_iso_geometry.dart|wire|the geometry behind the aggregate picture, kept out of the painter so a test can check it; only the aggregate painter imports it, and that painter is dead too
+lib/engine/input/tools/clear_spacing.dart|wire|clause 7-3-3-1 item ب, p.7-6: the clear gap between two bars, a check with a clause and a reason; it has no importer at all and branch fix/clear-spacing-all-elements exists for it
+lib/engine/input/tools/column_reference.dart|wire|his columns as his reference file prints them, twenty-four live rows; no screen shows the reference beside the design
+lib/engine/results/pending_clauses.dart|wire|generated by tool/gen_pending_clauses.py from tool/citations.txt: the clause numbers that are cited but not yet read on the scan; the live citation column (report/citation.dart) reads its own clause and page, so this list never reaches a page
+lib/engine/results/pending_clauses_mark.dart|wire|text with every pending clause marked, so a reader can see what is not read yet; only pending_clauses.dart imports it and branch marks-pdf holds the work
+lib/engine/results/site_test.dart|wire|a site test: what the engineer does on site, in the shape of a test; only a test imports it
+lib/engine/section/geometry.dart|wire|the six integrals a plane area is, shared by every section; the section library is not wired (branch feat/tools-section), so the arithmetic reaches nothing
+lib/engine/section/moment_curvature.dart|wire|the moment-curvature curve of an RC section by strain; no screen plots or checks curvature
+lib/engine/section/properties.dart|wire|what a section comes to in the numbers a design asks for; the design engines carry their own section numbers instead
+lib/engine/section/rc_section.dart|wire|an RC section: concrete as any shape, steel as bars; branch feat/tools-section holds it and nothing live reads it
+lib/engine/section/section_engine.dart|wire|the section engine in one import; only section tests import it
+lib/engine/section/shapes.dart|wire|the shapes a structural engineer actually draws, 913 lines of areas; no screen offers a shape tool
+lib/engine/section/validation.dart|wire|what the section engine refuses and what it accepts with a warning; reachable only through the unreachable section files
+lib/painters/aggregate_iso_painter.dart|wire|the aggregate drawn in isometric beside a cube of known volume, so the picture can be checked; only its own test draws it
+lib/painters/beam_section_geometry.dart|wire|the beam's section as marks in paper millimetres; imported by the superseded beam_report.dart and by tests
+lib/painters/influence_line_painter.dart|wire|an influence line drawn as a drawing and not a chart; only the (dead) influence sheet painter imports it
+lib/painters/influence_sheet_painter.dart|wire|the influence lines of one beam on one sheet; only its own test draws it
+lib/painters/joint_detail_painter.dart|wire|the beam-column joint as a detail; the joint screen work (deck/frame-joint) has not landed
+lib/painters/slab_panel_3d_painter.dart|wire|the panel opened out with its strips and its bottom mesh; the 3D screen draws the building, not the panel
+lib/plate_kernel/src/bbs/bbs_csv.dart|wire|one line of the bar bending schedule as CSV; the chain that builds it (bbs_from_kernel -> cut_plan -> bbs_csv) stops before a screen
+lib/plate_kernel/src/bbs/bbs_from_kernel.dart|wire|the kernel's own bar rows read into the cut plan and the CSV; only its tests call it, so the schedule plate prints no cut lengths
+lib/plate_kernel/src/bbs/bbs_shape_index.dart|wire|the bar's geometry for a mark, keyed by the mark the schedule prints; no caller outside the dead bbs chain
+lib/plate_kernel/src/bbs/cut_plan.dart|wire|the bar stock the site buys, in two lengths; reachable only through the dead bbs chain
+lib/plate_kernel/src/bbs/shape_sketch.dart|wire|a bar drawn from its own geometry, legs and the turn at each joint; no screen draws a bar shape
+lib/plate_kernel/src/bbs/sketch_entities.dart|wire|the sketch as plate entities on the bar-schedule sheet; reachable only through shape_sketch.dart
+lib/release_identity.dart|wire|the certificate the app is signed with, as an identity; only its own test reads it, so the app never shows what it is signed with
+lib/report/beam_report.dart|superseded|one beam as a sheet: loads, section, bars; the live sheets are built by report/report_build.dart and the kernel's plates, and only tests import this
+lib/report/footing_plan_page.dart|superseded|the footing plan as page elements; the kernel's footing plate and general_plan.dart draw the plan now
+lib/report/footing_report.dart|superseded|the footing sheet; superseded by the live report build and the kernel's footing plate
+lib/report/influence_report.dart|superseded|the combined influence sheet for one beam; no live sheet builder calls it
+lib/report/plate_page.dart|superseded|a plate as a PDF page drawn from the DXF; the kernel exports the PDF (plate_kernel/src/export) and the plates screen saves it, so this page builder is the retired one
+lib/report/sheet_pdf.dart|superseded|one A3 landscape page per shop sheet; the kernel's exporter writes the pages the plates screen saves
+lib/report/shop_sheet.dart|superseded|the plate as a drawing sheet: paper, frame, title block, 1535 lines; the kernel carries the sheet now (src/paper.dart, src/plate_view.dart, register.dart) and this is the retired writer
+lib/report/stair_sheet.dart|superseded|the stair's sheet from the design's own rows; the kernel's stair_plate.dart draws the stair sheet the app exports
+lib/widgets/frame_joint_table.dart|wire|the joints' numbers in a table under the drawing; the joint screen it belongs to is on deck/frame-joint and has not landed
+lib/widgets/seismic_card.dart|wire|the seismic rows on a dashboard; its own header says it is not merged into the dashboard, and only its test builds it
+lib/widgets/sheet.dart|wire|an inset drawing sheet that hosts plan and elevation canvases, 25 lines; the plate screens build their own canvases, so this component has no caller
