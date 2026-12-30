@@ -7,6 +7,7 @@ import '../../input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 
 import '../strut_and_tie/strut_and_tie_engine.dart';
+import '../../results/check_source.dart';
 
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
@@ -1161,7 +1162,36 @@ class CapCheck {
     this.capacity,
     this.unit = '-',
     this.note,
+    this.id = '',
+    this.source,
   });
+
+  /// A row that states where its number comes from.
+  ///
+  /// The strut and the two node rows reached the screen with a name and no
+  /// citation; this is the constructor they take, and it is the shape every
+  /// row of this engine is moving to. [id] is the row's identity on the checks
+  /// list and [source] is its clause with its page, or the app's own decision
+  /// stated as one.
+  const CapCheck.cited({
+    required this.id,
+    required this.source,
+    required this.name,
+    required this.verdict,
+    this.demand,
+    this.capacity,
+    this.unit = '-',
+    this.note,
+  });
+
+  /// The row's identity on the checks list. Empty on a row that has not been
+  /// given one yet; the strut and the node rows have.
+  final String id;
+
+  /// Where the number comes from, or null on a row that has not been cited
+  /// yet. Never a free sentence: a clause with its page, or an app decision
+  /// with its reason.
+  final CheckSource? source;
 
   final String name;
   final CapVerdict verdict;
@@ -1638,7 +1668,13 @@ PileCapResult? designPileCap(PileCapInput input) {
       // printed none of them stopped the reader looking. The model is the
       // app's, and it is named on the row so it can be argued with.
       d.strutArm <= 0
-          ? CapCheck(
+          ? CapCheck.cited(
+              id: 'cap.strut',
+              source: const AppDecision(
+                'no strut on this cap: the pile stands under the column, so '
+                'there is no arm for a strut to run down and the load goes into '
+                'the pile in bearing',
+              ),
               name: tr('STRUT'),
               verdict: CapVerdict.notApplicable,
               unit: 'kN',
@@ -1648,7 +1684,9 @@ PileCapResult? designPileCap(PileCapInput input) {
                 'strut to run down, and the load goes into the pile in bearing.',
               ),
             )
-          : CapCheck(
+          : CapCheck.cited(
+              id: 'cap.strut',
+              source: const ClauseSource('6-11-3-4', 'p.6-107'),
               name: tr('STRUT'),
               verdict: d.strutCapacityKn <= 0
                   ? CapVerdict.notComputed
@@ -1676,7 +1714,9 @@ PileCapResult? designPileCap(PileCapInput input) {
                 ],
               ),
             ),
-      CapCheck(
+      CapCheck.cited(
+        id: 'cap.nodeAtColumn',
+        source: const ClauseSource('6-11-4-2', 'p.6-110'),
         name: tr('NODE AT COLUMN'),
         verdict: d.nodeColumnCapacityKn <= 0
             ? CapVerdict.notComputed
@@ -1712,7 +1752,9 @@ PileCapResult? designPileCap(PileCapInput input) {
                         )
                     : ''),
       ),
-      CapCheck(
+      CapCheck.cited(
+        id: 'cap.nodeAtPile',
+        source: const ClauseSource('6-11-4-2', 'p.6-110'),
         name: tr('NODE AT PILE'),
         verdict: d.nodePileCapacityKn <= 0
             ? CapVerdict.notComputed
