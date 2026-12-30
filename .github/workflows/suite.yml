@@ -1,0 +1,149 @@
+name: Suite
+
+# The whole suite, sliced, measured on one pinned commit. It runs when a person
+# asks it to: no push, no pull request, no schedule. Each slice fails when its
+# own tests fail, so a slice that collected a list and reported success cannot
+# happen here.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slice:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: engine-1, glob: 'test/engine/*_test.dart', part: 1, of: 4 }
+          - { name: engine-2, glob: 'test/engine/*_test.dart', part: 2, of: 4 }
+          - { name: engine-3, glob: 'test/engine/*_test.dart', part: 3, of: 4 }
+          - { name: engine-4, glob: 'test/engine/*_test.dart', part: 4, of: 4 }
+          - { name: engine-quantities, glob: 'test/engine/quantities/*_test.dart', part: 1, of: 1 }
+          - { name: engine-section, glob: 'test/engine/section/*_test.dart', part: 1, of: 1 }
+          - { name: engine-input, glob: 'test/engine/input/*_test.dart', part: 1, of: 1 }
+          - { name: screens, glob: 'test/screens/*_test.dart', part: 1, of: 1 }
+          - { name: report, glob: 'test/report/*_test.dart', part: 1, of: 1 }
+          - { name: plate-kernel, glob: 'test/plate_kernel/*_test.dart', part: 1, of: 1 }
+          - { name: l10n, glob: 'test/l10n/*_test.dart', part: 1, of: 1 }
+          - { name: root, glob: 'test/*_test.dart', part: 1, of: 1 }
+          - { name: dxf, glob: 'test/dxf/*_test.dart', part: 1, of: 1 }
+          - { name: painters, glob: 'test/painters/*_test.dart', part: 1, of: 1 }
+          - { name: misc, glob: 'test/{state,update,assistant,tool,perf,shell,plan_editor,journey,diagnostics,data,wiring,widgets,theme,startup,reference}/*_test.dart', part: 1, of: 1 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: the sha this run started from
+        run: |
+          head=$(git rev-parse HEAD)
+          echo "head $head"
+          echo "HEAD_SHA=$head" >> "$GITHUB_ENV"
+          echo "### suite on $head" >> "$GITHUB_STEP_SUMMARY"
+          echo "Started from the branch head at $(date -u +%FT%TZ). Every number below belongs to this sha." >> "$GITHUB_STEP_SUMMARY"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: the PDF text reader the report tests shell out to
+        run: |
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          pdftotext -v 2>&1 | head -1
+      - name: run the slice
+        working-directory: deck
+        env:
+          SLICE: ${{ matrix.name }}
+          GLOB: ${{ matrix.glob }}
+          PART: ${{ matrix.part }}
+          OF: ${{ matrix.of }}
+          SHA: ${{ github.sha }}
+        run: |
+          set +e
+          flutter pub get > /dev/null 2>&1
+          files=$(git -C .. ls-files "$GLOB" | sed 's|^deck/||' | awk -v k="$PART" -v n="$OF" 'NR % n == (k - 1)')
+          count=$(printf '%s\n' "$files" | grep -c . )
+          mkdir -p ../out
+          if [ "$count" = "0" ]; then
+            echo "::error::slice $SLICE matched no files for $GLOB"
+            printf 'slice %s head %s files 0 ran 0 failed 0\n' "$SLICE" "$SHA" > "../out/$SLICE.txt"
+            exit 1
+          fi
+          flutter test $files --reporter expanded > /tmp/o.txt 2>&1
+          code=$?
+          tail -5 /tmp/o.txt
+          summary=$(grep -E '^[0-9:]+ \+[0-9]+' /tmp/o.txt | tail -1)
+          ran=$(printf '%s' "$summary" | sed -E 's/^[0-9:]+ \+([0-9]+).*/\1/')
+          fails=$(printf '%s' "$summary" | sed -E 's/.*-([0-9]+):.*/\1/')
+          [ "$ran" = "$summary" ] && ran=0
+          [ "$fails" = "$summary" ] && fails=0
+          {
+            printf 'slice %s head %s files %s ran %s failed %s\n' "$SLICE" "$SHA" "$count" "$ran" "$fails"
+            awk '/\[E\]$/ {
+              name=$0
+              sub(/^[0-9:]+ \+[0-9]+ ~?[0-9]* -[0-9]*: /, "", name)
+              sub(/ \[E\]$/, "", name)
+              err=""
+              where=""
+              for (i=0; i<14; i++) {
+                if ((getline line) <= 0) break
+                if (line ~ /^[[:space:]]+[A-Za-z].*/ && err == "") { gsub(/^[[:space:]]+/, "", line); err=line }
+                if (line ~ /test\/.*\.dart:[0-9]+/ && where == "") {
+                  match(line, /test\/[^ )]*\.dart:[0-9]+/)
+                  where=substr(line, RSTART, RLENGTH)
+                }
+              }
+              print where " | " name " | " err
+            }' /tmp/o.txt
+          } > "../out/$SLICE.txt"
+          cat "../out/$SLICE.txt"
+          exit $code
+      - name: hand the slice back
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.name }}
+          path: out/${{ matrix.name }}.txt
+          if-no-files-found: warn
+
+  aggregate:
+    needs: slice
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          pattern: slice-*
+          merge-multiple: true
+      - name: the aggregate
+        run: |
+          sha='${{ github.sha }}'
+          echo "# suite on $sha" > aggregate.txt
+          ran=0; failed=0; slices=0
+          for f in out/*.txt; do
+            [ -f "$f" ] || continue
+            slices=$((slices+1))
+            head=$(head -1 "$f")
+            r=$(printf '%s' "$head" | sed -E 's/.* ran ([0-9]+).*/\1/')
+            x=$(printf '%s' "$head" | sed -E 's/.* failed ([0-9]+).*/\1/')
+            ran=$((ran + r)); failed=$((failed + x))
+            echo "$head" >> aggregate.txt
+            tail -n +2 "$f" >> aggregate.txt
+          done
+          {
+            echo "slices $slices ran $ran failed $failed sha $sha"
+            echo
+            cat aggregate.txt
+          } > full.txt
+          cat full.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suite-aggregate
+          path: full.txt
