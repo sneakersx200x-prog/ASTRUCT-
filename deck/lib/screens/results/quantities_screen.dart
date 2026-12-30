@@ -503,7 +503,7 @@ class _MasonryBlock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 6),
               child: Text(
-                l.missing ?? l.source,
+                l.missing == null ? l.source : tr(l.missing!),
                 style: ts(context, size: 10.5, color: t.muted, height: 1.35),
               ),
             ),
@@ -785,7 +785,7 @@ class _FamilyTile extends StatelessWidget {
     );
 
     final Widget detail = Text(
-      row.computed ? (row.note ?? '') : (row.missing ?? ''),
+      row.computed ? (row.note ?? '') : (row.missing == null ? '' : tr(row.missing!)),
       maxLines: narrow ? 3 : 2,
       overflow: TextOverflow.ellipsis,
       style: ts(context, size: 10.5, color: t.faint, height: 1.35),
