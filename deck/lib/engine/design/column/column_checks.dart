@@ -366,9 +366,16 @@ List<ColumnCheck> columnChecks(
         atMost: true,
         verdict: CheckVerdict.fail,
         source: const SourceRef.entered('the section limit entered on the card'),
+        // Both numbers, not just the ceiling: "larger than the limit you
+        // set" leaves the reader to work out how much larger, and the row
+        // above it is a section, not a demand. The refusal names what the
+        // design needs and what stopped it.
         noteKey:
-            'the section the design needs is larger than the {0} mm limit you set: the design stops here',
-        noteArgs: <String>[g.limitDimMm.toStringAsFixed(0)],
+            'the design needs {0} mm and the limit you set is {1} mm: the design stops here',
+        noteArgs: <String>[
+          math.max(g.requiredBAtSizeMm, g.requiredHAtSizeMm).toStringAsFixed(0),
+          g.limitDimMm.toStringAsFixed(0),
+        ],
       ),
   ];
 }

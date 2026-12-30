@@ -4809,8 +4809,8 @@ const Map<String, String> _ar = {
   'the moment': 'العزم',
   'kN/m²': 'kN/m²',
   'Wall weight': 'وزن الحيطة',
-  'the section the design needs is larger than the {0} mm limit you set: the design stops here':
-      'المقطع اللي التصميم محتاجه أكبر من الحد اللي كتبته {0} مم — التصميم واقف هنا',
+  'the design needs {0} mm and the limit you set is {1} mm: the design stops here':
+      'التصميم محتاج {0} مم والسقف اللي انت حددته {1} مم: التصميم بيقف هنا',
   'not entered: the wall is weighed at the sheet\'s C43 numbers, {0} kN/m2 over {1} m, until you enter it':
       'مش مدخل: الحيطة بتتحسب بأرقام الشيت C43، {0} kN/m² على ارتفاع {1} م، لحد ما تدخلها',
   'Wall height': 'ارتفاع الحيطة',

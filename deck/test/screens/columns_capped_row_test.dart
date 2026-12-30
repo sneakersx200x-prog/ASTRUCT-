@@ -81,5 +81,13 @@ void main() {
             l.contains('50') && l.contains('mm')),
         isTrue,
         reason: 'the page carries the shortfall the engine computed');
+    // And the refusal names both numbers: what the design needs and what
+    // stopped it. "Larger than your limit" leaves the reader to work out how
+    // much, from a row that shows a section rather than a demand.
+    expect(
+        printed.any((String l) => l.contains('1050') && l.contains('1000')),
+        isTrue,
+        reason: 'the row names the demand and the ceiling: '
+            '${printed.where((String l) => l.contains('حد')).join(' | ')}');
   });
 }
