@@ -85,7 +85,7 @@ def is_reference(body: str) -> bool:
     return bool(LATIN_WORD.search(body) or LETTER_REF.search(body))
 
 
-def scan(root: pathlib.Path):
+def scan(root: pathlib.Path, here: pathlib.Path):
     rows = []
     wide_any_latin = 0
     wide_any_ref = 0
@@ -109,7 +109,7 @@ def scan(root: pathlib.Path):
                 if not is_reference(INTERPOLATION.sub('', body)):
                     continue
                 rows.append({
-                    'file': str(path),
+                    'file': path.relative_to(here).as_posix(),
                     'line': number,
                     'text': body,
                 })
@@ -124,7 +124,7 @@ def main(argv) -> int:
     if not root.is_dir():
         print(f'no lib/ beside {here}', file=sys.stderr)
         return 2
-    rows, wide_latin, wide_ref = scan(root)
+    rows, wide_latin, wide_ref = scan(root, here)
     if '--json' in argv:
         print(json.dumps({
             'count': len(rows),
