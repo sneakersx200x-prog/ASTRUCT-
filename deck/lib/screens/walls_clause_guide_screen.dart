@@ -142,9 +142,12 @@ class _ClauseBlock extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                clause.page.isEmpty
-                    ? clause.ref
-                    : '${clause.ref} · ${clause.page}',
+                // `6-5-1 · ص.6-58`: the reference and the page, one run.
+                ltrRefs(
+                  clause.page.isEmpty
+                      ? clause.ref
+                      : '${clause.ref} · ${clause.page}',
+                ),
                 style: TextStyle(
                   color: tokens.blue,
                   fontSize: 13,
@@ -198,8 +201,12 @@ class _Field extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Expanded(
+          // The guide's notes are Arabic sentences with the clause and the page
+          // inside them: `بند 6-5-1 «عام» على p.6-58`. Set raw, the paragraph
+          // reorders the reference and the engineer looks up another clause.
+          // One place, every line of the guide.
           child: Text(
-            value,
+            ltrRefs(value),
             style: TextStyle(
               color: muted ? tokens.faint : tokens.text,
               fontSize: 13,
@@ -242,7 +249,7 @@ class _ProvenanceChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
-        label,
+        ltrRefs(label),
         style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
       ),
     );

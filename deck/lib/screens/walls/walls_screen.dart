@@ -347,7 +347,9 @@ class _WallsScreenState extends State<WallsScreen> {
                   Text(tr(c.nameKey), style: ts(context, size: 14)),
                   if (c.noteAr.isNotEmpty || c.noteEn.isNotEmpty)
                     Text(
-                      isArabic ? c.noteAr : c.noteEn,
+                      // The engine's own sentence, with the clause inside it:
+                      // set raw, the reference reorders in the Arabic paragraph.
+                      ltrRefs(isArabic ? c.noteAr : c.noteEn),
                       style: TextStyle(color: t.muted, fontSize: 12),
                     ),
                   if (c.hasFillIn)
@@ -396,9 +398,11 @@ class _WallsScreenState extends State<WallsScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              refusals.isEmpty
-                  ? tr('the walls are not computed')
-                  : refusals.join('\n'),
+              ltrRefs(
+                refusals.isEmpty
+                    ? tr('the walls are not computed')
+                    : refusals.join('\n'),
+              ),
               style: TextStyle(color: t.muted),
             ),
           ),

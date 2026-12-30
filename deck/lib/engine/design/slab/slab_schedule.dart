@@ -209,7 +209,7 @@ List<SlabScheduleRow> slabBarSchedule(
   // That rule stops the bar at the end of the tension zone by construction:
   // span/4 in, and the zone ends at span/4, so the run past it is zero. Item 2
   // of 6-2-1-2-3, printed 6-7, holds that run to the lap of 6-2-5-4:
-  // «...وتمتد بعد نهايتها لمسافة تساوي الطول اللازم للرباط طبقًا للبند (٦-٢-٥-٤)».
+  // «...وتمتد بعد نهايتها لمسافة تساوي الطول اللازم للرباط طبقا للبند (٦-٢-٥-٤)».
   // With the zone end entered the bar is cut to it plus the lap; the
   // quarter-span rule is only the answer when nobody entered where it ends.
   final double lapTop = tensionLapMm(

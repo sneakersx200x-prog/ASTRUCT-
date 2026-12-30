@@ -101,7 +101,11 @@ class WallsSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(f.labelEn, style: ts(context, size: 14)),
-                  Text(f.clause, style: ts(context, size: 11, color: t.muted)),
+                  // The clause as one left-to-right unit: `6-8-3-3-1 (ب)` is a
+                  // Latin reference followed by an Arabic letter, and in a
+                  // right-to-left paragraph it printed as `(ب) 1-3-3-8-6`.
+                  Text(ltrRefs(f.clause),
+                      style: ts(context, size: 11, color: t.muted)),
                 ],
               ),
             ),
@@ -131,7 +135,7 @@ class WallsSection extends StatelessWidget {
         builder: (BuildContext c) => ValueEditorScreen(
           title: f.labelEn,
           unit: f.unit,
-          cell: f.clause,
+          cell: ltrRefs(f.clause),
           initial: _value(f.key),
         ),
       ),

@@ -160,7 +160,9 @@ BuiltPlate? foundationPlanPlate({
   // density, a refused column design - and they are named, not summarised.
   final List<String> noPads = <String>[
     if (placed.pads.isEmpty)
+      // sheet: deliberately English
       'S-02: the plan carries no footing and is not published: '
+          // sheet: deliberately English
           '${plan.noPadsReasons.isEmpty ? 'the design placed none and gave no reason' : plan.noPadsReasons.join('; ')}',
   ];
   return BuiltPlate(
