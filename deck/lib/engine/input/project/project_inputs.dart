@@ -169,13 +169,13 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   /// `cover/footing` instead - a key no screen writes - so the cover the
   /// engineer typed reached his footing design and never reached the cover
   /// comparison.
-  double readIn(String module, String key, double placeholder, String label) {
+  double readAt(StorageKey key, double placeholder, String label) {
     if (!i.supplied) {
       unset.add(label);
       return placeholder;
     }
     if (p == null) return placeholder; // demo building: the app's values
-    final v = p.value<num>(module, key)?.toDouble();
+    final v = p.get<num>(key)?.toDouble();
     if (v == null || v <= 0) {
       unset.add(label);
       return placeholder;
@@ -183,18 +183,18 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v;
   }
 
-  double read(String key, double placeholder, String label) =>
-      readIn('cover', key, placeholder, label);
+  double readCover(StorageKey key, double placeholder, String label) =>
+      readAt(key, placeholder, label);
 
   // Exposure and aggregate decide the cover, so a guessed one is a guessed
   // requirement: a project that has not chosen them gets no cover verdict.
-  String choice(String key, String fallback, String label) {
+  String choice(StorageKey key, String fallback, String label) {
     if (!i.supplied) {
       unset.add(label);
       return fallback;
     }
     if (p == null) return fallback;
-    final v = p.value<String>('cover', key);
+    final v = p.get<String>(key);
     if (v == null || v.isEmpty) {
       unset.add(label);
       return fallback;
@@ -202,8 +202,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     return v;
   }
 
-  final exposureName = choice('exposure', 'carbonation', 'exposure class');
-  final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
+  final exposureName =
+      choice(StorageKey.coverExposure, 'carbonation', 'exposure class');
+  final aggregateName =
+      choice(StorageKey.coverAggregate, 'carbonate', 'aggregate type');
 
   // The three choices that move a fire row. A project that has not made one
   // leaves it unset rather than borrowing the app's carbonate, continuous,
@@ -212,17 +214,29 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   /// The plaster a member carries, by the name the screen writes. A member
   /// with no entry has none: the rule then adds nothing, which is what the app
   /// did for every member until the field existed.
+  /// The plaster each member's own key carries. The names are the page's, and
+  /// the keys are the registry's: a member with no entry has no plaster, which
+  /// is what the rule adds nothing for.
+  static const Map<String, StorageKey> _plasterKeys = <String, StorageKey>{
+    'slab': StorageKey.coverSlabPlaster,
+    'beam': StorageKey.coverBeamPlaster,
+    'column': StorageKey.coverColumnPlaster,
+    'footing': StorageKey.coverFootingPlaster,
+  };
+
   PlasterType plasterOf(String member) {
-    final String? name = p?.value<String>('cover', '${member}PlasterType');
+    final StorageKey? key = _plasterKeys[member];
+    if (key == null) return PlasterType.none;
+    final String? name = p?.get<String>(key);
     for (final PlasterType t in PlasterType.values) {
       if (t.name == name) return t;
     }
     return PlasterType.none;
   }
 
-  bool chosen(String key) {
+  bool chosen(StorageKey key) {
     if (!i.supplied) return false;
-    final v = p?.value<Object>('cover', key);
+    final v = p?.get<Object>(key);
     return v != null && '$v'.isNotEmpty;
   }
 
@@ -254,14 +268,14 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   }
 
   final covers = CoverInputs(
-    aggregateKnown: chosen('aggregate'),
-    beamSupportKnown: chosen('beamSupport'),
-    prestressedKnown: chosen('prestressed'),
-    slabMm: read('slab', 20, 'slab cover'),
-    beamMm: read('beam', 25, 'beam cover'),
-    columnMm: read('column', 25, 'column cover'),
-    footingMm: readIn('footings', 'cover', 50, 'footing cover'),
-    fireHours: read('fireHours', 2, 'fire period'),
+    aggregateKnown: chosen(StorageKey.coverAggregate),
+    beamSupportKnown: chosen(StorageKey.coverBeamSupport),
+    prestressedKnown: chosen(StorageKey.coverPrestressed),
+    slabMm: readCover(StorageKey.coverSlab, 20, 'slab cover'),
+    beamMm: readCover(StorageKey.coverBeam, 25, 'beam cover'),
+    columnMm: readCover(StorageKey.coverColumn, 25, 'column cover'),
+    footingMm: readAt(StorageKey.footingsCover, 50, 'footing cover'),
+    fireHours: readCover(StorageKey.coverFireHours, 2, 'fire period'),
     slabPlasterMm: a.numberOr(StorageKey.coverSlabPlaster, 0),
     beamPlasterMm: a.numberOr(StorageKey.coverBeamPlaster, 0),
     columnPlasterMm: a.numberOr(StorageKey.coverColumnPlaster, 0),
