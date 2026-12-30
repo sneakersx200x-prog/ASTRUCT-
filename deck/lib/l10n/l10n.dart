@@ -6826,7 +6826,7 @@ const Map<String, String> _ar = {
   'the resistance is {0} kN': 'المقاومة {0} kN',
   'Soil capacity': 'قدرة التربة',
   'the pressure is {0} ≤ the allowable {1} kN/m2':
-      'الضغط {0} ≤ المسموح {1} \u2066kN/m2\u2069',
+      'الضغط {0} ≤ المسموح {1} \u2066kN/m²\u2069',
   'Concrete bearing under the column': 'ارتكاز الخرسانة تحت العمود',
   'clause': 'بند',
   // The slab's shrinkage and temperature check: the engine names it and the

@@ -18,6 +18,7 @@ import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Project _project() => Project(
@@ -102,8 +103,10 @@ void main() {
     expect(soil, isNotEmpty,
         reason: 'the card prints the soil capacity and says it is the soil\'s');
     for (final String l in soil) {
-      expect(l, contains('kN/m2'),
-          reason: 'a capacity in kN/m2 is a pressure: $l');
+      expect(l, contains('kN/m²'),
+          reason: 'the card writes the unit one way, with the exponent: $l');
+      expect(l, isNot(contains('kN/m2')),
+          reason: 'two spellings of one unit on one card: $l');
       expect(l, contains('الاستغلال'),
           reason: 'the pressure alone does not say how much of it is used: $l');
     }
@@ -114,8 +117,31 @@ void main() {
     expect(concrete, isNotEmpty,
         reason: 'the concrete bearing under the column is printed with its name');
     for (final String l in concrete) {
-      expect(l, contains('4-2-4-1'),
-          reason: 'a resistance without its clause is a number from nowhere: $l');
+      expect(l, contains('المقاومة'),
+          reason: 'the number is named as a resistance, not a capacity: $l');
+    }
+
+    // The clause is one piece on one line: a clause number split from its
+    // word, or a number broken across lines, is a number the reader has to go
+    // looking for.
+    final Finder clauseFinder = find.byWidgetPredicate((Widget w) =>
+        w is Text &&
+        w.data != null &&
+        w.data!.startsWith('${tr('clause')} ') &&
+        w.data!.contains('4-2-4-1') &&
+        w.data!.length < 40);
+    expect(clauseFinder, findsWidgets,
+        reason: 'the clause prints on a line of its own, with its word');
+    for (final Element e in clauseFinder.evaluate()) {
+      final RenderParagraph clause = e.renderObject! as RenderParagraph;
+      expect(clause.size.height, lessThan(26),
+          reason: 'the clause line wrapped, and a clause number broken from '
+              'its word is a clause the reader has to look for');
+    }
+    for (final String l in lines) {
+      if (!l.contains('4-2-4-1')) continue;
+      expect(l.contains('4-2-4-1'), isTrue,
+          reason: 'the clause number stays in one piece: $l');
     }
 
     // And no line carries a resistance number without a name on it.

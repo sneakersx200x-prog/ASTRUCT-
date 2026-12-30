@@ -1187,23 +1187,36 @@ class _FootingsScreenState extends State<FootingsScreen> {
           if (r.bearing.value != null && r.bearing.limit != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: BidiText(
-                // The demand first and named, the capacity second and named,
-                // the clause after them and not inside the sum. Two bare
-                // numbers with a sign between them read backwards on an Arabic
-                // line - the capacity came first and a passing footing read as
-                // a failing one - and the engine's numbers are newtons while
-                // the row said kN, which is the same defect one digit over.
-                '${tr('Concrete bearing under the column')}: '
-                '${trf('the demand is {0} kN', <String>[((r.bearing.value ?? 0) / 1000).toStringAsFixed(0)])} '
-                '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
-                '${trf('the resistance is {0} kN', <String>[((r.bearing.limit ?? 0) / 1000).toStringAsFixed(0)])}'
-                ' · ${tr('clause')} ${r.bearing.source.reference}',
-                style: ts(
-                  context,
-                  size: 10.5,
-                  color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  BidiText(
+                    // The demand first and named, the resistance second and
+                    // named. Two bare numbers with a sign between them read
+                    // backwards on an Arabic line - the capacity came first and
+                    // a passing footing read as a failing one - and the
+                    // engine's numbers are newtons while the row said kN, which
+                    // is the same defect one digit over.
+                    '${tr('Concrete bearing under the column')}: '
+                    '${trf('the demand is {0} kN', <String>[((r.bearing.value ?? 0) / 1000).toStringAsFixed(0)])} '
+                    '${r.bearing.verdict == CheckVerdict.fail ? '>' : '≤'} '
+                    '${trf('the resistance is {0} kN', <String>[((r.bearing.limit ?? 0) / 1000).toStringAsFixed(0)])}',
+                    style: ts(
+                      context,
+                      size: 10.5,
+                      color: r.bearing.verdict == CheckVerdict.fail ? t.rose : t.faint,
+                    ),
+                  ),
+                  // The clause on its own line and in one piece. Inside the
+                  // sentence above, the line broke at the space before the
+                  // number and left «4-2-4-1» alone at the right edge: a clause
+                  // number split from its word is a clause the reader has to go
+                  // looking for. A short line of its own does not break.
+                  BidiText(
+                    '${tr('clause')} ${r.bearing.source.reference}',
+                    style: ts(context, size: 10.5, color: t.faint),
+                  ),
+                ],
               ),
             )
           else
