@@ -18,6 +18,7 @@ class Nav {
   static final List<NavGroup> groups = <NavGroup>[
     NavGroup('Workspace', _ar('Workspace'), <NavItem>[
       NavItem('projects', Icons.folder_outlined, 'Projects', _ar('Projects')),
+      NavItem('assistant', Icons.forum_outlined, 'Assistant', _ar('Assistant')),
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
       NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),

@@ -1,0 +1,232 @@
+// The index the assistant answers from.
+//
+// It holds no number of its own. Everything it answers with is the app's own:
+// the check rows `checksForModel` collected from the project's designs, the bar
+// schedule those designs produced, and the clause each row states. If the app
+// did not compute something, the index carries the row that says so and what it
+// waits on, instead of a number from anywhere else.
+
+import '../engine/design/schedule/schedule_engine.dart';
+import '../engine/design/slab/slab_schedule.dart';
+import '../engine/results/checks_for_model.dart';
+import '../engine/results/project_reading.dart';
+import '../l10n/l10n.dart';
+import '../state/app_state.dart';
+
+/// One line of a bar schedule, as the assistant reports it.
+class SteelRow {
+  const SteelRow({
+    required this.element,
+    required this.member,
+    required this.bars,
+    this.status = '',
+    this.note = '',
+  });
+
+  /// The element the row belongs to: a beam line's mark, or a panel's id.
+  final String element;
+
+  /// What the row is, in the schedule's own words.
+  final String member;
+
+  /// The bars, in the schedule's own words: bottom, top, stirrups.
+  final String bars;
+
+  /// The row's own state, as the schedule states it.
+  final String status;
+
+  final String note;
+
+  String get searchText => '$element $member $bars $status $note'.toLowerCase();
+}
+
+/// Something the app did not compute, with the reason it gives.
+class MissingRow {
+  const MissingRow({
+    required this.element,
+    required this.what,
+    required this.why,
+    this.needsInput = '',
+  });
+
+  final String element;
+
+  /// The check that was not computed, in the app's words.
+  final String what;
+
+  /// What it waits on, in the app's words.
+  final String why;
+
+  /// The input id the required-inputs card can open, when the row names one.
+  final String needsInput;
+
+  String get searchText => '$element $what $why $needsInput'.toLowerCase();
+}
+
+/// A clause the app cites, with the rows that cite it.
+class ClauseEntry {
+  const ClauseEntry({
+    required this.reference,
+    required this.page,
+    required this.sample,
+    required this.count,
+  });
+
+  final String reference;
+  final String page;
+
+  /// One check name that carries this clause, so the entry says what it governs.
+  final String sample;
+
+  /// How many rows cite it.
+  final int count;
+
+  String get searchText => '$reference $page $sample'.toLowerCase();
+}
+
+class AssistantIndex {
+  AssistantIndex({
+    required this.hasProject,
+    required this.checks,
+    required this.steel,
+    required this.missing,
+    required this.clauses,
+    required this.labels,
+    required this.gaps,
+  });
+
+  /// False when no project is open at all.
+  final bool hasProject;
+
+  /// The app's own check rows.
+  final List<ElementCheck> checks;
+
+  final List<SteelRow> steel;
+  final List<MissingRow> missing;
+  final List<ClauseEntry> clauses;
+
+  /// Element id to the name a reader knows it by.
+  final Map<String, String> labels;
+
+  /// What stands between the project and a design: the model's own missing
+  /// inputs, or the slab's, in the app's words.
+  final List<String> gaps;
+
+  bool get empty => checks.isEmpty && steel.isEmpty && missing.isEmpty;
+
+  /// Read the open project. Null-safe by construction: a project that is not
+  /// open, or that does not hold what the model needs, produces gaps rather
+  /// than a design.
+  static AssistantIndex build(AppState app) {
+    final p = app.project;
+    if (p == null) {
+      return AssistantIndex(
+        hasProject: false,
+        checks: const <ElementCheck>[],
+        steel: const <SteelRow>[],
+        missing: const <MissingRow>[],
+        clauses: const <ClauseEntry>[],
+        labels: const <String, String>{},
+        gaps: <String>[tr('no project is open')],
+      );
+    }
+    final m = app.model;
+    if (m == null) {
+      return AssistantIndex(
+        hasProject: true,
+        checks: const <ElementCheck>[],
+        steel: const <SteelRow>[],
+        missing: const <MissingRow>[],
+        clauses: const <ClauseEntry>[],
+        labels: const <String, String>{},
+        gaps: app.modelGaps,
+      );
+    }
+
+    final ProjectReading reading = ProjectReading.read(project: p, model: m);
+    final List<ElementCheck> checks = checksForModel(reading);
+
+    final Map<String, String> labels = <String, String>{};
+    for (final ElementCheck c in checks) {
+      labels.putIfAbsent(c.elementId, () => c.elementLabel(trf));
+    }
+
+    final List<SteelRow> steel = <SteelRow>[];
+    final BarSchedule? schedule = reading.schedule;
+    if (schedule != null) {
+      for (final ScheduleRow r in schedule.rows) {
+        steel.add(SteelRow(
+          element: r.mark,
+          member: r.member,
+          bars: '${r.bottomBars} · ${r.topBars} · ${r.stirrups}',
+          status: r.status,
+          note: r.section,
+        ));
+      }
+      for (final SlabMark k in schedule.slabMarks) {
+        final SlabScheduleRow r = k.row;
+        steel.add(SteelRow(
+          element: k.panel,
+          member: trf('slab mark {0}', <String>[r.mark]),
+          bars: r is SlabBarRow
+              ? '${r.role}: ${r.number} × ${r.bar.call}'
+              : tr('no bar was chosen for this panel'),
+        ));
+      }
+    }
+
+    final List<MissingRow> missing = <MissingRow>[];
+    for (final ElementCheck c in checks) {
+      if (!c.notComputed) continue;
+      missing.add(MissingRow(
+        element: c.elementId,
+        what: c.check.name(),
+        why: c.check.hasFillIn ? c.check.fillIn() : c.check.note(),
+        needsInput: c.check.needsInput,
+      ));
+    }
+
+    final Map<String, List<ElementCheck>> byClause = <String, List<ElementCheck>>{};
+    for (final ElementCheck c in checks) {
+      final String ref = c.check.source.reference.trim();
+      if (ref.isEmpty) continue;
+      byClause.putIfAbsent(ref, () => <ElementCheck>[]).add(c);
+    }
+    final List<ClauseEntry> clauses = <ClauseEntry>[
+      for (final MapEntry<String, List<ElementCheck>> e in byClause.entries)
+        ClauseEntry(
+          reference: e.key,
+          page: e.value.first.check.source.page,
+          sample: e.value.first.check.name(),
+          count: e.value.length,
+        ),
+    ];
+
+    final List<String> gaps = <String>[
+      ...?reading.slabs?.missing,
+      ...?reading.slabs?.refused,
+    ];
+
+    return AssistantIndex(
+      hasProject: true,
+      checks: checks,
+      steel: steel,
+      missing: missing,
+      clauses: clauses,
+      labels: labels,
+      gaps: gaps,
+    );
+  }
+
+  List<ElementCheck> checksFor(String id) =>
+      checks.where((c) => c.elementId.toLowerCase() == id.toLowerCase()).toList();
+
+  List<SteelRow> steelFor(String id) =>
+      steel.where((s) => s.element.toLowerCase() == id.toLowerCase()).toList();
+
+  List<MissingRow> missingFor(String id) =>
+      missing.where((m) => m.element.toLowerCase() == id.toLowerCase()).toList();
+
+  /// The ids a question can name.
+  List<String> get elementIds => labels.keys.toList();
+}

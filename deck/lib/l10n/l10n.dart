@@ -1981,6 +1981,21 @@ const Map<String, String> _ar = {
   'Modules': 'الوحدات',
   'planned': 'مخطط',
   'Dashboard': 'اللوحة',
+  // The assistant: one question over the app's own check rows.
+  'Assistant': 'المساعد',
+  'Answers from the app\'s own checks, bars and clauses':
+      'إجابات من فحوص التطبيق وحديده وبنوده',
+  'Ask about a check, a bar row or a clause': 'اسأل عن فحص أو صف حديد أو بند',
+  'Ask': 'اسأل',
+  '{0} checks · {1} bar rows · {2} clauses cited':
+      '{0} فحص · {1} صف حديد · {2} بند مستشهد به',
+  'The app is waiting for: {0}': 'التطبيق مستني: {0}',
+  'Answer': 'الإجابة',
+  'Not in the app': 'مش في بيانات التطبيق',
+  'Missing': 'ناقص',
+  '{0} rows': '{0} صف',
+  'slab mark {0}': 'علامة بلاطة {0}',
+  'no bar was chosen for this panel': 'مفيش سيخ مختار للبلاطة دي',
   'Design': 'التصميم',
   'Quantities': 'الكميات',
   'SETTINGS': 'الإعدادات',

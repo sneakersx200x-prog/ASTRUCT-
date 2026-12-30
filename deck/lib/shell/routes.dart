@@ -18,6 +18,7 @@ import '../screens/project_data/project_data_screen.dart';
 import '../screens/results/quantities_screen.dart';
 import '../screens/results/verification_screen.dart';
 import '../screens/projects_screen.dart';
+import '../assistant/assistant_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
 import '../screens/stair/stair_screen.dart';
@@ -47,6 +48,8 @@ bool navIdRouted(String navId) => screenFor(navId) != null;
 
 Widget? screenFor(String navId) => switch (navId) {
   'dashboard' => const DashboardScreen(),
+  // The assistant: one question over the app's own check rows.
+  'assistant' => const AssistantScreen(),
   // The modules page: the phone's way to every row the sidebar carries. A tab
   // that opens it needs this line, and without it the tab opened the
   // placeholder - a page that lists every screen, unreachable itself.
