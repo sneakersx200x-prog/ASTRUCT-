@@ -24,10 +24,17 @@ import 'concrete_strength.dart' show fctrNmm2;
 //      steel stress on the cracked section under the service loads and under
 //      the loads that caused the first crack, so f_sr/f_s is M_cr/M, the ratio
 //      this file computes.
-//   2. p.4-70 says f_s shall not exceed "the value given in Table
-//      4-11", but Table 4-11 is the exposure classification, not a stress
-//      table. No stress cap is applied on that sentence; the result carries it
-//      as an open note.
+//   2. p.4-70 says f_s shall not exceed "the value given in Table (4-1)",
+//      read off the printed page at 300 dpi (PDF 150 = printed 4-70). The note
+//      here used to say Table 4-11 - wrong, and wrong in the direction that
+//      makes a reader believe the reference was checked. Table (4-1) is
+//      printed on p.4-6 and its own title is "R_max and mu_max": the flexural
+//      coefficient and the maximum steel ratio, with no stress in N/mm2 in it.
+//      So the reference does not resolve to a stress value in this printing -
+//      either the edition's cross-reference is a slip or the intended table is
+//      in another section - and NO stress cap is applied. What the row may say
+//      is that the code names a cap this app cannot read; it may not say the
+//      cap was met.
 //
 // Nothing here picks a default: the exposure section is an argument, and a
 // caller that has not set one cannot get a number.
@@ -196,9 +203,11 @@ CrackWidthResult crackWidth(CrackWidthInput i) {
   final wk = beta * sRm * (epsSm < 0 ? 0 : epsSm);
 
   notes.add(
-    'f_s cap: p.4-70 refers to "the value in Table 4-11", which is the '
-    'exposure table and not a stress table. No stress cap is applied here; '
-    'the reference is carried as an open question, not as a limit',
+    'f_s cap: p.4-70 says f_s shall not exceed the value in Table (4-1). Table '
+    '(4-1), p.4-6, is R_max and mu_max - flexural coefficients with no stress '
+    'in it - so this printing gives no steel-stress limit to apply. The cap is '
+    'not met and not missed: it is not in the code as printed, and this row '
+    'does not claim it',
   );
   notes.add(
     'f_s enters [4-85] as a multiplier of the whole bracket, as printed on '

@@ -31,6 +31,7 @@ import '../design/foundation/pile_cap_engine.dart';
 import '../design/foundation/pile_cap_from_model.dart';
 import '../design/shrinkage/shrinkage_steel.dart';
 import '../design/slab/slab_clause_checks.dart';
+import '../design/stair/stair_detailing.dart';
 import '../design/slab/slab_panels_for_model.dart';
 import '../design/foundation/footing_seismic.dart';
 import 'check.dart';
@@ -99,6 +100,10 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         out.add(ElementCheck(
           elementId: 'cap-${cap.column}',
           elementName: 'Pile cap ${cap.column}',
+          // The key the tab groups by. Without it the cap's rows were in this
+          // list and in no element: a number with a name and no owner, which
+          // is the one thing the tab exists to prevent.
+          elementKey: 'Pile cap {0}',
           elementCode: cap.column,
           check: checkOfCapRow(
             row,
@@ -111,6 +116,59 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
               AppDecision(:final String why) => SourceRef.method(why),
               NoCitationYet(:final String what) => SourceRef.method(what),
             },
+          ),
+        ));
+      }
+    }
+  }
+
+
+  // The stair: the one element the tab never carried. The design makes its own
+  // checks - a name, the two numbers it compared and the clause they came from
+  // - and every one of them reached the schedule and stopped there. A building
+  // whose stair does not fit its opening produced nothing at all, so the tab
+  // read as a building with every element checked.
+  final StairDetail? stair = reading.stairDetail;
+  if (stair != null) {
+    if (stair.refused) {
+      // A refusal is an answer, not an absence: the row says the stair is not
+      // detailed and prints the reason the design gave, in its own words.
+      out.add(ElementCheck(
+        elementId: 'stair',
+        elementName: 'Stair',
+        elementKey: 'Stair {0}',
+        elementCode: 'stair',
+        check: Check(
+          id: 'stair_detail',
+          elementId: 'stair',
+          nameKey: 'The stair is detailed',
+          verdict: CheckVerdict.fail,
+          source: SourceRef.method('the stair design\'s own answer'),
+          noteEn: stair.refusal ?? '',
+          noteAr: stair.refusal ?? '',
+        ),
+      ));
+    } else {
+      for (final StairCheck c in stair.checks) {
+        out.add(ElementCheck(
+          elementId: 'stair',
+          elementName: 'Stair',
+          elementKey: 'Stair {0}',
+          elementCode: 'stair',
+          check: Check(
+            id: 'stair_${c.name.hashCode}',
+            elementId: 'stair',
+            nameKey: c.name,
+            verdict: c.notApplicable
+                ? CheckVerdict.notApplicable
+                : (c.unverified
+                      ? CheckVerdict.review
+                      : (c.passes ? CheckVerdict.pass : CheckVerdict.fail)),
+            source: SourceRef.method(c.source),
+            valueText: c.value,
+            limitText: c.limit,
+            noteEn: c.detail,
+            noteAr: c.detail,
           ),
         ));
       }

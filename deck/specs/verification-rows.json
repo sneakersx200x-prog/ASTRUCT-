@@ -1693,5 +1693,31 @@
     "evidence": "CODE",
     "noteEn": "Where welded mesh is used, the item holds it to the paragraph above it - a third of the positive steel reaching the supports. The app reinforces slabs with bars and has no mesh route, so the row says the clause does not reach this slab rather than passing a route that does not exist; the rule is written and tested for the day one does. Read from PDF 198 and recorded in specs/findings.md #35.",
     "fillInEn": null
+  },
+  {
+    "element": "pile_caps",
+    "id": "node_at_column",
+    "nameEn": "NODE AT COLUMN",
+    "nameAr": "العقدة عند العمود",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-11-4-2",
+    "page": "6-110",
+    "evidence": "CALCULATION",
+    "noteEn": "The node where the strut meets the column: the column's own area against the node's capacity, cl 6-11-4-2 Eq [6-73] and [6-74]. A longer or thicker cap does not change it - the column is what would need re-designing.",
+    "fillInEn": null
+  },
+  {
+    "element": "pile_caps",
+    "id": "node_at_pile",
+    "nameEn": "NODE AT PILE",
+    "nameAr": "العقدة عند الخازوق",
+    "verdict": "PASS",
+    "sourceKind": "code",
+    "clause": "6-11-4-2",
+    "page": "6-110",
+    "evidence": "CALCULATION",
+    "noteEn": "The same node clause over the pile's area, with the most loaded pile of the group as its demand, cl 6-11-4-2.",
+    "fillInEn": null
   }
 ]

@@ -56,6 +56,7 @@ class ProjectReading {
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.slabOnGround = false,
     this.stairCrack,
+    this.stairDetail,
     required this.footings,
     required this.schedule,
     required this.board,
@@ -103,6 +104,13 @@ class ProjectReading {
 
   /// The stair's crack width, from the detail the bill builds for it.
   final BeamCrackResult? stairCrack;
+
+  /// The stair's whole detail, refused or not: the checks it made and the
+  /// sentence it refused with. The reading kept only the crack, so a stair that
+  /// did not fit its opening was a null and reached the verification tab as
+  /// nothing at all - a building whose stair was never designed read as a
+  /// building with every element checked.
+  final StairDetail? stairDetail;
   final FootingsDesign? footings;
   final BarSchedule? schedule;
   final QuantityBoard? board;
@@ -166,6 +174,7 @@ class ProjectReading {
     List<ConcreteRow> rows = const <ConcreteRow>[];
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
     BeamCrackResult? stairCrack;
+    StairDetail? stairDetail;
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project, model: model);
@@ -231,14 +240,17 @@ class ProjectReading {
       final SlabPanels slabPanels = slabPanelsForModel(model);
       // One stair, one detail: the takeoff the bill uses, read for its crack.
       // The waist is a slab, and the design carries its own width now.
+      final StairDetail? stair = grades.fcu == null || grades.fy == null
+          ? null
+          : stairDetailForSchedule(
+              project: project,
+              fcu: grades.fcu!,
+              fy: grades.fy!,
+              spaceInput: stairSpaceInputFor(model),
+            );
+      stairDetail = stair;
       stairCrack = () {
-        if (grades.fcu == null || grades.fy == null) return null;
-        final StairDetail? d = stairDetailForSchedule(
-          project: project,
-          fcu: grades.fcu!,
-          fy: grades.fy!,
-          spaceInput: stairSpaceInputFor(model),
-        );
+        final StairDetail? d = stair;
         if (d == null || d.refused) return null;
         for (final StairFlight f in d.flights) {
           final BeamCrackResult? c = f.design.crack;
@@ -404,6 +416,7 @@ class ProjectReading {
       materials: materials,
       slabs: slabs,
       stairCrack: stairCrack,
+      stairDetail: stairDetail,
       tensionZoneEndMm: project.maybeNumber('slab', 'tensionZoneEnd'),
       rows: rows,
       slabPanels: SlabPanels(

@@ -75,10 +75,24 @@ class ProjectInputs {
 
   /// The slab's thickness in millimetres: the number handed in, or the
   /// project's own, or the app's opening value when there is no project.
-  double get slabThicknessOf =>
-      slabThicknessMm ??
-      (project?.maybeNumber('model', 'slabThicknessM') ?? kSlabThicknessM) *
-          1000;
+  ///
+  /// The project's own is `slab/thickness` first - the key the slab page
+  /// writes - and only then `model/slabThicknessM`. Reading the model key alone
+  /// meant the cover design measured every project against 140 mm: a 90 mm slab
+  /// passed the fire table's 100 mm floor, and a 160 mm slab failed the 150 mm
+  /// floor it clears. The two keys are read in that order and not as one,
+  /// because the page is what the engineer typed and the model key is a copy.
+  double get slabThicknessOf {
+    if (slabThicknessMm != null) return slabThicknessMm!;
+    // The page's key is millimetres and the model's is metres, which is why
+    // they are read one at a time and not folded into one expression: folding
+    // them multiplied a typed 90 by 1000 and made a 90 mm slab 90 metres.
+    final double? typedMm = project?.maybeNumber('slab', 'thickness');
+    if (typedMm != null && typedMm > 0) return typedMm;
+    return (project?.maybeNumber('model', 'slabThicknessM') ??
+            kSlabThicknessM) *
+        1000;
+  }
 
   double number(String module, String key, double fallback) =>
       project?.number(module, key, fallback) ?? fallback;

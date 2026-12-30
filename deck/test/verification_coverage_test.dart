@@ -235,7 +235,7 @@ void main() {
                 ?.length ??
             0)
         .fold<int>(0, (int a, int b) => a + b);
-    expect(pairedRows, 32);
+    expect(pairedRows, 42);
     // The count is the spec's own, read here, and the report has to quote it.
     // It used to be a 114 typed in this test and a 114 typed in the report, so
     // six rows could be added and the only thing that changed was that the
