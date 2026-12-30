@@ -64,22 +64,26 @@ const List<({double zeta, String ageEn})> kCreepAges = <({double zeta, String ag
 class SlabField {
   const SlabField(this.key, this.storage, this.labelEn, this.unit,
       {this.required = true});
+  /// The name the page shows and matches its rows on.
   final String key;
+
+  /// The key the number is stored under, from the registry.
+  ///
+  /// The page calls one of these `cover`; the project stores it as
+  /// `cover/slab`, which is the key the cover rule, the slab design and the
+  /// ribbed slab all read. The page name stays in [key] and the storage name
+  /// comes from here, so the two cannot drift.
+  final StorageKey storage;
+
   final String labelEn;
   final String unit;
   final bool required;
 
-  /// The module the number lives in. The slab's own numbers are the slab's;
-  /// the cover is not - it is one of the four the cover rule reads, and the
-  /// rule reads it under `cover`.
-  final String module;
+  /// The module the number lives in, read off the registry.
+  String get module => storage.module;
 
-  /// The key the number is stored under, when it is not the field's own name.
-  /// The page calls it `cover`; the project stores `cover/slab`, which is the
-  /// key the cover rule, the slab design and the ribbed slab all read.
-  final String? storeKey;
-
-  String get store => storeKey ?? key;
+  /// The key the number is stored under, read off the registry.
+  String get store => storage.storedAs;
 }
 
 const List<SlabField> kSlabFields = <SlabField>[
