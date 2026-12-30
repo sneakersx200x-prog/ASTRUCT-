@@ -1,0 +1,10 @@
+# The gate's red list. One line per test that is still failing, in the shape the
+# expanded reporter prints it, then an em dash and the reason it is still red:
+#
+#   test/engine/x_test.dart: the name the reporter gives it — the reason
+#
+# tool/known_reds.py fails the gate when a failing test is not named here, and
+# when a test named here passes: a line leaves the file the commit its test goes
+# green. The list only shrinks. It is filled from the same command the gate
+# runs (`flutter test --exclude-tags golden`), never from a shorter run and
+# never from a number.
