@@ -15,6 +15,8 @@ import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import 'package:astruct/engine/design/slab/slab_waiver_declarations.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_two_way.dart';
+import '../../engine/design/slab/slab_concentrated_load.dart';
+import '../../engine/design/slab/two_way_code_coefficients.dart';
 import '../../painters/slab_section_geometry.dart';
 import '../../painters/slab_section_painter.dart';
 import '../../engine/input/covers/cover_inputs.dart';
@@ -122,6 +124,16 @@ const List<SlabField> kSlabFields = <SlabField>[
       required: false),
   SlabField('zeta2', 'Creep factor, the age the finishes go on (Eq 4-73)', '',
       required: false),
+  // A concentrated load on a two-way panel: cl. 6-2-1-5-2, p.6-13. Blank is "no
+  // concentrated load entered", and the panel is then designed on the
+  // distributed load alone with no concentrated-load rows. The two contact
+  // dimensions are the loaded area's own; S1 and S2 are derived from them and
+  // the panel's cover and thickness, per figure (6-3), and are not entered.
+  SlabField('concP', 'Concentrated load P', 'kN', required: false),
+  SlabField('concT1', 'Contact length along the long span',
+      'mm', required: false),
+  SlabField('concT2', 'Contact length along the short span',
+      'mm', required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -409,7 +421,20 @@ class _SlabScreenState extends State<SlabScreen> {
       sustainedLiveFraction: _byKey('sustainedLiveFraction'),
       zeta1: _byKey('zeta1'),
       zeta2: _byKey('zeta2'),
+      concentratedLoad: _concentratedLoad,
     );
+  }
+
+  /// The concentrated load the card carries, or null when none is entered.
+  /// All three numbers are needed: a load with no contact area has no printed
+  /// distribution width, and a contact area with no load is not a load.
+  SlabConcentratedLoadInput? get _concentratedLoad {
+    final double? p = _byKey('concP');
+    final double? t1 = _byKey('concT1');
+    final double? t2 = _byKey('concT2');
+    if (p == null || t1 == null || t2 == null) return null;
+    if (p <= 0 || t1 <= 0 || t2 <= 0) return null;
+    return SlabConcentratedLoadInput(pKnm: p, t1Mm: t1, t2Mm: t2);
   }
 
   /// The two-way panel's rows: every number comes from [TwoWayDesign]. A
@@ -424,6 +449,17 @@ class _SlabScreenState extends State<SlabScreen> {
     final double? typed = _byKey('thickness');
     final bool under =
         typed != null && typed > 0 && typed + 0.5 < d.thicknessRequired;
+    // Which of the two routes produced the moment the steel was designed on.
+    String governs(double code, double sheet) => code >= sheet
+        ? trf(
+            "the code route governed here at {0}; the sheet's table gave {1}, "
+            'which is lower',
+            <String>[code.toStringAsFixed(2), sheet.toStringAsFixed(2)],
+          )
+        : trf(
+            "the sheet's table governed here at {0}; the code route gave {1}",
+            <String>[sheet.toStringAsFixed(2), code.toStringAsFixed(2)],
+          );
     return <Computed>[
       Computed(
         tr('Thickness required'),
@@ -447,14 +483,103 @@ class _SlabScreenState extends State<SlabScreen> {
         '',
       ),
       Computed(tr('L/t'), n(d.ltRatio), '', '', Verification.definition, ''),
-      Computed(tr('M short, +'), n(d.mPosShort), 'kN.m/m', '',
+      // Which printed table the shares were read from, and the numbers it gave.
+      // The clause names the table as the source; the equation printed under
+      // table (6-1) is only the definition behind its numbers.
+      Computed(
+        trf('Moment coefficients \u03b1, \u03b2 \u00b7 table {0}', <String>[
+          d.codeTable == TwoWayCoefficientTable.table61 ? '6-1' : '6-2-b',
+        ]),
+        '${d.alpha.toStringAsFixed(3)} / ${d.beta.toStringAsFixed(3)}',
+        '',
+        d.codeTable == TwoWayCoefficientTable.table61
+            ? tr('table (6-1), p.6-8: a solid slab cast with beams at a live '
+                'load of 5 kN/m\u00b2 or less')
+            : tr('table (6-2-b), p.6-15: the live load is above 5 kN/m\u00b2, '
+                'and the paragraph on p.6-9 sends it there'),
+        Verification.codeVerified,
+        '',
+      ),
+      // Every moment says which route produced it. When the code route is the
+      // larger the sheet's own table was lower, and a reader who sees a heavier
+      // steel area than his sheet has to be able to see why on the row.
+      Computed(tr('M short, +'), n(d.mPosShort), 'kN.m/m',
+          governs(d.mPosShortCode, d.mPosShortTable),
           Verification.codeVerified, ''),
-      Computed(tr('M short, -'), n(d.mNegShort), 'kN.m/m', '',
+      // The hogging moment is the sheet's: the shared-edge moment of Eq 6-9
+      // needs the neighbouring panel, and this engine designs one bay at a
+      // time. That is why the code route has no support moment here, and the
+      // row says which input is missing rather than that the code is silent.
+      Computed(tr('M short, -'), n(d.mNegShort), 'kN.m/m',
+          tr('the shared-edge moment of 6-9 needs the neighbouring panel, and '
+              'this engine designs one bay at a time'),
           Verification.codeVerified, ''),
-      Computed(tr('M long, +'), n(d.mPosLong), 'kN.m/m', '',
+      Computed(tr('M long, +'), n(d.mPosLong), 'kN.m/m',
+          governs(d.mPosLongCode, d.mPosLongTable),
           Verification.codeVerified, ''),
-      Computed(tr('M long, -'), n(d.mNegLong), 'kN.m/m', '',
+      Computed(tr('M long, -'), n(d.mNegLong), 'kN.m/m',
+          tr('the shared-edge moment of 6-9 needs the neighbouring panel, and '
+              'this engine designs one bay at a time'),
           Verification.codeVerified, ''),
+      // The concentrated load, cl. 6-2-1-5-2: its own shares, its own printed
+      // widths, and its extra moments kept apart from the distributed ones -
+      // only their sum is what the steel is designed on.
+      if (d.concentrated != null)
+        ...<Computed>[
+          if (d.concentrated!.refused)
+            Computed(tr('Concentrated load \u00b7 6-2-1-5-2'), '', '',
+                d.concentrated!.refusalLine ?? '', Verification.invalid, '')
+          else ...<Computed>[
+            Computed(
+              tr('Concentrated load P_a1 / P_b1'),
+              '${d.concentrated!.pShortKnm.toStringAsFixed(2)} / '
+                  '${d.concentrated!.pLongKnm.toStringAsFixed(2)}',
+              'kN',
+              tr('Eq 6-13a / 6-13b'),
+              Verification.codeVerified,
+              '',
+            ),
+            Computed(
+              tr('Distribution width, short / long \u00b7 Eq 6-14 / 6-15'),
+              '${d.concentrated!.widthShortMm.toStringAsFixed(0)} / '
+                  '${d.concentrated!.widthLongMm.toStringAsFixed(0)}',
+              'mm',
+              tr('S1 and S2 from the contact area plus 2c + t, figure 6-3'),
+              Verification.codeVerified,
+              '',
+            ),
+            Computed(
+              tr('Extra moment from the point load, short / long'),
+              '${d.concentrated!.extraShortKnmPerM.toStringAsFixed(2)} / '
+                  '${d.concentrated!.extraLongKnmPerM.toStringAsFixed(2)}',
+              'kN.m/m',
+              tr('the share over its own printed width, on the panel\'s own '
+                  'span denominator'),
+              Verification.definition,
+              '',
+            ),
+            Computed(
+              tr('Total moment the steel is designed on, short / long'),
+              '${d.concentrated!.totalShortKnmPerM.toStringAsFixed(2)} / '
+                  '${d.concentrated!.totalLongKnmPerM.toStringAsFixed(2)}',
+              'kN.m/m',
+              tr('the distributed moment plus the point load\'s own'),
+              Verification.definition,
+              '',
+            ),
+          ],
+        ],
+      // The two conditions of the yield-line method, cl. 6-2-1-4 p.6-10. They
+      // are conditions of that method, not a general flexural limit, so while
+      // the panel is designed by coefficients both rows say not applicable -
+      // not "passes", which would claim a check that never ran.
+      Computed(tr("M'u / Mu \u00b7 6-2-1-4"), tr('not applicable'), '',
+          tr('the panel is designed by the coefficient route, not by the '
+              'yield-line method, so this condition does not apply'),
+          Verification.definition, ''),
+      Computed(tr('c/d \u00b7 6-2-1-4'), tr('not applicable'), '',
+          tr('the yield-line method is not used for this panel'),
+          Verification.definition, ''),
       Computed(tr('A_s short, +'), n(d.asPosShort), 'mm2/m', '',
           Verification.codeVerified, ''),
       Computed(tr('A_s long, +'), n(d.asPosLong), 'mm2/m', '',

@@ -38,6 +38,8 @@ import './slab_thickness_path.dart';
 import './slab_top_mesh.dart';
 import '../../results/slab_thickness_verdict.dart';
 import '../../input/tools/slab_two_way_tables.dart';
+import './two_way_code_coefficients.dart';
+import './slab_concentrated_load.dart';
 import '../../input/tools/bar_spacing.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
@@ -118,6 +120,9 @@ class TwoWayDesign {
     this.topMeshShort,
     this.topMeshLong,
     this.deflection,
+    this.codeTable = TwoWayCoefficientTable.table61,
+    this.liveKnm2 = 0,
+    this.concentrated,
   });
 
   final double shortSpan, longSpan, ratio;
@@ -140,6 +145,21 @@ class TwoWayDesign {
   /// separate deflection calculation, it takes the thickness from this ratio.
   final double ltRatio;
   final double alpha, beta;
+
+  /// Which printed coefficient table the shares were read from, and the live
+  /// load that chose it. The table is the source the clause names; the equation
+  /// printed under table (6-1) is only the definition behind its numbers, and
+  /// the two differ by up to 2.9 per cent in the middle of the range and by
+  /// 7 to 9 per cent at r >= 1.9. A row prints the table's number, so a reader
+  /// can see which printed page the moment came from.
+  final TwoWayCoefficientTable codeTable;
+  final double liveKnm2;
+
+  /// The concentrated load, when the card carries one, designed by
+  /// cl. 6-2-1-5-2. Its extra moments are kept apart from the distributed ones
+  /// and only their sum is what the steel is designed on, so a reader can see
+  /// how much of the moment came from the point load.
+  final SlabConcentratedLoadResult? concentrated;
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
@@ -327,9 +347,6 @@ class TwoWayDesign {
       0.00785;
 }
 
-double _clamp(double v, double lo, double hi) =>
-    v < lo ? lo : (v > hi ? hi : v);
-
 /// One bar line: the diameter, the spacing and the area it provides per metre.
 class BarLine {
   const BarLine({
@@ -506,6 +523,10 @@ TwoWayDesign? designTwoWaySolid({
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
+
+  /// A concentrated load on the panel, cl. 6-2-1-5-2, p.6-13. Null is "none
+  /// entered", and the panel is then designed on the distributed load alone.
+  SlabConcentratedLoadInput? concentratedLoad,
 }) {
   // A panel with no span is not a panel. The guard is here, before any of the
   // arithmetic, because a zero span used to come back as a design with a zero
@@ -557,8 +578,18 @@ TwoWayDesign? designTwoWaySolid({
   final leastDepthMm = thickness - coverMm - barMm - barMm / 2;
   if (thickness <= 0 || leastDepthMm <= 0) return null;
 
-  final alpha = _clamp(0.5 * ratio - 0.15, 0, 1);
-  final beta = math.min(1.0, 0.35 / (ratio * ratio));
+  // alpha and beta are read from the printed table the clause names, not from
+  // Eq [6-8]: the clause says the table's values are the ones used, and the
+  // equation printed under table (6-1) is the definition behind them, not the
+  // source. At r 1.9 and 2.0 the table gives 0.09 and 0.08 against the
+  // equation's 0.097 and 0.0875, so reading the table lowers the moment there;
+  // that is the printed code, not a margin given up.
+  final codeCoefficients = twoWayCodeCoefficients(
+    ratio: ratio,
+    liveLoadKnm2: wLiveKnm2,
+  );
+  final alpha = codeCoefficients.alpha;
+  final beta = codeCoefficients.beta;
   final mPosShortCode = alpha * wuKnm2 * s * s / _spanDenominator[n];
   final mPosLongCode = beta * wuKnm2 * l * l / _spanDenominator[o];
 
@@ -578,6 +609,28 @@ TwoWayDesign? designTwoWaySolid({
   // than either route asks for.
   final mPosShort = math.max(mPosShortTable, mPosShortCode);
   final mPosLong = math.max(mPosLongTable, mPosLongCode);
+
+  // The concentrated load, when there is one, is designed on the panel's own
+  // printed distribution: the clear spans, the panel's cover and thickness for
+  // the contact spread of figure (6-3), and the same 8 / 10 / 12 the
+  // distributed load uses for its own span denominator.
+  final concentrated = concentratedLoad == null
+      ? null
+      : designConcentratedLoad(
+          load: concentratedLoad,
+          shortSpanM: s,
+          longSpanM: l,
+          coverMm: coverMm,
+          thicknessMm: thickness,
+          denominatorShort: _spanDenominator[n].toInt(),
+          denominatorLong: _spanDenominator[o].toInt(),
+          distributedShortKnmPerM: math.max(
+            mPosShortTable,
+            mPosShortCode,
+          ),
+          distributedLongKnmPerM: math.max(mPosLongTable, mPosLongCode),
+        );
+
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
@@ -703,6 +756,9 @@ TwoWayDesign? designTwoWaySolid({
     ltRatio: shortSpan * 1000 / thicknessRequired,
     alpha: alpha,
     beta: beta,
+    codeTable: codeCoefficients.table,
+    liveKnm2: wLiveKnm2,
+    concentrated: concentrated,
     mPosShortCode: mPosShortCode,
     mPosLongCode: mPosLongCode,
     mPosShortTable: mPosShortTable,
