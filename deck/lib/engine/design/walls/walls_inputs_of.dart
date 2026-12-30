@@ -127,7 +127,7 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     fy: fy,
   );
   final ProjectInputs inputs = ProjectInputs(project: project);
-  final double columnBar = columnBarFor(project, model);
+  final double? columnBar = columnBarFor(project, model);
   return WallInputsOfProject(
     fcu: fcu,
     fy: fy,
@@ -144,9 +144,8 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // page, and a project whose columns are not designed yet still has walls to
     // detail. The design wins when it exists - it is the number the column is
     // built with.
-    dc: columnBar > 0
-        ? columnBar
-        : project?.value<num>('walls', 'dc')?.toDouble(),
+    dc: columnBar ??
+        project?.value<num>('walls', 'dc')?.toDouble(),
     dcs: columns.stirrupDiaMm,
     ka: project?.value<num>('walls', 'ka')?.toDouble(),
     cbd: project?.value<num>('walls', 'cbd')?.toDouble(),

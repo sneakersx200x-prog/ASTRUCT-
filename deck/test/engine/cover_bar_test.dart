@@ -71,7 +71,7 @@ void main() {
     // The half that has to hold before the loop can mean anything: this load
     // and this limit really do take the design off the configured Ø16.
     final ColumnsDesign atSixteen = _designAt(_coverForBar(0));
-    expect(atSixteen.largestBarDiaMm, greaterThan(16),
+    expect(atSixteen.largestBarDiaMm!, greaterThan(16),
         reason: 'the case does not force a bar choice, so it tests nothing');
   });
 
@@ -80,7 +80,7 @@ void main() {
       designAt: _designAt,
       configFor: _coverForBar,
     );
-    final double chosen = d.largestBarDiaMm;
+    final double chosen = d.largestBarDiaMm!;
     // The second pass ran: the config the design came back with carries the
     // cover read for the bar it chose, not the one it started at.
     expect(d.config.coverBarMm, chosen);
@@ -100,13 +100,13 @@ void main() {
       designAt: _designAt,
       configFor: (double _) => _coverForBar(0),
     );
-    expect(d.largestBarDiaMm, greaterThan(d.config.coverBarMm));
+    expect(d.largestBarDiaMm!, greaterThan(d.config.coverBarMm));
     expect(_failing(d).contains('bar_cover'), isTrue);
     final ColumnCheck row = columnChecks(
       d.groups.firstWhere((ColumnGroupResult g) => g.active),
       lambdaLimit: d.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'bar_cover');
     expect(row.verdict, CheckVerdict.fail);
-    expect(row.noteArgs.single, d.largestBarDiaMm.toStringAsFixed(0));
+    expect(row.noteArgs.single, d.largestBarDiaMm!.toStringAsFixed(0));
   });
 }

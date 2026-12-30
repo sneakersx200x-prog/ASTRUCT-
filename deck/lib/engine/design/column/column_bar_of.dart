@@ -19,19 +19,19 @@ import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'columns_config_of.dart';
 
-/// The bar the column design settled on, in mm, or 0 when there is no design.
+/// The bar the column design settled on, in mm, or null when there is no
+/// design.
 ///
-/// Zero is not a bar: the readers test `> 0` and refuse by name when it is 0 -
-/// a project with no grid, no grades or no ends has no column design, and a
-/// pad's dowel or a wall's `dc` sized on a bar nobody chose is the defect this
-/// replaces.
-final Map<Project, ({int writes, double bar})> _columnBarCache =
-    <Project, ({int writes, double bar})>{};
+/// Null is not a bar and not a zero: a project with no grid, no grades or no
+/// ends has no column design, and a pad's dowel or a wall's `dc` sized on a bar
+/// nobody chose is the defect this replaces. The readers refuse by name.
+final Map<Project, ({int writes, double? bar})> _columnBarCache =
+    <Project, ({int writes, double? bar})>{};
 
-double columnBarFor(Project? project, BuildingModel? model) {
-  if (project == null || model == null) return 0;
+double? columnBarFor(Project? project, BuildingModel? model) {
+  if (project == null || model == null) return null;
   final int writes = project.writeCount;
-  final ({int writes, double bar})? cached = _columnBarCache[project];
+  final ({int writes, double? bar})? cached = _columnBarCache[project];
   if (cached != null && cached.writes == writes) return cached.bar;
   final LateralCases cases = lateralCasesOf(project, model: model);
   final ({double? fcu, double? fy}) grades = gradesOf(
@@ -48,12 +48,12 @@ double columnBarFor(Project? project, BuildingModel? model) {
       fy: grades.fy,
       seismicProject: seismic,
       lateralCases: cases.cases,
-      largestBarMm: largestBarMm == 0
+      largestBarMm: largestBarMm <= 0
           ? ColumnsConfig.defaultBarDiaMm
           : largestBarMm,
     ),
   );
-  final double bar = design.largestBarDiaMm;
+  final double? bar = design.largestBarDiaMm;
   _columnBarCache[project] = (writes: writes, bar: bar);
   return bar;
 }

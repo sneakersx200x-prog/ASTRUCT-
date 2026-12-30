@@ -483,3 +483,57 @@ const String kConvergenceNotSettled =
 const String kConvergenceShortfall =
     'REVIEW: the section did not meet its own demand in the passes it took '
     '({0} mm short)';
+
+/// Eq [6-35] at one joint: the stiffness of the columns that meet it over the
+/// stiffness of the beams that meet it.
+///
+///   α = Σ (E_c I_c / H_o) / Σ (E_c I_b / L_b)
+///
+/// The joint's own ratio, not a number read off an end-case table: the tables
+/// are a substitute for a joint nobody measured, and the model holds the two
+/// sections and the two lengths the ratio is made of.
+///
+/// E_c cancels when the two sides are one concrete, which is what a building
+/// with one fcu is; the caller passes the ratio of the two moduli as [ecRatio]
+/// (1.0 for one concrete) rather than leaving it out silently, so a building
+/// whose beams are another grade says so.
+///
+/// Null when no beam meets the joint: the ratio's denominator is zero, the end
+/// is as free as the page's cap allows, and a joint with nothing framing into
+/// it is not a stiffness the paper can express - the caller takes the cap, not
+/// an infinity that prints as one.
+double? alphaAtJoint({
+  required double columnInertiaMm4,
+  required double columnHeightMm,
+  required List<BeamAtJoint> beams,
+  double ecRatio = 1.0,
+  bool columnDesignedForMoment = true,
+}) {
+  if (columnInertiaMm4 <= 0 || columnHeightMm <= 0) return null;
+  if (!columnDesignedForMoment) return kAlphaBaseNotDesignedForMoment;
+  double beamStiffness = 0;
+  for (final BeamAtJoint b in beams) {
+    if (b.inertiaMm4 <= 0 || b.spanMm <= 0) continue;
+    beamStiffness += b.inertiaMm4 / b.spanMm;
+  }
+  if (beamStiffness <= 0) return null;
+  final double alpha =
+      (columnInertiaMm4 / columnHeightMm) / (beamStiffness * ecRatio);
+  if (!alpha.isFinite || alpha <= 0) return null;
+  // The page bounds the ratio 1..10: fully fixed at one end, pinned at the
+  // other. A ratio outside that is the page's number at the boundary, and the
+  // caller reads the bound rather than a value the code invented.
+  if (alpha < kAlphaFullyFixed) return kAlphaFullyFixed;
+  if (alpha > kAlphaBaseNotDesignedForMoment) {
+    return kAlphaBaseNotDesignedForMoment;
+  }
+  return alpha;
+}
+
+/// One beam framing into a joint, as Eq [6-35] needs it: its own I and its own
+/// span, in mm and mm4.
+class BeamAtJoint {
+  const BeamAtJoint({required this.inertiaMm4, required this.spanMm});
+  final double inertiaMm4;
+  final double spanMm;
+}

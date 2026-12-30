@@ -1077,8 +1077,8 @@ ColumnsDesign designWithCoverForItsBar({
 }) {
   ColumnsDesign design = designAt(configFor(0));
   for (var pass = 0; pass < passes; pass++) {
-    final double chosen = design.largestBarDiaMm;
-    if (chosen <= 0 || chosen <= design.config.coverBarMm + 1e-9) break;
+    final double? chosen = design.largestBarDiaMm;
+    if (chosen == null || chosen <= design.config.coverBarMm + 1e-9) break;
     design = designAt(configFor(chosen));
   }
   return design;
@@ -1938,12 +1938,18 @@ class ColumnsDesign {
   /// The largest bar the design settled on, mm. The cover is a function of the
   /// largest bar in the section, so this is the number the cover is read for
   /// after the design has run.
-  double get largestBarDiaMm => groups.isEmpty
-      ? 0
-      : groups
-            .where((g) => g.active)
-            .map((g) => g.barDiaMm)
-            .fold<double>(0, math.max);
+  /// Null when the design has no active group: a column that was refused has
+  /// no bar, and 0 is a number every reader downstream passes as if it were
+  /// measured - the wall's `dc`, the pad's dowel, a schedule line. The readers
+  /// refuse by name instead.
+  double? get largestBarDiaMm {
+    final List<double> bars = <double>[
+      for (final g in groups)
+        if (g.active && g.barDiaMm > 0) g.barDiaMm,
+    ];
+    if (bars.isEmpty) return null;
+    return bars.reduce(math.max);
+  }
   bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
 
   void _run() {
