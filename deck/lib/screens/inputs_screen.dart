@@ -390,7 +390,7 @@ class _InputsScreenState extends State<InputsScreen> {
             )
           : fireUnread
           ? trf(
-              'the fire cover is not read at {0} h: the fire table prints no row for that period, so no governing cover is claimed',
+              "the fire table prints no row at {0} h: half an hour takes 100 mm, the one-hour band's cover, as this app's decision",
               <String>[ltrIsolate(_num((fireHours ?? 0).toDouble()))],
             )
           : _governingSource(governing),
@@ -654,7 +654,7 @@ class _InputsScreenState extends State<InputsScreen> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               trf(
-                'the fire cover is not read at {0} h for {1}: the fire table prints no row for that period, so those rows claim no fire cover',
+                "the fire table prints no row at {0} h for {1}: half an hour takes 100 mm, the one-hour band's cover, as this app's decision",
                 <String>[
                   ltrIsolate(_num((fireHours ?? 0).toDouble())),
                   unreadLabels.join(' · '),

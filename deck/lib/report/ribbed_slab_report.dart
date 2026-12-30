@@ -154,12 +154,12 @@ class RibbedSlabReport {
         ReportSection(docTr(lang, 'Rib bars'), <ReportRow>[
           _row('Bars per rib', '${cur.barsRequired}', '', 'arithmetic on the area'),
           _row('Running to the support', '${cur.barsToSupport}', '',
-              'the app\'s own decision until 6-2-2-4 is read'),
+              'two bars run to the support, this app\'s own floor'),
           _row('May stop at',
               cur.cutOffFromFaceMm == null ? '—' : _f(cur.cutOffFromFaceMm!),
               cur.cutOffFromFaceMm == null ? '' : 'mm',
               cur.cutOffFromFaceMm == null
-                  ? 'the moment along the span is not known here'
+                  ? 'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support'
                   : 'where the moment passes what the running bars carry, plus Ld',
               cur.cutOffFromFaceMm == null ? 'REVIEW' : ''),
           _row('Development length', _f(cur.developmentMm), 'mm',

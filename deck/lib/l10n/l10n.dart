@@ -6310,10 +6310,10 @@ const Map<String, String> _ar = {
   'carbonate or medium weight': 'كربوناتي أو متوسط الوزن',
   '{0} — the tables print no row for it':
       '{0} — الجدول مفيهوش صف للمدة دي',
-  'the fire cover is not read at {0} h: the fire table prints no row for that period, so no governing cover is claimed':
-      'غطا الحريق مش مقروء عند {0} ساعة: جدول الحريق مفيهوش صف للمدة دي، فمفيش غطا حاكم بيتقال',
-  'the fire cover is not read at {0} h for {1}: the fire table prints no row for that period, so those rows claim no fire cover':
-      'غطا الحريق مش مقروء عند {0} ساعة في: {1} — جدول الحريق مفيهوش صف للمدة دي، فالصفوف دي مش بتدعي غطا حريق',
+  "the fire table prints no row at {0} h: half an hour takes 100 mm, the one-hour band's cover, as this app's decision":
+      'جدول الحريق مالوش صف عند {0} ساعة: نص ساعة بتاخد 100 مم — غطا شريحة الساعة — وده قرار التطبيق',
+  "the fire table prints no row at {0} h for {1}: half an hour takes 100 mm, the one-hour band's cover, as this app's decision":
+      'جدول الحريق مالوش صف عند {0} ساعة في: {1} — نص ساعة = 100 مم من شريحة الساعة، قرار التطبيق',
   'Plan length': 'طول المسقط',
   'Plan width': 'عرض المسقط',
   'THE GATES': 'البوابات',
@@ -7115,15 +7115,14 @@ const Map<String, String> _ar = {
   'flexure: the app\'s own formula · minimum: 6-2-1-2-3': 'الانحناء: صيغة التطبيق · الحد الأدنى: 6-2-1-2-3',
   'Sub-slab steel · minimum': 'حديد البلاطة السفلية · حد أدنى',
   'a minimum, not a design: 6-2-1-2-3 on the topping section; the blocks carry nothing, 6-2-2-1 p.6-14': 'حد أدنى وليس تصميما: 6-2-1-2-3 على مقطع الطبة؛ البلوك لا يحمل شيئا، 6-2-2-1 ص.6-14',
-  'the count is arithmetic · the two that run to the support are the app\'s own floor: the clause that says how many continue, 6-2-2-4, is not read in this app': 'العدد حسابي · التنين اللي بيوصلوا للركيزة قرار التطبيق: بند عدد الأسياخ المستمرة 6-2-2-4 مش مقروء في النسخة دي',
+  'the count is arithmetic · two bars run to the support, this app\'s own floor; 6-2-2-4 sets how many continue, and this app keeps two': 'العدد حسابي · التنين اللي بيوصلوا للركيزة قرار التطبيق: بند عدد الأسياخ المستمرة 6-2-2-4 بيحدد كام سيخ يكمل، والتطبيق بيمشي اتنين',
   'copied from the main rib, {0} mm wide by {1} mm deep: the app\'s own decision, not a design of the transverse rib': 'منسوخ من العصب الرئيسي، عرض {0} مم وعمق {1} مم: قرار التطبيق، مش تصميم للعصب العرضي',
-  'span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code clause; the curtailment note in 6-2-2-4 is not read in this app': 'البحر + 2 × 0.75 Ld، قاعدة الشيت Bars!I46 مش بند كود؛ وملاحظة التقصير في 6-2-2-4 مش مقروءة',
+  'span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code clause; the curtailment note in 6-2-2-4 is read: it sets a solid zone over the support and prints no length, so this app takes the solid zone as the support width': 'البحر + 2 × 0.75 Ld، قاعدة الشيت Bars!I46 مش بند كود؛ وملاحظة التقصير في 6-2-2-4 مقروءة: بتطلب التصميت عند الركيزة وما بتحددش طوله — التطبيق بياخد منطقة التصميت = عرض الركيزة',
   'Transverse rib steel · bottom / top': 'حديد العصب العرضي · سفلي / علوي',
   'the same section as the main rib, {0} mm wide by {1} mm deep': 'نفس مقطع العصب الرئيسي، عرض {0} مم وعمق {1} مم',
   'Rib bars · development length': 'أسياخ النصب · طول التمديد',
-  'anchorage only: the curtailment note in 6-2-2-4 is not read in this app': 'تمديد بس: ملاحظة تقصير الأسياخ في 6-2-2-4 مش مقروءة في النسخة دي',
   'Rib bars · may stop at': 'أسياخ النصب · ممكن تقف عند',
-  'the moment along the span is not known here, so no cut-off point is claimed': 'العزم على طول البحر مش معروف هنا، فمفيش نقطة قطع بتدعى',
+  'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support': 'الطبعة مش بتطبع عزم على طول البحر، فالتطبيق مش بيدّعي نقطة قطع: كل سيخ بيمشي للركيزة',
   'from the face of the support, past the development length': 'من وجه الركيزة، بعد طول التمديد',
   'Transverse ribs': 'الأعصاب العرضية',
   'rib': 'عصب',
@@ -7140,7 +7139,7 @@ const Map<String, String> _ar = {
   'no top steel is claimed while the support moment is not computed': 'مفيش حديد علوي بيدعى والعزم مش محسوب',
   'from the support moment; minimum: 6-2-1-2-3': 'من عزم الركيزة؛ والحد الأدنى 6-2-1-2-3',
   'Reaction per rib': 'رد الفعل لكل عصب',
-  'the bottom steel is taken on wl²/8 over the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي محسوب على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فهو محافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 غير مقروءة، فكل الأسياخ تمتد إلى الركيزة',
+  'the bottom steel is taken on wl²/8 over the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is read: it sets a solid zone over the support and prints no length, so this app takes the solid zone as the support width and every bar runs to the support': 'الحديد السفلي محسوب على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فهو محافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 مقروءة: بتطلب التصميت عند الركيزة وما بتحددش طوله — التطبيق بياخد منطقة التصميت = عرض الركيزة، وكل سيخ بيمشي للركيزة',
   'no increase: the panel is stated simply supported': 'مفيش زيادة: البلاطة معرفة بسيطة',
   '6-1 (d) p.6-1: +10% at the first support': '6-1 د ص.6-1: +10% عند أول ارتكاز',
   '6-1 (d) p.6-1: +20% at the face of the first interior support': '6-1 د ص.6-1: +20% عند وجه أول ركيزة داخلية',
@@ -7177,16 +7176,15 @@ const Map<String, String> _ar = {
   'clear span plus the slab thickness': 'البحر الصافي + سماكة البلاطة',
   '1.05 times the clear span': '1.05 × البحر الصافي',
   'the clear span': 'البحر الصافي',
-  'the bottom steel stands on wl²/8 on the design span, which is more than the mid-span moment of a continuous panel, so it is conservative; the top steel is computed from the support moment of 6-2; the curtailment note in 6-2-2-4 is not read, so every bar runs to the support': 'الحديد السفلي محسوب على wl²/8 على بحر التصميم، وهو أكبر من عزم البحر للبلاطة المستمرة، فهو محافظ؛ والحديد العلوي محسوب من عزم الركيزة، البند 6-2؛ وملاحظة التقصير في 6-2-2-4 غير مقروءة، فكل الأسياخ تمتد إلى الركيزة',
   'The worst number in the set, and every check behind it': 'أعلى رقم في المجموعة، وكل فحص وراه',
   'per panel, {0} × {1} m, {2} mm deep, ribs at {3} mm':
       'لكل بلاطة، {0} × {1} م، عمق {2} مم، والأعصاب كل {3} مم',
   'the count is arithmetic · the {0} that do not run on may stop at {1} mm '
       'from the face, where the moment passes what the others carry plus Ld · '
-      "how many run to the support is the app's own decision until 6-2-2-4 is read":
+      "two bars run to the support, this app's own floor; 6-2-2-4 sets how many continue, and this app keeps two":
       'العدد حساب · ال{0} اللي مش مكملة قد ما تقف على {1} مم من الوش، حيث '
-      'العزم بيعدي اللي الباقي شايله زائد Ld · وعدد اللي بيكمل للركيزة قرار '
-      'التطبيق لحد ما البند 6-2-2-4 يتقرا',
+      'العزم بيعدي اللي الباقي شايله زائد Ld · واللي بيكمل للركيزة اتنين، قرار '
+      'التطبيق؛ والبند 6-2-2-4 بيحدد العدد، والتطبيق بيمشي اتنين',
   '—': '—',
   'The frame as a section: each member with its own b×h, the joints cast, and the extreme moment written on the member that carries it':
       'الإطار كمقطع: كل عنصر بأبعاده، والعقد مصبوبة، والعزم الأقصى مكتوب على العنصر اللي شايله',

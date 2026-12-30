@@ -726,12 +726,14 @@ class _SlabScreenState extends State<SlabScreen> {
             ? tr('the bottom steel is taken on wl²/8 over the design span, which '
                 'is more than the mid-span moment of a continuous panel, so it is '
                 'conservative; the top steel is computed from the support moment '
-                'of 6-2; the curtailment note in 6-2-2-4 is not read, so every '
-                'bar runs to the support')
+                'of 6-2; the curtailment note in 6-2-2-4 is read: it sets a solid '
+                'zone over the support and prints no length, so this app takes the '
+                'solid zone as the support width and every bar runs to the support')
             : trf('the count is arithmetic · the {0} that do not run on may '
                 'stop at {1} mm from the face, where the moment passes what '
-                'the others carry plus Ld · how many run to the support is the '
-                'app\'s own decision until 6-2-2-4 is read', <String>[
+                'the others carry plus Ld · two bars run to the support, this '
+                'app\'s own floor; 6-2-2-4 sets how many continue, and this '
+                'app keeps two', <String>[
                 '${cur.barsRequired - cur.barsToSupport}',
                 cur.cutOffFromFaceMm!.toStringAsFixed(0),
               ]),
@@ -745,19 +747,21 @@ class _SlabScreenState extends State<SlabScreen> {
         cur.developmentMm.toStringAsFixed(0),
         'mm',
         tr('span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code '
-            'clause; the curtailment note in 6-2-2-4 is not read in this app'),
+            'clause; the curtailment note in 6-2-2-4 is read: it sets a solid '
+            'zone over the support and prints no length, so this app takes the '
+            'solid zone as the support width'),
         Verification.definition,
         '',
       ));
       // Where the bars that do not run on may stop: the engine walks the
-      // moment out from the face, so a null here is a fact about the panel
-      // (its moment along the span is not known), not a missing input.
+      // moment out from the face, so a null here is a fact about the print,
+      // which sets no moment along the span, not a missing input.
       rows.add(Computed(
         tr('Rib bars · may stop at'),
         cur.cutOffFromFaceMm?.toStringAsFixed(0) ?? '—',
         cur.cutOffFromFaceMm == null ? '' : 'mm',
         cur.cutOffFromFaceMm == null
-            ? tr('the moment along the span is not known here, so no cut-off point is claimed')
+            ? tr('the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support')
             : tr('from the face of the support, past the development length'),
         cur.cutOffFromFaceMm == null ? Verification.review : Verification.definition,
         '',

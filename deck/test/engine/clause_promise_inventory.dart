@@ -532,10 +532,10 @@ const Set<String> kClauseNoteHashes = {
   'a86a9ff1f80f',
   // ribbed_slab.dart: The blocks are not effective statically (6-2-2-1 p.6-14), so the ...
   '5351781e5e92',
-  // ribbed_slab.dart: The note on curtailment in 6-2-2-4 is not read in this app, and a...
-  '253d8a934c9f',
-  // ribbed_slab.dart: The note on curtailment in 6-2-2-4 is not read in this app. What ...
-  'd452bb87e083',
+  // ribbed_slab.dart: The curtailment note in 6-2-2-4 is read: it sets a solid zone over the...
+  '71872db693c7',
+  // ribbed_slab.dart: The curtailment note in 6-2-2-4 is read: it sets a solid zone over the...
+  '7bb4b89600ea',
   // ribbed_slab.dart: }), plus the development length of ${ld.toStringAsFixed(0)} mm an...
   '078c04b3b91d',
   // ribbed_slab.dart: the design span is the effective span of 6-2-1-1-1, ${(effectiveS...
@@ -1199,11 +1199,10 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
     who: 'stair_detailing.dart',
     why: 'the lap row\'s citation of 4-2-5-4-1',
   ),
-  'd452bb87e083': (
+  '7bb4b89600ea': (
     who: 'ribbed_slab.dart',
-    why: 'the sentence says 6-2-2-4\'s curtailment note is not read and why '
-        'every bar runs the whole span; the debt is reading the clause, and no '
-        'number can be asserted before that',
+    why: 'the sentence says 6-2-2-4\'s curtailment note is read and what the '
+        'solid zone is taken as; the debt is a number to assert beside it',
   ),
   '53811c6cc7f2': (
     who: 'ribbed_slab.dart',

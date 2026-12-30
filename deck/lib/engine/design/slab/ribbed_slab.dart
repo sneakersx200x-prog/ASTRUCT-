@@ -471,8 +471,9 @@ HollowBlockSubSlab? hollowBlockSubSlabFor({
 
 /// What the rib's bottom bars are, and where they may stop.
 ///
-/// The note on curtailment in 6-2-2-4 is not read in this app, so nothing here
-/// is that note. What is computed is the bar count the steel asks for, the
+/// The note on curtailment in 6-2-2-4 is read in this app: it sets a solid zone
+/// over the support and prints no length, so the solid zone is taken as the
+/// support width. What is computed here is the bar count the steel asks for, the
 /// development length the app already has (4-2-5-4-1), and a cut-off point only
 /// where the moment along the span is known: a one-way panel on a uniform load
 /// has M(x) = w x (L - x) / 2, so a bar may stop where the bars that run on can
@@ -560,12 +561,13 @@ RibCurtailment? ribCurtailment({
       cutOffFromFaceMm: null,
       noLongerRequiredFromFaceMm: null,
       caveat:
-          'The note on curtailment in 6-2-2-4 is not read in this app, and a '
-          'two-way or continuous panel has no moment diagram along the span '
-          'here: the tables give the mid-span and support moments, not the '
-          'distribution between them. Every bar runs the whole span, and the '
-          'development length of ${ld.toStringAsFixed(0)} mm is the only '
-          'anchorage this app claims.',
+          'The curtailment note in 6-2-2-4 is read: it sets a solid zone over '
+          'the support and prints no length, so this app takes the solid zone '
+          'as the support width and every bar runs to the support. A two-way '
+          'or continuous panel has no moment diagram along the span here: the '
+          'tables give the mid-span and support moments, not the distribution '
+          'between them, so the development length of ${ld.toStringAsFixed(0)} '
+          'mm is the only anchorage this app claims.',
     );
   }
   // One-way, simply supported: the moment at x from the face is
@@ -625,8 +627,10 @@ RibCurtailment? ribCurtailment({
     noLongerRequiredFromFaceMm:
         required == null ? null : math.min(required, spanMm),
     caveat:
-        'The note on curtailment in 6-2-2-4 is not read in this app. What is '
-        'computed is where the bars that do not run to the support stop '
+        'The curtailment note in 6-2-2-4 is read: it sets a solid zone over the '
+        'support and prints no length, so this app takes the solid zone as the '
+        'support width. What is computed is where the bars that do not run to '
+        'the support stop '
         'carrying the moment of a uniform load '
         '(${required == null ? '-' : '${required.toStringAsFixed(0)} mm'}), plus '
         'the development length of ${ld.toStringAsFixed(0)} mm and the 0.30d '
