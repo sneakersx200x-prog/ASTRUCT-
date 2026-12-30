@@ -10,18 +10,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project({int? stairI, int? stairJ}) {
   final Project p = Project(name: 'Villa');
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'xSpans', <double>[4, 4]);
-  p.setValue('model', 'ySpans', <double>[5]);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.4);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.15);
-  if (stairI != null) p.setValue('model', 'stairI', stairI);
-  if (stairJ != null) p.setValue('model', 'stairJ', stairJ);
+  p.put(StorageKey.modelFloors, 5);
+  p.put(StorageKey.modelXSpans, <double>[4, 4]);
+  p.put(StorageKey.modelYSpans, <double>[5]);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
+  p.put(StorageKey.modelColumnSideM, 0.4);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.15);
+  if (stairI != null) p.put(StorageKey.modelStairI, stairI);
+  if (stairJ != null) p.put(StorageKey.modelStairJ, stairJ);
   return p;
 }
 

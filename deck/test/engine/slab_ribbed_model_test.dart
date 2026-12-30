@@ -16,20 +16,21 @@ import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/schedule/schedule_engine.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project({num? type}) {
   final p = Project(name: 'بلاطة مفرغة');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 420);
-  p.setValue('cover', 'slab', 25);
-  p.setValue('slab', 'barDia', 12);
-  p.setValue('slab', 'thickness', 300);
-  p.setValue('slab', 'ribSpacingMm', 500);
-  p.setValue('slab', 'ribWidthMm', 120);
-  p.setValue('slab', 'toppingMm', 60);
-  p.setValue('slab', 'ribDepthMm', 300);
-  p.setValue('slab', 'toppingBarMm', 10);
-  if (type != null) p.setValue('slab', 'type', type);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 420);
+  p.put(StorageKey.coverSlab, 25);
+  p.put(StorageKey.slabBarDia, 12);
+  p.put(StorageKey.slabThickness, 300);
+  p.put(StorageKey.slabRibSpacingMm, 500);
+  p.put(StorageKey.slabRibWidthMm, 120);
+  p.put(StorageKey.slabToppingMm, 60);
+  p.put(StorageKey.slabRibDepthMm, 300);
+  p.put(StorageKey.slabToppingBarMm, 10);
+  if (type != null) p.put(StorageKey.slabType, type);
   return p;
 }
 
@@ -124,7 +125,7 @@ void main() {
   });
 
   test('a ribbed project with a dimension missing names it', () {
-    final p = _project(type: 1)..clear('slab', 'toppingMm');
+    final p = _project(type: 1)..take(StorageKey.slabToppingMm);
     final panels = ribbedPanelsForModel(_model(p));
     expect(panels.panels, isEmpty);
     expect(panels.missing, contains('toppingMm'));
@@ -203,7 +204,7 @@ void main() {
   });
 
   test('a topping with no bar of its own is not counted, and says so', () {
-    final p = _project(type: 1)..clear('slab', 'toppingBarMm');
+    final p = _project(type: 1)..take(StorageKey.slabToppingBarMm);
     final m = _model(p);
     final List<String> refusals = <String>[];
     final List<BarRow> rows = barRowsForModel(m, p, refusals: refusals);

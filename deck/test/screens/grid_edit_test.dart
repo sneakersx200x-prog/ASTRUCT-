@@ -11,6 +11,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/plan_editor/plan_source.dart';
 import 'package:astruct/screens/project_data/grid_editor.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(
       name: 'grid',
@@ -151,15 +152,15 @@ void main() {
     // that rewrote the heights would silently undo his work, and no screenshot
     // of the page would show it.
     final Project p = _project();
-    p.setValue('model', 'storeyHeights', <double>[4.2, 3.0]);
+    p.put(StorageKey.modelStoreyHeights, <double>[4.2, 3.0]);
 
     writeGrid(p, xSpans: <double>[5, 5], ySpans: <double>[6, 6], floors: 3);
-    expect(p.numbers('model', 'storeyHeights', const <double>[]),
+    expect(p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]),
         <double>[4.2, 3.0, 3.0],
         reason: 'the third storey takes the last height; the first keeps 4.2');
 
     writeGrid(p, xSpans: <double>[5, 5], ySpans: <double>[6, 6], floors: 2);
-    expect(p.numbers('model', 'storeyHeights', const <double>[]),
+    expect(p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]),
         <double>[4.2, 3.0],
         reason: 'dropping a floor drops the last height, not the typed one');
   });
@@ -167,10 +168,10 @@ void main() {
   test('the grid the page writes is the grid the model reads', () {
     final Project p = _project();
     writeGrid(p, xSpans: <double>[4, 4, 4], ySpans: <double>[7], floors: 3);
-    expect(p.numbers('model', 'xSpans', const <double>[]), <double>[4, 4, 4]);
-    expect(p.numbers('model', 'ySpans', const <double>[]), <double>[7]);
-    expect(p.maybeNumber('model', 'floors'), 3);
-    expect(p.numbers('model', 'storeyHeights', const <double>[]).length, 3);
+    expect(p.numbersAt(StorageKey.modelXSpans, const <double>[]), <double>[4, 4, 4]);
+    expect(p.numbersAt(StorageKey.modelYSpans, const <double>[]), <double>[7]);
+    expect(p.numberAt(StorageKey.modelFloors), 3);
+    expect(p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]).length, 3);
   });
 
   test('the bays are read from what the engineer types', () {

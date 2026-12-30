@@ -17,12 +17,13 @@ import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() {
   final Project p = Project(name: '15x12');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
-  p.setValue('cover', 'slab', 20);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
+  p.put(StorageKey.coverSlab, 20);
   return p;
 }
 

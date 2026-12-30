@@ -31,6 +31,7 @@ import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const LoadModel _loads = LoadModel(
   slabThicknessM: 0.14,
@@ -123,17 +124,17 @@ Future<Project> _projectFromPage(
   // The page's own write, read back: the design below is only a test of the
   // engine if the numbers actually landed in the project.
   expect(
-    project.maybeNumber('slab', 'fcu'),
+    project.numberAt(StorageKey.slabFcu),
     30,
     reason: 'the grade typed on the page did not reach the project',
   );
-  expect(project.maybeNumber('cover', 'slab'), 20);
+  expect(project.numberAt(StorageKey.coverSlab), 20);
   expect(
-    project.maybeNumber('slab', 'sustainedLiveFraction'),
+    project.numberAt(StorageKey.slabSustainedLiveFraction),
     sustained,
     reason: 'the sustained share typed on the page did not reach the project',
   );
-  expect(project.maybeNumber('slab', 'zeta2'), zeta2);
+  expect(project.numberAt(StorageKey.slabZeta2), zeta2);
   return project;
 }
 

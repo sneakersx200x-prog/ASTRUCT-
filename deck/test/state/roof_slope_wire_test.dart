@@ -8,18 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project({double? roofTanSlope}) {
   final Project p = Project(name: 'Villa');
-  p.setValue('model', 'floors', 1);
-  p.setValue('model', 'xSpans', <double>[5, 5]);
-  p.setValue('model', 'ySpans', <double>[5]);
-  p.setValue('model', 'storeyHeights', <double>[3]);
-  p.setValue('model', 'columnSideM', 0.3);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
+  p.put(StorageKey.modelFloors, 1);
+  p.put(StorageKey.modelXSpans, <double>[5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[5]);
+  p.put(StorageKey.modelStoreyHeights, <double>[3]);
+  p.put(StorageKey.modelColumnSideM, 0.3);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
   if (roofTanSlope != null) {
-    p.setValue('model', 'roofTanSlope', roofTanSlope);
+    p.put(StorageKey.modelRoofTanSlope, roofTanSlope);
   }
   return p;
 }

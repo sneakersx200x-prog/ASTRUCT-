@@ -3,6 +3,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The project's own loads reach the model, and a project without them has no
 /// design load at all.
@@ -27,23 +28,23 @@ class _MemoryFiles implements ProjectFiles {
   Future<void> write(String name, String contents) async => held[name] = contents;
 }
 
-Project _geometry() => Project(name: 'p')..setValue('model', 'xSpans', <double>[5, 5, 5])
-  ..setValue('model', 'ySpans', <double>[6, 6])
-  ..setValue('model', 'floors', 3)
-  ..setValue('model', 'storeyHeights', <double>[3.0, 3.0, 3.0])
-  ..setValue('model', 'columnSideM', 0.5)
-  ..setValue('model', 'beamWidthM', 0.25)
-  ..setValue('model', 'slabThicknessM', 0.14);
+Project _geometry() => Project(name: 'p')..put(StorageKey.modelXSpans, <double>[5, 5, 5])
+  ..put(StorageKey.modelYSpans, <double>[6, 6])
+  ..put(StorageKey.modelFloors, 3)
+  ..put(StorageKey.modelStoreyHeights, <double>[3.0, 3.0, 3.0])
+  ..put(StorageKey.modelColumnSideM, 0.5)
+  ..put(StorageKey.modelBeamWidthM, 0.25)
+  ..put(StorageKey.modelSlabThicknessM, 0.14);
 
 Project _withLoads({required double live, required double finishes}) => _geometry()
-  ..setValue('loads', 'gConc', 25.0)
-  ..setValue('loads', 'finishes', finishes)
-  ..setValue('loads', 'plaster', 0.5)
-  ..setValue('loads', 'partitions', 1.2)
-  ..setValue('loads', 'extra', 0.3)
-  ..setValue('loads', 'roofFinishes', 1.5)
-  ..setValue('loads', 'live', live)
-  ..setValue('loads', 'roofLive', 1.0);
+  ..put(StorageKey.loadsGConc, 25.0)
+  ..put(StorageKey.loadsFinishes, finishes)
+  ..put(StorageKey.loadsPlaster, 0.5)
+  ..put(StorageKey.loadsPartitions, 1.2)
+  ..put(StorageKey.loadsExtra, 0.3)
+  ..put(StorageKey.loadsRoofFinishes, 1.5)
+  ..put(StorageKey.loadsLive, live)
+  ..put(StorageKey.loadsRoofLive, 1.0);
 
 AppState _open(Project p) {
   final AppState state = AppState(store: ProjectStore(files: _MemoryFiles()));

@@ -16,6 +16,7 @@ import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const ColumnsConfig _config = ColumnsConfig(
     brace: BraceState.unbraced,coverMm: testCoverMm, 
@@ -29,8 +30,8 @@ const ColumnsConfig _config = ColumnsConfig(
 /// building `beam_supports_test` solves.
 BuildingModel _model() {
   final Project project = Project(name: 'section source');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

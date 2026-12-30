@@ -15,6 +15,7 @@ import 'package:astruct/screens/inputs/soil_section.dart';
 import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(
   name: 'P',
@@ -66,7 +67,7 @@ void main() {
     // kSlabFields: fcu, fy, cover, barDia ... the third field is the cover.
     await tester.enterText(find.byType(TextField).at(2), '35');
     await tester.pumpAndSettle();
-    expect(project.maybeNumber('cover', 'slab'), 35);
+    expect(project.numberAt(StorageKey.coverSlab), 35);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
@@ -97,7 +98,7 @@ void main() {
     await tester.tap(find.text(tr('Save')));
     await tester.pumpAndSettle();
 
-    expect(project.maybeNumber('soil', 'bearing'), 180);
+    expect(project.numberAt(StorageKey.soilBearing), 180);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(

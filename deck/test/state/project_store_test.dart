@@ -7,6 +7,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// A file layer that refuses to write, the way a phone with a full disk or a
 /// folder the app cannot reach does.
@@ -72,18 +73,18 @@ void main() {
       () async {
     final first = ProjectStore(files: files);
     final (Project p, _) = await first.create('Villa');
-    p.setValue('model', 'xSpans', <double>[4, 4, 4]);
-    p.setValue('model', 'ySpans', <double>[5, 5, 5]);
-    p.setValue('model', 'floors', 3);
+    p.put(StorageKey.modelXSpans, <double>[4, 4, 4]);
+    p.put(StorageKey.modelYSpans, <double>[5, 5, 5]);
+    p.put(StorageKey.modelFloors, 3);
     expect((await first.save(p)).ok, isTrue);
 
     // A second store over the same folder: the file is the only thing the two
     // have in common, which is the point.
     final second = ProjectStore(files: files);
     final Project reopened = await second.read('${p.id}.json');
-    expect(reopened.numbers('model', 'xSpans', const <double>[]), <double>[4, 4, 4]);
-    expect(reopened.numbers('model', 'ySpans', const <double>[]), <double>[5, 5, 5]);
-    expect(reopened.number('model', 'floors', 0), 3);
+    expect(reopened.numbersAt(StorageKey.modelXSpans, const <double>[]), <double>[4, 4, 4]);
+    expect(reopened.numbersAt(StorageKey.modelYSpans, const <double>[]), <double>[5, 5, 5]);
+    expect(reopened.numberOr(StorageKey.modelFloors, 0), 3);
   });
 
   test('a save that fails says which step and where, and is not silent',

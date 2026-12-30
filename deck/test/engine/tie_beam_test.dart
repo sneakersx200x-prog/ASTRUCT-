@@ -34,6 +34,7 @@ import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const TieBeamConfig _sheetConfig = TieBeamConfig(fcu: 30, fy: 400);
 
@@ -75,8 +76,8 @@ const List<(String, int, int, double, double, double)> _sheetRows =
 
 BuildingModel _model() {
   final project = Project(name: 'tie beams');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

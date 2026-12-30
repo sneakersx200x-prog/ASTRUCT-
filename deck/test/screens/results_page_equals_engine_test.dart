@@ -21,6 +21,7 @@ import 'package:astruct/screens/results/results_data.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -76,28 +77,28 @@ const MaterialInputs _materials = MaterialInputs(
 
 Project hisProject() {
   final Project p = Project(name: '15x12');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0, 3.0, 3.0]);
-  p.setValue('model', 'columnSideM', 0.4);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
-  p.setValue('slab', 'barDia', 16);
-  p.setValue('cover', 'slab', 20);
-  p.setValue('cover', 'column', 25);
-  p.setValue('cover', 'beam', 25);
-  p.setValue('loads', 'gConc', 3.5);
-  p.setValue('loads', 'finishes', 1.5);
-  p.setValue('loads', 'plaster', 0.5);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.395);
-  p.setValue('loads', 'roofFinishes', 1.5);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 1.5);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 5);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.5, 3.0, 3.0, 3.0, 3.0]);
+  p.put(StorageKey.modelColumnSideM, 0.4);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
+  p.put(StorageKey.slabBarDia, 16);
+  p.put(StorageKey.coverSlab, 20);
+  p.put(StorageKey.coverColumn, 25);
+  p.put(StorageKey.coverBeam, 25);
+  p.put(StorageKey.loadsGConc, 3.5);
+  p.put(StorageKey.loadsFinishes, 1.5);
+  p.put(StorageKey.loadsPlaster, 0.5);
+  p.put(StorageKey.loadsPartitions, 1.0);
+  p.put(StorageKey.loadsExtra, 0.395);
+  p.put(StorageKey.loadsRoofFinishes, 1.5);
+  p.put(StorageKey.loadsLive, 2.0);
+  p.put(StorageKey.loadsRoofLive, 1.5);
   p.setValue(kFootingsModule, 'qAllow', 250);
   p.setValue(kFootingsModule, 'foundingDepth', 1.5);
   p.setValue(kFootingsModule, 'cover', 50);
@@ -122,8 +123,8 @@ void main() {
   test('the model the page builds carries the project inputs', () {
     final AppState app = stateWith(hisProject());
     expect(app.model, isNotNull);
-    expect(app.model!.inputs.number('slab', 'fcu', -1), 30);
-    expect(app.model!.inputs.number('slab', 'fy', -1), 400);
+    expect(app.model!.inputs.numberOr(StorageKey.slabFcu, -1), 30);
+    expect(app.model!.inputs.numberOr(StorageKey.slabFy, -1), 400);
     expect(app.model!.beamDepthPerLine, isNotEmpty,
         reason: 'the beams are designed, so the bill has beams');
   });

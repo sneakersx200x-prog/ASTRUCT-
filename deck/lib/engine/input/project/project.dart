@@ -80,7 +80,7 @@ class Project {
   /// The file this project lives in. It does not move when the name changes.
   String get fileName => '$id.json';
 
-  T? value<T>(String module, String key) {
+  T? _value<T>(String module, String key) {
     final v = modules[module]?[key];
     return v is T ? v : null;
   }
@@ -91,7 +91,7 @@ class Project {
   /// is the difference between a datum and a default, and a level computed on a
   /// default is a level nobody set. A screen that needs the distinction asks
   /// this instead of comparing the number to the default.
-  bool has(String module, String key) {
+  bool _has(String module, String key) {
     final m = modules[module];
     if (m == null || !m.containsKey(key)) return false;
     final v = m[key];
@@ -105,21 +105,21 @@ class Project {
   /// two the same number, and the screen then shows 0 for a field nobody filled
   /// in. A caller that needs a number can still write `?? 0`; what it cannot do
   /// is get one without knowing it made that choice.
-  double? maybeNumber(String module, String key) {
+  double? _maybeNumber(String module, String key) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();
     if (v is String) return parseNumber(v);
     return null;
   }
 
-  double number(String module, String key, double fallback) {
+  double _number(String module, String key, double fallback) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();
     if (v is String) return parseNumber(v) ?? fallback;
     return fallback;
   }
 
-  List<double> numbers(String module, String key, List<double> fallback) {
+  List<double> _numbers(String module, String key, List<double> fallback) {
     final v = modules[module]?[key];
     if (v is List) {
       final out = v.whereType<num>().map((e) => e.toDouble()).toList();
@@ -132,7 +132,7 @@ class Project {
   /// An emptied field is an input he withdrew, not an input of zero.
   /// A yes/no the project holds, or null when it holds none. Null is not
   /// false: a flag nobody answered is a question, and `?? false` answers it.
-  bool? maybeBool(String module, String key) {
+  bool? _maybeBool(String module, String key) {
     final v = modules[module]?[key];
     if (v is bool) return v;
     if (v is String) {
@@ -146,7 +146,7 @@ class Project {
   ///
   /// The sibling of [numbers], for a list that is not arithmetic: the columns
   /// taken off the grid are 'i,j' grid keys, and a grid key is a name.
-  List<String> strings(String module, String key, List<String> fallback) {
+  List<String> _strings(String module, String key, List<String> fallback) {
     final v = modules[module]?[key];
     if (v is List) {
       final out = v.whereType<String>().toList();
@@ -155,7 +155,7 @@ class Project {
     return fallback;
   }
 
-  void clear(String module, String key) {
+  void _clear(String module, String key) {
     modules[module]?.remove(key);
     modified = DateTime.now();
     writeCount++;
@@ -168,36 +168,36 @@ class Project {
   /// last one has moved the string pair goes and a hand-written key stops
   /// compiling.
   void put(StorageKey key, Object? value) =>
-      setValue(key.module, key.storedAs, value);
+      _setValue(key.module, key.storedAs, value);
 
   /// Takes a key the registry declares out of the project.
-  void take(StorageKey key) => clear(key.module, key.storedAs);
+  void take(StorageKey key) => _clear(key.module, key.storedAs);
 
   /// The value the project holds under a registry key, or null.
-  T? get<T>(StorageKey key) => value<T>(key.module, key.storedAs);
+  T? get<T>(StorageKey key) => _value<T>(key.module, key.storedAs);
 
   /// Whether the project holds a registry key at all.
-  bool holds(StorageKey key) => has(key.module, key.storedAs);
+  bool holds(StorageKey key) => _has(key.module, key.storedAs);
 
   /// The number under a registry key, or null when the project holds none.
-  double? numberAt(StorageKey key) => maybeNumber(key.module, key.storedAs);
+  double? numberAt(StorageKey key) => _maybeNumber(key.module, key.storedAs);
 
   /// The number under a registry key, or [fallback] when it holds none.
   double numberOr(StorageKey key, double fallback) =>
-      number(key.module, key.storedAs, fallback);
+      _number(key.module, key.storedAs, fallback);
 
   /// The list of numbers under a registry key, or [fallback].
   List<double> numbersAt(StorageKey key, List<double> fallback) =>
-      numbers(key.module, key.storedAs, fallback);
+      _numbers(key.module, key.storedAs, fallback);
 
   /// The yes/no under a registry key, or null.
-  bool? boolAt(StorageKey key) => maybeBool(key.module, key.storedAs);
+  bool? boolAt(StorageKey key) => _maybeBool(key.module, key.storedAs);
 
   /// The list of words under a registry key, or [fallback].
   List<String> stringsAt(StorageKey key, List<String> fallback) =>
-      strings(key.module, key.storedAs, fallback);
+      _strings(key.module, key.storedAs, fallback);
 
-  void setValue(String module, String key, Object? value) {
+  void _setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
     modified = DateTime.now();
     writeCount++;

@@ -16,11 +16,12 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 BuildingModel _model({Map<String, (double, double)> sections = const {}}) {
   final Project p = Project(name: 'sections');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

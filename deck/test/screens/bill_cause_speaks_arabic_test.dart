@@ -9,6 +9,7 @@ import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 // The quantities pill prints «أكبر سبب: …» and the cause comes from the
 // engine, through reasonClause(), which cuts the sentence at its first colon
@@ -38,7 +39,7 @@ void main() {
       }
     }
     collect();
-    p.setValue('model', 'columnEndCase', 2);
+    p.put(StorageKey.modelColumnEndCase, 2);
     collect();
     for (final MapEntry<String, double> v in <String, double>{
       'fcu': 30, 'fy': 420, 'cover': 25, 'barDia': 12, 'thickness': 140,

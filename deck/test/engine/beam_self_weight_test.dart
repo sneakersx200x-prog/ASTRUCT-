@@ -41,6 +41,7 @@ import 'package:astruct/engine/design/misc/frame_loads.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const _hole = <(double, double)>[(4, 5), (6, 5), (6, 7), (4, 7)];
 
@@ -50,8 +51,8 @@ BuildingModel _model({
 }) {
   final project = Project(name: 'self weight');
   if (grades) {
-    project.setValue('slab', 'fcu', 30);
-    project.setValue('slab', 'fy', 400);
+    project.put(StorageKey.slabFcu, 30);
+    project.put(StorageKey.slabFy, 400);
   }
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],

@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   test('a designed column gives a footing on its own base load', () {
@@ -181,8 +182,8 @@ void main() {
       bottomEndCase: ColumnEndCase.one,
     );
     final Project project = Project(name: 'one building');
-    project.setValue('slab', 'fcu', 30);
-    project.setValue('slab', 'fy', 400);
+    project.put(StorageKey.slabFcu, 30);
+    project.put(StorageKey.slabFy, 400);
     final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],

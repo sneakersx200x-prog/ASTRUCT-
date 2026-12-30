@@ -30,6 +30,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const MixInputs hisBlock = MixInputs(
   fcuMpa: 30,
@@ -77,11 +78,11 @@ BuildingModel smallModel() => BuildingModel.forTests(
 
 Project projectWithHisValues() {
   final p = Project(name: 'default model');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   // The bar diameter the column design counts its bars in, from the field that
   // sits beside the two grades.
-  p.setValue('slab', 'barDia', 16);
+  p.put(StorageKey.slabBarDia, 16);
   hisMaterials.saveTo(p);
   return p;
 }

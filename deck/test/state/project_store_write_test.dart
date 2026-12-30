@@ -10,6 +10,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// A folder that holds one writer at a time, the way the phone's does.
 ///
@@ -106,7 +107,7 @@ void main() {
     final (Project p, SaveResult created) = await store.create('Villa');
     expect(created.ok, isTrue, reason: 'the project itself must save first');
 
-    p.setValue('slab', 'thickness', 250.0);
+    p.put(StorageKey.slabThickness, 250.0);
     final List<SaveResult> answers = await Future.wait(<Future<SaveResult>>[
       store.save(p),
       store.save(p),

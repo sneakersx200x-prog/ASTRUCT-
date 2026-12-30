@@ -19,6 +19,7 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -91,7 +92,7 @@ void main() {
     useLanguageForSession('ar');
     state.openProject(_project());
     if (gaps != null) {
-      state.project!.setValue('model', 'beams', <Map<String, dynamic>>[
+      state.project!.put(StorageKey.modelBeams, <Map<String, dynamic>>[
         for (final (bool x, int i, int j) in gaps)
           <String, dynamic>{'axis': x ? 'x' : 'y', 'i': i, 'j': j},
       ]);

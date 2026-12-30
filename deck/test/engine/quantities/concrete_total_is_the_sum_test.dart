@@ -20,19 +20,20 @@ import 'package:astruct/engine/design/slab/slab_two_way.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   test('the concrete total is the sum of its parts, and the stair is one line',
       () {
     final Project p = Project(name: 'sum');
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
-    p.setValue('cover', 'slab', 20);
-    p.setValue('model', 'storeyHeightM', 3.1);
+    p.put(StorageKey.slabFcu, 30);
+    p.put(StorageKey.slabFy, 400);
+    p.put(StorageKey.coverSlab, 20);
+    p.put(StorageKey.modelStoreyHeightM, 3.1);
     // The stair's landing is carried by a beam: the engine refuses a stair
     // whose landing stands on nothing, and a project that expects a stair says
     // what carries it - the value the stair page shows.
-    p.setValue('stair', 'landingSupport', 'beam');
+    p.put(StorageKey.stairLandingSupport, 'beam');
     final BuildingModel model = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],

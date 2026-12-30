@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/design/walls/wall_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 
 // The four writers on one building, not on four isolated elements: one project,
@@ -48,7 +49,7 @@ void main() {
         },
       },
     );
-    expect(project.value<num>('model', 'storeyHeightM'), 3.2);
+    expect(project.get<num>(StorageKey.modelStoreyHeightM), 3.2);
 
     final out = Directory('/tmp/astruct-dxf/model');
     if (!out.existsSync()) out.createSync(recursive: true);

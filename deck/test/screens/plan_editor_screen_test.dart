@@ -14,6 +14,7 @@ import 'package:astruct/plan_editor/plan_source.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// Picks the pen up the way the page asks for it: a double tap on the sheet.
 /// The canvas draws nothing until the pen is armed, because a page that draws
@@ -253,7 +254,7 @@ void main() {
         'sill': 0.9,
       },
     ];
-    state.project!.setValue('walls', 'openings', openings);
+    state.project!.put(StorageKey.wallsOpenings, openings);
 
     // Hold the wall: that is what selects it, a tap would start a new one.
     await tester.longPressAt(canvas.center + const Offset(70, 0));
@@ -302,7 +303,7 @@ void main() {
     expect(_rows(state), hasLength(1));
 
     // A door in the wall, so the offset has openings it must not copy.
-    state.project!.setValue('walls', 'openings', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsOpenings, <Map<String, dynamic>>[
       <String, dynamic>{
         'id': 'O1',
         'wallId': _rows(state).single['id'],
@@ -373,7 +374,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
     ]);
@@ -426,7 +427,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 2, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
     ]);
@@ -471,10 +472,10 @@ void main() {
     state.openProject(_project());
     // An opening at 2.50 wide 1.40 leaves 0.10 of wall at the end: a real piece
     // of wall, too short to hold its own number at this zoom.
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 4, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
     ]);
-    state.project!.setValue('walls', 'openings', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsOpenings, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 2.5, 'width': 1.4, 'height': 2.1, 'sill': 0, 'kind': 'door'},
     ]);
 
@@ -503,7 +504,7 @@ void main() {
     state.openProject(_project());
     // 150 mm is a partition: the two faces are 150 mm apart and their labels
     // have nowhere to go. One of them is left out; neither is written over.
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 150, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 0.15, 'x1': 8, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
@@ -693,7 +694,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.planItems, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 2, 'y': 3, 'angle': 0, 'w': 1.4, 'd': 0.7},
     ]);
 
@@ -1117,7 +1118,7 @@ void main() {
     final Project p = _project();
     // A right corner and a 45 degree wall: the two readings a plan actually
     // asks for.
-    p.setValue('walls', 'rows', <Map<String, dynamic>>[
+    p.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100},
       <String, dynamic>{'id': 'W2', 'x0': 8, 'y0': 0, 'x1': 8, 'y1': 6, 't': 250, 'h': 3100},
       <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 6, 'x1': 6, 'y1': 12, 't': 250, 'h': 3100},
@@ -1170,13 +1171,13 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     final Project p = _project();
-    p.setValue('walls', 'rows', <Map<String, dynamic>>[
+    p.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100},
     ]);
-    p.setValue('walls', 'openings', <Map<String, dynamic>>[
+    p.put(StorageKey.wallsOpenings, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'O1', 'wallId': 'W1', 'from': 2, 'width': 0.9, 'height': 2.1, 'sill': 0, 'kind': 'door'},
     ]);
-    p.setValue('plan', 'items', <Map<String, dynamic>>[
+    p.put(StorageKey.planItems, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 4, 'y': 3, 'angle': 0, 'w': 1.4, 'd': 0.7},
     ]);
     state.openProject(p);
@@ -1213,7 +1214,7 @@ void main() {
       final AppState state = AppState(isAr: true, webFonts: false);
       addTearDown(state.dispose);
       final Project p = _project();
-      p.setValue('walls', 'rows', <Map<String, dynamic>>[
+      p.put(StorageKey.wallsRows, <Map<String, dynamic>>[
         for (int i = 0; i < walls; i++)
           <String, dynamic>{
             'id': 'W${i + 1}',
@@ -1500,7 +1501,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.planItems, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 1, 'y': 1, 'angle': 0, 'w': 1.4, 'd': 0.7},
     ]);
 

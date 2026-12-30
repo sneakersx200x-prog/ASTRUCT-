@@ -18,6 +18,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -61,9 +62,9 @@ void main() {
     final _MemoryFiles files = _MemoryFiles();
     final ProjectStore store = ProjectStore(files: files);
     final (Project villa, _) = await store.create('فيلا ٠٦');
-    villa.setValue('model', 'xSpans', <double>[5, 5]);
-    villa.setValue('model', 'ySpans', <double>[6, 6]);
-    villa.setValue('model', 'floors', 3);
+    villa.put(StorageKey.modelXSpans, <double>[5, 5]);
+    villa.put(StorageKey.modelYSpans, <double>[6, 6]);
+    villa.put(StorageKey.modelFloors, 3);
     files.put(villa);
 
     final AppState state = AppState(

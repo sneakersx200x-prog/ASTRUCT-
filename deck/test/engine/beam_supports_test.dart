@@ -41,6 +41,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/site_geometry.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const _columns = ColumnsConfig(
     brace: BraceState.unbraced,coverMm: testCoverMm, 
@@ -64,8 +65,8 @@ qAllow: 250,
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
 BuildingModel _model({List<BuildingOpening> openings = const []}) {
   final project = Project(name: 'beam supports');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

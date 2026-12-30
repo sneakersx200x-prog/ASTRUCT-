@@ -13,6 +13,7 @@ import 'package:astruct/plan_editor/plan_canvas.dart';
 import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -189,7 +190,7 @@ void main() {
     addTearDown(state.dispose);
     state.openProject(_project());
     // A desk put on the bottom wall, which is a mistake the drawing should say.
-    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.planItems, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 5.5, 'y': 0, 'angle': 0, 'w': 1.4, 'd': 0.7},
     ]);
     await tester.pumpWidget(_app(state));
@@ -265,7 +266,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
     ]);
@@ -299,7 +300,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 2, 'y1': 0, 't': 250, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 4, 'y0': -2, 'x1': 4, 'y1': 2, 't': 250, 'h': 3100, 'level': 0},
     ]);
@@ -333,7 +334,7 @@ void main() {
     final AppState state = AppState(isAr: true, webFonts: false);
     addTearDown(state.dispose);
     state.openProject(_project());
-    state.project!.setValue('walls', 'rows', <Map<String, dynamic>>[
+    state.project!.put(StorageKey.wallsRows, <Map<String, dynamic>>[
       <String, dynamic>{'id': 'W1', 'x0': 0, 'y0': 0, 'x1': 8, 'y1': 0, 't': 150, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W2', 'x0': 0, 'y0': 0.15, 'x1': 8, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},
       <String, dynamic>{'id': 'W3', 'x0': 0, 'y0': 0, 'x1': 0, 'y1': 0.15, 't': 150, 'h': 3100, 'level': 0},

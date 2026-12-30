@@ -20,6 +20,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -115,13 +116,13 @@ void main() {
   testWidgets('projects, Arabic, one open, one not', (WidgetTester t) async {
     final ProjectStore store = ProjectStore(files: files);
     final (Project villa, _) = await store.create('فيلا ٠٤');
-    villa.setValue('model', 'xSpans', <double>[5, 5, 5]);
-    villa.setValue('model', 'ySpans', <double>[6, 6]);
-    villa.setValue('model', 'floors', 5);
-    villa.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0, 3.0, 3.0]);
-    villa.setValue('model', 'columnSideM', 0.50);
-    villa.setValue('model', 'beamWidthM', 0.25);
-    villa.setValue('model', 'slabThicknessM', 0.14);
+    villa.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+    villa.put(StorageKey.modelYSpans, <double>[6, 6]);
+    villa.put(StorageKey.modelFloors, 5);
+    villa.put(StorageKey.modelStoreyHeights, <double>[3.5, 3.0, 3.0, 3.0, 3.0]);
+    villa.put(StorageKey.modelColumnSideM, 0.50);
+    villa.put(StorageKey.modelBeamWidthM, 0.25);
+    villa.put(StorageKey.modelSlabThicknessM, 0.14);
     // A fixed clock: the row prints "last saved", and a golden taken at the
     // current minute fails on the next one.
     villa.modified = DateTime(2026, 12, 27, 16, 57);

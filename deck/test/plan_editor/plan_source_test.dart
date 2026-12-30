@@ -8,6 +8,7 @@ import 'dart:ui' show Offset;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plan_editor/plan_source.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _p({
   List<Map<String, dynamic>>? walls,
@@ -129,7 +130,7 @@ void main() {
 
       // The same row, with the wall dragged back to 10 m: the opening now runs
       // from 10 to 14 on a 10 m wall.
-      p.setValue('walls', 'rows', <Map<String, dynamic>>[_wall('W1', 0, 0, 10, 0)]);
+      p.put(StorageKey.wallsRows, <Map<String, dynamic>>[_wall('W1', 0, 0, 10, 0)]);
 
       final PlanSource after = planSourceOf(p);
       expect(after.openings, isEmpty);

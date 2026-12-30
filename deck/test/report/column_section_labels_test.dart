@@ -11,6 +11,7 @@ import 'package:astruct/painters/column_section_geometry.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,15 +32,15 @@ void main() {
       slabThicknessM: 0.14,
     );
     final Project p = state.project!;
-    p.setValue('model', 'columnEndCase', 2.0);
+    p.put(StorageKey.modelColumnEndCase, 2.0);
     for (final MapEntry<String, double> v in <String, double>{
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
     }.entries) {
       p.setValue('loads', v.key, v.value);
     }
-    p.setValue('slab', 'fcu', 30.0);
-    p.setValue('slab', 'fy', 420.0);
+    p.put(StorageKey.slabFcu, 30.0);
+    p.put(StorageKey.slabFy, 420.0);
     final BuildingModel model = state.model!;
     final ProjectReading reading = ProjectReading.read(project: p, model: model);
     final ColumnsDesign design = reading.columns!;

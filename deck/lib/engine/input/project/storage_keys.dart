@@ -176,6 +176,11 @@ enum StorageKey {
   costPriceSandM3('cost', 'price_sand_m3'),
   costPriceGravelM3('cost', 'price_gravel_m3'),
   costPriceBrickPcs('cost', 'price_brick_pcs'),
+  beamBottomBarMm('beam', 'beamBottomBarMm'),
+  coverSlabThickness('cover', 'slabThickness'),
+  portalFrameSpan('portalFrame', 'span'),
+  tankRho('tank', 'rho'),
+  tankT('tank', 't'),
 
   ;
 

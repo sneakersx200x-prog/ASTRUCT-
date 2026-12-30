@@ -9,30 +9,31 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() {
   final Project p = Project(name: 'page');
-  p.setValue('model', 'xSpans', <double>[5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 2);
-  p.setValue('model', 'storeyHeights', <double>[3.0, 3.0]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
+  p.put(StorageKey.modelXSpans, <double>[5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 2);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.0, 3.0]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.loadsGConc, 25.0);
+  p.put(StorageKey.loadsFinishes, 1.995);
+  p.put(StorageKey.loadsPlaster, 0.4);
+  p.put(StorageKey.loadsPartitions, 1.0);
+  p.put(StorageKey.loadsExtra, 0.0);
+  p.put(StorageKey.loadsRoofFinishes, 2.0);
+  p.put(StorageKey.loadsLive, 2.0);
+  p.put(StorageKey.loadsRoofLive, 2.0);
   // The bearing capacity is the soil card's number (Inputs!C90), and this
   // page reads it: it is not one of the fields the page types into.
-  p.setValue('soil', 'bearing', 250);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.soilBearing, 250);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   return p;
 }
 
@@ -135,7 +136,7 @@ void main() {
 
     // And a value written into the project does run it again: the cache is not
     // a snapshot, it is a cache of the current values.
-    state.project!.setValue('loads', 'live', 6.0);
+    state.project!.put(StorageKey.loadsLive, 6.0);
     state.noteValueWritten();
     await tester.pumpAndSettle();
     expect(footingDesignRuns, greaterThan(afterTyping),

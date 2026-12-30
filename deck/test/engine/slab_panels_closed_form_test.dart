@@ -12,6 +12,7 @@ import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const LoadModel _loads = LoadModel(
   slabThicknessM: 0.14,
@@ -29,10 +30,10 @@ const LoadModel _loads = LoadModel(
 BuildingModel _model({bool cover = true, bool grades = true}) {
   final Project project = Project(name: 'panels');
   if (grades) {
-    project.setValue('slab', 'fcu', 30);
-    project.setValue('slab', 'fy', 400);
+    project.put(StorageKey.slabFcu, 30);
+    project.put(StorageKey.slabFy, 400);
   }
-  if (cover) project.setValue('cover', 'slab', 20);
+  if (cover) project.put(StorageKey.coverSlab, 20);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -78,9 +79,9 @@ void main() {
 
   test('a model with no loads says which load it is missing', () {
     final Project project = Project(name: 'panels');
-    project.setValue('slab', 'fcu', 30);
-    project.setValue('slab', 'fy', 400);
-    project.setValue('cover', 'slab', 20);
+    project.put(StorageKey.slabFcu, 30);
+    project.put(StorageKey.slabFy, 400);
+    project.put(StorageKey.coverSlab, 20);
     final BuildingModel m = BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[6],

@@ -13,11 +13,12 @@ import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/loads/loads_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 BuildingModel _model() {
   final Project p = Project(name: 'dead split');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   const double t = 0.14;
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],

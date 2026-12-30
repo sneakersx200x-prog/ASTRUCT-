@@ -13,6 +13,7 @@ import 'package:astruct/engine/input/project/soil_inputs.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(
   name: 'F',
@@ -114,13 +115,13 @@ void main() {
     // A field this page owns: typed, and the project holds it.
     await tester.enterText(find.byKey(const ValueKey<String>('cover')), '75');
     await tester.pumpAndSettle();
-    expect(state.project!.maybeNumber('footings', 'cover'), 75);
+    expect(state.project!.numberAt(StorageKey.footingsCover), 75);
 
     // Emptied: the key goes, and nothing reads the old number as a zero.
     await tester.enterText(find.byKey(const ValueKey<String>('cover')), '');
     await tester.pumpAndSettle();
-    expect(state.project!.maybeNumber('footings', 'cover'), isNull);
-    expect(state.project!.has('footings', 'cover'), isFalse);
+    expect(state.project!.numberAt(StorageKey.footingsCover), isNull);
+    expect(state.project!.holds(StorageKey.footingsCover), isFalse);
 
     // The bearing capacity is not typed here at all: it is the soil card's.
     expect(find.byKey(const ValueKey<String>('qAllow')), findsNothing);

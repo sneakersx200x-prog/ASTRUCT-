@@ -13,6 +13,7 @@ import 'package:astruct/screens/project_data/project_data_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Widget _host(Widget child, {AppState? state}) {
   final AppState s = state ?? (AppState(webFonts: false)..isAr = true);
@@ -50,14 +51,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: fcu, matching: find.text('35')));
     await tester.pump();
-    expect(p.maybeNumber('slab', 'fcu'), 35);
+    expect(p.numberAt(StorageKey.slabFcu), 35);
 
     final Finder fy = find.byKey(const ValueKey<String>('project-data-fy'));
     await tester.ensureVisible(fy);
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: fy, matching: find.text('420')));
     await tester.pump();
-    expect(p.maybeNumber('slab', 'fy'), 420);
+    expect(p.numberAt(StorageKey.slabFy), 420);
 
     // The engines read the same keys.
     final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));

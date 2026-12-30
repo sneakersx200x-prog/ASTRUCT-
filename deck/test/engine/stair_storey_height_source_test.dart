@@ -5,11 +5,12 @@ import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
 
 import 'stair_project_test_support.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   test('the stair prints the building project storey height', () {
     final project = stairProjectAtStoreyHeightMm(3200);
-    expect(project.has('model', 'storeyHeightM'), isTrue);
+    expect(project.holds(StorageKey.modelStoreyHeightM), isTrue);
     const input = StairSpaceInput(openingLengthMm: 4000, openingWidthMm: 2800);
     final oldSavedSpace = StairSpaceInput.fromJson({'floorHeightMm': 4700});
 
@@ -45,7 +46,7 @@ void main() {
       },
     ).toJson()..['schema'] = 1;
     final project = Project.fromJson(json);
-    expect(project.has('model', 'storeyHeightM'), isFalse);
+    expect(project.holds(StorageKey.modelStoreyHeightM), isFalse);
     expect(
       project.modules['model']?.containsKey('storeyHeights') ?? false,
       isFalse,

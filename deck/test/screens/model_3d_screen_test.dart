@@ -14,6 +14,7 @@ import 'package:astruct/painters/building_3d.dart';
 import 'package:astruct/screens/model_3d_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _loadFonts() async {
   const Map<String, String> faces = <String, String>{
@@ -251,7 +252,7 @@ void main() {
     // The ends the columns stand on: the footing design runs the column design
     // inside itself, and a column with no stated ends has no base numbers for
     // it to take. This project states them, so there is a design to draw.
-    p.setValue('model', 'columnEndCase', 1);
+    p.put(StorageKey.modelColumnEndCase, 1);
 
     final BuildingModel base = modelFor3D(p)!;
     final PadsFor3D pads = footingsFor3D(base, p);

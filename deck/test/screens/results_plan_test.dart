@@ -21,6 +21,7 @@ import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/theme/tokens.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -43,13 +44,13 @@ class _MemoryFiles implements ProjectFiles {
 /// 500 mm columns and 250 mm beams - the geometry the drawing has to show.
 BuildingModel _model() {
   final Project p = Project(name: 'grid');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 3);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 3);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1, 3.1]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
   final AppState s = AppState(
     isAr: true,
     themeMode: ThemeMode.light,
@@ -143,13 +144,13 @@ void main() {
       store: ProjectStore(files: _MemoryFiles()),
     );
     final Project p = Project(name: 'grid');
-    p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-    p.setValue('model', 'ySpans', <double>[6, 6]);
-    p.setValue('model', 'floors', 2);
-    p.setValue('model', 'storeyHeights', <double>[3.0, 3.0]);
-    p.setValue('model', 'columnSideM', 0.5);
-    p.setValue('model', 'beamWidthM', 0.25);
-    p.setValue('model', 'slabThicknessM', 0.14);
+    p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+    p.put(StorageKey.modelYSpans, <double>[6, 6]);
+    p.put(StorageKey.modelFloors, 2);
+    p.put(StorageKey.modelStoreyHeights, <double>[3.0, 3.0]);
+    p.put(StorageKey.modelColumnSideM, 0.5);
+    p.put(StorageKey.modelBeamWidthM, 0.25);
+    p.put(StorageKey.modelSlabThicknessM, 0.14);
     state.openProject(p);
     addTearDown(state.dispose);
 

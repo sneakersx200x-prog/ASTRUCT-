@@ -14,6 +14,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
@@ -49,8 +50,8 @@ void main() {
     ..modules[kSeismicModule] = <String, dynamic>{
       kSeismicInputKey: encodeSeismicInput(_stated),
     };
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
 
   // Four walls: two along X at the two faces in y, two along Y at the two faces
   // in x. 200 mm thick, 3.2 m high.

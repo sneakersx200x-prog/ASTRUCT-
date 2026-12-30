@@ -25,6 +25,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const FootingsConfig _soil = FootingsConfig(
 qAllow: 250,
@@ -44,9 +45,9 @@ BuildingModel _model({
   List<double>? heights,
 }) {
   final Project project = Project(name: 'config');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
-  project.setValue('model', 'columnEndCase', 1);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
+  project.put(StorageKey.modelColumnEndCase, 1);
   return BuildingModel.forTests(
     xSpans: x,
     ySpans: y,

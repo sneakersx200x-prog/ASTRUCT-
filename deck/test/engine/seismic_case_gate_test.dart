@@ -17,6 +17,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 BuildingModel _model(Project p, {int floors = 20}) {
   const double h = 3.2;
@@ -91,8 +92,8 @@ void main() {
       ..modules[kSeismicModule] = <String, dynamic>{
         kSeismicInputKey: encodeSeismicInput(_seismic(20)),
       };
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
+    p.put(StorageKey.slabFcu, 30);
+    p.put(StorageKey.slabFy, 400);
     final BuildingModel model = _model(p);
 
     final LateralCases cases = lateralCasesOf(p);

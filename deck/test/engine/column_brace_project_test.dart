@@ -7,13 +7,14 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project({int? x, int? y, bool conditions = false}) {
   final Project p = Project(name: 'bracing');
-  p.setValue('model', 'columnEndCase', 1);
-  if (x != null) p.setValue('model', 'columnBraceX', x.toDouble());
-  if (y != null) p.setValue('model', 'columnBraceY', y.toDouble());
-  if (conditions) p.setValue('model', 'braceConditions', true);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  if (x != null) p.put(StorageKey.modelColumnBraceX, x.toDouble());
+  if (y != null) p.put(StorageKey.modelColumnBraceY, y.toDouble());
+  if (conditions) p.put(StorageKey.modelBraceConditions, true);
   return p;
 }
 

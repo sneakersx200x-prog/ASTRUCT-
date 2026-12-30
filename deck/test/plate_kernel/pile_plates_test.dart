@@ -20,6 +20,7 @@ import 'package:astruct/plate_kernel/bridge/pile_rows.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _grounded() {
   // The building the app itself opens, not one made up for this test: the loads
@@ -51,8 +52,8 @@ Project _grounded() {
       qAllKpa: 200,
     ),
   ]);
-  p.setValue('slab', 'fcu', 30.0);
-  p.setValue('slab', 'fy', 400.0);
+  p.put(StorageKey.slabFcu, 30.0);
+  p.put(StorageKey.slabFy, 400.0);
   // The service-to-factored ratio is computed from the loads, and this fixture
   // enters no loads: the design would refuse for a ratio nobody stated. So the
   // ratio is stated here as the engineer's own, through the override the engine
@@ -60,10 +61,10 @@ Project _grounded() {
   // through the retired footings/serviceRatio key, which nothing reads.
   // A declared assumption, not a measurement: 1.45 is the ratio this test was
   // written with, and it is the one the caps below were designed on.
-  p.setValue('footings', 'serviceRatio', 1.45);
-  p.setValue('footings', 'serviceRatioOverride', true);
-  p.setValue('footings', 'cover', 75.0);
-  p.setValue('pileCap', 'aggregate', 20.0);
+  p.put(StorageKey.footingsServiceRatio, 1.45);
+  p.put(StorageKey.footingsServiceRatioOverride, true);
+  p.put(StorageKey.footingsCover, 75.0);
+  p.put(StorageKey.pileCapAggregate, 20.0);
   return p;
 }
 

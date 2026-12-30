@@ -23,6 +23,7 @@ import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/concrete_members_list.dart';
 import 'package:astruct/widgets/steel_members_list.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 class _MemoryFiles implements ProjectFiles {
   final Map<String, String> held = <String, String>{};
@@ -78,29 +79,29 @@ const MaterialInputs _materials = MaterialInputs(
 
 Project _project() {
   final Project p = Project(name: 'فيلا ٠٤');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 3);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 3);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1, 3.1]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
   // deck-main's column engine designs nothing without the building's own
   // cover, heights and ends, and its footing engine designs nothing without the
   // soil: the project holds them, so the fixture writes them the way the pages
   // write them.
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('soil', 'bearing', 250);
-  p.setValue('soil', 'foundingDepth', 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
-  p.setValue('footings', 'serviceRatio', 1.44496908375492);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.soilBearing, 250);
+  p.put(StorageKey.soilFoundingDepth, 1.5);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.footingsFcu, 30);
+  p.put(StorageKey.footingsFy, 400);
+  p.put(StorageKey.footingsServiceRatio, 1.44496908375492);
   // The slab cover, the way the cover card writes it: the panel engine refuses
   // a slab designed on a stand-in cover.
-  p.setValue('cover', 'slab', 20);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.coverSlab, 20);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   _materials.saveTo(p);
   p.modified = DateTime(2026, 12, 27, 16, 57);
   return p;
@@ -235,7 +236,7 @@ void main() {
     final Project p = _project();
     // No allowable bearing pressure: the footings refuse, so the ring has a
     // part it cannot draw.
-    p.setValue('soil', 'bearing', null);
+    p.put(StorageKey.soilBearing, null);
     state.openProject(p);
     await _pump(t, state);
     expect(find.textContaining('مش في الدونات'), findsWidgets,

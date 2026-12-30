@@ -9,6 +9,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 class _RefusingFiles implements ProjectFiles {
   _RefusingFiles(this.inner);
@@ -53,13 +54,13 @@ void main() {
     // Written by one state, read by another that shares only the folder.
     final writer = AppState(store: ProjectStore(files: files));
     final (Project made, _) = await writer.createProject('Villa 04');
-    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
-    made.setValue('model', 'ySpans', <double>[5, 5]);
-    made.setValue('model', 'floors', 3);
-    made.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
-    made.setValue('model', 'columnSideM', 0.50);
-    made.setValue('model', 'beamWidthM', 0.25);
-    made.setValue('model', 'slabThicknessM', 0.16);
+    made.put(StorageKey.modelXSpans, <double>[4, 4, 4]);
+    made.put(StorageKey.modelYSpans, <double>[5, 5]);
+    made.put(StorageKey.modelFloors, 3);
+    made.put(StorageKey.modelStoreyHeights, <double>[3.5, 3.0, 3.0]);
+    made.put(StorageKey.modelColumnSideM, 0.50);
+    made.put(StorageKey.modelBeamWidthM, 0.25);
+    made.put(StorageKey.modelSlabThicknessM, 0.16);
     expect((await writer.saveProject()).ok, isTrue);
 
     final reader = AppState(store: ProjectStore(files: files));
@@ -93,7 +94,7 @@ void main() {
       columnSideM: 0.50,
       beamWidthM: 0.25,
     );
-    expect(p.maybeNumber('model', 'slabThicknessM'), isNull,
+    expect(p.numberAt(StorageKey.modelSlabThicknessM), isNull,
         reason: 'the form offers 0.14 and saves nothing when it is untouched');
     app.openProject(p);
     expect(app.model, isNull,
@@ -113,7 +114,7 @@ void main() {
       beamWidthM: 0.25,
       slabThicknessM: 0.18,
     );
-    expect(p.maybeNumber('model', 'slabThicknessM'), 0.18);
+    expect(p.numberAt(StorageKey.modelSlabThicknessM), 0.18);
     app.openProject(p);
     expect(app.model!.slabThicknessM, 0.18);
     expect(app.modelGaps, isNot(contains('slabThicknessM')));
@@ -150,11 +151,11 @@ void main() {
     app.openProject(p);
 
     final SaveResult saved =
-        await app.writeValue('model', 'xSpans', <double>[6, 6]);
+        await app.put(StorageKey.modelXSpans, <double>[6, 6]);
     expect(saved.ok, isTrue);
 
     final Project reopened = await ProjectStore(files: files).read('${p.id}.json');
-    expect(reopened.numbers('model', 'xSpans', const <double>[]), <double>[6, 6]);
+    expect(reopened.numbersAt(StorageKey.modelXSpans, const <double>[]), <double>[6, 6]);
   });
 
   test('saving with no project open is a failure that says so, not a crash',
@@ -171,15 +172,15 @@ void main() {
     // which input it is waiting for rather than hand out a building.
     final writer = AppState(store: ProjectStore(files: files));
     final (Project made, _) = await writer.createProject('Villa 05');
-    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
-    made.setValue('model', 'ySpans', <double>[5, 5]);
+    made.put(StorageKey.modelXSpans, <double>[4, 4, 4]);
+    made.put(StorageKey.modelYSpans, <double>[5, 5]);
     expect((await writer.saveProject()).ok, isTrue);
 
     expect(writer.modelGaps, contains('storeyHeights'));
     expect(writer.modelGaps, contains('columnSideM'));
     expect(writer.modelGaps, contains('slabThicknessM'));
     expect(writer.model, isNull);
-    expect(made.numbers('model', 'storeyHeights', const <double>[]), isEmpty);
+    expect(made.numbersAt(StorageKey.modelStoreyHeights, const <double>[]), isEmpty);
     expect(made.modules['model'].toString().contains('3.1'), isFalse);
   });
 
@@ -192,16 +193,16 @@ void main() {
     final (Project made, SaveResult first) =
         await writer.createProject('Villa restart');
     expect(first.ok, isTrue);
-    made.setValue('model', 'xSpans', <double>[4, 4, 4]);
-    made.setValue('model', 'ySpans', <double>[5, 5]);
-    made.setValue('model', 'floors', 3);
-    made.setValue('model', 'storeyHeights', <double>[3.5, 3.0, 3.0]);
-    made.setValue('model', 'columnSideM', 0.45);
-    made.setValue('model', 'beamWidthM', 0.30);
-    made.setValue('model', 'slabThicknessM', 0.16);
-    made.setValue('slab', 'fcu', 35.0);
-    made.setValue('slab', 'fy', 420.0);
-    made.setValue('slab', 'barDia', 16.0);
+    made.put(StorageKey.modelXSpans, <double>[4, 4, 4]);
+    made.put(StorageKey.modelYSpans, <double>[5, 5]);
+    made.put(StorageKey.modelFloors, 3);
+    made.put(StorageKey.modelStoreyHeights, <double>[3.5, 3.0, 3.0]);
+    made.put(StorageKey.modelColumnSideM, 0.45);
+    made.put(StorageKey.modelBeamWidthM, 0.30);
+    made.put(StorageKey.modelSlabThicknessM, 0.16);
+    made.put(StorageKey.slabFcu, 35.0);
+    made.put(StorageKey.slabFy, 420.0);
+    made.put(StorageKey.slabBarDia, 16.0);
     expect((await writer.saveProject()).ok, isTrue);
 
     // The restart: a new store over the same folder, and a state that has never

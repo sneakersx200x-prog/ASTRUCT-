@@ -12,6 +12,7 @@ import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 BuildingModel _model(Project project) => BuildingModel.forTests(
   xSpans: const <double>[5, 5, 5],
@@ -28,17 +29,17 @@ BuildingModel _model(Project project) => BuildingModel.forTests(
 /// covers the engineer typed: 25 for the column and the beam.
 Project _project({required ExposureSection section, required num hours}) {
   final Project p = Project(name: 'reference');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   p.setValue('cover', kCrackSectionKey, section.name);
-  p.setValue('cover', 'fireHours', hours);
-  p.setValue('cover', 'column', 25);
-  p.setValue('cover', 'beam', 25);
-  p.setValue('cover', 'slab', 25);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('cover', 'aggregate', 'carbonate');
-  p.setValue('cover', 'beamSupport', 'continuous');
-  p.setValue('cover', 'prestressed', 'no');
+  p.put(StorageKey.coverFireHours, hours);
+  p.put(StorageKey.coverColumn, 25);
+  p.put(StorageKey.coverBeam, 25);
+  p.put(StorageKey.coverSlab, 25);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.coverAggregate, 'carbonate');
+  p.put(StorageKey.coverBeamSupport, 'continuous');
+  p.put(StorageKey.coverPrestressed, 'no');
   return p;
 }
 

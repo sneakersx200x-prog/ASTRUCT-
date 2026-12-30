@@ -11,6 +11,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/model_size_field.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Widget _host(Widget child) {
   final AppState s = AppState(webFonts: false)..isAr = true;
@@ -44,7 +45,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '400');
     await tester.pump();
 
-    expect(p.maybeNumber('model', 'columnSideM'), 0.4);
+    expect(p.numberAt(StorageKey.modelColumnSideM), 0.4);
 
     await tester.pumpWidget(_host(ModelSizeField(
       label: 'Column side',
@@ -59,7 +60,7 @@ void main() {
   testWidgets('an emptied field takes the value out, it does not write zero',
       (WidgetTester tester) async {
     final Project p = Project(name: 'p');
-    p.setValue('model', 'beamWidthM', 0.25);
+    p.put(StorageKey.modelBeamWidthM, 0.25);
     await tester.pumpWidget(_host(ModelSizeField(
       label: 'Beam width',
       module: 'model',
@@ -72,6 +73,6 @@ void main() {
     await tester.enterText(find.byType(TextField), '');
     await tester.pump();
 
-    expect(p.maybeNumber('model', 'beamWidthM'), isNull);
+    expect(p.numberAt(StorageKey.modelBeamWidthM), isNull);
   });
 }

@@ -15,6 +15,7 @@ import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
@@ -48,10 +49,10 @@ Project _grounded() {
       qAllKpa: 200,
     ),
   ]);
-  p.setValue('slab', 'fcu', 30.0);
-  p.setValue('slab', 'fy', 400.0);
-  p.setValue('footings', 'serviceRatio', 1.45);
-  p.setValue('footings', 'cover', 75.0);
+  p.put(StorageKey.slabFcu, 30.0);
+  p.put(StorageKey.slabFy, 400.0);
+  p.put(StorageKey.footingsServiceRatio, 1.45);
+  p.put(StorageKey.footingsCover, 75.0);
   p.setValue(kPileCapModule, 'aggregate', 20.0);
   return p;
 }
@@ -73,8 +74,8 @@ void main() {
       'them', () {
     final p = _grounded();
     // A stale number in the old key must not win over the report's own layer.
-    p.setValue('soil', 'bearing', 400.0);
-    p.setValue('soil', 'bearing', 400.0);
+    p.put(StorageKey.soilBearing, 400.0);
+    p.put(StorageKey.soilBearing, 400.0);
     final b = bearingKpaOf(p);
     expect(b.fromLayers, isTrue);
     expect(b.kpa, 120);
@@ -88,7 +89,7 @@ void main() {
     p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
       geotechLayerRow(fromM: 0, toM: 10, kind: SoilKind.clay, cuKpa: 50),
     ]);
-    p.setValue('soil', 'bearing', 150.0);
+    p.put(StorageKey.soilBearing, 150.0);
     final b = bearingKpaOf(p);
     expect(b.fromLayers, isFalse);
     expect(b.kpa, 150);

@@ -24,6 +24,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const double _h = 3.2;
 
@@ -51,8 +52,8 @@ const double _h = 3.2;
       'live': 2.0,
       'roofLive': 2.0,
     };
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   const double t = 0.14;
   final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
@@ -145,16 +146,16 @@ void main() {
     // cracking into account and a building being designed is cracked in service.
     expect(stiffnessOf(null), same(StiffnessFactors.cracked));
     expect(stiffnessOf(p), same(StiffnessFactors.cracked));
-    p.setValue('frame', 'stiffness', 1);
+    p.put(StorageKey.frameStiffness, 1);
     expect(stiffnessOf(p), same(StiffnessFactors.cracked));
-    p.setValue('frame', 'stiffness', 2);
+    p.put(StorageKey.frameStiffness, 2);
     expect(stiffnessOf(p), same(StiffnessFactors.uncracked));
 
     // And the choice reaches the config every column path reads, not only the
     // frame: one choice, three paths.
     final cfg = columnsConfigOf(model: model, project: p, fcu: 30, fy: 400);
     expect(cfg.stiffness, same(StiffnessFactors.uncracked));
-    p.setValue('frame', 'stiffness', 1);
+    p.put(StorageKey.frameStiffness, 1);
     expect(
       columnsConfigOf(model: model, project: p, fcu: 30, fy: 400).stiffness,
       same(StiffnessFactors.cracked),

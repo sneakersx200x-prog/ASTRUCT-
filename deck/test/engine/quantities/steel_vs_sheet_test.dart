@@ -35,6 +35,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The sheet's bill, cell by cell.
 const double kSheetSlabs = 8649.14; // BOQ!D20
@@ -49,9 +50,9 @@ void main() {
   setUp(() => currentLanguage = 'ar');
 
   final Project project = Project(name: '15x12');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
-  project.setValue('cover', 'slab', 20);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
+  project.put(StorageKey.coverSlab, 20);
   final model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -257,11 +258,11 @@ void main() {
   });
 
   test('the stair is a family of its own, and the total carries it', () {
-    project.setValue('model', 'storeyHeightM', model.storeyHeightM);
+    project.put(StorageKey.modelStoreyHeightM, model.storeyHeightM);
     // The stair engine refuses a stair whose landing edge stands on nothing.
     // A project that expects a stair states what carries it - the value the
     // stair page shows and the user can change.
-    project.setValue('stair', 'landingSupport', 'beam');
+    project.put(StorageKey.stairLandingSupport, 'beam');
     final marked = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
@@ -295,8 +296,8 @@ void main() {
 
   test('a stair with no support stated is a dash that names the input, not a '
       'zero', () {
-    project.setValue('model', 'storeyHeightM', model.storeyHeightM);
-    project.setValue('stair', 'landingSupport', null);
+    project.put(StorageKey.modelStoreyHeightM, model.storeyHeightM);
+    project.put(StorageKey.stairLandingSupport, null);
     final marked = BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],

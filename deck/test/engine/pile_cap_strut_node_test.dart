@@ -9,6 +9,7 @@ import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The strut row and the two node rows of the pile cap.
 ///
@@ -28,11 +29,11 @@ Project _grounded() {
     geotechLayerRow(fromM: 2, toM: 9, kind: SoilKind.clay, cuKpa: 60, gammaKnm3: 18, qAllKpa: 120),
     geotechLayerRow(fromM: 9, toM: 20, kind: SoilKind.sand, sptN: 25, phiDeg: 32, gammaKnm3: 19, qAllKpa: 200),
   ]);
-  p.setValue('slab', 'fcu', 30.0);
-  p.setValue('slab', 'fy', 400.0);
-  p.setValue('footings', 'serviceRatio', 1.45);
-  p.setValue('footings', 'cover', 75.0);
-  p.setValue('pileCap', 'aggregate', 20.0);
+  p.put(StorageKey.slabFcu, 30.0);
+  p.put(StorageKey.slabFy, 400.0);
+  p.put(StorageKey.footingsServiceRatio, 1.45);
+  p.put(StorageKey.footingsCover, 75.0);
+  p.put(StorageKey.pileCapAggregate, 20.0);
   // The exposure section of table 4-11, which the crack width limit is read
   // from. Without it the design stops before a cap exists and the three tests
   // below failed on an empty list: `missing` named this field, and the fixture

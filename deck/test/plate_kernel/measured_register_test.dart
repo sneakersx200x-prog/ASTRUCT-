@@ -30,6 +30,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const List<PaperSize> _sizes = <PaperSize>[
   PaperSize.a4,
@@ -78,8 +79,8 @@ List<ColumnRow> _columnRows(
   final ColumnsConfig config = columnsConfigOf(
     model: model,
     project: project,
-    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
-    fy: project.value<num>('slab', 'fy')?.toDouble(),
+    fcu: project.get<num>(StorageKey.slabFcu)?.toDouble(),
+    fy: project.get<num>(StorageKey.slabFy)?.toDouble(),
   );
   final ColumnsDesign design =
       modelColumnDesign(model, lateralCasesOf(project).cases, config);

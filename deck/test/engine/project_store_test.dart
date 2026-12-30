@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   late Directory dir;
@@ -29,34 +30,34 @@ void main() {
 
   test('a project is written, listed and read back with its values', () async {
     final p = await store.create('مشروع جديد');
-    p.setValue('slab', 'fcu', 35);
-    p.setValue('slab', 'fy', 420);
-    p.setValue('cover', 'beam', 30);
+    p.put(StorageKey.slabFcu, 35);
+    p.put(StorageKey.slabFy, 420);
+    p.put(StorageKey.coverBeam, 30);
     await store.save(p);
 
     final listed = await store.list();
     expect(listed, hasLength(1));
     expect(listed.single.name, 'مشروع جديد');
-    expect(listed.single.value<num>('slab', 'fcu'), 35);
-    expect(listed.single.value<num>('cover', 'beam'), 30);
+    expect(listed.single.get<num>(StorageKey.slabFcu), 35);
+    expect(listed.single.get<num>(StorageKey.coverBeam), 30);
 
     final again = await store.list();
-    expect(again.single.value<num>('slab', 'fy'), 420,
+    expect(again.single.get<num>(StorageKey.slabFy), 420,
         reason: 'a second read of the same file must give the same numbers');
   });
 
   test('the inputs are built from the project that was loaded', () async {
     final p = await store.create('مشروع');
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
-    p.setValue('cover', 'beam', 25);
-    p.setValue('cover', 'slab', 20);
-    p.setValue('cover', 'column', 25);
-    p.setValue('footings', 'cover', 50);
-    p.setValue('cover', 'fireHours', 2);
-    p.setValue('cover', 'slabThickness', 140);
-    p.setValue('cover', 'exposure', 'carbonation');
-    p.setValue('cover', 'aggregate', 'carbonate');
+    p.put(StorageKey.slabFcu, 30);
+    p.put(StorageKey.slabFy, 400);
+    p.put(StorageKey.coverBeam, 25);
+    p.put(StorageKey.coverSlab, 20);
+    p.put(StorageKey.coverColumn, 25);
+    p.put(StorageKey.footingsCover, 50);
+    p.put(StorageKey.coverFireHours, 2);
+    p.put(StorageKey.coverSlabThickness, 140);
+    p.put(StorageKey.coverExposure, 'carbonation');
+    p.put(StorageKey.coverAggregate, 'carbonate');
     await store.save(p);
     final loaded = (await store.list()).single;
 

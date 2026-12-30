@@ -15,6 +15,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 ProjectInputs _inputs({
   double aggregateMm = 20,
@@ -23,10 +24,10 @@ ProjectInputs _inputs({
   double clearSpacingMm = 25,
 }) {
   final p = Project(name: 'مشروع اختبار');
-  p.setValue('cover', 'aggregateSize', aggregateMm);
-  p.setValue('cover', 'aggregate', 'carbonate');
-  p.setValue('beam', 'beamBottomBarMm', beamBarMm);
-  p.setValue('beam', 'clearSpacing', clearSpacingMm);
+  p.put(StorageKey.coverAggregateSize, aggregateMm);
+  p.put(StorageKey.coverAggregate, 'carbonate');
+  p.put(StorageKey.beamBottomBarMm, beamBarMm);
+  p.put(StorageKey.beamClearSpacing, clearSpacingMm);
   return ProjectInputs(
     project: p,
     beamWidthMm: beamWidthMm,
@@ -67,12 +68,12 @@ class _MemoryFiles implements ProjectFiles {
 String _engineAnswer(ProjectInputs i) {
   final r = computeAggregate(
     AggregateInputs(
-      nominalMaxMm: i.number('cover', 'aggregateSize', 20),
+      nominalMaxMm: i.numberOr(StorageKey.coverAggregateSize, 20),
       kind: AggregateType.carbonate,
       member: AggregateMember.beam,
       smallestFormworkMm: i.beamWidthOf,
       largestBarMm: beamBottomBarMm(i),
-      clearSpacingMm: i.number('beam', 'clearSpacing', 0),
+      clearSpacingMm: i.numberOr(StorageKey.beamClearSpacing, 0),
     ),
   );
   final v = r.governingLimitMm;
@@ -177,9 +178,9 @@ void main() {
       store: ProjectStore(files: _MemoryFiles(), folderPath: '/memory'),
     );
     final Project p = Project(name: 'مشروع اختبار');
-    p.setValue('cover', 'aggregate', 'carbonate');
-    p.setValue('beam', 'beamBottomBarMm', 16);
-    p.setValue('beam', 'clearSpacing', 25);
+    p.put(StorageKey.coverAggregate, 'carbonate');
+    p.put(StorageKey.beamBottomBarMm, 16);
+    p.put(StorageKey.beamClearSpacing, 25);
     final ProjectInputs i = ProjectInputs(
       project: p,
       beamWidthMm: 250,
@@ -206,7 +207,7 @@ void main() {
         find.byKey(const ValueKey<String>('inputs-aggregate-size')), '20');
     await tester.pump();
 
-    expect(p.maybeNumber('cover', 'aggregateSize'), 20,
+    expect(p.numberAt(StorageKey.coverAggregateSize), 20,
         reason: 'the field writes the key the engine reads');
     expect(find.textContaining('المقاس الاسمي للركام مش مدخل'), findsNothing,
         reason: 'the checks now have a size to compare against');

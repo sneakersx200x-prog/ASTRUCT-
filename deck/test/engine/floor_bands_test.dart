@@ -40,6 +40,7 @@ import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const _columns = ColumnsConfig(
     brace: BraceState.unbraced,coverMm: testCoverMm, 
@@ -71,8 +72,8 @@ const List<(double, double)> _holeOnC5 = <(double, double)>[
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors.
 BuildingModel _model({List<BuildingOpening> openings = const []}) {
   final project = Project(name: 'floor bands');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

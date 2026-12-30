@@ -25,6 +25,7 @@ import 'package:astruct/dxf/dxf_document.dart' show DxfCircle, DxfPolyline;
 
 import 'dxf_guard.dart' show DxfText, readDxf;
 import '../fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
@@ -51,16 +52,16 @@ Project _grounded() {
       qAllKpa: 200,
     ),
   ]);
-  p.setValue('slab', 'fcu', 30.0);
-  p.setValue('slab', 'fy', 400.0);
-  p.setValue('footings', 'serviceRatio', 1.45);
-  p.setValue('footings', 'cover', 75.0);
+  p.put(StorageKey.slabFcu, 30.0);
+  p.put(StorageKey.slabFy, 400.0);
+  p.put(StorageKey.footingsServiceRatio, 1.45);
+  p.put(StorageKey.footingsCover, 75.0);
   // The crack-width limit comes from the exposure section of table 4-11, and a
   // pile cap with no section is refused by name rather than designed on a
   // default. This fixture stands in the open air with a 75 mm cover, which is
   // section 2 (w_max 0.20 mm): the same section the cover thickness belongs to.
   p.setValue('cover', kCrackSectionKey, ExposureSection.second.name);
-  p.setValue('pileCap', 'aggregate', 20.0);
+  p.put(StorageKey.pileCapAggregate, 20.0);
   return p;
 }
 

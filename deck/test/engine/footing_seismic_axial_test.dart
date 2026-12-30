@@ -19,6 +19,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const _config = FootingsConfig(
 qAllow: 250,
@@ -66,8 +67,8 @@ const SeismicInput _stated = SeismicInput(
 BuildingModel _model({Project? project, int floors = 5}) {
   final Project p = project ?? Project(name: 'footing seismic');
   if (project == null) {
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
+    p.put(StorageKey.slabFcu, 30);
+    p.put(StorageKey.slabFy, 400);
   }
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],

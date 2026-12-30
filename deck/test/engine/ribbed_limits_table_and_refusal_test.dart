@@ -23,6 +23,7 @@ import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 RibbedPanelDesign design({
   double e = 500,
@@ -69,13 +70,13 @@ RibbedPanelDesign design({
 
 Project _project({num? type}) {
   final p = Project(name: 'بلاطة');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 420);
-  p.setValue('cover', 'slab', 25);
-  p.setValue('slab', 'barDia', 12);
-  p.setValue('slab', 'thickness', 140);
-  p.setValue('cover', 'slab', 25);
-  if (type != null) p.setValue('slab', 'type', type);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 420);
+  p.put(StorageKey.coverSlab, 25);
+  p.put(StorageKey.slabBarDia, 12);
+  p.put(StorageKey.slabThickness, 140);
+  p.put(StorageKey.coverSlab, 25);
+  if (type != null) p.put(StorageKey.slabType, type);
   return p;
 }
 

@@ -31,13 +31,14 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/inputs_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 ProjectInputs _inputs() {
   final Project p = Project(name: 'مشروع اختبار');
-  p.setValue('cover', 'aggregateSize', 20.0);
-  p.setValue('cover', 'aggregate', 'carbonate');
-  p.setValue('beam', 'beamBottomBarMm', 16.0);
-  p.setValue('beam', 'clearSpacing', 25.0);
+  p.put(StorageKey.coverAggregateSize, 20.0);
+  p.put(StorageKey.coverAggregate, 'carbonate');
+  p.put(StorageKey.beamBottomBarMm, 16.0);
+  p.put(StorageKey.beamClearSpacing, 25.0);
   return ProjectInputs(
     project: p,
     beamWidthMm: 250,
@@ -47,12 +48,12 @@ ProjectInputs _inputs() {
 
 AggregateResult _engine(ProjectInputs i) => computeAggregate(
       AggregateInputs(
-        nominalMaxMm: i.number('cover', 'aggregateSize', 20),
+        nominalMaxMm: i.numberOr(StorageKey.coverAggregateSize, 20),
         kind: AggregateType.carbonate,
         member: AggregateMember.beam,
         smallestFormworkMm: i.beamWidthOf,
         largestBarMm: 16,
-        clearSpacingMm: i.number('beam', 'clearSpacing', 0),
+        clearSpacingMm: i.numberOr(StorageKey.beamClearSpacing, 0),
       ),
     );
 

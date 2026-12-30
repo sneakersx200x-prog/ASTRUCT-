@@ -10,6 +10,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 // How many elements of the reference building the drawing can actually show a
 // section for. The card is a promise per element: a column with no designed
@@ -83,7 +84,7 @@ void main() {
         .where((ColumnNode c) => plan.groupFor(c) != null)
         .length;
 
-    final double aggregateMm = p.maybeNumber('cover', 'aggregateSize') ?? 0;
+    final double aggregateMm = p.numberAt(StorageKey.coverAggregateSize) ?? 0;
     int beams = 0;
     int spans = 0;
     for (final BeamLine line in m.beamLines) {

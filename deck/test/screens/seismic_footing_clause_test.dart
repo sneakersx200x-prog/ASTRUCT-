@@ -19,6 +19,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// One stated building, the same one the seismic page's own test renders.
 const SeismicInput _stated = SeismicInput(
@@ -46,33 +47,33 @@ const SeismicInput _stated = SeismicInput(
 
 Project _project({required bool withFootingInputs}) {
   final Project p = Project(name: 'seismic detailing');
-  p.setValue('model', 'xSpans', <double>[5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 2);
-  p.setValue('model', 'storeyHeights', <double>[3.0, 3.0]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.modelXSpans, <double>[5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 2);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.0, 3.0]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.loadsGConc, 25.0);
+  p.put(StorageKey.loadsFinishes, 1.995);
+  p.put(StorageKey.loadsPlaster, 0.4);
+  p.put(StorageKey.loadsPartitions, 1.0);
+  p.put(StorageKey.loadsExtra, 0.0);
+  p.put(StorageKey.loadsRoofFinishes, 2.0);
+  p.put(StorageKey.loadsLive, 2.0);
+  p.put(StorageKey.loadsRoofLive, 2.0);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   if (withFootingInputs) {
-    p.setValue('soil', 'bearing', 250.0);
-    p.setValue('soil', 'foundingDepth', 1.5);
-    p.setValue('footings', 'cover', 75.0);
-    p.setValue('footings', 'fcu', 30.0);
-    p.setValue('footings', 'fy', 400.0);
-    p.setValue('footings', 'serviceRatio', 1.4);
-    p.setValue('soil', 'unitWeight', 18.0);
-    p.setValue('footings', 'concreteDensity', 25.0);
+    p.put(StorageKey.soilBearing, 250.0);
+    p.put(StorageKey.soilFoundingDepth, 1.5);
+    p.put(StorageKey.footingsCover, 75.0);
+    p.put(StorageKey.footingsFcu, 30.0);
+    p.put(StorageKey.footingsFy, 400.0);
+    p.put(StorageKey.footingsServiceRatio, 1.4);
+    p.put(StorageKey.soilUnitWeight, 18.0);
+    p.put(StorageKey.footingsConcreteDensity, 25.0);
   }
   return p;
 }
@@ -188,7 +189,7 @@ void main() {
 
     // A value written behind it does run it again: the cache follows the
     // project, it is not a snapshot.
-    state.project!.setValue('loads', 'live', 6.0);
+    state.project!.put(StorageKey.loadsLive, 6.0);
     state.noteValueWritten();
     await tester.pumpAndSettle();
     expect(footingDesignRuns, greaterThan(before),

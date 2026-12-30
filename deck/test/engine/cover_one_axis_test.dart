@@ -12,21 +12,22 @@ import 'package:astruct/engine/design/slab/slab_ribbed_for_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _ribbed({num? cover = 25, num fcu = 25, String? section}) {
   final Project p = Project(name: 'بلاطة مفرغة');
-  p.setValue('slab', 'fcu', fcu);
-  p.setValue('slab', 'fy', 420);
-  if (cover != null) p.setValue('cover', 'slab', cover);
-  p.setValue('slab', 'barDia', 12);
-  p.setValue('slab', 'thickness', 300);
-  p.setValue('slab', 'ribSpacingMm', 500);
-  p.setValue('slab', 'ribWidthMm', 120);
-  p.setValue('slab', 'toppingMm', 60);
-  p.setValue('slab', 'ribDepthMm', 300);
-  p.setValue('slab', 'toppingBarMm', 10);
-  p.setValue('slab', 'type', 1);
-  if (section != null) p.setValue('cover', 'crackSection', section);
+  p.put(StorageKey.slabFcu, fcu);
+  p.put(StorageKey.slabFy, 420);
+  if (cover != null) p.put(StorageKey.coverSlab, cover);
+  p.put(StorageKey.slabBarDia, 12);
+  p.put(StorageKey.slabThickness, 300);
+  p.put(StorageKey.slabRibSpacingMm, 500);
+  p.put(StorageKey.slabRibWidthMm, 120);
+  p.put(StorageKey.slabToppingMm, 60);
+  p.put(StorageKey.slabRibDepthMm, 300);
+  p.put(StorageKey.slabToppingBarMm, 10);
+  p.put(StorageKey.slabType, 1);
+  if (section != null) p.put(StorageKey.coverCrackSection, section);
   return p;
 }
 
@@ -78,15 +79,15 @@ void main() {
     // no table behind it. At f_cu 25 the general column gives 35 mm for
     // section 3, so a 20 mm footing cover designs the cap at 35.
     final Project p = Project(name: 'كابولي');
-    p.setValue('footings', 'cover', 20);
-    p.setValue('slab', 'fcu', 25);
-    p.setValue('cover', 'crackSection', 'third');
+    p.put(StorageKey.footingsCover, 20);
+    p.put(StorageKey.slabFcu, 25);
+    p.put(StorageKey.coverCrackSection, 'third');
     expect(pileDesignConfigOf(p).coverMm, 35);
   });
 
   test('a pile cap with no typed cover keeps the 75 floor', () {
     final Project p = Project(name: 'كابولي');
-    p.setValue('slab', 'fcu', 25);
+    p.put(StorageKey.slabFcu, 25);
     expect(pileDesignConfigOf(p).coverMm, 75);
   });
 
@@ -94,10 +95,10 @@ void main() {
     // The card writes `pileCap/cover`; the design read `footings/cover` only,
     // so a number typed on the cap page designed the footing beside it.
     final Project p = Project(name: 'كابولي');
-    p.setValue('pileCap', 'cover', 20);
-    p.setValue('footings', 'cover', 60);
-    p.setValue('slab', 'fcu', 25);
-    p.setValue('cover', 'crackSection', 'third');
+    p.put(StorageKey.pileCapCover, 20);
+    p.put(StorageKey.footingsCover, 60);
+    p.put(StorageKey.slabFcu, 25);
+    p.put(StorageKey.coverCrackSection, 'third');
     expect(pileDesignConfigOf(p).coverMm, 35);
   });
 }

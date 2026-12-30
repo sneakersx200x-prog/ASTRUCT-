@@ -25,6 +25,7 @@ import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
 import 'package:astruct/widgets/concrete_members_list.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -96,23 +97,23 @@ const MaterialInputs _materials = MaterialInputs(
 
 Project _project() {
   final Project p = Project(name: 'شقة ٠٤');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 2);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('footings', 'qAllow', 250);
-  p.setValue('footings', 'foundingDepth', 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
-  p.setValue('footings', 'serviceRatio', 1.44496908375492);
-  p.setValue('cover', 'slab', 20);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 2);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.footingsQAllow, 250);
+  p.put(StorageKey.footingsFoundingDepth, 1.5);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.footingsFcu, 30);
+  p.put(StorageKey.footingsFy, 400);
+  p.put(StorageKey.footingsServiceRatio, 1.44496908375492);
+  p.put(StorageKey.coverSlab, 20);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   _materials.saveTo(p);
 
   // A room 6 x 5 m, four walls, and one door 1.40 m wide in the south wall.

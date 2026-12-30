@@ -6,6 +6,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/design/quantities/stair_quantities.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The building this file measures: one bay of 4 m by 5 m, five floors, and the
 /// stair marked in that bay.
@@ -106,16 +107,16 @@ void main() {
           'cover': <String, dynamic>{'slab': 25},
         },
       );
-      p.setValue('slab', 'fcu', 30);
-      p.setValue('slab', 'fy', 400);
-      p.setValue('slab', 'barDia', 16);
+      p.put(StorageKey.slabFcu, 30);
+      p.put(StorageKey.slabFy, 400);
+      p.put(StorageKey.slabBarDia, 16);
       // The stair's design reads the floor-to-floor from the project, the way
       // the app's own project carries it.
-      p.setValue('model', 'storeyHeightM', 3.1);
+      p.put(StorageKey.modelStoreyHeightM, 3.1);
       // What carries the landing edge. The stair engine refuses a stair whose
       // landing stands on nothing, so a fixture that expects a design states
       // it - the same way the stair page states it.
-      p.setValue('stair', 'landingSupport', 'beam');
+      p.put(StorageKey.stairLandingSupport, 'beam');
       return BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],
@@ -155,9 +156,9 @@ void main() {
           'cover': <String, dynamic>{'slab': 25},
         },
       );
-      p.setValue('slab', 'fcu', 30);
-      p.setValue('slab', 'fy', 400);
-      p.setValue('model', 'storeyHeightM', 3.1);
+      p.put(StorageKey.slabFcu, 30);
+      p.put(StorageKey.slabFy, 400);
+      p.put(StorageKey.modelStoreyHeightM, 3.1);
       final BuildingModel model = BuildingModel.forTests(
         xSpans: const <double>[4],
         ySpans: const <double>[5],

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The project the reference building is designed on, with the wall inputs a
 /// wall design needs. They are entered here rather than defaulted, because the
@@ -23,13 +24,13 @@ import 'package:astruct/plate_kernel/plate_kernel.dart';
 /// necessarily a bridge that forgot them.
 Project _projectWithWalls() {
   final Project p = referenceProject();
-  p.setValue('walls', 'ka', 1.0);
-  p.setValue('walls', 'cbd', 1.0);
-  p.setValue('walls', 'verticalBarMm', 12.0);
-  p.setValue('walls', 'verticalSpacingMm', 200.0);
-  p.setValue('walls', 'horizontalBarMm', 10.0);
-  p.setValue('walls', 'horizontalSpacingMm', 200.0);
-  p.setValue('walls', 'rhoPct', 0.5);
+  p.put(StorageKey.wallsKa, 1.0);
+  p.put(StorageKey.wallsCbd, 1.0);
+  p.put(StorageKey.wallsVerticalBarMm, 12.0);
+  p.put(StorageKey.wallsVerticalSpacingMm, 200.0);
+  p.put(StorageKey.wallsHorizontalBarMm, 10.0);
+  p.put(StorageKey.wallsHorizontalSpacingMm, 200.0);
+  p.put(StorageKey.wallsRhoPct, 0.5);
   return p;
 }
 

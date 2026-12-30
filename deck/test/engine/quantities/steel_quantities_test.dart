@@ -20,6 +20,7 @@ import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 // The building's own config, complete: a config without its cover, its storey
 // heights and its bar diameter designs nothing, and the footings stand on the
@@ -54,20 +55,20 @@ const FootingsConfig _footingsConfig = FootingsConfig(
 
 BuildingModel hisBuilding({int floors = 5}) {
   final Project project = Project(name: '15x12');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
-  project.setValue('cover', 'slab', 20);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
+  project.put(StorageKey.coverSlab, 20);
   // The slab's own thickness and the building's loads: a slab designed on no
   // thickness and no load has no design, and the schedule then has no mark to
   // print. They are the same reference building's numbers as the rest.
-  project.setValue('loads', 'gConc', 25.0);
-  project.setValue('loads', 'finishes', 1.995);
-  project.setValue('loads', 'plaster', 0.4);
-  project.setValue('loads', 'partitions', 1.0);
-  project.setValue('loads', 'extra', 0.0);
-  project.setValue('loads', 'roofFinishes', 2.0);
-  project.setValue('loads', 'live', 2.0);
-  project.setValue('loads', 'roofLive', 2.0);
+  project.put(StorageKey.loadsGConc, 25.0);
+  project.put(StorageKey.loadsFinishes, 1.995);
+  project.put(StorageKey.loadsPlaster, 0.4);
+  project.put(StorageKey.loadsPartitions, 1.0);
+  project.put(StorageKey.loadsExtra, 0.0);
+  project.put(StorageKey.loadsRoofFinishes, 2.0);
+  project.put(StorageKey.loadsLive, 2.0);
+  project.put(StorageKey.loadsRoofLive, 2.0);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

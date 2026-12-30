@@ -17,23 +17,24 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/bridge/reference_building.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 ColumnsDesign _design(Project p) {
   final BuildingModel model = referenceBuilding(p);
   final ColumnsConfig config = columnsConfigOf(
     model: model,
     project: p,
-    fcu: p.value<num>('slab', 'fcu')?.toDouble(),
-    fy: p.value<num>('slab', 'fy')?.toDouble(),
+    fcu: p.get<num>(StorageKey.slabFcu)?.toDouble(),
+    fy: p.get<num>(StorageKey.slabFy)?.toDouble(),
   );
   return modelColumnDesign(model, lateralCasesOf(p, model: model).cases, config);
 }
 
 Project _project() {
   final Project p = referenceProject();
-  p.setValue('model', 'columnBraceX', 1);
-  p.setValue('model', 'columnBraceY', 2);
-  p.setValue('model', 'braceConditions', true);
+  p.put(StorageKey.modelColumnBraceX, 1);
+  p.put(StorageKey.modelColumnBraceY, 2);
+  p.put(StorageKey.modelBraceConditions, true);
   return p;
 }
 

@@ -20,6 +20,7 @@ import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() => Project(
   name: 'P',
@@ -104,7 +105,7 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey<String>('tank-t')), '900');
     await _settle(tester);
-    expect(state.project!.maybeNumber('tank', 't'), 900,
+    expect(state.project!.numberAt(StorageKey.tankT), 900,
         reason: 'the thickness did not reach the project');
 
     // Built again from nothing, as leaving the page and coming back does.
@@ -124,7 +125,7 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey<String>('pf-span')), '7.5');
     await _settle(tester);
-    expect(state.project!.maybeNumber('portalFrame', 'span'), 7.5,
+    expect(state.project!.numberAt(StorageKey.portalFrameSpan), 7.5,
         reason: 'the span did not reach the project');
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -143,11 +144,11 @@ void main() {
     await _settle(tester);
     await tester.enterText(find.byKey(const ValueKey<String>('tank-rho')), '0.4');
     await _settle(tester);
-    expect(state.project!.maybeNumber('tank', 'rho'), 0.4);
+    expect(state.project!.numberAt(StorageKey.tankRho), 0.4);
 
     await tester.enterText(find.byKey(const ValueKey<String>('tank-rho')), '');
     await _settle(tester);
-    expect(state.project!.has('tank', 'rho'), isFalse,
+    expect(state.project!.holds(StorageKey.tankRho), isFalse,
         reason: 'an emptied field is an input withdrawn, not a zero');
   });
 

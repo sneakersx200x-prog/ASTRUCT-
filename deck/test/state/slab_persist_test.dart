@@ -22,6 +22,7 @@ import 'package:astruct/screens/slab/slab_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_store.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() =>
     Project(name: 'b501q', modules: <String, Map<String, dynamic>>{});
@@ -72,12 +73,12 @@ void main() {
 
     // The panel's own numbers come from the project, where the building puts
     // them, and the page prints them as read-outs.
-    project.setValue('slab', 'spanM', 4.0);
-    project.setValue('slab', 'otherSpanM', 5.0);
-    project.setValue('slab', 'wu', 12.5);
-    project.setValue('slab', 'shortContinuity', 1.0);
-    project.setValue('slab', 'longContinuity', 0.0);
-    project.setValue('slab', 'wLive', 3.0);
+    project.put(StorageKey.slabSpanM, 4.0);
+    project.put(StorageKey.slabOtherSpanM, 5.0);
+    project.put(StorageKey.slabWu, 12.5);
+    project.put(StorageKey.slabShortContinuity, 1.0);
+    project.put(StorageKey.slabLongContinuity, 0.0);
+    project.put(StorageKey.slabWLive, 3.0);
     await tester.pumpAndSettle();
 
     // The screen writes as it goes, so the project already holds the section.

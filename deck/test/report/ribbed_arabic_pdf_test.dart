@@ -11,20 +11,21 @@ import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_set.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _project() {
   final Project p = Project(name: 'مبنى سكني نموذجي');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 420);
-  p.setValue('cover', 'slab', 25);
-  p.setValue('slab', 'barDia', 12);
-  p.setValue('slab', 'thickness', 300);
-  p.setValue('slab', 'ribSpacingMm', 500);
-  p.setValue('slab', 'ribWidthMm', 120);
-  p.setValue('slab', 'toppingMm', 60);
-  p.setValue('slab', 'ribDepthMm', 300);
-  p.setValue('slab', 'toppingBarMm', 10);
-  p.setValue('slab', 'type', 1);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 420);
+  p.put(StorageKey.coverSlab, 25);
+  p.put(StorageKey.slabBarDia, 12);
+  p.put(StorageKey.slabThickness, 300);
+  p.put(StorageKey.slabRibSpacingMm, 500);
+  p.put(StorageKey.slabRibWidthMm, 120);
+  p.put(StorageKey.slabToppingMm, 60);
+  p.put(StorageKey.slabRibDepthMm, 300);
+  p.put(StorageKey.slabToppingBarMm, 10);
+  p.put(StorageKey.slabType, 1);
   return p;
 }
 

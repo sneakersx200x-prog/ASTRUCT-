@@ -21,6 +21,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const double _h = 3.2;
 const int _floors = 5;
@@ -82,8 +83,8 @@ void main() {
         'live': 2.0,
         'roofLive': 2.0,
       };
-    p.setValue('slab', 'fcu', 30);
-    p.setValue('slab', 'fy', 400);
+    p.put(StorageKey.slabFcu, 30);
+    p.put(StorageKey.slabFy, 400);
     final BuildingModel model = _model(p);
 
     // The storey's own dead load, from the building: the slab, the finishes

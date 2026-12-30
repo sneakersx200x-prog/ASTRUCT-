@@ -25,14 +25,15 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// His 15 x 12 m plan: three 5 m bays by two 6 m bays, five floors, the
 /// reference loads. The same building the beam tests use.
 BuildingModel _model() {
   final Project project = Project(name: 'combinations');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
-  project.setValue('cover', 'slab', 20);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
+  project.put(StorageKey.coverSlab, 20);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -129,8 +130,8 @@ void main() {
 
   test('a building with no live load gets no combination design', () {
     final Project project = Project(name: 'no live');
-    project.setValue('slab', 'fcu', 30);
-    project.setValue('slab', 'fy', 400);
+    project.put(StorageKey.slabFcu, 30);
+    project.put(StorageKey.slabFy, 400);
     final BuildingModel m = BuildingModel.forTests(
       xSpans: const <double>[5],
       ySpans: const <double>[6],

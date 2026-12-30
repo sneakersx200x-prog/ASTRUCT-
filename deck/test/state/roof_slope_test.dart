@@ -9,6 +9,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 void main() {
   late Directory dir;
@@ -32,7 +33,7 @@ void main() {
     app.openProject(p);
     expect(app.roofTanSlope, isNull, reason: 'nothing entered, no slope');
 
-    p.setValue('model', 'roofTanSlope', 0.35);
+    p.put(StorageKey.modelRoofTanSlope, 0.35);
     expect(app.roofTanSlope, 0.35);
   });
 
@@ -51,7 +52,7 @@ void main() {
       isNull,
     );
 
-    p.setValue('model', 'roofTanSlope', 0.9);
+    p.put(StorageKey.modelRoofTanSlope, 0.9);
     expect(
       LiveLoadTable.roofRow(
         tanSlope: app.roofTanSlope,

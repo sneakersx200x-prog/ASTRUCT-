@@ -34,6 +34,7 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const FootingsConfig _footings = FootingsConfig(
 qAllow: 250,
@@ -49,9 +50,9 @@ qAllow: 250,
 /// own cell, which is where the screens read it.
 BuildingModel _model({int? endCase}) {
   final Project project = Project(name: 'footing ends');
-  project.setValue('slab', 'fcu', 30);
-  project.setValue('slab', 'fy', 400);
-  if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
+  project.put(StorageKey.slabFcu, 30);
+  project.put(StorageKey.slabFy, 400);
+  if (endCase != null) project.put(StorageKey.modelColumnEndCase, endCase);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],
@@ -66,7 +67,7 @@ BuildingModel _model({int? endCase}) {
 
 Project _project({int? endCase}) {
   final Project project = Project(name: 'footing ends');
-  if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
+  if (endCase != null) project.put(StorageKey.modelColumnEndCase, endCase);
   return project;
 }
 

@@ -20,6 +20,7 @@ import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/stair/stair_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Future<void> _fonts() async {
   const Map<String, String> faces = <String, String>{
@@ -125,8 +126,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('stair-bay-1-0')));
     await tester.pumpAndSettle();
 
-    expect(state.project!.maybeNumber('model', 'stairI'), 1);
-    expect(state.project!.maybeNumber('model', 'stairJ'), 0);
+    expect(state.project!.numberAt(StorageKey.modelStairI), 1);
+    expect(state.project!.numberAt(StorageKey.modelStairJ), 0);
     // And the model the rest of the app reads carries it.
     expect(state.model!.stairI, 1);
     expect(state.model!.stairJ, 0);

@@ -24,6 +24,7 @@ import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 const double _h = 3.2;
 
@@ -50,8 +51,8 @@ const double _h = 3.2;
       'live': 2.0,
       'roofLive': 2.0,
     };
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   const double t = 0.14;
   final BuildingModel model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],

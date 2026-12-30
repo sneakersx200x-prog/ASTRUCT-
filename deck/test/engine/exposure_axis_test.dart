@@ -23,6 +23,7 @@ import 'package:astruct/engine/input/project/crack_section.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/tools/crack_width.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// His reference building: 5 + 5 + 5 by 6 + 6, three floors, a 250 mm beam and
 /// a 140 mm slab, on the sheet's own loads.
@@ -39,8 +40,8 @@ BuildingModel _model(Project project) => BuildingModel.forTests(
 
 Project _project({ExposureSection? section}) {
   final p = Project(name: 'reference');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   if (section != null) {
     p.setValue('cover', kCrackSectionKey, section.name);
   }
