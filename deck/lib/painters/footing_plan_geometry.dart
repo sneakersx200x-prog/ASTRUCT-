@@ -44,6 +44,7 @@ class FootingPlanGeometry {
     required String labelColumn,
     required List<(double, double, double, double)> meshB,
     required List<(double, double, double, double)> meshL,
+    String callLabel = '',
   }) {
     final List<SheetMark> marks = <SheetMark>[];
     final List<SheetLabel> labels = <SheetLabel>[];
@@ -111,6 +112,23 @@ class FootingPlanGeometry {
     addDimH(marks, labels, ox, ox + w, oy + h, labelB,
         paperW: paperW, paperH: paperH);
     addDimV(marks, labels, oy, oy + h, ox + w, labelL, paperW: paperW);
+
+    // The call: the cover, the bar and its spacing, the depth. The two
+    // dimensions are the pad's size; this line is what the steel in it is.
+    // A plan that draws the mesh and prints no call is a picture of a footing,
+    // not a drawing a fixer can set out from - he knows there is a grid and
+    // not what is in it.
+    if (callLabel.trim().isNotEmpty) {
+      labels.add(SheetLabel(
+        callLabel,
+        x: paperW / 2,
+        y: paperH - 1.2,
+        sizeMm: 2.6,
+        align: SheetLabelAlign.bottomCentre,
+        maxWidthMm: paperW - 4,
+        clearBehind: true,
+      ));
+    }
 
     return FootingPlanGeometry._(marks, labels, scale);
   }

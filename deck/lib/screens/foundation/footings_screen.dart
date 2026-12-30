@@ -1001,6 +1001,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
       coverMm: cover,
       barDiaMm: _config?.footingBarMm ?? 16,
       bandWidthMm: r.bandWidthBMm,
+      // The call a fixer reads off the plan: the cover, the bar and its two
+      // spacings, and the depth the footing was designed at. The same four
+      // numbers the table prints - on the drawing they are read while looking
+      // at the mesh, which is where they are needed.
+      callLabel: '${tr('Cover')} ${cover.toStringAsFixed(0)} · '
+          'Ø${(_config?.footingBarMm ?? 16).toStringAsFixed(0)}@'
+          '${r.spacingB.round()}/${r.spacingL.round()} · '
+          '${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}',
       t: t,
     );
     if (plan.isEmpty) {

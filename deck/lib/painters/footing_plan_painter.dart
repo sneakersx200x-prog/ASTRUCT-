@@ -34,6 +34,7 @@ class FootingPlanPainter extends CustomPainter {
     required this.barDiaMm,
     required this.bandWidthMm,
     required this.t,
+    this.callLabel = '',
     this.paperPxPerMm,
     this.fontFamily = 'Inter',
   });
@@ -52,6 +53,11 @@ class FootingPlanPainter extends CustomPainter {
   /// The width of the central band the short-direction steel is densified in,
   /// from the engine. Zero is a footing with no band rule applied.
   final double bandWidthMm;
+
+  /// The line under the plan: the cover, the bar, its spacing and the depth.
+  /// Empty is a caller that has no numbers to print, and the plan is then the
+  /// two dimensions alone.
+  final String callLabel;
   final AppTokens t;
   /// Pixels per paper millimetre. Null is a screen: the page is the canvas
   /// divided by [screenPaperPxPerMm], pens never go under a pixel, and a label
@@ -125,6 +131,7 @@ class FootingPlanPainter extends CustomPainter {
       labelB: labelB,
       labelL: labelL,
       labelColumn: labelColumn,
+      callLabel: callLabel,
       meshB: <(double, double, double, double)>[
         for (final (Offset a, Offset b) in alongB) (a.dx, a.dy, b.dx, b.dy),
       ],
@@ -227,6 +234,7 @@ class FootingPlanPainter extends CustomPainter {
       old.spacingBMm != spacingBMm ||
       old.spacingLMm != spacingLMm ||
       old.bandWidthMm != bandWidthMm ||
+      old.callLabel != callLabel ||
       old.t != t;
 
   static String? _faceFamily;
