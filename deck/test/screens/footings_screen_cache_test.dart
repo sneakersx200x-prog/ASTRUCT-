@@ -9,6 +9,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 Project _project() {
   final Project p = Project(name: 'page');
@@ -108,7 +109,19 @@ void main() {
       serviceRatio: 1.4,
     );
     final Stopwatch one = Stopwatch()..start();
-    footingsForModel(model, config: config, lateralCases: const <LateralCase>[]);
+    footingsForModel(
+      model,
+      lateralCases: const <LateralCase>[],
+      config: config,
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: config.fcu,
+      fy: config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
+    ),
+    );
     one.stop();
     // ignore: avoid_print
     print('ONE DESIGN RUN ${one.elapsedMicroseconds / 1000} ms '

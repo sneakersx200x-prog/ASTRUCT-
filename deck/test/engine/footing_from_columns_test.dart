@@ -14,6 +14,9 @@ import 'package:astruct/engine/design/foundation/footing_from_columns.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../fixtures/cover_fixture.dart';
 
 void main() {
@@ -206,11 +209,20 @@ qAllow: 250,
       footing,
       footingsFromColumns(modelColumnDesign(model, const [], config)).inputs,
     );
-    final fromModel = footingsForModel(lateralCases: const [], 
+    final fromModel = footingsForModel(
       model,
+      lateralCases: const [],
       config: footing,
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: footing.fcu,
+      fy: footing.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     expect(fromModel.inputs.length, fromColumns.inputs.length);
     for (var i = 0; i < fromColumns.inputs.length; i++) {

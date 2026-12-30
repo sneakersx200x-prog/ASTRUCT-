@@ -24,6 +24,8 @@ import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
 import '../frame/stiffness_factors.dart';
 import '../misc/frame3_for_model.dart' show LateralCase;
+import '../../results/lateral_cases.dart';
+import '../../results/seismic_base_shear.dart';
 import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'effective_length.dart';
@@ -200,4 +202,39 @@ ColumnsConfig columnsConfigOf({
   );
   final MaterialsReadiness g = materialsReadiness(inputs);
   return (fcu: g.fcu, fy: g.fy);
+}
+
+/// The column config every footing path designs with.
+///
+/// The footing engine designs the columns its pads stand on, and it takes that
+/// design's constraint as one object. The screens, the 3D, the plate rows and
+/// the seismic page each built that object from the grades alone, while the
+/// reading built it with the lateral cases and the seismic flag - so one
+/// footing could be designed on two different columns depending on which path
+/// asked, and a project past the 60 m limit of the period formula was designed
+/// on gravity on a screen and refused in the reading.
+///
+/// Built here once, for every caller that has a project and no design of its
+/// own. A caller holding a design passes that design's own config instead: the
+/// cover is read for the bar the design settled on, and only the design knows
+/// that bar.
+ColumnsConfig footingsColumnsConfigOf({
+  BuildingModel? model,
+  Project? project,
+  required double? fcu,
+  required double? fy,
+  ColumnEndCase? topEndCase,
+  ColumnEndCase? bottomEndCase,
+}) {
+  final LateralCases cases = lateralCasesOf(project, model: model);
+  return columnsConfigOf(
+    model: model,
+    project: project,
+    fcu: fcu,
+    fy: fy,
+    seismicProject: project == null ? null : seismicReportOf(project) != null,
+    lateralCases: cases.cases,
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
+  );
 }

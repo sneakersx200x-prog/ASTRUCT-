@@ -19,6 +19,9 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/seismic_base_shear.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 const _config = FootingsConfig(
 qAllow: 250,
@@ -82,12 +85,21 @@ BuildingModel _model({Project? project, int floors = 5}) {
 }
 
 FootingsDesign _footings(BuildingModel model, FootingSeismic? seismic) =>
-    footingsForModel(lateralCases: const [], 
+    footingsForModel(
       model,
+      lateralCases: const [],
+      seismic: seismic,
       config: _config,
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: _config.fcu,
+      fy: _config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
-      seismic: seismic,
+    ),
     );
 
 void main() {

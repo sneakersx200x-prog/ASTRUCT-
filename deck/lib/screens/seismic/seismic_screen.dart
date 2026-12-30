@@ -624,7 +624,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
       model,
       config: inputs.config,
       seismic: footingSeismicOf(project),
-      columnsConfig: columnsConfigOf(
+      columnsConfig: footingsColumnsConfigOf(
         model: model,
         project: project,
         fcu: grades.fcu,

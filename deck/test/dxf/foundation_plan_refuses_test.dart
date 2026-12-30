@@ -10,6 +10,9 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 // Two ways a foundation plan lies while looking finished.
 //
@@ -54,11 +57,19 @@ void main() {
     );
     final m = model();
     final design = footingsForModel(
-      lateralCases: const [],
       m,
+      lateralCases: const [],
       config: short,
+      columnsConfig: columnsConfigOf(
+      model: m,
+      project: m.inputs?.project,
+      fcu: short.fcu,
+      fy: short.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     final placed = footingsOnModel(m, design);
     expect(placed.pads, isEmpty);

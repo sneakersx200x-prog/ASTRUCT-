@@ -134,7 +134,7 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
   // states none: the footings page asks for f_cu and f_y itself, and a pad
   // designed on a grade the page shows as entered is a pad on that grade.
   final ({double? fcu, double? fy}) grades = gradesOf(model: model, project: p);
-  final ColumnsConfig columnsConfig = columnsConfigOf(
+  final ColumnsConfig columnsConfig = footingsColumnsConfigOf(
     model: model,
     project: p,
     fcu: grades.fcu ?? config.fcu,

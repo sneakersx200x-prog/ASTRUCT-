@@ -29,6 +29,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../../fixtures/cover_fixture.dart';
 
 const MixInputs hisBlock = MixInputs(
@@ -152,8 +153,9 @@ void main() {
         columnLeastDimensionMm: 500,
       ),
     );
-    final footings = footingsForModel(lateralCases: const [], 
+    final footings = footingsForModel(
       model,
+      lateralCases: const [],
       config: const FootingsConfig(
 qAllow: 250,
         foundingDepth: 1.5,
@@ -163,8 +165,30 @@ qAllow: 250,
       soilDensity: 18,
       concreteDensity: 25,
     ),
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fcu,
+      fy: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fy,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     final columns = modelColumnDesign(
       model,

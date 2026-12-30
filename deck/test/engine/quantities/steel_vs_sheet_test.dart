@@ -34,6 +34,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../../fixtures/cover_fixture.dart';
 
 /// The sheet's bill, cell by cell.
@@ -78,6 +79,7 @@ void main() {
   );
   final footings = footingsForModel(
     model,
+    lateralCases: const <LateralCase>[],
     config: const FootingsConfig(
       qAllow: 250,
       foundingDepth: 1.5,
@@ -91,9 +93,38 @@ void main() {
     soilDensity: 18,
     concreteDensity: 25,
     ),
+    columnsConfig: columnsConfigOf(
+    model: model,
+    project: model.inputs?.project,
+    fcu: const FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.44496908375492,
+    // The two densities the footings screen opens with, marked there as
+    // reference values: a design built here states them, the way the
+    // screen states them, and the pad weight and the overburden are then
+    // the same numbers the app designs on.
+    soilDensity: 18,
+    concreteDensity: 25,
+    ).fcu,
+    fy: const FootingsConfig(
+      qAllow: 250,
+      foundingDepth: 1.5,
+      fcu: 30,
+      fy: 400,
+      serviceRatio: 1.44496908375492,
+    // The two densities the footings screen opens with, marked there as
+    // reference values: a design built here states them, the way the
+    // screen states them, and the pad weight and the overburden are then
+    // the same numbers the app designs on.
+    soilDensity: 18,
+    concreteDensity: 25,
+    ).fy,
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
-    lateralCases: const <LateralCase>[],
+  ),
   );
   final panels = slabPanelsForModel(model);
   final schedule = scheduleForModel(

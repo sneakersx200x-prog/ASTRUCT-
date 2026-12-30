@@ -19,6 +19,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/column/column_engine.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
 import 'package:astruct/engine/design/column/columns_config_of.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
@@ -251,11 +253,19 @@ void main() {
         columnsConfig: config,
       );
       final FootingsDesign legacy = footingsForModel(
-        lateralCases: const [],
         m,
+        lateralCases: const [],
         config: _soil,
+        columnsConfig: columnsConfigOf(
+        model: m,
+        project: m.inputs?.project,
+        fcu: _soil.fcu,
+        fy: _soil.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final List<String> differ = <String>[
         ..._differences(screen, _footingSectionsOf(pads)).map(

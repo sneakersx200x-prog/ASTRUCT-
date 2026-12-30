@@ -12,6 +12,7 @@ import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
 import 'package:astruct/engine/results/footing_seismic.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 const SeismicInput _stated = SeismicInput(
   place: 'القاهرة',
@@ -59,6 +60,10 @@ void main() {
       'compute', () {
     final FootingsDesign design = footingsForModel(
       model,
+      seismic: footingSeismicOf(p),
+      lateralCases: lateralCasesOf(p).cases,
+      fcuForBeams: 30,
+      fyForBeams: 400,
       config: const FootingsConfig(
 qAllow: 250,
         foundingDepth: 1.5,
@@ -68,12 +73,30 @@ qAllow: 250,
       soilDensity: 18,
       concreteDensity: 25,
     ),
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fcu,
+      fy: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fy,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
-      seismic: footingSeismicOf(p),
-      lateralCases: lateralCasesOf(p).cases,
-      fcuForBeams: 30,
-      fyForBeams: 400,
+    ),
     );
     expect(design.inputs, isNotEmpty, reason: design.skipped.join(', '));
 
@@ -151,6 +174,7 @@ qAllow: 250,
   test('no lateral case, no check: not computed, never zero', () {
     final FootingsDesign design = footingsForModel(
       model,
+      seismic: footingSeismicOf(p),
       config: const FootingsConfig(
 qAllow: 250,
         foundingDepth: 1.5,
@@ -160,9 +184,30 @@ qAllow: 250,
       soilDensity: 18,
       concreteDensity: 25,
     ),
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fcu,
+      fy: const FootingsConfig(
+qAllow: 250,
+        foundingDepth: 1.5,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.4,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fy,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
-      seismic: footingSeismicOf(p),
+    ),
       // The case list is required and this test is the empty one: no case, no
       // horizontal force, and the check says so instead of reading zero.
       lateralCases: const [],

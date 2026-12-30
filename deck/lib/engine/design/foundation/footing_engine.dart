@@ -2297,13 +2297,6 @@ FootingsDesign footingsForModel(
   // entered nothing and gave it a refusal at run time; the compiler says it
   // instead, before the user sees a page that cannot design.
   required FootingsConfig config,
-  // The end condition at each end of the columns these footings stand on,
-  // cl 6-4-5-1, p.6-45: the footing takes the column's own base numbers, and a
-  // column with no stated ends has no base numbers to take. Passed through
-  // rather than defaulted, so a footing set is never sized on a ratio the
-  // project did not state.
-  ColumnEndCase? topEndCase,
-  ColumnEndCase? bottomEndCase,
   // The lateral cases the column design inside this takes. Required for the
   // same reason as on the column engine: a footing set designed on a column
   // that was not is a footing for a building nobody analysed.
@@ -2315,11 +2308,25 @@ FootingsDesign footingsForModel(
   // because they are the same project.
   double? fcuForBeams,
   double? fyForBeams,
-  // The config the columns are designed with, when the caller has one: the
-  // columns screen's own, so the footing stands on the column that screen
-  // designed. The ends and the grades above are what a caller without a config
-  // gets; a config carries all of it, and passing both is two answers.
-  ColumnsConfig? columnsConfig,
+  // The constraint the columns under these footings are designed with: the
+  // ends (cl 6-4-5-1, p.6-45), the grades, the storeys, the deepest beam, the
+  // cover and the lateral cases. Required, with no default and no fallback
+  // inside this file.
+  //
+  // It used to be optional, and this file assembled a config of its own from
+  // the grades and the ends when a caller passed none. That fallback is how one
+  // footing came out of two paths on two different columns: the screens built a
+  // config from the grades alone while the reading built one with the lateral
+  // cases and the bar the design settled on, and neither could see the other.
+  // The ends used to be two parameters beside the config for the same reason,
+  // and they are gone with it: a second channel for the constraint is the same
+  // defect as a silent default.
+  //
+  // A caller with no project says so in the config rather than by omitting it:
+  // `columnsConfigOf` returns a config whose `missing` names what is absent,
+  // and the set is refused below with that sentence. Refused and printed, not
+  // designed on a default.
+  required ColumnsConfig columnsConfig,
   // The seismic numbers the footings take: Ev and the building use, from the
   // project's own run (see results/footing_seismic.dart). Asked, never
   // defaulted: without it the footing's seismic axial is null and the
@@ -2355,25 +2362,16 @@ FootingsDesign footingsForModel(
   // A column with no stated ends has no base numbers for a footing to take,
   // and the design below comes back with rows for nothing. Said here, once, in
   // the set's own words: the empty set used to blame the column design.
-  // The config the columns inside this are designed with. Built by the one
-  // function that builds configs, not by hand: this file used to build one of
-  // its own and had forgotten four fields - nFloors, hGroundM, hTypicalM and
-  // beamMaxDepthMm - so the column design returned no rows, every footing was
-  // skipped with "the column has no design rows: its design was refused or
-  // never ran", and the bill of quantities came out 0.0 on a building that has
-  // twelve footings. Same fixture, an explicit config: 0 results -> 12.
-  final ColumnsConfig columnConfig =
-      columnsConfig ??
-      columnsConfigOf(
-        model: model,
-        project: model.inputs.project,
-        fcu: config.fcu,
-        fy: config.fy,
-        lateralCases: lateralCases,
-        seismicProject: lateralCases.any((LateralCase c) => c.isSeismic),
-        topEndCase: topEndCase,
-        bottomEndCase: bottomEndCase,
-      );
+  // The config the columns inside this are designed with: the caller's, whole,
+  // and never assembled here. This file used to build one of its own when a
+  // caller passed none - and an earlier version built it by hand and had
+  // forgotten four fields - nFloors, hGroundM, hTypicalM and beamMaxDepthMm - so
+  // the column design returned no rows, every footing was skipped with "the
+  // column has no design rows: its design was refused or never ran", and the
+  // bill of quantities came out 0.0 on a building that has twelve footings.
+  // Same fixture, an explicit config: 0 results -> 12. The parameter is
+  // required now, so there is no path here that assembles a second one.
+  final ColumnsConfig columnConfig = columnsConfig;
   final bool endsMissing = columnConfig.topEndCase == null ||
       columnConfig.bottomEndCase == null;
   if (model.columns.isNotEmpty &&

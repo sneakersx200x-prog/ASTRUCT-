@@ -12,6 +12,9 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/report/report_fonts.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 // A schedule row is read as one line: mark, bar, cut, count. Two of those
 // words in the same place is not a number with a wrong font, it is a row a man
@@ -83,11 +86,19 @@ void main() {
       inputs: ProjectInputs(project: p),
     );
     final design = footingsForModel(
-      lateralCases: const [],
       m,
+      lateralCases: const [],
       config: config,
+      columnsConfig: columnsConfigOf(
+      model: m,
+      project: m.inputs?.project,
+      fcu: config.fcu,
+      fy: config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     final plate = foundationPlanPlate(
       model: m,

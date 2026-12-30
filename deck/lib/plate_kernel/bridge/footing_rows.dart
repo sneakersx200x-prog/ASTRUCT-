@@ -33,7 +33,7 @@ FootingsDesign footingsDesignForModel(
   final ({double? fcu, double? fy}) grades =
       gradesOf(model: model, project: project);
   final ColumnsConfig columns = columnsConfig ??
-      columnsConfigOf(
+      footingsColumnsConfigOf(
         model: model,
         project: project,
         fcu: grades.fcu ?? c.fcu,
@@ -69,7 +69,7 @@ List<FootingPlateInput> footingInputsForModel(
   // grades, so it goes in place of them, not beside them.
   final ({double? fcu, double? fy}) grades =
       gradesOf(model: model, project: project);
-  final ColumnsConfig columnsConfig = columnsConfigOf(
+  final ColumnsConfig columnsConfig = footingsColumnsConfigOf(
     model: model,
     project: project,
     fcu: grades.fcu ?? config.fcu,

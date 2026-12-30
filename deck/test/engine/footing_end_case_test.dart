@@ -34,6 +34,9 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 const FootingsConfig _footings = FootingsConfig(
 qAllow: 250,
@@ -102,8 +105,24 @@ void main() {
   });
 
   test('without the ends the footing set is empty, and says which ends', () {
-    final BuildingModel m = _model(endCase: 1);
-    final FootingsDesign none = footingsForModel(lateralCases: const [], m, config: _footings);
+    // The project states no ends, so the config the caller builds from it has
+    // none either: the set is refused, and the refusal is the ends.
+    final BuildingModel m = _model();
+    final FootingsDesign none = footingsForModel(
+      m,
+      lateralCases: const [],
+      config: _footings,
+      // The constraint the columns are designed with, stated by the caller:
+      // the project states the ends, and the config carries them.
+      columnsConfig: columnsConfigOf(
+        model: m,
+        project: m.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
+      ),
+    );
     expect(none.inputs, isEmpty);
     // One sentence for the set, not twelve per column: the reason is the
     // columns' ends and it is the same for every column.
@@ -121,12 +140,34 @@ void main() {
     // Same soil config both times: the only difference is the ends, so a
     // refusal that changed with the soil would be a different sentence.
     final BuildingModel m = _model(endCase: 1);
-    final FootingsDesign none = footingsForModel(lateralCases: const [], m, config: _footings);
-    final FootingsDesign some = footingsForModel(lateralCases: const [], 
-      m,
+    final BuildingModel unstated = _model();
+    final FootingsDesign none = footingsForModel(
+      unstated,
+      lateralCases: const [],
       config: _footings,
-      topEndCase: ColumnEndCase.one,
-      bottomEndCase: ColumnEndCase.one,
+      columnsConfig: columnsConfigOf(
+        model: unstated,
+        project: unstated.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
+      ),
+    );
+    final FootingsDesign some = footingsForModel(
+      m,
+      lateralCases: const [],
+      config: _footings,
+      columnsConfig: columnsConfigOf(
+        model: m,
+        project: m.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
+        topEndCase: ColumnEndCase.one,
+        bottomEndCase: ColumnEndCase.one,
+      ),
     );
     expect(none.refusal, isNot(equals(some.refusal)));
     expect(some.refusal, isNull);
@@ -151,11 +192,20 @@ void main() {
         bottomEndCase: endCase,
       ),
     );
-    final FootingsDesign pads = footingsForModel(lateralCases: const [], 
+    final FootingsDesign pads = footingsForModel(
       m,
+      lateralCases: const [],
       config: _footings,
-      topEndCase: endCase,
-      bottomEndCase: endCase,
+      columnsConfig: columnsConfigOf(
+        model: m,
+        project: m.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
+        topEndCase: endCase,
+        bottomEndCase: endCase,
+      ),
     );
     expect(pads.skipped, isEmpty);
     expect(pads.inputs, hasLength(12));

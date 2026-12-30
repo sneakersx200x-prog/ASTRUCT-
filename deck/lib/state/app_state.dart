@@ -240,8 +240,6 @@ class AppState extends ChangeNotifier {
         model,
         config: config,
         columnsConfig: columnsConfig,
-        topEndCase: endCase,
-        bottomEndCase: endCase,
         seismic: seismic,
         lateralCases: lateralCases,
       );
@@ -269,8 +267,6 @@ class AppState extends ChangeNotifier {
             model,
             config: config,
             columnsConfig: columnsConfig,
-            topEndCase: endCase,
-            bottomEndCase: endCase,
             seismic: seismic,
             lateralCases: lateralCases,
           ));

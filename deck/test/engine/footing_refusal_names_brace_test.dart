@@ -6,6 +6,9 @@ import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 // A footing set that comes back empty says why. It used to say "the column has
 // no design rows: its design was refused or never ran" for every column - a
@@ -44,12 +47,20 @@ void main() {
   }
 
   FootingsDesign design(BuildingModel m) => footingsForModel(
-        lateralCases: const [],
-        m,
-        config: config,
-        topEndCase: ColumnEndCase.one,
-        bottomEndCase: ColumnEndCase.one,
-      );
+    m,
+    lateralCases: const [],
+    config: config,
+    columnsConfig: columnsConfigOf(
+    model: m,
+    project: m.inputs?.project,
+    fcu: config.fcu,
+    fy: config.fy,
+    lateralCases: const <LateralCase>[],
+    seismicProject: false,
+    topEndCase: ColumnEndCase.one,
+    bottomEndCase: ColumnEndCase.one,
+  ),
+  );
 
   test('an unstated brace is named in the reason, not swallowed', () {
     final FootingsDesign d = design(model());

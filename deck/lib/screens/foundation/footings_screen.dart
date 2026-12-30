@@ -364,11 +364,13 @@ class _FootingsScreenState extends State<FootingsScreen> {
     );
     if (_padsCache == null || _padsKey != key) {
       final ColumnsConfig columnsConfig = widget.design?.config ??
-          columnsConfigOf(
+          footingsColumnsConfigOf(
             model: model,
             project: project,
             fcu: config.fcu,
             fy: config.fy,
+            topEndCase: endCase,
+            bottomEndCase: endCase,
           );
       // The pad's load is the column's base load, so the column design has to
       // exist before the pads can: while it is still running off the main

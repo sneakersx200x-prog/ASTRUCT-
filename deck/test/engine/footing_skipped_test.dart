@@ -15,6 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 const _config = FootingsConfig(
 qAllow: 250,
@@ -31,9 +34,17 @@ void main() {
     // The empty config is the point of this test: no bearing pressure, no
     // depth, so the design refuses and says which inputs it is missing.
     final d = footingsForModel(
+      BuildingModel.forTests(),
       lateralCases: const [],
       config: const FootingsConfig(),
-      BuildingModel.forTests(),
+      columnsConfig: columnsConfigOf(
+      model: BuildingModel.forTests(),
+      project: BuildingModel.forTests().inputs?.project,
+      fcu: const FootingsConfig().fcu,
+      fy: const FootingsConfig().fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
+    ),
     );
     expect(d.inputs, isEmpty);
     expect(d.results, isEmpty);
@@ -45,11 +56,20 @@ void main() {
   });
 
   test('a project with grades gets a footing under every column', () {
-    final d = footingsForModel(lateralCases: const [], 
+    final d = footingsForModel(
       BuildingModel.forTests(),
+      lateralCases: const [],
       config: _config,
+      columnsConfig: columnsConfigOf(
+      model: BuildingModel.forTests(),
+      project: BuildingModel.forTests().inputs?.project,
+      fcu: _config.fcu,
+      fy: _config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     expect(d.missing, isEmpty);
     expect(d.skipped, isEmpty);
@@ -63,11 +83,20 @@ void main() {
 
   test('every column in the model is either designed or named', () {
     final model = BuildingModel.forTests();
-    final d = footingsForModel(lateralCases: const [], 
+    final d = footingsForModel(
       model,
+      lateralCases: const [],
       config: _config,
+      columnsConfig: columnsConfigOf(
+      model: model,
+      project: model.inputs?.project,
+      fcu: _config.fcu,
+      fy: _config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     final designed = d.inputs.map((i) => i.code.split('-').first).toSet();
     final named = d.skipped.map((s) => s.column).toSet();
@@ -87,11 +116,20 @@ void main() {
       fy: 400,
       serviceRatio: 1.4,
     );
-    final d = footingsForModel(lateralCases: const [], 
+    final d = footingsForModel(
       BuildingModel.forTests(),
+      lateralCases: const [],
       config: bare,
+      columnsConfig: columnsConfigOf(
+      model: BuildingModel.forTests(),
+      project: BuildingModel.forTests().inputs?.project,
+      fcu: bare.fcu,
+      fy: bare.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     expect(d.inputs, isNotEmpty,
         reason: 'the columns were designed; it is the soil that was not stated');

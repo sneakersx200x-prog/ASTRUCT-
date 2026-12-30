@@ -39,6 +39,9 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../fixtures/cover_fixture.dart';
 
 const _columns = ColumnsConfig(
@@ -172,11 +175,20 @@ void main() {
     });
 
     test('it has a footing, and the footing is one for two floors', () {
-      final design = footingsForModel(lateralCases: const [], 
+      final design = footingsForModel(
         model,
+        lateralCases: const [],
         config: _footings,
+        columnsConfig: columnsConfigOf(
+        model: model,
+        project: model.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final placed = footingsOnModel(model, design);
       expect(placed.pads, hasLength(12));
@@ -186,15 +198,32 @@ void main() {
         reason: 'a column that stands on the ground has a footing',
       );
       // A column that starts above the ground stands on the floor below it.
-      final above = footingsForModel(lateralCases: const [], 
+      final above = footingsForModel(
         _model(
           openings: const <BuildingOpening>[
             BuildingOpening(id: 'O1', points: _holeOnC5, fromFloor: 1, toFloor: 2),
           ],
         ),
+        lateralCases: const [],
         config: _footings,
+        columnsConfig: columnsConfigOf(
+        model: _model(
+          openings: const <BuildingOpening>[
+            BuildingOpening(id: 'O1', points: _holeOnC5, fromFloor: 1, toFloor: 2),
+          ],
+        ),
+        project: _model(
+          openings: const <BuildingOpening>[
+            BuildingOpening(id: 'O1', points: _holeOnC5, fromFloor: 1, toFloor: 2),
+          ],
+        ).inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final raised = _model(
         openings: const <BuildingOpening>[
@@ -306,11 +335,20 @@ void main() {
     test('its footing is gone with it', () {
       final placed = footingsOnModel(
         model,
-        footingsForModel(lateralCases: const [], 
+        footingsForModel(
           model,
+          lateralCases: const [],
           config: _footings,
+          columnsConfig: columnsConfigOf(
+          model: model,
+          project: model.inputs?.project,
+          fcu: _footings.fcu,
+          fy: _footings.fy,
+          lateralCases: const <LateralCase>[],
+          seismicProject: false,
           topEndCase: ColumnEndCase.one,
           bottomEndCase: ColumnEndCase.one,
+        ),
         ),
       );
       expect(placed.pads, hasLength(11));
@@ -415,11 +453,20 @@ void main() {
     test('every column has a footing', () {
       final placed = footingsOnModel(
         model,
-        footingsForModel(lateralCases: const [], 
+        footingsForModel(
           model,
+          lateralCases: const [],
           config: _footings,
+          columnsConfig: columnsConfigOf(
+          model: model,
+          project: model.inputs?.project,
+          fcu: _footings.fcu,
+          fy: _footings.fy,
+          lateralCases: const <LateralCase>[],
+          seismicProject: false,
           topEndCase: ColumnEndCase.one,
           bottomEndCase: ColumnEndCase.one,
+        ),
         ),
       );
       expect(placed.pads, hasLength(12));

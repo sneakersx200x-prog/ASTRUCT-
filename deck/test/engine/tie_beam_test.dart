@@ -33,6 +33,7 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/quantities/concrete_quantities.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../fixtures/cover_fixture.dart';
 
 const TieBeamConfig _sheetConfig = TieBeamConfig(fcu: 30, fy: 400);
@@ -295,8 +296,9 @@ void main() {
   group('the quantity layer carries it as the fifth element', () {
     test('the model gives ties from its own footings, every one positive', () {
       final model = _model();
-      final footings = footingsForModel(lateralCases: const [], 
+      final footings = footingsForModel(
         model,
+        lateralCases: const [],
         config: const FootingsConfig(
 qAllow: 250,
           foundingDepth: 1.5,
@@ -306,8 +308,30 @@ qAllow: 250,
       soilDensity: 18,
       concreteDensity: 25,
     ),
+        columnsConfig: columnsConfigOf(
+        model: model,
+        project: model.inputs?.project,
+        fcu: const FootingsConfig(
+qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fcu,
+        fy: const FootingsConfig(
+qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fy,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final ties = tieBeamsForModel(
         model,
@@ -335,8 +359,9 @@ qAllow: 250,
           bottomEndCase: ColumnEndCase.one,
         ),
       );
-      final footings = footingsForModel(lateralCases: const [], 
+      final footings = footingsForModel(
         model,
+        lateralCases: const [],
         config: const FootingsConfig(
 qAllow: 250,
           foundingDepth: 1.5,
@@ -346,8 +371,30 @@ qAllow: 250,
       soilDensity: 18,
       concreteDensity: 25,
     ),
+        columnsConfig: columnsConfigOf(
+        model: model,
+        project: model.inputs?.project,
+        fcu: const FootingsConfig(
+qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fcu,
+        fy: const FootingsConfig(
+qAllow: 250,
+          foundingDepth: 1.5,
+          fcu: 30,
+          fy: 400,
+          serviceRatio: 1.44496908375492,
+      soilDensity: 18,
+      concreteDensity: 25,
+    ).fy,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final ties = tieBeamsForModel(
         model,

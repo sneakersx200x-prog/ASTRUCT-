@@ -15,6 +15,9 @@ import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 import 'dxf_guard.dart';
 
@@ -67,11 +70,20 @@ void main() {
       );
 
   final m = model();
-  final design = footingsForModel(lateralCases: const [], 
+  final design = footingsForModel(
     m,
+    lateralCases: const [],
     config: config,
+    columnsConfig: columnsConfigOf(
+    model: m,
+    project: m.inputs?.project,
+    fcu: config.fcu,
+    fy: config.fy,
+    lateralCases: const <LateralCase>[],
+    seismicProject: false,
     topEndCase: ColumnEndCase.one,
     bottomEndCase: ColumnEndCase.one,
+  ),
   );
   final placed = footingsOnModel(m, design);
 

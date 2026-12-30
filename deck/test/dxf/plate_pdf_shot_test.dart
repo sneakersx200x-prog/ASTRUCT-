@@ -15,6 +15,9 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/dxf/sheet_compose.dart';
 import 'package:astruct/report/plate_page.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,11 +39,19 @@ void main() {
       floors: 5,
     );
     final design = footingsForModel(
-      lateralCases: const [],
       m,
+      lateralCases: const [],
       config: config,
+      columnsConfig: columnsConfigOf(
+      model: m,
+      project: m.inputs?.project,
+      fcu: config.fcu,
+      fy: config.fy,
+      lateralCases: const <LateralCase>[],
+      seismicProject: false,
       topEndCase: ColumnEndCase.one,
       bottomEndCase: ColumnEndCase.one,
+    ),
     );
     final placed = footingsOnModel(m, design);
     final plan = FoundationPlanDxf(

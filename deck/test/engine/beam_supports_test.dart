@@ -40,6 +40,9 @@ import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import 'package:astruct/engine/input/project/site_geometry.dart';
+import 'package:astruct/engine/design/misc/frame3_for_model.dart'
+    show LateralCase;
+import 'package:astruct/engine/design/column/columns_config_of.dart';
 import '../fixtures/cover_fixture.dart';
 
 const _columns = ColumnsConfig(
@@ -159,11 +162,20 @@ void main() {
 
     test('the footings are one per column, and the sections are the ones it had',
         () {
-      final design = footingsForModel(lateralCases: const [], 
+      final design = footingsForModel(
         model,
+        lateralCases: const [],
         config: _footings,
+        columnsConfig: columnsConfigOf(
+        model: model,
+        project: model.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final placed = footingsOnModel(model, design);
       expect(placed.pads, hasLength(12));
@@ -278,11 +290,20 @@ void main() {
     });
 
     test('every column that exists has a footing, and no other', () {
-      final design = footingsForModel(lateralCases: const [], 
+      final design = footingsForModel(
         cut,
+        lateralCases: const [],
         config: _footings,
+        columnsConfig: columnsConfigOf(
+        model: cut,
+        project: cut.inputs?.project,
+        fcu: _footings.fcu,
+        fy: _footings.fy,
+        lateralCases: const <LateralCase>[],
+        seismicProject: false,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
+      ),
       );
       final placed = footingsOnModel(cut, design);
       expect(placed.pads, hasLength(cut.columns.length));
@@ -295,11 +316,20 @@ void main() {
       // load they carried while the column was still in the grid.
       final fullPads = footingsOnModel(
         full,
-        footingsForModel(lateralCases: const [], 
+        footingsForModel(
           full,
+          lateralCases: const [],
           config: _footings,
+          columnsConfig: columnsConfigOf(
+          model: full,
+          project: full.inputs?.project,
+          fcu: _footings.fcu,
+          fy: _footings.fy,
+          lateralCases: const <LateralCase>[],
+          seismicProject: false,
           topEndCase: ColumnEndCase.one,
           bottomEndCase: ColumnEndCase.one,
+        ),
         ),
       );
       for (final id in <String>['C2', 'C7']) {
