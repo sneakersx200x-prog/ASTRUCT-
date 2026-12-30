@@ -136,12 +136,8 @@ class PileCapPlanPainter extends CustomPainter {
     ).paint(canvas, Offset(column.center.dx - 24, column.top - 13));
 
     if (callLabel.trim().isNotEmpty) {
-      // Directly under the dimension line, not at the bottom of the box: the
-      // box is taller than the plan, so the line sat far below it, above the
-      // page's first row of fields, and read as a field whose value had
-      // escaped its box.
       _text(callLabel, 9.5, tokens.muted, size.width - 8)
-          .paint(canvas, Offset(6, dimY + 18));
+          .paint(canvas, Offset(6, size.height - 13));
     }
   }
 

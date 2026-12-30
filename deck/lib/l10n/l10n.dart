@@ -1645,8 +1645,6 @@ const Map<String, String> _ar = {
   'Pile diameter (mm)': 'قطر الخازوق، مم',
   'Pile length (m)': 'طول الخازوق (م)',
   'Piles': 'الخوازيق',
-  'Pile count': 'عدد الخوازيق',
-  'Service load on the cap · kN': 'حمل الخدمة على الهامة · kN',
   'Diameter': 'القطر',
   'Required area': 'المساحة المطلوبة',
   'Sample': 'عينة',
@@ -5176,11 +5174,6 @@ const Map<String, String> _ar = {
 
   // The plan drawing sheet
   'Plan': 'المسقط',
-  // The column sketch, drawn before the design runs.
-  'from the inputs': 'من المدخلات',
-  'the size': 'المقاس',
-  'the bars and the cover come with the design':
-      'الحديد والغطاء بعد التصميم',
   'Back': 'رجوع',
   'Undo': 'تراجع',
   'Redo': 'إعادة',
