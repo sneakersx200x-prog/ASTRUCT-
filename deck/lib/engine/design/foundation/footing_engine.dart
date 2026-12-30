@@ -2401,10 +2401,22 @@ FootingsDesign footingsForModel(
         ? design.byLocation[k]
         : const <ColumnGroupResult>[];
     if (rows.isEmpty) {
+      // Why there are no rows, from the field the column design decided on.
+      // The brace state is the one this engine can name: an unstated direction
+      // is not unbraced, and the column is not designed until it is said - so
+      // the footing says which direction is unanswered instead of "refused or
+      // never ran", which named nothing and cost a reader an hour every time.
+      final bool xUnknown = columnConfig.braceX == BraceState.unknown;
+      final bool yUnknown = columnConfig.braceY == BraceState.unknown;
       skipped.add(
-        FootingSkipped(column: name, reasons: const <FootingReason>[
-          FootingReason(
-              'the column has no design rows: its design was refused or never ran'),
+        FootingSkipped(column: name, reasons: <FootingReason>[
+          if (xUnknown && yUnknown)
+            const FootingReason(kBraceNoteUnstatedBoth, <String>['X', 'Y'])
+          else if (xUnknown || yUnknown)
+            FootingReason(kBraceNoteUnstatedOne, <String>[xUnknown ? 'X' : 'Y'])
+          else
+            const FootingReason(
+                'the column has no design rows: its design was refused or never ran'),
         ]),
       );
       continue;

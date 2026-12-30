@@ -22,6 +22,15 @@ design's own refusal. The grades go with it - `slab/fcu` and `slab/fy`, or the
 matching `ProjectInputs` fields - or the column design has no rows for the same
 reason.
 
+## Every refusal names its cause
+
+A refusal carries the reason, taken from the field the engine decided on - not
+a sentence that says "refused or never ran". An empty list is not a message: a
+page that prints an empty set, or a count of zero, tells the reader nothing and
+sends the next reader into the code. The bracing is the worked example: the
+footing set names the unanswered direction from `ColumnsConfig.braceX/Y`, the
+same field the column design refused on.
+
 ## Measured on `29793f63f`
 
 - `flutter analyze lib test`: 1012 issues, info and warnings included.
