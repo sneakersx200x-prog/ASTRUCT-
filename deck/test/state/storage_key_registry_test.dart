@@ -44,6 +44,7 @@ const Set<String> kUnpaired = <String>{
   'loads/wallHeightM',
   'loads/wallKnm2',
   'meta/client',
+  'model/braceConditions',
   'model/columnBraceX',
   'model/columnBraceY',
   'model/roofTanSlope',
