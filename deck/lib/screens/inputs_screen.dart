@@ -126,6 +126,21 @@ class _InputsScreenState extends State<InputsScreen> {
             clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
           ),
         );
+        // The same four checks for the slab member, so the card can print the
+        // row that belongs to a slab: one third of the slab thickness. The
+        // member is the only difference; every other input is the project's.
+        final AggregateResult slab = computeAggregate(
+          AggregateInputs(
+            nominalMaxMm: inputs.maybeNumber('cover', 'aggregateSize') ?? 0,
+            sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
+            kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
+            member: AggregateMember.slab,
+            slabThicknessMm: inputs.slabThicknessOf,
+            smallestFormworkMm: inputs.beamWidthOf,
+            largestBarMm: beamBottomBarMm(inputs),
+            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
+          ),
+        );
         final CoverReadiness covers = coverReadiness(inputs);
         // The fire period the project carries, and the members whose fire row
         // is not transcribed at it. A member whose table row is not read is
@@ -194,7 +209,18 @@ class _InputsScreenState extends State<InputsScreen> {
                       onSaved: () => setState(() {}),
                     ),
                     const SizedBox(height: 10),
-                    _checksTable(context, t, beam),
+                    _checksTable(context, t, <AggregateCheck>[
+                      ...beam.checks,
+                      // The slab's own row, third of the slab thickness, which
+                      // the engine adds for a slab member and for nothing else.
+                      // The card asked for a beam only, so the row was computed
+                      // by the engine and reached no screen: the one check that
+                      // belongs to the slab was the one check the card could
+                      // never print, and the reader had no row saying the slab
+                      // thickness was not entered.
+                      ...slab.checks.where(
+                          (AggregateCheck c) => c.id == 'slab'),
+                    ]),
                   ],
                 ),
               ),
@@ -431,9 +457,10 @@ class _InputsScreenState extends State<InputsScreen> {
     );
   }
 
-  Widget _checksTable(BuildContext context, AppTokens t, AggregateResult beam) {
+  Widget _checksTable(
+      BuildContext context, AppTokens t, List<AggregateCheck> checks) {
     final List<Widget> rows = <Widget>[];
-    for (final AggregateCheck c in beam.checks) {
+    for (final AggregateCheck c in checks) {
       // The reason is the sentence the reader came for, so it gets the card's
       // whole width on its own line. Beside the title and the pair it was
       // squeezed into a column two words wide: «المقاس الاسمي للركام مش مدخل،

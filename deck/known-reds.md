@@ -40,6 +40,13 @@ fallbacks are read last, so they only fill a null.
 
 ## Application defects, not yet fixed
 
+(One more off the list this round: the aggregate card's slab-third row. The
+card asked the engine for a beam and printed that result's checks, while the
+engine adds the slab-third row for a slab member only - so the row was
+computed for no caller and the card could not print it. The card now computes
+both members and prints the slab row beside the beam's four. `inputs_screen`
+alone changed; no engine number moved.)
+
 - `test/screens/aggregate_size_not_entered_test.dart`
   `the cover card names every missing value, cut nowhere`
   (`a project with no aggregate size prints no size` was on this list and is
@@ -126,7 +133,6 @@ every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
 the app dictionary carries no Arabic-Indic digit either
 the column row laps at every floor, as the sheet does
-the cover card names every missing value, cut nowhere
 the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
 the pile cap, wired end to end every paired row becomes a Check with a name, a clause and a page
