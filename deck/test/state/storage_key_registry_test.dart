@@ -161,7 +161,12 @@ void main() {
     final Set<String> declared = <String>{
       for (final StorageKey k in StorageKey.values) k.name,
     };
+    // `StorageKey.of` is the factory that builds a key from a name, not a
+    // constant: a call site that resolves its key at run time matches the
+    // write/read patterns above as if `of` were the key. The names it builds
+    // are checked by the test below, which is the only place they can be.
     final Set<String> unknown = <String>{...writers, ...readers}
+      ..remove('of')
       ..removeAll(declared);
     expect(unknown, isEmpty, reason: 'not in StorageKey: ${unknown.join(', ')}');
   });
