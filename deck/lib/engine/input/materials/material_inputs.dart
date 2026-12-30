@@ -96,7 +96,7 @@ class MaterialInputs {
   static const StorageKey mixKey = StorageKey.materialsMix;
 
   /// What each key is called when the project does not hold it.
-  static const Map<StorageKey, String> keyLabels = <String, String>{
+  static const Map<StorageKey, String> keyLabels = <StorageKey, String>{
     openingsKey: 'the openings percentage',
     externalBrickKey: 'the external wall brick',
     internalBrickKey: 'the internal wall brick',
