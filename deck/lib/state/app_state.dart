@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 
 import '../diagnostics/crash_log.dart';
@@ -248,28 +250,39 @@ class AppState extends ChangeNotifier {
       return design;
     }
     _footingsInflight.add(key);
-    Isolate.run(() => footingsForModel(
-        model,
-        config: config,
-        columnsConfig: columnsConfig,
-        topEndCase: endCase,
-        bottomEndCase: endCase,
-        seismic: seismic,
-        lateralCases: lateralCases,
-      ),
-    ).then(
-      (FootingsDesign design) {
-        _footingsInflight.remove(key);
-        if (_footingsCache.length > 8) _footingsCache.clear();
-        _footingsCache[key] = design;
-        _notifyIfAlive();
-      },
-      onError: (Object _) {
-        _footingsInflight.remove(key);
-        _notifyIfAlive();
-      },
-    );
+    _runFootings(key, model, config, columnsConfig, endCase, lateralCases, seismic);
     return null;
+  }
+
+  /// The footings chain off the main isolate, same rule again.
+  Future<void> _runFootings(
+    int key,
+    BuildingModel model,
+    FootingsConfig config,
+    ColumnsConfig columnsConfig,
+    ColumnEndCase? endCase,
+    List<LateralCase> lateralCases,
+    FootingSeismic? seismic,
+  ) async {
+    try {
+      final FootingsDesign design = await Isolate.run(() => footingsForModel(
+            model,
+            config: config,
+            columnsConfig: columnsConfig,
+            topEndCase: endCase,
+            bottomEndCase: endCase,
+            seismic: seismic,
+            lateralCases: lateralCases,
+          ));
+      if (_footingsCache.length > 8) _footingsCache.clear();
+      _footingsCache[key] = design;
+      lastDesignError = null;
+    } catch (e) {
+      lastDesignError = '$e';
+    } finally {
+      _footingsInflight.remove(key);
+      _notifyIfAlive();
+    }
   }
 
   final Set<int> _columnsInflight = <int>{};
@@ -310,28 +323,40 @@ class AppState extends ChangeNotifier {
       return design;
     }
     _columnsInflight.add(key);
-    Isolate.run(
-      () => modelColumnDesign(
-        m,
-        lateralCasesOf(p, model: m).cases,
-        config,
-        overrides,
-        null,
-        const <String, LineFrameResult>{},
-      ),
-    ).then(
-      (ColumnsDesign design) {
-        _columnsInflight.remove(key);
-        if (_columnsCache.length > 8) _columnsCache.clear();
-        _columnsCache[key] = design;
-        _notifyIfAlive();
-      },
-      onError: (Object _) {
-        _columnsInflight.remove(key);
-        _notifyIfAlive();
-      },
-    );
+    _runColumns(key, p, m, config, overrides);
     return null;
+  }
+
+  /// The column design off the main isolate. Same rule as the reading: the
+  /// in-flight flag clears in a finally, and a failure is kept where a page can
+  /// read it instead of being swallowed.
+  Future<void> _runColumns(
+    int key,
+    Project p,
+    BuildingModel m,
+    ColumnsConfig config,
+    Map<String, double> overrides,
+  ) async {
+    try {
+      final ColumnsDesign design = await Isolate.run(
+        () => modelColumnDesign(
+          m,
+          lateralCasesOf(p, model: m).cases,
+          config,
+          overrides,
+          null,
+          const <String, LineFrameResult>{},
+        ),
+      );
+      if (_columnsCache.length > 8) _columnsCache.clear();
+      _columnsCache[key] = design;
+      lastDesignError = null;
+    } catch (e) {
+      lastDesignError = '$e';
+    } finally {
+      _columnsInflight.remove(key);
+      _notifyIfAlive();
+    }
   }
 
   ProjectReading? _reading;
@@ -369,6 +394,18 @@ class AppState extends ChangeNotifier {
   /// Kicks the design for [key]: on the main isolate when [computeOffMain] is
   /// false (tests, and any caller that wants the answer in the same frame),
   /// otherwise in a separate isolate so the screen keeps painting.
+  /// Test seams: a gate the test holds open so a page is really seen in the
+  /// computing state, and a switch that makes the design fail, so the failure
+  /// path is exercised instead of assumed. Both are null in the app.
+  @visibleForTesting
+  Completer<void>? debugDesignGate;
+  @visibleForTesting
+  bool debugDesignFailure = false;
+
+  /// The last design failure, in the engine's own words, or null. A page that
+  /// stopped waiting has to say why it has no numbers.
+  String? lastDesignError;
+
   void _startReading(int key) {
     final Project? p = _project;
     final BuildingModel? m = model;
@@ -384,29 +421,43 @@ class AppState extends ChangeNotifier {
     }
     _inflightKey = key;
     _computing = true;
-    // No notifyListeners() here: reading() is called from build, and a
-    // listener told during build is the "setState during build" assertion. The
-    // page that asked already draws the computing state in this same frame,
-    // and the answer notifies when it lands.
-    Isolate.run(() => ProjectReading.read(project: p, model: m)).then(
-      (ProjectReading r) {
-        // A result for a project that is no longer open, or for a state the
-        // reader has already moved past, is dropped: two projects must never
-        // share one page.
-        if (_inflightKey != key || !identical(p, _project)) return;
-        _reading = r;
-        _readingKey = key;
+    // No notifyListeners() here: reading() is called from build, and a listener
+    // told during build is the "setState during build" assertion. The page that
+    // asked already draws the computing state in this same frame, and the
+    // answer notifies when it lands.
+    _runReading(key, p, m);
+  }
+
+  /// One design, off the main isolate, with the state always left consistent.
+  ///
+  /// A throw inside the answer callback used to leave `computing` true for
+  /// ever: `onError` on a `then` catches the upstream future's errors, not the
+  /// ones its own callback throws. The page then waited for an answer that had
+  /// already failed, which is the "the app hangs" the reader reports. The
+  /// finally is the fix.
+  Future<void> _runReading(int key, Project p, BuildingModel m) async {
+    try {
+      final Completer<void>? gate = debugDesignGate;
+      if (gate != null) await gate.future;
+      if (debugDesignFailure) {
+        throw StateError('injected design failure');
+      }
+      final ProjectReading r =
+          await Isolate.run(() => ProjectReading.read(project: p, model: m));
+      if (_inflightKey != key || !identical(p, _project)) return;
+      _reading = r;
+      _readingKey = key;
+      lastDesignError = null;
+    } catch (e) {
+      if (_inflightKey != key) return;
+      lastDesignError = '$e';
+    } finally {
+      if (_inflightKey == key) {
         _inflightKey = -1;
         _computing = false;
         _notifyIfAlive();
-      },
-      onError: (Object error) {
-        if (_inflightKey != key) return;
-        _inflightKey = -1;
-        _computing = false;
-        _notifyIfAlive();
-      },
-    );
+      }
+    }
   }
 
   Project? get project => _project;

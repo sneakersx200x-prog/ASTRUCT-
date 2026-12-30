@@ -1,4 +1,10 @@
-// MEASUREMENT ONLY: cold - app just started, first time a screen is opened.
+// Cold open: the app has just started, a screen is opened for the first time.
+//
+// It measures the first frame only, and deliberately does not wait for the
+// numbers: a widget test's clock is fake, and an isolate started from inside
+// that zone never answers while the clock stands still - a wait here hangs the
+// suite instead of measuring anything. The first frame is the number this
+// harness can be trusted for; "time until the numbers appear" needs the phone.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/data/reference_project.dart';
@@ -7,12 +13,22 @@ import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/theme/app_theme.dart';
 
 void main() {
-  testWidgets('cold open', (WidgetTester tester) async {
+  testWidgets('cold open, first frame only', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    for (final String id in <String>['columns', 'footings', 'checks', 'boq', 'reports']) {
-      final AppState s = AppState(webFonts: false, isAr: true, computeOffMain: true)
+    for (final String id in <String>[
+      'columns',
+      'footings',
+      'checks',
+      'boq',
+      'reports',
+    ]) {
+      final AppState s = AppState(
+        webFonts: false,
+        isAr: true,
+        computeOffMain: true,
+      )
         ..openProject(referenceProject(name: 'reference'))
         ..navId = 'dashboard';
       await tester.pumpWidget(AppScope(
@@ -27,18 +43,13 @@ void main() {
       final Stopwatch sw = Stopwatch()..start();
       s.setNav(id);
       await tester.pump();
-      final int first = sw.elapsedMilliseconds;
-      int waited = 0;
-      while ((s.computing || s.computingColumns || s.computingFootings) && waited < 30000) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        await tester.pump();
-        waited += 10;
-      }
-      await tester.pump();
       sw.stop();
       // ignore: avoid_print
-      print('COLD $id firstFrame=${first}ms numbers=${sw.elapsedMilliseconds}ms');
+      print('COLD $id firstFrame=${sw.elapsedMilliseconds}ms '
+          'computing=${s.computing} cols=${s.computingColumns} '
+          'foot=${s.computingFootings}');
+      expect(tester.takeException(), isNull);
       s.dispose();
     }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }
