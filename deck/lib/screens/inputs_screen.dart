@@ -883,7 +883,7 @@ class _InputsScreenState extends State<InputsScreen> {
           ),
       ],
       onChanged: (String? v) {
-        context.app.writeValue('cover', key, v);
+        context.app.put(StorageKey.of('cover', key)!, v);
         setState(() {});
       },
     );

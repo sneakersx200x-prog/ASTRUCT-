@@ -633,7 +633,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 label: Text(tr('braced')),
                 selected: current == 1,
                 onSelected: (_) async {
-                  await context.app.writeValue('model', key, 1);
+                  await context.app.put(StorageKey.of('model', key)!, 1);
                   if (mounted) setState(() {});
                 },
               ),
@@ -642,7 +642,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 label: Text(tr('unbraced')),
                 selected: current == 2,
                 onSelected: (_) async {
-                  await context.app.writeValue('model', key, 2);
+                  await context.app.put(StorageKey.of('model', key)!, 2);
                   if (mounted) setState(() {});
                 },
               ),
@@ -678,7 +678,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                   label: tr(label),
                   stated: current,
                   onCommit: (double? n) async {
-                    await context.app.writeValue('column', key, n);
+                    await context.app.put(StorageKey.of('column', key)!, n);
                     if (mounted) setState(() {});
                   },
                 ),
@@ -735,7 +735,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       onChanged: (bool? v) async {
                         await context.app
-                            .writeValue('model', condition.key, v ?? false);
+                            .put(StorageKey.of('model', condition.key)!, v ?? false);
                         if (mounted) setState(() {});
                       },
                     ),
@@ -743,8 +743,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () async {
-                          await context.app.writeValue(
-                              'model', condition.key, !condition.confirmed);
+                          await context.app.put(
+                              StorageKey.of('model', condition.key)!,
+                              !condition.confirmed);
                           if (mounted) setState(() {});
                         },
                         child: Padding(
@@ -913,7 +914,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             // Written as it is typed, so the number the design reads is the
             // number on the page. An emptied field is cleared, not read as zero.
             final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-            context.app.writeValue(_module, key, v);
+            context.app.put(StorageKey.of('columns', key)!, v);
             setState(() {});
           },
         ),

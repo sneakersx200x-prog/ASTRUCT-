@@ -79,7 +79,7 @@ class _TankScreenState extends State<TankScreen> {
   /// emptied field is cleared, not read as zero.
   void _persist(String key, String raw) {
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-    context.app.writeValue(_module, key, v);
+    context.app.put(StorageKey.of('tank', key)!, v);
   }
 
   @override

@@ -275,7 +275,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }) {
     final List<Map<String, dynamic>> copy = _snapshot(rows);
     _undoes.add(() {
-      context.app.writeValue(module, key, copy);
+      context.app.put(StorageKey.of('cost', key)!, copy);
     });
     if (_undoes.length > 30) _undoes.removeAt(0);
   }
@@ -294,7 +294,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         app.valueRevision.value++;
         app.saveProject();
       } else {
-        app.writeValue('model', key, before);
+        app.put(StorageKey.of('model', key)!, before);
       }
     });
     if (_undoes.length > 30) _undoes.removeAt(0);
@@ -770,7 +770,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       if (from != null) {
         _remember(from, key: opening ? kOpeningRowsKey : kWallRowsKey);
       }
-      app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
+      app.put(opening ? StorageKey.wallsOpenings : StorageKey.wallsRows, next);
       if (mounted) setState(() {});
     });
   }

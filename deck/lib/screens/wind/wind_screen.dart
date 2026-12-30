@@ -227,7 +227,7 @@ class _WindScreenState extends State<WindScreen> {
   void _changed() {
     setState(() {});
     final AppState app = context.app;
-    app.writeValue(kWindModule, kWindInputKey, encodeWindPage(_page));
+    app.put(StorageKey.of('wind', kWindInputKey)!, encodeWindPage(_page));
   }
 
   @override
