@@ -38,6 +38,32 @@ ColumnsDesign _oneColumn(double reactionKN, ColumnsConfig c) => ColumnsDesign(
   ],
 );
 
+ColumnsDesign _oneColumnTyped(
+  double reactionKN,
+  ColumnsConfig c, {
+  double? b,
+  double? h,
+}) => ColumnsDesign(
+  c,
+  <ColumnLocation>[
+    ColumnLocation(
+      id: 1,
+      xIndex: 0,
+      yIndex: 0,
+      type: ColumnType.of(1),
+      reactionKN: reactionKN,
+      deadKN: null,
+      baseDeadKN: null,
+      mxKNm: reactionKN * 0.15,
+      myKNm: reactionKN * 0.15,
+    ),
+  ],
+  overrides: <String, double>{
+    if (b != null) 'C1-G1:b': b,
+    if (h != null) 'C1-G1:h': h,
+  },
+);
+
 void main() {
   test('a section inside the limit is not capped and says nothing', () {
     final ColumnsDesign d = _oneColumn(500, _config(maxDimMm: 1000));
@@ -70,5 +96,49 @@ void main() {
     expect(row.limit, 900);
     expect(row.value, greaterThan(0));
     expect(row.noteArgs, contains('900'));
+  });
+
+  test('a section he typed above the limit is used as typed and flagged', () {
+    // His number is his decision and the engine does not replace it. It is not
+    // the engine's to wave through either: 1200 mm against a 1000 mm limit used
+    // to publish a 1200 mm column with nothing on the row to say so.
+    final ColumnsDesign d =
+        _oneColumnTyped(500, _config(maxDimMm: 1000), b: 1200, h: 1200);
+    final ColumnGroupResult g = d.groups.firstWhere((r) => r.active);
+    expect(g.bMm, 1200, reason: 'the size he typed is the size built');
+    expect(g.hMm, 1200);
+    expect(g.enteredOverMaxMm, 1200);
+    expect(g.limitDimMm, 1000);
+    expect(g.cappedByMaxDimMm, isFalse,
+        reason: 'the engine did not cap it; he set it');
+    final ColumnCheck row = columnChecks(
+      g,
+      lambdaLimit: d.config.lambdaLimit!,
+    ).firstWhere((ColumnCheck r) => r.id == 'max_dim_entered');
+    expect(row.verdict, CheckVerdict.fail);
+    expect(row.value, 1200);
+    expect(row.limit, 1000);
+    expect(row.noteArgs, containsAll(<String>['1200', '1000']));
+    // And the refusal is on the row, not only in the engine: a FAIL check is
+    // what the card reads as a refusal.
+    expect(
+      columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
+          .where((ColumnCheck r) => r.verdict == CheckVerdict.fail)
+          .map((ColumnCheck r) => r.id),
+      contains('max_dim_entered'),
+    );
+  });
+
+  test('a section he typed inside the limit is not flagged', () {
+    final ColumnsDesign d =
+        _oneColumnTyped(500, _config(maxDimMm: 1000), b: 900, h: 900);
+    final ColumnGroupResult g = d.groups.firstWhere((r) => r.active);
+    expect(g.bMm, 900);
+    expect(g.enteredOverMaxMm, 0);
+    expect(
+      columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
+          .where((ColumnCheck r) => r.id == 'max_dim_entered'),
+      isEmpty,
+    );
   });
 }

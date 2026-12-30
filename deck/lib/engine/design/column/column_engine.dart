@@ -1487,6 +1487,7 @@ class ColumnGroupResult {
     this.sizeShortfallMm = 0,
     this.demandBeforeStepMm,
     this.cappedByMaxDimMm = false,
+    this.enteredOverMaxMm = 0,
     this.limitDimMm = 0,
     this.coverBarSettled = true,
     required this.settlePasses,
@@ -1629,6 +1630,12 @@ class ColumnGroupResult {
   /// engineer set on the card. The loop stops at the limit and the row says so
   /// instead of growing past a number a person chose for a reason.
   final bool cappedByMaxDimMm;
+
+  /// The section he entered on the card, mm, when it is above [limitDimMm].
+  /// Zero otherwise. The engine does not change his number: the row is built at
+  /// the size he typed and every check is made on it, and this is the flag that
+  /// says it is above the limit he set, so the row cannot pass in silence.
+  final double enteredOverMaxMm;
 
   /// The limit the section stopped at, mm: the number the engineer entered.
   final double limitDimMm;
@@ -2292,6 +2299,9 @@ class ColumnsDesign {
     final sizeSettledBy = List<bool>.filled(8, true);
     final demandBeforeStep = List<double?>.filled(8, null);
     final List<bool> cappedByLimit = List<bool>.filled(8, false);
+    // The size he typed, when it is above the limit: his number, kept as typed,
+    // and flagged so the row cannot read as a design that fits the limit.
+    final List<double> enteredOverMax = List<double>.filled(8, 0);
     final sizeShortfallBMm = List<double>.filled(8, 0);
     final sizeShortfallHMm = List<double>.filled(8, 0);
     final selfEstimate = List<double>.filled(8, 0);
@@ -2628,6 +2638,13 @@ class ColumnsDesign {
         ap[i] = held.toDouble();
         aq[i] = held.toDouble();
       }
+      // His number is not the engine's to change, and it is not the engine's to
+      // wave through either. A section above the limit the card carries is used
+      // as typed, checked at that size, and flagged: the sizing loops stop at
+      // the limit on their own, so a row above it came from here and nowhere
+      // else.
+      final entered = math.max(ap[i], aq[i]);
+      if (entered > c.maxDimMm + 1e-9) enteredOverMax[i] = entered;
     }
 
     // The size the engine publishes is the size the row is built at. `an`/`ao`
@@ -2954,6 +2971,7 @@ class ColumnsDesign {
           sizeSettled: sizeSettledBy[i],
           demandBeforeStepMm: demandBeforeStep[i],
         cappedByMaxDimMm: cappedByLimit[i],
+        enteredOverMaxMm: enteredOverMax[i],
         limitDimMm: c.maxDimMm,
         coverBarSettled: c.barDiaMm <= c.coverBarMm + 1e-9,
           sizeShortfallMm: math.max(

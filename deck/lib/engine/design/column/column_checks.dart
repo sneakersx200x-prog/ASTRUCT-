@@ -392,6 +392,28 @@ List<ColumnCheck> columnChecks(
             'the cover was read for the bar the config carried and this section is built with {0} mm: the cover was not re-read for it',
         noteArgs: <String>[g.barDiaMm.toStringAsFixed(0)],
       ),
+    if (g.enteredOverMaxMm > 0)
+      ColumnCheck(
+        id: 'max_dim_entered',
+        nameEn: 'Section above the limit',
+        // The section he typed is above the limit the card carries. The engine
+        // does not replace his number - the column is built at the size he set
+        // and every check on the row is made at it - so the row has to say what
+        // it is: a section above the architectural maximum, by his own entry.
+        // Without this row a 1200 mm column passed a 1000 mm limit in silence.
+        value: g.enteredOverMaxMm,
+        limit: g.limitDimMm,
+        unit: 'mm',
+        atMost: true,
+        verdict: CheckVerdict.fail,
+        source: const SourceRef.entered('the section entered on the card'),
+        noteKey:
+            'the section you entered is {0} mm and the limit you set is {1} mm: it is used as typed, every check is made on it, and it is above the architectural maximum',
+        noteArgs: <String>[
+          g.enteredOverMaxMm.toStringAsFixed(0),
+          g.limitDimMm.toStringAsFixed(0),
+        ],
+      ),
     if (g.cappedByMaxDimMm)
       ColumnCheck(
         id: 'max_dim',
