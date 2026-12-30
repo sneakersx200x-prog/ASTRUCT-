@@ -129,6 +129,7 @@ List<WallDesign> wallDesignsForModel({
           y0: w.y0,
           x1: w.x1,
           y1: w.y1,
+          level: w.level,
           t: w.thicknessM * 1000,
           length: _lengthMm(w),
           height: w.heightM * 1000,

@@ -101,6 +101,11 @@ class WallInput {
     this.y0,
     this.x1,
     this.y1,
+    /// The storey the wall stands on, 0 for the ground storey, from the plan
+    /// row. A wall carried without it stands on the ground storey, and a wall
+    /// on the fifth storey then takes the ground storey's shear - a design for
+    /// a building that does not exist.
+    this.level = 0,
     this.t,
     this.length,
     this.height,
@@ -181,6 +186,9 @@ class WallInput {
   /// the row carries no place yet - and a wall with no place is not drawn in
   /// the 3D, because a wall in an invented place is worse than a wall missing.
   final double? x0, y0, x1, y1;
+
+  /// The storey the wall stands on, 0 for the ground storey.
+  final int level;
 
   /// True when the row says where the wall stands.
   bool get placed => x0 != null && y0 != null && x1 != null && y1 != null;

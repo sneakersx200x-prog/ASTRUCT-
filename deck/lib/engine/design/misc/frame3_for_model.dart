@@ -870,11 +870,17 @@ List<Frame3Load> lateralLoads(
     // centre of rigidity below already uses - 12EI/h3, fixed at both ends - so
     // the two read one number and not two that look alike.
     //
-    // The walls are **not** in this list. They are not members of the frame
-    // this load is put on, so a share handed to a wall would leave the frame
-    // carrying less than the case's force and nothing carrying the rest: the
-    // gap is named on [LateralBaseActions] rather than closed here with a
-    // number that reaches no member.
+    // The walls **are** in this list, on the same scale and with the same
+    // cracked factor the centre of rigidity uses for them: E t L^3 / h^3 beside
+    // the column's E s^4 / h^3. They were left out, and the force was then
+    // resisted twice - the frame distributed the whole storey force over its
+    // columns while the wall design divided the same force over its walls.
+    // Measured on the reference building: 1477.4 kN applied, 1477.4 kN in the
+    // columns and 1477.4 kN in the walls, 2.0x the force.
+    final double hStorey = model.storeyHeights != null &&
+            model.storeyHeights!.length > s
+        ? model.storeyHeights![s]
+        : model.storeyHeightM;
     final shareStiffness = <double>[];
     for (final k in present) {
       final col = model.columns[k];
@@ -891,26 +897,47 @@ List<Frame3Load> lateralLoads(
               model.columnSectionsMm[col.id]?.$1) ??
           model.columnSideM * 1000;
       final sideM = sideMm / 1000;
-      final hStorey = model.storeyHeights != null &&
-              model.storeyHeights!.length > s
-          ? model.storeyHeights![s]
-          : model.storeyHeightM;
       // The same 12 E I / h^3 the centre of rigidity uses, on one scale:
       // E s^4 / h^3 for a column, E t L^3 / h^3 for a wall.
       shareStiffness.add(
         sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey),
       );
     }
+    // The walls of this storey, in the direction of the push and not across it,
+    // on the centre of rigidity's own expression so a wall cannot be stiffer in
+    // one place than in the other.
+    final int columnCount = shareStiffness.length;
+    for (final wall in model.walls ?? const <WallNode>[]) {
+      if (wall.level != s) continue;
+      final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+      if (alongX != (c.axis == 'x')) continue;
+      final length = alongX
+          ? (wall.x1 - wall.x0).abs()
+          : (wall.y1 - wall.y0).abs();
+      if (length <= 0 || wall.thicknessM <= 0) continue;
+      final wallH = wall.heightM > 0 ? wall.heightM : hStorey;
+      shareStiffness.add(
+        wallStiffnessFactor *
+            wall.thicknessM *
+            length *
+            length *
+            length /
+            (wallH * wallH * wallH),
+      );
+    }
     final shareTotal = shareStiffness.fold(0.0, (a, e) => a + e);
     // Every element's share over the total, and the total is every element:
     // the shares sum to the storey force by construction, which is the check
     // LateralBaseActions prints.
-    final shares = <double>[
+    final allShares = <double>[
       for (final k in shareStiffness)
         shareTotal <= 0
             ? c.storeyForcesKN[s] / present.length
             : c.storeyForcesKN[s] * k / shareTotal,
     ];
+    // The columns take their own shares and only theirs: a wall's share handed
+    // to a frame node would put the wall's force back on the frame.
+    final shares = allShares.take(columnCount).toList();
     // The torsion turns the floor about its own centre of stiffness, which
     // for a plan of equal columns is the centroid of the columns. The force
     // on each column is the rotation's share: M times its lever arm over the
@@ -1050,10 +1077,10 @@ List<Frame3Load> lateralLoads(
 /// member of the frame and is designed on its share, the frame takes the whole
 /// force, which is conservative for the frame, and the wall is not designed.
 const String kWallNotInTheFrameNote =
-    'a wall\'s stiffness is not in this distribution: it is not a member of the '
-    'frame, and a share handed to it would leave the frame carrying 0.1 % of the '
-    'force with nothing designed for the other 99.9 %. The frame takes the whole '
-    'force, which is conservative for the frame, and the wall is not designed';
+    'a wall\'s stiffness is in this distribution with the columns\', so the '
+    'storey force is divided once and the shares sum to it. The frame carries '
+    'its columns\' share and not the walls\'; the walls are designed on their '
+    'own share by the wall engine, from the same storey shear';
 
 /// One element's share of one storey's lateral force: its own stiffness, and
 /// the force that stiffness takes.
@@ -1097,6 +1124,7 @@ List<LateralElementShare> lateralShares(
   LateralCase c, {
   Map<String, int>? columnSideMmByCode,
   int floorsPerGroup = 3,
+  double wallStiffnessFactor = 0.5,
 }) {
   final out = <LateralElementShare>[];
   for (var s = 0; s < c.storeyForcesKN.length; s++) {
@@ -1127,8 +1155,31 @@ List<LateralElementShare> lateralShares(
       // use: 12 E I / h^3 with I = s^4 / 12 cancels the 12.
       stiffness.add(sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey));
     }
+    // The walls of this storey are in the division, exactly as they are in
+    // [lateralLoads]: this row printed the columns' shares of a force the walls
+    // were carrying too, so the row and the frame disagreed the moment the walls
+    // entered. One list, one total, and the columns read the first
+    // `columnCount` entries of it.
+    final int columnCount = stiffness.length;
+    for (final wall in model.walls ?? const <WallNode>[]) {
+      if (wall.level != s) continue;
+      final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+      if (alongX != (c.axis == 'x')) continue;
+      final length = alongX
+          ? (wall.x1 - wall.x0).abs()
+          : (wall.y1 - wall.y0).abs();
+      if (length <= 0 || wall.thicknessM <= 0) continue;
+      final wallH = wall.heightM > 0
+          ? wall.heightM
+          : (model.storeyHeights != null && model.storeyHeights!.length > s
+              ? model.storeyHeights![s]
+              : model.storeyHeightM);
+      stiffness.add(wallStiffnessFactor *
+          wall.thicknessM * length * length * length /
+          (wallH * wallH * wallH));
+    }
     final total = stiffness.fold(0.0, (double a, double e) => a + e);
-    for (var pos = 0; pos < present.length; pos++) {
+    for (var pos = 0; pos < columnCount; pos++) {
       out.add(
         LateralElementShare(
           columnId: model.columns[present[pos]].id,

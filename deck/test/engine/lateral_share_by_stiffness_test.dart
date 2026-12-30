@@ -103,11 +103,14 @@ void main() {
     );
   });
 
-  test('a wall is not in the distribution, and the model says so', () {
-    // The wall's tL3/h3 is 1.648 against 0.000159 for a column: including it
-    // would hand it 99.9 % of the storey and leave the frame, which is the
-    // only thing solved, carrying 0.1 %. Until the wall is a member of the
-    // frame it stays out, and the row says why.
+  test('a wall is in the distribution, and the frame carries less for it', () {
+    // This test used to assert the opposite: that a wall's t L3/h3 stayed out of
+    // the division, because the frame was the only thing solved and a share
+    // handed to the wall would leave the frame carrying 0.1 % of the force with
+    // nothing designed for the other 99.9 %. Measured since: the frame
+    // distributed the whole storey force AND the wall design divided the same
+    // force over its walls, so the building resisted 2.0x what was applied
+    // (1477.4 kN applied, 1477.4 kN in the columns, 1477.4 kN in the walls).
     final BuildingModel bare = _model();
     final BuildingModel walled = BuildingModel.forTests(
       xSpans: bare.xSpans,
@@ -135,10 +138,22 @@ void main() {
         lateralShares(bare, frame3ForModel(bare, fcuMpa: 30), _case);
     final List<LateralElementShare> b =
         lateralShares(walled, frame3ForModel(walled, fcuMpa: 30), _case);
-    expect(b.length, a.length, reason: 'a wall is not an element of the frame');
+    // The frame still has the same columns and not one more: the wall is an
+    // element of the division, not a node of the frame.
+    expect(b.length, a.length);
+    // Every column on the storey the wall stands on carries less than it did
+    // without the wall: 0.5 x 0.25 x 6^3 / 3.2^3 = 1.648 against the twelve
+    // columns' 0.0229, so the wall holds 98.6 % of the stiffness and the frame
+    // carries the rest. The storeys the wall does not stand on are unchanged -
+    // a wall on the ground does not take a share of the fourth floor's force.
     for (var i = 0; i < a.length; i++) {
-      expect(b[i].shareKN, closeTo(a[i].shareKN, 1e-12));
+      if (b[i].storey == 1) {
+        expect(b[i].shareKN, lessThan(a[i].shareKN), reason: 'element $i');
+      } else {
+        expect(b[i].shareKN, closeTo(a[i].shareKN, 1e-12), reason: 'element $i');
+      }
     }
-    expect(kWallNotInTheFrameNote, contains('99.9'));
+    expect(b.first.shareKN, lessThan(0.05 * a.first.shareKN));
+    expect(kWallNotInTheFrameNote, contains('divided once'));
   });
 }

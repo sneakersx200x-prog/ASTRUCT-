@@ -33,6 +33,10 @@ List<WallNode>? modelWalls(List<WallInput>? walls) {
         y1: y1,
         thicknessM: t / 1000,
         heightM: h / 1000,
+        // The storey the row stands on. It was dropped here, so every wall a
+        // caller placed through this function landed on the ground storey and
+        // took the ground storey's shear.
+        level: w.level,
       ),
     );
   }
