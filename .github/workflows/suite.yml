@@ -67,7 +67,7 @@ jobs:
         run: |
           set +e
           flutter pub get > /dev/null 2>&1
-          files=$(git -C .. ls-files "$GLOB" | sed 's|^deck/||' | awk -v k="$PART" -v n="$OF" 'NR % n == (k - 1)')
+          files=$(git -C .. ls-files "deck/$GLOB" | sed 's|^deck/||' | awk -v k="$PART" -v n="$OF" 'NR % n == (k - 1)')
           count=$(printf '%s\n' "$files" | grep -c . )
           mkdir -p ../out
           if [ "$count" = "0" ]; then
@@ -126,23 +126,46 @@ jobs:
         run: |
           sha='${{ github.sha }}'
           echo "# suite on $sha" > aggregate.txt
-          ran=0; failed=0; slices=0
+          ran=0; failed=0; slices=0; nofiles=0; notests=0
           for f in out/*.txt; do
             [ -f "$f" ] || continue
             slices=$((slices+1))
             head=$(head -1 "$f")
+            files=$(printf '%s' "$head" | sed -E 's/.* files ([0-9]+).*/\1/')
             r=$(printf '%s' "$head" | sed -E 's/.* ran ([0-9]+).*/\1/')
             x=$(printf '%s' "$head" | sed -E 's/.* failed ([0-9]+).*/\1/')
-            ran=$((ran + r)); failed=$((failed + x))
             echo "$head" >> aggregate.txt
             tail -n +2 "$f" >> aggregate.txt
+            if [ -z "$files" ] || [ "$files" = "0" ]; then
+              echo "::error::a slice matched no files: $head"
+              nofiles=$((nofiles+1))
+            fi
+            if [ -z "$r" ] || [ "$r" = "0" ]; then
+              echo "::error::a slice ran no tests: $head"
+              notests=$((notests+1))
+            fi
+            ran=$((ran + ${r:-0})); failed=$((failed + ${x:-0}))
           done
           {
             echo "slices $slices ran $ran failed $failed sha $sha"
+            echo "slices that matched no files: $nofiles"
+            echo "slices that ran no tests: $notests"
             echo
             cat aggregate.txt
           } > full.txt
           cat full.txt
+          if [ "$slices" -lt 15 ]; then
+            echo "::error::only $slices slice artifacts arrived; the matrix is 15"
+            exit 1
+          fi
+          if [ "$nofiles" != "0" ]; then
+            echo "::error::$nofiles slice(s) matched no files - no test ran there"
+            exit 1
+          fi
+          if [ "$notests" != "0" ]; then
+            echo "::error::$notests slice(s) matched files and ran no tests"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: suite-aggregate
