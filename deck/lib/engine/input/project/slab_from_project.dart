@@ -19,20 +19,20 @@ const String kSlabModule = 'slab';
 class SlabKeys {
   const SlabKeys._();
 
-  static const String shortContinuity = 'shortContinuity';
-  static const String longContinuity = 'longContinuity';
-  static const String fcu = 'fcu';
-  static const String fy = 'fy';
-  static const String cover = 'cover';
-  static const String barDia = 'barDia';
-  static const String thickness = 'thickness';
-  static const String deadLoad = 'wDead';
-  static const String liveLoad = 'wLive';
+  static const StorageKey shortContinuity = StorageKey.slabShortContinuity;
+  static const StorageKey longContinuity = StorageKey.slabLongContinuity;
+  static const StorageKey fcu = StorageKey.slabFcu;
+  static const StorageKey fy = StorageKey.slabFy;
+  static const StorageKey cover = StorageKey.slabCover;
+  static const StorageKey barDia = StorageKey.slabBarDia;
+  static const StorageKey thickness = StorageKey.slabThickness;
+  static const StorageKey deadLoad = StorageKey.slabWDead;
+  static const StorageKey liveLoad = StorageKey.slabWLive;
 
   /// The part of the live load that stays on the panel, 0 to 1. The code leaves
   /// it to the designer, so it has no default: absent is "not entered", and the
   /// deflection's after-finishes part is then not computed.
-  static const String sustainedLiveFraction = 'sustainedLiveFraction';
+  static const StorageKey sustainedLiveFraction = StorageKey.slabSustainedLiveFraction;
 }
 
 /// What the project holds for one slab panel.
@@ -86,8 +86,8 @@ class SlabFromProject {
 
 /// Read the slab's inputs off the project.
 SlabFromProject slabFromProject(Project? project) {
-  double? num(String key) => project?.maybeNumber(kSlabModule, key);
-  int edges(String key) {
+  double? num(StorageKey key) => project?.numberAt(key);
+  int edges(StorageKey key) {
     final double? v = num(key);
     if (v == null) return 0;
     return v.round().clamp(0, 2);

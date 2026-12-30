@@ -389,18 +389,18 @@ RibbedPanels ribbedPanelsForModel(BuildingModel model) {
   // that is not the slab's own: it lives in `cover`, where the cover rule and
   // this design both read it, so the loop names the module beside the key
   // instead of assuming `slab` for all of them.
-  const Map<String, (String, String)> required = <String, (String, String)>{
-    'ribSpacingMm': ('slab', 'ribSpacingMm'),
-    'ribWidthMm': ('slab', 'ribWidthMm'),
-    'toppingMm': ('slab', 'toppingMm'),
-    'ribDepthMm': ('slab', 'ribDepthMm'),
-    'cover': ('cover', 'slab'),
-    'barDia': ('slab', 'barDia'),
-    'fcu': ('slab', 'fcu'),
-    'fy': ('slab', 'fy'),
+  const Map<String, StorageKey> required = <String, StorageKey>{
+    'ribSpacingMm': StorageKey.slabRibSpacingMm,
+    'ribWidthMm': StorageKey.slabRibWidthMm,
+    'toppingMm': StorageKey.slabToppingMm,
+    'ribDepthMm': StorageKey.slabRibDepthMm,
+    'cover': StorageKey.coverSlab,
+    'barDia': StorageKey.slabBarDia,
+    'fcu': StorageKey.slabFcu,
+    'fy': StorageKey.slabFy,
   };
-  for (final MapEntry<String, (String, String)> e in required.entries) {
-    final double? v = inputs.project?.maybeNumber(e.value.$1, e.value.$2);
+  for (final MapEntry<String, StorageKey> e in required.entries) {
+    final double? v = inputs.project?.numberAt(e.value);
     if (v == null || v <= 0) absent.add(e.key);
   }
   if (missing.isNotEmpty || absent.isNotEmpty) {

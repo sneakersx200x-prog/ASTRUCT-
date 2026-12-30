@@ -397,7 +397,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
   }
 
   String? _wholeNumberText(Project p, String module, String key) {
-    final double? value = p.maybeNumber(module, key);
+    final double? value = p.numberAt(StorageKey.of(module, key)!);
     if (value == null || !value.isFinite || value != value.roundToDouble()) {
       return null;
     }

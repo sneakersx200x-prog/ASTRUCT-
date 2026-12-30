@@ -186,6 +186,7 @@ enum StorageKey {
   modelBraceConditionNoLargeOpenings('model', 'braceConditionNoLargeOpenings'),
   modelBraceConditionNoSuddenStiffness('model', 'braceConditionNoSuddenStiffness'),
   modelBraceConditionUniformLoads('model', 'braceConditionUniformLoads'),
+  beamTopBarMm('beam', 'beamTopBarMm'),
 
   ;
 

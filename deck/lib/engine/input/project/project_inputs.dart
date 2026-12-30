@@ -82,13 +82,8 @@ class ProjectInputs {
       (project?.numberAt(StorageKey.modelSlabThicknessM) ?? kSlabThicknessM) *
           1000;
 
-  double number(String module, String key, double fallback) =>
-      project?.number(module, key, fallback) ?? fallback;
-
   /// The project's own value, or null when the project does not hold one. Use
   /// this wherever the screen has to tell an empty field from a typed zero.
-  double? maybeNumber(String module, String key) => project?.maybeNumber(module, key);
-
   /// The number under a registry key, or null when the project holds none.
   ///
   /// ProjectInputs is the door a design reads the project through, so it
@@ -431,17 +426,17 @@ MaterialsReadiness materialsReadiness(ProjectInputs i) {
 /// The beam's bar, from the project when it has one and from the sheet's own
 /// diameter when it has not: the drawing was built on that, and the note beside
 /// it names it as the sheet's, not the project's.
-double _beamBarMm(ProjectInputs i, String key, double sheetMm) {
-  final v = i.project?.value<num>('beam', key)?.toDouble();
+double _beamBarMm(ProjectInputs i, StorageKey key, double sheetMm) {
+  final v = i.project?.get<num>(key)?.toDouble();
   if (v != null && v > 0) return v;
   return sheetMm;
 }
 
 double beamBottomBarMm(ProjectInputs i) =>
-    _beamBarMm(i, 'beamBottomBarMm', hisBeamBottomMm.first);
+    _beamBarMm(i, StorageKey.beamBottomBarMm, hisBeamBottomMm.first);
 
 double beamTopBarMm(ProjectInputs i) =>
-    _beamBarMm(i, 'beamTopBarMm', hisBeamTopMm.first);
+    _beamBarMm(i, StorageKey.beamTopBarMm, hisBeamTopMm.first);
 
 /// The plaster each member's own key carries. The names are the page's, and the
 /// keys are the registry's: a member with no entry has no plaster, which is what
