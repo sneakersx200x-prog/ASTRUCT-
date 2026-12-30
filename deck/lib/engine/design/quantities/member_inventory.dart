@@ -53,18 +53,18 @@ class MemberInventory {
   final List<MemberEntry> entries;
 
   List<MemberEntry> get counted =>
-      entries.where((⁦e⁩) => e.state == MemberState.counted).toList();
+      entries.where((e) => e.state == MemberState.counted).toList();
 
   List<MemberEntry> get short =>
-      entries.where((⁦e⁩) => e.state == MemberState.short).toList();
+      entries.where((e) => e.state == MemberState.short).toList();
 
   List<MemberEntry> get notRepresented =>
-      entries.where((⁦e⁩) => e.state == MemberState.notRepresented).toList();
+      entries.where((e) => e.state == MemberState.notRepresented).toList();
 
   /// Members the building does not have. Listed so a reader is not left looking
   /// for them, and counted nowhere.
   List<MemberEntry> get notInBuilding =>
-      entries.where((⁦e⁩) => e.state == MemberState.notInBuilding).toList();
+      entries.where((e) => e.state == MemberState.notInBuilding).toList();
 
   /// The three numbers, in the order the bill prints them: counted, short, not
   /// represented. One number would hide the members this list exists for.
@@ -81,10 +81,10 @@ class MemberInventory {
   /// The members a reader has to be told about, in one sentence: the short ones
   /// by name and why, then the ones the model cannot represent.
   String get note => tpl(
-    '${short.isEmpty ? '' : 'short: ${short.map((⁦e⁩) => e.label).join('، ')}. '}'
-        '${notRepresented.isEmpty ? '' : 'not represented in the model, so not counted at all: ${notRepresented.map((⁦e⁩) => e.label).join('، ')}'}',
-    '${short.isEmpty ? '' : 'ناقص: ${short.map((⁦e⁩) => e.label).join('، ')}. '}'
-        '${notRepresented.isEmpty ? '' : 'غير ممثل في الموديل فلا يحسب أصلا: ${notRepresented.map((⁦e⁩) => e.label).join('، ')}'}',
+    '${short.isEmpty ? '' : 'short: ${short.map((e) => e.label).join('، ')}. '}'
+        '${notRepresented.isEmpty ? '' : 'not represented in the model, so not counted at all: ${notRepresented.map((e) => e.label).join('، ')}'}',
+    '${short.isEmpty ? '' : 'ناقص: ${short.map((e) => e.label).join('، ')}. '}'
+        '${notRepresented.isEmpty ? '' : 'غير ممثل في الموديل فلا يحسب أصلا: ${notRepresented.map((e) => e.label).join('، ')}'}',
     const [],
   );
 }
