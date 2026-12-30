@@ -19,6 +19,7 @@
 /// source of truth for the drawing.
 library;
 
+import 'drawing_words.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -338,10 +339,10 @@ class StairViewPainter extends CustomPainter {
     double captionWidthPx(SheetText s) {
       final TextPainter tp = TextPainter(
         text: TextSpan(
-          text: s.text,
+          text: drawingText(s.text),
           style: _style(captionPx, bold: s.bold),
         ),
-        textDirection: directionOf(s.text),
+        textDirection: directionOf(drawingText(s.text)),
         maxLines: 1,
       )..layout();
       return tp.width;
@@ -362,7 +363,7 @@ class StairViewPainter extends CustomPainter {
       // title anchored in model millimetres lands on whatever is drawn at that
       // point, and a sheet whose title is hidden under a dimension is a sheet
       // nobody can file.
-      final bool sentence = s.text.trim() == view.title.trim() ||
+      final bool sentence = drawingText(s.text).trim() == drawingText(view.title).trim() ||
           captionWidthPx(s) > size.width * 0.25;
       (sentence ? captions : marks).add(s);
     }
@@ -382,11 +383,11 @@ class StairViewPainter extends CustomPainter {
     for (final SheetText c in captions) {
       final TextPainter tp = TextPainter(
         text: TextSpan(
-          text: c.text,
+          text: drawingText(c.text),
           style: _style(captionPx, bold: c.bold)
               .copyWith(color: c.bold ? t.text : t.muted),
         ),
-        textDirection: directionOf(c.text),
+        textDirection: directionOf(drawingText(c.text)),
         maxLines: 2,
         ellipsis: '…',
       )..layout(maxWidth: math.max(40, size.width - 12));
@@ -396,10 +397,10 @@ class StairViewPainter extends CustomPainter {
     for (final SheetText n in notes) {
       final TextPainter tp = TextPainter(
         text: TextSpan(
-          text: n.text,
+          text: drawingText(n.text),
           style: _style(notePx).copyWith(color: t.muted),
         ),
-        textDirection: directionOf(n.text),
+        textDirection: directionOf(drawingText(n.text)),
         maxLines: 3,
         ellipsis: '…',
       )..layout(maxWidth: math.max(40, size.width - 26));
@@ -509,7 +510,7 @@ class StairViewPainter extends CustomPainter {
       if (a.label.isNotEmpty) {
         _label(
           canvas,
-          a.label,
+          drawingText(a.label),
           at(a.to) + const Offset(4, -4),
           heightMm: 45,
           scale: scale,
@@ -522,7 +523,7 @@ class StairViewPainter extends CustomPainter {
     for (final SheetText s in marks) {
       _label(
         canvas,
-        s.text,
+        drawingText(s.text),
         at(s.at),
         heightMm: s.heightMm,
         scale: scale,
@@ -616,14 +617,14 @@ class StairViewPainter extends CustomPainter {
     final TextStyle style = _style(12, bold: true);
     drawText(
       canvas,
-      view.title,
+      drawingText(view.title),
       Offset(size.width / 2, size.height / 2 - 14),
       style,
       maxWidth: size.width - 16,
     );
     _paragraph(
       canvas,
-      view.note,
+      drawingText(view.note),
       Rect.fromLTWH(8, size.height / 2 - 2, size.width - 16, size.height / 2),
       _style(11),
     );
@@ -811,7 +812,7 @@ class StairViewPainter extends CustomPainter {
     // number at the smallest size that can still be read.
     _label(
       canvas,
-      d.text,
+      drawingText(d.text),
       Offset((a2.dx + b2.dx) / 2, (a2.dy + b2.dy) / 2),
       // The number is a paper size like every other label on the sheet: 42 mm
       // of model at the view's scale, floored at the smallest text a reader can
@@ -1602,7 +1603,7 @@ class StairSheetPainter extends CustomPainter {
                   const TextStyle(fontFamilyFallback: <String>['NotoSansArabic']))
               .copyWith(fontSize: paperMm, fontWeight: s.bold ? FontWeight.w800 : FontWeight.w600),
         ),
-        textDirection: directionOf(s.text),
+        textDirection: directionOf(drawingText(s.text)),
         maxLines: 1,
       )..layout();
       final double rawW =
@@ -1645,7 +1646,7 @@ class StairSheetPainter extends CustomPainter {
                           fontFamilyFallback: <String>['NotoSansArabic']))
                   .copyWith(fontSize: DrawingScale.minTextMm),
             ),
-            textDirection: directionOf(n.text),
+            textDirection: directionOf(drawingText(n.text)),
             maxLines: 3,
             ellipsis: '…',
           )..layout(maxWidth: math.max(40, paperW - 26));
