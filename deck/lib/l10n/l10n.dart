@@ -975,7 +975,7 @@ const Map<String, String> _ar = {
   'REVIEW: did not settle in {0} passes - the section was still growing when the loop stopped, so the load on it is short by its own last increment of self weight and this row is not a design':
       'مراجعة: ما استقرش في {0} دورة — القطاع كان لسه بيكبر لما اللوب وقف، فالحمل عليه ناقص بآخر زيادة من وزنه الذاتي، والصف ده مش تصميم',
   'REVIEW: the section did not meet its own demand in the passes it took ({0} mm short)':
-      'مراجعة: القطاع ما غطّاش الحمل المطلوب منه في عدد الدورات اللي أخدها ({0} مم ناقصة)',
+      'مراجعة: القطاع ما غطاش الحمل المطلوب منه في عدد الدورات اللي أخدها ({0} مم ناقصة)',
   'The sheet holds these five': 'الشيت بيحتفظ بالخمسة دول',
   'Results': 'النتائج',
   'Not computed': 'مش محسوب',
