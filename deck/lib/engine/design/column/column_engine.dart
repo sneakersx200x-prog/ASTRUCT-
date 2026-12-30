@@ -2415,7 +2415,7 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      const double share = 1.0;
       final t = puBase[i];
       final lamX = hoX[i].ratio! * clear[i] * 1000;
       final lamY = hoY[i].ratio! * clear[i] * 1000;
@@ -2552,7 +2552,7 @@ class ColumnsDesign {
         final t = pu[i];
         if (t <= 0) continue;
         final factor = c.momentFactor(loc.type);
-        final share = i + 1 == ng ? 1.0 : 0.5;
+        const double share = 1.0;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
         final lamX = hoX[i].ratio! * clear[i] * 1000;
@@ -2646,7 +2646,7 @@ class ColumnsDesign {
 
     for (var i = 0; i < ng; i++) {
       final factor = c.momentFactor(loc.type);
-      final share = i + 1 == ng ? 1.0 : 0.5;
+      const double share = 1.0;
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
