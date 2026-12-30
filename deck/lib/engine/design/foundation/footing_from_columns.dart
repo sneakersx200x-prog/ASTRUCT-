@@ -124,6 +124,7 @@ FootingsFromColumns footingsFromColumns(
         base.myByStoreyKNm.isNotEmpty ? base.myByStoreyKNm.first : base.myKNm;
     inputs.add(
       FootingInput(
+        name: code,
         code: code,
         type: FootingType.of(base.type.code),
         puKN: base.puKN,

@@ -372,11 +372,27 @@ const String footingOutsideKern =
 /// is an analysis method and not a clause of ECP 203-2025. The verdict stays
 /// REVIEW for the same reason: a method is not a clause, and a green mark would
 /// say it was.
+/// The refusal when the resultant leaves the base itself.
+///
+/// [footingOutsideKern] is the kern - 6 ex/B + 6 ey/L over one - and past it the
+/// base lifts off but still carries the load on the contact that is left. When
+/// the eccentricity reaches half the dimension, B' = B - 2e is zero: there is no
+/// contact left, the pad turns over, and there is nothing to put a pressure or a
+/// bar area on. A pad that answers this with a steel area is a pad nobody can
+/// build, and the number reads as a design.
+const String footingOutsideBase =
+    'the resultant is outside the base itself: the eccentricity is {0} of the '
+    'footing dimension, past half of it, so no part of the base is in contact '
+    'and the footing turns over. No size, no pressure and no steel are given '
+    'here: the pad has to be enlarged, or the column moved, and then designed '
+    'again.';
+
 const String footingReducedAreaMethod =
     'reduced area: B\' = B - 2e and L\' = L - 2e, the load carried on the contact that is left. This is an analysis method, not a clause of ECP 203-2025 - the print we hold has no rule for the lifted case (6-7-2-1, p.6-69 assumes full contact) - so the row reads REVIEW and not PASS.';
 
 class FootingInput {
   const FootingInput({
+    this.name = '',
     required this.code,
     required this.type,
     required this.puKN,
@@ -395,6 +411,11 @@ class FootingInput {
     this.requiredSlidingFactor,
     this.requiredOverturningFactor,
   });
+
+  /// The column's name, C1, C2 ... as the column design names it. Carried so a
+  /// footing this engine refuses can be named in the table instead of vanishing
+  /// from it.
+  final String name;
 
   /// The axial under the seismic combination of 8-5, not the gravity one: a
   /// sliding check done on the gravity axial is a check of a load case the
@@ -998,13 +1019,31 @@ class FootingsDesign {
     this.inputs, {
     List<FootingSkipped> skipped = const <FootingSkipped>[],
     this.columnRefusal,
-  }) : skipped = _withTheRefusalRow(config, skipped) {
+  }) : _skipped = List<FootingSkipped>.of(
+         _withTheRefusalRow(config, skipped),
+       ) {
     // No allowable bearing pressure, no design. Not a design on a zero and not
     // a design on a typical value: the footing's size comes from this number,
     // so without it there is nothing to size.
     if (missing.isNotEmpty) return;
     for (final i in inputs) {
-      results.add(_design(i));
+      final FootingResult r = _design(i);
+      // The resultant's own eccentricity over the base, from the equilibrium
+      // the row already computes: at half the dimension there is no contact
+      // left, the pad turns over, and a pad that answers that with a steel
+      // area is a design nobody can build. Refused by name, not sized.
+      final double? eOverB = r.equilibrium?.eccentricityOverB(r.sizeBM);
+      if (eOverB != null && eOverB > 0.5) {
+        _skipped.add(
+          FootingSkipped(column: i.name, reasons: <FootingReason>[
+            FootingReason(footingOutsideBase, <String>[
+              eOverB.toStringAsFixed(3),
+            ]),
+          ]),
+        );
+        continue;
+      }
+      results.add(r);
     }
   }
 
@@ -1118,7 +1157,10 @@ class FootingsDesign {
   /// The columns this set has no footing for, each with its reason. A set with a
   /// column here is not a complete set, and it says so rather than leaving the
   /// column out of the table.
-  final List<FootingSkipped> skipped;
+  final List<FootingSkipped> _skipped;
+
+  /// The columns this set has no footing for, each with its reason.
+  List<FootingSkipped> get skipped => _skipped;
   final List<FootingInput> inputs;
   final List<FootingResult> results = [];
 
