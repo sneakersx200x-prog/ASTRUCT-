@@ -1050,11 +1050,36 @@ class SheetComposer {
     return (minY: lo!, maxY: hi!);
   }
 
-  static double _inkMm(String s, double heightMm) {
-    final inked = withoutIsolates(s);
-    final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(inked);
-    return inked.length * heightMm * (arabic ? 1.12 : 0.62);
-  }
+  static double _inkMm(String s, double heightMm) =>
+      plateTextWidthMm(s, heightMm);
 
   static const String _textLayer = SheetFrame.textLayer;
 }
+
+
+/// The ink a string takes on a plate, in paper millimetres.
+///
+/// One rule for the pitch that lays the columns out and for the word that is
+/// drawn in them. There were two: this file reserved 0.62 of the height per
+/// character and the renderer advanced 0.55 of a line box that is 1.32 times
+/// the height - 0.726. A column pitched at 0.62 printed `Ø16@165` and `2734`
+/// on top of each other, and the row on the shop drawing read `Ø16@1652734`:
+/// a man cannot cut a bar from that, and the row was counted as if he could.
+///
+/// The advance per character is the renderer's, because the renderer is what
+/// puts ink on the paper; the sheet only reserves room for it.
+double plateTextWidthMm(String s, double heightMm, {bool? arabic}) {
+  final inked = withoutIsolates(s);
+  final bool ar = arabic ?? RegExp(r'[\u0600-\u06FF]').hasMatch(inked);
+  return inked.length * heightMm * (ar ? _arabicAdvance : _latinAdvance);
+}
+
+/// The advance per character, over the height the sheet gives the word.
+///
+/// Latin is the renderer's own: it sets a line box 1.32 times the height and
+/// advances 0.55 of that box. Arabic is the number this file already carried,
+/// 1.0, because it was measured rather than assumed - "طول القص" is 20 mm at the
+/// height the schedule is set in - and the renderer's 0.52 was the estimate that
+/// printed those words on top of each other.
+const double _latinAdvance = 1.32 * 0.55;
+const double _arabicAdvance = 1.0;

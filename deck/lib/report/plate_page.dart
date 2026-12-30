@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../dxf/dxf_document.dart';
+import '../dxf/sheet_compose.dart' show plateTextWidthMm;
 import 'arabic_shape.dart';
 import 'drawing_palette.dart';
 import 'report_fonts.dart';
@@ -93,7 +94,7 @@ class PlatePage {
       final arabic = _isArabic(clean);
       final size = ink.pt(e.heightMm) * 1.32;
       final text = arabic ? shapeArabic(clean) : clean;
-      final width = _width(text, size, arabic);
+      final width = _width(text, e.heightMm);
       var left = ink.x(e.at.x);
       switch (e.align) {
         case DxfAlign.right:
@@ -132,8 +133,11 @@ class PlatePage {
   /// A rough width: the faces are proportional, and a word's box only has to be
   /// close enough that a centred number sits on its line. The Latin face is
   /// narrower than the Arabic one, which is why the factor is not one.
-  static double _width(String s, double size, bool arabic) =>
-      s.length * size * (arabic ? 0.52 : 0.55);
+  /// The advance of a word, from the one rule the sheet reserves room with:
+  /// `plateTextWidthMm`. A renderer that measured its own way is how `Ø16@165`
+  /// came to be drawn over `2734`.
+  static double _width(String s, double heightMm) =>
+      plateTextWidthMm(s, heightMm);
 
   static bool _isArabic(String s) {
     for (final r in s.runes) {
