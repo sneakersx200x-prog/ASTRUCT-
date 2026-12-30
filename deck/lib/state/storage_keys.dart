@@ -151,4 +151,24 @@ enum StorageKey {
   wallsVerticalBarMm('walls', 'verticalBarMm'),
   wallsVerticalSpacingMm('walls', 'verticalSpacingMm'),
   windInput('wind', 'input'),
+  ;
+
+  const StorageKey(this.module, this.storedAs);
+
+  /// The module (the project's map) the key lives in.
+  final String module;
+
+  /// The name the value is stored under inside [module]. Not called `name`:
+  /// [Enum] already has one, and that one is the Dart identifier.
+  final String storedAs;
+
+  /// The key for a module and a name, or null when the pair is not
+  /// declared. A reader that cannot find its key here is reading a name
+  /// nobody declared.
+  static StorageKey? of(String module, String storedAs) {
+    for (final StorageKey k in StorageKey.values) {
+      if (k.module == module && k.storedAs == storedAs) return k;
+    }
+    return null;
+  }
 }
