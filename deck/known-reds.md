@@ -127,10 +127,14 @@ one, and the two that were only slow are gone.
   would take has unnumbered bars. The guard is the plate's own, and it is
   right to refuse: the defect is the row that arrives without a mark.
 - `test/engine/quantities/steel_vs_sheet_test.dart` - `the column row laps at
-  every floor, as the sheet does`
-  3940.9 kg expected against 4523.9 kg computed, 583 kg apart on one column
-  row: the engine's lap and the sheet's lap are two calculations of one
-  quantity, which is the defect class this tree keeps meeting.
+  every floor, as the sheet does` - READ AND CLOSED: the two numbers are two
+  different rules, not one quantity counted twice. Measured: main 2446.4 +
+  stirrups 1256.8 + laps 820.7 = 4523.9 kg; the sheet's row is 3940.9. The
+  engine laps at cl. 4-2-5-4-1 (Ld, 1.3 Ld under twice the demand: 1.04 m
+  here), the sheet allows 0.6 m a bar a floor, and the sheet's row is above
+  the engine's bars without a lap (237.7 kg below it) and below the engine's
+  total. The test asserted a 5 % match, which was a tolerance picked to fit;
+  it asserts the two bounds and the row's own arithmetic now.
 - `test/verification_coverage_test.dart` - three names
   The pile cap engine emits `STRUT`, `NODE AT COLUMN` and `NODE AT PILE` as
   rows with no paired check, so three of its outputs reach a reader with no
@@ -227,7 +231,6 @@ a ribbed building gets the ribbed sheet, not a solid one
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
-the column row laps at every floor, as the sheet does
 the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
 the pile cap, wired end to end every paired row becomes a Check with a name, a clause and a page

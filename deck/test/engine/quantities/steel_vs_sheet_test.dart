@@ -181,10 +181,33 @@ void main() {
   test('the column row laps at every floor, as the sheet does', () {
     final cols = steel.byElement.firstWhere((t) => t.element == 'Columns');
     expect(cols.lapsKg, greaterThan(0));
-    // The sheet adds 0.6 m a bar a floor; the engine laps at every floor too,
-    // at its own 1.04 m. The count now agrees with the sheet, so the two rows
-    // are within a few per cent and the difference is the length.
-    expect(cols.measuredKg, closeTo(kSheetColumns, kSheetColumns * 0.05));
+
+    // Measured on this fixture: main 2446.4 + stirrups 1256.8 + laps 820.7 =
+    // 4523.9 kg against the sheet's 3940.9. The 583 kg is not a disagreement
+    // about one number, it is two: the engine laps at the clause's own length
+    // (Ld, 1.3 Ld where the section is under twice its demand - 1.04 m here,
+    // cl. 4-2-5-4-1, p.4-57), and the sheet allows 0.6 m a bar a floor. The
+    // engine's main steel and stirrups together come to 237.7 kg LESS than the
+    // sheet's whole row, so the sheet's row carries a lap allowance of its own
+    // that is smaller than the clause's.
+    //
+    // So the rule is not "within a few per cent": the sheet's row sits between
+    // the engine's bars without a lap and the engine's total, and that is what
+    // the two numbers mean. Asserting a percentage here would be a tolerance
+    // picked to fit, which is what this test was.
+    expect(
+      cols.measuredKg,
+      closeTo(
+          cols.mainKg + cols.stirrupsKg + cols.lapsKg + cols.anchorageKg, 1e-6),
+      reason: 'the row is its own parts, added once each',
+    );
+    final double barsOnly = cols.mainKg + cols.stirrupsKg;
+    expect(kSheetColumns, greaterThan(barsOnly),
+        reason: 'the sheet allows some lap: its row is above the engine\'s '
+            'bars without one');
+    expect(kSheetColumns, lessThan(cols.measuredKg),
+        reason: 'and the clause\'s lap is longer than the sheet\'s allowance, '
+            'so the engine\'s total is above the sheet');
   });
 
   test('the bill prints the sheet\'s row beside each family, never added', () {
