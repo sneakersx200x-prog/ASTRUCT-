@@ -22,7 +22,8 @@ final RegExp _arabic = RegExp(r'[\u0621-\u064A]');
 final RegExp _latin = RegExp(r'[A-Za-z]');
 final RegExp _isolate = RegExp(r'[\u2066-\u2069]|\\u206[6-9]');
 final RegExp _latinWord = RegExp(r'[A-Za-z]{2,}');
-final RegExp _letterRef = RegExp(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z])');
+final RegExp _letterRef =
+    RegExp(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z]|[A-Za-z][\d\s\-–]*\d|\d[\d\s\-–]*[A-Za-z])');
 final RegExp _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*');
 final RegExp _literal = RegExp(
   r"'((?:[^'\\]|\\.)*)'" r'|"((?:[^"\\]|\\.)*)"',

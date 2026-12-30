@@ -59,7 +59,12 @@ ISOLATE = re.compile(r'[\u2066-\u2069]|\\u206[6-9]')
 # Latin letters are counted.
 INTERPOLATION = re.compile(r'\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*')
 LATIN_WORD = re.compile(r'[A-Za-z]{2,}')
-LETTER_REF = re.compile(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z])')
+# A Latin letter inside a digit run is a reference whatever punctuation sits
+# between them: `p.6-44` and `(8-2-a)` are the same shape of hazard, and a rule
+# that only allowed a letter touching a digit missed the second one - the
+# integrator's mutation test proved it by removing an isolate from `(8-2-a)`
+# and watching the count not move.
+LETTER_REF = re.compile(r'(?:[A-Za-z]\.?\s?\d|\d\s?[A-Za-z]|[A-Za-z][\d\s\-–]*\d|\d[\d\s\-–]*[A-Za-z])')
 ANY_LATIN = re.compile(r'[A-Za-z]')
 ANY_REF = re.compile(r'(?:\d+\s?[-–]\s?\d+|p\.\s?\d+|\bEq\b|\bcl\b|\bTable\b)')
 STRING = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
