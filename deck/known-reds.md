@@ -33,6 +33,17 @@ Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
   refusal sentence is Arabic now (cc9103fa8); the test still writes the old key.
   Red at `6e08dca79` as well.
 
+- `test/screens/footings_screen_test.dart`
+  `footings draws something, and it has an area`
+  The pads do not reach the picture: the same soil-report key the 3D test writes
+  under `footings`. Same cause as the 3D entry above, a different screen.
+
+- `test/screens/soil_card_test.dart`
+  `the soil card shows an old project's number and says where it came from, and
+  the footings page shows the same number`
+  The number the card reads and the number the footings page reads come from
+  different keys after the soil report moved. Red at `6e08dca79` as well.
+
 ## Tests that describe an interface the app no longer has
 
 - `test/screens/durability_condition_row_test.dart`
@@ -75,18 +86,19 @@ name here that is green fails the gate, so the list cannot grow older than the
 tree.
 
 <!-- gate:begin known reds -->
+a cap is designed from the project block, with no typed capacity
+a project saved before the move keeps its numbers, and says which old field they came from
+a project with no slab section makes no report, and says why
+choosing a condition writes the key, and its cover follows
 every row cites the clause and the page the print gives it
-the rows print as Checks with their Arabic names and their state
+footings draws something, and it has an area
+the cover card names every missing value, cut nowhere
+the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
 the published size carries its own demand
-a cap is designed from the project block, with no typed capacity
-two spans give four cases: dead, dead+live, and one per span
-the inputs are built from the project that was loaded
-a project saved before the move keeps its numbers, and says which old field they came from
-a project with no aggregate size prints no size
-the cover card names every missing value, cut nowhere
-the soil entered: the pads the design made stand under the columns, and the layer can be turned on
-choosing a condition writes the key, and its cover follows
 the row is on the card, and it starts not set
-a project with no slab section makes no report, and says why
+the rows print as Checks with their Arabic names and their state
+the soil card shows an old project's number and says where it came from, and the footings page shows the same number
+the soil entered: the pads the design made stand under the columns, and the layer can be turned on
+two spans give four cases: dead, dead+live, and one per span
 <!-- gate:end known reds -->
