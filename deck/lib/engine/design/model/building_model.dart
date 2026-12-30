@@ -593,7 +593,21 @@ class BuildingModel {
   /// The design areal load the columns carry: the loads' own factored result,
   /// never a stored number. Null while a load is missing, or while the model
   /// was given a design load its loads do not produce.
+  /// Computed once per model. The combination table is built inside
+  /// [governingGravityCombination], and this getter is read per beam line and
+  /// per slab panel: computing it on every read put a table allocation in the
+  /// inner loop and made the columns screen seven times slower than it was.
+  /// The model is immutable, so the first answer is the answer.
+  double? _designLoadCache;
+  bool _designLoadCached = false;
+
   double? get designLoadKnm2 {
+    if (_designLoadCached) return _designLoadCache;
+    _designLoadCached = true;
+    return _designLoadCache = _designLoad();
+  }
+
+  double? _designLoad() {
     if (designLoadConflict != null) return null;
     final double? dead = loads.totalDeadKnm2;
     final double? live = loads.liveKnm2;
