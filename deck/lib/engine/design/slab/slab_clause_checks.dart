@@ -14,7 +14,6 @@
 // ---------------------------------------------------------------------------
 
 import '../../input/tools/development_length.dart';
-import '../../input/tools/ld_rule.dart';
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import 'slab_deflection_check.dart';
@@ -544,18 +543,33 @@ List<Check> slabClauseChecks(
   final List<Check> out = <Check>[];
   // Item 2: the extension past the tension zone against the lap 4-2-5 puts on
   // the bar. The schedule does not compute where a tension zone ends, so the
-  // row is under review until a caller holds that number - it is not given the
-  // schedule's 0.75 Ld, which is the workbook's hooked-bar check threshold and
-  // not an extension.
-  // The drawn cut is span + 2 x 0.75 Ld on the workbook's ladder, so the run
-  // past the support face is 0.75 Ld. With the tension-zone end held, the
-  // extension the clause measures is what is left of that run past the zone.
-  final double drawnRunPastSupportMm =
-      0.75 * LdRule(fcu: design.fcu).forBar(design.barMm);
-  final double? extension = extensionBeyondTensionZoneMm ??
-      (tensionZoneEndMm == null
-          ? null
-          : drawnRunPastSupportMm - tensionZoneEndMm);
+  // row is under review until a caller holds that number.
+  //
+  // It is NOT given the workbook's 0.75 Ld. That number is the sheet's cut on
+  // its ladder - `span + 2 x 0.75 Ld`, his Bars!I46 - and 0.75 Ld is also the
+  // sheet's hooked-bar CHECK threshold in Bars!N39 to N41. Neither is an
+  // extension, and neither is the clause's requirement: item 2 holds the run
+  // past the zone to the lap of 4-2-5, L_b = Ld, and 1.3 Ld where more than
+  // half the bars are spliced at a section or the steel there is under twice
+  // what is required.
+  //
+  // Measuring the clause's Ld with the sheet's 0.75 Ld is measuring the bar
+  // with a shorter ruler than the clause holds it to - a quarter short in the
+  // ordinary case and 42 % short in the aggravated one. With a zone end at or
+  // after the support face the row could not pass at all: the test beside this
+  // one only made it pass by handing it a zone end of -150 mm, which no
+  // building has. A test that needs an impossible number to go green is a test
+  // that proves the row is broken, not that it works.
+  //
+  // `tensionZoneEndMm` stays in the signature because `slab.tensionZoneEnd` is
+  // a real project input, and it is read by nothing here on purpose: the test
+  // that pins that is the guard. When the drawn length arrives, that test fails
+  // and whoever wires it replaces the guard instead of deleting it quietly.
+  //
+  // TODO(slab-bar-extension): the real check needs the drawn bar length from
+  // the bar schedule - extension = drawn run past the zone - zone end - and
+  // compares it with Ld and 1.3 Ld. Until then the row says it is under review.
+  final double? extension = extensionBeyondTensionZoneMm;
   out.add(slabBarExtensionCheck(
     barMm: design.barMm,
     fy: design.fy,
