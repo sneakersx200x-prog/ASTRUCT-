@@ -985,7 +985,17 @@ List<Frame3Load> lateralLoads(
         arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
       }
     }
-    final sumSq = arms.fold(0.0, (a, r) => a + r * r);
+    // The force pair must net to zero on the elements that receive it. The
+    // centre of rigidity includes the walls, and a wall is not a member of
+    // this frame: the columns' arms then do not add to zero, and the pair left
+    // a net horizontal force on the floor that nobody applied - 591 kN on a
+    // five-storey frame pushed by 500. The arms are taken about the columns'
+    // own centroid for the pair; the torsion moment itself is still the case's,
+    // computed about the centre that knows the walls.
+    final double meanArm =
+        arms.isEmpty ? 0.0 : arms.fold(0.0, (a, r) => a + r) / arms.length;
+    final List<double> pairArms = <double>[for (final a in arms) a - meanArm];
+    final sumSq = pairArms.fold(0.0, (a, r) => a + r * r);
     for (var pos = 0; pos < present.length; pos++) {
       final n = probe.nodeOf[level][present[pos]];
       final share = shares[pos];
@@ -994,7 +1004,7 @@ List<Frame3Load> lateralLoads(
       if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
         // A push along x turned about the vertical gives a force along z, and
         // the other way round. The sign is the arm's own.
-        final f = torsion * arms[pos] / sumSq;
+        final f = torsion * pairArms[pos] / sumSq;
         if (c.axis == 'x') {
           fz += f;
         } else {
