@@ -78,6 +78,11 @@ Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
 - `test/engine/soil_numbers_single_source_test.dart` - `a project saved before
   the move keeps its numbers, and says which old field they came from`
 
+- `test/state/slab_persist_test.dart`
+  `a panel with no continuous edge is a panel, not a missing input`
+  The saved-panel round trip. Red at `6e08dca79` as well; the panel's edge
+  state does not survive the save.
+
 ## The list the gate reads
 
 One test name per line between the markers. The prose above says why each one is
@@ -101,4 +106,5 @@ the rows print as Checks with their Arabic names and their state
 the soil card shows an old project's number and says where it came from, and the footings page shows the same number
 the soil entered: the pads the design made stand under the columns, and the layer can be turned on
 two spans give four cases: dead, dead+live, and one per span
+a panel with no continuous edge is a panel, not a missing input
 <!-- gate:end known reds -->
