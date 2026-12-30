@@ -214,16 +214,6 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   /// The plaster a member carries, by the name the screen writes. A member
   /// with no entry has none: the rule then adds nothing, which is what the app
   /// did for every member until the field existed.
-  /// The plaster each member's own key carries. The names are the page's, and
-  /// the keys are the registry's: a member with no entry has no plaster, which
-  /// is what the rule adds nothing for.
-  static const Map<String, StorageKey> _plasterKeys = <String, StorageKey>{
-    'slab': StorageKey.coverSlabPlaster,
-    'beam': StorageKey.coverBeamPlaster,
-    'column': StorageKey.coverColumnPlaster,
-    'footing': StorageKey.coverFootingPlaster,
-  };
-
   PlasterType plasterOf(String member) {
     final StorageKey? key = _plasterKeys[member];
     if (key == null) return PlasterType.none;
@@ -452,4 +442,14 @@ double beamBottomBarMm(ProjectInputs i) =>
 
 double beamTopBarMm(ProjectInputs i) =>
     _beamBarMm(i, 'beamTopBarMm', hisBeamTopMm.first);
+
+/// The plaster each member's own key carries. The names are the page's, and the
+/// keys are the registry's: a member with no entry has no plaster, which is what
+/// the rule adds nothing for.
+const Map<String, StorageKey> _plasterKeys = <String, StorageKey>{
+  'slab': StorageKey.coverSlabPlaster,
+  'beam': StorageKey.coverBeamPlaster,
+  'column': StorageKey.coverColumnPlaster,
+  'footing': StorageKey.coverFootingPlaster,
+};
 
