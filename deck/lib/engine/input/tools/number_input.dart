@@ -45,6 +45,25 @@ String normalizeNumberText(String raw) {
   return out.toString();
 }
 
+/// One number, or null if what is there is not a finite one.
+///
+/// `double.tryParse('NaN')` returns NaN and `double.tryParse('Infinity')`
+/// returns Infinity, and neither is null. A field holding either reaches the
+/// engine as a number it never had: the rows print `NaN`, or the first
+/// `round()` on the way to a drawing throws
+/// `Unsupported operation: Infinity or NaN toInt` and the page is gone. A
+/// number too large for a double, `1e400`, parses to the same Infinity, so the
+/// gate is not only about the two words.
+///
+/// The text is taken as it is written, with no digit or separator rewriting:
+/// each screen already normalizes the text its own way before it gets here, and
+/// a shared normalizer would move numbers that are right today.
+double? parseFinite(String? raw) {
+  if (raw == null) return null;
+  final double? v = double.tryParse(raw.trim());
+  return v != null && v.isFinite ? v : null;
+}
+
 /// One number, or null if what he typed is not one. A decimal comma is
 /// accepted as well as a point, because a numeric keypad set to Arabic often
 /// produces one.
@@ -52,7 +71,7 @@ double? parseNumber(String? raw) {
   if (raw == null) return null;
   final text = normalizeNumberText(raw).trim();
   if (text.isEmpty) return null;
-  final direct = double.tryParse(text);
+  final direct = parseFinite(text);
   if (direct != null) return direct;
   if (text.contains(',') && !text.contains('.')) {
     final parts = text.split(',');
@@ -60,14 +79,14 @@ double? parseNumber(String? raw) {
       // Three digits after the comma is a thousands separator, not a decimal
       // comma: 1,250 is twelve hundred and fifty, 6,5 is six and a half.
       if (parts[1].length == 3) {
-        return double.tryParse(parts.join());
+        return parseFinite(parts.join());
       }
-      return double.tryParse('${parts[0]}.${parts[1]}');
+      return parseFinite('${parts[0]}.${parts[1]}');
     }
   }
   // Several commas are all thousands separators: 1,250,000.
   if (text.contains(',')) {
-    return double.tryParse(text.replaceAll(',', ''));
+    return parseFinite(text.replaceAll(',', ''));
   }
   return null;
 }

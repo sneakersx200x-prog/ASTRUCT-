@@ -19,6 +19,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// One soil value, with the workbook cell that defines it.
 class SoilField {
@@ -249,7 +250,7 @@ class _ValueEditorScreenState extends State<ValueEditorScreen> {
       Navigator.of(context).pop<double>();
       return;
     }
-    final double? v = double.tryParse(raw.replaceAll(',', '.'));
+    final double? v = parseFinite(raw.replaceAll(',', '.'));
     if (v == null) {
       setState(() => _error = tr('Not a number'));
       return;

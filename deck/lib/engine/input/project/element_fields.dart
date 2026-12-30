@@ -14,6 +14,7 @@
 import '../../results/check.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'project.dart';
+import '../tools/number_input.dart';
 
 class ElementField {
   const ElementField({
@@ -79,8 +80,11 @@ class ElementField {
 
   static double? _parse(Object? raw) {
     if (raw == null) return null;
-    if (raw is num) return raw.toDouble();
-    return double.tryParse('$raw'.trim().replaceAll(',', '.'));
+    if (raw is num) {
+      final double d = raw.toDouble();
+      return d.isFinite ? d : null;
+    }
+    return parseFinite('$raw'.trim().replaceAll(',', '.'));
   }
 }
 

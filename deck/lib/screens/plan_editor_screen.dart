@@ -38,13 +38,17 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/bidi_text.dart';
+import '../engine/input/tools/number_input.dart';
 
 /// A number off a row, and 0 for anything that is not one. A row is JSON that a
 /// person or an older version of the app wrote, so it can hold a string, a null
 /// or nothing at all; a missing coordinate must not crash the page that reads it.
 double _num(Object? v) {
-  if (v is num) return v.toDouble();
-  if (v is String) return double.tryParse(v) ?? 0;
+  if (v is num) {
+    final double d = v.toDouble();
+    return d.isFinite ? d : 0;
+  }
+  if (v is String) return parseFinite(v) ?? 0;
   return 0;
 }
 
@@ -660,7 +664,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         return StatefulBuilder(
           builder: (BuildContext c, StateSetter setSheet) {
             (double, bool)? read(bool left) {
-              final double? d = double.tryParse(dist.text.trim().replaceAll(',', '.'));
+              final double? d = parseFinite(dist.text.trim().replaceAll(',', '.'));
               if (d == null || d <= 0) {
                 setSheet(() => bad = tr('the distance must be a number above zero'));
                 return null;
@@ -765,7 +769,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    final double? v = parseFinite(text.trim().replaceAll('٫', '.'));
     if (v == null) return;
     final List<Map<String, dynamic>> rows = opening ? openingRows(p) : wallRows(p);
     final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
@@ -800,7 +804,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    final double? v = double.tryParse(text.trim().replaceAll('٫', '.'));
+    final double? v = parseFinite(text.trim().replaceAll('٫', '.'));
     if (v == null) return;
     final List<Map<String, dynamic>> rows = itemRows(p);
     final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
@@ -821,7 +825,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }
 
   String _fmt(Object? v) {
-    final double? d = v is num ? v.toDouble() : double.tryParse('$v');
+    final double? d =
+        v is num ? (v.toDouble().isFinite ? v.toDouble() : null) : parseFinite('$v');
     if (d == null) return '';
     if ((d - d.roundToDouble()).abs() < 1e-9) return d.toStringAsFixed(0);
     return d.toStringAsFixed(2);

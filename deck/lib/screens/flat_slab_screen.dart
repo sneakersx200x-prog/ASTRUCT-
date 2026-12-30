@@ -10,6 +10,7 @@ import '../engine/input/project/project.dart';
 import '../state/app_state.dart';
 import '../theme/field_text.dart';
 import '../widgets/section_card.dart';
+import '../engine/input/tools/number_input.dart';
 
 /// The flat slab, on one page, in the shape the slab screen already has.
 ///
@@ -85,7 +86,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// Writes one field into the project as it is typed. An emptied field is
   /// cleared, not read as zero: a zero thickness is a number somebody typed.
   void _persist(String key, String raw) {
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
     context.app.writeValue(_module, key, v);
   }
 
@@ -108,7 +109,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     super.dispose();
   }
 
-  double _v(String k) => double.tryParse(_c[k]!.text.trim()) ?? 0;
+  double _v(String k) => parseFinite(_c[k]!.text.trim()) ?? 0;
 
   /// The fields the engine cannot design without. A field left empty is not a
   /// zero: a panel with no thickness is a panel nobody described, and a design
@@ -119,10 +120,13 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     'fcu', 'fy', 'live', 'dead',
   ];
 
-  /// The labels of the empty required fields, in the page's language.
+  /// The labels of the empty required fields, in the page's language. A field
+  /// whose text is not a number is empty here too: "abc" and "NaN" are not a
+  /// thickness, and a design on the zero either of them used to become is a
+  /// number the engineer never gave.
   List<String> get _missingRequired => <String>[
         for (final String k in _required)
-          if (_c[k]!.text.trim().isEmpty) tr(_label(k)),
+          if (parseFinite(_c[k]!.text) == null) tr(_label(k)),
       ];
 
   String _label(String key) {
@@ -157,7 +161,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   double? _optional(String k) {
     final text = _c[k]!.text.trim();
     if (text.isEmpty) return null;
-    return double.tryParse(text);
+    return parseFinite(text);
   }
 
   FlatSlabInput? get _input =>

@@ -30,6 +30,7 @@ import 'dart:convert';
 import '../project/project.dart';
 import '../project/soil_inputs.dart';
 import 'soil_layers.dart';
+import '../tools/number_input.dart';
 
 // The module's own name lives beside the keys of the numbers in soil_inputs,
 // because that file is the one that says where each soil number lives. It is
@@ -287,7 +288,7 @@ String geotechJson(Project? p) => jsonEncode(<String, dynamic>{
 });
 
 num? _num(Object? v) {
-  if (v is num) return v;
-  if (v is String) return double.tryParse(v.trim().replaceAll(',', '.'));
+  if (v is num) return v.isFinite ? v : null;
+  if (v is String) return parseFinite(v.trim().replaceAll(',', '.'));
   return null;
 }

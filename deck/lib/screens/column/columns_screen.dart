@@ -43,6 +43,7 @@ import '../../widgets/bidi_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/gap_name.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// Which question the page is answering.
 enum _Mode { engine, section }
@@ -178,7 +179,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   double? _v(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
+      parseFinite(c.text.trim().replaceAll(',', '.'));
 
   @override
   Widget build(BuildContext context) {
@@ -1000,7 +1001,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           onChanged: (String raw) {
             // Written as it is typed, so the number the design reads is the
             // number on the page. An emptied field is cleared, not read as zero.
-            final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+            final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
             context.app.writeValue(_module, key, v);
             setState(() {});
           },
@@ -1342,7 +1343,7 @@ class _AlphaFieldState extends State<_AlphaField> {
 
   Future<void> _commit() async {
     final String text = _c.text.trim().replaceAll(',', '.');
-    final double? n = text.isEmpty ? null : double.tryParse(text);
+    final double? n = text.isEmpty ? null : parseFinite(text);
     if (text.isNotEmpty && n == null) return;
     if (n == _lastCommitted) return;
     _lastCommitted = n;

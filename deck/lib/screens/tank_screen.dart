@@ -10,6 +10,7 @@ import '../state/app_state.dart';
 import '../l10n/l10n.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
+import '../engine/input/tools/number_input.dart';
 
 /// The water section, on one page: the inputs, the two checks of 4-3-2-7, and
 /// what the code does and does not say about a tank.
@@ -75,7 +76,7 @@ class _TankScreenState extends State<TankScreen> {
   /// One field, written into the open project through the app's one store. An
   /// emptied field is cleared, not read as zero.
   void _persist(String key, String raw) {
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
     context.app.writeValue(_module, key, v);
   }
 
@@ -90,7 +91,7 @@ class _TankScreenState extends State<TankScreen> {
   double? _v(String k) {
     final String t = _c[k]!.text.trim();
     if (t.isEmpty) return null;
-    return double.tryParse(t.replaceAll(',', '.'));
+    return parseFinite(t.replaceAll(',', '.'));
   }
 
   @override

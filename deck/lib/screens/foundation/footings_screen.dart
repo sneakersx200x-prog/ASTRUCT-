@@ -50,6 +50,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/gap_name.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
@@ -221,7 +222,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
   }
 
   double? _value(int i) =>
-      double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
+      parseFinite(_c[i].text.trim().replaceAll(',', '.'));
 
   /// The number the project holds for this field, wherever it lives now: the
   /// soil card's key for the two numbers that moved there, this module's key
@@ -846,7 +847,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // draws is the pad this screen designed. An emptied field is
                 // cleared, not set to zero.
                 final double? v =
-                    double.tryParse(text.trim().replaceAll(',', '.'));
+                    parseFinite(text.trim().replaceAll(',', '.'));
                 // The two numbers that live on the soil card are written where
                 // they live, and an older copy in this module goes out with the
                 // write: one key, so this page and the soil card cannot show

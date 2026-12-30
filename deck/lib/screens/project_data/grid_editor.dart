@@ -23,6 +23,7 @@ import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// What a change to the grid displaces, named.
 ///
@@ -90,7 +91,7 @@ List<double>? parseSpans(String raw) {
   for (final String part in raw.split(RegExp(r'[,،;؛\s]+'))) {
     final String s = part.trim();
     if (s.isEmpty) continue;
-    final double? v = double.tryParse(s);
+    final double? v = parseFinite(s);
     if (v == null || v <= 0) return null;
     out.add(v);
   }

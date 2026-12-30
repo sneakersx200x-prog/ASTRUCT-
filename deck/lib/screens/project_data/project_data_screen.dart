@@ -37,6 +37,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import 'grid_editor.dart';
 import '../../widgets/gap_name.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// The grades, in MPa.
 ///
@@ -139,7 +140,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final double? current =
-        double.tryParse(_c.text.trim().replaceAll(',', '.'));
+        parseFinite(_c.text.trim().replaceAll(',', '.'));
     // Four to a row, and three when four would leave one alone on the last row:
     // a line with one chip in it reads as a field missing its other values.
     final int perRow = widget.choices.length % 4 == 1 ? 3 : 4;
@@ -181,7 +182,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
                   ),
                   onChanged: (String raw) {
                     final double? v =
-                        double.tryParse(raw.trim().replaceAll(',', '.'));
+                        parseFinite(raw.trim().replaceAll(',', '.'));
                     _set(v == null || v <= 0 ? null : v);
                   },
                 ),
@@ -1164,7 +1165,7 @@ class _MemberNumberState extends State<_MemberNumber> {
   void _set(String raw) {
     final Project? p = widget.project;
     if (p == null) return;
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
     if (v == null) {
       p.clear('model', widget.keyName);
     } else {

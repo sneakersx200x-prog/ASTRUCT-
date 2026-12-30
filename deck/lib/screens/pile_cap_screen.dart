@@ -10,6 +10,7 @@ import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
 import '../painters/drawing_words.dart';
+import '../engine/input/tools/number_input.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
 /// earns.
@@ -63,7 +64,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         continue;
       }
       final double? shown =
-          double.tryParse(_c[key]!.text.trim().replaceAll(',', '.'));
+          parseFinite(_c[key]!.text.trim().replaceAll(',', '.'));
       if (shown != null) toWrite.add(MapEntry<String, double>(key, shown));
     }
     if (toWrite.isNotEmpty) {
@@ -184,7 +185,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // The dash is the card's mark for a number nobody entered; it is not a
     // value, and it never reaches the engine.
     if (t.isEmpty || t == '\u2014') return null;
-    return double.tryParse(t);
+    return parseFinite(t);
   }
 
   PileCapInput? get _input {
@@ -273,7 +274,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 // Written as it is typed, so the cap the sheet
                                 // prints is the cap on the page. An emptied
                                 // field is cleared, not read as zero.
-                                final double? v = double.tryParse(
+                                final double? v = parseFinite(
                                   raw.trim().replaceAll(',', '.'),
                                 );
                                 context.app.writeValue(_module, k, v);

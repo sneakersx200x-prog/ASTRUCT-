@@ -33,6 +33,7 @@ import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// One field the engineer sets on this screen.
 class TieBeamField {
@@ -127,7 +128,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
   }
 
   double? _value(int i) =>
-      double.tryParse(_c[i].text.trim().replaceAll(',', '.'));
+      parseFinite(_c[i].text.trim().replaceAll(',', '.'));
 
   List<TieBeamField> get _missing => <TieBeamField>[
     for (int i = 0; i < kTieBeamFields.length; i++)
@@ -419,7 +420,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
                 // Written as it is typed. An emptied field is cleared, not read
                 // as zero: a tie with no depth is not a tie of depth 0.
                 final double? v =
-                    double.tryParse(raw.trim().replaceAll(',', '.'));
+                    parseFinite(raw.trim().replaceAll(',', '.'));
                 context.app.writeValue(_module, f.key, v);
                 setState(() {});
               },

@@ -4,7 +4,6 @@ import '../../engine/design/frame/frame_joint_checks.dart';
 import '../../engine/design/frame/frame_solver.dart';
 import '../../engine/design/frame/portal_frame_engine.dart';
 import '../../engine/design/seismic/seismic_engine.dart' show DuctilityLevel;
-import '../../engine/input/tools/number_input.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/frame_section_painter.dart';
@@ -13,6 +12,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// One bay, one storey, one joint poured in one piece.
 ///
@@ -80,7 +80,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// One field, written into the open project through the app's one store. An
   /// emptied field is cleared, not read as zero.
   void _persist(String key, String raw) {
-    final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final double? v = parseFinite(raw.trim().replaceAll(',', '.'));
     context.app.writeValue(_module, key, v);
   }
 

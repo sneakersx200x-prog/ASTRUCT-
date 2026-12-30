@@ -26,6 +26,7 @@ import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
 import '../widgets/gap_name.dart';
+import '../engine/input/tools/number_input.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({Key? key}) : super(key: key);
@@ -87,7 +88,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   double? _num(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
+      parseFinite(c.text.trim().replaceAll(',', '.'));
 
   List<double>? _spans(TextEditingController count, TextEditingController bay) {
     final double? n = _num(count);

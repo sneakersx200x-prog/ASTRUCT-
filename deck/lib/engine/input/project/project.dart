@@ -5,8 +5,8 @@
 // that only wanted to read a value had to import the file layer with it. The
 // model is an input; the file layer is the app's business. They are apart now.
 import 'dart:convert';
-
 import '../tools/number_input.dart';
+
 
 const int kSchemaVersion = 3;
 
@@ -106,14 +106,24 @@ class Project {
   /// is get one without knowing it made that choice.
   double? maybeNumber(String module, String key) {
     final v = modules[module]?[key];
-    if (v is num) return v.toDouble();
+    // A project saved before the screens gated their parse can hold a NaN or an
+    // Infinity: `double.tryParse` returns both as numbers. Read as "not
+    // entered", the way every screen and engine reads a missing number, so a
+    // file written by an older build cannot design on one.
+    if (v is num) {
+      final double d = v.toDouble();
+      return d.isFinite ? d : null;
+    }
     if (v is String) return parseNumber(v);
     return null;
   }
 
   double number(String module, String key, double fallback) {
     final v = modules[module]?[key];
-    if (v is num) return v.toDouble();
+    if (v is num) {
+      final double d = v.toDouble();
+      return d.isFinite ? d : fallback;
+    }
     if (v is String) return parseNumber(v) ?? fallback;
     return fallback;
   }

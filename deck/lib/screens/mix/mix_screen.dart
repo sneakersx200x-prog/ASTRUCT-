@@ -27,6 +27,7 @@ import '../../theme/field_text.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/tools/number_input.dart';
 
 /// The unit each number of the block is entered in. The block itself carries no
 /// units - it is fifteen numbers - so the unit is stated here, once, beside the
@@ -104,7 +105,7 @@ class _MixScreenState extends State<MixScreen> {
     for (final String key in kMixNumberKeys) {
       final String raw = _c[key]?.text.trim() ?? '';
       if (raw.isEmpty) continue;
-      final double? v = double.tryParse(raw.replaceAll(',', '.'));
+      final double? v = parseFinite(raw.replaceAll(',', '.'));
       if (v != null) out[key] = v;
     }
     final SlumpClass? s = _slump;

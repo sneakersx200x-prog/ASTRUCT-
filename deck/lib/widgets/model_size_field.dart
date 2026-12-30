@@ -16,6 +16,7 @@ import '../state/app_state.dart';
 import '../state/project_store.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import '../engine/input/tools/number_input.dart';
 
 class ModelSizeField extends StatefulWidget {
   const ModelSizeField({
@@ -69,7 +70,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     final Project? p = widget.project;
     setState(() {});
     if (p == null) return;
-    final double? typed = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final double? typed = parseFinite(raw.trim().replaceAll(',', '.'));
     if (typed == null || typed <= 0) {
       p.clear(widget.module, widget.keyName);
     } else {

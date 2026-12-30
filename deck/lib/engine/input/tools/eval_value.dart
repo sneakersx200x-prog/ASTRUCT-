@@ -7,6 +7,9 @@
 // half away from zero. The build-side evaluator made the same decisions; a
 // screen that showed a different number here would be a different design.
 
+
+import 'number_input.dart';
+
 enum VK { num, str, boolean, empty, range, arr, err }
 
 class V {
@@ -120,7 +123,7 @@ double num(V v) {
     case VK.str:
       final s = v.s!;
       if (s.startsWith('#')) throw EvalErr(s);
-      final d = double.tryParse(s);
+      final d = parseFinite(s);
       if (d == null) throw EvalErr('not a number: "$s"');
       return d;
     case VK.arr:
@@ -206,8 +209,8 @@ double _pow10(int d) {
 }
 
 bool closeV(V a, V b, [double tol = 1e-9]) {
-  final fa = a.k == VK.num ? a.n : double.tryParse(text(a).trim());
-  final fb = b.k == VK.num ? b.n : double.tryParse(text(b).trim());
+  final fa = a.k == VK.num ? a.n : parseFinite(text(a).trim());
+  final fb = b.k == VK.num ? b.n : parseFinite(text(b).trim());
   if (fa == null || fb == null) return text(a).trim() == text(b).trim();
   final scale = [1.0, fa.abs(), fb.abs()].reduce((p, q) => p > q ? p : q);
   return (fa - fb).abs() <= tol * scale;
@@ -223,7 +226,7 @@ bool matches(V v, String critIn) {
   if (m != null) {
     final op = m.group(1)!;
     final rest = m.group(2)!;
-    final target = double.tryParse(rest);
+    final target = parseFinite(rest);
     if (target != null) {
       double x;
       try {
@@ -255,7 +258,7 @@ bool matches(V v, String critIn) {
         '^${RegExp.escape(crit).replaceAll(r'\*', '.*').replaceAll(r'\?', '.')}\$';
     return RegExp(pat, caseSensitive: false).hasMatch(text(v));
   }
-  final t = double.tryParse(crit);
+  final t = parseFinite(crit);
   if (t != null) {
     try {
       return num(v) == t;
