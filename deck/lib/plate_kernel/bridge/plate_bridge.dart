@@ -868,7 +868,11 @@ class PlateBridge {
     required Project project,
     required double fcu,
     required double fy,
-    String sheetNo = 'S-01',
+    // S-10 is the register's own number for the stair ("Stair plan and
+    // section"). The plate was drawn as S-01, which the register gives to the
+    // general notes, so the pack carried two sheets with one number and the
+    // index sent a reader to the wrong one.
+    String sheetNo = 'S-10',
     String revision = 'A',
     PlateLanguage language = PlateLanguage.english,
   }) {
