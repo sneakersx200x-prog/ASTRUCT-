@@ -18,6 +18,20 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'The site': 'الموقع',
+  'one row of the table gives the wind speed, the seismic zone and the design ground acceleration': 'سطر واحد من الجدول بيدي سرعة الرياح والمنطقة الزلزالية وعجلة التصميم الأرضية',
+  'Use my location': 'استخدم موقعي',
+  'the fix is not accurate enough to be a site': 'قراية الموقع مش دقيقة كفاية تبقى موقع',
+  'the site is not in the tables': 'الموقع مش في الجداول',
+  'What the tables read from this site': 'اللي الجداول بتقراه من الموقع ده',
+  'The design ground acceleration': 'عجلة التصميم الأرضية',
+  'the zone is the governorate row: its coordinate is the governorate capital, not the project site': 'المنطقة من سطر المحافظة — إحداثياته عاصمة المحافظة مش موقع المشروع',
+  'the nearest printed wind site is farther than the auto distance, so this reading waits for your approval': 'أقرب موقع رياح مطبوع أبعد من المسافة التلقائية، فالقراية دي مستنية موافقتك',
+  'I approve this printed site': 'موافق على الموقع المطبوع ده',
+  'coordinates: GeoNames, CC BY 4.0, downloaded 30 December 2026': 'الإحداثيات من GeoNames، رخصة CC BY 4.0، تحميل ٣٠ ديسمبر ٢٠٢٦',
+  'The city inside the governorate': 'المدينة داخل المحافظة',
+  'typed by you': 'مكتوب بيدك',
+  'the table prints': 'الجدول بيطبع',
   // The columns page: the row that says the effective length came from the
   // joint the model holds, not from the end-case table. Numbers and equation
   // references are isolated so a right-to-left line cannot reorder them.

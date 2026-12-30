@@ -31,6 +31,10 @@ class Nav {
       // The mix is an input: the grade the design reads. It sat under Output,
       // where a value the user types reads as one the engine computed.
       NavItem('mix', Icons.science_outlined, 'Concrete mix', _ar('Concrete mix')),
+      // The site: one place, read from the two tables that need it. It is an
+      // input, so it sits here and not under Design, where a value the engine
+      // computed would be expected.
+      NavItem('site', Icons.place_outlined, 'The site', _ar('The site')),
     ]),
     NavGroup('Design', _ar('Design'), <NavItem>[
       NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),

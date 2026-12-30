@@ -27,6 +27,13 @@ class ClimateInput {
     this.vManual,
     this.agManual,
     this.temperatureC,
+    this.placeId,
+    this.windNearestKm,
+    this.windApproved,
+    this.fixLat,
+    this.fixLon,
+    this.fixAccuracyM,
+    this.fixAt,
   });
 
   /// The governorate as table (8-2-b) prints it.
@@ -50,6 +57,32 @@ class ClimateInput {
   /// The design temperature range he entered, K. No page read in this
   /// repository prints one against a place, so it is entered and not read.
   final double? temperatureC;
+
+  /// The row of table (8-2-b) p.119 the site was read at, by [CodePlace.id].
+  ///
+  /// This is the record the wind page, the seismic page and the report all
+  /// read. The id is stored rather than the place's label because the label
+  /// is the table's spelling and can be corrected without losing the row.
+  final String? placeId;
+
+  /// How far the site is from the row of table (7-1) p.7-86 the design took,
+  /// km. Null when the place is that row itself.
+  final double? windNearestKm;
+
+  /// True when the engineer accepted a printed wind site farther than the
+  /// auto distance. A site that needed an approval says so for good: the
+  /// number in the report is the one he approved, not one the app took.
+  final bool? windApproved;
+
+  /// The fix the site was read from, when it came from the device. Kept so
+  /// the report can print the coordinate, the accuracy and the time rather
+  /// than the word "GPS".
+  final double? fixLat;
+  final double? fixLon;
+  final double? fixAccuracyM;
+
+  /// ISO-8601, UTC.
+  final String? fixAt;
 }
 
 String encodeClimateInput(ClimateInput i) => jsonEncode({
@@ -59,6 +92,13 @@ String encodeClimateInput(ClimateInput i) => jsonEncode({
   'vManual': i.vManual,
   'agManual': i.agManual,
   'temperature': i.temperatureC,
+  'placeId': i.placeId,
+  'windNearestKm': i.windNearestKm,
+  'windApproved': i.windApproved,
+  'fixLat': i.fixLat,
+  'fixLon': i.fixLon,
+  'fixAccuracyM': i.fixAccuracyM,
+  'fixAt': i.fixAt,
 });
 
 double? _d(Object? v) => v is num ? v.toDouble() : null;
@@ -77,6 +117,13 @@ ClimateInput? decodeClimateInput(String? raw) {
       vManual: _d(m['vManual']),
       agManual: _d(m['agManual']),
       temperatureC: _d(m['temperature']),
+      placeId: _s(m['placeId']),
+      windNearestKm: _d(m['windNearestKm']),
+      windApproved: m['windApproved'] is bool ? m['windApproved'] as bool : null,
+      fixLat: _d(m['fixLat']),
+      fixLon: _d(m['fixLon']),
+      fixAccuracyM: _d(m['fixAccuracyM']),
+      fixAt: _s(m['fixAt']),
     );
   } catch (_) {
     return null;

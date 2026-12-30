@@ -21,6 +21,7 @@ import '../screens/projects_screen.dart';
 import '../assistant/assistant_screen.dart';
 import '../screens/reports/reports_screen.dart';
 import '../screens/seismic/seismic_screen.dart';
+import '../screens/site/site_screen.dart';
 import '../screens/stair/stair_screen.dart';
 import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
@@ -129,6 +130,8 @@ Widget? screenFor(String navId) => switch (navId) {
   // The wind chapter: the engine has computed it since it was written and no
   // page asked it. A screen written and not routed is a screen nobody opens,
   // and this is the map that answers "what does this id open".
+  // The site: the one place the wind and the seismic chapters both read.
+  'site' => const SiteScreen(),
   'wind' => const WindScreen(),
   'portal_frame' => const PortalFrameScreen(),
   // The cold-start gate is a screen like any other, and the counter lists it as
