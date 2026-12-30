@@ -344,7 +344,17 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         // The design knows why it produced nothing; the card says it.
         final Widget? sketch = _sketch(context, t, project);
         if (sketch != null) body.add(sketch);
-        body.add(_card(context, t, tr('Not computed'), tr(design.refusal!)));
+        // The reason is a key and its values, so the page says it in its own
+        // language. Printed through `tr` alone, a sentence the engine had
+        // already filled in came out in English in a red box on an Arabic page.
+        body.add(_card(
+          context,
+          t,
+          tr('Not computed'),
+          design.refusalArgs.isEmpty
+              ? tr(design.refusal!)
+              : trf(design.refusal!, design.refusalArgs),
+        ));
       } else {
         body.addAll(_engineBody(context, t, design));
       }

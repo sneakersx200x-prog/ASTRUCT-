@@ -2072,12 +2072,16 @@ class ColumnsDesign {
     // reason, and a caller that reads null prints an empty table and calls it
     // done - which is how one lost line turned into every column returning
     // zero rows and every footing under them being skipped in silence.
+    //
+    // The reason is a **key**, never a sentence with the values already in it.
+    // A sentence built here is a sentence no dictionary can hold, so the page
+    // prints it in the engine's English: the columns screen had a full English
+    // paragraph in a red box on an Arabic page for exactly this reason. The
+    // values travel beside it, and the page puts them where its own word order
+    // wants them.
     final String? seismic = config.seismicCaseRefusal;
     if (seismic != null) return seismic;
-    if (config.missing.isNotEmpty) {
-      return 'the column design has no rows because the project has not '
-          'entered ${config.missing.join(' and ')}';
-    }
+    if (config.missing.isNotEmpty) return _refusalMissingGrades;
     final EffectiveLength ho = config.effectiveLength;
     if (!ho.ok) {
       // The reason the ratio is missing, in its own words: "no H0" said
@@ -2089,17 +2093,43 @@ class ColumnsDesign {
       }
       return said;
     }
-    if (unanalysed.isNotEmpty) {
-      return 'the column design has no rows because the frame analysis did '
-          'not reach ${unanalysed.length} column(s): ${unanalysed.join(', ')}';
-    }
-    if (locations.isEmpty) {
-      return 'the column design has no rows because the model has no columns '
-          'to design';
-    }
-    return 'the column design has no rows, and the reason is not one this '
-        'engine names - that is a defect, not an empty design';
+    if (unanalysed.isNotEmpty) return _refusalUnanalysed;
+    if (locations.isEmpty) return _refusalNoColumns;
+    return _refusalUnnamed;
   }
+
+  /// The slots [refusal]'s key takes, in the order the key names them. Empty
+  /// for the keys that carry none.
+  List<String> get refusalArgs {
+    if (groups.isNotEmpty) return const <String>[];
+    if (config.seismicCaseRefusal != null) return const <String>[];
+    if (config.missing.isNotEmpty) {
+      return <String>[config.missing.join(' and ')];
+    }
+    final EffectiveLength ho = config.effectiveLength;
+    if (!ho.ok) return ho.refusalArgs;
+    if (unanalysed.isNotEmpty) {
+      return <String>['${unanalysed.length}', unanalysed.join(', ')];
+    }
+    return const <String>[];
+  }
+
+  /// The reasons a design with no rows gives, as dictionary keys.
+  ///
+  /// One sentence each, with `{0}` where a value goes: the page translates the
+  /// key and places the value. The English here is the key's text, the same
+  /// convention lib/l10n.dart uses.
+  static const String _refusalMissingGrades =
+      'the column design has no rows because the project has not entered {0}';
+  static const String _refusalUnanalysed =
+      'the column design has no rows because the frame analysis did not reach '
+      '{0} column(s): {1}';
+  static const String _refusalNoColumns =
+      'the column design has no rows because the model has no columns to '
+      'design';
+  static const String _refusalUnnamed =
+      'the column design has no rows, and the reason is not one this engine '
+      'names - that is a defect, not an empty design';
 
   double get concreteM3 => groups.fold(0.0, (s, g) => s + g.concreteM3);
   double get steelT => groups.fold(0.0, (s, g) => s + g.steelKg) / 1000.0;

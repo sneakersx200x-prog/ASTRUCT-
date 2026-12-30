@@ -814,6 +814,17 @@ const Map<String, String> _ar = {
       'خطوة الرسم لازم تكون أكبر من صفر، والخطوة دي مش كده',
   'the end of a drawing run is not a number':
       'نهاية خط الرسم مش رقم',
+  // The columns page, when the design has no rows. The engine hands a key and
+  // its values; the page says it here.
+  'the column design has no rows because the project has not entered {0}':
+      'تصميم الأعمدة مفيهوش صفوف لأن المشروع مدخلش {0}',
+  'the column design has no rows because the frame analysis did not reach '
+      '{0} column(s): {1}':
+      'تصميم الأعمدة مفيهوش صفوف لأن تحليل الإطار ماوصلش لـ {0} عمود: {1}',
+  'the column design has no rows because the model has no columns to design':
+      'تصميم الأعمدة مفيهوش صفوف لأن المجسم مافيهوش أعمدة تتصمم',
+  'the column design has no rows, and the reason is not one this engine names - that is a defect, not an empty design':
+      'تصميم الأعمدة مفيهوش صفوف، والسبب مش من الأسباب اللي المحرك بيسميها — ده عيب، مش تصميم فاضي',
   'THE CODE TABLES':
       'جداول الكود',
   'the registers could not be read':
