@@ -59,3 +59,38 @@ that head.
 A pixel difference of up to 50 px is the font of the machine that drew it -
 the same class the workflow excludes goldens for. Anything above that is
 looked at as an image before it is merged.
+
+## A commit message is a claim, and it is measured like one
+
+`1d7a466eb` says "the design load is computed once per model" and "changes no
+number". The second half is false. Over the same range the design load moved
+from `1.4D + 1.6L` = 12.853 to combination 3-2 = 13.3425, which is +3.8% on
+the load and +1.7% on the peak moment.
+
+The number was later reverted for its own reason (`76a48c525`: the page the
+code cited is table 2-1-20, rust requirements, and 1.50(D+L) is a BS 8110
+combination), so the arithmetic is back. The lesson is not the arithmetic: a
+commit that says it changes no number and then changes one is a defect to
+record, not to fix quietly. When a message and the diff disagree, the diff
+wins and the message is corrected in the next commit that touches the file.
+
+## A number that changes on purpose says so where the user will see it
+
+`0003` takes the horizontal wall spacing from a flat 200 mm to
+`min(15 d_b, 200)`, capped at 150 mm by 6-5-2-2-2 (p.6-62). For a wall whose
+vertical bars are 10 or 12 mm the horizontal steel grows by 19% to 33% in the
+drawing and in the take-off.
+
+That is the clause, not a regression. But a user opening an older project sees
+its quantities change, and a quantity that changes with no sentence beside it
+reads as a defect. Any change of this class lands with its clause named in the
+interface, not only in the commit.
+
+## A test that pins the old number is part of the patch
+
+`0003` also carried two assertions still pinned to `T8@200` and `200`
+(`wall_bars_test.dart:241` and `:332`) while the engine now answers `T8@150`.
+A patch that changes a number and leaves the assertions that guard it on the
+old value is not green, and the integrator does not edit another author's
+assertion to make it pass. The author updates it and states, in two lines, the
+old condition, the new one, and why the old number was wrong.
