@@ -230,6 +230,9 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
           project: openProject,
           fcu: fcu,
           fy: fy,
+          // S-10 is the stair in the register; the bridge's default S-01 is
+          // the general notes, so the stair and the notes shared a number.
+          sheetNo: 'S-10',
         );
       }
       footings = const PlateBridge().footingSheet(
@@ -239,7 +242,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       );
       columns = const PlateBridge().columnSheet(
         rows: columnRowsForModel(openModel, openProject, refusals: refusals),
-        sheetNo: 'S-05',
+        // S-06 is the columns in the register. S-05 is the column plan.
+        sheetNo: 'S-06',
       );
     }
 
