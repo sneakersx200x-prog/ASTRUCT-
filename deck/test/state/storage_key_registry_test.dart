@@ -29,12 +29,16 @@ const Set<String> kUnpaired = <String>{
   'coverAggregateSize',
   'coverBeam',
   'coverBeamPlaster',
+  'coverBeamPlasterType',
   'coverColumn',
   'coverColumnPlaster',
+  'coverColumnPlasterType',
   'coverDurability',
   'coverFootingPlaster',
+  'coverFootingPlasterType',
   'coverPrestressed',
   'coverSlabPlaster',
+  'coverSlabPlasterType',
   'loadsWallHeightM',
   'loadsWallKnm2',
   'metaMaterialsSeen',
@@ -64,7 +68,7 @@ const Set<String> kUnpaired = <String>{
 /// How many keys are declared unpaired above. The number may only go down:
 /// a key that gains its other side leaves the list and this number falls, and
 /// a new unpaired key has to raise it in the same commit.
-const int kUnpairedCount = 36;
+const int kUnpairedCount = 40;
 
 /// `put(StorageKey.x` / `take(StorageKey.x` - a write.
 final RegExp _write = RegExp(r'\.(?:put|take)\(\s*StorageKey\.(\w+)');
@@ -159,5 +163,24 @@ void main() {
     expect(kUnpaired.difference(found), isEmpty,
         reason: 'declared unpaired but both sides exist now: '
             '${kUnpaired.difference(found).join(', ')}');
+  });
+
+  // The names the inputs screen builds instead of writing them out: the
+  // plaster row makes one key per member by gluing the member onto the name,
+  // so no literal scan sees the pair. These four were missing from the
+  // registry, and once the String door shut, StorageKey.of returned null and
+  // the `!` threw the moment the plaster card was built: the whole inputs
+  // screen came up empty. A name a screen builds is still a name the registry
+  // has to hold.
+  test('the names a screen builds from a member are declared', () {
+    const List<String> members = <String>['slab', 'beam', 'column', 'footing'];
+    final List<String> missing = <String>[
+      for (final String m in members)
+        for (final String suffix in <String>['Plaster', 'PlasterType'])
+          if (StorageKey.of('cover', '$m$suffix') == null) 'cover/$m$suffix',
+    ];
+    expect(missing, isEmpty,
+        reason: 'the screen builds these and the registry does not declare '
+            'them: ${missing.join(', ')}');
   });
 }
