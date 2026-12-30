@@ -251,6 +251,7 @@ class BeamDesign {
     required this.muLimKNm,
     required this.muLimHogKNm,
     required this.muKNm,
+    this.muCarriedKNm = 0,
     required this.qMPa,
     required this.qcuMPa,
     required this.qUmaxMPa,
@@ -307,6 +308,11 @@ class BeamDesign {
   /// face. Both are checked: a beam whose support moment governs is not
   /// accepted on its span moment alone.
   final double muLimKNm, muLimHogKNm, muKNm;
+
+  /// The moment the steel this design asks for carries, computed where the
+  /// section's fcu, fy and width were in scope. Zero on a design that gave no
+  /// steel, and a section that gives no steel carries nothing.
+  final double muCarriedKNm;
 
   /// The engine's own result, the one this design was built from.
   ///
@@ -428,7 +434,20 @@ class BeamDesign {
         : carried;
   }
 
-  bool get flexureOk => muLimKNm >= muKNm;
+  /// Whether each face's own moment is inside the balanced limit of the
+  /// section as detailed. This is the over-reinforcement question. It is not
+  /// the question "does this section carry the moment it was designed for":
+  /// the name that stood here, `flexureOk`, claimed the second while answering
+  /// only the first, so a reader who saw a capacity under its demand beside a
+  /// PASS was reading a verdict on a question nobody had asked.
+  bool get insideBalancedLimit => muLimKNm >= muKNm;
+
+  /// Whether the steel given to this section carries its design moment. A
+  /// section with no steel carries nothing, so it is not called adequate.
+  bool get momentCapacityAdequate => momentCapacityAdequateFor(
+    carriedKNm: muCarriedKNm,
+    demandKNm: muKNm,
+  );
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
@@ -954,6 +973,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     // The moment is sagging: it is carried on the bottom steel, so the limit it
     // is read against is the one at dB. `muLimTop` here made flexureOk true for
     // a section whose bottom face was short.
+    muCarriedKNm: momentCarriedKNm(
+      asMm2: chosen.asPos,
+      dMm: chosen.dBottom,
+      bMm: inp.flangeWidthMm > bestWidth ? inp.flangeWidthMm : bestWidth,
+      fcu: inp.fcu,
+      fy: inp.fy,
+    ),
     muLimKNm: chosen.muLimBottom,
     muLimHogKNm: chosen.muLimTop,
     muKNm: mu,
@@ -1104,3 +1130,31 @@ String _fireLine(
   return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. Only the two-hour row is transcribed, so no '
       'cover can be checked against the ${hours.toStringAsFixed(0)} hour row';
 }
+
+/// The moment a steel area carries at an effective depth: Mu = fcd b x
+/// (d - x/2), with x = As fyd / (fcd b) capped at d. The same relation the
+/// flexure curve draws, public so the rule is tested where it is written and
+/// nothing has to copy the formula.
+double momentCarriedKNm({
+  required double asMm2,
+  required double dMm,
+  required double bMm,
+  required double fcu,
+  required double fy,
+}) {
+  if (asMm2 <= 0 || dMm <= 0 || bMm <= 0 || fcu <= 0 || fy <= 0) return 0;
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  final x = asMm2 * fyd / (fcd * bMm) > dMm
+      ? dMm
+      : asMm2 * fyd / (fcd * bMm);
+  return fcd * bMm * x * (dMm - x / 2) / 1e6;
+}
+
+/// Whether a carried moment is enough for the demand. Separate from
+/// [momentCarriedKNm] because the two questions - what the section carries,
+/// and whether that is enough - are answered by different numbers.
+bool momentCapacityAdequateFor({
+  required double carriedKNm,
+  required double demandKNm,
+}) => carriedKNm > 0 && carriedKNm + 1e-9 >= demandKNm;

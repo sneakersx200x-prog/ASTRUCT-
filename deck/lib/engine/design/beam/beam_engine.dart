@@ -331,7 +331,7 @@ class BeamResult {
   /// reinforced limit at each face. A face is OK when its own moment is inside
   /// the limit, or when the clause's compression steel was designed and its
   /// conditions hold.
-  bool get flexureOk =>
+  bool get insideBalancedLimit =>
       (muTop <= muLimTop || doublyTopOk) &&
       (muBottom <= muLimBottom || doublyBottomOk);
 

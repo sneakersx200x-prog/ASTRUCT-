@@ -303,6 +303,19 @@ class BeamSheet {
             'the balanced limit of the section as detailed',
             '',
           ),
+          // The other question, on its own line and its own badge: what the
+          // steel carries against what the beam is designed for. The limit row
+          // below answers over-reinforcement; neither one is the other.
+          ReportShell.row(
+            f,
+            lang,
+            'Moment capacity  Mu',
+            '${docNumber(lang, design.muCarriedKNm.toStringAsFixed(1))} ≥ '
+                '${docNumber(lang, design.muKNm.toStringAsFixed(1))}',
+            'kN·m',
+            'the steel this section gives against the moment it is designed for',
+            design.momentCapacityAdequate ? 'PASS' : 'FAIL',
+          ),
           ReportShell.row(
             f,
             lang,
@@ -311,7 +324,7 @@ class BeamSheet {
                 '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
             'kN·m',
             'the design moment against the balanced limit',
-            design.flexureOk ? 'PASS' : 'FAIL',
+            design.insideBalancedLimit ? 'PASS' : 'FAIL',
           ),
         ]),
         pw.SizedBox(height: 8),

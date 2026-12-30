@@ -184,7 +184,7 @@ void main() {
     expect(r.steelFits, isTrue);
     // d'/d = 41/559 = 0.073 < 0.10, so the item 1 check is waived at fy 420.
     expect(r.doublyNote, contains('item 1 waived'));
-    expect(r.flexureOk, isTrue);
+    expect(r.insideBalancedLimit, isTrue);
   });
 
   test('a beam inside the limit is untouched by the switch', () {
@@ -207,7 +207,7 @@ void main() {
     expect(r.doublyNote, isEmpty);
     // The singly reinforced answer, unchanged: a = 86.9 mm, As = 796.6 mm2.
     expect(r.asPos, closeTo(796.6, 1.0));
-    expect(r.flexureOk, isTrue);
+    expect(r.insideBalancedLimit, isTrue);
   });
 
   test('a section the steel does not fit in is refused, not caveated', () {
@@ -232,7 +232,7 @@ void main() {
     expect(r.steelFits, isFalse);
     expect(r.steelLimitMm2, closeTo(3000, 1));
     expect(r.steelProvidedMm2, greaterThan(9000));
-    expect(r.flexureOk, isFalse);
+    expect(r.insideBalancedLimit, isFalse);
     expect(r.review, contains('cannot be reinforced'));
     expect(r.review, contains('Enlarge the section'));
   });
@@ -263,7 +263,7 @@ void main() {
     expect(r.asPrimeNegLeft, closeTo(621.5, 1.0));
     expect(r.asPrimeNegRight, closeTo(621.5, 1.0));
     expect(r.doublyNote, contains('hogging left face'));
-    expect(r.flexureOk, isTrue);
+    expect(r.insideBalancedLimit, isTrue);
     // Nothing was added to the sagging face: this beam has no sagging moment.
     expect(r.asPrimePos, 0);
   });

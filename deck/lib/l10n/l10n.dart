@@ -7116,6 +7116,9 @@ const Map<String, String> _ar = {
   'Horizontal bar diameter': 'قطر أسياخ التسليح الأفقي',
   'Horizontal bar spacing': 'تباعد أسياخ التسليح الأفقي',
   'Moment capacity against the design moment': 'سعة العزم مقابل عزم التصميم',
+  'Moment capacity  Mu': 'سعة العزم Mu',
+  'the steel this section gives against the moment it is designed for':
+      'الحديد اللي المقطع بيديه مقابل العزم المصمم عليه',
   'Span moment  M': 'عزم البحر  M',
   "the span's own moment, before any override the design was given": 'عزم البحر نفسه، قبل أي تجاوز اتدى للتصميم',
   'Design moment used  Mu': 'عزم التصميم المستخدم  Mu',

@@ -976,7 +976,7 @@ class StairDetailer {
           shearKn: q,
           asMm2: r.asPos,
           stirrupSpacingMm: r.sSupport ?? 0,
-          passes: r.sectionOk && r.flexureOk,
+          passes: r.sectionOk && r.insideBalancedLimit,
         );
       }
     }
