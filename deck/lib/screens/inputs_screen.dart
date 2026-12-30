@@ -522,16 +522,31 @@ class _InputsScreenState extends State<InputsScreen> {
     bool complete = true,
     List<String> unsetChoices = const <String>[],
   }) {
-    Widget row(String what, String value, {bool governs = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        children: <Widget>[
-          Expanded(child: Text(what, style: ts(context, size: 12.5))),
-          if (governs) ...<Widget>[const Tag('حاكم'), const SizedBox(width: 8)],
-          Text(value, style: ts(context, size: 12.5, color: t.muted)),
-        ],
-      ),
-    );
+    Widget row(
+      String what,
+      String value, {
+      bool governs = false,
+      bool belowFloor = false,
+    }) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: <Widget>[
+              Expanded(child: Text(what, style: ts(context, size: 12.5))),
+              // A cover under the environment's own floor is not a cover the
+              // code allows, whatever the fire clause says. The row carries the
+              // word beside the number: the check existed and nothing printed
+              // it, so a slab at 15 under a condition that asks 20 read as a
+              // finished row.
+              if (belowFloor) ...<Widget>[
+                Tag('المدخل أقل من أرضية البيئة', color: t.rose),
+                const SizedBox(width: 8),
+              ],
+              if (governs) ...<Widget>[const Tag('حاكم'), const SizedBox(width: 8)],
+              Text(value, style: ts(context, size: 12.5, color: t.muted)),
+            ],
+          ),
+        );
     // The rows print the cover each member is designed with, not the number
     // typed beside it: the design cover is the greater of the typed value,
     // table 4-13 for the project's section, the largest bar and the fire clause
@@ -594,6 +609,16 @@ class _InputsScreenState extends State<InputsScreen> {
       }
       return false;
     }
+    // The environment's own floor, per member, from `belowAbsoluteMinimum`.
+    // The floor is the durability cover the tables (2-21) to (2-23) print for
+    // the project's condition, and zero when the project has stated none.
+    bool belowFloor(String key) {
+      for (final CoverField f in c.fields) {
+        if (f.key == key) return f.belowAbsoluteMinimum;
+      }
+      return false;
+    }
+
     final List<String> unreadLabels = <String>[
       if (unread('slab')) 'بلاطة',
       if (unread('beam')) 'كمرة',
@@ -612,6 +637,7 @@ class _InputsScreenState extends State<InputsScreen> {
         // its typed cover would be a number the code does not back.
         row('بلاطة',
             complete && !unread('slab') ? '${_num(slab.mm)} مم' : '—',
+            belowFloor: complete && !unread('slab') && belowFloor('slab'),
             governs:
                 complete &&
                     !unread('slab') &&
@@ -620,6 +646,7 @@ class _InputsScreenState extends State<InputsScreen> {
         row(
           'كمرة',
           complete && !unread('beam') ? '${_num(beam.mm)} مم' : '—',
+          belowFloor: complete && !unread('beam') && belowFloor('beam'),
           governs:
               complete &&
                   !unread('beam') &&
@@ -628,12 +655,14 @@ class _InputsScreenState extends State<InputsScreen> {
         ),
         row('عمود',
             complete && !unread('column') ? '${_num(column.mm)} مم' : '—',
+            belowFloor: complete && !unread('column') && belowFloor('column'),
             governs: complete &&
                 !unread('column') &&
                 (column.governs == CoverGoverns.fire ||
                     column.governs == CoverGoverns.durability)),
         row('قاعدة',
             complete && !unread('footing') ? '${_num(footing.mm)} مم' : '—',
+            belowFloor: complete && !unread('footing') && belowFloor('footing'),
             governs: complete &&
                 !unread('footing') &&
                 (footing.governs == CoverGoverns.fire ||
