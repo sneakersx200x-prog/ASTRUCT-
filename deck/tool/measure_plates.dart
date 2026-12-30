@@ -33,6 +33,7 @@ import 'package:astruct/engine/design/stair/stair_engine.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/plate_kernel/plate_kernel.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 BeamRow beam({String mark = 'B1'}) => BeamRow(
       mark: mark, spanMm: 6000, widthMm: 300, depthMm: 600, coverMm: 40,
@@ -294,10 +295,10 @@ void main() {
   // The general notes, from the project's own numbers.
   final List<String> notes = <String>[
     'All dimensions are in millimetres unless a note says otherwise.',
-    if (project.value<num>('slab', 'fcu') != null)
-      'Concrete: fcu = ${project.value<num>('slab', 'fcu')} MPa.',
-    if (project.value<num>('slab', 'fy') != null)
-      'Reinforcement: fy = ${project.value<num>('slab', 'fy')} MPa.',
+    if (project.get<num>(StorageKey.slabFcu) != null)
+      'Concrete: fcu = ${project.get<num>(StorageKey.slabFcu)} MPa.',
+    if (project.get<num>(StorageKey.slabFy) != null)
+      'Reinforcement: fy = ${project.get<num>(StorageKey.slabFy)} MPa.',
     'Do not scale from the drawing: every dimension printed is the dimension '
         'the design used.',
     'Bar marks on the drawings are the marks of the general bar schedule.',

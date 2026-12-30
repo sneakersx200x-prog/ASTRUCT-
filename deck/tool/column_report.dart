@@ -17,6 +17,7 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/lateral_cases.dart';
 import 'package:astruct/plate_kernel/bridge/reference_building.dart';
 import '../test/fixtures/cover_fixture.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 String f(double v, int d) => v.toStringAsFixed(d);
 
@@ -31,23 +32,23 @@ void main(List<String> args) {
   final bool csv = args.contains('csv');
 
   final Project after = referenceProject();
-  after.setValue('model', 'columnBraceX', 1);
-  after.setValue('model', 'columnBraceY', 2);
-  after.setValue('model', 'braceConditions', true);
+  after.put(StorageKey.modelColumnBraceX, 1);
+  after.put(StorageKey.modelColumnBraceY, 2);
+  after.put(StorageKey.modelBraceConditions, true);
 
   // The same building as the engine read it before the fix: one ratio for both
   // axes, and that ratio was the governing one (1.20, unbraced).
   final Project before = referenceProject();
-  before.setValue('model', 'columnBraceX', 2);
-  before.setValue('model', 'columnBraceY', 2);
+  before.put(StorageKey.modelColumnBraceX, 2);
+  before.put(StorageKey.modelColumnBraceY, 2);
 
   List<ColumnGroupResult> run(Project p, String label) {
     final BuildingModel model = referenceBuilding(p);
     final ColumnsConfig config = columnsConfigOf(
       model: model,
       project: p,
-      fcu: p.value<num>('slab', 'fcu')?.toDouble(),
-      fy: p.value<num>('slab', 'fy')?.toDouble(),
+      fcu: p.get<num>(StorageKey.slabFcu)?.toDouble(),
+      fy: p.get<num>(StorageKey.slabFy)?.toDouble(),
     );
     final LateralCases lc = lateralCasesOf(p, model: model);
     final double hoM = config.hTypicalM - config.beamMaxDepthMm / 1000;

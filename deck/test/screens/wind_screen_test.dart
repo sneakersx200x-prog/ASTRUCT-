@@ -18,6 +18,7 @@ import 'package:astruct/screens/wind/wind_screen.dart';
 import 'package:astruct/shell/routes.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// Cairo, V = 33 m/s, C_t = C_s = 1.00: the chapter's own example, which prints
 /// q = 0.68.
@@ -110,7 +111,7 @@ void main() {
     await tester.pump();
 
     final WindPage? saved = decodeWindPage(
-      project.value<String>(kWindModule, kWindInputKey),
+      project.get<String>(StorageKey.windInput),
     );
     expect(saved, isNotNull);
     expect(saved!.inputs.route, WindRoute.ordinary);
