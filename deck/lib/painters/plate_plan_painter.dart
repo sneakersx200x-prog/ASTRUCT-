@@ -119,6 +119,14 @@ class PlatePlanPainter extends CustomPainter {
           final double tx = bar.left + bar.width * (i / math.max(ticks, 1));
           canvas.drawLine(Offset(tx, bar.top), Offset(tx, bar.bottom), stirrup);
         }
+        // The span's own length, over its bar. A plan of beams with no span on
+        // it is a picture of beams: the one number a reader measures from is
+        // the bay, and it was printed in the table below the picture instead of
+        // on it. Only where the bar is wide enough to hold a number.
+        if (w >= 18) {
+          _text((span / 1000).toStringAsFixed(2), 9, tokens.faint, maxWidth: w)
+              .paint(canvas, Offset(bar.left, bar.top - 12));
+        }
         // The support at the far end of each span.
         canvas.drawLine(
           Offset(bar.right, bar.top - barH * 0.45),

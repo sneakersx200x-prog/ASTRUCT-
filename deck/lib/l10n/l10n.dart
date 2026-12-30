@@ -3862,6 +3862,10 @@ const Map<String, String> _ar = {
   'allowable bearing pressure (table 3-16 is refused)':
       'ضغط التحمل المسموح، وجدول ⁦3-16⁩ مرفوض',
   'Cover': 'الغطاء',
+  // A bar call's spacing, when both directions are the same: written in
+  // words because `Ø16@200/200` reads as 'two hundred in both directions'
+  // and as 'two hundred in two layers', and a fixer does not stop to ask.
+  'each way': 'في الاتجاهين',
   'Beam bottom bar': 'سيخ الكمرة السفلي',
   'Stirrup': 'الكانة',
   'Bars per face': 'أسياخ في الوش',
