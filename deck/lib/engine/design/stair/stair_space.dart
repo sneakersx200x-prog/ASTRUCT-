@@ -29,6 +29,7 @@ import 'dart:math' as math;
 
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// Where a limit comes from. The screen prints this word beside the number, so
 /// a practice rule is never read as a code clause.
@@ -431,7 +432,7 @@ class StairSpaceSolver {
     final width = i.stairWidthMm > 0 ? i.stairWidthMm : widthRule.value;
     // The storey height belongs to the building project, not this stair's
     // saved space. `has` distinguishes an entered value from an app default.
-    final projectHeight = project.value<num>('model', 'storeyHeightM');
+    final projectHeight = project.get<num>(StorageKey.modelStoreyHeightM);
     // A project may state the heights as one per storey and no single value:
     // the model reads the first entry as its storey height, and the stair read
     // only the scalar - so a building that states 3.1 m five times was told its
@@ -439,7 +440,7 @@ class StairSpaceSolver {
     // refused a stair nobody had measured. One number, read the way the model
     // reads it.
     final List<double> listedHeights =
-        project.numbers('model', 'storeyHeights', const <double>[]);
+        project.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
     final double? projectHeightMm = projectHeight != null
         ? projectHeight.toDouble() * 1000
         : (listedHeights.isEmpty ? null : listedHeights.first * 1000);

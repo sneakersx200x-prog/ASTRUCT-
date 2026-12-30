@@ -36,6 +36,7 @@ import '../slab/slab_panels_for_model.dart' as slab_panel;
 import '../walls/wall_engine.dart';
 import '../torsion/torsion_engine.dart';
 import '../../input/project/crack_section.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The lap the column engine adds to a main bar, mm, from its own mainKg
 /// expression: his 1040 mm column lap, which is the larger of the two terms
@@ -2150,10 +2151,10 @@ double? slabCoverMmFor(Project project) =>
 /// Null only when nothing states a cover: no typed value, no fire period, no
 /// condition. A table that does not apply is absent, not a zero.
 ({double? mm, String table}) stairCoverFor(Project project) {
-  final num? typed = project.value<num>('cover', 'slab');
+  final num? typed = project.get<num>(StorageKey.coverSlab);
   final double fire = designFireMm(ProjectInputs(project: project), 'slab');
   final String prestressed =
-      project.value<String>('cover', 'prestressed') ?? 'no';
+      project.get<String>(StorageKey.coverPrestressed) ?? 'no';
   final double durability =
       projectDurabilityCondition(project)?.coverMm(
         prestressed: prestressed == 'yes' || prestressed == 'true',

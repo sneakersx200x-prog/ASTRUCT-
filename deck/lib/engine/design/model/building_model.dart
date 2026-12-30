@@ -17,6 +17,7 @@ import '../slab/slab_load_distribution.dart';
 import '../layout/layout_engine.dart';
 import '../../input/loads/load_model.dart';
 import '../../input/dimensions.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -885,7 +886,7 @@ class BuildingModel {
   /// so. The model is the source every engine reads; a silent number here has
   /// no layer under it to correct it.
   int get floors =>
-      _floors ?? (inputs.project?.value<num>('model', 'floors')?.round() ?? 5);
+      _floors ?? (inputs.project?.get<num>(StorageKey.modelFloors)?.round() ?? 5);
 
   final double storeyHeightM;
   final List<double>? storeyHeights;

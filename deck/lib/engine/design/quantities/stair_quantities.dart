@@ -33,6 +33,7 @@ import 'package:astruct/engine/input/tools/bar_schedule.dart';
 import 'package:astruct/engine/design/stair/stair_space.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// What the stair holds, and where each figure came from.
 class StairQuantity {
@@ -128,7 +129,7 @@ StairSteel stairSteelFor(BuildingModel model, {required double fy}) {
     );
   }
   final Project? project = model.inputs.project;
-  final double? fcu = model.inputs.maybeNumber('slab', 'fcu');
+  final double? fcu = model.inputs.numberAt(StorageKey.slabFcu);
   if (project == null || fcu == null) {
     return const StairSteel(
       kg: null,

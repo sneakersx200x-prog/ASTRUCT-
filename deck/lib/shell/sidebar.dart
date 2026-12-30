@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/pressable.dart';
 import 'routes.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// Left navigation. [expanded] = 280 px with labels, otherwise a 76 px rail.
 class Sidebar extends StatelessWidget {
@@ -190,9 +191,9 @@ class _ProjectSwitcher extends StatelessWidget {
                   Text(
                     context.app.project == null
                         ? tr('Open or create one')
-                        : '${context.app.project!.maybeNumber('model', 'floors')?.toInt() ?? '—'} ${tr('Floors')} · '
-                            '${context.app.project!.numbers('model', 'xSpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} × '
-                            '${context.app.project!.numbers('model', 'ySpans', const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} m',
+                        : '${context.app.project!.numberAt(StorageKey.modelFloors)?.toInt() ?? '—'} ${tr('Floors')} · '
+                            '${context.app.project!.numbersAt(StorageKey.modelXSpans, const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} × '
+                            '${context.app.project!.numbersAt(StorageKey.modelYSpans, const <double>[]).fold<double>(0, (double a, double b) => a + b).toStringAsFixed(0)} m',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(context, size: 11.5, color: t.muted),

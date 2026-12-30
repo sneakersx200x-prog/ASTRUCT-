@@ -11,6 +11,7 @@ import '../dimensions.dart';
 import '../tools/bar_schedule.dart' show hisBeamBottomMm, hisBeamTopMm;
 import 'project.dart';
 import '../covers/durability_table.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The values a model reads from the app, and the two lookups over them.
 class ProjectInputs {
@@ -55,12 +56,12 @@ class ProjectInputs {
   /// The beam's width in millimetres: the number handed in, or the project's.
   double get beamWidthOf =>
       beamWidthMm ??
-      (project?.maybeNumber('model', 'beamWidthM') ?? kBeamWidthM) * 1000;
+      (project?.numberAt(StorageKey.modelBeamWidthM) ?? kBeamWidthM) * 1000;
 
   /// The column's least dimension in millimetres, the same way.
   double get columnLeastDimensionOf =>
       columnLeastDimensionMm ??
-      (project?.maybeNumber('model', 'columnSideM') ?? kColumnSideM) * 1000;
+      (project?.numberAt(StorageKey.modelColumnSideM) ?? kColumnSideM) * 1000;
 
   /// The slab's thickness in millimetres, from the same building. The cover
   /// rule takes it: a cover chosen for a 140 mm slab is not the cover of a
@@ -77,7 +78,7 @@ class ProjectInputs {
   /// project's own, or the app's opening value when there is no project.
   double get slabThicknessOf =>
       slabThicknessMm ??
-      (project?.maybeNumber('model', 'slabThicknessM') ?? kSlabThicknessM) *
+      (project?.numberAt(StorageKey.modelSlabThicknessM) ?? kSlabThicknessM) *
           1000;
 
   double number(String module, String key, double fallback) =>
@@ -128,7 +129,7 @@ CoverInputs coverInputs(ProjectInputs i) => coverReadiness(i).covers;
 /// cover by 15 mm on a period nobody entered is a design decision made by a
 /// default. No period, no fire floor, and the row says which field is missing.
 double designFireMm(ProjectInputs i, String key) {
-  final num? hours = i.project?.value<num>('cover', 'fireHours');
+  final num? hours = i.project?.get<num>(StorageKey.coverFireHours);
   if (hours == null || hours <= 0) return 0;
   for (final CoverField f in coverInputs(i).fields) {
     // A row the tables do not print at this period, or one the project has not
@@ -225,17 +226,17 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   // project never stated is a cover for a slab nobody described.
   if (i.slabThicknessMm == null &&
       p != null &&
-      p.maybeNumber('model', 'slabThicknessM') == null) {
+      p.numberAt(StorageKey.modelSlabThicknessM) == null) {
     unset.add('the slab thickness');
   }
   if (i.beamWidthMm == null &&
       p != null &&
-      p.maybeNumber('model', 'beamWidthM') == null) {
+      p.numberAt(StorageKey.modelBeamWidthM) == null) {
     unset.add('the beam width');
   }
   if (i.columnLeastDimensionMm == null &&
       p != null &&
-      p.maybeNumber('model', 'columnSideM') == null) {
+      p.numberAt(StorageKey.modelColumnSideM) == null) {
     unset.add('the column dimension');
   }
 
@@ -248,10 +249,10 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     columnMm: read('column', 25, 'column cover'),
     footingMm: readIn('footings', 'cover', 50, 'footing cover'),
     fireHours: read('fireHours', 2, 'fire period'),
-    slabPlasterMm: a.number('cover', 'slabPlaster', 0),
-    beamPlasterMm: a.number('cover', 'beamPlaster', 0),
-    columnPlasterMm: a.number('cover', 'columnPlaster', 0),
-    footingPlasterMm: a.number('cover', 'footingPlaster', 0),
+    slabPlasterMm: a.numberOr(StorageKey.coverSlabPlaster, 0),
+    beamPlasterMm: a.numberOr(StorageKey.coverBeamPlaster, 0),
+    columnPlasterMm: a.numberOr(StorageKey.coverColumnPlaster, 0),
+    footingPlasterMm: a.numberOr(StorageKey.coverFootingPlaster, 0),
     // The type decides whether the thickness above counts at all, and the note
     // on p 2-41 gives each one its own cap: cement mortar counts at 0.6 of its
     // thickness, the lightweight insulating layer at the same 0.6 capped at
@@ -294,7 +295,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
               a.text('cover', 'prestressed', 'no') == 'yes' ||
               a.text('cover', 'prestressed', 'no') == 'true',
         ) ??
-        a.number('cover', 'durability', 0),
+        a.numberOr(StorageKey.coverDurability, 0),
     // The environment is the project's, and tables (2-21) to (2-23) give the
     // cover from it. Null is "not stated", and the field prints that rather
     // than a zero that reads as nothing asked.
@@ -309,7 +310,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
       (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
-    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
+    aggregateSizeMm: a.numberOr(StorageKey.coverAggregateSize, 20),
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,
@@ -367,7 +368,7 @@ class DemoMaterials {
 /// the column engine designs on it rather than on the end-case pair: a factor
 /// the engineer stated is his, and one below the table is marked, not refused.
 double? columnKeManual(ProjectInputs i) {
-  final double? v = i.project?.value<num>('column', 'ke')?.toDouble();
+  final double? v = i.project?.get<num>(StorageKey.columnKe)?.toDouble();
   if (v == null || !v.isFinite || v <= 0) return null;
   return v;
 }
@@ -388,9 +389,9 @@ MaterialsReadiness materialsReadiness(ProjectInputs i) {
       demo: true,
     );
   }
-  final fcu = p.value<num>('slab', 'fcu')?.toDouble();
-  final fy = p.value<num>('slab', 'fy')?.toDouble();
-  final barDia = p.value<num>('slab', 'barDia')?.toDouble();
+  final fcu = p.get<num>(StorageKey.slabFcu)?.toDouble();
+  final fy = p.get<num>(StorageKey.slabFy)?.toDouble();
+  final barDia = p.get<num>(StorageKey.slabBarDia)?.toDouble();
   return MaterialsReadiness(
     fcu: fcu,
     fy: fy,

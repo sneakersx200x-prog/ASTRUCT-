@@ -16,6 +16,7 @@ import '../model/building_model.dart';
 import 'ribbed_slab.dart';
 import 'slab_waiver_declarations.dart';
 import 'slab_two_way.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// Everything one ribbed panel is designed from, in one place.
 class RibbedInputs {
@@ -145,7 +146,7 @@ class RibbedInputs {
   }) {
     final Project? p = inputs.project;
     if (p == null) return null;
-    final RibbedKind? kind = kindFor(p.maybeNumber('slab', 'type'));
+    final RibbedKind? kind = kindFor(p.numberAt(StorageKey.slabType));
     if (kind == null) return null;
     double? at(String key) => p.maybeNumber('slab', key);
     final double? spacing = at('ribSpacingMm');
@@ -368,7 +369,7 @@ class RibbedPanels {
 RibbedPanels ribbedPanelsForModel(BuildingModel model) {
   final ProjectInputs inputs = model.inputs;
   final RibbedKind? kind = RibbedInputs.kindFor(
-    inputs.project?.maybeNumber('slab', 'type'),
+    inputs.project?.numberAt(StorageKey.slabType),
   );
   if (kind == null) {
     return const RibbedPanels(

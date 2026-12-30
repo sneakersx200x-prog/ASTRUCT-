@@ -23,6 +23,7 @@ import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// What a change to the grid displaces, named.
 ///
@@ -48,7 +49,7 @@ List<String> gridChangeImpacts(
       out.add(trf('wall {0} stands outside the new grid', <String>[w.id]));
     }
   }
-  final int was = p.maybeNumber('model', 'floors')?.round() ?? 0;
+  final int was = p.numberAt(StorageKey.modelFloors)?.round() ?? 0;
   for (int i = floors; i < was; i++) {
     out.add(trf('floor {0} is removed', <String>['${i + 1}']));
   }
@@ -115,14 +116,14 @@ void writeGrid(
   required List<double> ySpans,
   required int floors,
 }) {
-  p.setValue('model', 'xSpans', xSpans);
-  p.setValue('model', 'ySpans', ySpans);
-  p.setValue('model', 'floors', floors);
-  final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
+  p.put(StorageKey.modelXSpans, xSpans);
+  p.put(StorageKey.modelYSpans, ySpans);
+  p.put(StorageKey.modelFloors, floors);
+  final List<double> heights = p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
   final double last = heights.isNotEmpty
       ? heights.last
-      : (p.maybeNumber('model', 'storeyHeightM') ?? 3.0);
-  p.setValue('model', 'storeyHeights', <double>[
+      : (p.numberAt(StorageKey.modelStoreyHeightM) ?? 3.0);
+  p.put(StorageKey.modelStoreyHeights, <double>[
     for (int i = 0; i < floors; i++) i < heights.length ? heights[i] : last,
   ]);
 }
@@ -149,11 +150,11 @@ class _GridEditorState extends State<GridEditor> {
     super.initState();
     final Project? p = widget.project;
     _x = TextEditingController(
-        text: _spansText(p?.numbers('model', 'xSpans', const <double>[]) ?? const <double>[]));
+        text: _spansText(p?.numbersAt(StorageKey.modelXSpans, const <double>[]) ?? const <double>[]));
     _y = TextEditingController(
-        text: _spansText(p?.numbers('model', 'ySpans', const <double>[]) ?? const <double>[]));
+        text: _spansText(p?.numbersAt(StorageKey.modelYSpans, const <double>[]) ?? const <double>[]));
     _f = TextEditingController(
-        text: '${p?.maybeNumber('model', 'floors')?.round() ?? ''}');
+        text: '${p?.numberAt(StorageKey.modelFloors)?.round() ?? ''}');
   }
 
   @override

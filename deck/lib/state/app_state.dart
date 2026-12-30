@@ -210,10 +210,10 @@ class AppState extends ChangeNotifier {
     // its own. It is written here, once, so that from now on an empty list
     // means an empty plan and never "nobody has said yet".
     if (p.modules['model']?['columns'] == null) {
-      final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
-      final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
+      final List<double> xs = p.numbersAt(StorageKey.modelXSpans, const <double>[]);
+      final List<double> ys = p.numbersAt(StorageKey.modelYSpans, const <double>[]);
       if (xs.isNotEmpty && ys.isNotEmpty) {
-        p.setValue('model', 'columns', <Map<String, dynamic>>[
+        p.put(StorageKey.modelColumns, <Map<String, dynamic>>[
           for (int i = 0; i <= xs.length; i++)
             for (int j = 0; j <= ys.length; j++)
               <String, dynamic>{'i': i, 'j': j},
@@ -227,7 +227,7 @@ class AppState extends ChangeNotifier {
       // is synchronous and a save fired from here would race the one the screen
       // is already making. If nothing is saved, the screen opens once more, which
       // is the safe side of the mistake.
-      p.setValue('meta', 'materialsSeen', true);
+      p.put(StorageKey.metaMaterialsSeen, true);
     }
     notifyListeners();
   }
@@ -270,27 +270,25 @@ class AppState extends ChangeNotifier {
         floors != null &&
         storeyHeightM != null;
     if (grid) {
-      p.setValue('model', 'xSpans', xSpans!);
-      p.setValue('model', 'ySpans', ySpans!);
-      p.setValue('model', 'floors', floors!);
-      p.setValue('model', 'storeyHeightM', storeyHeightM);
-      p.setValue(
-        'model',
-        'storeyHeights',
+      p.put(StorageKey.modelXSpans, xSpans!);
+      p.put(StorageKey.modelYSpans, ySpans!);
+      p.put(StorageKey.modelFloors, floors!);
+      p.put(StorageKey.modelStoreyHeightM, storeyHeightM);
+      p.put(StorageKey.modelStoreyHeights,
         List<double>.filled(floors < 1 ? 1 : floors, storeyHeightM),
       );
       wrote = true;
     }
     if (columnSideM != null) {
-      p.setValue('model', 'columnSideM', columnSideM);
+      p.put(StorageKey.modelColumnSideM, columnSideM);
       wrote = true;
     }
     if (beamWidthM != null) {
-      p.setValue('model', 'beamWidthM', beamWidthM);
+      p.put(StorageKey.modelBeamWidthM, beamWidthM);
       wrote = true;
     }
     if (slabThicknessM != null) {
-      p.setValue('model', 'slabThicknessM', slabThicknessM);
+      p.put(StorageKey.modelSlabThicknessM, slabThicknessM);
       wrote = true;
     }
     // The file the store wrote held the empty project. The geometry is on the
@@ -422,25 +420,25 @@ class AppState extends ChangeNotifier {
     // 0.14 m slab, 3.1 m storey) and a design ran on the app's own building
     // while the screen said nothing. The gaps are named instead.
     if (modelGaps.isNotEmpty) return null;
-    final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
-    final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
-    final List<double> heights = p.numbers('model', 'storeyHeights', const <double>[]);
-    final int floors = p.maybeNumber('model', 'floors')!.round();
+    final List<double> xSpans = p.numbersAt(StorageKey.modelXSpans, const <double>[]);
+    final List<double> ySpans = p.numbersAt(StorageKey.modelYSpans, const <double>[]);
+    final List<double> heights = p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
+    final int floors = p.numberAt(StorageKey.modelFloors)!.round();
     // The project's own loads, read from the keys the loads screen writes
     // (loads_screen.dart keeps them under the 'loads' module). Eight numbers,
     // and a load he has not entered is a gap: the model then carries no loads
     // at all, the design load is null, and each engine refuses by name. The
     // reference building is never substituted here - that substitution is why
     // every project used to design on 12.853 kN/m2 whatever its loads said.
-    final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
-    final double? gConc = p.maybeNumber('loads', 'gConc');
-    final double? finishes = p.maybeNumber('loads', 'finishes');
-    final double? plaster = p.maybeNumber('loads', 'plaster');
-    final double? partitions = p.maybeNumber('loads', 'partitions');
-    final double? extra = p.maybeNumber('loads', 'extra');
-    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
-    final double? live = p.maybeNumber('loads', 'live');
-    final double? roofLive = p.maybeNumber('loads', 'roofLive');
+    final double tSlabM = p.numberAt(StorageKey.modelSlabThicknessM)!;
+    final double? gConc = p.numberAt(StorageKey.loadsGConc);
+    final double? finishes = p.numberAt(StorageKey.loadsFinishes);
+    final double? plaster = p.numberAt(StorageKey.loadsPlaster);
+    final double? partitions = p.numberAt(StorageKey.loadsPartitions);
+    final double? extra = p.numberAt(StorageKey.loadsExtra);
+    final double? roofFinishes = p.numberAt(StorageKey.loadsRoofFinishes);
+    final double? live = p.numberAt(StorageKey.loadsLive);
+    final double? roofLive = p.numberAt(StorageKey.loadsRoofLive);
     final bool everyLoadEntered =
         gConc != null &&
         finishes != null &&
@@ -468,8 +466,8 @@ class AppState extends ChangeNotifier {
             // it holds them and the sheet's C43 numbers when it does not: the
             // wall module has no input of its own yet, and a wall nobody
             // entered must not silently weigh nothing.
-            wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
-            wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+            wallKnm2: p.numberAt(StorageKey.loadsWallKnm2) ?? 11.024 / 2.96,
+            wallHeightM: p.numberAt(StorageKey.loadsWallHeightM) ?? 2.96,
           )
         : LoadModel.none(slabThicknessM: tSlabM);
     return BuildingModel(
@@ -478,15 +476,15 @@ class AppState extends ChangeNotifier {
       floors: floors < 1 ? 1 : floors,
       storeyHeightM: heights.first,
       storeyHeights: heights,
-      columnSideM: p.maybeNumber('model', 'columnSideM')!,
-      beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
+      columnSideM: p.numberAt(StorageKey.modelColumnSideM)!,
+      beamWidthM: p.numberAt(StorageKey.modelBeamWidthM)!,
       slabThicknessM: tSlabM,
       loads: loads,
       // Wired here and not in the patch that added the field: that patch edited
       // a projectLoadModel call this tree does not have, so the slope was
       // stored, read by nobody, and the wind refused every project. Null when
       // the project holds no slope - a roof nobody stated is not a flat roof.
-      roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
+      roofTanSlope: p.numberAt(StorageKey.modelRoofTanSlope),
       // The project's own inputs, carried into the model: the slab's own
       // cover, the grades and the loads are read through `model.inputs.project`
       // by the engines that design from a model alone, and a model handed no
@@ -496,16 +494,16 @@ class AppState extends ChangeNotifier {
       // silently vanish from the bill.
       inputs: ProjectInputs(
         project: p,
-        beamWidthMm: p.maybeNumber('model', 'beamWidthM')! * 1000,
-        columnLeastDimensionMm: p.maybeNumber('model', 'columnSideM')! * 1000,
+        beamWidthMm: p.numberAt(StorageKey.modelBeamWidthM)! * 1000,
+        columnLeastDimensionMm: p.numberAt(StorageKey.modelColumnSideM)! * 1000,
       ),
       // The bay the plan marks for the stair. The model carried the field and
       // this builder never read it, so a project that had marked a bay opened
       // with none - the same defect as a field nothing writes, one step later:
       // a field written and never read. Null when the project marks none, and
       // the stair then prints a dash and says the plan marks no bay.
-      stairI: p.maybeNumber('model', 'stairI')?.round(),
-      stairJ: p.maybeNumber('model', 'stairJ')?.round(),
+      stairI: p.numberAt(StorageKey.modelStairI)?.round(),
+      stairJ: p.numberAt(StorageKey.modelStairJ)?.round(),
       // The crossings the project says carry a column. Absent is every crossing
       // - a project that has not been opened since the key existed - and an
       // empty list is a plan with no columns, which is a different building and
@@ -542,13 +540,13 @@ class AppState extends ChangeNotifier {
     final Project? p = _project;
     if (p == null) return const <String>['project'];
     final List<String> gaps = <String>[];
-    if (p.numbers('model', 'xSpans', const <double>[]).isEmpty) gaps.add('xSpans');
-    if (p.numbers('model', 'ySpans', const <double>[]).isEmpty) gaps.add('ySpans');
-    if (p.maybeNumber('model', 'floors') == null) gaps.add('floors');
-    if (p.numbers('model', 'storeyHeights', const <double>[]).isEmpty) gaps.add('storeyHeights');
-    if (p.maybeNumber('model', 'columnSideM') == null) gaps.add('columnSideM');
-    if (p.maybeNumber('model', 'beamWidthM') == null) gaps.add('beamWidthM');
-    if (p.maybeNumber('model', 'slabThicknessM') == null) gaps.add('slabThicknessM');
+    if (p.numbersAt(StorageKey.modelXSpans, const <double>[]).isEmpty) gaps.add('xSpans');
+    if (p.numbersAt(StorageKey.modelYSpans, const <double>[]).isEmpty) gaps.add('ySpans');
+    if (p.numberAt(StorageKey.modelFloors) == null) gaps.add('floors');
+    if (p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]).isEmpty) gaps.add('storeyHeights');
+    if (p.numberAt(StorageKey.modelColumnSideM) == null) gaps.add('columnSideM');
+    if (p.numberAt(StorageKey.modelBeamWidthM) == null) gaps.add('beamWidthM');
+    if (p.numberAt(StorageKey.modelSlabThicknessM) == null) gaps.add('slabThicknessM');
     return gaps;
   }
 
@@ -564,13 +562,13 @@ class AppState extends ChangeNotifier {
   /// Null when the project does not hold it. Null is not a flat roof: the slope
   /// changes the row in both directions, so a roof nobody stated is refused by
   /// name rather than designed as horizontal.
-  double? get roofTanSlope => _project?.maybeNumber('model', 'roofTanSlope');
+  double? get roofTanSlope => _project?.numberAt(StorageKey.modelRoofTanSlope);
 
   /// True when the project holds its own loads. The model's load model is the
   /// engine's reference one until the loads screen writes the project's own,
   /// and a design run on reference loads is a design of a building he did not
   /// describe - so a screen that designs asks this first.
-  bool get hasLoads => _project?.has('loads', 'live') ?? false;
+  bool get hasLoads => _project?.holds(StorageKey.loadsLive) ?? false;
 
   void toggleTheme() {
     themeMode = isDark ? ThemeMode.light : ThemeMode.dark;

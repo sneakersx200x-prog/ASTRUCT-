@@ -27,6 +27,7 @@ import '../misc/frame3_for_model.dart' show LateralCase;
 import '../model/building_model.dart';
 import 'column_engine.dart';
 import 'effective_length.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The bracing the project states for its columns, direction by direction,
 /// cl 6-4-2 on p.6-41.
@@ -64,7 +65,7 @@ import 'effective_length.dart';
 /// the wall share cannot be solved with three different ideas of what is
 /// cracked.
 StiffnessFactors stiffnessOf(Project? p) {
-  final int? v = p?.maybeNumber('frame', 'stiffness')?.round();
+  final int? v = p?.numberAt(StorageKey.frameStiffness)?.round();
   return v == 2 ? StiffnessFactors.uncracked : StiffnessFactors.cracked;
 }
 
@@ -112,7 +113,7 @@ ColumnsConfig columnsConfigOf({
   // answers them one at a time is read one at a time. One tick for five claims
   // is a signature the engineer cannot read back.
   final bool braceConditionsConfirmed =
-      project?.maybeBool('model', 'braceConditions') ?? false;
+      project?.boolAt(StorageKey.modelBraceConditions) ?? false;
   bool braceCondition(String key) =>
       project?.maybeBool('model', key) ?? braceConditionsConfirmed;
   final ({BraceState x, BraceState y}) braceStates =
@@ -158,9 +159,9 @@ ColumnsConfig columnsConfigOf({
     // alpha at each end, when the engineer stated one: Eq [6-35]'s joint
     // stiffness, which the general route of p.6-44 needs for a pair of ends the
     // printed tables do not carry.
-    alphaTop: project?.maybeNumber('column', 'alphaTop'),
-    alphaBottom: project?.maybeNumber('column', 'alphaBottom'),
-    baseMomentDesigned: project?.maybeBool('column', 'baseMomentDesigned'),
+    alphaTop: project?.numberAt(StorageKey.columnAlphaTop),
+    alphaBottom: project?.numberAt(StorageKey.columnAlphaBottom),
+    baseMomentDesigned: project?.boolAt(StorageKey.columnBaseMomentDesigned),
     // The bracing is the project's own answer, per direction and reduced to
     // the one that governs. It used to be passed by nobody at all: every
     // config took `BraceState.unknown`, every column was read from the

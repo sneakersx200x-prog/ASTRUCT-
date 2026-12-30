@@ -21,6 +21,7 @@ import 'inputs/materials_section.dart';
 import 'inputs/soil_section.dart';
 import 'inputs/walls_section.dart';
 import '../data/models.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// The inputs, and the two numbers the code derives from them before any design
 /// starts: the largest nominal aggregate the beam's own formwork and spacing
@@ -84,9 +85,9 @@ class _InputsScreenState extends State<InputsScreen> {
             // 300, and a column 200 mm wide passed a check that had been asked
             // about a 300 mm one. Zero when the project holds no size, so the
             // card names it as missing instead of checking a placeholder.
-            beamWidthMm: (p.maybeNumber('model', 'beamWidthM') ?? 0) * 1000,
+            beamWidthMm: (p.numberAt(StorageKey.modelBeamWidthM) ?? 0) * 1000,
             columnLeastDimensionMm:
-                (p.maybeNumber('model', 'columnSideM') ?? 0) * 1000,
+                (p.numberAt(StorageKey.modelColumnSideM) ?? 0) * 1000,
           );
   }
 
@@ -114,8 +115,8 @@ class _InputsScreenState extends State<InputsScreen> {
           AggregateInputs(
             // No call-site default: a size the project does not hold reaches
             // the engine as "not entered", and the checks on it are REVIEW.
-            nominalMaxMm: inputs.maybeNumber('cover', 'aggregateSize') ?? 0,
-            sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
+            nominalMaxMm: inputs.numberAt(StorageKey.coverAggregateSize) ?? 0,
+            sizeEntered: inputs.numberAt(StorageKey.coverAggregateSize) != null,
             kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
             member: AggregateMember.beam,
             smallestFormworkMm: inputs.beamWidthOf,
@@ -123,7 +124,7 @@ class _InputsScreenState extends State<InputsScreen> {
             // The engine takes a number, so a missing input still reaches it as
             // 0; the screen keeps the null so the row can print an empty field
             // as an empty field. The 0 here is a call argument, not a value.
-            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
+            clearSpacingMm: inputs.numberAt(StorageKey.beamClearSpacing) ?? 0,
           ),
         );
         // The same four checks for the slab member, so the card can print the
@@ -131,14 +132,14 @@ class _InputsScreenState extends State<InputsScreen> {
         // member is the only difference; every other input is the project's.
         final AggregateResult slab = computeAggregate(
           AggregateInputs(
-            nominalMaxMm: inputs.maybeNumber('cover', 'aggregateSize') ?? 0,
-            sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
+            nominalMaxMm: inputs.numberAt(StorageKey.coverAggregateSize) ?? 0,
+            sizeEntered: inputs.numberAt(StorageKey.coverAggregateSize) != null,
             kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
             member: AggregateMember.slab,
             slabThicknessMm: inputs.slabThicknessOf,
             smallestFormworkMm: inputs.beamWidthOf,
             largestBarMm: beamBottomBarMm(inputs),
-            clearSpacingMm: inputs.maybeNumber('beam', 'clearSpacing') ?? 0,
+            clearSpacingMm: inputs.numberAt(StorageKey.beamClearSpacing) ?? 0,
           ),
         );
         final CoverReadiness covers = coverReadiness(inputs);
@@ -149,7 +150,7 @@ class _InputsScreenState extends State<InputsScreen> {
         // might sit under the code's.
         final num? fireHours =
             (widget.inputs?.project ?? context.app.project)
-                ?.value<num>('cover', 'fireHours');
+                ?.get<num>(StorageKey.coverFireHours);
         final bool fireEntered = fireHours != null && fireHours > 0;
         final List<String> unsetChoices = covers.covers.unsetChoices;
         // The cover card's own sentence, built here rather than inside the
@@ -186,9 +187,9 @@ class _InputsScreenState extends State<InputsScreen> {
               const SizedBox(height: 18),
               SectionCard(
                 title: 'فحوص الركام',
-                subtitle: inputs.maybeNumber('cover', 'aggregateSize') == null
+                subtitle: inputs.numberAt(StorageKey.coverAggregateSize) == null
                     ? 'المقاس الاسمي للركام مش مدخل — الفحوص مش محسوبة'
-                    : 'الركام الاسمي ${_num(inputs.maybeNumber('cover', 'aggregateSize')!)} مم',
+                    : 'الركام الاسمي ${_num(inputs.numberAt(StorageKey.coverAggregateSize)!)} مم',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -542,7 +543,7 @@ class _InputsScreenState extends State<InputsScreen> {
     final Project? project = widget.inputs?.project ?? context.app.project;
     final ProjectInputs pi = ProjectInputs(project: project);
     final ExposureSection? section = projectExposureSection(project);
-    final double fcu = project?.value<num>('slab', 'fcu')?.toDouble() ?? 0;
+    final double fcu = project?.get<num>(StorageKey.slabFcu)?.toDouble() ?? 0;
     // The environment tables (2-21) to (2-23) ask for a cover of their own, and
     // it is a floor beside the fire clause's, not a second check: a member
     // designed at 25 under a condition that asks 60 is a member designed short.
@@ -551,7 +552,7 @@ class _InputsScreenState extends State<InputsScreen> {
     // table prints separately.
     final DurabilityCondition? condition = projectDurabilityCondition(project);
     final bool prestressed =
-        project?.value<String>('cover', 'prestressed') == 'yes';
+        project?.get<String>(StorageKey.coverPrestressed) == 'yes';
     final double durabilityMm =
         condition?.coverMm(prestressed: prestressed) ?? 0;
     DesignCover designOf(String key, CoverColumn column, double typed, double bar) =>
@@ -568,7 +569,7 @@ class _InputsScreenState extends State<InputsScreen> {
       'slab',
       CoverColumn.wallsAndSolidSlabs,
       c.slabMm,
-      project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
+      project?.get<num>(StorageKey.slabBarDia)?.toDouble() ?? 0,
     );
     final DesignCover beam = designOf(
       'beam',
@@ -580,7 +581,7 @@ class _InputsScreenState extends State<InputsScreen> {
     final DesignCover footing = designOf('footing', CoverColumn.general, c.footingMm, 16);
     // The fire period the project carries, and the members whose fire row is
     // not transcribed at it.
-    final num? fireHours = project?.value<num>('cover', 'fireHours');
+    final num? fireHours = project?.get<num>(StorageKey.coverFireHours);
     final bool fireEntered = fireHours != null && fireHours > 0;
     bool unread(String key) {
       if (!fireEntered) return false;
@@ -787,7 +788,7 @@ class _InputsScreenState extends State<InputsScreen> {
           // page shown for a project must print that project's period, not the
           // one the app happens to have open.
           initialValue: (widget.inputs?.project ?? context.app.project)
-              ?.value<num>('cover', 'fireHours')
+              ?.get<num>(StorageKey.coverFireHours)
               ?.toDouble(),
           isDense: true,
           decoration: InputDecoration(
@@ -839,7 +840,7 @@ class _InputsScreenState extends State<InputsScreen> {
           // Written where every member reads it. A cleared field is cleared,
           // not two: the design then takes no fire floor and says so.
           onChanged: (double? v) =>
-              context.app.writeValue('cover', 'fireHours', v),
+              context.app.put(StorageKey.coverFireHours, v),
         ),
       ],
     );
@@ -933,7 +934,7 @@ class _InputsScreenState extends State<InputsScreen> {
   static const List<double> _firePeriods = <double>[1, 1.5, 2, 3, 4];
 
   static double? _storedFireHours(Project? p) =>
-      p?.value<num>('cover', 'fireHours')?.toDouble();
+      p?.get<num>(StorageKey.coverFireHours)?.toDouble();
 
   Widget _chip(CheckState s, {String? label}) {
     if (label != null) {

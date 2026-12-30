@@ -26,6 +26,7 @@ import 'concrete_sensitivity.dart';
 import 'member_inventory.dart';
 import 'steel_quantities.dart';
 import 'wall_takeoff.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The masonry, as a section of the bill: every wall the plan holds, measured on
 /// its own length and its own openings.
@@ -484,7 +485,7 @@ class QuantityBoard {
       tieBeams: tieBeams,
       // The grade the laps are measured against. Absent is not an error here:
       // the tension lap of cl 4-2-5-4-1 does not read it.
-      fy: model.inputs.number('slab', 'fy', 0),
+      fy: model.inputs.numberOr(StorageKey.slabFy, 0),
       storeys: storeys,
       panels: panels,
       executionAtSheetThicknessKg: executionAtSheetThickness,

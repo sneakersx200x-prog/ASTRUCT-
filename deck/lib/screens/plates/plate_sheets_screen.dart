@@ -32,6 +32,7 @@ import '../../report/report_fonts.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 class PlateSheetsScreen extends StatefulWidget {
   const PlateSheetsScreen({super.key});
@@ -217,8 +218,8 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
     BridgeResult footings = const BridgeResult();
     BridgeResult columns = const BridgeResult();
     if (openModel != null && openProject != null) {
-      final double? fcu = openModel.inputs.maybeNumber('slab', 'fcu');
-      final double? fy = openModel.inputs.maybeNumber('slab', 'fy');
+      final double? fcu = openModel.inputs.numberAt(StorageKey.slabFcu);
+      final double? fy = openModel.inputs.numberAt(StorageKey.slabFy);
       if (fcu == null || fy == null) {
         refusals.add(
           tr('the stair plate needs the concrete grade f_cu and the steel grade f_y'),

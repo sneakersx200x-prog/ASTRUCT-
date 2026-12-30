@@ -54,6 +54,7 @@
 // ordinary building. The tables are what is taken here, and the ratio always
 // names the table and the pair it came from.
 import '../../input/project/project.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 
 /// The end condition at one end of a column, cl 6-4-5-1, printed p.6-45.
@@ -98,7 +99,7 @@ enum ColumnEndCase {
 /// Null when the project holds no end case, and null is not a default: the
 /// column design refuses by name, and so does the footing that stands on it.
 ColumnEndCase? columnEndCaseOf(Project? p) {
-  final int? n = p?.maybeNumber('model', 'columnEndCase')?.round();
+  final int? n = p?.numberAt(StorageKey.modelColumnEndCase)?.round();
   if (n == null) return null;
   for (final ColumnEndCase c in ColumnEndCase.values) {
     if (c.number == n) return c;

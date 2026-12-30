@@ -25,6 +25,7 @@ import '../design/loads/loads_engine.dart';
 import '../input/loads/loads_inputs.dart';
 import '../input/project/footings_inputs.dart';
 import '../input/project/project.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// Where the ratio the design divides by came from.
 enum ServiceRatioSource {
@@ -81,21 +82,21 @@ class ServiceRatioRead {
 /// live load look generous.
 LoadsInputs? loadsInputsOf(Project? p) {
   if (p == null) return null;
-  final double? gConc = p.maybeNumber('loads', 'gConc');
-  final double? slabThicknessM = p.maybeNumber('model', 'slabThicknessM');
+  final double? gConc = p.numberAt(StorageKey.loadsGConc);
+  final double? slabThicknessM = p.numberAt(StorageKey.modelSlabThicknessM);
   if (gConc == null || slabThicknessM == null || slabThicknessM <= 0) {
     return null;
   }
   return LoadsInputs(
     gConc: gConc,
     tSlab: slabThicknessM * 1000,
-    finishes: p.maybeNumber('loads', 'finishes'),
-    plaster: p.maybeNumber('loads', 'plaster'),
-    partitions: p.maybeNumber('loads', 'partitions'),
-    extra: p.maybeNumber('loads', 'extra'),
-    roofFinishes: p.maybeNumber('loads', 'roofFinishes'),
-    live: p.maybeNumber('loads', 'live'),
-    roofLive: p.maybeNumber('loads', 'roofLive'),
+    finishes: p.numberAt(StorageKey.loadsFinishes),
+    plaster: p.numberAt(StorageKey.loadsPlaster),
+    partitions: p.numberAt(StorageKey.loadsPartitions),
+    extra: p.numberAt(StorageKey.loadsExtra),
+    roofFinishes: p.numberAt(StorageKey.loadsRoofFinishes),
+    live: p.numberAt(StorageKey.loadsLive),
+    roofLive: p.numberAt(StorageKey.loadsRoofLive),
   );
 }
 

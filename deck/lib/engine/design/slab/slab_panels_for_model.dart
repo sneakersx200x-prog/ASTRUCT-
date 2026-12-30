@@ -17,6 +17,7 @@ import 'slab_two_way.dart';
 import '../../input/covers/cover_table.dart'
     show CoverColumn, designCover;
 import '../../input/project/crack_section.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// One panel's design, with the place it came from.
 class SlabPanel {
@@ -81,7 +82,7 @@ SlabPanels slabPanelsForModel(
   // designs the panel from the dimensions of 6-2-2 p.6-14, and that design is
   // what the page, the schedule and the bill read.
   final int slabKind =
-      (model.inputs.project?.maybeNumber('slab', 'type') ?? 0).round();
+      (model.inputs.project?.numberAt(StorageKey.slabType) ?? 0).round();
   if (slabKind != 0) {
     final String name = slabKind == 2 ? 'waffle' : 'ribbed (hordi)';
     return SlabPanels(
@@ -105,7 +106,7 @@ SlabPanels slabPanelsForModel(
   // The slab's own cover, from the cover module the cover card writes. Not the
   // placeholder the reader hands back when it is unset: a slab designed on the
   // wrong cover is a slab designed on the wrong depth.
-  final cover = model.inputs.project?.value<num>('cover', 'slab')?.toDouble();
+  final cover = model.inputs.project?.get<num>(StorageKey.coverSlab)?.toDouble();
   if (cover == null || cover <= 0) {
     missing.add('the slab cover');
   }
@@ -115,15 +116,15 @@ SlabPanels slabPanelsForModel(
   // is not a zero: without it Eq 4-80's after-finishes part is not computed and
   // the deflection row says so.
   final double? sustainedLiveFraction =
-      model.inputs.project?.maybeNumber('slab', 'sustainedLiveFraction');
+      model.inputs.project?.numberAt(StorageKey.slabSustainedLiveFraction);
 
   // The two duration factors of Eq 4-73, from the project. The print gives the
   // factors per age and leaves the age to the designer, so they are entered,
   // not assumed: the app used to take five years and three months for every
   // slab, and with that pair the after-finishes part comes out equal to the
   // whole instantaneous deflection whatever the sustained share is.
-  final double? zeta1 = model.inputs.project?.maybeNumber('slab', 'zeta1');
-  final double? zeta2 = model.inputs.project?.maybeNumber('slab', 'zeta2');
+  final double? zeta1 = model.inputs.project?.numberAt(StorageKey.slabZeta1);
+  final double? zeta2 = model.inputs.project?.numberAt(StorageKey.slabZeta2);
 
   final loads = model.loads;
   final dead = loads.totalDeadKnm2;
@@ -241,14 +242,14 @@ SlabPanels slabPanelsForModel(
 /// reader uses, so the printed number and the designed number cannot differ.
 double? slabCoverMm(ProjectInputs inputs) {
   final double? typed =
-      inputs.project?.value<num>('cover', 'slab')?.toDouble();
+      inputs.project?.get<num>(StorageKey.coverSlab)?.toDouble();
   if (typed == null) return null;
   return designCover(
     typedMm: typed,
     section: projectExposureSection(inputs.project),
     column: CoverColumn.wallsAndSolidSlabs,
-    fcu: inputs.project?.value<num>('slab', 'fcu')?.toDouble() ?? 0,
-    largestBarMm: inputs.project?.value<num>('slab', 'barDia')?.toDouble() ?? 0,
+    fcu: inputs.project?.get<num>(StorageKey.slabFcu)?.toDouble() ?? 0,
+    largestBarMm: inputs.project?.get<num>(StorageKey.slabBarDia)?.toDouble() ?? 0,
     fireMm: designFireMm(inputs, 'slab'),
   ).mm;
 }

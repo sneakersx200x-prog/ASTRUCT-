@@ -19,6 +19,7 @@ import '../engine/input/project/crack_section.dart' show kCrackSectionKey;
 import '../engine/input/project/geotech_project.dart';
 import '../engine/input/project/soil_layers.dart' show SoilKind;
 import '../engine/input/project/project.dart';
+import '../engine/input/project/storage_keys.dart';
 import '../engine/input/project/soil_inputs.dart'
     show kSoilBearingKey, kSoilFoundingDepthKey, kSoilUnitWeightKey, setSoilNumber;
 
@@ -41,24 +42,24 @@ void writeReferenceValues(Project p) {
   // The grid and the storeys: 15 x 12 m on 5 m and 6 m bays, five storeys of
   // 3.1 m, 900 m2 of floor. These are geometry the engineer enters, and nothing
   // here is a default the app fills in for a project that holds none.
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 5);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
   // The one storey height as well as the list: the stair's geometry and the
   // plan canvas read this key, and a project created through the app's own form
   // carries both.
-  p.setValue('model', 'storeyHeightM', 3.1);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
+  p.put(StorageKey.modelStoreyHeightM, 3.1);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
   // Without the ends the column design has no effective length, and it refuses
   // every column rather than sizing one on an assumed end condition.
-  p.setValue('model', 'columnEndCase', 1);
+  p.put(StorageKey.modelColumnEndCase, 1);
   // The stair stands in the first bay: the stair page designs and draws off a
   // marked bay, and a page with none marked has nothing to draw yet.
-  p.setValue('model', 'stairI', 0);
-  p.setValue('model', 'stairJ', 0);
+  p.put(StorageKey.modelStairI, 0);
+  p.put(StorageKey.modelStairJ, 0);
 
   // The ground the piles stand in. Every number here is WRITTEN, not read from
   // a soil report: the reference building is a fixture, and a fixture that
@@ -90,21 +91,21 @@ void writeReferenceValues(Project p) {
   // The nominal maximum aggregate size, 20 mm. A stated assumption, not a
   // clause value: the cap's clear-spacing floor is the greater of the bar and
   // 1.5 times this, so it has to be a number the project states.
-  p.setValue('pileCap', 'aggregate', 20.0);
-  p.setValue('footings', 'aggregate', 20.0);
+  p.put(StorageKey.pileCapAggregate, 20.0);
+  p.put(StorageKey.footingsAggregate, 20.0);
 
   // The loads the building carries.
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
+  p.put(StorageKey.loadsGConc, 25.0);
+  p.put(StorageKey.loadsFinishes, 1.995);
+  p.put(StorageKey.loadsPlaster, 0.4);
+  p.put(StorageKey.loadsPartitions, 1.0);
+  p.put(StorageKey.loadsExtra, 0.0);
+  p.put(StorageKey.loadsRoofFinishes, 2.0);
+  p.put(StorageKey.loadsLive, 2.0);
+  p.put(StorageKey.loadsRoofLive, 2.0);
 
   // The cover and the grades.
-  p.setValue('cover', 'slab', 20);
+  p.put(StorageKey.coverSlab, 20);
   // The exposure section of table 4-11, p.4-69, which is where the crack width
   // limit w_kmax is read from. Section 2 is the unprotected tension face - the
   // roof of this building stands in the open air and is not insulated against
@@ -116,12 +117,12 @@ void writeReferenceValues(Project p) {
   // are exposed the same way, and a value written on each of them is two
   // values that drift.
   p.setValue('cover', kCrackSectionKey, 'second');
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
 
   // The stair's landing, which the detailing reads and the page refuses by
   // name without.
-  p.setValue('stair', 'landingSupport', 'beam');
+  p.put(StorageKey.stairLandingSupport, 'beam');
 
   // The footings, by name: the numbers the footings screen writes as they are
   // typed, and the design refuses by name without them. The three that live on
@@ -129,14 +130,14 @@ void writeReferenceValues(Project p) {
   // not an old project on the pages that print where a number came from.
   setSoilNumber(p, kSoilBearingKey, 250);
   setSoilNumber(p, kSoilFoundingDepthKey, 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.footingsFcu, 30);
+  p.put(StorageKey.footingsFy, 400);
   // The soil the reference site stands on. The engine fills in no typical value
   // for this one, so the building has to state it: 18 kN/m3 is the sand the
   // reference site is described as, not a default anybody gets.
   setSoilNumber(p, kSoilUnitWeightKey, 18.0);
   // The concrete's own weight is the project's own unit weight, not a second
   // number: the loads and the pad are the same concrete.
-  p.setValue('footings', 'concreteDensity', 25.0);
+  p.put(StorageKey.footingsConcreteDensity, 25.0);
 }

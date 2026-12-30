@@ -28,31 +28,32 @@ import '../../engine/input/project/soil_inputs.dart'
     show kSoilBearingKey, kSoilFoundingDepthKey, kSoilUnitWeightKey, setSoilNumber;
 import '../../engine/results/lateral_cases.dart';
 import '../plate_kernel.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The project: grid, storeys, loads, grades, the column's ends.
 Project referenceProject() {
   final Project p = Project(name: 'REFERENCE 15x12');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
+  p.put(StorageKey.modelXSpans, <double>[5, 5, 5]);
+  p.put(StorageKey.modelYSpans, <double>[6, 6]);
+  p.put(StorageKey.modelFloors, 5);
+  p.put(StorageKey.modelStoreyHeights, <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
+  p.put(StorageKey.modelColumnSideM, 0.5);
+  p.put(StorageKey.modelBeamWidthM, 0.25);
+  p.put(StorageKey.modelSlabThicknessM, 0.14);
   // Without the ends the column design has no effective length, and it refuses
   // every column rather than sizing one on an assumed end condition.
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('cover', 'slab', 20);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
+  p.put(StorageKey.modelColumnEndCase, 1);
+  p.put(StorageKey.loadsGConc, 25.0);
+  p.put(StorageKey.loadsFinishes, 1.995);
+  p.put(StorageKey.loadsPlaster, 0.4);
+  p.put(StorageKey.loadsPartitions, 1.0);
+  p.put(StorageKey.loadsExtra, 0.0);
+  p.put(StorageKey.loadsRoofFinishes, 2.0);
+  p.put(StorageKey.loadsLive, 2.0);
+  p.put(StorageKey.loadsRoofLive, 2.0);
+  p.put(StorageKey.coverSlab, 20);
+  p.put(StorageKey.slabFcu, 30);
+  p.put(StorageKey.slabFy, 400);
   // The footings inputs, by name: the numbers the footings screen writes as
   // they are typed, and the design refuses by name without them. The three that
   // live on the soil card are written there, through the one writer: a fixture
@@ -61,16 +62,16 @@ Project referenceProject() {
   // from.
   setSoilNumber(p, kSoilBearingKey, 250);
   setSoilNumber(p, kSoilFoundingDepthKey, 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.footingsFcu, 30);
+  p.put(StorageKey.footingsFy, 400);
   // The soil the fixture stands on. The engine fills in no typical value for
   // this one, so a fixture has to state it: 18 kN/m3 is the sand the reference
   // site is described as, not a default anybody gets.
   setSoilNumber(p, kSoilUnitWeightKey, 18.0);
   // The concrete's own weight is the project's own unit weight, not a second
   // number: the loads and the pad are the same concrete.
-  p.setValue('footings', 'concreteDensity', 25.0);
+  p.put(StorageKey.footingsConcreteDensity, 25.0);
   // The dead-to-live split the service load is taken with, from the loads
   // themselves rather than from a number copied off a sheet.
   final LoadsResult? loads = computeLoads(LoadsInputs(
@@ -113,35 +114,35 @@ BuildingModel referenceBuilding(
   // does not draw one.
   (int, int)? stairBay,
 }) {
-  final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
+  final double tSlabM = p.numberAt(StorageKey.modelSlabThicknessM)!;
   final List<double> heights =
-      p.numbers('model', 'storeyHeights', const <double>[]);
+      p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
   final LoadModel loads = LoadModel.of(
     LoadsInputs(
-      gConc: p.maybeNumber('loads', 'gConc')!,
+      gConc: p.numberAt(StorageKey.loadsGConc)!,
       tSlab: tSlabM * 1000,
-      finishes: p.maybeNumber('loads', 'finishes')!,
-      plaster: p.maybeNumber('loads', 'plaster')!,
-      partitions: p.maybeNumber('loads', 'partitions')!,
-      extra: p.maybeNumber('loads', 'extra')!,
-      roofFinishes: p.maybeNumber('loads', 'roofFinishes')!,
-      live: p.maybeNumber('loads', 'live')!,
-      roofLive: p.maybeNumber('loads', 'roofLive')!,
+      finishes: p.numberAt(StorageKey.loadsFinishes)!,
+      plaster: p.numberAt(StorageKey.loadsPlaster)!,
+      partitions: p.numberAt(StorageKey.loadsPartitions)!,
+      extra: p.numberAt(StorageKey.loadsExtra)!,
+      roofFinishes: p.numberAt(StorageKey.loadsRoofFinishes)!,
+      live: p.numberAt(StorageKey.loadsLive)!,
+      roofLive: p.numberAt(StorageKey.loadsRoofLive)!,
     ),
     slabThicknessM: tSlabM,
     // The wall's line load and clear height: the sheet's C43 numbers when the
     // project holds none, which is what `AppState.model` passes.
-    wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
-    wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
+    wallKnm2: p.numberAt(StorageKey.loadsWallKnm2) ?? 11.024 / 2.96,
+    wallHeightM: p.numberAt(StorageKey.loadsWallHeightM) ?? 2.96,
   );
   return BuildingModel(
-    xSpans: p.numbers('model', 'xSpans', const <double>[]),
-    ySpans: p.numbers('model', 'ySpans', const <double>[]),
-    floors: p.maybeNumber('model', 'floors')!.round(),
+    xSpans: p.numbersAt(StorageKey.modelXSpans, const <double>[]),
+    ySpans: p.numbersAt(StorageKey.modelYSpans, const <double>[]),
+    floors: p.numberAt(StorageKey.modelFloors)!.round(),
     storeyHeightM: heights.first,
     storeyHeights: heights,
-    columnSideM: p.maybeNumber('model', 'columnSideM')!,
-    beamWidthM: p.maybeNumber('model', 'beamWidthM')!,
+    columnSideM: p.numberAt(StorageKey.modelColumnSideM)!,
+    beamWidthM: p.numberAt(StorageKey.modelBeamWidthM)!,
     slabThicknessM: tSlabM,
     loads: loads,
     columnSectionsMm: columnSectionsMm,
@@ -165,8 +166,8 @@ BuildingModel plannedReferenceBuilding(Project p) {
   final ColumnsConfig config = columnsConfigOf(
     model: model,
     project: p,
-    fcu: p.value<num>('slab', 'fcu')?.toDouble(),
-    fy: p.value<num>('slab', 'fy')?.toDouble(),
+    fcu: p.get<num>(StorageKey.slabFcu)?.toDouble(),
+    fy: p.get<num>(StorageKey.slabFy)?.toDouble(),
   );
   final ColumnsDesign columns =
       modelColumnDesign(model, lateralCasesOf(p, model: model).cases, config);
@@ -232,8 +233,8 @@ List<ColumnRow> columnRowsForModel(
   final ColumnsConfig config = columnsConfigOf(
     model: model,
     project: p,
-    fcu: p.value<num>('slab', 'fcu')?.toDouble(),
-    fy: p.value<num>('slab', 'fy')?.toDouble(),
+    fcu: p.get<num>(StorageKey.slabFcu)?.toDouble(),
+    fy: p.get<num>(StorageKey.slabFy)?.toDouble(),
   );
   final ColumnsDesign design =
       modelColumnDesign(model, lateralCasesOf(p, model: model).cases, config);

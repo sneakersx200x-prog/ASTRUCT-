@@ -18,6 +18,7 @@ import '../beam/continuous_beam.dart';
 import '../slab/slab_load_distribution.dart';
 import '../torsion/torsion_engine.dart';
 import 'combination_engine.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 // The slab load a beam carries: his Beams sheet's P and Q, which live in one
 // place, slab_load_distribution.dart, because the beams and the columns both
@@ -701,11 +702,11 @@ BeamLineDesign? designBeamLineWithLoads(
   // live run separately through the same panel reduction the crack width uses,
   // with the wall and the self weight added unfactored to the dead.
   final double? sustained =
-      inputs.project?.maybeNumber('slab', 'sustainedLiveFraction');
+      inputs.project?.numberAt(StorageKey.slabSustainedLiveFraction);
   // The two duration factors of Eq 4-73, from the project: the print leaves
   // the ages to the designer.
-  final double? zeta1 = inputs.project?.maybeNumber('slab', 'zeta1');
-  final double? zeta2 = inputs.project?.maybeNumber('slab', 'zeta2');
+  final double? zeta1 = inputs.project?.numberAt(StorageKey.slabZeta1);
+  final double? zeta2 = inputs.project?.numberAt(StorageKey.slabZeta2);
   final BeamLineLoads? deadLine = lm.totalDeadKnm2 == null
       ? null
       : computeBeamLineLoads(model, line, lm.totalDeadKnm2!);

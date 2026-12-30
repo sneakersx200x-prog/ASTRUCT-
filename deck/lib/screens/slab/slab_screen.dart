@@ -199,10 +199,10 @@ class _SlabScreenState extends State<SlabScreen> {
     // figure and the design follows it.
     final Project? proj = _project;
     if (proj != null) {
-      proj.maybeNumber('slab', 'zeta1') ??
-          proj.setValue('slab', 'zeta1', kZetaLongTermDefault);
-      proj.maybeNumber('slab', 'zeta2') ??
-          proj.setValue('slab', 'zeta2', kZetaFinishesDefault);
+      proj.numberAt(StorageKey.slabZeta1) ??
+          proj.put(StorageKey.slabZeta1, kZetaLongTermDefault);
+      proj.numberAt(StorageKey.slabZeta2) ??
+          proj.put(StorageKey.slabZeta2, kZetaFinishesDefault);
     }
     _c = <TextEditingController>[
       for (final SlabField f in kSlabFields)
@@ -225,12 +225,12 @@ class _SlabScreenState extends State<SlabScreen> {
   /// A number in the project and three chips on the page: the type decides
   /// which fields the page shows and which engine designs it, so it is read
   /// from the project like every other input and never from a page field.
-  int get _type => _project?.maybeNumber('slab', 'type')?.round() ?? 0;
+  int get _type => _project?.numberAt(StorageKey.slabType)?.round() ?? 0;
 
   void _setType(int v) {
     final Project? p = _project;
     if (p == null) return;
-    p.setValue('slab', 'type', v.toDouble());
+    p.put(StorageKey.slabType, v.toDouble());
     context.app.noteValueWritten();
     _save(p);
     setState(() {});
@@ -240,12 +240,12 @@ class _SlabScreenState extends State<SlabScreen> {
   /// span. The engine has carried this state since it was written and no screen
   /// ever sent it, so every ribbed panel was designed as continuous without
   /// saying so.
-  int get _support => (_project?.maybeNumber('slab', 'support')?.round()) ?? 1;
+  int get _support => (_project?.numberAt(StorageKey.slabSupport)?.round()) ?? 1;
 
   void _setSupport(int v) {
     final Project? p = _project;
     if (p == null) return;
-    p.setValue('slab', 'support', v.toDouble());
+    p.put(StorageKey.slabSupport, v.toDouble());
     context.app.noteValueWritten();
     _save(p);
     setState(() {});

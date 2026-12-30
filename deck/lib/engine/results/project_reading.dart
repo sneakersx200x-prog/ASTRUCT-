@@ -39,6 +39,7 @@ import '../../l10n/l10n.dart';
 import 'footing_seismic.dart';
 import 'seismic_base_shear.dart';
 import 'lateral_cases.dart';
+import '../../engine/input/project/storage_keys.dart';
 import 'service_ratio_read.dart' show serviceRatioReadOf;
 
 /// One reading of one project: the designs, the bill and the materials, all
@@ -234,7 +235,7 @@ class ProjectReading {
       // its own inputs under this module, so a project that never had one is a
       // building with no cap - not a cap nobody measured.
       final bool pileCapInProject =
-          project.has('pileCap', 'pileCount') || project.has('pileCap', 'thickness');
+          project.holds(StorageKey.pileCapPileCount) || project.holds(StorageKey.pileCapThickness);
       // The walls the plan holds, measured wall by wall: its own length, its
       // own height, its own openings. The brick is the project's own; a project
       // that states no brick gets no masonry section rather than a brick nobody
@@ -342,13 +343,13 @@ class ProjectReading {
       grades: grades,
       columns: columns,
         beams: beams,
-        slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
+        slabOnGround: project.numberAt(StorageKey.modelSlabOnGround) == 1,
       footings: footings,
       schedule: schedule,
       board: board,
       materials: materials,
       slabs: slabs,
-      tensionZoneEndMm: project.maybeNumber('slab', 'tensionZoneEnd'),
+      tensionZoneEndMm: project.numberAt(StorageKey.slabTensionZoneEnd),
       rows: rows,
       slabPanels: SlabPanels(
         panels: slabPanelList,

@@ -19,6 +19,7 @@ import '../theme/tokens.dart';
 import '../widgets/section_card.dart';
 import 'results/results_panel.dart';
 import 'required_inputs_card.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// A screen and whether it is wired to an engine yet.
 class ScreenEntry {
@@ -188,9 +189,9 @@ class _ProjectDataState extends State<_ProjectData> {
     final AppState app = widget.app;
     final AppTokens t = widget.t;
     _rowsFor(app);
-    final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
-    final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
-    final double? floors = p.maybeNumber('model', 'floors');
+    final List<double> xs = p.numbersAt(StorageKey.modelXSpans, const <double>[]);
+    final List<double> ys = p.numbersAt(StorageKey.modelYSpans, const <double>[]);
+    final double? floors = p.numberAt(StorageKey.modelFloors);
     final bool hasPlan = xs.isNotEmpty && ys.isNotEmpty;
 
     Widget span(String label, List<double> spans) {

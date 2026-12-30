@@ -9,6 +9,7 @@ import '../engine/input/project/crack_section.dart';
 import '../state/app_state.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
 /// earns.
@@ -60,7 +61,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // design runs on the 75 mm written in the code, and the row says so rather
     // than showing a number the engineer never typed.
     _coverAssumed = p.maybeNumber(_module, 'cover') == null &&
-        p.maybeNumber('footings', 'cover') == null;
+        p.numberAt(StorageKey.footingsCover) == null;
   }
 
   String _ar(String en) => translations[en] ?? en;

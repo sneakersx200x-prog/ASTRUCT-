@@ -15,6 +15,7 @@ import '../column/column_engine.dart';
 import '../column/column_bar_of.dart';
 import '../column/columns_config_of.dart';
 import '../model/building_model.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// What a wall design needs, read from the project.
 ///
@@ -118,8 +119,8 @@ class WallDesignInputs {
 
 /// The project's wall inputs, or the ones it does not hold left null.
 WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
-  final double? fcu = project?.value<num>('slab', 'fcu')?.toDouble();
-  final double? fy = project?.value<num>('slab', 'fy')?.toDouble();
+  final double? fcu = project?.get<num>(StorageKey.slabFcu)?.toDouble();
+  final double? fy = project?.get<num>(StorageKey.slabFy)?.toDouble();
   final ColumnsConfig columns = columnsConfigOf(
     model: model,
     project: project,
@@ -146,10 +147,10 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
     // built with.
     dc: columnBar > 0
         ? columnBar
-        : project?.value<num>('walls', 'dc')?.toDouble(),
+        : project?.get<num>(StorageKey.wallsDc)?.toDouble(),
     dcs: columns.stirrupDiaMm,
-    ka: project?.value<num>('walls', 'ka')?.toDouble(),
-    cbd: project?.value<num>('walls', 'cbd')?.toDouble(),
+    ka: project?.get<num>(StorageKey.wallsKa)?.toDouble(),
+    cbd: project?.get<num>(StorageKey.wallsCbd)?.toDouble(),
     // The cover the wall is designed with: the card's number raised to
     // جدول (٤-١٣) ص.٤-٧٢ in the walls-and-solid-slabs column for the project's
     // section, and to the wall's vertical bar. The calculator's own cover row
@@ -161,17 +162,17 @@ WallInputsOfProject wallsInputsOf(Project? project, BuildingModel? model) {
       column: CoverColumn.wallsAndSolidSlabs,
       fcu: fcu ?? 0,
       largestBarMm:
-          project?.value<num>('walls', 'verticalBarMm')?.toDouble() ?? 0,
+          project?.get<num>(StorageKey.wallsVerticalBarMm)?.toDouble() ?? 0,
     ).mm,
     exposureSection: projectExposureSection(project),
-    verticalBarMm: project?.value<num>('walls', 'verticalBarMm')?.toDouble(),
+    verticalBarMm: project?.get<num>(StorageKey.wallsVerticalBarMm)?.toDouble(),
     verticalSpacingMm:
-        project?.value<num>('walls', 'verticalSpacingMm')?.toDouble(),
+        project?.get<num>(StorageKey.wallsVerticalSpacingMm)?.toDouble(),
     horizontalBarMm:
-        project?.value<num>('walls', 'horizontalBarMm')?.toDouble(),
+        project?.get<num>(StorageKey.wallsHorizontalBarMm)?.toDouble(),
     horizontalSpacingMm:
-        project?.value<num>('walls', 'horizontalSpacingMm')?.toDouble(),
-    rhoPct: project?.value<num>('walls', 'rhoPct')?.toDouble(),
+        project?.get<num>(StorageKey.wallsHorizontalSpacingMm)?.toDouble(),
+    rhoPct: project?.get<num>(StorageKey.wallsRhoPct)?.toDouble(),
     designByWall: _designByWall(project),
     loadsByWall: _loadsByWall(project),
   );

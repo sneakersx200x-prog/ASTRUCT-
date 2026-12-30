@@ -3,6 +3,7 @@ import '../engine/design/slab/slab_waiver_declarations.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/project/project.dart';
 import 'doc_l10n.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// What a project holds, read into the engines' own inputs.
 ///
@@ -156,7 +157,7 @@ class ReportInputs {
     // module: the same `live` number every other element reads. It used to be a
     // 2.0 default inside deflectionWaiver, so a slab carrying 6 kN/m2 took the
     // table's exemption while the page says the table stops at 5.
-    final double? liveKnm2 = project.maybeNumber('loads', 'live');
+    final double? liveKnm2 = project.numberAt(StorageKey.loadsLive);
     // The design load: the building's own, when the caller has the model. The
     // stored key is a copy some screen wrote, and a copy that nobody refreshes
     // is a number from another day.

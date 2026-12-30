@@ -35,6 +35,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import 'grid_editor.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The grades, in MPa.
 ///
@@ -444,14 +445,14 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     final List<double?> footingInputs = <double?>[
       typedBearingOf(p).value,
       foundingDepthOf(p).value,
-      p.maybeNumber('footings', 'cover'),
+      p.numberAt(StorageKey.footingsCover),
       // The ratio the design divides by: computed from this project's loads, or
       // the engineer's own number when the override flag says so. This row used
       // to read the stored key, so the page could say every input was entered
       // on a number the design no longer used.
       serviceRatioReadOf(p).ratio,
       soilDensityOf(p).value,
-      p.maybeNumber('footings', 'concreteDensity'),
+      p.numberAt(StorageKey.footingsConcreteDensity),
     ];
     if (footingInputs.any((double? value) => value == null)) return null;
     if (!identical(_readingProject, p) || _readingWriteCount != p.writeCount) {
@@ -498,12 +499,12 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     final List<String> gaps = <String>[
       for (final String k in m.unset) k,
     ];
-    final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
-    final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
+    final List<double> xSpans = p.numbersAt(StorageKey.modelXSpans, const <double>[]);
+    final List<double> ySpans = p.numbersAt(StorageKey.modelYSpans, const <double>[]);
     final List<double> storeyHeights =
-        p.numbers('model', 'storeyHeights', const <double>[]);
+        p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
     final String? floorsText = _wholeNumberText(p, 'model', 'floors');
-    final double? floorsValue = p.maybeNumber('model', 'floors');
+    final double? floorsValue = p.numberAt(StorageKey.modelFloors);
     final bool hasUsableFloors = floorsValue != null &&
         floorsValue > 0 &&
         floorsValue == floorsValue.roundToDouble();
@@ -763,9 +764,9 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                   // writes - so the row printed a number the design never saw,
                   // and the design said the cover was missing while this page
                   // printed 25 mm.
-                  value: p.maybeNumber('cover', 'slab') == null
+                  value: p.numberAt(StorageKey.coverSlab) == null
                       ? null
-                      : fieldText(p.maybeNumber('cover', 'slab')),
+                      : fieldText(p.numberAt(StorageKey.coverSlab)),
                   unit: 'mm',
                   // The cover is typed on the slab page, in its own field, and
                   // that field writes `cover/slab`. The row sent the reader to
@@ -776,9 +777,9 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-beam-cover'),
                   label: 'Beam cover',
-                  value: p.maybeNumber('cover', 'beam') == null
+                  value: p.numberAt(StorageKey.coverBeam) == null
                       ? null
-                      : fieldText(p.maybeNumber('cover', 'beam')),
+                      : fieldText(p.numberAt(StorageKey.coverBeam)),
                   unit: 'mm',
                   // The number is typed on the beams page, in the card beside
                   // the beam width. The row used to say it was "set by the
@@ -790,18 +791,18 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-column-cover'),
                   label: 'Column cover',
-                  value: p.maybeNumber('cover', 'column') == null
+                  value: p.numberAt(StorageKey.coverColumn) == null
                       ? null
-                      : fieldText(p.maybeNumber('cover', 'column')),
+                      : fieldText(p.numberAt(StorageKey.coverColumn)),
                   unit: 'mm',
                   onTap: _showColumnCoverEditor,
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-footing-cover'),
                   label: 'Footing cover',
-                  value: p.maybeNumber('footings', 'cover') == null
+                  value: p.numberAt(StorageKey.footingsCover) == null
                       ? null
-                      : fieldText(p.maybeNumber('footings', 'cover')),
+                      : fieldText(p.numberAt(StorageKey.footingsCover)),
                   unit: 'mm',
                   onTap: () => app.setNav('footings'),
                 ),
@@ -818,18 +819,18 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-extra-dead'),
                   label: 'Other dead load',
-                  value: p.maybeNumber('loads', 'extra') == null
+                  value: p.numberAt(StorageKey.loadsExtra) == null
                       ? null
-                      : fieldText(p.maybeNumber('loads', 'extra')),
+                      : fieldText(p.numberAt(StorageKey.loadsExtra)),
                   unit: 'kN/m²',
                   onTap: () => app.setNav('loads'),
                 ),
                 _SummaryRow(
                   key: const ValueKey<String>('project-data-live-load'),
                   label: 'Live load',
-                  value: p.maybeNumber('loads', 'live') == null
+                  value: p.numberAt(StorageKey.loadsLive) == null
                       ? null
-                      : fieldText(p.maybeNumber('loads', 'live')),
+                      : fieldText(p.numberAt(StorageKey.loadsLive)),
                   unit: 'kN/m²',
                   onTap: () => app.setNav('loads'),
                 ),

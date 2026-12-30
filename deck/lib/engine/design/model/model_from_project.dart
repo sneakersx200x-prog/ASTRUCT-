@@ -15,6 +15,7 @@
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
 import 'building_model.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The open project as the 3D needs it, or null when it holds no geometry.
 ///
@@ -26,14 +27,14 @@ BuildingModel? modelFor3D(
   List<FootingNode> footings = const <FootingNode>[],
 }) {
   if (p == null) return null;
-  final List<double> xSpans = p.numbers('model', 'xSpans', const <double>[]);
-  final List<double> ySpans = p.numbers('model', 'ySpans', const <double>[]);
+  final List<double> xSpans = p.numbersAt(StorageKey.modelXSpans, const <double>[]);
+  final List<double> ySpans = p.numbersAt(StorageKey.modelYSpans, const <double>[]);
   final List<double> heights =
-      p.numbers('model', 'storeyHeights', const <double>[]);
-  final double? floors = p.maybeNumber('model', 'floors');
-  final double? columnSide = p.maybeNumber('model', 'columnSideM');
-  final double? beamWidth = p.maybeNumber('model', 'beamWidthM');
-  final double? slabThickness = p.maybeNumber('model', 'slabThicknessM');
+      p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]);
+  final double? floors = p.numberAt(StorageKey.modelFloors);
+  final double? columnSide = p.numberAt(StorageKey.modelColumnSideM);
+  final double? beamWidth = p.numberAt(StorageKey.modelBeamWidthM);
+  final double? slabThickness = p.numberAt(StorageKey.modelSlabThicknessM);
   if (xSpans.isEmpty ||
       ySpans.isEmpty ||
       heights.isEmpty ||

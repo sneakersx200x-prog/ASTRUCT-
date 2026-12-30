@@ -13,6 +13,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// One bay, one storey, one joint poured in one piece.
 ///
@@ -89,10 +90,10 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// own requirement, since a building being designed is cracked under service
   /// load. The chip is the only writer of `frame/stiffness`.
   int get _stiffness =>
-      context.app.project?.maybeNumber('frame', 'stiffness')?.round() ?? 1;
+      context.app.project?.numberAt(StorageKey.frameStiffness)?.round() ?? 1;
 
   Future<void> _setStiffness(int v) async {
-    await context.app.writeValue('frame', 'stiffness', v.toDouble());
+    await context.app.put(StorageKey.frameStiffness, v.toDouble());
     if (mounted) setState(() {});
   }
 

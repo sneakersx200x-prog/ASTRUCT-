@@ -43,6 +43,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// Which question the page is answering.
 enum _Mode { engine, section }
@@ -155,9 +156,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // on a number nobody typed must not put that number in the project. It used
     // to, and 30/420 reached the project before anyone had read the page.
     final double? fcu =
-        p.maybeNumber(_module, 'fcu') ?? p.value<num>('slab', 'fcu')?.toDouble();
+        p.maybeNumber(_module, 'fcu') ?? p.get<num>(StorageKey.slabFcu)?.toDouble();
     final double? fy =
-        p.maybeNumber(_module, 'fy') ?? p.value<num>('slab', 'fy')?.toDouble();
+        p.maybeNumber(_module, 'fy') ?? p.get<num>(StorageKey.slabFy)?.toDouble();
     if (fcu != null) _fcu.text = _spell(fcu);
     if (fy != null) _fy.text = _spell(fy);
     final double? b = p.maybeNumber(_module, 'b');
@@ -483,8 +484,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// and picked it for that.
   Widget _endCaseCard(BuildContext context, AppTokens t) {
     final Project? p = context.app.project;
-    final int? current = p?.maybeNumber('model', 'columnEndCase')?.round();
-    final bool? base = p?.maybeBool('column', 'baseMomentDesigned');
+    final int? current = p?.numberAt(StorageKey.modelColumnEndCase)?.round();
+    final bool? base = p?.boolAt(StorageKey.columnBaseMomentDesigned);
     Widget chip(String key, String label, bool selected, Future<void> Function() onPick,
             {double maxWidth = 240}) =>
         ChoiceChip(
@@ -540,8 +541,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 label: tr(c.label),
                 selected: current == c.number,
                 onTap: () async {
-                  await context.app.writeValue(
-                      'model', 'columnEndCase', c.number.toDouble());
+                  await context.app.put(StorageKey.modelColumnEndCase, c.number.toDouble());
                   if (mounted) setState(() {});
                 },
               ),
@@ -556,13 +556,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             Row(
               children: <Widget>[
                 chip('base-moment-yes', 'yes', base == true,
-                    () => context.app.writeValue(
-                        'column', 'baseMomentDesigned', true),
+                    () => context.app.put(StorageKey.columnBaseMomentDesigned, true),
                     maxWidth: 80),
                 const SizedBox(width: 6),
                 chip('base-moment-no', 'no', base == false,
-                    () => context.app.writeValue(
-                        'column', 'baseMomentDesigned', false),
+                    () => context.app.put(StorageKey.columnBaseMomentDesigned, false),
                     maxWidth: 80),
               ],
             ),
@@ -605,9 +603,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   /// them; the engine will not take the word 'braced' without it.
   Widget _braceCard(BuildContext context, AppTokens t, ColumnsConfig config) {
     final Project? p = context.app.project;
-    final int? x = p?.maybeNumber('model', 'columnBraceX')?.round();
-    final int? y = p?.maybeNumber('model', 'columnBraceY')?.round();
-    final bool conditions = p?.maybeBool('model', 'braceConditions') ?? false;
+    final int? x = p?.numberAt(StorageKey.modelColumnBraceX)?.round();
+    final int? y = p?.numberAt(StorageKey.modelColumnBraceY)?.round();
+    final bool conditions = p?.boolAt(StorageKey.modelBraceConditions) ?? false;
     // A Wrap, not a Row: a Row with two chips and their label overflows the
     // card on a narrow phone by 17 px, and a chip pushed past the edge is a
     // chip the engineer cannot press. The row takes what is in it instead.
@@ -669,9 +667,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             for (final (String label, String key, double? current) in <
                 (String, String, double?)>[
               ('alpha at the base (Eq 6-35)', 'alphaBottom',
-                  p?.maybeNumber('column', 'alphaBottom')),
+                  p?.numberAt(StorageKey.columnAlphaBottom)),
               ('alpha at the top (Eq 6-35)', 'alphaTop',
-                  p?.maybeNumber('column', 'alphaTop')),
+                  p?.numberAt(StorageKey.columnAlphaTop)),
             ])
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -694,9 +692,9 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               child: _AlphaField(
                 fieldKey: 'column-ke',
                 label: tr('Effective length factor, stated'),
-                stated: p?.maybeNumber('column', 'ke'),
+                stated: p?.numberAt(StorageKey.columnKe),
                 onCommit: (double? n) async {
-                  await context.app.writeValue('column', 'ke', n);
+                  await context.app.put(StorageKey.columnKe, n);
                   if (mounted) setState(() {});
                 },
               ),

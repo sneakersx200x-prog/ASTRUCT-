@@ -8,6 +8,7 @@
 import '../covers/cover_table.dart' show CoverColumn, designCover;
 import 'crack_section.dart';
 import 'project.dart';
+import '../../../engine/input/project/storage_keys.dart';
 import 'project_inputs.dart' show ProjectInputs, designFireMm;
 
 /// The module the slab's own inputs are stored under.
@@ -101,7 +102,7 @@ SlabFromProject slabFromProject(Project? project) {
     // walls-and-solid-slabs column for the project's section. A solid slab is
     // the member that column names, and the typed 20 or 25 mm alone is a cover
     // the table allows for some sections and not others.
-    coverMm: switch (project?.maybeNumber('cover', 'slab')) {
+    coverMm: switch (project?.numberAt(StorageKey.coverSlab)) {
       null => null,
       final double typed => designCover(
         typedMm: typed,

@@ -220,7 +220,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// The column end case the project states, from the same key the quantities
   /// board reads: one project, one end condition, one column design behind both.
   static ColumnEndCase? _endCase(Project? project) {
-    final int? n = project?.maybeNumber('model', 'columnEndCase')?.round();
+    final int? n = project?.numberAt(StorageKey.modelColumnEndCase)?.round();
     if (n == null) return null;
     for (final ColumnEndCase c in ColumnEndCase.values) {
       if (c.number == n) return c;
@@ -579,7 +579,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // entered on the columns page, and a new project does not carry
                 // one: the store seeds a stair's landing support and not this.
                 if (pads.results.isEmpty &&
-                    project?.maybeNumber('model', 'columnEndCase') == null)
+                    project?.numberAt(StorageKey.modelColumnEndCase) == null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: TextButton.icon(

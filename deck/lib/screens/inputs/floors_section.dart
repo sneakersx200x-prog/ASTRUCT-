@@ -18,6 +18,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import 'soil_section.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 class FloorsSection extends StatelessWidget {
   const FloorsSection({super.key, required this.project, this.save, this.onChanged});
@@ -27,7 +28,7 @@ class FloorsSection extends StatelessWidget {
   final VoidCallback? onChanged;
 
   List<double> get _heights =>
-      project?.numbers('model', 'storeyHeights', const <double>[]) ?? const <double>[];
+      project?.numbersAt(StorageKey.modelStoreyHeights, const <double>[]) ?? const <double>[];
 
   /// The height of storey 0, or null when the project holds no heights.
   double? get _ground {
@@ -86,7 +87,7 @@ class FloorsSection extends StatelessWidget {
     bool ground,
     double v,
   ) async {
-    final List<double> h = List<double>.of(p.numbers('model', 'storeyHeights', const <double>[]));
+    final List<double> h = List<double>.of(p.numbersAt(StorageKey.modelStoreyHeights, const <double>[]));
     if (ground) {
       // Storey 0 only. Padding the upper storeys from this number would be a
       // value nobody typed, which is the defect this card exists to avoid.
@@ -106,7 +107,7 @@ class FloorsSection extends StatelessWidget {
         }
       }
     }
-    p.setValue('model', 'storeyHeights', h);
+    p.put(StorageKey.modelStoreyHeights, h);
     final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }
@@ -134,12 +135,12 @@ class FloorsSection extends StatelessWidget {
   /// reads as suspended, which is what an elevated floor is, and a slab on grade
   /// is the case that has to say so. This is its only writer.
   bool get _onGround =>
-      project?.maybeNumber('model', 'slabOnGround') == 1;
+      project?.numberAt(StorageKey.modelSlabOnGround) == 1;
 
   Future<void> _setOnGround(BuildContext context, bool onGround) async {
     final Project? p = project;
     if (p == null) return;
-    p.setValue('model', 'slabOnGround', onGround ? 1 : 0);
+    p.put(StorageKey.modelSlabOnGround, onGround ? 1 : 0);
     final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }

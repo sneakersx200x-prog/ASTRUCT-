@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// The stair: the bay it stands in, the stair that bay allows, and what it
 /// holds.
@@ -225,7 +226,7 @@ class _LandingSupport extends StatelessWidget {
                 }),
                 selected: stated == s,
                 onSelected: (bool _) =>
-                    app.writeValue('stair', 'landingSupport', s.name),
+                    app.put(StorageKey.stairLandingSupport, s.name),
               ),
           ],
         ),
@@ -312,8 +313,8 @@ class _BayGrid extends StatelessWidget {
                                   // no bay at all.
                                   final Project? p = app.project;
                                   if (p == null) return;
-                                  p.setValue('model', 'stairJ', j);
-                                  app.writeValue('model', 'stairI', i);
+                                  p.put(StorageKey.modelStairJ, j);
+                                  app.put(StorageKey.modelStairI, i);
                                 },
                               ),
                             ),
@@ -445,8 +446,8 @@ class _StairDrawingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
     final Project? p = project;
-    final double? fcu = model.inputs.maybeNumber('slab', 'fcu');
-    final double? fy = model.inputs.maybeNumber('slab', 'fy');
+    final double? fcu = model.inputs.numberAt(StorageKey.slabFcu);
+    final double? fy = model.inputs.numberAt(StorageKey.slabFy);
     if (p == null || fcu == null || fy == null) {
       // A drawing that waits for an input is not a drawing that failed: the
       // card says what it needs and offers the page that holds it.

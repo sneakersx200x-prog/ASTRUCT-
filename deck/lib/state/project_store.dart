@@ -16,6 +16,7 @@ import 'dart:convert';
 import '../engine/input/project/project.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'project_files.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// The clock a save is stamped with.
 ///
@@ -169,7 +170,7 @@ class ProjectStore {
     // value starts in the project, where the stair page shows it and he can
     // change it. It is a value in his project, not a default in the engine: a
     // stair designed on a support he never saw is another building's stair.
-    p.setValue('stair', 'landingSupport', 'beam');
+    p.put(StorageKey.stairLandingSupport, 'beam');
     final SaveResult saved = await save(p);
     _active = p;
     return (p, saved);

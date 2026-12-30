@@ -182,6 +182,10 @@ class Project {
   /// The number under a registry key, or null when the project holds none.
   double? numberAt(StorageKey key) => maybeNumber(key.module, key.storedAs);
 
+  /// The number under a registry key, or [fallback] when it holds none.
+  double numberOr(StorageKey key, double fallback) =>
+      number(key.module, key.storedAs, fallback);
+
   /// The list of numbers under a registry key, or [fallback].
   List<double> numbersAt(StorageKey key, List<double> fallback) =>
       numbers(key.module, key.storedAs, fallback);

@@ -51,6 +51,7 @@ import '../../input/covers/cover_table.dart'
 import '../../input/project/project_inputs.dart'
     show ProjectInputs, designFireMm;
 import '../../input/tools/crack_width.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 /// The spacing between pile centres this engine draws, as a multiple of the
 /// diameter. Practice: ECP 203 sets no pile spacing, and the number is printed
@@ -874,13 +875,13 @@ bool _nearAny(double v, List<double> lines) {
 PileDesignConfig pileDesignConfigOf(Project? p) {
   final g = geotechOf(p);
   final double? fcu =
-      p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu');
+      p?.numberAt(StorageKey.slabFcu) ?? p?.numberAt(StorageKey.footingsFcu);
   final ProjectInputs inputs = ProjectInputs(project: p);
   // The cap's card writes `pileCap/cover`; the design read `footings/cover`
   // only, so a cover typed on the cap page never reached the cap it was typed
   // for. The cap's own key comes first, the footing's is the fallback it was.
   final double? typedCover = p?.maybeNumber(kPileCapModule, 'cover') ??
-      p?.maybeNumber('footings', 'cover');
+      p?.numberAt(StorageKey.footingsCover);
   // The cap's cover: the footing card's number, or 75 when nobody typed one,
   // raised to جدول (٤-١٣) for the project's section and to the fire table.
   // 75 used to be the whole answer - a number written in the code that became
@@ -902,9 +903,9 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
     bottomBarMm: 20,
     aggregateMm:
         p?.maybeNumber(kPileCapModule, 'aggregate') ??
-        p?.maybeNumber('footings', 'aggregate'),
+        p?.numberAt(StorageKey.footingsAggregate),
     fcu: fcu,
-    fy: p?.maybeNumber('slab', 'fy') ?? p?.maybeNumber('footings', 'fy'),
+    fy: p?.numberAt(StorageKey.slabFy) ?? p?.numberAt(StorageKey.footingsFy),
     serviceRatio: serviceRatioReadOf(p).ratio,
     exposureSection: projectExposureSection(p),
   );

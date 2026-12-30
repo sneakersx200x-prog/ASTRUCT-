@@ -38,6 +38,7 @@ import '../state/app_state.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
 import '../widgets/bidi_text.dart';
+import '../engine/input/project/storage_keys.dart';
 
 /// A number off a row, and 0 for anything that is not one. A row is JSON that a
 /// person or an older version of the app wrote, so it can hold a string, a null
@@ -249,9 +250,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// never asked for, so this is read from the project and not from the app.
   double get _storeyMm {
     final Project? p = context.app.project;
-    final List<double> heights = p?.numbers('model', 'storeyHeights', const <double>[]) ?? const <double>[];
+    final List<double> heights = p?.numbersAt(StorageKey.modelStoreyHeights, const <double>[]) ?? const <double>[];
     if (heights.isNotEmpty) return heights.first * 1000;
-    final double? one = p?.maybeNumber('model', 'storeyHeightM');
+    final double? one = p?.numberAt(StorageKey.modelStoreyHeightM);
     if (one != null && one > 0) return one * 1000;
     return 3000;
   }
@@ -1618,7 +1619,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           'j': j,
         });
       }
-      p.setValue('model', 'beams', gaps);
+      p.put(StorageKey.modelBeams, gaps);
       _selectedMember = null;
     });
   }
@@ -1640,7 +1641,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       } else {
         cells.add(<String, dynamic>{'i': i, 'j': j});
       }
-      p.setValue('model', 'columns', cells);
+      p.put(StorageKey.modelColumns, cells);
       _selectedMember = null;
     });
   }
@@ -1701,7 +1702,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       // that asks for it writes it; a project that never answered gets a card
       // that says so, not a beam drawn on a size nobody chose.
       final double aggregateMm =
-          project.maybeNumber('cover', 'aggregateSize') ?? 0;
+          project.numberAt(StorageKey.coverAggregateSize) ?? 0;
       final BuildingModel mm = m;
       if (aggregateMm <= 0) {
         body = Text(

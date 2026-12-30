@@ -30,6 +30,7 @@ import '../../engine/input/covers/cover_inputs.dart';
 import '../../engine/input/covers/cover_table.dart';
 import '../../engine/input/tools/bar_schedule.dart';
 import '../plate_kernel.dart';
+import '../../engine/input/project/storage_keys.dart';
 
 /// How many bends the sketch is drawn with, from the shape the engine chose.
 int _bends(ScheduleShape shape) => switch (shape) {
@@ -120,8 +121,8 @@ List<BarRow> barRowsForModel(
   final ColumnsConfig config = columnsConfigOf(
     model: model,
     project: project,
-    fcu: project.value<num>('slab', 'fcu')?.toDouble(),
-    fy: project.value<num>('slab', 'fy')?.toDouble(),
+    fcu: project.get<num>(StorageKey.slabFcu)?.toDouble(),
+    fy: project.get<num>(StorageKey.slabFy)?.toDouble(),
   );
   final ColumnsDesign columns = modelColumnDesign(model, lateralCasesOf(project, model: model).cases, config);
   if (columns.refusal != null) {
@@ -157,7 +158,7 @@ List<BarRow> barRowsForModel(
   // building. The type decides which of the two schedules the panels get.
   final RibbedPanels ribbedPanels = ribbedPanelsForModel(model);
   final bool ribbedProject =
-      RibbedInputs.kindFor(project.value<num>('slab', 'type')) != null;
+      RibbedInputs.kindFor(project.get<num>(StorageKey.slabType)) != null;
   final SlabPanels panels = slabPanelsForModel(model);
   for (final String m in panels.missing) {
     refusals?.add('The slab design is missing $m');
@@ -236,8 +237,8 @@ List<BarRow> barRowsForModel(
 
   // The stair: the building's own, through the one entry that knows whether the
   // space holds it.
-  final num? fcu = project.value<num>('slab', 'fcu');
-  final num? fy = project.value<num>('slab', 'fy');
+  final num? fcu = project.get<num>(StorageKey.slabFcu);
+  final num? fy = project.get<num>(StorageKey.slabFy);
   if (fcu != null && fy != null) {
     // The room the stair has: the bay the plan marks. Without it the schedule
     // designed the stair for the module's own 3.60 m opening, so a building
