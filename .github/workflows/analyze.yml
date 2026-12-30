@@ -230,3 +230,16 @@ jobs:
         # that goes red on a font teaches people to skip it, so the pixels stay
         # a local, by-hand check and the structural tests carry the look here.
         run: flutter test --exclude-tags golden
+
+      - name: the app opens, on a phone, and the way in is on the first frame
+        # The suite above tests widgets; this one starts the app. "The app hangs
+        # on launch" was open for six days while every build passed, because
+        # nothing in the build ever opened it: a white screen is a frame too,
+        # and it passes a test that never looks. The test fails when the first
+        # frame has no way in or the tree never settles, and prints the two
+        # numbers so a slow start is a measurement rather than an argument.
+        run: |
+          set -euo pipefail
+          flutter test test/startup/first_frame_test.dart --reporter expanded \
+            | tee /tmp/startup.txt
+          grep -q 'STARTUP first_frame_ms=' /tmp/startup.txt
