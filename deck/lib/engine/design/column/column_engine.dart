@@ -30,6 +30,7 @@ import '../misc/frame3_for_model.dart';
 import '../misc/line_frame.dart';
 import '../../input/tools/stirrup_detail.dart';
 import '../../input/tools/development_length.dart';
+import 'beams_at_column.dart';
 import 'effective_length.dart';
 
 /// The clause's own place for this column, for the ceiling on its steel.
@@ -278,6 +279,11 @@ class ColumnsConfig {
     this.keManual,
     this.alphaTop,
     this.alphaBottom,
+    // True when alphaTop/alphaBottom are Eq [6-35] read at the model's own
+    // joint, not numbers the engineer typed. The row that prints them says
+    // which of the two it is: a measured joint and a stated one are not the
+    // same claim, and the screen must not present the first as the second.
+    this.alphaFromFrame = false,
     this.baseMomentDesigned,
     this.stirrupFactor = 15,
     this.stirrupMaxMm = 200,
@@ -509,6 +515,10 @@ class ColumnsConfig {
   /// true leaves the case to say what it says; null is nobody having answered,
   /// and then the case's own value stands rather than a guess about the base.
   final bool? baseMomentDesigned;
+
+  /// Whether [alphaTop] and [alphaBottom] are the joint's own ratio from
+  /// Eq [6-35] on the model, rather than a number the engineer stated.
+  final bool alphaFromFrame;
 
   /// alpha at the bottom end: the page's 10 when the base is stated as not
   /// designed for moment, which beats any case, and otherwise the case's own
@@ -920,6 +930,18 @@ class ColumnsConfig {
     topEndCase: topEndCase,
     bottomEndCase: bottomEndCase,
     keManual: keManual,
+    // The joint travels with the copy. It was dropped here, and a config
+    // rebuilt for another bar came back on the end-case table: the design at
+    // the next bar was read at a different effective length from the design at
+    // the first, silently, and the row showed the first.
+    alphaTop: alphaTop,
+    alphaBottom: alphaBottom,
+    alphaFromFrame: alphaFromFrame,
+    baseMomentDesigned: baseMomentDesigned,
+    seismic: seismic,
+    seismicCaseComputed: seismicCaseComputed,
+    settlePassCap: settlePassCap,
+    stiffness: stiffness,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -973,6 +995,83 @@ class ColumnsConfig {
     topEndCase: topEndCase,
     bottomEndCase: bottomEndCase,
     keManual: keManual,
+    // The joint travels with the copy. It was dropped here, and a config
+    // rebuilt for another bar came back on the end-case table: the design at
+    // the next bar was read at a different effective length from the design at
+    // the first, silently, and the row showed the first.
+    alphaTop: alphaTop,
+    alphaBottom: alphaBottom,
+    alphaFromFrame: alphaFromFrame,
+    baseMomentDesigned: baseMomentDesigned,
+    seismic: seismic,
+    seismicCaseComputed: seismicCaseComputed,
+    settlePassCap: settlePassCap,
+    stiffness: stiffness,
+    stirrupFactor: stirrupFactor,
+    stirrupMaxMm: stirrupMaxMm,
+    stirrupEndMm: stirrupEndMm,
+    confineMinMm: confineMinMm,
+    minBars: minBars,
+    momentInterior: momentInterior,
+    momentEdge: momentEdge,
+    momentCorner: momentCorner,
+    firstStoreyFactor: firstStoreyFactor,
+    floorFactor: floorFactor,
+    fireHours: fireHours,
+  );
+
+  /// The same config with the joint's own alpha at both ends: Eq [6-35] read
+  /// on the model, not a number typed on the card.
+  ColumnsConfig withJointAlpha({
+    required double top,
+    required double bottom,
+  }) => ColumnsConfig(
+    fcu: fcu,
+    fy: fy,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    coverBarMm: coverBarMm,
+    stirrupDiaMm: stirrupDiaMm,
+    nFloors: nFloors,
+    floorsPerGroup: floorsPerGroup,
+    hGroundM: hGroundM,
+    hTypicalM: hTypicalM,
+    beamMaxDepthMm: beamMaxDepthMm,
+    brace: brace,
+    braceX: braceX,
+    braceY: braceY,
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+    braced: braced,
+    lambdaBraced: lambdaBraced,
+    lambdaUnbraced: lambdaUnbraced,
+    muMin: muMin,
+    muActive: muActive,
+    muMax: muMax,
+    minDimMm: minDimMm,
+    maxDimMm: maxDimMm,
+    k1: k1,
+    k2: k2,
+    rhoTrial: rhoTrial,
+    areaRatio: areaRatio,
+    deadFactor: deadFactor,
+    concreteDensity: concreteDensity,
+    topEndCase: topEndCase,
+    bottomEndCase: bottomEndCase,
+    keManual: keManual,
+    // The joint this copy is about, and the flag that says the ratio was
+    // measured at the model's joint rather than typed on the card.
+    alphaTop: top,
+    alphaBottom: bottom,
+    alphaFromFrame: true,
+    baseMomentDesigned: baseMomentDesigned,
+    seismic: seismic,
+    seismicCaseComputed: seismicCaseComputed,
+    settlePassCap: settlePassCap,
+    stiffness: stiffness,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -1028,6 +1127,18 @@ class ColumnsConfig {
     topEndCase: topEndCase,
     bottomEndCase: bottomEndCase,
     keManual: keManual,
+    // The joint travels with the copy. It was dropped here, and a config
+    // rebuilt for another bar came back on the end-case table: the design at
+    // the next bar was read at a different effective length from the design at
+    // the first, silently, and the row showed the first.
+    alphaTop: alphaTop,
+    alphaBottom: alphaBottom,
+    alphaFromFrame: alphaFromFrame,
+    baseMomentDesigned: baseMomentDesigned,
+    seismic: seismic,
+    seismicCaseComputed: seismicCaseComputed,
+    settlePassCap: settlePassCap,
+    stiffness: stiffness,
     stirrupFactor: stirrupFactor,
     stirrupMaxMm: stirrupMaxMm,
     stirrupEndMm: stirrupEndMm,
@@ -1406,6 +1517,12 @@ class ColumnGroupResult {
     required this.tie,
     this.keMarkTemplate,
     this.keMarkArgs,
+    this.alphaTop,
+    this.alphaBottom,
+    this.alphaFromFrame = false,
+    this.alphaBeamDepthProvisional = false,
+    this.alphaCapGoverns = false,
+    this.keUsed,
   });
 
   final String code;
@@ -1417,6 +1534,28 @@ class ColumnGroupResult {
 
   /// The numbers [keMarkTemplate] asks for, in its own order.
   final List<String>? keMarkArgs;
+
+  /// Alpha at each end, as the design used it: Eq [6-35]'s joint ratio from
+  /// the model when [alphaFromFrame], and otherwise the end case's own value.
+  final double? alphaTop;
+  final double? alphaBottom;
+
+  /// True when the two alphas above are the frame's joint ratio rather than a
+  /// number stated on the card. The row that prints them says which.
+  final bool alphaFromFrame;
+
+  /// True when the beam depth the ratio was read on is the config's own,
+  /// because the model had not sized a beam yet.
+  final bool alphaBeamDepthProvisional;
+
+  /// True when the page's cap on the ratio is what decided H0/H - a braced
+  /// building at alpha 4 or more reads 1.000 whatever the joint is, and the
+  /// row says the cap governs rather than naming a joint number the length
+  /// does not follow.
+  final bool alphaCapGoverns;
+
+  /// H0/H the design ran on for this group, from that group's own joint.
+  final double? keUsed;
 
   final ColumnType type;
   final int group;
@@ -1772,6 +1911,7 @@ class ColumnsDesign {
     this.overrides = const {},
     this.heldMm = const {},
     this.unanalysed = const [],
+    this.model,
   }) {
     // A project that does not hold the column's grades gets no design at all,
     // not a design on a default. The refusal sentence is spoken by
@@ -1860,6 +2000,14 @@ class ColumnsDesign {
 
   final ColumnsConfig config;
   final List<ColumnLocation> locations;
+
+  /// The building, when the caller holds it: the joints Eq [6-35] is read at.
+  ///
+  /// Optional, and null is a design that runs exactly as it did before the
+  /// model was passed: a caller with no building keeps the end-case tables.
+  /// The columns screen, the footings and the convergence loop all hold the
+  /// model, and they pass it, so the ratio on the card is the frame's.
+  final BuildingModel? model;
 
   /// What he typed on a column card, by 'C8-G1:b', 'C8-G1:h' and 'C8-G1:pu'.
   /// The engine sizes every row; a value here replaces the engine's own for
@@ -1993,18 +2141,101 @@ class ColumnsDesign {
     return atConfigured;
   }
 
+  /// Eq [6-35] at the joint the group's column stands on, as a config that
+  /// carries the ratio.
+  ///
+  /// The end-case tables print one alpha for the whole building. The model
+  /// holds the sections and the lengths the ratio is made of, so the joint is
+  /// measured instead of read off a table that never saw it. A null model, a
+  /// factor stated by hand, or a joint with no beam keeps the config as it is,
+  /// and the design then runs exactly as it did before this route existed.
+  ///
+  /// The section is the one the model holds for this group - written back by
+  /// [convergeColumnDesign] on every pass - or, before the first pass has
+  /// sized anything, the area the group's own axial estimate asks for. The
+  /// beam depth is the model's own, or the config's when the model has not
+  /// sized a beam yet, and the row says the depth was provisional.
+  ({ColumnsConfig config, bool provisional, bool capGoverns}) _jointAlphaConfig(
+    ColumnsConfig c,
+    ColumnLocation loc,
+    int group,
+    double axialEstimateKN,
+    double clearHeightM,
+  ) {
+    final BuildingModel? m = model;
+    ({ColumnsConfig config, bool provisional, bool capGoverns}) unchanged() =>
+        (config: c, provisional: false, capGoverns: false);
+    if (m == null || c.keManual != null) return unchanged();
+    double bMm;
+    double hMm;
+    final (double, double)? held = m.columnSectionsMm['C${loc.id}-G$group'];
+    if (held != null && held.$1 > 0 && held.$2 > 0) {
+      bMm = held.$1;
+      hMm = held.$2;
+    } else {
+      final double area =
+          math.max(axialEstimateKN, 0) * 1000 / c.sizingDenominator;
+      final double side =
+          math.max(c.minDimMm, math.sqrt(area / c.areaRatio));
+      bMm = side;
+      hMm = side;
+    }
+    // The larger of the section's two inertias. One alpha is carried to both
+    // axes, and a ratio taken on the smaller one shortens the effective length
+    // of the direction the joint actually restrains - the unsafe side.
+    final double ic =
+        math.min(bMm, hMm) * math.pow(math.max(bMm, hMm), 3).toDouble() / 12;
+    final bool provisionalDepth = m.beamDepthPerLine.isEmpty;
+    final List<BeamAtJoint> beams = beamsAtColumn(
+      m,
+      loc.xIndex,
+      loc.yIndex,
+      provisionalDepthMm:
+          provisionalDepth && c.beamMaxDepthMm > 0 ? c.beamMaxDepthMm : null,
+    );
+    final double? a = alphaAtJoint(
+      columnInertiaMm4: ic,
+      columnHeightMm: clearHeightM * 1000,
+      beams: beams,
+    );
+    if (a == null) {
+      return (config: c, provisional: provisionalDepth, capGoverns: false);
+    }
+    // The group's bottom end is the joint at the bottom of its lowest storey,
+    // its top end the joint at the top of its highest. The model holds one
+    // beam layout for every floor, so both are the same joint and the group
+    // reads one alpha at both ends; the largest of the two is kept per end, as
+    // the decision says, which is that number today and stays the right one if
+    // a per-floor layout arrives.
+    final ColumnsConfig withAlpha = c.withJointAlpha(top: a, bottom: a);
+    // Whether the page's cap is what stopped the ratio. 6-33 is <= H_o and
+    // 6-34 is >= H_o, so a braced building at alpha 4 or more reads 1.000
+    // whatever the joint is, and the row says the cap governs rather than
+    // naming a joint number the length does not follow. The two equations are
+    // repeated here for that one question, and the test pins them to the ones
+    // the design ran.
+    bool capped(BraceState state) {
+      if (state != BraceState.braced) return false;
+      final double sum = 0.7 + 0.05 * (a + a);
+      final double low = 0.85 + 0.05 * a;
+      return (sum < low ? sum : low) > 1.0;
+    }
+
+    return (
+      config: withAlpha,
+      provisional: provisionalDepth,
+      capGoverns: capped(c.braceXResolved) || capped(c.braceYResolved),
+    );
+  }
+
   List<ColumnGroupResult> _designLocation(ColumnLocation loc, ColumnsConfig c) {
     if (!loc.active) return const [];
-    // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
-    // computed, and every number below - the section, the steel, the verdict -
-    // is sized on it.
-    // One ratio per axis: a building braced in X and not in Y has a shorter
-    // effective length about X than about Y, and the column is sized and
-    // checked on each axis's own.
-    final hoX = c.effectiveLengthX;
-    final hoY = c.effectiveLengthY;
-    if (!hoX.ok) return const [];
-    if (!hoY.ok) return const [];
+    // H0 is read below, per group: the ratio comes from the joint the group's
+    // column stands on (Eq [6-35]), and the joint's stiffness is the section
+    // the group is sized to - which is not known until the axial estimate of
+    // every group is. One ratio per axis: a building braced in X and not in Y
+    // has a shorter effective length about X than about Y, and the column is
+    // sized and checked on each axis's own.
     // The cap is the table's (15/30 braced, 10/23 unbraced), and the table needs
     // the bracing answer. A factor stated by hand answers H0/H and does not
     // answer which table the column is slender against, so a location whose cap
@@ -2070,6 +2301,32 @@ class ColumnsDesign {
       puBase[i] = storeyLoad[i] + q + selfEstimate[i];
     }
 
+    // Eq [6-35] at the joint, one config per group: the ratio each group's
+    // effective length is read from. A group whose column is bigger than the
+    // one above it meets a stiffer column, a larger alpha and a longer H0 -
+    // which is why the ratio is the group's and not the building's.
+    final List<({ColumnsConfig config, bool provisional, bool capGoverns})>
+        perGroup =
+        <({ColumnsConfig config, bool provisional, bool capGoverns})>[
+      for (var i = 0; i < ng; i++)
+        _jointAlphaConfig(c, loc, i + 1, puBase[i], clear[i]),
+    ];
+    final List<EffectiveLength> hoX = <EffectiveLength>[
+      for (final x in perGroup) x.config.effectiveLengthX,
+    ];
+    final List<EffectiveLength> hoY = <EffectiveLength>[
+      for (final x in perGroup) x.config.effectiveLengthY,
+    ];
+    // No ratio, no design: an H0 taken from nowhere is a slenderness nobody
+    // computed, and every number below - the section, the steel, the verdict -
+    // is sized on it. One group with no ratio is the whole location refused,
+    // as one axis with no ratio refused it before: a card that printed the
+    // groups it could and dropped the one it could not would read as a column
+    // the building does not have.
+    for (var i = 0; i < ng; i++) {
+      if (!hoX[i].ok || !hoY[i].ok) return const [];
+    }
+
     // Guarded above: a location whose cap cannot be read returned no groups,
     // so this line is only reached with the bracing answered.
     final double lambdaLimit = c.lambdaLimit!;
@@ -2128,8 +2385,8 @@ class ColumnsDesign {
       final factor = c.momentFactor(loc.type);
       final share = i + 1 == ng ? 1.0 : 0.5;
       final t = puBase[i];
-      final lamX = hoX.ratio! * clear[i] * 1000;
-      final lamY = hoY.ratio! * clear[i] * 1000;
+      final lamX = hoX[i].ratio! * clear[i] * 1000;
+      final lamY = hoY[i].ratio! * clear[i] * 1000;
       final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
       final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
       final z = t * factor * 1000 / c.sizingDenominator;
@@ -2266,8 +2523,8 @@ class ColumnsDesign {
         final share = i + 1 == ng ? 1.0 : 0.5;
         final exi = share * loc.mxKNm * 1000 / t;
         final eyi = share * loc.myKNm * 1000 / t;
-        final lamX = hoX.ratio! * clear[i] * 1000;
-        final lamY = hoY.ratio! * clear[i] * 1000;
+        final lamX = hoX[i].ratio! * clear[i] * 1000;
+        final lamY = hoY[i].ratio! * clear[i] * 1000;
         var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lamX, lamY);
         var guard = 0;
         // The same grid walk as the sizing loop, on the corrected load: one
@@ -2361,8 +2618,8 @@ class ColumnsDesign {
       final b = ap[i];
       final h = aq[i];
       final area = b * h;
-      final lamMmX = hoX.ratio! * clear[i] * 1000;
-      final lamMmY = hoY.ratio! * clear[i] * 1000;
+      final lamMmX = hoX[i].ratio! * clear[i] * 1000;
+      final lamMmY = hoY[i].ratio! * clear[i] * 1000;
       final lambdaX = lamMmX / b;
       final lambdaY = lamMmY / h;
       // The row's own slenderness is the governing one of the two, and each
@@ -2647,6 +2904,12 @@ class ColumnsDesign {
         ColumnGroupResult(
           keMarkTemplate: c.keMarkTemplate,
           keMarkArgs: c.keMarkArgs,
+          alphaTop: perGroup[i].config.alphaTopUsed,
+          alphaBottom: perGroup[i].config.alphaBottomUsed,
+          alphaFromFrame: perGroup[i].config.alphaFromFrame,
+          alphaBeamDepthProvisional: perGroup[i].provisional,
+          alphaCapGoverns: perGroup[i].capGoverns,
+          keUsed: hoX[i].ratio,
           code: 'C${loc.id}-G${i + 1}',
           type: loc.type,
           group: i + 1,
@@ -3597,6 +3860,7 @@ ColumnsDesign modelColumnDesign(
     overrides: overrides,
     heldMm: heldMm,
     unanalysed: unanalysed,
+    model: model,
   );
 }
 

@@ -18,6 +18,20 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The columns page: the row that says the effective length came from the
+  // joint the model holds, not from the end-case table. Numbers and equation
+  // references are isolated so a right-to-left line cannot reorder them.
+  'The effective length is read at the joint: alpha {0} at the top and {1} at the bottom, from Eq [6-35] on the columns and the beams that meet it, and this group runs on H0/H = {2}. {3}{4}':
+      'الطول الفعال متقرا من الوصلة: ألفا ⁦{0}⁩ فوق و⁦{1}⁩ تحت، من المعادلة '
+      '[6-35] على الأعمدة والكمرات اللي بتقابلها، والمجموعة دي شغالة على '
+      'H0/H = ⁦{2}⁩. {3}{4}',
+  'The cap is what governs: 6-33 does not let the ratio pass 1.000, so a joint at alpha 4 or more reads the same length as one at 4.':
+      'السقف هو الحاكم: معادلة 6-33 مابتسيبش النسبة تعدي 1.000، فالوصلة عند '
+      'ألفا ٤ أو أكتر بتقرا نفس الطول اللي بتقراه عند ٤.',
+  'The beam depth is provisional: the model has not sized a beam yet, so the ratio is read on the depth the config carries.':
+      'عمق الكمرة مؤقت: الموديل لسه ماصممش كمرة، فالنسبة متقراة على العمق '
+      'اللي في الإعداد.',
+  'Effective length from the joint': 'الطول الفعال من الوصلة',
   // The frame drawing and the joint table under it.
   'all numbers are in {0}': 'كل الأرقام بـ ⁦{0}⁩',
   'The joints: one moment each, and the member it came from':

@@ -18,6 +18,7 @@ import '../../input/tools/column_bars.dart';
 import '../../results/source_ref.dart';
 import '../../../l10n/l10n.dart';
 import 'column_engine.dart';
+import 'effective_length.dart';
 
 /// One row of a column group's checks, before it is given its id and its
 /// Arabic name by the verification spec.
@@ -299,6 +300,34 @@ List<ColumnCheck> columnChecks(
         source: const SourceRef.method('the sizing loop\'s own exit'),
         noteKey: g.convergenceNoteKey ?? '',
         noteArgs: g.convergenceNoteArgs,
+      ),
+    // Eq [6-35] at the model's own joint: the row that says where the
+    // effective length came from. A ratio measured at the joint and a ratio
+    // read off the end-case table are two different claims, and a card that
+    // printed the number without the source left the engineer to guess which
+    // one he was signing.
+    //
+    // In a braced building any alpha of 4 or more reads H0/H = 1.000, because
+    // 6-33 does not let the ratio pass the clear height: the row says the cap
+    // governs rather than naming a joint number the length does not follow.
+    if (g.alphaFromFrame && g.alphaTop != null)
+      ColumnCheck(
+        id: 'alpha_joint',
+        nameEn: 'Effective length from the joint',
+        value: g.alphaTop,
+        limit: kAlphaBaseNotDesignedForMoment,
+        verdict: g.alphaCapGoverns ? CheckVerdict.review : CheckVerdict.pass,
+        source: const SourceRef.code('Eq 6-35 on p.6-44, then 6-33 / 6-34'),
+        noteKey: 'The effective length is read at the joint: alpha {0} at the top and {1} at the bottom, from Eq [6-35] on the columns and the beams that meet it, and this group runs on H0/H = {2}. {3}{4}',
+        noteArgs: <String>[
+          g.alphaTop!.toStringAsFixed(2),
+          (g.alphaBottom ?? g.alphaTop!).toStringAsFixed(2),
+          (g.keUsed ?? 0).toStringAsFixed(3),
+          g.alphaCapGoverns ? tr('The cap is what governs: 6-33 does not let the ratio pass 1.000, so a joint at alpha 4 or more reads the same length as one at 4.') : '',
+          g.alphaBeamDepthProvisional
+              ? ' ${tr('The beam depth is provisional: the model has not sized a beam yet, so the ratio is read on the depth the config carries.')}'
+              : '',
+        ],
       ),
     ColumnCheck(
       id: 'slenderness',
