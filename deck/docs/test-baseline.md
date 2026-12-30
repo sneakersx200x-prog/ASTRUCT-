@@ -36,3 +36,26 @@ same field the column design refused on.
 - `flutter analyze lib test`: 1012 issues, info and warnings included.
 - `test/dxf/foundation_plan_test.dart`: 8 passed, 3 failed - the fixture had
   no project grades and no bracing, so `placed.pads` was 0 of 12.
+
+## Every claim carries its head
+
+A red or a green without a commit is refused. Three times on 30 December an
+agent reported "four reds in the column tests" and "eight reds in the base
+tests" from a local tree that held its own diagnostic files, and the head was
+green both times: `column_checks_test` 7/0, `column_size_loop_test` 5/0,
+`column_size_published_test` 3/0 on `3df5477b6`. Each round of that costs a
+work cycle.
+
+A local tree with uncommitted files measures itself, not the branch. Say the
+sha. If the red was found on a dirty tree, say that too, because on a dirty
+tree a red and a green both mean nothing.
+
+## Goldens
+
+A golden is generated and compared on the same tree, in the same run, before
+any other patch lands on it. A golden drawn on another head is a picture of
+that head.
+
+A pixel difference of up to 50 px is the font of the machine that drew it -
+the same class the workflow excludes goldens for. Anything above that is
+looked at as an image before it is merged.
