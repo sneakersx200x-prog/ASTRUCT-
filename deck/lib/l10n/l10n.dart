@@ -7084,6 +7084,13 @@ const Map<String, String> _ar = {
   'the moment this section was designed for': 'العزم اللي اتصمم عليه المقطع ده',
   'clear height over the diameter; Table 6-7 p.6-43 for the short-column limit, Table 6-8 for the ceiling':
       'الارتفاع الصافي على القطر؛ جدول 6-7 ص.6-43 لحد العمود القصير، وجدول 6-8 للسقف',
+  'the design is being computed': 'التصميم بيتحسب',
+  'the numbers fill this page when the run finishes; there is nothing to type or open':
+      'الأرقام هتكمّل الصفحة دي لما التشغيل يخلص؛ مفيش حاجة تتكتب أو تتفتح',
+  'the design has not run yet': 'التصميم لسه ماتشغّلش',
+  'Computing': 'بيتحسب',
+  'the columns are being designed; the page fills itself when the run finishes':
+      'الأعمدة بتتصمم؛ الصفحة هتكمّل لوحدها لما التشغيل يخلص',
   'Section limit  Mu lim': 'حد المقطع  Mu lim',
   'the balanced limit of the section as detailed': 'حد الاتزان للمقطع كما هو مفصل',
   'Moment against the section limit': 'العزم مقابل حد المقطع',
