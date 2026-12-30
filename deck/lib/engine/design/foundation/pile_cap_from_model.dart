@@ -876,13 +876,18 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
   final double? fcu =
       p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu');
   final ProjectInputs inputs = ProjectInputs(project: p);
+  // The cap's card writes `pileCap/cover`; the design read `footings/cover`
+  // only, so a cover typed on the cap page never reached the cap it was typed
+  // for. The cap's own key comes first, the footing's is the fallback it was.
+  final double? typedCover = p?.maybeNumber(kPileCapModule, 'cover') ??
+      p?.maybeNumber('footings', 'cover');
   // The cap's cover: the footing card's number, or 75 when nobody typed one,
   // raised to جدول (٤-١٣) for the project's section and to the fire table.
   // 75 used to be the whole answer - a number written in the code that became
   // the cap's cover whatever the section said, so a section-3 building was
   // detailed with the cover of a mild environment.
   final double capCoverMm = designCover(
-    typedMm: p?.maybeNumber('footings', 'cover') ?? 75,
+    typedMm: typedCover ?? 75,
     section: projectExposureSection(p),
     column: CoverColumn.general,
     fcu: fcu ?? 0,

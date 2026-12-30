@@ -56,6 +56,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // number this page carries: the cap was designed on 0.2 mm whatever the
     // project said, and a cap's crack row is a clause limit, not a preference.
     _exposure ??= projectExposureSection(p)?.wMaxMm;
+    // The cap cover is the project's when it holds one. When it holds none the
+    // design runs on the 75 mm written in the code, and the row says so rather
+    // than showing a number the engineer never typed.
+    _coverAssumed = p.maybeNumber(_module, 'cover') == null &&
+        p.maybeNumber('footings', 'cover') == null;
   }
 
   String _ar(String en) => translations[en] ?? en;
@@ -87,6 +92,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// The app does not choose it: a limit picked for the engineer is a number he
   /// did not set, and the crack row would then read as his.
   double? _exposure;
+
+  /// True when the project holds no cap cover and the design runs on the 75 mm
+  /// written in the code: the row prints that number as an assumption.
+  bool _coverAssumed = false;
 
   /// A cap handed in from outside is shown in the fields, not only designed
   /// from: the count and the capacity used to sit in these controllers as
@@ -311,7 +320,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
-    'cover' => 'Cover (mm)',
+    'cover' => _coverAssumed ? 'Cover (mm) · assumed 75' : 'Cover (mm)',
     'column' => 'Column (mm)',
     'pu' => 'Axial load Pu (kN)',
     'pileDia' => 'Pile diameter (mm)',

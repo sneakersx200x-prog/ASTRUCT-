@@ -89,4 +89,15 @@ void main() {
     p.setValue('slab', 'fcu', 25);
     expect(pileDesignConfigOf(p).coverMm, 75);
   });
+
+  test('the cover typed on the cap page reaches the cap', () {
+    // The card writes `pileCap/cover`; the design read `footings/cover` only,
+    // so a number typed on the cap page designed the footing beside it.
+    final Project p = Project(name: 'كابولي');
+    p.setValue('pileCap', 'cover', 20);
+    p.setValue('footings', 'cover', 60);
+    p.setValue('slab', 'fcu', 25);
+    p.setValue('cover', 'crackSection', 'third');
+    expect(pileDesignConfigOf(p).coverMm, 35);
+  });
 }
