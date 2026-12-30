@@ -24,6 +24,20 @@ each was then run on its own file with no chunk around it: `check_gate_test`
 moment moves the steel, and by how much`. Both are green. They are out of the
 list, so the list below is **25** names, and 25 is the number to quote.
 
+## Fixed this round
+
+The soil report's three numbers moved to one home each (`soil/bearing`,
+`soil/foundingDepth`, `soil/unitWeight`) and the move kept the old keys as a
+read-only fallback for a project saved before it. The fallback was declared and
+never read: `BearingSource.legacy` and `SoilSource.legacyFootings` were returned
+by nothing, so an old project's footings page refused with "the allowable
+bearing pressure is not entered" while the number sat in the project, the 3D
+drew no pad, and the soil card could not say where its number came from.
+`typedBearingOf`, `foundingDepthOf` and `soilDensityOf` read the older home now.
+Four names off this list, one cause: the two soil card names, the 3D pads, and
+the footings area. No project that answered before answers differently - the
+fallbacks are read last, so they only fill a null.
+
 ## Application defects, not yet fixed
 
 - `test/screens/aggregate_size_not_entered_test.dart`
@@ -105,13 +119,11 @@ tree.
 <!-- gate:begin known reds -->
 a cap is designed from the project block, with no typed capacity
 a panel with no continuous edge is a panel, not a missing input
-a project saved before the move keeps its numbers, and says which old field they came from
 a project with no slab section makes no report, and says why
 a ribbed building gets the ribbed sheet, not a solid one
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
-footings draws something, and it has an area
 the app dictionary carries no Arabic-Indic digit either
 the column row laps at every floor, as the sheet does
 the cover card names every missing value, cut nowhere
@@ -123,8 +135,6 @@ the plan prints its own page
 the published size carries its own demand
 the row is on the card, and it starts not set
 the rows print as Checks with their Arabic names and their state
-the soil card shows an old project's number and says where it came from, and the footings page shows the same number
-the soil entered: the pads the design made stand under the columns, and the layer can be turned on
 the stair steel a marked bay with grades weighs the schedule's own rows
 the stair steel with no support stated the steel is a dash, and the reason names the input
 two spans give four cases: dead, dead+live, and one per span

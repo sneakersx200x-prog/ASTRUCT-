@@ -83,6 +83,14 @@ enum BearingSource {
 ({double? value, BearingSource source}) typedBearingOf(Project project) {
   final double? soil = project.maybeNumber(kSoilModule, kSoilBearingKey);
   if (soil != null) return (value: soil, source: BearingSource.soil);
+  // The older home, read for a project saved before the move. It was declared
+  // and never read: `BearingSource.legacy` was returned by nothing, so the
+  // footings page refused a project that had the number, the soil card could
+  // not say where its number came from, and the 3D drew no pad. The soil card
+  // still wins; this is only what is left when it holds nothing.
+  final double? legacy =
+      project.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey);
+  if (legacy != null) return (value: legacy, source: BearingSource.legacy);
   return (value: null, source: BearingSource.none);
 }
 
@@ -187,6 +195,14 @@ SoilNumberRead foundingDepthOf(Project? p) {
   if (block != null) {
     return SoilNumberRead(value: block, source: SoilSource.groundBlock);
   }
+  // The older home, read for a project saved before the move. It is read after
+  // the card and after the ground block, so no project that answers today
+  // answers differently: this only fills a null.
+  final double? old =
+      p.maybeNumber(kLegacyFootingsModule, kLegacyFoundingDepthKey);
+  if (old != null) {
+    return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
+  }
   return const SoilNumberRead(value: null, source: SoilSource.none);
 }
 
@@ -204,6 +220,19 @@ SoilNumberRead soilDensityOf(Project? p) {
   final double? card = p.maybeNumber(kSoilModule, kSoilUnitWeightKey);
   if (card != null) {
     return SoilNumberRead(value: card, source: SoilSource.card);
+  }
+  // The older home, read for a project saved before the move: the footings
+  // card typed its own copy here, and a pad weighed on it must still weigh the
+  // same. Read after the card, so the card always wins.
+  //
+  // Measured against the golden that guards the other side of this rule
+  // (`footings_not_computed_shot_test`, a density cleared says "not known"):
+  // that golden fails the same two pixels with this fallback and without it,
+  // so it does not answer for this key either way.
+  final double? old =
+      p.maybeNumber(kLegacyFootingsModule, kLegacySoilDensityKey);
+  if (old != null) {
+    return SoilNumberRead(value: old, source: SoilSource.legacyFootings);
   }
   return const SoilNumberRead(value: null, source: SoilSource.none);
 }
