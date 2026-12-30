@@ -119,6 +119,17 @@ esac
 # to check this; it was simply never called.
 python3 tool/arabic_baseline.py --check
 
+# The register against the pages it claims to have read.
+#
+# 6-8-3-3-3 was marked «مقروء» with three lettered items while the page carried
+# a fourth on the page after, and nothing in the tree could have noticed: the
+# register records what someone read, so a check over the register alone cannot
+# find an item the reader never wrote down. This compares every clause that has
+# a page record in docs/references/clause-items.tsv against that record, and
+# prints the count of clauses still waiting for one. That count is the scope -
+# a green over two covered clauses says two, not nineteen.
+python3 tool/check_clause_items.py
+
 # One core on the runner, parallel files locally: a heavy test that finishes here in
 # three seconds can time out there. The suite is the same suite either way.
 #
