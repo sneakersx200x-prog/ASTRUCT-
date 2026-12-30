@@ -445,20 +445,6 @@ class FlatSlabInput {
   /// Whether the type came from the page's definition or from the engineer.
   bool get supportIsDerived => supportManual == null;
 
-  /// The line under the field: which type, and the numbers behind it.
-  String get supportNote {
-    final manual = supportManual;
-    if (manual != null) return 'support ${manual.label}: entered by the engineer';
-    final beam = edgeBeamDepthMm;
-    if (beam == null) {
-      return 'support a: no edge beam in the model, and type b needs one at '
-          'least three slab thicknesses deep (${(3 * thicknessMm).toStringAsFixed(0)} mm here)';
-    }
-    return 'support ${support.label}: the edge beam is '
-        '${beam.toStringAsFixed(0)} mm against ${(3 * thicknessMm).toStringAsFixed(0)} mm '
-        '(three times the slab)';
-  }
-
   /// True when the project has not entered a cover. A cover of -1 is the
   /// caller saying so: the slab's effective depth is then not the engineer's
   /// number, and nothing measured on it is his.

@@ -732,12 +732,6 @@ class SteelLimit {
   /// a different word: over is UNBUILDABLE, under is UNDER-MINIMUM.
   bool get under => pct < minPct - 1e-9;
 
-  /// The floor, as the engine writes it: `max(0.008 A_required, 0.006 A_actual)`.
-  /// Printed with the section's own numbers so the reader can check it.
-  String get minSentence =>
-      'steel ${pct.toStringAsFixed(2)}% under the ${minPct.toStringAsFixed(2)}% '
-      'minimum (cl. 6-4-7(a), p.6-55)';
-
   /// Steel over the ceiling, as a multiple of it. Zero when inside.
   double get ratio => maxPct <= 1e-9 ? (pct > 0 ? 99 : 0) : pct / maxPct;
 
