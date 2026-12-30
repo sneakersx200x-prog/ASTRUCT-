@@ -27,9 +27,13 @@ permissions:
 
 concurrency:
   group: analyze-${{ github.ref }}
-  # A run that is cancelled prints no number. A push waits its turn instead of
-  # killing the run in front of it.
-  cancel-in-progress: true
+  # A run that is cancelled prints no number, and the head that was cancelled is
+  # a head nobody measured. Pushes here come faster than a full test run, so
+  # cancelling the run in front meant most heads never reached the tests at all:
+  # run 52697387643 on d8d588658 was cancelled, and 52697476317 died before its
+  # test step, so neither head has a count. Saving CI minutes is not worth a
+  # head nobody measured.
+  cancel-in-progress: false
 
 jobs:
   deck:
