@@ -988,7 +988,7 @@ const Map<String, String> _ar = {
   'Not a number': 'مش رقم',
   // The two inputs an element adds for a check that cannot run without them,
   // and the words a field uses to say what is wrong with what was typed.
-  'Service axial load on the cap': 'حمل الخدمة الرأسي على الهامة',
+  'Service load on the cap': 'حمل الخدمة على الهامة',
   'REQUIRED / AVAILABLE': 'المطلوب / المتاح',
   'Bearing width of the support': 'عرض ركيزة الارتكاز',
   'No {0}: the check that needs it is not computed.': 'مفيش {0}: الفحص اللي محتاجه مش محسوب.',
@@ -2437,6 +2437,7 @@ const Map<String, String> _ar = {
 
   'What the tables also require': 'ما تشترطه الجداول أيضا',
   'durability': 'الدوام',
+  'Cover (mm) · assumed 75': 'الغطا (مم) · افتراضي ٧٥',
   'fire': 'الحريق',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',
   '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})': '{0} {1} مم: لا يوجد صف حريق منقول عند {2} ساعة، فلا يطالب بحكم حريق ({3})',
@@ -2659,8 +2660,8 @@ const Map<String, String> _ar = {
   // The cap page's own lines. Each one was printing English on the Arabic
   // page because no key existed: a sentence the app generates needs a key
   // whether or not anyone has written it down yet.
-  'Every field is the engineer\'s: the app suggests none':
-      'كل خانة من المهندس: التطبيق مش بيقترح حاجة',
+  'Every field is the engineer\'s, except the one marked assumed':
+      'كل خانة من المهندس، إلا اللي مكتوب جنبه «افتراضي»',
   'FAIL: a check is over its limit': 'فشل: فيه فحص فوق حده',
   'REVIEW: {0} check(s) not computed, so the cap is not closed':
       'مراجعة: {0} فحص غير محسوب، فالهامة مش مقفولة',

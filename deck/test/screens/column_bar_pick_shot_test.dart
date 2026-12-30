@@ -121,13 +121,21 @@ void main() {
     );
     expect(sections, findsWidgets, reason: 'the page draws a section to pick in');
     final Finder first = sections.first;
+    // In the viewport, not merely in the tree: a list keeps items alive off the
+    // screen, and a finger on those coordinates lands on whatever is drawn
+    // there - which is not the section, and reads as a tap the page ignored.
+    await tester.ensureVisible(first);
+    await tester.pumpAndSettle();
     final Rect rect = tester.getRect(first);
     final ColumnSectionPainter painter =
         (tester.widget<CustomPaint>(first)).painter! as ColumnSectionPainter;
 
     Offset? onBar;
-    for (double y = 2; y < rect.height && onBar == null; y += 3) {
-      for (double x = 2; x < rect.width; x += 3) {
+    // Every pixel, not every third: the section is drawn to the card, and on a
+    // page with more than one group the section is small enough that a 3 px
+    // step walks between the bars and reports that none can be reached.
+    for (double y = 1; y < rect.height && onBar == null; y += 1) {
+      for (double x = 1; x < rect.width; x += 1) {
         if (painter.barIndexAt(Offset(x, y), rect.size) != null) {
           onBar = Offset(x, y);
           break;

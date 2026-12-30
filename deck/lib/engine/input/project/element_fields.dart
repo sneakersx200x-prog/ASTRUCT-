@@ -175,7 +175,7 @@ const ElementField kCapServiceLoadKN = ElementField(
   // The key the screen writes, not one of our own: it was 'serviceLoadKN',
   // which nothing ever stored, so the reader was reading an empty box.
   key: 'ps',
-  labelEn: 'Service axial load on the cap',
+  labelEn: 'Service load on the cap',
   unit: 'kN',
   // The app's guard: a cap carries at least one pile's load and no cap this app
   // designs carries more than 500 MN.

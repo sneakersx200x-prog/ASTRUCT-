@@ -81,7 +81,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // this site, and the app used to open on 9 piles at 1500 kN - a number that
     // ran instead of the analysis, on every cap in the project.
     'pileCount': TextEditingController(),
-    'pileCapacity': TextEditingController(),
+    // The dash is the card's mark for a number nobody entered yet.
+    'pileCapacity': TextEditingController(text: '\u2014'),
     'bottomBar': TextEditingController(text: '20'),
     'fcu': TextEditingController(text: '30'),
     'fy': TextEditingController(text: '420'),
@@ -109,8 +110,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
     final PileCapInput? i = widget.initial;
     if (i == null) return;
     _c['pileCount']!.text = i.pileCount == null ? '' : '${i.pileCount}';
+    // A capacity the page has not computed prints a dash, not an empty box: an
+    // empty field in a card of numbers reads as a value the app lost, and this
+    // one is the engineer's to enter. The dash is a mark, not a number: `_v`
+    // reads it as absent, and a typed number replaces it.
     _c['pileCapacity']!.text =
-        i.pileCapacityKn == null ? '' : '${i.pileCapacityKn!.round()}';
+        i.pileCapacityKn == null ? '\u2014' : '${i.pileCapacityKn!.round()}';
     // The card shows the input the page is designing, field by field. It used
     // to fill two of them and leave the rest on their defaults, so the page
     // printed a Pu of 6000 in the card beside a node row demanded at the
@@ -152,7 +157,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   double? _v(String k) {
     final t = _c[k]!.text.trim();
-    if (t.isEmpty) return null;
+    // The dash is the card's mark for a number nobody entered; it is not a
+    // value, and it never reaches the engine.
+    if (t.isEmpty || t == '\u2014') return null;
     return double.tryParse(t);
   }
 
@@ -198,7 +205,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
       children: [
         SectionCard(
           title: _ar('THE CAP'),
-          subtitle: _ar('Every field is the engineer\'s: the app suggests none'),
+          subtitle: _ar(
+            'Every field is the engineer\'s, except the one marked assumed'),
           child: Column(
             children: [
               for (final row in [
@@ -229,6 +237,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 labelText: _ar(_label(k)),
+                                // A number the page has not computed prints a
+                                // dash, not an empty box: the pile capacity is
+                                // the engineer's to enter, and an empty field
+                                // in a card of numbers reads as a value the app
+                                // lost. The dash is a hint, not a value.
+                                hintText: k == 'pileCapacity' ? '\u2014' : null,
                                 isDense: true,
                               ),
                               onChanged: (String raw) {
@@ -254,6 +268,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
                     child: DropdownButtonFormField<double?>(
                       initialValue: _exposure,
                       isDense: true,
+                      // The item text is longer than the closed field is wide
+                      // on a 360 phone; expanded, the field takes its line
+                      // instead of clipping the arrow at the card's edge.
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: _ar('Exposure section'),
                         isDense: true,
@@ -271,7 +289,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                             // "section" on every line is what overflowed the
                             // dropdown on a 360 phone.
                             child: Text(
-                              '${s.number} \u00b7 '
+                              '${s.number} \u00b7 w_kmax '
                               '${s.wMaxMm.toStringAsFixed(2)} mm',
                             ),
                           ),
