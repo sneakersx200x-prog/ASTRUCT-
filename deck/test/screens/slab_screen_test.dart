@@ -71,10 +71,20 @@ void main() {
       save: (Project q) async => SaveResult.saved(DateTime(2026, 12, 27)),
     )));
     await tester.pump();
+    // The page is a ListView, so a row below the fold is not built at all: a
+    // test that reads the printed strings without scrolling is testing the top
+    // of the page and calling the rest missing. Scroll the row the test is
+    // about into view, then read.
+    await tester.scrollUntilVisible(find.textContaining(before), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pump();
     expect(_printed(tester).any((String s) => s.contains(before)), isTrue,
         reason: 'the screen prints $before');
 
     await tester.enterText(find.byKey(const ValueKey<String>('thickness')), '200');
+    await tester.pump();
+    await tester.scrollUntilVisible(find.textContaining(after), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.pump();
     expect(_printed(tester).any((String s) => s.contains(after)), isTrue,
         reason: 'the screen prints $after');
@@ -121,6 +131,15 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 2000));
     await tester.pumpWidget(_host(SlabScreen(project: _p(thickness: null))));
     await tester.pump();
+    // Same list, same rule: the row that says "not computed" is below the
+    // fold and a lazy list has not built it, so the page is scrolled until it
+    // is - rather than read from the top and called missing.
+    for (int i = 0;
+        i < 12 && find.textContaining('مش محسوب').evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pump();
+    }
     expect(find.textContaining('مش محسوب'), findsWidgets);
     // the dictionary isolates the Latin unit reference (FSI/PDI), so the row is
     // asserted on the Arabic word rather than on 'السماكة t'

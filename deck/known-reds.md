@@ -98,20 +98,19 @@ alone changed; no engine number moved.)
   wrong.
 
 
-## Two names the first census hid, found by the second
+## Two names the first census hid, and what they were
 
 - `test/screens/slab_screen_test.dart` - `changing a field changes a number on
   the screen`
 - `test/screens/slab_screen_test.dart` - `a missing input is named, and nothing
   is computed`
-  Both are red at `6e08dca79` as well, run there on its own worktree. They were
-  missing from the first census because that census ran in a worktree carrying
-  an uncommitted taller test surface (a probe of mine, since stashed): with the
-  surface at 3000 px the two passed, with the tree's own 2000 px they fail. A
-  census is only as good as the tree it runs on, and that one ran on a tree
-  nobody else had.
-  Not yet decided whether the page is short a number or the test is looking
-  below the fold: that is the next reading.
+  Red at `6e08dca79` as well, and missing from the first census because that
+  census ran in a worktree carrying an uncommitted taller test surface of
+  mine. Read this round: the numbers are on the page. The page is a lazy
+  `ListView`, so a row below the fold is not built at all, and a test that
+  reads the printed strings from the top calls the rest missing. Both tests
+  scroll to the row they assert now, at the tree's own 2000 px - the surface
+  was not raised. Green, and off the list.
 
 ## Read on 30 December, each one with its cause
 
@@ -222,11 +221,9 @@ tree.
 
 <!-- gate:begin known reds -->
 a cap is designed from the project block, with no typed capacity
-a missing input is named, and nothing is computed
 a panel with no continuous edge is a panel, not a missing input
 a project with no slab section makes no report, and says why
 a ribbed building gets the ribbed sheet, not a solid one
-changing a field changes a number on the screen
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
