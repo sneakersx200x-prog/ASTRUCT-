@@ -184,8 +184,8 @@ bool _isLatin(int c) =>
     // into ٣١-٤ - the table number on the sheet pointed at another table. Every
     // shaped sentence in the app goes through this one list, so this is where
     // the fix belongs rather than at each sentence.
-    (c >= 0x0660 && c <= 0x0669) || // ٠-٩
-    (c >= 0x06F0 && c <= 0x06F9) || // ۰-۹
+    (c >= 0x0660 && c <= 0x0669) || // Arabic-Indic digits
+    (c >= 0x06F0 && c <= 0x06F9) || // extended Arabic-Indic digits
     (c >= 0x41 && c <= 0x5A) || // A-Z
     (c >= 0x61 && c <= 0x7A) || // a-z
     (c >= 0x370 && c <= 0x3FF) || // Greek

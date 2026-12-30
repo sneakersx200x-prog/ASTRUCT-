@@ -43,6 +43,11 @@ void main() {
       if (e.path.endsWith('report/identity.dart')) continue;
       final List<String> lines = e.readAsLinesSync();
       for (int i = 0; i < lines.length; i++) {
+        // The boundary: a comment on a line of its own is skipped, a comment
+        // at the end of a line of code is not. `(c >= 0x0660) || // ٠-٩` is
+        // Arabic in a writer and is caught, and a reader who assumes "comments
+        // are skipped" will write it again. Everything in a writer that a
+        // reader can see is the writer's text, wherever it sits on the line.
         if (lines[i].trimLeft().startsWith('//')) continue;
         if (!arabic.hasMatch(lines[i])) continue;
         // A clause's item letter belongs to the clause number, the same way

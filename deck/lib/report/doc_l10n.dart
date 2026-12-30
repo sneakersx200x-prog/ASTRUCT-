@@ -303,6 +303,14 @@ const Map<String, String> docAr = {
   'Crank fits inside the waist': 'الكرنك داخل السماكة',
   'the project': 'المشروع',
   'the cover module': 'وحدة الغطاء',
+  // Where a section's numbers came from, under the drawing. The report writes
+  // its sentences here, not in the writer: a literal in a writer is a sentence
+  // the dictionary never sees, and the guard counts it as a translation nobody
+  // made.
+  'the section chosen by the engine · the cover from the project, table 4-13':
+      'القطاع من اختيار المحرك؛ الغطا من المشروع، جدول 4-13',
+  'the section stated on this page · the cover from the project, table 4-13':
+      'القطاع مكتوب على هذه الصفحة؛ الغطا من المشروع، جدول 4-13',
   'not stated': 'غير معلن',
   'not verified yet': 'لم يتحقق منه بعد',
   'none': 'لا يوجد',

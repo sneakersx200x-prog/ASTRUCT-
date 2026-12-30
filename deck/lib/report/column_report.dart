@@ -94,16 +94,14 @@ pw.Widget _sectionWidget({
 /// set the cover: a number the engineer typed and a number the engine picked
 /// are read differently. The report writes its own sentences - it does not go
 /// through the drawing dictionary - so the two languages are here.
-String _sourceNote(String lang, {required bool fromTheEngine}) =>
-    ReportShell.isArabic(lang)
-        ? (fromTheEngine
-            ? 'القطاع من اختيار المحرك؛ الغطا من المشروع، جدول 4-13'
-            : 'القطاع مكتوب على هذه الصفحة؛ الغطا من المشروع، جدول 4-13')
-        : (fromTheEngine
-            ? 'the section chosen by the engine · the cover from the project, '
-                'table 4-13'
-            : 'the section stated on this page · the cover from the project, '
-                'table 4-13');
+String _sourceNote(String lang, {required bool fromTheEngine}) => docTr(
+      lang,
+      fromTheEngine
+          ? 'the section chosen by the engine · the cover from the project, '
+              'table 4-13'
+          : 'the section stated on this page · the cover from the project, '
+              'table 4-13',
+    );
 
 class ColumnSheet {
   const ColumnSheet._();
