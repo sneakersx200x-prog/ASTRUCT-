@@ -6614,7 +6614,7 @@ const Map<String, String> _ar = {
   'the steel grade f_y is not entered': 'درجة الحديد f_y مش مدخلة',
   'the dead-to-live split is not entered: it comes from the loads, and this '
           'project has not got them':
-      'نسبة الحمل الميت للحّي مش مدخلة: بتيجي من الأحمال، والمشروع ده مفيهوش أحمال',
+      'نسبة الحمل الميت للحي مش مدخلة: بتيجي من الأحمال، والمشروع ده مفيهوش أحمال',
   'the soil density is not entered: it is the weight standing on the pad and '
           'the overburden the net pressure is taken with, and no typical value '
           'is filled in for it':
