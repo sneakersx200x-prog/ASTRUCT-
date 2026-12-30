@@ -1127,7 +1127,7 @@ class _SlabScreenState extends State<SlabScreen> {
                     onChanged: (double? v) {
                       final Project? p = _project;
                       if (p == null || v == null) return;
-                      p.setValue('slab', kSlabFields[i].key, v);
+                      p.put(kSlabFields[i].storage, v);
                       setState(() {});
                       _save(p);
                     },

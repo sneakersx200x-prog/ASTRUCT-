@@ -480,7 +480,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   String _roofRowText() {
     final Project? p = widget.project ?? context.app.project;
     final WindPage? page =
-        decodeWindPage(p?.value<String>(kWindModule, kWindInputKey));
+        decodeWindPage(p?.get<String>(StorageKey.windInput));
     final WindInputs? saved = page?.inputs;
     if (saved == null) return _roofRowMissing('the roof slope');
     final WindInputs w = saved;

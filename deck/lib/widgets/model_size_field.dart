@@ -16,6 +16,7 @@ import '../state/app_state.dart';
 import '../state/project_store.dart';
 import '../theme/text.dart';
 import '../theme/tokens.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 class ModelSizeField extends StatefulWidget {
   const ModelSizeField({
@@ -50,7 +51,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
   @override
   void initState() {
     super.initState();
-    final double? stored = widget.project?.maybeNumber(widget.module, widget.keyName);
+    final double? stored = widget.project?.numberAt(StorageKey.of(widget.module, widget.keyName)!);
     _c = TextEditingController(
       text: stored == null ? '' : _plain(stored * widget.factor),
     );
@@ -73,7 +74,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     if (typed == null || typed <= 0) {
       p.clear(widget.module, widget.keyName);
     } else {
-      p.setValue(widget.module, widget.keyName, typed / widget.factor);
+      p.put(StorageKey.of(widget.module, widget.keyName)!, typed / widget.factor);
     }
     // A size typed here is a building that has to be designed again: the pages
     // that cache a design are told, so their numbers are this project's.

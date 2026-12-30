@@ -93,7 +93,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
   void initState() {
     super.initState();
     final double? v =
-        widget.project?.maybeNumber(widget.module, widget.keyName);
+        widget.project?.numberAt(StorageKey.of(widget.module, widget.keyName)!);
     _c = TextEditingController(text: v == null ? '' : _plain(v));
   }
 
@@ -115,7 +115,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     if (v == null) {
       p.clear(widget.module, widget.keyName);
     } else {
-      p.setValue(widget.module, widget.keyName, v);
+      p.put(StorageKey.of(widget.module, widget.keyName)!, v);
     }
     // Every page that caches a design keys on the project's write stamp, and
     // this one tells them to look again: a number typed here is a footing or a
@@ -390,7 +390,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
     if (key == 'name') {
       p.name = value;
     } else {
-      p.setValue('meta', key, value);
+      p.put(StorageKey.of('meta', key)!, value);
     }
     _save(p);
     setState(() {});
@@ -1137,7 +1137,7 @@ class _MemberNumberState extends State<_MemberNumber> {
   @override
   void initState() {
     super.initState();
-    final double? v = widget.project?.maybeNumber('model', widget.keyName);
+    final double? v = widget.project?.numberAt(StorageKey.of('model', widget.keyName)!);
     _c = TextEditingController(text: v == null ? '' : '$v');
   }
 
@@ -1154,7 +1154,7 @@ class _MemberNumberState extends State<_MemberNumber> {
     if (v == null) {
       p.clear('model', widget.keyName);
     } else {
-      p.setValue('model', widget.keyName, v);
+      p.put(StorageKey.of('model', widget.keyName)!, v);
     }
     AppScope.of(context).noteValueWritten();
     final Future<SaveResult> Function(Project)? given = widget.save;

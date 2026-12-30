@@ -10,6 +10,7 @@ import '../state/app_state.dart';
 import '../l10n/l10n.dart';
 import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// The water section, on one page: the inputs, the two checks of 4-3-2-7, and
 /// what the code does and does not say about a tank.
@@ -64,7 +65,9 @@ class _TankScreenState extends State<TankScreen> {
     final Project? p = context.app.project;
     if (p == null) return;
     for (final String k in _c.keys) {
-      final double? v = p.maybeNumber(_module, k);
+      final StorageKey? sk = StorageKey.of(_module, k);
+      if (sk == null) continue;
+      final double? v = p.numberAt(sk);
       if (v != null) _c[k]!.text = _text(v);
     }
   }

@@ -29,6 +29,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 
 /// One refusal, in the reader's language.
 ///
@@ -127,7 +128,7 @@ class _WindScreenState extends State<WindScreen> {
     _loaded = true;
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
-    final WindPage? saved = decodeWindPage(p.value<String>(kWindModule, kWindInputKey));
+    final WindPage? saved = decodeWindPage(p.get<String>(StorageKey.windInput));
     if (saved != null) _apply(saved);
   }
 
