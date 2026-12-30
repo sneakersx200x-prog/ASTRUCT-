@@ -13,20 +13,28 @@
 // so a screen, a test and a message cannot disagree about them.
 import '../../results/check.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/state/storage_keys.dart';
 import 'project.dart';
 
 class ElementField {
   const ElementField({
-    required this.module,
-    required this.key,
+    required this.storage,
     required this.labelEn,
     required this.unit,
     required this.min,
     required this.max,
   });
 
+  /// The key this field reads and writes.
+  ///
+  /// A [StorageKey], not two strings: a field that names a key the registry
+  /// does not carry is a field whose reader gets null and whose check never
+  /// runs, and that is the shape this class exists to stop repeating.
+  final StorageKey storage;
+
   /// The project module the value is stored under, and the key inside it.
-  final String module, key;
+  String get module => storage.module;
+  String get key => storage.storedAs;
 
   /// The English name, which is also the dictionary key: the Arabic lives in
   /// `l10n.dart` with every other visible string, and never in an engine.
@@ -171,10 +179,9 @@ const String kPileCapModule = 'pileCap';
 /// dressed as a number, and two engines in this app divide it by two different
 /// factors. Null until the engineer enters it.
 const ElementField kCapServiceLoadKN = ElementField(
-  module: kPileCapModule,
   // The key the screen writes, not one of our own: it was 'serviceLoadKN',
   // which nothing ever stored, so the reader was reading an empty box.
-  key: 'ps',
+  storage: StorageKey.pileCapPs,
   labelEn: 'Service axial load on the cap',
   unit: 'kN',
   // The app's guard: a cap carries at least one pile's load and no cap this app
@@ -192,8 +199,7 @@ const ElementField kCapServiceLoadKN = ElementField(
 /// landing on a wall bears on something else again. The engine says so itself,
 /// so the value is typed and the check waits for it.
 const ElementField kBeamSupportWidthMm = ElementField(
-  module: 'beam',
-  key: 'supportWidthMm',
+  storage: StorageKey.beamSupportWidthMm,
   labelEn: 'Bearing width of the support',
   unit: 'mm',
   // The app's guard: 50 mm is under any bearing a beam of this app sits on, and

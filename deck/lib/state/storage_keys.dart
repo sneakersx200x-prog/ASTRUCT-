@@ -13,6 +13,7 @@
 /// One storage key: the module it lives in and the name it is stored under.
 enum StorageKey {
   beamClearSpacing('beam', 'clearSpacing'),
+  beamSupportWidthMm('beam', 'supportWidthMm'),
   columnAlphaBottom('column', 'alphaBottom'),
   columnAlphaTop('column', 'alphaTop'),
   columnBaseMomentDesigned('column', 'baseMomentDesigned'),
@@ -102,6 +103,7 @@ enum StorageKey {
   modelXSpans('model', 'xSpans'),
   modelYSpans('model', 'ySpans'),
   pileCapAggregate('pileCap', 'aggregate'),
+  pileCapPs('pileCap', 'ps'),
   pileCapPileCount('pileCap', 'pileCount'),
   pileCapThickness('pileCap', 'thickness'),
   planItems('plan', 'items'),
