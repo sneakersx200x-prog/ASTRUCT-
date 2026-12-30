@@ -107,8 +107,19 @@ void main() {
       // that no reader ever sees, and a guard that reports work nobody has to
       // do is a guard whose number stops being believed. Whole-line comments
       // come out before anything is matched.
+      // The escape text is what the compiler reads as a mark: `\u2066` in the
+      // source is U+2066 in the string. Without this the guard saw the six
+      // characters of the escape and counted `$dirAr` beside it as Latin typed
+      // into the sentence - so a note that isolated its variable the correct
+      // way, with an escape because the analyzer asks for one, scored worse
+      // than a note that did not isolate it at all. The guard has to read the
+      // code the compiler reads.
       final src = f
           .readAsStringSync()
+          .replaceAll(r'\u2066', '\u2066')
+          .replaceAll(r'\u2067', '\u2067')
+          .replaceAll(r'\u2068', '\u2068')
+          .replaceAll(r'\u2069', '\u2069')
           .split('\n')
           .where((String l) => !l.trimLeft().startsWith('//'))
           .join('\n');
