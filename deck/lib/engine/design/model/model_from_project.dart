@@ -66,6 +66,14 @@ BuildingModel? modelFor3D(
       beamWidthMm: beamWidth * 1000,
       columnLeastDimensionMm: columnSide * 1000,
     ),
+    // The roof's slope and the bay the plan marks for the stair: AppState.model
+    // passes both, and this builder passed neither, so a 3D opened on a project
+    // that states its slope drew a flat roof, and a project that marks a stair
+    // bay opened with none. Null when the project holds neither - a roof nobody
+    // stated is not a flat roof.
+    roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
+    stairI: p.maybeNumber('model', 'stairI')?.round(),
+    stairJ: p.maybeNumber('model', 'stairJ')?.round(),
     walls: wallsOf(planSourceOf(p)),
     footings: footings.isEmpty ? null : footings,
   );
