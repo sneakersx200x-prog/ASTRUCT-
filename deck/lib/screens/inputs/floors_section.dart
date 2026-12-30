@@ -195,20 +195,32 @@ class FloorsSection extends StatelessWidget {
                   child: Text(tr('Ground slab on ground'),
                       style: ts(context, size: 13)),
                 ),
-                ChoiceChip(
-                  label: Text(tr('on ground')),
-                  selected: _onGround,
-                  onSelected: project == null
-                      ? null
-                      : (_) => _setOnGround(context, true),
-                ),
-                const SizedBox(width: 6),
-                ChoiceChip(
-                  label: Text(tr('suspended')),
-                  selected: !_onGround,
-                  onSelected: project == null
-                      ? null
-                      : (_) => _setOnGround(context, false),
+                // The two chips wrapped in a Wrap, not laid side by side: the
+                // Arabic labels are wider than the English ones, and at 390
+                // the pair overflowed the row by 4 pixels - stripes in debug,
+                // a clipped chip in release. A Wrap puts the second chip on
+                // its own line when the width runs out instead of overflowing.
+                Flexible(
+                  child: Wrap(
+                    spacing: 6,
+                    alignment: WrapAlignment.end,
+                    children: <Widget>[
+                      ChoiceChip(
+                        label: Text(tr('on ground')),
+                        selected: _onGround,
+                        onSelected: project == null
+                            ? null
+                            : (_) => _setOnGround(context, true),
+                      ),
+                      ChoiceChip(
+                        label: Text(tr('suspended')),
+                        selected: !_onGround,
+                        onSelected: project == null
+                            ? null
+                            : (_) => _setOnGround(context, false),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
