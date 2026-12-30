@@ -9,7 +9,11 @@ import 'dart:io';
 /// The folder a test writes its output to: `build/test-output`, made if it is
 /// not there.
 Directory outputDir() {
-  final Directory d = Directory('build/test-output');
+  // ASTRUCT_SHOTS_DIR collects the pictures where a person can look at them.
+  // The gate never sets it, so a plain run writes inside the build folder and
+  // never depends on a path somebody made by hand.
+  final String asked = Platform.environment['ASTRUCT_SHOTS_DIR'] ?? '';
+  final Directory d = asked.isEmpty ? Directory('build/test-output') : Directory(asked);
   if (!d.existsSync()) d.createSync(recursive: true);
   return d;
 }

@@ -6,6 +6,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/out.dart';
+
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/loads/load_model.dart';
 import 'package:astruct/engine/input/project/project.dart';

@@ -13,6 +13,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/out.dart';
+
 import 'package:astruct/engine/design/seismic/seismic_engine.dart';
 import 'package:astruct/engine/design/seismic/seismic_gates.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
@@ -170,10 +172,9 @@ void main() {
       });
       expect(bytes, isNotNull);
       try {
-        Directory('/downloads').createSync(recursive: true);
-        File('/downloads/$name').writeAsBytesSync(bytes!);
+        outputFile('$name').writeAsBytesSync(bytes!);
         // ignore: avoid_print
-        print('SHOT /downloads/$name');
+        print('SHOT ${outputFile('$name').path}');
       } on FileSystemException {
         // A runner without the folder still ran the page: the picture is the
         // report's evidence, not the test's subject.
