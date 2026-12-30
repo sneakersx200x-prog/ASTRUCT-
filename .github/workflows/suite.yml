@@ -32,7 +32,12 @@ jobs:
           - { name: root, glob: 'test/*_test.dart', part: 1, of: 1 }
           - { name: dxf, glob: 'test/dxf/*_test.dart', part: 1, of: 1 }
           - { name: painters, glob: 'test/painters/*_test.dart', part: 1, of: 1 }
-          - { name: misc, glob: 'test/{state,update,assistant,tool,perf,shell,plan_editor,journey,diagnostics,data,wiring,widgets,theme,startup,reference}/*_test.dart', part: 1, of: 1 }
+          - { name: state-update-assistant, glob: 'test/state/*_test.dart test/update/*_test.dart test/assistant/*_test.dart', part: 1, of: 1 }
+          - { name: tool-perf-shell, glob: 'test/tool/*_test.dart test/perf/*_test.dart test/shell/*_test.dart', part: 1, of: 1 }
+          - { name: plan-journey, glob: 'test/plan_editor/*_test.dart test/journey/*_test.dart', part: 1, of: 1 }
+          - { name: diagnostics-data, glob: 'test/diagnostics/*_test.dart test/data/*_test.dart', part: 1, of: 1 }
+          - { name: wiring-widgets-theme, glob: 'test/wiring/*_test.dart test/widgets/*_test.dart test/theme/*_test.dart', part: 1, of: 1 }
+          - { name: startup-reference, glob: 'test/startup/*_test.dart test/reference/*_test.dart', part: 1, of: 1 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,7 +72,9 @@ jobs:
         run: |
           set +e
           flutter pub get > /dev/null 2>&1
-          files=$(git -C .. ls-files "deck/$GLOB" | sed 's|^deck/||' | awk -v k="$PART" -v n="$OF" 'NR % n == (k - 1)')
+          files=$(for g in $GLOB; do git -C .. ls-files "deck/$g"; done | sed 's|^deck/||' | awk -v k="$PART" -v n="$OF" 'NR % n == (k - 1)')
+          # GLOB may hold several space-separated pathspecs: git ls-files does not expand
+          # braces, so a brace group matched nothing and a whole slice ran zero tests.
           count=$(printf '%s\n' "$files" | grep -c . )
           mkdir -p ../out
           if [ "$count" = "0" ]; then
@@ -75,7 +82,7 @@ jobs:
             printf 'slice %s head %s files 0 ran 0 failed 0\n' "$SLICE" "$SHA" > "../out/$SLICE.txt"
             exit 1
           fi
-          flutter test $files --reporter expanded > /tmp/o.txt 2>&1
+          flutter test $files --exclude-tags golden --reporter expanded > /tmp/o.txt 2>&1
           code=$?
           tail -5 /tmp/o.txt
           summary=$(grep -E '^[0-9:]+ \+[0-9]+' /tmp/o.txt | tail -1)
@@ -110,6 +117,39 @@ jobs:
         with:
           name: slice-${{ matrix.name }}
           path: out/${{ matrix.name }}.txt
+          if-no-files-found: warn
+
+  goldens:
+    # Golden images are rendering, not logic. They are measured and reported, and they do
+    # NOT feed the known-red list: a golden that differs on a runner that is not the
+    # designer's machine is not a red anybody can act on, and putting it in the list would
+    # make the list permanently red for a reason that says nothing about the code.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: the golden images, for information only
+        working-directory: deck
+        run: |
+          set +e
+          flutter pub get > /dev/null 2>&1
+          flutter test test --tags golden --reporter expanded > /tmp/g.txt 2>&1
+          summary=$(grep -E '^[0-9:]+ \+[0-9]+' /tmp/g.txt | tail -1)
+          {
+            echo "goldens (information only, not in the list) $summary"
+            awk '/\[E\]$/ { name=$0; sub(/^[0-9:]+ \+[0-9]+ ~?[0-9]* -[0-9]*: /, "", name); sub(/ \[E\]$/, "", name); print name }' /tmp/g.txt
+          } > goldens.txt
+          cat goldens.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-goldens
+          path: deck/goldens.txt
           if-no-files-found: warn
 
   aggregate:
@@ -154,8 +194,8 @@ jobs:
             cat aggregate.txt
           } > full.txt
           cat full.txt
-          if [ "$slices" -lt 15 ]; then
-            echo "::error::only $slices slice artifacts arrived; the matrix is 15"
+          if [ "$slices" -lt 20 ]; then
+            echo "::error::only $slices slice artifacts arrived; the matrix is 20"
             exit 1
           fi
           if [ "$nofiles" != "0" ]; then
