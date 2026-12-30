@@ -7623,7 +7623,7 @@ String latinItem(String item) => switch (item) {
   'ب' => 'b',
   'ج' => 'c',
   'د' => 'd',
-  'ه' || 'ه' => 'e',
+  'هـ' || 'ه' => 'e',
   _ => item,
 };
 
