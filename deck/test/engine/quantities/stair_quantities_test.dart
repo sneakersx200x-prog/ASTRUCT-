@@ -95,15 +95,20 @@ void main() {
 
   group('the stair steel', () {
     BuildingModel withGrades() {
-      final Project p = Project(name: 'grades');
+      // The cover the stair is detailed to. It is read before anything else
+      // about a stair, so a fixture that expects a count has to carry one - and
+      // it comes in the project the way a saved project carries it, not typed
+      // by hand: a test that writes a storage key pins the shape of storage,
+      // which is the debt `dead_storage_key_test` holds us to.
+      final Project p = Project(
+        name: 'grades',
+        modules: <String, Map<String, dynamic>>{
+          'cover': <String, dynamic>{'slab': 25},
+        },
+      );
       p.setValue('slab', 'fcu', 30);
       p.setValue('slab', 'fy', 400);
       p.setValue('slab', 'barDia', 16);
-      // The cover the stair is detailed to, typed where the app types it. The
-      // cover is read before anything else about a stair - it is the number
-      // every member is detailed to - so a fixture that expects a count has to
-      // give one, the same way the stair page's own project carries it.
-      p.setValue('cover', 'slab', 25);
       // The stair's design reads the floor-to-floor from the project, the way
       // the app's own project carries it.
       p.setValue('model', 'storeyHeightM', 3.1);
@@ -141,13 +146,18 @@ void main() {
 
     test('with no support stated the steel is a dash, and the reason names '
         'the input', () {
-      final Project p = Project(name: 'no support');
+      // The cover first and the support second: this test is about the
+      // support's sentence, so it carries the cover the stair also needs. In
+      // the project's own modules, so no test writes a storage key by hand.
+      final Project p = Project(
+        name: 'no support',
+        modules: <String, Map<String, dynamic>>{
+          'cover': <String, dynamic>{'slab': 25},
+        },
+      );
       p.setValue('slab', 'fcu', 30);
       p.setValue('slab', 'fy', 400);
       p.setValue('model', 'storeyHeightM', 3.1);
-      // The cover first, and the support second: this test is about the
-      // support's sentence, so it gives the cover the stair also needs.
-      p.setValue('cover', 'slab', 25);
       final BuildingModel model = BuildingModel(
         xSpans: const <double>[4],
         ySpans: const <double>[5],

@@ -97,6 +97,22 @@ alone changed; no engine number moved.)
   that now holds a callback. Not yet read closely enough to say which side is
   wrong.
 
+
+## Two names the first census hid, found by the second
+
+- `test/screens/slab_screen_test.dart` - `changing a field changes a number on
+  the screen`
+- `test/screens/slab_screen_test.dart` - `a missing input is named, and nothing
+  is computed`
+  Both are red at `6e08dca79` as well, run there on its own worktree. They were
+  missing from the first census because that census ran in a worktree carrying
+  an uncommitted taller test surface (a probe of mine, since stashed): with the
+  surface at 3000 px the two passed, with the tree's own 2000 px they fail. A
+  census is only as good as the tree it runs on, and that one ran on a tree
+  nobody else had.
+  Not yet decided whether the page is short a number or the test is looking
+  below the fold: that is the next reading.
+
 ## Read on 30 December, each one with its cause
 
 Every name below was run on its own file and its failure read. None is on the
@@ -206,9 +222,11 @@ tree.
 
 <!-- gate:begin known reds -->
 a cap is designed from the project block, with no typed capacity
+a missing input is named, and nothing is computed
 a panel with no continuous edge is a panel, not a missing input
 a project with no slab section makes no report, and says why
 a ribbed building gets the ribbed sheet, not a solid one
+changing a field changes a number on the screen
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
