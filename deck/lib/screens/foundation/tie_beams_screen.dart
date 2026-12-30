@@ -59,6 +59,35 @@ const List<TieBeamField> kTieBeamFields = <TieBeamField>[
   TieBeamField('fy', 'Steel fy', 'MPa', 400),
 ];
 
+/// The table's headers, in the order the row prints its cells, with the width
+/// each one takes. Kept as one list so the guard reads the same words the
+/// screen prints: `Tie` and `Between` were handed to `tr` from inside a loop,
+/// where no scan of `tr('…')` calls can see them, and an Arabic page printed
+/// them in English.
+const List<(String, int)> kTieBeamTableHeaders = <(String, int)>[
+  ('Tie beam', 2),
+  ('Between', 3),
+  ('Clear length', 2),
+  ('M', 2),
+  ('Bars', 3),
+  ('Weight', 2),
+];
+
+/// The six cells of one row, in the headers' order.
+///
+/// Every number carries its unit. The moment used to print as `41.2` under a
+/// header that says `M`, leaving the reader to take kN·m from the neighbours,
+/// and the weight printed a bare number under `kg`, a header that is a unit in
+/// a table of words.
+List<String> tieBeamRowCells(TieBeamRun r) => <String>[
+  r.id,
+  '${r.fromColumn}-${r.toColumn} ${r.axis}',
+  '${r.clearLengthM.toStringAsFixed(2)} ${unitOf('m')}',
+  '${r.momentKNm.toStringAsFixed(1)} ${unitOf('kN·m')}',
+  '${r.barCount}T${r.barMm.toStringAsFixed(0)}',
+  '${r.steelKg.toStringAsFixed(1)} ${unitOf('kg')}',
+];
+
 class TieBeamsScreen extends StatefulWidget {
   const TieBeamsScreen({super.key, this.footings, this.model});
 
@@ -498,14 +527,7 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
       children: <Widget>[
-        for (final (String label, int flex) in <(String, int)>[
-          ('Tie', 2),
-          ('Between', 3),
-          ('Clear', 2),
-          ('M', 2),
-          ('Bars', 3),
-          ('kg', 2),
-        ])
+        for (final (String label, int flex) in kTieBeamTableHeaders)
           Expanded(
             flex: flex,
             child: Text(
@@ -522,26 +544,22 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     ),
   );
 
-  Widget _row(BuildContext context, AppTokens t, TieBeamRun r) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: t.border, width: 0.5)),
-    ),
-    child: Row(
-      children: <Widget>[
-        for (final (String text, int flex) in <(String, int)>[
-          (r.id, 2),
-          ('${r.fromColumn}-${r.toColumn} ${r.axis}', 3),
-          ('${r.clearLengthM.toStringAsFixed(2)} m', 2),
-          (r.momentKNm.toStringAsFixed(1), 2),
-          ('${r.barCount}T${r.barMm.toStringAsFixed(0)}', 3),
-          (r.steelKg.toStringAsFixed(1), 2),
-        ])
-          Expanded(
-            flex: flex,
-            child: Text(text, style: ts(context, size: 12)),
-          ),
-      ],
-    ),
-  );
+  Widget _row(BuildContext context, AppTokens t, TieBeamRun r) {
+    final List<String> cells = tieBeamRowCells(r);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: t.border, width: 0.5)),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < cells.length; i++)
+            Expanded(
+              flex: kTieBeamTableHeaders[i].$2,
+              child: Text(cells[i], style: ts(context, size: 12)),
+            ),
+        ],
+      ),
+    );
+  }
 }

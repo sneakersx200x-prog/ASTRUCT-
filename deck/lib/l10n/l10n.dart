@@ -849,6 +849,7 @@ const Map<String, String> _ar = {
   'The estimate and the design': 'التقدير والتصميم',
   'one per pair of neighbouring footings': 'واحدة بين كل قاعدتين متجاورتين',
   'Clear length': 'الطول الصافي',
+  'Between': 'بين',
   'between the footing faces, not the grid': 'بين أوجه القواعد، مش خط الشبكة',
   'Sheet rate, estimate': 'معدل الشيت — تقديري',
   'the total vertical steel against 0.50 per cent of A_creq':
