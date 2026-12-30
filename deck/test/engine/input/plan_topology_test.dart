@@ -141,4 +141,89 @@ void main() {
       hasLength(4),
     );
   });
+
+  test('a wall that runs into the outline at both ends closes it, and no gap is '
+      'reported for either end', () {
+    // A 6 x 4 outline with one internal wall across it: the commonest plan
+    // there is, and the two ends are both tees.
+    final PlanTopology t = analysePlan(<PlanSegment>[
+      _wall('S', 0, 0, 6, 0),
+      _wall('E', 6, 0, 6, 4),
+      _wall('N', 6, 4, 0, 4),
+      _wall('W', 0, 4, 0, 0),
+      _wall('M', 3, 0, 3, 4),
+    ]);
+    expect(t.loops.single.areaM2, closeTo(24.0, 1e-9));
+    // Both ends of M died into a wall, so nothing meets nothing and the plan
+    // is closed. Before this the two tees were read as gaps off the drawing's
+    // degree, and a closed plan came out open.
+    expect(t.gaps, isEmpty);
+    expect(t.isClosed, isTrue);
+    expect(
+      t.endsOf('M').map((PlanJoint j) => j.kind),
+      everyElement(PlanJointKind.tee),
+    );
+    // The wall that receives a tee has no joint at either of its own ends, and
+    // it is still one of the walls at that intersection.
+    // S's own two corners are joints of S too; the tee is the third.
+    expect(t.meetsOf('S').length, 3);
+    final PlanJoint tee = t.meetsOf('S')
+        .singleWhere((PlanJoint j) => j.kind == PlanJointKind.tee);
+    expect(tee.kind, PlanJointKind.tee);
+    expect(tee.at.x, closeTo(3.0, 1e-9));
+    expect(tee.at.y, closeTo(0.0, 1e-9));
+    expect(tee.others('S'), <String>['M']);
+    expect(t.endsOf('S').any((PlanJoint j) => j.kind == PlanJointKind.tee),
+        isFalse);
+  });
+
+  test('a wall that stops in mid air is the only gap, and it is one gap', () {
+    final PlanTopology t = analysePlan(<PlanSegment>[
+      _wall('S', 0, 0, 6, 0),
+      _wall('E', 6, 0, 6, 4),
+      _wall('N', 6, 4, 0, 4),
+      _wall('W', 0, 4, 0, 0),
+      _wall('M', 3, 0, 3, 2),
+    ]);
+    // One end is a tee and one meets nothing: one gap, at (3.00, 2.00).
+    expect(t.gaps.length, 1);
+    expect(t.gaps.single.at.x, closeTo(3.0, 1e-9));
+    expect(t.gaps.single.at.y, closeTo(2.0, 1e-9));
+    expect(t.isClosed, isFalse);
+  });
+
+  test('two walls crossing are an X on both of them, at the crossing point', () {
+    final PlanTopology t = analysePlan(<PlanSegment>[
+      _wall('X1', 1, 2, 5, 2),
+      _wall('X2', 3, 1, 3, 3),
+    ]);
+    final PlanJoint cross = t.meetsOf('X1').single;
+    expect(cross.kind, PlanJointKind.cross);
+    // The crossing is at (3.00, 2.00): both walls pass through it.
+    expect(cross.at.x, closeTo(3.0, 1e-9));
+    expect(cross.at.y, closeTo(2.0, 1e-9));
+    expect(cross.others('X1'), <String>['X2']);
+    expect(cross.others('X2'), <String>['X1']);
+    // A crossing is on the wall's length and not at its end: neither wall has
+    // an end here, so the end list says nothing about it.
+    expect(cross.endsOf, isEmpty);
+    expect(t.endsOf('X1').map((PlanJoint j) => j.kind),
+        everyElement(PlanJointKind.loose));
+    // Each wall's own four ends are loose and each is a gap.
+    expect(t.gaps.length, 4);
+  });
+
+  test('three ends at one point are a junction and every wall is named', () {
+    final PlanTopology t = analysePlan(<PlanSegment>[
+      _wall('A', 0, 0, 4, 0),
+      _wall('B', 4, 0, 4, 3),
+      _wall('C', 4, 0, 8, 0),
+    ]);
+    final PlanJoint junction = _endAt(t, 'A', 4, 0);
+    expect(junction.kind, PlanJointKind.junction);
+    expect(junction.segmentIds.toSet(), <String>{'A', 'B', 'C'});
+    expect(junction.others('B'), <String>['A', 'C']);
+    // The junction is not a gap; the three far ends are.
+    expect(t.gaps.length, 3);
+  });
 }

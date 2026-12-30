@@ -84,11 +84,27 @@ List<WallDesign> wallDesignsForModel({
         for (final PlanJoint j in topology.endsOf(w.id))
           WallEndJoint(
             kind: j.kind.name,
-            otherIds: <String>[
-              for (final String id in j.segmentIds)
-                if (id != w.id) id,
-            ],
+            otherIds: j.others(w.id),
           ),
+      ],
+  };
+
+  // The intersections on a wall's LENGTH: another wall's end dying into it, or
+  // two walls crossing. cl 6-8-3-3-3 (أ) sends concentrated steel to the
+  // intersections as well as the ends, and the wall that receives a tee has no
+  // joint at either of its own ends - so the end list alone would leave the
+  // most common intersection in a plan unmentioned. `meetsOf` is every joint
+  // the wall touches; what is left after the ends are taken out is the length.
+  Map<String, List<WallEndJoint>> spanJointsOf = <String, List<WallEndJoint>>{
+    for (final WallNode w in walls)
+      w.id: <WallEndJoint>[
+        for (final PlanJoint j in topology.meetsOf(w.id))
+          if (!j.endsOf.contains(w.id) && j.kind != PlanJointKind.loose)
+            WallEndJoint(
+              kind: j.kind.name,
+              otherIds: j.others(w.id),
+              alongM: PlanPoint(w.x0, w.y0).distanceTo(j.at),
+            ),
       ],
   };
 
@@ -153,6 +169,7 @@ List<WallDesign> wallDesignsForModel({
           // cross or loose. The engine states the end rule and says the
           // intersection rule is not on the page it holds.
           endJoints: endJointsOf[w.id] ?? const <WallEndJoint>[],
+          spanJoints: spanJointsOf[w.id] ?? const <WallEndJoint>[],
         )
       ],
     ],

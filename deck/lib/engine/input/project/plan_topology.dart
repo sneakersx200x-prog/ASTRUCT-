@@ -68,6 +68,13 @@ class PlanJoint {
   /// The segments whose own end is here. Empty for a crossing: a wall that
   /// passes through another does not end there.
   final List<String> endsOf;
+
+  /// The walls at this joint that are not [segmentId]: who this wall meets
+  /// here, by name.
+  List<String> others(String segmentId) => <String>[
+        for (final String id in segmentIds)
+          if (id != segmentId) id,
+      ];
 }
 
 /// A closed outline: the points in order, the first not repeated at the end.
@@ -143,6 +150,22 @@ class PlanTopology {
   List<PlanJoint> endsOf(String segmentId) => <PlanJoint>[
         for (final PlanJoint j in joints)
           if (j.endsOf.contains(segmentId)) j,
+      ];
+
+  /// Every joint on one wall, its own ends and the ones on its length.
+  ///
+  /// A loose end is not a meeting and is left out: it is in [endsOf], where a
+  /// wall's own state belongs.
+  ///
+  /// [endsOf] answers where the wall stops; this answers what the wall meets,
+  /// which is the question cl 6-8-3-3-3 (a) asks about an intersection. A wall
+  /// that another wall dies into has no joint at either of its own ends, and a
+  /// wall crossed by another has none either - and those are the two
+  /// intersections a plan is made of.
+  List<PlanJoint> meetsOf(String segmentId) => <PlanJoint>[
+        for (final PlanJoint j in joints)
+          if (j.kind != PlanJointKind.loose && j.segmentIds.contains(segmentId))
+            j,
       ];
 
   /// Points where three or more segments meet. A plan's outline is a chain of
@@ -237,37 +260,47 @@ PlanTopology analysePlan(
     }
   }
 
-  // The loose ends, each with the nearest other loose end.
-  final loose = [
-    for (final entry in neighbours.entries)
-      if (entry.value.length == 1) entry.key,
+  // Where the walls meet, read before the gaps.
+  //
+  // The joints come first because a gap is an end that meets NOTHING, and the
+  // degree of a point in the drawing cannot tell a tee from a slip: a wall that
+  // dies into another's span is one line touching another, so its end has one
+  // neighbour in the graph and was counted a gap. That made every T read as a
+  // hole in the outline, and a closed plan with one internal wall came out not
+  // closed - the most common plan there is.
+  final List<PlanJoint> joints = _joints(
+    segments,
+    points,
+    indexOf,
+    toleranceM: toleranceM,
+    jointToleranceM: jointToleranceM,
+  );
+
+  // The ends that met nothing, each with the nearest other such end.
+  final List<PlanPoint> loose = <PlanPoint>[
+    for (final PlanJoint j in joints)
+      if (j.kind == PlanJointKind.loose) j.at,
   ];
   final gaps = <PlanGap>[];
-  for (final i in loose) {
+  for (var i = 0; i < loose.length; i++) {
     var nearest = double.infinity;
     PlanPoint? to;
-    for (final j in loose) {
+    for (var j = 0; j < loose.length; j++) {
       if (i == j) continue;
-      final d = points[i].distanceTo(points[j]);
+      final d = loose[i].distanceTo(loose[j]);
       if (d < nearest) {
         nearest = d;
-        to = points[j];
+        to = loose[j];
       }
     }
-    gaps.add(PlanGap(points[i], nearest.isFinite ? nearest : 0, nearest: to));
+    gaps.add(PlanGap(loose[i], nearest.isFinite ? nearest : 0, nearest: to));
   }
 
   return PlanTopology(
     loops: loops,
     gaps: gaps,
     junctions: junctions,
-    joints: _joints(
-      segments,
-      points,
-      indexOf,
-      toleranceM: toleranceM,
-      jointToleranceM: jointToleranceM,
-    ),
+    joints: joints,
   );
 }
 

@@ -7296,6 +7296,7 @@ const Map<String, String> _ar = {
   'Concentrated steel at the wall intersections': 'التسليح المركز عند تقاطعات الحوائط',
   'no end of this wall meets another wall, so there is no intersection to detail': 'مفيش طرف من الحائط ده بيلتقي بحائط تاني، فمفيش تقاطع يتفصل',
   'an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'طرف من الحائط ده بيلتقي بحائط تاني: {0}. البند 6-8-3-3-3 (أ) بيحط حديد مركز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
+  'this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts concentrated steel at the intersections and the pages this engine holds do not state how much, so the amount is UNDETERMINED': 'الحائط ده بيلتقي بحائط تاني: {0}. البند 6-8-3-3-3 (أ) بيحط حديد مركز عند التقاطعات، والصفحات اللي المحرك معاه مش بتقول مقداره — فالمقدار غير محدد',
   // Q_u: the analysis computes the wall's share of the storey shear, and the
   // field on the card is the engineer's override of it. One value, one writer.
   'Q_u, the wall\'s share of the storey shear':

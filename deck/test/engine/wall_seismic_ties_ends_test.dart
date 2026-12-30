@@ -6,6 +6,7 @@ import 'package:astruct/plate_kernel/src/generators/wall_plate.dart';
 import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/walls/walls_inputs_of.dart';
 import 'package:astruct/plate_kernel/bridge/wall_rows.dart';
+import 'package:astruct/engine/results/check.dart' show Check, CheckVerdict;
 
 // 6-8-3-3-2 (ج) and 6-8-3-3-3, both printed p.6-91.
 //
@@ -33,6 +34,7 @@ WallInput _wall({
   int? endBarCount,
   double? endBarDiaMm,
   bool? seismic = true,
+  List<WallEndJoint> spanJoints = const <WallEndJoint>[],
 }) => WallInput(
   id: 'W1',
   t: 200,
@@ -50,6 +52,7 @@ WallInput _wall({
   seismicWall: seismic,
   endBarCount: endBarCount,
   endBarDiaMm: endBarDiaMm,
+  spanJoints: spanJoints,
 );
 
 void main() {
@@ -243,5 +246,28 @@ void main() {
     expect(designs, hasLength(2));
     expect(designs[0].shear65Check, startsWith('NO SHEAR ENTERED'));
     expect(designs[1].shear65Check, startsWith('OK'));
+  });
+
+  test('a wall another wall dies into reports the intersection on its length', () {
+    // cl 6-8-3-3-3 (أ) sends concentrated steel to the intersections, and the
+    // wall that RECEIVES a tee has no joint at either of its own ends. Fed from
+    // the ends alone the row said "no intersection" about the commonest
+    // intersection in a plan.
+    final w = designWall(
+      _wall(spanJoints: const <WallEndJoint>[
+        WallEndJoint(kind: 'tee', otherIds: <String>['W2'], alongM: 2.0),
+      ]),
+      _cfg,
+    );
+    final c = w.checks.firstWhere((Check c) => c.id == 'seismic_intersections');
+    expect(c.verdict, CheckVerdict.review);
+    expect(c.noteEn, contains('tee with W2 at 2.00 m along its length'));
+    expect(c.noteEn, contains('UNDETERMINED'));
+  });
+
+  test('a wall with nothing on its length and nothing at its ends says so', () {
+    final w = designWall(_wall(), _cfg);
+    final c = w.checks.firstWhere((Check c) => c.id == 'seismic_intersections');
+    expect(c.verdict, CheckVerdict.notApplicable);
   });
 }

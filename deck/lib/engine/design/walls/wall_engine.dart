@@ -73,7 +73,15 @@ import '../../input/tools/crack_width.dart' show ExposureSection;
 /// on the page it holds - it does not invent a number, and it does not let the
 /// minimum stand in for a rule nobody has read.
 class WallEndJoint {
-  const WallEndJoint({required this.kind, this.otherIds = const <String>[]});
+  const WallEndJoint({
+    required this.kind,
+    this.otherIds = const <String>[],
+    this.alongM,
+  });
+
+  /// How far along the wall the joint is, in metres, when the joint is on the
+  /// wall's length and not at its end. Null for an end: the end is the end.
+  final double? alongM;
 
   /// tee, junction or cross. A corner is an end meeting an end, which the
   /// end-of-wall rule already covers; loose is an end meeting nothing.
@@ -145,6 +153,7 @@ class WallInput {
     /// topology. Empty when nothing read the plan, which is not the same as a
     /// wall whose ends meet nothing - an unread plan says so on its own row.
     this.endJoints = const <WallEndJoint>[],
+    this.spanJoints = const <WallEndJoint>[],
 
     /// The drawing's layer this row sits on. Null on a row typed on the walls
     /// screen, which has no drawing to put it on.
@@ -292,6 +301,16 @@ class WallInput {
 
   /// How this wall's own ends meet the plan.
   final List<WallEndJoint> endJoints;
+
+  /// The joints on this wall's LENGTH: another wall's end dying into it, or two
+  /// walls crossing.
+  ///
+  /// cl 6-8-3-3-3 (أ) sends concentrated steel to the intersections as well as
+  /// to the ends, and a wall that receives a tee has no joint at either of its
+  /// own ends - so a row fed from [endJoints] alone cannot see the most common
+  /// intersection in a plan. Read from the topology's `meetsOf`, which is every
+  /// joint the wall touches.
+  final List<WallEndJoint> spanJoints;
 
   /// The ends that meet another wall where the code states a rule for the ends
   /// but none for the meeting.
@@ -1862,32 +1881,43 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'seismic_intersections',
       elementId: 'walls',
       nameKey: 'Concentrated steel at the wall intersections',
-      verdict: w.intersectionJoints.isEmpty
+      verdict: w.intersectionJoints.isEmpty && w.spanJoints.isEmpty
           ? CheckVerdict.notApplicable
           : CheckVerdict.review,
       source: const SourceRef.code('6-8-3-3-3 (أ)', page: '6-91'),
       qualitative: true,
-      noteEn: w.intersectionJoints.isEmpty
+      noteEn: w.intersectionJoints.isEmpty && w.spanJoints.isEmpty
           ? 'no end of this wall meets another wall in a tee, a junction or a '
-              'crossing, so there is no intersection to detail'
-          : 'an end of this wall meets another wall: '
-              '${w.intersectionJoints.map((WallEndJoint j) => '${j.kind} with '
-                  '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')}').join('; ')}. '
+              'crossing, and no other wall meets this one along its length, so '
+              'there is no intersection to detail'
+          : 'this wall meets another wall: '
+              '${<String>[
+                for (final WallEndJoint j in w.intersectionJoints)
+                  '${j.kind} with '
+                      '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')} at its end',
+                for (final WallEndJoint j in w.spanJoints)
+                  '${j.kind} with '
+                      '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')}'
+                      '${j.alongM == null ? ' along its length' : ' at ${j.alongM!.toStringAsFixed(2)} m along its length'}',
+              ].join('; ')}. '
               'cl 6-8-3-3-3 (أ) puts concentrated steel at the intersections and '
               'the pages this engine holds do not state how much, so the amount '
               'is UNDETERMINED - not the end rule, and not a number chosen here',
-      noteAr: w.intersectionJoints.isEmpty
+      noteAr: w.intersectionJoints.isEmpty && w.spanJoints.isEmpty
           ? tr('no end of this wall meets another wall, so there is no '
               'intersection to detail')
           : trf(
-              'an end of this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts '
+              'this wall meets another wall: {0}. cl 6-8-3-3-3 (a) puts '
               'concentrated steel at the intersections and the pages this engine '
               'holds do not state how much, so the amount is UNDETERMINED',
               <String>[
-                w.intersectionJoints
-                    .map((WallEndJoint j) =>
-                        '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}')
-                    .join('; '),
+                <String>[
+                  for (final WallEndJoint j in w.intersectionJoints)
+                    '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}',
+                  for (final WallEndJoint j in w.spanJoints)
+                    '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}'
+                        '${j.alongM == null ? '' : ' at ${j.alongM!.toStringAsFixed(2)} m'}',
+                ].join('; '),
               ],
             ),
     ),
