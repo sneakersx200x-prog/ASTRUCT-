@@ -148,9 +148,17 @@ class ConcreteQuantities {
         // bearing pressure for every refusal, so a project missing the soil
         // density was told to look at a number it had already entered.
         missing: footings.results.isEmpty
-            ? (footings.refusal ??
-                  'no footing has been designed: the columns it stands on have '
-                      'no design yet, or the bearing pressure is not entered')
+            ? (footings.skipped.isEmpty
+                  ? tr('no footing has been designed: the columns it stands on '
+                      'have no design yet, or the bearing pressure is not entered')
+                  // One translated key per reason, joined here: the engine's
+                  // joined sentence was a key the dictionary never held, and the
+                  // row printed English on an Arabic page.
+                  : <String>[
+                      for (final FootingSkipped s in footings.skipped)
+                        for (final FootingReason r in s.reasons)
+                          trf(r.key, r.args),
+                    ].join(' · '))
             : null,
         missingId: footings.results.isEmpty
             ? (footings.refusal == null
