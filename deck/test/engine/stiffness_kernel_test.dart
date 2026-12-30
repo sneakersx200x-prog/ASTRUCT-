@@ -52,6 +52,98 @@ void _checkAll(Map<String, dynamic> c, Map<String, double?> got) {
   }
 }
 
+/// The forces a node's members put on it, summed, and the same numbers one
+/// member at a time so a failure can print both ends of the joint.
+///
+/// A member's end forces are local: N along its own axis, V across it, M about
+/// it. They are the forces the node applies to the member, so they are turned
+/// into global components here with the member's own c and s - no member is
+/// assumed horizontal or vertical.
+({double fx, double fy, double m, List<String> ends}) _endsAtNode(
+    KResult r, int node) {
+  double fx = 0, fy = 0, m = 0;
+  final List<String> ends = <String>[];
+  for (int mi = 0; mi < r.members.length; mi++) {
+    final KMemberState st = r.members[mi];
+    final int end;
+    if (st.iNode == node) {
+      end = 0;
+    } else if (st.jNode == node) {
+      end = 1;
+    } else {
+      continue;
+    }
+    final double n = st.endForces[3 * end];
+    final double v = st.endForces[3 * end + 1];
+    final double mm = st.endForces[3 * end + 2];
+    final double gx = st.c * n - st.s * v;
+    final double gy = st.s * n + st.c * v;
+    fx += gx;
+    fy += gy;
+    m += mm;
+    ends.add('member $mi ${end == 0 ? 'i' : 'j'}: N ${n.toStringAsFixed(6)} '
+        'V ${v.toStringAsFixed(6)} M ${mm.toStringAsFixed(6)} -> '
+        'Fx ${gx.toStringAsFixed(6)} Fy ${gy.toStringAsFixed(6)}');
+  }
+  return (fx: fx, fy: fy, m: m, ends: ends);
+}
+
+/// The nodal load applied at a node, summed over the model's own load list.
+({double fx, double fy, double m}) _appliedAt(KModel model, int node) {
+  double fx = 0, fy = 0, m = 0;
+  for (final KNodalLoad l in model.nodal) {
+    if (l.node != node) continue;
+    fx += l.fx;
+    fy += l.fy;
+    m += l.mz;
+  }
+  return (fx: fx, fy: fy, m: m);
+}
+
+/// The gap at one node between what its members carry and what is applied
+/// there, in the three global components, as (fx, fy, m).
+({double fx, double fy, double m}) _nodeGap(KResult r, int node) {
+  final ({double fx, double fy, double m, List<String> ends}) at =
+      _endsAtNode(r, node);
+  final ({double fx, double fy, double m}) ap = _appliedAt(r.model, node);
+  return (
+    fx: at.fx - ap.fx - r.reaction(node, 0),
+    fy: at.fy - ap.fy - r.reaction(node, 1),
+    m: at.m - ap.m - r.reaction(node, 2),
+  );
+}
+
+/// The guard: at every node of the model, the sum of the member end forces is
+/// the applied load plus the support's reaction, in all three components.
+///
+/// At a node whose rotation is free the reaction is zero, so the third line is
+/// the joint's moment continuity - the moment one member brings in is the
+/// moment the other takes out. At a node whose translation is free the first
+/// two lines are the force balance. A support holds the residual, and the guard
+/// reads it from the same solve rather than assuming it away.
+///
+/// Nothing here is chosen: every node of the model is checked, and every member
+/// that names the node as an end is summed. A case that quietly dropped a
+/// member would fail on the node that member leaves.
+void _checkNodes(KResult r, String id) {
+  for (int n = 0; n < r.model.nodes.length; n++) {
+    final ({double fx, double fy, double m}) gap = _nodeGap(r, n);
+    final ({double fx, double fy, double m, List<String> ends}) at =
+        _endsAtNode(r, n);
+    final ({double fx, double fy, double m}) ap = _appliedAt(r.model, n);
+    final List<String> name = <String>['Fx', 'Fy', 'M'];
+    final List<double> values = <double>[gap.fx, gap.fy, gap.m];
+    for (int d = 0; d < 3; d++) {
+      expect(values[d].abs() < 1e-6, isTrue,
+          reason: '$id node $n ${name[d]}: members gave '
+              '${d == 0 ? at.fx : d == 1 ? at.fy : at.m}, applied '
+              '${d == 0 ? ap.fx : d == 1 ? ap.fy : ap.m}, reaction '
+              '${r.reaction(n, d)}, gap ${values[d]}. '
+              'Ends: ${at.ends.join(' | ')}');
+    }
+  }
+}
+
 typedef Support = ({bool fixX, bool fixY, bool fixR});
 
 /// A chain of nodes on one line, with the supports the case names.
@@ -608,6 +700,101 @@ void main() {
         'M_colDC_base': sectionForces(r, dc, 0)[2],
         'M_beamEF_right': sectionForces(r, ef, l)[2],
       });
+    });
+    // A node is the one thing that, if it went wrong, would make every number
+    // after it wrong without showing. The 222 quantities check the numbers a
+    // case asks for; they do not check that the joint itself is in balance.
+    // These guards carry both ends of a node as numbers and check the balance.
+    test('C11, fixed bases: every node balances in force and in moment', () {
+      final Map<String, dynamic> c = _case(ref, 'C11');
+      final ({KModel model, Map<String, int> nodes, List<int> members}) g =
+          portal(c, true, true, true);
+      final KResult r = solveKernel(g.model);
+      _checkNodes(r, 'C11 fixed, gravity and lateral');
+    });
+
+    test('C10, pinned bases: every node balances, and a free rotation carries '
+        'no moment', () {
+      final Map<String, dynamic> c = _case(ref, 'C10');
+      final ({KModel model, Map<String, int> nodes, List<int> members}) g =
+          portal(c, false, true, true);
+      final KResult r = solveKernel(g.model);
+      _checkNodes(r, 'C10 pinned, gravity and lateral');
+      // A pinned base: the rotation is free, so the support holds no moment and
+      // the joint carries none. If the two ends did not cancel, this line would
+      // be the one that says so.
+      final int a = g.nodes['a']!;
+      final ({double fx, double fy, double m}) gap = _nodeGap(r, a);
+      expect(r.reaction(a, 2).abs() < 1e-9, isTrue,
+          reason: 'a pinned base holds no moment: reaction '
+              '${r.reaction(a, 2)}');
+      expect(gap.m.abs() < 1e-6, isTrue,
+          reason: 'C10 node $a M: the joint carries no moment, gap ${gap.m}. '
+              'Ends: ${_endsAtNode(r, a).ends.join(' | ')}');
+    });
+
+    test('C11 node b: both ends of the joint as numbers, and their sum', () {
+      final Map<String, dynamic> c = _case(ref, 'C11');
+      final double h = _input(c, 'h_m'), l = _input(c, 'L_m');
+      final ({KModel model, Map<String, int> nodes, List<int> members}) g =
+          portal(c, true, true, true);
+      final KResult r = solveKernel(g.model);
+      final int b = g.nodes['b']!;
+      final ({double fx, double fy, double m, List<String> ends}) at =
+          _endsAtNode(r, b);
+      // Node b is the top of column a-b and the left end of beam b-mid: the two
+      // members the joint is made of, each with its own end force.
+      expect(at.ends.length, 2,
+          reason: 'node b joins the column and the beam: ${at.ends}');
+      final ({double fx, double fy, double m}) ap = _appliedAt(r.model, b);
+      // The lateral load sits on this node, so the moment line is the joint's
+      // own continuity and the force lines carry H.
+      expect((at.m - ap.m - r.reaction(b, 2)).abs() < 1e-6, isTrue,
+          reason: 'C11 node b: the two ends of the joint do not cancel. '
+              'Ends: ${at.ends.join(' | ')} | applied M ${ap.m}, reaction '
+              '${r.reaction(b, 2)}');
+      expect((at.fx - ap.fx - r.reaction(b, 0)).abs() < 1e-6, isTrue,
+          reason: 'C11 node b Fx: ${at.ends.join(' | ')} | applied ${ap.fx}, '
+              'reaction ${r.reaction(b, 0)}');
+      // The numbers the two ends carry, printed: the sum is the check, and a
+      // reader can add them up himself.
+      expect(at.m.abs() < 1e-6, isTrue,
+          reason: 'C11 node b: M from member ends sums to ${at.m}. '
+              'Ends: ${at.ends.join(' | ')} (h $h, L $l)');
+    });
+
+    test('the guard is a guard: a moment shifted by 1 kNm is caught', () {
+      final Map<String, dynamic> c = _case(ref, 'C11');
+      final ({KModel model, Map<String, int> nodes, List<int> members}) g =
+          portal(c, true, true, true);
+      final KResult r = solveKernel(g.model);
+      final int b = g.nodes['b']!;
+      // The same solve, with one member's end moment moved by 1 kNm. A guard
+      // that cannot fail is not a guard: this proves the number above is a
+      // measurement, not a statement about numbers that are zero by shape.
+      final List<KMemberState> tweaked = <KMemberState>[
+        for (final KMemberState st in r.members) st,
+      ];
+      final KMemberState first = r.members[g.members[0]];
+      tweaked[g.members[0]] = KMemberState(
+        first.member,
+        first.length,
+        first.c,
+        first.s,
+        // Index 5 is the moment at the j end, which is the end at node b: the
+        // shift has to land on the node the gap is measured at, or the test
+        // would be checking a node nobody touched.
+        <double>[...first.endForces]..[5] += 1.0,
+        first.localDisplacements,
+        first.iNode,
+        first.jNode,
+      );
+      final KResult bad =
+          KResult(r.model, r.displacements, r.reactions, tweaked);
+      final ({double fx, double fy, double m}) gap = _nodeGap(bad, b);
+      expect(gap.m.abs(), closeTo(1.0, 1e-9),
+          reason: 'a 1 kNm shift at one end of node b must show as a 1 kNm gap; '
+              'it showed ${gap.m}. Ends: ${_endsAtNode(bad, b).ends.join(' | ')}');
     });
   });
 
