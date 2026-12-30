@@ -155,18 +155,33 @@ void main() {
       if (r.built.isNotEmpty) byFile[entity.path] = r.built;
     }
 
-    final List<String> grown = <String>[];
-    int total = 0;
-    int ceiling = 0;
-    for (final MapEntry<String, List<_Built>> e in byFile.entries) {
-      final int allowed = _debt[e.key] ?? 0;
-      total += e.value.length;
-      ceiling += allowed;
-      if (e.value.length <= allowed) continue;
-      for (final _Built b in e.value) {
-        grown.add('${e.key} :: ${b.getter} :: ${b.text}');
+    // A baseline of the sentences themselves, not a number per file. A number
+    // measured on one tree is stale on the next one, and a ceiling that is
+    // raised to fit teaches everyone to raise it again. The list only shrinks:
+    // a sentence that is not in it fails, and one that no longer exists has to
+    // leave it in the same commit.
+    final Set<String> current = <String>{
+      for (final MapEntry<String, List<_Built>> e in byFile.entries)
+        for (final _Built b in e.value) '${e.key} :: ${b.getter} :: ${b.text}',
+    };
+    final File baseline = File('test/l10n/engine_text_baseline.tsv');
+    final Set<String> known = <String>{
+      for (final String line in baseline.readAsLinesSync())
+        if (line.trim().isNotEmpty) line,
+    };
+    if (const bool.fromEnvironment('WRITE_BASELINE')) {
+      for (final String line in current.toList()..sort()) {
+        // ignore: avoid_print
+        print('BASELINE\t$line');
       }
     }
+    final List<String> grown = current.difference(known).toList()..sort();
+    final List<String> gone = known.difference(current).toList()..sort();
+    final int total = current.length;
+    final int ceiling = known.length;
+    expect(gone, isEmpty,
+        reason: 'these sentences no longer exist, so they leave the baseline '
+            'in this commit:\n${gone.join('\n')}');
     // A file that went down is progress; a file that left the list is progress.
     // What this fails on is a new sentence, and it prints the sentence.
     expect(

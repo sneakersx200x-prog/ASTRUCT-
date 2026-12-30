@@ -1,0 +1,68 @@
+lib/engine/design/analysis/free_shape.dart :: refusal :: node {} is not joined to a member
+lib/engine/design/beam/beam_design.dart :: shearLine :: q {} MPa over q_umax {} MPa (ratio {}, Eq 4-27): the section is too small in shear, and no stirrup spacing is given for it
+lib/engine/design/beam/beam_design.dart :: shearLine :: {} · q_umax {} MPa (Eq 4-27) |
+lib/engine/design/beam/beam_engine.dart :: bearingLine :: not checked: {} ({}) is not entered (cl 4-2-4-1)
+lib/engine/design/beam/beam_engine.dart :: bearingLine :: {} | {} kN against {} kN = 0.67 x {} mm2 x f_cu/gamma_c (cl 4-2-4-1), {}: {}{}
+lib/engine/design/beam/beam_engine.dart :: lateralLine :: {} | unbraced {} mm against {} mm = {} for {} (cl 6-3-1-7, p.6-38): {}
+lib/engine/design/beam/beam_engine.dart :: stirrupSpacingLine :: minimum shear reinforcement at the maximum spacing, {} mm (cl 4-2-2-1-6-و): the concrete alone carries the shear, so the shear asks for no spacing at all
+lib/engine/design/beam/beam_engine.dart :: stirrupSpacingLine :: the shear asks {} mm and that governs, inside the {} mm maximum (cl 4-2-2-1-6-و)
+lib/engine/design/beam/beam_engine.dart :: stirrupSpacingLine :: the shear asks {} mm, and the {} mm maximum (cl 4-2-2-1-6-و) governs: {} times closer than the shear needs
+lib/engine/design/beam/beam_engine.dart :: stirrupSpacingLine :: the torsion spacing {} mm governs (cl 4-2-3-3), inside the {} mm maximum
+lib/engine/design/beam/beam_engine.dart :: stirrupSpacingLine :: the {} mm limit over the compression bars governs (p.4-9 item 2), inside the {} mm maximum
+lib/engine/design/column/column_engine.dart :: convergenceCheck :: REVIEW: did not settle in {} passes - the section was still growing when the loop stopped, so the load on it is short by its own last increment of self weight and this row is not a design | REVIEW: the section did not meet its own demand in the passes it took ({} mm short) | OK settled in {} passes. The section is one grid step above the demand at the size below it: at {} mm the demand was {} mm, and at {} mm it carries itself with {} mm required. A larger side lowers the second-order term and raises the minimum eccentricity, so the demand falls as the section grows: the step is the smallest one that carries itself, not a round-up. | OK settled in {} passes
+lib/engine/design/column/column_engine.dart :: convergenceRefusal :: the sizing loop did not settle on {} group(s): {} - the section on each was still growing when the loop stopped, so the load it was sized on is short by its own last increment of self weight
+lib/engine/design/column/column_engine.dart :: verdict :: settled on gravity alone: no lateral case reached this design, so these sections are not a lateral design{}
+lib/engine/design/column/column_engine.dart :: verdict :: the design settled at pass {} | {} passes and the sections were still moving: the last pass is not a fixed point
+lib/engine/design/foundation/footing_engine.dart :: coverGoverns :: Table 4-13, p 4-72, general column, section {}
+lib/engine/design/foundation/footing_engine.dart :: coverGoverns :: the cover typed, {} mm, over the table's {} (section {})
+lib/engine/design/foundation/footing_engine.dart :: coverGoverns :: the cover typed, {} mm: the exposure section is not chosen, so table 4-13 is not read
+lib/engine/design/foundation/footing_engine.dart :: coverGoverns :: the largest bar, {} mm, over the table's {} (section {})
+lib/engine/design/misc/column_interaction.dart :: sentence :: steel {}% over the {}% {}-column maximum (cl. {}, {})
+lib/engine/design/model/building_model.dart :: columnSectionsMissing :: | the column sections are not recorded: the frame is solved on one section, {} m, for every column, and the sections the table shows are not the ones this solve used
+lib/engine/design/model/building_model.dart :: designLoadMissing :: the design load and the loads disagree: {}
+lib/engine/design/model/building_model.dart :: designLoadMissing :: the project is missing {}
+lib/engine/design/quantities/member_inventory.dart :: summary :: counted: {} members · short: {} · not in this building: {} · not represented in the model: {}محسوب: ⁦{}⁩ عناصر · ناقص: ⁦{}⁩ · مش في المبنى: ⁦{}⁩ · غير ممثل في الموديل: {}
+lib/engine/design/slab/ribbed_slab.dart :: advice :: | the section is not enough: {} N/mm2 against a limit of {}. Deepen the rib before widening it: depth buys more capacity per kilogram of steel than width does. The code asks for no shear reinforcement in a rib - 6-2-2-4 p.6-15 sends rib shear to 6-2-1-3-1, the solid two-way slab clause, and neither carries a stirrup rule - so a bigger section is the answer.
+lib/engine/design/slab/ribbed_slab.dart :: caveat :: the clear span {} m is longer than the centre-to-centre span {} m: that cannot be built, so the panel is not designed.
+lib/engine/design/slab/ribbed_slab.dart :: caveat :: the depth is held to Table (4-10) row (ب) p.4-65 at the ratio of {}, which is the table's value times 0.80: item هـ modifies the row by the coefficient of Fig (4-32), pp.4-64 and 4-65, read on the print at the panel's own b/B. between 0.80 and 1.00 on b/B, the figure is not read in this app, and 0.80 is the conservative end of that range - the coefficient lowers the permitted ln/t, so 0.80 asks for the deepest panel the clause can ask for | Table (4-10) row (ب) p.4-65 is not applied to this panel: {}. No exemption from a deflection calculation is claimed, and the deflection of a ribbed section is not calculated in this app.
+lib/engine/design/slab/ribbed_slab.dart :: refusalReason :: The bearing is {} mm. 6-2-2-4 p.6-15 asks for a bearing of at least {} mm, so the panel is not designed on this one.
+lib/engine/design/slab/ribbed_slab.dart :: refusalReason :: The topping between two ribs cannot carry its moment at {} mm: the concrete is exhausted before the steel yields, so there is no area to schedule and no mesh to call. The panel is refused; the answer is a thicker topping, not a closer mesh.
+lib/engine/design/slab/ribbed_slab.dart :: refusalReason :: {} asks for a total depth of at least {} mm at a ratio of {} (clear span over depth) for a ribbed slab with these ends and this grade; the panel is {} mm. A ribbed slab thinner than the table asks for needs a deflection calculation, and this app does not calculate one for a ribbed section, so no number is given for it.
+lib/engine/design/slab/ribbed_slab.dart :: refusalReason :: {} {} bars of {} mm ({} mm2), and only {} fit across a {} mm rib with {} mm cover each side: {} bars and the {} mm gap between them ({}) need {} mm of the {} mm the cover leaves. The rib must be at least {} mm wide, or the design changed - a rib that cannot hold its bars is refused rather than scheduled.
+lib/engine/design/slab/ribbed_slab.dart :: refusalReason :: {}. The panel is refused rather than designed: the dimensions of 6-2-2 are what make a panel a ribbed slab, and a panel outside them is not one this engine can design.
+lib/engine/design/slab/slab_concentrated_load.dart :: refusalLine :: b1/a1 = {}, above 1.5: cl. 6-2-1-5-2 sends a
+lib/engine/design/slab/slab_deflection.dart :: line :: delta {} mm against {} mm (L/{}, Eq {})
+lib/engine/design/slab/slab_deflection.dart :: line :: {} against {} mm (L/250, Eq 4-74)
+lib/engine/design/slab/slab_engine.dart :: thicknessVerdict :: {}  ·  the deflection is EXEMPT: Table 4-10 waives the calculation at {} mm{}
+lib/engine/design/slab/slab_engine.dart :: thicknessVerdict :: {}  ·  the deflection is NOT COMPUTED: Table 4-10 could not be read ({} is not entered), and this path does not run the calculation that replaces the waiver
+lib/engine/design/slab/slab_engine.dart :: thicknessVerdict :: {}  ·  the deflection is NOT COMPUTED: Table 4-10 does not waive the calculation at this thickness (it would need {} mm: {}), and this path does not run the calculation that replaces the waiver
+lib/engine/design/slab/slab_schedule.dart :: note :: not designed: needs {} mm2/m, the spacing gives {}, short {}
+lib/engine/design/slab/slab_two_way.dart :: deflectionLine :: deflection: computed - {}, and the after-finishes part deflection: not computed - missing {}deflection: {} - the after-finishes part is NOT computed, missing {}. Assumptions: {}
+lib/engine/design/slab/slab_yield_line.dart :: line :: {}: not applicable - {}
+lib/engine/design/slab/slab_yield_line.dart :: line :: {}: {} {} against {} to {}, {} ({})
+lib/engine/design/stair/stair_bars.dart :: withArea :: {}  ({} mm2/m provided, {} required)
+lib/engine/design/stair/stair_detailing.dart :: section :: {} x {} mm, span {} m
+lib/engine/design/stair/stair_engine.dart :: thicknessVerdict :: PARTIAL  t = {} mm, the minimum not computed
+lib/engine/design/torsion/torsion_engine.dart :: label :: ECP 203-2025 {} (from the workbook, not yet checked against the print) | ECP 203-2025 {}, p. {} (from the workbook, not yet checked against the print)
+lib/engine/design/torsion/torsion_engine.dart :: label :: ECP 203-2025 {} | ECP 203-2025 {}, p. {}
+lib/engine/design/torsion/torsion_engine.dart :: label :: Engineering origin: {}
+lib/engine/design/walls/wall_bars.dart :: note :: FAIL no {} bar of the schedule carries {} mm2/m a face within {} mm spacing ({}) - the most any bar gives at {} mm is {} mm2/m, short by {} mm2/m. The wall needs a thicker section or a smaller area
+lib/engine/design/walls/wall_bars.dart :: note :: {} {} each face - {} mm2/m a face ({} both faces) against {} required a face; bar {} >= {} mm, spacing {} <= {} mm ({}){} - {}
+lib/engine/design/wind/wind_gates.dart :: text :: d sqrt(q) = {} x sqrt({}) = {} against 1/6 = {}
+lib/engine/input/covers/cover_inputs.dart :: _beamTableText :: بند 2-4-4-3-2-2، جدول ⁨(٢-٢٦)⁩ ص.⁨٢-٣٩⁩: ⁦the⁩ ⁦{}⁩ ⁦h⁩ ⁦cell⁩ ⁦of⁩ ⁦the⁩ {} mm {} row prints a dash | بند 2-4-4-3-2-2، جدول ⁨(٢-٢٦)⁩ ص.⁨٢-٣٩⁩ · ⁦{}⁩ ⁦h⁩ | the table prints no row for {} h
+lib/engine/input/covers/cover_inputs.dart :: _columnTableText :: بند 2-4-4-3-2-4، جدول ⁨(٢-٢٨)⁩ ص.⁨٢-٤١⁩ · ⁦{}⁩ ⁦h⁩ | the table prints no row for {} h
+lib/engine/input/covers/cover_inputs.dart :: _slabTableText :: بند 2-4-4-3-2-1، جدول ⁨(٢-٢٥)⁩ ص.⁨٢-٣٩⁩ · ⁦{}⁩ ⁦h⁩ | the table prints no row for {} h
+lib/engine/input/covers/stair_cover.dart :: line :: {} mm - as entered
+lib/engine/input/covers/stair_cover.dart :: line :: | {}. Durability not entered.
+lib/engine/input/materials/material_tables.dart :: label :: Sheet row {} | Cl {}, p.{}
+lib/engine/input/site/site_resolver.dart :: agSource :: table (8-2-a) p.116 prints no value for zone {}
+lib/engine/input/site/site_resolver.dart :: agSource :: table (8-2-a) p.116, zone {}
+lib/engine/input/site/site_resolver.dart :: vSource :: table (7-1) p.7-86, row {} | table (7-1) p.7-86, row {}, the nearest printed site ({} km) per clause 7-4-2
+lib/engine/input/tools/bar_schedule.dart :: label :: {}Ø{} | NOT BUILT YET
+lib/engine/input/tools/clear_spacing.dart :: line :: Ø{}{}{}: {} mm clear, d = {} mm
+lib/engine/input/tools/clear_spacing.dart :: line :: ⁦PASS⁩ ⁦cl⁩. 7-3-3-1 ⁦item⁩ ب: ⁦{}⁩ | ⁦FAIL⁩ ⁦cl⁩. 7-3-3-1 ⁦item⁩ ب: ⁦{}⁩ - ⁦the⁩ ⁦bars⁩ ⁦as⁩ ⁦detailed⁩ ⁦cannot⁩ ⁦be⁩ poured at this spacing
+lib/engine/input/tools/clear_spacing.dart :: numbers :: clear {} mm against {} mm required ({}, Ø{}, aggregate {} mm)
+lib/engine/input/tools/wind_tables.dart :: source :: {} (read between {} and {}, not printed there)
+lib/engine/results/source_ref.dart :: _label :: NO SOURCE: {}بلا مصدر: ⁦{}⁩
+lib/engine/results/source_ref.dart :: _label :: entered on this screen | entered: {}
+lib/engine/results/source_ref.dart :: _label :: office value: {}قيمة من التطبيق: ⁦{}⁩
