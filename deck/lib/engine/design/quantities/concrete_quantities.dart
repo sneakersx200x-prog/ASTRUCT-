@@ -193,9 +193,13 @@ class ConcreteQuantities {
         source:
             'the ${columns.groups.length} column groups on the Column pages, '
             'each section over its own storeys',
+        // The design already knows why it has no rows, in its own words and
+        // with the move that clears it. Inventing a cause here is how the
+        // engineer was told the project had no grades on a project whose
+        // grades were entered: the reason was there all along, one layer down.
         missing: columns.groups.isEmpty
-            ? 'no column has been designed: the project has no grades, or the '
-                  'frame did not reach a column'
+            ? (columns.refusal ??
+                'no column has been designed, and the design named no reason')
             : null,
         missingId: columns.groups.isEmpty ? 'columns.not_designed' : null,
       ),
