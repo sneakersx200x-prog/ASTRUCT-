@@ -70,4 +70,35 @@ void main() {
     await _pump(tester, const CodeTableCard(table: empty));
     expect(find.textContaining('not loaded'), findsOneWidget);
   });
+
+  testWidgets('a blank cell and a dash the print sets are two different facts',
+      (WidgetTester tester) async {
+    // "" is a place the paper leaves blank; "—" is a combination the table does
+    // not cover. Rendering them the same would turn the second into the first.
+    const CodeTable mixed = CodeTable(
+      number: 'T-3',
+      printed: 'T-3',
+      page: '9-9',
+      clause: '',
+      purpose: 'a fixture with one blank cell and one dash',
+      columns: <CodeTableColumn>[
+        CodeTableColumn(label: 'first'),
+        CodeTableColumn(label: 'second'),
+      ],
+      rows: <List<String>>[
+        <String>['a1', '—'],
+        <String>['a2', ''],
+      ],
+    );
+    await _pump(tester, const CodeTableCard(table: mixed));
+    expect(find.text('—'), findsOneWidget, reason: 'the dash is printed');
+    // The blank cell is the empty string, which draws nothing: no dash and no
+    // zero in its place.
+    expect(find.text('0'), findsNothing);
+    expect(
+      tester.widgetList<Text>(find.text('')).length,
+      greaterThanOrEqualTo(1),
+      reason: 'the blank cell is there, and it is empty',
+    );
+  });
 }
