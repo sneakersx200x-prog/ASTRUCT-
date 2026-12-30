@@ -121,8 +121,28 @@ List<ClauseNote> scanClauseNotes(String root) {
         .split('\n')
         .where((String l) => !l.trimLeft().startsWith('//'))
         .join('\n');
-    for (final RegExpMatch m in literalPattern.allMatches(source)) {
-      final String note = m.group(1)!;
+    // Adjacent literals are one sentence. Dart joins `'... is not '` and
+    // `'held'` into one string and the report prints it as one, but the
+    // scanner used to hash each literal on its own, so the key was the
+    // fragment: a line wrap, an l10n conversion or any reformatting re-keyed a
+    // promise that had not changed a word, and the gate cried wolf on a
+    // re-indent. Two notes left the inventory that way and were neither lost
+    // nor different. A gate that fires on formatting teaches people to ignore
+    // it, and the next promise that really does go gets through.
+    final List<RegExpMatch> literals =
+        literalPattern.allMatches(source).toList();
+    for (int i = 0; i < literals.length; i++) {
+      String note = literals[i].group(1)!;
+      int last = i;
+      while (last + 1 < literals.length &&
+          source
+              .substring(literals[last].end, literals[last + 1].start)
+              .trim()
+              .isEmpty) {
+        last++;
+        note += literals[last].group(1)!;
+      }
+      i = last;
       if (note.length <= kShortestNote || !clausePattern.hasMatch(note)) {
         continue;
       }
