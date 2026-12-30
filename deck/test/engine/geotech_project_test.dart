@@ -9,6 +9,8 @@
 import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/design/foundation/pile_cap_from_model.dart';
+import 'package:astruct/engine/input/project/crack_section.dart';
+import 'package:astruct/engine/input/tools/crack_width.dart';
 import 'package:astruct/engine/design/geotech/geotech_engine.dart';
 import 'package:astruct/engine/input/project/element_fields.dart';
 import 'package:astruct/engine/input/project/geotech_project.dart';
@@ -53,6 +55,10 @@ Project _grounded() {
   p.setValue('footings', 'serviceRatio', 1.45);
   p.setValue('footings', 'cover', 75.0);
   p.setValue(kPileCapModule, 'aggregate', 20.0);
+  // The crack width limit comes from the exposure section on the cover module,
+  // not from a cover thickness: absent is absent, and the cap's config names it
+  // as missing. A pile cap in the open air is section 2.
+  p.setValue('cover', kCrackSectionKey, ExposureSection.second.name);
   return p;
 }
 
