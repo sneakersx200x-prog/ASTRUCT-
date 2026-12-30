@@ -64,7 +64,7 @@ env:
   # deck/lib/release_identity.dart; test/release_identity_test.dart fails when
   # the two disagree. Changing it is not a version bump: every existing install
   # would have to be removed and installed again by hand.
-  RELEASE_CERT_SHA256: '7E:F6:F8:5B:32:52:B6:F3:8F:71:DD:71:D7:20:D2:4D:3B:83:7E:94:47:88:73:87:2D:3D:D8:57:6B:39:11:3E'
+  RELEASE_CERT_SHA256: '29:A3:32:6E:FE:47:79:77:7A:34:A7:CA:65:F5:1C:24:B9:A3:F2:6C:0E:45:46:60:E8:F4:50:31:02:BF:D6:58'
 
   # The keystore is never a file in this repository. It arrives base64 in the
   # RELEASE_KEYSTORE secret, is decoded into the runner's temporary directory for
