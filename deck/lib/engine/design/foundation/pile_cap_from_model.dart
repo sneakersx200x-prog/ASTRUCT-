@@ -880,7 +880,7 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
   // The cap's card writes `pileCap/cover`; the design read `footings/cover`
   // only, so a cover typed on the cap page never reached the cap it was typed
   // for. The cap's own key comes first, the footing's is the fallback it was.
-  final double? typedCover = p?.maybeNumber(kPileCapModule, 'cover') ??
+  final double? typedCover = p?.numberAt(StorageKey.pileCapCover) ??
       p?.numberAt(StorageKey.footingsCover);
   // The cap's cover: the footing card's number, or 75 when nobody typed one,
   // raised to جدول (٤-١٣) for the project's section and to the fire table.
@@ -902,7 +902,7 @@ PileDesignConfig pileDesignConfigOf(Project? p) {
     coverMm: capCoverMm,
     bottomBarMm: 20,
     aggregateMm:
-        p?.maybeNumber(kPileCapModule, 'aggregate') ??
+        p?.numberAt(StorageKey.pileCapAggregate) ??
         p?.numberAt(StorageKey.footingsAggregate),
     fcu: fcu,
     fy: p?.numberAt(StorageKey.slabFy) ?? p?.numberAt(StorageKey.footingsFy),

@@ -156,13 +156,13 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     // on a number nobody typed must not put that number in the project. It used
     // to, and 30/420 reached the project before anyone had read the page.
     final double? fcu =
-        p.maybeNumber(_module, 'fcu') ?? p.get<num>(StorageKey.slabFcu)?.toDouble();
+        p.numberAt(StorageKey.columnsFcu) ?? p.get<num>(StorageKey.slabFcu)?.toDouble();
     final double? fy =
-        p.maybeNumber(_module, 'fy') ?? p.get<num>(StorageKey.slabFy)?.toDouble();
+        p.numberAt(StorageKey.columnsFy) ?? p.get<num>(StorageKey.slabFy)?.toDouble();
     if (fcu != null) _fcu.text = _spell(fcu);
     if (fy != null) _fy.text = _spell(fy);
-    final double? b = p.maybeNumber(_module, 'b');
-    final double? h = p.maybeNumber(_module, 'h');
+    final double? b = p.numberAt(StorageKey.columnsB);
+    final double? h = p.numberAt(StorageKey.columnsH);
     if (b != null) _b.text = _spell(b);
     if (h != null) _h.text = _spell(h);
   }

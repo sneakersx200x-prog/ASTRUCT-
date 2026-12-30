@@ -30,6 +30,7 @@ import 'dart:convert';
 import '../project/project.dart';
 import '../project/soil_inputs.dart';
 import 'soil_layers.dart';
+import '../../../engine/input/project/storage_keys.dart';
 
 // The module's own name lives beside the keys of the numbers in soil_inputs,
 // because that file is the one that says where each soil number lives. It is
@@ -119,9 +120,9 @@ GeotechInputs geotechOf(Project? p) {
   }
   final layers = layersOf(p);
   final founding = foundingDepthOf(p).value ?? 0;
-  final gwt = p.maybeNumber(kGeotechModule, 'gwt') ?? 0;
-  final level = p.maybeNumber(kGeotechModule, 'groundLevel') ?? 0;
-  final kindIndex = p.maybeNumber(kGeotechModule, 'soilKind')?.round();
+  final gwt = p.numberAt(StorageKey.geotechGwt) ?? 0;
+  final level = p.numberAt(StorageKey.geotechGroundLevel) ?? 0;
+  final kindIndex = p.numberAt(StorageKey.geotechSoilKind)?.round();
   final kind =
       kindIndex != null &&
           kindIndex >= 0 &&
@@ -154,7 +155,7 @@ GeotechInputs geotechOf(Project? p) {
 /// rather than guessed at: a layer with an invented kind is a layer the
 /// capacity would be computed on and the reader would believe.
 List<SoilLayer> layersOf(Project? p) {
-  final raw = p?.value<Object>(kGeotechModule, 'layers');
+  final raw = p?.get<Object>(StorageKey.geotechLayers);
   final out = <SoilLayer>[];
   if (raw is! List) return out;
   for (final row in raw) {

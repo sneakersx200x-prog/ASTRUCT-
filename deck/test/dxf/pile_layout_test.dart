@@ -29,10 +29,10 @@ import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
-  p.setValue(kGeotechModule, 'foundingDepth', 2.0);
-  p.setValue(kGeotechModule, 'gwt', 6.0);
-  p.setValue(kGeotechModule, 'soilKind', SoilKind.clay.index);
-  p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
+  p.put(StorageKey.geotechFoundingDepth, 2.0);
+  p.put(StorageKey.geotechGwt, 6.0);
+  p.put(StorageKey.geotechSoilKind, SoilKind.clay.index);
+  p.put(StorageKey.geotechLayers, <Map<String, dynamic>>[
     geotechLayerRow(fromM: 0, toM: 2, kind: SoilKind.fill, sptN: 4, gammaKnm3: 17),
     geotechLayerRow(
       fromM: 2,

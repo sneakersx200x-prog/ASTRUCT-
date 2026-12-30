@@ -1012,14 +1012,14 @@ class _SlabScreenState extends State<SlabScreen> {
   void _loadCover() {
     final Project? p = _project;
     if (p == null) return;
-    final String? name = p.value<String>(_coverModule, 'exposure');
+    final String? name = p.get<String>(StorageKey.coverExposure);
     if (name != null && name.isNotEmpty) {
       _exposure = ExposureClass.values.firstWhere(
         (ExposureClass e) => e.name == name,
         orElse: () => ExposureClass.carbonation,
       );
     }
-    final double? mm = p.maybeNumber(_coverModule, 'durability');
+    final double? mm = p.numberAt(StorageKey.coverDurability);
     if (mm != null) _durability.text = _text(mm);
   }
 
@@ -1027,7 +1027,7 @@ class _SlabScreenState extends State<SlabScreen> {
     setState(() => _exposure = e);
     final Project? p = _project;
     if (p == null) return;
-    p.setValue(_coverModule, 'exposure', e.name);
+    p.put(StorageKey.coverExposure, e.name);
     // The cover decides the depth the footing and the slab are designed at, so
     // the pages that cache a design are told this project changed.
     context.app.noteValueWritten();
@@ -1040,9 +1040,9 @@ class _SlabScreenState extends State<SlabScreen> {
     if (p == null) return;
     final double? v = double.tryParse(_durability.text.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.clear(_coverModule, 'durability');
+      p.take(StorageKey.coverDurability);
     } else {
-      p.setValue(_coverModule, 'durability', v);
+      p.put(StorageKey.coverDurability, v);
     }
     context.app.noteValueWritten();
     _save(p);

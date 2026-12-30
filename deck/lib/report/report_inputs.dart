@@ -69,8 +69,8 @@ class ReportInputs {
   /// every project no matter what the engineer entered. The one-way panel this
   /// reader designs turns on the short direction's number.
   static double? panelContinuity(Project project) =>
-      project.maybeNumber(slabModule, 'continuity') ??
-      project.maybeNumber(slabModule, 'shortContinuity');
+      project.numberAt(StorageKey.slabContinuity) ??
+      project.numberAt(StorageKey.slabShortContinuity);
 
   /// [model], when the caller has it, is where the panel's design load comes
   /// from. The slab's own `wu` key was a copy of the building's load written by
@@ -113,11 +113,11 @@ class ReportInputs {
       return _SlabRead(why: _notSaved(project, noSection));
     }
     final SlabInputs inputs = SlabInputs(
-      fcu: project.maybeNumber(slabModule, 'fcu')!,
-      fy: project.maybeNumber(slabModule, 'fy')!,
-      cover: project.maybeNumber(slabModule, 'cover')!,
-      barDiameter: project.maybeNumber(slabModule, 'barDia')!,
-      thickness: project.maybeNumber(slabModule, 'thickness')!,
+      fcu: project.numberAt(StorageKey.slabFcu)!,
+      fy: project.numberAt(StorageKey.slabFy)!,
+      cover: project.numberAt(StorageKey.slabCover)!,
+      barDiameter: project.numberAt(StorageKey.slabBarDia)!,
+      thickness: project.numberAt(StorageKey.slabThickness)!,
     );
     // The panel's two spans are the building's, like its load: the screen's
     // field is a copy typed on one page, and a copy that nobody refreshes is a
@@ -127,11 +127,11 @@ class ReportInputs {
     final double? spanM =
         model?.xSpans.isNotEmpty == true
         ? model!.xSpans.first
-        : project.maybeNumber(slabModule, 'spanM');
+        : project.numberAt(StorageKey.slabSpanM);
     final double? otherSpanM =
         model?.ySpans.isNotEmpty == true
         ? model!.ySpans.first
-        : project.maybeNumber(slabModule, 'otherSpanM');
+        : project.numberAt(StorageKey.slabOtherSpanM);
     if (spanM == null || otherSpanM == null) {
       return _SlabRead(inputs: inputs, why: 'span');
     }
@@ -162,7 +162,7 @@ class ReportInputs {
     // stored key is a copy some screen wrote, and a copy that nobody refreshes
     // is a number from another day.
     final double? wu =
-        model?.loads.factoredKnm2 ?? project.maybeNumber(slabModule, 'wu');
+        model?.loads.factoredKnm2 ?? project.numberAt(StorageKey.slabWu);
     if (wu == null) {
       return _SlabRead(inputs: inputs, why: 'load');
     }

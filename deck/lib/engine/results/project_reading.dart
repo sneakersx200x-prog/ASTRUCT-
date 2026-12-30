@@ -384,12 +384,12 @@ const double kAssumedConcreteDensityKNm3 = 25;
   final BearingRead bearingRead = bearingKpaOf(project);
   final double? qAllow = bearingRead.known ? bearingRead.kpa : null;
   final double? foundingDepth = foundingDepthOf(project).value;
-  final double? cover = project.maybeNumber(kFootingsModule, 'cover');
-  final double? fcu = project.maybeNumber(kFootingsModule, 'fcu') ?? grades.fcu;
-  final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
+  final double? cover = project.numberAt(StorageKey.footingsCover);
+  final double? fcu = project.numberAt(StorageKey.footingsFcu) ?? grades.fcu;
+  final double? fy = project.numberAt(StorageKey.footingsFy) ?? grades.fy;
   final double? serviceRatio = serviceRatioReadOf(project).ratio;
   final double? soilDensity = soilDensityOf(project).value;
-  final double? concreteDensity = project.maybeNumber(kFootingsModule, 'concreteDensity');
+  final double? concreteDensity = project.numberAt(StorageKey.footingsConcreteDensity);
   if (qAllow == null ||
       foundingDepth == null ||
       cover == null ||

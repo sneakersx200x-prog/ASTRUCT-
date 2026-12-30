@@ -99,10 +99,10 @@ Project hisProject() {
   p.put(StorageKey.loadsRoofFinishes, 1.5);
   p.put(StorageKey.loadsLive, 2.0);
   p.put(StorageKey.loadsRoofLive, 1.5);
-  p.setValue(kFootingsModule, 'qAllow', 250);
-  p.setValue(kFootingsModule, 'foundingDepth', 1.5);
-  p.setValue(kFootingsModule, 'cover', 50);
-  p.setValue(kFootingsModule, 'serviceRatio', 1.44496908375492);
+  p.put(StorageKey.footingsQAllow, 250);
+  p.put(StorageKey.footingsFoundingDepth, 1.5);
+  p.put(StorageKey.footingsCover, 50);
+  p.put(StorageKey.footingsServiceRatio, 1.44496908375492);
   _materials.saveTo(p);
   return p;
 }

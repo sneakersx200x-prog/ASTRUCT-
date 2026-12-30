@@ -74,8 +74,8 @@ void writeReferenceValues(Project p) {
   // The groundwater table at 6 m is the depth the same tests carry. None of the
   // three is a measurement: they are the fixture's stated ground, and a real
   // project enters its own report here.
-  p.setValue(kGeotechModule, 'gwt', 6.0);
-  p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
+  p.put(StorageKey.geotechGwt, 6.0);
+  p.put(StorageKey.geotechLayers, <Map<String, dynamic>>[
     geotechLayerRow(
       fromM: 0, toM: 2, kind: SoilKind.fill, sptN: 4, gammaKnm3: 17,
     ),

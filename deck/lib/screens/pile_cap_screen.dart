@@ -60,7 +60,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // The cap cover is the project's when it holds one. When it holds none the
     // design runs on the 75 mm written in the code, and the row says so rather
     // than showing a number the engineer never typed.
-    _coverAssumed = p.maybeNumber(_module, 'cover') == null &&
+    _coverAssumed = p.numberAt(StorageKey.pileCapCover) == null &&
         p.numberAt(StorageKey.footingsCover) == null;
   }
 

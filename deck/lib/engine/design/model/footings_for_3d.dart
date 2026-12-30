@@ -20,6 +20,7 @@ import '../../results/footing_seismic.dart';
 import 'building_model.dart';
 import 'model_footings.dart';
 import '../../input/project/footings_inputs.dart';
+import '../../../engine/input/project/storage_keys.dart';
 import '../../results/service_ratio_read.dart' show serviceRatioReadOf;
 
 // The module's own name lives beside the keys of its numbers, in input, because
@@ -98,20 +99,20 @@ FootingsConfig footingsConfigOf(Project p) => FootingsConfig(
       foundingDepth: foundingDepthOf(p).value,
       // The cover he types on the footings screen is the cover: it is taken
       // over the table there, and the same number is read here.
-      coverOverrideMm: p.maybeNumber(kFootingsModule, 'cover'),
+      coverOverrideMm: p.numberAt(StorageKey.footingsCover),
       correctedCover: true,
       // جدول (٤-١٣) is read for the project's section, the one field every
       // element reads. Absent, the typed cover stands and the card says the
       // section is not chosen.
       exposureSection: projectExposureSection(p),
-      fcu: p.maybeNumber(kFootingsModule, 'fcu'),
-      fy: p.maybeNumber(kFootingsModule, 'fy'),
+      fcu: p.numberAt(StorageKey.footingsFcu),
+      fy: p.numberAt(StorageKey.footingsFy),
       serviceRatio: serviceRatioReadOf(p).ratio,
       // The two densities are project inputs: no typical value is filled in for
       // them, and a project that has not entered them gets no design rather
       // than a pad weighed on someone else's concrete.
       soilDensity: soilDensityOf(p).value,
-      concreteDensity: p.maybeNumber(kFootingsModule, 'concreteDensity'),
+      concreteDensity: p.numberAt(StorageKey.footingsConcreteDensity),
     );
 
 /// The pads for this model, or none with the reason.

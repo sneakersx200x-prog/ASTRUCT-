@@ -19,10 +19,10 @@ import 'package:astruct/engine/input/project/storage_keys.dart';
 
 Project _grounded() {
   final p = Project(name: 'grounded');
-  p.setValue(kGeotechModule, 'foundingDepth', 2.0);
-  p.setValue(kGeotechModule, 'gwt', 6.0);
-  p.setValue(kGeotechModule, 'soilKind', SoilKind.clay.index);
-  p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
+  p.put(StorageKey.geotechFoundingDepth, 2.0);
+  p.put(StorageKey.geotechGwt, 6.0);
+  p.put(StorageKey.geotechSoilKind, SoilKind.clay.index);
+  p.put(StorageKey.geotechLayers, <Map<String, dynamic>>[
     geotechLayerRow(
       fromM: 0,
       toM: 2,
@@ -53,7 +53,7 @@ Project _grounded() {
   p.put(StorageKey.slabFy, 400.0);
   p.put(StorageKey.footingsServiceRatio, 1.45);
   p.put(StorageKey.footingsCover, 75.0);
-  p.setValue(kPileCapModule, 'aggregate', 20.0);
+  p.put(StorageKey.pileCapAggregate, 20.0);
   return p;
 }
 
@@ -85,8 +85,8 @@ void main() {
   test('a block with layers but no q_all falls back to the typed number and '
       'says so', () {
     final p = Project(name: 'typed');
-    p.setValue(kGeotechModule, 'foundingDepth', 2.0);
-    p.setValue(kGeotechModule, 'layers', <Map<String, dynamic>>[
+    p.put(StorageKey.geotechFoundingDepth, 2.0);
+    p.put(StorageKey.geotechLayers, <Map<String, dynamic>>[
       geotechLayerRow(fromM: 0, toM: 10, kind: SoilKind.clay, cuKpa: 50),
     ]);
     p.put(StorageKey.soilBearing, 150.0);
