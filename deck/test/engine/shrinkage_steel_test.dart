@@ -36,7 +36,7 @@ void main() {
       which: SlabShrinkage.onGround,
       fcu: 30,
       thicknessMm: 140,
-      providedMm2PerMetre: 250,
+      placed: PlacedSteel.area(250),
       fy: 420,
     );
     expect(c.limit, closeTo(kFiveBars10PerMetreMm2, 1e-9));
@@ -58,7 +58,7 @@ void main() {
       which: SlabShrinkage.onGround,
       fcu: 40,
       thicknessMm: 400,
-      providedMm2PerMetre: 800,
+      placed: PlacedSteel.area(800),
       fy: 420,
     );
     expect(c.limit, closeTo(0.3 * 0.6 * math.sqrt(40) / 420 * 400000, 1e-6));
@@ -73,7 +73,7 @@ void main() {
       which: SlabShrinkage.onGround,
       fcu: 40,
       thicknessMm: 400,
-      providedMm2PerMetre: 1200,
+      placed: PlacedSteel.area(1200),
       fy: 420,
     );
     expect(ok.verdict, CheckVerdict.pass);
@@ -119,7 +119,7 @@ void main() {
       which: SlabShrinkage.suspended,
       fcu: 30,
       thicknessMm: 140,
-      providedMm2PerMetre: 250,
+      placed: PlacedSteel.area(250),
       fy: 420,
     );
     expect(c.limit, closeTo(210, 1e-9));
@@ -131,7 +131,7 @@ void main() {
       which: SlabShrinkage.suspended,
       fcu: 30,
       thicknessMm: 140,
-      providedMm2PerMetre: 250,
+      placed: PlacedSteel.area(250),
       fy: 280,
     );
     expect(low.limit, closeTo(300, 1e-9));
@@ -144,7 +144,7 @@ void main() {
       which: SlabShrinkage.suspended,
       fcu: 30,
       thicknessMm: 140,
-      providedMm2PerMetre: 250,
+      placed: PlacedSteel.area(250),
       fy: null,
     );
     expect(c.verdict, CheckVerdict.notComputed);
@@ -163,11 +163,26 @@ void main() {
       fcu: 30,
       fy: 420,
       thicknessMm: 140,
-      providedMm2PerMetre: null,
+      placed: const PlacedSteel.none(kNoExtentNote),
     );
     expect(c.verdict, CheckVerdict.notComputed);
     expect(c.value, isNull);
     expect(c.limit, closeTo(210, 1e-9));
+    // The reason is the caller's, and it is on the row: a bare `null` printed
+    // the same sentence whether the design placed nothing or the caller forgot
+    // the area, and the second is a defect no reader would ever see.
+    expect(c.noteEn, contains('starts'));
+    expect(c.noteEn, contains('and ends'));
+  });
+
+  test('an unplaced area cannot be passed as a bare null: the reason is '
+      'required by the type', () {
+    const PlacedSteel none = PlacedSteel.none(kNoExtentNote);
+    const PlacedSteel placed = PlacedSteel.area(210);
+    expect(none.isPlaced, isFalse);
+    expect(none.whyKey, kNoExtentNote);
+    expect(placed.isPlaced, isTrue);
+    expect(placed.whyKey, isNull);
   });
 
   test('no number is a row that says so, never a pass', () {
@@ -176,7 +191,7 @@ void main() {
       which: SlabShrinkage.suspended,
       fcu: null,
       thicknessMm: 140,
-      providedMm2PerMetre: 400,
+      placed: PlacedSteel.area(400),
       fy: 420,
     );
     expect(c.verdict, CheckVerdict.notComputed);

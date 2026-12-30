@@ -270,7 +270,7 @@ List<SlabBarLine> slabShrinkageBars({
     which: SlabShrinkage.suspended,
     fcu: fcu,
     thicknessMm: thicknessMm,
-    providedMm2PerMetre: null,
+    placed: const PlacedSteel.none(kNoExtentNote),
     fy: fy,
   );
   final double? required = row.limit;

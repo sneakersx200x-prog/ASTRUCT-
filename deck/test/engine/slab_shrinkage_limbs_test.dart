@@ -39,7 +39,9 @@ Check _row({
       which: which,
       fcu: fcu,
       thicknessMm: thicknessMm,
-      providedMm2PerMetre: providedMm2PerMetre,
+      placed: providedMm2PerMetre == null
+          ? const PlacedSteel.none(kNoExtentNote)
+          : PlacedSteel.area(providedMm2PerMetre),
       fy: fy,
       mildSteel: mildSteel,
     );

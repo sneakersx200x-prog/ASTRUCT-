@@ -287,7 +287,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           fcu: reading.grades.fcu,
           fy: reading.grades.fy,
           thicknessMm: panel.design.thickness,
-          providedMm2PerMetre: null,
+          placed: const PlacedSteel.none(kNoExtentNote),
         ),
       ));
     }

@@ -97,11 +97,35 @@ enum SlabShrinkage {
   final bool hasPointThreeFctrOverFy;
 }
 
+/// The steel a design places against the shrinkage clause, or the named reason
+/// it places none.
+///
+/// A bare `null` was the old shape and it could not tell "this design places no
+/// separate shrinkage mesh" from "the caller forgot to pass the area": the row
+/// printed the same sentence for both, and the second is a defect nobody would
+/// ever see. There is no null case here. The caller states which of the two it
+/// holds, and an unplaced area has to name its reason in the design's words.
+class PlacedSteel {
+  /// The area the design places in the direction the clause is about.
+  const PlacedSteel.area(double this.mm2PerMetre) : whyKey = null;
+
+  /// No area, and the reason why, as a template key with no slots.
+  const PlacedSteel.none(String this.whyKey) : mm2PerMetre = null;
+
+  final double? mm2PerMetre;
+
+  /// Why no area is held. Null when [mm2PerMetre] is set.
+  final String? whyKey;
+
+  bool get isPlaced => mm2PerMetre != null;
+}
+
 /// The slab's shrinkage row: the steel placed against the ratio and the floor.
 ///
-/// [providedMm2PerMetre] is what the design places in the weaker direction -
-/// the one the clause is about - and [thicknessMm] is the gross depth the ratio
-/// is taken on. Null in either is NOT COMPUTED with the reason, never a pass.
+/// [placed] is what the design places in the weaker direction - the one the
+/// clause is about - or the named reason it places none; [thicknessMm] is the
+/// gross depth the ratio is taken on. A null thickness is NOT COMPUTED with the
+/// reason, never a pass.
 /// The sentence that names the requirement, as a key with two slots: the
 /// element, and the limbs the clause takes the greater of.
 const String kRequirementNote =
@@ -127,7 +151,7 @@ Check slabShrinkageCheck({
   required SlabShrinkage which,
   required double? fcu,
   required double? thicknessMm,
-  required double? providedMm2PerMetre,
+  required PlacedSteel placed,
   required double? fy,
   bool mildSteel = false,
 }) {
@@ -231,9 +255,10 @@ Check slabShrinkageCheck({
     limbsAr.add(arf(kFiveBarLimb, <String>[kFiveBars10PerMetreMm2.toStringAsFixed(0)]));
   }
   // The requirement is known and the placed steel is not: the row carries the
-  // number the clause asks for and says that nothing was placed against it. Two
-  // dashes would hide the requirement, which is the one number the reader came
-  // for - and it is the app's gap, not his.
+  // number the clause asks for and says, in the design's own words, why nothing
+  // was placed against it. Two dashes would hide the requirement, which is the
+  // one number the reader came for - and it is the app's gap, not his.
+  final double? providedMm2PerMetre = placed.mm2PerMetre;
   return Check(
     id: 'shrinkage',
     elementId: elementId,
@@ -254,14 +279,16 @@ Check slabShrinkageCheck({
       which.what,
       limbs.join(', and '),
     ]) +
-        (providedMm2PerMetre == null ? ' ${enf(kNoExtentNote, const <String>[])}' : ''),
+        (placed.whyKey == null
+            ? ''
+            : ' ${enf(placed.whyKey!, const <String>[])}'),
     noteAr: arf(kRequirementNote, <String>[
       arf(which.what, const <String>[]),
       limbsAr.join(' ${arf('and', const <String>[])} '),
     ]) +
-        (providedMm2PerMetre == null
-            ? ' ${arf(kNoExtentNote, const <String>[])}'
-            : ''),
+        (placed.whyKey == null
+            ? ''
+            : ' ${arf(placed.whyKey!, const <String>[])}'),
   );
 }
 
