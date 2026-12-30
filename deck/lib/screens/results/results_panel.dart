@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/no_project_door.dart';
 import '../../widgets/section_card.dart';
 import '../../engine/results/check.dart';
 import '../../engine/results/check_text.dart';
@@ -36,6 +37,9 @@ class _ResultsPanelState extends State<ResultsPanel> {
   String? _why;
   String? _next;
 
+  /// Whether the board is empty because no project is open.
+  bool _door = false;
+
   /// The rows, read once per change of the project's values: the column design
   /// and the footings chain are what this costs, and a scroll must not pay for
   /// them again.
@@ -55,6 +59,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
       );
       _why = empty.why;
       _next = empty.next;
+      _door = project == null;
       return _rows!;
     }
     final ProjectReading reading =
@@ -67,6 +72,7 @@ class _ResultsPanelState extends State<ResultsPanel> {
     );
     _why = empty.why;
     _next = empty.next;
+    _door = false;
     return _rows!;
   }
 
@@ -152,13 +158,17 @@ class _ResultsPanelState extends State<ResultsPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (rows.isEmpty) ...<Widget>[
-            Text(
-                _why ??
-                    tr('no element design has run: nothing has been checked yet'),
-                style: ts(context, size: 12.5, color: t.muted)),
-            if (_next != null) ...<Widget>[
-              const SizedBox(height: 6),
-              Text(_next!, style: ts(context, size: 11.5, color: t.warn)),
+            if (_door)
+              NoProjectDoor(reason: _why, next: _next)
+            else ...<Widget>[
+              Text(
+                  _why ??
+                      tr('no element design has run: nothing has been checked yet'),
+                  style: ts(context, size: 12.5, color: t.muted)),
+              if (_next != null) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(_next!, style: ts(context, size: 11.5, color: t.warn)),
+              ],
             ],
           ] else ...<Widget>[
             // A long ratio is a wide string: one fixture's worst row runs to

@@ -22,6 +22,7 @@ import '../../report/report_inputs.dart';
 import '../../report/report_set.dart';
 import '../../report/slab_export_button.dart';
 import '../../state/app_state.dart';
+import '../../widgets/no_project_door.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
@@ -93,12 +94,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               if (p == null)
-                _line(
-                  context,
-                  t,
-                  tr('no project is open, so there is nothing to report'),
-                  tr('Step: open a project, or make one, and the document is '
-                      'made from its own numbers'),
+                NoProjectDoor(
+                  reason: tr('no project is open, so there is nothing to report'),
+                  next: tr('Step: open a project, or make one, and the document '
+                      'is made from its own numbers'),
                 )
               else ...<Widget>[
                 _member(
@@ -303,16 +302,4 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  /// One state line and one step line: the page says what it is waiting for and
-  /// what to do about it.
-  Widget _line(BuildContext context, AppTokens t, String reason, String step) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(reason, style: ts(context, size: 12.5, color: t.text)),
-        const SizedBox(height: 4),
-        Text(step, style: ts(context, size: 12, color: t.muted)),
-      ],
-    );
-  }
 }

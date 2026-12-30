@@ -21,6 +21,7 @@ import '../../engine/results/project_reading.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/no_project_door.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/gap_name.dart';
 
@@ -132,6 +133,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
   int? _key;
   String? _why;
 
+  /// Whether the page is empty because no project is open: the one empty state
+  /// that has a door, because it is the one the reader can go through himself.
+  bool _door = false;
+
   /// What the reader does about [_why].
   ///
   /// A page that is empty and says only that it is empty leaves him to work out
@@ -157,6 +162,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       );
       _why = empty.why;
       _next = empty.next;
+      _door = project == null;
       return _rows!;
     }
     final ProjectReading reading = ProjectReading.read(
@@ -171,6 +177,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     );
     _why = empty.why;
     _next = empty.next;
+    _door = false;
     return _rows!;
   }
 
@@ -199,7 +206,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
           title: tr('Verification'),
           subtitle: counts,
           child: _why != null
-              ? Column(
+              ? (_door
+                  ? NoProjectDoor(reason: _why!, next: _next)
+                  : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(_why!, style: ts(context, size: 12.5, color: t.warn)),
@@ -212,7 +221,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                         ),
                       ),
                   ],
-                )
+                ))
               : Text(
                   trf('{0} rows, the ones that failed first', <String>[
                     '${rows.length}',

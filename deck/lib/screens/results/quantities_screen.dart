@@ -13,6 +13,7 @@ import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/design/schedule/schedule_engine.dart';
 import '../../widgets/concrete_members_list.dart';
+import '../../widgets/no_project_door.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/steel_members_list.dart';
 import '../../painters/donut_painter.dart';
@@ -209,6 +210,13 @@ class _Head extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: ts(context, size: 13, color: t.muted, height: 1.3),
         ),
+        // The reason is the line above, in this page's words; what the page
+        // never offered is the door. It goes under the title rather than in the
+        // pills: a pill is a fact about the numbers, and this is the way out.
+        if (!data.hasProject) ...<Widget>[
+          const SizedBox(height: 10),
+          const NoProjectDoor(),
+        ],
       ],
     );
 
