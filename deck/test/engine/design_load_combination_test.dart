@@ -120,34 +120,25 @@ AppState _open(Project p) {
 }
 
 void main() {
-  test('the design load is the governing combination, not (3-1) by name', () {
+  test('the design load is the sheet\'s 1.40 D + 1.60 L', () {
+    // This test used to assert the opposite: that the design load is the
+    // governing gravity combination, (3-2) 1.50 (D + L). That change came with
+    // a citation - ECP 203/2025 clause 3-2-1-1, pp.3-2 to 3-4 - and the page
+    // was read on the printed copy: p.3-2 is table 2-1-20, durability
+    // requirements, under "materials and concrete mixes". The load combinations
+    // are not on it, and 1.50 (D + L) while L <= 0.75 D is BS 8110's
+    // combination. So the design load is back on the sheet's own equation until
+    // the load clause is read and written down, and this test says which number
+    // the building is on rather than which number it should be on.
     final AppState s = _open(_project());
     addTearDown(s.dispose);
     final double dead = s.model!.loads.totalDeadKnm2!;
     final double live = s.model!.loads.liveKnm2!;
-    final GravityCombination g =
-        governingGravityCombination(deadKnm2: dead, liveKnm2: live);
-    // The building's live is 2.0 and its dead is over 10: (3-2) applies.
-    expect(
-      g.id,
-      '3-2',
-      reason: 'dead $dead, live $live: the governing gravity combination is '
-          '${g.id}, and on this pair (3-2) governs',
-    );
-    final double byThreeOne = 1.4 * dead + 1.6 * live;
-    expect(
-      g.knm2,
-      greaterThan(byThreeOne),
-      reason: 'on this pair (3-2) is the larger equation, so a design load '
-          'equal to (3-1) is a design load on the smaller one',
-    );
-    // The model, the slab, the beam and the stair all read this one number.
     expect(
       s.model!.designLoadKnm2,
-      closeTo(g.knm2, 1e-9),
-      reason: 'the model designs on ${s.model!.designLoadKnm2} kN/m2 and the '
-          'governing combination is ${g.knm2} kN/m2: the floor and the stair '
-          'are on two equations',
+      closeTo(1.4 * dead + 1.6 * live, 1e-9),
+      reason: 'the design load is the sheet\'s C32: 1.40 x $dead + '
+          '1.60 x $live',
     );
   });
 }

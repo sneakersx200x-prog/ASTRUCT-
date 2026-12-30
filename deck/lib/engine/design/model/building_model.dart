@@ -612,10 +612,22 @@ class BuildingModel {
     final double? dead = loads.totalDeadKnm2;
     final double? live = loads.liveKnm2;
     if (dead == null || live == null) return null;
-    // The governing gravity combination, not (3-1) by name: the same function
-    // the stair calls, over the same table, so one building is designed on one
-    // equation and not one per element.
-    return governingGravityCombination(deadKnm2: dead, liveKnm2: live).knm2;
+    // 1.40 D + 1.60 L, the sheet's own C32, and the equation this number was
+    // before the governing-combination change.
+    //
+    // That change (3f64707fb) made the design load the largest ultimate
+    // gravity combination, which on this building is (3-2) 1.50 (D + L). Its
+    // citation was ECP 203/2025 clause 3-2-1-1, pp.3-2 to 3-4 - and p.3-2 of
+    // the printed copy is table 2-1-20, durability requirements, under a
+    // chapter heading that reads "materials and concrete mixes". The load
+    // combinations are not there. 1.50 (D + L) while L <= 0.75 D is also BS
+    // 8110's combination rather than this code's, which is the second reason
+    // the citation could not stand.
+    //
+    // So the design load is back on the sheet's equation until somebody reads
+    // the load clause out of the printed copy and writes down where it is. The
+    // clause is still unread: this is the old number, not a verified one.
+    return loads.factoredKnm2;
   }
 
   /// Why there is no design load, in one sentence, or null when there is one.

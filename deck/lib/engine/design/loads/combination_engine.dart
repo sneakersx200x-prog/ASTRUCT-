@@ -1,5 +1,12 @@
-// The load combinations - ECP 203/2025, clause 3-2-1-1 branch (b), pp.3-2 to
-// 3-4, equations (3-1) to (3-14).
+// The load combinations - equations (3-1) to (3-14).
+//
+// The citation that stood here said "ECP 203/2025, clause 3-2-1-1 branch (b),
+// pp.3-2 to 3-4". That page was read on the printed copy and it is table 2-1-20,
+// durability requirements, under a chapter heading that reads "materials and
+// concrete mixes" - the load combinations are not there. A citation that points
+// at a page the clause is not on is worse than no citation: the next reader
+// takes it as checked. The equations are the ones the sheet carries, and where
+// they stand in the code is not established yet.
 //
 // The module takes cases, not elements. A case is a name, a type, a map of
 // effect values and a completeness flag; its shape is case_contract.dart, which
@@ -165,8 +172,15 @@ class CombinationReport {
 class LoadCombinations {
   const LoadCombinations._();
 
+  /// The clause number the equations are believed to be under. Not verified:
+  /// the page this used to name was read and the clause is not on it, so the
+  /// number is carried as a lead and not as a citation.
   static const String clause = '3-2-1-1';
-  static const String page = 'pp.3-2 to 3-4';
+
+  /// Empty on purpose. The page this used to print - pp.3-2 to 3-4 - is table
+  /// 2-1-20 in the printed copy, and a wrong page under an equation is a
+  /// citation the reader cannot check and will not doubt.
+  static const String page = '';
 
   /// (3-1) to (3-12), ultimate limit state. alpha is the live-load factor of
   /// (3-5); null means the building use was not answered, and the seismic and
