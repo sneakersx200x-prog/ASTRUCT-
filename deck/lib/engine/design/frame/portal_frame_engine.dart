@@ -631,6 +631,24 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     reason =
         'the column demand is outside its interaction diagram: '
         '${(column.utilisation * 100).toStringAsFixed(0)}% of the section';
+  } else if (!beam.steelFinite || !beam.insideBalancedLimit || !beam.steelFits) {
+    // The beam's own verdict, read and not derived: the same flags the beam's
+    // page reads off the same BeamResult. This chain asked only about the shear
+    // stress, so a frame beam past its flexural limit - or one whose bars do not
+    // fit - neither failed nor reviewed on the frame page, while the beam's own
+    // page refused the same member. Two pages, two answers, about one beam.
+    verdict = 'FAIL';
+    reason = !beam.steelFinite
+        ? 'the beam has no steel area: the moment is past what the section can '
+              'be reinforced for'
+        : !beam.insideBalancedLimit
+        ? 'the beam is past its flexural limit: M_u ${beam.muTop.toStringAsFixed(1)} '
+              'kN.m against M_lim ${beam.muLimTop.toStringAsFixed(1)} kN.m at the '
+              'support, ${beam.muBottom.toStringAsFixed(1)} against '
+              '${beam.muLimBottom.toStringAsFixed(1)} at midspan'
+        : 'the bars the beam needs do not fit the section: '
+              '${beam.steelProvidedMm2.toStringAsFixed(0)} mm2 asked for, '
+              '${beam.steelLimitMm2.toStringAsFixed(0)} mm2 available';
   } else if (!beam.sectionOk) {
     verdict = 'FAIL';
     reason = 'the beam section is over its maximum shear stress, Eq 4-27';
