@@ -2535,9 +2535,8 @@ FootingsDesign footingsForModel(
   if (lateralCases.isNotEmpty && gradeForFrame != null) {
     if (design.locations.length != model.columns.length) {
       lateralRefusalKey =
-          'the lateral cases are not wired: the column design has {0} '
-          'locations and the model has {1} columns, so a footing cannot be '
-          'matched to its own column';
+          'The lateral check was not performed: the column design and the '
+          'model disagree on the number of columns ({0} and {1}).';
       lateralRefusalArgs = <String>[
         '${design.locations.length}',
         '${model.columns.length}',
@@ -2549,8 +2548,8 @@ FootingsDesign footingsForModel(
         final int k = loc.id - 1;
         if (k < 0 || k >= model.columns.length || !seen.add(k)) {
           lateralRefusalKey =
-              'the lateral cases are not wired: column {0} does not point at '
-              'one model column';
+              'The lateral check was not performed for column {0}: it is not '
+              'one of the model columns.';
           lateralRefusalArgs = <String>['${loc.id}'];
           lateralRefusal = 'set';
           break;

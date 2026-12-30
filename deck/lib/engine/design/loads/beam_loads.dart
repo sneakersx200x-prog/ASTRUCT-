@@ -364,6 +364,20 @@ String? beamLineRefusalKey(
   return null;
 }
 
+/// The slots [beamLineRefusalKey]'s sentence takes, in its own order.
+///
+/// One key carries a slot - `beams.no_panel` names the span it refused - and
+/// the rest are whole sentences. The list is the same length for every key, so
+/// a caller hands the pair to the dictionary without asking which case it got.
+List<String> beamLineRefusalArgs(BuildingModel model, BeamLine line) {
+  final m = model.grades;
+  final String missing = <String>[
+    if (m.fcu == null) 'f_cu',
+    if (m.fy == null) 'f_y',
+  ].join(' and ');
+  return <String>[missing, line.plainName];
+}
+
 /// Null when the project has no design load, or when a design load handed in
 /// beside the loads disagrees with them: the caller prints the reason instead
 /// of designing a beam on a number nobody gave.

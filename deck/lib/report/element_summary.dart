@@ -53,6 +53,9 @@ class FamilySheet {
     required this.note,
     this.verdicts = const <String>[],
     this.widths = const <double>[],
+    this.refusal,
+    this.preamble,
+    this.reasons = const <String>[],
   });
 
   /// The member's name in the index.
@@ -70,6 +73,29 @@ class FamilySheet {
 
   /// One status sentence per row, for the cover's count.
   final List<String> verdicts;
+
+  /// A sentence the engine wrote about the family as a whole, printed above
+  /// the table: the reason it could not wire something the design needed.
+  ///
+  /// Not a refusal - the pads below it are designed. It is the lateral cases
+  /// failing to reach their columns, which the footings screen prints and the
+  /// report did not, so a pad whose horizontal load was never taken printed as
+  /// an ordinary row.
+  final String? preamble;
+
+  /// One line per element the engine refused, in the engine's own words: the
+  /// element's name and why it has no design. A refused element that prints
+  /// "refused" and nothing else is a page that decided something and will not
+  /// say what.
+  final List<String> reasons;
+
+  /// Why there is no design to tabulate, when the family was refused.
+  ///
+  /// A family that refused is a sheet, not a gap: a stair the space refused has
+  /// no flights, and a sheet that printed four dashes under "Flights" told the
+  /// reader the design had decided something and would not say what. The cause
+  /// is on the page in the engine's own sentence.
+  final String? refusal;
 
   /// The column widths in points, the element's own column first. Empty means
   /// the builder's default, which fits six narrow columns; a family with a
@@ -91,7 +117,10 @@ extension ElementFamilySheet on ElementFamily {
         return r.columns?.groups.any((ColumnGroupResult g) => g.active) ??
             false;
       case ElementFamily.beams:
-        return r.beams.isNotEmpty;
+        // A family whose every line was refused still has something to say:
+        // the reasons. An empty table with no words is a page that lost the
+        // building.
+        return r.beams.isNotEmpty || r.beamRefusals.isNotEmpty;
       case ElementFamily.footings:
         return (r.footings?.results.isNotEmpty ?? false) ||
             (r.footings?.skipped.isNotEmpty ?? false);
@@ -114,6 +143,68 @@ extension ElementFamilySheet on ElementFamily {
     ElementFamily.tieBeams => 'Tie beams',
   });
 
+  /// Why this family has no sheet, when the project holds the inputs for one.
+  ///
+  /// Null when the engineer has not touched the family: an index of modules
+  /// nobody filled in reads as a set that lost them, and the sheet is not where
+  /// the app reports its own gaps. A sentence here means the project asked for
+  /// this family and the chain could not design it, which is the reader's
+  /// business before he signs the page.
+  String? absentIn(ProjectReading r, Project p, String lang) {
+    if (presentIn(r)) return null;
+    switch (this) {
+      case ElementFamily.slab:
+        // The slab's own reader answers this one, and the set already asks it.
+        return null;
+      case ElementFamily.columns:
+        if (!r.grades.complete) {
+          return docTrf(lang, 'the grades are not entered: {0}', <String>[
+            r.grades.unset.join(', '),
+          ]);
+        }
+        final List<String> unanalysed =
+            r.columns?.unanalysed ?? const <String>[];
+        if (unanalysed.isNotEmpty) {
+          return docTrf(
+            lang,
+            'the frame gave no moment to {0} column(s), so none is designed',
+            <String>['${unanalysed.length}'],
+          );
+        }
+        return docTr(lang, 'the column design produced no group');
+      case ElementFamily.beams:
+        return docTr(
+          lang,
+          'no beam line carries a design load, so no beam is designed',
+        );
+      case ElementFamily.footings:
+        final List<String> missing = r.footings?.missing ?? const <String>[];
+        if (missing.isNotEmpty) {
+          return docTrf(lang, 'the footings are short of: {0}', <String>[
+            missing.join(', '),
+          ]);
+        }
+        return docTr(lang, 'the footing design produced no pad');
+      case ElementFamily.pileCaps:
+        if (!(p.has('pileCap', 'pileCount') || p.has('pileCap', 'thickness'))) {
+          return null;
+        }
+        return docTr(lang, 'a pile cap is entered and none is designed');
+      case ElementFamily.stairs:
+        final bool marked =
+            p.maybeNumber('model', 'stairI') != null &&
+            p.maybeNumber('model', 'stairJ') != null;
+        if (!marked) return null;
+        return docTr(
+          lang,
+          'the plan marks a stair bay and the stair is not detailed',
+        );
+      case ElementFamily.tieBeams:
+        if ((r.footings?.results.isEmpty ?? true)) return null;
+        return docTr(lang, 'the ties between the pads are not designed');
+    }
+  }
+
   /// The sheet, from the reading alone.
   FamilySheet sheetOf(ProjectReading r, Project p, String lang) {
     final String computed = docTr(lang, 'computed');
@@ -129,6 +220,8 @@ extension ElementFamilySheet on ElementFamily {
               thicknessMm: panel.design.thickness,
             ),
         ];
+        final List<({String id, String key, List<String> args})> refused =
+            r.slabPanels.refusedPanels;
         return FamilySheet(
           title: titleIn(lang),
           headers: <String>[
@@ -138,6 +231,9 @@ extension ElementFamilySheet on ElementFamily {
             docTr(lang, 'Thickness, mm'),
             docTr(lang, 'Design'),
           ],
+          // The last column carries a sentence when a panel is refused, so it
+          // is wider than a word like "computed" needs.
+          widths: const <double>[60, 72, 72, 76, 150],
           rows: <List<String>>[
             for (final SlabPanelRow s in panels)
               <String>[
@@ -147,14 +243,30 @@ extension ElementFamilySheet on ElementFamily {
                 s.thicknessMm.toStringAsFixed(0),
                 computed,
               ],
+            // A panel the engine refused is a row with its reason. It used to
+            // be no row at all, and a sheet that leaves a panel out looks
+            // complete: the reader counts four rows, the building has five
+            // panels, and nothing says so.
+            for (final ({String id, String key, List<String> args}) f
+                in refused)
+              <String>[f.id, '—', '—', '—', docTrf(lang, f.key, f.args)],
           ],
           verdicts: <String>[
             for (final SlabPanelRow _ in panels) 'ARITHMETIC: $computed',
+            for (final ({String id, String key, List<String> args}) _
+                in refused)
+              'REVIEW: ${docTr(lang, 'refused')}',
           ],
           note: docTr(
             lang,
-            'every panel the project holds, designed on its own numbers; the '
-            'sheet for one panel carries the moments, the steel and the checks',
+            refused.isEmpty
+                ? 'every panel the project holds, designed on its own numbers; '
+                      'the sheet for one panel carries the moments, the steel '
+                      'and the checks'
+                : 'every panel the project holds: the ones designed on their '
+                      'own numbers, and the ones the design refused with the '
+                      'reason it gave; the sheet for one panel carries the '
+                      'moments, the steel and the checks',
           ),
         );
 
@@ -195,18 +307,23 @@ extension ElementFamilySheet on ElementFamily {
             for (final ColumnGroupResult g in groups)
               g.settled
                   ? 'ARITHMETIC: $computed'
-                  : 'REVIEW: ${docTr(lang, 'the sizing loop stopped while still moving')}',
+                  : 'REVIEW: ${docTr(lang, 'the column section did not settle: it was still being enlarged when the sizing stopped')}',
           ],
           // The moment on this sheet is the column line's envelope, and a
           // reader who compares two bands of one column sees the same number
           // twice and asks why. The sentence is the answer, on the sheet, where
           // the question is asked.
+          reasons: <String>[
+            for (final ColumnGroupResult g in groups)
+              if (g.convergenceNoteKey != null)
+                '${g.code}: ${docTrf(lang, g.convergenceNoteKey!, g.convergenceNoteArgs)}',
+          ],
           note: docTr(
             lang,
             'one row per column group the frame gave a moment to; a column the '
             'analysis did not reach is not on this sheet and is named on the '
-            'checks page. M_d is the envelope of the column line, not the '
-            'the storey the band stands on, so two bands of one column can print one moment',
+            'checks page. M_d is the envelope of the column line, not the storey '
+            'the band stands on, so two bands of one column can print one moment',
           ),
         );
 
@@ -238,17 +355,33 @@ extension ElementFamilySheet on ElementFamily {
             for (final ({BeamLine line, BeamLineDesign design}) _ in r.beams)
               'ARITHMETIC: $computed',
           ],
+          reasons: <String>[
+            for (final ({BeamLine line, String key, List<String> args}) f
+                in r.beamRefusals)
+              '${f.line.name}: ${docKeyf(lang, f.key, f.args)}',
+          ],
           note: docTr(
             lang,
-            'one row per beam line the model draws, flexure and shear from the '
-            'line its own load was applied to',
+            r.beamRefusals.isEmpty
+                ? 'one row per beam line the model draws, flexure and shear '
+                      'from the line its own load was applied to'
+                : 'one row per beam line the model designs; a line the design '
+                      'refused is named under the table with the reason it gave',
           ),
         );
 
       case ElementFamily.footings:
         final List<FootingResult> results =
             r.footings?.results ?? const <FootingResult>[];
+        final String? lateral = r.footings?.lateralRefusalKey == null
+            ? null
+            : docTrf(
+                lang,
+                r.footings!.lateralRefusalKey!,
+                r.footings!.lateralRefusalArgs,
+              );
         return FamilySheet(
+          preamble: lateral,
           title: titleIn(lang),
           headers: <String>[
             docTr(lang, 'Column'),
@@ -280,10 +413,18 @@ extension ElementFamilySheet on ElementFamily {
                 in r.footings?.skipped ?? const <FootingSkipped>[])
               'REVIEW: ${docTr(lang, 'refused')}',
           ],
+          reasons: <String>[
+            for (final FootingSkipped s
+                in r.footings?.skipped ?? const <FootingSkipped>[])
+              '${s.column}: ${[for (final FootingReason reason in s.reasons) docTrf(lang, reason.key, reason.args)].join(' ')}',
+          ],
           note: docTr(
             lang,
-            'one row per column pad, sized on the bearing pressure the soil '
-            'report states; a refused pad says so instead of leaving a gap',
+            (r.footings?.skipped.isEmpty ?? true)
+                ? 'one row per column pad, sized on the bearing pressure the '
+                      'soil report states'
+                : 'one row per column pad the design sized; a pad it refused is '
+                      'named under the table with the reason it gave',
           ),
         );
 
@@ -315,9 +456,19 @@ extension ElementFamilySheet on ElementFamily {
                   ? 'REVIEW: ${docTr(lang, 'refused')}'
                   : 'ARITHMETIC: $computed',
           ],
+          reasons: <String>[
+            for (final (String, String) pair
+                in r.pileCaps?.refused ?? const <(String, String)>[])
+              '${pair.$1}: ${pair.$2}',
+            if (r.pileCaps?.refusal != null) r.pileCaps!.refusal!,
+            for (final String m in r.pileCaps?.missing ?? const <String>[]) m,
+          ],
           note: docTr(
             lang,
-            'one row per column on a cap, from the piles the project states',
+            (r.pileCaps?.refused.isEmpty ?? true)
+                ? 'one row per column on a cap, from the piles the project states'
+                : 'one row per column on a cap the design sized; a cap it '
+                      'refused is named under the table with the reason it gave',
           ),
         );
 
@@ -329,6 +480,22 @@ extension ElementFamilySheet on ElementFamily {
             headers: <String>[docTr(lang, 'Stair')],
             rows: const <List<String>>[],
             note: '',
+          );
+        }
+        if (d.refused) {
+          // The engine already wrote the sentence and names the limit that
+          // refused the stair. It goes on the page: a sheet that says "refused"
+          // and nothing else is a page that decided something and will not say
+          // what.
+          return FamilySheet(
+            title: titleIn(lang),
+            headers: const <String>[],
+            rows: const <List<String>>[],
+            note: docTr(
+              lang,
+              'the stair the plan marks, refused by the room it has',
+            ),
+            refusal: d.refusal ?? docTr(lang, 'the reason is not recorded'),
           );
         }
         return FamilySheet(
@@ -386,10 +553,18 @@ extension ElementFamilySheet on ElementFamily {
           verdicts: <String>[
             for (final TieBeamRun _ in runs) 'ARITHMETIC: $computed',
           ],
+          reasons: <String>[
+            for (final (String, String) pair
+                in r.tieBeams?.refused ?? const <(String, String)>[])
+              '${pair.$1}: ${pair.$2}',
+            for (final String m in r.tieBeams?.missing ?? const <String>[]) m,
+          ],
           note: docTr(
             lang,
-            'the ties between the pads, one row per run, from the same model '
-            'the plates draw',
+            (r.tieBeams?.refused.isEmpty ?? true)
+                ? 'the ties between the pads, one row per run'
+                : 'one row per tie run the design sized; a run it refused is '
+                      'named under the table with the reason it gave',
           ),
         );
     }
@@ -420,10 +595,17 @@ SetMember? elementSummaryMember({
 }) {
   if (!family.presentIn(reading)) return null;
   final FamilySheet sheet = family.sheetOf(reading, project, lang);
-  if (sheet.rows.isEmpty) return null;
+  if (sheet.rows.isEmpty && sheet.refusal == null && sheet.reasons.isEmpty) {
+    return null;
+  }
   return SetMember(
     title: sheet.title,
-    subtitle: project.name,
+    // The member's subtitle is the element it is about - the index prints it in
+    // its own column beside the page number. It carried the project's name,
+    // which is the same on every row and already stands at the top of the
+    // cover: one column of one repeated name, and the name printed through a
+    // path that did not shape it. The count is what a reader wants there.
+    subtitle: sheet.rows.isEmpty ? '' : '${sheet.rows.length}',
     pages: (ReportFonts fonts, int firstPage, int sheetCount) => <pw.Page>[
       summaryPage(
         sheet: sheet,
@@ -478,6 +660,56 @@ pw.Page summaryPage({
   int sheetNumber = 1,
   int sheetCount = 1,
 }) {
+  // A family with nothing tabulated has no table: the reasons are the sheet.
+  if (sheet.rows.isEmpty) {
+    return ReportShell.page(
+      f: f,
+      lang: lang,
+      member: sheet.title,
+      subtitle: docTr(lang, 'one sheet for the whole family'),
+      projectName: project.name,
+      revision: 'A',
+      date: date ?? DateTime.now(),
+      isDemo: false,
+      meta: const <(String, String)>[],
+      flow: <pw.Widget>[
+        if (sheet.refusal != null)
+          ReportShell.cell(f, lang, sheet.refusal!, 470)
+        else
+          for (final String line in sheet.reasons)
+            ReportShell.cell(f, lang, line, 470),
+      ],
+      drawing: (double h) => pw.SizedBox.shrink(),
+      showDrawing: false,
+      note: sheet.note,
+      documentTitle: sheet.title,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+    );
+  }
+
+  // A refused family has no table: the engine's sentence is the sheet.
+  if (sheet.refusal != null) {
+    return ReportShell.page(
+      f: f,
+      lang: lang,
+      member: sheet.title,
+      subtitle: docTr(lang, 'one sheet for the whole family'),
+      projectName: project.name,
+      revision: 'A',
+      date: date ?? DateTime.now(),
+      isDemo: false,
+      meta: const <(String, String)>[],
+      flow: <pw.Widget>[ReportShell.cell(f, lang, sheet.refusal!, 470)],
+      drawing: (double h) => pw.SizedBox.shrink(),
+      showDrawing: false,
+      note: sheet.note,
+      documentTitle: sheet.title,
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+    );
+  }
+
   final List<double> widths = sheet.widths.isEmpty
       ? <double>[92, ...List<double>.filled(sheet.headers.length - 1, 62)]
       : sheet.widths;
@@ -511,6 +743,10 @@ pw.Page summaryPage({
   final List<double> columns = <double>[for (final int c in keep) widths[c]];
 
   final List<pw.Widget> flow = <pw.Widget>[
+    if (sheet.preamble != null) ...<pw.Widget>[
+      ReportShell.cell(f, lang, sheet.preamble!, 470),
+      pw.SizedBox(height: 6),
+    ],
     pw.Row(
       children: <pw.Widget>[
         ReportShell.cell(f, lang, headers.first, columns.first, bold: true),

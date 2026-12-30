@@ -115,6 +115,67 @@ String docTrf(String lang, String en, List<String> args) {
   return s;
 }
 
+/// The engine's refusal keys and the sentences they stand for.
+///
+/// An engine hands the report a key - `beam.refusal.loads` - because the key is
+/// what a screen resolves and a sheet prints sentences. The key is turned into
+/// its English sentence here and that sentence goes through the same lookup as
+/// every other line, so an Arabic sheet prints Arabic and an English sheet never
+/// prints a key. A key with no entry comes back as itself, which is visible on
+/// the page rather than silent.
+const Map<String, String> docKeys = <String, String>{
+  'beam.refusal.grades':
+      'the concrete and steel grades are not entered ({0}), and the section '
+          'depth and its steel are computed from them. Set the grades in the '
+          'project and this page designs itself',
+  'beam.refusal.loads':
+      'the loads are not entered, so the line carries no load and is not '
+          'designed',
+  'beams.no_panel':
+      'the span on {0} has no slab beside it, so there is no load share to take '
+          'from it. This span is designed on its own weight if we give it zero, '
+          'so the line refuses instead of inventing a number',
+};
+
+/// The Arabic form of a counted noun, by the count's own rule.
+///
+/// One takes the singular, two the dual, three to ten the plural, and eleven
+/// and up the singular again - the rule the language uses and the one the cover
+/// of every Arabic report prints. A single "sheets" entry printed "4 ورقة" on
+/// the first page a client sees, which is why this is a function and not a
+/// dictionary line.
+String docCountAr(
+  int n, {
+  required String one,
+  required String two,
+  required String few,
+}) {
+  if (n == 1) return one;
+  if (n == 2) return two;
+  if (n >= 3 && n <= 10) return few;
+  return one;
+}
+
+/// How many sheets, in the sheet's language and its own grammar.
+///
+/// One place, so the English "1 sheet" and the Arabic four cases are one rule
+/// and not four call sites that drift.
+String docSheets(String lang, int n) {
+  if (DocLang.isArabic(lang)) {
+    return docCountAr(
+      n,
+      one: 'ورقة',
+      two: 'ورقتان',
+      few: 'ورقات',
+    );
+  }
+  return n == 1 ? 'sheet' : 'sheets';
+}
+
+/// A keyed sentence with its slots, in the sheet's language.
+String docKeyf(String lang, String key, List<String> args) =>
+    docTrf(lang, docKeys[key] ?? key, args);
+
 /// A sentence the writer assembled at runtime: the numbers in it are cut back to
 /// `{0}`, `{1}` … and the sentence is looked up as a template, so a row that
 /// says "required 4 bars, 16 mm" and the same row on another project saying
@@ -226,6 +287,80 @@ String docGap(String lang, String code) {
 /// in the order the numbers were written in the English, and the Arabic places
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
+  'the concrete and steel grades are not entered ({0}), and the section depth and its steel are computed from them. Set the grades in the project and this page designs itself':
+      'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها',
+  'the loads are not entered, so the line carries no load and is not designed':
+      'الأحمال مش مدخلة، فالخط مابيشيلش حمل ومش مصمم',
+  'the span on {0} has no slab beside it, so there is no load share to take from it. This span is designed on its own weight if we give it zero, so the line refuses instead of inventing a number':
+      'البحر على {0} مالوش بلاطة جنبه، فمفيش حصة حمل تتاخد منه. البحر ده بيتصمم على وزنه لو اديناه صفر، فالخط رافض بدل ما يخترع رقم',
+  'the panel is not designed: {0} is not entered':
+      'البلاطة غير مصممة: {0} غير مدخل',
+  'every panel the project holds, designed on its own numbers; the sheet for one panel carries the moments, the steel and the checks':
+      'كل بلاطة في المشروع، المصممة على أرقامها؛ وورقة البلاطة الواحدة فيها العزوم والحديد والفحوص',
+  'every panel the project holds: the ones designed on their own numbers, and the ones the design refused with the reason it gave; the sheet for one panel carries the moments, the steel and the checks':
+      'كل بلاطة في المشروع: المصممة على أرقامها، والمرفوضة بسببها المكتوب؛ وورقة البلاطة الواحدة فيها العزوم والحديد والفحوص',
+  'one row per beam line the model designs; a line the design refused is named under the table with the reason it gave':
+      'صف لكل خط كمرة التصميم بيصممه؛ والخط المرفوض مكتوب تحت الجدول بسببه',
+  'one row per column pad the design sized; a pad it refused is named under the table with the reason it gave':
+      'صف لكل قاعدة صممها التصميم؛ والقاعدة المرفوضة مكتوبة تحت الجدول بسببها',
+  'one row per column on a cap the design sized; a cap it refused is named under the table with the reason it gave':
+      'صف لكل عمود على طوفة صممها التصميم؛ والطوفة المرفوضة مكتوبة تحت الجدول بسببها',
+  'one row per tie run the design sized; a run it refused is named under the table with the reason it gave':
+      'صف لكل ميدة صممها التصميم؛ والميدة المرفوضة مكتوبة تحت الجدول بسببها',
+  'one row per column on a cap, from the piles the project states; a cap the design refused says so':
+      'صف لكل عمود على طوفة، من الخوازيق اللي المشروع بيقولها؛ والطوفة المرفوضة بتقول كده',
+  'the ties between the pads, one row per run; a run the design refused says so':
+      'الميدات بين القواعد، صف لكل امتداد؛ والامتداد المرفوض بيقول كده',
+  // The summary sheets: one per element family.
+  'Slab': 'البلاطة',
+  'Columns': 'الأعمدة',
+  'Pile caps': 'الطوافات',
+  'Tie beams': 'الميدات',
+  'one sheet for the whole family': 'ورقة واحدة للعائلة كلها',
+  'Short span, m': 'البحر القصير، م',
+  'Long span, m': 'البحر الطويل، م',
+  'Thickness, mm': 'السماكة، مم',
+  'Design': 'التصميم',
+  'Section, mm': 'القطاع، مم',
+  'Axial, kN': 'الضغط المحوري، ك.ن',
+  'M_dx, kNm': 'ع.ت-x، ك.ن.م',
+  'M_dy, kNm': 'ع.ت-y، ك.ن.م',
+  'Line': 'الخط',
+  'A_s bot., mm²': 'ح.س سفلي، مم²',
+  'A_s top, mm²': 'ح.س علوي، مم²',
+  'Stirrups, mm': 'الكانات، مم',
+  'Base, m': 'القاعدة، م',
+  'Depth, mm': 'العمق، مم',
+  'Pressure, kPa': 'الضغط، ك.باسكال',
+  'A_s B, mm²': 'ح.س ب، مم²',
+  'A_s L, mm²': 'ح.س ل، مم²',
+  'Service, kN': 'الخدمة، ك.ن',
+  'Capacity, kN': 'المقاومة، ك.ن',
+  'Piles': 'الخوازيق',
+  'Flights': 'القلبات',
+  'Waist, mm': 'الصدر، مم',
+  'Bar, mm': 'السيخ، مم',
+  'Marks': 'العلامات',
+  'Mass, kg': 'الوزن، كجم',
+  'Run': 'الامتداد',
+  'From': 'من',
+  'To': 'إلى',
+  'A_s, mm²': 'ح.س، مم²',
+  'computed': 'مصمم',
+  'not settled': 'لم يستقر',
+  'the column section did not settle: it was still being enlarged when the sizing stopped': 'قطاع العمود لم يستقر: كان لا يزال يتكبّر عند توقف التحجيم',
+  'the column design produced no group': 'تصميم الأعمدة لم ينتج مجموعة',
+  'the footing design produced no pad': 'تصميم القواعد لم ينتج قاعدة',
+  'a pile cap is entered and none is designed': 'الطوفة مدخلة ولا واحدة مصممة',
+  'the plan marks a stair bay and the stair is not detailed': 'المسقط يعلّم بحر السلم والسلم غير مفصل',
+  'the reason is not recorded': 'السبب غير مسجل',
+  'the grades are not entered: {0}': 'الرتب غير مدخلة: {0}',
+  'the frame gave no moment to {0} column(s), so none is designed': 'الإطار لم يعط عزما لـ{0} عمود، فلا عمود مصمم',
+  'no beam line carries a design load, so no beam is designed': 'لا خط كمرة عليه حمل تصميم، فلا كمرة مصممة',
+  'the footings are short of: {0}': 'القواعد ناقصة: {0}',
+  'the ties between the pads are not designed': 'الميدات بين القواعد غير مصممة',
+  'the stair the plan marks, refused by the room it has': 'السلم اللي المسقط بيعلّمه، مرفوض لأن المساحة مش كفاية',
+  'the stair the plan marks, detailed once; the sheet for it carries the flights, the bars and the checks': 'السلم اللي المسقط بيعلّمه، مفصل مرة واحدة؛ وورقته فيها القلبات والأسياخ والفحوص',
   'table (7-1) p.7-86 prints': 'جدول (7-1) ص.7-86 يطبع',
   'GeoNames, CC BY 4.0, 30 December 2026': 'GeoNames، رخصة CC BY 4.0، 30 ديسمبر 2026',
   'two bars run to the support, this app\'s own floor': 'السيخان اللذان يستمران إلى الركيزة قرار التطبيق',

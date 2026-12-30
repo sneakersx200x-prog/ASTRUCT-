@@ -47,6 +47,7 @@ class SlabPanels {
     required this.panels,
     required this.missing,
     required this.refused,
+    this.refusedPanels = const <({String id, String key, List<String> args})>[],
   });
 
   final List<SlabPanel> panels;
@@ -57,6 +58,12 @@ class SlabPanels {
 
   /// The panels the engine refused, with the reason it gave.
   final List<String> refused;
+
+  /// The same refusals as a key and the numbers it asks for, so a sheet prints
+  /// the engine's own sentence in the reader's language instead of composing
+  /// one from a code. A refused panel that vanishes from the sheet is worse
+  /// than a wrong number: the sheet then looks complete.
+  final List<({String id, String key, List<String> args})> refusedPanels;
 
   bool get complete => missing.isEmpty && refused.isEmpty;
 }
@@ -73,6 +80,7 @@ SlabPanels slabPanelsForModel(
 }) {
   final missing = <String>[];
   final refused = <String>[];
+  final refusedPanels = <({String id, String key, List<String> args})>[];
 
   // A ribbed or a waffle panel is not a solid slab, and this engine has no
   // business printing a solid section for one: the weight would be the same and
@@ -210,6 +218,20 @@ SlabPanels slabPanelsForModel(
               zeta2: zeta2,
             );
       if (atEntered == null) {
+        // Which of the four the engine needs is missing, named rather than
+        // guessed: the design is refused only when a span or a grade is not
+        // above zero.
+        final List<String> unset = <String>[
+          if ((shortSpan ?? 0) <= 0) 'the short span',
+          if ((longSpan ?? 0) <= 0) 'the long span',
+          if ((fcu ?? 0) <= 0) 'f_cu',
+          if ((fy ?? 0) <= 0) 'f_y',
+        ];
+        refusedPanels.add((
+          id: id,
+          key: 'the panel is not designed: {0} is not entered',
+          args: <String>[unset.isEmpty ? 'an input' : unset.join(', ')],
+        ));
         refused.add(
           '$id (${(xs[i]).toStringAsFixed(1)},${(ys[j]).toStringAsFixed(1)}): '
           'the engine refused the panel',
@@ -232,6 +254,9 @@ SlabPanels slabPanelsForModel(
     panels: List<SlabPanel>.unmodifiable(panels),
     missing: const <String>[],
     refused: List<String>.unmodifiable(refused),
+    refusedPanels: List<({String id, String key, List<String> args})>.unmodifiable(
+      refusedPanels,
+    ),
   );
 }
 

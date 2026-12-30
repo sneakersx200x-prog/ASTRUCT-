@@ -476,13 +476,13 @@ EffectiveLength effectiveLengthRatio({
 /// moment the user has: when the size did not settle, so the one sentence that
 /// explains it was the one he could not read.
 const String kConvergenceNotSettled =
-    'REVIEW: did not settle in {0} passes - the section was still growing when '
-    'the loop stopped, so the load on it is short by its own last increment of '
-    'self weight and this row is not a design';
+    'REVIEW: the column section was still being enlarged when the sizing '
+    'stopped, after {0} attempts, so the load on it is short by its own last '
+    'increment of self weight and this row is not a design';
 
 const String kConvergenceShortfall =
-    'REVIEW: the section did not meet its own demand in the passes it took '
-    '({0} mm short)';
+    'REVIEW: the column section does not meet its own demand at the size it '
+    'reached: {0} mm short';
 
 /// Eq [6-35] at one joint: the stiffness of the columns that meet it over the
 /// stiffness of the beams that meet it.

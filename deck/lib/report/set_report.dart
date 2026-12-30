@@ -5,6 +5,7 @@ import '../engine/input/project/project.dart';
 import 'doc_digits.dart';
 import 'doc_l10n.dart';
 import 'identity.dart';
+import 'arabic_shape.dart';
 import 'report_fonts.dart';
 
 /// One member of a report set: the element it is about and the sheets it takes.
@@ -31,7 +32,7 @@ class SetMember {
 
   /// The sheets, given the fonts and the page number each one is on.
   final List<pw.Page> Function(ReportFonts fonts, int firstPage, int sheetCount)
-      pages;
+  pages;
 
   /// Why the member is not in the set, when it is not: the keys the project
   /// does not hold. The index prints it, because a cover that says "not
@@ -153,7 +154,8 @@ class SetReport {
     if (printed != null) {
       return 1 + printed.fold<int>(0, (int a, int b) => a + b);
     }
-    return 1 + members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
+    return 1 +
+        members.fold<int>(0, (int a, SetMember m) => a + (m.absent ? 0 : 1));
   }
 
   /// The drawing sheets alone, which is what a site instruction names.
@@ -233,7 +235,11 @@ class SetReport {
               pw.SizedBox(
                 width: 150,
                 child: pw.Text(
-                  '${docNumber(lang, '${firstPage[i]}')}',
+                  // A member with no pages has no page number. It used to print
+                  // the number of the member above it, so the cover claimed a
+                  // page the file does not hold and two members shared one
+                  // number. A dash says the member is named and not printed.
+                  m.absent ? '—' : docNumber(lang, '${firstPage[i]}'),
                   style: _coverStyle(f, 10),
                 ),
               ),
@@ -279,11 +285,7 @@ class SetReport {
     PdfColor? color,
   }) => DocLang.isArabic(lang)
       ? f.ar(size, color: color)
-      : f.t(
-          size,
-          color: color,
-          weight: bold ? pw.FontWeight.bold : null,
-        );
+      : f.t(size, color: color, weight: bold ? pw.FontWeight.bold : null);
 
   /// The element's own line on the index: the project's name and the plate's
   /// id, each in its own direction.
@@ -316,11 +318,7 @@ class SetReport {
   /// paragraph's direction on an Arabic cover. A box per run cannot be
   /// reordered: the row is left to right and, on an Arabic cover, is filled
   /// from the right.
-  pw.Widget _coverRuns(
-    ReportFonts f,
-    List<String> runs, {
-    PdfColor? color,
-  }) {
+  pw.Widget _coverRuns(ReportFonts f, List<String> runs, {PdfColor? color}) {
     final List<pw.Widget> boxes = <pw.Widget>[];
     for (int i = 0; i < runs.length; i++) {
       // A space inside a run is laid in that run's own direction and lands on
@@ -343,6 +341,11 @@ class SetReport {
     );
   }
 
+  /// Whether a string carries Arabic letters, so it is shaped and set in the
+  /// Arabic face.
+  static bool _hasArabic(String s) =>
+      s.runes.any((int c) => c >= 0x0600 && c <= 0x06FF);
+
   /// The cover's column: title, project, the sheet line, and the index.
   ///
   /// Pulled out of [pw.Page.build] so the Arabic cover can wrap it in a
@@ -350,52 +353,60 @@ class SetReport {
   /// two covers that drift.
   pw.Widget _coverBody(ReportFonts f, int total, List<pw.Widget> rows) =>
       pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: <pw.Widget>[
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: <pw.Widget>[
+          pw.Text(titleText, style: _coverStyle(f, 22, bold: true)),
+          pw.SizedBox(height: 4),
+          // The project's name is the engineer's own text, and an Arabic
+          // name has to be shaped before it is set: the writer does not join
+          // letters, so an unshaped name prints as loose letters in the wrong
+          // order - the mirror image of his building's name on the first page
+          // a reader sees. The sheet's own header has shaped it since it was
+          // written; this cover never did, which is why the same name printed
+          // correctly on page two and backwards here.
+          // Left to right in both cases, and that is the point: an Arabic
+          // string is already in visual order once it is shaped, and a
+          // right-to-left box over a visual-order string reverses it a second
+          // time. The sheet's own header has always done exactly this - shape,
+          // then set it in a left-to-right run - which is why the same name
+          // reads correctly on page two and backwards on this one.
+          pw.Directionality(
+            textDirection: pw.TextDirection.ltr,
+            child: pw.Text(
+              _hasArabic(project.name)
+                  ? shapeArabic(project.name)
+                  : project.name,
+              style: _hasArabic(project.name) ? f.ar(13) : _coverStyle(f, 13),
+            ),
+          ),
+          pw.SizedBox(height: 2),
+          // One box per run, for the reason the sheet line gives: the two
+          // numbers and the revision letter are Latin runs, and a Latin run
+          // inside an Arabic paragraph is laid in the paragraph's direction.
+          _coverRuns(f, <String>[
+            '$total',
+            docSheets(lang, total),
+            '·',
+            docTr(lang, 'revision'),
+            revision,
+            if (isDemo) '·',
+            if (isDemo) docTr(lang, 'demo'),
+          ], color: PdfColors.grey700),
+          pw.SizedBox(height: 16),
+          pw.Divider(),
+          ...rows,
+          pw.Divider(),
+          pw.Spacer(),
+          if (DocLang.isArabic(lang))
             pw.Text(
-              titleText,
-              style: _coverStyle(f, 22, bold: true),
-            ),
-            pw.SizedBox(height: 4),
-            // The project's name is the engineer's own text: a Latin name on
-            // an Arabic cover printed reversed ("troper etis" for "site
-            // report"), because a Latin run inside a right-to-left paragraph
-            // is laid in the paragraph's direction. Its own box, in its own
-            // direction, keeps the name as he typed it.
-            pw.Directionality(
-              textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(project.name)
-                  ? pw.TextDirection.rtl
-                  : pw.TextDirection.ltr,
-              child: pw.Text(project.name, style: _coverStyle(f, 13)),
-            ),
-            pw.SizedBox(height: 2),
-            // One box per run, for the reason the sheet line gives: the two
-            // numbers and the revision letter are Latin runs, and a Latin run
-            // inside an Arabic paragraph is laid in the paragraph's direction.
-            _coverRuns(f, <String>[
-              '$total',
-              docTr(lang, 'sheets'),
-              '·',
-              docTr(lang, 'revision'),
-              revision,
-              if (isDemo) '·',
-              if (isDemo) docTr(lang, 'demo'),
-            ], color: PdfColors.grey700),
-            pw.SizedBox(height: 16),
-            pw.Divider(),
-            ...rows,
-            pw.Divider(),
-            pw.Spacer(),
-            if (DocLang.isArabic(lang))
-              pw.Text(
-                '${Ownership.copyrightArText} '
-                '${Ownership.copyrightArCode}',
-                style: f.ar(8),
-              )
-            else
-              pw.Text(author, style: _coverStyle(f, 9)),
-          ],
-        );
+              '${Ownership.copyrightArText} '
+              '${Ownership.copyrightArCode}',
+              style: f.ar(8),
+            )
+          else
+            pw.Text(author, style: _coverStyle(f, 9)),
+        ],
+      );
 }
 
 /// Thrown when a project has nothing computed. A cover over no sheets is not a

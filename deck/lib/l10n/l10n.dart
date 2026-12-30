@@ -1682,8 +1682,8 @@ const Map<String, String> _ar = {
       'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
   // A stair the space refused: the detailing says so instead of indexing an
   // empty list of flights.
-  'This stair is not detailed: the space refused it. {0}':
-      'السلم ده مش مفصل: المساحة رفضته. {0}',
+  'This stair is not detailed: it does not fit the space available. {0}':
+      'السلم ده مش مفصل: مش بيدخل في المساحة المتاحة. {0}',
   'THE 2025 PRINT HAS NO DESIGN CLAUSE FOR STAIRS. The flight is designed as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing here is a code check for a stair, and no clause is cited that those slab clauses do not say.': 'مطبوع \u20682025\u2069 ليس فيه بند تصميم للسلم. والقلبة تصمم كبلاطة مصمتة باتجاه واحد تحت \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069. ولا شيء هنا فحص كودي لسلم، ولا يستشهد ببند لا تقوله بنود البلاطات دي.',
   'The live load is taken on the plan projection, as the code states it. The reference applies cos to the inclined surface, which is 13.6 percent lower at 30 degrees; that is a different reading and it is not applied here.': 'الحمل الحي مأخوذ على المسقط الأفقي، كما ينص الكود. والمرجع يضرب في جيب تمام الزاوية على السطح المائل، وهذا أقل ب\u206813.6\u2069٪ عند \u206830\u2069 درجة؛ وهو قراءة مختلفة ولا يطبق هنا.',
   'Where the numbers come from: the executive regulations of the Egyptian unified building law 119/2008, article 104, read from a free published copy of the regulation, not from an official print. The numbers agree with what engineers work to; formal verification needs the paper edition. They are building regulations, not a design code: the design clauses are ECP 203 below, and the two are kept apart on this screen and on the sheet.': 'من أين جاءت الأرقام: اللائحة التنفيذية لقانون البناء الموحد المصري رقم \u2068119\u2069 لسنة \u20682008\u2069، المادة \u2068104\u2069، مقروءة من نسخة منشورة مجانية للائحة لا من مطبوع رسمي. والأرقام متسقة مع ما يعمل به المهندسون؛ والتحقق الرسمي يحتاج نسخة ورقية. وهي اشتراطات بنائية لا كود تصميم: بنود التصميم هي \u2068203\u2069 أدناه، والاثنان مفصولان على هذه الشاشة وعلى اللوحة.',
@@ -7117,10 +7117,10 @@ const Map<String, String> _ar = {
   'clause': 'بند',
   // The slab's shrinkage and temperature check: the engine names it and the
   'Shrinkage and temperature steel': 'حديد الانكماش ودرجة الحرارة',
-  'the lateral cases are not wired: the column design has {0} locations and the model has {1} columns, so a footing cannot be matched to its own column':
-      'الحالات الجانبية مش موصولة: تصميم الأعمدة فيه {0} موضع والموديل فيه {1} عمود، فمفيش قاعدة تتعرف على عمودها',
-  'the lateral cases are not wired: column {0} does not point at one model column':
-      'الحالات الجانبية مش موصولة: العمود {0} مش بيشاور على عمود واحد في الموديل',
+  'The lateral check was not performed: the column design and the model disagree on the number of columns ({0} and {1}).':
+      'الفحص الجانبي ما اتعملش: تصميم الأعمدة والمبنى مختلفين في عدد الأعمدة ({0} و{1}).',
+  'The lateral check was not performed for column {0}: it is not one of the model columns.':
+      'الفحص الجانبي ما اتعملش للعمود {0}: مش من أعمدة المبنى.',
   'the lateral case {0} does not close: {1}':
       'الحالة الجانبية {0} مش مقفولة: {1}',
   'the net allowable is {0} kPa': 'المسموح الصافي {0} ك.باسكال',
@@ -7791,7 +7791,8 @@ const Map<String, String> _en = {
       'depth and its steel are computed from them. Set the grades in the '
       'project and this page designs itself',
   'beam.refusal.loads':
-      'the loads are not entered, so the line has no load to be designed on',
+      'the loads are not entered, so the line carries no load and is not '
+          'designed',
   'columns.missing.cover': 'the columns\' concrete cover',
   'columns.missing.fcu': 'the concrete grade f_cu',
   'columns.missing.floors': 'the number of floors',

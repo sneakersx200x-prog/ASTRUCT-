@@ -21,7 +21,11 @@ import 'package:astruct/engine/input/materials/material_inputs.dart';
 import 'package:astruct/engine/input/materials/material_tables.dart';
 import 'package:astruct/engine/input/materials/mix_inputs.dart';
 import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/design/foundation/footing_engine.dart';
+import 'package:astruct/engine/design/slab/slab_panels_for_model.dart';
+import 'package:astruct/engine/design/stair/stair_detailing.dart';
 import 'package:astruct/engine/results/project_reading.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/report/element_summary.dart';
 import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_report.dart';
@@ -262,4 +266,225 @@ Future<int> _pages(SetMember m, ReportFonts f) async {
   return RegExp(r'/Type\s*/Page[^s]')
       .allMatches(String.fromCharCodes(bytes))
       .length;
+
+  testWidgets('a refused stair is a sheet that says why, not four dashes', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    final StairDetail? d = r.stairDetail;
+    // The fixture marks no stair bay, so the space refuses the stair. That is
+    // the case this test is about: a refusal, not a design.
+    expect(d, isNotNull);
+    expect(
+      d!.refused,
+      isTrue,
+      reason:
+          'the fixture has to refuse the stair for this test to measure '
+          'the refusal it prints',
+    );
+    final FamilySheet sheet = ElementFamily.stairs.sheetOf(r, s.project!, 'en');
+    expect(
+      sheet.refusal,
+      d.refusal,
+      reason:
+          'the engine wrote the sentence and named the limit; the sheet '
+          'prints it rather than a row of dashes under "Flights"',
+    );
+    final SetMember? m = elementSummaryMember(
+      family: ElementFamily.stairs,
+      project: s.project!,
+      lang: 'en',
+      reading: r,
+    );
+    expect(
+      m,
+      isNotNull,
+      reason:
+          'a refused family that takes no member is a gap on the index, '
+          'not a sheet that says what happened',
+    );
+  });
+
+  testWidgets('a family the project asked for and got no design is named', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    // The loads are withdrawn, so no beam line carries a design load. The
+    // project still holds the building: this is a member the set owes an
+    // explanation for, not a module nobody touched.
+    for (final String k in <String>[
+      'live',
+      'roofLive',
+      'finishes',
+      'plaster',
+      'partitions',
+      'extra',
+      'roofFinishes',
+    ]) {
+      p.clear('loads', k);
+    }
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    final String? why = ElementFamily.beams.absentIn(r, p, 'en');
+    expect(
+      why,
+      isNotNull,
+      reason:
+          'the project has a building and no load, so the beams are a '
+          'member the index has to explain',
+    );
+    // A family nobody touched is not named: an index of modules the engineer
+    // never filled in reads as a set that lost them.
+    expect(ElementFamily.pileCaps.absentIn(r, p, 'en'), isNull);
+  });
+
+  testWidgets(
+    'a lateral refusal reaches the footings sheet, in the engine words',
+    (WidgetTester tester) async {
+      final AppState s = _open(_project());
+      addTearDown(s.dispose);
+      final ProjectReading r = ProjectReading.read(
+        project: s.project!,
+        model: s.model!,
+      );
+      final FootingsDesign? pads = r.footings;
+      expect(pads, isNotNull);
+      // The refusal the engine carries when the lateral cases cannot be wired to
+      // their columns. The footings screen prints it; the sheet used to print the
+      // pads as ordinary rows and say nothing.
+      pads!.lateralRefusalKey =
+          'the lateral cases are not wired: the column design has {0} '
+          'locations and the model has {1} columns, so a footing cannot be '
+          'matched to its own column';
+      pads.lateralRefusalArgs = <String>['11', '12'];
+
+      final FamilySheet sheet = ElementFamily.footings.sheetOf(
+        r,
+        s.project!,
+        'en',
+      );
+      expect(sheet.preamble, contains('11'));
+      expect(sheet.preamble, contains('12'));
+      expect(sheet.preamble, contains('matched to its own column'));
+      // The pads are still designed: this is a sentence above the table, not a
+      // refusal that empties it.
+      expect(sheet.rows, isNotEmpty);
+    },
+  );
+
+  testWidgets(
+    'a refused panel is a row with its reason, and the count agrees',
+    (WidgetTester tester) async {
+      final AppState s = _open(_project());
+      addTearDown(s.dispose);
+      final ProjectReading r = ProjectReading.read(
+        project: s.project!,
+        model: s.model!,
+      );
+      final FamilySheet before = ElementFamily.slab.sheetOf(
+        r,
+        s.project!,
+        'en',
+      );
+      final ProjectReading withOneRefused = ProjectReading(
+        grades: r.grades,
+        columns: r.columns,
+        beams: r.beams,
+        footings: r.footings,
+        schedule: r.schedule,
+        board: r.board,
+        materials: r.materials,
+        rows: r.rows,
+        slabPanels: SlabPanels(
+          panels: r.slabPanels.panels,
+          missing: r.slabPanels.missing,
+          refused: const <String>['S7: refused'],
+          refusedPanels: const <({String id, String key, List<String> args})>[
+            (
+              id: 'S7',
+              key: 'the panel is not designed: {0} is not entered',
+              args: <String>['f_cu'],
+            ),
+          ],
+        ),
+        lateralCases: r.lateralCases,
+        footingSeismic: r.footingSeismic,
+        billEmpty: r.billEmpty,
+        slabs: r.slabs,
+        stairDetail: r.stairDetail,
+        tieBeams: r.tieBeams,
+        pileCaps: r.pileCaps,
+        assumedFootingInputs: r.assumedFootingInputs,
+      );
+      final FamilySheet after = ElementFamily.slab.sheetOf(
+        withOneRefused,
+        s.project!,
+        'en',
+      );
+      expect(
+        after.rows.length,
+        before.rows.length + 1,
+        reason:
+            'a refused panel that is not a row is a sheet that looks '
+            'complete while the building has one more panel',
+      );
+      expect(after.rows.last.first, 'S7');
+      expect(after.rows.last.last, contains('f_cu'));
+    },
+  );
+
+  testWidgets('a beam line with no design is named with the engine reason', (
+    WidgetTester tester,
+  ) async {
+    final AppState s = _open(_project());
+    addTearDown(s.dispose);
+    final Project p = s.project!;
+    for (final String k in <String>[
+      'live',
+      'roofLive',
+      'finishes',
+      'plaster',
+      'partitions',
+      'extra',
+      'roofFinishes',
+    ]) {
+      p.clear('loads', k);
+    }
+    final ProjectReading r = ProjectReading.read(project: p, model: s.model!);
+    expect(r.beams, isEmpty);
+    expect(
+      r.beamRefusals,
+      isNotEmpty,
+      reason:
+          'a line the engine refused has to leave a reason behind, or it '
+          'vanishes from the sheet and the sheet looks complete',
+    );
+    expect(r.beamRefusals.first.key, isNotEmpty);
+    // The family is still on the sheet: reasons with no table are a page, an
+    // empty table with no words is a lost building.
+    expect(ElementFamily.beams.presentIn(r), isTrue);
+    final FamilySheet sheet = ElementFamily.beams.sheetOf(r, p, 'en');
+    expect(sheet.reasons, isNotEmpty);
+    expect(sheet.reasons.first, contains(r.beamRefusals.first.line.name));
+  });
+
+  test('the counted noun takes the four Arabic forms, and the English one', () {
+    // One, two, three to ten, eleven and up. A rule tested on one number is a
+    // rule that is wrong on three, so each case is held.
+    expect(docSheets('ar', 1), 'ورقة');
+    expect(docSheets('ar', 2), 'ورقتان');
+    expect(docSheets('ar', 3), 'ورقات');
+    expect(docSheets('ar', 10), 'ورقات');
+    expect(docSheets('ar', 11), 'ورقة');
+    expect(docSheets('ar', 40), 'ورقة');
+    // The cover printed "1 sheets" on a set of one, in English.
+    expect(docSheets('en', 1), 'sheet');
+    expect(docSheets('en', 2), 'sheets');
+  });
 }

@@ -55,6 +55,8 @@ class ProjectReading {
     this.pileCaps,
     required this.columns,
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
+    this.beamRefusals =
+        const <({BeamLine line, String key, List<String> args})>[],
     this.slabOnGround = false,
     this.stairCrack,
     this.stairDetail,
@@ -93,6 +95,12 @@ class ProjectReading {
   /// carried columns, footings and slabs, so the verification tab could not list
   /// a beam check however many the engine made.
   final List<({BeamLine line, BeamLineDesign design})> beams;
+
+  /// The beam lines the engine refused, with the key and the slots its sentence
+  /// takes. A line whose design came back null used to vanish from the sheet
+  /// with nothing said: the reader counted six lines, the grid had seven, and
+  /// no page told him which one was missing or why.
+  final List<({BeamLine line, String key, List<String> args})> beamRefusals;
 
   /// Whether the slabs are cast on the ground rather than suspended.
   ///
@@ -178,8 +186,12 @@ class ProjectReading {
     BarSchedule? schedule;
     PileCapsFromModel? pileCaps;
     SlabPanels? slabs;
+    SlabPanels? slabPanelsRead;
     List<({BeamLine line, BeamLineDesign design})> beams =
         const <({BeamLine line, BeamLineDesign design})>[];
+    final List<({BeamLine line, String key, List<String> args})> beamRefusals =
+        <({BeamLine line, String key, List<String> args})>[];
+
     List<ConcreteRow> rows = const <ConcreteRow>[];
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
     BeamCrackResult? stairCrack;
@@ -229,7 +241,19 @@ class ProjectReading {
           <({BeamLine line, BeamLineDesign design})>[];
       for (final BeamLine line in model.beamLines) {
         final BeamLineDesign? design = designBeamLineWithLoads(model, line);
-        if (design != null) built.add((line: line, design: design));
+        if (design != null) {
+          built.add((line: line, design: design));
+        } else {
+          // The engine's own reason for this line, not a sentence composed
+          // here: the key and its slots travel together and the sheet resolves
+          // them in the reader's language.
+          beamRefusals.add((
+            line: line,
+            key: beamLineRefusalKey(model, line) ??
+                'the beam line is not designed',
+            args: beamLineRefusalArgs(model, line),
+          ));
+        }
       }
       beams = built;
       final ({FootingsConfig config, List<String> assumed}) footingsInputs =
@@ -248,6 +272,7 @@ class ProjectReading {
       // for. Designing them twice was how the concrete came to read one
       // thickness and the steel another.
       final SlabPanels slabPanels = slabPanelsForModel(model);
+      slabPanelsRead = slabPanels;
       // One stair, one detail: the takeoff the bill uses, read for its crack.
       // The waist is a slab, and the design carries its own width now.
       final StairDetail? stair = grades.fcu == null || grades.fy == null
@@ -429,6 +454,7 @@ class ProjectReading {
       pileCaps: pileCaps,
       columns: columns,
       beams: beams,
+      beamRefusals: beamRefusals,
       slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
       footings: footings,
       schedule: schedule,
@@ -439,10 +465,17 @@ class ProjectReading {
       stairDetail: stairDetail,
       tensionZoneEndMm: project.maybeNumber('slab', 'tensionZoneEnd'),
       rows: rows,
+      // The refusals travel with the panels. They were dropped here - the
+      // reading built a SlabPanels with empty missing and refused lists - so a
+      // refused panel reached the sheet as no panel at all, and the sheet
+      // looked complete.
       slabPanels: SlabPanels(
         panels: slabPanelList,
-        missing: const <String>[],
-        refused: const <String>[],
+        missing: slabPanelsRead?.missing ?? const <String>[],
+        refused: slabPanelsRead?.refused ?? const <String>[],
+        refusedPanels:
+            slabPanelsRead?.refusedPanels ??
+            const <({String id, String key, List<String> args})>[],
       ),
       lateralCases: lateralCases,
       footingSeismic: footingSeismic,

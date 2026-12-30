@@ -163,6 +163,27 @@ class ReportSet {
       );
     }
 
+    // A family the project asked for and the chain could not design is named
+    // on the index with the reason. The list used to hold the slab and nothing
+    // else - `read.absent` only ever carries the slab - so a project whose
+    // columns were refused printed a cover that said nothing about them, which
+    // reads as a set that has no such member.
+    if (designs != null) {
+      for (final ElementFamily family in ElementFamily.values) {
+        if (family == ElementFamily.slab) continue;
+        final String? why = family.absentIn(designs, project, lang);
+        if (why == null) continue;
+        members.add(
+          SetMember(
+            title: docTr(lang, family.titleIn('en')),
+            subtitle: '',
+            absent: true,
+            reason: why,
+            pages: (fonts, firstPage, sheetCount) => <pw.Page>[],
+          ),
+        );
+      }
+    }
     for (final MapEntry<String, String> e in read.absent.entries) {
       // An empty reason is a member the reader could not read and will not
       // explain on paper: it is still named, because a set that silently

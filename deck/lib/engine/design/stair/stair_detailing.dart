@@ -406,7 +406,7 @@ class StairDetail {
     landingBeamDesign: null,
     refusal:
         why ??
-        trf('This stair is not detailed: the space refused it. {0}', [
+        trf('This stair is not detailed: it does not fit the space available. {0}', [
           space.verdict,
         ]),
   );
