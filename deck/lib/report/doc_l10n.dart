@@ -288,9 +288,9 @@ String docGap(String lang, String code) {
 /// those same slots where its own word order wants them.
 const Map<String, String> docAr = {
   'the concrete and steel grades are not entered ({0}), and the section depth and its steel are computed from them. Set the grades in the project and this page designs itself':
-      'رتب الخرسانة والحديد مش مدخلة ({0})، وعمق المقطع والحديد بيتحسبوا منها. أدخل الرتب في المشروع والصفحة دي تتصمم لوحدها',
+      'رتب الخرسانة والحديد غير مدخلة ({0})، وعمق المقطع وحديده يُحسبان منها. أدخل الرتب في المشروع فتُصمَّم هذه الصفحة',
   'the loads are not entered, so the line carries no load and is not designed':
-      'الأحمال مش مدخلة، فالخط مابيشيلش حمل ومش مصمم',
+      'الأحمال غير مدخلة، فلا يحمل الخط أي حمل ولا يُصمَّم',
   'the span on {0} has no slab beside it, so there is no load share to take from it. This span is designed on its own weight if we give it zero, so the line refuses instead of inventing a number':
       'البحر على {0} مالوش بلاطة جنبه، فمفيش حصة حمل تتاخد منه. البحر ده بيتصمم على وزنه لو اديناه صفر، فالخط رافض بدل ما يخترع رقم',
   'the panel is not designed: {0} is not entered':
@@ -308,9 +308,9 @@ const Map<String, String> docAr = {
   'one row per tie run the design sized; a run it refused is named under the table with the reason it gave':
       'صف لكل ميدة صممها التصميم؛ والميدة المرفوضة مكتوبة تحت الجدول بسببها',
   'one row per column on a cap, from the piles the project states; a cap the design refused says so':
-      'صف لكل عمود على طوفة، من الخوازيق اللي المشروع بيقولها؛ والطوفة المرفوضة بتقول كده',
+      'صف لكل عمود على طوفة، من الخوازيق التي يذكرها المشروع؛ والطوفة المرفوضة تذكر ذلك',
   'the ties between the pads, one row per run; a run the design refused says so':
-      'الميدات بين القواعد، صف لكل امتداد؛ والامتداد المرفوض بيقول كده',
+      'الميدات بين القواعد، صف لكل امتداد؛ والامتداد المرفوض يذكر ذلك',
   // The summary sheets: one per element family.
   'Slab': 'البلاطة',
   'Columns': 'الأعمدة',
@@ -359,8 +359,8 @@ const Map<String, String> docAr = {
   'no beam line carries a design load, so no beam is designed': 'لا خط كمرة عليه حمل تصميم، فلا كمرة مصممة',
   'the footings are short of: {0}': 'القواعد ناقصة: {0}',
   'the ties between the pads are not designed': 'الميدات بين القواعد غير مصممة',
-  'the stair the plan marks, refused by the room it has': 'السلم اللي المسقط بيعلّمه، مرفوض لأن المساحة مش كفاية',
-  'the stair the plan marks, detailed once; the sheet for it carries the flights, the bars and the checks': 'السلم اللي المسقط بيعلّمه، مفصل مرة واحدة؛ وورقته فيها القلبات والأسياخ والفحوص',
+  'the stair the plan marks, refused by the room it has': 'السلم الذي يعلّمه المسقط، مرفوض لأن المساحة لا تكفي',
+  'the stair the plan marks, detailed once; the sheet for it carries the flights, the bars and the checks': 'السلم الذي يعلّمه المسقط، مفصَّل مرة واحدة؛ وورقته تحمل القلبات والأسياخ والفحوص',
   'table (7-1) p.7-86 prints': 'جدول (7-1) ص.7-86 يطبع',
   'GeoNames, CC BY 4.0, 30 December 2026': 'GeoNames، رخصة CC BY 4.0، 30 ديسمبر 2026',
   'two bars run to the support, this app\'s own floor': 'السيخان اللذان يستمران إلى الركيزة قرار التطبيق',
