@@ -12,11 +12,14 @@ the same commit that makes it green.
 
 Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
 
-**Scope of the census the gate reads:** `test/engine`, `test/screens` and
-`test/l10n` - 593 test files exist in the tree and those three folders are 378
-of them. A red in `test/state`, `test/tool`, `test/dxf` or the rest is not seen
-by this list yet; widening the census to the whole tree is the next step and
-needs its own run.
+**Scope of the census the gate reads:** the whole tree - every `*_test.dart`
+under `test/`, 593 files, 3,547 test rows, taken on `032ab8ff0`. The list below
+holds the 27 names that census reported red.
+
+A census chunk runs with a 48-second timeout, so a test that is merely slow can
+be recorded as red. Two on this list are suspected of that - `check_gate_test`
+runs bash scripts and takes 43 seconds on its own - and the next run verifies
+each name on its own before it stays.
 
 ## Application defects, not yet fixed
 
@@ -93,18 +96,30 @@ tree.
 
 <!-- gate:begin known reds -->
 a cap is designed from the project block, with no typed capacity
+a panel with no continuous edge is a panel, not a missing input
 a project saved before the move keeps its numbers, and says which old field they came from
 a project with no slab section makes no report, and says why
+a ribbed building gets the ribbed sheet, not a solid one
+an error printed while the tool exited 0 still fails the gate
 choosing a condition writes the key, and its cover follows
+every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
 footings draws something, and it has an area
+the app dictionary carries no Arabic-Indic digit either
+the column row laps at every floor, as the sheet does
 the cover card names every missing value, cut nowhere
+the frame moment moves the steel, and by how much
 the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
+the pile cap, wired end to end every paired row becomes a Check with a name, a clause and a page
+the pile cap, wired end to end the engine emits exactly the rows the spec pairs it with
+the plan prints its own page
 the published size carries its own demand
 the row is on the card, and it starts not set
 the rows print as Checks with their Arabic names and their state
 the soil card shows an old project's number and says where it came from, and the footings page shows the same number
 the soil entered: the pads the design made stand under the columns, and the layer can be turned on
+the stair steel a marked bay with grades weighs the schedule's own rows
+the stair steel with no support stated the steel is a dash, and the reason names the input
 two spans give four cases: dead, dead+live, and one per span
 <!-- gate:end known reds -->
