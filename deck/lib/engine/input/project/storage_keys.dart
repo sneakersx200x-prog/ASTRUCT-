@@ -170,6 +170,12 @@ enum StorageKey {
   slabToppingMm('slab', 'toppingMm'),
 
   slabToppingBarMm('slab', 'toppingBarMm'),
+  costPriceConcreteM3('cost', 'price_concrete_m3'),
+  costPriceSteelT('cost', 'price_steel_t'),
+  costPriceCementBag('cost', 'price_cement_bag'),
+  costPriceSandM3('cost', 'price_sand_m3'),
+  costPriceGravelM3('cost', 'price_gravel_m3'),
+  costPriceBrickPcs('cost', 'price_brick_pcs'),
 
   ;
 

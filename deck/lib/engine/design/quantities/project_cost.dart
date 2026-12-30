@@ -50,14 +50,14 @@ extension CostItemWords on CostItem {
     CostItem.brick => tr('Bricks'),
   };
 
-  /// The key a price is stored under in the project.
-  String get priceKey => switch (this) {
-    CostItem.concrete => 'price_concrete_m3',
-    CostItem.steel => 'price_steel_t',
-    CostItem.cement => 'price_cement_bag',
-    CostItem.sand => 'price_sand_m3',
-    CostItem.gravel => 'price_gravel_m3',
-    CostItem.brick => 'price_brick_pcs',
+  /// The key a price is stored under in the project, from the registry.
+  StorageKey get price => switch (this) {
+    CostItem.concrete => StorageKey.costPriceConcreteM3,
+    CostItem.steel => StorageKey.costPriceSteelT,
+    CostItem.cement => StorageKey.costPriceCementBag,
+    CostItem.sand => StorageKey.costPriceSandM3,
+    CostItem.gravel => StorageKey.costPriceGravelM3,
+    CostItem.brick => StorageKey.costPriceBrickPcs,
   };
 }
 
@@ -138,7 +138,7 @@ class CostCard {
     required Project? project,
   }) {
     double? price(CostItem item) =>
-        project?.value<num>(module, item.priceKey)?.toDouble();
+        project?.get<num>(item.price)?.toDouble();
 
     final takeoff = materials?.takeoff;
     return CostCard(<CostLine>[
