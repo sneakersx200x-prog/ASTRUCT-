@@ -59,7 +59,10 @@ ColumnsConfig _coverForBar(double largestBarMm) {
 Set<String> _failing(ColumnsDesign d) => <String>{
   for (final ColumnGroupResult g in d.groups)
     if (g.active)
-      for (final ColumnCheck r in columnChecks(g, lambdaLimit: d.config.lambdaLimit))
+      // Not null here: this fixture states the bracing, and a design with
+      // no stated bracing carries no groups at all - so a group in hand is
+      // a group whose cap was read.
+      for (final ColumnCheck r in columnChecks(g, lambdaLimit: d.config.lambdaLimit!))
         if (r.verdict == CheckVerdict.fail) r.id,
 };
 
@@ -101,7 +104,7 @@ void main() {
     expect(_failing(d).contains('bar_cover'), isTrue);
     final ColumnCheck row = columnChecks(
       d.groups.firstWhere((ColumnGroupResult g) => g.active),
-      lambdaLimit: d.config.lambdaLimit,
+      lambdaLimit: d.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'bar_cover');
     expect(row.verdict, CheckVerdict.fail);
     expect(row.noteArgs.single, d.largestBarDiaMm.toStringAsFixed(0));

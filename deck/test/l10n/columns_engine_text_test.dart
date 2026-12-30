@@ -30,7 +30,10 @@ void main() {
     for (final ColumnGroupResult g in design.groups) {
       if (!g.active) continue;
       for (final ColumnCheck row
-          in columnChecks(g, lambdaLimit: design.config.lambdaLimit)) {
+          // Not null here: this fixture states the bracing, and a design with
+          // no stated bracing carries no groups at all - so a group in hand is
+          // a group whose cap was read.
+          in columnChecks(g, lambdaLimit: design.config.lambdaLimit!)) {
         rows++;
         if (!translations.containsKey(row.nameEn)) missing.add(row.nameEn);
         if (row.noteKey.isNotEmpty && !translations.containsKey(row.noteKey)) {

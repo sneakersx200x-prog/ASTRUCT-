@@ -45,7 +45,10 @@ void main() {
     expect(g.cappedByMaxDimMm, isFalse);
     expect(g.bMm, lessThanOrEqualTo(1000));
     expect(
-      columnChecks(g, lambdaLimit: d.config.lambdaLimit)
+      // Not null here: this fixture states the bracing, and a design with
+      // no stated bracing carries no groups at all - so a group in hand is
+      // a group whose cap was read.
+      columnChecks(g, lambdaLimit: d.config.lambdaLimit!)
           .where((ColumnCheck r) => r.id == 'max_dim'),
       isEmpty,
     );
@@ -61,7 +64,7 @@ void main() {
     expect(g.hMm, lessThanOrEqualTo(900));
     final ColumnCheck row = columnChecks(
       g,
-      lambdaLimit: d.config.lambdaLimit,
+      lambdaLimit: d.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'max_dim');
     expect(row.verdict, CheckVerdict.fail);
     expect(row.limit, 900);

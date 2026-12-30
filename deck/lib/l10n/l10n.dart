@@ -972,6 +972,10 @@ const Map<String, String> _ar = {
       'معامل الطول الفعال المكتوب للأعمدة مش رقم موجب، فمفيش H0 بيتأخد منه ومفيش عمود بيتصمم.',
   'ke = {0} is stated by hand. The lowest cell of {1} is {2}: the value is below the table for this building, so the column is designed on the stated factor and the basis of that number is to be reviewed. That number usually comes from a frame analysis: the table is a simplification and the analysis is the sharper one, so the stated factor has to arrive with the analysis that produced it.':
       'ke = {0} مدخل يدوي. أقل خلية في {1} هي {2}: القيمة أقل من الجدول للمبنى ده، فالعمود بيتصمم على المعامل المدخل وأساس الرقم ده محتاج مراجعة. الرقم ده بييجي عادة من تحليل إطار: الجدول تبسيط والتحليل أدق، فالمعامل المدخل لازم يكون معاه التحليل اللي طلعه.',
+  'REVIEW: did not settle in {0} passes - the section was still growing when the loop stopped, so the load on it is short by its own last increment of self weight and this row is not a design':
+      'مراجعة: ما استقرش في {0} دورة — القطاع كان لسه بيكبر لما اللوب وقف، فالحمل عليه ناقص بآخر زيادة من وزنه الذاتي، والصف ده مش تصميم',
+  'REVIEW: the section did not meet its own demand in the passes it took ({0} mm short)':
+      'مراجعة: القطاع ما غطّاش الحمل المطلوب منه في عدد الدورات اللي أخدها ({0} مم ناقصة)',
   'The sheet holds these five': 'الشيت بيحتفظ بالخمسة دول',
   'Results': 'النتائج',
   'Not computed': 'مش محسوب',

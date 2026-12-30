@@ -230,7 +230,7 @@ void main() {
       if (!group.active) continue;
       expected[group.code] = <Check>[
         for (final ColumnCheck row
-            in columnChecks(group, lambdaLimit: r.columns!.config.lambdaLimit))
+            in columnChecks(group, lambdaLimit: r.columns!.config.lambdaLimit!))
           checkOfColumnRow(row, elementId: group.code),
       ];
     }

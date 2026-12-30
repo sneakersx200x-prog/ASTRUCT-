@@ -49,7 +49,10 @@ void main() {
         s.groups.firstWhere((ColumnGroupResult r) => r.active);
     final List<ColumnCheck> rows = columnChecks(
       g,
-      lambdaLimit: s.design.config.lambdaLimit,
+      // Not null here: this fixture states the bracing, and a design with
+      // no stated bracing carries no groups at all - so a group in hand is
+      // a group whose cap was read.
+      lambdaLimit: s.design.config.lambdaLimit!,
     );
     final ColumnCheck small = rows.firstWhere((ColumnCheck r) => r.id == 'small_section');
     expect(small.verdict, CheckVerdict.fail);
@@ -66,7 +69,7 @@ void main() {
     for (final ColumnGroupResult g in s.groups.where((ColumnGroupResult r) => r.active)) {
       expect(g.sectionTooSmall, isFalse);
       expect(
-        columnChecks(g, lambdaLimit: s.design.config.lambdaLimit)
+        columnChecks(g, lambdaLimit: s.design.config.lambdaLimit!)
             .where((ColumnCheck r) => r.id == 'small_section'),
         isEmpty,
       );

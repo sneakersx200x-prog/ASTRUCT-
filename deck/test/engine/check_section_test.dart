@@ -32,7 +32,10 @@ List<(String, String, double)> _reviewRows(SectionCheck s) {
     if (!g.active) continue;
     for (final ColumnCheck r in columnChecks(
       g,
-      lambdaLimit: s.design.config.lambdaLimit,
+      // Not null here: this fixture states the bracing, and a design with
+      // no stated bracing carries no groups at all - so a group in hand is
+      // a group whose cap was read.
+      lambdaLimit: s.design.config.lambdaLimit!,
     )) {
       if (r.verdict != CheckVerdict.review) continue;
       final double? v = r.value;
@@ -49,7 +52,7 @@ List<(String, String, double)> _reviewRows(SectionCheck s) {
     if (!g.active) continue;
     for (final ColumnCheck r in columnChecks(
       g,
-      lambdaLimit: s.design.config.lambdaLimit,
+      lambdaLimit: s.design.config.lambdaLimit!,
     )) {
       rows++;
       if (r.verdict == CheckVerdict.notComputed) notComputed++;
@@ -132,7 +135,7 @@ void main() {
     );
     final ColumnGroupResult g =
         s.groups.firstWhere((ColumnGroupResult r) => r.code == 'C1-G1');
-    final ColumnCheck row = columnChecks(g, lambdaLimit: _config.lambdaLimit)
+    final ColumnCheck row = columnChecks(g, lambdaLimit: _config.lambdaLimit!)
         .firstWhere((ColumnCheck r) => r.id == 'steel_min');
     final String note = row.note();
     expect(note, contains((g.bMm * g.hMm).toStringAsFixed(0)),
@@ -209,7 +212,7 @@ void main() {
     );
     final ColumnCheck steel = columnChecks(
       first,
-      lambdaLimit: s.design.config.lambdaLimit,
+      lambdaLimit: s.design.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'steel_pct');
     expect(steel.verdict, CheckVerdict.fail);
     expect(steel.value!, greaterThan(steel.limit!));

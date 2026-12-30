@@ -119,7 +119,10 @@ void main() {
     for (final ColumnGroupResult g in groups) {
       for (final ColumnCheck r in columnChecks(
         g,
-        lambdaLimit: design.config.lambdaLimit,
+        // Not null here: this fixture states the bracing, and a design with
+        // no stated bracing carries no groups at all - so a group in hand is
+        // a group whose cap was read.
+        lambdaLimit: design.config.lambdaLimit!,
       )) {
         rows++;
         expect(_readsInOrder(r), isTrue, reason: '${g.code}/${r.id}');

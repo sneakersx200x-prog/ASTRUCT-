@@ -132,7 +132,9 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
   // every number in it.
   final columns = reading.columns;
   if (columns != null) {
-    final double lambdaLimit = columns.config.lambdaLimit;
+    // Guarded by the groups: a design whose cap could not be read carries no
+    // groups at all, so a loop over groups only runs with the bracing answered.
+    final double lambdaLimit = columns.config.lambdaLimit!;
     for (final group in columns.groups) {
       if (!group.active) continue;
       for (final ColumnCheck row

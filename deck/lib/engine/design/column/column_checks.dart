@@ -280,7 +280,10 @@ List<ColumnCheck> columnChecks(
           'the actual section. This is the ceiling; the row above is the floor, '
           'and they are not the same check.{0}',
       noteArgs: <String>[
-        if (g.steelPct > g.steelMaxPct + 1e-9 && advice.isNotEmpty) ' $advice',
+        // The slot is always passed, empty when there is no advice. An `if` in
+        // a list literal with no else leaves the list one short, and the note
+        // printed a bare «{0}» at the end of the sentence on the card.
+        g.steelPct > g.steelMaxPct + 1e-9 && advice.isNotEmpty ? ' $advice' : '',
       ],
       atMost: true,
     ),
@@ -294,7 +297,8 @@ List<ColumnCheck> columnChecks(
         atMost: true,
         verdict: CheckVerdict.review,
         source: const SourceRef.method('the sizing loop\'s own exit'),
-        noteText: g.convergenceCheck,
+        noteKey: g.convergenceNoteKey ?? '',
+        noteArgs: g.convergenceNoteArgs,
       ),
     ColumnCheck(
       id: 'slenderness',
@@ -367,7 +371,13 @@ List<ColumnCheck> columnChecks(
         // failure by his own number, not the code's: the section the design
         // needs is larger than the one he allowed, and the design does not
         // grow past it in silence.
-        value: math.max(g.bMm, g.hMm),
+        // The size the design needs, against the limit that stopped it. The
+        // row printed the size it stopped on (1000 mm) while its own sentence
+        // said the design needs 6400: a number and a sentence disagreeing on
+        // the same card. The engineer needs both - the limit says he set it,
+        // the need says by how much he missed it - so the number is the need
+        // and the limit is the limit, and the sentence names both.
+        value: math.max(g.requiredBAtSizeMm, g.requiredHAtSizeMm),
         limit: g.limitDimMm,
         unit: 'mm',
         atMost: true,

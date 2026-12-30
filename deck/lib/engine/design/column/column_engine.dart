@@ -614,12 +614,18 @@ class ColumnsConfig {
     ColumnType.none => muMax,
   };
 
-  /// Tables!C49 / C50 by bracing state.
-  /// Braced only when the caller says so: an unknown building is limited as
-  /// unbraced.
-  bool get isBraced =>
-      braceResolved == BraceState.braced ||
-      (braceResolved == BraceState.unknown && braced);
+  /// Tables!C49 / C50 by bracing state, in three states.
+  ///
+  /// `null` is the third one. The old getter answered `unknown` with the
+  /// config's `braced` flag, so a building nobody had answered was limited as
+  /// unbraced and every row read that as a fact. A caller now says what it does
+  /// with the missing answer: return null, print the refusal, or hold a guard
+  /// that makes the state unreachable.
+  bool? get isBraced => switch (braceResolved) {
+    BraceState.braced => true,
+    BraceState.unbraced => false,
+    BraceState.unknown => null,
+  };
 
   /// The sentence a row carries about the bracing, as a dictionary key and the
   /// slots it takes - never as a finished English sentence.
@@ -675,7 +681,14 @@ class ColumnsConfig {
         _ => null,
       };
 
-  double get lambdaLimit => isBraced ? lambdaBraced : lambdaUnbraced;
+  /// The slenderness cap, or null when the bracing is not stated: 15/30 braced
+  /// against 10/23 unbraced, so a cap here would be the missing answer wearing
+  /// a number.
+  double? get lambdaLimit => switch (isBraced) {
+    true => lambdaBraced,
+    false => lambdaUnbraced,
+    null => null,
+  };
 
   /// H0/H, from the pair of end cases, by the table the building is in.
   /// Whether the building is braced in X.
@@ -723,8 +736,11 @@ class ColumnsConfig {
         t.source == kEffectiveLengthGeneralUnbraced) {
       return null;
     }
+    // `isBraced!` is a guard, not an assumption: `effectiveLength` above
+    // already refused when the bracing is unstated (`!t.ok` returned), so the
+    // unknown state cannot reach this line.
     final EffectiveLength g = effectiveLengthGeneral(
-      braced: isBraced,
+      braced: isBraced!,
       top: topEndCase,
       bottom: bottomEndCase,
       alphaTop: alphaForEndCase(topEndCase, stated: alphaTop),
@@ -810,7 +826,14 @@ class ColumnsConfig {
     final EffectiveLength e = effectiveLength;
     final double? ke = e.ratio;
     if (!e.belowTable || ke == null) return null;
-    final bool bracedNow = isBraced;
+    final bool? bracedNow = isBraced;
+    // The user stated the factor by hand, so the design runs on it - but the
+    // mark cannot name the table it is compared with when the bracing is not
+    // stated. Refusing to name the table is not refusing his design.
+    if (bracedNow == null) {
+      return kEffectiveLengthBracingUnstated
+          .replaceFirst('{0}', braceNoteArgs.join(' و '));
+    }
     return kEffectiveLengthBelowTable
         .replaceFirst('{0}', ke.toStringAsFixed(2))
         .replaceFirst(
@@ -835,7 +858,10 @@ class ColumnsConfig {
     final EffectiveLength e = effectiveLength;
     final double? ke = e.ratio;
     if (!e.belowTable || ke == null) return null;
-    final bool bracedNow = isBraced;
+    final bool? bracedNow = isBraced;
+    // No table is named when the bracing is unstated; the card prints the
+    // refusal key with [braceNoteArgs] instead.
+    if (bracedNow == null) return null;
     return <String>[
       ke.toStringAsFixed(2),
       bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
@@ -1478,6 +1504,19 @@ class ColumnGroupResult {
   /// own last change, so the load on it is short and the section is small. It is
   /// refused here rather than printed: the numbers on the row are what the loop
   /// reached, not a design.
+  /// The key of [convergenceCheck]'s sentence and the slots it takes.
+  String? get convergenceNoteKey => !settled
+      ? kConvergenceNotSettled
+      : !sizeSettled
+      ? kConvergenceShortfall
+      : null;
+
+  List<String> get convergenceNoteArgs => !settled
+      ? <String>['$settlePasses']
+      : !sizeSettled
+      ? <String>[sizeShortfallMm.toStringAsFixed(0)]
+      : const <String>[];
+
   String get convergenceCheck => !settled
       ? 'REVIEW: did not settle in $settlePasses passes - the section was still '
             'growing when the loop stopped, so the load on it is short by its '
@@ -1781,6 +1820,16 @@ class ColumnsDesign {
   /// True when the column has no effective length and therefore no design.
   bool get effectiveLengthRefused => !config.effectiveLength.ok;
 
+  /// True when the bracing is not stated and the slenderness cap therefore
+  /// cannot be read: no group is designed, and the screen says which answer is
+  /// missing instead of printing a table built on a guessed one.
+  bool get slendernessCapUnstated => config.lambdaLimit == null;
+
+  /// The sentence that goes with [slendernessCapUnstated], with the directions
+  /// the project has not answered.
+  String get slendernessCapRefusal => kEffectiveLengthBracingUnstated
+      .replaceFirst('{0}', config.braceNoteArgs.join(' و '));
+
   /// The refusal a screen prints when a group's section did not meet its own
   /// demand: the code the outcome type already carries, with the two numbers it
   /// needs. It is a refusal and not a review sentence because the section on the
@@ -1798,7 +1847,7 @@ class ColumnsDesign {
       code: RefusalCode.didNotSettle,
       numbers: <String, double>{
         RefusalKeys.passes: worst.sizeSteps.toDouble(),
-        RefusalKeys.limit: 44,
+        RefusalKeys.limit: kSizeMaxPasses.toDouble(),
         RefusalKeys.shortfall: worst.sizeShortfallMm,
       },
       rows: short,
@@ -1905,7 +1954,7 @@ class ColumnsDesign {
   bool _passesAt(List<ColumnGroupResult> rows, ColumnsConfig c) => rows.every(
     (g) =>
         !g.active ||
-        columnChecks(g, lambdaLimit: c.lambdaLimit).every(
+        columnChecks(g, lambdaLimit: c.lambdaLimit!).every(
           // Two rows are consequences of the choice, not evidence against it.
           // The section limit is the engineer's own number and no bar fixes it.
           // The cover row says the cover was read for another bar - which is
@@ -1956,6 +2005,14 @@ class ColumnsDesign {
     final hoY = c.effectiveLengthY;
     if (!hoX.ok) return const [];
     if (!hoY.ok) return const [];
+    // The cap is the table's (15/30 braced, 10/23 unbraced), and the table needs
+    // the bracing answer. A factor stated by hand answers H0/H and does not
+    // answer which table the column is slender against, so a location whose cap
+    // cannot be read gets no design: the slenderness and the second-order
+    // moment both hang off that number, and a section sized on a guessed cap is
+    // a section nobody checked. Same exit as a refused H0: no groups, and the
+    // screen says which answer is missing.
+    if (c.lambdaLimit == null) return const [];
     // The column's own storeys, not the building's: a column that stops above
     // the second floor is two storeys of load and two storeys of ties.
     final columnFloors = loc.floors == null || loc.floors! < 1
@@ -2013,7 +2070,9 @@ class ColumnsDesign {
       puBase[i] = storeyLoad[i] + q + selfEstimate[i];
     }
 
-    final lambdaLimit = c.lambdaLimit;
+    // Guarded above: a location whose cap cannot be read returned no groups,
+    // so this line is only reached with the bracing answered.
+    final double lambdaLimit = c.lambdaLimit!;
     final an = List<double>.filled(8, 0);
     final ao = List<double>.filled(8, 0);
     final ap = List<double>.filled(8, 0);
@@ -2453,7 +2512,8 @@ class ColumnsDesign {
       // resistance, not the magnified one.
       final slenderVerdict = slendernessVerdict(
         lambda: lambda,
-        braced: c.isBraced,
+        // Guarded above, like the cap: an unstated bracing never reaches here.
+        braced: c.isBraced!,
         eOverT: math.max(ex / b, ey / h),
         loadRatio: pCap > 0 ? pu[i] / pCap : 0.0,
       );
@@ -2798,11 +2858,13 @@ class ColumnConvergence {
 }
 
 /// [model] designed on its own sections until they stop moving.
+const int kSizeMaxPasses = 6;
+
 ColumnConvergence convergeColumnDesign(
   BuildingModel model,
   List<LateralCase> lateralCases, {
   required ColumnsConfig config,
-  int maxPasses = 6,
+  int maxPasses = kSizeMaxPasses,
   Map<String, double> overrides = const {},
   String? lateralReason,
 }) {
@@ -2929,7 +2991,7 @@ class SectionCheck {
       for (final ColumnCheck r
           in columnChecks(
             g,
-            lambdaLimit: design.config.lambdaLimit,
+            lambdaLimit: design.config.lambdaLimit!,
             engineSection: engineSections[g.code],
           )) {
         switch (r.verdict) {
@@ -2991,7 +3053,7 @@ class SectionCheck {
       for (final ColumnCheck r
           in columnChecks(
             g,
-            lambdaLimit: design.config.lambdaLimit,
+            lambdaLimit: design.config.lambdaLimit!,
             engineSection: engineSections[g.code],
           )) {
         if (r.verdict == CheckVerdict.pass) continue;

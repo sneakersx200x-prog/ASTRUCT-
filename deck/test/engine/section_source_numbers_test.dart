@@ -45,7 +45,10 @@ BuildingModel _model() {
     if (!g.active) continue;
     for (final ColumnCheck r in columnChecks(
       g,
-      lambdaLimit: s.design.config.lambdaLimit,
+      // Not null here: this fixture states the bracing, and a design with
+      // no stated bracing carries no groups at all - so a group in hand is
+      // a group whose cap was read.
+      lambdaLimit: s.design.config.lambdaLimit!,
     )) {
       rows++;
       if (r.verdict == CheckVerdict.notComputed) notComputed++;

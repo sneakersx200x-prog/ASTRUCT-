@@ -67,11 +67,14 @@ void main() {
     expect(c.lambdaLimit, 15);
   });
 
-  test('a braced claim without the five conditions is still unknown', () {
+  test('a braced claim without the five conditions is still unknown, and the '
+      'cap is not filled in with the unbraced one', () {
     final ColumnsConfig c = _config(x: BraceState.braced, y: BraceState.braced);
     expect(c.braceResolved, BraceState.unknown);
-    expect(c.isBraced, isFalse);
-    expect(c.lambdaLimit, 10);
+    // null, not false: the building is neither braced nor unbraced, and the
+    // old `isFalse` was the unbraced table standing in for the missing answer.
+    expect(c.isBraced, isNull);
+    expect(c.lambdaLimit, isNull);
   });
 
   test('every English sentence the screen shows carries no Arabic, and every '

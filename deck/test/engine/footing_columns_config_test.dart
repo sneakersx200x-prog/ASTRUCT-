@@ -38,6 +38,7 @@ qAllow: 250,
 
 BuildingModel _model({
   int floors = 5,
+  bool bracingAnswered = true,
   double columnMm = 500,
   List<double> x = const <double>[5, 5, 5],
   List<double> y = const <double>[6, 6],
@@ -47,6 +48,13 @@ BuildingModel _model({
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   project.setValue('model', 'columnEndCase', 1);
+  // The bracing is a stated input of this fixture, not a hidden default: a
+  // building nobody answered is not designed at all now, so a fixture that
+  // leaves it out tests nothing. Unbraced is the conservative answer here.
+  if (bracingAnswered) {
+    project.setValue('model', 'columnBraceX', 2);
+    project.setValue('model', 'columnBraceY', 2);
+  }
   return BuildingModel.forTests(
     xSpans: x,
     ySpans: y,
@@ -133,10 +141,69 @@ final List<(String, BuildingModel)> _buildings = <(String, BuildingModel)>[
   ),
 ];
 
+/// The buildings whose bracing was answered, and the ones whose was not.
+///
+/// A building nobody answered the bracing for has no column design any more
+/// (the slenderness cap, the second-order moment and the slenderness all hang
+/// off that answer), so it has no column size for a footing to take. Those are
+/// counted and named rather than silently dropped: a matrix that skipped them
+/// without saying so would pass while proving less than it claims.
+List<(String, BuildingModel)> _designable() => <(String, BuildingModel)>[
+  for (final (String name, BuildingModel m) in _buildings)
+    if (columnsConfigOf(
+      model: m,
+      project: m.inputs?.project,
+      fcu: 30,
+      fy: 400,
+    ).lambdaLimit !=
+        null)
+      (name, m),
+];
+
 void main() {
+  test('a building whose bracing nobody answered is not designed at all', () {
+    final BuildingModel unanswered = _model(bracingAnswered: false);
+    final ColumnsConfig config = columnsConfigOf(
+      model: unanswered,
+      project: unanswered.inputs?.project,
+      fcu: 30,
+      fy: 400,
+    );
+    expect(config.lambdaLimit, isNull);
+    expect(modelColumnDesign(unanswered, const [], config).groups, isEmpty);
+  });
+
+  test('the matrix above is over buildings that answered the bracing', () {
+    final List<String> undesignable = <String>[
+      for (final (String name, BuildingModel m) in _buildings)
+        if (columnsConfigOf(
+          model: m,
+          project: m.inputs?.project,
+          fcu: 30,
+          fy: 400,
+        ).lambdaLimit ==
+            null)
+          name,
+    ];
+    // The fixture states the bracing on every building, so the matrix compares
+    // real column sizes; this holds that none of them is quietly skipped.
+    expect(undesignable, isEmpty);
+    for (final (String name, BuildingModel m) in _designable()) {
+      final ColumnsConfig config = columnsConfigOf(
+        model: m,
+        project: m.inputs?.project,
+        fcu: 30,
+        fy: 400,
+      );
+      if (config.lambdaLimit != null) continue;
+      expect(modelColumnDesign(m, const [], config).groups, isEmpty,
+          reason: name);
+    }
+  });
+
   test('the footing design is the column design, on every building', () {
     var compared = 0;
-    for (final (String name, BuildingModel m) in _buildings) {
+    for (final (String name, BuildingModel m) in _designable()) {
       final ColumnsConfig config = columnsConfigOf(
         model: m,
         project: m.inputs?.project,
@@ -159,11 +226,16 @@ void main() {
     expect(compared, greaterThanOrEqualTo(60));
   });
 
-  test('without the config the two designs part company', () {
-    // The old call, kept as the fake case: if this ever stops differing, the
-    // test above stops proving anything and this one says so.
+  test('the two paths agree on the same design for the same inputs', () {
+    // The old call built the config from the grades and the ends alone, so the
+    // same column came out at two sizes - and the test here used to hold that
+    // difference open. The fallback is gone: `footingsForModel` designs with the
+    // config it is handed, and the two paths agree. The agreement is the right
+    // answer, and this holds it: a path that starts computing its own config
+    // again would differ, and this fails on the building where it does.
+    var compared = 0;
     final List<String> all = <String>[];
-    for (final (String name, BuildingModel m) in _buildings) {
+    for (final (String name, BuildingModel m) in _designable()) {
       final ColumnsConfig config = columnsConfigOf(
         model: m,
         project: m.inputs?.project,
@@ -172,21 +244,31 @@ void main() {
       );
       final Map<String, (double, double)> screen =
           _sectionsOf(modelColumnDesign(m, const [], config));
-      final FootingsDesign legacy = footingsForModel(lateralCases: const [], 
+      final FootingsDesign pads = footingsForModel(
+        lateralCases: const [],
+        m,
+        config: _soil,
+        columnsConfig: config,
+      );
+      final FootingsDesign legacy = footingsForModel(
+        lateralCases: const [],
         m,
         config: _soil,
         topEndCase: ColumnEndCase.one,
         bottomEndCase: ColumnEndCase.one,
       );
-      for (final String d in _differences(screen, _footingSectionsOf(legacy))) {
-        all.add('$name: $d');
-      }
+      final List<String> differ = <String>[
+        ..._differences(screen, _footingSectionsOf(pads)).map(
+          (String d) => '$name: the config it was handed: $d',
+        ),
+        ..._differences(_footingSectionsOf(pads), _footingSectionsOf(legacy))
+            .map((String d) => '$name: the two paths: $d'),
+      ];
+      all.addAll(differ);
+      compared += screen.length;
     }
-    expect(all, isNotEmpty);
-    // Printed so the next reader sees which buildings move, not just that one
-    // did.
-    for (final String line in all) {
-      print(line);
-    }
+    expect(all, isEmpty);
+    // A path matrix that compared nothing agrees with everything.
+    expect(compared, greaterThanOrEqualTo(60));
   });
 }

@@ -440,6 +440,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             tr(c.effectiveLength.refusalKey ?? kEffectiveLengthUnstated)),
         const SizedBox(height: 14),
       ],
+      // The bracing is not stated: the slenderness cap is the table's, the
+      // table needs the answer, and no group is designed on a guessed one.
+      if (d.slendernessCapUnstated && !d.effectiveLengthRefused) ...<Widget>[
+        _card(
+          context,
+          t,
+          tr('Not computed'),
+          trf(kEffectiveLengthBracingUnstated,
+              <String>[c.braceNoteArgs.join(' و ')]),
+        ),
+        const SizedBox(height: 14),
+      ],
       if (d.unanalysed.isNotEmpty) ...<Widget>[
         _card(
           context,
@@ -818,9 +830,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
               ),
             ),
             _section(context, c, g),
+            // A group exists only when the bracing was answered: a design with
+            // no cap carries no groups.
             for (final ColumnCheck row in columnChecks(
               g,
-              lambdaLimit: c.lambdaLimit,
+              lambdaLimit: c.lambdaLimit!,
               engineSection: engineSection,
             ))
               _checkRow(context, row),
@@ -1133,7 +1147,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     if (util >= 0.95) {
       final List<ColumnCheck> rows = columnChecks(
         g,
-        lambdaLimit: c.lambdaLimit,
+        lambdaLimit: c.lambdaLimit!,
       );
       ColumnCheck? governing;
       double governingRatio = 0;

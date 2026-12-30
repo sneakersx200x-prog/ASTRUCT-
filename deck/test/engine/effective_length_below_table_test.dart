@@ -61,7 +61,7 @@ void main() {
     final SectionCheck s = _check(low);
     final ColumnGroupResult g =
         s.groups.firstWhere((ColumnGroupResult r) => r.active);
-    final ColumnCheck row = columnChecks(g, lambdaLimit: low.lambdaLimit)
+    final ColumnCheck row = columnChecks(g, lambdaLimit: low.lambdaLimit!)
         .firstWhere((ColumnCheck r) => r.id == 'slenderness');
     // The ratio itself is comfortable: the review is the factor, not the
     // slenderness.
@@ -77,7 +77,7 @@ void main() {
         s.groups.firstWhere((ColumnGroupResult r) => r.active);
     expect(g.keMark, isNull);
     final ColumnCheck row =
-        columnChecks(g, lambdaLimit: _base.lambdaLimit)
+        columnChecks(g, lambdaLimit: _base.lambdaLimit!)
             .firstWhere((ColumnCheck r) => r.id == 'slenderness');
     expect(row.verdict, CheckVerdict.pass);
   });

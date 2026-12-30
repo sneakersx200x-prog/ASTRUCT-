@@ -57,7 +57,7 @@ void main() {
     expect(groups, isNotEmpty);
     final List<ColumnCheck> rows = columnChecks(
       groups.first,
-      lambdaLimit: design.config.lambdaLimit,
+      lambdaLimit: design.config.lambdaLimit!,
     );
     expect(
       rows.map((ColumnCheck r) => r.id),
@@ -81,7 +81,7 @@ void main() {
     for (final ColumnGroupResult g in groups) {
       for (final ColumnCheck row in columnChecks(
         g,
-        lambdaLimit: design.config.lambdaLimit,
+        lambdaLimit: design.config.lambdaLimit!,
       )) {
         final Map<String, dynamic> spec = _spec().firstWhere(
           (Map<String, dynamic> r) =>
@@ -106,7 +106,7 @@ void main() {
   test('the minimum steel is cl 6-4-7-أ on p.6-55, printed «٧-٤-٦»', () {
     final ColumnCheck row = columnChecks(
       groups.first,
-      lambdaLimit: design.config.lambdaLimit,
+      lambdaLimit: design.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'steel_min');
     expect(row.source.reference, contains('6-4-7'));
     expect(row.source.reference, contains('أ'));
@@ -118,7 +118,7 @@ void main() {
     final ColumnGroupResult g = groups.first;
     final ColumnCheck row = columnChecks(
       g,
-      lambdaLimit: design.config.lambdaLimit,
+      lambdaLimit: design.config.lambdaLimit!,
     ).firstWhere((ColumnCheck r) => r.id == 'steel_min');
     expect(row.value, g.asProvidedMm2);
     expect(row.limit, g.asMinMm2);
@@ -134,7 +134,7 @@ void main() {
     final ColumnGroupResult g = groups.first;
     for (final ColumnCheck row in columnChecks(
       g,
-      lambdaLimit: design.config.lambdaLimit,
+      lambdaLimit: design.config.lambdaLimit!,
     )) {
       final Map<String, dynamic> spec = _spec().firstWhere(
         (Map<String, dynamic> r) =>

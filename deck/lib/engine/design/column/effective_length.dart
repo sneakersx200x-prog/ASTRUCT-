@@ -467,3 +467,19 @@ EffectiveLength effectiveLengthRatio({
     bottomCase: bottom,
   );
 }
+
+/// The convergence row's sentence, as a dictionary key and its slots.
+///
+/// The row printed a finished English sentence built in the engine
+/// (`noteText: g.convergenceCheck`), which is one language inside another on an
+/// Arabic page - the same defect the ke mark had. It appears in the worst
+/// moment the user has: when the size did not settle, so the one sentence that
+/// explains it was the one he could not read.
+const String kConvergenceNotSettled =
+    'REVIEW: did not settle in {0} passes - the section was still growing when '
+    'the loop stopped, so the load on it is short by its own last increment of '
+    'self weight and this row is not a design';
+
+const String kConvergenceShortfall =
+    'REVIEW: the section did not meet its own demand in the passes it took '
+    '({0} mm short)';
