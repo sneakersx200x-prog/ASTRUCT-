@@ -267,36 +267,52 @@ void main() {
     expect(short.noteEn, contains('4-2-5'));
   });
 
-  test('item 2: the zone end is the one input, and it decides the row', () {
-    // Field moved: `tensionZoneEndMm`, from null to a number. The drawn run
-    // past the support is 0.75 of the workbook's Ld for the design's own bar
-    // (12 mm at fcu 25: Ld 660, so 495 mm); the extension the clause measures
-    // is what is left of that past the zone.
+  test('item 2: the zone end is read by nothing, and the row stays under review',
+      () {
+    // This is the guard the parent asked for, and it is the reason it exists:
+    // `slab.tensionZoneEnd` is a real project input, and this row does NOT read
+    // it. It used to: the extension was `0.75 Ld - zoneEnd`, where the 0.75 is
+    // the workbook's cut on its ladder (Bars!I46) and its hooked-bar threshold
+    // (Bars!N39), while item 2 holds the run past the zone to the lap of 4-2-5,
+    // L_b = Ld, and 1.3 Ld in the aggravated case.
+    //
+    // So the row measured the bar with a shorter ruler than the clause holds it
+    // to - and it could not pass at all for any zone end at or after the
+    // support face. The case below that used to make it pass passed -150 mm: a
+    // tension zone ending 150 mm BEFORE the support face, which no building
+    // has. A test that needs an impossible number to go green proves the row is
+    // broken, not that it works.
+    //
+    // Field moved: `tensionZoneEndMm`, over three values - 40 mm, the number
+    // that used to make the extension 455 mm, and the impossible -150. None of
+    // them moves the row, and none of them produces a value.
     final TwoWayDesign d = _panel(thicknessMm: 180);
     final Check waiting = slabClauseChecks(d)
         .firstWhere((Check c) => c.id == 'bar_extension');
     expect(waiting.verdict, CheckVerdict.review);
-    final double drawn = 495.0;
-    final double lap = waiting.limit!;
 
-    // A zone that ends 40 mm from the support face leaves 455 mm: under the lap.
-    final Check short = slabClauseChecks(d, tensionZoneEndMm: 40)
-        .firstWhere((Check c) => c.id == 'bar_extension');
-    expect(short.value, closeTo(drawn - 40, 1e-6));
-    expect(short.verdict, lap > drawn - 40 ? CheckVerdict.fail : CheckVerdict.pass);
+    for (final double zoneEnd in <double>[40, -150, 0, 495]) {
+      final Check c = slabClauseChecks(d, tensionZoneEndMm: zoneEnd)
+          .firstWhere((Check x) => x.id == 'bar_extension');
+      expect(c.verdict, CheckVerdict.review,
+          reason: 'a zone end of $zoneEnd mm cannot settle a row that needs the '
+              'drawn length to know how far the bar runs past it');
+      expect(c.value, isNull,
+          reason: 'no number was held, so the row carries none - a 0.75 Ld '
+              'extension would be the sheet cut wearing the clause\'s name');
+      expect(c.hasFillIn, isTrue,
+          reason: 'the row says what it is waiting for');
+    }
 
-    // Field moved: the zone end, out to exactly the drawn run less the lap. At
-    // that point the extension is the lap and the row passes.
-    final Check atLap = slabClauseChecks(d, tensionZoneEndMm: drawn - lap)
-        .firstWhere((Check c) => c.id == 'bar_extension');
-    expect(atLap.value, closeTo(lap, 1e-6));
-    expect(atLap.verdict, CheckVerdict.pass);
-
-    // Field moved: one millimetre further out, so the extension is one under
-    // the lap - the row that a single number closes, and reopens.
-    final Check under = slabClauseChecks(d, tensionZoneEndMm: drawn - lap + 1)
-        .firstWhere((Check c) => c.id == 'bar_extension');
-    expect(under.verdict, CheckVerdict.fail);
+    // And the one input that does move it still does: the extension itself.
+    final Check held = slabClauseChecks(
+      d,
+      tensionZoneEndMm: 40,
+      extensionBeyondTensionZoneMm: waiting.limit,
+    ).firstWhere((Check c) => c.id == 'bar_extension');
+    expect(held.verdict, CheckVerdict.pass,
+        reason: 'a held extension at the lap is a check, and it runs');
+    expect(held.value, closeTo(waiting.limit!, 1e-6));
   });
 
   test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
@@ -394,14 +410,23 @@ void main() {
     int isolated = 0;
     for (final Check c in slabClauseChecks(d)) {
       final String n = c.note();
+      // An isolate opens with any of three characters - LRI (2066), RLI (2067)
+      // or FSI (2068) - and closes with PDI (2069). This counted LRI only, so a
+      // note that isolated a number with FSI, which is the right mark for a
+      // number whose direction is not known from the source, had its PDI
+      // counted and its opener not: the depth went negative and the guard
+      // reported an unclosed isolate that was closed. The guard was measuring
+      // one kind of isolate while the notes used another.
       int depth = 0;
       for (int i = 0; i < n.length; i++) {
-        if (n[i] == '\u2066') depth++;
+        if (n[i] == '\u2066' || n[i] == '\u2067' || n[i] == '\u2068') depth++;
         if (n[i] == '\u2069') depth--;
         if (depth < 0) break;
       }
       expect(depth, 0, reason: '${c.id}: an isolate opens and never closes');
-      if (n.contains('\u2066')) isolated++;
+      if (n.contains('\u2066') || n.contains('\u2067') || n.contains('\u2068')) {
+        isolated++;
+      }
     }
     expect(isolated, greaterThan(0), reason: 'no note carried an isolated number');
 
