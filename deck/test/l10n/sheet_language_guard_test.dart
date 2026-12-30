@@ -458,6 +458,13 @@ void main() {
     // numbers catch a line moved. Nine labels taken out of one file and put in
     // another keep the total at 45 while the debt has only been hidden, and
     // only the per-file ceiling sees that.
+    // The line each one is on, printed before the assertion: a guard that says
+    // "there is one" and not where sends the reader hunting through a file of
+    // sixty labels, which is how a guard becomes something people skip.
+    if (problems.isNotEmpty) {
+      // ignore: avoid_print
+      print('sheet language, over the ceiling:\n${problems.join('\n')}');
+    }
     for (final e in perFile.entries) {
       expect(
         e.value,
@@ -465,7 +472,8 @@ void main() {
         reason: '${e.key} holds ${e.value} English labels and its ceiling is '
             '${_debt[e.key] ?? 0}. If it grew, translate the new label or mark '
             'it deliberately English. If it shrank, lower the ceiling in the '
-            'same commit - a ceiling that stays put is a number, not a ceiling.',
+            'same commit - a ceiling that stays put is a number, not a ceiling.\n'
+            '${problems.where((p) => p.startsWith(e.key)).join('\n')}',
       );
     }
     // 11 was the number on an older tree and the tree moved under it: measured

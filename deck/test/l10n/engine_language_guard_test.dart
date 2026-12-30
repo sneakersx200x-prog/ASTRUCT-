@@ -44,6 +44,11 @@ const Map<String, int> _arabicCeilings = <String, int>{
   // جدول (٤-١٣) itself, moved out of the aggregate engine: the table is Arabic
   // in the printed code, and these two files are where it lives now. The lines
   // came out of the aggregate engine's own count, they did not arrive new.
+  // place_table: 58 - data, not prose. Arabic place names from the rows of
+  // table (8-2-b) p.119 and table (7-1) p.7-86, which print them in Arabic.
+  // TODO English column: the English report currently prints Arabic place
+  // names, because the table carries governorateAr and cityAr and nothing else.
+  'lib/engine/input/site/place_table.dart': 58,
   'lib/engine/input/covers/cover_table.dart': 1,
   'lib/engine/input/covers/cover_governs.dart': 15,
   // 2 -> 3 on 29 Dec 2026: the fire line's comment names جدول (٤-١٣) beside the

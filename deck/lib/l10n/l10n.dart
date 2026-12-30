@@ -7080,6 +7080,8 @@ const Map<String, String> _ar = {
   "the span's own moment, before any override the design was given": 'عزم البحر نفسه، قبل أي تجاوز اتدى للتصميم',
   'Design moment used  Mu': 'عزم التصميم المستخدم  Mu',
   'the moment this section was designed for': 'العزم اللي اتصمم عليه المقطع ده',
+  'clear height over the diameter; Table 6-7 p.6-43 for the short-column limit, Table 6-8 for the ceiling':
+      'الارتفاع الصافي على القطر؛ جدول 6-7 ص.6-43 لحد العمود القصير، وجدول 6-8 للسقف',
   'Section limit  Mu lim': 'حد المقطع  Mu lim',
   'the balanced limit of the section as detailed': 'حد الاتزان للمقطع كما هو مفصل',
   'Moment against the section limit': 'العزم مقابل حد المقطع',

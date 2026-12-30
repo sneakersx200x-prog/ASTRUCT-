@@ -57,6 +57,7 @@ List<(String, String)> siteReportRows(Project project, String lang) {
     rows.add((
       docTr(lang, 'The basic wind speed'),
       '${vTyped.toStringAsFixed(0)} m/s · ${docTr(lang, 'typed by you')} · '
+          // sheet: deliberately English
           'table (7-1) p.7-86 prints '
           '${_printedSpeed(siteName)?.toStringAsFixed(0) ?? '—'} m/s',
     ));
@@ -97,6 +98,7 @@ List<(String, String)> siteReportRows(Project project, String lang) {
 
   rows.add((
     docTr(lang, 'The coordinates came from'),
+    // sheet: deliberately English
     'GeoNames, CC BY 4.0, 30 December 2026',
   ));
   return rows;

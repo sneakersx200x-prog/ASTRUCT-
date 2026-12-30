@@ -566,9 +566,11 @@ class ColumnSheet {
           '-',
           result.slendernessLimit == null
               ? 'the bracing was never stated, so there is no limit'
+              // The ceiling is a number, so it belongs with the numbers: the
+              // label is one static sentence the dictionary can answer, and a
+              // label with a slot in it is a label no dictionary ever sees.
               : 'clear height over the diameter; Table 6-7 p.6-43 for the '
-                    'short-column limit, Table 6-8 for the ceiling '
-                    '${result.slenderCeiling?.toStringAsFixed(0) ?? '?'}',
+                    'short-column limit, Table 6-8 for the ceiling',
           result.slenderness == null || result.slendernessLimit == null
               ? 'NOT COMPUTED'
               : (result.slenderness! <= result.slendernessLimit!
