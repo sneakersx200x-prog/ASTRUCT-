@@ -100,7 +100,11 @@ const List<SlabField> kSlabFields = <SlabField>[
   SlabField('shortContinuity', 'Continuous edges, short way', '0-2', required: false),
   SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
   SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
-  SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
+  // The live load is the loads module's, the same key the model reads: a field
+  // that pointed at `slab/wLive` was a second house for one number, and the two
+  // readers answered differently - the page showed 3.00 and the design saw null.
+  SlabField('wLive', 'Live part of the load', 'kN/m2',
+      module: 'loads', storeKey: 'live', required: false),
   // Item 2 of 6-2-1-2-3 measures a bar's run past the end of its tension zone,
   // and the schedule does not compute where that zone ends. This is the one
   // input the row waits on: the distance from the support face to the end of
@@ -912,8 +916,20 @@ class _SlabScreenState extends State<SlabScreen> {
   /// They used to be two fields here and a separate set on the loads screen: a
   /// slab designed on one load and billed on another. There is one source now,
   /// and it is the loads the building carries.
-  double? get _modelWu => context.app.model?.loads.factoredKnm2;
-  double? get _modelLive => context.app.model?.loads.liveKnm2;
+  /// The design load: the building's when it has one, and the project's own
+  /// number when it does not. The fallback is the one `report_inputs.dart`
+  /// already takes, so the page and the report read one number.
+  double? get _modelWu =>
+      context.app.model?.loads.factoredKnm2 ??
+      _project?.maybeNumber('slab', 'wu');
+
+  /// The live part of the load, from the loads module the loads screen writes.
+  /// A project that holds only the old `slab/wLive` copy still reads: the copy
+  /// is the same number, and a page that refused it designed nothing at all.
+  double? get _modelLive =>
+      context.app.model?.loads.liveKnm2 ??
+      _project?.maybeNumber('loads', 'live') ??
+      _project?.maybeNumber('slab', 'wLive');
 
   /// The fields that are read-outs of the model rather than typed here.
   ///
