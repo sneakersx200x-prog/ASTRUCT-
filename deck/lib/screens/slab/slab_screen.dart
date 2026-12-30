@@ -27,6 +27,9 @@ import '../../engine/input/project/project_inputs.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/ribbed_section_painter.dart';
 import '../../state/app_state.dart';
+import '../../engine/design/model/loads_of_project.dart';
+import '../../engine/input/loads/load_model.dart';
+import '../loads/loads_screen.dart' show kLoadFields;
 import '../../state/project_store.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -934,15 +937,52 @@ class _SlabScreenState extends State<SlabScreen> {
   /// The design load: the building's when it has one, and the project's own
   /// number when it does not. The fallback is the one `report_inputs.dart`
   /// already takes, so the page and the report read one number.
-  double? get _modelWu =>
-      context.app.model?.loads.factoredKnm2 ??
-      _project?.maybeNumber('slab', 'wu');
+  double? get _modelWu {
+    final double? fromModel = context.app.model?.loads.factoredKnm2;
+    if (fromModel != null) return fromModel;
+    final double? fromPage = _loadsOfPage?.factoredKnm2;
+    if (fromPage != null) return fromPage;
+    return _project?.maybeNumber('slab', 'wu');
+  }
+
+  /// The project's own loads, built here when the building's model is not
+  /// there.
+  ///
+  /// The model is null while any of the eight loads is missing, and the page
+  /// then fell back to a `slab/wu` copy a new project does not hold: the design
+  /// load was null, `_twoWay` was null, and the page printed nothing at all -
+  /// not a wrong number, silence. The same reader the rest of the app uses
+  /// builds the loads from the project's own fields, so a project that has them
+  /// designs without a model.
+  LoadModel? get _loadsOfPage {
+    final Project? p = _project;
+    final double? t = _read('thickness');
+    if (p == null || t == null) return null;
+    return loadsOfProject(p, slabThicknessM: t / 1000);
+  }
+
+  /// The first load the project does not hold, by the name of the field that
+  /// holds it.
+  ///
+  /// The page may not go silent when it cannot design: it either designs from
+  /// what the project has, or it says which load is missing and where it is
+  /// entered.
+  String? get _missingLoad {
+    final Project? p = _project;
+    if (p == null) return null;
+    for (final (String key, String label) in kLoadFields) {
+      if (p.maybeNumber('loads', key) == null) return label;
+    }
+    if (p.maybeNumber('loads', 'gConc') == null) return 'Concrete unit weight';
+    return null;
+  }
 
   /// The live part of the load, from the loads module the loads screen writes.
   /// A project that holds only the old `slab/wLive` copy still reads: the copy
   /// is the same number, and a page that refused it designed nothing at all.
   double? get _modelLive =>
       context.app.model?.loads.liveKnm2 ??
+      _loadsOfPage?.liveKnm2 ??
       _project?.maybeNumber('loads', 'live') ??
       _project?.maybeNumber('slab', 'wLive');
 
@@ -1528,7 +1568,11 @@ class _SlabScreenState extends State<SlabScreen> {
               if (ribbed ? rows.isEmpty : inputs == null)
                 Text(
                   '${tr('Not computed')} — ${tr('missing')}: '
-                  '${(ribbed ? _ribbedMissing : _missing.map((SlabField f) => tr(f.labelEn)).toList()).join(' · ')}',
+                  '${(ribbed ? _ribbedMissing : _missing.map((SlabField f) => tr(f.labelEn)).toList()).join(' · ')}'
+                  // A design load the page could not build is a load the project
+                  // does not hold, and the reader is told which one and where it
+                  // is entered rather than left with a blank page.
+                  '${_missingLoad == null ? '' : ' · ${tr('the load')}: ${tr(_missingLoad!)} (${tr('loads screen')})'}',
                   style: ts(context, size: 12.5, color: t.amber),
                 )
               else
