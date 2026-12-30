@@ -808,6 +808,12 @@ const Map<String, String> _ar = {
   // was established, and the two pages say that in the reader's language:
   // the register's own words are matched in lib/data/code_register.dart and
   // are never printed raw.
+  // A report that stopped: report_action wraps whatever the build threw and
+  // prints it in the failure, so these two reach the reader.
+  'a drawing step has to be greater than zero, and this one is not':
+      'خطوة الرسم لازم تكون أكبر من صفر، والخطوة دي مش كده',
+  'the end of a drawing run is not a number':
+      'نهاية خط الرسم مش رقم',
   'THE CODE TABLES':
       'جداول الكود',
   'the registers could not be read':

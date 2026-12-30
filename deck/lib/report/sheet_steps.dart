@@ -11,6 +11,7 @@
 // a bar spacing, a mesh pitch, a stirrup spacing, a page height. So the step is
 // checked in one place, and a zero is an exception with a name instead of a
 // loop with no end.
+import 'package:astruct/l10n/l10n.dart';
 
 /// The positions `from, from + step, ...` below [to], with the step checked.
 ///
@@ -27,11 +28,18 @@ List<double> stepsAcross({
     throw ArgumentError.value(
       step,
       'step',
-      'a drawing step has to be greater than zero, and this one is not',
+      // A thrown message can reach the reader: report_action catches whatever
+      // the build throws and prints the cause inside the failure, so an English
+      // sentence here is English in an Arabic dialog.
+      tr('a drawing step has to be greater than zero, and this one is not'),
     );
   }
   if (!to.isFinite) {
-    throw ArgumentError.value(to, 'to', 'the end of a drawing run is not a number');
+    throw ArgumentError.value(
+      to,
+      'to',
+      tr('the end of a drawing run is not a number'),
+    );
   }
   final List<double> out = <double>[];
   for (double x = from; x < to; x += step) {
