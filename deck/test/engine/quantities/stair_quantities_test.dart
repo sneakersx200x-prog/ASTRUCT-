@@ -99,6 +99,11 @@ void main() {
       p.setValue('slab', 'fcu', 30);
       p.setValue('slab', 'fy', 400);
       p.setValue('slab', 'barDia', 16);
+      // The cover the stair is detailed to, typed where the app types it. The
+      // cover is read before anything else about a stair - it is the number
+      // every member is detailed to - so a fixture that expects a count has to
+      // give one, the same way the stair page's own project carries it.
+      p.setValue('cover', 'slab', 25);
       // The stair's design reads the floor-to-floor from the project, the way
       // the app's own project carries it.
       p.setValue('model', 'storeyHeightM', 3.1);
@@ -140,6 +145,9 @@ void main() {
       p.setValue('slab', 'fcu', 30);
       p.setValue('slab', 'fy', 400);
       p.setValue('model', 'storeyHeightM', 3.1);
+      // The cover first, and the support second: this test is about the
+      // support's sentence, so it gives the cover the stair also needs.
+      p.setValue('cover', 'slab', 25);
       final BuildingModel model = BuildingModel(
         xSpans: const <double>[4],
         ySpans: const <double>[5],

@@ -137,7 +137,14 @@ one, and the two that were only slow are gone.
   Arabic-Indic digit fails at once. This one is a mechanical repair of the
   entries, not a decision.
 
-**A stale test, or a test short of an input the engine now needs:**
+**A stale test, or a test short of an input the engine now needs:** (fixed: both
+names below are green now. The cover is read before anything else about a
+stair, which is the order the reviewer chose - the cover is a general input
+every member is detailed to - so the tests give a cover and the support gate is
+then reached. The engine was not changed.)
+
+**Repaired:** the dictionary's Arabic-Indic digits: eight entries, mechanical,
+the digits swapped for Latin ones and nothing else touched.
 
 - `test/engine/quantities/stair_quantities_test.dart` - `the stair steel a
   marked bay with grades weighs the schedule's own rows`
@@ -187,7 +194,6 @@ a ribbed building gets the ribbed sheet, not a solid one
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
-the app dictionary carries no Arabic-Indic digit either
 the column row laps at every floor, as the sheet does
 the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
@@ -197,7 +203,5 @@ the plan prints its own page
 the published size carries its own demand
 the row is on the card, and it starts not set
 the rows print as Checks with their Arabic names and their state
-the stair steel a marked bay with grades weighs the schedule's own rows
-the stair steel with no support stated the steel is a dash, and the reason names the input
 two spans give four cases: dead, dead+live, and one per span
 <!-- gate:end known reds -->
