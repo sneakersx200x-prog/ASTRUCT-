@@ -765,8 +765,10 @@ class _SlabScreenState extends State<SlabScreen> {
         'mm',
         tr('span + 2 x 0.75 Ld, the sheet\'s own rule (Bars!I46) and not a code '
             'clause; the curtailment note in 6-2-2-4 is read: it sets a solid '
-            'zone over the support and prints no length, so this app takes the '
-            'solid zone as the support width'),
+            'zone over the support and prints no length. The app\'s decision: '
+            'the solid zone is the support width, and that width is the '
+            'supporting beam\'s - a number this engine does not hold, so the '
+            'row names the decision and no length'),
         Verification.definition,
         '',
       ));
