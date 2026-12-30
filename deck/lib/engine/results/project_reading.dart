@@ -28,6 +28,10 @@ import '../../plan_editor/plan_source.dart' show PlanOpening, PlanSource, PlanWa
 import '../design/schedule/schedule_engine.dart';
 import '../design/slab/slab_ribbed_for_model.dart';
 import '../design/slab/slab_panels_for_model.dart';
+import '../design/quantities/stair_quantities.dart';
+import '../design/schedule/bar_schedules.dart';
+import '../design/stair/stair_detailing.dart';
+import '../design/beam/beam_crack.dart';
 import '../design/slab/slab_two_way.dart';
 import '../input/materials/material_inputs.dart';
 import '../input/project/project.dart';
@@ -49,6 +53,7 @@ class ProjectReading {
     required this.columns,
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.slabOnGround = false,
+    this.stairCrack,
     required this.footings,
     required this.schedule,
     required this.board,
@@ -85,6 +90,9 @@ class ProjectReading {
   /// claimed they were on the ground would apply a clause the engineer never
   /// entered.
   final bool slabOnGround;
+
+  /// The stair's crack width, from the detail the bill builds for it.
+  final BeamCrackResult? stairCrack;
   final FootingsDesign? footings;
   final BarSchedule? schedule;
   final QuantityBoard? board;
@@ -146,6 +154,7 @@ class ProjectReading {
         const <({BeamLine line, BeamLineDesign design})>[];
     List<ConcreteRow> rows = const <ConcreteRow>[];
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
+    BeamCrackResult? stairCrack;
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project, model: model);
@@ -209,6 +218,23 @@ class ProjectReading {
       // for. Designing them twice was how the concrete came to read one
       // thickness and the steel another.
       final SlabPanels slabPanels = slabPanelsForModel(model);
+      // One stair, one detail: the takeoff the bill uses, read for its crack.
+      // The waist is a slab, and the design carries its own width now.
+      stairCrack = () {
+        if (grades.fcu == null || grades.fy == null) return null;
+        final StairDetail? d = stairDetailForSchedule(
+          project: project,
+          fcu: grades.fcu!,
+          fy: grades.fy!,
+          spaceInput: stairSpaceInputFor(model),
+        );
+        if (d == null || d.refused) return null;
+        for (final StairFlight f in d.flights) {
+          final BeamCrackResult? c = f.design.crack;
+          if (c != null) return c;
+        }
+        return null;
+      }();
       slabs = slabPanels;
       slabPanelList = slabPanels.panels;
       final List<({String id, TwoWayDesign design})> panelList =
@@ -348,6 +374,7 @@ class ProjectReading {
       board: board,
       materials: materials,
       slabs: slabs,
+      stairCrack: stairCrack,
       tensionZoneEndMm: project.maybeNumber('slab', 'tensionZoneEnd'),
       rows: rows,
       slabPanels: SlabPanels(

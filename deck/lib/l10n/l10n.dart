@@ -2442,6 +2442,11 @@ const Map<String, String> _ar = {
 
   'What the tables also require': 'ما تشترطه الجداول أيضا',
   'durability': 'الدوام',
+  'Stair crack width': 'عرض شرخ السلم',
+  'no stair is detailed, or the stair holds no cover':
+      'مفيش سلم متفصّل، أو السلم مامسكش غطا',
+  'the waist, on a one-metre strip: the limit {0} mm from the exposure section':
+      'الصاري، على شريحة متر: الحد {0} مم من قسم التعرض',
   'Durability condition': 'شرط الدوامة',
   'the crack needs a depth of {0} mm: the same bars in a deeper section':
       'الشرخ محتاج عمق {0} مم: نفس الحديد في مقطع أعمق',

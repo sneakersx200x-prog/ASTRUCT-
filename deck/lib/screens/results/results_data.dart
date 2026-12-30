@@ -11,6 +11,7 @@
 // reader had no way to tell a sample from his own building.
 import '../../data/models.dart' show fmtNum;
 import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/beam/beam_crack.dart';
 import '../../engine/design/foundation/footing_engine.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/results/lateral_cases.dart';
@@ -292,6 +293,7 @@ class ResultsData {
         columns,
         slabPanels: reading.slabPanels,
         slabEnteredMm: model.slabThicknessM * 1000,
+        stairCrack: reading.stairCrack,
         why: noGrades,
         lateral: reading.lateralCases,
         footingSeismic: reading.footingSeismic,
@@ -503,6 +505,7 @@ class ResultsData {
     // thickness the man entered. The check row compares the two with the
     // thickness the deflection route asks for, on the panel that decides it.
     SlabPanels? slabPanels,
+    BeamCrackResult? stairCrack,
     double? slabEnteredMm,
   }) {
     // Column dimensions: a real design result when the columns were designed.
@@ -599,6 +602,25 @@ class ResultsData {
             'the ductility level and the joint capacities the column design '
             'does not hand out',
           ),
+        ),
+        // The stair's crack width, from the detail the bill builds for it.
+        FamilyRow(
+          id: 'stair_crack',
+          kind: FamilyKind.check,
+          label: tr('Stair crack width'),
+          unit: 'mm',
+          value: stairCrack?.width?.wkMm,
+          decimals: 3,
+          state: stairCrack?.width == null ? FamilyState.noInput : FamilyState.none,
+          missing: stairCrack?.width == null
+              ? (stairCrack?.refusal != null
+                  ? tr(stairCrack!.refusal!.key)
+                  : tr('no stair is detailed, or the stair holds no cover'))
+              : null,
+          note: stairCrack?.width == null
+              ? null
+              : trf('the waist, on a one-metre strip: the limit {0} mm from the exposure section',
+                  <String>[stairCrack!.width!.wMaxMm.toStringAsFixed(2)]),
         ),
         FamilyRow(
           id: 'stairs',
