@@ -180,7 +180,7 @@ ColumnsConfig columnsConfigOf({
     braceSymmetric: braceCondition(StorageKey.modelBraceConditionSymmetric),
     braceNoLargeOpenings: braceCondition(StorageKey.modelBraceConditionNoLargeOpenings),
     braceNoSuddenStiffness: braceCondition(StorageKey.modelBraceConditionNoSuddenStiffness),
-    braceUniformLoads: braceCondition('braceConditionUniformLoads'),
+    braceUniformLoads: braceCondition(StorageKey.modelBraceConditionUniformLoads),
     stiffness: stiffnessOf(project),
   );
 }
