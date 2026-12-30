@@ -36,6 +36,7 @@ import '../../engine/input/project/project_inputs.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/column_section_painter.dart';
+import '../../painters/column_sketch_painter.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
@@ -185,6 +186,43 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   double? _v(TextEditingController c) =>
       parseFinite(c.text.trim().replaceAll(',', '.'));
 
+
+  /// The column as the inputs describe it, before the design runs.
+  ///
+  /// The page drew nothing at all until the design existed, so a project with a
+  /// grid and no materials opened on a card and no shape: the reader could not
+  /// tell a page waiting for him from a page with nothing on it. The sketch is
+  /// the size the model holds, with the bars and the cover left to the design
+  /// and said so under the section.
+  Widget? _sketch(BuildContext context, AppTokens t, Project? project) {
+    final double? sideM = project?.maybeNumber('model', 'columnSideM');
+    if (sideM == null || sideM <= 0) return null;
+    final double sideMm = sideM * 1000;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SizedBox(
+        // Tall enough for the section, its two dimensions and the line under
+        // them: at 190 the call ran into the dimension.
+        height: 235,
+        child: CustomPaint(
+          painter: ColumnSketchPainter(
+            bMm: sideMm,
+            hMm: sideMm,
+            coverMm: null,
+            callLabel:
+                '${tr('from the inputs')} · ${tr('the size')} '
+                '${sideMm.round()} · ${tr('the bars and the cover come with the design')}',
+            tokens: t,
+            fontFamily: DefaultTextStyle.of(context).style.fontFamily ??
+                Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+                'Inter',
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
@@ -281,6 +319,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       body.add(_endCaseCard(context, t));
       body.add(_braceCard(context, t, engineConfig));
       if (design == null) {
+        final Widget? sketch = _sketch(context, t, project);
+        if (sketch != null) body.add(sketch);
         body.add(project == null
             ? _card(context, t, tr('No project open'),
                 tr('Open a project to see its columns'),
@@ -302,6 +342,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       } else if (design.groups.isEmpty && design.refusal != null) {
         // An empty page with no reason reads as "the building has no columns".
         // The design knows why it produced nothing; the card says it.
+        final Widget? sketch = _sketch(context, t, project);
+        if (sketch != null) body.add(sketch);
         body.add(_card(context, t, tr('Not computed'), tr(design.refusal!)));
       } else {
         body.addAll(_engineBody(context, t, design));
