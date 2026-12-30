@@ -79,16 +79,32 @@ void main() {
     expect(lateral.baseOverturningKNm, closeTo(sumFz, 1e-6));
   });
 
-  test('the torsion is carried when the plan dimension is entered', () {
+  test('the torsion is carried, one arm per direction', () {
     expect(lateral.torsionReason, isNull);
     expect(lateral.cases.first.storeyTorsionKNm, hasLength(5));
-    // e_ai = 0.05 L on a 24 m side: every torsional moment is that arm times
-    // the storey force, so the pair is checked and not just its length.
-    final double e = 0.05 * 24;
-    final List<double> f = lateral.cases.first.storeyForcesKN;
-    final List<double> t = lateral.cases.first.storeyTorsionKNm;
-    for (var k = 0; k < f.length; k++) {
-      expect(t[k], closeTo(e * f[k], 1e-6));
+    // e_ai = 0.05 L_i, 8-7-2 (8-15) p.135, and L_i is the dimension measured
+    // ACROSS the direction of the force: «بعد الدور المتعامد على اتجاه حساب
+    // أحمال الزلازل».
+    //
+    // The plan is 24 m long and 14 m wide. A push in X acts across the 14 m
+    // width, so its arm is 0.05 x 14 = 0.70 m; a push in Y acts across the 24 m
+    // length, so its arm is 0.05 x 24 = 1.20 m. This test asserted 1.20 for the
+    // X case as well, which is one eccentricity serving both directions - the
+    // defect, written down as an expectation. The ratio between the two is
+    // 1.2 / 0.7 = 1.7143, which is exactly what the old expectation and the new
+    // number differ by.
+    final Map<String, double> armByAxis = <String, double>{
+      'x': 0.05 * 14,
+      'y': 0.05 * 24,
+    };
+    for (final LateralCase c in lateral.cases) {
+      final double e = armByAxis[c.axis]!;
+      final List<double> f = c.storeyForcesKN;
+      final List<double> t = c.storeyTorsionKNm;
+      expect(t, hasLength(f.length), reason: c.axis);
+      for (var k = 0; k < f.length; k++) {
+        expect(t[k], closeTo(e * f[k], 1e-6), reason: '${c.axis} storey $k');
+      }
     }
   });
 

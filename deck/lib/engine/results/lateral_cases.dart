@@ -106,10 +106,17 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
       // The torsion each storey carries, when every storey has one. One storey
       // without it means the plan dimension is not entered, and a list padded
       // with zeros would read as a symmetric building.
-      final bool torsionKnown =
-          forces.every((SeismicStoreyForce f) => f.torsionKNm != null);
-      final List<double> torsion = torsionKnown
-          ? <double>[for (final SeismicStoreyForce f in forces) f.torsionKNm!]
+      // One torsion per direction: the eccentricity of a force in X is read
+      // off the width and the one for Y off the length, 8-7-2 (8-15) p.135.
+      final bool torsionXKnown =
+          forces.every((SeismicStoreyForce f) => f.torsionXKNm != null);
+      final bool torsionYKnown =
+          forces.every((SeismicStoreyForce f) => f.torsionYKNm != null);
+      final List<double> torsionX = torsionXKnown
+          ? <double>[for (final SeismicStoreyForce f in forces) f.torsionXKNm!]
+          : const <double>[];
+      final List<double> torsionY = torsionYKnown
+          ? <double>[for (final SeismicStoreyForce f in forces) f.torsionYKNm!]
           : const <double>[];
       LateralCase build(String axis) => LateralCase(
         name: 'seismic $axis',
@@ -117,7 +124,7 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
         storeyForcesKN: <double>[
           for (final SeismicStoreyForce f in forces) f.forceKN,
         ],
-        storeyTorsionKNm: torsion,
+        storeyTorsionKNm: axis == 'x' ? torsionX : torsionY,
       );
       cases.add(build('x'));
       cases.add(build('y'));
@@ -129,10 +136,11 @@ LateralCases lateralCasesOf(Project? project, {BuildingModel? model}) {
         0,
         (double a, SeismicStoreyForce f) => a + f.momentAboutBaseKNm,
       );
-      torsionReason = torsionKnown
+      torsionReason = torsionXKnown && torsionYKnown
           ? null
-          : 'the building plan length is not entered, so e_ai = 0.05 L and the '
-                'torsional moment are not computed - not zero torsion';
+          : 'the building plan dimensions are not both entered, so e_ai = 0.05 '
+                'L_i (8-7-2 eq 8-15 p.135) and the torsional moment are not '
+                'computed - not zero torsion';
     }
   }
 

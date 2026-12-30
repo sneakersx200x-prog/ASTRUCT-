@@ -992,8 +992,13 @@ List<Frame3Load> lateralLoads(
         // stood here as s^4 / (12 h^3), twelve times too soft against a wall's
         // t L^3 / h^3 - the wall's own 12 has always cancelled - so the two
         // elements were compared on two different scales.
+        // The lever of a torsion about the vertical is the distance measured
+        // ACROSS the push, not along it: 8-7-2 p.139 defines x as «بعد العنصر
+        // ... مقاسًا في اتجاه متعامد على الاتجاه الذي يتم فيه حساب الأحمال».
+        // It stood here as the coordinate along the push, which put every
+        // element's arm on the wrong axis.
         holds.add((
-          c.axis == 'x' ? col.xM : col.yM,
+          c.axis == 'x' ? col.yM : col.xM,
           (sideM * sideM * sideM * sideM) / (h * h * h),
         ));
       }
@@ -1018,6 +1023,7 @@ List<Frame3Load> lateralLoads(
         // the uncracked one is slightly on the wrong side: it hands the stiff
         // side more of the push than it will take.
         holds.add((
+          // Perpendicular to the push, the same rule as the columns above.
           alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
           wallStiffnessOnTheColumnScale(
             thicknessM: wall.thicknessM,
@@ -1043,7 +1049,7 @@ List<Frame3Load> lateralLoads(
       centre = centre / total;
       for (final k in present) {
         final col = columns[k];
-        arms.add((c.axis == 'x' ? col.xM : col.yM) - centre);
+        arms.add((c.axis == 'x' ? col.yM : col.xM) - centre);
       }
     }
     // The force pair must net to zero on the elements that receive it. The
@@ -1063,11 +1069,15 @@ List<Frame3Load> lateralLoads(
       var fx = c.axis == 'x' ? share : 0.0;
       var fz = c.axis == 'y' ? share : 0.0;
       if (torsion != null && torsion != 0 && sumSq > 0 && pos < arms.length) {
-        // A push along x turned about the vertical gives a force along z, and
-        // the other way round. The sign is the arm's own.
+        // A torsion about the vertical adds a shear in the SAME direction as
+        // the push, signed by which side of the centre of rigidity the element
+        // stands on: an element at distance r across the push takes T r / sum
+        // r^2 along the push. It stood here as a force along z - out of the
+        // floor, where it changed no lateral design and added a vertical load
+        // nobody applied.
         final f = torsion * pairArms[pos] / sumSq;
         if (c.axis == 'x') {
-          fz += f;
+          fx += f;
         } else {
           fx += f;
         }
@@ -1147,7 +1157,24 @@ class LateralElementShare {
     required this.stiffness,
     required this.shareKN,
     required this.totalKN,
+    this.directKN = 0,
+    this.torsionalKN = 0,
+    this.eccentricityM = 0,
   });
+
+  /// What the stiffness alone would give this element, kN: F x k / sum k. The
+  /// difference between this and [shareKN] is the moment the floor carries.
+  final double directKN;
+
+  /// The part of [shareKN] that the storey's torsion put on this element, kN,
+  /// signed by which side of the centre of stiffness it stands on. The opposite
+  /// sign takes the same amount away, and the two together sum to zero: a
+  /// torsion redistributes, it does not add.
+  final double torsionalKN;
+
+  /// The accidental eccentricity the torsion was formed with, m: e_ai = 0.05
+  /// L_i, 8-7-2 equation (8-15) p.135.
+  final double eccentricityM;
 
   final String columnId;
 
@@ -1177,7 +1204,23 @@ List<LateralElementShare> lateralShares(
   int floorsPerGroup = 3,
   double wallStiffnessFactor = 0.5,
 }) {
+  // The distribution the frame is actually loaded with, read here rather than
+  // computed a second time. It used to be recomputed by stiffness, and the two
+  // agreed only while the case carried no torsion: the moment 8-7-3-2-4 item 1
+  // (8-19, p.138) puts on a floor is applied by lateralLoads and was invisible
+  // on this page, so the row printed one number for a force the design carried
+  // at another. A share read off the frame cannot drift from the frame.
+  final List<Frame3Load> loads = lateralLoads(
+    model,
+    probe,
+    c,
+    wallStiffnessFactor,
+    columnSideMmByCode: columnSideMmByCode,
+    floorsPerGroup: floorsPerGroup,
+  );
+  final bool alongX = c.axis.toLowerCase().startsWith('x');
   final out = <LateralElementShare>[];
+  var at = 0;
   for (var s = 0; s < c.storeyForcesKN.length; s++) {
     final level = s + 1;
     if (level >= probe.nodeOf.length) break;
@@ -1194,15 +1237,29 @@ List<LateralElementShare> lateralShares(
     final List<double> stiffness = <double>[...f.columns, ...f.walls];
     final total = stiffness.fold(0.0, (double a, double e) => a + e);
     for (var pos = 0; pos < f.present.length; pos++) {
+      // The stiffness share is what the element would take with no torsion;
+      // the frame's own number is what it takes. The difference is the moment
+      // the floor was given, and the row can say which of the two it prints.
+      final double direct = total <= 0
+          ? c.storeyForcesKN[s] / f.present.length
+          : c.storeyForcesKN[s] * stiffness[pos] / total;
+      final double applied = at < loads.length
+          ? (alongX ? loads[at].fx.abs() : loads[at].fy.abs())
+          : direct;
+      at++;
       out.add(
         LateralElementShare(
           columnId: model.columns[f.present[pos]].id,
           storey: level,
           stiffness: stiffness[pos],
-          shareKN: total <= 0
-              ? c.storeyForcesKN[s] / f.present.length
-              : c.storeyForcesKN[s] * stiffness[pos] / total,
+          shareKN: applied,
           totalKN: c.storeyForcesKN[s],
+          directKN: direct,
+          torsionalKN: applied - direct,
+          eccentricityM: s < c.storeyTorsionKNm.length &&
+                  c.storeyForcesKN[s] != 0
+              ? c.storeyTorsionKNm[s] / c.storeyForcesKN[s]
+              : 0,
         ),
       );
     }

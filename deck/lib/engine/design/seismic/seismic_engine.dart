@@ -194,8 +194,10 @@ class SeismicStoreyForce {
     required this.forceKN,
     required this.shearKN,
     required this.momentAboutBaseKNm,
-    required this.eccentricityM,
-    required this.torsionKNm,
+    required this.eccentricityXM,
+    required this.eccentricityYM,
+    required this.torsionXKNm,
+    required this.torsionYKNm,
     this.theta,
   });
 
@@ -216,13 +218,23 @@ class SeismicStoreyForce {
   /// sum of these, [StabilityCheck.overturningKNm].
   final double momentAboutBaseKNm;
 
-  /// e_ai = 0.05 L (eq 8-15 p.135), or null when L was not entered. Null, not
-  /// zero: an eccentricity of zero is a symmetric building, and a building
-  /// whose plan dimension nobody entered is not symmetric - it is unasked.
-  final double? eccentricityM;
+  /// e_ai = 0.05 L_i (eq 8-15 p.135) for a force in X, or null when the plan
+  /// dimension was not entered. Null, not zero: an eccentricity of zero is a
+  /// symmetric building, and a building whose dimension nobody entered is not
+  /// symmetric - it is unasked.
+  ///
+  /// L_i is «بعد الدور المتعامد على اتجاه حساب أحمال الزلازل» - the dimension
+  /// PERPENDICULAR to the direction the force is computed in. A force in X acts
+  /// across the plan's width, so L for X is the width and L for Y is the
+  /// length. One number for both was a quantity serving two, which is safe
+  /// only while the length is the larger of the two.
+  final double? eccentricityXM;
+  final double? eccentricityYM;
 
-  /// M_ti = e_ai F_i (eq 8-19 p.138), null with [eccentricityM].
-  final double? torsionKNm;
+  /// M_ti = e_ai F_i (eq 8-19 p.138), one per direction, null with its
+  /// eccentricity.
+  final double? torsionXKNm;
+  final double? torsionYKNm;
 
   /// The stability coefficient of this storey, or null when the drift was not
   /// entered.
@@ -1500,7 +1512,13 @@ extension SeismicRun on SeismicActions {
         zs[k] * (i.storeys[k].deadKN + psi * i.storeys[k].liveKN),
     ].fold<double>(0, (a, b) => a + b);
 
-    final eccentricity = i.planLengthM == null ? null : 0.05 * i.planLengthM!;
+    // e_ai = 0.05 L_i, 8-7-2 (8-15) p.135, and L_i is the dimension
+    // perpendicular to the direction of the force: the width for a force in X
+    // and the length for a force in Y.
+    final eccentricityX =
+        i.planWidthM == null ? null : 0.05 * i.planWidthM!;
+    final eccentricityY =
+        i.planLengthM == null ? null : 0.05 * i.planLengthM!;
     final forces = <SeismicStoreyForce>[];
     var shear = baseShear;
     for (var k = 0; k < i.storeys.length; k++) {
@@ -1517,8 +1535,10 @@ extension SeismicRun on SeismicActions {
           forceKN: f,
           shearKN: shear,
           momentAboutBaseKNm: f * zs[k],
-          eccentricityM: eccentricity,
-          torsionKNm: eccentricity == null ? null : eccentricity * f,
+          eccentricityXM: eccentricityX,
+          eccentricityYM: eccentricityY,
+          torsionXKNm: eccentricityX == null ? null : eccentricityX * f,
+          torsionYKNm: eccentricityY == null ? null : eccentricityY * f,
         ),
       );
       shear -= f;
@@ -1567,8 +1587,10 @@ extension SeismicRun on SeismicActions {
           forceKN: f.forceKN,
           shearKN: f.shearKN,
           momentAboutBaseKNm: f.momentAboutBaseKNm,
-          eccentricityM: f.eccentricityM,
-          torsionKNm: f.torsionKNm,
+          eccentricityXM: f.eccentricityXM,
+          eccentricityYM: f.eccentricityYM,
+          torsionXKNm: f.torsionXKNm,
+          torsionYKNm: f.torsionYKNm,
           theta: theta,
         ),
       );
@@ -1637,9 +1659,12 @@ extension SeismicRun on SeismicActions {
           forceKN: f.forceKN * amplification,
           shearKN: f.shearKN * amplification,
           momentAboutBaseKNm: f.momentAboutBaseKNm * amplification,
-          eccentricityM: f.eccentricityM,
-          torsionKNm:
-              f.torsionKNm == null ? null : f.torsionKNm! * amplification,
+          eccentricityXM: f.eccentricityXM,
+          eccentricityYM: f.eccentricityYM,
+          torsionXKNm:
+              f.torsionXKNm == null ? null : f.torsionXKNm! * amplification,
+          torsionYKNm:
+              f.torsionYKNm == null ? null : f.torsionYKNm! * amplification,
           theta: f.theta,
         ),
     ];
