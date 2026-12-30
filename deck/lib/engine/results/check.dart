@@ -132,6 +132,20 @@ CheckVerdict verdictAgainst({
   if (ratio > 1 + 1e-9) {
     return overIsReview ? CheckVerdict.review : CheckVerdict.fail;
   }
+  // Exactly at the limit is INSIDE the rule, and it is a pass, not a review.
+  // A clause that says «لا يزيد عن» or «لا يقل عن» includes the equal value, so
+  // a design computed on the limit is compliant - and a review means the number
+  // needs an engineer's judgement, which a compliant number does not.
+  //
+  // The band below it still asks for a look: a value within 5 % of its limit is
+  // worth reading twice. Keeping the two apart is the point - amber that lights
+  // up on every design drawn at the limit stops meaning anything, and then it
+  // cannot warn about the one that really needs a second look.
+  //
+  // The tolerance is the same 1e-9 the failure above uses, because a value that
+  // is equal on paper can arrive as 1.0000000001 of its limit in floating
+  // point: the equality has to be read the way the arithmetic reads it.
+  if ((ratio - 1).abs() <= 1e-9) return CheckVerdict.pass;
   if (ratio >= reviewFrom) return CheckVerdict.review;
   return CheckVerdict.pass;
 }
