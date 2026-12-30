@@ -142,10 +142,40 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
     // the assistant screen was building - the whole page died on «no project»
     // because a number it does not need yet was not there.
     final double? lambdaLimit = columns.config.lambdaLimit;
-    // Nothing to compare against, so the columns carry no rows here: their own
-    // design says it refused, and the board prints that sentence rather than
-    // six rows measured against a limit nobody stated. The other families are
-    // still collected below - this is a gap in one family, not in the reading.
+    // Nothing to compare against. The columns are not dropped: a family that
+    // vanishes from the list reads as a family that passed, which is the one
+    // thing this list must not say. They carry one row that names what is
+    // missing, the way every other family does when it computes nothing.
+    if (lambdaLimit == null) {
+      out.add(ElementCheck(
+        elementId: 'columns',
+        elementName: trf('Columns', const <String>[]),
+        elementKey: 'Columns',
+        elementCode: 'columns',
+        check: Check(
+          id: 'columns_bracing',
+          elementId: 'columns',
+          nameKey: 'The columns',
+          verdict: CheckVerdict.notComputed,
+          source: SourceRef.code('6-4-2', page: '6-41'),
+          noteEn: enf(
+            'the bracing is not stated, so table 6-8\'s slenderness cap is not '
+            'read and no column is checked: the state is a claim about the '
+            'walls and the four conditions of cl 6-4-2, and it is the '
+            'engineer\'s to make',
+            const <String>[],
+          ),
+          noteAr: arf(
+            'the bracing is not stated, so table 6-8\'s slenderness cap is not '
+            'read and no column is checked: the state is a claim about the '
+            'walls and the four conditions of cl 6-4-2, and it is the '
+            'engineer\'s to make',
+            const <String>[],
+          ),
+          atMost: false,
+        ),
+      ));
+    }
     if (lambdaLimit != null) {
       for (final group in columns.groups) {
         if (!group.active) continue;

@@ -236,7 +236,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
   /// pages that cache a design hear about it, and the same save. Nothing is
   /// written before this call, and the assistant never writes on its own.
   void _settle(AppState app, _Msg msg, bool write) {
-    final CorrectionProposal p = msg.answer!.proposal!;
+    // The card that calls this is drawn only for a message that carries a
+    // proposal, so the two are not null here by construction - but a `!` on a
+    // stored message is a `!` on something a future path can write without one,
+    // and the cost of reading it is two lines.
+    final CorrectionProposal? proposal = msg.answer?.proposal;
+    if (proposal == null) return;
+    final CorrectionProposal p = proposal;
     if (write) {
       // The value lands on the project now and the file is written behind it,
       // which is how the input screens write too: a page that waited for the

@@ -259,29 +259,68 @@ class _ProjectDataState extends State<_ProjectData> {
           value: floors == null ? tr('Not computed') : '${floors.toInt()}',
           t: t,
         ),
-        _Line(label: tr('Beams'), value: _count('Beam {0}'), t: t),
-        _Line(label: tr('Columns'), value: _count('Column {0}'), t: t),
-        _Line(label: tr('Footings'), value: _count('Footing {0}'), t: t),
+        // The count is a door, not a dead end: «Footings: not computed» is the
+        // line a reader stops at, and what it is waiting for is on the footings
+        // page - the soil card, which names every input it does not hold. A
+        // count he cannot follow is the app telling him something is wrong and
+        // leaving him to find the page himself.
+        _Line(
+          label: tr('Beams'),
+          value: _count('Beam {0}'),
+          t: t,
+          onTap: () => context.app.setNav('beams'),
+        ),
+        _Line(
+          label: tr('Columns'),
+          value: _count('Column {0}'),
+          t: t,
+          onTap: () => context.app.setNav('columns'),
+        ),
+        _Line(
+          label: tr('Footings'),
+          value: _count('Footing {0}'),
+          t: t,
+          onTap: () => context.app.setNav('footings'),
+        ),
       ],
     );
   }
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value, required this.t});
+  const _Line({
+    required this.label,
+    required this.value,
+    required this.t,
+    this.onTap,
+  });
   final String label;
   final String value;
   final AppTokens t;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: <Widget>[
-            Expanded(child: Text(label, style: ts(context, size: 12.5, color: t.muted))),
-            Text(value,
-                style: ts(context, size: 13, weight: FontWeight.w600, color: t.text)),
-          ],
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                  child: Text(label,
+                      style: ts(context, size: 12.5, color: t.muted))),
+              Text(value,
+                  style: ts(context,
+                      size: 13, weight: FontWeight.w600, color: t.text)),
+              if (onTap != null) ...<Widget>[
+                const SizedBox(width: 4),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Icon(Icons.chevron_left, size: 16, color: t.muted),
+                ),
+              ],
+            ],
+          ),
         ),
       );
 }

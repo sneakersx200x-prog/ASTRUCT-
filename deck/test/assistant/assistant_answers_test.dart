@@ -46,6 +46,21 @@ Future<AppState> _open({bool withSlabCover = true}) async {
   if (!withSlabCover) {
     p.modules['cover']?.remove('slab');
   }
+  // The bracing the columns are checked on: cl 6-4-2's claim about the walls and
+  // its four conditions. The app will not assume it, so a project that has not
+  // answered carries one row saying the columns are not checked and none of
+  // their checks - which is right, and is not the set this test is about.
+  p.setValue('model', 'columnBraceX', 1);
+  p.setValue('model', 'columnBraceY', 1);
+  for (final String k in <String>[
+    'braceConditionWalls',
+    'braceConditionSymmetric',
+    'braceConditionNoLargeOpenings',
+    'braceConditionNoSuddenStiffness',
+    'braceConditionUniformLoads',
+  ]) {
+    p.setValue('model', k, true);
+  }
   state.openProject(p);
   return state;
 }

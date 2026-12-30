@@ -601,7 +601,7 @@ class BuildingModel {
       return 'the design load and the loads disagree: $designLoadConflict';
     }
     if (!loads.complete) {
-      return 'the project has no ${loads.missing.join(" and ")}';
+      return 'the project is missing ${loads.missing.join(" and ")}';
     }
     return null;
   }

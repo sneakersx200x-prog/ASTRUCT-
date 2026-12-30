@@ -237,6 +237,12 @@ ModelFrame3 frame3ForModel(
   // Beams: along each line, between neighbouring intersections, at every level
   // above the base.
   var totalLoad = 0.0;
+  // Lines the builder drops, by name. A line whose design is missing has a beam
+  // in the building and no beam in this frame, and the frame is then not the
+  // building: the columns carry no beam load, the reactions do not close, and
+  // the failure surfaces far away as "the frame does not balance". The frame
+  // refuses here, naming the lines, instead of solving a building without them.
+  final undDesignedLines = <String>[];
   for (final line in lines) {
     final design = designBeamLineWithLoads(
       model,
@@ -244,10 +250,12 @@ ModelFrame3 frame3ForModel(
       fcu: fcuForBeams,
       fy: fyForBeams
     );
-    // A line with no design has no load to give the frame. It is skipped rather
-    // than given zero: a beam carrying nothing is a beam that is not there, and
-    // the column design refuses the whole model on that input anyway.
-    if (design == null) continue;
+    // A line with no design has no load to give the frame. It is never given
+    // zero: a beam carrying nothing is a beam that is not there.
+    if (design == null) {
+      undDesignedLines.add(line.name);
+      continue;
+    }
     // His Q, not P: the frame carries weight, and P is a moment envelope.
     //
     // The live part is the shear share split by the live fraction of the
@@ -314,6 +322,22 @@ ModelFrame3 frame3ForModel(
         );
       }
     }
+  }
+
+  if (lines.isEmpty) {
+    throw StateError(
+      'the model has no beam line, so the frame has no beam to solve: '
+      'columns alone are not the building and their reactions are not its '
+      'reactions. Give the model its beam lines before the frame is solved.',
+    );
+  }
+  if (undDesignedLines.isNotEmpty) {
+    throw StateError(
+      'the frame has ${lines.length} beam line(s) and ${undDesignedLines.length} '
+      'of them are not designed (${undDesignedLines.join(", ")}): a line with no '
+      'design has no beam, so this frame is the columns alone and its reactions '
+      'are not the building\'s. Design the beam lines before the frame is solved.',
+    );
   }
 
   // One rigid floor per level above the base.

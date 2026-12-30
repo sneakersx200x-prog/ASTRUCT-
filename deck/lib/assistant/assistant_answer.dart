@@ -266,7 +266,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
   // the answer rather than "not found".
   if (kind != null && index.gaps.isNotEmpty) {
     final bool anyOfKind = index.elementIds
-        .any((String id) => index.labels[id]!.toLowerCase().contains(kind));
+        .any((String id) => (index.labels[id] ?? '').toLowerCase().contains(kind));
     if (!anyOfKind) {
       return AssistantAnswer(
         question: question,
@@ -383,7 +383,7 @@ String? _resolveElement(AssistantIndex index, List<String> tokens, String? kind)
 String? _worstOfKind(AssistantIndex index, String kind) {
   final List<String> candidates = <String>[
     for (final String id in index.elementIds)
-      if (index.labels[id]!.toLowerCase().contains(kind)) id,
+      if ((index.labels[id] ?? '').toLowerCase().contains(kind)) id,
   ];
   if (candidates.isEmpty) return null;
   candidates.sort((String a, String b) => _badness(index, b).compareTo(_badness(index, a)));

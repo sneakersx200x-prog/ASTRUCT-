@@ -13,6 +13,7 @@ import '../engine/results/checks_for_model.dart';
 import '../engine/results/project_reading.dart';
 import '../l10n/l10n.dart';
 import '../state/app_state.dart';
+import '../widgets/gap_name.dart';
 
 /// One line of a bar schedule, as the assistant reports it.
 class SteelRow {
@@ -179,7 +180,11 @@ class AssistantIndex {
         missing: const <MissingRow>[],
         clauses: const <ClauseEntry>[],
         labels: const <String, String>{},
-        gaps: app.modelGaps,
+        // The gaps are storage keys. `gapName` is the one place that turns
+        // them into words, and the assistant prints them to the reader: a raw
+        // `slabThicknessM` on the page is the identifier the raw-key guard
+        // exists to keep off a screen.
+        gaps: <String>[for (final String g in app.modelGaps) gapName(g)],
       );
     }
 

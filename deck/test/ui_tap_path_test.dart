@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/design/foundation/footing_engine.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
 import 'package:astruct/engine/results/project_reading.dart';
@@ -377,6 +378,28 @@ void main() {
     await shoot('16_results_board_filled');
     log('filled board texts: ${texts().skip(18).take(22).join(" | ")}');
 
+    // 9. The footings, from the count on the board's own card: «القواعد: مش
+    //    محسوب» is the line a reader stops at, so it is a door to the page that
+    //    says what it waits for. The count is tapped first, and the design tab
+    //    is the fallback when it is not a door.
+    final Finder footingCount = find.text('القواعد');
+    if (footingCount.evaluate().isNotEmpty) {
+      await t.tap(footingCount.first);
+      await t.pump();
+      await realWait(10);
+      log('footing count tapped: ${texts().take(6).join(" | ")}');
+    }
+    // The page's own Arabic title, not the English through `ar()`: the title is
+    // Arabic in the app, so `ar('Soil and materials')` would look for English
+    // on an Arabic screen and the check would pass by never being true.
+    if (find.text('التربة والمواد').evaluate().isEmpty) {
+      await tapLabel('التصميم', 'design-for-footings');
+      await tapLabel('القواعد', 'footings-page');
+    }
+    await realWait(10);
+    await shoot('17_footings');
+    log('footings texts: ${texts().take(22).join(" | ")}');
+
     // What the board's two headline numbers are made of, printed from the same
     // reading the card reads: the count of rows that computed nothing with the
     // reason each gives, and the row the worst ratio belongs to with its own
@@ -408,6 +431,14 @@ void main() {
           wr = ratio;
           worst = r;
         }
+      }
+      final FootingsDesign? f = ProjectReading.read(
+              project: state.project!, model: state.model!)
+          .footings;
+      log('FOOTINGS inputs=${f?.inputs.length} designed=${f?.results.length} '
+          'skipped=${f?.skipped.length}');
+      for (final FootingSkipped k in (f?.skipped ?? const <FootingSkipped>[]).take(2)) {
+        log('FOOTINGS skipped | ${k.column} | ${k.reason}');
       }
       if (worst != null) {
         log('WORST | ${worst.elementName} | ${worst.check.name()} | '

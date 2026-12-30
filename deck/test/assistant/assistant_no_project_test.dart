@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/data/reference_project.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -63,6 +65,44 @@ void main() {
     await expectLater(
       find.byType(AppShell),
       matchesGoldenFile('goldens/assistant_no_project_ar.png'),
+    );
+  });
+
+  // The second state: a project is open and the building model is not, because
+  // a number the model is built from was never entered. The page is the page,
+  // and the answer names what it waits for - the same sentence the project's
+  // own card prints.
+  testWidgets('the assistant opens with a project and no model, Arabic',
+      (WidgetTester t) async {
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    final AppState state = AppState(webFonts: false, isAr: true)..navId = 'assistant';
+    addTearDown(state.dispose);
+    // The app's own reference building with the slab's thickness taken out:
+    // the model is built from that number, and `AppState.model` is null without
+    // it - no default, by design.
+    final Project p = referenceProject(name: 'مشروع من غير سمك');
+    p.modules['model']?.remove('slabThicknessM');
+    state.openProject(p);
+    expect(state.model, isNull, reason: 'the fixture must have no model');
+    await t.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+        debugShowCheckedModeBanner: false,
+        home: const Directionality(
+          textDirection: TextDirection.rtl,
+          child: AppShell(),
+        ),
+      ),
+    ));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.takeException(), isNull, reason: 'the page threw while building');
+    expect(find.text('مفيش مشروع مفتوح'), findsNothing);
+    await expectLater(
+      find.byType(AppShell),
+      matchesGoldenFile('goldens/assistant_no_model_ar.png'),
     );
   });
 }

@@ -7152,6 +7152,7 @@ const Map<String, String> _ar = {
   'Highest utilisation': 'أقصى استغلال',
   'the requirement for {0} is the greater of {1}': 'المطلوب لـ{0} هو الأكبر من {1}',
   'and': 'و',
+  'the bracing is not stated, so table 6-8\'s slenderness cap is not read and no column is checked: the state is a claim about the walls and the four conditions of cl 6-4-2, and it is the engineer\'s to make': 'التقييد مش متسجل، فسقف النحافة بتاع جدول 6-8 مش مقروء ومفيش عمود بيتفحص: الحالة ادّعاء عن الحوائط وأربع شروط في البند 6-4-2، وهي قرار المهندس',
   'the comparison needs the steel extended in this direction at the section, and this design names a bar per direction without where each one starts and ends, so the row stays a dash rather than a pass built on the panel\'s largest area': 'المقارنة محتاجة مساحة الحديد الممتد في الاتجاه ده عند المقطع، والتصميم بيسمي سيخ لكل اتجاه من غير ما يقول كل سيخ بيبدأ وينتهي فين، فالسطر بيفضل شرطة مش عدى مبني على أكبر مساحة في البلاطة',
   '{0} per cent of the gross section, {1} mm2 a metre': '{0} في المية من القطاع الكلي، {1} مم2 للمتر',
   '0.6/f_y of it, {0} mm2 a metre': '0.6/f_y منها، {0} مم2 للمتر',

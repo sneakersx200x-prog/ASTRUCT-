@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/data/reference_project.dart';
+import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -37,7 +38,23 @@ Future<void> _open(WidgetTester tester, {required bool arabic}) async {
   addTearDown(tester.view.reset);
   final AppState state = AppState(webFonts: false, isAr: arabic)..navId = 'assistant';
   addTearDown(state.dispose);
-  state.openProject(referenceProject(name: 'reference'));
+  // The bracing the columns are checked on: cl 6-4-2's claim. The app will not
+  // assume it, and a building that has not answered carries one row saying the
+  // columns are not checked - which is the right page, and not the one this
+  // picture is of.
+  final Project project = referenceProject(name: 'reference')
+    ..setValue('model', 'columnBraceX', 1)
+    ..setValue('model', 'columnBraceY', 1);
+  for (final String k in <String>[
+    'braceConditionWalls',
+    'braceConditionSymmetric',
+    'braceConditionNoLargeOpenings',
+    'braceConditionNoSuddenStiffness',
+    'braceConditionUniformLoads',
+  ]) {
+    project.setValue('model', k, true);
+  }
+  state.openProject(project);
   await tester.pumpWidget(AppScope(
     state: state,
     child: MaterialApp(
