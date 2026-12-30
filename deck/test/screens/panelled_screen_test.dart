@@ -109,12 +109,8 @@ void main() {
           liveKnm2: 2.0,
         )!;
     final PanelledBeamDesign design = panelledBeamFor(
-<<<<<<< HEAD
       nominalMaxAggMm: 20,
-      wAverageKnm2: 12,
-=======
       wAverageKnm2: average.averageKnm2,
->>>>>>> d0b50ca2 (panelled: the slab is computed on the page and the module reaches the sheet)
       share: shares.alpha,
       spacingM: 6,
       spanM: 5,

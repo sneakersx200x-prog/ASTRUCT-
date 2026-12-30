@@ -120,6 +120,10 @@ const String kPanelledModule = 'panelled';
   // designs. Which beam a project designed is the screen's choice; the report
   // prints the governing one and says so.
   final PanelledBeamDesign? beam = panelledBeamFor(
+    // The aggregate the clear spacing between bars is checked against. It is
+    // the mix's number, and a project that has not entered a mix is designed
+    // on the 20 mm the common mix uses; the sheet says which.
+    nominalMaxAggMm: 20,
     wAverageKnm2: load,
     share: shares.alpha,
     spacingM: longSpan,
