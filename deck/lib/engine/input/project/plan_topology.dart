@@ -131,13 +131,19 @@ class PlanGap {
 class PlanTopology {
   const PlanTopology({
     required this.loops,
-    required this.gaps,
+    required this.looseEnds,
     required this.junctions,
     this.joints = const <PlanJoint>[],
   });
 
   final List<PlanLoop> loops;
-  final List<PlanGap> gaps;
+  /// The ends that meet nothing, one entry per free end. Called `looseEnds`
+  /// and not `gaps`: every free end of every wall is in this list, so a plan of
+  /// six walls with a corner, a tee and a crossing reports nine of them, and a
+  /// field named for gaps invites the reader to count them as openings in the
+  /// outline. What the list carries is the distance to the nearest other loose
+  /// end - 0.30 m is a slip of the thumb, 3 m is a side he has not drawn yet.
+  final List<PlanGap> looseEnds;
 
   /// Every place two or more walls meet, with the walls named. This is what a
   /// wall's ends are read from: [endsOf] answers for one wall.
@@ -173,7 +179,7 @@ class PlanTopology {
   /// is not part of one outline, so it is reported rather than guessed at.
   final List<PlanPoint> junctions;
 
-  bool get isClosed => loops.isNotEmpty && gaps.isEmpty;
+  bool get isClosed => loops.isNotEmpty && looseEnds.isEmpty;
 }
 
 /// Reads a set of segments into loops and gaps.
@@ -281,7 +287,7 @@ PlanTopology analysePlan(
     for (final PlanJoint j in joints)
       if (j.kind == PlanJointKind.loose) j.at,
   ];
-  final gaps = <PlanGap>[];
+  final looseEnds = <PlanGap>[];
   for (var i = 0; i < loose.length; i++) {
     var nearest = double.infinity;
     PlanPoint? to;
@@ -293,12 +299,12 @@ PlanTopology analysePlan(
         to = loose[j];
       }
     }
-    gaps.add(PlanGap(loose[i], nearest.isFinite ? nearest : 0, nearest: to));
+    looseEnds.add(PlanGap(loose[i], nearest.isFinite ? nearest : 0, nearest: to));
   }
 
   return PlanTopology(
     loops: loops,
-    gaps: gaps,
+    looseEnds: looseEnds,
     junctions: junctions,
     joints: joints,
   );

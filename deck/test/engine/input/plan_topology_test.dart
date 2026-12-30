@@ -68,11 +68,11 @@ void main() {
       _wall('W2', 3, 0.30, 3, 3),
     ], jointToleranceM: 0.10);
     expect(_endAt(t, 'W2', 3, 0.30).kind, PlanJointKind.loose);
-    // What `gaps` reports for that end is the nearest other loose END, which is
+    // What `looseEnds` reports for that end is the nearest other loose END, which is
     // the far end of the same wall 2.7 m away - not the 0.30 m to the line it
     // stopped short of. A gap between ends and a wall missing a wall's face are
     // two different questions, and the joint pass answers the second one.
-    final PlanGap gap = t.gaps.firstWhere(
+    final PlanGap gap = t.looseEnds.firstWhere(
       (PlanGap g) => (g.at.x - 3).abs() < 1e-9 && (g.at.y - 0.30).abs() < 1e-9,
     );
     expect(gap.nearestM, closeTo(2.70, 1e-9));
@@ -124,7 +124,7 @@ void main() {
     expect(junction.segmentIds, containsAll(<String>['W1', 'W2', 'W3']));
   });
 
-  test('a closed outline is still read as before: one loop, no gaps', () {
+  test('a closed outline is still read as before: one loop, no loose ends', () {
     final PlanTopology t = analysePlan(<PlanSegment>[
       _wall('W1', 0, 0, 4, 0),
       _wall('W2', 4, 0, 4, 3),
@@ -133,7 +133,7 @@ void main() {
     ]);
     expect(t.loops, hasLength(1));
     expect(t.loops.single.areaM2, closeTo(12.0, 1e-9));
-    expect(t.gaps, isEmpty);
+    expect(t.looseEnds, isEmpty);
     expect(t.isClosed, isTrue);
     // Four corners, each named by the two walls that meet there.
     expect(
@@ -157,7 +157,7 @@ void main() {
     // Both ends of M died into a wall, so nothing meets nothing and the plan
     // is closed. Before this the two tees were read as gaps off the drawing's
     // degree, and a closed plan came out open.
-    expect(t.gaps, isEmpty);
+    expect(t.looseEnds, isEmpty);
     expect(t.isClosed, isTrue);
     expect(
       t.endsOf('M').map((PlanJoint j) => j.kind),
@@ -186,9 +186,9 @@ void main() {
       _wall('M', 3, 0, 3, 2),
     ]);
     // One end is a tee and one meets nothing: one gap, at (3.00, 2.00).
-    expect(t.gaps.length, 1);
-    expect(t.gaps.single.at.x, closeTo(3.0, 1e-9));
-    expect(t.gaps.single.at.y, closeTo(2.0, 1e-9));
+    expect(t.looseEnds.length, 1);
+    expect(t.looseEnds.single.at.x, closeTo(3.0, 1e-9));
+    expect(t.looseEnds.single.at.y, closeTo(2.0, 1e-9));
     expect(t.isClosed, isFalse);
   });
 
@@ -210,7 +210,7 @@ void main() {
     expect(t.endsOf('X1').map((PlanJoint j) => j.kind),
         everyElement(PlanJointKind.loose));
     // Each wall's own four ends are loose and each is a gap.
-    expect(t.gaps.length, 4);
+    expect(t.looseEnds.length, 4);
   });
 
   test('three ends at one point are a junction and every wall is named', () {
@@ -224,6 +224,6 @@ void main() {
     expect(junction.segmentIds.toSet(), <String>{'A', 'B', 'C'});
     expect(junction.others('B'), <String>['A', 'C']);
     // The junction is not a gap; the three far ends are.
-    expect(t.gaps.length, 3);
+    expect(t.looseEnds.length, 3);
   });
 }
