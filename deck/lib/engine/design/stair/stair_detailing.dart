@@ -1583,10 +1583,11 @@ class StairDetailer {
             ],
           );
         }(),
-        source: 'Art. 100 of the Egyptian code 119/2008 (secondary copy): the '
+        source: 'Art. 104 of the executive regulations of the Egyptian building law '
+            '119/2008 (two matching published copies, not the Official Gazette): the '
             'riser and the number of risers come from the storey height; the '
             'sum is the level the stair must land on',
-        // ARITHMETIC ONLY, like the other art. 100 rows: the 119/2008 text held
+        // ARITHMETIC ONLY, like the other art. 104 rows: the 119/2008 text held
         // here came from two web sources and the article number is unconfirmed,
         // and the geometry rows refuse the CODE badge for that reason. This row
         // wore CODE for the same citation - a claim the app cannot back. What it

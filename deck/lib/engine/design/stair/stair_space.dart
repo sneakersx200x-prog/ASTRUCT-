@@ -11,7 +11,7 @@
 // a number he cannot check:
 //
 //   Building code — the executive regulations of the Egyptian unified building
-//   law 119/2008, article 100, as published: the going is not less than 270 mm,
+//   law 119/2008, article 104, as published: the going is not less than 270 mm,
 //   the riser not more than 170 mm, not more than 14 risers in a row before a
 //   landing at least four goings long, the clear height above any step not less
 //   than 2.10 m, and the stair not narrower than 1.10 m where the floor has up
@@ -65,7 +65,9 @@ class StairRules {
   /// Named in full, and never mixed with an ECP 203 citation: the engineer has
   /// to see at a glance which code a number came from, and 203 does not set
   /// stair geometry at all.
-  static const buildingCode = 'Egyptian Building Code 119/2008, art. 100';
+  static const buildingCode =
+      'Executive regulations of the Egyptian unified building law 119/2008, '
+      'art. 104 (two matching published copies, not the Official Gazette)';
   static const comfort = 'Practice (2R + T), no code clause';
 
   /// The opening the arrangement needs, worked out from the flight's own
@@ -81,7 +83,7 @@ class StairRules {
         'bearing. No clause states an opening length',
   );
 
-  /// Riser: not more than 170 mm. Art. 100.
+  /// Riser: not more than 170 mm. Art. 104.
   static const riserMax = StairRule(
     value: 170,
     unit: 'mm',
@@ -89,7 +91,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// Going: not less than 270 mm. Art. 100.
+  /// Going: not less than 270 mm. Art. 104.
   static const treadMin = StairRule(
     value: 270,
     unit: 'mm',
@@ -97,7 +99,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// Not more than 14 risers in a row. Art. 100.
+  /// Not more than 14 risers in a row. Art. 104.
   static const risersPerFlightMax = StairRule(
     value: 14,
     unit: 'risers',
@@ -105,7 +107,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// The landing after those 14: at least four goings. Art. 100.
+  /// The landing after those 14: at least four goings. Art. 104.
   static const landingTreadsMin = StairRule(
     value: 4,
     unit: 'goings',
@@ -113,7 +115,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// Clear height above any step: not less than 2.10 m. Art. 100.
+  /// Clear height above any step: not less than 2.10 m. Art. 104.
   static const headroomMin = StairRule(
     value: 2100,
     unit: 'mm',
@@ -121,7 +123,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// Stair width, up to four units on the floor. Art. 100.
+  /// Stair width, up to four units on the floor. Art. 104.
   static const widthMinUpToFourUnits = StairRule(
     value: 1100,
     unit: 'mm',
@@ -129,7 +131,7 @@ class StairRules {
     citation: buildingCode,
   );
 
-  /// Stair width, more than four units on the floor. Art. 100.
+  /// Stair width, more than four units on the floor. Art. 104.
   static const widthMinOverFourUnits = StairRule(
     value: 1300,
     unit: 'mm',

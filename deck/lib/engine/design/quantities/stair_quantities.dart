@@ -6,7 +6,7 @@
 //
 // Nothing here invents a geometry. `stair_space.dart` already lays the stair
 // out from the opening it has to live in and the floor-to-floor height, with
-// every limit cited (Egyptian unified building law 119/2008, article 100, and
+// every limit cited (Egyptian unified building law 119/2008, article 104, and
 // 2R+T labelled as practice, never as a clause). This file takes that layout
 // and measures the concrete in it:
 //
