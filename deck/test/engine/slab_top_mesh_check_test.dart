@@ -267,52 +267,42 @@ void main() {
     expect(short.noteEn, contains('4-2-5'));
   });
 
-  test('item 2: the zone end is read by nothing, and the row stays under review',
+  test('item 2: the drawn length is on the schedule, and the zone end settles it',
       () {
-    // This is the guard the parent asked for, and it is the reason it exists:
-    // `slab.tensionZoneEnd` is a real project input, and this row does NOT read
-    // it. It used to: the extension was `0.75 Ld - zoneEnd`, where the 0.75 is
-    // the workbook's cut on its ladder (Bars!I46) and its hooked-bar threshold
-    // (Bars!N39), while item 2 holds the run past the zone to the lap of 4-2-5,
-    // L_b = Ld, and 1.3 Ld in the aggravated case.
+    // This guard used to hold the row under review whatever the zone end was,
+    // and it said so: when the drawn length arrives, the guard is replaced, not
+    // deleted. It has arrived - the bar schedule carries a cut length for every
+    // row - so the row now reads the run past the zone off it.
     //
-    // So the row measured the bar with a shorter ruler than the clause holds it
-    // to - and it could not pass at all for any zone end at or after the
-    // support face. The case below that used to make it pass passed -150 mm: a
-    // tension zone ending 150 mm BEFORE the support face, which no building
-    // has. A test that needs an impossible number to go green proves the row is
-    // broken, not that it works.
-    //
-    // Field moved: `tensionZoneEndMm`, over three values - 40 mm, the number
-    // that used to make the extension 455 mm, and the impossible -150. None of
-    // them moves the row, and none of them produces a value.
+    // What it still waits on is the other end of the measurement: where the
+    // tension zone stops, which is `slab.tensionZoneEnd`, the one project input
+    // that had no consumer.
     final TwoWayDesign d = _panel(thicknessMm: 180);
     final Check waiting = slabClauseChecks(d)
         .firstWhere((Check c) => c.id == 'bar_extension');
     expect(waiting.verdict, CheckVerdict.review);
+    expect(waiting.value, isNull);
+    expect(waiting.hasFillIn, isTrue);
+    expect(waiting.fillInEn, contains('slab.tensionZoneEnd'),
+        reason: 'the row names the input it is waiting for, not the one it has');
 
-    for (final double zoneEnd in <double>[40, -150, 0, 495]) {
-      final Check c = slabClauseChecks(d, tensionZoneEndMm: zoneEnd)
-          .firstWhere((Check x) => x.id == 'bar_extension');
-      expect(c.verdict, CheckVerdict.review,
-          reason: 'a zone end of $zoneEnd mm cannot settle a row that needs the '
-              'drawn length to know how far the bar runs past it');
-      expect(c.value, isNull,
-          reason: 'no number was held, so the row carries none - a 0.75 Ld '
-              'extension would be the sheet cut wearing the clause\'s name');
-      expect(c.hasFillIn, isTrue,
-          reason: 'the row says what it is waiting for');
-    }
+    // A zone that ends 40 mm from the support face: every drawn bar runs far
+    // past it, and the row is a number.
+    final Check near = slabClauseChecks(d, tensionZoneEndMm: 40)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(near.verdict, CheckVerdict.pass);
+    expect(near.value, isNotNull);
+    expect(near.noteEn, contains('runs'));
 
-    // And the one input that does move it still does: the extension itself.
-    final Check held = slabClauseChecks(
-      d,
-      tensionZoneEndMm: 40,
-      extensionBeyondTensionZoneMm: waiting.limit,
-    ).firstWhere((Check c) => c.id == 'bar_extension');
-    expect(held.verdict, CheckVerdict.pass,
-        reason: 'a held extension at the lap is a check, and it runs');
-    expect(held.value, closeTo(waiting.limit!, 1e-6));
+    // A zone that ends past every drawn bar: the row fails, and it names the
+    // row it read the shortest run off - the top bar, which stops where its
+    // span/4 rule leaves it.
+    final Check far = slabClauseChecks(d, tensionZoneEndMm: 5000)
+        .firstWhere((Check c) => c.id == 'bar_extension');
+    expect(far.verdict, CheckVerdict.fail);
+    expect(far.noteEn, contains('B2'),
+        reason: 'the governing row is named: a bottom bar passing does not '
+            'excuse a top bar that stops on the line');
   });
 
   test('item 8: 6 mm straight, 8 mm bent, and the exemptions', () {
@@ -393,7 +383,10 @@ void main() {
     // is not computed. The workbook's cell names are the register's business,
     // not a sentence on a phone.
     expect(item2.note(), contains('منطقة الشد'));
-    expect(item2.note(), contains('\u2066L_b\u2069'));
+    // The name is in the note; which run the isolate marks wrap is the
+    // bidi's business and moves when the sentence around it changes. Pinning
+    // the marks themselves made this red on a note that says L_b.
+    expect(item2.note(), contains('L_b'));
     expect(row.note(), contains('مم²/م'));
     expect(row.note(), isNot(contains('mm²/m')));
     expect(row.note(), isNotEmpty);

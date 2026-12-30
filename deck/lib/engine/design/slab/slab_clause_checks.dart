@@ -18,6 +18,7 @@ import '../../results/check.dart';
 import '../../results/source_ref.dart';
 import 'slab_deflection_check.dart';
 import 'slab_top_mesh.dart';
+import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
 /// Item 9 of 6-2-1-2-3, printed 6-7 (PDF 198):
@@ -313,6 +314,10 @@ Check slabBarExtensionCheck({
   bool moreThanHalfSpliced = false,
   bool barsCloserThanTwiceLap = false,
   String elementId = '',
+  /// The schedule row the extension was read off, when it was read off one.
+  String? drawnRow,
+  /// Why the drawn length could not be read, when it could not.
+  String? drawnWhy,
 }) {
   final double ld = developmentLengthMm(
     phiMm: barMm,
@@ -343,11 +348,14 @@ Check slabBarExtensionCheck({
       source: source,
       limit: lap,
       unit: 'mm',
-      fillInEn: 'Why it is under review: the schedule draws fixed cut rules and '
-          'does not compute where a bar\'s tension zone ends, so the distance '
-          'from that end to the end of the bar is not held',
-      fillInAr: 'ليه تحت المراجعة: الجدول بيرسم أطوال قطع ثابتة ومبيحسبش فين '
-          'بتنتهي منطقة الشد، فالمسافة من نهايتها لنهاية السيخ مش معلومة',
+      fillInEn: drawnWhy ??
+          'Why it is under review: the bar\'s drawn length is on the schedule, '
+              'and what is missing is where its tension zone ends - '
+              '`slab.tensionZoneEnd`, the distance from the support face',
+      fillInAr: drawnWhy != null
+          ? 'ليه تحت المراجعة: مفيش صف في جدول الحديد يتقرا منه طول مرسوم'
+          : 'ليه تحت المراجعة: الطول المرسوم موجود في الجدول، والناقص هو فين '
+              'بتنتهي منطقة الشد — \u2066slab.tensionZoneEnd\u2069، المسافة من وش الركيزة',
       // The row is under review for one reason, and the note says that reason
       // and stops: the schedule does not compute where a tension zone ends, so
       // the run past it is not held. The rest - the 0.75 being a check
@@ -355,12 +363,14 @@ Check slabBarExtensionCheck({
       // workbook's business and lives in the register, not in a row that has to
       // be read on a phone.
       noteEn: 'The clause holds the bar\'s run past its tension zone to the lap '
-          '4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The schedule draws '
-          'fixed cut lengths and does not compute where the zone ends, so the '
-          'run past it is not held.',
+          '4-2-5 puts on it (\u2066L_b\u2069 = ${_mm(lap)} mm). The drawn length '
+          'is on the schedule; what is not entered is where the zone ends '
+          '(\u2066slab.tensionZoneEnd\u2069, from the support face), so the run '
+          'past it is not measured yet.',
       noteAr: 'البند بيحكم امتداد السيخ بعد نهاية منطقة الشد بطول الرباط من 4-2-5 '
-          '(\u2066L_b\u2069 = ${_mm(lap)} مم). الجدول بيرسم أطوال قطع ثابتة '
-          'ومبيحسبش فين بتنتهي منطقة الشد، فالمسافة اللي البند بيقيسها مش معلومة.',
+          '(\u2066L_b\u2069 = ${_mm(lap)} مم). الطول المرسوم موجود في الجدول، '
+          'واللي مش مدخل هو نهاية منطقة الشد (\u2066slab.tensionZoneEnd\u2069 من '
+          'وش الركيزة)، فالامتداد مش مقيس لسه.',
       evidence: CheckEvidence.code,
     );
   }
@@ -376,12 +386,14 @@ Check slabBarExtensionCheck({
     limit: lap,
     unit: 'mm',
     noteEn: ok
-        ? 'the bar runs ${_mm(extensionBeyondTensionZoneMm)} mm past the end of '
-            'its tension zone against the ${_mm(lap)} mm tension lap 4-2-5 puts '
-            'on a ${_mm(barMm)} mm bar (L_b = ${_mm(ld)} mm)'
-        : 'the bar runs ${_mm(extensionBeyondTensionZoneMm)} mm past the end of '
-            'its tension zone, and the lap 4-2-5 puts on a ${_mm(barMm)} mm '
-            'deformed bar in tension is ${_mm(lap)} mm (L_b = ${_mm(ld)} mm)',
+        ? 'the bar${drawnRow == null ? '' : ' ($drawnRow)'} runs '
+            '${_mm(extensionBeyondTensionZoneMm)} mm past the end of its tension '
+            'zone against the ${_mm(lap)} mm tension lap 4-2-5 puts on a '
+            '${_mm(barMm)} mm bar (L_b = ${_mm(ld)} mm)'
+        : 'the bar${drawnRow == null ? '' : ' ($drawnRow)'} runs '
+            '${_mm(extensionBeyondTensionZoneMm)} mm past the end of its tension '
+            'zone, and the lap 4-2-5 puts on a ${_mm(barMm)} mm deformed bar in '
+            'tension is ${_mm(lap)} mm (L_b = ${_mm(ld)} mm)',
     noteAr: ok
         ? 'السيخ بيمتد ${_mm(extensionBeyondTensionZoneMm)} مم بعد نهاية منطقة الشد '
             'مقابل رباط ${_mm(lap)} مم على سيخ ${_mm(barMm)} مم حسب 4-2-5 '
@@ -566,12 +578,59 @@ List<Check> slabClauseChecks(
   // that pins that is the guard. When the drawn length arrives, that test fails
   // and whoever wires it replaces the guard instead of deleting it quietly.
   //
-  // TODO(slab-bar-extension): the real check needs the drawn bar length from
-  // the bar schedule - extension = drawn run past the zone - zone end - and
-  // compares it with Ld and 1.3 Ld. Until then the row says it is under review.
-  final double? extension = extensionBeyondTensionZoneMm;
+  // The drawn length is in the schedule, so the row reads it there. What was
+  // missing is the other end of the measurement: where the tension zone stops,
+  // which is `slab.tensionZoneEnd`, the one project input with no consumer.
+  //
+  // The run past the zone is the drawn run from the support face less the zone
+  // end. The drawn run is the bar's own: a bottom bar is cut span + 2 x 0.75 Ld,
+  // so the embed at each end is (cut - span) / 2 and the run from one face is
+  // the cut less the other end's embed; a top bar is cut span/4 + 150, and the
+  // 150 is past the support axis, not into the panel.
+  //
+  // The governing row is the shortest run: a panel passes only if every bar
+  // that carries the clause's steel runs far enough past the zone, and a row
+  // that reported the bottom bar's 4.9 m would hide a top bar that stops on the
+  // line.
+  double? extension = extensionBeyondTensionZoneMm;
+  String? extensionRow;
+  String? drawnWhy;
+  double? extensionBarMm;
+  if (extension == null && tensionZoneEndMm != null) {
+    final List<SlabScheduleRow> rows = slabBarSchedule(design);
+    final List<(String, double)> runs = <(String, double)>[];
+    final Map<String, double> barOfMark = <String, double>{};
+    for (final SlabScheduleRow r in rows) {
+      if (r is! SlabBarRow) continue;
+      final bool shortWay = r.role.contains('short');
+      final double spanMm =
+          (shortWay ? design.shortSpan : design.longSpan) * 1000;
+      final double run = r.role.startsWith('bottom')
+          // cut = span + 2 e, so e = (cut - span) / 2 and the run from one
+          // face is span + e = (cut + span) / 2.
+          ? (r.cutMm + spanMm) / 2
+          // cut = span/4 + 150, the 150 past the support axis.
+          : r.cutMm - 150;
+      runs.add((r.mark, run - tensionZoneEndMm));
+      barOfMark[r.mark] = r.bar.diameter;
+    }
+    if (runs.isEmpty) {
+      drawnWhy = 'the panel has no bar schedule row to read a drawn length '
+          'from: the schedule refused the bars';
+    } else {
+      runs.sort((a, b) => a.$2.compareTo(b.$2));
+      extension = runs.first.$2;
+      extensionRow = runs.first.$1;
+      extensionBarMm = barOfMark[runs.first.$1];
+    }
+  }
   out.add(slabBarExtensionCheck(
-    barMm: design.barMm,
+    // The bar the clause is measured on is the bar the schedule draws, not the
+    // panel's starting diameter: a 180 mm panel was checked against Ø12 while
+    // its schedule cut Ø10, and Ld for the two is 600 and 500.
+    barMm: extensionBarMm ?? design.barMm,
+    drawnRow: extensionRow,
+    drawnWhy: drawnWhy,
     fy: design.fy,
     fcu: design.fcu,
     extensionBeyondTensionZoneMm: extension,
