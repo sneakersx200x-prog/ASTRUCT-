@@ -30,6 +30,18 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// Picks the pen up the way the page asks for it: a double tap on the sheet.
+/// The canvas draws nothing until the pen is armed, because a page that draws
+/// on every movement cannot be panned.
+Future<void> _arm(WidgetTester tester) async {
+  final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+  final Offset empty = canvas.topLeft + const Offset(18, 18);
+  await tester.tapAt(empty);
+  await tester.pump(const Duration(milliseconds: 60));
+  await tester.tapAt(empty);
+  await tester.pump();
+}
+
 Widget _app(AppState state) => AppScope(
   state: state,
   child: MaterialApp(
@@ -138,6 +150,7 @@ void main() {
     state.openProject(_furnished());
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
     await expectLater(
       find.byType(PlanEditorScreen),
       matchesGoldenFile('goldens/plan_editor_library.png'),
@@ -155,6 +168,7 @@ void main() {
     state.openProject(_furnished());
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
     await tester.tap(find.byIcon(Icons.expand_less));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -620));
@@ -180,6 +194,7 @@ void main() {
     ]);
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     await tester.tap(find.byIcon(Icons.straighten));
     await tester.pump();
@@ -209,6 +224,7 @@ void main() {
     state.openProject(_project());
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
@@ -255,6 +271,7 @@ void main() {
     ]);
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
@@ -288,6 +305,7 @@ void main() {
     ]);
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
@@ -322,6 +340,7 @@ void main() {
     ]);
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     await expectLater(
       find.byType(PlanEditorScreen),
@@ -400,6 +419,7 @@ void main() {
     state.openProject(_project());
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();

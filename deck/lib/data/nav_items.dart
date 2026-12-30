@@ -22,7 +22,9 @@ class Nav {
       NavItem('dashboard', Icons.space_dashboard_outlined, 'Dashboard', _ar('Dashboard')),
       NavItem('project', Icons.assignment_outlined, 'Project data', _ar('Project data')),
       NavItem('inputs', Icons.tune, 'Inputs', _ar('Inputs')),
-      NavItem('layout', Icons.grid_on, 'Grid & layout', _ar('Grid & layout')),
+      // 'layout' opened the plan page, so the sidebar had two doors into one
+      // room and the census counted one screen twice. The grid itself is
+      // edited in Project data, where its spans are; the plan has one door.
       NavItem('plan', Icons.architecture, 'Plan drawing', _ar('Plan drawing')),
       NavItem('model3d', Icons.view_in_ar_outlined, 'Model 3D', _ar('المجسم ثلاثي الأبعاد')),
       NavItem('loads', Icons.south, 'Loads', _ar('Loads')),
@@ -89,7 +91,7 @@ class Nav {
   ];
 
   /// The five shortcuts shown in the mobile bottom bar.
-  static const List<String> mobileIds = <String>['dashboard', 'layout', 'columns', 'boq', 'reports'];
+  static const List<String> mobileIds = <String>['dashboard', 'plan', 'columns', 'boq', 'reports'];
 
   static List<NavItem> get all {
     final List<NavItem> out = <NavItem>[];

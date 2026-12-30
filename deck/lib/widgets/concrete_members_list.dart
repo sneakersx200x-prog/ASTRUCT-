@@ -144,10 +144,21 @@ class _ConcreteMembersListState extends State<ConcreteMembersList> {
           Text(
             total.amount == null
                 ? '—'
-                : '${total.amount!.toStringAsFixed(3)} m³',
+                : '${fmtNum(total.amount!, 2)} ${unitOf('m3')}',
             textDirection: TextDirection.ltr,
             style: ts(context, size: 12.5, weight: FontWeight.w700, tnum: true),
           ),
+          // The reason the dash is a dash, printed with it.
+          if (total.amount == null && (total.missing ?? '').isNotEmpty)
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  tr(total.missing!),
+                  style: ts(context, size: 10.5, color: t.warn, height: 1.3),
+                ),
+              ),
+            ),
         ],
       ),
     );

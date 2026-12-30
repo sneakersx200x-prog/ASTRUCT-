@@ -18,6 +18,19 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The frame drawing and the joint table under it.
+  'all numbers are in {0}': 'كل الأرقام بـ ⁦{0}⁩',
+  'The joints: one moment each, and the member it came from':
+      'العقد: عزم واحد لكل عقدة، والعضو اللي جابه',
+  'end': 'النهاية',
+  'sum': 'المجموع',
+  "The joint's number is the drawing's; the members' ends are each member's own sign, and the sum under them is over those.":
+      'رقم العقدة زي ما هو على الرسمة؛ أطراف الأعضاء بإشارة كل عضو، والمجموع تحتها هو مجموعها',
+  'end moment': 'عزم النهاية',
+  'slab {0} mm': 'بلاطة ⁦{0}⁩ مم',
+  'one case: {0}': 'حالة واحدة: ⁦{0}⁩',
+  'envelope of {0} cases · governing: {1}':
+      'غلاف ⁦{0}⁩ حالات · الحاكمة: ⁦{1}⁩',
   // The slab's deflection row (slab_deflection_check.dart). The engine holds no
   // Arabic: these are the keys it builds the row with, and arFill fills the
   // slots so the sentence is Arabic on an Arabic page and English on an English
@@ -5180,6 +5193,33 @@ const Map<String, String> _ar = {
   "THE BUILDING'S WALLS · project and sheet": 'حوائط المبنى · المشروع والشيت',
   'walls': 'حيطة',
   'columns': 'عمود',
+  'column reactions': 'ردود الأعمدة',
+  'Beam: tap a span': 'كمرة: اضغط على البحر',
+  'MASONRY': 'المباني',
+  'named, not deducted': 'مسمى، ومش متخصوم',
+  'Column: tap a crossing': 'عمود: اضغط على تقاطع',
+  'no member of this building is measured yet, so the total is over nothing':
+      'مفيش عضو في المبني ده محسوب لسه، فالمجموع فوق لا حاجة',
+  'no member of this building is weighed yet, so the total is over nothing':
+      'مفيش عضو في المبني ده متوزن لسه، فالمجموع فوق لا حاجة',
+  'Mortar': 'المونة',
+  'the net area at {0} bricks per cubic metre of the brick the project states':
+      'صافي المساحة على \u2066{0}\u2069 طوبة في المتر المكعب من الطوب اللي '
+          'المشروع محدده',
+  'the sum of the {0} walls, openings taken out':
+      'مجموع الـ\u2066{0}\u2069 حيطة، والفتحات مشالة منها',
+  'Wall {0}': 'حائط {0}',
+  'Masonry, net area': 'المباني، صافي المساحة',
+  'its own drawn length and its own openings':
+      'طوله وارتفاعه المرسومين، وفتحاته اللي فيه',
+  'the perimeter and a percentage of openings':
+      'المحيط ونسبة مئوية للفتحات',
+  'the volume the bricks leave in the wall': 'الحجم اللي الطوب بيسيبه في الحيطة',
+  'An opening that is not in its wall': 'فتحة مش في حيطتها',
+  'column reactions need a column design, and the project holds no grades':
+      'ردود الأعمدة محتاجة تصميم الأعمدة، والمشروع مش فيه الدرجات',
+  'the frame is missing a beam, and a column reaction needs a whole frame':
+      'الإطار ناقص كمرة — ردود الأعمدة محتاجة إطار كامل',
   'USE THE DRAWN COLUMNS': 'استخدم أعمدة الرسم',
   'The drawn columns are not a complete grid': 'أعمدة الرسم مش شبكة كاملة',
   'torsion: the closed link carries A_str/s of {0} mm2/mm provided against {1} required, at {2} mm centres': 'الفتل: الكانة المغلقة شايلة A_str/s = {0} mm2/mm مقابل {1} مطلوبة، على مسافات {2} مم',
@@ -6096,6 +6136,8 @@ const Map<String, String> _ar = {
   'this wall is now as long as {0} ({1} m)': 'الحيطة بقت بطول {0} ({1} م)',
   'close to {0} ({1} m) - {2} m out': 'قريبة من {0} ({1} م) - الفرق {2} م',
   'no walls yet: tap twice to draw one': 'مفيش حيطان لسه: دوس مرتين ترسم حيطة',
+  'the project has not typed a slab cover, and the stair is detailed to it':
+      'المشروع مش كاتب غطا البلاطة، والسلم متفصل على الغطا ده',
   '{0} walls · {1} openings': 'حيطة {0} · فتحة {1}',
   'draw a wall on the canvas and its row appears here':
       'ارسم حيطة على القماش وصفها هيظهر هنا',
@@ -6523,8 +6565,6 @@ const Map<String, String> _ar = {
   'The deflection exemption, cl 4-3-2': 'إعفاء الترخيم، بند 4-3-2',
   'The clause waives the deflection calculation only where these two hold':
       'البند بيعفي من حساب الترخيم بس لما الاتنين دول يتحققوا',
-  'the project has not typed a slab cover, and the stair is detailed to it':
-      'المشروع مفيهوش غطا بلاطة مكتوب، والسلم متفصل على الغطا ده',
   'Clear spacing between the bars': 'المسافة الصافية بين الأسياخ',
   'What the project needs': 'المطلوب',
   '{0} inputs waiting': 'ناقص {0}',
@@ -6748,6 +6788,7 @@ const Map<String, String> _ar = {
   'the column has no section yet': 'العمود لسه ملهوش مقطع',
   'Close the section': 'اقفل المقطع',
   'at the ends': 'عند الأطراف',
+  'Drawing on: two taps stop it': 'الرسم شغال · اضغط مرتين تقفله',
   'this member is not a beam of the model': 'العنصر ده مش كمرة في الموديل',
   'the aggregate size is not entered': 'مقاس الركام مش مدخل',
   'the beam has no section yet': 'الكمرة لسه ملهاش مقطع',
@@ -7407,6 +7448,10 @@ String punchStateWord(PunchState state) => switch (state) {
 /// Arabic. Decided here once instead of at three hundred call sites.
 String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 
+/// The units the dictionary knows, for the test that keeps a painter from
+/// writing one of them by hand.
+List<String> unitKeys() => _units.keys.toList(growable: false);
+
 
 /// The units, keyed by the Latin symbol the engine prints.
 ///
@@ -7416,6 +7461,18 @@ String unitOf(String latin) => isArabic ? (_units[latin] ?? latin) : latin;
 /// key here that also sat in `_ar` would be a word the translator could change
 /// without the sheet changing, which is the drift this file exists to stop.
 const Map<String, String> _units = {
+  // A force and a load per metre, the two units the drawing writes beside a
+  // member. They are in the dictionary for the same reason every other unit is:
+  // a unit typed into a painter is a second place for it to be wrong, and the
+  // one that was wrong here said kN/m beside a moment.
+  'kN': 'kN',
+  // The metre and the load per metre are Latin on the drawing in either
+  // language. A unit is a symbol, not a word: an Arabic letter inside one is
+  // read as a Latin letter - «kN/م» printed as «kN/p» at 9 px, which is not a
+  // unit at all. Arabic belongs in the sentence beside the number, never inside
+  // the symbol.
+  'm': 'm',
+  'kN/m': 'kN/m',
   'kN/m³': 'kN/م\u200E³',
   'kN·m': 'kN·م',
   'kN.m': 'kN·م',
@@ -7425,6 +7482,8 @@ const Map<String, String> _units = {
   'cm²': 'سم\u200E²',
   'cm2': 'سم\u200E\u200E²',
   'm²': 'م\u200E²',
+  'm2': 'م\u200E²',
+  'm3': 'م\u200E³',
   'm³': 'م\u200E³',
   'cm': 'سم',
   'kg': 'كجم',
@@ -7438,6 +7497,7 @@ const Map<String, String> _units = {
   'N/mm²': 'ن/مم\u200E\u200E²',
   'MPa': 'م.ب',
   'no.': '',
+  'brick': 'طوبة',
 };
 
 /// The string in the chosen language. English is the key, so a missing entry is

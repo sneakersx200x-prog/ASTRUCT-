@@ -107,6 +107,9 @@ class _CaseRow extends StatelessWidget {
 }
 
 class _ColumnsScreenState extends State<ColumnsScreen> {
+  String? _pickedBarGroup;
+  int? _pickedBar;
+
   _Mode _mode = _Mode.engine;
 
   /// The engineer's own section: the grades and the two dimensions he states.
@@ -823,23 +826,55 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
         ),
       );
     }
+    final int? picked = _pickedBarGroup == g.code ? _pickedBar : null;
+    final ColumnSectionPainter painter = ColumnSectionPainter(
+      bMm: g.bMm,
+      hMm: g.hMm,
+      barCount: g.barCount,
+      coverMm: c.coverMm,
+      barDiaMm: g.barDiaMm,
+      tieDiaMm: c.stirrupDiaMm,
+      t: t,
+      selectedBar: picked,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: AspectRatio(
-        aspectRatio: g.bMm / g.hMm,
-        child: SizedBox.expand(
-          child: CustomPaint(
-            painter: ColumnSectionPainter(
-              bMm: g.bMm,
-              hMm: g.hMm,
-              barCount: g.barCount,
-              coverMm: c.coverMm,
-              barDiaMm: g.barDiaMm,
-              tieDiaMm: g.stirrupDiaMm,
-              t: t,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AspectRatio(
+            aspectRatio: g.bMm / g.hMm,
+            child: SizedBox.expand(
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints cons) {
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (TapDownDetails d) {
+                      final int? i = painter.barIndexAt(
+                        d.localPosition,
+                        Size(cons.maxWidth, cons.maxHeight),
+                      );
+                      if (i == null) return;
+                      setState(() {
+                        _pickedBarGroup = g.code;
+                        _pickedBar = i;
+                      });
+                    },
+                    child: CustomPaint(painter: painter),
+                  );
+                },
+              ),
             ),
           ),
-        ),
+          if (picked != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: BidiText(
+                '${tr('bar')} ${picked + 1} ${tr('of')} ${g.barCount}',
+                style: TextStyle(fontSize: 11, color: t.amber),
+              ),
+            ),
+        ],
       ),
     );
   }

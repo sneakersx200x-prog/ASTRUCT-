@@ -486,6 +486,8 @@ class BuildingModel {
     this.site,
     this.openings = const [],
     this.explicitColumns,
+    this.columnCrossings,
+    this.beamGaps,
     this.drawnColumns,
     this.drawnBeams,
     this.inputs = const ProjectInputs.empty(),
@@ -695,6 +697,81 @@ class BuildingModel {
   /// the engine placed on a plot that is not a rectangle cannot be written as
   /// two lists of spans, so the columns themselves are what the model keeps.
   final List<ColumnNode>? explicitColumns;
+
+  /// The crossings the project says carry a column, as (x index, y index).
+  ///
+  /// Null is every crossing the site allows, which is the model's own rule. A
+  /// list - including an empty one - is the project's word: a crossing that is
+  /// not in it has no column, and a floor above a hole is not the only way a
+  /// column is missing. The list filters the model's own build rather than
+  /// replacing it, so the column that stays keeps its tributary cell, its kind
+  /// and its floor range.
+  final List<(int, int)>? columnCrossings;
+
+  /// The columns a removed beam left standing on their own: a crossing with
+  /// fewer beams reaching it than the grid gives it, by `col:i,j`.
+  ///
+  /// Taking a span out of a line leaves the two columns at its ends still
+  /// standing, and nothing on the drawing said so - a man had to count the
+  /// beams to find out that this column now carries in one direction where it
+  /// carried in two. The drawing marks them, and this is the rule it marks
+  /// them by: the spans that still have a beam are read off [beamLines], so a
+  /// gap and a column removed are the same answer here as everywhere else.
+  ///
+  /// A column at the edge of the grid has two spans reaching it, a corner one;
+  /// counting the spans it *could* have is what makes an edge column with one
+  /// beam missing visible instead of normal.
+  Set<String> get columnsMissingBeam {
+    final List<double> xs = xLines, ys = yLines;
+    if (xs.length < 2 || ys.length < 2) return const <String>{};
+    final Set<String> covered = <String>{};
+    for (final BeamLine l in beamLines) {
+      final List<double> at = l.alongX ? xs : ys;
+      for (final BeamNode b in l.beams) {
+        for (var k = 0; k + 1 < at.length; k++) {
+          if (b.startM <= at[k] + 1e-6 && b.endM >= at[k + 1] - 1e-6) {
+            covered.add('${l.alongX ? 'x' : 'y'}:${l.gridIndex}:$k');
+          }
+        }
+      }
+    }
+    final Set<String> standing = <String>{
+      for (final ColumnNode c in columns) 'col:${c.i},${c.j}',
+    };
+    final Set<String> out = <String>{};
+    for (var j = 0; j < ys.length; j++) {
+      for (var i = 0; i < xs.length; i++) {
+        final String key = 'col:$i,$j';
+        if (!standing.contains(key)) continue;
+        var possible = 0, present = 0;
+        if (i > 0) {
+          possible++;
+          if (covered.contains('x:$j:${i - 1}')) present++;
+        }
+        if (i + 1 < xs.length) {
+          possible++;
+          if (covered.contains('x:$j:$i')) present++;
+        }
+        if (j > 0) {
+          possible++;
+          if (covered.contains('y:$i:${j - 1}')) present++;
+        }
+        if (j + 1 < ys.length) {
+          possible++;
+          if (covered.contains('y:$i:$j')) present++;
+        }
+        if (present < possible) out.add(key);
+      }
+    }
+    return out;
+  }
+
+  /// The spans the project says carry no beam, as (along X, line index, span
+  /// index in the line's own supports). A line with one of its spans taken out
+  /// is not one member with a hole in it: it is two runs, each designed on its
+  /// own supports, and a member that spans across the hole is a beam nobody
+  /// asked for carrying a bay that is not under it.
+  final List<(bool, int, int)>? beamGaps;
 
   /// The wall line load on an exterior beam line, kN/m. His Loads C43 gives
   /// 11.024, and his Beams sheet adds it, factored, to every exterior line.
@@ -933,7 +1010,7 @@ class BuildingModel {
     // openings' rule is the one that carries a floor range: a hole that starts
     // at the third floor takes the column above the second, not the column
     // under it.
-    final kept = <(int, int)>[];
+    final keptAll = <(int, int)>[];
     final froms = <int>[];
     final tos = <int>[];
     for (var i = 0; i < xs.length; i++) {
@@ -942,10 +1019,24 @@ class BuildingModel {
         if (g != null && !g.contains(at.x, at.y)) continue;
         final range = _floorsOfColumnAt(at);
         if (range == null) continue;
-        kept.add((i, j));
+        keptAll.add((i, j));
         froms.add(range.$1);
         tos.add(range.$2);
       }
+    }
+    // The project's own word on which crossings carry a column. It filters what
+    // the site allows, so a column that stays keeps its cell, its kind and its
+    // floors; a crossing the project leaves out is a floor with nothing under
+    // it, and the load it carried has to reach another column.
+    final List<(int, int)>? stated = columnCrossings;
+    final List<(int, int)> kept = <(int, int)>[];
+    final List<int> keptFroms = <int>[];
+    final List<int> keptTos = <int>[];
+    for (var k = 0; k < keptAll.length; k++) {
+      if (stated != null && !stated.contains(keptAll[k])) continue;
+      kept.add(keptAll[k]);
+      keptFroms.add(froms[k]);
+      keptTos.add(tos[k]);
     }
     // The area each column carries, on the lowest floor it stands on: its own
     // cell of that floor, less the holes that pierce it. One band at a time,
@@ -954,7 +1045,7 @@ class BuildingModel {
     for (final b in bands) {
       final onBand = <int>[
         for (var k = 0; k < kept.length; k++)
-          if (froms[k] == b.$1) k,
+          if (keptFroms[k] == b.$1) k,
       ];
       if (onBand.isEmpty) continue;
       final areas = tributaryAreas(
@@ -989,8 +1080,8 @@ class BuildingModel {
           yM: ys[j],
           tributaryM2: cellOf[id] ?? 0.0,
           kind: kind,
-          fromFloor: froms[k],
-          toFloor: tos[k] >= floors ? null : tos[k],
+          fromFloor: keptFroms[k],
+          toFloor: keptTos[k] >= floors ? null : keptTos[k],
         ),
       );
     }
@@ -1230,6 +1321,26 @@ class BuildingModel {
           if (l.plainName == lineName) l,
       ];
 
+  /// The runs of one line: the supports split where the project took a span
+  /// out. No gap, one run - the line it always was.
+  List<List<ColumnNode>> _runsOf(List<ColumnNode> supports, bool alongX, int gridIndex) {
+    final List<(bool, int, int)>? gaps = beamGaps;
+    if (gaps == null || gaps.isEmpty) return <List<ColumnNode>>[supports];
+    final List<List<ColumnNode>> runs = <List<ColumnNode>>[];
+    List<ColumnNode> run = <ColumnNode>[supports.first];
+    for (var s = 0; s + 1 < supports.length; s++) {
+      final bool cut = gaps.contains((alongX, gridIndex, s));
+      if (cut) {
+        if (run.length > 1) runs.add(run);
+        run = <ColumnNode>[supports[s + 1]];
+      } else {
+        run.add(supports[s + 1]);
+      }
+    }
+    if (run.length > 1) runs.add(run);
+    return runs;
+  }
+
   List<BeamLine> _linesOn(int floor) {
     final cols = columnsOn(floor);
     final floorPanels = slabPanelsOn(floor);
@@ -1244,20 +1355,30 @@ class BuildingModel {
       ]..sort((a, b) => a.xM.compareTo(b.xM));
       final down = j == 0 ? 0.0 : ySpans[j - 1] / 2;
       final up = j == yLines.length - 1 ? 0.0 : ySpans[j] / 2;
-      out.add(
-        _beamLine(
-          name: 'X${j + 1}',
-          axis: 'along X, on grid line ${yLines[j].toStringAsFixed(1)} m',
-          alongX: true,
-          gridIndex: j,
-          supports: supports,
-          tributaryWidthM: down + up,
-          firstId: k,
-          floorPanels: floorPanels,
-          overhangM: beamOverhangsM['X${j + 1}'] ?? 0,
-        ),
-      );
-      k += out.last.beams.length;
+      // A line the project took a span out of is two runs, and each run is its
+      // own member: the run keeps the line's name for everything that asks the
+      // grid a question, and carries its own for the schedule.
+      final List<List<ColumnNode>> runsX = _runsOf(supports, true, j);
+      for (var r = 0; r < runsX.length; r++) {
+        final bool last = r == runsX.length - 1;
+        out.add(
+          _beamLine(
+            name: runsX.length == 1
+                ? 'X${j + 1}'
+                : 'X${j + 1}${String.fromCharCode(97 + r)}',
+            lineName: 'X${j + 1}',
+            axis: 'along X, on grid line ${yLines[j].toStringAsFixed(1)} m',
+            alongX: true,
+            gridIndex: j,
+            supports: runsX[r],
+            tributaryWidthM: down + up,
+            firstId: k,
+            floorPanels: floorPanels,
+            overhangM: last ? (beamOverhangsM['X${j + 1}'] ?? 0) : 0,
+          ),
+        );
+        k += out.last.beams.length;
+      }
     }
     // Beams running in Y, one line per grid line in X.
     for (var i = 0; i < xLines.length; i++) {
@@ -1267,20 +1388,27 @@ class BuildingModel {
       ]..sort((a, b) => a.yM.compareTo(b.yM));
       final left = i == 0 ? 0.0 : xSpans[i - 1] / 2;
       final right = i == xLines.length - 1 ? 0.0 : xSpans[i] / 2;
-      out.add(
-        _beamLine(
-          name: 'Y${i + 1}',
-          axis: 'along Y, on grid line ${xLines[i].toStringAsFixed(1)} m',
-          alongX: false,
-          gridIndex: i,
-          supports: supports,
-          tributaryWidthM: left + right,
-          firstId: k,
-          floorPanels: floorPanels,
-          overhangM: beamOverhangsM['Y${i + 1}'] ?? 0,
-        ),
-      );
-      k += out.last.beams.length;
+      final List<List<ColumnNode>> runsY = _runsOf(supports, false, i);
+      for (var r = 0; r < runsY.length; r++) {
+        final bool last = r == runsY.length - 1;
+        out.add(
+          _beamLine(
+            name: runsY.length == 1
+                ? 'Y${i + 1}'
+                : 'Y${i + 1}${String.fromCharCode(97 + r)}',
+            lineName: 'Y${i + 1}',
+            axis: 'along Y, on grid line ${xLines[i].toStringAsFixed(1)} m',
+            alongX: false,
+            gridIndex: i,
+            supports: runsY[r],
+            tributaryWidthM: left + right,
+            firstId: k,
+            floorPanels: floorPanels,
+            overhangM: last ? (beamOverhangsM['Y${i + 1}'] ?? 0) : 0,
+          ),
+        );
+        k += out.last.beams.length;
+      }
     }
     return out;
   }
@@ -1288,6 +1416,7 @@ class BuildingModel {
   /// One line's spans, from the columns standing on it.
   BeamLine _beamLine({
     required String name,
+    String? lineName,
     double overhangM = 0,
     required String axis,
     required bool alongX,
@@ -1338,7 +1467,7 @@ class BuildingModel {
     ];
     return BeamLine(
       name: name,
-      lineName: name,
+      lineName: lineName ?? name,
       axis: axis,
       beams: beams,
       supports: supports,

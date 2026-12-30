@@ -30,6 +30,7 @@ import '../engine/results/lateral_cases.dart';
 import '../painters/column_section_painter.dart';
 import '../widgets/beam_section_drawing.dart';
 import '../l10n/l10n.dart';
+import '../plan_editor/member_sections.dart';
 import '../plan_editor/plan_canvas.dart';
 import '../plan_editor/plan_geometry.dart';
 import '../plan_editor/plan_source.dart';
@@ -75,6 +76,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// The desk or chair he held his finger on.
   String? _selectedItem;
 
+  /// The column tool: out, a tap on a crossing says whether a column stands
+  /// there. The project keeps the answer, so the plan, the 3D and the engine
+  /// all read one list.
+  bool _columnTool = false;
+
+  /// The beam tool: out, a tap on a span says whether it carries a beam. The
+  /// project keeps the answer in `model.beams`, so the plan, the 3D and the
+  /// quantities read one list.
+  bool _beamTool = false;
+
   /// The structural member he held his finger on, named the way the 3D names
   /// it: `col:i,j`, `beam:x:i,j`, `beam:y:i,j`. The plan and the 3D make the
   /// same key from the model, so neither has to know what the other selected.
@@ -84,6 +95,71 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// member is opened, and null when the project does not hold the grades: a
   /// section drawn on a default grade is a section nobody designed.
   ColumnsDesign? _memberDesign;
+
+  /// What each column carries, kN, by the model's own key `col:i,j`, filled
+  /// from the same design the member card reads. Empty until a design runs.
+  final Map<String, double> _columnLoads = <String, double>{};
+
+  /// Why the drawing has no reactions, in words: the grades the design needs,
+  /// or the beam the frame is short of. Null when there is nothing to explain.
+  String? _columnLoadsNote;
+
+  /// The model the kept design was run on. A different instance is a different
+  /// building, and the design is run again.
+  BuildingModel? _designModel;
+
+  /// The building's column design, run once for the whole page.
+  ///
+  /// It is one solve, kept: the card that opens a column reads its section from
+  /// it, the plan writes each column's reaction from it, and a page that ran it
+  /// twice would show a drawing and a card that came from two different
+  /// designs. Null when the project does not hold the grades - a design on a
+  /// default grade is a design nobody asked for, and the drawing then says the
+  /// reactions are not computed rather than writing a zero.
+  ColumnsDesign? _designOf(AppState app, BuildingModel? m) {
+    // The design is kept against the model it was run on. A beam taken off the
+    // drawing makes a new model, and a design kept from the one before it would
+    // leave the old reactions on the sheet - numbers that belong to a building
+    // the engineer has just changed.
+    if (_memberDesign != null && identical(_designModel, m)) return _memberDesign;
+    _columnLoads.clear();
+    _columnLoadsNote = null;
+    _memberDesign = null;
+    _designModel = m;
+    if (m == null || app.project == null) return null;
+    final ProjectInputs inputs = ProjectInputs(
+      project: app.project,
+      beamWidthMm: (m.beamWidthM > 0 ? m.beamWidthM : 0.25) * 1000,
+      columnLeastDimensionMm: (m.columnSideM > 0 ? m.columnSideM : 0.3) * 1000,
+    );
+    final MaterialsReadiness grades = materialsReadiness(inputs);
+    final ColumnsConfig c = columnsConfigOf(
+      model: m,
+      project: app.project,
+      fcu: grades.fcu,
+      fy: grades.fy,
+    );
+    if (c.missing.isNotEmpty) {
+      _columnLoadsNote = tr(
+        'column reactions need a column design, and the project holds no grades',
+      );
+      return null;
+    }
+    final ColumnsDesign d =
+        modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c);
+    _memberDesign = d;
+    for (final ColumnLocation l in d.locations) {
+      _columnLoads['col:${l.xIndex},${l.yIndex}'] = l.reactionKN;
+    }
+    // A column the frame never reached has no reaction, and the reason is the
+    // frame: the beam that would have carried the load into it is not there.
+    if (d.unanalysed.isNotEmpty) {
+      _columnLoadsNote = tr(
+        'the frame is missing a beam, and a column reaction needs a whole frame',
+      );
+    }
+    return d;
+  }
 
   /// The beam design of the line whose span is open, kept so the card does not
   /// re-solve the line on every frame.
@@ -98,6 +174,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// all: the snap took every wall to 0/90/180/270 and the angle the chip
   /// printed was always one of four.
   bool _squareSnap = true;
+
+  /// The pen is up: the sheet's badge says so, and the bar's own line stops
+  /// saying it. Two copies of one instruction on a 360 px phone are two
+  /// unreadable copies, and the badge is the one on the sheet he is drawing on.
+  bool _penArmed = false;
 
   /// True while the measuring tool is out.
   bool _measuring = false;
@@ -178,20 +259,55 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   List<Map<String, dynamic>> _snapshot(List<Map<String, dynamic>> rows) =>
       <Map<String, dynamic>>[for (final Map<String, dynamic> r in rows) Map<String, dynamic>.from(r)];
 
-  void _remember(List<Map<String, dynamic>> rows) {
-    _history.add(_snapshot(rows));
-    if (_history.length > 30) _history.removeAt(0);
+  /// One entry per edit, each holding how to put that edit back.
+  ///
+  /// It is a stack of the undo itself rather than a stack of wall rows: an
+  /// opening, a piece of furniture and a column each live under a different
+  /// module and key, and an undo that always wrote the walls back put a row of
+  /// furniture into the walls the first time a chair was deleted.
+  final List<void Function()> _undoes = <void Function()>[];
+
+  void _remember(
+    List<Map<String, dynamic>> rows, {
+    String module = kWallModule,
+    String key = kWallRowsKey,
+  }) {
+    final List<Map<String, dynamic>> copy = _snapshot(rows);
+    _undoes.add(() {
+      context.app.writeValue(module, key, copy);
+    });
+    if (_undoes.length > 30) _undoes.removeAt(0);
   }
 
-  /// Put the rows back the way they were before the last edit.
-  void _undo() {
-    if (_history.isEmpty) return;
+  /// A structural edit, undone by putting back what the project held before it.
+  void _rememberStructure(String key, Object? before) {
     final AppState app = context.app;
     final Project? p = app.project;
     if (p == null) return;
-    final List<Map<String, dynamic>> rows = _history.removeLast();
-    app.writeValue(kWallModule, kWallRowsKey, rows);
-    setState(() {});
+    _undoes.add(() {
+      if (before == null) {
+        // The key was not in the project at all, and putting it back as an
+        // empty list would be a different building: no columns is not the same
+        // as every crossing, and no spans removed is not the same as a list.
+        p.clear('model', key);
+        app.valueRevision.value++;
+        app.saveProject();
+      } else {
+        app.writeValue('model', key, before);
+      }
+    });
+    if (_undoes.length > 30) _undoes.removeAt(0);
+  }
+
+  /// Put the project back the way it was before the last edit.
+  void _undo() {
+    if (_undoes.isEmpty) return;
+    final void Function() put = _undoes.removeLast();
+    // The closure writes the project and returns nothing: an undo that handed
+    // setState a Future would be the page saying it is done before it is.
+    setState(() {
+      put();
+    });
   }
 
   void _drawWall(Offset a, Offset b) {
@@ -246,7 +362,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final List<Map<String, dynamic>> rows = openingRows(p);
     final String id = 'O${rows.length + 1}';
     final double from = (wall.lengthM - widthM) / 2;
-    _remember(wallRows(p));
+    _remember(wallRows(p), key: kOpeningRowsKey);
     app.writeValue(
       kWallModule,
       kOpeningRowsKey,
@@ -352,7 +468,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
     final double a = (row['angle'] is num ? (row['angle'] as num).toDouble() : 0) + deg;
     row['angle'] = ((a % 360) + 360) % 360;
-    _remember(itemRows(p));
+    _remember(itemRows(p), module: kPlanModule, key: kItemRowsKey);
     rows[i] = row;
     context.app.writeValue(kPlanModule, kItemRowsKey, rows);
     setState(() {});
@@ -362,7 +478,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final String? id = _selectedItem;
     final Project? p = context.app.project;
     if (id == null || p == null) return;
-    _remember(itemRows(p));
+    _remember(itemRows(p), module: kPlanModule, key: kItemRowsKey);
     context.app.writeValue(kPlanModule, kItemRowsKey, withoutItemRow(itemRows(p), id));
     setState(() => _selectedItem = null);
   }
@@ -660,7 +776,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final List<Map<String, dynamic>>? from = _typedFrom;
       _typedFrom = null;
-      if (from != null) _remember(from);
+      if (from != null) {
+        _remember(from, key: opening ? kOpeningRowsKey : kWallRowsKey);
+      }
       app.writeValue(kWallModule, opening ? kOpeningRowsKey : kWallRowsKey, next);
       if (mounted) setState(() {});
     });
@@ -693,7 +811,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), () {
       final List<Map<String, dynamic>>? from = _typedFrom;
       _typedFrom = null;
-      if (from != null) _remember(from);
+      if (from != null) {
+        _remember(from, module: kPlanModule, key: kItemRowsKey);
+      }
       app.writeValue(kPlanModule, kItemRowsKey, next);
       if (mounted) setState(() {});
     });
@@ -714,6 +834,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     final AppTokens t = context.tokens;
     final Project? p = context.app.project;
     final PlanSource src = planSourceOf(p);
+    // The column design, before the drawing is built: the plan writes each
+    // column's reaction from it. Run here rather than on the first member tap
+    // because the drawing is what shows the numbers, and a sheet that waits for
+    // a tap to say what its columns carry is a sheet with no loads on it.
+    _designOf(context.app, context.app.model);
 
     return Scaffold(
       backgroundColor: t.bg,
@@ -742,10 +867,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 }),
                 onItemMoved: _moveItem,
                 structure: context.app.model,
+                columnLoads: _columnLoads,
+                // Each column's section and bars, from the design the engine
+                // ran: the drawing states them, and computes none of them.
+                sections: memberSectionsOf(context.app.model, _memberDesign),
+                columnLoadsNote: _columnLoadsNote,
+                columnMode: _columnTool,
+                beamMode: _beamTool,
+                onBeamTap: _toggleBeam,
+                onColumnTap: _toggleColumn,
                 onMemberTap: (String id) => setState(() {
                   _selectedMember = id;
                   _selected = null;
                   _selectedItem = null;
+                }),
+                onPenArmed: (bool v) => setState(() => _penArmed = v),
+                // A hold on bare sheet: nothing is held any more.
+                onCleared: () => setState(() {
+                  _selected = null;
+                  _selectedItem = null;
+                  _selectedMember = null;
                 }),
                 measuring: _measuring,
                 angleMode: _angleMode,
@@ -795,7 +936,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // one right-to-left string come out in whichever order the numerals happen
     // to land, and a count that reads as the other count is worse than no count.
     final Widget count = src.walls.isEmpty
-        ? Text(
+        ? (_penArmed
+              ? const SizedBox.shrink()
+              : Text(
             // The whole instruction: clipped at one line it read "no walls yet:
             // tap twice to dr", and the half a reader keeps is not the half
             // that tells him what to do.
@@ -803,7 +946,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: ts(context, size: 11, color: t.muted),
-          )
+          ))
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -863,11 +1006,21 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: count,
-            ),
+            // The counts shrink to fit, because a count is one line and a
+            // phone 360 px wide has to hold seven controls beside it. The
+            // instruction a new sheet carries does not: shrunk to fit it came
+            // out at five pixels, which is a sentence nobody can read. It wraps
+            // to its two lines at its own size instead.
+            child: src.walls.isEmpty
+                ? Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: count,
+                  )
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: count,
+                  ),
           ),
           IconButton(
             tooltip: _squareSnap
@@ -906,6 +1059,16 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _addOpening(widthM: 1.2, heightM: 1.4, sillM: 0.9, kind: 'window');
                 case 'room':
                   _addRoom();
+                case 'column':
+                  setState(() {
+                    _columnTool = !_columnTool;
+                    if (_columnTool) _beamTool = false;
+                  });
+                case 'beam':
+                  setState(() {
+                    _beamTool = !_beamTool;
+                    if (_beamTool) _columnTool = false;
+                  });
                 default:
                   _addItem(v);
               }
@@ -915,6 +1078,29 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
               const PopupMenuDivider(),
               PopupMenuItem<String>(value: 'room', child: Text(tr('A whole room'))),
+              const PopupMenuDivider(),
+              PopupMenuItem<String>(
+                value: 'column',
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.crop_portrait,
+                        size: 18, color: _columnTool ? t.blue : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Column: tap a crossing'))),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
+                value: 'beam',
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.horizontal_rule,
+                        size: 18, color: _beamTool ? t.blue : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Beam: tap a span'))),
+                  ],
+                ),
+              ),
               const PopupMenuDivider(),
               for (final String kind in _furniture.keys)
                 PopupMenuItem<String>(value: kind, child: Text(tr(kindKey(kind)))),
@@ -1019,7 +1205,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
           IconButton(
             tooltip: tr('Undo'),
             visualDensity: VisualDensity.compact,
-            onPressed: _history.isEmpty ? null : _undo,
+            onPressed: _undoes.isEmpty ? null : _undo,
             icon: const Icon(Icons.undo, size: 18),
           ),
           IconButton(
@@ -1255,28 +1441,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       }
     }
 
-    // The design is run once, on the first member opened: it is the whole
-    // building's column design, and a card that reran it on every tap would
-    // make the drawing page wait for a solve it already has.
-    if (_memberDesign == null && m != null && app.project != null) {
-      final ProjectInputs inputs = ProjectInputs(
-        project: app.project,
-        beamWidthMm: (m.beamWidthM > 0 ? m.beamWidthM : 0.25) * 1000,
-        columnLeastDimensionMm: (m.columnSideM > 0 ? m.columnSideM : kColumnSideM) * 1000,
-      );
-      final MaterialsReadiness grades = materialsReadiness(inputs);
-      final ColumnsConfig c = columnsConfigOf(
-        model: m,
-        project: app.project,
-        fcu: grades.fcu,
-        fy: grades.fy,
-      );
-      if (c.missing.isEmpty) {
-        _memberDesign =
-            modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c);
-      }
-    }
-    final ColumnsDesign? design = _memberDesign;
+    final ColumnsDesign? design = _designOf(app, m);
     ColumnGroupResult? group;
     if (design != null && node != null) {
       group = ColumnPlanDxf(model: m!, groups: design.groups).groupFor(node);
@@ -1414,6 +1579,72 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   /// Where a span sits, in the names a plan uses: the line it stands on and the
   /// two axes it runs between. `X1 · A` says which line; `A-1 → A-2` says where
   /// on it, and a beam with no place on the line is a beam a man has to hunt.
+  /// A crossing with a column, or without one. The project holds the list; a
+  /// crossing that is not in it has no column, and the model rebuilds from it,
+  /// so the 3D and the quantities see the change on the next frame.
+  /// A span was tapped with the beam tool out: it loses its beam, or gets it
+  /// back. The project holds the spans that carry none, so a span with a beam
+  /// is the absence of a row and the drawing, the 3D and the quantities all
+  /// read the same list.
+  void _toggleBeam(String memberId) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final List<String> parts = memberId.split(':');
+    if (parts.length != 3 || parts.first != 'beam') return;
+    // `beam:x:i` stands ON the X line i and runs along Y; `beam:y:j` stands on
+    // the Y line and runs along X. The project's own list says which lines run
+    // along X, so the letter is turned over here, once.
+    final bool alongX = parts[1] == 'y';
+    final List<String> ij = parts[2].split(',');
+    if (ij.length != 2) return;
+    final int? i = int.tryParse(ij[0]), j = int.tryParse(ij[1]);
+    if (i == null || j == null) return;
+    final List<Map<String, dynamic>> gaps = <Map<String, dynamic>>[
+      for (final Object? e
+          in (p.modules['model']?['beams'] as List<dynamic>?) ?? <dynamic>[])
+        if (e is Map)
+          <String, dynamic>{'axis': e['axis'], 'i': e['i'], 'j': e['j']},
+    ];
+    final int at = gaps.indexWhere((Map<String, dynamic> g) =>
+        g['axis'] == (alongX ? 'x' : 'y') && g['i'] == i && g['j'] == j);
+    _rememberStructure('beams', p.modules['model']?['beams']);
+    setState(() {
+      if (at >= 0) {
+        gaps.removeAt(at);
+      } else {
+        gaps.add(<String, dynamic>{
+          'axis': alongX ? 'x' : 'y',
+          'i': i,
+          'j': j,
+        });
+      }
+      p.setValue('model', 'beams', gaps);
+      _selectedMember = null;
+    });
+  }
+
+  void _toggleColumn(int i, int j) {
+    final Project? p = context.app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> cells = <Map<String, dynamic>>[
+      for (final Object? e in (p.modules['model']?['columns'] as List<dynamic>?) ?? <dynamic>[])
+        if (e is Map) <String, dynamic>{'i': e['i'], 'j': e['j']},
+    ];
+    final int at = cells.indexWhere(
+      (Map<String, dynamic> c) => c['i'] == i && c['j'] == j,
+    );
+    _rememberStructure('columns', p.modules['model']?['columns']);
+    setState(() {
+      if (at >= 0) {
+        cells.removeAt(at);
+      } else {
+        cells.add(<String, dynamic>{'i': i, 'j': j});
+      }
+      p.setValue('model', 'columns', cells);
+      _selectedMember = null;
+    });
+  }
+
   String _beamTitle(BuildingModel? m, BeamLine line, int spanIndex) {
     final String on = line.alongX
         ? (m?.yLabel(line.gridIndex) ?? '')

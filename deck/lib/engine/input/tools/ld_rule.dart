@@ -67,7 +67,7 @@ class LdRule {
     bool top = false,
   }) {
     final ld = forBar(diameterMm, top: top);
-    if (availableMm >= ld) return 'ℹ كاف';
+    if (availableMm >= ld) return '✓ كاف';
     if (availableMm >= 0.75 * ld) return '⚠ بخطاف';
     return '⚠ قصير';
   }

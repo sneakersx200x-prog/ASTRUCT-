@@ -204,6 +204,21 @@ class AppState extends ChangeNotifier {
     // that holds them, once. After that the user navigates himself: a screen
     // that takes over every opening is a screen that holds the app hostage, and
     // one opening teaches where the values live.
+    // A project written before the columns were the project's own: every
+    // crossing carries a column, which is the rule the model used to apply on
+    // its own. It is written here, once, so that from now on an empty list
+    // means an empty plan and never "nobody has said yet".
+    if (p.modules['model']?['columns'] == null) {
+      final List<double> xs = p.numbers('model', 'xSpans', const <double>[]);
+      final List<double> ys = p.numbers('model', 'ySpans', const <double>[]);
+      if (xs.isNotEmpty && ys.isNotEmpty) {
+        p.setValue('model', 'columns', <Map<String, dynamic>>[
+          for (int i = 0; i <= xs.length; i++)
+            for (int j = 0; j <= ys.length; j++)
+              <String, dynamic>{'i': i, 'j': j},
+        ]);
+      }
+    }
     if (p.modules['meta']?['materialsSeen'] != true) {
       final MaterialsReadiness m = materialsReadiness(ProjectInputs(project: p));
       if (m.unset.isNotEmpty) navId = 'project';
@@ -473,6 +488,31 @@ class AppState extends ChangeNotifier {
       // the stair then prints a dash and says the plan marks no bay.
       stairI: p.maybeNumber('model', 'stairI')?.round(),
       stairJ: p.maybeNumber('model', 'stairJ')?.round(),
+      // The crossings the project says carry a column. Absent is every crossing
+      // - a project that has not been opened since the key existed - and an
+      // empty list is a plan with no columns, which is a different building and
+      // must not read as the same one.
+      // The spans the project says carry no beam, as (along X, line, span).
+      // Absent is every span - a project that has not been opened since the key
+      // existed - and a list is the project's word, span by span.
+      beamGaps: () {
+        final Object? raw = p.modules['model']?['beams'];
+        if (raw is! List) return null;
+        return <(bool, int, int)>[
+          for (final Object? e in raw)
+            if (e is Map && e['axis'] is String && e['i'] is num && e['j'] is num)
+              (e['axis'] == 'x', (e['i'] as num).round(), (e['j'] as num).round()),
+        ];
+      }(),
+      columnCrossings: () {
+        final Object? raw = p.modules['model']?['columns'];
+        if (raw is! List) return null;
+        return <(int, int)>[
+          for (final Object? e in raw)
+            if (e is Map && e['i'] is num && e['j'] is num)
+              ((e['i'] as num).round(), (e['j'] as num).round()),
+        ];
+      }(),
     );
   }
 

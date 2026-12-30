@@ -1044,7 +1044,7 @@ lib/engine/input/tools/concrete_modulus.dart	const String kEcBasisAr = 'Eq [2-1]
 lib/engine/input/tools/development_length.dart	: (table != null && adopted == table ? 'جدول 4-9' : 'معادلة 4-66');
 lib/engine/input/tools/development_length.dart	? 'أرضية بند ج في 4-51'
 lib/engine/input/tools/ld_rule.dart	if (availableMm >= 0.75 * ld) return '⚠ بخطاف';
-lib/engine/input/tools/ld_rule.dart	if (availableMm >= ld) return 'ℹ كاف';
+lib/engine/input/tools/ld_rule.dart	if (availableMm >= ld) return '✓ كاف';
 lib/engine/input/tools/ld_rule.dart	if (verdict.contains('بخطاف')) return 'with hook';
 lib/engine/input/tools/ld_rule.dart	if (verdict.contains('كاف')) return 'sufficient';
 lib/engine/input/tools/ld_rule.dart	return '⚠ قصير';
@@ -1161,7 +1161,7 @@ lib/engine/results/source_ref.dart	return _t('method: $referenceText', 'طريق
 lib/engine/results/source_ref.dart	return _t('office value: $officeRef', 'قيمة من التطبيق: $officeRef');
 lib/engine/results/source_ref.dart	return _t('office', 'قيمة من التطبيق');
 lib/engine/results/source_ref.dart	return _t('workbook', 'ورقة العمل');
-lib/engine/results/source_ref.dart	return _t('▣ book', '▣ كتاب');
+lib/engine/results/source_ref.dart	return _t('■ book', '■ كتاب');
 lib/engine/results/source_ref.dart	return _t('▷ entered', '▷ مُدخل');
 lib/engine/results/source_ref.dart	return _t('◆ method', '◆ طريقة');
 lib/engine/results/source_ref.dart	return _t('◇ NO SOURCE', '◇ بلا مصدر');
@@ -1169,5 +1169,5 @@ lib/engine/results/source_ref.dart	return _t('◇ office', '◇ قيمة من ا
 lib/engine/results/source_ref.dart	return _t('○ workbook', '○ ورقة العمل');
 lib/engine/results/source_ref.dart	return _t('● code 201', '● كود ٢٠١');
 lib/engine/results/source_ref.dart	return _t('● code', '● كود');
-lib/engine/results/source_ref.dart	return _t('◐ code, not verified', '◐ كود، غير مُتحقَّق');
+lib/engine/results/source_ref.dart	return _t('○ code, not verified', '○ كود، غير مُتحقَّق');
 lib/engine/results/source_ref.dart	return page.isEmpty ? reference : '$reference, ${_t('p.', 'ص.')} $page';

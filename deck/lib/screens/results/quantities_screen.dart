@@ -141,6 +141,7 @@ class _QuantitiesScreenState extends State<QuantitiesScreen> {
                     key: const ValueKey<String>('results-plan'),
                     model: app.model,
                     inner: inner,
+                    columns: data.columns,
                   ),
                   SizedBox(height: gap),
                   // The elevation the old board carried, drawn by this tree's
@@ -430,6 +431,83 @@ class _QuantityCard extends StatelessWidget {
 /// scrolls sideways on a phone instead of being squeezed into a column of
 /// ellipses. When the bill has no member the section says that; an empty table
 /// reads as a project with no concrete, which is a different and false claim.
+/// The masonry: one line per wall the plan holds, and the bill's own total.
+///
+/// A wall's line is its own net area - its drawn length and height less the
+/// openings that are actually in it - and the line says so underneath. A wall
+/// the project only has as a perimeter is measured by the old percentage path,
+/// and its line says that instead: two measures, printed as two.
+class _MasonryBlock extends StatelessWidget {
+  const _MasonryBlock({required this.section});
+
+  final QuantitySection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTokens t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: t.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            section.heading,
+            style: ts(context, size: 13, weight: FontWeight.w700, color: t.text),
+          ),
+          const SizedBox(height: 10),
+          for (final QuantityLine l in section.lines) ...<Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    l.label,
+                    style: ts(
+                      context,
+                      size: 12,
+                      weight: l.isTotal ? FontWeight.w700 : FontWeight.w600,
+                      color: l.amount == null ? t.warn : t.text,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  // The number and its unit stay one run, left to right, on an
+                  // Arabic page: a unit that flips in front of its amount
+                  // reads as a different number.
+                  l.amount == null
+                      ? tr('not computed')
+                      : '\u2066${quantityText(l.amount!, l.unit)}\u2069',
+                  style: ts(
+                    context,
+                    size: 12,
+                    weight: l.isTotal ? FontWeight.w700 : FontWeight.w500,
+                    color: l.amount == null ? t.warn : t.text,
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 6),
+              child: Text(
+                l.missing ?? l.source,
+                style: ts(context, size: 10.5, color: t.muted, height: 1.35),
+              ),
+            ),
+            if (l != section.lines.last)
+              Divider(height: 1, color: t.border),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _BillSection extends StatelessWidget {
   const _BillSection({
     Key? key,
@@ -510,6 +588,13 @@ class _BillSection extends StatelessWidget {
         // measured on this building. A reader who has just read the bill asks
         // exactly this next, and answering it beside the number is the
         // difference between a bill he accepts and a bill he can steer.
+        // The masonry the plan holds, wall by wall. It sits under the concrete
+        // and the steel because it is measured from the drawing rather than
+        // from a design, and the reader reaches it after the members.
+        if (board!.sectionById('masonry') != null) ...<Widget>[
+          const SizedBox(height: 18),
+          _MasonryBlock(section: board!.sectionById('masonry')!),
+        ],
         if (board!.sectionById('concrete_sensitivity') != null) ...<Widget>[
           const SizedBox(height: 18),
           _SensitivityBlock(section: board!.sectionById('concrete_sensitivity')),
@@ -760,11 +845,21 @@ class _FamilyTile extends StatelessWidget {
 /// to draw, and the section says which input it is waiting for instead of an
 /// empty frame that reads as a building with no columns.
 class _PlanSection extends StatelessWidget {
-  const _PlanSection({Key? key, required this.model, required this.inner})
-      : super(key: key);
+  const _PlanSection({
+    Key? key,
+    required this.model,
+    required this.inner,
+    this.columns,
+  }) : super(key: key);
 
   final BuildingModel? model;
   final double inner;
+
+  /// The column design the page already ran. Its reactions are what the plan
+  /// writes on the columns: the page has the design, and a drawing that said
+  /// 'not computed' beside a number the same page holds would be the page
+  /// contradicting itself.
+  final ColumnsDesign? columns;
 
   @override
   Widget build(BuildContext context) {
@@ -821,6 +916,17 @@ class _PlanSection extends StatelessWidget {
                   source: PlanSource.none,
                   readOnly: true,
                   structure: m,
+                  columnLoads: <String, double>{
+                    for (final ColumnLocation l
+                        in columns?.locations ?? const <ColumnLocation>[])
+                      'col:${l.xIndex},${l.yIndex}': l.reactionKN,
+                  },
+                  columnLoadsNote: columns == null
+                      ? tr(
+                          'column reactions need a column design, and the '
+                          'project holds no grades',
+                        )
+                      : null,
                   label: ts(context, size: 12),
                 ),
                 isAr: context.isAr,

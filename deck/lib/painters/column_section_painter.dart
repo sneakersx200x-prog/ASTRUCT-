@@ -8,6 +8,22 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import '../theme/tokens.dart';
 import 'draw_leader.dart';
 
+/// Where the section sits in the box it is drawn into.
+class _SectionFit {
+  const _SectionFit({
+    required this.scale,
+    required this.w,
+    required this.h,
+    required this.origin,
+    required this.screen,
+    required this.ppm,
+  });
+  final double scale, w, h;
+  final Offset origin;
+  final bool screen;
+  final double ppm;
+}
+
 /// The section a column is drawn as. A circular column drawn on the rectangular
 /// painter comes out a square, and a square column reads as a design that was
 /// made for another building, so the shape is stated and never inferred from
@@ -36,7 +52,14 @@ class ColumnSectionPainter extends CustomPainter {
     this.tieEndMm,
     this.tieMidMm,
     this.confineLengthMm,
+    this.selectedBar,
   });
+
+  /// The bar the screen has selected, by its place in [barPositions]. Null is
+  /// no selection, and the number is the same one the finger reports: the
+  /// drawing and the hit-test read one list, so a bar cannot be drawn third and
+  /// named fourth.
+  final int? selectedBar;
 
   /// The two tie spacings and the length the tight one runs over, when the
   /// column has a confinement region. Null is a column tied at one spacing.
@@ -138,6 +161,61 @@ class ColumnSectionPainter extends CustomPainter {
 
   /// The bars' places for a section of these numbers, in the section's own
   /// millimetres.
+  /// Where the section sits in the box it is given: the scale, the drawn size
+  /// and the corner. The drawing and the finger both read this, so a bar is
+  /// where the picture puts it and nowhere else.
+  _SectionFit _fitFor(Size size) {
+    final bool screen = paperPxPerMm == null;
+    final double ppm = paperPxPerMm ?? 0;
+    final double padPx = screen ? 6 : 3 * ppm;
+    final double sidePx = screen ? 34 : (shape == ColumnShape.circular ? 10 : 12) * ppm;
+    final double underPx = screen ? (withBarCall ? 46 : 8) : (withBarCall ? 22 : 5) * ppm;
+    final double boxW = size.width - 2 * padPx - sidePx;
+    final double boxH = size.height - 2 * padPx - underPx;
+    final double scale = bMm > 0 && hMm > 0 && boxW > 0 && boxH > 0
+        ? math.min(boxW / bMm, boxH / hMm)
+        : 0.0;
+    final double w = bMm * scale;
+    final double h = hMm * scale;
+    return _SectionFit(
+      scale: scale,
+      w: w,
+      h: h,
+      origin: Offset(padPx + (boxW - w) / 2, padPx),
+      screen: screen,
+      ppm: ppm,
+    );
+  }
+
+  /// Which bar a finger is on, by its place in [barPositions] - the list the
+  /// drawing draws from. The index is the bar's number, so the screen and the
+  /// picture cannot disagree about which bar was picked.
+  int? barIndexAt(Offset local, Size size) {
+    if (isEmpty || size.width <= 0 || size.height <= 0) return null;
+    final _SectionFit fit = _fitFor(size);
+    if (fit.scale <= 0) return null;
+    final double r = math.max(
+      barDiaMm * fit.scale / 2,
+      fit.screen ? 1.6 : 0.9 * fit.ppm,
+    );
+    final double reach = math.max(r + 8, 14);
+    final List<Offset> bars = barPositions();
+    int? best;
+    double bestDistance = double.infinity;
+    for (int i = 0; i < bars.length; i++) {
+      final Offset centre = Offset(
+        fit.origin.dx + bars[i].dx * fit.scale,
+        fit.origin.dy + bars[i].dy * fit.scale,
+      );
+      final double d = (local - centre).distance;
+      if (d <= reach && d < bestDistance) {
+        best = i;
+        bestDistance = d;
+      }
+    }
+    return best;
+  }
+
   static List<(double, double)> positionsFor({
     required ColumnShape shape,
     required double bMm,
@@ -259,21 +337,17 @@ class ColumnSectionPainter extends CustomPainter {
     // lanes in pixels, and a floor under the numbers so they stay readable when
     // a 450 mm section is drawn 248 px wide.
     final double ppm = paperPxPerMm ?? 0;
-    final double padPx = screen ? 6 : 3 * ppm;
-    final double sidePx = screen ? 34 : (shape == ColumnShape.circular ? 10 : 12) * ppm;
-    final double underPx = screen ? (withBarCall ? 28 : 8) : (withBarCall ? 15 : 5) * ppm;
     // The unit the dimension lines are offset by: paper millimetres on a sheet,
     // pixels on a screen.
     final double unit = screen ? 7 : ppm;
     final double textPx = screen ? 10 : 3 * ppm;
     if (isEmpty || (!screen && ppm <= 0)) return;
 
-    final double boxW = size.width - 2 * padPx - sidePx;
-    final double boxH = size.height - 2 * padPx - underPx;
-    final double scale = math.min(boxW / bMm, boxH / hMm);
-    final double w = bMm * scale;
-    final double h = hMm * scale;
-    final Offset o = Offset(padPx + (boxW - w) / 2, padPx);
+    final _SectionFit fit = _fitFor(size);
+    final double scale = fit.scale;
+    final double w = fit.w;
+    final double h = fit.h;
+    final Offset o = fit.origin;
 
     // The printed palette: red for the main bars, blue for the ties, the
     // page's own ink for the outline and the dimensions.
@@ -316,8 +390,22 @@ class ColumnSectionPainter extends CustomPainter {
 
     // The bars, at the places the tie puts them.
     final double r = math.max(barDiaMm * scale / 2, screen ? 1.6 : 0.9 * ppm);
-    for (final Offset p in barPositions()) {
-      canvas.drawCircle(Offset(o.dx + p.dx * scale, o.dy + p.dy * scale), r, ink);
+    final List<Offset> bars = barPositions();
+    for (int i = 0; i < bars.length; i++) {
+      final Offset centre = Offset(o.dx + bars[i].dx * scale, o.dy + bars[i].dy * scale);
+      if (i == selectedBar) {
+        // A ring round the bar he picked: the bar is a dot at this size, and a
+        // dot that is picked has to look picked.
+        canvas.drawCircle(
+          centre,
+          r + (screen ? 4.0 : 2.0 * ppm),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = screen ? 2.0 : 0.6 * ppm
+            ..color = screen ? t.amber : const Color(0xFF11161C),
+        );
+      }
+      canvas.drawCircle(centre, r, ink);
     }
 
     final Paint dimInk = Paint()..color = inkColor;
@@ -349,7 +437,11 @@ class ColumnSectionPainter extends CustomPainter {
     drawSheetText(
       canvas,
       barCall,
-      Offset(size.width / 2, o.dy + h + (screen ? 10 : 8.5 * ppm)),
+      // Below the dimension line and its number. It used to sit 10 px under
+      // the section, which is where the bottom dimension's own text is: the
+      // width and the bar call were printed on top of each other, and two
+      // numbers written over each other are neither of them readable.
+      Offset(size.width / 2, o.dy + h + (screen ? 30 : 12.0 * ppm)),
       TextStyle(
         fontFamily: fontFamily,
         fontSize: screen ? 11 : 2.6 * ppm,
@@ -357,7 +449,7 @@ class ColumnSectionPainter extends CustomPainter {
         color: screen ? t.text : const Color(0xFF000000),
       ),
       align: Alignment.topCenter,
-      maxWidth: size.width - 2 * padPx,
+      maxWidth: size.width - 2 * (screen ? 6 : 3 * ppm),
     );
   }
 
@@ -365,6 +457,7 @@ class ColumnSectionPainter extends CustomPainter {
   bool shouldRepaint(ColumnSectionPainter old) =>
       old.bMm != bMm ||
       old.hMm != hMm ||
+      old.selectedBar != selectedBar ||
       old.barCount != barCount ||
       old.coverMm != coverMm ||
       old.barDiaMm != barDiaMm ||

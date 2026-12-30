@@ -161,7 +161,9 @@ class FootingsConfig {
   final double? concreteDensity;
 
   /// The project's exposure section, جدول (٤-١١) p.4-68, read from the one
-  /// field every element reads (`cover/crackSection`).
+  /// field every element reads (`cover/crackSection`). The section is 4-11's;
+  /// the w_k,max it carries into the crack check is جدول (٤-١٢) p.4-69, and
+  /// `ExposureSection.wMaxMm` is that table's four values.
   ///
   /// It used to be an `int exposureClass = 2`: a third axis beside the
   /// chapter-4 section and the chapter-2 class, four values wide like both of

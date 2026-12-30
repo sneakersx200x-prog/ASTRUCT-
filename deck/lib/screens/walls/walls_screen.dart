@@ -772,7 +772,10 @@ class _WallsScreenState extends State<WallsScreen> {
                     child: Text(
                       row.diameterMm <= 0
                           ? tr('not placed')
-                          : '⌀${row.diameterMm.toStringAsFixed(0)}'
+                          // Ø, not ⌀: the diameter sign U+2300 is not in the
+                          // app's fonts and prints as an empty box, which is a
+                          // bar call that says nothing.
+                          : 'Ø${row.diameterMm.toStringAsFixed(0)}'
                               '${row.spacingMm > 0 ? ' @ ${row.spacingMm.toStringAsFixed(0)}' : ''}'
                               ' × ${row.count}',
                       style: TextStyle(

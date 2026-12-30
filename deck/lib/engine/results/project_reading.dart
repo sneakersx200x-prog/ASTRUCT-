@@ -23,6 +23,8 @@ import '../design/model/footings_for_3d.dart' show kFootingsModule;
 import '../design/quantities/concrete_rows.dart';
 import '../design/quantities/project_materials.dart';
 import '../design/quantities/quantity_board.dart';
+import '../design/quantities/wall_takeoff.dart';
+import '../../plan_editor/plan_source.dart' show PlanOpening, PlanSource, PlanWall, planSourceOf;
 import '../design/schedule/schedule_engine.dart';
 import '../design/slab/slab_ribbed_for_model.dart';
 import '../design/slab/slab_panels_for_model.dart';
@@ -233,6 +235,50 @@ class ProjectReading {
       // building with no cap - not a cap nobody measured.
       final bool pileCapInProject =
           project.has('pileCap', 'pileCount') || project.has('pileCap', 'thickness');
+      // The walls the plan holds, measured wall by wall: its own length, its
+      // own height, its own openings. The brick is the project's own; a project
+      // that states no brick gets no masonry section rather than a brick nobody
+      // chose - a brick count on a default brick is a number about another
+      // building.
+      final MaterialInputsRead mats = MaterialInputs.read(project);
+      final PlanSource plan = planSourceOf(project);
+      final WallTakeoff? walls = mats.inputs == null || plan.walls.isEmpty
+          ? null
+          : wallTakeoffOf(
+              walls: drawnWallsOf(
+                <({String id, double lengthM, double heightM, double thicknessM})>[
+                  for (final PlanWall w in plan.walls)
+                    (
+                      id: w.id,
+                      lengthM: (w.b - w.a).distance,
+                      heightM: w.heightM,
+                      thicknessM: w.thicknessM,
+                    ),
+                ],
+                <
+                    ({
+                      String id,
+                      String wallId,
+                      double fromM,
+                      double widthM,
+                      double heightM,
+                      double sillM,
+                    })
+                >[
+                  for (final PlanOpening o in plan.openings)
+                    (
+                      id: o.id,
+                      wallId: o.wallId,
+                      fromM: o.fromM,
+                      widthM: o.widthM,
+                      heightM: o.heightM,
+                      sillM: o.sillM,
+                    ),
+                ],
+                brick: mats.inputs!.externalBrick,
+              ),
+              brick: mats.inputs!.externalBrick,
+            );
       board = QuantityBoard.of(
         model: model,
         columns: columns,
@@ -241,6 +287,7 @@ class ProjectReading {
         tieBeams: ties,
         pileCapInProject: pileCapInProject,
         panels: panelList,
+        walls: walls,
       );
       rows = <ConcreteRow>[
         ...slabRows(model),

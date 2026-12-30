@@ -4,10 +4,13 @@
 // phone is half a drawing. The rows are a sheet he opens when he wants numbers;
 // the canvas does not shrink to make room for them, it is covered and uncovered.
 //
-// Two ways to draw a wall, both of them what a draughtsman expects: tap its start
-// and tap its end, or press at the start and let go at the end. The finger is
-// never the last word - every point goes through [resolveSnap], which returns
-// where the drawing wants it and what caught it, and the status line says which.
+// One way to draw a wall: tap its start and tap its end, both of them taps that
+// mean the wall. A finger that travels across the sheet moves the sheet. The
+// drag-to-draw that used to sit beside it was the wrong trade on a phone: the
+// same movement is how a man scrolls, and a scroll that draws is a wall he has
+// to find and delete. The finger is never the last word either way - every
+// point goes through [resolveSnap], which returns where the drawing wants it
+// and what caught it, and the status line says which.
 //
 // The canvas owns no wall. It draws what [PlanSource] hands it and reports a run
 // it finished; the screen writes that run into the project, and the next frame
@@ -16,14 +19,18 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:flutter/material.dart';
 
 import '../engine/design/model/building_model.dart';
 import '../l10n/l10n.dart';
 import '../painters/draw_utils.dart';
 import '../state/app_state.dart';
+import '../engine/design/model/axis_names.dart';
+import '../painters/column_section_painter.dart';
+import '../painters/element_ink.dart';
 import '../theme/tokens.dart';
+import 'member_sections.dart';
 import 'plan_geometry.dart';
 import 'plan_source.dart';
 
@@ -136,9 +143,34 @@ class PlanCanvas extends StatefulWidget {
     this.readOnly = false,
     this.structure,
     this.onMemberTap,
+    this.columnMode = false,
+    this.onColumnTap,
+    this.beamMode = false,
+    this.onBeamTap,
+    this.columnLoads = const <String, double>{},
+    this.columnLoadsNote,
+    this.onPenArmed,
+    this.onCleared,
+    this.sections = const <String, MemberSection>{},
   });
 
+  /// Each member's section, from the design the engine ran, keyed the way the
+  /// plan names the member. The drawing draws these numbers and computes none
+  /// of them; a member missing here is a member the engine has not designed,
+  /// and it gets no section rather than one on a default.
+  final Map<String, MemberSection> sections;
+
   final PlanSource source;
+
+  /// The pen was picked up or put down. The page needs it because the bar's
+  /// own line says the same thing as the badge on the sheet, and two copies of
+  /// one instruction on a 360 px phone are two unreadable copies.
+  final ValueChanged<bool>? onPenArmed;
+
+  /// A hold that named nothing: the sheet was pressed where no wall, no piece
+  /// and no member is. The page lets go of what it was holding, because a
+  /// delete button that outlives its target is a button aimed at nothing.
+  final VoidCallback? onCleared;
 
   /// A run he finished, in metres, already snapped. Null on a canvas that takes
   /// no gesture: a picture cannot draw a wall.
@@ -160,6 +192,37 @@ class PlanCanvas extends StatefulWidget {
   /// key is built from the model alone, so the 3D can make the same key without
   /// knowing anything about this screen's state.
   final void Function(String memberId)? onMemberTap;
+
+  /// The column tool: a tap names a crossing and the project says whether it
+  /// carries a column. A drawing where every crossing has one is a drawing
+  /// where the tool has nothing to say, which is why it is a mode.
+  final bool columnMode;
+
+  /// A crossing was tapped with the column tool out: (x index, y index).
+  final void Function(int i, int j)? onColumnTap;
+
+  /// The beam tool: a tap on a span says whether it carries a beam. The span is
+  /// named by the same key the selection uses, `beam:x:i,j` / `beam:y:i,j`, and
+  /// the key is built from the grid - so a span with no beam on it can still be
+  /// named, which is the whole point: the tool has to be able to put one back.
+  final bool beamMode;
+  final void Function(String memberId)? onBeamTap;
+
+  /// What each column carries, kN, by the model's own key `col:i,j`.
+  ///
+  /// Empty is a real answer and it is not zero: the reaction comes from the
+  /// column design, which needs the project's grades, and a page that has no
+  /// design has no reaction to write. The drawing then says so on the sheet
+  /// instead of writing a 0 under every column, which would read as a column
+  /// carrying nothing.
+  final Map<String, double> columnLoads;
+
+  /// Why there are none, when there are none: the page knows whether the
+  /// project has the grades at all or whether the frame is short a beam, and
+  /// the drawing prints that sentence instead of a bare 'not computed'. A
+  /// reader who is told the frame is incomplete goes and completes it; a reader
+  /// told 'not computed' does not know whether to wait or to act.
+  final String? columnLoadsNote;
 
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
@@ -219,6 +282,25 @@ class PlanCanvas extends StatefulWidget {
 
 class PlanCanvasState extends State<PlanCanvas> {
   final Map<int, Offset> _pointers = <int, Offset>{};
+
+  /// True when the drawing tool is armed. A drag on the sheet moves it; the
+  /// pen is picked up by a double tap, because a page that draws on every
+  /// movement cannot be moved at all - the man who reported it said "every time
+  /// I go to move it draws by itself", and a sheet you cannot pan is a sheet
+  /// you cannot read.
+  bool _drawArmed = false;
+
+  /// The sheet's own transform, for the tests that have to prove a drag moved
+  /// it: the picture shows the move, and the number says by how much.
+  @visibleForTesting
+  PlanView get view => _view;
+
+
+  /// The last tap, for the double tap that arms the pen. The page takes raw
+  /// pointer events, so the gesture is recognised here rather than by a
+  /// GestureDetector that would swallow the drags the pen needs.
+  DateTime? _lastTapAt;
+  Offset? _lastTapPoint;
   PlanView _view = const PlanView();
   bool _fitted = false;
   Size _size = Size.zero;
@@ -236,6 +318,13 @@ class PlanCanvasState extends State<PlanCanvas> {
   SnapHit? _hit;
   Offset? _downScreen;
   bool _dragging = false;
+
+  /// The finger moved the sheet. A gesture that panned is not a tap, whatever
+  /// the finger was over when it came up: the pan keeps its own running
+  /// position, so by the time the finger lifts the distance from where it went
+  /// down is zero, and a page that read that as a tap left an anchor behind on
+  /// every attempt to look at the other end of the drawing.
+  bool _panned = false;
 
   /// The end of a wall under the finger when it went down, if there was one. A
   /// drag that starts on an end moves that wall; a drag that starts anywhere
@@ -383,6 +472,22 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// tolerance, so a finger on the edge of a wall still means the wall.
   /// The member under [p], in model metres. A finger needs a target bigger than
   /// the ink, so the reach is the drawn width or 8 px, whichever is larger.
+  /// The grid crossing under a finger, or null when the finger is between
+  /// crossings: the column tool places a column on a crossing, not near one.
+  (int, int)? _crossingAt(Offset p) {
+    final BuildingModel? m = widget.structure;
+    if (m == null) return null;
+    final double reach = math.max(m.columnSideM, 10 / _view.pxPerM);
+    for (int i = 0; i < m.xLines.length; i++) {
+      for (int j = 0; j < m.yLines.length; j++) {
+        if ((p - Offset(m.xLines[i], m.yLines[j])).distance <= reach) {
+          return (i, j);
+        }
+      }
+    }
+    return null;
+  }
+
   String? _memberAt(Offset p) {
     final BuildingModel? m = widget.structure;
     if (m == null) return null;
@@ -409,7 +514,11 @@ class PlanCanvasState extends State<PlanCanvas> {
       if ((p.dy - ys[j]).abs() <= reachB &&
           p.dx >= xs.first &&
           p.dx <= xs.last) {
-        return 'beam:y:${_spanIndex(xs, p.dx)},$j';
+        // `beam:y:j,span`: the line first and the span second, the same order
+        // the member card reads. The two were the other way round here, and a
+        // horizontal beam opened a card for a span on a line that has no such
+        // span - the card said the member was not a beam of the model.
+        return 'beam:y:$j,${_spanIndex(xs, p.dx)}';
       }
     }
     return null;
@@ -514,6 +623,7 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (_pointers.length == 1) {
       _downScreen = e.localPosition;
       _dragging = false;
+      _panned = false;
       _held = false;
       final Offset at = _view.toModel(e.localPosition);
       final String? item = widget.cutMode ? null : _itemAt(at);
@@ -559,6 +669,27 @@ class PlanCanvasState extends State<PlanCanvas> {
     if (_downScreen != null && (e.localPosition - _downScreen!).distance > 8) {
       _dragging = true;
     }
+    // Nothing grabbed: the finger is moving the sheet, and it moves it whether
+    // the pen is down or up. A sheet that draws the moment a finger travels is
+    // a sheet that turns every scroll, every wobble and every attempt to look
+    // at the other end of the drawing into a wall nobody asked for.
+    if (_movingItem == null && _moving == null) {
+      final Offset delta = e.localPosition - before;
+      if (delta != Offset.zero) {
+        setState(() {
+          _view = _view.panned(delta);
+          // A pan is looking around, not drawing: the snap chip and the pending
+          // wall go with it. Left standing, they read as a wall the finger drew
+          // on its way across the sheet, and the chip states a length for a line
+          // nobody is drawing.
+          _cursor = null;
+          _hit = null;
+        });
+        _panned = true;
+        _downScreen = e.localPosition;
+      }
+      return;
+    }
     if (_movingItem != null) {
       setState(() => _itemTo = _snapForMove(_view.toModel(e.localPosition), (id: _movingItem!, start: false)));
       return;
@@ -568,22 +699,10 @@ class PlanCanvasState extends State<PlanCanvas> {
       return;
     }
     setState(() {
-      if (_dragging && _anchor == null) {
-        // A drag draws from where the finger went down, snapped like any other
-        // point: the start of a wall is a point on the drawing, not a pixel.
-        _anchor = resolveSnap(
-          raw: _view.toModel(_downScreen!),
-          runs: <PlanRunM>[
-            for (final PlanWall w in widget.source.walls) PlanRunM(w.id, w.a, w.b),
-          ],
-          points: <Offset>[
-            for (final PlanWall w in widget.source.walls) ...<Offset>[w.a, w.b],
-          ],
-          settings: widget.settings,
-          pxPerM: _view.pxPerM,
-        ).point;
-        _chainFirst = _anchor;
-      }
+      // A drag draws nothing: the drawing starts with a tap that means it, and
+      // a second tap ends the wall. This used to start a wall from wherever the
+      // finger went down, so the drag that was meant to look around left an
+      // anchor behind and the next tap drew a line from it.
       _updateCursor(e.localPosition);
     });
     if (before == e.localPosition) return;
@@ -594,7 +713,17 @@ class PlanCanvasState extends State<PlanCanvas> {
     _pointers.remove(e.pointer);
     if (_pointers.isNotEmpty) return;
 
-    if (wasSingle && widget.cutMode) {
+    // One tap, decided once: the finger went down, stayed within 8 px, and did
+    // not pan. Everything a tap means below is gated on it, because a gesture
+    // that moved the sheet is not a tap on whatever it happened to be over when
+    // it lifted. Before this, a drag that ended on a wall's end or on a crossing
+    // started a wall, cut a wall or flipped a beam: the same accident as a drag
+    // that drew, one layer down.
+    final bool tap = !_panned &&
+        _downScreen != null &&
+        (e.localPosition - _downScreen!).distance <= 8;
+
+    if (wasSingle && tap && widget.cutMode) {
       final Offset at = _view.toModel(e.localPosition);
       final String? id = _wallAt(at);
       setState(() {
@@ -614,7 +743,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (id != null) widget.onCutTap?.call(id, at);
       return;
     }
-    if (wasSingle && widget.angleMode && _hit != null) {
+    if (wasSingle && tap && widget.angleMode && _hit != null) {
       final String? id = _wallAt(_hit!.point);
       if (id == null) return;
       setState(() {
@@ -635,7 +764,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       });
       return;
     }
-    if (wasSingle && widget.measuring && _hit != null) {
+    if (wasSingle && tap && widget.measuring && _hit != null) {
       setState(() {
         // The tool takes the tap: nothing else may also act on it. A tap on a
         // wall's end also picks that end up for a drag, and a measurement that
@@ -655,6 +784,38 @@ class PlanCanvasState extends State<PlanCanvas> {
         }
       });
       return;
+    }
+    // The double tap: the one gesture that picks the pen up and puts it down.
+    if (wasSingle &&
+        tap &&
+        !widget.cutMode &&
+        !widget.measuring &&
+        !widget.angleMode &&
+        _moving == null &&
+        _movingItem == null) {
+      final DateTime now = DateTime.now();
+      final DateTime? lastAt = _lastTapAt;
+      final Offset? lastPoint = _lastTapPoint;
+      if (lastAt != null &&
+          lastPoint != null &&
+          now.difference(lastAt) < const Duration(milliseconds: 400) &&
+          (lastPoint - e.localPosition).distance < 28) {
+        setState(() {
+          _drawArmed = !_drawArmed;
+          widget.onPenArmed?.call(_drawArmed);
+          _anchor = null;
+          _chainFirst = null;
+          _cursor = null;
+          _hit = null;
+          _dragging = false;
+          _downScreen = null;
+        });
+        _lastTapAt = null;
+        _lastTapPoint = null;
+        return;
+      }
+      _lastTapAt = now;
+      _lastTapPoint = e.localPosition;
     }
     if (_held) {
       setState(() {
@@ -681,18 +842,63 @@ class PlanCanvasState extends State<PlanCanvas> {
     final ({String id, bool start})? moving = _moving;
     final Offset? to = _moveTo;
     if (wasSingle && moving != null) {
-      setState(() {
-        if (_dragging && to != null) {
+      if (_dragging && to != null) {
+        setState(() {
           widget.onWallEndMoved?.call(moving.id, moving.start, to);
-        }
+          _moving = null;
+          _moveTo = null;
+          _dragging = false;
+          _downScreen = null;
+        });
+        return;
+      }
+      // A finger that went down on an end and did not move has not dragged
+      // anything: it tapped. The tap belongs to the drawing, which is the only
+      // way a wall can start exactly on another wall's end - the end is under
+      // the finger that means to draw from it, and the snap has already put the
+      // point there. Swallowing this tap made the corner a handle and nothing
+      // else, so a room could be drawn beside a wall and never from it.
+      setState(() {
         _moving = null;
         _moveTo = null;
         _dragging = false;
         _downScreen = null;
       });
+    }
+    if (wasSingle && tap && widget.beamMode) {
+      final String? key = _memberAt(_view.toModel(e.localPosition));
+      setState(() {
+        _dragging = false;
+        _downScreen = null;
+        _anchor = null;
+        _chainFirst = null;
+      });
+      if (key != null && key.startsWith('beam:')) widget.onBeamTap?.call(key);
       return;
     }
-    if (wasSingle && _hit != null) {
+    if (wasSingle && tap && widget.columnMode) {
+      final (int, int)? i = _crossingAt(_view.toModel(e.localPosition));
+      setState(() {
+        _dragging = false;
+        _downScreen = null;
+        _anchor = null;
+        _chainFirst = null;
+      });
+      if (i != null) widget.onColumnTap?.call(i.$1, i.$2);
+      return;
+    }
+    if (wasSingle && tap && _hit != null && !_drawArmed) {
+      // The pen is down: a tap on the sheet names nothing and draws nothing.
+      setState(() {
+        _anchor = null;
+        _chainFirst = null;
+        _cursor = null;
+        _dragging = false;
+        _downScreen = null;
+      });
+      return;
+    }
+    if (wasSingle && tap && _hit != null) {
       final Offset? anchor = _anchor;
       if (anchor == null) {
         // A tap with nothing being drawn: this is the start of a wall, and the
@@ -783,15 +989,46 @@ class PlanCanvasState extends State<PlanCanvas> {
               angleB: _angB,
               showDimensions: widget.showDimensions,
               structure: widget.structure,
+              columnLoads: widget.columnLoads,
+              columnLoadsNote: widget.columnLoadsNote,
               readOnly: widget.readOnly,
               labelSink: _labels,
               balloonSink: _balloons,
+              penArmed: _drawArmed,
+              sections: widget.sections,
             ),
           ),
         );
         // A picture takes no gesture: a finger on the results page's plan must
         // not draw a wall, drag an end or open a tool.
         if (widget.readOnly) return painted;
+        // The pen's state, on the sheet: a mode with no sign of itself is a mode
+        // the man discovers by drawing a line he did not want.
+        final Widget withBadge = Stack(
+          children: <Widget>[
+            Positioned.fill(child: painted),
+            if (_drawArmed)
+              Positioned(
+                top: 14,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: t.amber.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: t.amber.withValues(alpha: 0.7)),
+                    ),
+                    child: Text(
+                      tr('Drawing on: two taps stop it'),
+                      style: TextStyle(fontSize: 11, color: t.amber),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
         return GestureDetector(
           onLongPressStart: (LongPressStartDetails d) {
             final Offset at = _view.toModel(d.localPosition);
@@ -807,7 +1044,13 @@ class PlanCanvasState extends State<PlanCanvas> {
               // Third in line: the furniture and the wall keep the press they
               // had, and a member is named only when neither of them took it.
               final String? member = _memberAt(at);
-              if (member != null) widget.onMemberTap?.call(member);
+              if (member != null) {
+                widget.onMemberTap?.call(member);
+                return;
+              }
+              // Nothing here to name: the page lets go of whatever it held.
+              _held = false;
+              widget.onCleared?.call();
               return;
             }
             _held = true;
@@ -817,12 +1060,12 @@ class PlanCanvasState extends State<PlanCanvas> {
             widget.onWallSelected?.call(id);
           },
           child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: _onDown,
-          onPointerMove: _onMove,
-          onPointerUp: _onUp,
-          onPointerCancel: _onCancel,
-          child: painted,
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _onDown,
+            onPointerMove: _onMove,
+            onPointerUp: _onUp,
+            onPointerCancel: _onCancel,
+            child: withBadge,
           ),
         );
       },
@@ -853,9 +1096,13 @@ class PlanCanvasPainter extends CustomPainter {
     this.angleB,
     this.showDimensions = true,
     this.structure,
+    this.columnLoads = const <String, double>{},
+    this.columnLoadsNote,
     this.readOnly = false,
     this.labelSink,
     this.balloonSink,
+    this.penArmed = false,
+    this.sections = const <String, MemberSection>{},
   });
 
   final AppTokens t;
@@ -885,8 +1132,24 @@ class PlanCanvasPainter extends CustomPainter {
   final String? angleB;
   final bool showDimensions;
 
+  /// The pen is up, and the badge on the sheet says so. The snap chip starts
+  /// below the badge rather than under it: two pills on one line is one pill
+  /// nobody finishes reading.
+  final bool penArmed;
+
+  /// The members' sections, keyed `col:i,j`. Empty on a canvas whose project
+  /// holds no design.
+  final Map<String, MemberSection> sections;
+
+
   /// The structural grid, when this painter is drawing one instead of walls.
   final BuildingModel? structure;
+
+  /// The column reactions the page has, by `col:i,j`. Empty when no design ran.
+  final Map<String, double> columnLoads;
+
+  /// The reason there are none, in the page's words.
+  final String? columnLoadsNote;
 
   /// True when the drawing is a picture: no cursor readout, no run in progress.
   final bool readOnly;
@@ -914,6 +1177,11 @@ class PlanCanvasPainter extends CustomPainter {
   /// otherwise print their lengths on top of each other.
   final List<Rect> _taken = <Rect>[];
 
+  /// The sheet the labels are being written on. A label that would leave it is
+  /// moved back inside instead of being cut by the edge of the canvas - a
+  /// number half outside the drawing is a number that reads as another one.
+  Size _sheet = Size.zero;
+
   /// Whether a label fits here without covering one already on the drawing.
   bool _free(Rect r) {
     for (final Rect o in _taken) {
@@ -924,6 +1192,7 @@ class PlanCanvasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    _sheet = size;
     _taken.clear();
     _balloons.clear();
     labelSink?.clear();
@@ -998,6 +1267,157 @@ class PlanCanvasPainter extends CustomPainter {
   /// along the top and the left edge with the same ticks, the same blue and the
   /// same numbers a wall's chain uses. Nothing is drawn that the model does not
   /// hold: a grid with no spans is not a building.
+  /// The members' sections, on the drawing: a strip of sections along the top
+  /// of the sheet, and a type mark on every column that carries one.
+  ///
+  /// A section drawn at each column was the first thing tried, and it was
+  /// unreadable: the box landed on the reaction under the column and the two
+  /// numbers were written over each other. A drawing states a type once and
+  /// marks where it is used, which is what this is: S1, S2, S3 above, and the
+  /// mark on the column.
+  ///
+  /// Every number is the design's: the drawing computes no bar, no cover and no
+  /// size. A member the engine has not designed has no section and gets no mark,
+  /// rather than a section drawn on a default that nobody can tell from an
+  /// answer.
+  void _sections(Canvas canvas, Size size) {
+    final BuildingModel? m = structure;
+    if (sections.isEmpty || m == null) return;
+
+    // One type per distinct section, in the order the columns are drawn, so the
+    // marks on the plan and the strip agree without either sorting the other.
+    final Map<String, String> typeOf = <String, String>{};
+    final List<(String, MemberSection)> types = <(String, MemberSection)>[];
+    for (final ColumnNode c in m.columns) {
+      final MemberSection? s = sections['col:${c.i},${c.j}'];
+      if (s == null) continue;
+      final String sig = '${s.sizeText}|${s.barText}|${s.coverMm}';
+      String? mark;
+      for (final (String, MemberSection) t in types) {
+        if ('${t.$2.sizeText}|${t.$2.barText}|${t.$2.coverMm}' == sig) {
+          mark = t.$1;
+          break;
+        }
+      }
+      if (mark == null) {
+        mark = 'S${types.length + 1}';
+        types.add((mark, s));
+      }
+      typeOf['col:${c.i},${c.j}'] = mark;
+    }
+    if (types.isEmpty) return;
+
+    final TextStyle call = label.copyWith(fontSize: 9, color: t.blue, fontWeight: FontWeight.w600);
+    final TextStyle small = label.copyWith(fontSize: 8, color: t.muted);
+
+    // The marks: a letter and a number on the column, so the strip can be read
+    // against the plan without a leader crossing it.
+    for (final MapEntry<String, String> e in typeOf.entries) {
+      final List<String> ij = e.key.substring(4).split(',');
+      final int i = int.parse(ij[0]);
+      final int j = int.parse(ij[1]);
+      ColumnNode? node;
+      for (final ColumnNode c in m.columns) {
+        if (c.i == i && c.j == j) {
+          node = c;
+          break;
+        }
+      }
+      if (node == null) continue;
+      final Offset at = view.toScreen(Offset(node.xM, node.yM));
+      // On the column itself, not in a corner beside it. A mark in the corner
+      // landed on the beam's own load number and hid its first digit and its
+      // unit: `14.7 kN/م` read as `4.7 kN/...`, which is a different number in a
+      // different unit. The column square is the one place on the sheet that is
+      // this column's and nobody else's.
+      final Rect tag = Rect.fromCenter(center: at, width: 15, height: 12);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(tag, const Radius.circular(2)),
+        Paint()..color = t.surface.op(0.9),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(tag, const Radius.circular(2)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = t.blue.op(0.8),
+      );
+      drawText(canvas, e.value, tag.center, call.copyWith(fontSize: 8));
+    }
+
+    // The strip: one section per type, its concrete, its bars and its cover.
+    // On a panel, because a label the grid runs through is a label nobody
+    // finishes reading: the grid lines crossed `الغطاء 25` and broke it in two.
+    var x = size.width - 12;
+    const double top = 10;
+    final double panelW = types.length * 76.0 + 16;
+    final Rect panel = Rect.fromLTWH(
+      math.max(size.width - panelW - 6, 4),
+      top - 6,
+      math.min(panelW, size.width - 8),
+      78,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(6)),
+      Paint()..color = t.surface.op(0.94),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panel, const Radius.circular(6)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = t.border,
+    );
+    for (final (String mark, MemberSection s) in types) {
+      final double longest = math.max(s.bMm, s.hMm);
+      if (longest <= 0) continue;
+      final double k = 24 / longest;
+      final double w = s.bMm * k, h = s.hMm * k;
+      final Rect box = Rect.fromLTWH(x - w - 16, top + 24 - h / 2, w, h);
+      canvas.drawRect(
+        box,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..color = t.blue.op(0.9),
+      );
+      final double inset = (s.coverMm + s.tieDiaMm) * k;
+      if (box.width > 2 * inset + 2 && box.height > 2 * inset + 2) {
+        canvas.drawRect(
+          box.deflate(inset),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.7
+            ..color = t.blue.op(0.5),
+        );
+      }
+      final Paint bar = Paint()..color = t.blue;
+      for (final (double bx, double by) in ColumnSectionPainter.positionsFor(
+        shape: ColumnShape.rectangular,
+        bMm: s.bMm,
+        hMm: s.hMm,
+        barCount: s.barCount,
+        coverMm: s.coverMm,
+        tieDiaMm: s.tieDiaMm,
+        barDiaMm: s.barDiaMm,
+      )) {
+        canvas.drawCircle(box.topLeft + Offset(bx * k, by * k), 1.0, bar);
+      }
+      drawText(canvas, mark, Offset(box.left - 8, box.center.dy), call);
+      drawText(canvas, s.sizeText, Offset(box.center.dx, top + 42), call);
+      drawText(canvas, s.barText, Offset(box.center.dx, top + 52), small.copyWith(color: t.blue.op(0.85)));
+      // The cover in a word: `c25` is a Latin letter in an Arabic drawing, and
+      // a reader who does not know the shorthand reads a name, not a cover.
+      drawText(
+        canvas,
+        '${tr('Cover')} ${s.coverMm.toStringAsFixed(0)}',
+        Offset(box.center.dx, top + 61),
+        small,
+      );
+      x = box.left - 22;
+    }
+  }
+
   void _structure(Canvas canvas, Size size) {
     final BuildingModel m = structure!;
     final List<double> xs = m.xLines;
@@ -1007,35 +1427,46 @@ class PlanCanvasPainter extends CustomPainter {
     final double bw = m.beamWidthM > 0 ? m.beamWidthM : 0.25;
 
     // The beams: one band per column line, between the outermost crossings.
-    final Paint beamFill = Paint()..color = t.blue.op(0.10);
+    final Color beamInk = inkFor(StructuralElement.beam, t);
+    final Paint beamFill = Paint()..color = beamInk.op(0.12);
     final Paint beamEdge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = t.blue.op(0.75);
-    for (final double x in xs) {
-      final Rect r = Rect.fromPoints(
-        view.toScreen(Offset(x - bw / 2, y1)),
-        view.toScreen(Offset(x + bw / 2, y0)),
-      );
-      canvas.drawRect(r, beamFill);
-      canvas.drawRect(r, beamEdge);
-    }
-    for (final double y in ys) {
-      final Rect r = Rect.fromPoints(
-        view.toScreen(Offset(x0, y + bw / 2)),
-        view.toScreen(Offset(x1, y - bw / 2)),
-      );
-      canvas.drawRect(r, beamFill);
-      canvas.drawRect(r, beamEdge);
+      ..color = beamInk.op(0.8);
+    // The beams as the model holds them, span by span: a line the project took
+    // a span out of is two runs, and a band drawn down the whole line would
+    // show a beam over a gap nobody asked to be carried.
+    for (final BeamLine line in m.beamLines) {
+      for (final BeamNode b in line.beams) {
+        final double at = line.alongX ? m.yLines[line.gridIndex] : m.xLines[line.gridIndex];
+        final Offset a = line.alongX
+            ? Offset(b.startM, at)
+            : Offset(at, b.startM);
+        final Offset z = line.alongX
+            ? Offset(b.startM + b.spanM, at)
+            : Offset(at, b.startM + b.spanM);
+        final Rect r = line.alongX
+            ? Rect.fromPoints(
+                view.toScreen(Offset(a.dx, a.dy - bw / 2)),
+                view.toScreen(Offset(z.dx, z.dy + bw / 2)),
+              )
+            : Rect.fromPoints(
+                view.toScreen(Offset(a.dx - bw / 2, a.dy)),
+                view.toScreen(Offset(z.dx + bw / 2, z.dy)),
+              );
+        canvas.drawRect(r, beamFill);
+        canvas.drawRect(r, beamEdge);
+      }
     }
 
     // The columns: the model's own section, solid, at every crossing.
     final double side = m.columnSideM > 0 ? m.columnSideM : 0.3;
-    final Paint colFill = Paint()..color = t.text.op(0.85);
+    final Color columnInk = inkFor(StructuralElement.column, t);
+    final Paint colFill = Paint()..color = columnInk.op(0.85);
     final Paint colEdge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = t.text.op(0.95);
+      ..color = columnInk;
     final double half = math.max(side * view.pxPerM / 2, 2.0);
     for (final double x in xs) {
       for (final double y in ys) {
@@ -1046,6 +1477,119 @@ class PlanCanvasPainter extends CustomPainter {
         );
         canvas.drawRect(r, colFill);
         canvas.drawRect(r, colEdge);
+      }
+    }
+
+    // What each member carries, written on the member: the beam's line load in
+    // kN/m along its span, and the column's reaction in kN beside it.
+    //
+    // A drawing that carries no load number is a shape. The number the engineer
+    // checks first is whether the beam he drew is carrying a slab's worth or a
+    // wall's, and that is this number - not the moment, which is downstream of
+    // it and on another page.
+    //
+    // Nothing here is computed: the line load is the engine's own
+    // [BeamNode.lineLoadKNm] and the reaction is the column design's. A member
+    // the engine has not reached says so in words, because a 0 under a beam is
+    // the claim that it carries nothing, and no design said that.
+    final TextStyle loadStyle = label.copyWith(
+      fontSize: 9,
+      color: t.text,
+      fontWeight: FontWeight.w700,
+    );
+    for (final BeamLine line in m.beamLines) {
+      for (final BeamNode b in line.beams) {
+        if (b.spanM < 1.0) continue;
+        final double at = line.alongX ? m.yLines[line.gridIndex] : m.xLines[line.gridIndex];
+        final double from = b.startM, to = b.startM + b.spanM;
+        final Offset p1 = line.alongX ? view.toScreen(Offset(from, at)) : view.toScreen(Offset(at, from));
+        final Offset p2 = line.alongX ? view.toScreen(Offset(to, at)) : view.toScreen(Offset(at, to));
+        final double? w = b.lineLoadKNm;
+        // The unit comes from the dictionary, not from this painter: the card
+        // and the schedule write the same load with the same unit, and a unit
+        // typed here is a second answer to one question.
+        final String text =
+            w == null ? tr('not computed') : '${w.toStringAsFixed(1)} ${unitOf('kN/m')}';
+        _chainText(
+          canvas,
+          p1,
+          p2,
+          text,
+          w == null ? loadStyle.copyWith(color: t.amber) : loadStyle,
+          // A fixed distance off the line, and off it sideways in the other
+          // direction: a number written on its own line is a number with a line
+          // through it.
+          line.alongX ? const Offset(0, -10) : const Offset(-10, 0),
+          line.alongX ? 0 : -math.pi / 2,
+        );
+      }
+    }
+    int noReaction = 0;
+    for (final ColumnNode c in m.columns) {
+      final double? r = columnLoads['col:${c.i},${c.j}'];
+      final Offset at = view.toScreen(Offset(c.xM, c.yM));
+      // A column with no reaction says so, in its own place. A sheet where some
+      // columns carry a number and the rest carry nothing reads as if those
+      // columns carry nothing - and nothing is a claim, not a gap.
+      final String text = r == null
+          ? tr('not computed')
+          : '${r.toStringAsFixed(0)} ${unitOf('kN')}';
+      if (r == null) noReaction++;
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: r == null ? loadStyle.copyWith(color: t.amber) : loadStyle,
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      // In the bay the column stands in, just under the beam it carries and to
+      // the right of its own line: directly below the column is where the
+      // vertical beam's own load number hangs, and the two cannot both be read
+      // there. Off the line and off the band, with the paper under it.
+      _labelAlong(
+        canvas,
+        tp,
+        at + Offset(half + 4 + tp.width / 2, half + 8 + tp.height / 2),
+        0,
+        knock: true,
+      );
+    }
+    if (noReaction > 0) {
+      // One line for the whole sheet, and the reason in it: the design did not
+      // run, or the frame it ran on is short a beam. A reader told the frame is
+      // incomplete goes and completes it; a reader told 'not computed' does not
+      // know whether to wait or to act.
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: columnLoadsNote ?? '${tr('column reactions')}: ${tr('not computed')}',
+          style: loadStyle.copyWith(color: t.amber),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      final Offset at = Offset(size.width - tp.width - 10, size.height - tp.height - 10);
+      _knock(canvas, at & tp.size);
+      tp.paint(canvas, at);
+    }
+
+    // A column a removed beam left on its own, ringed: the crossing still has
+    // a column, and the beams that used to reach it are gone. Without the ring
+    // the only way to know is to count the beams, which is exactly what a
+    // drawing is supposed to save him.
+    final Set<String> stranded = m.columnsMissingBeam;
+    if (stranded.isNotEmpty) {
+      final Paint ring = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = t.amber;
+      for (final ColumnNode c in m.columns) {
+        if (!stranded.contains('col:${c.i},${c.j}')) continue;
+        canvas.drawCircle(
+          view.toScreen(Offset(c.xM, c.yM)),
+          half + 4,
+          ring,
+        );
       }
     }
 
@@ -1091,6 +1635,35 @@ class PlanCanvasPainter extends CustomPainter {
       prev = ys[i];
     }
 
+    // The axes, named the way every sheet in the set names them: the numbers
+    // along X, the letters along Y, in bubbles at the end of each line. A tag
+    // that says 'B2' is a place, and a place nobody can name is a place a man
+    // describes with his finger.
+    final TextStyle axisStyle = label.copyWith(
+      fontSize: 10,
+      color: t.text,
+      fontWeight: FontWeight.w700,
+    );
+    // A bubble is never allowed off the sheet: the fit gives the chains their
+    // room, and on a phone the letters have less margin than the numbers do, so
+    // the position is pulled in until the whole circle is on the glass.
+    Offset onSheet(Offset p) => Offset(
+      p.dx.clamp(12.0, math.max(12.0, size.width - 12)),
+      p.dy.clamp(12.0, math.max(12.0, size.height - 12)),
+    );
+    for (var i = 0; i < xs.length; i++) {
+      final Offset at = onSheet(
+        view.toScreen(Offset(xs[i], y1)) - const Offset(0, 1) * (out + 44),
+      );
+      _axisBubble(canvas, at, xAxisName(i), axisStyle);
+    }
+    for (var j = 0; j < ys.length; j++) {
+      final Offset at = onSheet(
+        view.toScreen(Offset(x0, ys[j])) - const Offset(1, 0) * (out + 44),
+      );
+      _axisBubble(canvas, at, yAxisName(j), axisStyle);
+    }
+
     // The two overalls, outside their chains: the number a man checks the chain
     // against.
     _chainText(
@@ -1111,7 +1684,10 @@ class PlanCanvasPainter extends CustomPainter {
       const Offset(-8, 0),
       -math.pi / 2,
     );
-  }
+      // The sections last, on top: a callout drawn under a beam band is a
+    // number the reader loses.
+    _sections(canvas, size);
+}
 
   /// One number on a span: written along it when it fits, and left out when it
   /// does not - the chain's ticks still say where the span starts and ends.
@@ -1133,7 +1709,7 @@ class PlanCanvasPainter extends CustomPainter {
     final Offset at = (p1 + p2) / 2 + lift;
     final double a =
         angle == 0 ? math.atan2(p2.dy - p1.dy, p2.dx - p1.dx) : angle;
-    _labelAlong(canvas, tp, at, a);
+    _labelAlong(canvas, tp, at, a, knock: true);
   }
 
 
@@ -1575,7 +2151,7 @@ class PlanCanvasPainter extends CustomPainter {
     final List<TextPainter> lines = <TextPainter>[
       for (final ({int n, String text}) b in _balloons)
         TextPainter(
-          text: TextSpan(text: '${b.n}  ${b.text} m', style: style),
+          text: TextSpan(text: '${b.n}  ${b.text} ${unitOf('m')}', style: style),
           textDirection: TextDirection.ltr,
           maxLines: 1,
         )..layout(),
@@ -1611,7 +2187,52 @@ class PlanCanvasPainter extends CustomPainter {
 
   /// A number written along its own line, never across it, and only where it
   /// does not cover another label. Returns whether it was written.
-  bool _labelAlong(Canvas canvas, TextPainter tp, Offset at, double angle) {
+  /// One axis, in a bubble: the drawing's own name for the line it stands on.
+  void _axisBubble(Canvas canvas, Offset at, String name, TextStyle style) {
+    final TextPainter tp = TextPainter(
+      text: TextSpan(text: name, style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final double r = math.max(tp.width, tp.height) / 2 + 5;
+    // An axis name is a label like any other: it takes its place on the glass
+    // and keeps the clearance rule, so a load number cannot be written over it.
+    final Rect box = Rect.fromCircle(center: at, radius: r);
+    if (!_free(box.inflate(_clear))) return;
+    _taken.add(box);
+    labelSink?.add(box);
+    canvas.drawCircle(
+      at,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = t.text.op(0.75),
+    );
+    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  /// The paper under a number: the drawing's own ground, filled behind the text
+  /// with a margin, so a line that runs through the label stops at its edge
+  /// instead of crossing it. AutoCAD's text does this and a drawing that does
+  /// not is read wrong at exactly the places it matters - a beam line through
+  /// the middle of `525` makes it `5 5`.
+  void _knock(Canvas canvas, Rect box) {
+    canvas.drawRect(box.inflate(2), Paint()..color = t.bg);
+  }
+
+  /// Two numbers are never closer than this on the glass. A number touching
+  /// another is a number nobody can read, and the answer is not to shrink them
+  /// until they fit.
+  static const double _clear = 4;
+
+  bool _labelAlong(
+    Canvas canvas,
+    TextPainter tp,
+    Offset at,
+    double angle, {
+    bool knock = false,
+  }) {
     var a = angle;
     if (a > math.pi / 2) a -= math.pi;
     if (a < -math.pi / 2) a += math.pi;
@@ -1623,9 +2244,47 @@ class PlanCanvasPainter extends CustomPainter {
       width: tp.width * c + tp.height * sn,
       height: tp.width * sn + tp.height * c,
     );
-    if (!_free(box)) return false;
-    _taken.add(box);
-    labelSink?.add(box);
+    // The label is placed where the drawing asked for it, then moved until it
+    // is wholly on the sheet and clear of everything already written. The
+    // order is: where it belongs, then just below, just above, to the side.
+    // None of them free is a label the sheet cannot hold, and a label the sheet
+    // cannot hold is not written - not written over another number.
+    Rect box2 = box;
+    Offset at2 = at;
+    for (final Offset try_ in <Offset>[
+      Offset.zero,
+      Offset(0, box.height + _clear * 2),
+      Offset(0, -(box.height + _clear * 2)),
+      Offset(box.width * 0.6, 0),
+      Offset(-box.width * 0.6, 0),
+    ]) {
+      final Rect b = box.shift(try_);
+      final double dx = b.left < 2
+          ? 2 - b.left
+          : (b.right > _sheet.width - 2 ? _sheet.width - 2 - b.right : 0);
+      final double dy = b.top < 2
+          ? 2 - b.top
+          : (b.bottom > _sheet.height - 2 ? _sheet.height - 2 - b.bottom : 0);
+      final Rect moved = b.shift(Offset(dx, dy));
+      if (!_free(moved.inflate(_clear))) continue;
+      box2 = moved;
+      at2 = at + try_ + Offset(dx, dy);
+      break;
+    }
+    if (box2 == box && !_free(box.inflate(_clear))) return false;
+    _taken.add(box2);
+    labelSink?.add(box2);
+    if (knock) _knock(canvas, box2);
+    if (box2 != box) {
+      // A moved label is drawn where it was moved to, and it no longer needs
+      // the rotation about its first position.
+      canvas.save();
+      canvas.translate(at2.dx, at2.dy);
+      canvas.rotate(a);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+      return true;
+    }
     canvas.save();
     canvas.translate(at.dx, at.dy);
     canvas.rotate(a);
@@ -1793,7 +2452,7 @@ class PlanCanvasPainter extends CustomPainter {
     final Offset n = sLen < 1e-6 ? const Offset(0, -1) : Offset(-d.dy / sLen, d.dx / sLen);
     final double dx = b.dx - a.dx, dy = b.dy - a.dy;
     final String text =
-        '${lengthText(len)} m · ${angleText(segmentAngleDeg(a, b))}° · Δx ${lengthText(dx.abs())} · Δy ${lengthText(dy.abs())}';
+        '${lengthText(len)} ${unitOf('m')} · ${angleText(segmentAngleDeg(a, b))}° · Δx ${lengthText(dx.abs())} · Δy ${lengthText(dy.abs())}';
     final TextPainter tp = TextPainter(
       text: TextSpan(
         text: text,
@@ -1894,7 +2553,7 @@ class PlanCanvasPainter extends CustomPainter {
     );
     drawText(
       canvas,
-      '${lengthText((to - fixed).distance)} m',
+      '${lengthText((to - fixed).distance)} ${unitOf('m')}',
       (fs + ts) / 2,
       label.copyWith(fontSize: 11, color: t.blue, fontWeight: FontWeight.w600),
     );
@@ -1922,7 +2581,7 @@ class PlanCanvasPainter extends CustomPainter {
     canvas.drawLine(Offset(14 + px, y - 4), Offset(14 + px, y + 4), p);
     drawText(
       canvas,
-      '${m.toStringAsFixed(0)} m',
+      '${m.toStringAsFixed(0)} ${unitOf('m')}',
       Offset(14 + px / 2, y - 9),
       label.copyWith(fontSize: 10, color: t.muted),
     );
@@ -1947,7 +2606,7 @@ class PlanCanvasPainter extends CustomPainter {
     // The numbers first and the Arabic word last: the chip is laid out left to
     // right, so a word in front of the numbers would sit at the wrong end of
     // them once the right-to-left run was resolved.
-    lines.add(('${lengthText(len)} m · ${angleText(segmentAngleDeg(a, c))}° · $word', t.blue));
+    lines.add(('${lengthText(len)} ${unitOf('m')} · ${angleText(segmentAngleDeg(a, c))}° · $word', t.blue));
 
     if (h.kind == SnapKind.close) {
       lines.add((tr('the shape closes here'), t.green));
@@ -1980,7 +2639,7 @@ class PlanCanvasPainter extends CustomPainter {
       }
     }
 
-    var y = 14.0;
+    var y = penArmed ? 46.0 : 14.0;
     for (final (String text, Color color) in lines) {
       final TextPainter tp = TextPainter(
         text: TextSpan(text: text, style: label.copyWith(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
@@ -2014,6 +2673,8 @@ class PlanCanvasPainter extends CustomPainter {
       old.cursor != cursor ||
       old.hit?.kind != hit?.kind ||
       old.hit?.point != hit?.point ||
+      old.penArmed != penArmed ||
+      !mapEquals(old.sections, sections) ||
       old.selectedId != selectedId ||
       old.selectedItemId != selectedItemId ||
       old.showDimensions != showDimensions ||

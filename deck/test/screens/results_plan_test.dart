@@ -82,9 +82,18 @@ void main() {
     painter.paint(Canvas(rec), const Size(400, 320));
     rec.endRecording();
 
-    // Three x spans, two y spans, and the two overalls: seven numbers, and the
-    // chain only adds up if every one of them is on the sheet.
-    expect(labels.length, 7);
+    // Three x spans, two y spans, and the two overalls: seven dimension
+    // numbers. Then the axes in their bubbles - four along X, three along Y -
+    // and one line load on each of the four beam lines' spans the drawing can
+    // fit a number on. The chain only adds up if every one of them is on the
+    // sheet, and each is a number a man reads off the drawing.
+    // Seven dimensions and seven axes at the least. The line loads are added on
+    // top, on the spans wide enough to hold a number - a number written over a
+    // span too short to read is not a number, so the count of them is the
+    // drawing's business and this asks only that they are not missing.
+    expect(labels.length, greaterThanOrEqualTo(7 + 4 + 3),
+        reason: 'dimensions and axes: a missing one is a number the drawing '
+            'does not carry');
     for (final Rect r in labels) {
       expect(r.left, greaterThanOrEqualTo(0));
       expect(r.top, greaterThanOrEqualTo(0));

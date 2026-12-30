@@ -11,6 +11,7 @@
 // line with no amount, the reason it has none, and the total says how many
 // lines it left out. A bill that quietly omits a family looks complete and is
 // not.
+import 'package:astruct/data/models.dart' show fmtNum;
 import 'package:astruct/l10n/l10n.dart';
 import '../column/column_engine.dart';
 import '../foundation/footing_engine.dart';
@@ -24,6 +25,100 @@ import '../stair/stair_takeoff.dart';
 import 'concrete_sensitivity.dart';
 import 'member_inventory.dart';
 import 'steel_quantities.dart';
+import 'wall_takeoff.dart';
+
+/// The masonry, as a section of the bill: every wall the plan holds, measured on
+/// its own length and its own openings.
+///
+/// A wall that is drawn has a door at 1.40 m, and a percentage of the wall is a
+/// number about no door - so a drawn wall is measured from the drawing, and the
+/// percentage path stays for walls the project has not drawn. Each line says
+/// which of the two it came from, and the two are never summed into one number.
+///
+/// Null when the project has no walls: a section with no lines is not a section.
+QuantitySection? masonrySectionOf(WallTakeoff? walls) {
+  if (walls == null || walls.rows.isEmpty) return null;
+  return QuantitySection(
+        id: 'masonry',
+        heading: tr('MASONRY'),
+        unit: 'm2',
+        lines: <QuantityLine>[
+          for (final WallTakeoffRow r in walls.rows)
+            QuantityLine(
+              id: 'wall_${r.wallId}',
+              label: trf('Wall {0}', <String>[r.wallId]),
+              unit: 'm2',
+              amount: r.netAreaM2,
+              source: r.source == 'drawn'
+                  ? tr('its own drawn length and its own openings')
+                  : tr('the perimeter and a percentage of openings'),
+            ),
+          QuantityLine(
+            id: 'masonry_bricks',
+            label: tr('Bricks'),
+            // A count of bricks, in the word for a brick: a bare number in a
+            // bill of quantities is a number with no unit, and the reader has
+            // to guess whether it is bricks or kilos.
+            unit: 'brick',
+            amount: walls.bricks,
+            source: trf(
+              'the net area at {0} bricks per cubic metre of the brick the '
+              'project states',
+              <String>[walls.brick.bricksPerM3.toStringAsFixed(0)],
+            ),
+          ),
+          QuantityLine(
+            id: 'masonry_mortar',
+            label: tr('Mortar'),
+            unit: 'm3',
+            amount: walls.mortarM3,
+            source: tr('the volume the bricks leave in the wall'),
+          ),
+          QuantityLine(
+            id: 'masonry_area',
+            label: tr('Masonry, net area'),
+            unit: 'm2',
+            amount: walls.netAreaM2,
+            source: trf(
+              'the sum of the {0} walls, openings taken out',
+              <String>['${walls.rows.length}'],
+            ),
+            isTotal: true,
+          ),
+          // The holes the takeoff refused to deduct: a hole outside its
+          // wall is a mistake to fix, not a hole, and a bill that silently
+          // deducted it would be a bill for a wall nobody drew.
+          for (final String p in walls.problems)
+            QuantityLine(
+              id: 'masonry_problem_${p.hashCode}',
+              label: tr('An opening that is not in its wall'),
+              unit: 'm2',
+              amount: null,
+              source: tr('named, not deducted'),
+              missing: p,
+              missingId: 'masonry.opening_outside',
+            ),
+        ],
+      );
+}
+
+/// A quantity as it is written on the page.
+///
+/// Two rules, and both are about not lying with a number:
+///   * a unit is a symbol, so the page prints `m²` and not `m2`;
+///   * a count is a count. A brick is not 3309.89 bricks, and the number that
+///     goes on the bill is the one that covers the wall: the ceiling of the
+///     measure, not a rounded fraction of a brick.
+String quantityText(double amount, String unit) {
+  final bool count = unit == 'no.' || unit == 'pcs' || unit == 'brick';
+  final String symbol = unitOf(unit);
+  // One shape for every number on the page: the same grouping, so a column of
+  // amounts can be read down. A count is a whole number, and the whole number
+  // that covers the work is the ceiling - half a brick is not a brick.
+  final String number =
+      count ? fmtNum(amount.ceil().toDouble()) : fmtNum(amount, 2);
+  return symbol.isEmpty ? number : '$number $symbol';
+}
 
 /// One line of the bill.
 class QuantityLine {
@@ -301,6 +396,10 @@ class QuantityBoard {
     bool? pileCapInProject,
     List<({String id, TwoWayDesign design})> panels =
         const <({String id, TwoWayDesign design})>[],
+    // The walls the plan holds, measured wall by wall. Passed in rather than
+    // read off the model: a wall is a row in the project, and the bill is a
+    // function of what it is given.
+    WallTakeoff? walls,
   }) {
     final storeys = model.floors;
     // The what-if at the sheet's own slab thickness is a second design and is
@@ -353,7 +452,19 @@ class QuantityBoard {
           id: 'concrete_total',
           label: tr('Concrete, total'),
           unit: 'm3',
-          amount: concrete.totalM3,
+          // A total whose every part is missing is a total over nothing, and a
+          // zero there reads as a building with no concrete in it.
+          amount: concrete.parts.any((ConcretePart p) => p.volumeM3 != null)
+              ? concrete.totalM3
+              : null,
+          missing: concrete.parts.any((ConcretePart p) => p.volumeM3 != null)
+              ? null
+              : 'no member of this building is measured yet, so the total is '
+                  'over nothing',
+          missingId:
+              concrete.parts.any((ConcretePart p) => p.volumeM3 != null)
+              ? null
+              : 'concrete.nothing_measured',
           source: _sumNote(concrete.parts),
           isTotal: true,
         ),
@@ -499,7 +610,17 @@ class QuantityBoard {
           id: 'steel_total',
           label: tr('Steel, total'),
           unit: 'kg',
-          amount: steel.rows.isEmpty ? null : steel.totalKg,
+          // The same rule as the concrete: a total over nothing is not a zero.
+          // A bill that printed 0.0 kg for a building whose steel was never
+          // weighed said the building has no steel in it.
+          amount: steel.rows.any((r) => r.totalKg > 0) ? steel.totalKg : null,
+          missing: steel.rows.any((r) => r.totalKg > 0)
+              ? null
+              : 'no member of this building is weighed yet, so the total is '
+                  'over nothing',
+          missingId: steel.rows.any((r) => r.totalKg > 0)
+              ? null
+              : 'steel.nothing_weighed',
           source:
               'the measured items of every family plus the allowance; the '
               'per-item split (main · stirrups · laps · anchorage · waste) is '
@@ -717,6 +838,13 @@ class QuantityBoard {
       ],
     );
 
+    // The masonry: every wall the plan holds, measured on its own length and
+    // its own openings. A wall that is drawn has a door at 1.40 m, and a
+    // percentage of the wall is a number about no door - so a drawn wall is
+    // measured from the drawing and the percentage path stays for walls the
+    // project has not drawn. Each line says which of the two it came from.
+    final QuantitySection? masonrySection = masonrySectionOf(walls);
+
     return QuantityBoard(
       stair: stair,
       uncounted: QuantityBoard.uncountedAmong(
@@ -737,6 +865,7 @@ class QuantityBoard {
             concreteSection,
             steelSection,
             formworkSection,
+            if (masonrySection != null) masonrySection,
           ])
             ...s.lines,
         ],
@@ -751,6 +880,7 @@ class QuantityBoard {
         formworkSection,
         earthworkSection,
         settingOutSection,
+        if (masonrySection != null) masonrySection,
       ]),
     );
   }

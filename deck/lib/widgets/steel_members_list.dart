@@ -355,6 +355,19 @@ class _SteelMembersListState extends State<SteelMembersList> {
             textDirection: TextDirection.ltr,
             style: ts(context, size: 12.5, weight: FontWeight.w700, tnum: true),
           ),
+          // A dash with no sentence under it does not say whether the steel was
+          // never weighed or the page lost it. The line carries its own reason
+          // and it is printed with it, not behind a tap.
+          if (total.amount == null && (total.missing ?? '').isNotEmpty)
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  tr(total.missing!),
+                  style: ts(context, size: 10.5, color: t.warn, height: 1.3),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -15,6 +15,28 @@ import 'package:astruct/screens/plan_editor_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
 
+/// Picks the pen up the way the page asks for it: a double tap on the sheet.
+/// The canvas draws nothing until the pen is armed, because a page that draws
+/// on every movement cannot be panned.
+Future<void> _arm(WidgetTester tester) async {
+  final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+  final Offset empty = canvas.topLeft + const Offset(18, 18);
+  await tester.tapAt(empty);
+  await tester.pump(const Duration(milliseconds: 60));
+  await tester.tapAt(empty);
+  await tester.pump();
+}
+
+/// Real time between two taps. The canvas times its double tap on the wall
+/// clock, and `pump()` does not move that clock: two taps a test makes one after
+/// the other are a double tap to the page even when the test meant two taps.
+Future<void> _gap(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 500)),
+  );
+  await tester.pump();
+}
+
 Widget _app(AppState state) => AppScope(
   state: state,
   child: MaterialApp(
@@ -58,6 +80,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Size canvas = tester.getSize(find.byType(PlanCanvas));
     expect(canvas.width, 390);
@@ -77,6 +100,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -108,6 +132,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -139,6 +164,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     final Offset end = canvas.center + const Offset(140, 0);
@@ -178,6 +204,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -205,6 +232,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -264,6 +292,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -351,6 +380,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
@@ -403,6 +433,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Offset origin = tester.getTopLeft(find.byType(PlanCanvas));
@@ -449,6 +480,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final List<({int n, String text})> balloons = canvas.balloons;
@@ -479,6 +511,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final List<Rect> boxes = canvas.labels;
@@ -507,6 +540,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -534,6 +568,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -575,6 +610,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -615,6 +651,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
@@ -662,6 +699,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     await tester.tap(find.byIcon(Icons.expand_less));
     await tester.pumpAndSettle();
@@ -693,6 +731,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     // The measure is one entry in the readings menu, beside the angle.
@@ -751,6 +790,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
     // The measure is one entry in the readings menu, beside the angle.
     await tester.tap(find.byIcon(Icons.straighten));
     await tester.pumpAndSettle();
@@ -808,6 +848,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     // By the word the menu shows, not by its position: a piece added to the
     // library must not silently turn this test into a test of another piece.
@@ -853,6 +894,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     expect(find.textContaining('حيطان'), findsWidgets);
   });
@@ -898,6 +940,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
@@ -929,7 +972,7 @@ void main() {
     expect(openings.first['wallId'], rows.first['id']);
   });
 
-  testWidgets('the chip is on the glass while he draws, and gone when he stops', (
+  testWidgets('a drag moves the sheet, and the two taps are the drawing', (
     WidgetTester tester,
   ) async {
     addTearDown(tester.view.reset);
@@ -942,27 +985,48 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Rect rect = tester.getRect(find.byType(PlanCanvas));
 
+    // A finger that travels across the sheet moves the sheet. It draws nothing
+    // and leaves no anchor behind: the wall starts with a tap that means it.
+    final Offset before = canvas.screenOf(Offset.zero);
     final TestGesture g = await tester.startGesture(rect.topLeft + const Offset(120, 300));
     await tester.pump();
     await g.moveTo(rect.topLeft + const Offset(280, 316));
     await tester.pump();
     expect(
       canvas.showingReadout,
-      isTrue,
-      reason: 'a wall is being drawn: the chip states its length and its snap',
+      isFalse,
+      reason: 'a drag is a pan, not a wall: the chip would say a length nobody '
+          'asked to draw',
     );
 
     await g.up();
     await tester.pumpAndSettle();
-    expect(
-      canvas.showingReadout,
-      isFalse,
-      reason: 'the wall is committed: a chip left standing would say 0.00 m and GRID',
+    expect(canvas.screenOf(Offset.zero), isNot(before),
+        reason: 'the sheet did not move: a drag that draws nothing and moves '
+            'nothing is a dead page');
+    expect(_rows(state), isEmpty,
+        reason: 'the drag wrote a wall into the project');
+
+    // The two taps are the drawing: the first starts it, the second ends it.
+    await tester.tapAt(rect.topLeft + const Offset(120, 300));
+    await tester.pump();
+    // The canvas reads DateTime.now() for its double tap, and pump() does not
+    // move that clock: two taps in a row in a test are a double tap unless real
+    // time passes between them.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
     );
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tapAt(rect.topLeft + const Offset(280, 316));
+    await tester.pump();
+
+    expect(_rows(state), hasLength(1),
+        reason: 'the two taps did not draw a wall');
   });
 
   testWidgets('the walls are the project\'s: the page opens again on the wall '
@@ -980,6 +1044,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     final Rect canvas = tester.getRect(find.byType(PlanCanvas));
     await tester.tapAt(canvas.center);
@@ -993,6 +1058,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
     await tester.pumpAndSettle();
 
     // The wall is on the drawing because the drawing reads the project: the
@@ -1018,6 +1084,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     await tester.tap(find.byTooltip(tr('Add')));
     await tester.pumpAndSettle();
@@ -1032,6 +1099,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
 
     final PlanSource src = planSourceOf(state.project!);
     expect(<String>[for (final PlanItem i in src.items) i.id], contains(id));
@@ -1058,6 +1126,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pump();
+    await _arm(tester);
 
     await tester.tap(find.byTooltip(tr('Readings')));
     await tester.pumpAndSettle();
@@ -1114,6 +1183,7 @@ void main() {
 
     await tester.pumpWidget(_app(state));
     await tester.pumpAndSettle();
+    await _arm(tester);
     // The sheet opens on the rows: the cards are what the sentence is about.
     await tester.tap(find.byIcon(Icons.expand_less));
     await tester.pumpAndSettle();
@@ -1190,5 +1260,321 @@ void main() {
     await check(8, '${arDigits(8)} حيطان');
     await check(11, '${arDigits(11)} حيطة');
     await check(100, '${arDigits(100)} حيطة');
+  });
+  testWidgets('a drag moves the sheet and draws nothing', (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
+    final Rect rect = tester.getRect(find.byType(PlanCanvas));
+    final Offset before = canvas.screenOf(Offset.zero);
+
+    final TestGesture g = await tester.startGesture(rect.center);
+    await tester.pump();
+    await g.moveBy(const Offset(-70, -50));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> rows =
+        (state.project!.modules['walls']?['rows'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
+            <Map<String, dynamic>>[];
+    expect(rows, isEmpty, reason: 'the finger moved the sheet, so nothing was drawn on it');
+    expect(canvas.screenOf(Offset.zero), isNot(before),
+        reason: 'the sheet did not move: a drag that draws nothing and moves nothing is a dead page');
+  });
+
+  testWidgets('a tap draws nothing until the pen is picked up by a double tap', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    List<Map<String, dynamic>> rows() =>
+        (state.project!.modules['walls']?['rows'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
+            <Map<String, dynamic>>[];
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tapAt(canvas.center + const Offset(120, 0));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(rows(), isEmpty, reason: 'a tap on a sheet with the pen down draws nothing');
+
+    await _arm(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tapAt(canvas.center);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tapAt(canvas.center + const Offset(120, 0));
+    await tester.pumpAndSettle();
+    expect(rows(), hasLength(1), reason: 'with the pen down, two taps draw the wall');
+  });
+
+  // ---------------------------------------------------------------- the snaps
+  //
+  // A snap is the page's promise that a finger is not a ruler: the point it
+  // takes is on the grid, on the wall it was near, or square to the one it
+  // started from. None of that is visible in a row unless a test reads the row.
+
+  testWidgets('a finger between the grid points draws on the grid, and square', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await _arm(tester);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    // Nowhere near a quarter metre in either direction, and 4 px out of level.
+    await tester.tapAt(canvas.center + const Offset(13, 7));
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(137, 11));
+    await tester.pumpAndSettle();
+
+    final Map<String, dynamic> w = _rows(state).single;
+    for (final String k in <String>['x0', 'y0', 'x1', 'y1']) {
+      final double v = (w[k] as num).toDouble();
+      final double steps = v / 0.25;
+      expect(
+        (steps - steps.roundToDouble()).abs(),
+        lessThan(1e-9),
+        reason: '$k is $v, which is not on the 0.25 m grid',
+      );
+    }
+    // Square: the second point was 4 px lower, and the wall is still level.
+    expect(w['y0'], w['y1'], reason: 'the square snap makes the wall level');
+  });
+
+  testWidgets('a new wall starts on the end of the one already drawn, exactly', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await _arm(tester);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(140, 0));
+    await tester.pumpAndSettle();
+    final Map<String, dynamic> a = _rows(state).single;
+
+    // End the run, so the next tap starts a new wall rather than adding to it.
+    await tester.tap(find.byIcon(Icons.check));
+    await tester.pumpAndSettle();
+
+    // A finger 6 px off the end of the wall it can see: the end takes it.
+    await _gap(tester);
+    await tester.tapAt(canvas.center + const Offset(146, 6));
+    await tester.pump();
+    await _gap(tester);
+    await tester.tapAt(canvas.center + const Offset(146, 200));
+    await tester.pumpAndSettle();
+
+    final List<Map<String, dynamic>> rows = _rows(state);
+    expect(rows, hasLength(2));
+    final Map<String, dynamic> b = rows.last;
+    expect(b['x0'], a['x1'], reason: 'the new wall starts on the old end, in x');
+    expect(b['y0'], a['y1'], reason: 'the new wall starts on the old end, in y');
+  });
+
+  // ------------------------------------------------------------- the library
+
+  testWidgets('a window from the library keeps its own sill and height', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await _arm(tester);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(160, 0));
+    await tester.pumpAndSettle();
+
+    await tester.longPressAt(canvas.center + const Offset(80, 0));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('Window')));
+    await tester.pumpAndSettle();
+
+    final List<dynamic> rows =
+        (state.project!.modules['walls']?['openings'] as List<dynamic>?) ?? <dynamic>[];
+    expect(rows, hasLength(1));
+    final Map<String, dynamic> win = Map<String, dynamic>.from(rows.single as Map);
+    expect(win['kind'], 'window');
+    expect(win['width'], 1.2);
+    expect(win['height'], 1.4);
+    expect(win['sill'], 0.9, reason: 'a window is not a door: it starts above the floor');
+    expect(win['wallId'], _rows(state).single['id']);
+  });
+
+  // ----------------------------------------------------------- the selection
+
+  testWidgets('holding bare sheet lets the wall go, and its tools with it', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await _arm(tester);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(160, 0));
+    await tester.pumpAndSettle();
+
+    // Held: the wall's own tools are out, and the delete button has a target.
+    await tester.longPressAt(canvas.center + const Offset(80, 0));
+    await tester.pump();
+    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+
+    // Held where nothing is: nothing is held.
+    await tester.longPressAt(canvas.topLeft + const Offset(30, 220));
+    await tester.pump();
+    expect(find.byIcon(Icons.build_outlined), findsNothing);
+    expect(
+      find.byIcon(Icons.delete_outline),
+      findsNothing,
+      reason: 'a delete button that outlives its target is a button aimed at nothing',
+    );
+    // And the wall is still in the project: letting go is not deleting.
+    expect(_rows(state), hasLength(1));
+  });
+
+  testWidgets('one thing is held at a time: the desk takes the wall\'s tools', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(390, 844);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+    state.project!.setValue('plan', 'items', <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'D1', 'kind': 'desk', 'x': 1, 'y': 1, 'angle': 0, 'w': 1.4, 'd': 0.7},
+    ]);
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+    await _arm(tester);
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    await tester.tapAt(canvas.center);
+    await tester.pump();
+    await tester.tapAt(canvas.center + const Offset(160, 0));
+    await tester.pumpAndSettle();
+
+    await tester.longPressAt(canvas.center + const Offset(80, 0));
+    await tester.pump();
+    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.rotate_90_degrees_ccw), findsNothing);
+
+    // The desk, wherever the drawing put it: found by its row, not by a guess
+    // about the fit.
+    final PlanSource src = planSourceOf(state.project);
+    final PlanItem desk = src.items.single;
+    final Offset at = tester
+        .state<PlanCanvasState>(find.byType(PlanCanvas))
+        .view
+        .toScreen(desk.at);
+    await tester.longPressAt(canvas.topLeft + at);
+    await tester.pump();
+    expect(find.byIcon(Icons.rotate_90_degrees_ccw), findsOneWidget);
+    expect(
+      find.byIcon(Icons.build_outlined),
+      findsNothing,
+      reason: 'the wall let go when the desk was held',
+    );
+  });
+
+  // ----------------------------------------------------------------- the pen
+
+  testWidgets('the pen badge stands on the sheet, and the bar stops repeating it', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(360, 800);
+
+    final AppState state = AppState(isAr: true, webFonts: false);
+    addTearDown(state.dispose);
+    state.openProject(_project());
+
+    await tester.pumpWidget(_app(state));
+    await tester.pump();
+
+    final Rect canvas = tester.getRect(find.byType(PlanCanvas));
+    // Before the pen: the bar carries the one instruction a new sheet needs.
+    expect(find.text(tr('no walls yet: tap twice to draw one')), findsOneWidget);
+    expect(find.text(tr('Drawing on: two taps stop it')), findsNothing);
+    // At its own size, not shrunk to fit beside seven controls: a sentence a
+    // reader has to guess at is worse than a shorter one.
+    final Rect hint = tester.getRect(find.text(tr('no walls yet: tap twice to draw one')));
+    expect(hint.height, greaterThanOrEqualTo(24));
+
+    await _arm(tester);
+    // After it: the badge says it, the bar does not say it again.
+    expect(find.text(tr('Drawing on: two taps stop it')), findsOneWidget);
+    expect(
+      find.text(tr('no walls yet: tap twice to draw one')),
+      findsNothing,
+      reason: 'two copies of one instruction on a 360 px phone are two unreadable copies',
+    );
+    final Rect badge = tester.getRect(find.text(tr('Drawing on: two taps stop it')));
+    expect(
+      badge.top,
+      greaterThanOrEqualTo(canvas.top + 18),
+      reason: 'the badge stands clear of the bar, not against it',
+    );
   });
 }

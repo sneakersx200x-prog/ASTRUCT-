@@ -84,7 +84,7 @@ class TorsionSource {
       case TorsionSourceKind.codeVerified:
         return '● code, verified';
       case TorsionSourceKind.codeUnverified:
-        return '◐ code, not verified';
+        return '○ code, not verified';
       case TorsionSourceKind.workbook:
         return '○ workbook value';
       case TorsionSourceKind.engineering:

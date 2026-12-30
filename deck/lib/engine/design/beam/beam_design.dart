@@ -209,8 +209,12 @@ class BeamDesignInputs {
   /// nobody stated gets no critical-region spacing claimed for it.
   final bool? seismicBeam;
 
-  /// The exposure section of Table 4-11 (p.4-68), which sets w_k,max for the
-  /// crack check of cl. 4-3-2. Null is nobody having chosen one, and the check
+  /// The exposure section of Table 4-11 (p.4-68). Table 4-11 gives the four
+  /// sections in words and no limit; the limit the crack check of cl. 4-3-2
+  /// reads, w_k,max, is Table 4-12 (p.4-69). The two tables are one number
+  /// apart in this file's history and this comment said the wrong one - the
+  /// value was never taken from 4-11, it was taken from 4-12. Null is nobody
+  /// having chosen a section, and the check
   /// then refuses rather than checking against the loosest of the four: the
   /// four are 0.30, 0.20, 0.15 and 0.10 mm, and picking one for the reader is
   /// picking his exposure for him.

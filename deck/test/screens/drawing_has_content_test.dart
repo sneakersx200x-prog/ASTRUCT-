@@ -203,6 +203,17 @@ void main() {
       WidgetTester tester,
     ) async {
       await _open(tester, navId);
+      // The stair draws the bay the plan marks, and the marking is a tap on the
+      // bay in its own card: the page with no bay marked is a page that says
+      // which bay to tap, which is the page behaving, not a page with no
+      // drawing. Mark one and the drawing is there to measure.
+      if (navId == 'stair') {
+        final Finder bay = find.byKey(const ValueKey<String>('stair-bay-0-0'));
+        if (bay.evaluate().isNotEmpty) {
+          await tester.tap(bay);
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+      }
       expect(
         find.byKey(ValueKey<String>(navId)),
         findsOneWidget,

@@ -36,6 +36,18 @@ class QuantityReason {
 /// A new reason is added here before it is used, so the list is the vocabulary
 /// and not a description of it.
 const List<QuantityReason> kQuantityReasons = <QuantityReason>[
+  // Dynamic: the takeoff's own sentence names the opening and where it is.
+  QuantityReason('masonry.opening_outside'),
+  QuantityReason(
+    'concrete.nothing_measured',
+    text: 'no member of this building is measured yet, so the total is over '
+        'nothing',
+  ),
+  QuantityReason(
+    'steel.nothing_weighed',
+    text: 'no member of this building is weighed yet, so the total is over '
+        'nothing',
+  ),
   QuantityReason(
     'footings.not_designed',
     text: 'no footing has been designed: the columns it stands on have no '

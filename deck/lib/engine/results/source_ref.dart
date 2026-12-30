@@ -221,9 +221,9 @@ class SourceRef {
       case SourceKind.code201:
         return _t('● code 201', '● كود 201');
       case SourceKind.codeUnverified:
-        return _t('◐ code, not verified', '◐ كود، غير متحقق');
+        return _t('○ code, not verified', '○ كود، غير متحقق');
       case SourceKind.book:
-        return _t('▣ book', '▣ كتاب');
+        return _t('■ book', '■ كتاب');
       case SourceKind.workbook:
         return _t('○ workbook', '○ ورقة العمل');
       case SourceKind.entered:

@@ -28,8 +28,10 @@ test/inputs_screen_test.dart:101  a
 test/inputs_screen_test.dart:104  b
 test/inputs_screen_test.dart:105  a
 test/screens/inputs_shot_test.dart:127  s
-test/screens/plan_editor_screen_test.dart:817  tr(key
-test/screens/plan_editor_screen_test.dart:1163  expected
+test/screens/member_section_shot_test.dart:122  node.id
+test/screens/member_section_shot_test.dart:196  expected.plainName
+test/screens/plan_editor_screen_test.dart:848  tr(key
+test/screens/plan_editor_screen_test.dart:1203  expected
 test/screens/results_bill_test.dart:185  figure
 test/screens/seismic_card_test.dart:136  seismicGateRegister.first.printed
 test/screens/seismic_screen_test.dart:148  report.gates.last.clause
@@ -39,3 +41,9 @@ test/screens/slab_screen_test.dart:65  before
 test/screens/soil_section_test.dart:43  cell
 test/ui_tap_path_test.dart:104  label
 ```
+
+Two of these are this round's own: the section card's `node.id` and the
+`expected.plainName` in the member-section shot both build a finder from a
+member's name, which is a value the guard cannot read. They are registered here
+rather than left to push the count, and the list is the count: the cap is this
+block, so an entry that leaves the tree has to leave the file with it.
