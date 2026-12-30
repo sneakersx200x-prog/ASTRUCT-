@@ -51,6 +51,7 @@ Iterable<String> checkBlocks(String source) sync* {
 void main() {
   test('the row the review found is a review now, and prints as one', () {
     final Check row = Check(
+      id: 'test.noLimit',
       nameKey: 'Main steel A_s',
       verdict: CheckVerdict.review,
       source: const SourceRef.code('4-2-2-5', page: '4-34'),

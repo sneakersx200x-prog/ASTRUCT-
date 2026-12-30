@@ -213,6 +213,7 @@ CorbelDesign designCorbel(CorbelInput i) {
 
   final checks = <Check>[
     Check(
+      id: 'corbel.element',
       nameKey: 'The element is a corbel',
       qualitative: true,
       value: i.geometry.aMm,
@@ -233,6 +234,7 @@ CorbelDesign designCorbel(CorbelInput i) {
           : 'outside the clause: a > d or a taper steeper than the clause allows',
     ),
     Check(
+      id: 'corbel.verticalAgainstHorizontal',
       nameKey: 'Vertical load against the horizontal',
       qualitative: true,
       value: i.nuN,
@@ -245,6 +247,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       noteAr: 'the clause applies where N_u <= Q_u',
     ),
     Check(
+      id: 'corbel.mainSteel',
       nameKey: 'Main steel A_s',
       value: as,
       limit: null,
@@ -268,6 +271,7 @@ CorbelDesign designCorbel(CorbelInput i) {
           '(the Q_u term only), A_sf = ${asf.toStringAsFixed(0)} mm2',
     ),
     Check(
+      id: 'corbel.steelRatio',
       nameKey: 'Steel ratio mu',
       value: ratio,
       limit: minRatio,
@@ -279,6 +283,7 @@ CorbelDesign designCorbel(CorbelInput i) {
       noteAr: 'mu = A_s/(b d) is not under 0.03 f_cu/f_y',
     ),
     Check(
+      id: 'corbel.horizontalStirrups',
       nameKey: 'Horizontal closed stirrups A_h',
       value: ah,
       limit: null,
@@ -300,6 +305,7 @@ CorbelDesign designCorbel(CorbelInput i) {
         a2Mm2: i.bearingA2Mm2,
       ),
     Check(
+      id: 'corbel.sideSteel',
       nameKey: 'Side steel',
       qualitative: true,
       value: null,

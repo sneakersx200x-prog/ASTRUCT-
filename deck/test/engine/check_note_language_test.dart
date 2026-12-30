@@ -25,6 +25,7 @@ void main() {
 
   test('a row with no Arabic note prints the English one, not a blank line', () {
     const Check englishOnly = Check(
+      id: 'test.row1',
       nameKey: 'a row with one language',
       verdict: CheckVerdict.pass,
       source: SourceRef.method('a test'),
@@ -39,6 +40,7 @@ void main() {
 
   test('a row with both notes prints the page\'s own', () {
     const Check both = Check(
+      id: 'test.row2',
       nameKey: 'a row with two languages',
       verdict: CheckVerdict.pass,
       source: SourceRef.method('a test'),

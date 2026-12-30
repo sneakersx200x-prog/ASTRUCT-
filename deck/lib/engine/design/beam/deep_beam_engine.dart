@@ -396,6 +396,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
   }
 
   Check spacingCheck(
+    String id,
     DeepBeamWebSteel w,
     String name,
     String direction,
@@ -408,6 +409,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
               ? CheckVerdict.review
               : CheckVerdict.pass);
     return Check(
+      id: id,
       nameKey: name,
       value: s,
       limit: kDeepBeamMaxSpacingMm,
@@ -437,6 +439,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
 
   final checks = <Check>[
     Check(
+      id: 'deep.isDeep',
       nameKey: 'The beam is deep',
       qualitative: true,
       value: spanToDepth,
@@ -452,6 +455,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           : 'l/d = ${spanToDepth.toStringAsFixed(2)} is over $limit: an ordinary beam',
     ),
     Check(
+      id: 'deep.shearStress',
       nameKey: 'Shear stress against the raised ceiling',
       value: qu,
       limit: quMax,
@@ -471,6 +475,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           'Eq [4-56-ب]',
     ),
     Check(
+      id: 'deep.concreteShear',
       nameKey: 'Concrete shear capacity in a deep beam',
       value: qcuCapped,
       limit: uncrackedCap,
@@ -488,6 +493,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           '0.30 sqrt\u2066(f_cu/gamma_c)\u2069, Eq [4-56-د]',
     ),
     Check(
+      id: 'deep.steelShear',
       nameKey: 'Shear the steel has to carry',
       value: qsu,
       limit: null,
@@ -516,6 +522,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
     // None of these rows holds a provided area - this engine is given none - so
     // none of them is a pass over steel that was placed.
     Check(
+      id: 'deep.minWebGrade',
       nameKey: 'The grade the minimum web steel is taken for',
       qualitative: true,
       value: fy > 0 ? fy : null,
@@ -537,6 +544,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
           '4-2-2-7-1-ك is written for',
     ),
     Check(
+      id: 'deep.verticalWebSteel',
       nameKey: 'Vertical web steel A_v/s_v',
       value: vertical.requiredPerMm,
       limit: null,
@@ -556,6 +564,7 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       noteAr: steelNote(vertical, '4-56-ح', 'delta_v', 'A_v/(b s_v)'),
     ),
     Check(
+      id: 'deep.horizontalWebSteel',
       nameKey: 'Horizontal web steel A_h/s_h',
       value: horizontal.requiredPerMm,
       limit: null,
@@ -570,8 +579,15 @@ DeepBeamDesign designDeepBeam(DeepBeamInput i) {
       noteEn: steelNote(horizontal, '4-56-ز', 'delta_h', 'A_h/(b s_h)'),
       noteAr: steelNote(horizontal, '4-56-ز', 'delta_h', 'A_h/(b s_h)'),
     ),
-    spacingCheck(vertical, 'Vertical web bar spacing s_v', 'vertical', '4-56-ح'),
     spacingCheck(
+      'deep.verticalSpacing',
+      vertical,
+      'Vertical web bar spacing s_v',
+      'vertical',
+      '4-56-ح',
+    ),
+    spacingCheck(
+      'deep.horizontalSpacing',
       horizontal,
       'Horizontal web bar spacing s_h',
       'horizontal',

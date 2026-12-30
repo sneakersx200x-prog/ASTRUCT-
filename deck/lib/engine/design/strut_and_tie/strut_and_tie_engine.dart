@@ -306,6 +306,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
 
   final checks = <Check>[
     _capacityRow(
+      id: 'strut.capacity',
       nameKey: 'Strut capacity',
       demand: input.strutDemandN,
       capacity: strut,
@@ -320,6 +321,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
           : 'F_c = f_cd A_c, Eq [6-69]',
     ),
     _capacityRow(
+      id: 'tie.capacity',
       nameKey: 'Tie capacity',
       demand: input.tieDemandN,
       capacity: tie,
@@ -328,6 +330,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
       noteAr: 'T_ud = A_s f_y/gamma_s, Eq [6-72], gamma_s = 1.15',
     ),
     _capacityRow(
+      id: 'node.capacity',
       nameKey: 'Node capacity',
       demand: input.nodeDemandN,
       capacity: node,
@@ -355,6 +358,7 @@ StrutAndTieResult designStrutAndTie(StrutAndTieInput input) {
 }
 
 Check _capacityRow({
+  required String id,
   required String nameKey,
   required double? demand,
   required double capacity,
@@ -365,6 +369,7 @@ Check _capacityRow({
   final computed = demand != null;
   final over = computed && demand > capacity;
   return Check(
+    id: id,
     nameKey: nameKey,
     // A demand larger than the capacity is the element over its limit, and the
     // clause's ratio reads the same way as every other row in the app: the
@@ -386,6 +391,7 @@ Check _angleRow(double? angleDeg) {
   // The clause sets a floor on the angle, so a value below 26 is the failure.
   final under = computed && angleDeg < kMinStrutAngleDeg;
   return Check(
+    id: 'strut.angle',
     nameKey: 'Strut angle to the member axis',
     value: angleDeg,
     limit: kMinStrutAngleDeg,

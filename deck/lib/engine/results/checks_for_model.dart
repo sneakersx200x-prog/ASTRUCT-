@@ -96,6 +96,7 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           elementKey: 'Footing {0}',
           elementCode: f.code,
           check: const Check(
+            id: 'equilibrium',
             nameKey: 'sliding and overturning',
             verdict: CheckVerdict.notComputed,
             source:

@@ -19,6 +19,7 @@ void main() {
         elementKey: 'Column {0}',
         elementCode: element,
         check: Check(
+          id: 'test.needsInput',
           nameKey: 'a check',
           verdict: notComputed ? CheckVerdict.notComputed : CheckVerdict.pass,
           source: SourceRef.code201('8-8-2-4', page: 'p.151'),

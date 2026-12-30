@@ -166,7 +166,7 @@ class Check {
     this.unit = '',
     this.valueUnit,
     this.limitUnit,
-    this.id = '',
+    required this.id,
     this.elementId = '',
     this.fillInEn = '',
     this.fillInAr = '',

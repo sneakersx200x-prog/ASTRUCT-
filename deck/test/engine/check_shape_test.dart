@@ -16,6 +16,7 @@ Check _row({
   CheckVerdict verdict = CheckVerdict.pass,
 }) =>
     Check(
+      id: 'test.shape',
       nameKey: 'a check',
       verdict: verdict,
       source: const SourceRef.code('4-1', page: '4-4'),

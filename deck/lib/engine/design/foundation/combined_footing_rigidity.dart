@@ -108,6 +108,7 @@ List<Check> combinedFootingRigidityChecks({
 
   return <Check>[
     Check(
+      id: 'rigidity.relativeStiffness',
       nameKey: 'Relative stiffness K_r',
       value: kr,
       limit: kRigidStiffnessFloor,
@@ -119,6 +120,7 @@ List<Check> combinedFootingRigidityChecks({
       noteAr: 'K_r = E_c I_b/(E_soil b^3), Eq [6-60a]; 0.50 or more is rigid',
     ),
     Check(
+      id: 'rigidity.columnSpacing',
       nameKey: 'Column spacing against 1.75/beta',
       value: spacingM,
       limit: limit,
@@ -139,6 +141,7 @@ List<Check> combinedFootingRigidityChecks({
           '${iM4 == null ? 'I is taken as I_b here: the clause lets I_b carry the frames and the shear walls, so a project with shear walls can classify this footing wrongly' : "I is the strip's own, I_b the equivalent of [6-60a]"}',
     ),
     Check(
+      id: 'rigidity.model',
       nameKey: 'The footing is treated as',
       qualitative: true,
       value: null,
