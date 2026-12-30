@@ -10,7 +10,7 @@
 // conversion moves every key that carried a page. The notes are the same
 // notes - the count moved because three files gained one each when a clause
 // written in Arabic-Indic digits became a clause the scanner can read.
-const int kNoteCountFloor = 424;
+const int kNoteCountFloor = 425;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - 6-8-3-5 (Eq 6-65), printed p.6-92: the row that says the
   // wall is not designed for shear until Q_u is entered
@@ -717,10 +717,6 @@ const Set<String> kClauseNoteHashes = {
   '538ba78939ab',
   // bar_schedules.dart: beta of the table 6-2-2-3 names
   '0651833efa4e',
-  // shrinkage_steel.dart: Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not
-  '9b0ea6b23eab',
-  // shrinkage_steel.dart: 0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76,
-  '2e98f413799a',
   // ribbed_slab.dart: the bay is two-way by 6-2-1-2 p.6-4, so the panel carries ribs in...
   '6d8546c38a56',
   // ribbed_slab.dart: from beta of the table 6-2-2-3 names, and each direction carries its
@@ -875,6 +871,12 @@ const Set<String> kClauseNoteHashes = {
   '898d38c3920e',
   // slab_detailing.dart: Positive steel cut next to a continuous edge · 6-2-1-3-4-ب
   'e1a53092780e',
+  // shrinkage_steel.dart: Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not held
+  'b9ae75992506',
+  // shrinkage_steel.dart: 0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76, {0} mm2 a metre
+  '06515d0fe7a3',
+  // ribbed_slab.dart: shift of cl 4-2-5-4 item أ (${shift.toStringAsFixed(0)} mm at an
+  'f62667d1d873',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
