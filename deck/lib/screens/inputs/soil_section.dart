@@ -17,13 +17,14 @@ import '../../state/project_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
+import '../../engine/input/project/storage_keys.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 
 /// One soil value, with the workbook cell that defines it.
 class SoilField {
   const SoilField({
-    required this.key,
+    required this.storage,
     required this.labelEn,
     required this.unit,
     required this.cell,
@@ -31,8 +32,11 @@ class SoilField {
     this.required = false,
   });
 
-  /// The key inside the project's 'soil' module.
-  final String key;
+  /// The key inside the project's 'soil' module, from the registry.
+  final StorageKey storage;
+
+  /// The name the key is stored under, read off the registry.
+  String get key => storage.storedAs;
 
   /// The dictionary key; the Arabic lives in the dictionary, not here.
   final String labelEn;
@@ -50,12 +54,12 @@ class SoilField {
 }
 
 const List<SoilField> kSoilFields = <SoilField>[
-  SoilField(key: 'bearing', labelEn: 'Allowable bearing', unit: 'kN/m²', cell: 'Inputs!C90', required: true),
-  SoilField(key: 'foundingDepth', labelEn: 'Founding depth', unit: 'm', cell: 'Inputs!C91', required: true),
+  SoilField(storage: StorageKey.soilBearing, labelEn: 'Allowable bearing', unit: 'kN/m²', cell: 'Inputs!C90', required: true),
+  SoilField(storage: StorageKey.soilFoundingDepth, labelEn: 'Founding depth', unit: 'm', cell: 'Inputs!C91', required: true),
   // The sheet's own words: 'وزن التربة فوق القاعدة | Soil unit weight'. Not
   // "above the footing" - that was my gloss, and a label the engineer cannot
   // find in his own sheet is a label he has to translate back.
-  SoilField(key: 'unitWeight', labelEn: 'Soil unit weight', unit: 'kN/m³', cell: 'Inputs!C92', required: true),
+  SoilField(storage: StorageKey.soilUnitWeight, labelEn: 'Soil unit weight', unit: 'kN/m³', cell: 'Inputs!C92', required: true),
 ];
 
 class SoilSection extends StatelessWidget {
