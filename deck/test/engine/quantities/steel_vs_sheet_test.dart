@@ -52,6 +52,10 @@ void main() {
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
   project.setValue('cover', 'slab', 20);
+  // The bracing, which the model does not carry: a bare frame with no shear
+  // walls stated is unbraced, and a project that does not say is refused.
+  project.setValue('model', 'columnBraceX', 2);
+  project.setValue('model', 'columnBraceY', 2);
   final model = BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
     ySpans: const <double>[6, 6],

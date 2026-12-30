@@ -2243,38 +2243,24 @@ FootingsDesign footingsForModel(
   // A column with no stated ends has no base numbers for a footing to take,
   // and the design below comes back with rows for nothing. Said here, once, in
   // the set's own words: the empty set used to blame the column design.
+  // The config the columns inside this are designed with. Built by the one
+  // function that builds configs, not by hand: this file used to build one of
+  // its own and had forgotten four fields - nFloors, hGroundM, hTypicalM and
+  // beamMaxDepthMm - so the column design returned no rows, every footing was
+  // skipped with "the column has no design rows: its design was refused or
+  // never ran", and the bill of quantities came out 0.0 on a building that has
+  // twelve footings. Same fixture, an explicit config: 0 results -> 12.
   final ColumnsConfig columnConfig =
       columnsConfig ??
-      ColumnsConfig(
+      columnsConfigOf(
+        model: model,
+        project: model.inputs.project,
         fcu: config.fcu,
         fy: config.fy,
-        // The cover the footing's columns are designed at: the project's own,
-        // raised to its section and fire period by the same reader the column
-        // screen uses.
-        coverMm: columnsConfigOf(
-          model: model,
-          project: model.inputs.project,
-          fcu: config.fcu,
-          fy: config.fy,
-        ).coverMm,
-        seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
+        lateralCases: lateralCases,
+        seismicProject: lateralCases.any((LateralCase c) => c.isSeismic),
         topEndCase: topEndCase,
         bottomEndCase: bottomEndCase,
-        // The bracing, from the project: this config is built here rather than
-        // through columnsConfigOf, and the two fields were left at their
-        // unknown default. Every column was then refused for a bracing nobody
-        // had failed to state - the project had - and the footings, the pile
-        // caps and every plate that draws them came out empty.
-        braceX: columnBraceStatesOf(model.inputs.project).x,
-        braceY: columnBraceStatesOf(model.inputs.project).y,
-        braceWallsConcrete: _braceCondition(model.inputs.project, 'braceConditionWalls'),
-        braceSymmetric: _braceCondition(model.inputs.project, 'braceConditionSymmetric'),
-        braceNoLargeOpenings:
-            _braceCondition(model.inputs.project, 'braceConditionNoOpenings'),
-        braceNoSuddenStiffness:
-            _braceCondition(model.inputs.project, 'braceConditionNoStiffness'),
-        braceUniformLoads:
-            _braceCondition(model.inputs.project, 'braceConditionUniformLoads'),
       );
   final bool endsMissing = columnConfig.topEndCase == null ||
       columnConfig.bottomEndCase == null;

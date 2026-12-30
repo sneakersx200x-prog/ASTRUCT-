@@ -83,6 +83,11 @@ Project projectWithHisValues() {
   // sits beside the two grades.
   p.setValue('slab', 'barDia', 16);
   hisMaterials.saveTo(p);
+  // The bracing, which the model does not carry and the column design will not
+  // guess: the small model is a bare frame with no shear walls stated, so it is
+  // unbraced, and it says so the way a project does.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   return p;
 }
 

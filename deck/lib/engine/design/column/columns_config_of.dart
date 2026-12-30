@@ -91,6 +91,14 @@ ColumnsConfig columnsConfigOf({
   // the table came out complete.
   bool? seismicProject,
   List<LateralCase>? lateralCases,
+  // The ends, when the caller holds them and the project does not: the footing
+  // engine is handed the ends its caller stated, and a config built for it must
+  // carry them rather than the project's own. Everything else about this config
+  // is the project's, and a second builder is a second chance to forget a field
+  // - footing_engine forgot four of them, and every footing in the app was
+  // skipped with "the column has no design rows" while the bill came out zero.
+  ColumnEndCase? topEndCase,
+  ColumnEndCase? bottomEndCase,
   // The bar the cover is read for. The cover is a function of the largest bar
   // in the section, and the bar is a design output: the design runs, the bar it
   // chose is passed back in here, and the cover is read for that bar. A cover
@@ -153,8 +161,8 @@ ColumnsConfig columnsConfigOf({
           ),
     // The ends are the project's, and only the project's: a column whose ends
     // nobody stated is refused, not designed on a guessed slenderness.
-    topEndCase: endCase,
-    bottomEndCase: endCase,
+    topEndCase: topEndCase ?? endCase,
+    bottomEndCase: bottomEndCase ?? endCase,
     // alpha at each end, when the engineer stated one: Eq [6-35]'s joint
     // stiffness, which the general route of p.6-44 needs for a pair of ends the
     // printed tables do not carry.
