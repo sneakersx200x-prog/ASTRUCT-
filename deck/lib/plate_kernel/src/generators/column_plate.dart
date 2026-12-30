@@ -279,7 +279,11 @@ class ColumnPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(0, h),
-      offsetMm: -small * 4,
+      // Clear of the column, not against it: at -small*4 the number sat on the
+      // tie lines the moment the elevation was placed at its own scale, and
+      // the sheet's own check refused it. A dimension that has to be read at
+      // 1:10 needs its own band.
+      offsetMm: small * 7,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,

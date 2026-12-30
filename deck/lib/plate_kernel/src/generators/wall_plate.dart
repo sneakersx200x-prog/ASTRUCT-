@@ -313,7 +313,9 @@ class WallPlate {
       dimKind: DimKind.aligned,
       p1: const Pt(0, 0),
       p2: Pt(0, _h),
-      offsetMm: -small * 4,
+      // Clear of the face it measures: at -small*4 the number sat on the
+      // vertical bar of the face, which the sheet's own check refuses.
+      offsetMm: -small * 8,
       decimals: 0,
       arrowMm: _model(2.5),
       labelOutside: true,
