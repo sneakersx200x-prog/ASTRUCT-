@@ -17,28 +17,15 @@ void main() {
   test('the set carries the columns', () async {
     final Directory dir = Directory('/tmp/set-projects')
       ..createSync(recursive: true);
-    final Project p = Project(name: 'column set');
-    p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-    p.setValue('model', 'ySpans', <double>[6, 6]);
-    p.setValue('model', 'floors', 5);
-    p.setValue('model', 'storeyHeightM', 3.1);
-    p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-    p.setValue('model', 'columnSideM', 0.5);
-    p.setValue('model', 'beamWidthM', 0.25);
-    p.setValue('model', 'slabThicknessM', 0.14);
-    p.setValue('model', 'columnEndCase', 2.0);
-    for (final MapEntry<String, double> v in <String, double>{
-      'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
-      'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
-    }.entries) {
-      p.setValue('loads', v.key, v.value);
-    }
-    p.setValue('slab', 'fcu', 30.0);
-    p.setValue('slab', 'fy', 420.0);
-
     final AppState state = AppState(
       store: ProjectStore(files: IoProjectFiles(dir)),
     );
+    // One project, and it is the state's own: this test used to build a second
+    // project by hand and read it with the first one's model, so the columns it
+    // was looking for belonged to a building nobody had described.
+    //
+    // The building: 3 x 2 bays of 5 and 6 m, five storeys of 3.1 m, a 500 mm
+    // square column, 12 column positions and 24 groups.
     await state.createProject(
       'column set',
       xSpans: <double>[5, 5, 5],
@@ -51,6 +38,11 @@ void main() {
     );
     final Project project = state.project!;
     project.setValue('model', 'columnEndCase', 2.0);
+    // The bracing, per direction, as the columns screen states it. Without it
+    // cl 6-4-2's table has no row to read and the engine refuses every column,
+    // so the set had no column sheets to carry.
+    project.setValue('model', 'columnBraceX', 2);
+    project.setValue('model', 'columnBraceY', 2);
     for (final MapEntry<String, double> v in <String, double>{
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
@@ -60,7 +52,8 @@ void main() {
     project.setValue('slab', 'fcu', 30.0);
     project.setValue('slab', 'fy', 420.0);
     final BuildingModel model = state.model!;
-    final ProjectReading reading = ProjectReading.read(project: p, model: model);
+    final ProjectReading reading =
+        ProjectReading.read(project: project, model: model);
     final int active =
         reading.columns?.groups.where((g) => g.active).length ?? 0;
     print('SET groups=$active');

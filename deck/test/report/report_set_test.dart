@@ -94,17 +94,24 @@ void main() {
   });
 
   test('the keys the reader asks for are the keys the screen writes', () {
-    // `slab_screen.dart` writes these five under `slab`, and it writes the bar
-    // as `barDia`: a reader asking for `barDiameter` reports the bar missing on
-    // every project, and the slab is absent in every report the app makes.
+    // `slab_screen.dart` writes four of these under `slab`, and it writes the
+    // bar as `barDia`: a reader asking for `barDiameter` reports the bar missing
+    // on every project, and the slab is absent in every report the app makes.
+    //
+    // The cover is the fifth and it is not under `slab`. The screen declares it
+    // as `SlabField('cover', 'Clear cover', 'mm', module: 'cover', storeKey:
+    // 'slab')`, because the cover rule reads it too. This test used to write it
+    // under `slab` and pass, which is how the reader came to ask for a key no
+    // screen writes and how a filled-in project reached the set as "the slab is
+    // missing: cover".
     final Project p = projectWith(<String, Map<String, dynamic>>{
       'slab': <String, dynamic>{
         'fcu': 30,
         'fy': 400,
-        'cover': 25,
         'barDia': 12,
         'thickness': 180,
       },
+      'cover': <String, dynamic>{'slab': 25},
     });
     final ReportInputs read = ReportInputs.of(p);
     expect(read.slab, isNotNull,
@@ -121,11 +128,13 @@ void main() {
       'slab': <String, dynamic>{
         'fcu': 30,
         'fy': 400,
-        'cover': 25,
         'barDia': 12,
         'thickness': 180,
         'continuity': 1,
       },
+      // The cover is the project's, under the key the slab screen writes:
+      // `cover/slab`, not `slab/cover`.
+      'cover': <String, dynamic>{'slab': 25},
     });
     final List<int> bytes = await ReportSet.build(
       project: p,
@@ -162,11 +171,13 @@ void main() {
       'slab': <String, dynamic>{
         'fcu': 30,
         'fy': 400,
-        'cover': 25,
         'barDia': 12,
         'thickness': 180,
         'continuity': 1,
       },
+      // The cover is the project's, under the key the slab screen writes:
+      // `cover/slab`, not `slab/cover`.
+      'cover': <String, dynamic>{'slab': 25},
     });
     final BuildingModel model = modelWith();
     final ReportInputs read = ReportInputs.of(p, model: model);
@@ -193,7 +204,6 @@ void main() {
       'slab': <String, dynamic>{
         'fcu': 30,
         'fy': 420,
-        'cover': 25,
         'barDia': 12,
         'thickness': 300,
         'type': 1,
@@ -203,6 +213,7 @@ void main() {
         'ribDepthMm': 300,
         'toppingBarMm': 10,
       },
+      'cover': <String, dynamic>{'slab': 25},
     });
     final BuildingModel model =
         modelWith(x: const <double>[5], y: const <double>[6], project: p);

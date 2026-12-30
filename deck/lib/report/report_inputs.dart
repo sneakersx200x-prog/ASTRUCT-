@@ -46,10 +46,21 @@ class ReportInputs {
   /// controllers and keeps them there, so a project opened tomorrow cannot
   /// rebuild the panel it printed today.
   static const String slabModule = 'slab';
+
+  /// The cover's own module and key.
+  ///
+  /// It is not the slab's: the cover rule and this design both read it, so the
+  /// slab screen writes it under `cover/slab` - `SlabField('cover', ..., module:
+  /// 'cover', storeKey: 'slab')` - and this reader asked for `slab/cover`, a key
+  /// no screen in this app writes. A project the engineer filled in therefore
+  /// reached the set as "the slab is missing: cover", and the sheet that did
+  /// print was printed from a number typed into a fixture.
+  static const String coverModule = 'cover';
+  static const String coverKey = 'slab';
+
   static const List<String> slabFieldKeys = <String>[
     'fcu',
     'fy',
-    'cover',
     'barDia',
     'thickness',
   ];
@@ -107,6 +118,7 @@ class ReportInputs {
     final List<String> noSection = <String>[
       for (final String k in slabFieldKeys)
         if (project.maybeNumber(slabModule, k) == null) k,
+      if (project.maybeNumber(coverModule, coverKey) == null) 'cover',
     ];
     if (noSection.isNotEmpty) {
       return _SlabRead(why: _notSaved(project, noSection));
@@ -114,7 +126,7 @@ class ReportInputs {
     final SlabInputs inputs = SlabInputs(
       fcu: project.maybeNumber(slabModule, 'fcu')!,
       fy: project.maybeNumber(slabModule, 'fy')!,
-      cover: project.maybeNumber(slabModule, 'cover')!,
+      cover: project.maybeNumber(coverModule, coverKey)!,
       barDiameter: project.maybeNumber(slabModule, 'barDia')!,
       thickness: project.maybeNumber(slabModule, 'thickness')!,
     );

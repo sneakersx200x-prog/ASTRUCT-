@@ -32,6 +32,12 @@ void main() {
     );
     final Project p = state.project!;
     p.setValue('model', 'columnEndCase', 2.0);
+    // The bracing, stated per direction the way the columns screen states it
+    // (1 braced, 2 unbraced). Without it the engine refuses every column -
+    // cl 6-4-2's table has no row to read - and this test found no group to
+    // measure: it reported "checked = 0" and a green check over nothing.
+    p.setValue('model', 'columnBraceX', 2);
+    p.setValue('model', 'columnBraceY', 2);
     for (final MapEntry<String, double> v in <String, double>{
       'gConc': 25, 'finishes': 1.5, 'plaster': 0.5, 'partitions': 1.0,
       'extra': 0.5, 'roofFinishes': 1.5, 'live': 2.0, 'roofLive': 1.5,
@@ -43,6 +49,14 @@ void main() {
     final BuildingModel model = state.model!;
     final ProjectReading reading = ProjectReading.read(project: p, model: model);
     final ColumnsDesign design = reading.columns!;
+    // The building this fixture builds: 3 x 2 bays of 5 and 6 m, five storeys
+    // of 3.1 m, a 500 mm square column. The design has to have produced groups,
+    // or the loop below measures nothing.
+    final int active =
+        design.groups.where((ColumnGroupResult g) => g.active).length;
+    expect(active, greaterThan(0),
+        reason: 'the building has columns and the design refused all of them: '
+            'nothing below this line measures anything');
     int checked = 0;
     for (final ColumnGroupResult g in design.groups) {
       if (!g.active) continue;
