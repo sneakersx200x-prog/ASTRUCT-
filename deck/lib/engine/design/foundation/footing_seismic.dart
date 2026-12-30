@@ -241,7 +241,7 @@ FootingEquilibrium footingEquilibrium({
           ),
           arf(
             'the toe pressure is not computed for the lifted case: cl {0} {1}',
-            <String>['6-7-2-1', 'ص.6-69'],
+            <String>['6-7-2-1', 'p.6-69'],
           ),
         ].join('\n')
       : '';
