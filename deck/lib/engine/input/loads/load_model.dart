@@ -13,6 +13,7 @@
 //
 // Pure Dart: no Flutter, no file.
 
+import '../../design/loads/gravity_combination.dart';
 import 'loads_inputs.dart';
 
 class LoadModel {
@@ -21,8 +22,6 @@ class LoadModel {
     required this.concreteKnm3,
     required this.sdlKnm2,
     required this.liveKnm2,
-    required this.deadFactor,
-    required this.liveFactor,
     required this.wallKnm2,
     required this.wallHeightM,
   });
@@ -51,8 +50,6 @@ class LoadModel {
       concreteKnm3: i.gConc,
       sdlKnm2: sdl,
       liveKnm2: i.live,
-      deadFactor: kGammaDead,
-      liveFactor: kGammaLive,
       wallKnm2: wallKnm2,
       wallHeightM: wallHeightM,
     );
@@ -82,8 +79,6 @@ class LoadModel {
     : concreteKnm3 = 0,
       sdlKnm2 = null,
       liveKnm2 = null,
-      deadFactor = kGammaDead,
-      liveFactor = kGammaLive,
       wallKnm2 = 0,
       wallHeightM = 0;
 
@@ -105,9 +100,6 @@ class LoadModel {
   final double? liveKnm2;
 
   /// The code's factors, his Tables C9 and C10.
-  final double deadFactor;
-  final double liveFactor;
-
   /// The wall on the exterior beam lines: what a square metre of it weighs, and
   /// the clear height it stands in. One input and one product, so the beams,
   /// the frame and the load chain cannot weigh the same wall three ways.
@@ -123,17 +115,49 @@ class LoadModel {
     return sdl == null ? null : slabSelfKnm2 + sdl;
   }
 
-  /// His Loads C32: the factored areal design load, kN/m2. 1.4 x 6.895 +
-  /// 1.6 x 2.000 = 12.853, the number his sheet prints.
+  /// The design load, kN/m2: the governing gravity combination of the table,
+  /// asked of [governingGravityCombination] - not 1.40 D + 1.60 L typed here a
+  /// second time.
+  ///
+  /// This getter used to write the factors itself, so the one number every
+  /// slab, beam, column and footing is designed on was a second source for
+  /// them, and the beam quantities in panelled_beams.dart wrote the same two
+  /// factors a third and a fourth time. On a building whose live is under 75 %
+  /// of its dead the table's (3-2) governs and gives 1.50 (D + L), which is
+  /// heavier than 1.40 D + 1.60 L: the design was on the smaller equation while
+  /// the quantities beside it were on the larger one. The equations live in
+  /// combination_engine.dart and the choice lives in gravity_combination.dart;
+  /// neither is repeated here.
+  ///
+  /// Where the equation stands in the printed code is not established - the
+  /// citation this used to carry named a page that holds table 2-1-20,
+  /// durability, and not the combinations. That is why
+  /// [BuildingModel.designLoadSource] prints "not established" beside the
+  /// number instead of a clause.
   ///
   /// Null while one of the two it needs is missing. A design load built on an
   /// unknown would be inherited by every element in the building, which is the
   /// defect this whole round is about.
-  double? get factoredKnm2 {
+  double? get factoredKnm2 => gravity?.knm2;
+
+  /// The dead and live factors of the combination that governs, so a caller
+  /// that has to factor a second load by the same equation - a beam's self
+  /// weight, a wall line load - does not write 1.50 beside it.
+  ///
+  /// Null-asserted on purpose: [gravity] is null only while a load is missing,
+  /// and every caller of these two has already refused on a null [factoredKnm2]
+  /// before it reaches here. A fallback number would be a second source of the
+  /// factor for exactly the path nobody exercises.
+  double get deadFactor => gravity!.deadFactor;
+  double get liveFactor => gravity!.liveFactor;
+
+  /// The governing gravity combination itself, so the row that prints the
+  /// design load can name the equation that produced it.
+  GravityCombination? get gravity {
     final dead = totalDeadKnm2;
     final live = liveKnm2;
     if (dead == null || live == null) return null;
-    return deadFactor * dead + liveFactor * live;
+    return governingGravityCombination(deadKnm2: dead, liveKnm2: live);
   }
 
   /// The inputs this model is still missing, in the screen's own words.
@@ -149,8 +173,6 @@ class LoadModel {
     double? concreteKnm3,
     double? sdlKnm2,
     double? liveKnm2,
-    double? deadFactor,
-    double? liveFactor,
     double? wallKnm2,
     double? wallHeightM,
   }) => LoadModel(
@@ -158,8 +180,6 @@ class LoadModel {
     concreteKnm3: concreteKnm3 ?? this.concreteKnm3,
     sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
     liveKnm2: liveKnm2 ?? this.liveKnm2,
-    deadFactor: deadFactor ?? this.deadFactor,
-    liveFactor: liveFactor ?? this.liveFactor,
     wallKnm2: wallKnm2 ?? this.wallKnm2,
     wallHeightM: wallHeightM ?? this.wallHeightM,
   );

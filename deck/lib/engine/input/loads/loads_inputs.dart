@@ -7,14 +7,11 @@
 // they are what an input is multiplied by, so they travel with it.
 
 /// The inputs his file takes for the areal loads, each with the cell it lives in.
-/// The code's load factors, his Tables!C9 and C10.
-///
-/// They are constants of the design, not inputs: a factor is the same 1.4 and
-/// 1.6 on every project that is designed to this code, and a box for it invites
-/// a load factor to be changed by accident. They are printed on the screen with
-/// the clause and are not editable.
-const double kGammaDead = 1.4;
-const double kGammaLive = 1.6;
+// The load factors used to be two constants here - 1.4 and 1.6 - and they were
+// a second source for a number the combinations table already holds. They are
+// gone: the factors are the table's, and a caller that needs one asks
+// gravity_combination.dart for the combination that governed, which carries
+// them.
 
 class LoadsInputs {
   const LoadsInputs({

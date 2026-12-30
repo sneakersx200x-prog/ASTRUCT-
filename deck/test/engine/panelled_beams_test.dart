@@ -547,7 +547,8 @@ void _averageLoad() {
       expect(l.basis, contains('PRACTICE'));
     });
 
-    test('the third example: the live at 75 % of the dead brings Eq (3-2)', () {
+    test('the third example: the live is under 75 % of the dead, and (3-2) is '
+        'in the table and not in force', () {
       final l = panelledAverageLoad(
         shortSpanM: 9.0,
         longSpanM: 9.0,
@@ -560,10 +561,19 @@ void _averageLoad() {
       )!;
       // Slide 51 prints Wdl = 0.65 t/m2 and Wu = 1.43 t/m2 = 14.03 kN/m2.
       // This is the same build-up with 25 kN/m3 where the lecture's 2.5 t/m3
-      // is 24.53: 11.25 + 243/81 = 14.25.
-      expect(l.slabKnm2, closeTo(11.25, 1e-9));
-      expect(l.averageKnm2, closeTo(14.25, 1e-3));
-      expect(l.basis, contains('Eq (3-2)'));
+      // is 24.53. The dead is 0.12 x 25 + 1.50 = 4.50 and the live is 3.0,
+      // under 75 % of it, so the lecture is on (3-2): 1.50 (4.50 + 3.0) =
+      // 11.25 and 11.25 + 243/81 = 14.25.
+      //
+      // This app is on (3-1): (3-2) is in the table and not in force, because
+      // its citation named a page of the printed code that holds table 2-1-20,
+      // durability. So 1.40 x 4.50 + 1.60 x 3.0 = 11.10, and 11.10 + 3.0 =
+      // 14.10. The two numbers moved when the hand-written 1.50 in this file
+      // became the table's, and nothing in the bill moved: neither of these two
+      // helpers has a caller in lib.
+      expect(l.slabKnm2, closeTo(11.10, 1e-9));
+      expect(l.averageKnm2, closeTo(13.90, 1e-3));
+      expect(l.basis, contains('Eq (3-1)'));
     });
 
     test('a beam no deeper than the slab is refused, not designed', () {
@@ -612,12 +622,14 @@ void _slab() {
         liveKnm2: 3.0,
       )!;
       // Slide 33 prints ts = 250/35 = 7.14 cm and takes 10 cm. The load is
-      // the lecture's 1.05 t/m2 = 10.3 kN/m2 with 2.45 for concrete; at 25 it
-      // is 10.5, and Eq (3-2) applies because 3.0 is under 75 % of 4.0.
+      // the lecture's 1.05 t/m2 = 10.3 kN/m2 with 2.45 for concrete; at 25 the
+      // dead is 4.0 and the live 3.0, so the lecture's (3-2) gives 10.5.
+      // This app is on (3-1), the one equation in force: 1.40 x 4.0 + 1.60 x
+      // 3.0 = 10.4.
       expect(s.tsLowMm, closeTo(55.6, 0.1));
       expect(s.tsHighMm, closeTo(71.4, 0.1));
-      expect(s.wsKnm2, closeTo(10.5, 1e-9));
-      expect(s.basis, contains('Eq (3-2)'));
+      expect(s.wsKnm2, closeTo(10.4, 1e-9));
+      expect(s.basis, contains('Eq (3-1)'));
     });
 
     test('a thickness under the code floor is refused, not raised', () {

@@ -6,6 +6,7 @@
 // formulas, it does the arithmetic itself and then the test compares the two.
 
 import '../../input/loads/loads_inputs.dart';
+import 'gravity_combination.dart';
 import '../../input/tools/eval_graph.dart';
 import '../../input/tools/eval_value.dart';
 
@@ -119,8 +120,19 @@ LoadsResult? computeLoads(LoadsInputs i) {
   final deadRoof = selfWeight + roofFinishes + plaster + extra;
   final liveFloor = live;
   final liveRoof = roofLive;
-  final ultimateFloor = kGammaDead * deadFloor + kGammaLive * liveFloor;
-  final ultimateRoof = kGammaDead * deadRoof + kGammaLive * liveRoof;
+  // The factors are the table's, asked per storey group: the roof and the floor
+  // are different dead loads, and a combination can govern on one and not the
+  // other.
+  final GravityCombination floorCombination = governingGravityCombination(
+    deadKnm2: deadFloor,
+    liveKnm2: liveFloor,
+  );
+  final GravityCombination roofCombination = governingGravityCombination(
+    deadKnm2: deadRoof,
+    liveKnm2: liveRoof,
+  );
+  final ultimateFloor = floorCombination.knm2;
+  final ultimateRoof = roofCombination.knm2;
   return LoadsResult(
     selfWeight: selfWeight,
     superDead: superDead,

@@ -28,6 +28,8 @@ class GravityCombination {
     required this.id,
     required this.equation,
     required this.knm2,
+    required this.deadFactor,
+    required this.liveFactor,
   });
 
   /// The clause's own number, `3-1` or `3-2`.
@@ -38,7 +40,22 @@ class GravityCombination {
 
   /// The factored load, kN/m2.
   final double knm2;
+
+  /// The two factors the equation was evaluated with. A caller that has to
+  /// factor a second load by the same equation - a beam's own self weight, a
+  /// wall's line load - takes them from here rather than writing 1.50 again:
+  /// a second copy of a factor is a second source for one number.
+  final double deadFactor;
+  final double liveFactor;
 }
+
+/// Where the combination that governed stands in the printed code, for a row
+/// that prints a load. The clause is not established - the page the equations
+/// were once cited to is table 2-1-20, durability - so this says so instead of
+/// naming a page nobody read.
+String combinationSource(GravityCombination g) => LoadCombinations.page.isEmpty
+    ? '${g.id}, and where the clause is written is not established'
+    : '${g.id} p.${LoadCombinations.page}';
 
 /// The governing gravity combination for [deadKnm2] and [liveKnm2]: the largest
 /// of the ultimate combinations whose factors touch only dead and live, with
@@ -55,9 +72,14 @@ GravityCombination governingGravityCombination({
   final List<DesignCombination> equations = LoadCombinations.ultimate(alpha: null);
   var bestId = '3-1';
   var bestLabel = '1.40 D + 1.60 L';
+  var bestEquation = '1.40 D + 1.60 L';
+  var bestDeadFactor = 1.4;
+  var bestLiveFactor = 1.6;
   var best = 1.4 * deadKnm2 + 1.6 * liveKnm2;
   for (final DesignCombination c in equations) {
     if (!c.ultimate || c.isFloor) continue;
+    // Computed and printed, not applied: see DesignCombination.inForce.
+    if (!c.inForce) continue;
     // Dead and live only: a combination that carries wind, seismic, earth
     // pressure or thermal is evaluated in the frame, on the force it gives.
     if (!c.types.contains(LoadCaseType.dead)) continue;
@@ -76,7 +98,16 @@ GravityCombination governingGravityCombination({
       best = v;
       bestId = c.id;
       bestLabel = c.label;
+      bestEquation = c.equation ?? c.label;
+      bestDeadFactor = c.factors[LoadCaseType.dead] ?? 0;
+      bestLiveFactor = c.factors[LoadCaseType.live] ?? 0;
     }
   }
-  return GravityCombination(id: bestId, equation: bestLabel, knm2: best);
+  return GravityCombination(
+    id: bestId,
+    equation: bestEquation,
+    knm2: best,
+    deadFactor: bestDeadFactor,
+    liveFactor: bestLiveFactor,
+  );
 }

@@ -46,9 +46,11 @@ class DesignCombination {
   const DesignCombination({
     required this.id,
     required this.label,
+    this.equation,
     required this.factors,
     required this.ultimate,
     this.needsLiveBelowThreeQuartersOfDead = false,
+    this.inForce = true,
     this.isFloor = false,
     this.isTankLiquid = false,
   });
@@ -57,12 +59,24 @@ class DesignCombination {
   final String id;
   final String label;
 
+  /// The equation alone, without the condition it carries: `1.50 (D + L)`.
+  /// [label] is what a page prints beside it; this is what a row prints in the
+  /// equation column, where an Arabic condition would reorder inside an LTR
+  /// line. Null where the label is already the equation.
+  final String? equation;
+
   /// Case type to factor. A type absent here never enters this combination.
   final Map<LoadCaseType, double> factors;
   final bool ultimate;
 
   /// (3-2) applies only where the live load is at most 75% of the dead load.
   final bool needsLiveBelowThreeQuartersOfDead;
+
+  /// Whether the equation may be applied at all. An equation whose place in
+  /// the code has not been read is computed and shown, and not designed on: a
+  /// combination that governs a building on a citation nobody checked is how
+  /// (3-2) got into this app once already.
+  final bool inForce;
 
   /// (3-11) is a floor on (3-10), not a combination of its own.
   final bool isFloor;
@@ -195,9 +209,16 @@ class LoadCombinations {
     const DesignCombination(
       id: '3-2',
       label: 'U = 1.50 \u2066(D + L)\u2069 — لو L ≤ 75٪ من D',
+      equation: '1.50 (D + L)',
       factors: {LoadCaseType.dead: 1.50, LoadCaseType.live: 1.50},
       ultimate: true,
       needsLiveBelowThreeQuartersOfDead: true,
+      // Not in force. 1.50 (D + L) while L <= 0.75 D is BS 8110's combination,
+      // and the clause it was cited under (3-2-1-1) does not stand on the page
+      // it named - p.3-2 of the printed code is table 2-1-20, durability. The
+      // equation stays here so the reader can see it and its number, and it
+      // does not design anything until somebody reads where it is written.
+      inForce: false,
     ),
     const DesignCombination(
       id: '3-3',

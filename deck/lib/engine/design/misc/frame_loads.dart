@@ -14,6 +14,7 @@ import 'dart:math' as math;
 
 import '../loads/beam_loads.dart';
 import '../model/building_model.dart';
+import '../loads/gravity_combination.dart';
 import '../../input/loads/load_model.dart';
 
 /// The loads themselves, as the engineer sets them. Every one of these is
@@ -38,14 +39,17 @@ class FrameLoadInputs {
   static FrameLoadInputs? ofLoads(LoadModel l) {
     final sdl = l.sdlKnm2;
     final live = l.liveKnm2;
-    if (sdl == null || live == null) return null;
+    // The factors are the governing combination's own, so the frame is loaded
+    // on the same equation the design load is on.
+    final GravityCombination? g = l.gravity;
+    if (sdl == null || live == null || g == null) return null;
     return FrameLoadInputs(
       slabDeadKnm2: l.slabSelfKnm2,
       finishesDeadKnm2: sdl,
       liveKnm2: live,
       wallKnm: l.wallKnm,
-      deadFactor: l.deadFactor,
-      liveFactor: l.liveFactor,
+      deadFactor: g.deadFactor,
+      liveFactor: g.liveFactor,
     );
   }
 

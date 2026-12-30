@@ -12,6 +12,7 @@ import 'axis_names.dart';
 
 import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
+import '../loads/combination_engine.dart' show LoadCombinations;
 import '../loads/gravity_combination.dart';
 import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
@@ -612,22 +613,37 @@ class BuildingModel {
     final double? dead = loads.totalDeadKnm2;
     final double? live = loads.liveKnm2;
     if (dead == null || live == null) return null;
-    // 1.40 D + 1.60 L, the sheet's own C32, and the equation this number was
-    // before the governing-combination change.
+    // The table's governing gravity combination, asked of the engine that holds
+    // the equations - not a number flattened here.
     //
-    // That change (3f64707fb) made the design load the largest ultimate
-    // gravity combination, which on this building is (3-2) 1.50 (D + L). Its
-    // citation was ECP 203/2025 clause 3-2-1-1, pp.3-2 to 3-4 - and p.3-2 of
-    // the printed copy is table 2-1-20, durability requirements, under a
-    // chapter heading that reads "materials and concrete mixes". The load
-    // combinations are not there. 1.50 (D + L) while L <= 0.75 D is also BS
-    // 8110's combination rather than this code's, which is the second reason
-    // the citation could not stand.
-    //
-    // So the design load is back on the sheet's equation until somebody reads
-    // the load clause out of the printed copy and writes down where it is. The
-    // clause is still unread: this is the old number, not a verified one.
+    // The history this line carries: (3-2) entered once (3f64707fb) with a
+    // citation that a page of the printed code does not carry - p.3-2 is table
+    // 2-1-20, durability, and 1.50 (D + L) while L <= 0.75 D is BS 8110's
+    // combination - so it was taken back out and this line went back to
+    // 1.40 D + 1.60 L. That left the app on two answers: the beam quantities
+    // in panelled_beams.dart had already been writing 1.50 (D + L) by hand, so
+    // the design was on the smaller equation while the bill beside it was on
+    // the larger one. The number is now the engine's on both sides, and where
+    // the equation stands in the code is printed as not established by
+    // [designLoadSource] until somebody reads it.
     return loads.factoredKnm2;
+  }
+
+  /// The design load with its equation and where that equation stands: the row
+  /// that prints the number, so a number never appears without the combination
+  /// that produced it.
+  ///
+  /// The clause is not established. LoadCombinations.page is empty on purpose -
+  /// the page it used to name holds table 2-1-20, durability - and this string
+  /// says so rather than leaving the reader to assume it was checked.
+  String? get designLoadSource {
+    final GravityCombination? g = loads.gravity;
+    if (g == null) return null;
+    final String clause = LoadCombinations.page.isEmpty
+        ? 'the clause is not established'
+        : 'p.${LoadCombinations.page}';
+    return '(${g.id}) ${g.equation} = ${g.knm2.toStringAsFixed(3)} kN/m2 - '
+        '$clause';
   }
 
   /// Why there is no design load, in one sentence, or null when there is one.
@@ -817,7 +833,8 @@ class BuildingModel {
   /// trust.
   double get wallLoadKNm => loads.wallKnm;
 
-  /// His dead-load factor, Tables C9, from the load model and nowhere else.
+  /// The dead-load factor of the combination that governs, from the load model
+  /// and nowhere else.
   double get deadFactor => loads.deadFactor;
 
   /// The sections the drawing uses, and his to set. They open on the numbers

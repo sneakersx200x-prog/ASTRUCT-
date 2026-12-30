@@ -120,25 +120,39 @@ AppState _open(Project p) {
 }
 
 void main() {
-  test('the design load is the sheet\'s 1.40 D + 1.60 L', () {
-    // This test used to assert the opposite: that the design load is the
-    // governing gravity combination, (3-2) 1.50 (D + L). That change came with
-    // a citation - ECP 203/2025 clause 3-2-1-1, pp.3-2 to 3-4 - and the page
-    // was read on the printed copy: p.3-2 is table 2-1-20, durability
-    // requirements, under "materials and concrete mixes". The load combinations
-    // are not on it, and 1.50 (D + L) while L <= 0.75 D is BS 8110's
-    // combination. So the design load is back on the sheet's own equation until
-    // the load clause is read and written down, and this test says which number
-    // the building is on rather than which number it should be on.
+  test('the design load is the one combination in force, and it says so', () {
+    // The design load is asked of the engine (governingGravityCombination), not
+    // flattened into 1.40 D + 1.60 L inside the model: the factors used to live
+    // in four places - this model, the beam quantities twice and the engine -
+    // so the design could sit on one equation while the bill beside it sat on
+    // the other.
+    //
+    // Only (3-1) is in force. (3-2) 1.50 (D + L) is in the table and is not
+    // applied: it arrived once with a citation that a page of the printed code
+    // does not carry (p.3-2 is table 2-1-20, durability), and 1.50 (D + L)
+    // while L <= 0.75 D is BS 8110's combination. So on dead 6.895 and live
+    // 2.0 the design load is 1.40 * 6.895 + 1.60 * 2.0 = 12.853.
     final AppState s = _open(_project());
     addTearDown(s.dispose);
     final double dead = s.model!.loads.totalDeadKnm2!;
     final double live = s.model!.loads.liveKnm2!;
+    final GravityCombination g =
+        governingGravityCombination(deadKnm2: dead, liveKnm2: live);
+    expect(g.id, '3-1', reason: 'dead $dead, live $live');
+    expect(g.knm2, closeTo(1.4 * dead + 1.6 * live, 1e-9));
+    expect(s.model!.designLoadKnm2, closeTo(12.853, 1e-9));
     expect(
       s.model!.designLoadKnm2,
-      closeTo(1.4 * dead + 1.6 * live, 1e-9),
-      reason: 'the design load is the sheet\'s C32: 1.40 x $dead + '
-          '1.60 x $live',
+      closeTo(g.knm2, 1e-9),
+      reason: 'the model designs on the engine\'s own answer, not on a number '
+          'of its own',
     );
+    // And the row that prints the number carries the equation, and says the
+    // clause is not established instead of naming a page nobody read.
+    final String source = s.model!.designLoadSource!;
+    expect(source, contains('(3-1)'));
+    expect(source, contains('1.40 D + 1.60 L'));
+    expect(source, contains('12.853'));
+    expect(source, contains('not established'));
   });
 }

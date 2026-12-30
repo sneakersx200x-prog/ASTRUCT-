@@ -94,3 +94,40 @@ A patch that changes a number and leaves the assertions that guard it on the
 old value is not green, and the integrator does not edit another author's
 assertion to make it pass. The author updates it and states, in two lines, the
 old condition, the new one, and why the old number was wrong.
+
+## The load factors are one table, and one equation of it is not in force
+
+The factors 1.40 / 1.60 and 1.50 / 1.50 were written by hand in five places:
+`load_model.dart` (its own `deadFactor`/`liveFactor` fields and `kGammaDead` /
+`kGammaLive` in `loads_inputs.dart`), `panelled_beams.dart` twice, and the
+combinations table. `LoadModel.factoredKnm2` now asks
+`governingGravityCombination`, `frame_loads.dart` takes the factors from the
+combination that governed, and the two hand-written blocks in
+`panelled_beams.dart` take them from the same place. A row that prints a load
+now prints the combination and says where the clause stands.
+
+`DesignCombination.inForce` is new, and `(3-2) 1.50 (D + L)` is `false`. The
+citation that carried it named pp.3-2 to 3-4, and p.3-2 of the printed code is
+table 2-1-20, durability; 1.50 (D + L) while L <= 0.75 D is BS 8110's
+combination. The equation stays in the table, with its number, and designs
+nothing until somebody reads where the clause is written. So the design load is
+`1.40 D + 1.60 L` on every building, which is what it was.
+
+**Numbers that moved: none in the design or the bill.** The two helpers in
+`panelled_beams.dart` (`panelledAverageLoad`, `panelledSlabFor`) have no caller
+in `lib/` - only `panelled_beams_test.dart` calls them - so the steel take-off
+is identical before and after: `steel_vs_sheet_test` prints
+`Total: app 25554.15 · sheet 22427.92` on both. What moved is two assertions on
+those helpers, which were pinned to the hand-written 1.50:
+
+* `panelled_beams_test.dart`, the third panel-load example: slab 11.25 ->
+  11.10 kN/m2 and W_av 14.25 -> 13.90. The lecture's (3-2) on dead 4.50 and
+  live 3.0 is 1.50 (4.50 + 3.0) = 11.25; the equation in force is 1.40 x 4.50 +
+  1.60 x 3.0 = 11.10, and the beam term 1.50 x 2.0 = 3.0 becomes 1.40 x 2.0 =
+  2.8.
+* `panelled_beams_test.dart`, the third slab example: ws 10.5 -> 10.4. Dead 4.0,
+  live 3.0: 1.50 (4.0 + 3.0) = 10.5 against 1.40 x 4.0 + 1.60 x 3.0 = 10.4.
+
+A user who opens an older project sees no quantity change from this patch. If
+that ever stops being true - if one of these two helpers gets a caller - the
+number that moves is the (3-2) one, down by the 1.50/1.40 ratio on the dead.

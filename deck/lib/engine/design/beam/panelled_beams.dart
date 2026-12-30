@@ -47,6 +47,7 @@ import '../../input/tools/k_limits.dart';
 import '../../input/tools/spacing_requirement.dart';
 import '../../input/tools/stirrup_legs.dart';
 import '../../results/check.dart';
+import '../loads/gravity_combination.dart';
 import '../../results/source_ref.dart';
 import 'continuous_beam.dart';
 import 'panelled_math.dart';
@@ -129,11 +130,16 @@ panelledAverageLoad({
     return null;
   }
   final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
-  // Eq (3-2) applies while the live load is 75 % of the dead or less.
-  final combined = liveKnm2 <= 0.75 * dead;
-  final deadFactor = combined ? 1.50 : 1.40;
-  final liveFactor = combined ? 1.50 : 1.60;
-  final slab = deadFactor * dead + liveFactor * liveKnm2;
+  // The combination is asked, not written: this block used to carry the 0.75
+  // condition and both pairs of factors by hand, a third copy of them beside
+  // the design load's own copy.
+  final GravityCombination gravity = governingGravityCombination(
+    deadKnm2: dead,
+    liveKnm2: liveKnm2,
+  );
+  final deadFactor = gravity.deadFactor;
+  final liveFactor = gravity.liveFactor;
+  final slab = gravity.knm2;
   final beam =
       deadFactor *
       beamWidthMm /
@@ -143,9 +149,9 @@ panelledAverageLoad({
       totalBeamLengthM *
       concreteUnitWeightKnm3;
   final area = longSpanM * shortSpanM;
-  final factors = combined
-      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
-      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  // The equation's own label, as the table prints it, and not a sentence
+  // written here that could drift from the factors above.
+  final factors = 'Eq (${gravity.id}) ${gravity.equation}';
   return (
     slabKnm2: slab,
     beamKN: beam,
@@ -154,7 +160,8 @@ panelledAverageLoad({
     basis:
         'PRACTICE | lecture 2 slides 9-10: W_av = the slab load plus the '
         'grid own weight over the panel area, with the beam length entered. '
-        'The factors are 3-2-1-1 p.3-2: $factors. 6-2-4 p.6-16 prints no '
+        'The factors are ${combinationSource(gravity)}: $factors. '
+        '6-2-4 p.6-16 prints no '
         'build-up.',
   );
 }
@@ -982,13 +989,14 @@ panelledSlabFor({
   final dLong = slabThicknessMm - longCoverMm;
   if (dShort <= 0 || dLong <= 0) return null;
   final dead = slabThicknessMm / 1000 * concreteUnitWeightKnm3 + coveringKnm2;
-  final combined = liveKnm2 <= 0.75 * dead;
-  final deadFactor = combined ? 1.50 : 1.40;
-  final liveFactor = combined ? 1.50 : 1.60;
-  final ws = deadFactor * dead + liveFactor * liveKnm2;
-  final factors = combined
-      ? 'Eq (3-2) 1.50 (dead + live), the live at 75 % of the dead or less'
-      : 'Eq (3-1) 1.40 dead + 1.60 live';
+  final GravityCombination gravity = governingGravityCombination(
+    deadKnm2: dead,
+    liveKnm2: liveKnm2,
+  );
+  final deadFactor = gravity.deadFactor;
+  final liveFactor = gravity.liveFactor;
+  final ws = gravity.knm2;
+  final factors = 'Eq (${gravity.id}) ${gravity.equation}';
   return (
     tsLowMm: tsLow,
     tsHighMm: tsHigh,
@@ -1000,7 +1008,7 @@ panelledSlabFor({
         '45), d = ts - $shortCoverMm in the short direction and ts - '
         '$longCoverMm in the long, none of them a clause. The $floorMm mm '
         'floor is the code: 4-3-1-3-2 p.4-66. The cover is table (4-13) '
-        'p.4-72. The load factors are 3-2-1-1 p.3-2: $factors.',
+        'p.4-72. The load factors are ${combinationSource(gravity)}: $factors.',
   );
 }
 

@@ -37,8 +37,6 @@ const LoadModel _loads = LoadModel(
   concreteKnm3: 25,
   sdlKnm2: 3,
   liveKnm2: 6,
-  deadFactor: 1.4,
-  liveFactor: 1.6,
   wallKnm2: 0,
   wallHeightM: 0,
 );

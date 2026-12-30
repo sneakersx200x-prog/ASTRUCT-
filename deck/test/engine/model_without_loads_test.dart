@@ -38,8 +38,6 @@ void main() {
         concreteKnm3: 25,
         sdlKnm2: 2,
         liveKnm2: 2,
-        deadFactor: 1.4,
-        liveFactor: 1.6,
         wallKnm2: 0,
         wallHeightM: 0,
       ),

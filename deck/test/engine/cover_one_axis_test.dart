@@ -40,8 +40,6 @@ BuildingModel _model(Project p) => BuildingModel.forTests(
         concreteKnm3: 25,
         sdlKnm2: 7.0,
         liveKnm2: 4.0,
-        deadFactor: 1.4,
-        liveFactor: 1.6,
         wallKnm2: 0,
         wallHeightM: 0,
       ),
