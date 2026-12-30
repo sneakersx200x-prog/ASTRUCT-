@@ -422,7 +422,14 @@ class _PanelledScreenState extends State<PanelledScreen> {
   /// The number the page is designing with for one field. The drawing takes
   /// the same values the engine was handed, read back from the same fields, so
   /// a picture can never show a section the numbers above do not.
-  double _num(String key) => double.tryParse(_c[key]?.text ?? '') ?? 0;
+  /// A field's number, or zero when the field is not one.
+  ///
+  /// `double.tryParse('NaN')` is NaN and `double.tryParse('Infinity')` is
+  /// Infinity, and neither is null: a word typed into a box would have reached
+  /// the beam as a number, printed NaN rows, or thrown at the first `.round()`
+  /// on the way to the drawing. The reading is the app's one gate, so a word is
+  /// "no number here" and the page keeps the zero it already used.
+  double _num(String key) => parseFinite(_c[key]?.text ?? '') ?? 0;
 
   int _barCount(double asMm2, double diaMm) {
     final double area = math.pi * diaMm * diaMm / 4;
