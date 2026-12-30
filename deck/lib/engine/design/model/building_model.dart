@@ -412,7 +412,7 @@ class BuildingModel {
     /// no engine converts it again.
     this.roofTanSlope,
     LoadModel? loads,
-    this.floors = 5,
+    int? floors,
     this.storeyHeightM = 3.1,
     this.storeyHeights,
     this.columnSideM = kColumnSideM,
@@ -432,6 +432,7 @@ class BuildingModel {
     this.inputs = const ProjectInputs.empty(),
   })  : xSpans = xSpans ?? const [5, 5, 5],
         ySpans = ySpans ?? const [6, 6],
+        _floors = floors,
         // The slab thickness has one owner: the loads. A thickness handed in
         // beside them is folded into them here, so the design, the dead load,
         // the quantities and the drawing cannot read two numbers for one slab.
@@ -728,7 +729,20 @@ class BuildingModel {
   /// is the per-storey list: one height per storey, top of storey n at the sum
   /// of the first n. A project saved before the list existed opens on the
   /// single height repeated, which is the same building it was.
-  final int floors;
+  final int? _floors;
+
+  /// The storeys: the number handed in, or the project's own, or the app's
+  /// five when there is no project at all.
+  ///
+  /// It was a field that fell on 5 in silence. `app_state` reads it from
+  /// `model/floors` and never left it to the default, but every other builder -
+  /// a test, a preview, a screen that makes a model to ask one question - got a
+  /// five-storey building for a project that might have two, and nothing said
+  /// so. The model is the source every engine reads; a silent number here has
+  /// no layer under it to correct it.
+  int get floors =>
+      _floors ?? (inputs.project?.value<num>('model', 'floors')?.round() ?? 5);
+
   final double storeyHeightM;
   final List<double>? storeyHeights;
 

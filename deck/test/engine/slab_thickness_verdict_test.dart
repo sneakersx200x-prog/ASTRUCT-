@@ -24,6 +24,25 @@ Project _project({required double thicknessM, required double fireHours}) {
 CoverInputs _covers(Project p) => coverInputs(ProjectInputs(project: p));
 
 void main() {
+  test('a beam width handed in nowhere comes from the project', () {
+    final Project p = Project(name: 'beam width');
+    p.modules['model'] = <String, dynamic>{'beamWidthM': 0.30, 'columnSideM': 0.40};
+    final ProjectInputs i = ProjectInputs(project: p);
+    expect(i.beamWidthOf, 300);
+    expect(i.columnLeastDimensionOf, 400);
+    expect(coverInputs(i).beamWidthMm, 300);
+    expect(coverInputs(i).columnLeastDimensionMm, 400);
+  });
+
+  test('a project that states no size has the size named, not assumed', () {
+    final Project p = Project(name: 'no sizes');
+    p.modules['cover'] = <String, dynamic>{'fireHours': 2};
+    final CoverReadiness r = coverReadiness(ProjectInputs(project: p));
+    expect(r.unset, contains('the slab thickness'));
+    expect(r.unset, contains('the beam width'));
+    expect(r.unset, contains('the column dimension'));
+  });
+
   test('a 90 mm slab at a two-hour period is not sound', () {
     final CoverInputs c = _covers(_project(thicknessM: 0.09, fireHours: 2));
     expect(c.slabMinimumThicknessMm, 100);

@@ -145,7 +145,16 @@ class SlabNotDesignedRow extends SlabScheduleRow {
 /// The count of a bottom bar is one layer across the panel; a top bar is a strip
 /// at each of the two supports it serves, which is why it carries both a
 /// per-strip count and the number of strips.
-List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
+/// The bars, their cut lengths and the anchorage each one needs.
+///
+/// The grade is the design's own. It used to default to 30 MPa here and every
+/// caller in the app left it out, so the anchorage lengths in the schedule a
+/// shop drawing carries were computed at 30 whatever the project's concrete
+/// was - the owner's is 25. A number that reaches a printed length is not a
+/// helper's default; [fcu] is only for a caller that holds a grade the design
+/// does not.
+List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double? fcu}) {
+  final double grade = fcu ?? d.fcu;
   // A panel no bar of the schedule can carry gets its place in the table and
   // nothing else: no bars, no cut lengths, no weight.
   final refusal = d.barRefusal;
@@ -174,9 +183,9 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double fcu = 30}) {
       spacingMm <= 0 ? 0 : (lengthMm / spacingMm).floor() + 1;
 
   // Ld, from his ladder, on the diameter the app chose.
-  final ldBottom = anchorageLengthMm(barMm: b[0].diameter, fcu: fcu);
+  final ldBottom = anchorageLengthMm(barMm: b[0].diameter, fcu: grade);
   // The top bars are checked against their own Ld, which the panel prints.
-  anchorageLengthMm(barMm: b[1].diameter, fcu: fcu, top: true);
+  anchorageLengthMm(barMm: b[1].diameter, fcu: grade, top: true);
 
   // A hooked bar counts 0.75 Ld, his Bars!I46. The hook itself is part of that
   // credit, so the straight embedment each end is 0.75 Ld and no extra length is
@@ -255,12 +264,13 @@ class SlabAnchorage {
 /// The anchorage the panel's bars were checked against. Null when the panel was
 /// not designed: there are no bars to anchor, and a zero here would read as a
 /// bar that needs no anchorage.
-SlabAnchorage? slabAnchorage(TwoWayDesign d, {double fcu = 30}) {
+SlabAnchorage? slabAnchorage(TwoWayDesign d, {double? fcu}) {
+  final double grade = fcu ?? d.fcu;
   final b = d.bars;
   if (b.length < 4) return null;
   return SlabAnchorage(
-    bottomMm: anchorageLengthMm(barMm: b[0].diameter, fcu: fcu),
-    topMm: anchorageLengthMm(barMm: b[1].diameter, fcu: fcu, top: true),
+    bottomMm: anchorageLengthMm(barMm: b[0].diameter, fcu: grade),
+    topMm: anchorageLengthMm(barMm: b[1].diameter, fcu: grade, top: true),
   );
 }
 

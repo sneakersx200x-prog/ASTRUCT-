@@ -108,7 +108,7 @@ double closedLinkCutMm({
 ElementSchedule slabElementSchedule(
   TwoWayDesign d, {
   String code = '',
-  double fcu = 30,
+  double? fcu,
 }) {
   final rows = slabBarSchedule(d, fcu: fcu);
   final id = code;

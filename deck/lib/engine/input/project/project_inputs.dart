@@ -16,8 +16,8 @@ import '../covers/durability_table.dart';
 class ProjectInputs {
   const ProjectInputs({
     this.project,
-    this.beamWidthMm = kBeamWidthMm,
-    this.columnLeastDimensionMm = kColumnLeastDimensionMm,
+    this.beamWidthMm,
+    this.columnLeastDimensionMm,
     this.slabThicknessMm,
   }) : supplied = true;
 
@@ -29,8 +29,8 @@ class ProjectInputs {
   /// than a beam designed on the demo's numbers.
   const ProjectInputs.empty()
     : project = null,
-      beamWidthMm = kBeamWidthMm,
-      columnLeastDimensionMm = kColumnLeastDimensionMm,
+      beamWidthMm = null,
+      columnLeastDimensionMm = null,
       slabThicknessMm = null,
       supplied = false;
 
@@ -41,10 +41,26 @@ class ProjectInputs {
   final Project? project;
 
   /// The beam's width in millimetres, from the building being designed.
-  final double beamWidthMm;
+  ///
+  /// Null means "read it from the project", the same rule as the slab's
+  /// thickness: the width lives at `model/beamWidthM`, the key the model is
+  /// built from, so a schedule or a screen that holds only a project reads the
+  /// beam that is being poured instead of the app's 250.
+  final double? beamWidthMm;
 
-  /// The column's least dimension in millimetres, from the same building.
-  final double columnLeastDimensionMm;
+  /// The column's least dimension in millimetres, read the same way from
+  /// `model/columnSideM`.
+  final double? columnLeastDimensionMm;
+
+  /// The beam's width in millimetres: the number handed in, or the project's.
+  double get beamWidthOf =>
+      beamWidthMm ??
+      (project?.maybeNumber('model', 'beamWidthM') ?? kBeamWidthM) * 1000;
+
+  /// The column's least dimension in millimetres, the same way.
+  double get columnLeastDimensionOf =>
+      columnLeastDimensionMm ??
+      (project?.maybeNumber('model', 'columnSideM') ?? kColumnSideM) * 1000;
 
   /// The slab's thickness in millimetres, from the same building. The cover
   /// rule takes it: a cover chosen for a 140 mm slab is not the cover of a
@@ -200,8 +216,28 @@ CoverReadiness coverReadiness(ProjectInputs i) {
   // when the project holds none, the same way a missing cover is: 250 and 300
   // were placeholders that passed every minimum, so the card went green on a
   // building whose beam and column had never been sized.
-  if (i.beamWidthMm <= 0) unset.add('the beam width');
-  if (i.columnLeastDimensionMm <= 0) unset.add('the column dimension');
+  if (i.beamWidthOf <= 0) unset.add('the beam width');
+  if (i.columnLeastDimensionOf <= 0) unset.add('the column dimension');
+
+  // The three sizes the cover rule reads from the building. Each falls back to
+  // the app's opening value when neither the caller nor the project has one,
+  // and that fallback is named here: a cover chosen on a 140 mm slab the
+  // project never stated is a cover for a slab nobody described.
+  if (i.slabThicknessMm == null &&
+      p != null &&
+      p.maybeNumber('model', 'slabThicknessM') == null) {
+    unset.add('the slab thickness');
+  }
+  if (i.beamWidthMm == null &&
+      p != null &&
+      p.maybeNumber('model', 'beamWidthM') == null) {
+    unset.add('the beam width');
+  }
+  if (i.columnLeastDimensionMm == null &&
+      p != null &&
+      p.maybeNumber('model', 'columnSideM') == null) {
+    unset.add('the column dimension');
+  }
 
   final covers = CoverInputs(
     aggregateKnown: chosen('aggregate'),
@@ -231,7 +267,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     // fed by a selection on a screen.
     // The project's beam width, read from the same model the screens design
     // from, not a default model's 250 mm.
-    beamWidthMm: i.beamWidthMm,
+    beamWidthMm: i.beamWidthOf,
     // The column's own least dimension, from the geometry the project is
     // designing, not a 300 mm placeholder: the code's minimum is computed from
     // the table (columnMinimumLeastDimensionMm), never assumed here.
@@ -241,7 +277,7 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     // whatever the fallback held. The key is not a cover either - it is the
     // column's least section dimension, 200 to 450 mm in جدول ٢-٢٨ - so a
     // screen writing a cover into it would have been wrong twice.
-    columnLeastDimensionMm: a.columnLeastDimensionMm,
+    columnLeastDimensionMm: a.columnLeastDimensionOf,
     // The slab's own thickness, from the building the design is running on.
     // The rule used to read `cover/slabThickness` with a 140 of its own, and no
     // screen in the app writes that key: a dead key overriding the live

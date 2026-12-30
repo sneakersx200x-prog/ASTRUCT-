@@ -70,7 +70,7 @@ String _engineAnswer(ProjectInputs i) {
       nominalMaxMm: i.number('cover', 'aggregateSize', 20),
       kind: AggregateType.carbonate,
       member: AggregateMember.beam,
-      smallestFormworkMm: i.beamWidthMm,
+      smallestFormworkMm: i.beamWidthOf,
       largestBarMm: beamBottomBarMm(i),
       clearSpacingMm: i.number('beam', 'clearSpacing', 0),
     ),

@@ -50,7 +50,7 @@ AggregateResult _engine(ProjectInputs i) => computeAggregate(
         nominalMaxMm: i.number('cover', 'aggregateSize', 20),
         kind: AggregateType.carbonate,
         member: AggregateMember.beam,
-        smallestFormworkMm: i.beamWidthMm,
+        smallestFormworkMm: i.beamWidthOf,
         largestBarMm: 16,
         clearSpacingMm: i.number('beam', 'clearSpacing', 0),
       ),

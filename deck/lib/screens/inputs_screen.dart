@@ -118,7 +118,7 @@ class _InputsScreenState extends State<InputsScreen> {
             sizeEntered: inputs.maybeNumber('cover', 'aggregateSize') != null,
             kind: _aggregateTypeOf(inputs.text('cover', 'aggregate', 'carbonate')),
             member: AggregateMember.beam,
-            smallestFormworkMm: inputs.beamWidthMm,
+            smallestFormworkMm: inputs.beamWidthOf,
             largestBarMm: beamBottomBarMm(inputs),
             // The engine takes a number, so a missing input still reaches it as
             // 0; the screen keeps the null so the row can print an empty field
@@ -153,7 +153,7 @@ class _InputsScreenState extends State<InputsScreen> {
           fireMm: _fireCoverMm(covers.covers),
           durabilityMm: covers.covers.durabilityCoverMm,
           absoluteMinMm: 0,
-          largestBarMm: inputs.beamWidthMm > 0 ? beamBottomBarMm(inputs) : 0,
+          largestBarMm: inputs.beamWidthOf > 0 ? beamBottomBarMm(inputs) : 0,
         );
 
         return SingleChildScrollView(
