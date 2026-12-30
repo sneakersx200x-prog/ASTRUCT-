@@ -275,7 +275,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
   }) {
     final List<Map<String, dynamic>> copy = _snapshot(rows);
     _undoes.add(() {
-      context.app.put(StorageKey.of('cost', key)!, copy);
+      context.app.put(StorageKey.of(module, key)!, copy);
     });
     if (_undoes.length > 30) _undoes.removeAt(0);
   }
