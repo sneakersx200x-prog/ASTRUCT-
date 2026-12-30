@@ -21,6 +21,20 @@ import re
 import sys
 
 FAIL = re.compile(r'^\d+:\d+ \+\d+(?: ~\d+)?(?: -\d+)?: (.*?)(?: \[E\])$')
+
+
+def norm(name):
+    """The same test, whether the runner printed a path or just the file.
+
+    The reporter prints an absolute path on CI and a relative one here, so the
+    list and the run would never match without this, and every red would read
+    as new on the machine that matters.
+    """
+    name = name.strip()
+    marker = '/deck/'
+    if marker in name:
+        name = name.split(marker, 1)[1]
+    return name
 TALLY = re.compile(r'^\d+:\d+ \+(\d+)(?: ~(\d+))?(?: -(\d+))?:')
 
 
@@ -29,7 +43,7 @@ def failing(path):
     for raw in open(path, encoding='utf-8', errors='replace'):
         m = FAIL.match(raw.rstrip('\n'))
         if m:
-            out.append(m.group(1).strip())
+            out.append(norm(m.group(1)))
     return out
 
 
@@ -65,7 +79,7 @@ def listed(path):
             if not line or line.startswith('#'):
                 continue
             name, _, reason = line.partition(' — ')
-            out[name.strip()] = reason.strip()
+            out[norm(name)] = reason.strip()
     except FileNotFoundError:
         pass
     return out
