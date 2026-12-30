@@ -277,14 +277,31 @@ class BeamSheet {
             'ECP 203-2025, the smaller of the two rules',
             'CODE',
           ),
+          // Two numbers and the verdict between them, on one line. The row
+          // that stood here printed design.muKNm - the design moment - under
+          // the label "Moment capacity Mu", and the badge compared the
+          // balanced limit with that same moment. A reader saw a capacity
+          // below the demand with PASS beside it, and the PASS was answering
+          // a question nobody had asked. There is no "capacity" row now: the
+          // section's limit and the moment it is read against are printed
+          // together, and the badge sits on that comparison.
           ReportShell.row(
             f,
             lang,
-            'Moment capacity  Mu',
-            docNumber(lang, design.muKNm.toStringAsFixed(1)),
+            'Section limit  Mu lim',
+            docNumber(lang, design.muLimKNm.toStringAsFixed(1)),
             'kN·m',
-            'the section as detailed, against Mu lim '
+            'the balanced limit of the section as detailed',
+            '',
+          ),
+          ReportShell.row(
+            f,
+            lang,
+            'Moment against the section limit',
+            '${docNumber(lang, design.muKNm.toStringAsFixed(1))} ≤ '
                 '${docNumber(lang, design.muLimKNm.toStringAsFixed(1))}',
+            'kN·m',
+            'the design moment against the balanced limit',
             design.flexureOk ? 'PASS' : 'FAIL',
           ),
         ]),
