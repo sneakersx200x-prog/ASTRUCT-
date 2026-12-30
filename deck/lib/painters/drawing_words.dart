@@ -16,6 +16,14 @@ import 'package:astruct/l10n/l10n.dart';
 /// The whole phrases first: a phrase translated word by word comes out in the
 /// wrong order often enough to be worth writing down once.
 const Map<String, String> _phrases = <String, String>{
+  // Where a number on a drawing came from. The engineer checks the number he
+  // did not choose, and a drawing that does not say which those are leaves him
+  // checking all of them.
+  'the section chosen by the engine · the cover from the project, table 4-13':
+      'القطاع من اختيار المحرك · الغطا من المشروع، جدول ٤-١٣',
+  'the section stated on this page · the cover from the project, table 4-13':
+      'القطاع مكتوب على هذه الصفحة · الغطا من المشروع، جدول ٤-١٣',
+
   // The same sentence with the drawing's own wider separators: the sheet sets
   // its numbers apart with two spaces, and a key that normalised them was a
   // key that never matched.

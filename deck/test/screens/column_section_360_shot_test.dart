@@ -79,6 +79,14 @@ void main() {
                           coverMm: 25,
                           barDiaMm: 16,
                           tieDiaMm: 8,
+                          // The ties the design carries, and where the two
+                          // numbers a reader cannot check came from: the card
+                          // passes both, and the picture has to show them.
+                          tieEndMm: 100,
+                          tieMidMm: 200,
+                          confineLengthMm: 600,
+                          sourceNote: 'the section chosen by the engine · '
+                              'the cover from the project, table 4-13',
                           t: context.tokens,
                         ),
                       ),

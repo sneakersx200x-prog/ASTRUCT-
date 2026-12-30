@@ -56,7 +56,15 @@ class ColumnSectionPainter extends CustomPainter {
     this.selectedBar,
     this.code,
     this.fontFamilyFallback,
+    this.sourceNote,
   });
+
+  /// Where the numbers on this drawing come from: the section from the engine
+  /// or from the sheet, the cover from the project's card. A drawing that says
+  /// 450 x 450 and 25 without saying who chose them is a drawing a reader has
+  /// to take on trust, and the one number he cannot check is the one he will
+  /// build wrong. Null prints nothing.
+  final String? sourceNote;
 
   /// The faces to fall back to when [fontFamily] has no Arabic glyph.
   ///
@@ -189,7 +197,11 @@ class ColumnSectionPainter extends CustomPainter {
     final double ppm = paperPxPerMm ?? 0;
     final double padPx = screen ? 6 : 3 * ppm;
     final double sidePx = screen ? 34 : (shape == ColumnShape.circular ? 10 : 12) * ppm;
-    final double underPx = screen ? (withBarCall ? 46 : 8) : (withBarCall ? 22 : 5) * ppm;
+    // The source line under the call needs its own room: a line drawn past the
+    // box is a line the canvas clips.
+    final double underPx = screen
+        ? (withBarCall ? 46 : 8) + (sourceNote == null ? 0 : 18)
+        : (withBarCall ? 22 : 5) * ppm;
     final double boxW = size.width - 2 * padPx - sidePx;
     final double boxH = size.height - 2 * padPx - underPx;
     final double scale = bMm > 0 && hMm > 0 && boxW > 0 && boxH > 0
@@ -486,10 +498,31 @@ class ColumnSectionPainter extends CustomPainter {
           text: '${hMm.round()}',
           ppm: unit);
     }
+    if (screen) {
+      // The cover, measured where it is: from the concrete face to the tie, at
+      // the left of the section with its own leader lines. A section with a
+      // bar call and no cover is a section the bar-bender sets the steel in by
+      // eye.
+      final double leaderX = math.max(2, o.dx - 10);
+      final Paint lead = Paint()
+        ..color = inkColor.withValues(alpha: 0.55)
+        ..strokeWidth = 0.8;
+      canvas.drawLine(Offset(o.dx, o.dy), Offset(leaderX, o.dy), lead);
+      canvas.drawLine(Offset(o.dx, o.dy + c), Offset(leaderX, o.dy + c), lead);
+      _dim(canvas, dimInk, dimStyle,
+          from: Offset(leaderX, o.dy),
+          to: Offset(leaderX, o.dy + c),
+          horizontal: false,
+          text: '${coverMm.round()}',
+          ppm: unit);
+    }
     if (!withBarCall) return;
     drawSheetText(
       canvas,
-      barCall,
+      // The call on the screen carries the tie spacings when the design has
+      // them: "8 Ø16" says how much steel, and nothing says how far apart the
+      // ties go - which is the number the site asks for.
+      screen && (tieEndMm != null || tieMidMm != null) ? sectionCall : barCall,
       // Below the dimension line and its number. It used to sit 10 px under
       // the section, which is where the bottom dimension's own text is: the
       // width and the bar call were printed on top of each other, and two
@@ -505,6 +538,23 @@ class ColumnSectionPainter extends CustomPainter {
       align: Alignment.topCenter,
       maxWidth: size.width - 2 * (screen ? 6 : 3 * ppm),
     );
+    final String? note = sourceNote;
+    if (screen && note != null && note.trim().isNotEmpty) {
+      drawSheetText(
+        canvas,
+        drawingText(note),
+        Offset(size.width / 2, o.dy + h + 48),
+        TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback ?? kArabicFallback,
+          fontSize: 10,
+          height: 1.0,
+          color: t.faint,
+        ),
+        align: Alignment.topCenter,
+        maxWidth: size.width - 12,
+      );
+    }
   }
 
   @override
@@ -521,6 +571,7 @@ class ColumnSectionPainter extends CustomPainter {
       old.paperPxPerMm != paperPxPerMm ||
       old.fontFamily != fontFamily ||
       old.withBarCall != withBarCall ||
+      old.sourceNote != sourceNote ||
       old.tieEndMm != tieEndMm ||
       old.tieMidMm != tieMidMm ||
       old.confineLengthMm != confineLengthMm;

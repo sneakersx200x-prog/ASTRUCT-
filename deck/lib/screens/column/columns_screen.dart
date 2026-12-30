@@ -900,6 +900,15 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       barDiaMm: g.barDiaMm,
       tieDiaMm: c.stirrupDiaMm,
       t: t,
+      // The ties the design carries: the call prints them, and a section that
+      // prints only "8 Ø16" leaves the spacing to the site.
+      tieEndMm: g.stirrupEndMm,
+      tieMidMm: g.stirrupMidMm,
+      confineLengthMm: g.confineLengthMm,
+      // Where the two numbers a reader cannot check came from.
+      sourceNote: _mode == _Mode.engine
+          ? 'the section chosen by the engine · the cover from the project, table 4-13'
+          : 'the section stated on this page · the cover from the project, table 4-13',
       selectedBar: picked,
       // The drawing carries the column's name, so the picture says which
       // column it is wherever it is read - the title above it says it too, and

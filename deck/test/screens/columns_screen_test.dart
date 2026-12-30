@@ -210,4 +210,70 @@ void main() {
     expect(find.textContaining('1.20'), findsWidgets,
         reason: 'the mark names the lowest cell it is compared with');
   });
+
+  testWidgets('the section the page draws carries the ties and where its '
+      'numbers came from', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final AppState s = AppState(webFonts: false)..openProject(_project());
+    addTearDown(s.dispose);
+    await tester.pumpWidget(_host(s));
+    await tester.pump();
+    final BuildingModel model = s.model!;
+    final ColumnsDesign expected = modelColumnDesign(
+      model, lateralCasesOf(s.project!).cases, _config(model));
+    final Map<String, ColumnGroupResult> byCode = <String, ColumnGroupResult>{
+      for (final ColumnGroupResult g in expected.groups) g.code: g,
+    };
+
+    // Every section the page draws, gathered while it is walked: a card off
+    // the viewport is disposed, and its painter with it.
+    final List<ColumnSectionPainter> drawn = <ColumnSectionPainter>[];
+    void collect() {
+      for (final Element e in find
+          .byWidgetPredicate(
+            (Widget w) => w is CustomPaint && w.painter is ColumnSectionPainter,
+          )
+          .evaluate()) {
+        drawn.add((e.widget as CustomPaint).painter! as ColumnSectionPainter);
+      }
+    }
+
+    final Finder list = find.byType(ListView).first;
+    final ScrollableState sc = tester.state<ScrollableState>(
+      find.descendant(of: list, matching: find.byType(Scrollable)).first,
+    );
+    double at = 0;
+    for (int i = 0; i < 400; i++) {
+      collect();
+      final double max = sc.position.maxScrollExtent;
+      if (at >= max) break;
+      at = at + 300 > max ? max : at + 300;
+      sc.position.jumpTo(at);
+      await tester.pump();
+    }
+    collect();
+
+    expect(drawn, isNotEmpty, reason: 'the page draws a section');
+    // The drawing says where its numbers came from, on every card: a section
+    // that prints 450 and 25 without saying who chose them is a drawing the
+    // reader has to take on trust.
+    final List<String> silent = <String>[
+      for (final ColumnSectionPainter p in drawn)
+        if (p.sourceNote == null || p.sourceNote!.trim().isEmpty) '${p.bMm}x${p.hMm}',
+    ];
+    expect(silent, isEmpty,
+        reason: 'a section drawing does not say where its numbers came from: '
+            '${silent.join(', ')}');
+
+    // And the ties: the call on the drawing is the design's own spacings, not
+    // a bar count with the spacing left to the site.
+    final List<String> loose = <String>[
+      for (final ColumnSectionPainter p in drawn)
+        if (p.tieEndMm == null && p.tieMidMm == null) '${p.bMm}x${p.hMm}',
+    ];
+    expect(loose, isEmpty,
+        reason: 'a section drawing carries no tie spacing: ${loose.join(', ')}');
+    expect(byCode, isNotEmpty);
+  });
 }
