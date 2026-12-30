@@ -10,11 +10,11 @@
 // 900 dpi, each one recorded in `docs/references/ch4-page-reads.tsv` rows 87-88
 // and `docs/clause-readings.md` rows 318-320:
 //
-//   أ/١ L/250 (Eq 4-74)   the total, beams and slabs, one-way and two-way
-//   أ/٢ L/450 (Eq 4-75)   the total, cantilevers
-//   ب   L/360 (Eq 4-76)   the instantaneous part under live load,
+//   a/1 L/250 (Eq 4-74)   the total, beams and slabs, one-way and two-way
+//   a/2 L/450 (Eq 4-75)   the total, cantilevers
+//   b   L/360 (Eq 4-76)   the instantaneous part under live load,
 //                         Delta_L = Delta_(D+L) - Delta_D (Eq 4-77)
-//   ج   L/480 (Eq 4-78)   the part added after the finishes, adjoining
+//   c   L/480 (Eq 4-78)   the part added after the finishes, adjoining
 //                         elements that are affected by the deflection
 //       L/240 (Eq 4-79)   the same part, adjoining elements not affected
 //
@@ -22,8 +22,14 @@
 // it is the exemption from calculating, and it is not this row. This row is the
 // calculation, and it says NOT COMPUTED rather than passing when a value it
 // needs is not entered.
+//
+// **No Arabic in this file.** The row's sentences are dictionary keys, English
+// side and Arabic side, and the screen prints whichever the page runs in:
+// `engine_language_guard_test` holds every engine file to a ceiling, and a new
+// one is allowed none.
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
+import '../../../l10n/l10n.dart';
 import 'slab_deflection.dart';
 import 'slab_two_way.dart';
 
@@ -37,6 +43,40 @@ const SourceRef kSlabDeflectionSource = SourceRef.code(
 /// The project key that holds the sustained part of the live load. The print
 /// names the quantity and gives it no value, so an absent key is not zero.
 const String kSustainedLiveFractionKey = 'the sustained part of the live load';
+
+/// The fill-in for a panel the calculation could not be given the numbers for.
+const String kSlabDeflectionInputsFillIn =
+    'the panel\'s own inputs: a span, a thickness, an effective depth, a '
+    'grade, the steel it carries, its service moment and its two service loads';
+
+/// Why a panel with no deflection has none, in the row's words.
+const String kSlabDeflectionNotComputedNote =
+    'the deflection of this panel is not computed: one of the numbers the '
+    'calculation needs is not held, and a deflection built on a stand-in '
+    'number would be a number about another slab';
+
+/// The state of a panel whose instantaneous part is computed and whose total is
+/// not: {0} the instantaneous deflection, {1} the L/360 limit it is held to.
+/// The assumptions behind the numbers are the row's own list, printed behind a
+/// disclosure and not inside this sentence.
+const String kSlabDeflectionNoSustainedNote =
+    'the total is not computed: Eq 4-80 adds the after-finishes part, built on '
+    'the sustained share of the live load, which the print leaves to the '
+    'designer. The instantaneous part is {0} mm against {1} mm (L/360, '
+    'Eq 4-76).';
+
+/// The row's line when the whole calculation ran: {0} the instantaneous
+/// deflection, {1} the after-finishes part, {2} their sum, {3} the total limit,
+/// {4} the instantaneous live part, {5} its L/360 limit.
+///
+/// The numbers are slots and not a sentence built here: the English side and the
+/// Arabic side are two entries of the dictionary with the same slots, and an
+/// English clause inside the Arabic line is the defect this shape prevents.
+const String kSlabDeflectionNote =
+    'the total: {0} mm instantaneous + {1} mm after the finishes = {2} mm '
+    'against {3} mm (L/250, Eq 4-74)\n'
+    'the instantaneous part under live load: {4} mm against {5} mm (L/360, '
+    'Eq 4-76)';
 
 /// One panel's deflection: the total against L/250, the instantaneous live part
 /// against L/360, and the after-finishes part against L/480 and L/240.
@@ -58,28 +98,20 @@ Check slabDeflectionCheck({
       verdict: CheckVerdict.notComputed,
       source: kSlabDeflectionSource,
       unit: 'mm',
-      fillInEn:
-          'the panel\'s own inputs: a span, a thickness, an effective depth, a '
-          'grade, the steel it carries, its service moment and its two service '
-          'loads',
-      noteEn:
-          'the deflection of this panel is not computed: one of the numbers the '
-          'calculation needs is not held, and a deflection built on a stand-in '
-          'number would be a number about another slab',
-      noteAr:
-          'ترخيم البلاطة دي مش محسوب: واحد من الأرقام اللي الحساب محتاجها مش '
-          'موجود، وترخيم مبني على رقم بديل يبقى رقم عن بلاطة تانية',
+      fillInEn: kSlabDeflectionInputsFillIn,
+      fillInAr: arOf(kSlabDeflectionInputsFillIn),
+      noteEn: kSlabDeflectionNotComputedNote,
+      noteAr: arOf(kSlabDeflectionNotComputedNote),
     );
   }
 
   final double? incr = d.deltaIncrementalMm;
-  final String arith =
-      'total ${d.deltaTotalMm.toStringAsFixed(1)} mm instantaneous'
-      '${incr == null ? '' : ' + ${incr.toStringAsFixed(1)} mm after the finishes'}'
-      '; instantaneous live part ${d.deltaLiveInstantMm.toStringAsFixed(1)} mm '
-      'against ${d.limitLiveInstantMm.toStringAsFixed(1)} mm (L/360, Eq 4-76)';
+  final String total = d.deltaTotalMm.toStringAsFixed(1);
+  final String live = d.deltaLiveInstantMm.toStringAsFixed(1);
+  final String liveLimit = d.limitLiveInstantMm.toStringAsFixed(1);
 
   if (incr == null) {
+    final List<String> args = <String>[total, liveLimit];
     return Check(
       id: 'deflection',
       elementId: elementId,
@@ -87,26 +119,27 @@ Check slabDeflectionCheck({
       verdict: CheckVerdict.notComputed,
       source: kSlabDeflectionSource,
       unit: 'mm',
-      value: d.deltaTotalMm,
-      valueText: d.deltaTotalMm.toStringAsFixed(1),
+      // A cell that holds nothing rather than a zero: the total is not
+      // computed here, and `0.0 mm` would be a number about a slab that does
+      // not deflect at all. The instantaneous part is in the note, where it
+      // says which part of the total it is.
+      value: d.deltaTotalMm > 0 ? d.deltaTotalMm : null,
+      valueText: d.deltaTotalMm > 0 ? '$total mm' : '',
       fillInEn: kSustainedLiveFractionKey,
-      noteEn:
-          'the instantaneous part is computed ($arith), and the total is not: '
-          'Eq 4-80 adds the after-finishes part, which is built on the '
-          'sustained share of the live load, and the print leaves that share to '
-          'the designer. Until it is entered the L/250 of Eq 4-74 has nothing '
-          'to compare, and a pass here would be a pass on a smaller number than '
-          'the limit is on. ${d.notes.join('; ')}',
-      noteAr:
-          'الجزء اللحظي محسوب، والكلي لأ: معادلة 4-80 بتضيف جزء ما بعد '
-          'التشطيبات، وهو مبني على الجزء الدائم من الأحمال الحية، والورق بيسيبه '
-          'للمصمم. لحد ما يتدخل، حد L/250 (معادلة 4-74) مالوش حاجة يتقارن بيها',
+      fillInAr: arOf(kSustainedLiveFractionKey),
+      noteEn: _fill(kSlabDeflectionNoSustainedNote, args),
+      noteAr: arFill(kSlabDeflectionNoSustainedNote, args),
+      assumptionsEn: <String>[for (final SlabDeflectionNote n in d.notes) n.en()],
+      assumptionsAr: <String>[for (final SlabDeflectionNote n in d.notes) n.ar()],
     );
   }
 
-  final double total = d.deltaTotalMm + incr;
+  final double sum = totalDeflectionMm(
+    deltaDeadLiveMm: d.deltaTotalMm,
+    deltaIncrementalMm: incr,
+  );
   final CheckVerdict totalVerdict = verdictAgainst(
-    value: total,
+    value: sum,
     limit: d.limitTotalMm,
   );
   final CheckVerdict liveVerdict = verdictAgainst(
@@ -114,6 +147,20 @@ Check slabDeflectionCheck({
     limit: d.limitLiveInstantMm,
   );
   final CheckVerdict verdict = _worst(<CheckVerdict>[totalVerdict, liveVerdict]);
+  final List<String> args = <String>[
+    total,
+    incr.toStringAsFixed(1),
+    sum.toStringAsFixed(1),
+    d.limitTotalMm.toStringAsFixed(1),
+    live,
+    liveLimit,
+  ];
+  final List<String> assumptionsEn = <String>[
+    for (final SlabDeflectionNote n in d.notes) n.en(),
+  ];
+  final List<String> assumptionsAr = <String>[
+    for (final SlabDeflectionNote n in d.notes) n.ar(),
+  ];
 
   return Check(
     id: 'deflection',
@@ -121,24 +168,29 @@ Check slabDeflectionCheck({
     nameKey: name,
     verdict: verdict,
     source: kSlabDeflectionSource,
-    value: total,
+    value: sum,
     limit: d.limitTotalMm,
     unit: 'mm',
+    // One decimal in the cell and in the sentence.
+    valueText: '${sum.toStringAsFixed(1)} mm',
+    limitText: '${d.limitTotalMm.toStringAsFixed(1)} mm',
     atMost: true,
     evidence: CheckEvidence.calculation,
-    noteEn:
-        '$arith. The L/250 of Eq 4-74 is on the total: '
-        '${d.deltaTotalMm.toStringAsFixed(1)} + ${incr.toStringAsFixed(1)} = '
-        '${total.toStringAsFixed(1)} mm against '
-        '${d.limitTotalMm.toStringAsFixed(1)} mm. ${d.notes.join('; ')}',
-    noteAr:
-        'الحد L/250 (معادلة 4-74) على الترخيم الكلي: '
-        '${d.deltaTotalMm.toStringAsFixed(1)} + ${incr.toStringAsFixed(1)} = '
-        '${total.toStringAsFixed(1)} مم مقابل '
-        '${d.limitTotalMm.toStringAsFixed(1)} مم، والجزء اللحظي من الحمل الحي '
-        '${d.deltaLiveInstantMm.toStringAsFixed(1)} مم مقابل '
-        '${d.limitLiveInstantMm.toStringAsFixed(1)} مم (\u2066L/360\u2069، معادلة 4-76)',
+    noteEn: _fill(kSlabDeflectionNote, args),
+    noteAr: arFill(kSlabDeflectionNote, args),
+    assumptionsEn: assumptionsEn,
+    assumptionsAr: assumptionsAr,
   );
+}
+
+/// The English side with its slots filled: the Arabic side goes through
+/// [arFill], which reads the same sentence out of the dictionary.
+String _fill(String key, List<String> args) {
+  var out = key;
+  for (var i = 0; i < args.length; i++) {
+    out = out.replaceAll('{$i}', args[i]);
+  }
+  return out;
 }
 
 /// The worse of two verdicts, with the order the states carry: a failure is

@@ -25,6 +25,7 @@ import '../../input/tools/concrete_strength.dart';
 
 export '../../input/tools/concrete_strength.dart';
 import '../../input/tools/ec_modulus.dart';
+import '../../../l10n/l10n.dart';
 
 /// The three answers a deflection can have.
 ///
@@ -149,6 +150,26 @@ enum LoadDuration {
 
   const LoadDuration(this.zeta);
   final double zeta;
+
+  /// The age, as the dictionary key the figure prints it under.
+  String get ageKey => switch (this) {
+    LoadDuration.threeMonths => '3 months',
+    LoadDuration.sixMonths => '6 months',
+    LoadDuration.twelveMonths => '12 months',
+    LoadDuration.fiveYearsOrMore => '5 years or more',
+  };
+}
+
+/// The age a creep factor belongs to, as the dictionary key the figure prints
+/// it under: شكل (٤-٣١) p.4-62 gives four, and a project can hold a number the
+/// figure does not print. That number is named as such rather than given an age
+/// it does not have - a factor wearing the wrong age is a sentence that reads
+/// as the code's and is not.
+String creepAgeKey(double zeta) {
+  for (final LoadDuration d in LoadDuration.values) {
+    if ((d.zeta - zeta).abs() < 1e-9) return d.ageKey;
+  }
+  return 'an age the figure does not print';
 }
 
 /// Eq 4-77: the instantaneous deflection under live load is the deflection
@@ -230,6 +251,34 @@ double crackedInertiaMm4({
 /// **short** span. It does not say whether that span is clear, effective or
 /// centre to centre, so the caller states which one it passed.
 double limitSpanMm({required double shortSpanMm}) => shortSpanMm;
+
+/// The total deflection of a member: the instantaneous part under dead and live
+/// plus the part added after the finishes (Eq 4-80).
+///
+/// **One function, and the slab and the beam both call it.** The beam carried
+/// its own idea of "total" - the instantaneous dead-plus-live deflection
+/// compared straight against L/250 - so the same member had two totals in the
+/// same app and the smaller one passed. A total is the sum of the two parts the
+/// clause names, and the sum lives here.
+double totalDeflectionMm({
+  required double deltaDeadLiveMm,
+  required double deltaIncrementalMm,
+}) => deltaDeadLiveMm + deltaIncrementalMm;
+
+/// The L/250 of Eq 4-74 on that total, or L/450 of Eq 4-75 for a cantilever.
+DeflectionCheck totalDeflectionCheck({
+  required double deltaDeadLiveMm,
+  required double deltaIncrementalMm,
+  required double spanMm,
+  bool cantilever = false,
+}) => DeflectionCheck(
+  deltaMm: totalDeflectionMm(
+    deltaDeadLiveMm: deltaDeadLiveMm,
+    deltaIncrementalMm: deltaIncrementalMm,
+  ),
+  limit: cantilever ? kLimitCantilever : kLimitTotal,
+  spanMm: spanMm,
+);
 
 /// Whether a computed deflection passes a limit.
 class DeflectionCheck {
@@ -321,6 +370,34 @@ class SlabPanelDeflectionInput {
   final String elasticFactorBasis;
 }
 
+/// One assumption the calculation rests on, as a dictionary key with its slots.
+///
+/// The notes were sentences built in this file, so an Arabic page printed seven
+/// English paragraphs inside an Arabic row. A note is now a key and its
+/// numbers: [en] and [ar] are the two entries of the dictionary, and the screen
+/// prints whichever the page runs in. An argument that is itself a sentence
+/// (the elastic coefficient's basis) is looked up on the Arabic side, so it
+/// cannot arrive in English inside an Arabic note.
+class SlabDeflectionNote {
+  const SlabDeflectionNote(this.key, [this.args = const <String>[]]);
+
+  final String key;
+  final List<String> args;
+
+  String en() => fillSlots(key, args);
+
+  String ar() => arFill(key, <String>[for (final String a in args) arOf(a)]);
+}
+
+/// A key with `{0}`, `{1}` filled in order, in the key's own language.
+String fillSlots(String key, List<String> args) {
+  var out = key;
+  for (var i = 0; i < args.length; i++) {
+    out = out.replaceAll('{$i}', args[i]);
+  }
+  return out;
+}
+
 class SlabPanelDeflection {
   const SlabPanelDeflection({
     required this.deltaTotalMm,
@@ -338,7 +415,9 @@ class SlabPanelDeflection {
   final double deltaLiveInstantMm, limitLiveInstantMm;
 
   final double inertiaMm4, crackedInertiaMm4, crackingMomentKnm;
-  final List<String> notes;
+
+  /// The assumptions the numbers rest on, each a key with its slots.
+  final List<SlabDeflectionNote> notes;
 
   /// The part added after the finishes, Eq 4-80, mm. Null while the sustained
   /// share of the live load is not entered: the print leaves that number to the
@@ -357,7 +436,11 @@ class SlabPanelDeflection {
   bool get totalOk {
     final incr = deltaIncrementalMm;
     if (incr == null) return false;
-    return deltaTotalMm + incr <= limitTotalMm;
+    return totalDeflectionMm(
+          deltaDeadLiveMm: deltaTotalMm,
+          deltaIncrementalMm: incr,
+        ) <=
+        limitTotalMm;
   }
   bool get liveOk => deltaLiveInstantMm <= limitLiveInstantMm;
 
@@ -394,7 +477,7 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
       i.elasticFactor <= 0) {
     return null;
   }
-  final notes = <String>[];
+  final notes = <SlabDeflectionNote>[];
   final ec = ecMpa(i.fcu);
   final modularRatio = 200000 / ec;
   const b = 1000.0;
@@ -429,42 +512,82 @@ SlabPanelDeflection? slabPanelDeflection(SlabPanelDeflectionInput i) {
   );
   if (deadPlusLive.isNaN || dead.isNaN) return null;
   notes.add(
-    'E_c = ${ec.toStringAsFixed(0)} N/mm2, the value this '
-    'app\'s frame engines use; the print is not cited for it',
+    SlabDeflectionNote(
+      'E_c = {0} N/mm2, the code value 4400 sqrt(fcu): Eq 2-1, cl. 2-3-3-1, '
+      'p.2-23',
+      <String>[ec.toStringAsFixed(0)],
+    ),
   );
   if (i.muDash <= 0) {
     notes.add(
-      'the creep factor is computed with no compression steel (mu-dash = 0): '
-      'the design carries none at the section Eq 4-73 names',
+      const SlabDeflectionNote(
+        'the slab carries no compression steel at the section Eq 4-73 names, '
+        'so the compression-steel ratio is zero and the creep factor equals the '
+        'time factor',
+      ),
     );
   }
-  notes.add('elastic coefficient: ${i.elasticFactorBasis}');
+  notes.add(SlabDeflectionNote(
+    // The span's share of w L^4/(E I) is a continuity coefficient, not a
+    // modulus: named "elastic coefficient" beside E_c, a reader took 1/185 for
+    // a modulus of elasticity.
+    'elastic basis of the span: {0} - a stiffness coefficient for the span\'s '
+    'share of w L^4/(E I), from the structural analysis and not printed in the '
+    'code',
+    <String>[i.elasticFactorBasis],
+  ));
   // The duration term of Eq 4-73 is an assumption, not a project input: the
   // page gives the factor per duration and the app takes five years or more,
   // the value the total limit is read at. A number built on it says so.
   notes.add(
-    'the creep factor is read at zeta = ${i.zeta.toStringAsFixed(2)}, '
-    'five years or more (Eq 4-73): the duration is assumed, not entered',
+    SlabDeflectionNote(
+      'the creep factor is read at zeta = {0}, the age {1} (Eq 4-73)',
+      <String>[i.zeta.toStringAsFixed(2), creepAgeKey(i.zeta)],
+    ),
   );
   if (i.zeta1 != null && i.zeta2 != null) {
+    // Which age was chosen for each of the two, and the factor that age
+    // carries: the row says what it applied, not only that it applied
+    // something. Both numbers and both ages, in one line.
     notes.add(
-      'Eq 4-80 compares zeta1 = ${i.zeta1!.toStringAsFixed(2)} (five years or '
-      'more) with zeta2 = ${i.zeta2!.toStringAsFixed(2)} (three months, the age '
-      'the finishes are taken to go on): both durations are assumed',
+      SlabDeflectionNote(
+        'Eq 4-80: zeta1 = {0} at {1}, the whole time; zeta2 = {2} at {3}, the '
+        'age the finishes are taken to go on',
+        <String>[
+          i.zeta1!.toStringAsFixed(2),
+          creepAgeKey(i.zeta1!),
+          i.zeta2!.toStringAsFixed(2),
+          creepAgeKey(i.zeta2!),
+        ],
+      ),
     );
   }
+  // The dead load the number is built on, on the row: a reader checking a
+  // deflection against a sheet needs the load that produced it, and "the
+  // project's dead load" is not a number.
   notes.add(
-    'the instantaneous part is the dead-plus-live deflection less the dead '
-    'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
+    SlabDeflectionNote(
+      'the dead load behind this number: {0} kN/m2, the project\'s own (the '
+      'slab\'s weight plus what the project carries), not a stand-in',
+      <String>[i.wDeadKnm2.toStringAsFixed(2)],
+    ),
+  );
+  notes.add(
+    const SlabDeflectionNote(
+      'the instantaneous part is the dead-plus-live deflection less the dead '
+      'alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it',
+    ),
   );
   double? incremental;
   final f = i.sustainedLiveFraction;
   final z1 = i.zeta1, z2 = i.zeta2;
   if (f == null || z1 == null || z2 == null) {
     notes.add(
-      'the long-term part is not computed: the sustained share of the live load '
-      'is a project input the code leaves to the designer, and it is not '
-      'entered',
+      const SlabDeflectionNote(
+        'the long-term part is not computed: the sustained share of the live '
+        'load is a project input the code leaves to the designer, and it is not '
+        'entered',
+      ),
     );
   } else {
     final deadSustained = elasticDeflectionMm(

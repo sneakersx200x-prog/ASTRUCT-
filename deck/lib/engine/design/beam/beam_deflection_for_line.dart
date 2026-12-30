@@ -1,0 +1,303 @@
+// A beam line's deflection, per span, and the row that carries it.
+//
+// `beam_deflection.dart` assembles the equations and has never been called from
+// `lib/`: a beam in this app had a deflection page that computed nothing. The
+// engine needs service loads per span, the section the design chose and the
+// project's sustained share of the live load, and the place that holds all
+// three is the beam's own load build - so the numbers are assembled here, where
+// the caller can pass them, and carried on the line as data.
+//
+// The limits are cl. 4-3-1-2, printed p.4-63 (PDF 143), read at 900 dpi and
+// recorded in `docs/references/ch4-page-reads.tsv` rows 87-88:
+//
+//   a/1 L/250 (Eq 4-74) total, beams and slabs
+//   a/2 L/450 (Eq 4-75) total, cantilevers
+//   b   L/360 (Eq 4-76) the instantaneous part under live load (Eq 4-77)
+//   c   L/480 (Eq 4-78) / L/240 (Eq 4-79) the part added after the finishes
+//
+// No Arabic in this file: the row's sentences are dictionary keys.
+import '../../../l10n/l10n.dart';
+import '../../input/tools/concrete_modulus.dart';
+import '../../results/check.dart';
+import '../../results/source_ref.dart';
+import '../slab/slab_deflection.dart'
+    show
+        kLimitCantilever,
+        kLimitLiveInstant,
+        kLimitTotal,
+        totalDeflectionMm;
+import 'beam_deflection.dart';
+
+/// The clause and page the limits are printed on.
+const SourceRef kBeamDeflectionSource = SourceRef.code(
+  '4-3-1-2',
+  page: '4-63',
+  note: 'the five limits read at 900 dpi; ch4-page-reads.tsv rows 87-88',
+);
+
+/// Why a line has no deflection at all: {0} the input that is not held.
+const String kNoSpanNote =
+    'no span of this line has a deflection: {0} is not held, and a deflection '
+    'built on a stand-in number would be a number about another beam';
+
+/// The elastic coefficient's basis, as the row states it.
+const String kBeamElasticBasisNote =
+    'elastic basis of the span: {0} - a stiffness coefficient for the span\'s '
+    'share of w L^4/(E I), from the structural analysis and not printed in the '
+    'code';
+
+/// The modulus the calculation used, and where it came from.
+const String kBeamEcNote = 'E_c is the code value 4400 sqrt(fcu), Eq 2-1 p.2-23';
+
+/// What one span of a line needs, and where its numbers came from.
+class BeamSpanDeflection {
+  const BeamSpanDeflection({
+    required this.spanIndex,
+    required this.spanMm,
+    required this.cantilever,
+    required this.supportBasis,
+    this.result,
+    this.missing = '',
+  });
+
+  final int spanIndex;
+  final double spanMm;
+  final bool cantilever;
+
+  /// Why this span has no number, as a key, or empty when it has one.
+  final String missing;
+
+  /// The elastic coefficient's basis, as a key: structural analysis, not a
+  /// clause.
+  final String supportBasis;
+
+  final BeamDeflection? result;
+
+  bool get computed => result != null;
+
+  /// The total the L/250 is a limit on: the instantaneous dead-plus-live part
+  /// plus the part added after the finishes (Eq 4-80).
+  double? get totalMm {
+    final r = result;
+    if (r == null) return null;
+    return totalDeflectionMm(
+      deltaDeadLiveMm: r.deltaDeadLiveMm,
+      deltaIncrementalMm: r.deltaIncrementalMm,
+    );
+  }
+
+  /// The instantaneous part under live load alone, Eq 4-77.
+  double? get liveInstantMm => result?.deltaLiveMm;
+}
+
+/// One span of a beam, through the engine, from numbers the caller holds.
+///
+/// [deadKnm] and [liveKnm] are the SERVICE loads of the span, unfactored: the
+/// engine's own numbers are built on the factored design load, and a deflection
+/// computed on that is a deflection at a load the member never sees.
+BeamSpanDeflection beamSpanDeflection({
+  required int spanIndex,
+  required double spanMm,
+  required bool cantilever,
+  required double supportFactor,
+  required String supportBasis,
+  required double widthMm,
+  required double depthMm,
+  required double effectiveDepthMm,
+  required double asMm2,
+  required double asDashMm2,
+  required double fcu,
+  required double fy,
+  required double deadKnm,
+  required double liveKnm,
+  required double? sustainedLiveFraction,
+  required double? zeta1,
+  required double? zeta2,
+}) {
+  if (sustainedLiveFraction == null || zeta1 == null || zeta2 == null) {
+    return BeamSpanDeflection(
+      spanIndex: spanIndex,
+      spanMm: spanMm,
+      cantilever: cantilever,
+      supportBasis: supportBasis,
+      missing: sustainedLiveFraction == null
+          ? 'the sustained part of the live load'
+          : 'the creep factor at the end or when the finishes go on',
+    );
+  }
+  if (spanMm <= 0 || widthMm <= 0 || depthMm <= 0 || effectiveDepthMm <= 0) {
+    return BeamSpanDeflection(
+      spanIndex: spanIndex,
+      spanMm: spanMm,
+      cantilever: cantilever,
+      supportBasis: supportBasis,
+      missing: 'the section of the beam',
+    );
+  }
+  final double ec = ecMpaFromCode(fcu: fcu);
+  if (ec <= 0) {
+    return BeamSpanDeflection(
+      spanIndex: spanIndex,
+      spanMm: spanMm,
+      cantilever: cantilever,
+      supportBasis: supportBasis,
+      missing: 'the concrete grade',
+    );
+  }
+  return BeamSpanDeflection(
+    spanIndex: spanIndex,
+    spanMm: spanMm,
+    cantilever: cantilever,
+    supportBasis: supportBasis,
+    result: beamDeflection(
+      BeamDeflectionInputs(
+        widthMm: widthMm,
+        depthMm: depthMm,
+        effectiveDepthMm: effectiveDepthMm,
+        spanMm: spanMm,
+        asMm2: asMm2,
+        asDashMm2: asDashMm2,
+        fcu: fcu,
+        fy: fy,
+        eNmm2: ec,
+        modularRatio: 200000 / ec,
+        wDeadKnm: deadKnm,
+        wLiveKnm: liveKnm,
+        sustainedLiveFraction: sustainedLiveFraction,
+        zeta1: zeta1,
+        zeta2: zeta2,
+        supportFactor: supportFactor,
+      ),
+    ),
+  );
+}
+
+/// The line's row: the span that deflects most, against its own limit.
+///
+/// One row per line, because the screens and the schedule name a beam by its
+/// line. The span that governs is the one whose total is the largest, and the
+/// row says which span that is: a line whose middle span governs is not the
+/// same beam as one whose cantilever does.
+Check beamDeflectionCheck({
+  required List<BeamSpanDeflection> spans,
+  String elementId = '',
+}) {
+  const String name = 'Deflection';
+  if (spans.isEmpty) {
+    return Check(
+      id: 'deflection',
+      elementId: elementId,
+      nameKey: name,
+      verdict: CheckVerdict.notComputed,
+      source: kBeamDeflectionSource,
+      unit: 'mm',
+      fillInEn: 'a span on this line: a beam needs two supports',
+      fillInAr: arOf('a span on this line: a beam needs two supports'),
+      noteEn: 'the line carries no span, so no deflection is computed',
+      noteAr: arOf('the line carries no span, so no deflection is computed'),
+    );
+  }
+  final List<BeamSpanDeflection> withNumbers = <BeamSpanDeflection>[
+    for (final BeamSpanDeflection s in spans)
+      if (s.computed) s,
+  ];
+  if (withNumbers.isEmpty) {
+    return Check(
+      id: 'deflection',
+      elementId: elementId,
+      nameKey: name,
+      verdict: CheckVerdict.notComputed,
+      source: kBeamDeflectionSource,
+      unit: 'mm',
+      fillInEn: spans.first.missing,
+      fillInAr: arOf(spans.first.missing),
+      noteEn: _fill(kNoSpanNote, <String>[spans.first.missing]),
+      noteAr: arFill(kNoSpanNote, <String>[arOf(spans.first.missing)]),
+    );
+  }
+  BeamSpanDeflection governing = withNumbers.first;
+  for (final BeamSpanDeflection s in withNumbers) {
+    if ((s.totalMm ?? 0) > (governing.totalMm ?? 0)) governing = s;
+  }
+  final double total = governing.totalMm!;
+  final double limitMm =
+      (governing.cantilever ? kLimitCantilever : kLimitTotal).of(
+    governing.spanMm,
+  );
+  final double liveInstant = governing.liveInstantMm!;
+  final double liveLimitMm = kLimitLiveInstant.of(governing.spanMm);
+  final CheckVerdict totalVerdict = verdictAgainst(
+    value: total,
+    limit: limitMm,
+  );
+  final CheckVerdict liveVerdict = verdictAgainst(
+    value: liveInstant,
+    limit: liveLimitMm,
+  );
+  final CheckVerdict verdict = totalVerdict == CheckVerdict.fail ||
+          liveVerdict == CheckVerdict.fail
+      ? CheckVerdict.fail
+      : (totalVerdict == CheckVerdict.review || liveVerdict == CheckVerdict.review
+          ? CheckVerdict.review
+          : CheckVerdict.pass);
+  final String spanNo = '${governing.spanIndex + 1}';
+  final String totalTxt = total.toStringAsFixed(1);
+  final String limitTxt = limitMm.toStringAsFixed(1);
+  final String liveTxt = liveInstant.toStringAsFixed(1);
+  final String liveLimitTxt = liveLimitMm.toStringAsFixed(1);
+  final String eq = governing.cantilever ? '4-75' : '4-74';
+  final String divisor = governing.cantilever ? '450' : '250';
+  // Two lines, one subject each: a single sentence carrying both limits let a
+  // reader take the L/250 for the limit on the live part.
+  final String en =
+      'span {0} of {1} governs.\n'
+      'the total: {2} mm against {3} mm (L/{4}, Eq {5})\n'
+      'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
+      'Eq 4-76)';
+  final List<String> args = <String>[
+    spanNo,
+    '${spans.length}',
+    totalTxt,
+    limitTxt,
+    divisor,
+    eq,
+    liveTxt,
+    liveLimitTxt,
+  ];
+  return Check(
+    id: 'deflection',
+    elementId: elementId,
+    nameKey: name,
+    verdict: verdict,
+    source: kBeamDeflectionSource,
+    value: total,
+    limit: limitMm,
+    unit: 'mm',
+    // One decimal in the cell and in the sentence: the same number printed
+    // 7.39 above and 7.4 below reads as two different numbers.
+    valueText: '${total.toStringAsFixed(1)} mm',
+    limitText: '${limitMm.toStringAsFixed(1)} mm',
+    atMost: true,
+    evidence: CheckEvidence.calculation,
+    noteEn: _fill(en, args),
+    noteAr: arFill(en, args),
+    assumptionsEn: <String>[
+      _fill(kBeamElasticBasisNote, <String>[governing.supportBasis]),
+      kBeamEcNote,
+    ],
+    assumptionsAr: <String>[
+      arFill(kBeamElasticBasisNote, <String>[arOf(governing.supportBasis)]),
+      arOf(kBeamEcNote),
+    ],
+  );
+}
+
+/// The English side with its slots filled; the Arabic side is [arFill], the
+/// same key out of the dictionary.
+String _fill(String key, List<String> args) {
+  var out = key;
+  for (var i = 0; i < args.length; i++) {
+    out = out.replaceAll('{$i}', args[i]);
+  }
+  return out;
+}

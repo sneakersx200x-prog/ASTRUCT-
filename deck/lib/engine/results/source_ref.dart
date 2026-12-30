@@ -297,7 +297,12 @@ class SourceRef {
                 : 'item {0}', <String>[rest]);
       }
     }
-    return r;
+    // A clause number is Latin digits and hyphens inside a right-to-left line.
+    // Unisolated, `4-3-1-2` renders as `2-1-3-4` and the citation points at a
+    // clause the book does not have - seen in the deflection row's own render
+    // on 30 Dec 2026. Every other kind of reference was already isolated here;
+    // the code reference, the one that matters most, was not.
+    return '\u2066$r\u2069';
   }
 
   /// The comma between a clause and its page, in the page's language.
@@ -363,10 +368,6 @@ class SourceRef {
     return extra.isEmpty ? label : '$label (${extra.join('; ')})';
   }
 
-  /// The whole line a screen prints under a number: the badge, then the
-  /// reference. The office badge already says NO SOURCE, and the office label
-  /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
-  /// office value: ...". The line says it once.
   /// The whole line a screen prints under a number: the badge, then the
   /// reference. The office badge already says NO SOURCE, and the office label
   /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -

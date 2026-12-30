@@ -161,6 +161,8 @@ class Check {
     this.valueText = '',
     this.limitText = '',
     this.otherElement = false,
+    this.assumptionsEn = const <String>[],
+    this.assumptionsAr = const <String>[],
   });
 
   /// True when this row is a condition on ANOTHER element - a tie beam between
@@ -249,6 +251,24 @@ class Check {
   final SourceRef source;
 
   final String noteEn, noteAr;
+
+  /// The assumptions the number rests on, one per line, behind a disclosure:
+  /// a row that printed seven of them opened on a paragraph instead of on its
+  /// number, and the line that says what is missing sat under all of it.
+  ///
+  /// Both languages are carried, as [noteEn] and [noteAr] are, so the screen
+  /// prints the page's own without rebuilding the sentence.
+  final List<String> assumptionsEn, assumptionsAr;
+
+  /// The assumptions in the page's language, with the same fallback a note has.
+  List<String> get assumptions {
+    if (currentLanguage == 'ar') {
+      return assumptionsAr.isNotEmpty ? assumptionsAr : assumptionsEn;
+    }
+    return assumptionsEn.isNotEmpty ? assumptionsEn : assumptionsAr;
+  }
+
+  bool get hasAssumptions => assumptions.isNotEmpty;
 
   final CheckEvidence evidence;
 

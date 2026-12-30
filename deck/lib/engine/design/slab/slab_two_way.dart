@@ -24,7 +24,7 @@ import '../../input/tools/k_limits.dart';
 
 import './slab_engine.dart' show flexureAs;
 import './slab_deflection.dart'
-    show
+    show SlabDeflectionNote,
         LoadDuration,
         SlabDeflectionState,
         SlabPanelDeflection,
@@ -249,7 +249,7 @@ class TwoWayDesign {
         // computed is named.
         : 'deflection: ${deflection!.line} - the after-finishes part is NOT '
               'computed, missing ${deflectionMissingInput!}. Assumptions: '
-              '${deflection!.notes.join('; ')}',
+              '${deflection!.notes.map((SlabDeflectionNote n) => n.en()).join('; ')}',
   };
   /// Each direction is judged against its own section's limit. The long
   /// direction's steel sits below the short direction's, so its effective depth
@@ -495,6 +495,14 @@ TwoWayDesign? designTwoWaySolid({
   /// residential floor is. While it is null the after-finishes part of the
   /// deflection is not computed and the row names it.
   double? sustainedLiveFraction,
+
+  /// The two duration factors of Eq 4-73 that Eq 4-80 compares: the long-term
+  /// one and the one at the age the finishes go on. **Null is "not entered"**:
+  /// the print gives the factors per age and leaves the ages to the designer,
+  /// so a number here would be the app choosing them. The row names the one
+  /// that is missing.
+  double? zeta1,
+  double? zeta2,
   bool ordinaryUse = true,
   bool finishesTolerate = true,
   bool stiffnessChecked = false,
@@ -659,8 +667,8 @@ TwoWayDesign? designTwoWaySolid({
       // Eq 4-73's two times: the long-term factor, and the factor at the age
       // the finishes went on. The duration is assumed, not entered, and the
       // note on the row says so.
-      zeta1: LoadDuration.fiveYearsOrMore.zeta,
-      zeta2: LoadDuration.threeMonths.zeta,
+      zeta1: zeta1,
+      zeta2: zeta2,
       elasticFactor: elasticFactor,
       elasticFactorBasis: elasticBasis,
     ),

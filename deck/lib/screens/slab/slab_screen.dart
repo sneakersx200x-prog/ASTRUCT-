@@ -12,6 +12,7 @@ import '../../engine/design/slab/ribbed_slab.dart';
 import '../../engine/design/schedule/bar_schedules.dart' show ribbedPanelSteelKg;
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/slab/slab_ribbed_for_model.dart';
+import 'package:astruct/engine/design/slab/slab_waiver_declarations.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_two_way.dart';
 import '../../painters/slab_section_geometry.dart';
@@ -36,6 +37,26 @@ import '../../widgets/section_card.dart';
 /// panel. Making the new fields required here would leave a project that was
 /// entered before them with no table at all, which is a regression dressed as
 /// a stricter check.
+/// The two creep factors the slab page opens on, from شكل (٣١-٤) p.4-62: five
+/// years or more (2.00) and the age the finishes are taken to go on (three
+/// months, 1.00). They are the page's visible starting values, not a hidden
+/// default: the field shows them, the project stores them, and the engineer can
+/// type any of the figure's four factors instead.
+const double kZetaLongTermDefault = 2.00;
+const double kZetaFinishesDefault = 1.00;
+
+/// The four ages شكل (٣١-٤) p.4-62 gives a creep factor for, as the picker's
+/// options: the factor and the age it belongs to, never the factor alone.
+/// `docs/references/deflection-sustained-live-2025.md` records the figure row by
+/// row - 3 months 1.00, 6 months 1.20, 12 months 1.40, five years or more 2.00 -
+/// so the engineer picks an age, and the number follows the age.
+const List<({double zeta, String ageEn})> kCreepAges = <({double zeta, String ageEn})>[
+  (zeta: 1.00, ageEn: '3 months'),
+  (zeta: 1.20, ageEn: '6 months'),
+  (zeta: 1.40, ageEn: '12 months'),
+  (zeta: 2.00, ageEn: '5 years or more'),
+];
+
 class SlabField {
   const SlabField(this.key, this.labelEn, this.unit,
       {this.required = true, this.module = 'slab', this.storeKey});
@@ -90,6 +111,17 @@ const List<SlabField> kSlabFields = <SlabField>[
   // project key SlabKeys.sustainedLiveFraction, spelled the same way.
   SlabField('sustainedLiveFraction', 'Sustained part of the live load', '0-1',
       required: false),
+  // The two duration factors of Eq 4-73 that Eq 4-80 compares (شكل ٣١-٤, p.4-62):
+  // the long-term one and the one at the age the finishes go on. The print
+  // gives the factors per age and leaves the ages to the designer, so the ages
+  // are his - the app took five years and three months for every slab, and with
+  // that pair the after-finishes part comes out equal to the whole
+  // instantaneous deflection whatever the sustained share is, which makes the
+  // field above look like it does nothing.
+  SlabField('zeta1', 'Creep factor, the long-term age (Eq 4-73)', '',
+      required: false),
+  SlabField('zeta2', 'Creep factor, the age the finishes go on (Eq 4-73)', '',
+      required: false),
 ];
 
 class SlabScreen extends StatefulWidget {
@@ -141,6 +173,19 @@ class _SlabScreenState extends State<SlabScreen> {
     for (final TextEditingController c in _c) {
       c.dispose();
     }
+    // The two creep factors of Eq 4-73 open on the values the page's own
+    // figure gives at five years and at three months, **in the field**, and the
+    // number is in the project the moment the page opens: a default that the
+    // engineer cannot see is a default that decides a design behind his back,
+    // and this one moves the answer. He can type another factor from the same
+    // figure and the design follows it.
+    final Project? proj = _project;
+    if (proj != null) {
+      proj.maybeNumber('slab', 'zeta1') ??
+          proj.setValue('slab', 'zeta1', kZetaLongTermDefault);
+      proj.maybeNumber('slab', 'zeta2') ??
+          proj.setValue('slab', 'zeta2', kZetaFinishesDefault);
+    }
     _c = <TextEditingController>[
       for (final SlabField f in kSlabFields)
         TextEditingController(text: _text(_read(f.key))),
@@ -152,6 +197,10 @@ class _SlabScreenState extends State<SlabScreen> {
     _toppingBar.text = _text(_read('toppingBarMm'));
     _loadCover();
   }
+
+  /// The two creep factors of Eq 4-73 are a picker and not a number: the figure
+  /// gives four ages and a factor each, so the engineer picks an age.
+  bool _creepField(String key) => key == 'zeta1' || key == 'zeta2';
 
   /// The panel's type: 0 solid, 1 ribbed (hordi), 2 waffle.
   ///
@@ -300,6 +349,9 @@ class _SlabScreenState extends State<SlabScreen> {
       fcu: _byKey('fcu')!,
       fy: _byKey('fy')!,
       toppingBarMm: _rib('toppingBarMm'),
+      // The two declarations, from the project the page is open on.
+      ordinaryUse: slabWaiverDeclarationsOf(_project).ordinaryUse,
+      finishesTolerate: slabWaiverDeclarationsOf(_project).finishesTolerate,
     );
   }
 
@@ -354,6 +406,9 @@ class _SlabScreenState extends State<SlabScreen> {
       shortContinuity: (_byKey('shortContinuity') ?? 0).round(),
       longContinuity: (_byKey('longContinuity') ?? 0).round(),
       thicknessOverrideMm: _byKey('thickness'),
+      sustainedLiveFraction: _byKey('sustainedLiveFraction'),
+      zeta1: _byKey('zeta1'),
+      zeta2: _byKey('zeta2'),
     );
   }
 
@@ -867,6 +922,50 @@ class _SlabScreenState extends State<SlabScreen> {
                 ),
               ],
             )
+          : (_creepField(kSlabFields[i].key)
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 200,
+                  child: DropdownButton<double>(
+                    key: ValueKey<String>(kSlabFields[i].key),
+                    isDense: true,
+                    // The option carries the age and the factor, and at 360 the
+                    // pair is wider than the row's slot: expanded lets the
+                    // button take the width it is given instead of overflowing
+                    // it by 128 px.
+                    isExpanded: true,
+                    // A stored number the figure does not print is not one of
+                    // the options: the button shows "Not entered" rather than
+                    // throwing on a value that is not in its list.
+                    value: kCreepAges.any(
+                      (a) => (a.zeta - (_byKey(kSlabFields[i].key) ?? -1)).abs() < 1e-9,
+                    )
+                        ? _byKey(kSlabFields[i].key)
+                        : null,
+                    hint: Text(tr('Not entered')),
+                    items: <DropdownMenuItem<double>>[
+                      for (final ({double zeta, String ageEn}) a in kCreepAges)
+                        DropdownMenuItem<double>(
+                          value: a.zeta,
+                          child: Text(
+                            '${tr(a.ageEn)}  ·  ${a.zeta.toStringAsFixed(2)}',
+                            style: ts(context, size: 12),
+                          ),
+                        ),
+                    ],
+                    onChanged: (double? v) {
+                      final Project? p = _project;
+                      if (p == null || v == null) return;
+                      p.setValue('slab', kSlabFields[i].key, v);
+                      setState(() {});
+                      _save(p);
+                    },
+                  ),
+                ),
+              ],
+            )
           : Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -908,7 +1007,7 @@ class _SlabScreenState extends State<SlabScreen> {
                 style: ts(context, size: 11, color: t.muted)),
           ),
         ],
-      );
+      ));
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: narrow

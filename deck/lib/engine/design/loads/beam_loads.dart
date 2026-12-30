@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:astruct/l10n/l10n.dart';
 
 import '../../input/project/crack_section.dart';
+import '../beam/beam_deflection_for_line.dart';
 import '../beam/beam_design.dart';
 import '../seismic/seismic_engine.dart';
 import '../beam/beam_patterns.dart';
@@ -179,6 +180,7 @@ class BeamLineDesign {
     this.combinationId,
     this.cantileverWidthM = 0,
     this.cantileverApproximate = false,
+    this.deflections = const <BeamSpanDeflection>[],
   });
 
   /// The clause equation this line's design was governed by - 3-1, 3-2, 3-4 -
@@ -222,6 +224,11 @@ class BeamLineDesign {
 
   /// True when the section's ratio, not the default, set the fraction.
   bool get redistributionApplied => redistributionNote != null;
+
+  /// Each span's deflection, from its own service loads. Carried as data so the
+  /// check row and any screen read one number: the calculation lives where the
+  /// loads are built, not inside the function that first needed it.
+  final List<BeamSpanDeflection> deflections;
 
   final BeamDesign design;
   final ContinuousBeamResult result;
@@ -690,6 +697,73 @@ BeamLineDesign? designBeamLineWithLoads(
   final governingMoment = slab.momentKNm[governing];
   final governingShear = slab.shearKNm[governing];
 
+  // The deflection of each span, from its own SERVICE loads: the dead and the
+  // live run separately through the same panel reduction the crack width uses,
+  // with the wall and the self weight added unfactored to the dead.
+  final double? sustained =
+      inputs.project?.maybeNumber('slab', 'sustainedLiveFraction');
+  // The two duration factors of Eq 4-73, from the project: the print leaves
+  // the ages to the designer.
+  final double? zeta1 = inputs.project?.maybeNumber('slab', 'zeta1');
+  final double? zeta2 = inputs.project?.maybeNumber('slab', 'zeta2');
+  final BeamLineLoads? deadLine = lm.totalDeadKnm2 == null
+      ? null
+      : computeBeamLineLoads(model, line, lm.totalDeadKnm2!);
+  final BeamLineLoads? liveLine = lm.liveKnm2 == null
+      ? null
+      : computeBeamLineLoads(model, line, lm.liveKnm2!);
+  final List<BeamSpanDeflection> deflections = <BeamSpanDeflection>[];
+  for (var i = 0; i < line.beams.length; i++) {
+    final bool cantilever = line.beams[i].endIsFree;
+    // The elastic coefficient of w L^4/(E I) for the end condition: 1/8 for a
+    // cantilever, 5/384 simply supported at both ends, 1/185 for a span with
+    // one end continuous and 1/384 for an interior span. Structural analysis,
+    // not a clause, and the row says so.
+    final bool oneSpan = line.beams.length == 1;
+    final bool atEnd = i == 0 || i == line.beams.length - 1;
+    final double supportFactor = cantilever
+        ? 1 / 8
+        : (oneSpan
+              ? 5 / 384
+              : (atEnd ? 1 / 185 : 1 / 384));
+    final String basis = cantilever
+        ? 'cantilever, 1/8 (structural analysis)'
+        : (oneSpan
+              ? 'simply supported at both ends, 5/384 (structural analysis)'
+              : (atEnd
+                    ? 'one end continuous, 1/185 (structural analysis)'
+                    : 'both ends continuous, 1/384 (structural analysis)'));
+    final double serviceDead =
+        (deadLine == null ? 0.0 : deadLine.momentKNm[i]) + wall + self;
+    final double serviceLive =
+        liveLine == null ? 0.0 : liveLine.momentKNm[i];
+    deflections.add(
+      beamSpanDeflection(
+        spanIndex: i,
+        spanMm: line.beams[i].spanM * 1000,
+        cantilever: cantilever,
+        supportFactor: supportFactor,
+        supportBasis: basis,
+        widthMm: model.beamWidthM * 1000,
+        depthMm: d.depthMm,
+        // The section the design chose: the depth and the bars it printed, and
+        // the bottom effective depth the engine measured them at.
+        effectiveDepthMm:
+            d.result?.dBottom ??
+            (d.depthMm - usedInputs.coverMm - usedInputs.bottomBarMm / 2),
+        asMm2: d.asPosMm2,
+        asDashMm2: d.result?.asPrimePos ?? 0,
+        fcu: gradeFcu,
+        fy: gradeFy,
+        deadKnm: serviceDead,
+        liveKnm: serviceLive,
+        sustainedLiveFraction: sustained,
+        zeta1: zeta1,
+        zeta2: zeta2,
+      ),
+    );
+  }
+
   return BeamLineDesign(
     design: d,
     result: r,
@@ -713,6 +787,7 @@ BeamLineDesign? designBeamLineWithLoads(
     selfWeightKNm: self,
     shearLoadKNm: governingShear,
     combinationId: combinationId,
+    deflections: deflections,
   );
 }
 

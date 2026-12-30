@@ -18,6 +18,109 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  // The slab's deflection row (slab_deflection_check.dart). The engine holds no
+  // Arabic: these are the keys it builds the row with, and arFill fills the
+  // slots so the sentence is Arabic on an Arabic page and English on an English
+  // one. The bidi isolates around the numbers and the equations are
+  // load-bearing - without them 4-74 reads in the wrong order inside a
+  // right-to-left line.
+  'the sustained part of the live load': 'الجزء الدائم من الأحمال الحية',
+  "the panel's own inputs: a span, a thickness, an effective depth, a grade, "
+      'the steel it carries, its service moment and its two service loads':
+      'مدخلات البلاطة نفسها: البحر والسمك والعمق الفعال والرتبة والحديد اللي '
+          'فيها وعزم التشغيل والحملين الخدميين',
+  'the deflection of this panel is not computed: one of the numbers the '
+      'calculation needs is not held, and a deflection built on a stand-in '
+      'number would be a number about another slab':
+      'ترخيم البلاطة دي مش محسوب: واحد من الأرقام اللي الحساب محتاجها مش موجود، '
+          'وترخيم مبني على رقم بديل يبقى رقم عن بلاطة تانية',
+  'the total is not computed: Eq 4-80 adds the after-finishes part, built on '
+      'the sustained share of the live load, which the print leaves to the '
+      'designer. The instantaneous part is {0} mm against {1} mm (L/360, '
+      'Eq 4-76).':
+      'الكلي مش محسوب: معادلة \u20684-80\u2069 بتضيف جزء ما بعد التشطيبات، '
+          'وهو مبني على الجزء الدائم من الحمل الحي، والورق بيسيبه للمصمم. '
+          'والجزء اللحظي {0} مم مقابل {1} مم (حد \u2068L/360\u2069، معادلة '
+          '\u20684-76\u2069).',
+  'the total: {0} mm instantaneous + {1} mm after the finishes = {2} mm '
+      'against {3} mm (L/250, Eq 4-74)\n'
+      'the instantaneous part under live load: {4} mm against {5} mm (L/360, '
+      'Eq 4-76)':
+      'الكلي: {0} مم لحظي + {1} مم بعد التشطيبات = {2} مم مقابل {3} مم (حد '
+          '\u2068L/250\u2069، معادلة \u20684-74\u2069)\n'
+          'الجزء اللحظي من الحمل الحي: {4} مم مقابل {5} مم (حد '
+          '\u2068L/360\u2069، معادلة \u20684-76\u2069)',
+  // The assumptions behind a deflection number (slab_deflection.dart). Each is
+  // a key with slots, so the Arabic page prints Arabic: the row shows them
+  // behind a disclosure instead of opening on a paragraph.
+  'E_c = {0} N/mm2, the code value 4400 sqrt(fcu): Eq 2-1, cl. 2-3-3-1, p.2-23':
+      'معامل المرونة \u2068E_c\u00a0=\u00a0{0}\u00a0N/mm2\u2069، قيمة الكود '
+          '\u20684400\u00a0×\u00a0الجذر التربيعي لـf_cu\u2069: معادلة \u20682-1\u2069، '
+          'البند \u20682-3-3-1\u2069، ص.\u20682-23\u2069',
+  'the slab carries no compression steel at the section Eq 4-73 names, so the compression-steel ratio is zero and the creep factor equals the time factor':
+      'البلاطة مالهاش تسليح ضغط في القطاع اللي معادلة \u20684-73\u2069 بتسميه، '
+          'فنسبة تسليح الضغط صفر، ومعامل الترخيم بيساوي معامل الزمن من غير قسمة',
+  // NOT "elastic coefficient": 1/185 is the continuity coefficient of the
+  // deflection formula, not a modulus. Two lines named «معامل المرونة» with two
+  // different meanings made a reader take 1/185 for E.
+  'elastic basis of the span: {0} - a stiffness coefficient for the span\'s share of w L^4/(E I), from the structural analysis and not printed in the code':
+      'أساس المعامل المرن للبحر: {0} — معامل صلابة بيوزن نصيب البحر في حد '
+          'الانحناء، من تحليل إنشائي ومش مطبوع في الكود',
+  'simply supported at both ends, 5/384 (structural analysis)':
+      'بسيط الارتكاز من الطرفين، \u20685/384\u2069 (من تحليل إنشائي)',
+  'one end continuous, 1/185 (structural analysis)':
+      'طرف مستمر، \u20681/185\u2069 (من تحليل إنشائي)',
+  'both ends continuous, 1/384 (structural analysis)':
+      'الطرفين مستمرين، \u20681/384\u2069 (من تحليل إنشائي)',
+  'the creep factor is read at zeta = {0}, the age {1} (Eq 4-73)':
+      'معامل الزحف مقروء عند \u2068zeta\u00a0=\u00a0{0}\u2069، عند عمر {1} '
+          '(معادلة \u20684-73\u2069)',
+  'Eq 4-80: zeta1 = {0} at {1}, the whole time; zeta2 = {2} at {3}, the '
+      'age the finishes are taken to go on':
+      'معادلة \u20684-80\u2069: \u2068zeta1\u00a0=\u00a0{0}\u2069 عند {1}، '
+          'الزمن الكلي؛ و\u2068zeta2\u00a0=\u00a0{2}\u2069 عند {3}، العمر اللي '
+          'التشطيبات بتتحط عنده',
+  'an age the figure does not print': 'عمر مش مطبوع في الشكل',
+  'the dead load behind this number: {0} kN/m2, the project\'s own (the slab\'s weight plus what the project carries), not a stand-in':
+      'الحمل الميت اللي الرقم ده مبني عليه: \u2068{0}\u00a0كن/م²\u2069، وهو حمل '
+          'المشروع نفسه (وزن البلاطة + اللي المشروع بيحمله)، مش رقم بديل',
+  'the instantaneous part is the dead-plus-live deflection less the dead alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it':
+      'الجزء اللحظي هو ترخيم (الميت + الحي) ناقص الميت لوحده، معادلة '
+          '\u20684-77\u2069؛ ومعامل الزحف بتاع معادلة \u20684-73\u2069 '
+          'مش بيتطبق عليه',
+  'the long-term part is not computed: the sustained share of the live load is a project input the code leaves to the designer, and it is not entered':
+      'الجزء الطويل الأمد مش محسوب: الجزء الدائم من الحمل الحي مدخل مشروع، والكود '
+          'بيسيبه للمصمم، وهو مش مدخل',
+  'span {0} of {1} governs.\n'
+      'the total: {2} mm against {3} mm (L/{4}, Eq {5})\n'
+      'the instantaneous part under live load: {6} mm against {7} mm (L/360, '
+      'Eq 4-76)':
+      'البحر {0} من {1} هو اللي بيحكم.\n'
+          'الكلي: {2} مم مقابل {3} مم (حد \u2068L/{4}\u2069، معادلة '
+          '\u2068{5}\u2069)\n'
+          'الجزء اللحظي من الحمل الحي: {6} مم مقابل {7} مم (حد '
+          '\u2068L/360\u2069، معادلة \u20684-76\u2069)',
+  'no span of this line has a deflection: {0} is not held, and a deflection '
+      'built on a stand-in number would be a number about another beam':
+      'مفيش بحر على الخط ده ليه ترخيم: {0} مش موجود، وترخيم مبني على رقم بديل '
+          'يبقى رقم عن كمرة تانية',
+  'E_c is the code value 4400 sqrt(fcu), Eq 2-1 p.2-23':
+      'معامل المرونة \u2068E_c\u2069 من الكود: \u20684400 sqrt(fcu)\u2069، '
+          'معادلة \u20682-1\u2069 ص.\u20682-23\u2069',
+  'a span on this line: a beam needs two supports':
+      'بحر على الخط ده: الكمرة محتاجة ركيزتين',
+  'the line carries no span, so no deflection is computed':
+      'الخط مافيهوش بحر، فالترخيم مش محسوب',
+  'Creep factor, the long-term age (Eq 4-73)':
+      'معامل الزحف — العمر الطويل (معادلة 4-73)',
+  'Creep factor, the age the finishes go on (Eq 4-73)':
+      'معامل الزحف — عمر وضع التشطيبات (معادلة 4-73)',
+  '3 months': '٣ شهور',
+  '6 months': '٦ شهور',
+  '12 months': '١٢ شهر',
+  '5 years or more': '٥ سنين أو أكتر',
+  'assumptions ({0})': 'الافتراضات ({0})',
+  'the assumptions behind this number': 'الافتراضات اللي الرقم ده قايم عليها',
   // The crack card's three notes. The engine's constants are the keys, and
   // the Arabic is written by the feature's author: the bidi isolates around
   // the numbers and the Latin are load-bearing - without them 4-12 reads in

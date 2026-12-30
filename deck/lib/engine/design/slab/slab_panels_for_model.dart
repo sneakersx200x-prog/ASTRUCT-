@@ -117,6 +117,14 @@ SlabPanels slabPanelsForModel(
   final double? sustainedLiveFraction =
       model.inputs.project?.maybeNumber('slab', 'sustainedLiveFraction');
 
+  // The two duration factors of Eq 4-73, from the project. The print gives the
+  // factors per age and leaves the age to the designer, so they are entered,
+  // not assumed: the app used to take five years and three months for every
+  // slab, and with that pair the after-finishes part comes out equal to the
+  // whole instantaneous deflection whatever the sustained share is.
+  final double? zeta1 = model.inputs.project?.maybeNumber('slab', 'zeta1');
+  final double? zeta2 = model.inputs.project?.maybeNumber('slab', 'zeta2');
+
   final loads = model.loads;
   final dead = loads.totalDeadKnm2;
   final live = loads.liveKnm2;
@@ -172,6 +180,8 @@ SlabPanels slabPanelsForModel(
         // below only when it is the thicker of the two.
         thicknessOverrideMm: null,
         sustainedLiveFraction: sustainedLiveFraction,
+        zeta1: zeta1,
+        zeta2: zeta2,
       );
       final id = 'S${panels.length + 1}';
       // The entered thickness, when it is thicker than the clause's: the
@@ -196,6 +206,8 @@ SlabPanels slabPanelsForModel(
               longContinuity: xIsShort ? yContinuous : xContinuous,
               thicknessOverrideMm: enteredMm,
               sustainedLiveFraction: sustainedLiveFraction,
+              zeta1: zeta1,
+              zeta2: zeta2,
             );
       if (atEntered == null) {
         refused.add(

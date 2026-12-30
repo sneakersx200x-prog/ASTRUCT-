@@ -66,9 +66,16 @@ Widget _page(AppState state, Widget child) => AppScope(
 Future<Project> _projectFromPage(
   WidgetTester tester, {
   double? sustained,
+  double zeta1 = 2.00,
+  double zeta2 = 1.20,
 }) async {
   final AppState state = AppState(isAr: false, webFonts: false);
   addTearDown(state.dispose);
+  // A page tall enough to lay every field out: the pickers are the last two,
+  // and a lazily built list would not have them at all.
+  tester.view.physicalSize = const Size(720, 4000);
+  tester.view.devicePixelRatio = 2.0;
+  addTearDown(tester.view.reset);
   final Project project = Project(name: 'deflection');
   state.openProject(project);
 
@@ -94,6 +101,23 @@ Future<Project> _projectFromPage(
   await type('fcu', '30');
   await type('fy', '400');
   await type('cover', '20');
+  // The two duration factors are the designer's (the print leaves the ages to
+  // him), so every case states them: the engine has no default for them.
+  // The two creep factors are a picker of the figure's four ages, not a field:
+  // the age is picked, and the factor comes with it.
+  Future<void> pick(String key, double zeta) async {
+    final Finder field = find.byKey(ValueKey<String>(key));
+    expect(field, findsOneWidget, reason: 'the page draws no picker for $key');
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    final Finder option = find.textContaining(zeta.toStringAsFixed(2));
+    expect(option, findsWidgets, reason: 'no option for $key = $zeta');
+    await tester.tap(option.last);
+    await tester.pumpAndSettle();
+  }
+
+  await pick('zeta1', zeta1);
+  await pick('zeta2', zeta2);
   if (sustained != null) await type('sustainedLiveFraction', '$sustained');
 
   // The page's own write, read back: the design below is only a test of the
@@ -109,6 +133,7 @@ Future<Project> _projectFromPage(
     sustained,
     reason: 'the sustained share typed on the page did not reach the project',
   );
+  expect(project.maybeNumber('slab', 'zeta2'), zeta2);
   return project;
 }
 
@@ -183,6 +208,36 @@ void main() {
       row.noteEn,
       contains('Eq 4-76'),
       reason: 'and the instantaneous live part names its own: «${row.noteEn}»',
+    );
+  });
+
+  testWidgets('the sustained share moves the total once the two factors '
+      'differ', (WidgetTester tester) async {
+    // The share is what Eq 4-73 multiplies, and Eq 4-80 weighs it by
+    // (alpha1 - alpha2). With five years against three months that difference
+    // is exactly 1, the share cancels out of the sum, and the field looks like
+    // it does nothing. At six months the difference is 0.80 and the number
+    // moves - which is the proof that it is read and used.
+    //
+    // The direction is the printed equation's, not this test's: the late live
+    // load enters with coefficient 1 and the sustained share with
+    // (alpha1 - alpha2) = 0.80, so a larger share makes the after-finishes part
+    // SMALLER by 0.20 of the change. That reads backwards and it is what the
+    // page prints (ch4-page-reads.tsv row 166); the test holds the field to
+    // having an effect, not to a direction this file would have to invent.
+    final Check low = _deflectionRow(
+      await _projectFromPage(tester, sustained: 0.1, zeta2: 1.20),
+    );
+    final Check high = _deflectionRow(
+      await _projectFromPage(tester, sustained: 0.6, zeta2: 1.20),
+    );
+    expect(low.value, isNotNull);
+    expect(high.value, isNotNull);
+    expect(
+      high.value,
+      isNot(closeTo(low.value!, 1e-6)),
+      reason: 'the sustained share has to move the number: ${low.value} '
+          'against ${high.value}',
     );
   });
 

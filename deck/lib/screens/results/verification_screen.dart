@@ -326,14 +326,25 @@ String _valueLine(CheckText text) {
   return text.limit == kNoCell ? none : '$none  ·  ${tr('limit')}: ${text.limit}';
 }
 
-class CheckTile extends StatelessWidget {
+class CheckTile extends StatefulWidget {
   const CheckTile({super.key, required this.row});
 
   final ElementCheck row;
 
   @override
+  State<CheckTile> createState() => _CheckTileState();
+}
+
+class _CheckTileState extends State<CheckTile> {
+  /// Whether the row's assumptions are showing. Closed on every row: seven of
+  /// them printed in full opened the row on a paragraph, and the line that says
+  /// what is missing sat under all of it.
+  bool _assumptionsOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
+    final ElementCheck row = widget.row;
     final Check check = row.check;
     final CheckText text = CheckText.of(check);
     final Color colour = switch (check.verdict) {
@@ -343,6 +354,7 @@ class CheckTile extends StatelessWidget {
       CheckVerdict.pass => t.muted,
       _ => t.faint,
     };
+    final List<String> assumptions = check.assumptions;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -364,7 +376,7 @@ class CheckTile extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${row.elementLabel(trf)} · ${text.name}',
+                  '${row.elementLabel(trf)} \u00b7 ${text.name}',
                   style: ts(context, size: 13, weight: FontWeight.w600, color: t.text),
                 ),
               ),
@@ -387,13 +399,56 @@ class CheckTile extends StatelessWidget {
               style: ts(context, size: 12, color: t.text),
             ),
           ),
+          // What is missing comes first, directly under the number it is
+          // missing for: it is the one line that tells the reader what to do,
+          // and it used to sit under a paragraph of assumptions.
+          if (text.fillIn.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
+          ],
           if (text.note.isNotEmpty) ...<Widget>[
             const SizedBox(height: 4),
             Text(text.note, style: ts(context, size: 11, color: t.muted, height: 1.35)),
           ],
-          if (text.fillIn.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 4),
-            Text(text.fillIn, style: ts(context, size: 11, color: t.warn, height: 1.35)),
+          if (assumptions.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            InkWell(
+              onTap: () => setState(() => _assumptionsOpen = !_assumptionsOpen),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    _assumptionsOpen
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    size: 16,
+                    color: t.faint,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    trf('assumptions ({0})', <String>['${assumptions.length}']),
+                    style: ts(context, size: 11, color: t.faint),
+                  ),
+                ],
+              ),
+            ),
+            if (_assumptionsOpen)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, left: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    for (final String a in assumptions)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(
+                          '\u2022 $a',
+                          style: ts(context, size: 11, color: t.faint, height: 1.35),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
           ],
           const SizedBox(height: 4),
           Text(_sourceLine(check, text),

@@ -219,6 +219,48 @@ void main() {
         'columns=$columnGroups footings=${r.footings!.results.length}');
   });
 
+  // The beam's deflection is on the list, from the engine that had no caller.
+  test('every beam carries a deflection row, with its own verdict', () {
+    final AppState s = _open(_project(seismic: true));
+    addTearDown(s.dispose);
+    final ProjectReading r = ProjectReading.read(
+      project: s.project!,
+      model: s.model!,
+    );
+    final List<ElementCheck> checks = checksForModel(r);
+    final Set<String> beams = <String>{
+      for (final beam in r.beams) beam.line.lineName ?? beam.line.name,
+    };
+    expect(beams, isNotEmpty, reason: 'the model designed no beam');
+    for (final String beam in beams) {
+      final List<ElementCheck> rows = <ElementCheck>[
+        for (final ElementCheck c in checks)
+          if (c.elementCode == beam && c.check.id == 'deflection') c,
+      ];
+      expect(
+        rows,
+        hasLength(1),
+        reason: 'beam $beam has no deflection row: the engine is written and '
+            'nothing calls it',
+      );
+      final Check row = rows.single.check;
+      expect(
+        row.verdict,
+        isNot(CheckVerdict.notChecked),
+        reason: 'a row that says the engine does not apply it is the defect',
+      );
+      // Every row either carries the two numbers or names what it waits on.
+      if (row.verdict == CheckVerdict.notComputed) {
+        expect(row.fillInEn, isNotEmpty, reason: beam);
+      } else {
+        expect(row.value, isNotNull, reason: beam);
+        expect(row.limit, isNotNull, reason: beam);
+        expect(row.noteEn, contains('Eq 4-74'), reason: beam);
+        expect(row.noteEn, contains('Eq 4-76'), reason: beam);
+      }
+    }
+  });
+
   // A row without its kind is a row a count cannot find. The dashboard's
   // "Beams" line counted rows whose elementKey was 'Beam {0}' and found none,
   // while 42 beam checks sat under it and the board's headline was one of them:

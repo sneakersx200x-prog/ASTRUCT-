@@ -1,15 +1,18 @@
 // The concrete modulus, in one place, with the clause behind it.
 //
-// ECP 203-2025, Eq [2-1], p.2-22 (PDF 50), «معايير المرونة» (the modulus of
+// ECP 203-2025, Eq [2-1], p.2-23 (PDF 51), «معايير المرونة» (the modulus of
 // elasticity, cl. 2-3-3-1 as the zoomed page reads it),
-// printed p.2-22, Eq [2-1]:  E_c = 4400 sqrt(f_cu) N/mm2, with f_cu the
+// printed p.2-23, Eq [2-1]:  E_c = 4400 sqrt(f_cu) N/mm2, with f_cu the
 // characteristic cube strength in compression from cl. 2-3-2-1. The parent
 // clause is 2-3-2-3 «خواص التشكل والتغير البعدي للخرسانة». Read from the page
-// itself: PDF 50 prints «٢٢-٢», 51 «٢٣-٢», 52 «٢٤-٢». Eq [2-1] is on PDF 50 =
-// printed p.2-22, under 2-3-3-1 «معايير المرونة». PDF 51 = printed p.2-23
-// carries 2-3-2-2 «انكماش الجفاف» and Eqs [2-3] and [2-4], and prints no
-// Eq [2-1]. This citation said p.2-23 until 29 December, when both pages were
-// read at 800 dpi with their footers: the equation is one page earlier.
+// itself: PDF 50 prints «٢٢-٢», 51 «٢٣-٢», 52 «٢٤-٢». Eq [2-1] is on PDF 51 =
+// printed p.2-23, under 2-3-3-1 «معايير المرونة», with its symbols defined
+// under it (E_c = معامل المرونة ن/مم², f_cu = مقاومة الخرسانة المميزة ...).
+// PDF 50 = printed p.2-22 carries tables (٢-١٣) and (٢-١٤) and 2-3-2-2
+// «مقاومة الشد المحوري», and prints no Eq [2-1]. A 29 December note said the
+// opposite - the two pages were swapped in it - and it was corrected on
+// 30 December against the same file (sha256 3220013...), pages 50 and 51
+// re-rendered at 600 dpi and read by their own footers.
 //
 // f_cu, not f_c. The clause takes the cube strength the app already carries as
 // fcu; there is no cylinder strength anywhere in this tree, and a modulus
@@ -25,13 +28,13 @@
 // citation.
 import 'dart:math' as math;
 
-/// E_c in N/mm2, Eq [2-1], p.2-22 (PDF 50).
+/// E_c in N/mm2, Eq [2-1], p.2-23 (PDF 51).
 double ecMpa(double fcu) => 4400 * math.sqrt(fcu);
 
 /// Where the number came from, for any line that prints it.
 const String kEcSourceLine =
     'E_c = 4400 sqrt(f_cu), N/mm2: ECP 203-2025 Eq [2-1], '
-    'p.2-22, with f_cu the cube strength of cl. 2-3-2-1';
+    'p.2-23, with f_cu the cube strength of cl. 2-3-2-1';
 
 /// The source line for an E_c, in two states and never both.
 ///

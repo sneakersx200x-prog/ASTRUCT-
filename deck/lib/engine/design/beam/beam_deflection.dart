@@ -47,6 +47,7 @@ class BeamDeflectionInputs {
     required this.supportFactor,
     this.igMm4,
     this.ytMm,
+    this.cantilever = false,
   });
 
   /// The section. [asDashMm2] is the compression steel at the section the page
@@ -90,6 +91,10 @@ class BeamDeflectionInputs {
   /// y_t = h/2. A flanged section passes its own two numbers from the I-Tsec
   /// properties.
   final double? igMm4, ytMm;
+
+  /// True for a cantilever, whose total is held to L/450 (Eq 4-75) and not to
+  /// the L/250 of Eq 4-74.
+  final bool cantilever;
 }
 
 /// Every number the calculation passed through, in the order it used them.
@@ -214,10 +219,15 @@ BeamDeflection beamDeflection(BeamDeflectionInputs i) {
     deltaIncrementalMm: deltaIncr,
     alpha1: alpha1,
     alpha2: alpha2,
-    totalCheck: DeflectionCheck(
-      deltaMm: deltaDeadLive,
-      limit: kLimitTotal,
+    // The total is the instantaneous part PLUS the part added after the
+    // finishes: comparing the instantaneous number alone against L/250 compared
+    // a smaller number with the limit and passed easily. One function for the
+    // slab and the beam.
+    totalCheck: totalDeflectionCheck(
+      deltaDeadLiveMm: deltaDeadLive,
+      deltaIncrementalMm: deltaIncr,
       spanMm: i.spanMm,
+      cantilever: i.cantilever,
     ),
     incrementalCheck: DeflectionCheck(
       deltaMm: deltaIncr,

@@ -416,7 +416,7 @@ class BuildingModel {
     this.storeyHeights,
     this.columnSideM = 0.50,
     this.beamWidthM = 0.25,
-    this.slabThicknessM = 0.14,
+    double? slabThicknessM,
     this.stairI,
     this.stairJ,
     this.walls,
@@ -431,7 +431,14 @@ class BuildingModel {
     this.inputs = const ProjectInputs.empty(),
   })  : xSpans = xSpans ?? const [5, 5, 5],
         ySpans = ySpans ?? const [6, 6],
-        loads = loads ?? LoadModel.reference(),
+        // The slab thickness has one owner: the loads. A thickness handed in
+        // beside them is folded into them here, so the design, the dead load,
+        // the quantities and the drawing cannot read two numbers for one slab.
+        loads = slabThicknessM == null
+            ? (loads ?? LoadModel.reference())
+            : (loads ?? LoadModel.reference()).copyWith(
+                slabThicknessM: slabThicknessM,
+              ),
         // A design load handed in beside the loads is checked against them, not
         // stored beside them. A model that holds a number and a set of loads
         // that disagree is two answers to one question, and the element
@@ -676,7 +683,15 @@ class BuildingModel {
 
   /// The slab thickness, his to set. It opens on the 140 mm his 3D summary
   /// block states.
-  final double slabThicknessM;
+  ///
+  /// Read through the loads, because that is where it is stored. It used to be
+  /// a field here beside `loads.slabThicknessM`, and the two drifted: a slab
+  /// designed at 140 mm while the dead load carried the weight of the 180 mm a
+  /// screen had set - one slab with two thicknesses, and the deflection row
+  /// built on both. A number two objects both claim is two numbers, so the
+  /// constructor folds what it is given into the loads and this getter is the
+  /// only way to read it.
+  double get slabThicknessM => loads.slabThicknessM;
 
   /// The bay he marked for the stair, by its two grid indices. Null when he has
   /// marked none: a drawing shows what is here and says so when it is not.

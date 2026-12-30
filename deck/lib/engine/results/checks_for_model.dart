@@ -16,6 +16,7 @@
 
 import '../../l10n/l10n.dart';
 import '../design/beam/beam_checks.dart';
+import '../design/beam/beam_deflection_for_line.dart';
 import '../design/beam/beam_engine.dart';
 import '../design/column/column_checks.dart';
 import '../../l10n/l10n.dart';
@@ -180,6 +181,20 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
         check: c,
       ));
     }
+    // The beam's deflection: `beam_deflection.dart` was written, tested and
+    // called by nothing, so a beam had a deflection page and no number. One row
+    // per line, from the spans' own service loads, carrying the span that
+    // governs.
+    out.add(ElementCheck(
+      elementId: name,
+      elementName: trf('beam {0}', <String>[name]),
+      elementKey: 'Beam {0}',
+      elementCode: name,
+      check: beamDeflectionCheck(
+        spans: beam.design.deflections,
+        elementId: name,
+      ),
+    ));
   }
 
   // The slabs: clause 6-2-1-2-3's rows, made by the panel's own design. The
