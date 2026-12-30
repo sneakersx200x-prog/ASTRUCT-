@@ -11,6 +11,7 @@ import '../screens/inputs_screen.dart';
 import '../screens/loads/loads_screen.dart';
 import '../screens/mix/mix_screen.dart';
 import '../screens/model_3d_screen.dart';
+import '../screens/panelled/panelled_screen.dart';
 import '../screens/pile_cap_screen.dart';
 import '../screens/plan_editor_screen.dart';
 import '../screens/plates/plate_sheets_screen.dart';
@@ -132,6 +133,7 @@ Widget? screenFor(String navId) => switch (navId) {
   // and this is the map that answers "what does this id open".
   // The site: the one place the wind and the seismic chapters both read.
   'site' => const SiteScreen(),
+  'panelled' => const PanelledScreen(),
   'wind' => const WindScreen(),
   'portal_frame' => const PortalFrameScreen(),
   // The cold-start gate is a screen like any other, and the counter lists it as

@@ -1,0 +1,94 @@
+// The crossed-beams page, on the real screen.
+//
+// The engine was tested by calling `panelledBeamFor` directly, which proves the
+// arithmetic and says nothing about whether a reader can reach it. This test
+// opens the page, enters the panel, and reads the numbers off the widgets: a
+// screen that stopped calling the engine, or a key the engine stopped printing,
+// fails here.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/engine/design/beam/panelled_beams.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/screens/panelled/panelled_screen.dart';
+import 'package:astruct/state/app_state.dart';
+import 'package:astruct/theme/app_theme.dart';
+
+Future<void> _fonts() async {
+  const Map<String, String> faces = <String, String>{
+    'Inter': 'assets/fonts/Inter.ttf',
+    'IBM Plex Sans Arabic': 'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+    'Roboto': 'assets/fonts/Inter.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  };
+  for (final MapEntry<String, String> e in faces.entries) {
+    final File f = File(e.value);
+    if (!f.existsSync()) continue;
+    final FontLoader l = FontLoader(e.key);
+    l.addFont(Future<ByteData>.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
+Widget _host(Widget child, AppState state) => AppScope(
+  state: state,
+  child: MaterialApp(
+    theme: AppTheme.build(Brightness.dark, isAr: false, webFonts: false),
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(body: child),
+  ),
+);
+
+void main() {
+  setUpAll(_fonts);
+
+  testWidgets('the page designs the beam the engine designs, on the screen', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final AppState state = AppState(webFonts: false);
+    state.openProject(Project(name: 'panelled', modules: <String, Map<String, dynamic>>{}));
+    addTearDown(state.dispose);
+
+    await tester.pumpWidget(_host(const PanelledScreen(), state));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // The same inputs the page starts from, through the engine: the screen's
+    // numbers are checked against the engine's, not against a copy of them.
+    final PanelledShares shares = panelledShares(longSpanM: 6, shortSpanM: 5)!;
+    final PanelledBeamDesign design = panelledBeamFor(
+      wAverageKnm2: 12,
+      share: shares.alpha,
+      spacingM: 6,
+      spanM: 5,
+      otherSpacingM: 6,
+      slabThicknessMm: 140,
+      beamWidthMm: 250,
+      beamDepthMm: 600,
+      coverMm: 25,
+      barMm: 16,
+      fcu: 30,
+      fy: 420,
+    )!;
+
+    expect(find.text('Crossed beams'), findsWidgets);
+    expect(find.textContaining(design.designMomentKNm.toStringAsFixed(2)), findsWidgets);
+    expect(find.textContaining(design.asMm2.toStringAsFixed(0)), findsWidgets);
+    expect(find.textContaining(design.effectiveDepthMm.toStringAsFixed(0)), findsWidgets);
+    await expectLater(
+      find.byType(PanelledScreen),
+      matchesGoldenFile('goldens/panelled_screen_en.png'),
+    );
+    // The effective depth is measured to the steel, not to the bar's surface.
+    expect(
+      design.effectiveDepthMm,
+      closeTo(600 - 25 - 8 - 16 / 2, 1.5),
+    );
+  });
+}
