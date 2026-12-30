@@ -87,6 +87,10 @@ class _TolerantComparator extends LocalFileComparator {
 
 void main() {
   setUpAll(_fonts);
+  // A picture of a clock is not a picture of the app: the save banner prints
+  // the write's own time, so the clock is fixed here and the golden means the
+  // screen, not the minute it was taken.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
 
   // 0.2 per cent: above the local glyph noise, far below any real change.
   setUpAll(() {
@@ -121,8 +125,12 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const AppShell(),
-      ),
+        home: Directionality(
+          // The app's own direction: an Arabic screen laid out left to
+          // right is not the screen he sees.
+          textDirection: TextDirection.rtl,
+          child: const AppShell(),
+        ),      ),
     ));
     await t.pump(const Duration(milliseconds: 500));
 
@@ -282,8 +290,12 @@ void main() {
         key: const ValueKey<String>('restarted-app'),
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const AppShell(),
-      ),
+        home: Directionality(
+          // The app's own direction: an Arabic screen laid out left to
+          // right is not the screen he sees.
+          textDirection: TextDirection.rtl,
+          child: const AppShell(),
+        ),      ),
     ));
     await t.pump(const Duration(milliseconds: 400));
     await realWait(10);

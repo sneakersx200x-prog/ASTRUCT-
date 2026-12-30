@@ -72,7 +72,7 @@ Check slabTopMeshCheck({
       atMost: false,
       noteEn: 'the clause reaches slabs thicker than 160 mm, and this one is '
           '${_mm(thicknessMm)} mm, so no top mesh is asked for',
-      noteAr: 'البند بيوصل للبلاطات الأسمك من 160 مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
+      noteAr: 'البند بيوصل للبلاطات اللي سمكها أكتر من 160 مم، والبلاطة دي ${_mm(thicknessMm)} مم، '
           'فمفيش شبكة علوية مطلوبة',
       evidence: CheckEvidence.code,
     );

@@ -15,7 +15,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/engine/results/checks_for_model.dart';
+import 'package:astruct/engine/results/project_reading.dart';
 import 'package:astruct/l10n/l10n.dart';
+import 'package:astruct/screens/results/verification_screen.dart';
 import 'package:astruct/shell/app_shell.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
@@ -50,6 +54,10 @@ void log(String s) => print('UITAP $s');
 
 void main() {
   setUpAll(_fonts);
+  // A picture of a clock is not a picture of the app: the save banner prints
+  // the write's own time, so the clock is fixed here and the golden means the
+  // screen, not the minute it was taken.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
 
   testWidgets('projects to results, by tapping only, 360 wide, Arabic',
       (WidgetTester t) async {
@@ -75,8 +83,12 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const AppShell(),
-      ),
+        home: Directionality(
+          // The app's own direction: an Arabic screen laid out left to
+          // right is not the screen he sees.
+          textDirection: TextDirection.rtl,
+          child: const AppShell(),
+        ),      ),
     ));
     await t.pump(const Duration(milliseconds: 500));
 
@@ -97,7 +109,7 @@ void main() {
     Future<void> shoot(String name) async {
       await t.pump(const Duration(milliseconds: 150));
       await expectLater(
-          find.byType(AppShell), matchesGoldenFile('uitap/$name.png'));
+          find.byType(MaterialApp), matchesGoldenFile('uitap/$name.png'));
     }
 
     Future<void> tapLabel(String label, String step) async {
@@ -146,6 +158,68 @@ void main() {
     await realWait(10);
     await shoot('04_after_open');
 
+    // 4a. The three numbers every element is sized from. The sheet writes them
+    //     when the project is created and they are blank here; without the slab
+    //     thickness the building model is never built, and every board says
+    //     «مش محسوب» no matter what the pages below are given.
+    for (final MapEntry<String, String> v in <String, String>{
+      'project-data-column-side': '0.50',
+      'project-data-beam-width': '0.25',
+      'project-data-slab-thickness': '0.14',
+    }.entries) {
+      final Finder row = find.byKey(ValueKey<String>(v.key));
+      if (row.evaluate().isEmpty) {
+        log('member ${v.key}: NOT ON THE PAGE');
+        continue;
+      }
+      try {
+        await t.ensureVisible(row.first);
+      } catch (_) {}
+      final Finder field =
+          find.descendant(of: row.first, matching: find.byType(TextField));
+      if (field.evaluate().isEmpty) {
+        log('member ${v.key}: no field inside the row');
+        continue;
+      }
+      await t.enterText(field.first, v.value);
+      await t.pump();
+      await realWait(4);
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    await shoot('04a_members');
+
+    // 4b. The loads, reached by tapping the project's own card: the row for the
+    //     live load goes to the page the slab's design load is read from. The
+    //     walk used to stop before this, and every picture after it was a board
+    //     saying «مش محسوب» whatever its name claimed.
+    final Finder liveRow =
+        find.byKey(const ValueKey<String>('project-data-live-load'));
+    if (liveRow.evaluate().isEmpty) {
+      log('loads row: NOT ON THE PROJECT PAGE');
+    } else {
+      try {
+        await t.ensureVisible(liveRow.first);
+      } catch (_) {}
+      await t.tap(liveRow.first);
+      await t.pump();
+      await realWait(8);
+      await shoot('04b_loads');
+      // The page's own order: the concrete's weight first, then the seven.
+      const List<String> loadValues = <String>[
+        '25', '1.5', '0.5', '1.0', '0.5', '1.5', '2.0', '1.5',
+      ];
+      final int fields = find.byType(TextField).evaluate().length;
+      log('loads page carries $fields text fields');
+      for (int i = 0; i < loadValues.length && i < fields; i++) {
+        await t.enterText(find.byType(TextField).at(i), loadValues[i]);
+        await t.pump();
+        await realWait(3);
+      }
+      await t.pump(const Duration(milliseconds: 300));
+      await shoot('04c_loads_typed');
+      log('loads texts: ${texts().take(14).join(" | ")}');
+    }
+
     // 5. Each tab, by its own label.
     await tapLabel('النتائج', 'results');
     await shoot('05_results');
@@ -164,6 +238,17 @@ void main() {
     // 7. The grades are what the quantities are waiting for, and the slab page
     //    is where a thumb enters them. Everything here is a tap and a typed
     //    field, in the order the user would do it.
+    //
+    //    It reaches one now. Step 4a writes the three shared numbers (without
+    //    the slab thickness the building model is never built), step 4b taps
+    //    through to the loads page and types the eight the chain reads, and the
+    //    boards after this carry numbers instead of «مش محسوب»: the beams count,
+    //    the columns count, the utilisation and the rows behind them.
+    //
+    //    What is still not computed on those boards is the beams' deflection,
+    //    and it says why on the row: the sustained share of the live load is a
+    //    designer's input the app will not assume. That is the app being right,
+    //    not the walk stopping short.
     await tapLabel('التصميم', 'design-2');
     await tapLabel('البلاطات', 'slab-page');
     await realWait(8);
@@ -174,6 +259,18 @@ void main() {
       'cover': '25',
       'barDia': '12',
       'thickness': '140',
+      // The panel's own numbers: without them the slab page answers "not
+      // computed" and every picture after this one is a picture of the same
+      // board, whatever its name says.
+      'spanM': '5',
+      'otherSpanM': '6',
+      'wu': '12',
+      // The sustained share of the live load. Thirteen rows - the deflection of
+      // seven beams and six slabs - wait on this number and on nothing else:
+      // the code's long-term deflection adds the part after the finishes, and
+      // that part is this fraction. Without it they print their reason, which
+      // is right, but the path never proved it could carry the whole set.
+      'sustainedLiveFraction': '0.30',
     }.entries) {
       final Finder f = find.byKey(ValueKey<String>(v.key));
       if (f.evaluate().isEmpty) {
@@ -205,6 +302,7 @@ void main() {
     await tapLabel('الأعمدة', 'columns-page');
     await realWait(8);
     await shoot('14_columns_page');
+
     final Finder endCase = find.byKey(const ValueKey<String>('end-case-2'));
     if (endCase.evaluate().isEmpty) {
       log('end-case-2: NOT ON THE COLUMNS PAGE');
@@ -218,11 +316,104 @@ void main() {
       log('end-case-2 tapped, exception=${t.takeException()}');
       await shoot('15_columns_after_end_case');
     }
+    // 8a. The bracing card. 'Braced' is a claim about the walls and the four
+    //     conditions the clause prints, and the engine refuses an unknown
+    //     brace state instead of designing the columns on the unbraced table:
+    //     the walk said nothing here, so the columns refused, the footings
+    //     followed them, and every board after this read «مش محسوب».
+    // The card sits under the end-case card, and a ListView does not build what
+    // is off the screen: scroll until it exists, then tap.
+    Future<Finder> reach(String key) async {
+      Finder f = find.byKey(ValueKey<String>(key));
+      for (int i = 0; i < 6 && f.evaluate().isEmpty; i++) {
+        await t.drag(find.byType(ListView).first, const Offset(0, -420));
+        await t.pump();
+        await realWait(3);
+        f = find.byKey(ValueKey<String>(key));
+      }
+      return f;
+    }
+
+    for (final String key in <String>['brace-X-braced', 'brace-Y-braced']) {
+      final Finder chip = await reach(key);
+      if (chip.evaluate().isEmpty) {
+        log('brace $key: NOT ON THE PAGE');
+        continue;
+      }
+      try {
+        await t.ensureVisible(chip.first);
+      } catch (_) {}
+      await t.tap(chip.first);
+      await t.pump();
+      await realWait(4);
+    }
+    for (final String key in <String>[
+      'braceConditionWalls',
+      'braceConditionSymmetric',
+      'braceConditionNoLargeOpenings',
+      'braceConditionNoSuddenStiffness',
+      'braceConditionUniformLoads',
+    ]) {
+      final Finder box = await reach('brace-$key');
+      if (box.evaluate().isEmpty) {
+        log('brace box $key: NOT ON THE PAGE');
+        continue;
+      }
+      try {
+        await t.ensureVisible(box.first);
+      } catch (_) {}
+      await t.tap(box.first);
+      await t.pump();
+      await realWait(3);
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    await shoot('14b_columns_braced');
+    log('braced texts: ${texts().take(12).join(" | ")}');
+
     await tapLabel('النتائج', 'results-with-checks');
     await t.drag(find.byType(ListView).first, const Offset(0, -420));
     await t.pump();
     await realWait(4);
     await shoot('16_results_board_filled');
     log('filled board texts: ${texts().skip(18).take(22).join(" | ")}');
+
+    // What the board's two headline numbers are made of, printed from the same
+    // reading the card reads: the count of rows that computed nothing with the
+    // reason each gives, and the row the worst ratio belongs to with its own
+    // numerator and denominator.
+    if (state.project != null && state.model != null) {
+      final List<ElementCheck> rows = verificationOrder(
+          checksForModel(ProjectReading.read(
+              project: state.project!, model: state.model!)));
+      final List<ElementCheck> nc = rows
+          .where((ElementCheck r) => r.check.verdict == CheckVerdict.notComputed)
+          .toList();
+      log('ROWS total=${rows.length} notComputed=${nc.length}');
+      for (final ElementCheck r in nc) {
+        log('NC | ${r.elementName} | ${r.check.name()} | '
+            'fill=${r.check.hasFillIn ? r.check.fillIn() : ""} | '
+            'note=${r.check.note()}');
+      }
+      ElementCheck? worst;
+      double wr = 0;
+      for (final ElementCheck r in rows) {
+        final double? ratio = r.check.ratio;
+        if (ratio == null) continue;
+        if (r.check.verdict != CheckVerdict.pass &&
+            r.check.verdict != CheckVerdict.fail &&
+            r.check.verdict != CheckVerdict.review) {
+          continue;
+        }
+        if (ratio > wr) {
+          wr = ratio;
+          worst = r;
+        }
+      }
+      if (worst != null) {
+        log('WORST | ${worst.elementName} | ${worst.check.name()} | '
+            'verdict=${worst.check.verdict.name} | value=${worst.check.value} | '
+            'limit=${worst.check.limit} | ratio=${worst.check.ratio}');
+      }
+    }
   });
 }

@@ -86,10 +86,12 @@ class _ResultsPanelState extends State<ResultsPanel> {
       v == CheckVerdict.fail ||
       v == CheckVerdict.review;
 
-  ({ElementCheck row, double ratio})? _worst(List<ElementCheck> rows) {
+  ({ElementCheck row, double ratio})? _worst(
+      List<ElementCheck> rows, Set<CheckVerdict> states) {
     ({ElementCheck row, double ratio})? out;
     for (final ElementCheck r in rows) {
       if (!_isVerdict(r.check.verdict)) continue;
+      if (!states.contains(r.check.verdict)) continue;
       final double? v = r.check.value;
       final double? l = r.check.limit;
       if (v == null || l == null || l == 0) continue;
@@ -130,7 +132,18 @@ class _ResultsPanelState extends State<ResultsPanel> {
     int of(CheckVerdict v) =>
         rows.where((ElementCheck r) => r.check.verdict == v).length;
 
-    final ({ElementCheck row, double ratio})? worst = _worst(rows);
+    // Two numbers, because they are two different things. A pass or fail row
+    // is measured against a limit that refuses it: that ratio is a utilisation.
+    // A review row is measured against a limit that only starts a requirement -
+    // past table 6-8's slenderness cap the code raises the minimum steel and
+    // adds a moment rather than refusing the column - so its ratio says how far
+    // past the trigger it is, not how close to a wall. Headlining the two
+    // together printed «105 %» over «0 over its limit» and read as a
+    // contradiction; both numbers were true.
+    final ({ElementCheck row, double ratio})? worst = _worst(
+        rows, const <CheckVerdict>{CheckVerdict.pass, CheckVerdict.fail});
+    final ({ElementCheck row, double ratio})? reviewing =
+        _worst(rows, const <CheckVerdict>{CheckVerdict.review});
 
     return SectionCard(
       title: tr('Results board'),
@@ -148,19 +161,36 @@ class _ResultsPanelState extends State<ResultsPanel> {
               Text(_next!, style: ts(context, size: 11.5, color: t.warn)),
             ],
           ] else ...<Widget>[
+            // A long ratio is a wide string: one fixture's worst row runs to
+            // four digits and the row overflowed a 286-wide card by 45 pixels.
+            // The label gives way first, and the number shrinks rather than
+            // being clipped - the number is the point of the card.
             Row(
               children: <Widget>[
-                Text(tr('Highest utilisation'),
-                    style: ts(context, size: 12.5, color: t.muted)),
+                Flexible(
+                  child: Text(tr('Highest utilisation'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(context, size: 12.5, color: t.muted)),
+                ),
                 const Spacer(),
                 if (worst == null)
                   Text(tr('—'),
                       style: ts(context,
                           size: 15, weight: FontWeight.w700, color: t.muted))
                 else
-                  Text('${(worst.ratio * 100).toStringAsFixed(0)} %',
-                      style: ts(context,
-                          size: 22, weight: FontWeight.w700, color: t.text)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                          '${(worst.ratio * 100).toStringAsFixed(0)} %',
+                          style: ts(context,
+                              size: 22,
+                              weight: FontWeight.w700,
+                              color: t.text)),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 2),
@@ -168,9 +198,15 @@ class _ResultsPanelState extends State<ResultsPanel> {
               Text(tr('no check carries both a number and a limit yet'),
                   style: ts(context, size: 11.5, color: t.warn, height: 1.35))
             else
+              // The state the row is in, beside its name. The number above is
+              // the worst ratio in the set, and the count under it is the
+              // failures: a row at 105 % whose verdict is REVIEW is both true
+              // and unreadable without this word, because the board then says
+              // «105 %» and «nothing over its limit» in one breath.
               Text(
                 '${worst.row.elementLabel(trf)} · '
-                '${CheckText.of(worst.row.check).name}',
+                '${CheckText.of(worst.row.check).name} · '
+                '${worst.row.check.verdict.label()}',
                 style: ts(context, size: 11.5, color: t.muted, height: 1.35),
               ),
             const SizedBox(height: 8),
@@ -185,6 +221,17 @@ class _ResultsPanelState extends State<ResultsPanel> {
                   ]),
               style: ts(context, size: 12, weight: FontWeight.w600, color: t.text),
             ),
+            if (reviewing != null) ...<Widget>[
+              const SizedBox(height: 6),
+              Text(
+                trf('under review: {0} · {1} · {2} %', <String>[
+                  reviewing.row.elementLabel(trf),
+                  CheckText.of(reviewing.row.check).name,
+                  (reviewing.ratio * 100).toStringAsFixed(0),
+                ]),
+                style: ts(context, size: 11.5, color: t.warn, height: 1.35),
+              ),
+            ],
             const SizedBox(height: 10),
             // The rows themselves, worst first: the order the checks page uses.
             for (final ElementCheck row in rows.take(4))

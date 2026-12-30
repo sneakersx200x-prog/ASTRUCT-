@@ -25,6 +25,7 @@ import '../state/project_store.dart';
 import '../theme/tokens.dart';
 import '../widgets/pressable.dart';
 import '../widgets/section_card.dart';
+import '../widgets/gap_name.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({Key? key}) : super(key: key);
@@ -384,7 +385,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       // fields he could not see from this page.
       final List<String> gaps = app.modelGaps;
       return '${tr('No building yet: the project holds no geometry')} — '
-          '${tr('missing')}: ${gaps.map(tr).join(' · ')}';
+          '${tr('missing')}: ${gaps.map(gapName).join(' · ')}';
     }
     // Width and depth are named, not multiplied. "15.0 × 12.0" in an Arabic row
     // turns over - the two numbers and the sign are all neutral, so the run

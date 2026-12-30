@@ -22,9 +22,10 @@
 // settles it from the other side: the clear spacing is at least 1.5 times the
 // nominal size, and 1.5 = 3/2, so the size is at most two thirds of the spacing.
 //
-// Separately, clause 7-3-3-1 (printed p.7-6; PDF 206-207 as reported - the
-// printed page is the reference, and our chapter-7 offset would put it at
-// 311, so the PDF range is written as reported and not as settled) asks the
+// Separately, clause 7-3-3-1 (printed p.7-6; PDF 311 - the chapter-7 offset is
+// 305, so footer 7-6 is page 311. An earlier line here carried "PDF 206-207 as
+// reported" and then said the offset puts it at 311: two answers in one
+// comment, and the reported one was wrong) asks the
 // clear spacing between single bars
 // to be at least «مرة ونصف» the largest aggregate size - the print says it in
 // words, not as 1.5 - and at least the largest bar diameter. Figures 7-2-أ/ب

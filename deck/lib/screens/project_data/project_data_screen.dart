@@ -35,6 +35,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/section_card.dart';
 import 'grid_editor.dart';
+import '../../widgets/gap_name.dart';
 
 /// The grades, in MPa.
 ///
@@ -574,7 +575,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
             title: tr('Project'),
             subtitle: gaps.isEmpty
                 ? tr('every value is entered')
-                : '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+                : '${tr('missing')}: ${gaps.map(gapName).join(' · ')}',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[

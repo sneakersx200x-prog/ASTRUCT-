@@ -49,6 +49,7 @@ import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/gap_name.dart';
 
 /// One field the engineer sets on this screen.
 class FootingField {
@@ -500,7 +501,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
             child: BidiText(
               model == null && modelGaps.isNotEmpty
                   ? '${tr('The building model is not entered')}: '
-                        '${modelGaps.map(tr).join(' · ')}'
+                        '${modelGaps.map(gapName).join(' · ')}'
                   : out!.missing.isEmpty
                   ? tr('The column design did not run')
                   : '${tr('The column design did not run')}: '

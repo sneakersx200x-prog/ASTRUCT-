@@ -13,6 +13,9 @@ import 'package:astruct/data/reference_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/results/check.dart';
 import 'package:astruct/engine/results/checks_for_model.dart';
+import 'package:astruct/engine/input/text/language.dart';
+import 'package:astruct/engine/results/source_ref.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/state/project_files.dart';
 import 'package:astruct/state/project_store.dart';
@@ -94,6 +97,19 @@ void main() {
     expect(answer.steel.first.bars, row.bars);
   });
 
+  test('a bar answer lists its rows once, and the sentence carries no bars', () async {
+    final AssistantIndex index = AssistantIndex.build(await _open());
+    final String slab = index.elementIds.firstWhere((String id) => id.startsWith('S'));
+    final AssistantAnswer answer = ask(index, 'steel in $slab', arabic: true);
+    expect(answer.found, isTrue);
+    // Four bar rows for a panel: bottom and top, short and long.
+    expect(answer.steel.length, 4);
+    // The bars are in the rows, not in the sentence as well: printing both put
+    // every bar on the page twice.
+    expect(answer.text.contains('×'), isFalse,
+        reason: 'the sentence repeats the bars: ${answer.text}');
+  });
+
   test('what is missing is the app\'s own reason, with the input it waits on', () async {
     final AssistantIndex index = AssistantIndex.build(await _open());
     expect(index.missing, isNotEmpty);
@@ -141,6 +157,42 @@ void main() {
     }
   });
 
+  test('a follow-up is read against the element the conversation is about', () async {
+    final AssistantIndex index = AssistantIndex.build(await _open());
+    // A slab is named first, so the bar question has something to lean on.
+    final String slab = index.elementIds.firstWhere((String id) => id.startsWith('S'));
+    final AssistantReply first =
+        askInContext(index, 'why did $slab fail?', arabic: false);
+    expect(first.context.elementId, slab);
+
+    final AssistantReply second =
+        askInContext(index, 'and the steel?', arabic: false, context: first.context);
+    // The same element, not a new question from nothing: the answer is about the
+    // slab, and the text names it.
+    expect(second.answer.text, contains(slab));
+    expect(second.context.elementId, slab);
+  });
+
+  test('an Arabic follow-up with the conjunction glued on is still a follow-up', () async {
+    final AssistantIndex index = AssistantIndex.build(await _open());
+    final String slab = index.elementIds.firstWhere((String id) => id.startsWith('S'));
+    final AssistantReply first =
+        askInContext(index, 'ليه $slab فشل؟', arabic: true);
+    expect(first.context.elementId, slab);
+    final AssistantReply second =
+        askInContext(index, 'والحديد؟', arabic: true, context: first.context);
+    expect(second.answer.text, contains(slab));
+  });
+
+  test('a follow-up with nothing to lean on asks which element', () async {
+    final AssistantIndex index = AssistantIndex.build(await _open());
+    final AssistantReply reply =
+        askInContext(index, 'and the steel?', arabic: false);
+    expect(reply.answer.found, isFalse);
+    expect(reply.answer.rowCount, 0);
+    expect(reply.answer.text.toLowerCase(), contains('which element'));
+  });
+
   test('no project open is answered as no project, not as an empty design', () {
     final AppState app = AppState(store: ProjectStore(files: _MemoryFiles()));
     final AssistantIndex index = AssistantIndex.build(app);
@@ -158,5 +210,26 @@ void main() {
     final AssistantAnswer answer = ask(index, 'why did S1 fail?', arabic: false);
     expect(answer.found, isFalse);
     expect(answer.text.toLowerCase(), contains('slab cover'));
+  });
+
+  test('an Arabic citation is the app\'s words and the book\'s numbers', () {
+    // What he saw in the first bubble: "الكود المصرى 6-2-2-1-2-3 item 9 ·
+    // ص.203-2025". The words of a citation belong to the page, the numbers to
+    // the book, and neither belongs glued to the other.
+    final String before = currentLanguage;
+    currentLanguage = 'ar';
+    addTearDown(() => currentLanguage = before);
+    final String label = const SourceRef.code(
+      '6-2-1-2-3 item 2, with 4-2-5-4-1 item ب',
+      page: '6-7, 4-57',
+    ).label;
+    expect(label, isNot(contains('item')));
+    expect(label, isNot(contains(', with')));
+    expect(label, contains('بند'));
+    expect(label, contains('من'));
+    // The two pages are two numbers. One isolate round both turned the second
+    // around, and the book's year read as if it were the page.
+    expect(pageRef('6-7, 4-57'), 'ص.\u20666-7\u2069، \u20664-57\u2069');
+    expect(pageRef('6-38'), 'ص.\u20666-38\u2069');
   });
 }

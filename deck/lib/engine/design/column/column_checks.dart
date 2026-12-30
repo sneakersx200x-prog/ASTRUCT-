@@ -194,10 +194,13 @@ List<ColumnCheck> columnChecks(
       // ratio in per cent left the reader comparing 0.79 against 0.80 on two
       // different areas - a row that reads as a violation and is not one.
       noteKey:
-          'Provided {0} mm2 against a minimum of {1} mm2, which is the greater '
-          'of the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 '
-          'built), and the strength limb at mu = {3} % on P_d = {4} kN, '
-          '{5} mm2 ({9} % of the {10} mm2 required). Governing: {6}.',
+          'Provided {0} mm2 against a minimum of {1} mm2. The minimum is the '
+          'greater of:\n'
+          '• the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 '
+          'built)\n'
+          '• the strength limb at mu = {3} % on P_d = {4} kN, {5} mm2 '
+          '({9} % of the {10} mm2 required)\n'
+          'Governing: {6}.',
       noteArgs: <String>[
         g.asProvidedMm2.toStringAsFixed(0),
         g.asMinMm2.toStringAsFixed(0),

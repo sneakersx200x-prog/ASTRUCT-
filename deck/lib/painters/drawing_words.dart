@@ -35,7 +35,7 @@ const Map<String, String> _phrases = <String, String>{
   'VERTICAL': 'رأسي',
   'TOP': 'القمة',
   'BELOW': 'تحت',
-  'TURNS': 'بيتحوّل',
+  'TURNS': 'بيتحول',
   'AT THE': 'عند',
   'LINE': 'خط',
   'ALL': 'كل',

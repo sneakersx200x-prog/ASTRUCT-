@@ -7,6 +7,10 @@
 // something. Every number comes from a CheckText built off the app's own Check;
 // nothing is inferred, and nothing comes from general knowledge.
 
+// The braces in `${element}` are load-bearing: a bare `$element` in an
+// Arabic string is a slot the direction guard cannot decide, and it counts it.
+// ignore_for_file: unnecessary_brace_in_string_interps
+
 import '../engine/results/check.dart';
 import '../engine/results/check_text.dart';
 import '../engine/results/checks_for_model.dart';
@@ -21,6 +25,7 @@ class AssistantAnswer {
     this.steel = const <SteelRow>[],
     this.missing = const <MissingRow>[],
     this.clauses = const <ClauseEntry>[],
+    this.proposal,
     required this.found,
   });
 
@@ -30,6 +35,12 @@ class AssistantAnswer {
   final List<SteelRow> steel;
   final List<MissingRow> missing;
   final List<ClauseEntry> clauses;
+
+  /// A correction the assistant has read but not written. The write waits for
+  /// the reader to confirm it: a number heard from a sentence may be the wrong
+  /// field, and the design is his.
+  final CorrectionProposal? proposal;
+
   final bool found;
 
   int get rowCount => checks.length + steel.length + missing.length + clauses.length;
@@ -65,6 +76,9 @@ String normText(String s) {
       .replaceAll('ة', 'ه')
       .replaceAll('ؤ', 'و')
       .replaceAll('ئ', 'ي');
+  // The Arabic punctuation is inside the Arabic block, so it survives the
+  // general cleanup: "والحديد؟" kept its question mark and matched nothing.
+  t = t.replaceAll(RegExp('[\u060C\u061B\u061F\u066A\u066B\u066C\u06D4]'), ' ');
   t = t.replaceAll(RegExp('[^a-z0-9\u0600-\u06FF\\-]+'), ' ');
   return t.trim().replaceAll(RegExp(r'\s+'), ' ');
 }
@@ -98,6 +112,21 @@ const List<String> _missingWords = <String>[
 
 bool _hasAny(List<String> tokens, List<String> words) =>
     tokens.any((String t) => words.contains(t));
+
+/// The question's words, plus each one with the article and the conjunction
+/// taken off: "والحديد؟" is "and the steel", and a conjunction and a definite
+/// article glued to the word are how Arabic asks a follow-up. Without this the
+/// follow-up read as a word nothing knew.
+List<String> withConjunctions(List<String> tokens) {
+  final List<String> out = <String>[...tokens];
+  for (final String t in tokens) {
+    String w = t;
+    if (w.length > 3 && w.startsWith('و')) w = w.substring(1);
+    if (w.length > 3 && w.startsWith('ال')) w = w.substring(2);
+    if (w != t) out.add(w);
+  }
+  return out;
+}
 
 String? _clauseInQuestion(String q) {
   final Match? m =
@@ -136,7 +165,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     return AssistantAnswer(
       question: question,
       text: arabic
-          ? 'المشروع مفتوح، بس الموديل ناقصه: ${ltrRefs(index.gaps.join("، "))}. '
+          ? 'المشروع مفتوح، بس الموديل ناقصه: ${_gaps(index)}. '
               'مفيش فحص واحد ممكن يتحسب قبل كده.'
           : 'The project is open, but the model is missing: ${index.gaps.join(', ')}. '
               'Not one check can be computed before that.',
@@ -144,12 +173,13 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     );
   }
 
+  final List<String> words = withConjunctions(tokens);
   final String? clauseRef = _clauseInQuestion(q);
-  final String? kind = _resolveKind(tokens);
+  final String? kind = _resolveKind(words);
   final String? element = _resolveElement(index, tokens, kind);
-  final bool wantsSteel = _hasAny(tokens, _steelWords);
-  final bool wantsMissing = _hasAny(tokens, _missingWords);
-  final bool wantsClause = _hasAny(tokens, _clauseWords);
+  final bool wantsSteel = _hasAny(words, _steelWords);
+  final bool wantsMissing = _hasAny(words, _missingWords);
+  final bool wantsClause = _hasAny(words, _clauseWords);
 
   if (clauseRef != null || (wantsClause && element == null)) {
     final List<ClauseEntry> found = <ClauseEntry>[
@@ -241,7 +271,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? 'مفيش صفوف ل\u2068$kind\u2069 لأن التطبيق مستني: ${ltrRefs(index.gaps.join("، "))}.'
+            ? 'مفيش صفوف ل\u2068$kind\u2069 لأن التطبيق مستني: ${_gaps(index)}.'
             : 'There are no $kind rows because the app is waiting for: '
                 '${index.gaps.join(', ')}.',
         found: false,
@@ -264,17 +294,17 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
   }
 
   // No element and no family: two content words have to land on one row.
-  final List<String> words = contentWords(tokens);
+  final List<String> content = contentWords(tokens);
   final List<ElementCheck> scored = <ElementCheck>[
     for (final ElementCheck c in index.checks)
-      if (_score(c, words) >= 2) c,
+      if (_score(c, content) >= 2) c,
   ];
   if (scored.isNotEmpty) {
     final List<ElementCheck> top = _sorted(scored).take(6).toList();
     return AssistantAnswer(
       question: question,
       text: arabic
-          ? 'الصفوف اللي بتحمل الكلمات دي في بيانات التطبيق: ${ltrRefs("${top.length}")}.'
+          ? 'الصفوف اللي بتحمل الكلمات دي في بيانات التطبيق: ${ltrRefs(top.length.toString())}.'
           : 'The rows in the app\'s data that carry these words: ${top.length}.',
       checks: top,
       found: true,
@@ -284,23 +314,31 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
   final String gapLine = index.gaps.isEmpty
       ? ''
       : (arabic
-          ? ' والتطبيق كمان مستني: ${ltrRefs(index.gaps.join("، "))}.'
+          ? ' والتطبيق كمان مستني: ${_gaps(index)}.'
           : ' The app is also waiting for: ${index.gaps.join(', ')}.');
   return AssistantAnswer(
     question: question,
     text: arabic
-        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «\u2068$question\u2069». المساعد بيجاوب من '
+        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «${ltrRefs(question)}». المساعد بيجاوب من '
             'فحوص التطبيق وجدول الحديد والبنود اللي التطبيق نفسه بيستشهد بها، ومش بيخمن. '
-            'سمي عنصرا (${ltrRefs(index.elementIds.take(4).join("، "))}) أو بندا.' +
-                gapLine
+            'سمي عنصرا (${_firstIds(index)}) أو بندا.${gapLine}'
         : 'The app holds no answer to this. Nothing in its data matches "$question". The '
             'assistant answers only from the app\'s checks, its bar schedule and the clauses the '
             'app cites; it does not guess. Name an element '
-            '(${index.elementIds.take(4).join(', ')}) or a clause.' +
-            gapLine,
+            '(${index.elementIds.take(4).join(', ')}) or a clause.$gapLine',
     found: false,
   );
 }
+
+/// The inputs the app is waiting for, as one left-to-right run. Written as a
+/// helper so the Arabic sentence around it stays a sentence: a nested literal
+/// inside an interpolation is a string the reader never sees and a direction
+/// guard cannot read.
+String _gaps(AssistantIndex index) => ltrRefs(index.gaps.join('، '));
+
+/// The first few element ids, for the sentence that asks which element.
+String _firstIds(AssistantIndex index) =>
+    ltrRefs(index.elementIds.take(4).join('، '));
 
 int _score(ElementCheck c, List<String> words) {
   final String text =
@@ -459,14 +497,19 @@ String _checkText(String id, List<ElementCheck> rows, bool arabic) {
   return b.toString().trim();
 }
 
+/// The sentence for a bar answer says how many rows there are and nothing
+/// more. The rows themselves carry the bars: printing them in the sentence as
+/// well printed every bar twice, and the sentence's run through a
+/// right-to-left paragraph turned `35 × 10 @ 175` into a line with the mark on
+/// the wrong side of the at-sign.
 String _steelText(String id, List<SteelRow> rows, bool arabic) {
-  final List<String> parts = <String>[
-    for (final SteelRow r in rows)
-      arabic
-          ? '${r.member}: ${ltrRefs(r.bars)}${r.status.isEmpty ? '' : ' — ${r.status}'}'
-          : '${r.member}: ${r.bars}${r.status.isEmpty ? '' : ' — ${r.status}'}',
-  ];
-  return '$id: ${parts.join(arabic ? '؛ ' : '; ')}.';
+  if (arabic) {
+    // «4 صف حديد» is the singular after a number, which Arabic does not do
+    // above ten but does here: the schedule has four rows, and the sentence
+    // says four rows.
+    return '$id: الجدول فيه ${ltrRefs(rows.length.toString())} صفوف حديد.';
+  }
+  return '$id: ${rows.length} bar rows from the schedule.';
 }
 
 String _missingText(String id, List<MissingRow> rows, bool arabic) {
@@ -487,4 +530,284 @@ String _clauseText(List<ClauseEntry> found, bool arabic) {
               '${c.page.isEmpty ? ', page not stated' : ', page ${c.page}'} (${c.count} rows)',
   ];
   return parts.join(arabic ? '؛ ' : '; ');
+}
+
+
+/// One input the assistant is allowed to propose a new value for.
+///
+/// The table is deliberately short. A field that is not here is not written to
+/// a guessed key: the assistant says it does not know that input, which is the
+/// same rule it answers questions by.
+class _Field {
+  const _Field(this.module, this.key, this.ar, this.en, this.mmPerUnit,
+      this.minMm, this.maxMm);
+  final String module;
+  final String key;
+  final String ar;
+  final String en;
+
+  /// How many millimetres one unit of the stored value is: `slabThicknessM` is
+  /// metres, `cover/slab` is already millimetres.
+  final double mmPerUnit;
+
+  /// The range a value is believable in, in millimetres. Outside it the
+  /// assistant refuses rather than writes: 1800 for a slab is not a thickness.
+  final double minMm;
+  final double maxMm;
+}
+
+const List<_Field> _fields = <_Field>[
+  _Field('model', 'slabThicknessM', 'سماكة البلاطة', 'slab thickness', 1000, 60, 600),
+  _Field('cover', 'slab', 'غطا البلاطة', 'slab cover', 1, 10, 75),
+];
+
+/// The words that name a field, already folded by [normText]: `سماكة` arrives
+/// as `سماكه`, `غطاء` as `غطا`.
+const Map<String, String> _fieldWords = <String, String>{
+  'سماكه': 'slabThicknessM',
+  'سمك': 'slabThicknessM',
+  'تخانه': 'slabThicknessM',
+  'thickness': 'slabThicknessM',
+  'غطا': 'cover',
+  'cover': 'cover',
+};
+
+/// Inputs the assistant knows are inputs and cannot yet propose a value for.
+/// Saying so is the answer; writing to a key it guessed is not.
+const Map<String, String> _unsupportedWords = <String, String>{
+  'حمل': 'live load',
+  'الاحمال': 'loads',
+  'load': 'loads',
+};
+
+/// A correction the reader has not confirmed yet.
+class CorrectionProposal {
+  const CorrectionProposal({
+    required this.module,
+    required this.key,
+    required this.value,
+    required this.fromText,
+    required this.toText,
+    required this.unitAr,
+    required this.unitEn,
+    required this.fieldAr,
+    required this.fieldEn,
+  });
+
+  final String module;
+  final String key;
+
+  /// The value as the project stores it.
+  final double value;
+
+  /// What the field holds now, and what it would hold after the write, in the
+  /// unit the field is read in.
+  final String fromText;
+  final String toText;
+  final String unitAr;
+  final String unitEn;
+  final String fieldAr;
+  final String fieldEn;
+}
+
+String _plainNum(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+_Field? _fieldFor(String key) {
+  for (final _Field f in _fields) {
+    if (f.key == key) return f;
+  }
+  return null;
+}
+
+/// Reads a correction out of a message, and answers with a proposal instead of
+/// writing it.
+///
+/// «لأ، البلاطة ١٨٠» is not a question: it names a number and the thing it is
+/// the number of. The answer says what would change and waits. Null means the
+/// message is not a correction, and the caller answers it as a question.
+AssistantAnswer? _correction(
+  AssistantIndex index,
+  String q,
+  List<String> words,
+  bool arabic,
+) {
+  final Match? m = RegExp(r'(?:^| )([0-9]+(?:[.][0-9]+)?)(?: |$)').firstMatch(q);
+  if (m == null) return null;
+  final double? typed = double.tryParse(m.group(1)!);
+  if (typed == null || typed <= 0) return null;
+
+  String? key;
+  for (final String w in words) {
+    final String? hit = _fieldWords[w];
+    if (hit != null) {
+      key = hit;
+      break;
+    }
+  }
+  // A slab named with a number and no field word: the slab's thickness is what
+  // a slab is corrected by, and the sentence says so in its answer.
+  key ??= _hasAny(words, _slabWords) ? 'slabThicknessM' : null;
+
+  if (key == null) {
+    String? unsupportedEn;
+    String? unsupportedAr;
+    for (final String w in words) {
+      final String? en = _unsupportedWords[w];
+      if (en != null) {
+        unsupportedEn = en;
+        unsupportedAr = w;
+      }
+    }
+    if (unsupportedEn == null) return null;
+    return AssistantAnswer(
+      question: q,
+      text: arabic
+          ? 'ده إدخال في التطبيق (${unsupportedAr!})، بس المساعد لسه مش بيعرف '
+              'يكتبه. اكتبه من شاشته.'
+          : 'That is an input in the app, but the assistant cannot write it yet: $unsupportedEn. '
+              'Write it from its own screen.',
+      found: false,
+    );
+  }
+
+  final _Field? field = _fieldFor(key);
+  if (field == null) return null;
+  final double toMm = typed;
+  if (toMm < field.minMm || toMm > field.maxMm) {
+    return AssistantAnswer(
+      question: q,
+      text: arabic
+          ? '${field.ar}: ${_plainNum(toMm)} بره المدى المعقول '
+              '(${_plainNum(field.minMm)} إلى ${_plainNum(field.maxMm)} مم). مش هكتبه.'
+          : '${field.en}: ${_plainNum(toMm)} is outside the believable range '
+              '(${_plainNum(field.minMm)} to ${_plainNum(field.maxMm)} mm). Not writing it.',
+      found: false,
+    );
+  }
+
+  final double? stored = index.project?.maybeNumber(field.module, field.key);
+  final String fromText =
+      stored == null ? '' : _plainNum(stored * field.mmPerUnit);
+  final CorrectionProposal proposal = CorrectionProposal(
+    module: field.module,
+    key: field.key,
+    value: toMm / field.mmPerUnit,
+    fromText: fromText,
+    toText: _plainNum(toMm),
+    unitAr: 'مم',
+    unitEn: 'mm',
+    fieldAr: field.ar,
+    fieldEn: field.en,
+  );
+  final String text = arabic
+      ? (fromText.isEmpty
+          ? '${field.ar} ${proposal.toText} ${proposal.unitAr}. أكتبها؟'
+          : '${field.ar} من ${proposal.fromText} إلى ${proposal.toText} '
+              '${proposal.unitAr}. أكتبها؟')
+      : (fromText.isEmpty
+          ? '${field.en} ${proposal.toText} ${proposal.unitEn}. Update?'
+          : '${field.en} from ${proposal.fromText} to ${proposal.toText} '
+              '${proposal.unitEn}. Update?');
+  return AssistantAnswer(question: q, text: text, proposal: proposal, found: true);
+}
+
+/// What the conversation is about, so a short question can be a follow-up.
+///
+/// It holds the element and the clause the last answer named, and nothing else:
+/// a value is never carried, because a carried value is a number the next
+/// answer did not read from the app.
+class AssistantContext {
+  const AssistantContext({this.elementId, this.kind, this.clause});
+
+  final String? elementId;
+  final String? kind;
+  final String? clause;
+
+  bool get isEmpty => elementId == null && kind == null && clause == null;
+}
+
+class AssistantReply {
+  const AssistantReply({required this.answer, required this.context});
+  final AssistantAnswer answer;
+  final AssistantContext context;
+}
+
+/// A question in a conversation: the answer, and what the next question can
+/// lean on.
+///
+/// A follow-up that names no element is asked again with the element the
+/// conversation is about, rather than being answered from a guess: "والحديد؟"
+/// after "ليه S1 فشل" is the same question about S1. When there is nothing to
+/// lean on and the question needs an element, the answer asks which one instead
+/// of picking.
+AssistantReply askInContext(
+  AssistantIndex index,
+  String question, {
+  required bool arabic,
+  AssistantContext context = const AssistantContext(),
+}) {
+  final String q = normText(question);
+  final List<String> tokens = q.split(' ').where((String t) => t.isNotEmpty).toList();
+  final List<String> words = withConjunctions(tokens);
+  final bool wantsSteel = _hasAny(words, _steelWords);
+  final bool wantsMissing = _hasAny(words, _missingWords);
+  final bool namesElement = _resolveElement(index, tokens, _resolveKind(words)) != null;
+
+  // A message that carries a number and the field it belongs to is a
+  // correction, not a question: it is answered with a proposal and written
+  // only when the reader confirms it.
+  final AssistantAnswer? correction = _correction(index, q, words, arabic);
+  if (correction != null) {
+    return AssistantReply(
+        answer: correction, context: _contextOf(correction, context));
+  }
+
+  AssistantAnswer answer = ask(index, question, arabic: arabic);
+
+  // The follow-up: no element named, one is remembered, and the question is one
+  // that needs an element.
+  if (!answer.found &&
+      !namesElement &&
+      context.elementId != null &&
+      (wantsSteel || wantsMissing)) {
+    answer = ask(index, '$question ${context.elementId}', arabic: arabic);
+  }
+
+  // Nothing to lean on, and the question cannot be answered without an element.
+  if (!answer.found && !namesElement && context.elementId == null &&
+      (wantsSteel || wantsMissing) && index.elementIds.isNotEmpty) {
+    final String examples = index.elementIds.take(4).join(arabic ? '، ' : ', ');
+    answer = AssistantAnswer(
+      question: question,
+      text: arabic
+          ? 'عن أنهي عنصر؟ اكتب واحد منهم: ${ltrRefs(examples)}.'
+          : 'Which element? Name one of: ${index.elementIds.take(4).join(', ')}.',
+      found: false,
+    );
+  }
+
+  return AssistantReply(answer: answer, context: _contextOf(answer, context));
+}
+
+/// What the next question may lean on: the element the answer was about, and
+/// the clause it named.
+AssistantContext _contextOf(AssistantAnswer a, AssistantContext previous) {
+  String? element = previous.elementId;
+  for (final ElementCheck c in a.checks) {
+    element = c.elementId;
+    break;
+  }
+  if (element == previous.elementId) {
+    for (final SteelRow s in a.steel) {
+      element = s.element;
+      break;
+    }
+  }
+  for (final MissingRow m in a.missing) {
+    element ??= m.element;
+    break;
+  }
+  final String? clause = a.clauses.isNotEmpty ? a.clauses.first.reference : previous.clause;
+  return AssistantContext(elementId: element, clause: clause, kind: previous.kind);
 }

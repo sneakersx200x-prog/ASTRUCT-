@@ -7,6 +7,7 @@
 // waits on, instead of a number from anywhere else.
 
 import '../engine/design/schedule/schedule_engine.dart';
+import '../engine/input/project/project.dart';
 import '../engine/design/slab/slab_schedule.dart';
 import '../engine/results/checks_for_model.dart';
 import '../engine/results/project_reading.dart';
@@ -93,6 +94,7 @@ class AssistantIndex {
     required this.clauses,
     required this.labels,
     required this.gaps,
+    this.project,
   });
 
   /// False when no project is open at all.
@@ -112,11 +114,49 @@ class AssistantIndex {
   /// inputs, or the slab's, in the app's words.
   final List<String> gaps;
 
+  /// The open project, so a correction can read the value it is about to
+  /// replace. The assistant reads a number; it never carries one, and the
+  /// "from" in a proposal is read here at the moment the proposal is made.
+  final Project? project;
+
   bool get empty => checks.isEmpty && steel.isEmpty && missing.isEmpty;
 
   /// Read the open project. Null-safe by construction: a project that is not
   /// open, or that does not hold what the model needs, produces gaps rather
   /// than a design.
+  /// The index built for this exact state of the project, kept for the session.
+  ///
+  /// Building it is the page's whole open cost - 1.3 s against 95 ms for fifty
+  /// replayed questions - so a second open of the same conversation on the same
+  /// values should not pay it again. The key is the project itself and how many
+  /// times its values have been written (`Project.writeCount`, a session stamp):
+  /// a write bumps the count and the next open builds again, and a different
+  /// project - or the same one reloaded from disk, which is a new object - is a
+  /// different key. Nothing else invalidates it, because nothing else can change
+  /// what the index reads.
+  static final Map<String, AssistantIndex> _cache = <String, AssistantIndex>{};
+
+  static String _cacheKey(AppState app) {
+    final Project? p = app.project;
+    if (p == null) return 'none';
+    return '${identityHashCode(p)}|${p.writeCount}';
+  }
+
+  /// The index for this project state, built once per state.
+  static AssistantIndex of(AppState app) {
+    final String key = _cacheKey(app);
+    final AssistantIndex? hit = _cache[key];
+    if (hit != null) return hit;
+    final AssistantIndex built = build(app);
+    // One entry is enough for the conversation in front of him; the map is
+    // cleared rather than grown, so a long session does not hold every design
+    // it ever built.
+    _cache
+      ..clear()
+      ..[key] = built;
+    return built;
+  }
+
   static AssistantIndex build(AppState app) {
     final p = app.project;
     if (p == null) {
@@ -167,7 +207,7 @@ class AssistantIndex {
         final SlabScheduleRow r = k.row;
         steel.add(SteelRow(
           element: k.panel,
-          member: trf('slab mark {0}', <String>[r.mark]),
+          member: '${r.mark} · ${tr('Slab')}',
           bars: r is SlabBarRow
               ? '${r.role}: ${r.number} × ${r.bar.call}'
               : tr('no bar was chosen for this panel'),
@@ -209,6 +249,7 @@ class AssistantIndex {
 
     return AssistantIndex(
       hasProject: true,
+      project: p,
       checks: checks,
       steel: steel,
       missing: missing,

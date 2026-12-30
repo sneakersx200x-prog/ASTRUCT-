@@ -19,6 +19,8 @@
 //
 // An element none of them reaches gets a row that says so and why, not a gap:
 // an element missing from a table reads as one that passed.
+import 'package:astruct/l10n/l10n.dart';
+
 import '../../input/tools/concrete_strength.dart' show fctrNmm2;
 import '../../results/check.dart';
 import '../../results/source_ref.dart';
@@ -100,6 +102,26 @@ enum SlabShrinkage {
 /// [providedMm2PerMetre] is what the design places in the weaker direction -
 /// the one the clause is about - and [thicknessMm] is the gross depth the ratio
 /// is taken on. Null in either is NOT COMPUTED with the reason, never a pass.
+/// The sentence that names the requirement, as a key with two slots: the
+/// element, and the limbs the clause takes the greater of.
+const String kRequirementNote =
+    'the requirement for {0} is the greater of {1}';
+
+/// Why the row is a dash rather than a verdict.
+///
+/// The comparison this clause needs is the steel extended in the direction at
+/// the section, and the moment steel only covers the minimum where it runs: a
+/// bottom bar that stops at a cut-off point does not cover the rest of the
+/// span. This design names a bar per direction at its worst section and holds
+/// no start and end for it, so the area at a section is not a number the app
+/// can read - and a dash is truer than a pass built on the panel's largest
+/// area, which would turn a slab reinforced at mid-span only into a green row.
+const String kNoExtentNote =
+    'the comparison needs the steel extended in this direction at the section, '
+    'and this design names a bar per direction without where each one starts '
+    'and ends, so the row stays a dash rather than a pass built on the '
+    'panel\'s largest area';
+
 Check slabShrinkageCheck({
   required String elementId,
   required SlabShrinkage which,
@@ -120,18 +142,30 @@ Check slabShrinkageCheck({
       nameKey: 'Shrinkage and temperature steel',
       verdict: CheckVerdict.notComputed,
       source: source,
-      noteEn: 'the grade or the thickness is not held, so the clause asks for '
-          'an area this app cannot work out',
+      noteEn: enf(
+        'the grade or the thickness is not held, so the clause asks for an '
+        'area this app cannot work out',
+        const <String>[],
+      ),
+      noteAr: arf(
+        'the grade or the thickness is not held, so the clause asks for an '
+        'area this app cannot work out',
+        const <String>[],
+      ),
       atMost: false,
     );
   }
   final double ratio = shrinkageRatio(fcu: fcu, mildSteel: mildSteel);
   final double gross = thicknessMm * 1000; // mm2 per metre of width
   double required = ratio * gross;
-  final List<String> limbs = <String>[
-    '${(ratio * 100).toStringAsFixed(2)} per cent of the gross section, '
-        '${(ratio * gross).toStringAsFixed(0)} mm2 a metre',
+  const String kRatioLimb =
+      '{0} per cent of the gross section, {1} mm2 a metre';
+  final List<String> limbArgs = <String>[
+    (ratio * 100).toStringAsFixed(2),
+    (ratio * gross).toStringAsFixed(0),
   ];
+  final List<String> limbs = <String>[enf(kRatioLimb, limbArgs)];
+  final List<String> limbsAr = <String>[arf(kRatioLimb, limbArgs)];
   if (which.hasPointSixOverFy) {
     if (fy == null || fy <= 0) {
       return Check(
@@ -140,14 +174,24 @@ Check slabShrinkageCheck({
         nameKey: 'Shrinkage and temperature steel',
         verdict: CheckVerdict.notComputed,
         source: source,
-        noteEn: 'the clause asks for 0.6/f_y of the gross section and the steel '
-            'grade is not held',
+        noteEn: enf(
+          'the clause asks for 0.6/f_y of the gross section and the steel grade '
+          'is not held',
+          const <String>[],
+        ),
+        noteAr: arf(
+          'the clause asks for 0.6/f_y of the gross section and the steel grade '
+          'is not held',
+          const <String>[],
+        ),
         atMost: false,
       );
     }
     final double fromFy = 0.6 / fy * gross;
     if (fromFy > required) required = fromFy;
-    limbs.add('0.6/f_y of it, ${fromFy.toStringAsFixed(0)} mm2 a metre');
+    const String kFyLimb = '0.6/f_y of it, {0} mm2 a metre';
+    limbs.add(enf(kFyLimb, <String>[fromFy.toStringAsFixed(0)]));
+    limbsAr.add(arf(kFyLimb, <String>[fromFy.toStringAsFixed(0)]));
   }
   // 6-7-4-4, Eq [6-61-b] on p.6-76: the reinforced slab on grade carries at
   // least 0.3 f_ctr/f_y. Without it the row asked 0.15 per cent of a 140 mm
@@ -160,21 +204,31 @@ Check slabShrinkageCheck({
         nameKey: 'Shrinkage and temperature steel',
         verdict: CheckVerdict.notComputed,
         source: source,
-        noteEn: 'Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not '
-            'held',
+        noteEn: enf(
+          'Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not held',
+          const <String>[],
+        ),
+        noteAr: arf(
+          'Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not held',
+          const <String>[],
+        ),
         atMost: false,
       );
     }
     final double fctr = fctrNmm2(fcu: fcu, fy: fy);
     final double fromFctr = 0.3 * fctr / fy * gross;
     if (fromFctr > required) required = fromFctr;
-    limbs.add('0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76, '
-        '${fromFctr.toStringAsFixed(0)} mm2 a metre');
+    const String kFctrLimb =
+        '0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76, {0} mm2 a metre';
+    limbs.add(enf(kFctrLimb, <String>[fromFctr.toStringAsFixed(0)]));
+    limbsAr.add(arf(kFctrLimb, <String>[fromFctr.toStringAsFixed(0)]));
   }
   if (which.hasFiveBarFloor && kFiveBars10PerMetreMm2 > required) {
     required = kFiveBars10PerMetreMm2;
-    limbs.add('never fewer than five 10 mm bars a metre, '
-        '${kFiveBars10PerMetreMm2.toStringAsFixed(0)} mm2');
+    const String kFiveBarLimb =
+        'never fewer than five 10 mm bars a metre, {0} mm2';
+    limbs.add(enf(kFiveBarLimb, <String>[kFiveBars10PerMetreMm2.toStringAsFixed(0)]));
+    limbsAr.add(arf(kFiveBarLimb, <String>[kFiveBars10PerMetreMm2.toStringAsFixed(0)]));
   }
   // The requirement is known and the placed steel is not: the row carries the
   // number the clause asks for and says that nothing was placed against it. Two
@@ -196,8 +250,18 @@ Check slabShrinkageCheck({
           ),
     source: source,
     atMost: false,
-    noteEn: 'the requirement for ${which.what} is the greater of '
-        '${limbs.join(', and ')}',
+    noteEn: enf(kRequirementNote, <String>[
+      which.what,
+      limbs.join(', and '),
+    ]) +
+        (providedMm2PerMetre == null ? ' ${enf(kNoExtentNote, const <String>[])}' : ''),
+    noteAr: arf(kRequirementNote, <String>[
+      arf(which.what, const <String>[]),
+      limbsAr.join(' ${arf('and', const <String>[])} '),
+    ]) +
+        (providedMm2PerMetre == null
+            ? ' ${arf(kNoExtentNote, const <String>[])}'
+            : ''),
   );
 }
 

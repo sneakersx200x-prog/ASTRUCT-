@@ -162,11 +162,11 @@ const Map<String, String> _ar = {
   // The effective length, table against the general route of p.6-44.
   'Effective length': 'الطول الفعال',
   'the table {0} · the general route {1} · the design is on the {2}':
-      'الجدول {0} · الطريق العام {1} · التصميم على {2}',
+      'الجدول {0} · الطريقة العامة {1} · التصميم على {2}',
   'table, which the page permits for ordinary buildings (item 3, p.6-45)':
       'الجدول، لأن البند ⁦3⁩ ص.⁦6-45⁩ بيجيز استخدام قيمه في المباني العادية',
   'general route, because the table prints no cell for this pair of ends':
-      'الطريق العام، لأن الجدول مش مطبوع فيه خلية للطرفين دول',
+      'الطريقة العامة، لأن الجدول مش مطبوع فيه خلية للطرفين دول',
   // The two alpha fields on the bracing card.
   'alpha at the base (Eq 6-35)': 'α عند القاعدة (6-35)',
   'Effective length factor, stated': 'معامل الطول الفعال، مدخل بخط إيد',
@@ -1051,7 +1051,7 @@ const Map<String, String> _ar = {
   'The section as a whole': 'القطاع ككل',
   'every row of the section passes': 'كل صفوف القطاع عداية',
   'the section is {0}: {1} rows are not a pass':
-      'القطاع \u2066{0}\u2069: \u2066{1}\u2069 صفوف مش عداية',
+      'القطاع \u2066{0}\u2069: فيه \u2066{1}\u2069 صف مش عداي',
   // The clear spacing between a column's bars, cl 7-3-3-1 on p.7-6. The
   // aggregate limb is named and not applied, and the sentence says so: a note
   // that quietly dropped half a clause reads as if the clause had one limb.
@@ -2348,7 +2348,8 @@ const Map<String, String> _ar = {
   'Rebar': 'التسليح',
   'Section': 'القطاع',
   'Section of the column': 'المقطع',
-  'Bracing, and what it could not read': 'التقييد، واللي مش قادر يقراه',
+  'Bracing, and what it could not read':
+      'التقييد: اللي مسجل، واللي التطبيق مش قادر يحدده',
   'Cut at level': 'القطع عند منسوب',
   'Cuts across the plan, from one side.':
       'بيقطع في المسقط الأفقي، من ناحية واحدة.',
@@ -2739,7 +2740,15 @@ const Map<String, String> _ar = {
   'P_u against the section capacity, at {0} % utilisation.': 'P_u مقابل مقاومة القطاع، بنسبة استغلال {0}٪.',
   "The equivalent moment after beta against that direction's capacity.": 'العزم المكافئ بعد β مقابل قدرة الاتجاه.',
   'The same comparison in the other direction.': 'نفس المقارنة في الاتجاه التاني.',
-  'Provided {0} mm2 against a minimum of {1} mm2, which is the greater of the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 built), and the strength limb at mu = {3} % on P_d = {4} kN, {5} mm2 ({9} % of the {10} mm2 required). Governing: {6}.': 'المسلح \u2066{0}\u2069 مم² مقابل حد أدنى \u2066{1}\u2069 مم²، وهو الأعلى من أرضية على القطاع الفعلي \u2066{2}\u2069 مم² (\u2066{7}\u2069٪ من \u2066{8}\u2069 مم² المنفذة)، وحد المقاومة عند \u2066μ = {3}\u2069٪ على \u2066P_d = {4} kN\u2069 = \u2066{5}\u2069 مم² (\u2066{9}\u2069٪ من \u2066{10}\u2069 مم² المطلوبة). الحاكم: {6}.',
+  'Provided {0} mm2 against a minimum of {1} mm2. The minimum is the '
+      'greater of:\n'
+      '• the floor on the actual section, {2} mm2 ({7} % of the {8} mm2 built)\n'
+      '• the strength limb at mu = {3} % on P_d = {4} kN, {5} mm2 ({9} % of the {10} mm2 required)\n'
+      'Governing: {6}.': 'المسلح \u2066{0}\u2069 مم² مقابل حد أدنى \u2066{1}\u2069 مم².\n'
+      'الحد الأدنى هو الأعلى من:\n'
+      '• أرضية على القطاع الفعلي \u2066{2}\u2069 مم² · \u2066{7}\u2069٪ من \u2066{8}\u2069 مم² المنفذة\n'
+      '• حد المقاومة عند \u2066μ = {3}\u2069٪ على \u2066P_d = {4} kN\u2069 = \u2066{5}\u2069 مم² · \u2066{9}\u2069٪ من \u2066{10}\u2069 مم² المطلوبة\n'
+      'الحاكم: {6}.',
   "The ceiling by the column's position, with the ratio taken on the actual section. This is the ceiling; the row above is the floor, and they are not the same check.{0}": 'الحد الأقصى حسب موضع العمود، والنسبة محسوبة على القطاع الفعلي. ده السقف، والصف اللي فوقه هو الأرضية، والاتنين مش نفس الفحص.{0}',
   'Past the table the code raises the minimum steel by Eq 6-48 or 6-49, and the column then takes an additional moment, so the state is a review.': 'لو النحافة عدت الجدول، الكود بيرفع الحد الأدنى للتسليح بمعادلة 6-48 أو 6-49، والعمود بياخد عزم إضافي بعد كده، فالحالة مراجعة.',
   'the 0.60 % floor on the actual section': 'أرضية 0.60٪ على القطاع الفعلي',
@@ -4375,6 +4384,16 @@ const Map<String, String> _ar = {
   'WIND': 'الرياح',
   'Design method': 'طريقة التصميم',
   'An ordinary building, 7-3': 'مبنى عادي، 7-3',
+  'New conversation': 'محادثة جديدة',
+  ', with {0}': '، مع {0}',
+  'Compute': 'احسب',
+  'The answer is not computed yet': 'الإجابة لسه مش محسوبة',
+  'Update': 'تحديث',
+  'No': 'لأ',
+  '{0} checks on this project · {1} bar rows · {2} clauses':
+      '{0} فحص على المشروع ده · {1} صف حديد · {2} بند',
+  'Ask about a check, a bar row or a clause. Answers come from what the app computed and from the clauses it cites; a question it cannot answer says so.':
+      'اسأل عن فحص أو سطر في الرسم أو بند. الإجابة من اللي التطبيق حسبه ومن البنود اللي بيستشهد بيها؛ والسؤال اللي التطبيق مالوش فيه إجابة بيقول كده.',
   'An unusual or vibrating structure': 'منشأ غير عادي أو معرض للاهتزاز',
   'Exposure': 'التعرض',
   'Building height': 'ارتفاع المبنى',
@@ -6238,6 +6257,7 @@ const Map<String, String> _ar = {
   'Crack width  w_k': 'عرض الشرخ  \u2066w_k\u2069',
   'the check was refused': 'الفحص مرفوض',
   'against w_kmax ': 'مقابل \u2066w_kmax\u2069 ',
+  'crack width limit': 'حد عرض الشرخ',
   'FLEXURE': 'الانحناء',
   'CRACKING': 'الشروخ',
   'Beam support': 'ارتكاز الكمرة',
@@ -7117,6 +7137,19 @@ const Map<String, String> _ar = {
   'Footing {0}': 'قاعدة {0}',
   'Slab {0}': 'بلاطة {0}',
   'Highest utilisation': 'أقصى استغلال',
+  'the requirement for {0} is the greater of {1}': 'المطلوب لـ{0} هو الأكبر من {1}',
+  'and': 'و',
+  'the comparison needs the steel extended in this direction at the section, and this design names a bar per direction without where each one starts and ends, so the row stays a dash rather than a pass built on the panel\'s largest area': 'المقارنة محتاجة مساحة الحديد الممتد في الاتجاه ده عند المقطع، والتصميم بيسمي سيخ لكل اتجاه من غير ما يقول كل سيخ بيبدأ وينتهي فين، فالسطر بيفضل شرطة مش عدى مبني على أكبر مساحة في البلاطة',
+  '{0} per cent of the gross section, {1} mm2 a metre': '{0} في المية من القطاع الكلي، {1} مم2 للمتر',
+  '0.6/f_y of it, {0} mm2 a metre': '0.6/f_y منها، {0} مم2 للمتر',
+  '0.3 f_ctr/f_y of it, Eq [6-61-b] on p.6-76, {0} mm2 a metre': '0.3 f_ctr/f_y منها، معادلة 6-61-b ص.6-76، {0} مم2 للمتر',
+  'never fewer than five 10 mm bars a metre, {0} mm2': 'مش أقل من خمس أسياخ 10 مم في المتر، {0} مم2',
+  'a suspended slab': 'بلاطة معلقة',
+  'a slab cast on the ground': 'بلاطة مصبوبة على الأرض',
+  'the grade or the thickness is not held, so the clause asks for an area this app cannot work out': 'الدرجة أو السمك مش موجود، فالبند بيطلب مساحة التطبيق مش قادر يحسبها',
+  'the clause asks for 0.6/f_y of the gross section and the steel grade is not held': 'البند بيطلب 0.6/f_y من القطاع الكلي ودرجة الحديد مش موجودة',
+  'Eq [6-61-b] asks for 0.3 f_ctr/f_y and the steel grade is not held': 'معادلة 6-61-b بتطلب 0.3 f_ctr/f_y ودرجة الحديد مش موجودة',
+  'under review: {0} · {1} · {2} %': 'تحت المراجعة: {0} · {1} · {2} %',
   'no check carries both a number and a limit yet': 'مفيش فحص معاه رقم وحد في نفس الوقت لسه',
   'the other {0} checks': 'الفحوصات التانية: {0}',
   '6-1 (d), printed p.6-1: reaction at the first support +10%, shear at the face of the first interior support of an end span +20%': '6-1 د، المطبوع ص.6-1: رد الفعل عند أول ارتكاز +10%، والقص عند وجه أول ركيزة داخلية لبحر طرفي +20%',
@@ -7778,10 +7811,20 @@ String ltrIsolate(String text) => '\u2066$text\u2069';
 /// still carries its own direction and reorders the digits beside it. Round the
 /// digits alone the page reads 6-7 in any sentence that holds it.
 String pageRef(String page) {
-  final String digits =
-      latinDigits(page.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), '').trim())
-          .replaceFirst(RegExp(r'^[-\s]+'), '');
-  return isArabic ? 'ص.${ltrIsolate(digits)}' : 'p.$digits';
+  // A clause can sit on more than one page ("6-7, 4-57"), and the pages are
+  // separate numbers: one isolate round both let the second page's digits turn
+  // around, and the Latin comma between them read as part of the first number.
+  final List<String> pages = page
+      .split(',')
+      .map((String p) =>
+          latinDigits(p.replaceFirst(RegExp(r'^(p\.|ص\.)\s*'), '').trim())
+              .replaceFirst(RegExp(r'^[-\s]+'), ''))
+      .where((String p) => p.isNotEmpty)
+      .toList();
+  if (pages.isEmpty) return isArabic ? 'ص.' : 'p.';
+  final String joined =
+      isArabic ? pages.map(ltrIsolate).join('، ') : pages.join(', ');
+  return isArabic ? 'ص.${joined}' : 'p.${joined}';
 }
 
 /// A number written the way a printed book writes it: the digits a page and a

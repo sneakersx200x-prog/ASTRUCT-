@@ -486,6 +486,7 @@ class RibCurtailment {
     required this.developmentMm,
     required this.cutOffFromFaceMm,
     required this.caveat,
+    this.noLongerRequiredFromFaceMm,
   });
 
   /// The bars one rib needs for the steel the design asks for.
@@ -501,6 +502,12 @@ class RibCurtailment {
   /// face of the support. Null when the app does not know the moment along the
   /// span.
   final double? cutOffFromFaceMm;
+
+  /// The section where the bars that run on stop being enough, measured from the
+  /// face of the support: the point cl 4-2-5-4 item أ calls the section the bars
+  /// are no longer required at. [cutOffFromFaceMm] minus this is the length the
+  /// clause makes them extend past it.
+  final double? noLongerRequiredFromFaceMm;
 
   /// What this is and what it is not. Never empty.
   final String caveat;
@@ -551,6 +558,7 @@ RibCurtailment? ribCurtailment({
       barsToSupport: bars,
       developmentMm: ld,
       cutOffFromFaceMm: null,
+      noLongerRequiredFromFaceMm: null,
       caveat:
           'The note on curtailment in 6-2-2-4 is not read in this app, and a '
           'two-way or continuous panel has no moment diagram along the span '
@@ -577,11 +585,35 @@ RibCurtailment? ribCurtailment({
   // and the bars that run on stop being enough at the first point where it
   // passes their capacity. The bars that stop are anchored past that point by
   // the development length.
+  // cl 4-2-5-4 item أ, printed p.4-54, read at 600 dpi on 30 December: a bar
+  // that stops must extend past the section it is no longer required at by
+  // (l_d + 0.30d). The 0.30d is the shift of the moment curve the clause names
+  // in the same sentence - "مقاسة من توزيع العزوم قبل الترحيل" - and it was not
+  // here: the bars stopped l_d past that section, a bar's length short of where
+  // the clause puts them.
+  final double d = depthMm - coverMm - barMm / 2;
+  final double shift = 0.3 * d;
+  // The second condition on the same item, figure (25-4) on printed p.4-55:
+  // the tail - the distance from the bar's end back to the section it is no
+  // longer required at - is not less than (0.7d or 10 phi) or L/20. The clause's
+  // own sentence on p.4-54 puts the same floor as d or (10 phi + 0.3d), so every
+  // form the page prints is taken and the largest governs: each of them is a
+  // minimum, and a floor that is left out shortens the bar.
+  final double tailFloor = <double>[
+    0.7 * d,
+    10 * barMm,
+    spanMm / 20,
+    d,
+    10 * barMm + shift,
+  ].reduce(math.max);
+  final double extension = math.max(ld + shift, tailFloor);
+  double? required;
   double? cutOff;
   for (var x = 0.0; x <= spanMm / 2; x += 5) {
     final m = wPerRib * (x / 1000) * ((spanMm - x) / 1000) / 2;
     if (m > capacity) {
-      cutOff = math.max(0, x - 5) + ld;
+      required = math.max(0, x - 5);
+      cutOff = required + extension;
       break;
     }
   }
@@ -590,11 +622,16 @@ RibCurtailment? ribCurtailment({
     barsToSupport: toSupport,
     developmentMm: ld,
     cutOffFromFaceMm: cutOff == null ? null : math.min(cutOff, spanMm),
+    noLongerRequiredFromFaceMm:
+        required == null ? null : math.min(required, spanMm),
     caveat:
         'The note on curtailment in 6-2-2-4 is not read in this app. What is '
         'computed is where the bars that do not run to the support stop '
-        'carrying the moment of a uniform load, plus the development length of '
-        '${ld.toStringAsFixed(0)} mm, on a span of '
+        'carrying the moment of a uniform load '
+        '(${required == null ? '-' : '${required.toStringAsFixed(0)} mm'}), plus '
+        'the development length of ${ld.toStringAsFixed(0)} mm and the 0.30d '
+        'shift of cl 4-2-5-4 item أ (${shift.toStringAsFixed(0)} mm at an '
+        'effective depth of ${d.toStringAsFixed(0)} mm), on a span of '
         '${(spanMm / 1000).toStringAsFixed(2)} m.',
   );
 }

@@ -22,6 +22,7 @@ import '../../widgets/design_screen.dart';
 import '../../widgets/model_size_field.dart';
 import '../../widgets/section_card.dart';
 import '../../engine/input/project/crack_section.dart';
+import '../../widgets/gap_name.dart';
 
 class BeamsScreen extends StatefulWidget {
   const BeamsScreen({super.key, this.model, this.gaps = const <String>[]});
@@ -66,7 +67,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  '${tr('missing')}: ${gaps.map(tr).join(' · ')}',
+                  '${tr('missing')}: ${gaps.map(gapName).join(' · ')}',
                   style: ts(context, size: 12.5, color: t.amber),
                 ),
                 const SizedBox(height: 10),

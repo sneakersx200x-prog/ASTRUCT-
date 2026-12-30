@@ -28,6 +28,7 @@ import '../../engine/input/project/geotech_project.dart';
 import '../../engine/input/project/project_inputs.dart';
 import 'package:astruct/l10n/l10n.dart';
 import '../../state/app_state.dart';
+import '../../widgets/gap_name.dart';
 
 /// One of the six cards at the top of the page.
 class ResultCard {
@@ -225,18 +226,6 @@ class ResultsData {
   /// A model key in the page's words. The gap is the answer, and a key an
   /// engineer has to look up is not an answer: each one is the field's own name
   /// on the sheet that writes it.
-  static String _gapName(String key) => tr(switch (key) {
-    'floors' => 'the number of storeys',
-    'storeyHeights' => 'the storey heights',
-    'columnSideM' => 'the column side',
-    'beamWidthM' => 'the beam width',
-    'slabThicknessM' => 'the slab thickness',
-    'xSpans' => 'the spans in X',
-    'ySpans' => 'the spans in Y',
-    'project' => 'a project',
-    _ => key,
-  });
-
   static ResultsData read(AppState app) {
     final Project? project = app.project;
     if (project == null) {
@@ -261,7 +250,7 @@ class ResultsData {
       final String why = grid
           ? tr('the project has no grid yet: no spans are entered')
           : trf('the building is not built yet: {0} is not entered', <String>[
-              gaps.map(_gapName).join(' · '),
+              gaps.map(gapName).join(' · '),
             ]);
       return ResultsData(
         projectName: name,

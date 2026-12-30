@@ -285,23 +285,55 @@ class SourceRef {
   String get _referenceWords {
     final String r = referenceText;
     if (!_arabic) return r;
+    // A citation carries its own words: "item 2", "Table 4-9", "Eq 4-76". The
+    // prefix forms are translated first, then any `item N` left inside the
+    // reference - a clause cited as "6-2-1-2-3 item 2, with 4-2-5-4-1 item ب"
+    // printed two English words in an Arabic row, and a reader who is told a
+    // clause number is being quoted reads `item 2` as part of the number.
+    String out = r;
     for (final String en in <String>['Eq. ', 'Eq ', 'Table. ', 'Table ', 'Item ', 'item ']) {
-      if (r.startsWith(en)) {
-        final String rest = r.substring(en.length);
+      if (out.startsWith(en)) {
+        final String rest = out.substring(en.length);
         final String word = en.trim().toLowerCase();
-        return trf(word == 'eq'
+        out = trf(word == 'eq'
             ? 'equation {0}'
             : word == 'table'
                 ? 'table {0}'
                 : 'item {0}', <String>[rest]);
+        break;
       }
     }
-    // A clause number is Latin digits and hyphens inside a right-to-left line.
-    // Unisolated, `4-3-1-2` renders as `2-1-3-4` and the citation points at a
-    // clause the book does not have - seen in the deflection row's own render
-    // on 30 Dec 2026. Every other kind of reference was already isolated here;
-    // the code reference, the one that matters most, was not.
-    return '\u2066$r\u2069';
+    // "6-2-1-2-3 item 2, with 4-2-5-4-1 item ب" is one clause pointing at
+    // another. Printed as it stands in an Arabic row it carried two English
+    // words and an English comma between two clause numbers, and the row read
+    // as if the numbers themselves were part of a foreign sentence.
+    out = out.replaceAllMapped(
+      RegExp(r'([0-9][0-9\-]*)\s+[Ii]tem\s+([0-9]+|[\u0621-\u064A])'),
+      (Match m) => trf('{0} of {1}', <String>[
+        trf('item {0}', <String>[m.group(2)!]),
+        m.group(1)!,
+      ]),
+    );
+    final List<String> withParts = out.split(', with ');
+    if (withParts.length > 1) {
+      String joined = withParts.first;
+      for (final String part in withParts.skip(1)) {
+        joined = '$joined${trf(', with {0}', <String>[part])}';
+      }
+      out = joined;
+    }
+    out = out.replaceAllMapped(
+      RegExp(r'[Ii]tem ([0-9]+)'),
+      (Match m) => trf('item {0}', <String>[m.group(1)!]),
+    );
+    // A clause number is Latin digits and hyphens inside a right-to-left line,
+    // and unisolated `4-3-1-2` renders as `2-1-3-4`. But a reference that now
+    // holds an Arabic word - "البند 2 من 6-2-1-2-3" - cannot be isolated whole:
+    // an isolate is one direction, and the Arabic inside it would be laid out
+    // the wrong way round. Those are isolated fragment by fragment where they
+    // are printed (`ltrRefs`), which is the display path's job.
+    if (RegExp(r'[\u0621-\u064A]').hasMatch(out)) return out;
+    return '\u2066$out\u2069';
   }
 
   /// The comma between a clause and its page, in the page's language.

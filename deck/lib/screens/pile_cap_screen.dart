@@ -289,7 +289,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
                             // "section" on every line is what overflowed the
                             // dropdown on a 360 phone.
                             child: Text(
-                              '${s.number} \u00b7 w_kmax '
+                              // The symbol was printed raw: a reader saw
+                              // `w_kmax` where the sheet says a limit. The
+                              // word is the dictionary's, and the number
+                              // follows it.
+                              '${s.number} \u00b7 ${tr('crack width limit')} '
                               '${s.wMaxMm.toStringAsFixed(2)} mm',
                             ),
                           ),

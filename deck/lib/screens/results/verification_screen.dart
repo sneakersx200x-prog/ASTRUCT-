@@ -22,6 +22,7 @@ import '../../state/app_state.dart';
 import '../../theme/text.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/gap_name.dart';
 
 /// The page's own order: a failure first, then a row that could not be
 /// computed, then the states that are not a verdict on the element, and a pass
@@ -62,18 +63,6 @@ class VerificationScreen extends StatefulWidget {
 /// A model key in the page's words. The gap is the answer, and a key an
 /// engineer has to look up is not an answer: each one is the field's own name
 /// on the sheet that writes it.
-String gapName(String key) => tr(switch (key) {
-  'floors' => 'the number of storeys',
-  'storeyHeights' => 'the storey heights',
-  'columnSideM' => 'the column side',
-  'beamWidthM' => 'the beam width',
-  'slabThicknessM' => 'the slab thickness',
-  'xSpans' => 'the spans in X',
-  'ySpans' => 'the spans in Y',
-  'project' => 'a project',
-  _ => key,
-});
-
 /// The sentence a page with no rows prints, and what the reader does about it.
 ///
 /// Three states, and each has two lines: what is missing, and the step that

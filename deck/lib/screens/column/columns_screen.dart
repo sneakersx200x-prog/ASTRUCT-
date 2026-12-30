@@ -23,7 +23,6 @@
 //   columns the frame never reached - named, not designed on a zero moment;
 //   rows - one per column group, each carrying its own section and steel.
 import 'package:flutter/material.dart';
-import '../../engine/input/dimensions.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
@@ -43,6 +42,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/bidi_text.dart';
 import '../../widgets/check_row.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/gap_name.dart';
 
 /// Which question the page is answering.
 enum _Mode { engine, section }
@@ -164,6 +164,14 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final double? h = p.maybeNumber(_module, 'h');
     if (b != null) _b.text = _spell(b);
     if (h != null) _h.text = _spell(h);
+    // The mode the page opens on is the project's, like the four numbers above
+    // it. It used to live in the page's own state: a reader who chose "I have a
+    // section" and came back found the page on the engine's mode again, with
+    // the section he stated judged by a design he did not ask for.
+    final num? mode = p.maybeNumber(_module, 'mode');
+    if (mode != null) {
+      _mode = mode.round() == 1 ? _Mode.section : _Mode.engine;
+    }
   }
 
   static String _spell(double v) =>
@@ -183,8 +191,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final ProjectInputs inputs = ProjectInputs(
       project: project,
       beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-      columnLeastDimensionMm: (model?.columnSideM ?? kColumnSideM) * 1000,
-      slabThicknessMm: (model?.slabThicknessM ?? kSlabThicknessM) * 1000,
+      columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
     );
     final MaterialsReadiness grades = materialsReadiness(inputs);
 
@@ -256,7 +263,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 context,
                 t,
                 tr('Not computed'),
-                '${tr('the project has no grid yet')}: ${missing.map(tr).join(' · ')}',
+                '${tr('the project has no grid yet')}: ${missing.map(gapName).join(' · ')}',
               ));
       } else if (design.groups.isEmpty && design.refusal != null) {
         // An empty page with no reason reads as "the building has no columns".
@@ -905,7 +912,16 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final bool on = _mode == mode;
     return Expanded(
       child: TextButton(
-        onPressed: () => setState(() => _mode = mode),
+        onPressed: () {
+          setState(() => _mode = mode);
+          // Written with the rest of the page's numbers: a choice the reader
+          // made is the project's answer, not the page's memory.
+          context.app.writeValue(
+            _module,
+            'mode',
+            mode == _Mode.section ? 1 : 0,
+          );
+        },
         child: Text(
           tr(key),
           style: TextStyle(
@@ -1282,10 +1298,17 @@ class _AlphaFieldState extends State<_AlphaField> {
       focusNode: _focus,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.done,
+      // A field with nothing in it and nothing said about it reads as a
+      // screen that forgot the row. The dash says the field is here and empty,
+      // and the line under it says why: the value is the engineer's to state,
+      // and the page does not carry a default for it.
       decoration: InputDecoration(
         isDense: true,
         labelText: widget.label,
-        hintText: tr('not stated'),
+        hintText: '—',
+        hintStyle: TextStyle(color: context.tokens.muted),
+        helperText: widget.stated == null ? tr('not stated') : null,
+        helperStyle: TextStyle(color: context.tokens.faint, fontSize: 11),
         border: const OutlineInputBorder(),
       ),
       onSubmitted: (_) => _commit(),

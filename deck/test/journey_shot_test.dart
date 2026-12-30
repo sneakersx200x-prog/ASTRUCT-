@@ -50,6 +50,10 @@ void log(String s) => print('JOURNEY $s');
 
 void main() {
   setUpAll(_fonts);
+  // A picture of a clock is not a picture of the app: the save banner prints
+  // the write's own time, so the clock is fixed here and the golden means the
+  // screen, not the minute it was taken.
+  setUp(() => saveClock = () => DateTime(2026, 1, 1, 9, 0));
 
   testWidgets('the path, 360 wide, Arabic', (WidgetTester t) async {
     final Directory dir = Directory('/tmp/journey-projects');
@@ -74,8 +78,12 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const AppShell(),
-      ),
+        home: Directionality(
+          // The app's own direction: an Arabic screen laid out left to
+          // right is not the screen he sees.
+          textDirection: TextDirection.rtl,
+          child: const AppShell(),
+        ),      ),
     ));
     await t.pump(const Duration(milliseconds: 500));
 
@@ -112,6 +120,11 @@ void main() {
     log('files on disk: ${dir.listSync().map((FileSystemEntity e) => e.path.split('/').last).toList()}');
     log('lastSave ok=${state.lastSave?.ok} sentence=${state.lastSave?.sentence()}');
     log('project after create: id=${state.project?.id} name=${state.project?.name}');
+    // The five things the walk claims, as assertions rather than pictures.
+    // 1. A project with its own dimensions exists, and it was written.
+    expect(state.project, isNotNull, reason: 'the create left no project');
+    expect(state.project!.name, 'مبنى سكني نموذجي');
+    expect(state.lastSave?.ok, isTrue, reason: 'the project was never written');
 
     if (state.project == null) {
       await t.tap(find.text('مبنى سكني نموذجي').first);
@@ -120,6 +133,9 @@ void main() {
     }
     await shoot('03_project_opened');
     log('project after open: id=${state.project?.id} name=${state.project?.name}');
+    // 2. Opened for real: the state holds the project, not a banner saying so.
+    expect(state.project?.id, isNotNull);
+    expect(find.text('مبنى سكني نموذجي'), findsWidgets);
     log('model gaps: ${state.modelGaps}');
 
     state.setNav('slab');
@@ -149,6 +165,17 @@ void main() {
       await realWait();
     }
     await shoot('05_slab_typed');
+    // 3. The typing reached the project, and the engine read it.
+    expect(
+      t.widget<TextField>(find.byKey(const ValueKey<String>('fcu'))).controller?.text,
+      '30',
+    );
+    expect(
+      t.widget<TextField>(find.byKey(const ValueKey<String>('thickness')))
+          .controller
+          ?.text,
+      '140',
+    );
     final List<String> results = find
         .descendant(of: find.byType(AppShell), matching: find.byType(Text))
         .evaluate()
@@ -222,8 +249,12 @@ void main() {
         key: const ValueKey<String>('restarted-app'),
         theme: AppTheme.build(Brightness.light, isAr: true, webFonts: false),
         debugShowCheckedModeBanner: false,
-        home: const AppShell(),
-      ),
+        home: Directionality(
+          // The app's own direction: an Arabic screen laid out left to
+          // right is not the screen he sees.
+          textDirection: TextDirection.rtl,
+          child: const AppShell(),
+        ),      ),
     ));
     await t.pump(const Duration(milliseconds: 400));
     await realWait(10);
@@ -249,6 +280,24 @@ void main() {
         '${(t.widget<TextField>(find.byKey(const ValueKey<String>('fcu')))).controller?.text}'
         ' thickness='
         '${(t.widget<TextField>(find.byKey(const ValueKey<String>('thickness')))).controller?.text}');
+    // 5. The values came back from the file, in a second app that never saw
+    //    the first one: this is the failure the user feels, and a log line
+    //    cannot fail a build.
+    expect(state2.project?.name, 'مبنى سكني نموذجي');
+    expect(
+      (t.widget<TextField>(find.byKey(const ValueKey<String>('fcu')))
+              .controller
+              ?.text),
+      '30',
+      reason: 'fcu did not survive the restart',
+    );
+    expect(
+      (t.widget<TextField>(find.byKey(const ValueKey<String>('thickness')))
+              .controller
+              ?.text),
+      '140',
+      reason: 'the thickness did not survive the restart',
+    );
     await shoot('09_after_restart_slab');
   });
 }
