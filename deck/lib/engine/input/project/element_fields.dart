@@ -13,7 +13,7 @@
 // so a screen, a test and a message cannot disagree about them.
 import '../../results/check.dart';
 import 'package:astruct/l10n/l10n.dart';
-import 'package:astruct/state/storage_keys.dart';
+import 'storage_keys.dart';
 import 'project.dart';
 
 class ElementField {

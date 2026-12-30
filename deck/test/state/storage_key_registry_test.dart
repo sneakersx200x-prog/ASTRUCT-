@@ -4,7 +4,8 @@
 // passes a module and a key. Written as two strings at the call site, a key
 // is a name nothing checks: the reader of a renamed key gets null, the design
 // falls back to its default, and the screen still shows the number he typed.
-// The registry (lib/state/storage_keys.dart) gives every key one constant, and
+// The registry (lib/engine/input/project/storage_keys.dart) gives every key
+// one constant, and
 // this test is what keeps the two sides of the file in step.
 //
 // It fails when:
@@ -14,7 +15,7 @@
 //     below with the reason it cannot be seen statically.
 import 'dart:io';
 
-import 'package:astruct/state/storage_keys.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Keys whose other side goes through a variable and cannot be seen here.
@@ -101,7 +102,7 @@ void main() {
   final Map<String, List<String>> readers = <String, List<String>>{};
   for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
     if (e is! File || !e.path.endsWith('.dart')) continue;
-    if (e.path.endsWith('state/storage_keys.dart')) continue;
+    if (e.path.endsWith('project/storage_keys.dart')) continue;
     final String source = e.readAsStringSync();
     _pairs(e.path, source, _write, 'write').forEach((String k, List<String> v) {
       (writers[k] ??= <String>[]).addAll(v);

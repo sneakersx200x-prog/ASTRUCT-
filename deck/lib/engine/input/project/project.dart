@@ -7,6 +7,7 @@
 import 'dart:convert';
 
 import '../tools/number_input.dart';
+import 'storage_keys.dart';
 
 const int kSchemaVersion = 3;
 
@@ -159,6 +160,38 @@ class Project {
     modified = DateTime.now();
     writeCount++;
   }
+
+  /// Writes a value under a key the registry declares.
+  ///
+  /// The string pair is still here because every screen still passes one; this
+  /// is the door the screens move to, one call site at a time, and when the
+  /// last one has moved the string pair goes and a hand-written key stops
+  /// compiling.
+  void put(StorageKey key, Object? value) =>
+      setValue(key.module, key.storedAs, value);
+
+  /// Takes a key the registry declares out of the project.
+  void take(StorageKey key) => clear(key.module, key.storedAs);
+
+  /// The value the project holds under a registry key, or null.
+  T? get<T>(StorageKey key) => value<T>(key.module, key.storedAs);
+
+  /// Whether the project holds a registry key at all.
+  bool holds(StorageKey key) => has(key.module, key.storedAs);
+
+  /// The number under a registry key, or null when the project holds none.
+  double? numberAt(StorageKey key) => maybeNumber(key.module, key.storedAs);
+
+  /// The list of numbers under a registry key, or [fallback].
+  List<double> numbersAt(StorageKey key, List<double> fallback) =>
+      numbers(key.module, key.storedAs, fallback);
+
+  /// The yes/no under a registry key, or null.
+  bool? boolAt(StorageKey key) => maybeBool(key.module, key.storedAs);
+
+  /// The list of words under a registry key, or [fallback].
+  List<String> stringsAt(StorageKey key, List<String> fallback) =>
+      strings(key.module, key.storedAs, fallback);
 
   void setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
