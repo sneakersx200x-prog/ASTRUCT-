@@ -58,8 +58,13 @@ void main() {
       lang: 'ar',
       model: m,
     );
-    File('/downloads/ribbed-ar.pdf').writeAsBytesSync(bytes);
+    // A temp folder, not /downloads: a test that writes where the user keeps
+    // their downloads is a test that only passes on a machine where somebody
+    // made that folder by hand, and the gate never does.
+    final Directory out = Directory.systemTemp.createTempSync('ribbed-ar');
+    final File file = File('${out.path}/ribbed-ar.pdf');
+    file.writeAsBytesSync(bytes);
     // ignore: avoid_print
-    print('WROTE /downloads/ribbed-ar.pdf ${bytes.length} bytes');
+    print('WROTE ${file.path} ${bytes.length} bytes');
   });
 }
