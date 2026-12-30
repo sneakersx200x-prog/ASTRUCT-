@@ -1,6 +1,6 @@
 // The two equilibrium checks of the seismic chapter, at the footing.
 //
-// 8-8-2-4 on printed p.152 of ECP 201 (2012 print, PDF 177) says the building
+// 8-8-2-4 on printed p.151 of ECP 201 (2012 print, PDF 176) says the building
 // must be in equilibrium under the 8-5 load combinations, "especially for
 // overturning and sliding". It prints no numerical factor: the factors are the
 // engineer's, and they are inputs here for that reason - a number the code does
@@ -17,7 +17,7 @@ import '../../results/source_ref.dart';
 
 /// The clause these two checks come from, as the print numbers it.
 const SourceRef kEquilibriumSource =
-    SourceRef.code201('8-8-2-4', page: 'p.152');
+    SourceRef.code201('8-8-2-4', page: 'p.151');
 
 /// The footing's own equilibrium, from numbers that are stated or absent.
 class FootingEquilibrium {

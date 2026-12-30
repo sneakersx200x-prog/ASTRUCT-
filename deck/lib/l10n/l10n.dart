@@ -917,7 +917,7 @@ const Map<String, String> _ar = {
   'no pile is in the model, so the bearing at the pile head is not computed: 4-2-4-1': 'مفيش خازوق في الموديل، فالارتكاز عند راس الخازوق مش محسوب: 4-2-4-1',
   'gravity': 'الجاذبية',
   '0.90 D - E_v': '0.90 D − Ev',
-  'ECP 201-2012 8-8-2-4, p.152': 'كود 201-2012، 8-8-2-4، ص152',
+  'ECP 201-2012 8-8-2-4, p.151': 'كود 201-2012، 8-8-2-4، ص151',
   'Sliding and overturning at the footing are computed on the horizontal load distributed over the lateral elements by their stiffness, with the torsional amplification of 8-7-3-2-4, p.138-139.': 'الانزلاق والانقلاب عند القاعدة محسوبين على الحمل الأفقي الموزع على العناصر الجانبية بجساءتها، مع التضخيم الالتوائي 8-7-3-2-4، ص138-139.',
   'Sliding and overturning at the footing are not computed yet: they need the horizontal load, distributed over the lateral elements by their stiffness (8-7-3-2-3 item 5, p.137) with the torsional amplification of 8-7-3-2-4, p.138-139, and that load is not wired to the footing.': 'الانزلاق والانقلاب عند القاعدة مش محسوبين لسه: محتاجين الحمل الأفقي موزع على العناصر الجانبية بجساءتها (8-7-3-2-3 بند 5، ص137) مع التضخيم الالتوائي 8-7-3-2-4، ص138-139، والحمل ده مش موصل بالقاعدة.',
   'The footings are not measured from the columns':
@@ -1956,7 +1956,7 @@ const Map<String, String> _ar = {
   // Each Latin run is isolated: inside an Arabic line 'ECP 201/2012' reads as
   // '2012/ECP' and the clause number loses its dashes, so the card names the
   // wrong book in the wrong order.
-  'The loads code ECP 201/2012 · cl 8-8-2-4 · p.152': 'كود الأحمال \u2066ECP 201/2012\u2069 · بند \u20668-8-2-4\u2069 · ص.\u2066151\u2069',
+  'The loads code ECP 201/2012 · cl 8-8-2-4 · p.151': 'كود الأحمال \u2066ECP 201/2012\u2069 · بند \u20668-8-2-4\u2069 · ص.\u2066151\u2069',
   'ECP 201, the loads code, has no 2025 print in the references this app reads: the clause is cited from the 2012 print, p.151': 'كود الأحمال \u2066ECP 201\u2069 مفيش منه طبعة \u20682025\u2069 في المراجع اللي التطبيق بيقرا منها: البند مستشهد بيه من طبعة \u20682012\u2069، ص.\u2066151\u2069',
   'Steel, by family': 'الحديد، بالعائلات',
   'Family': 'العائلة',
@@ -6555,8 +6555,8 @@ const Map<String, String> _ar = {
   'storey {0}: {1} not entered': 'صف {0}: {1} مش مدخل',
   // The stability note's fallback: the check ran on 0.90D alone because the
   // vertical component could not be formed. seismic_engine.dart prints it.
-  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.152 asks for 0.90D - E_v, and the number here is higher than that one.':
-      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكونة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.152 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
+  'Overturning and sliding are computed on 0.90D alone: the vertical component was not formed (no spectrum type or no ground acceleration). 8-8-2-4 p.151 asks for 0.90D - E_v, and the number here is higher than that one.':
+      'الانقلاب والانزلاق محسوبين على 0.90D لوحدها: المركبة الرأسية مش مكونة (النوع الطيفي أو العجلة مش مدخلين). التركيبة اللي البند 8-8-2-4 p.151 بيطلبها هي 0.90D − E_v، والرقم هنا أعلى منها.',
   'the storey level': 'المنسوب',
   'dead load': 'الحمل الميت',
   'live load': 'الحمل الحي',

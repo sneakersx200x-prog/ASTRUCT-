@@ -1,6 +1,6 @@
 // The seismic numbers a footing set needs, from the project's own run.
 //
-// The footing's equilibrium checks take 0.90 D - Ev (8-8-2-4, p.152), and the
+// The footing's equilibrium checks take 0.90 D - Ev (8-8-2-4, p.151), and the
 // two inputs they need are the vertical action Ev and the building use the
 // combination's alpha depends on. Both come from the project's own seismic
 // input and its own run - the same run the seismic page prints - and neither is

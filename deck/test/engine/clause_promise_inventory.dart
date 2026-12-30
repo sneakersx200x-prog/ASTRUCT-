@@ -21,7 +21,7 @@
 // the inventory on 48bc2771d (the shrinkage sentences) are the same defect
 // seen from the other side. Nothing was dropped: 376 sentences, each one
 // whole.
-const int kNoteCountFloor = 376;
+const int kNoteCountFloor = 378;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - the same row before t, L, H and rho are entered
   '6846a88fbab0',
@@ -362,8 +362,6 @@ const Set<String> kClauseNoteHashes = {
   'b843d624fd5a',
   // footing_seismic.dart: the horizontal load (by stiffness, 8-7-3-2-3 p.137, with the tors...
   'c357c77468fc',
-  // footing_seismic.dart: passes on the factor alone, and the resultant is outside the kern...
-  '0273a4ce3018',
   // footing_seismic.dart: Sliding and overturning at the footing are computed on the horizo...
   '822ef6789415',
   // footing_seismic.dart: Sliding and overturning at the footing are not computed yet: they...
@@ -466,8 +464,6 @@ const Set<String> kClauseNoteHashes = {
   'c2d22b3083ae',
   // seismic_detailing.dart: )} مطبق في البرنامج، فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بيا...
   '606e46e43c1e',
-  // seismic_engine.dart: Overturning and sliding are computed on 0.90D alone: the vertical...
-  '8e47372b4f66',
   // seismic_engine.dart: قوى العنصر من الزلزال مش محسوبة هنا: الموديول بيطلع قوى الأدوار \...
   '95507fd589a0',
   // seismic_engine.dart: المبنى غير منتظم — الطريقة المبسطة مرفوضة بالنص، والبديل تحليل مر...
@@ -502,18 +498,8 @@ const Set<String> kClauseNoteHashes = {
   '5141e6be746a',
   // seismic_engine.dart: The relative drift d_r ν = ${_n(worstDrift * 1000, 2)} mm at a st...
   '9ed209303c45',
-  // seismic_engine.dart: الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة \u2066(B...
-  '0f196b641da6',
-  // seismic_engine.dart: Overturning and sliding are not computed: the plan dimension in t...
-  'c06fad609e02',
   // seismic_engine.dart: الانقلاب: عزم القلب ${_n(otm, 1)} \u2066kN.m\u2069 مقابل مقاومة $...
   '46a46d35ca1d',
-  // seismic_engine.dart: Overturning: the moment ${_n(otm, 1)} kN·m against a resistance o...
-  '105389489e8f',
-  // seismic_engine.dart: الانزلاق: قوة أفقية ${_n(sliding, 1)} \u2066kN\u2069 مقابل احتكاك...
-  'faf850b21513',
-  // seismic_engine.dart: Sliding: the horizontal force ${_n(sliding, 1)} kN against a fric...
-  'ee5f634ef3c3',
   // seismic_engine.dart: \u2066R\u2069 الأساس = \u2066max\u2069(0.60 × ${_n(r, 2)}, 1.0) =...
   'f79931d659c7',
   // seismic_engine.dart: The stability coefficient θ is not computed: no storey carries an...
@@ -786,6 +772,24 @@ const Set<String> kClauseNoteHashes = {
   '2d31bf381e31',
   // wind_special.dart: Clause 7-6-9 says to take the forces together or each on its own ...
   'ceb0e8cf679b',
+  // circular_column.dart: lambda_D ${lambdaD.toStringAsFixed(1)} is past the short-column l...
+  '7b937dcff402',
+  // column_checks.dart: The effective length is read at the joint: alpha {0} at the top a...
+  'fca0ac46ceaf',
+  // footing_seismic.dart: the toe pressure is not computed for the lifted case: cl 6-7-2-1,...
+  '56545f6af8b8',
+  // seismic_engine.dart: Overturning and sliding are computed on 0.90D alone: the vertical...
+  'd2de3d30bb30',
+  // seismic_engine.dart: الانقلاب والانزلاق مش محسوبين: بعد المسقط في اتجاه القوة \u2066(B...
+  '582eee1d3f4f',
+  // seismic_engine.dart: Overturning and sliding are not computed: the plan dimension in t...
+  '08a18a3778d4',
+  // seismic_engine.dart: Overturning: the moment ${_n(otm, 1)} kN·m against a resistance o...
+  'c9e94977dc6f',
+  // seismic_engine.dart: الانزلاق: قوة أفقية ${_n(sliding, 1)} \u2066kN\u2069 مقابل احتكاك...
+  '72fb4c31a694',
+  // seismic_engine.dart: Sliding: the horizontal force ${_n(sliding, 1)} kN against a fric...
+  'd6617c1d8544',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
@@ -816,9 +820,9 @@ const Set<String> kTestedClauseNoteHashes = {
 
 /// Notes that are somebody else's, with the owner and the reason.
 const Map<String, ({String who, String why})> kRegisteredDebt = {
-  '8e47372b4f66': (
+  'd2de3d30bb30': (
     who: 'seismic_engine.dart',
-    why: 'the comparison against 8-8-2-4 p.152\'s 0.90D - E_v, and the sentence that says the number here is higher',
+    why: 'the comparison against 8-8-2-4 p.151\'s 0.90D - E_v, and the sentence that says the number here is higher',
   ),
   '95507fd589a0': (
     who: 'seismic_engine.dart',
@@ -906,11 +910,11 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
         'Arabic now and the English twin left the source, so one entry stands for '
         'the one note',
   ),
-  '0f196b641da6': (
+  '582eee1d3f4f': (
     who: 'seismic_engine.dart',
     why: 'the sentence that says 8-8-2-4 p.151 asks for both checks under the 8-5 combinations, so this is a gap in the output and not a pass',
   ),
-  'c06fad609e02': (
+  '08a18a3778d4': (
     who: 'seismic_engine.dart',
     why: 'the same gap in English: clause 8-8-2-4 p.151 asks for both',
   ),
@@ -919,7 +923,7 @@ const Map<String, ({String who, String why})> kRegisteredDebt = {
     why: 'the factor is the project\'s input, as 8-8-2-4 p.151 asks, in Arabic',
     // second fragment of the same sentence: why: '8-8-2-4 p.151 asks for the check and gives no factor',
   ),
-  '105389489e8f': (
+  'c9e94977dc6f': (
     who: 'seismic_engine.dart',
     why: 'the same sentence in English: the factor is the project\'s input',
   ),

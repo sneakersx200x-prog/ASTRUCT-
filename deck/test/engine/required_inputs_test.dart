@@ -21,7 +21,7 @@ void main() {
         check: Check(
           nameKey: 'a check',
           verdict: notComputed ? CheckVerdict.notComputed : CheckVerdict.pass,
-          source: SourceRef.code201('8-8-2-4', page: 'p.152'),
+          source: SourceRef.code201('8-8-2-4', page: 'p.151'),
           needsInput: need,
         ),
       );

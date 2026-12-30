@@ -227,7 +227,7 @@ List<SeismicRow> seismicRows(SeismicReport report) {
     SeismicRow(
       label: 'The axial for equilibrium, 0.90D - E_v',
       value: st == null ? '—' : _num(st.axialMinKN, 'kN'),
-      source: '8-8-2-4 · p.152',
+      source: '8-8-2-4 · p.151',
       kind: st == null ? SeismicRowKind.notComputed : SeismicRowKind.value,
       noteAr: st == null
           ? null
