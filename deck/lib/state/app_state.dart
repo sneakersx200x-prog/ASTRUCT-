@@ -4,6 +4,7 @@ import '../diagnostics/crash_log.dart';
 
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
+import '../engine/design/model/loads_of_project.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
@@ -415,45 +416,7 @@ class AppState extends ChangeNotifier {
     // reference building is never substituted here - that substitution is why
     // every project used to design on 12.853 kN/m2 whatever its loads said.
     final double tSlabM = p.maybeNumber('model', 'slabThicknessM')!;
-    final double? gConc = p.maybeNumber('loads', 'gConc');
-    final double? finishes = p.maybeNumber('loads', 'finishes');
-    final double? plaster = p.maybeNumber('loads', 'plaster');
-    final double? partitions = p.maybeNumber('loads', 'partitions');
-    final double? extra = p.maybeNumber('loads', 'extra');
-    final double? roofFinishes = p.maybeNumber('loads', 'roofFinishes');
-    final double? live = p.maybeNumber('loads', 'live');
-    final double? roofLive = p.maybeNumber('loads', 'roofLive');
-    final bool everyLoadEntered =
-        gConc != null &&
-        finishes != null &&
-        plaster != null &&
-        partitions != null &&
-        extra != null &&
-        roofFinishes != null &&
-        live != null &&
-        roofLive != null;
-    final LoadModel loads = everyLoadEntered
-        ? LoadModel.of(
-            LoadsInputs(
-              gConc: gConc,
-              tSlab: tSlabM * 1000,
-              finishes: finishes,
-              plaster: plaster,
-              partitions: partitions,
-              extra: extra,
-              roofFinishes: roofFinishes,
-              live: live,
-              roofLive: roofLive,
-            ),
-            slabThicknessM: tSlabM,
-            // The wall's line load and its clear height, from the project when
-            // it holds them and the sheet's C43 numbers when it does not: the
-            // wall module has no input of its own yet, and a wall nobody
-            // entered must not silently weigh nothing.
-            wallKnm2: p.maybeNumber('loads', 'wallKnm2') ?? 11.024 / 2.96,
-            wallHeightM: p.maybeNumber('loads', 'wallHeightM') ?? 2.96,
-          )
-        : LoadModel.none(slabThicknessM: tSlabM);
+    final LoadModel loads = loadsOfProject(p, slabThicknessM: tSlabM);
     return BuildingModel(
       xSpans: xSpans,
       ySpans: ySpans,

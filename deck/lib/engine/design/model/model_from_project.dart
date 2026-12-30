@@ -15,6 +15,8 @@
 import '../../input/project/project.dart';
 import '../../../plan_editor/plan_source.dart';
 import 'building_model.dart';
+import 'loads_of_project.dart';
+import '../../input/project/project_inputs.dart';
 
 /// The open project as the 3D needs it, or null when it holds no geometry.
 ///
@@ -54,6 +56,16 @@ BuildingModel? modelFor3D(
     columnSideM: columnSide,
     beamWidthM: beamWidth,
     slabThicknessM: slabThickness,
+    // The project's loads and its own inputs, from the same reader the app's
+    // model uses. A building built without them is a building whose beams have
+    // no design load and whose members design on no grade: the walls page read
+    // this builder and designed its columns on an empty frame.
+    loads: loadsOfProject(p, slabThicknessM: slabThickness),
+    inputs: ProjectInputs(
+      project: p,
+      beamWidthMm: beamWidth * 1000,
+      columnLeastDimensionMm: columnSide * 1000,
+    ),
     walls: wallsOf(planSourceOf(p)),
     footings: footings.isEmpty ? null : footings,
   );
