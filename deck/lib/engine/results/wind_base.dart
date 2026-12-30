@@ -66,7 +66,7 @@ WindRun windRunOf(Project? project) {
     return const WindRun(page: null, result: WindResult(refusals: <WindRefusal>[]));
   }
   final WindPage? page = decodeWindPage(
-    project.value<String>(kWindModule, kWindInputKey),
+    project.get<String>(StorageKey.windInput),
   );
   if (page == null) {
     return const WindRun(page: null, result: WindResult(refusals: <WindRefusal>[]));

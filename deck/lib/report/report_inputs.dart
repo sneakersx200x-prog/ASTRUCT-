@@ -47,17 +47,17 @@ class ReportInputs {
   /// controllers and keeps them there, so a project opened tomorrow cannot
   /// rebuild the panel it printed today.
   static const String slabModule = 'slab';
-  static const List<String> slabFieldKeys = <String>[
-    'fcu',
-    'fy',
-    'cover',
-    'barDia',
-    'thickness',
+  static const List<StorageKey> slabFieldKeys = <StorageKey>[
+    StorageKey.slabFcu,
+    StorageKey.slabFy,
+    StorageKey.slabCover,
+    StorageKey.slabBarDia,
+    StorageKey.slabThickness,
   ];
-  static const List<String> slabPanelKeys = <String>[
-    'spanM',
-    'otherSpanM',
-    'wu',
+  static const List<StorageKey> slabPanelKeys = <StorageKey>[
+    StorageKey.slabSpanM,
+    StorageKey.slabOtherSpanM,
+    StorageKey.slabWu,
   ];
 
   /// The panel's end continuity, under either of the two names it is kept by.
@@ -106,8 +106,8 @@ class ReportInputs {
     // saying "the slab is missing" over five numbers the engineer entered is
     // the same mistake as printing a span he never wrote.
     final List<String> noSection = <String>[
-      for (final String k in slabFieldKeys)
-        if (project.maybeNumber(slabModule, k) == null) k,
+      for (final StorageKey k in slabFieldKeys)
+        if (project.numberAt(k) == null) k.storedAs,
     ];
     if (noSection.isNotEmpty) {
       return _SlabRead(why: _notSaved(project, noSection));

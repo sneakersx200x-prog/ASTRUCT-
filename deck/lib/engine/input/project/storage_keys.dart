@@ -181,6 +181,10 @@ enum StorageKey {
   portalFrameSpan('portalFrame', 'span'),
   tankRho('tank', 'rho'),
   tankT('tank', 't'),
+  modelBraceConditionWalls('model', 'braceConditionWalls'),
+  modelBraceConditionSymmetric('model', 'braceConditionSymmetric'),
+  modelBraceConditionNoLargeOpenings('model', 'braceConditionNoLargeOpenings'),
+  modelBraceConditionNoSuddenStiffness('model', 'braceConditionNoSuddenStiffness'),
 
   ;
 

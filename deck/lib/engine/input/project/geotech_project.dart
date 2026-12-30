@@ -44,12 +44,12 @@ export '../project/soil_inputs.dart' show kGeotechModule;
 // `foundingDepthOf` in soil_inputs is the one reader, and `geotechOf` asks it.
 
 /// The keys inside it, in the order the screen asks for them.
-const List<String> kGeotechKeys = <String>[
-  'soilKind',
-  'foundingDepth',
-  'gwt',
-  'groundLevel',
-  'layers',
+const List<StorageKey> kGeotechKeys = <StorageKey>[
+  StorageKey.geotechSoilKind,
+  StorageKey.geotechFoundingDepth,
+  StorageKey.geotechGwt,
+  StorageKey.geotechGroundLevel,
+  StorageKey.geotechLayers,
 ];
 
 /// The keys one layer row carries.
@@ -284,7 +284,7 @@ BearingRead bearingKpaOf(Project? p) {
 /// The ground block as one JSON string: what a project file carries, and what
 /// the plate's notes are written from.
 String geotechJson(Project? p) => jsonEncode(<String, dynamic>{
-  for (final String k in kGeotechKeys) k: p?.value<Object>(kGeotechModule, k),
+  for (final StorageKey k in kGeotechKeys) k.storedAs: p?.get<Object>(k),
 });
 
 num? _num(Object? v) {

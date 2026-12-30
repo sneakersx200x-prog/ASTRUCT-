@@ -117,8 +117,8 @@ ColumnsConfig columnsConfigOf({
   // is a signature the engineer cannot read back.
   final bool braceConditionsConfirmed =
       project?.boolAt(StorageKey.modelBraceConditions) ?? false;
-  bool braceCondition(String key) =>
-      project?.maybeBool('model', key) ?? braceConditionsConfirmed;
+  bool braceCondition(StorageKey key) =>
+      project?.boolAt(key) ?? braceConditionsConfirmed;
   final ({BraceState x, BraceState y}) braceStates =
       columnBraceStatesOf(project);
   return ColumnsConfig(
@@ -176,10 +176,10 @@ ColumnsConfig columnsConfigOf({
     // engineer to confirm. 'Braced' is a claim about them, and the engine will
     // not take the claim without it: a direction stated braced with this line
     // unticked stays unknown.
-    braceWallsConcrete: braceCondition('braceConditionWalls'),
-    braceSymmetric: braceCondition('braceConditionSymmetric'),
-    braceNoLargeOpenings: braceCondition('braceConditionNoLargeOpenings'),
-    braceNoSuddenStiffness: braceCondition('braceConditionNoSuddenStiffness'),
+    braceWallsConcrete: braceCondition(StorageKey.modelBraceConditionWalls),
+    braceSymmetric: braceCondition(StorageKey.modelBraceConditionSymmetric),
+    braceNoLargeOpenings: braceCondition(StorageKey.modelBraceConditionNoLargeOpenings),
+    braceNoSuddenStiffness: braceCondition(StorageKey.modelBraceConditionNoSuddenStiffness),
     braceUniformLoads: braceCondition('braceConditionUniformLoads'),
     stiffness: stiffnessOf(project),
   );
