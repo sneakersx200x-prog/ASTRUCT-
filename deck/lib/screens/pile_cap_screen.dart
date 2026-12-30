@@ -311,7 +311,26 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 // while the field has focus: the empty cover
                                 // still looked like a box with nothing in it.
                                 // The helper line is the state, and it stays.
-                                helperText: _v(k) == null ? _ar('not entered') : null,
+                                // The state is the field's own text, in the
+                                // value's place, not a helper line under it: a
+                                // helper under an empty box sits where the next
+                                // row's label begins, so «مش مدخل» read as the
+                                // row below. An empty field now says it where a
+                                // filled field prints its number.
+                                hintText:
+                                    _v(k) == null ? _ar('not entered') : null,
+                                hintStyle: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                                // The label sits above the box whether the
+                                // field is filled or empty. An empty field kept
+                                // its label inside, where the value goes, so the
+                                // cover's label sat a line below the thickness's
+                                // and the two columns drifted apart.
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
                                 isDense: true,
                               ),
                               onChanged: (String raw) {
@@ -446,10 +465,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
       // right-to-left field came back as «مش مدخل · Ø600 4», with the count at
       // the wrong end. «٤ خوازيق قطر ٦٠٠» has nothing for the direction to
       // reorder.
-      callLabel: count == 0
-          ? cover
-          : '${_arDigits('$count')} ${_ar('Piles')} '
-              '${_ar('Diameter')} ${_arDigits('${dia.round()}')} · $cover',
+      // Headed «المسقط», because the line is the drawing's caption: under the
+      // plan it sat between the dimension and the page's first field and read
+      // as a field whose value had escaped its box.
+      callLabel: '${_ar('Plan')} · '
+          '${count == 0 ? cover : '${_arDigits('$count')} ${_ar('Piles')} '
+              '${_ar('Diameter')} ${_arDigits('${dia.round()}')} · $cover'}',
       tokens: context.tokens,
       fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily ?? 'Inter',
     );
@@ -458,7 +479,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   String _label(String k) => switch (k) {
     // Read from the field's own declaration: the label, the unit and the guard
     // live there, and a second copy here would drift from it.
-    'ps' => kCapServiceLoadKN.labelEn,
+    // The field the card used to head with its own label: it is a field, so it
+    // carries its unit and reads as one.
+    'ps' => '${kCapServiceLoadKN.labelEn} · ${kCapServiceLoadKN.unit}',
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
@@ -469,7 +492,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'column' => 'Column (mm)',
     'pu' => 'Axial load Pu (kN)',
     'pileDia' => 'Pile diameter (mm)',
-    'pileCount' => 'Piles',
+    // A count, and the label says so: «الخوازيق» beside «قطر الخازوق، مم» read
+    // as a second length.
+    'pileCount' => 'Pile count',
     'pileCapacity' => 'Pile capacity (kN)',
     'bottomBar' => 'Bottom bar (mm)',
     'fcu' => 'fcu (MPa)',
