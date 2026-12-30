@@ -372,8 +372,9 @@ const Map<String, String> _ar = {
       'الكود المصري 201، طبعة 2012، الباب السابع: من السرعة الأساسية للرياح للضغط على كل وش',
   'The design method, 7-1-4':
       'طريقة التصميم، بند 7-1-4',
-  'An ordinary building':
-      'مبنى عادي',
+  'An ordinary building': 'مبنى عادي',
+  'the use is ordinary': 'الاستخدام عادي',
+  'the finishes tolerate the deflection': 'التشطيبات بتستحمل الترخيم',
   'A structure on the special route':
       'منشأ على المسار الخاص',
   'The exposure, table (7-3)':
