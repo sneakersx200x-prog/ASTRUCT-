@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/input/materials/material_inputs.dart';
+import '../../engine/input/project/storage_keys.dart';
 import '../../engine/input/materials/material_tables.dart';
 import '../../engine/input/project/project.dart';
 import '../../l10n/l10n.dart';
@@ -39,8 +40,8 @@ class MaterialsSection extends StatelessWidget {
   /// The waste allowance is on the card although it is a table constant: stored
   /// when he changes it, `جداول Tables!C88`'s 5 % when he does not. A field is
   /// where a number that can differ per project is stated.
-  static const List<(String, String, String, String)> numberFields =
-      <(String, String, String, String)>[
+  static const List<(StorageKey, String, String, String)> numberFields =
+      <(StorageKey, String, String, String)>[
     (MaterialInputs.openingsKey, 'Openings percentage', '%', 'Inputs!C83'),
     (MaterialInputs.externalThicknessKey, 'External wall thickness', 'mm',
         'Inputs!C80'),
@@ -57,18 +58,16 @@ class MaterialsSection extends StatelessWidget {
   ];
 
   /// The four choices, by the key each one writes.
-  static const List<(String, String)> choiceFields = <(String, String)>[
+  static const List<(StorageKey, String)> choiceFields = <(StorageKey, String)>[
     (MaterialInputs.externalBrickKey, 'External wall brick'),
     (MaterialInputs.internalBrickKey, 'Internal wall brick'),
     (MaterialInputs.masonryMortarKey, 'Masonry mortar'),
     (MaterialInputs.plasterMortarKey, 'Plaster mortar'),
   ];
 
-  double? _value(String key) =>
-      project?.value<num>(MaterialInputs.module, key)?.toDouble();
+  double? _value(StorageKey key) => project?.get<num>(key)?.toDouble();
 
-  String? _choice(String key) =>
-      project?.value<String>(MaterialInputs.module, key);
+  String? _choice(StorageKey key) => project?.get<String>(key);
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +83,7 @@ class MaterialsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final (String key, String label, String unit, String cell)
+          for (final (StorageKey key, String label, String unit, String cell)
               in numberFields)
             _numberRow(
               context,
@@ -94,7 +93,7 @@ class MaterialsSection extends StatelessWidget {
               unit: unit,
               cell: cell,
             ),
-          for (final (String key, String label) in choiceFields) ...<Widget>[
+          for (final (StorageKey key, String label) in choiceFields) ...<Widget>[
             const SizedBox(height: 8),
             _choiceRow(context, t, key: key, labelEn: label),
           ],
@@ -106,7 +105,7 @@ class MaterialsSection extends StatelessWidget {
   Widget _numberRow(
     BuildContext context,
     AppTokens t, {
-    required String key,
+    required StorageKey key,
     required String labelEn,
     required String unit,
     required String cell,
@@ -147,7 +146,7 @@ class MaterialsSection extends StatelessWidget {
   Widget _choiceRow(
     BuildContext context,
     AppTokens t, {
-    required String key,
+    required StorageKey key,
     required String labelEn,
   }) {
     final String? current = _choice(key);
@@ -185,7 +184,7 @@ class MaterialsSection extends StatelessWidget {
 
   Future<void> _edit(
     BuildContext context, {
-    required String key,
+    required StorageKey key,
     required String labelEn,
     required String unit,
     required String cell,
@@ -209,13 +208,13 @@ class MaterialsSection extends StatelessWidget {
 
   /// One key, written through the project's own store. A value of null clears
   /// it, so an emptied field is absent again and the takeoff names it.
-  Future<void> _write(BuildContext context, String key, Object? value) async {
+  Future<void> _write(BuildContext context, StorageKey key, Object? value) async {
     final Project? p = project;
     if (p == null) return;
     if (value == null) {
-      p.clear(MaterialInputs.module, key);
+      p.take(key);
     } else {
-      p.setValue(MaterialInputs.module, key, value);
+      p.put(key, value);
     }
     context.app.noteValueWritten();
     final Future<SaveResult> Function(Project) writer =
