@@ -442,9 +442,9 @@ double beamTopBarMm(ProjectInputs i) =>
 /// keys are the registry's: a member with no entry has no plaster, which is what
 /// the rule adds nothing for.
 const Map<String, StorageKey> _plasterKeys = <String, StorageKey>{
-  'slab': StorageKey.coverSlabPlaster,
-  'beam': StorageKey.coverBeamPlaster,
-  'column': StorageKey.coverColumnPlaster,
-  'footing': StorageKey.coverFootingPlaster,
+  'slab': StorageKey.coverSlabPlasterType,
+  'beam': StorageKey.coverBeamPlasterType,
+  'column': StorageKey.coverColumnPlasterType,
+  'footing': StorageKey.coverFootingPlasterType,
 };
 
