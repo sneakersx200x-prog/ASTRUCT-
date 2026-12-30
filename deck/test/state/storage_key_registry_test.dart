@@ -23,6 +23,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// `p.modules['slab']?[key]` reads any slab key, so the literal scan finds one
 /// side only. A key may sit here until the variable call sites take their keys
 /// from [StorageKey] too; it may not join this list to silence a real miss.
+/// How many keys are declared unpaired above. The number may only go down:
+/// a key that gains its other side leaves the list, and a key that arrives
+/// unpaired needs its own line and this number raised - which is the point.
+const int kUnpairedCount = 35;
+
 const Set<String> kUnpaired = <String>{
   'beam/clearSpacing',
   'column/alphaBottom',
@@ -130,6 +135,13 @@ void main() {
         if (e.value > 1) '${e.key} declared ${e.value} times',
     ];
     expect(dupes, isEmpty, reason: dupes.join('\n'));
+  });
+
+  test('the number of declared-unpaired keys may only go down', () {
+    expect(kUnpaired.length, kUnpairedCount,
+        reason: 'kUnpaired has ${kUnpaired.length} keys, kUnpairedCount says '
+            '$kUnpairedCount. A key that gained its other side should leave the '
+            'list and this number should fall; a new unpaired key needs a reason.');
   });
 
   test('a key with no writer or no reader is named here, and only those', () {

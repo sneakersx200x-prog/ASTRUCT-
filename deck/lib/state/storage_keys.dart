@@ -43,9 +43,13 @@ enum StorageKey {
   footingsFcu('footings', 'fcu'),
   footingsFoundingDepth('footings', 'foundingDepth'),
   footingsFy('footings', 'fy'),
+  /// Legacy: moved to soil/bearing when the file is opened
+  /// (Project._moveLegacySoilKeys). Kept in the registry so the migration
+  /// names its own source key instead of spelling it again.
   footingsQAllow('footings', 'qAllow'),
   footingsServiceRatio('footings', 'serviceRatio'),
   footingsServiceRatioOverride('footings', 'serviceRatioOverride'),
+  /// Legacy: moved to soil/unitWeight when the file is opened.
   footingsSoilDensity('footings', 'soilDensity'),
   frameStiffness('frame', 'stiffness'),
   geotechFoundingDepth('geotech', 'foundingDepth'),
