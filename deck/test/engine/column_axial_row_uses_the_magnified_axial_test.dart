@@ -53,9 +53,16 @@ void main() {
     expect(g.pdKN, greaterThan(g.puKN));
   });
 
-  test('exactly at the limit is REVIEW, not a pass', () {
-    expect(verdictAgainst(value: 100, limit: 100), CheckVerdict.review);
-    expect(verdictAgainst(value: 100.0, limit: 100.0), CheckVerdict.review);
+  test('exactly at the limit is a pass, and 1e-9 of it is too', () {
+    // The rule the reviewer set: a clause that says «لا يزيد عن» includes the
+    // equal value, so a demand exactly at its limit is inside the rule. It was
+    // REVIEW here, which made a column designed to the millimetre come back a
+    // question. The float noise is the other half of the same rule: 0.1 + 0.2
+    // is 1.0000000001 over, and one bit of a float is not a failure.
+    expect(verdictAgainst(value: 100, limit: 100), CheckVerdict.pass);
+    expect(verdictAgainst(value: 100.0, limit: 100.0), CheckVerdict.pass);
+    expect(verdictAgainst(value: 100 + 1e-10, limit: 100), CheckVerdict.pass);
+    // The review band is below the limit, and it did not move.
     expect(verdictAgainst(value: 95, limit: 100), CheckVerdict.review);
     expect(verdictAgainst(value: 94, limit: 100), CheckVerdict.pass);
     expect(verdictAgainst(value: 100.5, limit: 100), CheckVerdict.fail);

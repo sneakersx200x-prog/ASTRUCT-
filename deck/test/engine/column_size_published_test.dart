@@ -66,21 +66,47 @@ void main() {
     }
   });
 
-  test('the published size carries its own demand', () {
+  test('the published size carries its own demand, or says it is capped', () {
+    // Two states, and the rule is different in each:
+    //
+    //   free    the size the design reached carries the demand at that size,
+    //           and the loop settled.
+    //   capped  the config's own ceiling (`maxDimMm`, 1000 mm here) stopped the
+    //           growth. The demand at that size is larger - 1050 mm from
+    //           r = 2475 kN up - and the engine says so instead of growing
+    //           past the engineer's limit: `cappedByMaxDimMm`, the shortfall
+    //           in `sizeShortfallMm` (50 mm), and `publishedCarriesDemand`
+    //           false, which the sheet prints as "NOT A DESIGN: ... the
+    //           published size does not carry its own demand".
+    //
+    // The assertion that used to stand here held the free rule against every
+    // case, so the capped ones failed for doing the right thing. A test that
+    // asks for a size past the ceiling is a test asking the engine to break
+    // the engineer's limit.
     for (double r = 200; r <= 4000; r += 25) {
       final ColumnsDesign design = _design(r);
       for (final ColumnGroupResult g in design.groups) {
+        final String at = '${g.code} at ${r} kN';
+        if (g.cappedByMaxDimMm) {
+          expect(g.limitDimMm, greaterThan(0), reason: at);
+          expect(g.sizeShortfallMm, greaterThan(0),
+              reason: 'a capped section that is short has a shortfall: $at');
+          expect(g.publishedCarriesDemand, isFalse,
+              reason: 'a capped section does not carry the demand and must '
+                  'not claim it does: $at');
+          continue;
+        }
         expect(
           g.requiredBAtSizeMm,
           lessThanOrEqualTo(g.bMm + 1e-9),
-          reason: '${g.code} at ${r} kN',
+          reason: at,
         );
         expect(
           g.requiredHAtSizeMm,
           lessThanOrEqualTo(g.hMm + 1e-9),
-          reason: '${g.code} at ${r} kN',
+          reason: at,
         );
-        expect(g.sizeSettled, isTrue, reason: '${g.code} at ${r} kN');
+        expect(g.sizeSettled, isTrue, reason: at);
       }
     }
   });
