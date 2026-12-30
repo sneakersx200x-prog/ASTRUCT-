@@ -18,6 +18,188 @@ const String kWaiverFyCorrectionNote =
     'cl 4-3-1-3-1 (b), printed p.4-65: the table\'s L/d values are divided by Eq [4-81]. The table is stated for fy = 420 MPa and this project is at {0} MPa, so the L/d ratios are divided by 0.40 + fy/700 = {1}: above 420 the ratio shrinks and the slab is thicker, below 420 it grows and the slab is thinner';
 
 const Map<String, String> _ar = {
+  'The train\'s largest response':
+      'أكبر استجابة للعربية',
+  'The train\'s smallest response':
+      'أصغر استجابة للعربية',
+  'first axle at':
+      'المحور الأول عند',
+  'The response at the load position':
+      'الاستجابة عند موضع الحمل',
+  'The ordinate at the load position':
+      'الإحداثية عند موضع الحمل',
+  'The sheet': 'الورقة',
+
+  // The frame engines' refusals: the key the engine returns, the sentence the
+  // page prints. The Arabic is the sentence the engine used to hold.
+  'the beam has no span: draw at least one span':
+      'مفيش بحر. ارسم بحر واحد على الأقل.',
+  'a span length has to be greater than zero':
+      'طول البحر لازم يكون أكبر من صفر.',
+  'the beam has no support, so it is not stable':
+      'مفيش ركيزة. الكمرة مش ثابتة.',
+  'one simple support is not enough: make it fixed (a cantilever) or add a support':
+      'ركيزة واحدة بسيطة مش كفاية. خليها مثبتة (كابولي) أو ضيف ركيزة.',
+  'a distributed load has to run over a length greater than zero':
+      'الحمل الموزع لازم يمتد لمسافة أكبر من صفر.',
+  'a load sits outside the length of the beam':
+      'الحمل خارج طول الكمرة.',
+  'a truss needs at least 3 joints':
+      'الجمالون محتاج ⁦3⁩ عقد على الأقل.',
+  'the truss has no members':
+      'مفيش أعضاء في الجمالون.',
+  'the truss has no support':
+      'مفيش ركيزة.',
+  'one support is not enough: add a second one':
+      'ركيزة واحدة مش كفاية. ضيف ركيزة تانية.',
+  'a member joins a joint that does not exist':
+      'عضو بيوصل لعقدة مش موجودة.',
+  'a member joins a joint to itself':
+      'عضو بيوصل العقدة بنفسها.',
+  'a member has zero length':
+      'عضو طوله صفر.',
+  'the truss is not stable: its members or its supports do not stop it moving':
+      'الجمالون مش ثابت: الأعضاء أو الركائز مش مانعة الحركة.',
+
+  // The influence and internal-force page.
+  'Internal forces and influence lines':
+      'أفعال القوى الداخلية وخطوط التأثير',
+  'the member, the load on it, and the line a moving unit load draws':
+      'العضو، والحمل اللي عليه، والخط اللي بيرسمه حمل وحدة ماشي',
+  'the member is not stable yet':
+      'العضو لسه مش ثابت',
+  'The beam':
+      'الكمرة',
+  'Moment M':
+      'العزم M',
+  'N = 0: the beam carries vertical loads only, so it has no axial force. The engine reports the zero by construction, not by a calculation it did not do.':
+      'N = 0: الكمرة شايلة أحمال رأسية بس، فمفيش قوة محورية. المحرك بيقول الصفر لأنه صفر بالبناء، مش لأنه عمل حساب ومطلعش',
+  'Supports: pin, roller or fixed as chosen above. Shear: kN, positive upward on the left face. Moment: kN·m, sagging positive, drawn on the tension side.':
+      'الركائز: مفصلة أو رول أو مثبتة زي ما اخترت فوق. القص: kN، موجب لفوق على الوش الشمال. العزم: kN·m، موجب للترخيم، ومرسوم على جهة الشد',
+  'The influence lines':
+      'خطوط التأثير',
+  'the influence lines need a stable member':
+      'خطوط التأثير محتاجة عضو ثابت',
+  'every line of this beam on one sheet, with the values they were drawn from underneath':
+      'كل خطوط الكمرة دي على ورقة واحدة، والقيم اللي اترسمت منها تحتها',
+  'Influence lines, one unit load travelling the span':
+      'خطوط التأثير، حمل وحدة واحد ماشي على البحر',
+  'The values the lines were drawn from':
+      'القيم اللي الخطوط اترسمت منها',
+  'line':
+      'الخط',
+  'value':
+      'القيمة',
+  'unit':
+      'الوحدة',
+  'right of the section':
+      'يمين القطاع',
+  'left of the section':
+      'شمال القطاع',
+  'An influence line belongs to the member and the section, not to the load: moving the load does not move the line, it reads a different ordinate on it. The line changes when the supports, the spans or the section change.':
+      'خط التأثير بتاع العضو والقطاع، مش بتاع الحمل: تحريك الحمل مابيحركش الخط، لكن بيقرا عليه إحداثية تانية. الخط بيتغير لما الركائز أو البحور أو القطاع يتغيروا',
+  'The line the train runs along':
+      'الخط اللي العربية بتمشي عليه',
+  'Axles in the train':
+      'محاور العربية',
+  'Load per axle':
+      'حمل المحور',
+  'The train, worst each way':
+      'العربية، أقصى قيمة في الاتجاهين',
+  'Where the first axle stands then':
+      'مكان المحور الأول ساعتها',
+  'The response at the load you are dragging':
+      'الاستجابة عند الحمل اللي بتسحبه',
+  'The numbers the drawings were made from':
+      'الأرقام اللي الرسمات اتعملت منها',
+  'the engine\'s own, printed rather than measured off the picture':
+      'أرقام المحرك، مطبوعة مش مقاسة من الرسمة',
+  'Shear, worst each way':
+      'القص، أقصى قيمة في الاتجاهين',
+  'Moment, worst each way':
+      'العزم، أقصى قيمة في الاتجاهين',
+  'The sagging moment happens at':
+      'عزم الترخيم بيحصل عند',
+  'The hogging moment happens at':
+      'عزم الشد بيحصل عند',
+  'The line peaks at':
+      'الخط بيوصل قمته عند',
+  'The line bottoms at':
+      'الخط بيوصل قاعه عند',
+  'The ordinate under the load you are dragging':
+      'الإحداثية تحت الحمل اللي بتسحبه',
+  'The member carries, from that one load':
+      'العضو شايل، من الحمل الواحد ده',
+  'The truss':
+      'الجمالون',
+  'the truss is not stable yet':
+      'الجمالون لسه مش ثابت',
+  'The truss and its member forces':
+      'الجمالون وقوى أعضائه',
+  'the axial force on every member, tension and compression, and the influence line of the member you choose':
+      'القوة المحورية على كل عضو، شد وضغط، وخط تأثير العضو اللي تختاره',
+  'Member forces N, kN':
+      'قوى الأعضاء N، kN',
+  'The member whose line is drawn':
+      'العضو اللي خطه مرسوم',
+  'Influence line of this member':
+      'خط تأثير العضو ده',
+  'Member {0} carries':
+      'العضو ⁦{0}⁩ شايل',
+  'The joint equilibrium check leaves':
+      'فحص اتزان العقدة بيسيب',
+  'Its line peaks at':
+      'خطه بيوصل قمته عند',
+  'the influence lines as a page: the drawing and the table it was drawn from, on one paper':
+      'خطوط التأثير كصفحة: الرسمة والجدول اللي اترسمت منه، على ورقة واحدة',
+  'The influence sheet':
+      'ورقة خطوط التأثير',
+  'The beam and the load':
+      'الكمرة والحمل',
+  'change a support, the shape of the load or where it stands, and the drawing follows without a button':
+      'غيّر ركيزة، أو شكل الحمل، أو مكانه، والرسمة تتبعه من غير زرار',
+  'Spans':
+      'البحور',
+  'Left support':
+      'الركيزة الشمال',
+  'Right support':
+      'الركيزة اليمين',
+  'The section, from the left end':
+      'القطاع، من الطرف الشمال',
+  'The shape of the load':
+      'شكل الحمل',
+  'The load length':
+      'طول الحمل',
+  'The intensity':
+      'الشدة',
+  'The moment':
+      'العزم',
+  'The shape of the truss':
+      'شكل الجمالون',
+  'Warren':
+      'وارن',
+  'Pratt':
+      'برات',
+  'Howe':
+      'هاو',
+  'Panel length':
+      'طول البانلة',
+  'Where the load stands':
+      'مكان الحمل',
+  'Point load':
+      'حمل مركز',
+  'Distributed load':
+      'حمل موزع',
+  'Applied moment':
+      'عزم مسلط',
+  'The member and its diagrams':
+      'العضو ورسماته',
+  'the load where it stands, and the shear and the moment it produces, with the governing values written on them':
+      'الحمل في مكانه، والقص والعزم اللي بيطلعهم، والقيم الحاكمة مكتوبة عليهم',
+  'linear superposition on the influence line: {0} axles of {1} kN at {2} m, over {3} positions':
+      'تركيب خطي على خط التأثير: ⁦{0}⁩ محور × ⁦{1}⁩ kN، مسافة ⁦{2}⁩ م — مسح ⁦{3}⁩ موضع',
+  'the train is longer than the span, so there is no position to sweep':
+      'طول العربية أكبر من البحر، فمفيش مواضع للمسح',
   'The cover': 'الغطاء',
   'a layer that holds more bars than legs is a detailing decision, named and not passed silently': 'طبقة فيها أسياخ أكتر من الأرجل قرار تفصيل، بيتسمى ومابيعديش في صمت',
   'every number below is the engine\'s, on the clause it cites': 'كل رقم تحت من المحرك، على البند اللي بيستشهد بيه',

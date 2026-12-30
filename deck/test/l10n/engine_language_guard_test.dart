@@ -66,17 +66,16 @@ const Map<String, int> _arabicCeilings = <String, int>{
   'lib/engine/design/column/column_engine.dart': 12,
   'lib/engine/design/column/column_seismic_detail.dart': 3,
   'lib/engine/design/foundation/footing_engine.dart': 3,
-  'lib/engine/design/frame/beam_model.dart': 6,
-  'lib/engine/design/frame/beam_solver.dart': 1,
+  // beam_model, truss_model and load_train came off this list on 30 December:
+  // their refusals and the train's method line are dictionary keys now, so
+  // those three files hold no Arabic a page would print. The number only comes
+  // down, and it came down to zero.
   'lib/engine/design/frame/frame_joint_checks.dart': 75,
   'lib/engine/design/frame/joint_shear.dart': 24,
   'lib/engine/design/frame/load_cases.dart': 3,
   'lib/engine/design/frame/load_path.dart': 2,
-  'lib/engine/design/frame/load_train.dart': 3,
 
   'lib/engine/design/frame/seismic_frame_geometry.dart': 1,
-  'lib/engine/design/frame/truss_model.dart': 7,
-  'lib/engine/design/frame/truss_solver.dart': 1,
   'lib/engine/input/project/soil_layers.dart': 15,
   'lib/engine/design/geotech/geotech_engine.dart': 157,
   'lib/engine/design/loads/combination_engine.dart': 23,

@@ -34,7 +34,7 @@ class BeamEnvelope {
     required this.reactionMaxCase,
     required this.reactionMinCase,
     required this.stable,
-    this.error,
+    this.errorKey,
   });
 
   final List<String> cases;
@@ -47,7 +47,10 @@ class BeamEnvelope {
   final List<String> reactionMaxCase, reactionMinCase;
 
   final bool stable;
-  final String? error;
+
+  /// Why the envelope has no numbers: the dictionary's key from the solve, not
+  /// the sentence. The page translates it.
+  final String? errorKey;
 
   int get caseCount => cases.length;
 
@@ -133,7 +136,7 @@ BeamEnvelope buildEnvelope(
         reactionMaxCase: const [],
         reactionMinCase: const [],
         stable: false,
-        error: s.error,
+        errorKey: s.errorKey,
       );
     }
     solved.add(LoadCaseResult(name, s));

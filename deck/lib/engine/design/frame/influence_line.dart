@@ -71,7 +71,7 @@ class InfluenceSet {
     required this.shears,
     required this.moments,
     required this.stable,
-    this.error,
+    this.errorKey,
   });
 
   final List<double> sections;
@@ -79,7 +79,10 @@ class InfluenceSet {
   final List<InfluenceLine> shears;
   final List<InfluenceLine> moments;
   final bool stable;
-  final String? error;
+
+  /// Why there is no set: the dictionary's key from the solve. The page
+  /// translates it.
+  final String? errorKey;
 }
 
 /// Build the influence lines for [model]'s geometry (its loads are ignored:
@@ -121,7 +124,7 @@ InfluenceSet influenceLines(
         shears: const [],
         moments: const [],
         stable: false,
-        error: s.error,
+        errorKey: s.errorKey,
       );
     }
     for (var i = 0; i < clean.supportCount; i++) {

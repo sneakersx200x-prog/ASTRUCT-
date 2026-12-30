@@ -8,6 +8,17 @@ library;
 
 import './influence_line.dart';
 
+/// The sweep's method, as the dictionary's key. The screen fills the slots with
+/// [trainSweep]'s own numbers and prints it in the reader's language.
+const String kTrainSweepMethod =
+    'linear superposition on the influence line: {0} axles of {1} kN at {2} m, '
+    'over {3} positions';
+
+/// The key for a train that does not fit on the span, so there is nothing to
+/// sweep and no number to invent.
+const String kTrainLongerThanSpan =
+    'the train is longer than the span, so there is no position to sweep';
+
 /// نتيجة مسح العربية على طول البحر.
 ({
   List<double> positions,
@@ -17,7 +28,16 @@ import './influence_line.dart';
   double minValue,
   double minAtM,
   double trainLengthM,
-  String method,
+
+  /// The method, as the dictionary's key and the slots it takes.
+  ///
+  /// The engine used to return the sentence itself, in Arabic. That is a
+  /// sentence no other language can print, and it put the words of the page
+  /// inside the arithmetic: a caller with an English page had an Arabic method
+  /// line and no way to ask for the other one. The key goes to the screen, which
+  /// translates it at print time.
+  String methodKey,
+  List<String> methodArgs,
 })
 trainSweep({
   required InfluenceLine il,
@@ -63,10 +83,15 @@ trainSweep({
     minValue: minValue,
     minAtM: minAt,
     trainLengthM: trainLength,
-    method: last <= 0
-        ? 'طول العربية أكبر من البحر — مفيش مواضع للمسح'
-        : 'تركيب خطي على خط التأثير (\u2066$n\u2069 محور × ${axleKN.toStringAsFixed(1)} \u2066kN\u2069، مسافة '
-              '${spacingM.toStringAsFixed(2)} م) — مسح \u2066${count + 1}\u2069 موضع',
+    methodKey: last <= 0 ? kTrainLongerThanSpan : kTrainSweepMethod,
+    methodArgs: last <= 0
+        ? const <String>[]
+        : <String>[
+            '$n',
+            axleKN.toStringAsFixed(1),
+            spacingM.toStringAsFixed(2),
+            '${count + 1}',
+          ],
   );
 }
 

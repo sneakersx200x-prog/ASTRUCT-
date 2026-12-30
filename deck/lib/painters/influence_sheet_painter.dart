@@ -163,7 +163,10 @@ class InfluenceSheetPainter extends CustomPainter {
     // The table first: it decides how much of the page the panels get. A table
     // squeezed into what is left of the sheet is a table nobody reads.
     final rows = tableRows();
-    const rowH = 11.5;
+    // A row is as tall as a line of 8.5 pt text plus air. At 11.5 a label that
+    // wrapped - «Q @ 3.00 · right of the section» - printed its second line on
+    // top of the row underneath, which reads as a different number's name.
+    const rowH = 13.0;
     final tableH = rowH * (rows.length + 1) + (tableTitle == null ? 0 : 14);
     final tableTop = size.height - pad - 4 - tableH;
 

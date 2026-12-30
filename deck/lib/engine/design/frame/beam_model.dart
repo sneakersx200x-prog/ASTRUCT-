@@ -11,6 +11,17 @@ library;
 /// [fixed] also stops rotation.
 enum SupportKind { pin, roller, fixed }
 
+/// The beam's refusals, as dictionary keys. The engine holds the key; the page
+/// holds the sentence, in the reader's language.
+const String kBeamNoSpan = 'the beam has no span: draw at least one span';
+const String kBeamSpanNotPositive = 'a span length has to be greater than zero';
+const String kBeamNoSupport = 'the beam has no support, so it is not stable';
+const String kBeamSingleSimpleSupport =
+    'one simple support is not enough: make it fixed (a cantilever) or add a support';
+const String kBeamZeroLengthLoad =
+    'a distributed load has to run over a length greater than zero';
+const String kBeamLoadOutside = 'a load sits outside the length of the beam';
+
 /// The shape of a load.
 enum LoadKind { point, distributed, moment }
 
@@ -159,28 +170,38 @@ class BeamModel {
 
   int get supportCount => supportPositions.length;
 
-  /// Why this beam cannot be solved, in the words the screen shows. Null when
-  /// the model is usable.
-  String? get problem {
-    if (spans.isEmpty) return 'مفيش بحر. ارسم بحر واحد على الأقل.';
+  /// Why this beam cannot be solved: the dictionary's key for the refusal, and
+  /// the slots it takes. Null when the model is usable.
+  ///
+  /// It used to be the sentence itself, in Arabic. That is a sentence no other
+  /// language can print - an English page had an Arabic refusal and no way to
+  /// ask for the other one - and it put the words of the page inside the
+  /// arithmetic. The key goes to the caller, which translates it at print time;
+  /// the slots are the numbers the sentence needs, and none of these refusals
+  /// needs one yet.
+  String? get problemKey {
+    if (spans.isEmpty) return kBeamNoSpan;
     for (final s in spans) {
-      if (!(s > 0)) return 'طول البحر لازم يكون أكبر من صفر.';
+      if (!(s > 0)) return kBeamSpanNotPositive;
     }
-    if (supportCount == 0) return 'مفيش ركيزة. الكمرة مش ثابتة.';
+    if (supportCount == 0) return kBeamNoSupport;
     if (supportCount == 1 &&
         supports.whereType<SupportKind>().first != SupportKind.fixed) {
-      return 'ركيزة واحدة بسيطة مش كفاية. خليها مثبتة (كابولي) أو ضيف ركيزة.';
+      return kBeamSingleSimpleSupport;
     }
     for (final l in loads) {
       if (l.kind == LoadKind.distributed && !(l.x2 > l.x1)) {
-        return 'الحمل الموزع لازم يمتد لمسافة أكبر من صفر.';
+        return kBeamZeroLengthLoad;
       }
       if (l.x1 < -1e-9 || l.x2 > length + 1e-9) {
-        return 'الحمل خارج طول الكمرة.';
+        return kBeamLoadOutside;
       }
     }
     return null;
   }
+
+  /// The slots [problemKey] takes. None of the beam's refusals names a number.
+  List<String> get problemArgs => const <String>[];
 
   /// A copy with a different set of loads (used by the influence-line sweep).
   BeamModel withLoads(List<BeamLoad> newLoads) => BeamModel(

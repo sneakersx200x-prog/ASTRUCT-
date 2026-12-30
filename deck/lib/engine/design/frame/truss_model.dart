@@ -8,6 +8,16 @@ import 'dart:math' as math;
 
 enum TrussSupport { pin, roller }
 
+/// The truss's refusals, as dictionary keys. The engine holds the key; the page
+/// holds the sentence.
+const String kTrussTooFewJoints = 'a truss needs at least 3 joints';
+const String kTrussNoMembers = 'the truss has no members';
+const String kTrussNoSupport = 'the truss has no support';
+const String kTrussOneSupport = 'one support is not enough: add a second one';
+const String kTrussMemberOffJoint = 'a member joins a joint that does not exist';
+const String kTrussMemberLoop = 'a member joins a joint to itself';
+const String kTrussMemberZeroLength = 'a member has zero length';
+
 class TrussJoint {
   const TrussJoint(this.x, this.y);
   final double x;
@@ -46,19 +56,28 @@ class TrussModel {
     return math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
   }
 
-  /// Why this truss cannot be solved. Null when it is usable.
-  String? get problem {
-    if (joints.length < 3) return 'الجمالون محتاج 3 عقد على الأقل.';
-    if (members.isEmpty) return 'مفيش أعضاء في الجمالون.';
-    if (supports.isEmpty) return 'مفيش ركيزة.';
-    if (supports.length == 1) return 'ركيزة واحدة مش كفاية. ضيف ركيزة تانية.';
+  /// Why this truss cannot be solved: the dictionary's key, and the slots it
+  /// takes. Null when it is usable.
+  ///
+  /// A key and not the sentence: an English page cannot print an Arabic
+  /// refusal, and the engine has no business holding the words of the page.
+  String? get problemKey {
+    if (joints.length < 3) return kTrussTooFewJoints;
+    if (members.isEmpty) return kTrussNoMembers;
+    if (supports.isEmpty) return kTrussNoSupport;
+    if (supports.length == 1) return kTrussOneSupport;
     for (final m in members) {
       if (m.i < 0 || m.i >= joints.length || m.j < 0 || m.j >= joints.length) {
-        return 'عضو بيوصل لعقدة مش موجودة.';
+        return kTrussMemberOffJoint;
       }
-      if (m.i == m.j) return 'عضو بيوصل العقدة بنفسها.';
-      if (memberLength(m) < 1e-9) return 'عضو طوله صفر.';
+      if (m.i == m.j) return kTrussMemberLoop;
+      if (memberLength(m) < 1e-9) return kTrussMemberZeroLength;
     }
     return null;
   }
+
+  /// The slots [problemKey] takes. The joint count is the one number a refusal
+  /// names, and it is in the key's own sentence rather than in a slot: every
+  /// truss with too few joints has the same three.
+  List<String> get problemArgs => const <String>[];
 }

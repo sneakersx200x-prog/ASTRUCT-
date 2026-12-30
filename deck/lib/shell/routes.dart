@@ -7,6 +7,7 @@ import '../screens/modules_screen.dart';
 import '../screens/flat_slab_screen.dart';
 import '../screens/foundation/footings_screen.dart';
 import '../screens/frame/portal_frame_screen.dart';
+import '../screens/influence/influence_screen.dart';
 import '../screens/inputs_screen.dart';
 import '../screens/loads/loads_screen.dart';
 import '../screens/mix/mix_screen.dart';
@@ -64,6 +65,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // The beams page: written and routed, so the 'beams' row opens a page
   // instead of the placeholder it used to open.
   'beams' => const BeamsScreen(),
+  // The internal forces and the influence lines: two engines and a painter that
+  // were written and reachable from their own tests only. The row that opens
+  // them is in the nav beside the beams.
+  'influence' => const InfluenceScreen(),
   'projects' => const ProjectsScreen(),
   // Creating a project is the Projects page's own action, and the dashboard's
   // old-tree row for it said "not in this build" while the page two rows above

@@ -52,16 +52,9 @@ lib/engine/design/beam/panelled_math.dart|wire|the arithmetic the panelled modul
 lib/engine/design/column/column_seismic_detail.dart|wire|the column's seismic detailing held to the frame's ductility grade, six clause references; the columns screen does not call it, so the detailing rules only exist for a test
 lib/engine/design/foundation/combined_footing_rigidity.dart|wire|rigid-or-flexible: the test of 6-7-3-2 read off ص.6-74, six clause references; the combined footing screen designs the footing without asking this question
 lib/engine/design/foundation/fence_pad_engine.dart|wire|a fence post's pad: soil pressure and the plain-concrete check, six clause references; no screen offers a fence pad
-lib/engine/design/frame/beam_model.dart|wire|beams for the internal-force (N, Q, M) screen and its influence line; the screen that would read it is on the line-free-* branches
-lib/engine/design/frame/beam_solver.dart|wire|the Euler-Bernoulli beam solver behind the internal-force screen; imported only by the frame files that are themselves unreachable
-lib/engine/design/frame/influence_line.dart|wire|influence lines for one unit load travelling a span; the influence branch work has not landed
 lib/engine/design/frame/joint_design.dart|wire|one beam-column joint designed: shear, confinement, anchorage; the joint screen work is on deck/frame-joint and has not landed
 lib/engine/design/frame/load_cases.dart|wire|the design envelope of the worst and least load case; imported only by its own tests, so the envelope the screen shows is built elsewhere
-lib/engine/design/frame/load_path.dart|wire|the path a unit load walks along an influence line; reachable only from truss_solver.dart, which nothing imports
-lib/engine/design/frame/load_train.dart|wire|a travelling load train: several loads moving together at fixed spacings; it has no importer and the loads screen has no train
 lib/engine/design/frame/member_graph.dart|wire|which columns a drawn member actually reaches; only a test reads it, so the drawn member and the model are not joined anywhere in the app
-lib/engine/design/frame/truss_model.dart|wire|plane trusses for the internal-force screen; imported only by load_path.dart and truss_solver.dart, both unreachable
-lib/engine/design/frame/truss_solver.dart|wire|the plane-truss direct-stiffness solver; it has no importer at all
 lib/engine/design/loads/cases_for_line.dart|wire|the cases one line is designed on, split out of the load it carries; imported only by its closed-form test, so the line design runs on another path
 lib/engine/design/misc/frame_beam_pass.dart|wire|the frame and the beams in one loop, the widths iterating with the frame; only a width-iteration test calls it
 lib/engine/design/model/model_walls.dart|wire|the walls the project holds, as the drawing needs them; the wall plate path is on the walls branches and this reader has no caller
@@ -97,8 +90,6 @@ lib/engine/section/shapes.dart|wire|the shapes a structural engineer actually dr
 lib/engine/section/validation.dart|wire|what the section engine refuses and what it accepts with a warning; reachable only through the unreachable section files
 lib/painters/aggregate_iso_painter.dart|wire|the aggregate drawn in isometric beside a cube of known volume, so the picture can be checked; only its own test draws it
 lib/painters/beam_section_geometry.dart|wire|the beam's section as marks in paper millimetres; imported by the superseded beam_report.dart and by tests
-lib/painters/influence_line_painter.dart|wire|an influence line drawn as a drawing and not a chart; only the (dead) influence sheet painter imports it
-lib/painters/influence_sheet_painter.dart|wire|the influence lines of one beam on one sheet; only its own test draws it
 lib/painters/joint_detail_painter.dart|wire|the beam-column joint as a detail; the joint screen work (deck/frame-joint) has not landed
 lib/painters/slab_panel_3d_painter.dart|wire|the panel opened out with its strips and its bottom mesh; the 3D screen draws the building, not the panel
 lib/plate_kernel/src/bbs/bbs_csv.dart|wire|one line of the bar bending schedule as CSV; the chain that builds it (bbs_from_kernel -> cut_plan -> bbs_csv) stops before a screen
@@ -111,7 +102,6 @@ lib/release_identity.dart|wire|the certificate the app is signed with, as an ide
 lib/report/beam_report.dart|superseded|one beam as a sheet: loads, section, bars; the live sheets are built by report/report_build.dart and the kernel's plates, and only tests import this
 lib/report/footing_plan_page.dart|superseded|the footing plan as page elements; the kernel's footing plate and general_plan.dart draw the plan now
 lib/report/footing_report.dart|superseded|the footing sheet; superseded by the live report build and the kernel's footing plate
-lib/report/influence_report.dart|superseded|the combined influence sheet for one beam; no live sheet builder calls it
 lib/report/plate_page.dart|superseded|a plate as a PDF page drawn from the DXF; the kernel exports the PDF (plate_kernel/src/export) and the plates screen saves it, so this page builder is the retired one
 lib/report/sheet_pdf.dart|superseded|one A3 landscape page per shop sheet; the kernel's exporter writes the pages the plates screen saves
 lib/report/shop_sheet.dart|superseded|the plate as a drawing sheet: paper, frame, title block, 1535 lines; the kernel carries the sheet now (src/paper.dart, src/plate_view.dart, register.dart) and this is the retired writer

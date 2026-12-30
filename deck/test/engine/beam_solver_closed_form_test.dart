@@ -166,7 +166,9 @@ void main() {
         loads: const [BeamLoad.uniform(0, 4, 10)],
       ));
       expect(s.stable, isFalse);
-      expect(s.error, isNotNull);
+      // The refusal is the dictionary's key now, not the sentence: the engine
+      // returns the key and the page prints the words.
+      expect(s.errorKey, isNotNull);
     });
   });
 }

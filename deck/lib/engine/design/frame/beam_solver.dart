@@ -14,6 +14,11 @@ import 'dart:math' as math;
 
 import './beam_model.dart';
 
+/// The beam that cannot move: its stiffness matrix had no solution.
+const String kBeamNotRestrained =
+    'the beam is not stable: its supports do not stop it moving, so add a '
+    'support or fix one';
+
 /// One station of a drawn diagram.
 class BeamStation {
   const BeamStation(this.x, this.q, this.m);
@@ -30,7 +35,7 @@ class BeamSolution {
     required this.reactionMoments,
     required this.deflections,
     required this.stable,
-    this.error,
+    this.errorKey,
   });
 
   final BeamModel model;
@@ -52,9 +57,12 @@ class BeamSolution {
   final List<double> deflections;
 
   final bool stable;
-  final String? error;
 
-  bool get ok => stable && error == null;
+  /// Why the solve did not happen, as the dictionary's key - never the sentence.
+  /// The page translates it.
+  final String? errorKey;
+
+  bool get ok => stable && errorKey == null;
 
   /// Shear at x, kN. Positive when the left part pushes the section upward.
   ///
@@ -333,7 +341,7 @@ double _momentIntegral(BeamLoad l, double a, double u, double x) {
 /// Solve the beam. [nodes] may carry extra stations (a section the user is
 /// watching) so the deflected shape passes through them.
 BeamSolution solveBeam(BeamModel model, {List<double> extraNodes = const []}) {
-  final problem = model.problem;
+  final String? problem = model.problemKey;
   if (problem != null) {
     return BeamSolution(
       model: model,
@@ -341,7 +349,7 @@ BeamSolution solveBeam(BeamModel model, {List<double> extraNodes = const []}) {
       reactionMoments: List<double>.filled(model.supportCount, 0),
       deflections: const [],
       stable: false,
-      error: problem,
+      errorKey: problem,
     );
   }
 
@@ -455,8 +463,9 @@ BeamSolution solveBeam(BeamModel model, {List<double> extraNodes = const []}) {
       reactionMoments: List<double>.filled(model.supportCount, 0),
       deflections: const [],
       stable: false,
-      error:
-          'الكمرة مش ثابتة: الركائز مش مانعة الحركة. ضيف ركيزة أو ثبت واحدة.',
+      // The stiffness matrix had no solution: the supports do not stop the beam
+      // moving. A key, because the page prints the words.
+      errorKey: kBeamNotRestrained,
     );
   }
   for (var r = 0; r < free.length; r++) {

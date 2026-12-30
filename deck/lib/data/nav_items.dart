@@ -39,6 +39,11 @@ class Nav {
     NavGroup('Design', _ar('Design'), <NavItem>[
       NavItem('slab', Icons.view_agenda_outlined, 'Slabs', _ar('Slabs')),
       NavItem('beams', Icons.straighten, 'Beams', _ar('Beams')),
+      // The internal forces (N, Q, M) and the influence lines: an engine that
+      // ran and a page that did not exist. Beside the beams, because the member
+      // it draws is the beam and the truss.
+      NavItem('influence', Icons.timeline, 'Influence lines',
+          _ar('Influence lines')),
       NavItem('columns', Icons.view_column_outlined, 'Columns', _ar('Columns')),
       // The clause guide behind the wall design: every step the engine runs,
       // the clause it was built on, the printed text and the number it took.

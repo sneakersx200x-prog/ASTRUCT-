@@ -1,11 +1,17 @@
 /// Plane-truss solver: direct stiffness on axial bars, then a joint-by-joint
 /// equilibrium check that is reported with the answer rather than assumed.
+///
+/// The refusals are dictionary keys, not sentences.
 library;
 
 import 'dart:math' as math;
 
 import './truss_model.dart';
 import './load_path.dart';
+
+/// The truss that cannot move: its stiffness matrix had no solution.
+const String kTrussNotRestrained =
+    'the truss is not stable: its members or its supports do not stop it moving';
 
 class TrussSolution {
   TrussSolution({
@@ -14,7 +20,7 @@ class TrussSolution {
     required this.reactions,
     required this.stable,
     required this.worstJointResidual,
-    this.error,
+    this.errorKey,
   });
 
   final TrussModel model;
@@ -31,9 +37,11 @@ class TrussSolution {
   /// truss leaves this at rounding level.
   final double worstJointResidual;
 
-  final String? error;
+  /// Why the solve did not happen, as the dictionary's key - never the
+  /// sentence. The page translates it.
+  final String? errorKey;
 
-  bool get ok => stable && error == null;
+  bool get ok => stable && errorKey == null;
 
   double forceOf(String label) {
     for (var i = 0; i < model.members.length; i++) {
@@ -44,7 +52,7 @@ class TrussSolution {
 }
 
 TrussSolution solveTruss(TrussModel model) {
-  final problem = model.problem;
+  final String? problem = model.problemKey;
   if (problem != null) {
     return TrussSolution(
       model: model,
@@ -52,7 +60,7 @@ TrussSolution solveTruss(TrussModel model) {
       reactions: const {},
       stable: false,
       worstJointResidual: 0,
-      error: problem,
+      errorKey: problem,
     );
   }
 
@@ -118,7 +126,9 @@ TrussSolution solveTruss(TrussModel model) {
       reactions: const {},
       stable: false,
       worstJointResidual: 0,
-      error: 'الجمالون مش ثابت: الأعضاء أو الركائز مش مانعة الحركة.',
+      // The stiffness matrix had no solution: the members or the supports do
+      // not stop the truss moving. A key, because the page prints the words.
+      errorKey: kTrussNotRestrained,
     );
   }
   final d = List<double>.filled(dof, 0);
