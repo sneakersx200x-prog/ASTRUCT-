@@ -146,7 +146,8 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       return null;
     }
     final ColumnsDesign d =
-        modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c);
+        modelColumnDesign(m, lateralCasesOf(app.project!, model: m).cases, c,
+            const <String, double>{}, null, app.frameCache);
     _memberDesign = d;
     for (final ColumnLocation l in d.locations) {
       _columnLoads['col:${l.xIndex},${l.yIndex}'] = l.reactionKN;

@@ -219,7 +219,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final List<LateralCase> lateralCases = lateralCasesOf(project, model: model).cases;
     final ColumnsDesign? design = widget.design ??
         (model != null
-            ? modelColumnDesign(model, lateralCases, engineConfig)
+            ? app.columnsDesignFor(engineConfig)
             : null);
 
     final bool section = _mode == _Mode.section;
@@ -237,7 +237,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
       bMm: _v(_b),
       hMm: _v(_h),
       config: sectionConfig,
-      designWith: model == null
+      // The section is checked against the project's own design, and that
+      // design may still be running off the main isolate: until it lands there
+      // is nothing to check the section against, and asking here would run the
+      // whole chain on the frame that is drawing the page.
+      designWith: (model == null || design == null)
           ? null
           : (Map<String, double> overrides) =>
               modelColumnDesign(model, lateralCases, sectionConfig, overrides),
@@ -259,12 +263,20 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             ? _card(context, t, tr('No project open'),
                 tr('Open a project to see its columns'),
                 onTap: () => context.app.setNav('projects'))
-            : _card(
-                context,
-                t,
-                tr('Not computed'),
-                '${tr('the project has no grid yet')}: ${missing.map(gapName).join(' · ')}',
-              ));
+            : context.app.computingColumns
+                ? _card(
+                    context,
+                    t,
+                    tr('Computing'),
+                    tr('the columns are being designed; the page fills itself '
+                        'when the run finishes'),
+                  )
+                : _card(
+                    context,
+                    t,
+                    tr('Not computed'),
+                    '${tr('the project has no grid yet')}: ${missing.map(gapName).join(' · ')}',
+                  ));
       } else if (design.groups.isEmpty && design.refusal != null) {
         // An empty page with no reason reads as "the building has no columns".
         // The design knows why it produced nothing; the card says it.

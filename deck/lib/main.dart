@@ -21,10 +21,10 @@ void main() {
     // never completes is the same hang as one that throws. Whatever happens,
     // the app draws - with the defaults if that is the only thing available.
     AppState.fromDisk()
-        .timeout(const Duration(seconds: 5), onTimeout: () => AppState())
+        .timeout(const Duration(seconds: 5), onTimeout: () => AppState(computeOffMain: true))
         .catchError((Object e, StackTrace st) {
           CrashLog.record(e, st);
-          return AppState();
+          return AppState(computeOffMain: true);
         }).then((AppState state) {
       runApp(AstructApp(state: state));
     });

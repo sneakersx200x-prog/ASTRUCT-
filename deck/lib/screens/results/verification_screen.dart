@@ -82,7 +82,20 @@ class VerificationScreen extends StatefulWidget {
   /// "no spans are entered" whatever was missing, and sent an engineer to type
   /// spans he had already entered.
   List<String> modelGaps = const <String>[],
+  /// The design is running off the main isolate and has not answered yet. It is
+  /// not a missing project and not a missing model: the page has everything it
+  /// needs and is waiting for the numbers.
+  bool computing = false,
 }) {
+  if (hasProject && hasModel && computing && !hasRows) {
+    return (
+      why: tr('the design is being computed'),
+      next: tr(
+        'the numbers fill this page when the run finishes; there is nothing to '
+        'type or open',
+      ),
+    );
+  }
   if (!hasProject) {
     return (
       why: tr('no project is open'),
@@ -165,10 +178,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
       _door = project == null;
       return _rows!;
     }
-    final ProjectReading reading = ProjectReading.read(
-      project: project,
-      model: model,
-    );
+    final ProjectReading? reading = app.reading();
+    if (reading == null) {
+      _rows = const <ElementCheck>[];
+      final ({String? why, String? next}) empty = verificationEmpty(
+        hasProject: true,
+        hasModel: true,
+        hasRows: false,
+        computing: app.computing,
+      );
+      _why = empty.why;
+      _next = empty.next;
+      _door = false;
+      return _rows!;
+    }
     _rows = verificationOrder(checksForModel(reading));
     final ({String? why, String? next}) empty = verificationEmpty(
       hasProject: true,

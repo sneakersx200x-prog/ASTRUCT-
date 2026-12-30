@@ -343,9 +343,6 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
   late final TextEditingController _client;
   final GlobalKey _columnCoverField = GlobalKey();
 
-  Project? _readingProject;
-  int _readingWriteCount = -1;
-  ProjectReading? _reading;
 
   bool _filled = false;
 
@@ -455,12 +452,7 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
       p.maybeNumber('footings', 'concreteDensity'),
     ];
     if (footingInputs.any((double? value) => value == null)) return null;
-    if (!identical(_readingProject, p) || _readingWriteCount != p.writeCount) {
-      _readingProject = p;
-      _readingWriteCount = p.writeCount;
-      _reading = ProjectReading.read(project: p, model: model);
-    }
-    return _reading;
+    return context.app.reading();
   }
 
   Future<void> _showColumnCoverEditor() async {

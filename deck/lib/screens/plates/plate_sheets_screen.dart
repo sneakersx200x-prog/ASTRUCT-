@@ -95,6 +95,9 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
       model,
       lateralCasesOf(project).cases,
       columnsConfigOf(model: model, project: project, fcu: null, fy: null),
+      const <String, double>{},
+      null,
+      app.frameCache,
     );
     final PileCapsFromModel caps = pileCapsFromColumns(
       design,

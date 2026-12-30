@@ -31,7 +31,7 @@ class AstructApp extends StatefulWidget {
 }
 
 class _AstructAppState extends State<AstructApp> {
-  late final AppState _state = widget.state ?? AppState(webFonts: widget.webFonts);
+  late final AppState _state = widget.state ?? AppState(webFonts: widget.webFonts, computeOffMain: true);
 
   @override
   void dispose() {

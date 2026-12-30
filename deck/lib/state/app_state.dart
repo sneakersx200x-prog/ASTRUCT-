@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:flutter/material.dart';
 
 import '../diagnostics/crash_log.dart';
@@ -10,6 +12,14 @@ import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/results/checks_for_model.dart';
+import '../engine/design/misc/line_frame.dart';
+import '../engine/design/column/column_engine.dart';
+import '../engine/results/lateral_cases.dart';
+import '../engine/design/foundation/footing_engine.dart';
+import '../engine/design/model/footings_for_3d.dart';
+import '../engine/design/column/effective_length.dart';
+import '../engine/design/misc/frame3_for_model.dart';
+import '../engine/results/footing_seismic.dart';
 import '../engine/results/project_reading.dart';
 import '../engine/results/required_inputs.dart';
 import '../engine/input/project/soil_inputs.dart' show setSoilNumber;
@@ -27,6 +37,7 @@ class AppState extends ChangeNotifier {
     this.isAr = false,
     this.themeMode = ThemeMode.dark,
     this.webFonts = true,
+    this.computeOffMain = false,
     ProjectStore? store,
     this.settings,
   }) : store = store ?? ProjectStore() {
@@ -102,6 +113,11 @@ class AppState extends ChangeNotifier {
   /// false in tests / offline builds: skip google_fonts.
   final bool webFonts;
 
+  /// Compute the project's design off the main isolate, so a screen paints
+  /// while it runs. Off in tests and in any caller that wants the answer in
+  /// the same frame.
+  final bool computeOffMain;
+
   ThemeMode themeMode;
   bool isAr;
   String navId = 'dashboard';
@@ -173,8 +189,224 @@ class AppState extends ChangeNotifier {
       _checkRows = const <ElementCheck>[];
       return _checkRows;
     }
-    _checkRows = checksForModel(ProjectReading.read(project: p, model: m));
+    final ProjectReading? reading = this.reading();
+    _checkRows = reading == null
+        ? const <ElementCheck>[]
+        : checksForModel(reading);
     return _checkRows;
+  }
+
+  /// Frame solutions, shared by every column design in the session.
+  ///
+  /// The cache is keyed inside the engine on everything that can change a
+  /// line's frame, so a shared map can never answer a line with another
+  /// line's numbers; it only stops the same frame being solved twice by two
+  /// pages that both need it.
+  final Map<String, LineFrameResult> frameCache = <String, LineFrameResult>{};
+
+  /// Column designs, one per (project state, config): the chain is the frame
+  /// plus the design of every column, and two pages that ask the same question
+  /// must not each pay for it. The key carries the config fields a caller can
+  /// differ in; the rest of the config is derived from the project state the
+  /// revision pair already covers.
+  final Map<int, ColumnsDesign> _columnsCache = <int, ColumnsDesign>{};
+
+  final Map<int, FootingsDesign> _footingsCache = <int, FootingsDesign>{};
+  final Set<int> _footingsInflight = <int>{};
+
+  /// True while the footings chain is being computed off the main isolate.
+  bool get computingFootings => _footingsInflight.isNotEmpty;
+
+  /// The footings for one page state, computed off the main isolate.
+  ///
+  /// Null means "not yet": the page shows that it is computing rather than an
+  /// empty plan, because an empty plan reads as "this building has no pads".
+  FootingsDesign? footingsFor(
+    int key, {
+    required BuildingModel model,
+    required FootingsConfig config,
+    required ColumnsConfig columnsConfig,
+    required ColumnEndCase? endCase,
+    required List<LateralCase> lateralCases,
+    FootingSeismic? seismic,
+  }) {
+    final FootingsDesign? hit = _footingsCache[key];
+    if (hit != null) return hit;
+    if (_footingsInflight.contains(key)) return null;
+    if (!computeOffMain) {
+      final FootingsDesign design = footingsForModel(
+        model,
+        config: config,
+        columnsConfig: columnsConfig,
+        topEndCase: endCase,
+        bottomEndCase: endCase,
+        seismic: seismic,
+        lateralCases: lateralCases,
+      );
+      if (_footingsCache.length > 8) _footingsCache.clear();
+      _footingsCache[key] = design;
+      return design;
+    }
+    _footingsInflight.add(key);
+    Isolate.run(() => footingsForModel(
+        model,
+        config: config,
+        columnsConfig: columnsConfig,
+        topEndCase: endCase,
+        bottomEndCase: endCase,
+        seismic: seismic,
+        lateralCases: lateralCases,
+      ),
+    ).then(
+      (FootingsDesign design) {
+        _footingsInflight.remove(key);
+        if (_footingsCache.length > 8) _footingsCache.clear();
+        _footingsCache[key] = design;
+        _notifyIfAlive();
+      },
+      onError: (Object _) {
+        _footingsInflight.remove(key);
+        _notifyIfAlive();
+      },
+    );
+    return null;
+  }
+
+  final Set<int> _columnsInflight = <int>{};
+
+  /// True while a column design is being computed off the main isolate.
+  bool get computingColumns => _columnsInflight.isNotEmpty;
+
+  ColumnsDesign? columnsDesignFor(
+    ColumnsConfig config, {
+    Map<String, double> overrides = const <String, double>{},
+  }) {
+    final Project? p = _project;
+    final BuildingModel? m = model;
+    if (p == null || m == null) return null;
+    final int key = Object.hash(
+      revision.value,
+      valueRevision.value,
+      config.fcu,
+      config.fy,
+      config.coverMm,
+      config.nFloors,
+      overrides.length,
+    );
+    final ColumnsDesign? hit = _columnsCache[key];
+    if (hit != null) return hit;
+    if (_columnsInflight.contains(key)) return null;
+    if (!computeOffMain) {
+      final ColumnsDesign design = modelColumnDesign(
+        m,
+        lateralCasesOf(p, model: m).cases,
+        config,
+        overrides,
+        null,
+        frameCache,
+      );
+      if (_columnsCache.length > 8) _columnsCache.clear();
+      _columnsCache[key] = design;
+      return design;
+    }
+    _columnsInflight.add(key);
+    Isolate.run(
+      () => modelColumnDesign(
+        m,
+        lateralCasesOf(p, model: m).cases,
+        config,
+        overrides,
+        null,
+        const <String, LineFrameResult>{},
+      ),
+    ).then(
+      (ColumnsDesign design) {
+        _columnsInflight.remove(key);
+        if (_columnsCache.length > 8) _columnsCache.clear();
+        _columnsCache[key] = design;
+        _notifyIfAlive();
+      },
+      onError: (Object _) {
+        _columnsInflight.remove(key);
+        _notifyIfAlive();
+      },
+    );
+    return null;
+  }
+
+  ProjectReading? _reading;
+  int _readingKey = -1;
+
+  /// The project's whole design chain, read once per (project revision, value
+  /// revision) and shared by every screen.
+  ///
+  /// The chain is what a screen costs: one reading is ~470 ms of work, and the
+  /// verification rows, the report, the footings page and the dashboard all
+  /// need the same one. A cache per screen died with the screen, so a tab that
+  /// was opened twice paid twice; this one lives with the project, so coming
+  /// back to a tab is a lookup.
+  ProjectReading? reading() {
+    final int key = Object.hash(revision.value, valueRevision.value);
+    if (key == _readingKey) return _reading;
+    if (key != _inflightKey) _startReading(key);
+    // While the design runs off the main isolate the last reading is what the
+    // screen draws: a figure from the state before this keystroke, on the page,
+    // with `computing` true beside it - not a blank page and not a frozen one.
+    return _reading;
+  }
+
+  /// True while a design is being computed off the main isolate.
+  bool get computing => _computing;
+
+  bool _computing = false;
+  bool _disposed = false;
+
+  void _notifyIfAlive() {
+    if (!_disposed) notifyListeners();
+  }
+  int _inflightKey = -1;
+
+  /// Kicks the design for [key]: on the main isolate when [computeOffMain] is
+  /// false (tests, and any caller that wants the answer in the same frame),
+  /// otherwise in a separate isolate so the screen keeps painting.
+  void _startReading(int key) {
+    final Project? p = _project;
+    final BuildingModel? m = model;
+    if (p == null || m == null) {
+      _readingKey = key;
+      _reading = null;
+      return;
+    }
+    if (!computeOffMain) {
+      _reading = ProjectReading.read(project: p, model: m);
+      _readingKey = key;
+      return;
+    }
+    _inflightKey = key;
+    _computing = true;
+    // No notifyListeners() here: reading() is called from build, and a
+    // listener told during build is the "setState during build" assertion. The
+    // page that asked already draws the computing state in this same frame,
+    // and the answer notifies when it lands.
+    Isolate.run(() => ProjectReading.read(project: p, model: m)).then(
+      (ProjectReading r) {
+        // A result for a project that is no longer open, or for a state the
+        // reader has already moved past, is dropped: two projects must never
+        // share one page.
+        if (_inflightKey != key || !identical(p, _project)) return;
+        _reading = r;
+        _readingKey = key;
+        _inflightKey = -1;
+        _computing = false;
+        _notifyIfAlive();
+      },
+      onError: (Object error) {
+        if (_inflightKey != key) return;
+        _inflightKey = -1;
+        _computing = false;
+        _notifyIfAlive();
+      },
+    );
   }
 
   Project? get project => _project;

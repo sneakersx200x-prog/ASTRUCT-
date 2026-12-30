@@ -262,10 +262,19 @@ class ResultsData {
       );
     }
 
-    final ProjectReading reading = ProjectReading.read(
-      project: project,
-      model: model,
-    );
+    final ProjectReading? reading = app.reading();
+    if (reading == null) {
+      final String why = app.computing
+          ? tr('the design is being computed')
+          : tr('the design has not run yet');
+      return ResultsData(
+        projectName: name,
+        subtitle: _subtitle(project, model),
+        cards: _cards(null, null, why: why),
+        families: _families(null, why: why),
+        emptyReason: why,
+      );
+    }
     // Every check the designs made, and a named row for the elements that made
     // none: a card that showed only the checks that exist would reassure the
     // reader about the elements nobody checked.

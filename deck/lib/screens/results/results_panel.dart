@@ -62,8 +62,20 @@ class _ResultsPanelState extends State<ResultsPanel> {
       _door = project == null;
       return _rows!;
     }
-    final ProjectReading reading =
-        ProjectReading.read(project: project, model: model);
+    final ProjectReading? reading = app.reading();
+    if (reading == null) {
+      _rows = const <ElementCheck>[];
+      final ({String? why, String? next}) empty = verificationEmpty(
+        hasProject: true,
+        hasModel: true,
+        hasRows: false,
+        computing: app.computing,
+      );
+      _why = empty.why;
+      _next = empty.next;
+      _door = false;
+      return _rows!;
+    }
     _rows = verificationOrder(checksForModel(reading));
     final ({String? why, String? next}) empty = verificationEmpty(
       hasProject: true,

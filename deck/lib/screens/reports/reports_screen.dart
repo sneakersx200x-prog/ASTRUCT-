@@ -39,8 +39,6 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   Project? get _project => widget.project ?? context.app.project;
 
-  ProjectReading? _cachedReading;
-  int? _cachedStamp;
 
   /// The project's designs, solved once per change of its values.
   ///
@@ -48,15 +46,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
   /// so it is not run per rebuild: the stamp is the project's own write
   /// revision, the same one the pages that cache a design key on.
   ProjectReading? _reading(Project? p) {
-    final BuildingModel? model = context.app.model;
-    if (p == null || model == null) return null;
-    final int stamp = context.app.valueRevision.value * 31 +
-        context.app.revision.value;
-    if (_cachedStamp == stamp && _cachedReading != null) return _cachedReading;
-    final ProjectReading reading = ProjectReading.read(project: p, model: model);
-    _cachedStamp = stamp;
-    _cachedReading = reading;
-    return reading;
+    if (p == null) return null;
+    return context.app.reading();
   }
 
   @override

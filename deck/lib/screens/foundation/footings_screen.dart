@@ -330,6 +330,22 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// project's, and the project carries its own write stamp, so the cache is
   /// keyed on that and on the fields this page owns: the same shape the bill
   /// uses, so the two cannot disagree about which design is current.
+  FootingsFromColumns? _fromColumnsCache;
+  ColumnsDesign? _fromColumnsDesign;
+
+  /// The pads, from a column design. The design object is the input and it is
+  /// replaced, not mutated, so the same object is the same answer: a scroll or
+  /// a keystroke on another field used to run this chain again for a design
+  /// that had not changed.
+  FootingsFromColumns _fromColumnsOf(ColumnsDesign design) {
+    if (identical(_fromColumnsDesign, design) && _fromColumnsCache != null) {
+      return _fromColumnsCache!;
+    }
+    _fromColumnsDesign = design;
+    _fromColumnsCache = footingsFromColumns(design);
+    return _fromColumnsCache!;
+  }
+
   FootingsDesign? _padsFor(
     AppState app,
     Project? project,
@@ -346,31 +362,28 @@ class _FootingsScreenState extends State<FootingsScreen> {
       endCase,
     );
     if (_padsCache == null || _padsKey != key) {
-      _padsCache = footingsForModel(
-        model,
+      final ColumnsConfig columnsConfig = widget.design?.config ??
+          columnsConfigOf(
+            model: model,
+            project: project,
+            fcu: config.fcu,
+            fy: config.fy,
+          );
+      // The pad's load is the column's base load, so the column design has to
+      // exist before the pads can: while it is still running off the main
+      // isolate there is nothing to size a pad from, and the page says so.
+      if (app.columnsDesignFor(columnsConfig) == null) return null;
+      final FootingsDesign? pads = app.footingsFor(
+        key,
+        model: model,
         config: config,
-        // The columns' own config, not a second one built here: the pad's load
-        // is the column's base load, and two configs for one building is two
-        // buildings.
-        //
-        // And when no design was handed in - `routes.dart:96` opens this screen
-        // with none, which is the route a man takes - the config is built from
-        // the model and the project rather than left null: a null here sends the
-        // engine back to assembling a partial one from the grades and the ends,
-        // and a column designed on a partial config is a different column under
-        // the pad than on its own screen (27 of 180, up to 100 mm).
-        columnsConfig: widget.design?.config ??
-            columnsConfigOf(
-              model: model,
-              project: project,
-              fcu: config.fcu,
-              fy: config.fy,
-            ),
-        topEndCase: endCase,
-        bottomEndCase: endCase,
+        columnsConfig: columnsConfig,
+        endCase: endCase,
         seismic: project == null ? null : footingSeismicOf(project),
         lateralCases: lateralCasesOf(project, model: model).cases,
       );
+      if (pads == null) return null;
+      _padsCache = pads;
       _padsKey = key;
     }
     return _padsCache;
@@ -389,13 +402,12 @@ class _FootingsScreenState extends State<FootingsScreen> {
     // "the column design did not run" and drew nothing - a page whose only
     // input was a screen he had to open first. A design is a fact about the
     // open project, not something one page passes to another.
+    // The column design this page sizes its pads from, from the shared cache:
+    // the same design the columns page shows, and not a second run of the whole
+    // chain on the frame that is opening this one.
     final ColumnsDesign? design = widget.design ??
         (model != null
-            ? modelColumnDesign(
-                model,
-                lateralCasesOf(project, model: model).cases,
-                // The grades the building carries, the same ones the columns
-                // page designs on: two pages, one set of materials.
+            ? app.columnsDesignFor(
                 columnsConfigOf(
                   model: model,
                   project: project,
@@ -430,7 +442,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   refused: <(String, String)>[],
                   notComputed: 'the column design did not run',
                 )
-              : footingsFromColumns(design));
+              : _fromColumnsOf(design));
     final FootingsDesign? pads =
         modelPads ??
         (config == null || out == null || out.inputs.isEmpty
