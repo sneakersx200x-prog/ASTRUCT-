@@ -12,6 +12,7 @@
 // from `جداول Tables` (C88, C82, C105) and are the sheet's constants. A waste
 // allowance is a property of how the work is measured, not of the building.
 import '../project/project.dart';
+import '../project/storage_keys.dart';
 import 'material_tables.dart';
 import 'mix_inputs.dart';
 
@@ -79,23 +80,23 @@ class MaterialInputs {
   /// The project module these inputs are stored under.
   static const String module = 'materials';
 
-  static const String openingsKey = 'openingsPercent';
-  static const String externalBrickKey = 'externalBrick';
-  static const String internalBrickKey = 'internalBrick';
-  static const String brickWasteKey = 'brickWastePercent';
-  static const String externalThicknessKey = 'externalThicknessMm';
-  static const String internalThicknessKey = 'internalThicknessMm';
-  static const String wallHeightKey = 'wallHeightM';
-  static const String internalLengthKey = 'internalWallLengthPerM2';
-  static const String plasterKey = 'plasterThicknessMm';
-  static const String floorMortarKey = 'floorMortarThicknessMm';
-  static const String sandFillKey = 'sandFillThicknessMm';
-  static const String masonryMortarKey = 'masonryMortar';
-  static const String plasterMortarKey = 'plasterMortar';
-  static const String mixKey = 'mix';
+  static const StorageKey openingsKey = StorageKey.materialsOpeningsPercent;
+  static const StorageKey externalBrickKey = StorageKey.materialsExternalBrick;
+  static const StorageKey internalBrickKey = StorageKey.materialsInternalBrick;
+  static const StorageKey brickWasteKey = StorageKey.materialsBrickWastePercent;
+  static const StorageKey externalThicknessKey = StorageKey.materialsExternalThicknessMm;
+  static const StorageKey internalThicknessKey = StorageKey.materialsInternalThicknessMm;
+  static const StorageKey wallHeightKey = StorageKey.materialsWallHeightM;
+  static const StorageKey internalLengthKey = StorageKey.materialsInternalWallLengthPerM2;
+  static const StorageKey plasterKey = StorageKey.materialsPlasterThicknessMm;
+  static const StorageKey floorMortarKey = StorageKey.materialsFloorMortarThicknessMm;
+  static const StorageKey sandFillKey = StorageKey.materialsSandFillThicknessMm;
+  static const StorageKey masonryMortarKey = StorageKey.materialsMasonryMortar;
+  static const StorageKey plasterMortarKey = StorageKey.materialsPlasterMortar;
+  static const StorageKey mixKey = StorageKey.materialsMix;
 
   /// What each key is called when the project does not hold it.
-  static const Map<String, String> keyLabels = <String, String>{
+  static const Map<StorageKey, String> keyLabels = <String, String>{
     openingsKey: 'the openings percentage',
     externalBrickKey: 'the external wall brick',
     internalBrickKey: 'the internal wall brick',
@@ -113,26 +114,26 @@ class MaterialInputs {
 
   /// Stores these inputs in the project, one key each.
   void saveTo(Project project) {
-    project.setValue(module, openingsKey, openingsPercent);
-    project.setValue(module, externalBrickKey, externalBrick.id);
-    project.setValue(module, internalBrickKey, internalBrick.id);
-    project.setValue(module, brickWasteKey, brickWastePercent);
-    project.setValue(module, externalThicknessKey, externalThicknessMm);
-    project.setValue(module, internalThicknessKey, internalThicknessMm);
-    project.setValue(module, wallHeightKey, wallHeightM);
-    project.setValue(module, internalLengthKey, internalWallLengthPerM2);
-    project.setValue(module, plasterKey, plasterThicknessMm);
-    project.setValue(module, floorMortarKey, floorMortarThicknessMm);
-    project.setValue(module, sandFillKey, sandFillThicknessMm);
-    project.setValue(module, masonryMortarKey, masonryMortar.id);
-    project.setValue(module, plasterMortarKey, plasterMortar.id);
+    project.put(openingsKey, openingsPercent);
+    project.put(externalBrickKey, externalBrick.id);
+    project.put(internalBrickKey, internalBrick.id);
+    project.put(brickWasteKey, brickWastePercent);
+    project.put(externalThicknessKey, externalThicknessMm);
+    project.put(internalThicknessKey, internalThicknessMm);
+    project.put(wallHeightKey, wallHeightM);
+    project.put(internalLengthKey, internalWallLengthPerM2);
+    project.put(plasterKey, plasterThicknessMm);
+    project.put(floorMortarKey, floorMortarThicknessMm);
+    project.put(sandFillKey, sandFillThicknessMm);
+    project.put(masonryMortarKey, masonryMortar.id);
+    project.put(plasterMortarKey, plasterMortar.id);
     project.setValue(module, mixKey, mix.toMap());
   }
 
   /// Takes every key this module owns out of the project, so [read] answers
   /// with all of them missing again. Nothing else in the project is touched.
   static void clearFrom(Project project) {
-    for (final key in <String>[
+    for (final key in <StorageKey>[
       openingsKey,
       externalBrickKey,
       internalBrickKey,
@@ -148,7 +149,7 @@ class MaterialInputs {
       plasterMortarKey,
       mixKey,
     ]) {
-      project.clear(module, key);
+      project.take(key);
     }
   }
 
@@ -165,16 +166,16 @@ class MaterialInputs {
     }
     final missing = <String>[];
 
-    double? num_(String key) {
-      final v = project.value<num>(module, key)?.toDouble();
-      if (v == null) missing.add(keyLabels[key] ?? key);
+    double? num_(StorageKey key) {
+      final v = project.get<num>(key)?.toDouble();
+      if (v == null) missing.add(keyLabels[key] ?? key.storedAs);
       return v;
     }
 
-    T? pick_<T>(String key, T? Function(String id) parse) {
-      final v = project.value<String>(module, key);
+    T? pick_<T>(StorageKey key, T? Function(String id) parse) {
+      final v = project.get<String>(key);
       final parsed = v == null ? null : parse(v);
-      if (parsed == null) missing.add(keyLabels[key] ?? key);
+      if (parsed == null) missing.add(keyLabels[key] ?? key.storedAs);
       return parsed;
     }
 
@@ -183,7 +184,7 @@ class MaterialInputs {
     final masonryMortar = pick_(masonryMortarKey, MortarMix.byId);
     final plasterMortar = pick_(plasterMortarKey, MortarMix.byId);
 
-    final mix = MixInputs.read(project.value<Object?>(module, mixKey));
+    final mix = MixInputs.read(project.get<Object?>(mixKey));
     if (!mix.complete) {
       // One entry for the block, not fifteen: the screen has a mix card and the
       // card is what is missing.
@@ -202,7 +203,7 @@ class MaterialInputs {
     // A waste allowance is a table constant, not the building's: stored when he
     // has changed it, the sheet's 5 % when he has not.
     final brickWaste =
-        project.value<num>(module, brickWasteKey)?.toDouble() ??
+        project.get<num>(brickWasteKey)?.toDouble() ??
         brickWastePercentFromSheet;
 
     if (missing.isNotEmpty) return MaterialInputsRead(null, missing);

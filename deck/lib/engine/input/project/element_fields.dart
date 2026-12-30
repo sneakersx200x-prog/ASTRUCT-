@@ -55,14 +55,14 @@ class ElementField {
   /// width, and passing it to an engine that compares it would be a number
   /// nobody typed standing in for one.
   double? read(Project? project) {
-    final double? v = _parse(project?.value<Object>(module, key));
+    final double? v = _parse(project?.get<Object>(storage));
     if (v == null || !v.isFinite || v <= 0) return null;
     return v;
   }
 
   /// The value as the project holds it, before the range is judged. Null when
   /// nothing is stored.
-  Object? stored(Project? project) => project?.value<Object>(module, key);
+  Object? stored(Project? project) => project?.get<Object>(storage);
 
   /// What is wrong with [raw], or null when it can be used.
   FieldIssue? validate(Object? raw) {
@@ -83,7 +83,7 @@ class ElementField {
 
   /// Stores a value the screen has already validated.
   void store(Project project, num value) =>
-      project.setValue(module, key, value);
+      project.put(storage, value);
 
   static double? _parse(Object? raw) {
     if (raw == null) return null;
