@@ -1,4 +1,3 @@
-import 'bidi.dart';
 
 export 'bidi.dart';
 // What one check prints, taken off the model rather than rebuilt by a screen.
@@ -28,7 +27,7 @@ class CheckText {
   });
 
   factory CheckText.of(Check check) => CheckText(
-    name: isolateClauseNumbers(check.name()),
+    name: check.name(),
     value: _valueCell(check),
     hasValue: _hasValue(check),
     limit: _limitCell(check),

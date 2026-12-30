@@ -13,7 +13,6 @@
 // This is the fact, not the drawing: the screen renders it, and the engine
 // never imports a widget to say where a number came from.
 import 'package:astruct/l10n/l10n.dart';
-import 'bidi.dart';
 import '../input/text/language.dart';
 
 bool get _arabic => currentLanguage == 'ar';
@@ -310,9 +309,12 @@ class SourceRef {
 
   /// The reference as it is printed under a number.
   String get label {
-    // The page and the edition print inside an Arabic row, and `201-2012` in
-    // that row turned around to `2012-201`.
-    return isolateClauseNumbers(_label);
+    // A citation is data: `ECP 203-2025 Eq 4-27, p.4-12`, with nothing invisible
+    // inside it. The direction marks that keep `201-2012` from turning around
+    // are a property of the page it is printed on, and they are added there
+    // (`ltrRefs`, and the row's own isolate) - a comparison, a register lookup
+    // or an export of this string must not have to know they exist.
+    return _label;
   }
 
   String get _label {

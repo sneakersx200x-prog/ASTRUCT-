@@ -11,7 +11,6 @@
 // computed because an input is missing is not a failure, and a clause the engine
 // never applies is the app's gap rather than the code's silence.
 import '../../l10n/l10n.dart';
-import 'bidi.dart';
 import '../input/text/language.dart';
 import 'source_ref.dart';
 
@@ -306,9 +305,11 @@ class Check {
   /// nothing under its verdict reads as a row with nothing to say, and 43 of
   /// the engine's checks held no Arabic note when this line was written. The
   /// same fallback [fillIn] already had, for the same reason.
-  String note() => isolateClauseNumbers(
-    currentLanguage == 'ar' ? (noteAr.isNotEmpty ? noteAr : noteEn) : noteEn,
-  );
+  // No direction marks here: the note is the sentence, and the row that prints
+  // it isolates the run. A mark inside the string travels into every comparison
+  // and every export that reads it.
+  String note() =>
+      currentLanguage == 'ar' ? (noteAr.isNotEmpty ? noteAr : noteEn) : noteEn;
 
   /// How much of the allowance the value uses, in one direction of reading:
   /// 1.0 is exactly at the limit and anything above 1.0 is over it, for a floor
