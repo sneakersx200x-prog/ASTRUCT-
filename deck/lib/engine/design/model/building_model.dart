@@ -10,6 +10,7 @@ import 'dart:math' as math;
 
 import 'axis_names.dart';
 
+import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
 import '../loads/combination_engine.dart' show LoadCombinations;
@@ -429,7 +430,7 @@ class BuildingModel {
     List<ColumnNode>? explicitColumns,
     List<DrawnColumn>? drawnColumns,
     List<DrawnBeam>? drawnBeams,
-    ProjectInputs inputs = const ProjectInputs.empty(),
+    ProjectInputs? inputs,
   }) => BuildingModel(
     xSpans: xSpans,
     ySpans: ySpans,
@@ -453,7 +454,14 @@ class BuildingModel {
     explicitColumns: explicitColumns,
     drawnColumns: drawnColumns,
     drawnBeams: drawnBeams,
-    inputs: inputs,
+    // The bracing, stated. A fixture that does not say whether its building is
+    // braced leaves the column engine with `BraceState.unknown`, and unknown is
+    // not a licence to design: every column refuses, and the footing set that
+    // stands on those columns comes back empty. That is right for a project
+    // nobody answered for and wrong for a fixture, which is a building this
+    // app is meant to design. Unbraced is the answer that needs no claim about
+    // walls: a frame with nothing stated to brace it is a moment frame.
+    inputs: inputs ?? ProjectInputs(project: _fixtureProject()),
   );
 
   BuildingModel({
@@ -1658,4 +1666,17 @@ BeamLine? bandLineOn(List<BeamLine> lines, int floor) {
     return l;
   }
   return null;
+}
+
+/// The smallest project a fixture can carry and still be designable: the
+/// bracing, in both directions, unbraced.
+///
+/// Nothing else is filled in. A fixture that needs grades, a cover or loads
+/// states them itself - the point here is that the one input the column engine
+/// refuses without is answered rather than left absent.
+Project _fixtureProject() {
+  final Project p = Project(name: 'fixture');
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
+  return p;
 }

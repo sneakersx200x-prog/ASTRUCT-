@@ -13,6 +13,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/code_register.dart';
+import '../../data/code_tables.dart';
+import '../../widgets/code_table_card.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme/text.dart';
@@ -280,6 +282,10 @@ class _TablesScreenState extends State<TablesScreen> {
   bool _page(String v) => _has(v) && RegExp(r'\d').hasMatch(v);
 
   Widget _tableRow(BuildContext context, AppTokens t, CodeTableRow row) {
+    // The cells, when the app holds them: the card is the table, and the
+    // evidence goes small under it instead of in a paragraph on its face.
+    final CodeTable? cells = codeTables[row.number];
+    if (cells != null) return CodeTableCard(table: cells);
     return _Row(
       state: row.state,
       title: trf('Table {0}', <String>[row.number]),
@@ -356,6 +362,11 @@ class _Note extends _Entry {
 class _Table extends _Entry {
   const _Table(this.row);
   final CodeTableRow row;
+
+  /// The cells, when the app holds them for this table. Null is "the reading
+  /// has not been handed over in this shape", and the row then keeps its
+  /// evidence behind a tap, as before.
+  CodeTable? get cells => codeTables[row.number];
 }
 
 class _Clause extends _Entry {

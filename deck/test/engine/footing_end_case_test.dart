@@ -51,6 +51,11 @@ BuildingModel _model({int? endCase}) {
   final Project project = Project(name: 'footing ends');
   project.setValue('slab', 'fcu', 30);
   project.setValue('slab', 'fy', 400);
+  // The bracing, which the column design refuses without: unknown is not a
+  // licence to design, and a footing on a column that was never designed is
+  // a footing with no load. Unbraced is the answer that claims nothing.
+  project.setValue('model', 'columnBraceX', 2);
+  project.setValue('model', 'columnBraceY', 2);
   if (endCase != null) project.setValue('model', 'columnEndCase', endCase);
   return BuildingModel.forTests(
     xSpans: const <double>[5, 5, 5],
