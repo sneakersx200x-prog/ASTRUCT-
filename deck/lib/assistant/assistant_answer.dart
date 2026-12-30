@@ -136,7 +136,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     return AssistantAnswer(
       question: question,
       text: arabic
-          ? 'المشروع مفتوح، بس الموديل ناقصه: ${ltrRefs(index.gaps.join('، '))}. '
+          ? 'المشروع مفتوح، بس الموديل ناقصه: ${ltrRefs(index.gaps.join("، "))}. '
               'مفيش فحص واحد ممكن يتحسب قبل كده.'
           : 'The project is open, but the model is missing: ${index.gaps.join(', ')}. '
               'Not one check can be computed before that.',
@@ -183,7 +183,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
         return AssistantAnswer(
           question: question,
           text: arabic
-              ? '$element: جدول الحديد مافيهوش صف للعنصر ده.'
+              ? '⁨$element⁩: جدول الحديد مافيهوش صف للعنصر ده.'
               : '$element: the bar schedule holds no row for this element.',
           found: false,
         );
@@ -201,7 +201,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
         return AssistantAnswer(
           question: question,
           text: arabic
-              ? '$element: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكما.'
+              ? '⁨$element⁩: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكما.'
               : '$element: nothing the app reports as missing; every check its engine ran '
                   'returned a verdict.',
           found: true,
@@ -219,7 +219,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? '$element: التطبيق لم يجر على العنصر ده أي فحص.'
+            ? '⁨$element⁩: التطبيق لم يجر على العنصر ده أي فحص.'
             : '$element: the app has run no check on this element.',
         found: false,
       );
@@ -241,7 +241,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? 'مفيش صفوف ل$kind لأن التطبيق مستني: ${ltrRefs(index.gaps.join('، '))}.'
+            ? 'مفيش صفوف ل⁨$kind⁩ لأن التطبيق مستني: ${ltrRefs(index.gaps.join("، "))}.'
             : 'There are no $kind rows because the app is waiting for: '
                 '${index.gaps.join(', ')}.',
         found: false,
@@ -274,7 +274,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
     return AssistantAnswer(
       question: question,
       text: arabic
-          ? 'الصفوف اللي بتحمل الكلمات دي في بيانات التطبيق: ${ltrRefs('${top.length}')}.'
+          ? 'الصفوف اللي بتحمل الكلمات دي في بيانات التطبيق: ${ltrRefs("${top.length}")}.'
           : 'The rows in the app\'s data that carry these words: ${top.length}.',
       checks: top,
       found: true,
@@ -284,14 +284,14 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
   final String gapLine = index.gaps.isEmpty
       ? ''
       : (arabic
-          ? ' والتطبيق كمان مستني: ${ltrRefs(index.gaps.join('، '))}.'
+          ? ' والتطبيق كمان مستني: ${ltrRefs(index.gaps.join("، "))}.'
           : ' The app is also waiting for: ${index.gaps.join(', ')}.');
   return AssistantAnswer(
     question: question,
     text: arabic
-        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «$question». المساعد بيجاوب من '
+        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «⁨$question⁩». المساعد بيجاوب من '
             'فحوص التطبيق وجدول الحديد والبنود اللي التطبيق نفسه بيستشهد بها، ومش بيخمن. '
-            'سمي عنصرا (${ltrRefs(index.elementIds.take(4).join('، '))}) أو بندا.' +
+            'سمي عنصرا (${ltrRefs(index.elementIds.take(4).join("، "))}) أو بندا.' +
                 gapLine
         : 'The app holds no answer to this. Nothing in its data matches "$question". The '
             'assistant answers only from the app\'s checks, its bar schedule and the clauses the '
