@@ -349,7 +349,7 @@ qAllow: 250,
       expect(card.lines.every((l) => l.amount == null), isTrue);
       expect(card.lines.first.quantity, closeTo(board.concreteM3, 1e-12));
 
-      project.setValue(CostCard.module, CostItem.concrete.priceKey, 1200.0);
+      project.put(CostItem.concrete.price, 1200.0);
       final priced = CostCard.of(
         board: board,
         materials: materials,
