@@ -127,6 +127,7 @@ class PlanCanvas extends StatefulWidget {
     this.onWallDrawn,
     required this.label,
     this.onWallEndMoved,
+    this.onWallMoved,
     this.onWallSelected,
     this.selectedId,
     this.onItemSelected,
@@ -235,6 +236,11 @@ class PlanCanvas extends StatefulWidget {
   /// A wall whose end he dragged: its name, which end, and where it went.
   final void Function(String wallId, bool start, Offset to)? onWallEndMoved;
 
+  /// A whole wall dragged by its body: both ends move by the same step, which
+  /// is what AutoCAD does when an object is dragged - and what this sheet did
+  /// not do: the finger on a wall moved the sheet under it instead.
+  final void Function(String wallId, Offset a, Offset b)? onWallMoved;
+
   /// The wall he held his finger on. Selecting is a hold and not a tap: a tap on
   /// a wall is where the next wall starts, and taking that gesture away would
   /// make the drawing harder to draw on.
@@ -338,6 +344,12 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// else draws a new one. Two different jobs, and the finger says which.
   ({String id, bool start})? _moving;
   Offset? _moveTo;
+
+  /// The wall whose body the finger went down on, where it went down, and how
+  /// far it has travelled since.
+  String? _movingWall;
+  Offset _wallGrab = Offset.zero;
+  Offset _wallDelta = Offset.zero;
 
   /// True between a long press being recognised and the finger coming up. The
   /// release of a hold is not a tap: without this, holding a wall to select it
@@ -654,6 +666,17 @@ class PlanCanvasState extends State<PlanCanvas> {
         _itemTo = item == null ? null : at;
         _moving = picked;
         _moveTo = picked == null ? null : _view.toModel(e.localPosition);
+        // A finger on a wall's body takes the wall, so a drag moves it. The
+        // ends are checked first (a finger on an end moves that end) and the
+        // furniture before both. With the pen up a drag draws instead, and
+        // nothing is taken: the wall stays where it is.
+        final String? body =
+            (!_armed && !widget.cutMode && picked == null && item == null)
+                ? _wallAt(at)
+                : null;
+        _movingWall = body;
+        _wallGrab = at;
+        _wallDelta = Offset.zero;
         _updateCursor(e.localPosition);
         // Where a drag that draws starts: the snapped point under the finger.
         // Only when the finger took nothing: a finger that went down on a
@@ -710,6 +733,11 @@ class PlanCanvasState extends State<PlanCanvas> {
     // from where the finger went down to where it is now, and lifting the
     // finger ends it. Looking around stays on two fingers, which the pinch
     // branch above has already taken.
+    if (_movingWall != null) {
+      final Offset delta = _view.toModel(e.localPosition) - _wallGrab;
+      setState(() => _wallDelta = delta);
+      return;
+    }
     if (_armed && _moving == null && _movingItem == null) {
       setState(() => _updateCursor(e.localPosition));
       return;
@@ -886,6 +914,28 @@ class PlanCanvasState extends State<PlanCanvas> {
       });
       return;
     }
+    final String? wallId = _movingWall;
+    if (wasSingle && wallId != null) {
+      final Offset delta = _wallDelta;
+      setState(() {
+        _movingWall = null;
+        _wallDelta = Offset.zero;
+        _dragging = false;
+        _downScreen = null;
+      });
+      if (delta.distance > 0.02) {
+        PlanWall? wall;
+        for (final PlanWall w in widget.source.walls) {
+          if (w.id == wallId) wall = w;
+        }
+        if (wall != null) {
+          widget.onWallMoved?.call(wallId, wall.a + delta, wall.b + delta);
+        }
+        return;
+      }
+      // A finger that went down on a wall and did not move tapped it: the tap
+      // goes on to the drawing, which selects it.
+    }
     final ({String id, bool start})? moving = _moving;
     final Offset? to = _moveTo;
     if (wasSingle && moving != null) {
@@ -1044,6 +1094,8 @@ class PlanCanvasState extends State<PlanCanvas> {
               movingId: _moving?.id,
               movingStart: _moving?.start ?? false,
               moveTo: _moveTo,
+              movingWallId: _movingWall,
+              movingWallDelta: _wallDelta,
               selectedId: widget.selectedId,
               selectedItemId: widget.selectedItemId,
               overlappingItems: widget.overlappingItems,
@@ -1151,6 +1203,8 @@ class PlanCanvasPainter extends CustomPainter {
     this.movingId,
     this.movingStart = false,
     this.moveTo,
+    this.movingWallId,
+    this.movingWallDelta = Offset.zero,
     this.selectedId,
     this.selectedItemId,
     this.overlappingItems = const <String>{},
@@ -1176,6 +1230,10 @@ class PlanCanvasPainter extends CustomPainter {
   final Offset? anchor;
   final Offset? cursor;
   final SnapHit? hit;
+
+  /// The wall whose body is in the hand, and how far the finger has taken it.
+  final String? movingWallId;
+  final Offset movingWallDelta;
 
   /// The wall whose end is being dragged, which end, and where to.
   final String? movingId;
@@ -1813,7 +1871,12 @@ class PlanCanvasPainter extends CustomPainter {
   /// A wall is a rectangle with the thickness the row carries, not a line: a
   /// 250 mm wall and a 120 mm wall are different walls and must not look alike.
   Path? _band(PlanWall w) {
-    final (Offset ma, Offset mb) = _mitred(w);
+    final (Offset ma0, Offset mb0) = _mitred(w);
+    // The wall in the hand is drawn where the finger has taken it, so the drag
+    // is the wall moving and not a number that changes when he lets go.
+    final Offset shift = w.id == movingWallId ? movingWallDelta : Offset.zero;
+    final Offset ma = ma0 + shift;
+    final Offset mb = mb0 + shift;
     final Offset a = view.toScreen(ma), b = view.toScreen(mb);
     final double half = math.max(w.thicknessM * view.pxPerM / 2, 1.6);
     final Offset d = b - a;

@@ -762,6 +762,26 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     setState(() {});
   }
 
+  /// A wall dragged by its body: both ends move by the same step, so its
+  /// length and its angle are what they were and the row keeps its own numbers.
+  void _moveWall(String id, Offset a, Offset b) {
+    final AppState app = context.app;
+    final Project? p = app.project;
+    if (p == null) return;
+    final List<Map<String, dynamic>> rows = wallRows(p);
+    final int i = rows.indexWhere((Map<String, dynamic> r) => '${r['id']}' == id);
+    if (i < 0) return;
+    final Map<String, dynamic> row = Map<String, dynamic>.from(rows[i]);
+    row['x0'] = a.dx;
+    row['y0'] = a.dy;
+    row['x1'] = b.dx;
+    row['y1'] = b.dy;
+    _remember(rows);
+    rows[i] = row;
+    app.writeValue(kWallModule, kWallRowsKey, rows);
+    setState(() {});
+  }
+
   /// One number changed in the sheet. It is written to the row it belongs to and
   /// nowhere else: the drawing reads the row on the next frame, so the line moves
   /// because the row moved, not because the screen told it to.
@@ -869,6 +889,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                 source: src,
                 onWallDrawn: _drawWall,
                 onWallEndMoved: _moveEnd,
+                onWallMoved: _moveWall,
                 selectedId: _selected,
                 onWallSelected: (String id) => setState(() {
                   _selected = id;
