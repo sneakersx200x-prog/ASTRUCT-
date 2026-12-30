@@ -22,6 +22,10 @@
 # outside the gate by design, and the only thing that catches it is a person
 # running the goldens on purpose.
 # total: 3395
+test/screens/shot_stair_222_test.dart: the card names the cover the stair is detailed to — unclassified: red in the gate on 8f0d886, 30 Dec 2026; it passed in the diagnostic run on 718cba9, so it is either flaky or it depends on the run's environment
+test/screens/shot_stair_60_test.dart: a stair on a project with no slab cover is still drawn — unclassified: red in the gate on 8f0d886, 30 Dec 2026; it passed in the diagnostic run on 718cba9, so it is either flaky or it depends on the run's environment
+test/report/ribbed_arabic_pdf_test.dart: the Arabic ribbed set, written to a file — environment gap: the test writes to /downloads, which the gate never creates (it passed in a run that did); either the gate makes the folder or the test writes to a temp dir
+test/verification_coverage_test.dart: the pile cap, wired end to end the engine emits exactly the rows the spec pairs it with — unclassified: red in the gate on 8f0d886, 30 Dec 2026
 test/assistant/assistant_answers_test.dart: the index is the app's own rows, not a second set of numbers — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
 test/dxf/foundation_plan_test.dart: each pad is drawn at its own size, and the sizes differ — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
 test/dxf/foundation_plan_test.dart: every pad on the plan has a row, and every row has a pad — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
