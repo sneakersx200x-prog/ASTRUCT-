@@ -4,6 +4,10 @@
          an error all leave the app opening as it always did - but without this
          permission the check could never succeed on a phone. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The site page reads the coordinate when the engineer presses the
+         button, and only then. Nothing runs in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- The app hands the downloaded APK to Android's own installer. It never
          installs anything itself: no ordinary app can. This permission is what
          lets the system show its install screen for a package the app fetched,

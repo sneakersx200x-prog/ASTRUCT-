@@ -29,6 +29,8 @@ class CodePlace {
     required this.id,
     required this.governorateAr,
     required this.cityAr,
+    required this.governorateEn,
+    required this.cityEn,
     required this.zone,
     required this.lat,
     required this.lon,
@@ -47,6 +49,19 @@ class CodePlace {
   /// the governorate alone.
   final String? cityAr;
 
+  /// The same two names in English, as the place is named on maps and in the
+  /// literature - not a transliteration of the Arabic and not a literal
+  /// translation of the row ("the rest of the governorate" is the row's own
+  /// words, and it is printed as the row means it).
+  ///
+  /// A report in English that printed «القاهرة» is an English sheet with
+  /// Arabic in it, which is not a sheet an office abroad can read. Every row
+  /// carries both, and a test refuses a row that carries one.
+  final String governorateEn;
+
+  /// The city's English name, null exactly where [cityAr] is null.
+  final String? cityEn;
+
   /// The zone cell as printed: '1' .. '5a' .. '5b', and '3,2' for the two rows
   /// that hold more than one zone inside the governorate.
   final String zone;
@@ -62,6 +77,12 @@ class CodePlace {
 
   /// The place as a reader names it: the city where the table prints one.
   String get labelAr => cityAr ?? governorateAr;
+
+  /// The same name in English.
+  String get labelEn => cityEn ?? governorateEn;
+
+  /// The name in the language the reader is on.
+  String labelIn(bool arabicUi) => arabicUi ? labelAr : labelEn;
 
   /// The zones the cell names.
   List<String> get zones => [
@@ -99,6 +120,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 24.97916,
     lon: 32.87722,
     pointSource: 'GeoNames EG, Edfu',
+    governorateEn: 'Aswan',
+    cityEn: 'Edfu',
   ),
   CodePlace(
     id: 'aswan_kom_ombo',
@@ -108,6 +131,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 24.47669,
     lon: 32.94626,
     pointSource: 'GeoNames EG, Kom Ombo',
+    governorateEn: 'Aswan',
+    cityEn: 'Kom Ombo',
   ),
   CodePlace(
     id: 'aswan_aswan',
@@ -117,6 +142,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 24.09082,
     lon: 32.89942,
     pointSource: 'GeoNames EG, Aswan',
+    governorateEn: 'Aswan',
+    cityEn: 'Aswan',
   ),
   CodePlace(
     id: 'assiut',
@@ -126,6 +153,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 27.18096,
     lon: 31.18368,
     pointSource: 'GeoNames EG, Assiut, the capital',
+    governorateEn: 'Asyut',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -136,6 +165,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.20176,
     lon: 29.91582,
     pointSource: 'GeoNames EG, Alexandria',
+    governorateEn: 'Alexandria',
+    cityEn: 'Alexandria',
   ),
   CodePlace(
     id: 'ismailia',
@@ -145,6 +176,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.60427,
     lon: 32.27225,
     pointSource: 'GeoNames EG, Ismailia, the capital',
+    governorateEn: 'Ismailia',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -155,6 +188,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 25.69893,
     lon: 32.6421,
     pointSource: 'GeoNames EG, Luxor, the capital',
+    governorateEn: 'Luxor',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -165,6 +200,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 26.10611,
     lon: 34.27716,
     pointSource: 'GeoNames EG, Al Qusayr',
+    governorateEn: 'Red Sea',
+    cityEn: 'El Quseir, Halayeb, Shalateen and the towns south of Safaga within 40 km and along the Red Sea',
   ),
   CodePlace(
     id: 'red_sea_ras_gharib_safaga',
@@ -174,6 +211,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 28.35831,
     lon: 33.07829,
     pointSource: 'GeoNames EG, Ras Gharib',
+    governorateEn: 'Red Sea',
+    cityEn: 'Ras Gharib - Safaga',
   ),
   CodePlace(
     id: 'red_sea_hurghada',
@@ -183,6 +222,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 27.25738,
     lon: 33.81291,
     pointSource: 'GeoNames EG, Hurghada',
+    governorateEn: 'Red Sea',
+    cityEn: 'Hurghada',
   ),
   CodePlace(
     id: 'red_sea_shadwan',
@@ -192,6 +233,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 27.50556,
     lon: 33.98195,
     pointSource: 'GeoNames EG, Jazirat Shakir, the name the dump gives the island',
+    governorateEn: 'Red Sea',
+    cityEn: 'Shadwan Island',
   ),
   CodePlace(
     id: 'beheira',
@@ -201,6 +244,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.03408,
     lon: 30.46823,
     pointSource: 'GeoNames EG, Damanhur, the capital',
+    governorateEn: 'Beheira',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -211,6 +256,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.00944,
     lon: 31.20861,
     pointSource: 'GeoNames EG, Giza, the capital',
+    governorateEn: 'Giza',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -221,6 +268,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.03637,
     lon: 31.38069,
     pointSource: 'GeoNames EG, Al Mansurah, the capital',
+    governorateEn: 'Dakahlia',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -231,6 +280,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.97371,
     lon: 32.52627,
     pointSource: 'GeoNames EG, Suez',
+    governorateEn: 'Suez',
+    cityEn: 'Suez',
   ),
   CodePlace(
     id: 'sharqia_bilbeis',
@@ -240,6 +291,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.42039,
     lon: 31.56223,
     pointSource: 'GeoNames EG, Bilbeis',
+    governorateEn: 'Sharqia',
+    cityEn: 'Bilbeis - Abu Hammad - 10th of Ramadan',
   ),
   CodePlace(
     id: 'sharqia_rest',
@@ -249,6 +302,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.58768,
     lon: 31.502,
     pointSource: 'GeoNames EG, Zagazig, the capital',
+    governorateEn: 'Sharqia',
+    cityEn: 'the rest of the governorate',
   ),
   CodePlace(
     id: 'gharbia',
@@ -258,6 +313,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.78847,
     lon: 31.00192,
     pointSource: 'GeoNames EG, Tanta, the capital',
+    governorateEn: 'Gharbia',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -268,6 +325,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.30995,
     lon: 30.8418,
     pointSource: 'GeoNames EG, Al Fayyum, the capital',
+    governorateEn: 'Fayoum',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -278,6 +337,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.01745,
     lon: 31.21808,
     pointSource: 'GeoNames EG, Greater Cairo Area, the built-up area',
+    governorateEn: 'Cairo',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -288,6 +349,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.57492,
     lon: 31.29054,
     pointSource: 'GeoNames EG, Markaz Kafr Shukr',
+    governorateEn: 'Qalyubia',
+    cityEn: 'Kafr Shukr',
   ),
   CodePlace(
     id: 'qalyubia_rest',
@@ -297,6 +360,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.45977,
     lon: 31.1842,
     pointSource: 'GeoNames EG, Banha, the capital',
+    governorateEn: 'Qalyubia',
+    cityEn: 'the rest of the governorate',
   ),
   CodePlace(
     id: 'menoufia',
@@ -306,6 +371,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 30.55258,
     lon: 31.00904,
     pointSource: 'GeoNames EG, Shibin al Kawm, the capital',
+    governorateEn: 'Menoufia',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -316,6 +383,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 28.09193,
     lon: 30.75813,
     pointSource: 'GeoNames EG, Minya, the capital',
+    governorateEn: 'Minya',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -326,6 +395,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 25.45101,
     lon: 30.54653,
     pointSource: 'GeoNames EG, Al Kharijah, the capital',
+    governorateEn: 'New Valley',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -336,6 +407,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.33778,
     lon: 31.20556,
     pointSource: 'GeoNames EG, Al Wasitah',
+    governorateEn: 'Beni Suef',
+    cityEn: 'El Wasta',
   ),
   CodePlace(
     id: 'beni_suef_rest',
@@ -345,6 +418,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.07441,
     lon: 31.09785,
     pointSource: 'GeoNames EG, Bani Suwayf, the capital',
+    governorateEn: 'Beni Suef',
+    cityEn: 'the rest of the governorate',
   ),
   CodePlace(
     id: 'port_said',
@@ -354,6 +429,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.26531,
     lon: 32.3019,
     pointSource: 'GeoNames EG, Port Said, the capital',
+    governorateEn: 'Port Said',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -364,6 +441,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.60282,
     lon: 32.68963,
     pointSource: 'GeoNames EG, Ras Sudr Airfield, the nearest record to the town',
+    governorateEn: 'South Sinai',
+    cityEn: 'Abu Rudeis, Ras Sedr',
   ),
   CodePlace(
     id: 'south_sinai_dahab_tur',
@@ -373,6 +452,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 28.48208,
     lon: 34.49505,
     pointSource: 'GeoNames EG, Dahab',
+    governorateEn: 'South Sinai',
+    cityEn: 'Dahab, El Tor',
   ),
   CodePlace(
     id: 'south_sinai_sharm_nuweiba',
@@ -382,6 +463,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 27.91582,
     lon: 34.32995,
     pointSource: 'GeoNames EG, Sharm el-Sheikh',
+    governorateEn: 'South Sinai',
+    cityEn: 'Sharm El Sheikh and Nuweiba',
   ),
   CodePlace(
     id: 'south_sinai_taba',
@@ -391,6 +474,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 29.49199,
     lon: 34.89572,
     pointSource: 'GeoNames EG, Taba',
+    governorateEn: 'South Sinai',
+    cityEn: 'Taba',
   ),
   CodePlace(
     id: 'damietta',
@@ -400,6 +485,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.41648,
     lon: 31.81332,
     pointSource: 'GeoNames EG, Dumyat, the capital',
+    governorateEn: 'Damietta',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -410,6 +497,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 26.55695,
     lon: 31.69478,
     pointSource: 'GeoNames EG, Sohag',
+    governorateEn: 'Sohag',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -420,6 +509,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.13159,
     lon: 33.79844,
     pointSource: 'GeoNames EG, Arish, the capital',
+    governorateEn: 'North Sinai',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -430,6 +521,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 26.16418,
     lon: 32.72671,
     pointSource: 'GeoNames EG, Qina, the capital',
+    governorateEn: 'Qena',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -440,6 +533,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.11174,
     lon: 30.93991,
     pointSource: 'GeoNames EG, Kafr ash Shaykh, the capital',
+    governorateEn: 'Kafr El Sheikh',
+    cityEn: null,
     wholeGovernorate: true,
   ),
   CodePlace(
@@ -450,6 +545,8 @@ const List<CodePlace> kCodePlaces = <CodePlace>[
     lat: 31.3529,
     lon: 27.23725,
     pointSource: 'GeoNames EG, Marsa Matruh',
+    governorateEn: 'Matrouh',
+    cityEn: 'Marsa Matruh, El Salloum',
   ),
 ];
 

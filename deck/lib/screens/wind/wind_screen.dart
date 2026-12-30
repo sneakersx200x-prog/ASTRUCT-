@@ -17,6 +17,7 @@ import '../../design/sheet_field.dart';
 import '../../design/sheet_value.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/design/wind/wind_engine.dart';
+import '../../engine/input/project/climate_project.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/input/project/wind_project.dart';
 import '../../engine/input/tools/number_input.dart';
@@ -97,6 +98,11 @@ class _WindScreenState extends State<WindScreen> {
 
   WindRoute? _route;
   WindSite? _site;
+
+  /// A speed the engineer typed on the site page, m/s. It governs where it is
+  /// given, and the row under the site says so - a typed number and a printed
+  /// one are two different claims about the same site.
+  double? _vTyped;
   WindTerrain? _terrain;
   WindExposure? _exposure;
   WindDirection? _direction;
@@ -129,6 +135,20 @@ class _WindScreenState extends State<WindScreen> {
     if (p == null) return;
     final WindPage? saved = decodeWindPage(p.value<String>(kWindModule, kWindInputKey));
     if (saved != null) _apply(saved);
+    // The site page is the one record of the place. This page reads it rather
+    // than asking the same question twice: the site it opens on is the site
+    // the seismic page and the report are reading.
+    final ClimateInput? climate = decodeClimateInput(
+      p.value<String>(kClimateModule, kClimateInputKey),
+    );
+    if (climate != null) {
+      if (_site == null) {
+        for (final WindSite s in WindSite.values) {
+          if (s.name == climate.windSite) _site = s;
+        }
+      }
+      _vTyped ??= climate.vManual;
+    }
   }
 
   /// The page the project holds, put back into the fields. A number the project
@@ -198,6 +218,7 @@ class _WindScreenState extends State<WindScreen> {
   WindInputs get _inputs => WindInputs(
     route: _route,
     site: _site,
+    vTyped: _vTyped,
     terrain: _terrain,
     exposure: _exposure,
     heightM: _n(_height),
@@ -615,6 +636,10 @@ class _WindScreenState extends State<WindScreen> {
                 ],
                 onChanged: (WindSite? s) {
                   _site = s;
+                  // Picking a row is the engineer choosing the table's speed;
+                  // a number he typed earlier is a different claim and stops
+                  // governing the moment he picks the row himself.
+                  _vTyped = null;
                   _changed();
                 },
               ),
@@ -624,8 +649,11 @@ class _WindScreenState extends State<WindScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Text(
-            tr('the speed the table prints for that site; a location it does not list reads the nearest one it does, 7-4-2'),
-            style: ts(context, size: 10.5, color: t.faint),
+            _vTyped == null
+                ? tr('the speed the table prints for that site; a location it does not list reads the nearest one it does, 7-4-2')
+                : tr('the speed is typed by you, not the table\'s: the row above is the site it was typed for'),
+            style: ts(context, size: 10.5,
+                color: _vTyped == null ? t.faint : t.amber),
           ),
         ),
       ],

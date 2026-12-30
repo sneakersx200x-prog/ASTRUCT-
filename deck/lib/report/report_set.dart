@@ -12,6 +12,7 @@ import 'doc_l10n.dart';
 import 'column_report.dart';
 import 'plate_pages.dart';
 import 'report_build.dart';
+import 'project_data_report.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
 import 'set_report.dart';
@@ -109,6 +110,28 @@ class ReportSet {
     // The set said "the project holds no designs for them" over a column
     // design the app had already computed and printed on its own page. The
     // reading carries it; this is the reader.
+    // The project's own sheet: the inputs the design was made on, the site,
+    // and every value the app chose itself. It comes first because it is what
+    // a reviewer reads first, and it carries the site rather than giving it a
+    // sheet of its own: a place and three readings do not fill a sheet.
+    members.add(
+      SetMember(
+        title: docTr(lang, 'Project data'),
+        subtitle: project.name,
+        pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+          ProjectDataReport.page(
+            project: project,
+            lang: lang,
+            f: fonts,
+            reading: reading,
+            date: date,
+            sheetNumber: firstPage,
+            sheetCount: sheetCount,
+          ),
+        ],
+      ),
+    );
+
     final ColumnsDesign? columns = reading?.columns;
     if (columns != null) {
       final List<ColumnGroupResult> active = <ColumnGroupResult>[

@@ -371,7 +371,7 @@ WindResult windFor(WindInputs i) {
     );
   }
 
-  if (i.site == null) {
+  if (i.site == null && i.vTyped == null) {
     refusals.add(
       _missing(
         'WIND_SPEED_NOT_SET',
@@ -562,11 +562,11 @@ WindResult windFor(WindInputs i) {
   }
 
   // The chain, now that every input is in hand.
-  final site = i.site!;
   final terrain = i.terrain!;
   final exposure = i.exposure!;
   final height = i.heightM!;
-  final v = site.speedMps;
+  // A typed speed governs where it is given; otherwise V is the table's row.
+  final v = i.vTyped ?? i.site!.speedMps;
   final ct = terrain.ct;
   var cs = i.csEntered!;
   if (cs < 1.0 - 1e-9) {
@@ -726,7 +726,20 @@ WindResult windFor(WindInputs i) {
     notes: notes,
     path: WindPath(
       vMps: v,
-      vReading: site.reading,
+      vReading: i.vTyped != null
+          ? TableReading(
+              low: v,
+              high: v,
+              table: 'typed by you',
+              row: i.site?.label ?? '',
+              column: 'V, m/s',
+              note: i.site == null
+                  ? 'no table row was picked'
+                  : 'table (7-1) p.7-86 prints '
+                        '${i.site!.speedMps.toStringAsFixed(0)} for '
+                        '${i.site!.label}',
+            )
+          : i.site!.reading,
       ct: ct,
       ctReading: terrain.reading,
       cs: cs,

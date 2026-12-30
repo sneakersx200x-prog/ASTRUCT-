@@ -17,6 +17,11 @@ dependencies:
   path_provider: ^2.1.4
   share_plus: ^10.1.4
   pdf: ^3.14.0
+  # The site: the device's own coordinate, read when the engineer asks for it
+  # and never in the background. The page works with the location off - the
+  # picker is the route that always answers - so this is an extra way of
+  # naming the row, not a requirement for opening the page.
+  geolocator: ^13.0.1
 
 dev_dependencies:
   flutter_test:

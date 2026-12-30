@@ -678,14 +678,42 @@ class ReportShell {
             style: _style(f, lang, 7.8),
           ),
           pw.Spacer(),
-          pw.Text(
-            '${_s(lang, 'Sheet')} $sheetNumber ${_s(lang, 'of')} $sheetCount',
-            style: _style(f, lang, 7.8, color: muted),
-          ),
+          // "Sheet 1 of 2" written as one string printed "2 من 1 ورقة" on an
+          // Arabic sheet: the pdf writer lays a Latin digit run inside a
+          // right-to-left paragraph in the paragraph's direction, so the two
+          // numbers swapped places. One box per run, in a left-to-right row
+          // that is filled from the right on an Arabic sheet, keeps each run
+          // in its own order - the same shape `_subtitle` uses on the cover.
+          sheetLine(f, lang, sheetNumber, sheetCount),
         ],
       ),
     ],
   );
+
+  /// The sheet's own line: "Sheet 1 of 2", one run per box.
+  static pw.Widget sheetLine(
+    ReportFonts f,
+    String lang,
+    int number,
+    int total,
+  ) {
+    final pw.TextStyle style = _style(f, lang, 7.8, color: muted);
+    final List<pw.Widget> runs = <pw.Widget>[
+      pw.Text(_s(lang, 'Sheet'), style: style),
+      pw.SizedBox(width: 3),
+      pw.Text('$number', style: style),
+      pw.SizedBox(width: 3),
+      pw.Text(_s(lang, 'of'), style: style),
+      pw.SizedBox(width: 3),
+      pw.Text('$total', style: style),
+    ];
+    return pw.Directionality(
+      textDirection: DocLang.isArabic(lang)
+          ? pw.TextDirection.rtl
+          : pw.TextDirection.ltr,
+      child: pw.Row(mainAxisSize: pw.MainAxisSize.min, children: runs),
+    );
+  }
 
   static pw.Widget metaStrip(
     ReportFonts f,

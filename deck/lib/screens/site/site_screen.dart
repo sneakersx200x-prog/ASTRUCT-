@@ -215,38 +215,41 @@ class _SiteScreenState extends State<SiteScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                _number(
-                  context,
-                  t,
-                  tr('The basic wind speed'),
-                  'V, m/s',
-                  _typedV() ?? r.vMps,
-                  r.vSource,
-                  typed: _typedV() != null,
-                  tableValue: r.vMps,
-                  controller: _v,
+                // The three are readings, so they are drawn the same way: a
+                // value, its unit, and the page it was read on. A field for
+                // one of them and a printed number for another would say that
+                // one was entered and the others computed, which is not what
+                // happened - all three are the tables'.
+                Row(
+                  children: <Widget>[
+                    _cell(context, t, tr('The basic wind speed'), 'V, m/s',
+                        _typedV() ?? r.vMps, _typedV() != null),
+                    _cell(context, t, tr('The seismic zone'), '', null,
+                        false, zone: r.zone),
+                    _cell(context, t, tr('The design ground acceleration'),
+                        'a_g, g', _typedAg() ?? r.agG, _typedAg() != null),
+                  ],
                 ),
                 const SizedBox(height: 10),
-                _number(
-                  context,
-                  t,
-                  tr('The seismic zone'),
-                  '',
-                  null,
-                  r.zoneSource,
-                  zone: r.zone,
+                _source(context, t, r.vSource, typed: _typedV() != null,
+                    tableValue: r.vMps, unit: 'm/s'),
+                const SizedBox(height: 4),
+                _source(context, t, r.zoneSourceFor(isArabic)),
+                const SizedBox(height: 4),
+                _source(context, t, r.agSource, typed: _typedAg() != null,
+                    tableValue: r.agG, unit: 'g'),
+                const SizedBox(height: 12),
+                Text(
+                  tr('Your own numbers, if you have them'),
+                  style: ts(context, size: 12, weight: FontWeight.w600),
                 ),
-                const SizedBox(height: 10),
-                _number(
-                  context,
-                  t,
-                  tr('The design ground acceleration'),
-                  'a_g, g',
-                  _typedAg() ?? r.agG,
-                  r.agSource,
-                  typed: _typedAg() != null,
-                  tableValue: r.agG,
-                  controller: _ag,
+                const SizedBox(height: 6),
+                Row(
+                  children: <Widget>[
+                    _override(context, t, _v, 'V, m/s'),
+                    const SizedBox(width: 12),
+                    _override(context, t, _ag, 'a_g, g'),
+                  ],
                 ),
                 if (r.place.wholeGovernorate) ...<Widget>[
                   const SizedBox(height: 10),
@@ -359,66 +362,73 @@ class _SiteScreenState extends State<SiteScreen> {
   /// One number, its unit, the line that says where it came from, and - where
   /// the engineer typed his own - the table's value beside it, because a typed
   /// number and a printed one are two numbers and the reader has to see both.
-  Widget _number(
+  /// One reading: its name, its value, its unit. All three readings on the
+  /// page are drawn by this, so the engineer reads one shape, not a mixture.
+  Widget _cell(
     BuildContext context,
     AppTokens t,
     String label,
     String unit,
     double? value,
+    bool typed, {
+    String? zone,
+  }) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: ts(context, size: 10.5, color: t.muted)),
+        const SizedBox(height: 2),
+        Text(
+          ltrIsolate(zone ?? (value?.toStringAsFixed(2) ?? '—')),
+          style: ts(context, size: 16, weight: FontWeight.w700,
+              color: typed ? t.amber : t.text),
+        ),
+        if (unit.isNotEmpty)
+          Text(ltrIsolate(unit), style: ts(context, size: 10, color: t.faint)),
+      ],
+    ),
+  );
+
+  /// The page a reading came from. A typed number prints the table's value
+  /// beside it: two numbers, and the reader has to see both.
+  Widget _source(
+    BuildContext context,
+    AppTokens t,
     String source, {
     bool typed = false,
     double? tableValue,
-    TextEditingController? controller,
-    String? zone,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(label, style: ts(context, size: 12, weight: FontWeight.w600)),
-            ),
-            if (zone != null)
-              Text(ltrIsolate(zone), style: ts(context, size: 15, weight: FontWeight.w700))
-            else if (controller == null)
-              Text(
-                ltrIsolate(value?.toStringAsFixed(2) ?? '—'),
-                style: ts(context, size: 15, weight: FontWeight.w700),
-              )
-            else
-              SizedBox(
-                width: 96,
-                child: TextField(
-                  controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: ts(context, size: 14),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: value?.toStringAsFixed(2),
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: (_) {
-                    setState(() {});
-                    _save();
-                  },
-                ),
-              ),
-            if (unit.isNotEmpty) ...<Widget>[
-              const SizedBox(width: 6),
-              Text(unit, style: ts(context, size: 10, color: t.faint)),
-            ],
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          typed
-              ? '${tr('typed by you')} · ${tr('the table prints')} '
-                    '${ltrIsolate(tableValue?.toStringAsFixed(2) ?? '—')}'
-              : ltrIsolate(source),
-          style: ts(context, size: 10.5, color: typed ? t.amber : t.faint),
-        ),
-      ],
-    );
-  }
+    String unit = '',
+  }) => Text(
+    typed
+        ? '${tr('typed by you')} · ${tr('the table prints')} '
+              '${ltrIsolate('${tableValue?.toStringAsFixed(2) ?? '—'} $unit')}'
+        : ltrIsolate(source),
+    style: ts(context, size: 10.5, color: typed ? t.amber : t.faint),
+  );
+
+  /// A field the engineer types his own number into. It sits under the
+  /// readings, not among them: a number he entered is not a number the table
+  /// printed, and the shape of the page says so before the line does.
+  Widget _override(
+    BuildContext context,
+    AppTokens t,
+    TextEditingController c,
+    String unit,
+  ) => Expanded(
+    child: TextField(
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      style: ts(context, size: 13),
+      decoration: InputDecoration(
+        isDense: true,
+        labelText: ltrIsolate(unit),
+        labelStyle: ts(context, size: 11, color: t.faint),
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: (_) {
+        setState(() {});
+        _save();
+      },
+    ),
+  );
 }

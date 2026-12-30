@@ -27,6 +27,7 @@ import '../../engine/input/project/wind_project.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/results/service_ratio_read.dart' show serviceRatioReadOf;
 import '../../l10n/l10n.dart';
+import '../../report/site_report.dart';
 import '../../state/app_state.dart';
 import '../../state/project_store.dart';
 import '../../theme/field_text.dart';
@@ -586,6 +587,27 @@ class _ProjectDataScreenState extends State<ProjectDataScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          // The site: one place, read from the tables, and the three numbers
+          // the wind and the seismic chapters take from it. It sits on the
+          // project's own page because that is where a reader looks for the
+          // project's facts, and because a place and three readings do not
+          // fill a sheet of their own.
+          if (siteReportRows(p, isArabic ? 'ar' : 'en').isNotEmpty)
+            SectionCard(
+              title: tr('The site'),
+              subtitle: tr(
+                'read from tables (7-1) (8-2-a) (8-2-b) · the site page holds it',
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final (String, String) row
+                      in siteReportRows(p, isArabic ? 'ar' : 'en'))
+                    _SummaryRow(label: row.$1, value: row.$2),
+                ],
+              ),
+            ),
           const SizedBox(height: 12),
           SectionCard(
             title: tr('Geometry'),

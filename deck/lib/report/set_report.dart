@@ -310,6 +310,39 @@ class SetReport {
     );
   }
 
+  /// A cover line whose runs are not all one direction, one box per run.
+  ///
+  /// "2 sheets · revision A" written as one string printed its numbers in the
+  /// paragraph's direction on an Arabic cover. A box per run cannot be
+  /// reordered: the row is left to right and, on an Arabic cover, is filled
+  /// from the right.
+  pw.Widget _coverRuns(
+    ReportFonts f,
+    List<String> runs, {
+    PdfColor? color,
+  }) {
+    final List<pw.Widget> boxes = <pw.Widget>[];
+    for (int i = 0; i < runs.length; i++) {
+      // A space inside a run is laid in that run's own direction and lands on
+      // the wrong side: "2ورقة" for "2 ورقة". The gap is a box, not a space.
+      if (i > 0) boxes.add(pw.SizedBox(width: 3));
+      boxes.add(
+        pw.Directionality(
+          textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(runs[i])
+              ? pw.TextDirection.rtl
+              : pw.TextDirection.ltr,
+          child: pw.Text(runs[i], style: _coverStyle(f, 9, color: color)),
+        ),
+      );
+    }
+    return pw.Directionality(
+      textDirection: DocLang.isArabic(lang)
+          ? pw.TextDirection.rtl
+          : pw.TextDirection.ltr,
+      child: pw.Row(mainAxisSize: pw.MainAxisSize.min, children: boxes),
+    );
+  }
+
   /// The cover's column: title, project, the sheet line, and the index.
   ///
   /// Pulled out of [pw.Page.build] so the Arabic cover can wrap it in a
@@ -324,16 +357,30 @@ class SetReport {
               style: _coverStyle(f, 22, bold: true),
             ),
             pw.SizedBox(height: 4),
-            pw.Text(project.name, style: _coverStyle(f, 13)),
-            pw.SizedBox(height: 2),
-            pw.Text(
-              docTrf(lang, '{0} sheets · revision {1}{2}', <String>[
-                docNumber(lang, '$total'),
-                revision,
-                isDemo ? ' · ${docTr(lang, 'demo')}' : '',
-              ]),
-              style: _coverStyle(f, 9, color: PdfColors.grey700),
+            // The project's name is the engineer's own text: a Latin name on
+            // an Arabic cover printed reversed ("troper etis" for "site
+            // report"), because a Latin run inside a right-to-left paragraph
+            // is laid in the paragraph's direction. Its own box, in its own
+            // direction, keeps the name as he typed it.
+            pw.Directionality(
+              textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(project.name)
+                  ? pw.TextDirection.rtl
+                  : pw.TextDirection.ltr,
+              child: pw.Text(project.name, style: _coverStyle(f, 13)),
             ),
+            pw.SizedBox(height: 2),
+            // One box per run, for the reason the sheet line gives: the two
+            // numbers and the revision letter are Latin runs, and a Latin run
+            // inside an Arabic paragraph is laid in the paragraph's direction.
+            _coverRuns(f, <String>[
+              '$total',
+              docTr(lang, 'sheets'),
+              '·',
+              docTr(lang, 'revision'),
+              revision,
+              if (isDemo) '·',
+              if (isDemo) docTr(lang, 'demo'),
+            ], color: PdfColors.grey700),
             pw.SizedBox(height: 16),
             pw.Divider(),
             ...rows,

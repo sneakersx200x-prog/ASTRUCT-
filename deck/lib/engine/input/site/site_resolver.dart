@@ -114,6 +114,12 @@ class SiteReading {
 
   String get zoneSource => 'table (8-2-b) p.119, ${place.labelAr}';
 
+  /// The same line with the place named in the reader's language. The table's
+  /// own row is Arabic, but a sheet in English that printed «القاهرة» is an
+  /// English sheet with Arabic in it.
+  String zoneSourceFor(bool arabicUi) =>
+      'table (8-2-b) p.119, ${place.labelIn(arabicUi)}';
+
   /// a_g in g, from table (8-2-a) p.116.
   double? get agG => place.agG;
 

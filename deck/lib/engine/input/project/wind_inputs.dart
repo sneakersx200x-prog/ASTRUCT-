@@ -152,6 +152,7 @@ class WindInputs {
   const WindInputs({
     this.route,
     this.site,
+    this.vTyped,
     this.terrain,
     this.exposure,
     this.heightM,
@@ -179,6 +180,16 @@ class WindInputs {
 
   /// The site the basic wind speed is read for, from table (7-1).
   final WindSite? site;
+
+  /// A basic wind speed the engineer typed himself, m/s.
+  ///
+  /// The site page reads V from table (7-1) and lets him replace it, because
+  /// the table prints twenty-two sites and the code sends a place it does not
+  /// list to the nearest one - which is the table's reading, not necessarily
+  /// his site's. A typed speed governs where it is given, and every surface
+  /// that prints it says it was typed rather than read, because a number the
+  /// engineer entered and a number the page printed are two different claims.
+  final double? vTyped;
 
   /// The ground topography, from table (7-2).
   final WindTerrain? terrain;

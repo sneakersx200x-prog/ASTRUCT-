@@ -88,6 +88,7 @@ String encodeWindPage(WindPage page) {
   return jsonEncode({
     'route': i.route?.name,
     'site': i.site?.name,
+    'vTyped': i.vTyped,
     'terrain': i.terrain?.name,
     'exposure': i.exposure?.name,
     'height': i.heightM,
@@ -148,6 +149,7 @@ WindPage? decodeWindPage(String? raw) {
     inputs: WindInputs(
       route: _enumOf(WindRoute.values, m['route']),
       site: _enumOf(WindSite.values, m['site']),
+      vTyped: _d(m['vTyped']),
       terrain: _enumOf(WindTerrain.values, m['terrain']),
       exposure: _enumOf(WindExposure.values, m['exposure']),
       heightM: _d(m['height']),
