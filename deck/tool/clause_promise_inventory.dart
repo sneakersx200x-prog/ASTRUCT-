@@ -42,6 +42,20 @@ const int kShortestNote = 25;
 
 const String kSetOpen = 'const Set<String> kClauseNoteHashes = {';
 
+/// The fewest notes the inventory has ever held, written by this generator and
+/// never typed by hand.
+///
+/// The set above is generated, so a note that stops being counted - a sentence
+/// edited until the scanner no longer sees its clause - leaves it silently, and
+/// both sides of the debt identity fall together. A hand-written total used to
+/// catch that, and it had to be raised beside every feature that added a note:
+/// a ceiling that moves with every feature is a register, not a guard.
+///
+/// This floor only ever rises, and the generator refuses to write a smaller
+/// set. Growth is free and needs no edit; a shrink stops the generator and
+/// names the hashes that left, which is the only case worth a person's time.
+const String kFloorLine = 'const int kNoteCountFloor =';
+
 /// A small, stable digest: the inventory only needs equality, not security.
 /// A real SHA1 here would produce a different key for every note and the whole
 /// inventory would read as stale.
@@ -212,8 +226,36 @@ String rewriteInventory(String inventory, List<ClauseNote> notes) {
     body.add("  '${n.hash}',");
     written.add(n.hash);
   }
+  // The floor sits on the line above the set, written here and read back on the
+  // next run: it only ever rises, and `main` refuses to write a smaller set.
+  final RegExp floorPattern = RegExp('^' + kFloorLine + r' (\d+);$');
+  int floor = 0;
+  int floorAt = -1;
+  for (int i = 0; i < lines.length; i++) {
+    final RegExpMatch? m = floorPattern.firstMatch(lines[i]);
+    if (m != null) {
+      floor = int.parse(m.group(1)!);
+      floorAt = i;
+      break;
+    }
+  }
+  if (notes.length > floor) floor = notes.length;
+  final String floorLine = '$kFloorLine $floor;';
+  final List<String> head = floorAt >= 0
+      ? <String>[
+          ...lines.sublist(0, floorAt),
+          floorLine,
+          ...lines.sublist(floorAt + 1, open),
+          lines[open],
+        ]
+      : <String>[
+          ...lines.sublist(0, open),
+          floorLine,
+          lines[open],
+        ];
+
   return <String>[
-    ...lines.sublist(0, open + 1),
+    ...head,
     ...body,
     ...lines.sublist(close),
   ].join('\n');
@@ -254,6 +296,21 @@ void main(List<String> args) {
   final String next = rewriteInventory(inventory, notes);
   final bool stale = next != inventory;
   final bool check = args.contains('--check');
+  // A note that leaves the inventory leaves the debt identity balanced and
+  // says nothing: the count falls on both sides. So the generator stops here
+  // and names what left, and a shrink has to be asked for by hand.
+  final Set<String> gone = readHashes(inventory).toSet()
+    ..removeAll(<String>{for (final ClauseNote n in notes) n.hash});
+  if (gone.isNotEmpty && !args.contains('--allow-shrink')) {
+    stderr.writeln('${gone.length} note(s) left the inventory and would be '
+        'dropped without being paid:');
+    for (final String h in gone) {
+      stderr.writeln('  $h  ${(readComments(inventory)[h] ?? const <String>[]).join(' ')}');
+    }
+    stderr.writeln('fix the sentence, or run with --allow-shrink and say why '
+        'in the commit');
+    exit(3);
+  }
   stdout.writeln(report(inventory, notes, stale: stale));
   if (!stale) return;
   if (check) {

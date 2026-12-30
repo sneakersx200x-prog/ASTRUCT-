@@ -28,32 +28,12 @@ import 'clause_promise_inventory.dart';
 /// The same day it read 393 on my branch while a rewritten sentence cited
 /// «6-1 item ي» in a form the scanner did not see - which is the case this pin
 /// is for.
-// 412 on this tree: the pin read 405 and the merged patches after it added
-// seven clause-citing notes - the pile cap's sentence, the wall's two, the
-// stair's and the three the report work brought. The pin exists for the other
-// direction: a note that stops being counted because a sentence was edited
-// until the scanner no longer sees its clause. That is not what happened here;
-// every one of the seven is a new sentence, and the inventory is generated, so
-// the number follows the sources.
-// 417: this branch's walls add five sentences above the pin - the intersection
-// row's two, and the Q_u row's three: the analysis's share, the engineer's
-// override, and the not-computed case. Each cites its clause. The inventory is
-// generated, so the number follows the sources.
-// 420: the deflection merge (0cebf7b44) added four sentences that cite a
-// clause and were not in the inventory: the ratio line and the two-way panel
-// line in slab_concentrated_load.dart (cl. 6-2-1-5-2 and cl. 6-2-1-5-1), the
-// E_c line in slab_deflection.dart (Eq 2-1, cl. 2-3-3-1) and the resistance
-// line in slab_yield_line.dart (Eq [6-10]). Four notes, four hashes, and the
-// debt count rose by the same four - they are counted, not hidden. The
-// inventory was regenerated with the tool the test names, not edited by hand.
-// 424: the slab detailing rows of cl. 6-2-1-3-4 added four sentences that
-// cite a clause: the three branch أ basis lines in slab_detailing.dart (the
-// 200 mm spacing, the 5 bars per metre, the secondary share) and the branch ب
-// label on the positive-steel-cut row. Four notes, four hashes, and the debt
-// count rose by the same four - they are counted, not hidden. The inventory
-// was regenerated with `dart run tool/clause_promise_inventory.dart`, not
-// edited by hand.
-const int kNoteTotal = 424;
+// The total is not written here. The inventory is generated, and the generator
+// carries a floor that only ever rises: growth needs no edit, and a note that
+// stops being counted stops the generator and is named. A hand-written total
+// had to be raised beside every feature that added a note, which made it a
+// register rather than a guard - and it moved four times in one night.
+
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {
@@ -93,6 +73,9 @@ void main() {
     final verified = kTestedClauseNoteHashes;
     expect(owned.difference(kClauseNoteHashes), isEmpty,
         reason: 'the register names a note the inventory does not hold');
+    expect(verified.difference(kClauseNoteHashes), isEmpty,
+        reason: 'a test asserts a note the inventory does not hold: the '
+            'sentence behind it was edited until the scanner lost it');
     expect(owned.intersection(verified), isEmpty,
         reason: 'a note cannot be both asserted and open debt');
     for (final MapEntry<String, ({String who, String why})> e
@@ -213,12 +196,13 @@ void main() {
     // «the analysis clause prints», and the debt fell by one in silence. So the
     // inventory's own size is pinned, and a note that leaves it has to be
     // explained beside kNoteTotal before the number moves.
-    expect(kClauseNoteHashes.length, kNoteTotal,
-        reason: 'the inventory holds ${kClauseNoteHashes.length} notes against '
-            '$kNoteTotal: a note that stopped being counted - a sentence edited '
-            'until the scanner no longer sees its clause - is a promise that '
-            'left the debt without being paid. Fix the sentence, or explain the '
-            'change beside kNoteTotal.');
+    expect(kClauseNoteHashes.length, greaterThanOrEqualTo(kNoteCountFloor),
+        reason: 'the inventory holds ${kClauseNoteHashes.length} notes and the '
+            'generated floor is $kNoteCountFloor: a note left the count - a '
+            'sentence edited until the scanner no longer sees its clause - and '
+            'the debt identity cannot see that, because it falls on both sides. '
+            'Fix the sentence, or regenerate with --allow-shrink and say why in '
+            'the commit.');
   });
 }
 

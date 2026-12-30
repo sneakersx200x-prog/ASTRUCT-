@@ -10,6 +10,7 @@
 // conversion moves every key that carried a page. The notes are the same
 // notes - the count moved because three files gained one each when a clause
 // written in Arabic-Indic digits became a clause the scanner can read.
+const int kNoteCountFloor = 424;
 const Set<String> kClauseNoteHashes = {
   // wall_engine.dart - 6-8-3-5 (Eq 6-65), printed p.6-92: the row that says the
   // wall is not designed for shear until Q_u is entered
