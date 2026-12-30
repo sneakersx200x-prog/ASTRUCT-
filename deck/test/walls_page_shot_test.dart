@@ -54,6 +54,19 @@ Future<void> _loadFonts() async {
 Project _fixture() {
   final Project p = Project(name: 'حائط');
   p.modules['slab'] = <String, dynamic>{'fcu': 35.0, 'fy': 400.0};
+  // The building's own loads. Without them a beam line has no design load, and
+  // the frame builder refuses the whole building by name rather than solving
+  // columns with no beams in it.
+  p.modules['loads'] = <String, dynamic>{
+    'gConc': 25.0,
+    'finishes': 1.995,
+    'plaster': 0.4,
+    'partitions': 1.0,
+    'extra': 0.0,
+    'roofFinishes': 2.0,
+    'live': 2.0,
+    'roofLive': 2.0,
+  };
   // The building the model needs: a grid, floors and the three sizes. Without
   // them AppState.model is null and the page can only say the project has no
   // grid.
@@ -65,6 +78,8 @@ Project _fixture() {
     'columnSideM': 0.4,
     'beamWidthM': 0.25,
     'slabThicknessM': 0.14,
+    'columnEndCase': 1,
+    'brace': 'unbraced',
   };
   p.modules['walls'] = <String, dynamic>{
     'rows': <Map<String, dynamic>>[
