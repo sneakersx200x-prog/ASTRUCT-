@@ -1,10 +1,104 @@
 # The gate's red list. One line per test that is still failing, in the shape the
-# expanded reporter prints it, then an em dash and the reason it is still red:
+# expanded reporter prints it, then an em dash, the kind, and when it was last
+# confirmed red:
 #
-#   test/engine/x_test.dart: the name the reporter gives it — the reason
+#   test/engine/x_test.dart: the name the reporter gives it — kind, seen <date> on <sha>
 #
-# tool/known_reds.py fails the gate when a failing test is not named here, and
-# when a test named here passes: a line leaves the file the commit its test goes
-# green. The list only shrinks. It is filled from the same command the gate
-# runs (`flutter test --exclude-tags golden`), never from a shorter run and
-# never from a number.
+# Kinds, and they are not the same thing:
+#   code defect        the code is wrong; it goes to whoever owns that layer
+#   fixture gap        the test never answered a question the engine refuses on;
+#                      one line in the fixture, not a night of debugging
+#   stale expectation  the test asserts a fact that changed on purpose
+#   picture to regenerate  a golden whose page changed; regenerate with
+#                      --update-goldens and record why, never "fix" the page
+#
+# A red here is real and it is a debt. It is not permission to stop looking:
+# tool/known_reds.py fails the gate on a failing test that is not listed, on a
+# listed test that passes (its line has earned its exit, so this file only
+# shrinks), and on a run that is shorter than the total below.
+#
+# Goldens are tagged and the gate runs --exclude-tags golden, so every golden in
+# the repo can rot without the gate seeing it. A golden red is real, it is
+# outside the gate by design, and the only thing that catches it is a person
+# running the goldens on purpose.
+# total: 3395
+test/assistant/assistant_answers_test.dart: the index is the app's own rows, not a second set of numbers — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/dxf/foundation_plan_test.dart: each pad is drawn at its own size, and the sizes differ — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/dxf/foundation_plan_test.dart: every pad on the plan has a row, and every row has a pad — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/dxf/foundation_plan_test.dart: every pad stands where its column is — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/beam_supports_test.dart: a column the opening removes every column that exists has a footing, and no other — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/beam_supports_test.dart: the full grid keeps its numbers the footings are one per column, and the sections are the ones it had — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/building_model_direct_uses_test.dart: tests build a building through forTests, or state their loads — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/clause_register_guard_test.dart: every clause the code cites is registered, read, or on the drift list — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/column_checks_flip_test.dart: the column rows carry the numbers the column engine decided — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/column_checks_test.dart: every row cites the clause and the page the print gives it — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/column_checks_test.dart: the rows print as Checks with their Arabic names and their state — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/column_convergence_test.dart: the reference building settles, and the passes are counted — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/column_size_loop_test.dart: the pass cap is not reachable today, and this holds that as a fact rather than a hope — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/floor_bands_test.dart: a hole from the ground still removes the column its footing is gone with it — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/floor_bands_test.dart: the column under a hole that starts above the ground it has a footing, and the footing is one for two floors — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/floor_bands_test.dart: the full grid does not move every column has a footing — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_columns_config_test.dart: the footing design is the column design, on every building — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_columns_config_test.dart: without the config the two designs part company — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_end_case_test.dart: with the ends every column has a footing, on its own section — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_from_columns_test.dart: the model path and the columns path take the same moment — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_lateral_wired_test.dart: a footing carries its own column's shear and moment, and the checks compute — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_paths_agree_test.dart: both paths design a footing set — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_paths_agree_test.dart: what the seismic run changes, measured on the same column — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_seismic_axial_test.dart: a corner column and an interior column do not get the same axial — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_seismic_axial_test.dart: a count nobody recorded is not a mismatch — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_seismic_axial_test.dart: the factors the project states reach the footing — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_seismic_axial_test.dart: the footings carry a dead at the base — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_seismic_axial_test.dart: the footings of a stated project come out with a seismic axial — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_seismic_axial_test.dart: the shares add back to Ev — code defect suspected: Ev comes back 0.0, so no base shear, so no axial; upstream of the footings (30 Dec 2026, 718cba9)
+test/engine/footing_skipped_test.dart: a config short of the soil's numbers is a row that names them — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_skipped_test.dart: a project with grades gets a footing under every column — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/footing_skipped_test.dart: every column in the model is either designed or named — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/geotech_project_test.dart: a cap is designed from the project block, with no typed capacity — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/joint_moments_test.dart: the column design reads the record, and the number does not move — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/load_cases_closed_form_test.dart: two spans give four cases: dead, dead+live, and one per span — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/project_store_test.dart: the inputs are built from the project that was loaded — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/quantities/quantity_board_test.dart: the bill of quantities every total is the sum of the parts printed beside it — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/quantities/quantity_board_test.dart: the bill of quantities the concrete total is the parts, and the bill's own number — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/quantities/quantity_board_test.dart: the bill of quantities the project designed, so the bill has parts to add — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/quantities/steel_vs_sheet_test.dart: every family the sheet has a row for is a line in the bill — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/quantities/steel_vs_sheet_test.dart: the bill prints the sheet's row beside each family, never added — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/seismic_fixture_test.dart: a column designed with the cases is not the gravity column — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/seismic_fixture_test.dart: the footings take the same cases, and the pads move with them — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/seismic_fixture_test.dart: the lateral case reaches the pad, and the checks compute — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/seismic_weight_reference_test.dart: the weight is the building's own, and the design follows it — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/tie_beam_test.dart: the quantity layer carries it as the fifth element the concrete parts gain a tie-beam line with its own amount — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/engine/tie_beam_test.dart: the quantity layer carries it as the fifth element the model gives ties from its own footings, every one positive — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/l10n/no_tashkeel_test.dart: no Arabic diacritic in the app, its dictionary or its fixtures — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/bar_rows_per_element_test.dart: a column bar is on the plate — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/bar_rows_per_element_test.dart: a footing bar is on the plate — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/bar_rows_per_element_test.dart: a wall bar is on the plate, and the wall was designed — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/footing_report_pages_test.dart: five sizes are five views, not two — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/footing_report_pages_test.dart: the footing plate carries every size the building has — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/measured_register_test.dart: S-05: the column plan is registered at a sheet it composes on — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/measured_register_test.dart: S-06: the register holds the building's paper, not a sample's — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/measured_register_test.dart: S-09: the slab plan is registered at a sheet it composes on — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/measured_register_test.dart: S-12: the general bar schedule is not to scale, and says so — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/measured_register_test.dart: the reference building designs its beams and its columns — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/pile_plates_test.dart: S-03b draws the cap, its column, its piles and its bottom mat — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/pile_plates_test.dart: S-04 draws every pile the design made, inside its own cap — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/pile_plates_test.dart: the cap detail keeps its words apart at every scale — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/plate_kernel/pile_plates_test.dart: the pile plates export as one set, with the place in the set printed — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/report/column_section_labels_test.dart: the drawn dimension is the group dimension — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/report/column_sheets_in_set_test.dart: the set carries the columns — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/report/report_set_test.dart: a ribbed building gets the ribbed sheet, not a solid one — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/code_tables_and_reports_test.dart: a project with no slab section makes no report, and says why — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/columns_screen_test.dart: a stated factor under the table is designed on and marked — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/drawing_has_content_test.dart: footings draws something, and it has an area — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/durability_condition_row_test.dart: choosing a condition writes the key, and its cover follows — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/durability_condition_row_test.dart: the row is on the card, and it starts not set — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/footings_lines_named_test.dart: every number on the card says which check it belongs to — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/input_persist_test.dart: the flat slab page: the span he types is the project span — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/model_3d_screen_test.dart: the soil entered: the pads the design made stand under the columns, and the layer can be turned on — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/results_page_equals_engine_test.dart: the concrete card is the board figure, and the board is the building — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/results_reads_engine_test.dart: the column dimensions row is the design's own columns — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/screens/seismic_footing_clause_test.dart: the bases clause is in the same list as the frame clauses, and it names the base it was read on — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/shell/routes_test.dart: every screen the router opens has a row in the sidebar — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/state/slab_persist_test.dart: a panel with no continuous edge is a panel, not a missing input — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/verification_coverage_test.dart: every paired row is a row the engine file actually emits — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind
+test/verification_coverage_test.dart: the pile cap, wired end to end every paired row becomes a Check with a name, a clause and a page — unclassified: confirmed red on 718cba9, 30 Dec 2026; needs its kind

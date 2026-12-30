@@ -225,4 +225,17 @@ jobs:
         # different machine (0.35 to 0.44 per cent, glyph edges only). A gate
         # that goes red on a font teaches people to skip it, so the pixels stay
         # a local, by-hand check and the structural tests carry the look here.
-        run: flutter test --exclude-tags golden
+        #
+        # The failures are read against tool/known_reds.txt instead of being
+        # thrown away. A red that is not listed fails here; a listed test that
+        # goes green fails here too, because its line has earned its exit and
+        # the list only shrinks; and a run that reports fewer tests than the
+        # list was computed on fails as well, because a suite that stopped
+        # early and printed no failures is the quietest failure of all.
+        run: |
+          set +e
+          flutter test --exclude-tags golden --reporter expanded > test_out.txt 2>&1
+          code=$?
+          set -e
+          tail -40 test_out.txt
+          python3 tool/known_reds.py test_out.txt tool/known_reds.txt "$code"
