@@ -153,11 +153,21 @@ BuiltPlate? foundationPlanPlate({
     composer.schedule(footingElementSchedule(config, result));
   }
   final doc = composer.build();
+  // A plate with no pad on it is not a plate: the plan states why in the middle
+  // of the sheet, and the refusal goes in `problems` too, so a caller that
+  // gates on them stops here instead of publishing a full-looking sheet whose
+  // drawing area holds nothing. The reasons are the engine's own - a missing
+  // density, a refused column design - and they are named, not summarised.
+  final List<String> noPads = <String>[
+    if (placed.pads.isEmpty)
+      'S-02: the plan carries no footing and is not published: '
+          '${plan.noPadsReasons.isEmpty ? 'the design placed none and gave no reason' : plan.noPadsReasons.join('; ')}',
+  ];
   return BuiltPlate(
     number: 'S-02',
     title: title,
     doc: doc,
-    problems: composer.problems,
+    problems: <String>[...noPads, ...composer.problems],
     layoutProblems: composer.layoutProblems,
   );
 }

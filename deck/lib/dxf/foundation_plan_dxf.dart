@@ -156,7 +156,7 @@ class FoundationPlanDxf {
       // and the steel is read off the row it names. Pads of one size carry one
       // tag, because they are one row.
       doc.text(
-        typeOf[p.id]!,
+        typeCodes[pads.indexOf(p)],
         x: cx + w / 2 + 120,
         y: cy + l / 2 + 120,
         heightMm: 180,
@@ -306,18 +306,46 @@ class FoundationPlanDxf {
   /// schedule carries one set of bars for them. A pad whose size no other pad
   /// shares is a type of one.
   Map<String, String> get typeOf {
-    final firstOf = <String, String>{};
-    for (final p in pads) {
-      final key = '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
-          'x${p.depthM.toStringAsFixed(2)}';
-      firstOf.putIfAbsent(key, () => p.id);
-    }
-    return {
-      for (final p in pads)
-        p.id: firstOf[
-            '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
-            'x${p.depthM.toStringAsFixed(2)}']!,
+    final codes = typeCodes;
+    return <String, String>{
+      for (var i = 0; i < pads.length; i++) pads[i].id: codes[i],
     };
+  }
+
+  /// The type code of each pad, one entry per pad and in the pads' own order.
+  ///
+  /// The code is the pad's own name while that name still names one type. Two
+  /// pads that carry one name and two sizes are two types - the depth is what
+  /// the bars and the concrete are read at - so the second one gets a suffix.
+  /// The map this replaced was keyed by the pad's name, so the second pad kept
+  /// the first one's entry, both printed the same tag, and the steel of one was
+  /// read off the row of the other.
+  List<String> get typeCodes {
+    String sizeOf(FootingNode p) =>
+        '${p.widthM.toStringAsFixed(2)}x${p.lengthM.toStringAsFixed(2)}'
+        'x${p.depthM.toStringAsFixed(2)}';
+    final codeOfSize = <String, String>{};
+    final taken = <String>{};
+    final out = <String>[];
+    for (final p in pads) {
+      final String size = sizeOf(p);
+      final String? known = codeOfSize[size];
+      if (known != null) {
+        out.add(known);
+        continue;
+      }
+      // One name, two types: the first keeps the name, the next is suffixed in
+      // the order the pads come, which is the order the plan draws them.
+      String code = p.id;
+      var n = 0;
+      while (!taken.add(code)) {
+        n++;
+        code = '${p.id}${String.fromCharCode(0x60 + n)}';
+      }
+      codeOfSize[size] = code;
+      out.add(code);
+    }
+    return out;
   }
 
   /// The distinct types on the plan, in the order they first appear, each with
@@ -327,10 +355,12 @@ class FoundationPlanDxf {
   /// names its type and not its members is a row nobody can check against the
   /// plan, and the members are the only place the two meet.
   List<({String code, int count, List<String> codes})> get types {
-    final of = typeOf;
+    // By pad, not by name: two pads of one name and two depths are two types,
+    // and a map keyed by the name cannot hold both.
+    final codes = typeCodes;
     final members = <String, List<String>>{};
-    for (final p in pads) {
-      members.putIfAbsent(of[p.id]!, () => <String>[]).add(p.id);
+    for (var i = 0; i < pads.length; i++) {
+      members.putIfAbsent(codes[i], () => <String>[]).add(pads[i].id);
     }
     return [
       for (final e in members.entries)
@@ -340,7 +370,7 @@ class FoundationPlanDxf {
 
   /// The codes the plan prints, one per pad: the type it belongs to, so a pad
   /// and its row carry one number between them.
-  List<String> get tags => [for (final p in pads) typeOf[p.id]!];
+  List<String> get tags => typeCodes;
 
 
   /// A sentence cut into lines a plate can read: the DXF writer has no wrap, and
