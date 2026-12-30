@@ -197,26 +197,6 @@ class Project {
   List<String> stringsAt(StorageKey key, List<String> fallback) =>
       _strings(key.module, key.storedAs, fallback);
 
-  // The String door, still open for the call sites that have not moved yet.
-  //
-  // It is here because the branch has to compile while the last twenty-odd
-  // call sites are converted one at a time, not because a hand-written key is
-  // acceptable: the commit that converts them deletes these, and then a key
-  // spelled as two strings stops compiling.
-  void setValue(String module, String key, Object? value) =>
-      _setValue(module, key, value);
-  void clear(String module, String key) => _clear(module, key);
-  T? value<T>(String module, String key) => _value<T>(module, key);
-  bool has(String module, String key) => _has(module, key);
-  double? maybeNumber(String module, String key) => _maybeNumber(module, key);
-  double number(String module, String key, double fallback) =>
-      _number(module, key, fallback);
-  List<double> numbers(String module, String key, List<double> fallback) =>
-      _numbers(module, key, fallback);
-  bool? maybeBool(String module, String key) => _maybeBool(module, key);
-  List<String> strings(String module, String key, List<String> fallback) =>
-      _strings(module, key, fallback);
-
   void _setValue(String module, String key, Object? value) {
     modules.putIfAbsent(module, () => <String, dynamic>{})[key] = value;
     modified = DateTime.now();

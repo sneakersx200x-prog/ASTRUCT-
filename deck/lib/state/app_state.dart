@@ -324,7 +324,7 @@ class AppState extends ChangeNotifier {
 
   /// Writes a value into the open project and saves it, so what a screen shows
   /// after a keystroke is what the phone holds. Returns the save's answer.
-  Future<SaveResult> writeValue(String module, String key, Object? value) async {
+  Future<SaveResult> _writeValue(String module, String key, Object? value) async {
     final Project? p = _project;
     if (p == null) {
       return saveProject();
@@ -341,7 +341,7 @@ class AppState extends ChangeNotifier {
 
   /// Writes a value under a key the registry declares, and saves it.
   Future<SaveResult> put(StorageKey key, Object? value) =>
-      writeValue(key.module, key.storedAs, value);
+      _writeValue(key.module, key.storedAs, value);
 
   /// Takes a registry key out of the open project, and saves it.
   ///
