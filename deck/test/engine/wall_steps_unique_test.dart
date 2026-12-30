@@ -48,7 +48,7 @@ void main() {
         .toList();
     expect(printing, ['vertical_bars']);
     final horizontal = steps
-        .where((s) => (s.value ?? s.reason ?? '').contains('T8@200'))
+        .where((s) => (s.value ?? s.reason ?? '').contains('T8@150'))
         .map((s) => s.key)
         .toList();
     expect(horizontal, ['horizontal_bars']);

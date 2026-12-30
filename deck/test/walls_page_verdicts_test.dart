@@ -155,7 +155,6 @@ void main() {
       'steel_min',
       'moment',
       'mn_interaction',
-      'seismic_vertical',
       'horizontal_area',
       'total_vertical_floor_6_5',
       'shear_65',
@@ -168,9 +167,13 @@ void main() {
       );
     }
     // The shear is the row the reader saw "not computed" under a printed Q_u.
+    // It is a state now and not a value with a limit: it carried the demand as
+    // its value, the capacity as its limit and the direction flag the wrong way
+    // round, so a screen reading the flag coloured a wall green for being over
+    // its capacity. The two numbers live in the sentence.
     expect(_row(d, 'shear_65').verdict, CheckVerdict.pass);
-    expect(_row(d, 'shear_65').value, isNotNull);
-    expect(_row(d, 'shear_65').limit, isNotNull);
+    expect(_row(d, 'shear_65').qualitative, isTrue);
+    expect(_row(d, 'shear_65').noteEn, contains('against a capacity of'));
   });
 
   test('a wall without Q_u says the shear was not entered', () {

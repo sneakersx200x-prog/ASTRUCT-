@@ -6197,6 +6197,16 @@ const Map<String, String> _ar = {
       'تباعد الأفقي مقابل سقف 200 مم',
   "cl 6-8-3-3-3 (d), p.6-91: the concentrated vertical bars are tied with stirrups that meet cl 6-8-2-3-2. Of that clause this app holds p.6-87 - read at 300 dpi, its own footer seen, printed page 6-87, PDF 280 - and the part read prints (a) the least side 300 mm and 0.40, (b) 20 d_b, (c) the sum of the columns' moments at least 1.2 times the beams'. It prints no tie spacing. So the spacing is NOT STATED IN THE PART OF THE PAGE WE HAVE, and a concentrated bar with no tie buckles: the rest of p.6-87 is where it would be, and this row will not choose a number the page does not carry.":
       "البند 6-8-3-3-3 (د) ص.٦-٩١: أسياخ التركيز الرأسية بتتربط بكانات بتحقق 6-8-2-3-2. واللي التطبيق معاه من البند ده ص.٦-٨٧ — مقروءة على ٣٠٠ dpi والفوتر اتشاف، الصفحة المطبوعة ٦-٨٧، PDF ٢٨٠ — والجزء المقروء بيطبع (أ) أصغر بعد ٣٠٠ مم و٠٫٤٠، (ب) ٢٠ d_b، (ج) مجموع عزوم الأعمدة ≥ ١٫٢ مرة الكمرات. ومفيش فيه تباعد كانات. يعني التباعد غير محدد في الجزء اللي معانا من الصفحة، وسيخ تركيز من غير كانة بيتعرج: باقي ص.٦-٨٧ هو مكانه، والسطر ده مش هيختار رقم مش مطبوع.",
+  'the horizontal spacing against the {0} mm ceiling':
+      'تباعد الأفقي مقابل سقف {0} مم',
+  'the horizontal spacing needs the vertical bar':
+      'تباعد الأفقي محتاج قطر الرأسي',
+  'enter the vertical bar: 15 d_b sets the horizontal spacing':
+      'أدخل قطر الرأسي: 15 مرة قطره هي اللي تحدد تباعد الأفقي',
+  'the total vertical steel against 0.50 per cent of A_creq{0}':
+      'التسليح الرأسي الكلي مقابل 0.50٪ من A_creq{0}',
+  ' · the seismic floor of 6-8-3-3-1 is {0} mm2 and 6-5 is above it at {1}, so 6-5 governs':
+      ' · أرضية 6-8-3-3-1 هي {0} مم² و6-5 أعلى منها عند {1}، فـ6-5 هو الحاكم',
   'the minimum against what the ratio carries':
       'التسليح الأدنى مقابل اللي النسبة بتديه',
   'the vertical bar against the 10 mm floor':

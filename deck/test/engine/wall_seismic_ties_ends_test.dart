@@ -35,6 +35,8 @@ WallInput _wall({
   double? endBarDiaMm,
   bool? seismic = true,
   List<WallEndJoint> spanJoints = const <WallEndJoint>[],
+  double? barDiaMm,
+  double? hBarSpacingMm,
 }) => WallInput(
   id: 'W1',
   t: 200,
@@ -53,6 +55,8 @@ WallInput _wall({
   endBarCount: endBarCount,
   endBarDiaMm: endBarDiaMm,
   spanJoints: spanJoints,
+  barDiaMm: barDiaMm,
+  hBarSpacingMm: hBarSpacingMm,
 );
 
 void main() {
@@ -269,5 +273,32 @@ void main() {
     final w = designWall(_wall(), _cfg);
     final c = w.checks.firstWhere((Check c) => c.id == 'seismic_intersections');
     expect(c.verdict, CheckVerdict.notApplicable);
+  });
+
+  test('6-5-2-2-2 (p.6-62): 15 d_b of the vertical bar caps the horizontal '
+      'spacing, and 200 mm alone is looser than the page', () {
+    // A 10 mm vertical bar allows 150 mm, so a 200 mm horizontal spacing is
+    // outside the clause - and it is the row, not the reader, that says so.
+    final w = designWall(_wall(barDiaMm: 10, hBarSpacingMm: 200), _cfg);
+    final c = w.checks.firstWhere((Check c) => c.id == 'horizontal_bar_spacing');
+    expect(c.limit, 150);
+    expect(c.verdict, CheckVerdict.fail);
+
+    // A 16 mm vertical bar reaches the 200 cap, so 200 passes.
+    final wide = designWall(_wall(barDiaMm: 16, hBarSpacingMm: 200), _cfg);
+    final cw = wide.checks.firstWhere(
+      (Check c) => c.id == 'horizontal_bar_spacing',
+    );
+    expect(cw.limit, 200);
+    expect(cw.verdict, CheckVerdict.pass);
+  });
+
+  test('a seismic wall takes the smaller of 15 d_b and 6-8-3-3-2 (b)\'s 200',
+      () {
+    // 6-8-3-3-2-ب prints 200 mm, and 6-8-3-1-ب lets 6-5 be used only within
+    // 6-8's limits: on a 10 mm vertical bar the ceiling is 150, not 200.
+    final w = designWall(_wall(barDiaMm: 10, hBarSpacingMm: 200), _cfg);
+    final c = w.checks.firstWhere((Check c) => c.id == 'horizontal_bar_spacing');
+    expect(c.limit, 150);
   });
 }

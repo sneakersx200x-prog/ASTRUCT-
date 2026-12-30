@@ -62,14 +62,16 @@ void main() {
     expect(d.ac, closeTo(750000, 1e-6));
   });
 
-  test('vertical distributed steel: 0.25 % of Ac, 6-8-3-3-1 (أ) p.6-91', () {
-    // 0.0025 x 750000 = 1875 mm2 over both faces; per face 937.5 mm2. The row
-    // measures the distributed steel against that floor alone: the 6-5 minimum
-    // is on the total, and it is the row below that carries it.
+  test('vertical distributed steel: the 0.25 % floor rides in steel_min', () {
+    // 0.0025 x 750000 = 1875 mm2 over both faces; per face 937.5 mm2. The
+    // floor is not a row on this wall: 6-5 asks 3000 mm2 on the total, above
+    // the 1875 the floor asks, so the floor does not decide and a row with no
+    // verdict on every wall is a row a reader learns to skip. The number rides
+    // in steel_min's sentence instead, where the reader sees who governs.
     expect(d.asPerFace, closeTo(937.5, 1e-6));
-    expect(_row(d, 'seismic_vertical').value, closeTo(1875, 1e-6));
-    expect(_row(d, 'seismic_vertical').limit, closeTo(1875, 1e-6));
-    expect(_row(d, 'seismic_vertical').verdict, CheckVerdict.pass);
+    expect(d.checks.where((Check c) => c.id == 'seismic_vertical'), isEmpty);
+    expect(_row(d, 'steel_min').noteEn, contains('1875'));
+    expect(_row(d, 'steel_min').noteEn, contains('6-5 governs'));
   });
 
   test('bar and spacing: not below 10 mm, not above 200 mm, 6-8-3-3-1 (ب)', () {
@@ -80,22 +82,37 @@ void main() {
     expect(_row(d, 'vertical_bar_spacing').limit, closeTo(200, 1e-9));
   });
 
-  test('horizontal distributed steel: 0.25 % and 200 mm, 6-8-3-3-2 (أ) (ب)', () {
-    // 0.0025 x 750000 = 1875 mm2 over both faces; 10 mm at 200 mm is
-    // 78.54 x 1000/200 = 392.7 mm2/m per face, 1178.1 over the 3 m length.
+  test('horizontal distributed steel: 0.25 % and 15 d_b, 6-8-3-3-2 (أ) (ب)', () {
+    // 0.0025 x 750000 = 1875 mm2 over both faces, 312.5 mm2/m a face. The
+    // spacing ceiling is the smaller of 6-8-3-3-2 (ب)'s 200 mm and 15 d_b of the
+    // vertical bar (6-5-2-2-2, p.6-62): 150 on the 10 mm bar this wall carries.
+    // 10 mm at 150 is 78.54 x 1000/150 = 523.6 mm2/m per face, 1570.8 over 3 m.
     expect(d.horizontalBarDiaMm, closeTo(10, 1e-9));
-    expect(d.horizontalBarSpacingMm, closeTo(200, 1e-9));
-    expect(d.horizontalProvidedPerFaceMm2, closeTo(1178.1, 0.1));
+    expect(d.horizontalBarSpacingMm, closeTo(150, 1e-9));
+    expect(d.horizontalProvidedPerFaceMm2, closeTo(1570.8, 0.1));
   });
 
   test('horizontal area: the larger of 6-5-2-2-2 and 6-8-3-3-2 (أ)', () {
     // 6-5-2-2-2 p.6-62 asks 0.30 % of Ac for fy 240 and 0.25 % from fy 350;
     // 6-8-3-3-2 (أ) p.6-91 asks 0.25 %. With fy 400 the two are 0.25 % =
-    // 1875 mm2 over both faces. The bars carry 1178.1 a face, 2356.2 over the
-    // length, and the row reads the same requirement the bars were detailed
-    // from rather than computing a second one.
+    // 1875 mm2 over both faces.
+    //
+    // The spacing is an input of this calculation and not a number buried in
+    // the expected area. It is 15 d_b of the vertical bar or 200, whichever is
+    // smaller (6-5-2-2-2, p.6-62). It was a literal 200 until 2026-12-30, so
+    // the 15 d_b rule could only make this expectation fail, never be checked
+    // by it: 2356.2 was the old area at 200, 3141.6 is the area at 150.
+    const double vBarDia = 10; // the vertical bar this wall carries
+    const double hSpacing = 15 * vBarDia < 200 ? 15 * vBarDia : 200; // 150
+    const double barArea = 78.54; // pi/4 x 10^2, the print's two decimals
+    const double wallLength = 3000; // L of the wall in _wall
+    // 78.54 x 1000/150 = 523.6 mm2/m a face, 1570.8 over the 3 m length,
+    // 3141.6 over both faces - the same 1570.8 the test above asserts.
+    final double bothFaces =
+        2 * barArea * 1000 / hSpacing * wallLength / 1000;
     expect(_row(d, 'horizontal_area').limit, closeTo(1875, 1e-6));
-    expect(_row(d, 'horizontal_area').value, closeTo(2356.2, 0.1));
+    expect(d.horizontalBarSpacingMm, closeTo(hSpacing, 1e-9));
+    expect(_row(d, 'horizontal_area').value, closeTo(bothFaces, 0.1));
     expect(_row(d, 'horizontal_area').verdict, CheckVerdict.pass);
   });
 
@@ -129,7 +146,10 @@ void main() {
 
   test('the two vertical rows measure the same total, each against its own floor',
       () {
-    // Distributed 1875 + the two ends 1608.5 = 3483.5 mm2.
+    // The bars the drawing carries on both faces: phi 10 at 150 is
+    // 78.54 x 1000/150 = 523.6 mm2/m a face, 1570.8 over the 3 m length,
+    // 3141.6 both faces, plus the two ends 1608.5 = 4750.1 mm2. The ratio the
+    // engineer typed is 0.25 % of Ac = 1875, and the row judges the bars.
     //   steel_min: against the 6-5 minimum, Table 6-14 row 0.40 % of Ac =
     //     3000 mm2, never below 0.50 % of A_creq (1017.5 mm2 here).
     //   total_vertical_floor_6_5: against 0.40 % of Ac = 3000 mm2, the code's
@@ -137,10 +157,10 @@ void main() {
     //     holds for every wall and not only a seismic one.
     // Same quantity, same limit here, and both pass - the rows no longer
     // measure the distributed steel against a floor for the whole section.
-    expect(_row(d, 'steel_min').value, closeTo(3483.5, 0.1));
+    expect(_row(d, 'steel_min').value, closeTo(4750.1, 0.1));
     expect(_row(d, 'steel_min').limit, closeTo(3000, 1e-6));
     expect(_row(d, 'steel_min').verdict, CheckVerdict.pass);
-    expect(_row(d, 'total_vertical_floor_6_5').value, closeTo(3483.5, 0.1));
+    expect(_row(d, 'total_vertical_floor_6_5').value, closeTo(4750.1, 0.1));
     expect(_row(d, 'total_vertical_floor_6_5').limit, closeTo(3000, 1e-6));
     expect(_row(d, 'total_vertical_floor_6_5').verdict, CheckVerdict.pass);
   });

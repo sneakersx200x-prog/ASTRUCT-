@@ -311,13 +311,44 @@ class WallBars {
 }
 
 /// The horizontal spacing ceiling for a wall, mm, and the clause that printed
-/// it. 6-5-2-2 (printed p.6-62) prints 200 mm and 6-8-3-3-2-ب (printed p.6-91)
-/// prints the same 200 mm, so the number does not move with the seismic class -
-/// only the bar floor does.
-({double mm, String clause}) wallHorizontalMaxSpacing(bool? seismicWall) => (
-  mm: 200.0,
-  clause: seismicWall == false ? '6-5-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
-);
+/// it.
+///
+/// 6-5-2-2-2 «التسليح الأفقي», printed p.6-62 and read there at 600 dpi with the
+/// footer «صفحة رقم: ٦٢-٦» seen: «يجب ألا تزيد المسافة بين التسليح الأفقي على
+/// ١٥ مرة قطر السيخ الرأسي أو ٢٠٠ مم أيهما أصغر». So the ceiling is 15 d_b of
+/// the VERTICAL bar, capped at 200 mm - and it is the vertical bar that sets it,
+/// not the horizontal one being spaced. The app printed a flat 200 mm and said
+/// the clause printed it: on a 10 mm vertical bar the page allows 150 mm, and a
+/// 200 mm call was looser than the code on every bar under 13.33 mm, which is
+/// the range the app's own floors sit in.
+///
+/// 6-8-3-3-2-ب (printed p.6-91) prints 200 mm for a wall in the seismic system,
+/// and 6-8-3-1-ب lets 6-5 be used only within 6-8's limits - so a seismic wall
+/// takes the smaller of the two as well: 150 mm on a 10 mm vertical bar, not
+/// 200. The two clauses do not disagree; one of them is always the tighter.
+({double mm, String clause, bool fromFifteen}) wallHorizontalMaxSpacing({
+  required bool? seismicWall,
+  required double verticalBarMm,
+}) {
+  // With no vertical bar there is nothing to scale 15 d_b from; the cap alone
+  // stands, and a wall with no vertical bar is refused by its own row.
+  if (verticalBarMm <= 0) {
+    return (
+      mm: 200.0,
+      clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
+      fromFifteen: false,
+    );
+  }
+  final double fifteen = 15.0 * verticalBarMm;
+  if (fifteen < 200.0) {
+    return (mm: fifteen, clause: '6-5-2-2-2 p.6-62', fromFifteen: true);
+  }
+  return (
+    mm: 200.0,
+    clause: seismicWall == false ? '6-5-2-2-2 p.6-62' : '6-8-3-3-2-ب p.6-91',
+    fromFifteen: false,
+  );
+}
 
 /// The bar floors, mm: 10 mm on the vertical from 6-5-2-2-1 (p.6-61) and from
 /// 6-8-3-3-1-ب; on the horizontal, 8 mm from 6-5-2-2 (p.6-62) raised to 10 mm by
@@ -363,7 +394,14 @@ WallBars wallBarsFor({
     minBarMm: wallVerticalMinBar(),
     areaBasis: verticalAreaBasis,
   );
-  final hCeiling = wallHorizontalMaxSpacing(seismicWall);
+  // The horizontal ceiling is read off the VERTICAL bar (6-5-2-2-2, p.6-62),
+  // so the vertical call is made first and its bar is the term - the bar the
+  // wall is detailed with when the caller states one, and the one chosen here
+  // otherwise.
+  final hCeiling = wallHorizontalMaxSpacing(
+    seismicWall: seismicWall,
+    verticalBarMm: verticalBarMm ?? vertical.diameterMm,
+  );
   final horizontal = chooseWallDistributedBars(
     face: WallSteelFace.horizontal,
     requiredTotalMm2PerM: horizontalRequiredTotalMm2PerM,

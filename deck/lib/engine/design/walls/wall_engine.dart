@@ -562,9 +562,10 @@ class WallDesign {
 
   /// The horizontal steel's bar and spacing, and the steel one face carries,
   /// mm². The two directions are two requirements on two areas with two
-  /// spacing ceilings (250 mm vertical from 6-5-2-2-1 p.6-61, 200 mm horizontal
-  /// from 6-5-2-2 p.6-62, both 200 mm in the seismic chapter), so they are two
-  /// calls and never one averaged pair.
+  /// spacing ceilings (250 mm vertical from 6-5-2-2-1 p.6-61; horizontal the
+  /// smaller of 15 d_b of the vertical bar and 200 mm, 6-5-2-2-2 p.6-62, which
+  /// the seismic chapter's 200 mm does not lift), so they are two calls and
+  /// never one averaged pair.
   final double? horizontalBarDiaMm, horizontalBarSpacingMm;
   final double? horizontalProvidedPerFaceMm2;
 
@@ -990,7 +991,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
   // so the two are separate rows: the distributed steel has its own minimum
   // (Table 6-14 and the seismic floor of 6-8-3-3-1), and this one is on their
   // sum with the concentrated steel.
-  final double? totalVerticalMinMm2 = ac != null ? 0.004 * ac : null;
+  final double? totalVerticalMinMm2 =
+      ac != null && !(sixFive?.noLoad ?? false) ? 0.004 * ac : null;
   final double? endSteelMm2 = w.endSteelMm2;
   final String seismicTotalVerticalCheck;
   if (totalVerticalMinMm2 == null || asProvided == null) {
@@ -1076,7 +1078,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   /// prints: 6-5's own figure when it is computed - it already carries the
   /// Table 6-14 row, the 0.40 % total floor and the 0.50 % of A_creq floor -
   /// and the local 0.50 % figure when it is not.
-  final double? steelMinLimit = sixFive?.asMinTotalMm2 ?? asMinTotalMm2;
+  final bool noLoad = sixFive?.noLoad ?? false;
+  final double? steelMinLimit =
+      noLoad ? null : (sixFive?.asMinTotalMm2 ?? asMinTotalMm2);
 
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
@@ -1238,7 +1242,96 @@ WallDesign designWall(WallInput w, WallConfig c) {
         ? bars.horizontal.providedPerFaceMm2PerM * lengthMm / 1000
         : null;
     horizontalSpacingCheck = bars.horizontal.note;
+
+    // The bars the engineer entered are the bars. They are what the sheet
+    // draws, what the schedule builds and what every row judges; the engine's
+    // choice above fills a gap only. Where the two differ the sheet says so in
+    // words instead of drawing a bar nobody asked for: a drawing is an
+    // instruction to build, and an instruction that silently differs from the
+    // engineer's own decision is a construction error waiting to happen.
+    final double? enteredVDia = w.barDiaMm;
+    final double? enteredVSpace = w.barSpacingMm;
+    if (enteredVDia != null &&
+        enteredVDia > 0 &&
+        enteredVSpace != null &&
+        enteredVSpace > 0) {
+      final double engineDia = barDiaMm ?? 0;
+      final double engineSpace = barSpacingMm ?? 0;
+      barDiaMm = enteredVDia;
+      barSpacingMm = enteredVSpace;
+      asProvidedPerFace = math.pi /
+          4 *
+          enteredVDia *
+          enteredVDia *
+          1000 /
+          enteredVSpace *
+          lengthMm /
+          1000;
+      if (engineDia > 0 &&
+          (engineDia != enteredVDia || engineSpace != enteredVSpace)) {
+        steelSpacingCheck = '$steelSpacingCheck The bars entered are phi '
+            '${_n(enteredVDia)} at ${_n(enteredVSpace)} mm, and they are the '
+            'ones checked and drawn; the engine would have chosen phi '
+            '${_n(engineDia)} at ${_n(engineSpace)} mm.';
+      }
+    }
+    final double? enteredHDia = w.hBarDiaMm;
+    final double? enteredHSpace = w.hBarSpacingMm;
+    if (enteredHDia != null &&
+        enteredHDia > 0 &&
+        enteredHSpace != null &&
+        enteredHSpace > 0) {
+      final double engineDia = horizontalBarDiaMm ?? 0;
+      final double engineSpace = horizontalBarSpacingMm ?? 0;
+      horizontalBarDiaMm = enteredHDia;
+      horizontalBarSpacingMm = enteredHSpace;
+      horizontalProvidedPerFace = math.pi /
+          4 *
+          enteredHDia *
+          enteredHDia *
+          1000 /
+          enteredHSpace *
+          lengthMm /
+          1000;
+      if (engineDia > 0 &&
+          (engineDia != enteredHDia || engineSpace != enteredHSpace)) {
+        horizontalSpacingCheck = '$horizontalSpacingCheck The bars entered are '
+            'phi ${_n(enteredHDia)} at ${_n(enteredHSpace)} mm, and they are '
+            'the ones checked and drawn; the engine would have chosen phi '
+            '${_n(engineDia)} at ${_n(engineSpace)} mm.';
+      }
+    }
   }
+
+  /// What the seismic floor asks when it is NOT the governing minimum.
+  ///
+  /// 6-8-3-3-1 (أ) asks 0.25 % of Ac and 6-5's floor is above it on every wall
+  /// bent on one face, so the floor almost never decides - but it is a real
+  /// requirement and a reader is entitled to see it. It rides in `steel_min`'s
+  /// sentence instead of standing as a row that is grey on every wall: a row
+  /// with no verdict on every wall teaches a reader to skip a line, and a
+  /// number that disappears teaches him nothing.
+  final String seismicFloorSentence =
+      (seismic != null && !seismic.verticalFromSeismic)
+      ? ' The seismic floor of 6-8-3-3-1 (أ) is '
+            '${_n(seismic.verticalSeismicMm2)} mm2 (0.25 % of Ac, p.6-91) and '
+            '6-5 is above it at ${_n(seismic.verticalTotalRequiredMm2)} mm2, so '
+            '6-5 governs.'
+      : '';
+
+  /// The steel the wall will actually carry: the bars the engine chose, both
+  /// faces, which is the number the schedule prints and the drawing shows.
+  ///
+  /// It is NOT [asProvided]. That one is rho × Ac, the ratio the engineer
+  /// typed, and the bars are chosen to carry the LARGER of it, 6-5's minimum and
+  /// the seismic floor - so on a 200 x 4000 wall at 0.25 % the ratio is 2000 mm2
+  /// and the bars carry 3590. Judged on the ratio, the row marked REVIEW a wall
+  /// whose steel the engine had already sized to 3200, and the sheet's schedule
+  /// printed a heavier bar than the check believed was there. The ratio stays
+  /// the design input; the verdict follows the steel.
+  final double? asDetailedMm2 = (asProvidedPerFace != null && asProvidedPerFace! > 0)
+      ? 2 * asProvidedPerFace!
+      : asProvided;
 
   // 6-8-3-3-2 (ج), printed p.6-91: the tie is 8 mm or 0.25 d_b, whichever is
   // larger, and it crosses the wall at not fewer than four points a square
@@ -1333,7 +1426,18 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final bool barsFromEngine = w.barDiaMm == null || w.barSpacingMm == null;
   final double vCeiling = wallVerticalMaxSpacing(w.seismicWall).mm;
   final String vCeilingClause = wallVerticalMaxSpacing(w.seismicWall).clause;
-  final double hCeiling = wallHorizontalMaxSpacing(w.seismicWall).mm;
+  // 6-5-2-2-2 (p.6-62) caps the horizontal spacing at 15 d_b of the VERTICAL
+  // bar or 200 mm, whichever is smaller, so the ceiling needs the vertical bar
+  // and is null until there is one: a ceiling computed from a bar nobody has is
+  // a pass on a number nobody derived.
+  final ({double mm, String clause, bool fromFifteen})? hCeilingCall =
+      (effVBar == null || effVBar <= 0)
+      ? null
+      : wallHorizontalMaxSpacing(
+          seismicWall: w.seismicWall,
+          verticalBarMm: effVBar,
+        );
+  final double? hCeiling = hCeilingCall?.mm;
   final double hFloor = wallHorizontalMinBar(w.seismicWall, effVBar ?? 0);
 
   // The M-N interaction of the section, as an EXTRA check.
@@ -1493,23 +1597,39 @@ WallDesign designWall(WallInput w, WallConfig c) {
       // limit came out PASS while its own note read "2000 against 3200" - a
       // shortfall of 1200 mm2 wearing a green tick. The limit printed is the
       // limit tested.
-      verdict: asProvided == null || steelMinLimit == null
+      verdict: asDetailedMm2 == null || steelMinLimit == null
           ? CheckVerdict.notComputed
-          : (asProvided! + (endSteelOutMm2 ?? 0) + 1e-9 >= steelMinLimit!
+          : (asDetailedMm2 + (endSteelOutMm2 ?? 0) + 1e-9 >= steelMinLimit
               ? CheckVerdict.pass
               : (endSteelOutMm2 == null
                   ? CheckVerdict.review
                   : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1 and Table 6-14', page: '6-61'),
-      value: asProvided == null ? null : asProvided! + (endSteelOutMm2 ?? 0),
+      value: asDetailedMm2 == null ? null : asDetailedMm2 + (endSteelOutMm2 ?? 0),
       limit: steelMinLimit,
       unit: 'mm2',
-      noteEn: 'total vertical steel (distributed + concentrated) '
-          '${asProvided == null ? 'not held' : '${_n(asProvided! + (endSteelOutMm2 ?? 0))} mm2'} '
-          'against As,min ${(sixFive?.asMinTotalMm2 ?? asMinTotalMm2) == null ? 'not computed' : '${_n((sixFive?.asMinTotalMm2 ?? asMinTotalMm2)!)} mm2'} '
+      noteEn: noLoad
+          ? 'no load on this wall, so nothing is designed: Pu and M are both '
+                'zero and Table 6-14 is not reached'
+          : 'total vertical steel (the bars both faces + concentrated) '
+          '${asDetailedMm2 == null ? 'not held' : '${_n(asDetailedMm2 + (endSteelOutMm2 ?? 0))} mm2'} '
+          'against As,min ${steelMinLimit == null ? 'not computed' : '${_n(steelMinLimit)} mm2'} '
           'from Table 6-14, never below 0.50 per cent of A_creq '
-          '(${_n(asMinTotalMm2 ?? 0)} mm2)',
-      noteAr: tr('the total vertical steel against 0.50 per cent of A_creq'),
+          '(${_n(asMinTotalMm2 ?? 0)} mm2).$seismicFloorSentence',
+      noteAr: seismicFloorSentence.isEmpty
+          ? tr('the total vertical steel against 0.50 per cent of A_creq')
+          : trf(
+              'the total vertical steel against 0.50 per cent of A_creq{0}',
+              <String>[
+                trf(
+                  ' · the seismic floor of 6-8-3-3-1 is {0} mm2 and 6-5 is above it at {1}, so 6-5 governs',
+                  <String>[
+                    _n(seismic?.verticalSeismicMm2 ?? 0),
+                    _n(seismic?.verticalTotalRequiredMm2 ?? 0),
+                  ],
+                ),
+              ],
+            ),
       fillInEn: asProvided == null ? 'enter rho %' : '',
       fillInAr: asProvided == null ? tr('enter rho %') : '',
     ),
@@ -1521,17 +1641,24 @@ WallDesign designWall(WallInput w, WallConfig c) {
       // steel against the actual section, the same quantity the floor row
       // measures - a ceiling on the distributed steel alone would let a wall
       // pass with the ends carrying it over 4 per cent.
-      verdict: asMax == null || asProvided == null
+      verdict: asMax == null || asDetailedMm2 == null || noLoad
           ? CheckVerdict.notComputed
-          : (asProvided + (endSteelOutMm2 ?? 0) <= asMax + 1e-9
+          : (asDetailedMm2 + (endSteelOutMm2 ?? 0) <= asMax + 1e-9
               ? CheckVerdict.pass
               : CheckVerdict.fail),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
-      value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
+      value: asDetailedMm2 == null ? null : asDetailedMm2 + (endSteelOutMm2 ?? 0),
       limit: asMax,
       unit: 'mm2',
       atMost: true,
-      noteEn: steelMaxCheck,
+      noteEn: noLoad
+          ? 'no load on this wall, so nothing is designed: Pu and M are both '
+                'zero and the 0.40 % floor is not reached'
+          : asDetailedMm2 == null
+          ? 'no vertical steel is held'
+          : '${_n(asDetailedMm2 + (endSteelOutMm2 ?? 0))} mm2 of vertical steel '
+              'against the ${_n(asMax ?? 0)} mm2 ceiling, 4 % of the section '
+              '(6-5-2-2-1, p.6-61)',
       noteAr: tr('the 4 % ceiling on the actual section'),
       fillInEn: asMax == null ? 'enter t and L' : '',
       fillInAr: asMax == null ? tr('enter t and L') : '',
@@ -1604,23 +1731,33 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'horizontal_bar_spacing',
       elementId: 'walls',
       nameKey: 'Horizontal bar spacing',
-      verdict: effHSpace == null
+      verdict: effHSpace == null || hCeiling == null
           ? CheckVerdict.notComputed
-          : (effHSpace <= hCeiling ? CheckVerdict.pass : CheckVerdict.fail),
-      source: w.seismicWall == false
-          ? const SourceRef.code('6-5-2-2', page: '6-62')
+          : (effHSpace <= hCeiling! ? CheckVerdict.pass : CheckVerdict.fail),
+      source: (hCeilingCall?.fromFifteen ?? false) ||
+              (hCeilingCall != null && w.seismicWall == false)
+          ? const SourceRef.code('6-5-2-2-2', page: '6-62')
           : const SourceRef.code('6-8-3-3-2-ب', page: '6-91'),
       value: effHSpace,
       limit: hCeiling,
       unit: 'mm',
       atMost: true,
       noteEn: horizontalSpacingCheck,
-      noteAr: tr('the horizontal spacing against the 200 mm ceiling'),
-      fillInEn: effHSpace == null
-          ? 'enter rho % so the engine can choose the spacing'
-          : '',
-      fillInAr:
-          effHSpace == null ? tr('enter rho % to choose the spacing') : '',
+      noteAr: hCeiling == null
+          ? tr('the horizontal spacing needs the vertical bar')
+          : trf('the horizontal spacing against the {0} mm ceiling', <String>[
+              _n(hCeiling!),
+            ]),
+      fillInEn: hCeiling == null
+          ? 'enter the vertical bar: 15 d_b sets the horizontal spacing'
+          : (effHSpace == null
+                ? 'enter rho % so the engine can choose the spacing'
+                : ''),
+      fillInAr: hCeiling == null
+          ? tr('enter the vertical bar: 15 d_b sets the horizontal spacing')
+          : (effHSpace == null
+                ? tr('enter rho % to choose the spacing')
+                : ''),
     ),
     Check(
       id: 'moment',
@@ -1669,20 +1806,35 @@ WallDesign designWall(WallInput w, WallConfig c) {
       fillInEn: mnUtilisation == null ? 'enter t, L, rho and Pu' : '',
       fillInAr: mnUtilisation == null ? tr('enter t, L, rho and Pu') : '',
     ),
-    Check(
-      id: 'seismic_vertical',
-      elementId: 'walls',
-      nameKey: 'Vertical distributed steel, 6-5 and the seismic floor',
-      verdict: _verdictOf(seismicVerticalCheck),
+    // The row is here when the 6-8-3-3-1 floor is the one that decides, and
+    // absent when 6-5 is above it - the sentence in steel_min carries the floor
+    // then. A row that is grey on every wall is a row a reader learns to skip.
+    if (seismic == null || seismic.verticalFromSeismic)
+      Check(
+        id: 'seismic_vertical',
+        elementId: 'walls',
+        nameKey: 'Vertical distributed steel, 6-5 and the seismic floor',
+      // The row only appears when this floor is the governing minimum, so its
+      // verdict is this floor's own comparison - the drawn steel against the
+      // 0.25 % floor, not the ratio somebody typed.
+      verdict: seismic == null || asDetailedMm2 == null
+          ? _verdictOf(seismicVerticalCheck)
+          : (asDetailedMm2 + 1e-9 >= seismic.verticalSeismicMm2
+              ? CheckVerdict.pass
+              : CheckVerdict.fail),
       source: const SourceRef.code('6-8-3-3-1-أ', page: '6-91'),
-      value: asProvided,
+      value: asDetailedMm2,
       // The row is 6-8-3-3-1 (أ), so its limit is that clause's floor. The
       // 6-5 total is the steel_min row's limit; one row, one clause.
       limit: seismic?.verticalSeismicMm2,
       unit: 'mm2',
       noteEn: seismicVerticalCheck,
-      noteAr: tr(
-          'the distributed vertical steel against the seismic floor and 6-5'),
+      noteAr: seismicFloorSentence.isEmpty
+          ? tr('the distributed vertical steel against the seismic floor and 6-5')
+          : trf(
+              'the distributed vertical steel against the seismic floor and 6-5',
+              const <String>[],
+            ),
       fillInEn: seismic == null ? 'enter t, L and rho' : '',
       fillInAr: seismic == null ? tr('enter t, L and rho') : '',
     ),
@@ -1772,10 +1924,10 @@ WallDesign designWall(WallInput w, WallConfig c) {
               ? CheckVerdict.pass
               : CheckVerdict.notApplicable),
       source: const SourceRef.code('6-8-3-3-2-ج', page: '6-91'),
-      value: asProvided,
-      limit: seismic?.tieTriggerMm2,
-      unit: 'mm2',
-      atMost: true,
+      // A state as well: the 1 % line turns the ties ON, so a value over its
+      // limit is the clause being met, not broken. As a comparison it read
+      // backwards; the sentence carries the two numbers.
+      qualitative: true,
       noteEn: seismicTieCheck,
       noteAr: tr(
           'ties are required when the distributed vertical steel is over 1 % of the section'),
@@ -1786,18 +1938,26 @@ WallDesign designWall(WallInput w, WallConfig c) {
       id: 'total_vertical_floor_6_5',
       elementId: 'walls',
       nameKey: 'Total vertical steel floor, 0.40 % of the actual section',
-      verdict: totalVerticalMinMm2 == null || asProvided == null
+      verdict: totalVerticalMinMm2 == null || asDetailedMm2 == null
           ? CheckVerdict.notComputed
-          : (asProvided + (endSteelOutMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
+          : (asDetailedMm2 + (endSteelOutMm2 ?? 0) + 1e-9 >= totalVerticalMinMm2
               ? CheckVerdict.pass
               : (endSteelOutMm2 == null
                   ? CheckVerdict.review
                   : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1', page: '6-61'),
-      value: asProvided == null ? null : asProvided + (endSteelOutMm2 ?? 0),
+      value: asDetailedMm2 == null ? null : asDetailedMm2 + (endSteelOutMm2 ?? 0),
       limit: totalVerticalMinMm2,
       unit: 'mm2',
-      noteEn: seismicTotalVerticalCheck,
+      noteEn: noLoad
+          ? 'no load on this wall, so nothing is designed: Pu and M are both '
+                'zero and the 0.40 % floor is not reached'
+          : asDetailedMm2 == null
+          ? 'no vertical steel is held'
+          : '${_n(asDetailedMm2 + (endSteelOutMm2 ?? 0))} mm2 of vertical steel - '
+              'the bars both faces plus the ends - against '
+              '${_n(totalVerticalMinMm2 ?? 0)} mm2, 0.40 % of the section '
+              '(6-5-2-2-1, p.6-61)',
       noteAr: tr(
           'total vertical = distributed + the ends, against 0.40 % of the section'),
       fillInEn: endSteelOutMm2 == null && asProvided != null
@@ -1839,12 +1999,17 @@ WallDesign designWall(WallInput w, WallConfig c) {
                   ? CheckVerdict.pass
                   : CheckVerdict.fail)),
       source: const SourceRef.code('6-8-3-5', page: '6-92'),
-      value: shearDemandMpa,
-      limit: shearCapacityMpa,
-      unit: 'N/mm2',
+      // A state, not a number with a limit. It was a value and a limit whose
+      // direction flag was the wrong way round, so a screen reading the flag
+      // coloured a wall green for being over its capacity. The numbers live in
+      // the sentence, where nothing compares them by a flag.
+      qualitative: true,
       noteEn: w.qU == null
           ? 'no shear entered: the wall is not designed for shear (Eq 6-65)'
-          : 'the demand of Eq 6-65 against the capacity it prints',
+          : 'the demand of Eq 6-65 is '
+              '${shearDemandMpa == null ? 'not computed' : '${shearDemandMpa!.toStringAsFixed(2)} N/mm2'} '
+              'against a capacity of '
+              '${shearCapacityMpa == null ? 'not computed' : '${shearCapacityMpa!.toStringAsFixed(2)} N/mm2'}',
       noteAr: tr(w.qU == null
           ? 'no shear entered: the wall is not designed for shear (Eq 6-65)'
           : 'the demand of Eq 6-65 against the capacity it prints'),

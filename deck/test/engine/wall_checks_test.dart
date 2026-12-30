@@ -81,33 +81,46 @@ void main() {
   group('the seven states are used, not collapsed into two', () {
     test('each steel row measures its own quantity, and says which', () {
       final d = designWall(_wall(), _config);
-      // The distributed row carries 6-8-3-3-1 (أ) alone: rho 0.30 % is
-      // 1800 mm2 against the 0.25 % floor of 1500 mm2, so it passes.
-      expect(_row(d, 'seismic_vertical').verdict, CheckVerdict.pass);
-      // The total row carries the 6-5 minimum on the distributed steel plus the
-      // concentrated steel at both ends: 1800 + 1608.5 = 3408.5 mm2 against the
+      // 6-8-3-3-1 (أ) is not a row on this wall: its 0.25 % floor is 1500 mm2
+      // and 6-5 asks 2400, so the floor is not what decides and a grey row on
+      // every wall is a row a reader learns to skip. The floor rides in
+      // steel_min's sentence instead, with the number it asks for.
+      expect(
+        d.checks.where((Check c) => c.id == 'seismic_vertical'),
+        isEmpty,
+      );
+      expect(_row(d, 'steel_min').noteEn, contains('seismic floor of 6-8-3-3-1'));
+      expect(_row(d, 'steel_min').noteEn, contains('1500'));
+      expect(_row(d, 'steel_min').noteEn, contains('6-5 governs'));
+      // The total row carries the steel the drawing carries on both faces plus
+      // the concentrated steel at both ends. The bars are phi 10 at 175:
+      // 78.54 x 1000/175 = 448.8 mm2/m a face, 1346.4 over the 3 m length,
+      // 2692.8 both faces, and 2692.8 + 1608.5 = 4301.3 mm2 against the
       // Table 6-14 row of 2400 mm2. It passes on the total, which is the
-      // quantity 6-5-2-2-1-1 asks about. Measuring the distributed steel alone
-      // against that floor was the unit error this row used to carry.
-      expect(_row(d, 'steel_min').value, closeTo(3408.5, 0.1));
+      // quantity 6-5-2-2-1-1 asks about. Measuring the ratio the engineer typed
+      // instead of the bars was the defect this row carried: at rho 0.3 % the
+      // ratio is 1800 and the bars carry 2692.8.
+      expect(_row(d, 'steel_min').value, closeTo(4301.3, 0.1));
       expect(_row(d, 'steel_min').verdict, CheckVerdict.pass);
       // 6-56 is still inside: 500 kN against a 3969 kN capacity.
       expect(_row(d, 'axial_6_56').verdict, CheckVerdict.pass);
     });
 
-    test('the total row never passes a number it prints as short', () {
+    test('the total row judges the number it prints', () {
       // rho 0.25 % of 200 x 3000 is 1500 mm2, and the Table 6-14 row asks
-      // 0.40 % of Ac = 2400 mm2. With no concentrated bars entered the row
-      // cannot say the ends make up the difference, so the answer is REVIEW.
-      // It used to be PASS: the verdict was compared against the local 0.50 %
-      // of A_creq figure - 343 mm2 here - while the limit printed beside it was
-      // the 2400 the row was supposed to be held to. A green tick over a
-      // 900 mm2 shortfall, with its own note reading "1500 against 2400".
+      // 0.40 % of Ac = 2400 mm2. The row measures the steel the drawing
+      // carries and not the ratio: phi 10 at 175 is 448.8 mm2/m a face,
+      // 1346.4 over the 3 m length, 2692.8 both faces, which is above the 2400
+      // the clause asks - so PASS, and the number in the note is the number
+      // judged. It used to compare the ratio 1500 against the local 0.50 % of
+      // A_creq figure (343 mm2 here) while printing 2400 beside it: a green
+      // tick over a 900 mm2 shortfall, with its own note reading
+      // "1500 against 2400".
       final d = designWall(_wall(rho: 0.25, endCount: null, endBars: null), _config);
       final row = _row(d, 'steel_min');
       expect(row.limit, closeTo(2400, 1e-6));
-      expect(row.value, closeTo(1500, 1e-6));
-      expect(row.verdict, CheckVerdict.review);
+      expect(row.value, closeTo(2692.8, 0.1));
+      expect(row.verdict, CheckVerdict.pass);
       // The ties are not applicable rather than a pass: the clause's condition
       // is not present (1800 is not over 1 % of 600000).
       expect(_row(d, 'seismic_ties').verdict, CheckVerdict.notApplicable);
@@ -115,6 +128,26 @@ void main() {
       // of the seismic resisting system the clause does not apply.
       expect(_row(d, 'seismic_concentrated').verdict, CheckVerdict.notApplicable);
       expect(_row(d, 'seismic_concentrated').source.kind, SourceKind.code);
+    });
+
+    test('a wall with no load is not designed, and borrows no row', () {
+      // Pu and M are both zero: the wall has not been loaded, so it has not
+      // been designed. It is not in tension either - nothing in it is in
+      // tension - and it must not borrow the tension row's 0.80 % or any other
+      // row's verdict. The rows say so and stop.
+      final d = designWall(_wall(pu: 0, m: 0), _config);
+      expect(_row(d, 'steel_min').verdict, CheckVerdict.notComputed);
+      expect(_row(d, 'steel_min').noteEn, contains('no load on this wall'));
+      expect(_row(d, 'steel_min').noteEn, isNot(contains('tension')));
+      expect(_row(d, 'steel_min').noteEn, isNot(contains('compression')));
+      expect(
+        _row(d, 'total_vertical_floor_6_5').verdict,
+        CheckVerdict.notComputed,
+      );
+      expect(
+        _row(d, 'total_vertical_floor_6_5').noteEn,
+        contains('no load on this wall'),
+      );
     });
 
     test('a wall with nothing entered is not computed and says what it waits on', () {

@@ -155,7 +155,8 @@ void main() {
     test('a wall on two faces takes a bar and a spacing for each', () {
       // t = 200, L = 3000, rho 0.30 %: 1800 mm2 over 3 m is 600 mm2/m total and
       // 300 a face. Vertical: phi 10 at 261.8 capped at 250 -> T10@250.
-      // Horizontal: the same area, capped at 200 -> phi 8 at 167.6 rounds to 150
+      // Horizontal: the same area, capped at 15 d_b of the vertical bar - the
+      // vertical call chose phi 10, so 150 - and phi 8 at 167.6 rounds to 150
       // and carries 335.10, so the two directions do not print the same pair.
       final bars = wallBarsFor(
         verticalRequiredTotalMm2PerM: 600,
@@ -179,8 +180,31 @@ void main() {
       expect(v.assumed, isTrue);
       expect(wallVerticalMaxSpacing(false).mm, 250);
       expect(wallVerticalMaxSpacing(true).mm, 200);
-      expect(wallHorizontalMaxSpacing(false).mm, 200);
-      expect(wallHorizontalMaxSpacing(true).mm, 200);
+      // 6-5-2-2-2 (p.6-62): 15 d_b of the VERTICAL bar or 200 mm, whichever is
+      // smaller. A 16 mm vertical bar reaches the 200 cap; a 10 mm one allows
+      // 150 and a 8 mm one 120 - and the seismic clause's 200 does not lift it,
+      // because 6-8-3-1-ب lets 6-5 be used only within 6-8's limits, so the
+      // smaller of the two always governs.
+      expect(
+        wallHorizontalMaxSpacing(seismicWall: false, verticalBarMm: 16).mm,
+        200,
+      );
+      expect(
+        wallHorizontalMaxSpacing(seismicWall: false, verticalBarMm: 10).mm,
+        150,
+      );
+      expect(
+        wallHorizontalMaxSpacing(seismicWall: false, verticalBarMm: 8).mm,
+        120,
+      );
+      expect(
+        wallHorizontalMaxSpacing(seismicWall: true, verticalBarMm: 10).mm,
+        150,
+      );
+      expect(
+        wallHorizontalMaxSpacing(seismicWall: true, verticalBarMm: 16).mm,
+        200,
+      );
     });
   });
 
@@ -238,9 +262,12 @@ void main() {
       // 1000 x 78.54 / 300 = 261.8, capped at the 250 mm of 6-5-2-2-1.
       expect(vertical.value, contains('T10@250'));
       // The horizontal area is 0.25 % of 200 x 3000 = 1500 mm2, 500 a metre and
-      // 250 a face: phi 8 at 1000 x 50.27 / 250 = 201 rounds down to 200.
-      expect(horizontal.value, contains('T8@200'));
-      expect(horizontal.value, contains('6-5-2-2 p.6-62'));
+      // 250 a face. Its ceiling is 15 d_b of the vertical bar (6-5-2-2-2,
+      // p.6-62), and the vertical bar is phi 10, so 150 mm - not the flat 200
+      // the app printed while citing the clause: phi 8 at 150 carries 335 a
+      // face, over the 250 asked.
+      expect(horizontal.value, contains('T8@150'));
+      expect(horizontal.value, contains('6-5-2-2-2 p.6-62'));
       // The two directions are two rows, never one averaged pair.
       expect(vertical.value, isNot(equals(horizontal.value)));
     });
@@ -327,13 +354,14 @@ void main() {
 
     test('the horizontal bars are their own call on their own area', () {
       final d = designWall(wall, config);
-      // 0.25 % of 600000 = 1500 mm2, 500 a metre and 250 a face: phi 8 at 200
-      // carries 251.33.
+      // 0.25 % of 600000 = 1500 mm2, 500 a metre and 250 a face. The ceiling is
+      // 15 d_b of the 10 mm vertical bar = 150 (6-5-2-2-2, p.6-62), so phi 8 at
+      // 150 carries 335.13 a face and the 200 mm spacing is no longer allowed.
       expect(d.horizontalBarDiaMm, 8);
-      expect(d.horizontalBarSpacingMm, 200);
-      expect(d.horizontalProvidedPerFaceMm2, closeTo(1000 * _a8 / 200 * 3, 1e-9));
+      expect(d.horizontalBarSpacingMm, 150);
+      expect(d.horizontalProvidedPerFaceMm2, closeTo(1000 * _a8 / 150 * 3, 1e-9));
       expect(d.horizontalSpacingCheck, startsWith('OK'));
-      expect(d.horizontalSpacingCheck, contains('6-5-2-2 p.6-62'));
+      expect(d.horizontalSpacingCheck, contains('6-5-2-2-2 p.6-62'));
     });
 
     test('a wall with no ratio has no detail and says which input it waits on', () {

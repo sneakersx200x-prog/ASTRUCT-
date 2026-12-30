@@ -381,6 +381,7 @@ class SixFiveSteel {
     required this.floorGoverns,
     required this.totalFloorGoverns,
     required this.axialFactor,
+    required this.noLoad,
   });
 
   final double ac;
@@ -402,6 +403,11 @@ class SixFiveSteel {
   /// sets the minimum. A screen can say which of the three asks for the steel.
   final bool totalFloorGoverns;
   final double axialFactor;
+
+  /// Pu and M are both zero: the wall has not been loaded, so it has not been
+  /// designed. It is not in tension - nothing is in tension - and it must not
+  /// borrow a Table 6-14 row or a verdict from one.
+  final bool noLoad;
 }
 
 SixFiveSteel sixFiveSteel({
@@ -415,6 +421,7 @@ SixFiveSteel sixFiveSteel({
   required double hw,
 }) {
   final ac = t * lw;
+  final noLoad = n == 0.0 && m == 0.0;
   final highStrength = fy >= 350.0;
   final zGross = t * lw * lw / 6.0; // mm3
   final sigmaAxial = n * 1000.0 / ac; // N/mm2, positive compression
@@ -442,7 +449,9 @@ SixFiveSteel sixFiveSteel({
     // between the 0.15 of f_cu <= 30 and the 0.18 of f_cu >= 40.
     caseRatio = 0.15 + 0.03 * (fcu - 30.0) / 10.0;
   }
-  final caseName = fullTension
+  final caseName = noLoad
+      ? 'no load on this wall, nothing is designed'
+      : fullTension
       ? 'the whole section in tension'
       : fullCompression
       ? 'the whole section in compression'
@@ -452,7 +461,11 @@ SixFiveSteel sixFiveSteel({
   final aCreq = n > 0
       ? n * 1000.0 / (0.8 * 0.35 * fcu * axialFactor)
       : 0.0; // mm2, eq 6-56 inverted for the area
-  final asMinCase = caseRatio / 100.0 * ac;
+  // A_creq is the ENGINE'S choice, not a printed formula: 6-5-2-2-1 names «مساحة
+  // القطاع الخرساني المطلوبة في التصميم A_creq» and does not say how it is
+  // arrived at. Inverting 6-56 is one reading; taking the area the interaction
+  // design needs is another, and the 0.50 % floor moves with it.
+  final asMinCase = noLoad ? 0.0 : caseRatio / 100.0 * ac;
   // Rows 1 and 2 of table 6-14 are already «إجمالي الوجهين», so their ratio is
   // the total. Row 3's ratio is the tension face, and the 0.40 per cent on the
   // same row is the total, so both are held and the larger one sets the minimum.
@@ -465,7 +478,7 @@ SixFiveSteel sixFiveSteel({
   // 6-5-2-2-1 writes it. Table 6-14 p.6-62. A reader who finds this row
   // asking for more steel than the 0.25 he expected should not have to
   // re-derive it.
-  final asMinTotal040Mm2 = bentOnOneFace ? 0.0040 * ac : 0.0;
+  final asMinTotal040Mm2 = (!noLoad && bentOnOneFace) ? 0.0040 * ac : 0.0;
   final asMinFloor = 0.5 / 100.0 * aCreq;
   final caseTotal = math.max(asMinCase, asMinTotal040Mm2);
   return SixFiveSteel(
@@ -476,10 +489,11 @@ SixFiveSteel sixFiveSteel({
     asMinCase: asMinCase,
     asMinTotal040Mm2: asMinTotal040Mm2,
     asMinFloor: asMinFloor,
-    asMinTotalMm2: math.max(caseTotal, asMinFloor),
-    floorGoverns: asMinFloor >= caseTotal,
+    asMinTotalMm2: noLoad ? 0.0 : math.max(caseTotal, asMinFloor),
+    floorGoverns: !noLoad && asMinFloor >= caseTotal,
     totalFloorGoverns: asMinTotal040Mm2 > asMinCase,
     axialFactor: axialFactor,
+    noLoad: noLoad,
   );
 }
 
@@ -1375,7 +1389,7 @@ class WallsEngine {
       ),
     );
 
-    // 10 — horizontal steel, 6-5-2-2 p.6-62.
+    // 10 — horizontal steel, 6-5-2-2-2 p.6-62.
     final asH = hRatio / 100.0 * ac;
     final asHPerM = hRatio / 100.0 * i.t * 1000.0;
     out.add(
