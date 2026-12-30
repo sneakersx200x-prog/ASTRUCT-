@@ -171,8 +171,12 @@ class PlateSheetPainter extends CustomPainter {
     final double uy = dy / length;
     var t = 0.0;
     var i = 0;
-    while (t < length) {
+    // A pattern entry of zero does not move the walk, so it ends it: a line
+    // drawn forever is worse than a line that stops where its pattern does.
+    var guard = 0;
+    while (t < length && guard++ < 4096) {
       final double step = pattern[i % pattern.length];
+      if (!(step > 0)) break;
       final double end = math.min(t + step, length);
       if (i.isEven) {
         canvas.drawLine(

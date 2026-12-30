@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/design/model/model_footings.dart';
 import 'drawing_words.dart';
+import '../report/sheet_steps.dart';
 
 // The building as a picture, built from boxes.
 //
@@ -1284,16 +1285,19 @@ class Building3DPainter extends CustomPainter {
         canvas.save();
         canvas.clipPath(path);
         if (f.axis == 'z') {
-          for (var x = b.x0 + panel; x < b.x1 - 1e-9; x += panel) {
+          for (final double x
+              in stepsAcrossOrNone(from: b.x0 + panel, to: b.x1 - 1e-9, step: panel)) {
             canvas.drawLine(p(x, b.y0, z1), p(x, b.y1, z1), topMark);
           }
-          for (var y = b.y0 + panel; y < b.y1 - 1e-9; y += panel) {
+          for (final double y
+              in stepsAcrossOrNone(from: b.y0 + panel, to: b.y1 - 1e-9, step: panel)) {
             canvas.drawLine(p(b.x0, y, z1), p(b.x1, y, z1), topMark);
           }
         } else {
           final atY = f.axis == 'y' ? (f.sign > 0 ? y1 : y0) : null;
           final atX = f.axis == 'x' ? (f.sign > 0 ? x1 : x0) : null;
-          for (var z = b.z0 + board; z < b.z1 - 1e-9; z += board) {
+          for (final double z
+              in stepsAcrossOrNone(from: b.z0 + board, to: b.z1 - 1e-9, step: board)) {
             final a = atY != null ? p(x0, atY, z) : p(atX!, y0, z);
             final c = atY != null ? p(x1, atY, z) : p(atX!, y1, z);
             canvas.drawLine(a, c, markPaint);

@@ -15,6 +15,7 @@
 // against a 20 mm aggregate nobody entered is a check about another building.
 import 'dart:math' as math;
 
+import 'bar_spacing.dart';
 import 'spacing_requirement.dart';
 
 /// A length as the schedules print it: whole millimetres, one decimal below.
@@ -154,6 +155,13 @@ List<ClearSpacingMove> meshMoves({
   int maxLayers = 2,
 }) {
   final moves = <ClearSpacingMove>[];
+  // A number that is not a number is refused by name, not turned into a count:
+  // `(perLayer / barAreaMm2(d)).ceil()` on a NaN throws
+  // `Unsupported operation: Infinity or NaN toInt` and takes the page with it,
+  // and a made-up count would read as a spacing this section does not have.
+  for (final num v in <num>[asPerMetreMm2, thicknessMm, coverMm, aggregateMm]) {
+    if (!v.isFinite) throw const NotANumber('the steel area');
+  }
   if (asPerMetreMm2 <= 0 || thicknessMm <= 0) return moves;
   for (final layers in [1, maxLayers]) {
     if (layers > 1 && maxLayers < 2) break;
@@ -214,6 +222,9 @@ List<ClearSpacingMove> faceMoves({
   int maxLayers = 2,
 }) {
   final moves = <ClearSpacingMove>[];
+  for (final num v in <num>[asTotalMm2, faceMm, sectionMm, coverMm, linkMm]) {
+    if (!v.isFinite) throw const NotANumber('the steel area');
+  }
   if (asTotalMm2 <= 0 || faceMm <= 0 || sectionMm <= 0) return moves;
   for (final layers in [1, maxLayers]) {
     if (layers > 1 && maxLayers < 2) break;

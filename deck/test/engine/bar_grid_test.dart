@@ -21,6 +21,35 @@ void main() {
     expect(BarGrid.practice5.mm, 5);
   });
 
+  // A number that is not a number is refused by name, not rounded.
+  //
+  // `(raw / grid).floor()` on a NaN or an Infinity throws `Unsupported
+  // operation: Infinity or NaN toInt`: a message that names nothing, thrown
+  // inside a design, which takes the screen, the sheet and the DXF with it. The
+  // spacing refuses the value instead and says which number it could not read,
+  // and the engine above turns that sentence into its own refusal.
+  test('a number that is not a number is refused, and the refusal names it', () {
+    for (final double bad in <double>[double.nan, double.infinity, -double.infinity]) {
+      expect(
+        () => roundDownToGrid(bad, BarGrid.setout25, what: 'the cover'),
+        throwsA(isA<NotANumber>()),
+        reason: '$bad was rounded',
+      );
+    }
+    try {
+      roundDownToGrid(double.nan, BarGrid.setout25, what: 'the cover');
+      fail('a NaN was accepted');
+    } on NotANumber catch (e) {
+      expect(e.what, 'the cover');
+      expect('$e', 'the cover is not a number');
+    }
+    // And the same through the function the engines actually call.
+    expect(
+      () => spacingFor(double.nan, 12, capMm: 200, grid: BarGrid.setout25),
+      throwsA(isA<NotANumber>()),
+    );
+  });
+
   test('a spacing rounds down to its own grid, never up', () {
     // 111 mm is what phi 8 gives for 452 mm2/m. On the 25 mm grid it becomes
     // 100 (more steel than asked), never 125 (eleven per cent short).

@@ -6,6 +6,7 @@ import '../engine/input/tools/bar_schedule.dart';
 import 'dxf_document.dart';
 import 'plate_paper.dart';
 import 'sheet_pen.dart';
+import '../report/sheet_steps.dart';
 
 /// One beam line as a shop drawing: the elevation above, the section beside it,
 /// and the member's own numbers under it.
@@ -172,7 +173,7 @@ class BeamDxf {
     // first and the last at the ends.
     if (spacing > 0) {
       doc.line(inset, 0, inset, depth, layer: links);
-      for (var at = spacing; at < length - inset; at += spacing) {
+      for (final double at in stepsAcrossOrNone(from: spacing, to: length - inset, step: spacing)) {
         doc.line(at, 0, at, depth, layer: links);
       }
       doc.line(length - inset, 0, length - inset, depth, layer: links);

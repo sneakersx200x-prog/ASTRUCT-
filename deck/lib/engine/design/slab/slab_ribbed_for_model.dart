@@ -325,7 +325,8 @@ ToppingMesh toppingMeshFor({
   final double capped = math.min(required, kSlabMeshMaxSpacingMm);
   return ToppingMesh(
     barMm: bar,
-    spacingMm: roundDownToGrid(capped, BarGrid.setout25),
+    spacingMm: roundDownToGrid(capped, BarGrid.setout25,
+        what: 'the rib bar spacing'),
   );
 }
 

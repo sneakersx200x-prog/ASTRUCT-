@@ -231,7 +231,8 @@ WallBarCall chooseWallDistributedBars({
   var mostAnyGives = 0.0;
   for (final d in candidates) {
     final ideal = 1000 * barAreaMm2(d) / requiredPerFace;
-    final rounded = roundDownToGrid(ideal, BarGrid.setout25);
+    final rounded = roundDownToGrid(ideal, BarGrid.setout25,
+        what: 'the wall bar spacing');
     final capped = math.min(rounded, maxSpacingMm);
     final floor = math.max(minSpacingMm, d);
     // Below the floor the bar cannot be set out tight enough to carry the

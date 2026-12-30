@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../report/sheet_steps.dart';
 
 /// Draws single-line text anchored at [anchor]. [align] says which point of the
 /// text box sits on the anchor: Alignment.center = centred, centerLeft = text
@@ -53,11 +54,11 @@ void drawDashedLine(
   final double len = (b - a).distance;
   if (len <= 0) return;
   final Offset dir = (b - a) / len;
-  double d = 0;
-  while (d < len) {
+  // The pattern must advance: a dash and a gap of zero never end, and the walk
+  // is capped so a pattern too fine for the line cannot become a hang either.
+  for (final double d in stepsAcrossOrNone(from: 0, to: len, step: dash + gap)) {
     final double e = math.min(d + dash, len);
     canvas.drawLine(a + dir * d, a + dir * e, paint);
-    d += dash + gap;
   }
 }
 
@@ -76,11 +77,18 @@ void drawDashDot(
   final Offset dir = (b - a) / len;
   double d = 0;
   bool longDash = true;
-  while (d < len) {
+  // The pattern alternates, so the step is not one number and cannot be handed
+  // to walkSteps: it is checked where it is taken instead. A dash and a gap of
+  // zero do not advance, and the walk stops rather than never ending, and it is
+  // capped so a pattern too fine for the line cannot become a hang either.
+  var guard = 0;
+  while (d < len && guard++ < 4096) {
     final double seg = longDash ? dash : dot;
     final double e = math.min(d + seg, len);
     canvas.drawLine(a + dir * d, a + dir * e, paint);
-    d += seg + gap;
+    final double advance = seg + gap;
+    if (!(advance > 0)) break;
+    d += advance;
     longDash = !longDash;
   }
 }

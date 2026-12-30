@@ -28,9 +28,32 @@ enum BarGrid {
 /// The area of one bar, mm2.
 double barAreaMm2(double dia) => 3.141592653589793 * dia * dia / 4;
 
+/// A number the design was handed that is not a number.
+///
+/// `(raw / grid).floor()` on a NaN or an Infinity throws
+/// `Unsupported operation: Infinity or NaN toInt`. That says nothing to the
+/// engineer, and inside a sheet's builder it takes the page with it. The
+/// spacing refuses the value instead, with a sentence naming what it was, and
+/// the engine that called it turns the sentence into its own refusal - a
+/// number the design does not have is a refusal, never a stand-in.
+class NotANumber implements Exception {
+  const NotANumber(this.what);
+
+  /// What the number was, as the refusal prints it: 'the cover'.
+  final String what;
+
+  @override
+  String toString() => '$what is not a number';
+}
+
 /// [raw] rounded DOWN to [grid]. Never up: a wider spacing carries less steel.
-double roundDownToGrid(double raw, BarGrid grid) =>
-    (raw / grid.mm).floor() * grid.mm;
+///
+/// [what] names the number in the refusal, so the reader is told which field
+/// could not be read rather than that the app has stopped.
+double roundDownToGrid(double raw, BarGrid grid, {String what = 'the spacing'}) {
+  if (!raw.isFinite) throw NotANumber(what);
+  return (raw / grid.mm).floor() * grid.mm;
+}
 
 /// The narrowest centre-to-centre spacing `spacingFor` will return, in mm.
 ///
@@ -47,8 +70,12 @@ double spacingFor(
   required double capMm,
   required BarGrid grid,
 }) {
+  if (!areaMm2.isFinite || !dia.isFinite || !capMm.isFinite) {
+    throw NotANumber('the steel area');
+  }
   if (areaMm2 <= 0) return capMm;
-  final rounded = roundDownToGrid(1000 * barAreaMm2(dia) / areaMm2, grid);
+  final rounded =
+      roundDownToGrid(1000 * barAreaMm2(dia) / areaMm2, grid, what: 'the spacing');
   final capped = rounded > capMm ? capMm : rounded;
   return capped < kBarSpacingFloorMm ? kBarSpacingFloorMm : capped;
 }

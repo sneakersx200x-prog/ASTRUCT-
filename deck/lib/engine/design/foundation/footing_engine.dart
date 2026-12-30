@@ -796,7 +796,8 @@ class FootingResult {
     if (perM <= 0) return fallback;
     // 5 mm: the footing engine's own grid, named here rather than rounded
     // inline, and floored at 25 mm for the band.
-    return math.max(25.0, roundDownToGrid(area * 1000 / perM, BarGrid.practice5));
+    return math.max(25.0, roundDownToGrid(area * 1000 / perM, BarGrid.practice5,
+        what: 'the footing bar spacing'));
   }
 
   int _bandCount(double steelMm2, double widthMm, double fallback) {
@@ -1148,6 +1149,29 @@ class FootingsDesign {
       if (config.concreteDensity == null)
         'the concrete density is not entered: the pad weight the two '
             'equilibrium checks resist with comes from it',
+      // A number the project holds that is not a number is not a design input.
+      // `double.tryParse` answers NaN for the word and Infinity for a value too
+      // large to hold, and `config.qAllow == null` is false for both: the pad
+      // went on to round a NaN into its band spacing and threw
+      // `Unsupported operation: Infinity or NaN toInt` inside the design. The
+      // refusal names the field, the way an empty one above does.
+      for (final MapEntry<String, num?> e in <String, num?>{
+        'the allowable bearing pressure': config.qAllow,
+        'the founding depth': config.foundingDepth,
+        'the concrete grade f_cu': config.fcu,
+        'the steel grade f_y': config.fy,
+        'the dead-to-live split': config.serviceRatio,
+        'the soil density': config.soilDensity,
+        'the concrete density': config.concreteDensity,
+        'the assumed thickness': config.assumedThicknessM,
+        'the least thickness': config.minThicknessMm,
+        'the working space': config.workingSpaceM,
+        'the footing bar': config.footingBarMm,
+        'the largest pad': config.maxSizeM,
+      }.entries)
+        if (e.value != null && !e.value!.isFinite)
+          '${e.key} is not a number: the field holds a value that cannot be '
+              'read, and a pad sized on it is a pad for another building',
     ];
     return reasons;
   }

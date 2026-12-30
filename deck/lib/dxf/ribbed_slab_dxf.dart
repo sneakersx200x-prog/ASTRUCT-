@@ -16,6 +16,7 @@ import '../engine/design/slab/slab_ribbed_for_model.dart';
 import '../engine/input/project/project.dart';
 import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
+import '../report/sheet_steps.dart';
 
 class RibbedSlabDxf {
   const RibbedSlabDxf._();
@@ -116,7 +117,12 @@ class RibbedSlabDxf {
     );
     if (mesh.counted) {
       final double yMesh = yTop - i.coverMm - mesh.barMm! / 2;
-      for (double x = x0; x <= x1; x += mesh.spacingMm!) {
+      // The spacing is the design's and can be zero on a mesh that is not set
+      // out: a zero step never ends. walkSteps walks nothing then, and stops at
+      // a cap when a step is real but too fine for the run.
+      for (final double x
+          in stepsAcrossOrNone(
+              from: x0, to: x1 + 1e-9, step: mesh.spacingMm ?? 0)) {
         doc.circle(x, yMesh, mesh.barMm! / 2, layer: steel);
       }
     }

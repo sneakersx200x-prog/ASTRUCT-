@@ -5,6 +5,7 @@ import '../report/doc_l10n.dart' show docTr, docTrf;
 import 'dxf_document.dart';
 import 'plate_paper.dart';
 import 'sheet_pen.dart';
+import '../report/sheet_steps.dart';
 
 /// One column as a shop drawing: the elevation and the section, in millimetres,
 /// from the numbers the column engine designed it to.
@@ -198,7 +199,7 @@ class ColumnDxf {
     // not a number chosen by the drawing.
     void tieRun(double from, double to, double spacing) {
       if (spacing <= 0) return;
-      for (var y = from + spacing; y < to; y += spacing) {
+      for (final double y in stepsAcrossOrNone(from: from + spacing, to: to, step: spacing)) {
         doc.line(0, y, b, y, layer: ties);
       }
     }

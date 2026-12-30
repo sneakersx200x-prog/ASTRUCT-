@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'sheet_marks.dart';
 import 'sheet_text_widths.dart';
+import '../report/sheet_steps.dart';
 
 export 'sheet_marks.dart';
 
@@ -133,7 +134,7 @@ class SlabSectionGeometry {
     final double yTopBars = y0 + coverMm / den * vex + r;
     void layer(double y, double spacingMm) {
       final double step = math.max(4, spacingMm / den);
-      for (double x = x0 + step / 2; x < x1; x += step) {
+      for (final double x in stepsAcrossOrNone(from: x0 + step / 2, to: x1, step: step)) {
         marks.add(SheetCircle(x, y, r, ink: SheetInk.bar, filled: true));
         marks.add(SheetCircle(x, y, r, ink: SheetInk.outline));
       }

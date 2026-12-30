@@ -476,17 +476,79 @@ class StairDetailer {
     // midspan, so it is detailed on its own path: top bars over the support,
     // top distribution, a nominal bottom mesh, and the top bar turned down at
     // the free end. The design is the same engine (ts = Lc/10, M = w Lc^2 / 2).
-    if (base.restraint == StairRestraint.cantilever) {
-      return _cantilever(spaceInput: spaceInput, base: base, space: space);
+    // A number the project holds that is not a number is refused, not designed
+    // on. The engine would round it to a spacing and throw `Unsupported
+    // operation: Infinity or NaN toInt` out of `roundDownToGrid`, inside the
+    // design: the screen, the sheet and the DXF all die together, and the
+    // message names nothing. The stair stops here and the sentence names the
+    // field, the way a field nobody entered already stops it.
+    final List<String> notNumbers = _notFiniteInputs(base);
+    if (notNumbers.isNotEmpty) {
+      return StairDetail.refused(
+        space: space,
+        restraint: base.restraint,
+        why: _notNumbers(notNumbers),
+      );
     }
+    try {
+      if (base.restraint == StairRestraint.cantilever) {
+        return _cantilever(spaceInput: spaceInput, base: base, space: space);
+      }
     // The bars are counted across the stair the space gave, not across the
     // default 1.20 m: a schedule that counts bars on a width the drawing does
     // not show is a schedule the site cannot order from.
-    return _detail(
-      spaceInput: spaceInput,
-      base: base.copyWith(flightWidthM: space.widthMm / 1000),
-      space: space,
-    );
+      return _detail(
+        spaceInput: spaceInput,
+        base: base.copyWith(flightWidthM: space.widthMm / 1000),
+        space: space,
+      );
+    } on NotANumber catch (e) {
+      // The net under the list: a number computed inside the design that is not
+      // a number stops here with its own sentence rather than a crash.
+      return StairDetail.refused(
+        space: space,
+        restraint: base.restraint,
+        why: _notNumbers(<String>[e.what]),
+      );
+    }
+  }
+
+  /// The sentence a stair that is not detailed says, with the fields that
+  /// stopped it in it. One key, so the field a project does not hold and the
+  /// field it holds as a word read the same to the engineer: both are a number
+  /// the stair does not have.
+  static String _notNumbers(List<String> names) => trf(
+        'This stair is not detailed: {0} is not entered. Every one of those '
+        'is the project\'s to state, so the stair waits for them rather than '
+        'designing on a number this app picked.',
+        [names.map(tr).join(tr(' and '))],
+      );
+
+  /// The numbers this stair is designed on, named as the refusal prints them.
+  static List<String> _notFiniteInputs(StairInput b) {
+    final List<String> bad = <String>[];
+    void check(String name, num? v) {
+      if (v != null && !v.isFinite) bad.add(name);
+    }
+
+    check('the cover', b.coverMm);
+    check('the bar diameter', b.barMm);
+    check('the concrete grade', b.fcu);
+    check('the steel grade', b.fy);
+    check('the going', b.goingMm);
+    check('the riser', b.riserMm);
+    check('the flight width', b.flightWidthM);
+    check('the thickness', b.thicknessMm);
+    check('the bearing', b.bearingMm);
+    check('the centreline', b.centrelineMm);
+    check('the finishes load', b.finishesKnm2);
+    check('the live load', b.liveKnm2);
+    check('the cantilever support', b.cantileverSupportMm);
+    check('the support width', b.supportWidthMm);
+    check('the drop', b.dropMm);
+    check('the lap length', b.lapLengthMm);
+    check('the lap centres', b.lapCentresMm);
+    return bad;
   }
 
   /// The steel a cantilever flight is built with.
@@ -2777,7 +2839,8 @@ class StairDetailer {
     // CEILING(...,25)), which widens the spacing past the area it was chosen
     // for and so prints less steel than the design asks for; that is the
     // sheet's defect and it is not copied here.
-    final stepped = roundDownToGrid(exact, BarGrid.setout25);
+    final stepped = roundDownToGrid(exact, BarGrid.setout25,
+        what: 'the bar spacing');
     return math.min(capMm, math.max(50.0, stepped));
   }
 

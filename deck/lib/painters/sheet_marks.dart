@@ -15,6 +15,7 @@ import '../theme/tokens.dart';
 
 import 'sheet_ink_tones.dart';
 import 'sheet_text_widths.dart';
+import '../report/sheet_steps.dart';
 
 // The inks' meanings, the paper's colours and the contrast arithmetic are pure
 // Dart and live in `sheet_ink_tones.dart`, where a test can reach them without
@@ -195,7 +196,7 @@ List<SheetLine> hatchRect(
   SheetInk ink = SheetInk.hatch,
 }) {
   final List<SheetLine> out = <SheetLine>[];
-  for (double d = -h; d < w + h; d += stepMm) {
+  for (final double d in stepsAcrossOrNone(from: -h, to: w + h, step: stepMm)) {
     final (double ax, double ay, double bx, double by) =
         clipToRect(d, 0, d - h, h, w, h);
     if (ax == bx && ay == by) continue;

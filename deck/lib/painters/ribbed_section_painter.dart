@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import '../engine/design/slab/ribbed_slab.dart';
 import '../l10n/l10n.dart';
 import '../theme/tokens.dart';
+import '../report/sheet_steps.dart';
 
 class RibbedSectionPainter extends CustomPainter {
   RibbedSectionPainter({
@@ -167,11 +168,11 @@ class RibbedSectionPainter extends CustomPainter {
   void _dashedRect(Canvas canvas, Rect r, Paint p) {
     const double dash = 4;
     const double gap = 3;
-    for (double x = r.left; x < r.right; x += dash + gap) {
+    for (final double x in stepsAcrossOrNone(from: r.left, to: r.right, step: dash + gap)) {
       canvas.drawLine(Offset(x, r.top), Offset(math.min(x + dash, r.right), r.top), p);
       canvas.drawLine(Offset(x, r.bottom), Offset(math.min(x + dash, r.right), r.bottom), p);
     }
-    for (double y = r.top; y < r.bottom; y += dash + gap) {
+    for (final double y in stepsAcrossOrNone(from: r.top, to: r.bottom, step: dash + gap)) {
       canvas.drawLine(Offset(r.left, y), Offset(r.left, math.min(y + dash, r.bottom)), p);
       canvas.drawLine(Offset(r.right, y), Offset(r.right, math.min(y + dash, r.bottom)), p);
     }

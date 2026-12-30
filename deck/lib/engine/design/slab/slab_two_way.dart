@@ -462,7 +462,8 @@ SlabBarChoice chooseBar(double requiredMm2) {
     // FLOOR(MIN(200, abar_s*1000/AG24), 5). The app rounded to 25 here, which
     // is tighter than the sheet and so printed more steel than the sheet asks
     // for; the sheet is the source.
-    final spacing = roundDownToGrid(1000 * area / requiredMm2, BarGrid.practice5);
+    final spacing = roundDownToGrid(1000 * area / requiredMm2, BarGrid.practice5,
+        what: 'the slab bar spacing');
     if (spacing < kSlabMinSpacingMm) continue;
     final s = math.min(spacing, kSlabMaxSpacingMm);
     return SlabBarChoice(

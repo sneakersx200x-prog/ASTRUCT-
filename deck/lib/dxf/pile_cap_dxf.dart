@@ -698,8 +698,10 @@ String _whole(double v) => v.toStringAsFixed(0);
 List<double> _drawn(List<double> positions, int every) {
   if (positions.isEmpty || every <= 1) return positions;
   final out = <double>[];
-  for (var k = 0; k < positions.length; k += every) {
-    out.add(positions[k]);
+  // No step loop: every `every`-th position, by index, so there is no step to
+  // be zero. The early return above already holds `every` at two or more.
+  for (final (int i, double p) in positions.indexed) {
+    if (i % every == 0) out.add(p);
   }
   if (out.last != positions.last) out.add(positions.last);
   return out;

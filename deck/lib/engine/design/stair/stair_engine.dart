@@ -710,7 +710,8 @@ class StairEngine {
     // - the steel check, the deflection, the schedule - reads steel that exists.
     final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
     // 25 mm: the stair engine's main steel, on the schedule's grid.
-    final spacing = math.min(200.0, roundDownToGrid(spacingCalc, BarGrid.setout25));
+    final spacing = math.min(200.0, roundDownToGrid(spacingCalc, BarGrid.setout25,
+        what: 'the stair bar spacing'));
     final asPlaced = spacing <= 0
         ? 0.0
         : 1000 * (math.pi * i.barMm * i.barMm / 4) / spacing;

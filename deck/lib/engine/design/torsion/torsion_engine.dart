@@ -862,7 +862,8 @@ TorsionDesign designTorsion(TorsionInputs i) {
   // 5 mm: the stirrup grid of the workbook's Beams sheet (Beams!BP8 and BS8
   // both FLOOR to 5). The torsion block prints M_tu but no spacing of its own,
   // so it follows the beam stirrup rule it shares a sheet with.
-  spacing = roundDownToGrid(spacing, BarGrid.practice5);
+  spacing = roundDownToGrid(spacing, BarGrid.practice5,
+      what: 'the torsion stirrup spacing');
   q.add(
     TorsionQuantity(
       'spacing, after rounding down',

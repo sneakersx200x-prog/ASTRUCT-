@@ -167,8 +167,12 @@ class ColumnDetailsDxf {
     // The codes, wrapped: a column of twenty-four codes on one line runs across
     // the section beside it.
     var y = y0 - t * 4.4;
-    for (var i = 0; i < codes.length; i += codesPerLine) {
-      final end = math.min(i + codesPerLine, codes.length);
+    // A wrap of zero codes a line never advances: one code a line is a layout,
+    // a zero is a hang.
+    final int per = codesPerLine < 1 ? 1 : codesPerLine;
+    for (final (int i, String _) in codes.indexed) {
+      if (i % per != 0) continue;
+      final end = math.min(i + per, codes.length);
       doc.text(codes.sublist(i, end).join('  '),
           x: x0, y: y, heightMm: t * 0.85, layer: _text);
       y -= t * 1.2;

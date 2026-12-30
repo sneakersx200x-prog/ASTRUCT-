@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/design/frame/joint_design.dart';
 import '../theme/tokens.dart';
+import '../report/sheet_steps.dart';
 
 class JointDetailPainter extends CustomPainter {
   JointDetailPainter({
@@ -141,16 +142,22 @@ class JointDetailPainter extends CustomPainter {
     final tieStep = design.tieSpacingMm * scale;
     canvas.save();
     canvas.clipRect(columnRect.deflate(1));
-    var y = oy + cover;
-    var first = true;
-    while (y < oy + colD - cover) {
+    // The first tie sits at the design's own first spacing and the rest at the
+    // tie spacing; either can be zero on a member whose ties are not set out,
+    // and a zero step never ends. The walk is on the first step, and the ties
+    // that follow are counted out on the same walk.
+    final double firstStep = design.tieFirstMm * scale;
+    final double runStep = firstStep > 0 ? firstStep : tieStep;
+    for (final double y in stepsAcrossOrNone(
+        from: oy + cover,
+        to: oy + colD - cover,
+        step: runStep,
+    )) {
       canvas.drawLine(
         Offset(ox + cover, y),
         Offset(ox + colW - cover, y),
         tiePaint,
       );
-      y += first ? design.tieFirstMm * scale : tieStep;
-      first = false;
     }
     canvas.restore();
 

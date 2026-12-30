@@ -1,0 +1,40 @@
+# Every drawing loop that steps by a number, and whether it is guarded.
+#
+# The rule: the walk has to advance, and the walk has to stop. A step that does
+# not advance is not a slow loop, it is a loop that never ends; a step that
+# advances but is finer than the paper is a loop that draws nothing and takes
+# the page with it. `engine/input/tools/drawing_steps.dart` owns the guard, and
+# a loop that uses it is not on this list.
+#
+# This file is the log of the ones that are NOT on the guard yet. One line each:
+#
+#   path<TAB>step<TAB>#n<TAB>RISK|SAFE|GUARDED IN THE BODY: why
+#
+# `#n` is the nth loop in that file with that step, counted from the top.
+# `test/painters/drawing_loops_step_test.dart` reads this file and the tree, and
+# fails when a loop is in the tree and not here, or here and not in the tree.
+#
+# Twenty-one when the census was taken on the number-gate branch. Twelve of them
+# are in lib/plate_kernel and two in lib/report - the outputs agent's files, not
+# this branch's - so they are logged here and left to whoever owns them.
+lib/engine/design/geotech/geotech_engine.dart	stepM	#1	RISK: a soil layer entered with no thickness
+lib/painters/draw_utils.dart	advance	#1	GUARDED IN THE BODY: `if (!(advance > 0)) break;` - the scan cannot see it
+lib/plan_editor/plan_canvas.dart	step	#1	RISK: the plan's grid pitch, from a bay in the model
+lib/plan_editor/plan_canvas.dart	step	#2	RISK: the same pitch on the other axis
+lib/plate_kernel/src/emit.dart	spacingMm	#1	RISK: a bar spacing off the schedule
+lib/plate_kernel/src/generators/beam_plate.dart	input.stirrupSpacingMm	#1	RISK: a stirrup spacing the design can leave at zero
+lib/plate_kernel/src/generators/footing_plate.dart	gap	#1	RISK: a mesh gap
+lib/plate_kernel/src/generators/general_schedule_plate.dart	rowsPerPage	#1	RISK: a page layout count that a short page can take to zero
+lib/plate_kernel/src/generators/slab_plate.dart	gap	#1	RISK: a mesh gap
+lib/plate_kernel/src/generators/stair_plate.dart	sp1, n++	#1	RISK: a stair bar spacing
+lib/plate_kernel/src/generators/stair_plate.dart	sp4, n++	#1	RISK: a stair bar spacing
+lib/plate_kernel/src/generators/stair_plate.dart	small * 4	#1	RISK: four small bars, and `small` comes from the schedule
+lib/plate_kernel/src/generators/stair_plate.dart	spacing	#1	RISK: a bar spacing on the flight
+lib/plate_kernel/src/generators/stair_plate.dart	spacing	#2	RISK: the same spacing on the landing
+lib/plate_kernel/src/generators/wall_plate.dart	m.spacingMm	#1	RISK: a wall's main bar spacing
+lib/plate_kernel/src/generators/wall_plate.dart	vMesh.spacingMm	#1	RISK: a wall's mesh spacing
+lib/plate_kernel/src/generators/wall_plate.dart	vSpace	#1	RISK: a vertical space that a thin wall can take to zero
+lib/report/influence_report.dart	panelsPerPage	#1	RISK: a layout count
+lib/report/seismic_report.dart	rowsPerPage	#1	RISK: a layout count
+lib/screens/project_data/project_data_screen.dart	perRow	#1	SAFE: three or four, written in the file
+lib/screens/results/quantities_screen.dart	cols	#1	SAFE: a column count, at least one by construction
