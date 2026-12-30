@@ -15,6 +15,7 @@ import '../../engine/design/slab/slab_ribbed_for_model.dart';
 import 'package:astruct/engine/design/slab/slab_waiver_declarations.dart';
 import '../../engine/design/slab/slab_engine.dart';
 import '../../engine/design/slab/slab_two_way.dart';
+import '../../engine/design/slab/slab_detailing.dart';
 import '../../engine/design/slab/slab_concentrated_load.dart';
 import '../../engine/design/slab/two_way_code_coefficients.dart';
 import '../../painters/slab_section_geometry.dart';
@@ -457,9 +458,16 @@ class _SlabScreenState extends State<SlabScreen> {
             <String>[code.toStringAsFixed(2), sheet.toStringAsFixed(2)],
           )
         : trf(
-            "the sheet's table governed here at {0}; the code route gave {1}",
+            "the sheet's table governed here at {0}; the code route gave {1}, "
+            'which is lower. The table the steel is designed on is the '
+            "workbook's, and it has no origin in the code",
             <String>[sheet.toStringAsFixed(2), code.toStringAsFixed(2)],
           );
+    // The label follows the route that governed, not the row: a number the
+    // code computed is code-verified, and a number the workbook's table gave
+    // is the sheet's - the same row can be either on a different panel.
+    Verification governedState(double code, double sheet) =>
+        code >= sheet ? Verification.codeVerified : Verification.sheetTable;
     return <Computed>[
       Computed(
         tr('Thickness required'),
@@ -505,22 +513,28 @@ class _SlabScreenState extends State<SlabScreen> {
       // steel area than his sheet has to be able to see why on the row.
       Computed(tr('M short, +'), n(d.mPosShort), 'kN.m/m',
           governs(d.mPosShortCode, d.mPosShortTable),
-          Verification.codeVerified, ''),
+          governedState(d.mPosShortCode, d.mPosShortTable), ''),
       // The hogging moment is the sheet's: the shared-edge moment of Eq 6-9
       // needs the neighbouring panel, and this engine designs one bay at a
       // time. That is why the code route has no support moment here, and the
       // row says which input is missing rather than that the code is silent.
+      // The number is the sheet's table's, and the code route has no support
+      // moment here at all: labelling it CODE-VERIFIED would claim a check the
+      // code never made. It is a definition row - the number with the reason
+      // it cannot be a code check printed beside it.
       Computed(tr('M short, -'), n(d.mNegShort), 'kN.m/m',
           tr('the shared-edge moment of 6-9 needs the neighbouring panel, and '
-              'this engine designs one bay at a time'),
-          Verification.codeVerified, ''),
+              'this engine designs one bay at a time. The number is the '
+              'workbook\'s table\'s, and it has no origin in the code'),
+          Verification.sheetTable, ''),
       Computed(tr('M long, +'), n(d.mPosLong), 'kN.m/m',
           governs(d.mPosLongCode, d.mPosLongTable),
-          Verification.codeVerified, ''),
+          governedState(d.mPosLongCode, d.mPosLongTable), ''),
       Computed(tr('M long, -'), n(d.mNegLong), 'kN.m/m',
           tr('the shared-edge moment of 6-9 needs the neighbouring panel, and '
-              'this engine designs one bay at a time'),
-          Verification.codeVerified, ''),
+              'this engine designs one bay at a time. The number is the '
+              'workbook\'s table\'s, and it has no origin in the code'),
+          Verification.sheetTable, ''),
       // The concentrated load, cl. 6-2-1-5-2: its own shares, its own printed
       // widths, and its extra moments kept apart from the distributed ones -
       // only their sum is what the steel is designed on.
@@ -580,10 +594,30 @@ class _SlabScreenState extends State<SlabScreen> {
       Computed(tr('c/d \u00b7 6-2-1-4'), tr('not applicable'), '',
           tr('the yield-line method is not used for this panel'),
           Verification.definition, ''),
+      // cl. 6-2-1-3-4, p.6-9: the detailing conditions, read off the bars the
+      // design chose and the areas it computed. The clause's own allowance in
+      // branch ب is a row too, and it says it was not taken rather than
+      // printing a pass: an allowance is not a condition.
+      for (final SlabDetailingRow r in slabDetailing(d))
+        Computed(
+          tr(r.label),
+          tr(r.value),
+          r.unit,
+          tr(r.basis),
+          switch (r.meets) {
+            true => Verification.codeVerified,
+            false => Verification.invalid,
+            null => Verification.definition,
+          },
+          '',
+        ),
+      // The steel is sized on whichever moment governed, so its label follows
+      // the same route: a panel whose bottom steel came from the sheet's table
+      // is not a code-verified area.
       Computed(tr('A_s short, +'), n(d.asPosShort), 'mm2/m', '',
-          Verification.codeVerified, ''),
+          governedState(d.mPosShortCode, d.mPosShortTable), ''),
       Computed(tr('A_s long, +'), n(d.asPosLong), 'mm2/m', '',
-          Verification.codeVerified, ''),
+          governedState(d.mPosLongCode, d.mPosLongTable), ''),
       Computed(tr('Minimum steel'), n(d.asMinPerMetreMm2), 'mm2/m', '',
           Verification.codeVerified, ''),
       Computed(tr('Shear q_u'), n(d.qu), 'kN/m2', '',
@@ -1729,6 +1763,8 @@ class _SlabScreenState extends State<SlabScreen> {
     switch (v) {
       case Verification.codeVerified:
         return null;
+      case Verification.sheetTable:
+        return t.muted;
       case Verification.definition:
         return null;
       case Verification.arithmeticOnly:

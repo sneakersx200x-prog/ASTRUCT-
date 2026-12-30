@@ -241,6 +241,8 @@ class BeamDesign {
     required this.asPosMm2,
     required this.asNegMm2,
     required this.asMinMm2,
+    required this.asMinTopMm2,
+    required this.asNegFlexMm2,
     required this.muLimKNm,
     required this.muLimHogKNm,
     required this.muKNm,
@@ -277,6 +279,11 @@ class BeamDesign {
 
   final double depthMm;
   final double asPosMm2, asNegMm2, asMinMm2;
+
+  /// The clause's minimum on the hogging face and the steel the moment alone
+  /// needs there. The card prints both when the floor is what governs, so the
+  /// reader sees the number that was replaced and why.
+  final double asMinTopMm2, asNegFlexMm2;
 
   /// The beam's crack width, cl. 4-3-2, or the reason it was not computed.
   ///
@@ -802,6 +809,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       asPosMm2: 0,
       asNegMm2: 0,
       asMinMm2: 0,
+      asMinTopMm2: 0,
+      asNegFlexMm2: 0,
       muLimKNm: 0,
       muLimHogKNm: 0,
       muKNm: mu,
@@ -910,6 +919,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         ? chosen.asNegLeft
         : chosen.asNegRight,
     asMinMm2: chosen.asMinTotalMm2,
+    asMinTopMm2: chosen.asMinTopMm2,
+    asNegFlexMm2: chosen.asNegFlexMm2,
     // The moment is sagging: it is carried on the bottom steel, so the limit it
     // is read against is the one at dB. `muLimTop` here made flexureOk true for
     // a section whose bottom face was short.
@@ -963,6 +974,8 @@ final _dummy = BeamResult(
   0, // dBottom
   0, // dTop
   0, // asMin
+  0, // asMinTop
+  0, // asNegFlex
   0, // asPos
   0, // asNegLeft
   0, // asNegRight

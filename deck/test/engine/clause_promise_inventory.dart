@@ -866,6 +866,14 @@ const Set<String> kClauseNoteHashes = {
   'f0297ac71105',
   // slab_yield_line.dart: Eq [6-10], the section resistance in the same direction
   '00793af4bd7b',
+  // slab_detailing.dart: cl. 6-2-1-3-4-أ, p.6-9: not more than 200 mm between the main
+  'cceb5e2d9ddc',
+  // slab_detailing.dart: cl. 6-2-1-3-4-أ, p.6-9: at least 5 bars per metre. The same limit
+  '37980de58f47',
+  // slab_detailing.dart: cl. 6-2-1-3-4-أ, p.6-9: the secondary direction is at least a
+  '898d38c3920e',
+  // slab_detailing.dart: Positive steel cut next to a continuous edge · 6-2-1-3-4-ب
+  'e1a53092780e',
 };
 
 const Set<String> kTestedClauseNoteHashes = {

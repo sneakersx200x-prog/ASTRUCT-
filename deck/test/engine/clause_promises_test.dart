@@ -46,7 +46,14 @@ import 'clause_promise_inventory.dart';
 // line in slab_yield_line.dart (Eq [6-10]). Four notes, four hashes, and the
 // debt count rose by the same four - they are counted, not hidden. The
 // inventory was regenerated with the tool the test names, not edited by hand.
-const int kNoteTotal = 420;
+// 424: the slab detailing rows of cl. 6-2-1-3-4 added four sentences that
+// cite a clause: the three branch أ basis lines in slab_detailing.dart (the
+// 200 mm spacing, the 5 bars per metre, the secondary share) and the branch ب
+// label on the positive-steel-cut row. Four notes, four hashes, and the debt
+// count rose by the same four - they are counted, not hidden. The inventory
+// was regenerated with `dart run tool/clause_promise_inventory.dart`, not
+// edited by hand.
+const int kNoteTotal = 424;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {

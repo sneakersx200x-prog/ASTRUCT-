@@ -352,6 +352,20 @@ class _BeamsScreenState extends State<BeamsScreen> {
                     _row(context, t, tr('Depth'), design.design.depthMm, 'mm'),
                     _row(context, t, tr('Bottom steel'), design.design.asPosMm2, 'mm²'),
                     _row(context, t, tr('Top steel'), design.design.asNegMm2, 'mm²'),
+                    // The hogging face has its own floor, taken on its own
+                    // depth. It is a separate row because it is a separate
+                    // number: a card that printed one "Minimum steel" was the
+                    // bottom face's, and the top face's was invisible.
+                    _row(context, t, tr('Minimum steel, top face'),
+                        design.design.asMinTopMm2, 'mm²'),
+                    if ((design.design.asNegMm2 - design.design.asMinTopMm2).abs() < 1e-6)
+                      _row(
+                          context,
+                          t,
+                          tr('The clause floor governs the top steel here; the '
+                              'moment alone needs'),
+                          design.design.asNegFlexMm2,
+                          'mm²'),
                     _row(context, t, tr('Minimum steel'), design.design.asMinMm2, 'mm²'),
                     _row(context, t, tr('Stirrup spacing'), design.design.stirrupSpacingMm, 'mm'),
                   ],

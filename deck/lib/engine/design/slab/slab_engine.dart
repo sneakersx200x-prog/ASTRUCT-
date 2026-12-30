@@ -474,6 +474,14 @@ bool provesAClauseAndPage(String source) {
 enum Verification {
   codeVerified('CODE-VERIFIED'),
 
+  /// The number is the workbook table's, and the code has no opinion on
+  /// it: the table it came from is not a printed code table, so nothing
+  /// in the code confirms the value or offers a second one to compare
+  /// with. It is not `codeVerified` - that would claim a check the code
+  /// never made - and it is not `definition`, which says a number is what
+  /// it is by definition and says nothing about where it came from.
+  sheetTable('SHEET TABLE'),
+
   /// A definition, not a check: effective depth is h - cover - bar/2 by
   /// definition, so calling it verified or unverified would be noise. It
   /// neither raises nor lowers a verdict.

@@ -139,6 +139,8 @@ class BeamResult {
     this.dBottom,
     this.dTop,
     this.asMinTotalMm2,
+    this.asMinTopMm2,
+    this.asNegFlexMm2,
     this.asPos,
     this.asNegLeft,
     this.asNegRight,
@@ -189,6 +191,12 @@ class BeamResult {
     this.sideBarGoverns = '',
   ]);
   final double dBottom, dTop, asMinTotalMm2, asPos, asNegLeft, asNegRight;
+
+  /// The clause's minimum on the hogging face, mm2, and the steel the moment
+  /// alone needs there. Both are carried so the card can print the floor and,
+  /// when the floor is what the steel is, the number it replaced: a row that
+  /// showed only the steel would hide which of the two governed.
+  final double asMinTopMm2, asNegFlexMm2;
 
   /// The moment the section can take at each face, at the lever arm its own
   /// steel leaves. They are different numbers - the top steel sits lower in the
@@ -1281,6 +1289,8 @@ BeamResult designBeam({
       dB,
       dT,
       asMinTotalMm2,
+      asMinForTop(flexureAs(muNegLeft, dT, fcd, fyd, b: width)).mm2,
+      flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       asPosFlex > asMinTotalMm2 ? asPosFlex : asMinTotalMm2,
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
@@ -1492,6 +1502,8 @@ BeamResult designBeam({
     dB,
     dT,
     asMinTotalMm2,
+    asMinTopLeft,
+    asNegFlexLeft,
     asPos,
     asNegLeftMm2,
     asNegRightMm2,
