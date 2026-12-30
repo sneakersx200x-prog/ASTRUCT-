@@ -60,9 +60,9 @@ void main() {
       lang: 'ar',
       model: m,
     );
-    // A temp folder, not /downloads: a test that writes where the user keeps
-    // their downloads is a test that only passes on a machine where somebody
-    // made that folder by hand, and the gate never does.
+    // A temp folder, not the user's downloads folder: a test that writes
+    // there only passes on a machine where somebody made that folder by hand,
+    // and the gate never does.
     final Directory out = Directory.systemTemp.createTempSync('ribbed-ar');
     final File file = File('${out.path}/ribbed-ar.pdf');
     file.writeAsBytesSync(bytes);
