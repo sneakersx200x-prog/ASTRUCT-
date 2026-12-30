@@ -13,19 +13,23 @@ the same commit that makes it green.
 Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
 
 **Scope of the census the gate reads:** the whole tree - every `*_test.dart`
-under `test/`, 593 files, 3,547 test rows, taken on `032ab8ff0`. The list below
-holds the 27 names that census reported red.
+under `test/`, 593 files, 3,547 test rows, taken on `032ab8ff0`. That census
+reported 28 red rows, which is 27 names - `the plan prints its own page` was
+recorded twice.
 
 A census chunk runs with a 48-second timeout, so a test that is merely slow can
-be recorded as red. Two on this list are suspected of that - `check_gate_test`
-runs bash scripts and takes 43 seconds on its own - and the next run verifies
-each name on its own before it stays.
+be recorded as red. Two names on that list were suspected of exactly that, and
+each was then run on its own file with no chunk around it: `check_gate_test`
+(whole `test/tool/` directory, 10 tests, all pass in 52 seconds) and `the frame
+moment moves the steel, and by how much`. Both are green. They are out of the
+list, so the list below is **25** names, and 25 is the number to quote.
 
 ## Application defects, not yet fixed
 
 - `test/screens/aggregate_size_not_entered_test.dart`
-  `a project with no aggregate size prints no size`,
   `the cover card names every missing value, cut nowhere`
+  (`a project with no aggregate size prints no size` was on this list and is
+  green when the file is run on its own - removed, not fixed)
   The test looks for the slab-third row of the aggregate card, and
   `lib/screens/inputs_screen.dart` asks the engine for
   `member: AggregateMember.beam` while
@@ -42,16 +46,20 @@ each name on its own before it stays.
   refusal sentence is Arabic now (cc9103fa8); the test still writes the old key.
   Red at `6e08dca79` as well.
 
-- `test/screens/footings_screen_test.dart`
+- `test/screens/drawing_has_content_test.dart`
   `footings draws something, and it has an area`
   The pads do not reach the picture: the same soil-report key the 3D test writes
   under `footings`. Same cause as the 3D entry above, a different screen.
 
-- `test/screens/soil_card_test.dart`
+- `test/engine/soil_numbers_single_source_test.dart`
   `the soil card shows an old project's number and says where it came from, and
   the footings page shows the same number`
   The number the card reads and the number the footings page reads come from
   different keys after the soil report moved. Red at `6e08dca79` as well.
+  (`test/screens/soil_card_test.dart` and `test/screens/footings_screen_test.dart`
+  were written here and do not exist in the tree - the census records a widget
+  test's failure under the framework's own file, so the file was found by
+  grepping the test's name. Corrected, not the tests' fault.)
 
 ## Tests that describe an interface the app no longer has
 
@@ -100,7 +108,6 @@ a panel with no continuous edge is a panel, not a missing input
 a project saved before the move keeps its numbers, and says which old field they came from
 a project with no slab section makes no report, and says why
 a ribbed building gets the ribbed sheet, not a solid one
-an error printed while the tool exited 0 still fails the gate
 choosing a condition writes the key, and its cover follows
 every paired row is a row the engine file actually emits
 every row cites the clause and the page the print gives it
@@ -108,7 +115,6 @@ footings draws something, and it has an area
 the app dictionary carries no Arabic-Indic digit either
 the column row laps at every floor, as the sheet does
 the cover card names every missing value, cut nowhere
-the frame moment moves the steel, and by how much
 the inputs are built from the project that was loaded
 the pass cap is not reachable today, and this holds that as a fact rather than a hope
 the pile cap, wired end to end every paired row becomes a Check with a name, a clause and a page
