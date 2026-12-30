@@ -75,7 +75,7 @@ const Map<String, String> _ar = {
   'N = 0: the beam carries vertical loads only, so it has no axial force. The engine reports the zero by construction, not by a calculation it did not do.':
       'N = 0: الكمرة شايلة أحمال رأسية بس، فمفيش قوة محورية. المحرك بيقول الصفر لأنه صفر بالبناء، مش لأنه عمل حساب ومطلعش',
   'Supports: pin, roller or fixed as chosen above. Shear: kN, positive upward on the left face. Moment: kN·m, sagging positive, drawn on the tension side.':
-      'الركائز: مفصلة أو رول أو مثبتة زي ما اخترت فوق. القص: kN، موجب لفوق على الوش الشمال. العزم: kN·m، موجب للترخيم، ومرسوم على جهة الشد',
+      'الركائز: مفصلة أو رول أو مثبتة زي ما اخترت فوق. القص: ⁦kN⁩، موجب لفوق على الوش الشمال. العزم: ⁦kN·m⁩، موجب للترخيم، ومرسوم على جهة الشد',
   'The influence lines':
       'خطوط التأثير',
   'the influence lines need a stable member':
@@ -139,7 +139,7 @@ const Map<String, String> _ar = {
   'the axial force on every member, tension and compression, and the influence line of the member you choose':
       'القوة المحورية على كل عضو، شد وضغط، وخط تأثير العضو اللي تختاره',
   'Member forces N, kN':
-      'قوى الأعضاء N، kN',
+      'قوى الأعضاء ⁦N⁩، ⁦kN⁩',
   'The member whose line is drawn':
       'العضو اللي خطه مرسوم',
   'Influence line of this member':
