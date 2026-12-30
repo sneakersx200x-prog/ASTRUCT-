@@ -10,6 +10,7 @@ import 'doc_l10n.dart';
 import 'element_summary.dart';
 import 'plate_pages.dart';
 import 'report_build.dart';
+import 'panelled_report.dart';
 import 'project_data_report.dart';
 import 'report_fonts.dart';
 import 'report_inputs.dart';
@@ -159,6 +160,30 @@ class ReportSet {
           reading: designs,
           date: date,
           except: const <ElementFamily>{ElementFamily.slab},
+        ),
+      );
+    }
+
+    // The crossed beams: a module the screen designs and the set printed
+    // nothing about, which made it half a module. It is a member only when the
+    // project holds a panel; a set that listed a page of blanks would be
+    // telling the reviewer the panel exists.
+    final List<(String, String)> panelled = panelledReportRows(project, lang);
+    if (panelled.isNotEmpty) {
+      members.add(
+        SetMember(
+          title: docTr(lang, 'Crossed beams'),
+          subtitle: project.name,
+          pages: (fonts, firstPage, sheetCount) => <pw.Page>[
+            PanelledReport.page(
+              project: project,
+              lang: lang,
+              f: fonts,
+              date: date,
+              sheetNumber: firstPage,
+              sheetCount: sheetCount,
+            ),
+          ],
         ),
       );
     }

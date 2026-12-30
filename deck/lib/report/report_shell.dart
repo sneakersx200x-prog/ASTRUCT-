@@ -802,21 +802,72 @@ class ReportShell {
 
   /// One cell, set in the sheet's language and its own direction. For a row
   /// whose cells are not all the same shape, like the schedule's total line.
+  /// One cell of a table.
+  ///
+  /// [runs] sets a value that mixes scripts - `16.24 kN/m2 · Eq (3-1) p.3-2` -
+  /// one run of a script at a time, each in its own direction. Handed over as
+  /// one string inside a right-to-left block, the punctuation between the runs
+  /// is placed by the paragraph: a citation came out mirrored (`p.6-16` as
+  /// `16-6-2-4`) and a table number lost its brackets. A label is a sentence
+  /// and needs none of it, so the plain path stays the default.
   static pw.Widget cell(
     ReportFonts f,
     String lang,
     String text,
     double width, {
     bool bold = false,
+    bool runs = false,
   }) => pw.SizedBox(
     width: width,
-    child: _t(
-      lang,
-      _s(lang, text),
-      _style(f, lang, 7.4, weight: bold ? pw.FontWeight.bold : null),
-      align: DocLang.isArabic(lang) ? pw.TextAlign.right : null,
-    ),
+    child: runs
+        ? _runsLine(
+            f,
+            lang,
+            text,
+            7.4,
+            bold: bold,
+            align: DocLang.isArabic(lang) ? pw.TextAlign.right : null,
+          )
+        : _t(
+            lang,
+            _s(lang, text),
+            _style(f, lang, 7.4, weight: bold ? pw.FontWeight.bold : null),
+            align: DocLang.isArabic(lang) ? pw.TextAlign.right : null,
+          ),
   );
+
+  /// A line of mixed scripts, one run at a time, in the order it was written.
+  static pw.Widget _runsLine(
+    ReportFonts f,
+    String lang,
+    String text,
+    double size, {
+    bool bold = false,
+    pw.TextAlign? align,
+  }) {
+    final bool arabic = DocLang.isArabic(lang);
+    final pw.TextStyle style = _style(
+      f,
+      lang,
+      size,
+      weight: bold ? pw.FontWeight.bold : null,
+    );
+    final List<BidiRun> runs = bidiRuns(withoutIsolates(text));
+    if (runs.length < 2) return _t(lang, _s(lang, text), style, align: align);
+    final List<pw.Widget> parts = <pw.Widget>[
+      for (final BidiRun r in runs)
+        pw.Text(
+          r.text,
+          style: style,
+          textDirection: r.rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        ),
+    ];
+    return pw.Wrap(
+      alignment: arabic ? pw.WrapAlignment.end : pw.WrapAlignment.start,
+      spacing: 2.1,
+      children: arabic ? parts.reversed.toList() : parts,
+    );
+  }
 
   /// A row of a table that is not the standard label, value, unit, source
   /// shape: a list of cells, each with its own width, set in the sheet's

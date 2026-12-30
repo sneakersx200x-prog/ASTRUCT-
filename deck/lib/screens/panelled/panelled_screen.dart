@@ -41,7 +41,13 @@ class _PanelledScreenState extends State<PanelledScreen> {
   final Map<String, TextEditingController> _c = <String, TextEditingController>{
     'longSpan': TextEditingController(text: '6.0'),
     'shortSpan': TextEditingController(text: '5.0'),
-    'w': TextEditingController(text: '12.0'),
+    // The design load is the panel's average, computed below from the slab,
+    // the beams and the build-up; typing here overrides it and the page says
+    // which of the two it designed with.
+    'w': TextEditingController(),
+    'covering': TextEditingController(text: '1.5'),
+    'live': TextEditingController(text: '2.0'),
+    'beamLength': TextEditingController(text: '45'),
     'thickness': TextEditingController(text: '140'),
     'width': TextEditingController(text: '250'),
     'depth': TextEditingController(text: '600'),
@@ -101,7 +107,55 @@ class _PanelledScreenState extends State<PanelledScreen> {
         ? null
         : panelledShares(longSpanM: longSpan, shortSpanM: shortSpan);
 
-    final double? w = _n('w');
+    final ({
+      double slabKnm2,
+      double beamKN,
+      double areaM2,
+      double averageKnm2,
+      String basis,
+    })?
+    average = (longSpan == null ||
+            shortSpan == null ||
+            _n('thickness') == null ||
+            _n('covering') == null ||
+            _n('live') == null ||
+            _n('width') == null ||
+            _n('depth') == null ||
+            _n('beamLength') == null)
+        ? null
+        : panelledAverageLoad(
+            shortSpanM: shortSpan,
+            longSpanM: longSpan,
+            slabThicknessMm: _n('thickness')!,
+            coveringKnm2: _n('covering')!,
+            liveKnm2: _n('live')!,
+            beamWidthMm: _n('width')!,
+            beamDepthMm: _n('depth')!,
+            totalBeamLengthM: _n('beamLength')!,
+          );
+
+    final ({
+      double tsLowMm,
+      double tsHighMm,
+      double wsKnm2,
+      double dShortMm,
+      double dLongMm,
+      String basis,
+    })?
+    slab = (shortSpan == null ||
+            _n('thickness') == null ||
+            _n('covering') == null ||
+            _n('live') == null)
+        ? null
+        : panelledSlabFor(
+            shortSpanM: shortSpan,
+            slabThicknessMm: _n('thickness')!,
+            coveringKnm2: _n('covering')!,
+            liveKnm2: _n('live')!,
+          );
+
+    final double? typedLoad = _n('w');
+    final double? w = typedLoad ?? average?.averageKnm2;
     final double? share = shares == null
         ? null
         : (_shortSpanBeam ? shares.alpha : shares.beta);
@@ -162,7 +216,7 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 const SizedBox(width: 10),
                 _field(context, 'shortSpan', tr('The short span'), 'm'),
                 const SizedBox(width: 10),
-                _field(context, 'w', tr('The load'), 'kN/m2'),
+                _field(context, 'w', tr('Your own average, if you want one'), 'kN/m2'),
               ]),
               if (shares != null) ...<Widget>[
                 const SizedBox(height: 8),
@@ -227,6 +281,102 @@ class _PanelledScreenState extends State<PanelledScreen> {
         ),
         const SizedBox(height: 12),
         SectionCard(
+          title: tr('The load the panel carries'),
+          subtitle: tr('the slab, the beams under it, and the average a square metre carries'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(children: <Widget>[
+                _field(context, 'covering', tr('The covering'), 'kN/m2'),
+                const SizedBox(width: 10),
+                _field(context, 'live', tr('The live load'), 'kN/m2'),
+                const SizedBox(width: 10),
+                _field(context, 'beamLength', tr('The beams\' total length'), 'm'),
+              ]),
+              if (average == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    tr('enter the covering, the live load and the beams\' length, and the average is computed'),
+                    style: ts(context, size: 11.5, color: t.amber),
+                  ),
+                )
+              else ...<Widget>[
+                const SizedBox(height: 8),
+                _row(context, tr('The slab alone'), 'kN/m2', average.slabKnm2.toStringAsFixed(2)),
+                _row(context, tr('The beams, in total'), 'kN', average.beamKN.toStringAsFixed(1)),
+                _row(context, tr('The panel area'), 'm2', average.areaM2.toStringAsFixed(2)),
+                _row(context, tr('The average, which the design uses'), 'kN/m2', average.averageKnm2.toStringAsFixed(2)),
+                const SizedBox(height: 4),
+                Text(ltrIsolate(average.basis), style: ts(context, size: 9.5, color: t.faint)),
+                const SizedBox(height: 6),
+                Text(
+                  typedLoad == null
+                      ? tr('the design below uses this average')
+                      : '${tr('the design below uses your number')} ${ltrIsolate('${typedLoad.toStringAsFixed(2)} kN/m2')} ${tr('and not the average above')}',
+                  style: ts(context, size: 10.5, color: typedLoad == null ? t.muted : t.amber),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: tr('The slab of the panel'),
+          subtitle: tr('the thickness the span allows, and the steel the lecture puts in it'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (slab == null)
+                Text(
+                  tr('enter the short span, the thickness, the covering and the live load, and the slab is read'),
+                  style: ts(context, size: 11.5, color: t.amber),
+                )
+              else ...<Widget>[
+                _row(context, tr('The thickness the span allows, from'), 'mm', slab.tsLowMm.toStringAsFixed(0)),
+                _row(context, tr('to'), 'mm', slab.tsHighMm.toStringAsFixed(0)),
+                _row(context, tr('The slab load'), 'kN/m2', slab.wsKnm2.toStringAsFixed(2)),
+                _row(context, tr('The depth, short direction'), 'd, mm', slab.dShortMm.toStringAsFixed(0)),
+                _row(context, tr('The depth, long direction'), 'd, mm', slab.dLongMm.toStringAsFixed(0)),
+                const SizedBox(height: 6),
+                _checkRow(
+                  context,
+                  tr('the thickness inside the span\'s range'),
+                  'mm',
+                  '${_n('thickness')?.toStringAsFixed(0) ?? '—'} / '
+                      '${slab.tsLowMm.toStringAsFixed(0)}–${slab.tsHighMm.toStringAsFixed(0)}',
+                  (_n('thickness') ?? 0) >= slab.tsLowMm &&
+                          (_n('thickness') ?? 0) <= slab.tsHighMm
+                      ? CheckVerdict.pass
+                      : CheckVerdict.review,
+                  (_n('thickness') ?? 0) >= slab.tsLowMm &&
+                          (_n('thickness') ?? 0) <= slab.tsHighMm
+                      ? tr('the thickness sits inside the ratio the span allows')
+                      : tr('the thickness is outside the ratio: the ratio is the lecture\'s and the engineer decides'),
+                ),
+                _checkRow(
+                  context,
+                  tr('the code\'s floor for a slab'),
+                  'mm',
+                  '${_n('thickness')?.toStringAsFixed(0) ?? '—'} / '
+                      '${panelledSlabFloorMm.toStringAsFixed(0)}',
+                  (_n('thickness') ?? 0) >= panelledSlabFloorMm
+                      ? CheckVerdict.pass
+                      : CheckVerdict.fail,
+                  tr('the floor of 4-3-1-3-2 p.4-66'),
+                ),
+                const SizedBox(height: 8),
+                _row(context, tr('The slab steel, each way'), 'mm2/m', panelledSlabSteelMm2PerM.toStringAsFixed(0)),
+                const SizedBox(height: 4),
+                Text(ltrIsolate(panelledSlabSteelBasis), style: ts(context, size: 9.5, color: t.faint)),
+                const SizedBox(height: 4),
+                Text(ltrIsolate(slab.basis), style: ts(context, size: 9.5, color: t.faint)),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
           title: tr('Which beam'),
           child: Row(
             children: <Widget>[
@@ -275,6 +425,16 @@ class _PanelledScreenState extends State<PanelledScreen> {
                 _row(context, tr('The design moment'), 'Mu, kN.m', design.designMomentKNm.toStringAsFixed(2)),
                 _row(context, tr('The effective flange width'), 'b_f, mm', design.flangeWidthMm.toStringAsFixed(0)),
                 _row(context, tr('The effective depth'), 'd, mm', design.effectiveDepthMm.toStringAsFixed(0)),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, bottom: 4),
+                  child: Text(
+                    '${tr('measured to the steel')}: '
+                    '${ltrIsolate(design.layers > 1
+                        ? 'd = ${_n('depth')?.toStringAsFixed(0)} - ${_n('cover')?.toStringAsFixed(0)} - ${(_n('stirrup') ?? 8).toStringAsFixed(0)} - (${_n('bar')?.toStringAsFixed(0)} + ${tr('the clear between layers')})/2 = ${design.effectiveDepthMm.toStringAsFixed(0)} mm'
+                        : 'd = ${_n('depth')?.toStringAsFixed(0)} - ${_n('cover')?.toStringAsFixed(0)} - ${(_n('stirrup') ?? 8).toStringAsFixed(0)} - ${_n('bar')?.toStringAsFixed(0)}/2 = ${design.effectiveDepthMm.toStringAsFixed(0)} mm')}',
+                    style: ts(context, size: 10, color: t.faint),
+                  ),
+                ),
                 _row(context, tr('The steel'), 'As, mm2', design.asMm2.toStringAsFixed(0)),
                 _row(context, tr('The minimum of 4-2-1-2-4'), 'As min, mm2', design.asMinMm2.toStringAsFixed(0)),
                 _row(context, tr('The bars'), '', design.bars),

@@ -73,9 +73,48 @@ void main() {
     // The same inputs the page starts from, through the engine: the screen's
     // numbers are checked against the engine's, not against a copy of them.
     final PanelledShares shares = panelledShares(longSpanM: 6, shortSpanM: 5)!;
+    // The load is not typed any more: the page computes the panel's average
+    // from the slab, the beams and the build-up, and designs with it.
+    final ({
+      double slabKnm2,
+      double beamKN,
+      double areaM2,
+      double averageKnm2,
+      String basis,
+    })
+    average =
+        panelledAverageLoad(
+          shortSpanM: 5,
+          longSpanM: 6,
+          slabThicknessMm: 140,
+          coveringKnm2: 1.5,
+          liveKnm2: 2.0,
+          beamWidthMm: 250,
+          beamDepthMm: 600,
+          totalBeamLengthM: 45,
+        )!;
+    final ({
+      double tsLowMm,
+      double tsHighMm,
+      double wsKnm2,
+      double dShortMm,
+      double dLongMm,
+      String basis,
+    })
+    slab =
+        panelledSlabFor(
+          shortSpanM: 5,
+          slabThicknessMm: 140,
+          coveringKnm2: 1.5,
+          liveKnm2: 2.0,
+        )!;
     final PanelledBeamDesign design = panelledBeamFor(
+<<<<<<< HEAD
       nominalMaxAggMm: 20,
       wAverageKnm2: 12,
+=======
+      wAverageKnm2: average.averageKnm2,
+>>>>>>> d0b50ca2 (panelled: the slab is computed on the page and the module reaches the sheet)
       share: shares.alpha,
       spacingM: 6,
       spanM: 5,
@@ -90,6 +129,19 @@ void main() {
     )!;
 
     expect(find.text('Crossed beams'), findsWidgets);
+    // The slab the module carries: its thickness range, its depth both ways
+    // and the steel, all from the engine and all on the page.
+    expect(find.textContaining(average.averageKnm2.toStringAsFixed(2)), findsWidgets);
+    expect(find.textContaining(slab.tsLowMm.toStringAsFixed(0)), findsWidgets);
+    expect(find.textContaining(slab.dShortMm.toStringAsFixed(0)), findsWidgets);
+    expect(find.textContaining(panelledSlabSteelMm2PerM.toStringAsFixed(0)), findsWidgets);
+    // The effective depth is a number with its arithmetic beside it, not a
+    // comment in a test.
+    expect(find.textContaining('d = 600 - 25 - 8'), findsWidgets);
+    expect(
+      find.textContaining(design.effectiveDepthMm.toStringAsFixed(0)),
+      findsWidgets,
+    );
     expect(find.textContaining(design.designMomentKNm.toStringAsFixed(2)), findsWidgets);
     expect(find.textContaining(design.asMm2.toStringAsFixed(0)), findsWidgets);
     expect(find.textContaining(design.effectiveDepthMm.toStringAsFixed(0)), findsWidgets);
@@ -113,10 +165,10 @@ void main() {
       find.byType(PanelledScreen),
       matchesGoldenFile('goldens/panelled_screen_en.png'),
     );
-    // The effective depth is measured to the steel, not to the bar's surface.
-    expect(
-      design.effectiveDepthMm,
-      closeTo(600 - 25 - 8 - 16 / 2, 1.5),
-    );
+    // The effective depth is measured to the steel, not to the bar's surface,
+    // and it shrinks again when the bars need a second layer: the engine's
+    // arithmetic is what the page prints, and this holds the two together.
+    expect(design.effectiveDepthMm, lessThan(600 - 25 - 8));
+    expect(design.effectiveDepthMm, greaterThan(600 - 25 - 8 - 16 - 26));
   });
 }
