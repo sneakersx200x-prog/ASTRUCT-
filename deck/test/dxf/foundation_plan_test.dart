@@ -13,6 +13,8 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/design/model/model_footings.dart';
 import 'package:astruct/engine/design/schedule/bar_schedules.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
+import 'package:astruct/engine/input/project/project.dart';
+import 'package:astruct/engine/input/project/project_inputs.dart';
 
 import 'dxf_guard.dart';
 
@@ -38,10 +40,30 @@ void main() {
     concreteDensity: 25,
   );
 
+  // The bracing, stated here the way the soil numbers above are stated. The
+  // engine reads it from the project (`model/columnBraceX`, `columnBraceY`) and
+  // refuses a direction nobody answered, because table 6-10-1-a and -b give two
+  // different effective lengths and neither is read on a guess. This fixture
+  // handed in no project at all, so every column was refused, the plan had no
+  // pad, and three tests read that as a plan that had stopped binding its pads
+  // to their rows.
+  //
+  // UNBRACED (2) in both directions, and it is the fixture's building that says
+  // so: a five-storey frame with no wall in it is a moment frame, which is the
+  // clause's own definition and not a preference. Braced would be a claim the
+  // building cannot support and would design the columns on the shorter length.
+  Project project() {
+    final Project p = Project(name: 'foundation plan fixture');
+    p.setValue('model', 'columnBraceX', 2);
+    p.setValue('model', 'columnBraceY', 2);
+    return p;
+  }
+
   BuildingModel model() => BuildingModel.forTests(
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         floors: 5,
+        inputs: ProjectInputs(project: project()),
       );
 
   final m = model();
