@@ -160,7 +160,9 @@ void main() {
     final List<String> measured = <String>[
       for (final MapEntry<String, int> e in now.entries)
         if ((_arabicCeilings[e.key] ?? 0) > 0)
-          '${e.key} = ${e.value} / ${_arabicCeilings[e.key]}',
+          '${e.key}: ${e.value} Arabic lines, ceiling '
+          '${_arabicCeilings[e.key]} - '
+          '${e.value > _arabicCeilings[e.key]! ? 'OVER' : 'OK'}',
     ]..sort();
     // ignore: avoid_print
     print('engine arabic (code lines, comments excluded):\n${measured.join('\n')}');
