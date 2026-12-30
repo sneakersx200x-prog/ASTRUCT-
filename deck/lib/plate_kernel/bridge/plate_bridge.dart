@@ -1425,6 +1425,7 @@ class ExportResult {
     this.dxfs = const <String>[],
     this.refusals = const <String>[],
     this.lines = const <String>[],
+    this.sheets = const <SheetLayout>[],
   });
 
   final List<Uint8List> pdfs;
@@ -1433,6 +1434,12 @@ class ExportResult {
 
   /// One line per sheet: paper, scale, fill, smallest printed text.
   final List<String> lines;
+
+  /// The composed sheets the files were written from, in the same order as
+  /// [pdfs]. A page that shows the set can paint the sheet the file holds
+  /// instead of a summary of it: one emitter draws both, so the picture and
+  /// the PDF cannot disagree.
+  final List<SheetLayout> sheets;
 
   bool get ok => refusals.isEmpty && pdfs.isNotEmpty;
 }
@@ -1531,6 +1538,7 @@ class PlateExporter {
         dxfs: dxfs,
         lines: lines,
         refusals: unprintable,
+        sheets: result.sheets,
       );
     }
     return ExportResult(refusals: refusals);

@@ -84,8 +84,8 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
-          elementKey: 'Footing {0}',
-          elementCode: f.code,
+        elementKey: 'Footing {0}',
+        elementCode: f.code,
         check: f.bearing,
       ));
       final FootingEquilibrium? eq = f.equilibrium;
@@ -98,9 +98,11 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
           check: const Check(
             nameKey: 'sliding and overturning',
             verdict: CheckVerdict.notComputed,
-            source: SourceRef.method('the footing has no equilibrium: no lateral '
-                'case reached it'),
-            noteEn: 'the footing has no equilibrium: no lateral case reached it',
+            source:
+                SourceRef.method('the footing has no equilibrium: no lateral '
+                    'case reached it'),
+            noteEn:
+                'the footing has no equilibrium: no lateral case reached it',
           ),
         ));
         continue;
@@ -108,15 +110,15 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
-          elementKey: 'Footing {0}',
-          elementCode: f.code,
+        elementKey: 'Footing {0}',
+        elementCode: f.code,
         check: eq.sliding,
       ));
       out.add(ElementCheck(
         elementId: f.code,
         elementName: 'Footing ${f.code}',
-          elementKey: 'Footing {0}',
-          elementCode: f.code,
+        elementKey: 'Footing {0}',
+        elementCode: f.code,
         check: eq.overturning,
       ));
     }
@@ -132,34 +134,45 @@ List<ElementCheck> checksForModel(ProjectReading reading) {
   // every number in it.
   final columns = reading.columns;
   if (columns != null) {
-    // Guarded by the groups: a design whose cap could not be read carries no
-    // groups at all, so a loop over groups only runs with the bracing answered.
-    final double lambdaLimit = columns.config.lambdaLimit!;
-    for (final group in columns.groups) {
-      if (!group.active) continue;
-      for (final ColumnCheck row
-          in columnChecks(group, lambdaLimit: lambdaLimit)) {
-        out.add(ElementCheck(
-          elementId: group.code,
-          elementName: 'Column ${group.code}',
-          elementKey: 'Column {0}',
-          elementCode: group.code,
-          check: Check(
-            // The row's id is what the spec pairs on, and what a reader of the
-            // verification tab is looking at. It was dropped when the rows were
-            // collected, so every column row arrived with an empty id: the list
-            // showed them, and nothing could say which of the six it was.
-            id: row.id,
+    // The cap is the bracing answer: table 6-8's lambda limit is read from the
+    // state the engineer stated, and a project that never answered it has no
+    // cap. This line used to assert it with a `!` on the reading that the groups
+    // were empty in that case, and it is not: a project with no bracing answer
+    // carries a columns design whose cap is null, and the assertion threw while
+    // the assistant screen was building - the whole page died on «no project»
+    // because a number it does not need yet was not there.
+    final double? lambdaLimit = columns.config.lambdaLimit;
+    // Nothing to compare against, so the columns carry no rows here: their own
+    // design says it refused, and the board prints that sentence rather than
+    // six rows measured against a limit nobody stated. The other families are
+    // still collected below - this is a gap in one family, not in the reading.
+    if (lambdaLimit != null) {
+      for (final group in columns.groups) {
+        if (!group.active) continue;
+        for (final ColumnCheck row
+            in columnChecks(group, lambdaLimit: lambdaLimit)) {
+          out.add(ElementCheck(
             elementId: group.code,
-            nameKey: row.nameEn,
-            verdict: row.verdict,
-            source: row.source,
-            value: row.value,
-            limit: row.limit,
-            unit: row.unit,
-            atMost: row.atMost,
-          ),
-        ));
+            elementName: 'Column ${group.code}',
+            elementKey: 'Column {0}',
+            elementCode: group.code,
+            check: Check(
+              // The row's id is what the spec pairs on, and what a reader of the
+              // verification tab is looking at. It was dropped when the rows were
+              // collected, so every column row arrived with an empty id: the list
+              // showed them, and nothing could say which of the six it was.
+              id: row.id,
+              elementId: group.code,
+              nameKey: row.nameEn,
+              verdict: row.verdict,
+              source: row.source,
+              value: row.value,
+              limit: row.limit,
+              unit: row.unit,
+              atMost: row.atMost,
+            ),
+          ));
+        }
       }
     }
   }

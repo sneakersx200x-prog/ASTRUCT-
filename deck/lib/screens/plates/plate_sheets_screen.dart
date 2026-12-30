@@ -25,6 +25,7 @@ import '../../engine/input/project/project.dart';
 import '../../engine/results/lateral_cases.dart';
 import '../../l10n/l10n.dart';
 import '../../painters/plate_plan_painter.dart';
+import '../../painters/plate_sheet_painter.dart';
 import '../../plate_kernel/bridge/pile_rows.dart';
 import '../../plate_kernel/plate_kernel.dart';
 import '../../report/report_action.dart';
@@ -415,9 +416,60 @@ class _PlateSheetsScreenState extends State<PlateSheetsScreen> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(line, style: ts(context, size: 12.5)),
               ),
+            // The first sheet of the set, painted from the primitives the PDF
+            // was written from. A page that lists the plates and never shows
+            // one leaves the reader to take the set on faith.
+            if (_last!.sheets.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 12),
+              _PlateSheetCard(sheet: _last!.sheets.first, tokens: t),
+            ],
           ],
         ],
       ),
+    );
+  }
+}
+
+/// One composed sheet, painted from the primitives the exporter wrote.
+class _PlateSheetCard extends StatelessWidget {
+  const _PlateSheetCard({required this.sheet, required this.tokens});
+
+  final SheetLayout sheet;
+  final AppTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    final Map<String, int> tally = <String, int>{};
+    final List<Prim> prims = const Emitter().sheet(sheet, tally: tally);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          '${sheet.sheetLabel} · ${sheet.paper.size.code} · '
+          '${sheet.scaleLabel}',
+          style: ts(context, size: 12.5, color: tokens.muted),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 420,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: tokens.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: CustomPaint(
+            painter: PlateSheetPainter(
+              prims: prims,
+              paperWidthMm: sheet.paper.widthMm,
+              paperHeightMm: sheet.paper.heightMm,
+              ink: const Color(0xFF111111),
+              paperColor: Colors.white,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ],
     );
   }
 }

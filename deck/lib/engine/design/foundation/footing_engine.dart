@@ -2260,6 +2260,21 @@ FootingsDesign footingsForModel(
         seismicCaseComputed: lateralCases.any((c) => c.isSeismic),
         topEndCase: topEndCase,
         bottomEndCase: bottomEndCase,
+        // The bracing, from the project: this config is built here rather than
+        // through columnsConfigOf, and the two fields were left at their
+        // unknown default. Every column was then refused for a bracing nobody
+        // had failed to state - the project had - and the footings, the pile
+        // caps and every plate that draws them came out empty.
+        braceX: columnBraceStatesOf(model.inputs.project).x,
+        braceY: columnBraceStatesOf(model.inputs.project).y,
+        braceWallsConcrete: _braceCondition(model.inputs.project, 'braceConditionWalls'),
+        braceSymmetric: _braceCondition(model.inputs.project, 'braceConditionSymmetric'),
+        braceNoLargeOpenings:
+            _braceCondition(model.inputs.project, 'braceConditionNoOpenings'),
+        braceNoSuddenStiffness:
+            _braceCondition(model.inputs.project, 'braceConditionNoStiffness'),
+        braceUniformLoads:
+            _braceCondition(model.inputs.project, 'braceConditionUniformLoads'),
       );
   final bool endsMissing = columnConfig.topEndCase == null ||
       columnConfig.bottomEndCase == null;
@@ -2492,3 +2507,8 @@ FootingsDesign footingsForModel(
   }
   return FootingsDesign(config, inputs, skipped: skipped);
 }
+
+/// One of the five conditions of cl 6-4-2, from the project's own answer, with
+/// the old single tick as the fallback for a project saved before the split.
+bool _braceCondition(dynamic p, String key) =>
+    p?.maybeBool('model', key) ?? (p?.maybeBool('model', 'braceConditions') ?? false);

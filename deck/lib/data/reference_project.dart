@@ -55,6 +55,16 @@ void writeReferenceValues(Project p) {
   // Without the ends the column design has no effective length, and it refuses
   // every column rather than sizing one on an assumed end condition.
   p.setValue('model', 'columnEndCase', 1);
+  // The bracing, both directions: UNBRACED (2). A five-storey rigid frame in
+  // Cairo with no wall in it is a moment frame - that is the clause's
+  // definition, not a preference - and 'braced' on a building with nothing to
+  // brace it is a claim that would design every column on the shorter effective
+  // length and print sections smaller than the building needs. Unbraced needs
+  // none of the five conditions of cl 6-4-2, which is the other reason it is
+  // the honest answer here: 1 = braced, 2 = unbraced, absent = not stated and
+  // the engine refuses the column.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   // The stair stands in the first bay: the stair page designs and draws off a
   // marked bay, and a page with none marked has nothing to draw yet.
   p.setValue('model', 'stairI', 0);

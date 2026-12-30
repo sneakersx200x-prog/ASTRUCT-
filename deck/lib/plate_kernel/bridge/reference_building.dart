@@ -29,68 +29,14 @@ import '../../engine/input/project/soil_inputs.dart'
 import '../../engine/results/lateral_cases.dart';
 import '../plate_kernel.dart';
 
-/// The project: grid, storeys, loads, grades, the column's ends.
-Project referenceProject() {
-  final Project p = Project(name: 'REFERENCE 15x12');
-  p.setValue('model', 'xSpans', <double>[5, 5, 5]);
-  p.setValue('model', 'ySpans', <double>[6, 6]);
-  p.setValue('model', 'floors', 5);
-  p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
-  p.setValue('model', 'columnSideM', 0.5);
-  p.setValue('model', 'beamWidthM', 0.25);
-  p.setValue('model', 'slabThicknessM', 0.14);
-  // Without the ends the column design has no effective length, and it refuses
-  // every column rather than sizing one on an assumed end condition.
-  p.setValue('model', 'columnEndCase', 1);
-  p.setValue('loads', 'gConc', 25.0);
-  p.setValue('loads', 'finishes', 1.995);
-  p.setValue('loads', 'plaster', 0.4);
-  p.setValue('loads', 'partitions', 1.0);
-  p.setValue('loads', 'extra', 0.0);
-  p.setValue('loads', 'roofFinishes', 2.0);
-  p.setValue('loads', 'live', 2.0);
-  p.setValue('loads', 'roofLive', 2.0);
-  p.setValue('cover', 'slab', 20);
-  p.setValue('slab', 'fcu', 30);
-  p.setValue('slab', 'fy', 400);
-  // The footings inputs, by name: the numbers the footings screen writes as
-  // they are typed, and the design refuses by name without them. The three that
-  // live on the soil card are written there, through the one writer: a fixture
-  // that filled the footings module's old keys would show this building as a
-  // project from an older build on every screen that prints where a number came
-  // from.
-  setSoilNumber(p, kSoilBearingKey, 250);
-  setSoilNumber(p, kSoilFoundingDepthKey, 1.5);
-  p.setValue('footings', 'cover', 50);
-  p.setValue('footings', 'fcu', 30);
-  p.setValue('footings', 'fy', 400);
-  // The soil the fixture stands on. The engine fills in no typical value for
-  // this one, so a fixture has to state it: 18 kN/m3 is the sand the reference
-  // site is described as, not a default anybody gets.
-  setSoilNumber(p, kSoilUnitWeightKey, 18.0);
-  // The concrete's own weight is the project's own unit weight, not a second
-  // number: the loads and the pad are the same concrete.
-  p.setValue('footings', 'concreteDensity', 25.0);
-  // The dead-to-live split the service load is taken with, from the loads
-  // themselves rather than from a number copied off a sheet.
-  final LoadsResult? loads = computeLoads(LoadsInputs(
-    gConc: 25.0,
-    tSlab: 140,
-    finishes: 1.995,
-    plaster: 0.4,
-    partitions: 1.0,
-    extra: 0.0,
-    roofFinishes: 2.0,
-    live: 2.0,
-    roofLive: 2.0,
-  ));
-  // The service ratio is not written: it is computed from these loads by the
-  // reader the design uses (`serviceRatioReadOf`). Storing it here made the
-  // reference building a project whose design divided by a ratio from the loads
-  // it was built with, and stayed at that number when a load moved - which is
-  // the defect, in the one fixture that is supposed to be a good project.
-  return p;
-}
+/// The project: the app's own reference project, not a second copy of it.
+///
+/// This file used to build its own: the same grid, the same loads, the same
+/// grades, written out again here. Two copies of one fixture drift, and they
+/// did - the app's copy carried the column bracing and this one did not, so
+/// every column the plates designed was refused for a bracing the project had
+/// stated. One fixture, one home: the plates read the project the app reads.
+Project referenceProject() => reference_data.referenceProject();
 
 /// The model the screens design on: geometry and loads from the project, the
 /// project itself for the grades, and the sections a design already reached.

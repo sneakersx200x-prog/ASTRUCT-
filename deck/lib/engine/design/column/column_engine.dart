@@ -911,6 +911,12 @@ class ColumnsConfig {
     hTypicalM: hTypicalM,
     beamMaxDepthMm: beamMaxDepthMm,
     brace: brace,
+    // The two directions travel with the copy. They were dropped here, and a
+    // config rebuilt for another building came back with its bracing unknown:
+    // the columns of that building were then refused for an answer the project
+    // had already given.
+    braceX: braceX,
+    braceY: braceY,
     braceWallsConcrete: braceWallsConcrete,
     braceSymmetric: braceSymmetric,
     braceNoLargeOpenings: braceNoLargeOpenings,
