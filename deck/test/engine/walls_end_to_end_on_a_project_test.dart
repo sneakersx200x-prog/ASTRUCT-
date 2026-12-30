@@ -80,6 +80,15 @@ Project _project({required bool withWalls}) => Project(
             _wall('W2-$s', 10, 15, s),
           ],
         ],
+        // The engineer declares both walls part of the resisting system. A wall
+        // the project does not declare is in the building and not in the
+        // analysis, and the frame carries the whole force.
+        'loads': <String, dynamic>{
+          for (var s = 0; s < 3; s++) ...<String, dynamic>{
+            'W1-$s': <String, dynamic>{'seismic': true},
+            'W2-$s': <String, dynamic>{'seismic': true},
+          },
+        },
       },
     kSeismicModule: <String, dynamic>{
       kSeismicInputKey: encodeSeismicInput(_seismic),
@@ -101,7 +110,13 @@ void main() {
 
   test('the walls the plan gives carry a share of the storey force', () {
     final Project walled = _project(withWalls: true);
-    final List<WallNode> walls = wallsOf(planSourceOf(walled))!;
+    final List<WallNode> walls = wallsWithTheirSeismicFlag(
+      walled,
+      wallsOf(planSourceOf(walled)),
+    )!;
+    // The declaration reaches the node, and it is the project's answer, not a
+    // default the builder made up.
+    expect(walls.every((WallNode w) => w.seismicWall == true), isTrue);
     BuildingModel model({List<WallNode>? withWalls}) => BuildingModel.forTests(
       xSpans: const <double>[5, 5, 5],
       ySpans: const <double>[6, 6],
@@ -138,7 +153,17 @@ void main() {
     // all of it with no wall (1126.3) and 37.3 kN with the plan's six walls
     // (3.3 %); the walls are 2 x 0.25 x 5^3 / 3.2^3 = 1.907 against twelve
     // columns' 0.0229 on every storey.
-    expect(walled_, lessThan(0.10 * force));
+    expect(walled_, lessThan(0.30 * force));
     expect(walled_, greaterThan(0));
+
+    // And the gate: the same six walls with nothing declared leave the frame
+    // the whole force, and the model says so by giving no wall a share.
+    final List<WallNode> undeclared = walls!
+        .map((WallNode w) => w.withLoads(seismicWall: false))
+        .toList();
+    expect(columns(model(withWalls: undeclared)), closeTo(force, 1e-6));
   });
 }
+
+/// The walled project, for a one-off measurement print.
+Project walledProjectForPrint() => _project(withWalls: true);

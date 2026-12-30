@@ -909,6 +909,12 @@ List<Frame3Load> lateralLoads(
     final int columnCount = shareStiffness.length;
     for (final wall in model.walls ?? const <WallNode>[]) {
       if (wall.level != s) continue;
+      // Only a wall the project declares as part of the resisting system takes
+      // a share. The model carries no material for a wall, so a masonry wall
+      // drawn on the plan is indistinguishable from a shear wall - and handing
+      // it 96 % of the storey force is handing it a force it cannot carry.
+      // Null is nobody having said, which is not a yes.
+      if (wall.seismicWall != true) continue;
       final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
       if (alongX != (c.axis == 'x')) continue;
       final length = alongX
@@ -917,12 +923,12 @@ List<Frame3Load> lateralLoads(
       if (length <= 0 || wall.thicknessM <= 0) continue;
       final wallH = wall.heightM > 0 ? wall.heightM : hStorey;
       shareStiffness.add(
-        wallStiffnessFactor *
-            wall.thicknessM *
-            length *
-            length *
-            length /
-            (wallH * wallH * wallH),
+        wallStiffnessOnTheColumnScale(
+          thicknessM: wall.thicknessM,
+          lengthM: length,
+          heightM: wallH,
+          cracked: wallStiffnessFactor,
+        ),
       );
     }
     final shareTotal = shareStiffness.fold(0.0, (a, e) => a + e);
@@ -992,6 +998,10 @@ List<Frame3Load> lateralLoads(
         ));
       }
       for (final wall in model.walls ?? const <WallNode>[]) {
+        // A wall the project does not declare as resisting moves neither the
+        // centre of rigidity nor the shares: it is in the building, and it is
+        // not in the analysis.
+        if (wall.seismicWall != true) continue;
         final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
         // A wall resists only the push in its own plane: one running along X
         // does nothing for a wind along Y, and counting it would put a stiff
@@ -1009,12 +1019,12 @@ List<Frame3Load> lateralLoads(
         // side more of the push than it will take.
         holds.add((
           alongX ? (wall.y0 + wall.y1) / 2 : (wall.x0 + wall.x1) / 2,
-          wallStiffnessFactor *
-              wall.thicknessM *
-              length *
-              length *
-              length /
-              (wallH * wallH * wallH),
+          wallStiffnessOnTheColumnScale(
+            thicknessM: wall.thicknessM,
+            lengthM: length,
+            heightM: wallH,
+            cracked: wallStiffnessFactor,
+          ),
         ));
       }
       final total = holds.fold(0.0, (a, e) => a + e.$2);
@@ -1077,10 +1087,51 @@ List<Frame3Load> lateralLoads(
 /// member of the frame and is designed on its share, the frame takes the whole
 /// force, which is conservative for the frame, and the wall is not designed.
 const String kWallNotInTheFrameNote =
-    'a wall\'s stiffness is in this distribution with the columns\', so the '
-    'storey force is divided once and the shares sum to it. The frame carries '
-    'its columns\' share and not the walls\'; the walls are designed on their '
-    'own share by the wall engine, from the same storey shear';
+    'a wall takes a share of the storey force only when the project declares it '
+    'part of the resisting system, and then by its own stiffness - bending and '
+    'shear - beside the columns\'. The model carries no material for a wall, so '
+    'a wall that is not declared is in the building and not in the analysis, and '
+    'the frame carries the whole force';
+
+/// The row that says there is nothing to divide with.
+///
+/// A building whose walls are all undeclared is a frame carrying the whole
+/// storey force. That is not a refusal and not a zero: it is what the project
+/// said, and the page says it back.
+const String kNoMarkedWallNote =
+    'no wall is declared as part of the resisting system, so the storey force is '
+    'distributed over the frame alone. A wall on the plan that is meant to '
+    'resist has to be declared, and it then takes its share by its stiffness';
+
+/// A wall's in-plane stiffness, on the scale the columns are measured on.
+///
+/// `1 / k = h^3 / (t L^3) + 2.5 h / (t L)`: the first term is the bending of a
+/// member fixed at both ends (12 E I / h^3 with I = t L^3 / 12, the same 12 the
+/// column's s^4 / h^3 carries), and the second is its shear deformation with
+/// G = 0.4 E and A = t L. E cancels against the column's own scale, so this is
+/// a shape and not a modulus.
+///
+/// Bending alone is not the wall's stiffness. On a 5 m wall 3.2 m high - L/h of
+/// 1.56, a squat wall - the shear term is 1.5 times the bending term, and a
+/// stiffness with only the bending in it hands the wall about 97 % of the storey
+/// force against 92 % for the real one. The wall then takes more than it can
+/// deliver at the drift it is designed for.
+///
+/// [cracked] is the centre of rigidity's own factor, applied to the whole
+/// stiffness and not to the bending term alone: a cracked wall is softer in both
+/// terms, and the factor is there to be conservative in both.
+double wallStiffnessOnTheColumnScale({
+  required double thicknessM,
+  required double lengthM,
+  required double heightM,
+  double cracked = 0.5,
+}) {
+  if (thicknessM <= 0 || lengthM <= 0 || heightM <= 0) return 0;
+  final double bending = heightM * heightM * heightM /
+      (thicknessM * lengthM * lengthM * lengthM);
+  final double shear = 2.5 * heightM / (thicknessM * lengthM);
+  return cracked / (bending + shear);
+}
 
 /// One element's share of one storey's lateral force: its own stiffness, and
 /// the force that stiffness takes.
@@ -1130,63 +1181,26 @@ List<LateralElementShare> lateralShares(
   for (var s = 0; s < c.storeyForcesKN.length; s++) {
     final level = s + 1;
     if (level >= probe.nodeOf.length) break;
-    final present = <int>[
-      for (var k = 0; k < probe.nodeOf[level].length; k++)
-        if (probe.nodeOf[level][k] >= 0) k,
-    ];
-    if (present.isEmpty) continue;
-    final stiffness = <double>[];
-    for (final k in present) {
-      final col = model.columns[k];
-      final sideMm = columnSideMmByCode?[columnSectionKey(
-            col.id,
-            s,
-            floorsPerGroup,
-          )] ??
-          (model.columnSectionsMm['${col.id}#${s + 1}']?.$1 ??
-              model.columnSectionsMm[col.id]?.$1) ??
-          model.columnSideM * 1000;
-      final sideM = sideMm / 1000;
-      final hStorey = model.storeyHeights != null &&
-              model.storeyHeights!.length > s
-          ? model.storeyHeights![s]
-          : model.storeyHeightM;
-      // E s^4 / h^3, the scale the centre of rigidity and the storey force
-      // use: 12 E I / h^3 with I = s^4 / 12 cancels the 12.
-      stiffness.add(sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey));
-    }
-    // The walls of this storey are in the division, exactly as they are in
-    // [lateralLoads]: this row printed the columns' shares of a force the walls
-    // were carrying too, so the row and the frame disagreed the moment the walls
-    // entered. One list, one total, and the columns read the first
-    // `columnCount` entries of it.
-    final int columnCount = stiffness.length;
-    for (final wall in model.walls ?? const <WallNode>[]) {
-      if (wall.level != s) continue;
-      final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
-      if (alongX != (c.axis == 'x')) continue;
-      final length = alongX
-          ? (wall.x1 - wall.x0).abs()
-          : (wall.y1 - wall.y0).abs();
-      if (length <= 0 || wall.thicknessM <= 0) continue;
-      final wallH = wall.heightM > 0
-          ? wall.heightM
-          : (model.storeyHeights != null && model.storeyHeights!.length > s
-              ? model.storeyHeights![s]
-              : model.storeyHeightM);
-      stiffness.add(wallStiffnessFactor *
-          wall.thicknessM * length * length * length /
-          (wallH * wallH * wallH));
-    }
+    final StoreyStiffnesses f = _storeyStiffnesses(
+      model,
+      probe,
+      c,
+      s,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: floorsPerGroup,
+      wallStiffnessFactor: wallStiffnessFactor,
+    );
+    if (f.present.isEmpty) continue;
+    final List<double> stiffness = <double>[...f.columns, ...f.walls];
     final total = stiffness.fold(0.0, (double a, double e) => a + e);
-    for (var pos = 0; pos < columnCount; pos++) {
+    for (var pos = 0; pos < f.present.length; pos++) {
       out.add(
         LateralElementShare(
-          columnId: model.columns[present[pos]].id,
+          columnId: model.columns[f.present[pos]].id,
           storey: level,
           stiffness: stiffness[pos],
           shareKN: total <= 0
-              ? c.storeyForcesKN[s] / present.length
+              ? c.storeyForcesKN[s] / f.present.length
               : c.storeyForcesKN[s] * stiffness[pos] / total,
           totalKN: c.storeyForcesKN[s],
         ),
@@ -1194,6 +1208,165 @@ List<LateralElementShare> lateralShares(
     }
   }
   return out;
+}
+
+/// The elements that divide one storey's force, and how much of it each kind
+/// takes.
+class LateralSplit {
+  const LateralSplit({
+    required this.wallCount,
+    required this.wallKN,
+    required this.columnCount,
+    required this.columnKN,
+  });
+
+  /// How many walls take a share: the declared ones, on every storey.
+  final int wallCount;
+
+  /// The force the walls take over the whole case, kN.
+  final double wallKN;
+
+  final int columnCount;
+
+  /// The force the columns take over the whole case, kN.
+  final double columnKN;
+
+  double get totalKN => wallKN + columnKN;
+}
+
+/// The one division the analysis makes, summed by kind.
+///
+/// It is built from the same stiffnesses [lateralShares] reads, so the sentence
+/// the page prints and the force the frame is loaded with are one number and not
+/// two that happen to agree today.
+LateralSplit lateralSplitOf(
+  BuildingModel model,
+  ModelFrame3 probe,
+  LateralCase c, {
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  double wallStiffnessFactor = 0.5,
+}) {
+  var wallCount = 0;
+  var columnCount = 0;
+  var wallKN = 0.0;
+  var columnKN = 0.0;
+  for (var s = 0; s < c.storeyForcesKN.length; s++) {
+    final level = s + 1;
+    if (level >= probe.nodeOf.length) break;
+    final StoreyStiffnesses f = _storeyStiffnesses(
+      model,
+      probe,
+      c,
+      s,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: floorsPerGroup,
+      wallStiffnessFactor: wallStiffnessFactor,
+    );
+    if (f.present.isEmpty) continue;
+    final List<double> stiffness = <double>[...f.columns, ...f.walls];
+    final total = stiffness.fold(0.0, (double a, double e) => a + e);
+    final double force = c.storeyForcesKN[s];
+    if (total <= 0) {
+      // Nothing stands in the way of the push: the frame takes the storey, as
+      // [lateralShares] divides it.
+      columnCount += f.present.length;
+      columnKN += force;
+      continue;
+    }
+    for (final double k in f.columns) {
+      columnCount++;
+      columnKN += force * k / total;
+    }
+    for (final double k in f.walls) {
+      wallCount++;
+      wallKN += force * k / total;
+    }
+  }
+  return LateralSplit(
+    wallCount: wallCount,
+    wallKN: wallKN,
+    columnCount: columnCount,
+    columnKN: columnKN,
+  );
+}
+
+/// What stands on one storey and how stiff it is, on the column scale.
+class StoreyStiffnesses {
+  const StoreyStiffnesses({
+    required this.present,
+    required this.columns,
+    required this.walls,
+  });
+
+  /// The column indices standing on this storey.
+  final List<int> present;
+
+  /// E s^4 / h^3 for each of [present], in the same order.
+  final List<double> columns;
+
+  /// The declared walls on this storey, on the same scale.
+  final List<double> walls;
+}
+
+StoreyStiffnesses _storeyStiffnesses(
+  BuildingModel model,
+  ModelFrame3 probe,
+  LateralCase c,
+  int s, {
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  double wallStiffnessFactor = 0.5,
+}) {
+  final present = <int>[
+    for (var k = 0; k < probe.nodeOf[s + 1].length; k++)
+      if (probe.nodeOf[s + 1][k] >= 0) k,
+  ];
+  final columns = <double>[];
+  for (final k in present) {
+    final col = model.columns[k];
+    final sideMm = columnSideMmByCode?[columnSectionKey(
+          col.id,
+          s,
+          floorsPerGroup,
+        )] ??
+        (model.columnSectionsMm['${col.id}#${s + 1}']?.$1 ??
+            model.columnSectionsMm[col.id]?.$1) ??
+        model.columnSideM * 1000;
+    final sideM = sideMm / 1000;
+    final hStorey = model.storeyHeights != null &&
+            model.storeyHeights!.length > s
+        ? model.storeyHeights![s]
+        : model.storeyHeightM;
+    // E s^4 / h^3, the scale the centre of rigidity and the storey force use:
+    // 12 E I / h^3 with I = s^4 / 12 cancels the 12.
+    columns.add(sideM * sideM * sideM * sideM / (hStorey * hStorey * hStorey));
+  }
+  final walls = <double>[];
+  for (final wall in model.walls ?? const <WallNode>[]) {
+    if (wall.level != s) continue;
+    // Only a declared resisting wall takes a share; see [lateralLoads].
+    if (wall.seismicWall != true) continue;
+    final alongX = (wall.x1 - wall.x0).abs() >= (wall.y1 - wall.y0).abs();
+    if (alongX != (c.axis == 'x')) continue;
+    final length =
+        alongX ? (wall.x1 - wall.x0).abs() : (wall.y1 - wall.y0).abs();
+    if (length <= 0 || wall.thicknessM <= 0) continue;
+    final wallH = wall.heightM > 0
+        ? wall.heightM
+        : (model.storeyHeights != null && model.storeyHeights!.length > s
+            ? model.storeyHeights![s]
+            : model.storeyHeightM);
+    walls.add(
+      wallStiffnessOnTheColumnScale(
+        thicknessM: wall.thicknessM,
+        lengthM: length,
+        heightM: wallH,
+        cracked: wallStiffnessFactor,
+      ),
+    );
+  }
+  return StoreyStiffnesses(present: present, columns: columns, walls: walls);
 }
 
 /// What one column's base takes under one lateral case, from the frame's own

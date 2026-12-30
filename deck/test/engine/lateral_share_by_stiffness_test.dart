@@ -130,6 +130,7 @@ void main() {
           y1: 0,
           thicknessM: 0.25,
           heightM: 3.2,
+          seismicWall: true,
         ),
       ],
       inputs: bare.inputs,
@@ -153,7 +154,9 @@ void main() {
         expect(b[i].shareKN, closeTo(a[i].shareKN, 1e-12), reason: 'element $i');
       }
     }
-    expect(b.first.shareKN, lessThan(0.05 * a.first.shareKN));
-    expect(kWallNotInTheFrameNote, contains('divided once'));
+    // With bending and shear in, the wall is softer than bending alone said and
+    // the column keeps about a fifth of its share rather than a fiftieth.
+    expect(b.first.shareKN, lessThan(0.30 * a.first.shareKN));
+    expect(kWallNotInTheFrameNote, contains('declares it'));
   });
 }

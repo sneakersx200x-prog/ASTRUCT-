@@ -1012,6 +1012,7 @@ class _SeismicScreenState extends State<SeismicScreen> {
     final LateralCase c = cases.cases.first;
     final ModelFrame3 probe = frame3ForModel(model, fcuMpa: grades.fcu!);
     final List<LateralElementShare> shares = lateralShares(model, probe, c);
+    final LateralSplit division = lateralSplitOf(model, probe, c);
     if (shares.isEmpty) {
       return Text(
         tr('No element resists a push in this direction'),
@@ -1027,6 +1028,24 @@ class _SeismicScreenState extends State<SeismicScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // The division, in the numbers it was made with: the engineer has to be
+        // able to read who carries the push before the rows, and a page that
+        // prints the rows and not their split leaves the sum to be guessed.
+        Text(
+          division.wallCount == 0
+              ? tr(kNoMarkedWallNote)
+              : '${tr('Walls')} ${division.wallCount} · '
+                  '${division.wallKN.toStringAsFixed(1)} kN · '
+                  '${tr('Columns')} ${division.columnCount} · '
+                  '${division.columnKN.toStringAsFixed(1)} kN',
+          style: ts(
+            context,
+            size: 12,
+            weight: FontWeight.w700,
+            color: division.wallCount == 0 ? t.amber : null,
+          ),
+        ),
+        const SizedBox(height: 6),
         Text(
           tr(kWallNotInTheFrameNote),
           style: ts(context, size: 11.5, color: t.amber),

@@ -74,9 +74,31 @@ BuildingModel? modelFor3D(
     roofTanSlope: p.maybeNumber('model', 'roofTanSlope'),
     stairI: p.maybeNumber('model', 'stairI')?.round(),
     stairJ: p.maybeNumber('model', 'stairJ')?.round(),
-    walls: wallsOf(planSourceOf(p)),
+    walls: wallsWithTheirSeismicFlag(p, wallsOf(planSourceOf(p))),
     footings: footings.isEmpty ? null : footings,
   );
+}
+
+/// The plan's walls, each with the flag the project keeps for it.
+///
+/// A wall takes a share of the storey force only when the project says it is
+/// part of the resisting system, and that answer lives on the wall's own loads
+/// row (`modules['walls']['loads'][id]['seismic']`). A wall with no answer is
+/// null - nobody having said is not a yes - and it is in the building without
+/// being in the analysis.
+List<WallNode>? wallsWithTheirSeismicFlag(Project p, List<WallNode>? walls) {
+  if (walls == null) return null;
+  final Object? raw = p.modules['walls']?['loads'];
+  final Map<Object?, Object?> loads =
+      raw is Map ? raw : const <Object?, Object?>{};
+  return <WallNode>[
+    for (final WallNode w in walls)
+      switch (loads[w.id]) {
+        final Map<Object?, Object?> m when m['seismic'] is bool =>
+          w.withLoads(seismicWall: m['seismic'] as bool),
+        _ => w,
+      },
+  ];
 }
 
 /// The walls the plan holds, as the model carries them.

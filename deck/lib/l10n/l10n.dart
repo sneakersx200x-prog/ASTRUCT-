@@ -2995,6 +2995,10 @@ const Map<String, String> _ar = {
   'Panel table': 'جدول البلاطات',
   'Name': 'الاسم',
   'Walls': 'الحوائط',
+  'a wall takes a share of the storey force only when the project declares it part of the resisting system, and then by its own stiffness - bending and shear - beside the columns\'. The model carries no material for a wall, so a wall that is not declared is in the building and not in the analysis, and the frame carries the whole force':
+      'الحايطة ما تاخدش نصيب من قوة الدور غير لما المشروع يعلنها جزء من نظام المقاومة، وساعتها بتاخده بجساءتها هي — انحناء وقص — جنب الأعمدة. الموديل مش شايل مادة لأي حايطة، فالحايطة اللي مش معلَّنة موجودة في المبنى ومش في التحليل، والإطار بياخد القوة كلها',
+  'no wall is declared as part of the resisting system, so the storey force is distributed over the frame alone. A wall on the plan that is meant to resist has to be declared, and it then takes its share by its stiffness':
+      'مفيش حوائط مقاومة معلَّمة — التوزيع على الإطار بس. أي حايطة على المسقط المفروض تقاوم لازم تتعلَّم، وساعتها بتاخد نصيبها بجساءتها',
   'qU': 'قوة القص',
   'Exposure class': 'فئة التعرض',
   'Fire rating': 'مقاومة الحريق',

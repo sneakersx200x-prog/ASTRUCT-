@@ -111,22 +111,25 @@ void main() {
     // are 1.907 against twelve columns' 0.0229. On the ground storey, where the
     // force is a small part of the case's 1477.4, the walls take nearly all of
     // it - so the gap is that storey's share and not the whole base shear.
-    // Measured: the columns take 1379.4 kN and the walls 98.0.
+    // Measured: the columns take 1431.7 kN and the walls 45.7.
     final r = _shearX(_model(walls: _walls(levels: 1)));
     expect(r.columns, lessThan(r.force));
     final double gap = r.force - r.columns;
-    expect(gap, greaterThan(0.04 * r.force));
+    expect(gap, greaterThan(0.02 * r.force));
     expect(gap, lessThan(0.12 * r.force));
   });
 
   test('walls on every storey leave the frame a small part of the force', () {
-    // Measured: the columns take 53.7 kN of the 1477.4 the case delivers, and
-    // the walls 1423.7. Before this change the columns took all 1477.4 and the
+    // Measured: the columns take 312.2 kN of the 1477.4 the case delivers, and
+    // the walls 1165.2. Before this change the columns took all 1477.4 and the
     // wall design divided the same 1477.4 over the walls beside them.
     final r = _shearX(_model(walls: _walls(levels: 5)));
     // 1.907 against 0.0229: the walls hold 98.8 % of the stiffness, so the
     // frame carries about a hundredth of the force and no longer a whole one.
-    expect(r.columns, lessThan(0.10 * r.force));
+    // With the shear term in, the walls are softer than bending alone said:
+    // the columns keep 21 % of the force instead of 3 %. Measured: 312.2 kN of
+    // 1477.4.
+    expect(r.columns, lessThan(0.30 * r.force));
     expect(r.columns, greaterThan(0));
   });
 
