@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../engine/design/model/building_model.dart';
@@ -7,6 +9,7 @@ import '../../engine/design/schedule/bar_schedules.dart'
 import '../../engine/design/column/column_bar_of.dart';
 import '../../engine/design/walls/wall_engine.dart';
 import '../../engine/design/walls/walls_inputs_of.dart';
+import '../../painters/wall_section_painter.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/results/check.dart';
 import '../../l10n/l10n.dart';
@@ -427,6 +430,74 @@ class _WallsScreenState extends State<WallsScreen> {
       );
 
   /// One wall: its loads, its steel, and every check the engine ran on it.
+  /// The wall's face and thickness, with the numbers it was drawn for under it.
+  Widget _drawing(BuildContext context, AppTokens t, WallDesign d) {
+    final double? thickness = d.input.t;
+    final double? height = d.input.height;
+    if (thickness == null || height == null) {
+      return Text(
+        tr('the wall has no thickness or height yet: draw it on the plan and '
+            'the section follows'),
+        style: TextStyle(color: t.muted, fontSize: 12),
+      );
+    }
+    final double length = d.input.length ?? 3000;
+    final double vDia = d.barDiaMm ?? 0;
+    final double vSpacing = d.barSpacingMm ?? 0;
+    final double hDia = d.horizontalBarDiaMm ?? 0;
+    final double hSpacing = d.horizontalBarSpacingMm ?? 0;
+    final double eDia = d.endBarDiaMm ?? 0;
+    final int eCount = d.endBarCountPerEnd ?? 0;
+    final String call = <String>[
+      '${tr('Thickness')} ${thickness.toStringAsFixed(0)}',
+      '${tr('Cover')} ${d.coverMm.toStringAsFixed(0)}',
+      if (vDia > 0 && vSpacing > 0)
+        '${tr('Vertical')} Ø${vDia.toStringAsFixed(0)}@${vSpacing.toStringAsFixed(0)}',
+      if (hDia > 0 && hSpacing > 0)
+        '${tr('Horizontal')} Ø${hDia.toStringAsFixed(0)}@${hSpacing.toStringAsFixed(0)}',
+      if (eCount > 0 && eDia > 0)
+        '$eCountØ${eDia.toStringAsFixed(0)} ${tr('at each end')}',
+    ].join(' · ');
+    // The face keeps the wall's proportion and takes the card's width: a
+    // drawing parked in a corner at a fixed 190 px left most of the card empty
+    // and its own dimensions unreadable.
+    final double aspect = (math.min(length, 4000) / height).clamp(0.8, 3.2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) {
+            final double h = (c.maxWidth / aspect).clamp(160.0, 500.0);
+            return SizedBox(
+              height: h,
+              child: CustomPaint(
+            painter: WallSectionPainter(
+              thicknessMm: thickness,
+              heightMm: height,
+              lengthMm: length,
+              coverMm: d.coverMm,
+              verticalDiaMm: vDia,
+              verticalSpacingMm: vSpacing,
+              horizontalDiaMm: hDia,
+              horizontalSpacingMm: hSpacing,
+              endBarDiaMm: eDia,
+              endBarCount: eCount,
+              callLabel: call,
+              tokens: t,
+              // The call line is Arabic: drawn in the page's own family, not
+              // the painter's Latin default, or it comes out as empty boxes.
+              fontFamily: DefaultTextStyle.of(context).style.fontFamily ??
+                  Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+                  'Inter',
+            ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _wall(
     BuildContext context,
     AppTokens t,
@@ -491,14 +562,18 @@ class _WallsScreenState extends State<WallsScreen> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(
+              Flexible(
                 child:
                     Text(wallSizeLabel(d.input), style: ts(context, size: 15)),
               ),
+              const SizedBox(width: 8),
               // The wall's own verdict, not the worst row's alone: a wall whose
               // rows are inside their limits but whose intersection rule the
               // paper does not state is REVIEW, and the card says so where the
               // reader looks first.
+              // Beside the title, not at the far end of the card: an Expanded
+              // title pushed the verdict to the opposite edge, so the two facts
+              // the card leads with were read as two separate things.
               Text(
                 d.verdict.label(),
                 style: TextStyle(
@@ -509,6 +584,12 @@ class _WallsScreenState extends State<WallsScreen> {
               ),
             ],
           ),
+          // The wall itself, before its numbers: a face with the mesh the
+          // design chose and the bars it concentrated at the ends, and the
+          // thickness the face cannot show. A page of rows describes a wall
+          // nobody can build from.
+          const SizedBox(height: 10),
+          _drawing(context, t, d),
           const SizedBox(height: 6),
           // What the analysis writes, and that the rest is the engineer's. The
           // absence of a badge on the other rows is a fact the card states, not
@@ -816,6 +897,9 @@ class _WallsScreenState extends State<WallsScreen> {
         CheckVerdict.pass => t.muted,
         CheckVerdict.fail => t.rose,
         CheckVerdict.review => t.warn,
-        _ => t.faint,
+        // «مش منطبق» and the other states a row can carry are verdicts too: a
+        // verdict printed in the faintest ink is a row that says nothing. The
+        // faint colour is for a hint, not for an answer.
+        _ => t.muted,
       };
 }

@@ -21,7 +21,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../engine/design/column/column_engine.dart';
+import '../../engine/design/column/columns_config_of.dart';
+import '../../engine/input/project/project_inputs.dart';
 import '../../engine/design/foundation/footing_engine.dart';
+import '../../engine/design/foundation/footing_from_columns.dart';
+import '../../engine/design/model/footings_for_3d.dart';
+import '../../engine/results/project_reading.dart' hide footingsConfigOf;
 import '../../engine/design/foundation/tie_beam_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
@@ -178,12 +184,42 @@ class _TieBeamsScreenState extends State<TieBeamsScreen> {
     );
   }
 
+  /// The pads this page designs when no caller handed it any: the project's
+  /// column design, turned into footings the way the footings page turns it.
+  ///
+  /// Null while the column design is still running off the main isolate - a
+  /// page that sized pads from a design that does not exist yet would draw
+  /// ties between footings nobody sized - and the page says which it is.
+  FootingsDesign? _ownPads(AppState app, BuildingModel? model) {
+    final Project? project = app.project;
+    if (model == null || project == null) return null;
+    final ColumnsConfig columnsConfig = columnsConfigOf(
+      model: model,
+      project: project,
+      fcu: materialsReadiness(model.inputs).fcu,
+      fy: materialsReadiness(model.inputs).fy,
+    );
+    final ColumnsDesign? columns = app.columnsDesignFor(columnsConfig);
+    if (columns == null) return null;
+    final FootingsFromColumns out = footingsFromColumns(columns);
+    if (out.inputs.isEmpty) return null;
+    return FootingsDesign(footingsConfigOf(project), out.inputs);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppTokens t = context.tokens;
-    final FootingsDesign? footings = widget.footings;
     final BuildingModel? model = widget.model;
     final TieBeamConfig? config = _config;
+    // The footings the ties run between. A caller can hand them in, and until
+    // now that was the only way they arrived: the route opens this page with
+    // none, so a reader who opened the tie beams before the footings page got
+    // «مش محسوب» twice and a page that did nothing - the order he opened two
+    // pages in was part of the result. The page sizes its own pads from the
+    // project's own column design now, which is the same chain the footings
+    // page runs, so it works on its own.
+    final FootingsDesign? footings =
+        widget.footings ?? _ownPads(context.app, model);
 
     // The footings come from the design when the caller has one, and from the
     // pads the model already carries when it does not: either way the ties run

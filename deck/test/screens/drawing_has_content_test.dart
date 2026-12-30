@@ -149,6 +149,7 @@ void main() {
     'portal_frame': 'FrameSectionPainter',
     'beams': 'BeamSectionPainter',
     'flat_slab': 'FlatSlabSectionPainter',
+    'pile_cap': 'PileCapPlanPainter',
   };
 
   for (final MapEntry<String, String> entry in drawingScreens.entries) {

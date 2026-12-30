@@ -1350,24 +1350,53 @@ class PileCapResult {
       .where((CapCheck c) => c.verdict == CapVerdict.notCovered)
       .length;
 
+  /// The card's headline: every state the checks are in, counted, not ranked.
+  ///
+  /// It used to return the first state that held, so a cap with one failing row
+  /// and four not computed was headed «FAIL» and the four uncomputed rows read
+  /// as part of the failure. A check that was never computed is not a check
+  /// that failed: the first asks the engineer for a number, the second asks him
+  /// to look at a design. A reader who is told «fail» goes looking for a fault
+  /// in a cap whose only problem is a missing input.
   String get overall {
-    if (overLimit > 0) return tr('FAIL: a check is over its limit');
+    final List<String> parts = <String>[];
+    // Counts in a sentence are Arabic digits; a measurement stays Latin. A
+    // reader counts «فشل ١ · ناقص مدخل ٢» in his own numerals and compares a
+    // 5200 on the drawing with the sheet in the same ones.
+    if (overLimit > 0) {
+      parts.add(trf('FAIL {0}', <String>[_countDigits('$overLimit')]));
+    }
+    if (notComputed > 0) {
+      parts.add(trf('MISSING AN INPUT {0}', <String>[_countDigits('$notComputed')]));
+    }
     // The code's silence is not the app's gap and it is not a pass: it is the
     // one case where the engineer has to answer, so it is counted before the
     // cap can be called closed.
     if (notCoveredCount > 0) {
-      return trf(
+      parts.add(trf(
         'THE CODE DOES NOT COVER {0} CHECK(S) ON THIS CAP',
-        <String>['$notCoveredCount'],
-      );
+        <String>[_countDigits('$notCoveredCount')],
+      ));
     }
-    if (notComputed > 0) {
-      return trf('REVIEW: {0} check(s) not computed, so the cap is not closed', <
-        String
-      >['$notComputed']);
+    if (parts.isEmpty) {
+      return tr('PASS: every check computed and within limit');
     }
-    return tr('PASS: every check computed and within limit');
+    return parts.join(' \u00b7 ');
   }
+}
+
+/// A count in the engineer's own numerals: a number inside a sentence, not a
+/// measurement he carries to the sheet.
+String _countDigits(String s) {
+  const String latin = '0123456789';
+  const String arabic = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667'
+      '\u0668\u0669';
+  final StringBuffer out = StringBuffer();
+  for (final int r in s.runes) {
+    final int i = latin.indexOf(String.fromCharCode(r));
+    out.write(i < 0 ? String.fromCharCode(r) : arabic[i]);
+  }
+  return out.toString();
 }
 
 /// The cl 7-3-3-1 clear-spacing floor: the greater of the bar and 1.5 times

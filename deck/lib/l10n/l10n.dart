@@ -1456,6 +1456,7 @@ const Map<String, String> _ar = {
   'Pile diameter (mm)': 'قطر الخازوق، مم',
   'Pile length (m)': 'طول الخازوق (م)',
   'Piles': 'الخوازيق',
+  'Diameter': 'القطر',
   'Required area': 'المساحة المطلوبة',
   'Sample': 'عينة',
   'Sample - no recommendation': 'عينة — مفيش توصية',
@@ -2725,7 +2726,15 @@ const Map<String, String> _ar = {
   // whether or not anyone has written it down yet.
   'Every field is the engineer\'s, except the one marked assumed':
       'كل خانة من المهندس، إلا اللي مكتوب جنبه «افتراضي»',
+  'Every field is the engineer\'s; a field left empty says so':
+      'كل خانة من المهندس، واللي مش مدخل بيقول إنه مش مدخل',
   'FAIL: a check is over its limit': 'فشل: فيه فحص فوق حده',
+  'FAIL: {0} check(s) over the limit': 'فشل: {0} فحص فوق حده',
+  // Short enough to stay on one line: the long sentence wrapped and left one
+  // word («مدخل») alone on a second line, which reads as a mistake.
+  'FAIL {0}': 'فشل {0}',
+  'MISSING AN INPUT {0}': 'ناقص مدخل {0}',
+  'NOT COMPUTED: {0} check(s) missing an input': 'مش محسوب: {0} فحص ناقص مدخل',
   'REVIEW: {0} check(s) not computed, so the cap is not closed':
       'مراجعة: {0} فحص غير محسوب، فالهامة مش مقفولة',
   'PASS: every check computed and within limit':
@@ -3901,6 +3910,15 @@ const Map<String, String> _ar = {
   'allowable bearing pressure (table 3-16 is refused)':
       'ضغط التحمل المسموح، وجدول ⁦3-16⁩ مرفوض',
   'Cover': 'الغطاء',
+  // The wall drawing's call line.
+  'Vertical': 'رأسي',
+  'Horizontal': 'أفقي',
+  'at each end': 'عند كل طرف',
+  // The cap's empty fields and the engine's own list of what it is missing:
+  // the page printed the engine's English sentence on an Arabic screen.
+  // ('No design: ' is already in this map, from another patch.)
+  'the allowable pile capacity in kN, from the soil report': 'قدرة الخازوق المسموحة بالكيلونيوتن، من تقرير التربة',
+  'the pile count': 'عدد الخوازيق',
   // A bar call's spacing, when both directions are the same: written in
   // words because `Ø16@200/200` reads as 'two hundred in both directions'
   // and as 'two hundred in two layers', and a fixer does not stop to ask.
@@ -4247,6 +4265,11 @@ const Map<String, String> _ar = {
       '0.20 < θ ≤ 0.30: تحليل \u2066(P-Δ)\u2069 مطلوب',
   'θ > 0.30: not permitted': 'θ > 0.30: غير مسموح',
   'Base shear': 'القص القاعدي',
+  // The seismic drawing.
+  // Both headers already exist in this map: `Clear length` and `Moment`.
+  'THE FORCE ON EACH STOREY': 'القوة على كل دور',
+  'the force grows with the height, and the base carries their sum':
+      'القوة بتزيد مع الارتفاع، والقاعدة بتشيل مجموعهم',
   'Spectrum': 'الطيف',
   'Period': 'الزمن',
   'Stability': 'الاستقرار',

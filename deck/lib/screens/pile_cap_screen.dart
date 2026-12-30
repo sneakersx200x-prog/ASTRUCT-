@@ -11,6 +11,7 @@ import '../widgets/check_row.dart';
 import '../widgets/section_card.dart';
 import '../painters/drawing_words.dart';
 import '../engine/input/tools/number_input.dart';
+import '../painters/pile_cap_plan_painter.dart';
 
 /// The pile cap, on one page: what it is, what it was given, and the checks it
 /// earns.
@@ -58,6 +59,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // saved, from the first frame.
     final List<MapEntry<String, double>> toWrite = <MapEntry<String, double>>[];
     for (final String key in _c.keys) {
+      // The cover is the one field whose empty state is a fact the design
+      // reports: writing the page's 75 into the project would make the code's
+      // fallback look like his number, and the row would stop saying it.
+      if (key == 'cover') continue;
       final double? v = p.maybeNumber(_module, key);
       if (v != null) {
         _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
@@ -81,11 +86,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // number this page carries: the cap was designed on 0.2 mm whatever the
     // project said, and a cap's crack row is a clause limit, not a preference.
     _exposure ??= projectExposureSection(p)?.wMaxMm;
-    // The cap cover is the project's when it holds one. When it holds none the
-    // design runs on the 75 mm written in the code, and the row says so rather
-    // than showing a number the engineer never typed.
-    _coverAssumed = p.maybeNumber(_module, 'cover') == null &&
-        p.maybeNumber('footings', 'cover') == null;
   }
 
   String _ar(String en) => translations[en] ?? en;
@@ -94,7 +94,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'length': TextEditingController(text: '5200'),
     'width': TextEditingController(text: '5200'),
     'thickness': TextEditingController(text: '1500'),
-    'cover': TextEditingController(text: '75'),
+    // Empty, not 75. The page used to open on 75 and write it into the project
+    // on the first frame, so the field looked like the engineer's number and
+    // the design's own fallback became indistinguishable from a value he typed.
+    // A cover he enters is his; a cover he does not is the code's 75, and the
+    // row says so.
+    'cover': TextEditingController(),
     'column': TextEditingController(text: '600'),
     'pu': TextEditingController(text: '6000'),
     // The service load, empty until the engineer enters it: the allowable pile
@@ -107,7 +112,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // ran instead of the analysis, on every cap in the project.
     'pileCount': TextEditingController(),
     // The dash is the card's mark for a number nobody entered yet.
-    'pileCapacity': TextEditingController(text: '\u2014'),
+    'pileCapacity': TextEditingController(),
     'bottomBar': TextEditingController(text: '20'),
     'fcu': TextEditingController(text: '30'),
     'fy': TextEditingController(text: '420'),
@@ -118,10 +123,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// The app does not choose it: a limit picked for the engineer is a number he
   /// did not set, and the crack row would then read as his.
   double? _exposure;
-
-  /// True when the project holds no cap cover and the design runs on the 75 mm
-  /// written in the code: the row prints that number as an assumption.
-  bool _coverAssumed = false;
 
   /// A cap handed in from outside is shown in the fields, not only designed
   /// from: the count and the capacity used to sit in these controllers as
@@ -140,7 +141,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
     // one is the engineer's to enter. The dash is a mark, not a number: `_v`
     // reads it as absent, and a typed number replaces it.
     _c['pileCapacity']!.text =
-        i.pileCapacityKn == null ? '\u2014' : '${i.pileCapacityKn!.round()}';
+        i.pileCapacityKn == null ? '' : '${i.pileCapacityKn!.round()}';
     // The card shows the input the page is designing, field by field. It used
     // to fill two of them and leave the rest on their defaults, so the page
     // printed a Pu of 6000 in the card beside a node row demanded at the
@@ -163,6 +164,20 @@ class _PileCapScreenState extends State<PileCapScreen> {
     put('fcu', i.fcu);
     put('fy', i.fy);
     put('aggregate', i.maxAggregateMm);
+  }
+
+  /// A number in the digits the engineer types with: an Arabic page, an
+  /// Arabic number, and no Latin run for the line to reorder.
+  String _arDigits(String s) {
+    const String latin = '0123456789.';
+    const String arabic = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667'
+        '\u0668\u0669\u066b';
+    final StringBuffer out = StringBuffer();
+    for (final int r in s.runes) {
+      final int i = latin.indexOf(String.fromCharCode(r));
+      out.write(i < 0 ? String.fromCharCode(r) : arabic[i]);
+    }
+    return out.toString();
   }
 
   /// A number as the card writes it: no trailing zeros, no exponent.
@@ -197,7 +212,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
       lengthMm: _v('length') ?? 0,
       widthMm: _v('width') ?? 0,
       thicknessMm: _v('thickness') ?? 0,
-      coverMm: _v('cover') ?? 0,
+      // His number when he entered one; the code's 75 when he did not, and the
+      // field says which.
+      coverMm: _v('cover') ?? 75,
       columnXMm: _v('column') ?? 0,
       columnYMm: _v('column') ?? 0,
       puKn: _v('pu') ?? 0,
@@ -230,10 +247,29 @@ class _PileCapScreenState extends State<PileCapScreen> {
       children: [
         SectionCard(
           title: _ar('THE CAP'),
+          // The subtitle promised a mark beside an assumed field, and the
+          // only field that could carry one wrote its default into the project
+          // on the first frame, so the mark never appeared. The fields that are
+          // not entered now say so themselves, and the sentence says that.
           subtitle: _ar(
-            'Every field is the engineer\'s, except the one marked assumed'),
+            'Every field is the engineer\'s; a field left empty says so'),
           child: Column(
             children: [
+              // The plan, above the fields: the one member whose job is a
+              // shape, and the page had no shape on it. Drawn from the same
+              // numbers the fields hold, so a pad typed as 5200 is a pad drawn
+              // as 5200 and a count of four is four piles.
+              if (_plan(context) != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SizedBox(
+                    height: 210,
+                    child: CustomPaint(
+                      painter: _plan(context),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
               for (final row in [
                 ['length', 'width'],
                 ['thickness', 'cover'],
@@ -267,7 +303,15 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 // the engineer's to enter, and an empty field
                                 // in a card of numbers reads as a value the app
                                 // lost. The dash is a hint, not a value.
-                                hintText: k == 'pileCapacity' ? '\u2014' : null,
+                                // A dash in an empty box reads as a lost value.
+                                // The two fields the engineer has to answer say
+                                // in words that they are not entered, which is
+                                // what the row beside them is for.
+                                // A hint under a floating label is drawn only
+                                // while the field has focus: the empty cover
+                                // still looked like a box with nothing in it.
+                                // The helper line is the state, and it stays.
+                                helperText: _v(k) == null ? _ar('not entered') : null,
                                 isDense: true,
                               ),
                               onChanged: (String raw) {
@@ -283,7 +327,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
                             ),
                           ),
                         ),
-                      if (row.length == 1) const Spacer(),
+                      // No Spacer: a lone field used to share its row with one,
+                      // so «حمل الخدمة على الهامة» was drawn in half a card and
+                      // came out «حمل الخدمة على ال…». A field with no partner
+                      // takes the width it needs.
+
                     ],
                   ),
                 ),
@@ -300,6 +348,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
                       decoration: InputDecoration(
                         labelText: _ar('Exposure section'),
                         isDense: true,
+                        helperText: _exposure == null
+                            ? null
+                            : '${tr('crack width limit')} '
+                                '${_arDigits(_exposure!.toStringAsFixed(2))} '
+                                '${tr('mm')}',
                       ),
                       items: [
                         DropdownMenuItem<double?>(
@@ -313,13 +366,18 @@ class _PileCapScreenState extends State<PileCapScreen> {
                             // item is the number and the width: the word
                             // "section" on every line is what overflowed the
                             // dropdown on a 360 phone.
+                            // Drawn in its own direction: an Arabic sentence
+                            // with two numbers in it, laid out from the right
+                            // inside a right-to-left field, came back as
+                            // «0.20 حد عرض الشرخ · 2 القطاع mm».
+                            // The box names the section; the limit beside it
+                            // is the field's helper line. A reader looking for
+                            // "exposure section" wants to see which section,
+                            // not a sentence about crack widths - and the two
+                            // numbers were one line that read as neither.
                             child: Text(
-                              // The symbol was printed raw: a reader saw
-                              // `w_kmax` where the sheet says a limit. The
-                              // word is the dictionary's, and the number
-                              // follows it.
-                              '${s.number} \u00b7 ${tr('crack width limit')} '
-                              '${s.wMaxMm.toStringAsFixed(2)} mm',
+                              '${tr('Section')} '
+                              '${_arDigits('${s.number}')}',
                             ),
                           ),
                       ],
@@ -340,7 +398,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   ? '${_ar('No design: ')}'
                       '${_ar('the exposure section of table 4-11 is not set for this project, and the crack width limit is read from it')}'
                   : '${_ar('No design: ')}'
-                      '${input.missing.map(_ar).join(', ')}',
+                      '${input.missing.map(_ar).join(' \u00b7 ')}',
             ),
           )
         else
@@ -361,6 +419,42 @@ class _PileCapScreenState extends State<PileCapScreen> {
     );
   }
 
+  /// The cap's plan, from the numbers on the page. Null when the pad has no
+  /// size yet: a plan of a cap nobody has sized is a rectangle the reader
+  /// would measure.
+  PileCapPlanPainter? _plan(BuildContext context) {
+    final double? l = _v('length');
+    final double? b = _v('width');
+    final double? col = _v('column');
+    final double? dia = _v('pileDia');
+    if (l == null || b == null || col == null || dia == null) return null;
+    if (l <= 0 || b <= 0) return null;
+    final int count = _v('pileCount')?.round() ?? 0;
+    final List<(double, double)> fractions = pileLayout(count);
+    final String cover = _v('cover') == null
+        ? '${_ar('Cover')} ${_ar('not entered')}'
+        : '${_ar('Cover')} ${_arDigits('${_v('cover')!.round()}')}';
+    return PileCapPlanPainter(
+      lengthMm: l,
+      widthMm: b,
+      columnXMm: col,
+      columnYMm: col,
+      piles: <CapPile>[
+        for (final (double fx, double fy) in fractions) CapPile(fx, fy, dia),
+      ],
+      // Arabic digits and Arabic words: a line carrying `4 Ø600` inside a
+      // right-to-left field came back as «مش مدخل · Ø600 4», with the count at
+      // the wrong end. «٤ خوازيق قطر ٦٠٠» has nothing for the direction to
+      // reorder.
+      callLabel: count == 0
+          ? cover
+          : '${_arDigits('$count')} ${_ar('Piles')} '
+              '${_ar('Diameter')} ${_arDigits('${dia.round()}')} · $cover',
+      tokens: context.tokens,
+      fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily ?? 'Inter',
+    );
+  }
+
   String _label(String k) => switch (k) {
     // Read from the field's own declaration: the label, the unit and the guard
     // live there, and a second copy here would drift from it.
@@ -368,7 +462,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
     'length' => 'Length L (mm)',
     'width' => 'Width B (mm)',
     'thickness' => 'Thickness (mm)',
-    'cover' => _coverAssumed ? 'Cover (mm) · assumed 75' : 'Cover (mm)',
+    // The label stays the label: a label that carried the state as well was
+    // wider than half a card and was cut to «...الغطاء، مم · مش م». The empty
+    // state is the field's hint, where the other two fields already put it.
+    'cover' => 'Cover (mm)',
     'column' => 'Column (mm)',
     'pu' => 'Axial load Pu (kN)',
     'pileDia' => 'Pile diameter (mm)',

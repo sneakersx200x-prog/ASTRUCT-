@@ -20,6 +20,7 @@ import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/screens/seismic/seismic_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
+import 'package:astruct/painters/seismic_elevation_painter.dart';
 import 'package:astruct/widgets/check_row.dart';
 
 Future<void> _load(String family, String path) async {

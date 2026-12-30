@@ -966,11 +966,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
               ('Pu', 3),
               ('Mx', 3),
               ('My', 3),
-              ('Size', 5),
+              ('Size', 4),
               ('q max', 3),
               ('Uti', 3),
               ('Ns', 2),
-              ('Eq', 1),
+              // Two, not one: `Eq` at one column-width broke into `E` over
+              // `q` on a 360-wide phone, and a header read as two letters is
+              // a header nobody reads.
+              ('Eq', 2),
               ('B', 1),
             ])
               Expanded(
@@ -1032,10 +1035,14 @@ class _FootingsScreenState extends State<FootingsScreen> {
       // spacings, and the depth the footing was designed at. The same four
       // numbers the table prints - on the drawing they are read while looking
       // at the mesh, which is where they are needed.
+      // The call in words, not with a slash: `Ø16@200/200` reads as "200 in
+      // both directions" and as "200 in two layers", and a man reading a
+      // bar call off a drawing does not stop to ask which.
       callLabel: '${tr('Cover')} ${cover.toStringAsFixed(0)} · '
           'Ø${(_config?.footingBarMm ?? 16).toStringAsFixed(0)}@'
-          '${r.spacingB.round()}/${r.spacingL.round()} · '
-          '${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}',
+          '${r.spacingB.round()}'
+          '${r.spacingB.round() == r.spacingL.round() ? ' ${tr('each way')}' : ' / ${r.spacingL.round()}'}'
+          ' · ${tr('Thickness')} ${r.thicknessMm.toStringAsFixed(0)}',
       t: t,
     );
     if (plan.isEmpty) {

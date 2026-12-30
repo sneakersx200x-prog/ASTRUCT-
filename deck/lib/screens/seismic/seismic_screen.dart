@@ -26,6 +26,7 @@ import '../../theme/tokens.dart';
 import '../../state/app_state.dart';
 import '../../theme/field_text.dart';
 import '../../widgets/check_row.dart';
+import '../../painters/seismic_elevation_painter.dart';
 import '../../widgets/section_card.dart';
 import '../../painters/drawing_words.dart';
 
@@ -455,6 +456,51 @@ class _SeismicScreenState extends State<SeismicScreen> {
             subtitle: tr('ECP 203 3-2-1-1 item 4: the two are never added, and the larger governs'),
             child: _lateralComparison(context, t, v),
           ),
+          // The building the numbers above are for: the storeys and the force
+          // on each. The page printed the forces as rows, and the one thing the
+          // chapter is about - a force that grows with height and sums into a
+          // base shear - was read as arithmetic in a table.
+          if (v != null && v.forces.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            SectionCard(
+              title: tr('THE FORCE ON EACH STOREY'),
+              subtitle: tr(
+                'the force grows with the height, and the base carries their sum',
+              ),
+              child: SizedBox(
+                height: 240,
+                child: CustomPaint(
+                  painter: SeismicElevationPainter(
+                    levels: <SeismicLevel>[
+                      for (final SeismicStoreyForce f in v.forces)
+                        SeismicLevel(
+                          level: f.level,
+                          heightM: f.heightM,
+                          forceKN: f.forceKN,
+                          shearKN: f.shearKN,
+                        ),
+                    ],
+                    baseShearKN: v.designBaseShearKN > 0
+                        ? v.designBaseShearKN
+                        : v.baseShearKN,
+                    // Each number and its unit in one Latin isolate: a bare
+                    // «kN» after a number inside an Arabic sentence moves, and
+                    // the line read «1091 · kN الوزن» - the unit on the wrong
+                    // side of the number it belongs to. The sentence is not
+                    // rearranged to hide it; the run is isolated.
+                    callLabel: '${tr('Base shear')} '
+                        '${ltrIsolate('${(v.designBaseShearKN > 0 ? v.designBaseShearKN : v.baseShearKN).toStringAsFixed(0)} kN')}'
+                        ' · ${tr('Weight')} ${ltrIsolate('${v.weightKN.toStringAsFixed(0)} kN')}'
+                        ' · ${ltrIsolate('T ${v.periodS.toStringAsFixed(2)} s')}',
+                    tokens: t,
+                    fontFamily: DefaultTextStyle.of(context).style.fontFamily ??
+                        Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+                        'Inter',
+                  ),
+                ),
+              ),
+            ),
+          ],
           SectionCard(
             // Every gate, not the one that fired. The run stops at the first
             // open gate and hands back only that one, so a page that printed

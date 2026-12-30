@@ -19,6 +19,7 @@ import 'package:astruct/engine/design/model/model_from_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/seismic_inputs.dart';
 import 'package:astruct/engine/input/project/seismic_project.dart';
+import 'package:astruct/painters/wall_section_painter.dart';
 import 'package:astruct/screens/walls/walls_screen.dart';
 import 'package:astruct/state/app_state.dart';
 import 'package:astruct/theme/app_theme.dart';
@@ -253,5 +254,57 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/walls_page_ar.png'),
     );
+  });
+
+  // The drawing exists and it is a drawing: the page it was mounted on put it in
+  // a corner at a fixed height, so most of the card was empty and the two
+  // dimensions it carries could not be read without zooming. A picture that is
+  // there but unreadable is the defect this measures, and the guard on the
+  // reference project cannot see it - that project has no wall in it.
+  testWidgets('the wall drawing takes the card and carries its numbers', (
+    WidgetTester t,
+  ) async {
+    t.view.physicalSize = const Size(360, 2400);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+
+    final AppState state = AppState(isAr: true, themeMode: ThemeMode.dark);
+    addTearDown(state.dispose);
+    state.openProject(_fixture());
+
+    await t.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(Brightness.dark, isAr: true, webFonts: false),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const Scaffold(body: WallsScreen()),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 300));
+
+    final Finder paint = find.byWidgetPredicate(
+      (Widget w) => w is CustomPaint && w.painter is WallSectionPainter,
+    );
+    expect(paint, findsOneWidget, reason: 'the wall page draws its wall');
+
+    final Size drawn = t.getSize(paint);
+    expect(drawn.width, greaterThan(230),
+        reason: 'a 360 px page leaves the drawing the card, not a corner');
+    expect(drawn.height, greaterThan(150),
+        reason: 'the face has to be tall enough to read its height on');
+
+    final WallSectionPainter p =
+        (t.widget<CustomPaint>(paint)).painter! as WallSectionPainter;
+    // The numbers it was drawn for: a drawing with no numbers is not a drawing.
+    expect(p.callLabel, contains('Ø'));
+    expect(p.thicknessMm, greaterThan(0));
+    expect(p.heightMm, greaterThan(0));
+    expect(p.coverMm, greaterThan(0));
   });
 }
