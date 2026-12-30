@@ -53,8 +53,50 @@ String ar(String en) => translations[en] ?? en;
 
 void log(String s) => print('SLABTYPE $s');
 
+/// A golden compared with a tolerance, because the same tree does not draw the
+/// same pixels twice.
+///
+/// The same commit rendered on the same machine differs by about 0.03 per cent
+/// on glyph edges alone, and a different machine differs by 0.35 to 0.44 per
+/// cent - which is why `analyze.yml` excludes the golden tag and why this stays
+/// a local check. A gate that goes red on font noise is a gate people learn to
+/// skip, and a skipped gate protects nothing.
+///
+/// What this tolerance does NOT do is let a changed page through: a page whose
+/// text moved is tens of per cent different, not a fraction of one. The shot
+/// that showed the wrong screen after the slab page grew was 31 per cent.
+class _TolerantComparator extends LocalFileComparator {
+  _TolerantComparator(super.testFile, this.tolerance);
+
+  final double tolerance;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final ComparisonResult probe = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    if (probe.passed || probe.diffPercent > tolerance) {
+      // Over the tolerance, or unreadable: let the real comparator fail with
+      // its own message and its own diff images.
+      return super.compare(imageBytes, golden);
+    }
+    return true;
+  }
+}
+
 void main() {
   setUpAll(_fonts);
+
+  // 0.2 per cent: above the local glyph noise, far below any real change.
+  setUpAll(() {
+    // The comparator takes the test FILE, not the directory: it derives the
+    // golden's folder from the file's own folder.
+    goldenFileComparator = _TolerantComparator(
+      Uri.base.resolve('test/slab_type_shot_test.dart'),
+      0.002,
+    );
+  });
 
   testWidgets('slab type, solid then ribbed, 360 wide, Arabic', (WidgetTester t) async {
     final Directory dir = Directory('/tmp/slabtype-projects');
@@ -184,6 +226,12 @@ void main() {
     log('rib fields visible while solid: '
         '${find.byKey(const ValueKey<String>('ribSpacingMm')).evaluate().length}');
 
+    // The page grew: the type chips sit below the fold now, and a tap on an
+    // off-screen chip lands on the bottom navigation instead - which is how
+    // this shot once captured the projects screen and passed. Scrolling to the
+    // widget first is what makes the tap hit the chip it names.
+    await t.ensureVisible(find.byKey(const ValueKey<String>('slab-type-1')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey<String>('slab-type-1')));
     await t.pump();
     await realWait(6);
@@ -354,6 +402,8 @@ void main() {
     );
     await t.pump();
     await realWait(2);
+    await t.ensureVisible(find.byKey(const ValueKey<String>('slab-type-2')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey<String>('slab-type-2')));
     await t.pump();
     await realWait(6);
