@@ -257,27 +257,54 @@ class PlateBridge {
         _beamInput(bySection[section]!, typicalMark),
     ];
 
+    // One sheet, not three. Measured: the three plates came out on three
+    // sheets at 9, 6 and 15 per cent fill - a shop drawing set of three
+    // nearly blank A1s, with the schedule on one and the sections it belongs
+    // to on another. A beam detail is read with its schedule in the same hand,
+    // so the three are one plate: the schedule, then the elevations, then the
+    // sections. The composer splits it into parts with (1 OF N) if it does not
+    // fit, and the register's own measurement for S-08 is what the sheet is
+    // held to.
+    final BridgePlate schedulePlate = _beamSchedulePlate(
+      number: sheetNo,
+      table: table,
+      revision: revision,
+      language: language,
+    );
+    final BridgePlate elevationsPlate = _beamElevationsPlate(
+      number: sheetNo,
+      sections: sections,
+      inputs: inputs,
+      revision: revision,
+      language: language,
+    );
+    final BridgePlate detailsPlate = _beamDetailsPlate(
+      number: sheetNo,
+      sections: sections,
+      inputs: inputs,
+      revision: revision,
+      language: language,
+    );
     return BridgeResult(
       plates: <BridgePlate>[
-        _beamSchedulePlate(
-          number: numbers[0],
-          table: table,
-          revision: revision,
-          language: language,
-        ),
-        _beamElevationsPlate(
-          number: numbers[1],
-          sections: sections,
-          inputs: inputs,
-          revision: revision,
-          language: language,
-        ),
-        _beamDetailsPlate(
-          number: numbers[2],
-          sections: sections,
-          inputs: inputs,
-          revision: revision,
-          language: language,
+        BridgePlate(
+          viewsAt: (double d) => <PlateView>[
+            ...schedulePlate.at(d).views,
+            ...elevationsPlate.at(d).views,
+            ...detailsPlate.at(d).views,
+          ],
+          block: TitleBlock(
+            project: '',
+            title: 'BEAMS - DETAILS',
+            sheetNo: sheetNo,
+            revision: revision,
+            language: language,
+          ),
+          notes: <String>[
+            ...schedulePlate.notes,
+            ...elevationsPlate.notes,
+            ...detailsPlate.notes,
+          ],
         ),
       ],
     );
@@ -383,12 +410,16 @@ class PlateBridge {
     required PlateLanguage language,
   }) =>
       BridgePlate(
+        // The sections are drawn at the denominator the sheet is being
+        // composed at, not at a fixed 1:5. A section built at 1:5 and placed
+        // on a 1:20 sheet prints its words at a fifth of the size they were
+        // set for, and the composer then refuses the sheet for text under
+        // 2.5 mm - the same defect as a value carried across a boundary it was
+        // not computed for. At 1:5 the section is still a 1:5 section.
         viewsAt: (d) => <PlateView>[
           for (final BeamPlateInput input in inputs) ...<PlateView>[
-            BeamPlate(input: input, sectionScale: 5)
-                .sectionSupport(),
-            BeamPlate(input: input, sectionScale: 5)
-                .sectionMidspan(),
+            BeamPlate(input: input, sectionScale: d).sectionSupport(),
+            BeamPlate(input: input, sectionScale: d).sectionMidspan(),
           ],
         ],
         block: TitleBlock(
