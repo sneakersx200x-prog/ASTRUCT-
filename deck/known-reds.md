@@ -97,6 +97,62 @@ alone changed; no engine number moved.)
   that now holds a callback. Not yet read closely enough to say which side is
   wrong.
 
+## Read on 30 December, each one with its cause
+
+Every name below was run on its own file and its failure read. None is on the
+list because it was slow: the chunk timeout is not a cause, it is a symptom of
+one, and the two that were only slow are gone.
+
+**Real, and in the product the engineer uses:**
+
+- `test/dxf/foundation_plan_test.dart` - `the plan prints its own page`
+  The plate refuses to publish: `C4-G1: 1 row(s) carry no number (C4-G1-B); a
+  plate is not published with steel nobody can cut`. A footing schedule row
+  reaches the sheet with steel and no bar mark, so the drawing the workshop
+  would take has unnumbered bars. The guard is the plate's own, and it is
+  right to refuse: the defect is the row that arrives without a mark.
+- `test/engine/quantities/steel_vs_sheet_test.dart` - `the column row laps at
+  every floor, as the sheet does`
+  3940.9 kg expected against 4523.9 kg computed, 583 kg apart on one column
+  row: the engine's lap and the sheet's lap are two calculations of one
+  quantity, which is the defect class this tree keeps meeting.
+- `test/verification_coverage_test.dart` - three names
+  The pile cap engine emits `STRUT`, `NODE AT COLUMN` and `NODE AT PILE` as
+  rows with no paired check, so three of its outputs reach a reader with no
+  name, no clause and no page. One name is the coverage rule, two are the
+  rows themselves.
+- `test/report/report_set_test.dart` - `a ribbed building gets the ribbed
+  sheet, not a solid one`
+  The set does not name the member the building has: the report for a ribbed
+  slab is built for the wrong member.
+- `test/state/slab_persist_test.dart` - `a panel with no continuous edge is a
+  panel, not a missing input`
+  A complete panel comes back with `the clear cover` on its missing list: the
+  panel has its numbers and the app asks for one more that nobody took away.
+- `test/report/latin_digits_test.dart` - `the app dictionary carries no
+  Arabic-Indic digit either`
+  The dictionary carries Arabic-Indic digits again, in entries such as `3
+  months`, `12 months`, `condition 1: the panel ratio`. The rule on this tree
+  is a Latin digit everywhere; the test's assertion is the empty set, so a new
+  Arabic-Indic digit fails at once. This one is a mechanical repair of the
+  entries, not a decision.
+
+**A stale test, or a test short of an input the engine now needs:**
+
+- `test/engine/quantities/stair_quantities_test.dart` - `the stair steel a
+  marked bay with grades weighs the schedule's own rows`
+  `stairSteelFor` returns null with the sentence "the stair cannot be counted
+  because this project has not typed a slab cover". The cover is a real input
+  on the Cover card, and the stair page prints the cover it was detailed to;
+  the test's project simply has none. The test is short of an input, not the
+  engine wrong.
+- `test/engine/quantities/stair_quantities_test.dart` - `the stair steel with
+  no support stated the steel is a dash, and the reason names the input`
+  The cover gate is checked before the support gate, so a stair missing both
+  is told about the cover and never about the support. The test wants the
+  support sentence. One cause with the name above, and a question of order:
+  which refusal should the reader see first.
+
 ## Engine reds, older than this round
 
 - `test/engine/column_checks_test.dart` - `every row cites the clause and the
