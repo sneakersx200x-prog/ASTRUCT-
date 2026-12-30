@@ -1,0 +1,56 @@
+name: Windows
+
+# The Windows build, made and proved on a Windows machine because there is no
+# other kind. The runner generates the platform folder the repo never had, so
+# the files in it are Flutter's own and not hand-written here, builds the exe,
+# and hands both back: the folder as a commit on this branch, the exe as an
+# artifact.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: deck/win
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: the platform folder Flutter makes
+        working-directory: deck
+        run: |
+          flutter config --enable-windows-desktop
+          flutter create --platforms=windows --project-name astruct .
+      - name: build
+        working-directory: deck
+        run: |
+          flutter pub get
+          flutter build windows --release
+      - name: the exe is there, and it is not empty
+        working-directory: deck
+        run: |
+          Get-ChildItem build\windows\x64\runner\Release | Format-Table Name,Length
+          $exe = 'build\windows\x64\runner\Release\astruct.exe'
+          if (-not (Test-Path $exe)) { Write-Error "no exe at $exe"; exit 1 }
+          if ((Get-Item $exe).Length -lt 100000) { Write-Error "the exe is too small to be an app"; exit 1 }
+      - name: hand the exe back
+        uses: actions/upload-artifact@v4
+        with:
+          name: astruct-windows
+          path: deck/build/windows/x64/runner/Release/
+      - name: hand the platform folder back as a commit
+        shell: bash
+        run: |
+          git config user.name windows
+          git config user.email windows@local
+          git add -f deck/windows
+          git commit -m "windows: the platform folder Flutter generates" || echo "nothing to commit"
+          git push origin HEAD:deck/win
