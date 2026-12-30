@@ -324,12 +324,12 @@ class AppState extends ChangeNotifier {
 
   /// Writes a value into the open project and saves it, so what a screen shows
   /// after a keystroke is what the phone holds. Returns the save's answer.
-  Future<SaveResult> _writeValue(String module, String key, Object? value) async {
+  Future<SaveResult> put(StorageKey key, Object? value) async {
     final Project? p = _project;
     if (p == null) {
       return saveProject();
     }
-    p.setValue(module, key, value);
+    p.put(key, value);
     valueRevision.value++;
     // The screen shows what was just written before the disk answers. It used
     // to wait for the save, so a page whose number comes from the project kept
@@ -338,10 +338,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     return saveProject(p);
   }
-
-  /// Writes a value under a key the registry declares, and saves it.
-  Future<SaveResult> put(StorageKey key, Object? value) =>
-      _writeValue(key.module, key.storedAs, value);
 
   /// Takes a registry key out of the open project, and saves it.
   ///

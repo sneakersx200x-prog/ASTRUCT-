@@ -113,7 +113,7 @@ class _ProjectChoiceState extends State<ProjectChoice> {
     });
     if (p == null) return;
     if (v == null) {
-      p.clear(widget.module, widget.keyName);
+      p.take(StorageKey.of(widget.module, widget.keyName)!);
     } else {
       p.put(StorageKey.of(widget.module, widget.keyName)!, v);
     }
@@ -1152,7 +1152,7 @@ class _MemberNumberState extends State<_MemberNumber> {
     if (p == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.clear('model', widget.keyName);
+      p.take(StorageKey.of('model', widget.keyName)!);
     } else {
       p.put(StorageKey.of('model', widget.keyName)!, v);
     }

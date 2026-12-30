@@ -72,7 +72,7 @@ class _ModelSizeFieldState extends State<ModelSizeField> {
     if (p == null) return;
     final double? typed = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (typed == null || typed <= 0) {
-      p.clear(widget.module, widget.keyName);
+      p.take(StorageKey.of(widget.module, widget.keyName)!);
     } else {
       p.put(StorageKey.of(widget.module, widget.keyName)!, typed / widget.factor);
     }

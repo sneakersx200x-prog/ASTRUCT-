@@ -290,7 +290,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         // The key was not in the project at all, and putting it back as an
         // empty list would be a different building: no columns is not the same
         // as every crossing, and no spans removed is not the same as a list.
-        p.clear('model', key);
+        p.take(StorageKey.of('model', key)!);
         app.valueRevision.value++;
         app.saveProject();
       } else {
