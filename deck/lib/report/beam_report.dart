@@ -240,10 +240,10 @@ class BeamSheet {
           ReportShell.row(
             f,
             lang,
-            'Design moment  M',
+            'Span moment  M',
             docNumber(lang, moment.toStringAsFixed(1)),
             'kN·m',
-            'the span\'s own moment',
+            'the span\'s own moment, before any override the design was given',
             'ARITHMETIC ONLY',
           ),
           ReportShell.steelRow(
@@ -285,6 +285,15 @@ class BeamSheet {
           // a question nobody had asked. There is no "capacity" row now: the
           // section's limit and the moment it is read against are printed
           // together, and the badge sits on that comparison.
+          ReportShell.row(
+            f,
+            lang,
+            'Design moment used  Mu',
+            docNumber(lang, design.muKNm.toStringAsFixed(1)),
+            'kN·m',
+            'the moment this section was designed for',
+            'DESIGN',
+          ),
           ReportShell.row(
             f,
             lang,
