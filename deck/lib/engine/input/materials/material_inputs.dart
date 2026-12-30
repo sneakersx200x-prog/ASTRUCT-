@@ -127,7 +127,7 @@ class MaterialInputs {
     project.put(sandFillKey, sandFillThicknessMm);
     project.put(masonryMortarKey, masonryMortar.id);
     project.put(plasterMortarKey, plasterMortar.id);
-    project.setValue(module, mixKey, mix.toMap());
+    project.put(mixKey, mix.toMap());
   }
 
   /// Takes every key this module owns out of the project, so [read] answers
