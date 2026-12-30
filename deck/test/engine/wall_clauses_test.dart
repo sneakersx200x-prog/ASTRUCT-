@@ -144,10 +144,15 @@ void main() {
       effDepth: 460,
       angle: 45,
     );
-    const expectedQ = 2 * 628 / (200 * 460) * 400 * 0.7071067811865476;
+    // Equation 6-66, printed p.6-94: q_u = (2 A_sd / (b d)) (f_y / gamma_s)
+    // sin(alpha). The gamma_s was missing here and in the engine, so this
+    // expectation pinned 3.86 where the paper gives 3.86 / 1.15 = 3.36 - a test
+    // that recomputed the engine's own formula could not see it.
+    const expectedQ =
+        2 * 628 / (200 * 460) * (400 / 1.15) * 0.7071067811865476;
     expect(over.qU, closeTo(expectedQ, 1e-9));
     expect(over.qCap, closeTo(0.7 * math.sqrt(25 / 1.5), 1e-9));
-    // 3.86 N/mm2 against a cap of 2.86: the section is over, and the row is a
+    // 3.36 N/mm2 against a cap of 2.86: the section is over, and the row is a
     // failure rather than a blank.
     expect(over.qU! > over.qCap!, isTrue);
     expect(over.qOk, isFalse);

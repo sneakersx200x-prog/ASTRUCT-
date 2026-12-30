@@ -1570,9 +1570,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   /// The coupling route's sentence: one key per route, the ratio its slot, and
   /// the Arabic in the dictionary. The engine holds no sentence in one language.
   const String branchBeams =
-      'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-3-1';
+      'clear span / total depth = {0} >= 4, so the beam satisfies 6-8-2-3-1';
   const String branchEither =
-      'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-3-1 or the two crossing sets (item \u062c, p.6-94)';
+      'clear span / total depth = {0} is between 2 and 4, so the beam may take 6-8-2-3-1 or the two crossing sets (item \u062c, p.6-94)';
   const String branchDiagonal =
       'clear span / total depth = {0} <= 2, so the beam takes two crossing sets of symmetric diagonal steel about mid-span, figure 6-44';
   const String branchUndetermined =
@@ -1592,14 +1592,14 @@ WallDesign designWall(WallInput w, WallConfig c) {
           '${coupling.barsOk == null ? ' (the count is not held)' : ' (${coupling.barsPerSet} bars, ${coupling.barsOk! ? 'met' : 'not met'})'}'
           '; ties per 6-8-2-2-3 and the bars run into the wall by the tension '
           'development length, both detailing and not arithmetic'
-          '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'}'}';
+          '${coupling.qU == null ? '; q_u of eq 6-66 needs ${coupling.missing.join(', ')}' : '; q_u = ${coupling.qU!.toStringAsFixed(2)} N/mm2 against the cap ${coupling.qCap!.toStringAsFixed(2)} N/mm2, ${coupling.qOk! ? 'met' : 'not met'} - equation 6-66 caps the shear stress, so q_u is an upper limit and not a resistance to design against'}';
   final couplingDetailAr = coupling.route == CouplingRoute.beams
       ? 'والكمرة نفسها مش مصممة هنا — الفرع هو اللي محسوب'
       : 'وكل مجموعة ≥ ٤ أسياخ (د)'
           '${coupling.barsOk == null ? ' (العدد مش مدخل)' : ' (${coupling.barsPerSet} سيخ، ${coupling.barsOk! ? 'مقبول' : 'مرفوض'})'}'
           ' · وكانات كل مجموعة طبقا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط بطول '
           'التماسك في الشد — الشرطين دول تفصيل ومش حساب'
-          '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'}'}';
+          '${coupling.qU == null ? ' · وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}' : ' · وq_u = ${coupling.qU!.toStringAsFixed(2)} ن/مم² مقابل الحد ${coupling.qCap!.toStringAsFixed(2)} ن/مم² — ${coupling.qOk! ? 'مقبول' : 'مرفوض'} · معادلة ٦-٦٦ حد أعلى على إجهاد القص، فـq_u سقف مش مقاومة يتصمم عليها'}';
 
   final checks = <Check>[
     Check(
@@ -2194,7 +2194,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
       nameKey: 'Tie beams between coupled shear walls',
       verdict: switch (coupling.route) {
         CouplingRoute.undetermined => CheckVerdict.notComputed,
-        // The route is decided and the beam is 6-8-3-1's; this engine does not
+        // The route is decided and the beam is 6-8-2-3-1's; this engine does not
         // design tie beams, and the row says so instead of calling it a pass.
         CouplingRoute.beams => CheckVerdict.notChecked,
         CouplingRoute.either => CheckVerdict.review,

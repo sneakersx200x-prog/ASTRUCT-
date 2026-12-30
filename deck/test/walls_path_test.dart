@@ -183,7 +183,13 @@ void main() {
         'axial_6_56',
         'steel_min',
         'shear_65',
-        'seismic_vertical',
+        // 6-8-3-3-1's floor used to be a row on every wall, named
+        // `seismic_vertical`. It is a row only when it decides, and it rides as
+        // a sentence inside `steel_min` when 6-5 is above it - so the row that
+        // is always there is `seismic_vertical_bar`, and this test asks for
+        // that one. Asking for the conditional row made a wall that had passed
+        // read as a wall missing a check.
+        'seismic_vertical_bar',
         'seismic_horizontal_bar',
         'seismic_ties',
         'seismic_concentrated',

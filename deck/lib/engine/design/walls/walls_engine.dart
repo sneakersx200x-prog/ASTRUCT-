@@ -1817,7 +1817,7 @@ class WallsEngine {
                   'سيخ — ${coupling.barsOk! ? "مقبول" : "مرفوض"}';
         final q = coupling.qU == null
             ? 'وq_u (معادلة 6-66) محتاجة: ${coupling.missing.join(' · ')}'
-            : 'و\u2066q_u\u2069 = \u2066(2A_sd / (b·d))\u2069 \u2066f_y\u2069 \u2066sin\u2069α = ${fmt(coupling.qU!, 2)} ن/مم² '
+            : 'و\u2066q_u\u2069 = \u2066(2A_sd / (b·d))\u2069 \u2066(f_y/γ_s)\u2069 \u2066sin\u2069α = ${fmt(coupling.qU!, 2)} ن/مم² '
                   'مقابل الحد 0.7√\u2066(\u2066f_cu\u2069/γ_\u2066c\u2069)\u2069 = ${fmt(coupling.qCap!, 2)} ن/مم² — '
                   '${coupling.qOk! ? "مقبول" : "مرفوض"}';
         diagonal =

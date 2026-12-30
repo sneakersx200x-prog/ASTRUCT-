@@ -105,7 +105,7 @@ enum CouplingRoute { beams, either, diagonal, undetermined }
 /// walls.
 ///
 /// The numbers the page prints, and the ones this carries:
-///   أ  clear span / total depth >= 4  -> the beam satisfies 6-8-3-1
+///   أ  clear span / total depth >= 4  -> the beam satisfies 6-8-2-3-1
 ///   ب  clear span / total depth <= 2  -> two crossing sets of symmetric
 ///      diagonal steel about mid-span, figure 6-44
 ///   ج  2 < ratio < 4                  -> either of the two, the engineer's
@@ -113,9 +113,19 @@ enum CouplingRoute { beams, either, diagonal, undetermined }
 ///   د  with diagonal steel: each set is not fewer than 4 bars, each set is
 ///      tied to the ties of 6-8-2-2-3, the bars run into the wall by the
 ///      tension development length, and
-///        q_u = (2 A_sd / (b d)) f_y sin(alpha) <= 0.7 sqrt(f_cu / gamma_c)
-///      equation 6-66, p.6-94. The page prints f_y without gamma_s, and the 2
-///      counts the two crossing sets, so A_sd is the area of one set.
+///        q_u = (2 A_sd / (b d)) (f_y / gamma_s) sin(alpha)
+///              <= 0.7 sqrt(f_cu / gamma_c)
+///      equation 6-66, p.6-94. The page prints gamma_s under f_y, read off the
+///      page on 30 Dec at 400 dpi: the denominator of the first fraction is
+///      b d and the second is gamma_s, and a q_u computed without it is 1.15
+///      times the paper. The 2 counts the two crossing sets, so A_sd is the
+///      area of one set.
+///
+///      q_u is a stress the page CAPS - «الحد الأقصى لإجهادات القص» - and not a
+///      resistance to design against. Leaving gamma_s out raises q_u, which
+///      makes the cap harder to meet, so the missing factor was conservative
+///      where it stood and would turn unsafe the moment anyone read q_u as a
+///      capacity. It is stated as a limit wherever it is used.
 ///
 /// Items هـ and و were not read, and nothing here speaks for them.
 class CouplingBeam {
@@ -172,6 +182,9 @@ class CouplingBeam {
     required double fy,
     required double fcu,
     required double gammaC,
+    /// gamma_s, the partial factor on the steel. The code's value is 1.15 and
+    /// the page prints it in equation 6-66, p.6-94.
+    double gammaS = 1.15,
   }) {
     final missing = <String>[];
     if (clearSpanMm == null) missing.add('البحر الخالص للكمرة الرابطة (مم)');
@@ -208,7 +221,10 @@ class CouplingBeam {
     bool? qOk;
     if (qMissing.isEmpty) {
       final sinA = math.sin(angleDeg! * math.pi / 180.0);
-      qU = 2.0 * diagonalSetAreaMm2! / (beamWidthMm! * effectiveDepthMm!) * fy * sinA;
+      qU = 2.0 * diagonalSetAreaMm2! /
+          (beamWidthMm! * effectiveDepthMm!) *
+          (fy / gammaS) *
+          sinA;
       qCap = 0.7 * math.sqrt(fcu / gammaC);
       qOk = qU <= qCap;
     }
