@@ -362,7 +362,18 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final ColumnsConfig c = d.config;
     return <Widget>[
       if (c.keMark != null) ...<Widget>[
-        _card(context, t, tr('Review'), tr(c.keMark!)),
+        _card(
+          context,
+          t,
+          tr('Review'),
+          // Through the dictionary, with the numbers as arguments: the sentence
+          // is a key with three placeholders, and the engine's own copy of it
+          // has the numbers substituted in, which is a key the dictionary does
+          // not hold - that was an English paragraph on an Arabic page.
+          c.keMarkArgs != null
+              ? trf(kEffectiveLengthBelowTable, c.keMarkArgs!)
+              : tr(c.keMark!),
+        ),
         const SizedBox(height: 14),
       ],
       // The bracing the design was read on: which direction was not stated, or

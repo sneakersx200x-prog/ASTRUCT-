@@ -167,7 +167,6 @@ class _InputsScreenState extends State<InputsScreen> {
         final GoverningCover governing = coverGoverns(
           fireMm: _fireCoverMm(covers.covers),
           durabilityMm: covers.covers.durabilityCoverMm,
-          absoluteMinMm: 0,
           largestBarMm: inputs.beamWidthOf > 0 ? beamBottomBarMm(inputs) : 0,
         );
 

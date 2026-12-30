@@ -823,6 +823,26 @@ class ColumnsConfig {
         );
   }
 
+  /// The three arguments of [kEffectiveLengthBelowTable], in order: the stated
+  /// factor, the table the bracing state reads, and that table's lowest cell.
+  ///
+  /// [keMark] substitutes them into the English sentence, which is what the
+  /// sheet prints. A screen that printed that sentence had an English
+  /// paragraph on an Arabic page: the dictionary holds the key with its
+  /// placeholders, and a sentence with the numbers already in it is a key the
+  /// dictionary never held. The screen translates the key with these.
+  List<String>? get keMarkArgs {
+    final EffectiveLength e = effectiveLength;
+    final double? ke = e.ratio;
+    if (!e.belowTable || ke == null) return null;
+    final bool bracedNow = isBraced;
+    return <String>[
+      ke.toStringAsFixed(2),
+      bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
+      effectiveLengthLowest(braced: bracedNow).toStringAsFixed(2),
+    ];
+  }
+
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
   int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 

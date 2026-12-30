@@ -127,6 +127,19 @@ void main() {
         ),
       ),
     };
+    // The building states its bracing. A column whose bracing nobody stated
+    // refuses now instead of being designed on 1.20, so a fixture that leaves
+    // the question blank designs no column at all - and there is then nothing
+    // for the convergence to settle or to record. The five conditions of
+    // cl 6-4-2 are ticked one by one, the way the project screen asks them.
+    p.setValue('model', 'columnBraceX', 1);
+    p.setValue('model', 'columnBraceY', 1);
+    p.setValue('model', 'braceConditionWalls', true);
+    p.setValue('model', 'braceConditionSymmetric', true);
+    p.setValue('model', 'braceConditionNoLargeOpenings', true);
+    p.setValue('model', 'braceConditionNoSuddenStiffness', true);
+    p.setValue('model', 'braceConditionUniformLoads', true);
+
     final LateralCases lc = lateralCasesOf(p);
     final ColumnsConfig cfg =
         columnsConfigOf(model: model, project: p, fcu: 30, fy: 400);

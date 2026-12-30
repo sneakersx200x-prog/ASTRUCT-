@@ -2437,7 +2437,8 @@ const Map<String, String> _ar = {
 
   'What the tables also require': 'ما تشترطه الجداول أيضا',
   'durability': 'الدوام',
-  'Cover (mm) · assumed 75': 'الغطا (مم) · افتراضي ٧٥',
+  'Durability condition': 'شرط الدوامة',
+  'Cover (mm) · assumed 75': 'الغطا (مم) · افتراضي 75',
   'fire': 'الحريق',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',
   '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})': '{0} {1} مم: لا يوجد صف حريق منقول عند {2} ساعة، فلا يطالب بحكم حريق ({3})',

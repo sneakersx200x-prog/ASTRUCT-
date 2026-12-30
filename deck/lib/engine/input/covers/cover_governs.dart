@@ -99,8 +99,11 @@ class CoverContributor {
 /// The cover that governs: the largest of the contributors, never their sum.
 ///
 /// Three things set a cover and the code takes the greatest of them - fire,
-/// corrosion, and an absolute minimum - plus the bar diameter, which no cover
-/// may fall below. The aggregate does not enter this: it enters the clear
+/// the environment of tables (2-21) to (2-23), and the bar diameter, which no
+/// cover may fall below. A fourth contributor, an "absolute minimum", used to
+/// sit here fed 0 from its only caller with `clause not identified`: the print
+/// has no minimum in millimetres, and the bar diameter is the only absolute
+/// one, so it was removed rather than wired to a number no clause gives. The aggregate does not enter this: it enters the clear
 /// spacing and the weight, not the cover.
 class GoverningCover {
   const GoverningCover({
@@ -123,7 +126,6 @@ class GoverningCover {
 GoverningCover coverGoverns({
   required double fireMm,
   required double durabilityMm,
-  required double absoluteMinMm,
   required double largestBarMm,
 }) {
   final list = <CoverContributor>[
@@ -138,15 +140,6 @@ GoverningCover coverGoverns({
         mm: durabilityMm,
         what: 'الغطاء البيئي',
         source: '\u2066${ExposureCondition.table}\u2069 — وصف التعرض',
-      ),
-    if (absoluteMinMm > 0)
-      CoverContributor(
-        mm: absoluteMinMm,
-        what: 'التماسك',
-        // TODO: clause not identified. جدول ٤-١٣ is a cover by exposure class;
-        // it has no bond row and no f_cu decision column, so this contributor
-        // cites no clause until one is found. It is fed 0 from the only caller.
-        source: 'clause not identified (TODO)',
       ),
     if (largestBarMm > 0)
       CoverContributor(

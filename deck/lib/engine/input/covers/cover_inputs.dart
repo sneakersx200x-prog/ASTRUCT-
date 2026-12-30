@@ -280,6 +280,12 @@ class CoverInputs {
     if (!aggregateKnown) 'Aggregate',
     if (!beamSupportKnown) 'Beam support',
     if (!prestressedKnown) 'Prestressing',
+    // The environment is a third cover the code asks for. With no condition
+    // chosen, tables (2-21) to (2-23) have no row to read, and a governing
+    // cover printed anyway is a number the app made up by leaving a table out:
+    // zero in silence. The row says the choice is missing and the verdict is
+    // REVIEW, the same as the three above it.
+    if (durabilityCondition == null) 'Durability condition',
   ];
   final double beamWidthMm;
 
@@ -316,6 +322,17 @@ class CoverInputs {
     return durabilityFromTableMm ?? 0;
   }
 
+  /// The least cover the code allows this project at all.
+  ///
+  /// It was four numbers written in this file: 15 for a slab, 20 for a beam and
+  /// a column, 40 for a footing. 15 is under every cell tables (2-21) to (2-23)
+  /// print, and 40 is the value of one condition in (2-21) rather than a floor.
+  /// The floor is now the environment's own number from the tables, and zero
+  /// when the project has not stated one - a floor invented here would pass a
+  /// cover the code does not allow, which is the defect the floor exists to
+  /// catch.
+  double get _absoluteMinMm => _durabilityMm;
+
   List<CoverField> get fields => [
     CoverField(
       key: 'slab',
@@ -332,7 +349,7 @@ class CoverInputs {
       durabilityMinimumMm: _durabilityMm,
       table: _slabTableText,
       tableName: _slabTableName,
-      absoluteMinimumMm: 15,
+      absoluteMinimumMm: _absoluteMinMm,
     ),
     CoverField(
       key: 'beam',
@@ -350,7 +367,7 @@ class CoverInputs {
       durabilityMinimumMm: _durabilityMm,
       table: _beamTableText,
       tableName: _beamTableName,
-      absoluteMinimumMm: 20,
+      absoluteMinimumMm: _absoluteMinMm,
     ),
     CoverField(
       key: 'column',
@@ -367,7 +384,7 @@ class CoverInputs {
       durabilityMinimumMm: _durabilityMm,
       table: _columnTableText,
       tableName: _columnTableName,
-      absoluteMinimumMm: 20,
+      absoluteMinimumMm: _absoluteMinMm,
     ),
     CoverField(
       key: 'footing',
@@ -383,7 +400,7 @@ class CoverInputs {
       fireValueTranscribed: false,
       durabilityMinimumMm: _durabilityMm,
       table: 'no fire table applies to a footing',
-      absoluteMinimumMm: 40,
+      absoluteMinimumMm: _absoluteMinMm,
     ),
   ];
 

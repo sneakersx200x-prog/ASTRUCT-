@@ -129,6 +129,16 @@ Project _project({required bool seismic}) {
   p.setValue('model', 'beamWidthM', 0.25);
   p.setValue('model', 'slabThicknessM', 0.14);
   p.setValue('model', 'columnEndCase', 1);
+  // The bracing, per direction and per condition: a column whose bracing
+  // nobody stated refuses instead of being designed on 1.20, so a fixture that
+  // leaves the question blank produces no column group and no rows to check.
+  p.setValue('model', 'columnBraceX', 1);
+  p.setValue('model', 'columnBraceY', 1);
+  p.setValue('model', 'braceConditionWalls', true);
+  p.setValue('model', 'braceConditionSymmetric', true);
+  p.setValue('model', 'braceConditionNoLargeOpenings', true);
+  p.setValue('model', 'braceConditionNoSuddenStiffness', true);
+  p.setValue('model', 'braceConditionUniformLoads', true);
   p.setValue('loads', 'gConc', 25.0);
   p.setValue('loads', 'finishes', 1.995);
   p.setValue('loads', 'plaster', 0.4);
