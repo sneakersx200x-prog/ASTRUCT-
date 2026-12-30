@@ -150,6 +150,7 @@ class PlanCanvas extends StatefulWidget {
     this.columnLoads = const <String, double>{},
     this.columnLoadsNote,
     this.onPenArmed,
+    this.penArmed = false,
     this.onCleared,
     this.sections = const <String, MemberSection>{},
   });
@@ -166,6 +167,13 @@ class PlanCanvas extends StatefulWidget {
   /// own line says the same thing as the badge on the sheet, and two copies of
   /// one instruction on a 360 px phone are two unreadable copies.
   final ValueChanged<bool>? onPenArmed;
+
+  /// Whether the pen is up. The page owns this: the Add menu picks the pen up
+  /// and the double tap toggles it, and both write the one value the page
+  /// holds. The canvas reads it and never keeps a second copy - a canvas that
+  /// remembers its own pen and a menu that remembers another is a sheet that
+  /// draws when the page says it is not drawing.
+  final bool penArmed;
 
   /// A hold that named nothing: the sheet was pressed where no wall, no piece
   /// and no member is. The page lets go of what it was holding, because a
@@ -288,7 +296,6 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// movement cannot be moved at all - the man who reported it said "every time
   /// I go to move it draws by itself", and a sheet you cannot pan is a sheet
   /// you cannot read.
-  bool _drawArmed = false;
 
   /// The sheet's own transform, for the tests that have to prove a drag moved
   /// it: the picture shows the move, and the number says by how much.
@@ -336,6 +343,20 @@ class PlanCanvasState extends State<PlanCanvas> {
   /// release of a hold is not a tap: without this, holding a wall to select it
   /// would also finish the wall that was being drawn, and a hold would draw.
   bool _held = false;
+
+  /// The pen, when the page does not own it.
+  ///
+  /// A canvas used on its own - the plan on a results page, a test - has no
+  /// page to hold the pen, and a double tap there still picks it up. When the
+  /// page does hold it (onPenArmed given), the page's value is the only one
+  /// read, so the menu and the gesture cannot disagree.
+  bool _ownPen = false;
+
+  /// Whether the pen is up, from wherever it is owned.
+  bool get _armed => widget.onPenArmed == null ? _ownPen : widget.penArmed;
+
+  /// Where a one-finger drag that draws a wall started, in model metres.
+  Offset? _dragFrom;
 
   /// The piece of furniture being dragged, and where its centre is going.
   String? _movingItem;
@@ -634,6 +655,14 @@ class PlanCanvasState extends State<PlanCanvas> {
         _moving = picked;
         _moveTo = picked == null ? null : _view.toModel(e.localPosition);
         _updateCursor(e.localPosition);
+        // Where a drag that draws starts: the snapped point under the finger.
+        // Only when the finger took nothing: a finger that went down on a
+        // wall's end is moving that end, and a finger on a piece of furniture
+        // is moving the furniture. A draw that started anyway would leave a
+        // wall behind the thing the man meant to move.
+        if (_armed && _moving == null && _movingItem == null) {
+          _dragFrom = _hit?.point ?? _view.toModel(e.localPosition);
+        }
       });
     } else if (_pointers.length == 2) {
       final List<Offset> p = _pointers.values.toList();
@@ -641,6 +670,10 @@ class PlanCanvasState extends State<PlanCanvas> {
       _pinchFocal = (p[0] + p[1]) / 2;
       _dragging = false;
       _downScreen = null;
+      // Two fingers are looking around, not drawing: the draw that the first
+      // finger may have started is dropped, or lifting the second finger would
+      // land a wall across everything the pan went past.
+      _dragFrom = null;
     }
   }
 
@@ -673,6 +706,14 @@ class PlanCanvasState extends State<PlanCanvas> {
     // the pen is down or up. A sheet that draws the moment a finger travels is
     // a sheet that turns every scroll, every wobble and every attempt to look
     // at the other end of the drawing into a wall nobody asked for.
+    // The pen is up: one finger draws, the way it does in CAD. The line runs
+    // from where the finger went down to where it is now, and lifting the
+    // finger ends it. Looking around stays on two fingers, which the pinch
+    // branch above has already taken.
+    if (_armed && _moving == null && _movingItem == null) {
+      setState(() => _updateCursor(e.localPosition));
+      return;
+    }
     if (_movingItem == null && _moving == null) {
       final Offset delta = e.localPosition - before;
       if (delta != Offset.zero) {
@@ -801,8 +842,14 @@ class PlanCanvasState extends State<PlanCanvas> {
           now.difference(lastAt) < const Duration(milliseconds: 400) &&
           (lastPoint - e.localPosition).distance < 28) {
         setState(() {
-          _drawArmed = !_drawArmed;
-          widget.onPenArmed?.call(_drawArmed);
+          // The page owns the pen when it asked for it: the toggle is
+          // reported there. On a canvas nobody owns, the canvas keeps it.
+          final bool next = !_armed;
+          if (widget.onPenArmed == null) {
+            _ownPen = next;
+          } else {
+            widget.onPenArmed!(next);
+          }
           _anchor = null;
           _chainFirst = null;
           _cursor = null;
@@ -865,6 +912,23 @@ class PlanCanvasState extends State<PlanCanvas> {
         _downScreen = null;
       });
     }
+    final Offset? dragFrom = _dragFrom;
+    _dragFrom = null;
+    if (wasSingle && _armed && _dragging && dragFrom != null) {
+      // A drag with the pen up is a wall: the finger went down at one point and
+      // lifted at another, and that is the line. The chain carries on from the
+      // point the finger left, so a room is four drags and no extra taps.
+      final Offset to = _hit?.point ?? _view.toModel(e.localPosition);
+      setState(() {
+        _commit(dragFrom, to);
+        _anchor = to;
+        _chainFirst = null;
+        _cursor = to;
+        _dragging = false;
+        _downScreen = null;
+      });
+      return;
+    }
     if (wasSingle && tap && widget.beamMode) {
       final String? key = _memberAt(_view.toModel(e.localPosition));
       setState(() {
@@ -887,7 +951,7 @@ class PlanCanvasState extends State<PlanCanvas> {
       if (i != null) widget.onColumnTap?.call(i.$1, i.$2);
       return;
     }
-    if (wasSingle && tap && _hit != null && !_drawArmed) {
+    if (wasSingle && tap && _hit != null && !_armed) {
       // The pen is down: a tap on the sheet names nothing and draws nothing.
       setState(() {
         _anchor = null;
@@ -994,7 +1058,7 @@ class PlanCanvasState extends State<PlanCanvas> {
               readOnly: widget.readOnly,
               labelSink: _labels,
               balloonSink: _balloons,
-              penArmed: _drawArmed,
+              penArmed: _armed,
               sections: widget.sections,
             ),
           ),
@@ -1007,7 +1071,7 @@ class PlanCanvasState extends State<PlanCanvas> {
         final Widget withBadge = Stack(
           children: <Widget>[
             Positioned.fill(child: painted),
-            if (_drawArmed)
+            if (_armed)
               Positioned(
                 top: 14,
                 left: 0,

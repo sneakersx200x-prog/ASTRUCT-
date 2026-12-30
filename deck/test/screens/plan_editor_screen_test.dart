@@ -623,7 +623,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PopupMenuItem<String>).first);
+    // By name: the menu is a list the page may reorder (Wall is first now,
+    // by request), and a test that takes the first item breaks on the order
+    // rather than on the behaviour it means to check.
+    await tester.tap(find.text(tr('Door')).last);
     await tester.pumpAndSettle();
 
     final Object? openings = state.project!.modules['walls']?['openings'];
@@ -972,7 +975,11 @@ void main() {
     expect(openings.first['wallId'], rows.first['id']);
   });
 
-  testWidgets('a drag moves the sheet, and the two taps are the drawing', (
+  // The gesture changed on purpose: with the pen up one finger draws, and two
+  // fingers move the sheet. The old contract was one finger to pan and a hidden
+  // double tap to arm; a man who draws in AutoCAD asked for the opposite, and
+  // this test now describes what the page does.
+  testWidgets('with the pen up one finger draws, and two fingers move the sheet', (
     WidgetTester tester,
   ) async {
     addTearDown(tester.view.reset);
@@ -990,43 +997,32 @@ void main() {
     final PlanCanvasState canvas = tester.state<PlanCanvasState>(find.byType(PlanCanvas));
     final Rect rect = tester.getRect(find.byType(PlanCanvas));
 
-    // A finger that travels across the sheet moves the sheet. It draws nothing
-    // and leaves no anchor behind: the wall starts with a tap that means it.
-    final Offset before = canvas.screenOf(Offset.zero);
-    final TestGesture g = await tester.startGesture(rect.topLeft + const Offset(120, 300));
+    // One finger, pen up: the wall runs from where the finger went down to
+    // where it lifted, and the lift ends it.
+    final TestGesture draw = await tester.startGesture(rect.topLeft + const Offset(120, 300));
     await tester.pump();
-    await g.moveTo(rect.topLeft + const Offset(280, 316));
+    await draw.moveTo(rect.topLeft + const Offset(280, 316));
     await tester.pump();
-    expect(
-      canvas.showingReadout,
-      isFalse,
-      reason: 'a drag is a pan, not a wall: the chip would say a length nobody '
-          'asked to draw',
-    );
+    await draw.up();
+    await tester.pumpAndSettle();
+    expect(_rows(state), hasLength(1),
+        reason: 'one finger with the pen up did not draw a wall');
 
-    await g.up();
+    // Two fingers, pen up: the sheet moves and nothing is drawn.
+    final Offset before = canvas.screenOf(Offset.zero);
+    final TestGesture a = await tester.startGesture(rect.center);
+    final TestGesture b = await tester.startGesture(rect.center + const Offset(40, 0));
+    await tester.pump();
+    await a.moveBy(const Offset(30, 20));
+    await b.moveBy(const Offset(30, 20));
+    await tester.pump();
+    await a.up();
+    await b.up();
     await tester.pumpAndSettle();
     expect(canvas.screenOf(Offset.zero), isNot(before),
-        reason: 'the sheet did not move: a drag that draws nothing and moves '
-            'nothing is a dead page');
-    expect(_rows(state), isEmpty,
-        reason: 'the drag wrote a wall into the project');
-
-    // The two taps are the drawing: the first starts it, the second ends it.
-    await tester.tapAt(rect.topLeft + const Offset(120, 300));
-    await tester.pump();
-    // The canvas reads DateTime.now() for its double tap, and pump() does not
-    // move that clock: two taps in a row in a test are a double tap unless real
-    // time passes between them.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 500)),
-    );
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.tapAt(rect.topLeft + const Offset(280, 316));
-    await tester.pump();
-
+        reason: 'two fingers did not move the sheet');
     expect(_rows(state), hasLength(1),
-        reason: 'the two taps did not draw a wall');
+        reason: 'a two-finger pan drew a wall');
   });
 
   testWidgets('the walls are the project\'s: the page opens again on the wall '

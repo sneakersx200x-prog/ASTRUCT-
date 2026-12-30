@@ -139,9 +139,12 @@ void main() {
         'wLive': 3.0,
         'fcu': 30.0,
         'fy': 400.0,
-        'cover': 20.0,
         'barDia': 12.0,
-      };
+      }
+      // The cover is read from the cover module since 35abe65ae ("one cover,
+      // one key"): the slab module no longer owns a second copy of it, so a
+      // fixture that writes it there is writing a key nothing reads.
+      ..modules['cover'] = <String, dynamic>{'slab': 20.0};
     final SlabFromProject read = slabFromProject(p);
     expect(read.missing, isEmpty);
     expect(read.shortContinuity, 0);

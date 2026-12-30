@@ -887,6 +887,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _selected = null;
                   _selectedItem = null;
                 }),
+                penArmed: _penArmed,
                 onPenArmed: (bool v) => setState(() => _penArmed = v),
                 // A hold on bare sheet: nothing is held any more.
                 onCleared: () => setState(() {
@@ -948,6 +949,9 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             // The whole instruction: clipped at one line it read "no walls yet:
             // tap twice to dr", and the half a reader keeps is not the half
             // that tells him what to do.
+            // The truth about the gesture that exists now: the pen is in the
+            // Add menu, and a drag on the sheet draws. The old line told him to
+            // tap twice, which armed a pen he did not know he had armed.
             tr('no walls yet: tap twice to draw one'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1028,6 +1032,34 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     child: count,
                   ),
           ),
+          // The pen, on the bar and not behind a menu: whether the drawing
+          // tool is up is the one thing a man must be able to see without
+          // opening anything. A pen whose state is invisible is a page that
+          // draws when he did not ask and stays still when he did.
+          // The pen, and it costs the bar 28 px: the style is what holds it
+          // there, because an IconButton in Material 3 takes its size from the
+          // button style and ignores constraints set on the widget.
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(20, 20),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
+              ),
+              tooltip: _penArmed
+                  ? tr('Pen is up: tap to put it down')
+                  : tr('Pick the pen up: drag on the sheet to draw a wall'),
+              onPressed: () => setState(() => _penArmed = !_penArmed),
+              icon: Icon(
+                _penArmed ? Icons.draw : Icons.edit_outlined,
+                size: 18,
+                color: _penArmed ? t.blue : t.muted,
+              ),
+            ),
+          ),
           IconButton(
             tooltip: _squareSnap
                 ? tr('Square walls: tap to draw any angle')
@@ -1075,11 +1107,35 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                     _beamTool = !_beamTool;
                     if (_beamTool) _columnTool = false;
                   });
+                case 'wall':
+                  // Picking the wall picks the pen up. One tap, on a control
+                  // that says what it does, instead of a double tap on bare
+                  // sheet that nothing mentions.
+                  setState(() {
+                    _penArmed = true;
+                    _columnTool = false;
+                    _beamTool = false;
+                  });
                 default:
                   _addItem(v);
               }
             },
             itemBuilder: (BuildContext c) => <PopupMenuEntry<String>>[
+              // The wall is the first thing in the menu because it is the first
+              // thing the page is for: a man who opens Add to draw a wall finds
+              // it at the top, ticked when the pen is up, and not missing.
+              PopupMenuItem<String>(
+                value: 'wall',
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.timeline,
+                        size: 18, color: _penArmed ? t.blue : null),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('Wall: drag on the sheet'))),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
               PopupMenuItem<String>(value: 'door', child: Text(tr('Door'))),
               PopupMenuItem<String>(value: 'window', child: Text(tr('Window'))),
               const PopupMenuDivider(),
