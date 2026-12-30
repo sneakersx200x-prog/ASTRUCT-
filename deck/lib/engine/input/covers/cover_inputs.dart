@@ -21,6 +21,7 @@
 
 import 'durability_table.dart';
 
+import '../dimensions.dart';
 enum PlasterType {
   none,
   cementMortar,
@@ -218,9 +219,9 @@ class CoverInputs {
     this.aggregateKnown = true,
     this.beamSupportKnown = true,
     this.prestressedKnown = true,
-    this.beamWidthMm = 250,
-    this.columnLeastDimensionMm = 300,
-    this.slabThicknessMm = 140,
+    this.beamWidthMm = kBeamWidthMm,
+    this.columnLeastDimensionMm = kColumnLeastDimensionMm,
+    this.slabThicknessMm = kSlabThicknessMm,
     this.exposure = ExposureClass.carbonation,
     this.durabilityCoverMm = 0,
     this.durabilityCondition,

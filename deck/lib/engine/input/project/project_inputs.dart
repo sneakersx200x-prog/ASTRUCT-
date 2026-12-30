@@ -7,6 +7,7 @@
 // the inputs and passes down. Nothing here reaches for a static instance, and
 // nothing here calls into a design - it carries values and reads them.
 import '../covers/cover_inputs.dart';
+import '../dimensions.dart';
 import '../tools/bar_schedule.dart' show hisBeamBottomMm, hisBeamTopMm;
 import 'project.dart';
 import '../covers/durability_table.dart';
@@ -15,8 +16,9 @@ import '../covers/durability_table.dart';
 class ProjectInputs {
   const ProjectInputs({
     this.project,
-    this.beamWidthMm = 250,
-    this.columnLeastDimensionMm = 300,
+    this.beamWidthMm = kBeamWidthMm,
+    this.columnLeastDimensionMm = kColumnLeastDimensionMm,
+    this.slabThicknessMm,
   }) : supplied = true;
 
   /// No project open: the app's own demo values, which is what every screen
@@ -27,8 +29,9 @@ class ProjectInputs {
   /// than a beam designed on the demo's numbers.
   const ProjectInputs.empty()
     : project = null,
-      beamWidthMm = 250,
-      columnLeastDimensionMm = 300,
+      beamWidthMm = kBeamWidthMm,
+      columnLeastDimensionMm = kColumnLeastDimensionMm,
+      slabThicknessMm = null,
       supplied = false;
 
   /// False only for [ProjectInputs.empty]. A design that reads an input it was
@@ -42,6 +45,24 @@ class ProjectInputs {
 
   /// The column's least dimension in millimetres, from the same building.
   final double columnLeastDimensionMm;
+
+  /// The slab's thickness in millimetres, from the same building. The cover
+  /// rule takes it: a cover chosen for a 140 mm slab is not the cover of a
+  /// 250 mm one, and the rule used to read a 140 of its own while the design
+  /// read the building's.
+  ///
+  /// Null means "read it from the project", which is what every call site that
+  /// only holds a project needs: the thickness lives at `model/slabThicknessM`,
+  /// the same key the model itself is built from, so a caller with no model in
+  /// hand still gets the slab that is being poured.
+  final double? slabThicknessMm;
+
+  /// The slab's thickness in millimetres: the number handed in, or the
+  /// project's own, or the app's opening value when there is no project.
+  double get slabThicknessOf =>
+      slabThicknessMm ??
+      (project?.maybeNumber('model', 'slabThicknessM') ?? kSlabThicknessM) *
+          1000;
 
   double number(String module, String key, double fallback) =>
       project?.number(module, key, fallback) ?? fallback;
@@ -191,7 +212,6 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     columnMm: read('column', 25, 'column cover'),
     footingMm: readIn('footings', 'cover', 50, 'footing cover'),
     fireHours: read('fireHours', 2, 'fire period'),
-    slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
     columnPlasterMm: a.number('cover', 'columnPlaster', 0),
@@ -222,6 +242,11 @@ CoverReadiness coverReadiness(ProjectInputs i) {
     // column's least section dimension, 200 to 450 mm in جدول ٢-٢٨ - so a
     // screen writing a cover into it would have been wrong twice.
     columnLeastDimensionMm: a.columnLeastDimensionMm,
+    // The slab's own thickness, from the building the design is running on.
+    // The rule used to read `cover/slabThickness` with a 140 of its own, and no
+    // screen in the app writes that key: a dead key overriding the live
+    // number, so the cover was chosen for a 140 mm slab whatever was poured.
+    slabThicknessMm: i.slabThicknessOf,
     // The environment's cover comes from the condition the project chose,
     // read off tables (2-21) to (2-23) with its own prestressed column. It used
     // to come from `cover/durability`, a bare number no screen wrote, so the

@@ -28,7 +28,7 @@
 // engineer sees which is which.
 
 import 'dart:math' as math;
-
+import '../../input/dimensions.dart';
 import '../beam/beam_engine.dart';
 import '../misc/column_interaction.dart';
 import '../../input/tools/development_length.dart';
@@ -75,7 +75,7 @@ class PortalFrameInput {
   const PortalFrameInput({
     this.spanM = 6.0,
     this.heightM = 4.0,
-    this.beamWidthMm = 250,
+    this.beamWidthMm = kBeamWidthMm,
     this.beamDepthMm = 600,
     this.columnWidthMm = 300,
     this.columnDepthMm = 500,

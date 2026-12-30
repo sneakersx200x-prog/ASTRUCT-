@@ -18,6 +18,7 @@
 
 import '../../input/covers/cover_table.dart'
     show CoverColumn, designCover;
+import '../../input/dimensions.dart';
 import '../../input/project/crack_section.dart';
 import '../../input/project/project.dart';
 import '../../input/project/project_inputs.dart';
@@ -100,7 +101,8 @@ ColumnsConfig columnsConfigOf({
   final ProjectInputs inputs = ProjectInputs(
     project: project,
     beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-    columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
+    columnLeastDimensionMm: (model?.columnSideM ?? kColumnSideM) * 1000,
+    slabThicknessMm: (model?.slabThicknessM ?? kSlabThicknessM) * 1000,
   );
   final List<double>? heights = model?.storeyHeights;
   final ColumnEndCase? endCase = columnEndCaseOf(project);
@@ -178,7 +180,8 @@ ColumnsConfig columnsConfigOf({
   final ProjectInputs inputs = ProjectInputs(
     project: project,
     beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-    columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
+    columnLeastDimensionMm: (model?.columnSideM ?? kColumnSideM) * 1000,
+    slabThicknessMm: (model?.slabThicknessM ?? kSlabThicknessM) * 1000,
   );
   final MaterialsReadiness g = materialsReadiness(inputs);
   return (fcu: g.fcu, fy: g.fy);

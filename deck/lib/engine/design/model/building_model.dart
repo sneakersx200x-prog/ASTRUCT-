@@ -16,6 +16,7 @@ import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
 import '../layout/layout_engine.dart';
 import '../../input/loads/load_model.dart';
+import '../../input/dimensions.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -414,8 +415,8 @@ class BuildingModel {
     this.floors = 5,
     this.storeyHeightM = 3.1,
     this.storeyHeights,
-    this.columnSideM = 0.50,
-    this.beamWidthM = 0.25,
+    this.columnSideM = kColumnSideM,
+    this.beamWidthM = kBeamWidthM,
     double? slabThicknessM,
     this.stairI,
     this.stairJ,

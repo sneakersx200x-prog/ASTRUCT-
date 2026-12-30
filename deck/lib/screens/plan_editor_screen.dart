@@ -12,6 +12,7 @@
 // step.
 
 import 'dart:async';
+import '../engine/input/dimensions.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1261,7 +1262,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       final ProjectInputs inputs = ProjectInputs(
         project: app.project,
         beamWidthMm: (m.beamWidthM > 0 ? m.beamWidthM : 0.25) * 1000,
-        columnLeastDimensionMm: (m.columnSideM > 0 ? m.columnSideM : 0.3) * 1000,
+        columnLeastDimensionMm: (m.columnSideM > 0 ? m.columnSideM : kColumnSideM) * 1000,
       );
       final MaterialsReadiness grades = materialsReadiness(inputs);
       final ColumnsConfig c = columnsConfigOf(
@@ -1480,7 +1481,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         final ProjectInputs inputs = ProjectInputs(
           project: project,
           beamWidthMm: (mm.beamWidthM > 0 ? mm.beamWidthM : 0.25) * 1000,
-          columnLeastDimensionMm: (mm.columnSideM > 0 ? mm.columnSideM : 0.3) * 1000,
+          columnLeastDimensionMm: (mm.columnSideM > 0 ? mm.columnSideM : kColumnSideM) * 1000,
         );
         final MaterialsReadiness grades = materialsReadiness(inputs);
         final BeamLine beamLine = line;

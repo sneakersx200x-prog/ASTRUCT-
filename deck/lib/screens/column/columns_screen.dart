@@ -23,6 +23,7 @@
 //   columns the frame never reached - named, not designed on a zero moment;
 //   rows - one per column group, each carrying its own section and steel.
 import 'package:flutter/material.dart';
+import '../../engine/input/dimensions.dart';
 
 import '../../engine/design/column/column_checks.dart';
 import '../../engine/design/column/column_engine.dart';
@@ -179,7 +180,8 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
     final ProjectInputs inputs = ProjectInputs(
       project: project,
       beamWidthMm: (model?.beamWidthM ?? 0.25) * 1000,
-      columnLeastDimensionMm: (model?.columnSideM ?? 0.3) * 1000,
+      columnLeastDimensionMm: (model?.columnSideM ?? kColumnSideM) * 1000,
+      slabThicknessMm: (model?.slabThicknessM ?? kSlabThicknessM) * 1000,
     );
     final MaterialsReadiness grades = materialsReadiness(inputs);
 
