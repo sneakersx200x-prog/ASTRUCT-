@@ -17,6 +17,7 @@ import 'drawing_palette.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'sheet_drawing_page.dart';
+import 'arabic_shape.dart';
 
 /// The room the section takes on the sheet: it is a drawing, so it is drawn at
 /// the height the sheet gives it up to 150 mm of paper, never a 46 mm picture
@@ -85,6 +86,25 @@ pw.Widget _sectionWidget({
 /// engine sizes a group and nothing put it on paper. The rows are built by
 /// [rows] rather than inside the page, so a test can hold every printed number
 /// against the group it came from without reading a PDF.
+
+/// Where the numbers on the section came from, in the sheet's own language.
+///
+/// The page is what the contractor and the reviewer read, and the one thing a
+/// reviewer asks about a drawing of a column is who chose the section and who
+/// set the cover: a number the engineer typed and a number the engine picked
+/// are read differently. The report writes its own sentences - it does not go
+/// through the drawing dictionary - so the two languages are here.
+String _sourceNote(String lang, {required bool fromTheEngine}) =>
+    ReportShell.isArabic(lang)
+        ? (fromTheEngine
+            ? 'القطاع من اختيار المحرك؛ الغطا من المشروع، جدول 4-13'
+            : 'القطاع مكتوب على هذه الصفحة؛ الغطا من المشروع، جدول 4-13')
+        : (fromTheEngine
+            ? 'the section chosen by the engine · the cover from the project, '
+                'table 4-13'
+            : 'the section stated on this page · the cover from the project, '
+                'table 4-13');
+
 class ColumnSheet {
   const ColumnSheet._();
 
@@ -368,6 +388,20 @@ class ColumnSheet {
                 color: PdfColors.black,
               ),
             ),
+            // Shaped before it is printed: an Arabic line handed to pw.Text
+            // as it stands draws its letters unjoined and reads as a row of
+            // shapes. The shell's wrapper needs a layout context, and this
+            // line is one line - it is shaped here instead.
+            pw.Text(
+              ReportShell.isArabic(lang)
+                  ? shapeArabic(_sourceNote(lang, fromTheEngine: true))
+                  : _sourceNote(lang, fromTheEngine: true),
+              style: pw.TextStyle(
+                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                fontSize: 6.5,
+                color: PdfColors.grey700,
+              ),
+            ),
           ],
         ),
       ),
@@ -630,6 +664,16 @@ class ColumnSheet {
               ),
               style:
                   pw.TextStyle(font: f.latin, fontSize: 8, color: PdfColors.black),
+            ),
+            pw.Text(
+              ReportShell.isArabic(lang)
+                  ? shapeArabic(_sourceNote(lang, fromTheEngine: true))
+                  : _sourceNote(lang, fromTheEngine: true),
+              style: pw.TextStyle(
+                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                fontSize: 6.5,
+                color: PdfColors.grey700,
+              ),
             ),
           ],
         ),
