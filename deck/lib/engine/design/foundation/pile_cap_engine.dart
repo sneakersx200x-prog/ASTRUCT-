@@ -1417,12 +1417,14 @@ PileCapResult? designPileCap(PileCapInput input) {
   final asTop = kFoundationShrinkageSteel * 1000 * input.thicknessMm;
 
   CapCheck check(
+    String id,
     String name,
     double demand,
     double capacity,
     String unit, {
     String? note,
   }) => CapCheck(
+    id: id,
     name: name,
     verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
     demand: demand,
@@ -1497,6 +1499,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // is not a service load, and dividing it by a factor is a guess.
       if (d.pileLoadMaxServiceKn != null && input.pileCapacityKn != null)
         check(
+          'cap.pileCapacity',
           tr('PILE CAPACITY'),
           d.pileLoadMaxServiceKn!,
           input.pileCapacityKn!,
@@ -1509,6 +1512,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         )
       else
         CapCheck(
+          id: 'cap.pileCapacity',
           name: tr('PILE CAPACITY'),
           verdict: CapVerdict.notComputed,
           unit: 'kN',
@@ -1531,6 +1535,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // stops passing silently.
       if (d.pileLoadMinServiceKn == null)
         CapCheck(
+          id: 'cap.uplift',
           name: tr('PILE IN UPLIFT'),
           verdict: CapVerdict.notComputed,
           unit: 'kN',
@@ -1542,6 +1547,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         )
       else if (d.noTension == true)
         CapCheck(
+          id: 'cap.uplift',
           name: tr('PILE IN UPLIFT'),
           verdict: CapVerdict.notApplicable,
           demand: 0,
@@ -1553,6 +1559,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         )
       else
         CapCheck(
+          id: 'cap.uplift',
           name: tr('PILE IN UPLIFT'),
           verdict: CapVerdict.overLimit,
           demand: -d.pileLoadMinServiceKn!,
@@ -1566,6 +1573,7 @@ PileCapResult? designPileCap(PileCapInput input) {
           ),
         ),
       check(
+        'cap.punchingColumn',
         tr('PUNCHING AT COLUMN'),
         d.qUpColumnStress,
         d.qCup,
@@ -1576,6 +1584,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ]),
       ),
       check(
+        'cap.punchingPile',
         tr('PUNCHING AT PILE'),
         d.qUpPileStress,
         d.qCupPile,
@@ -1592,6 +1601,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // not square - and the row was the only verdict on the screen.
       ...oneWayShear(d, input),
       check(
+        'cap.flexureX',
         tr('FLEXURE X'),
         d.momentX,
         d.muMaxX,
@@ -1601,6 +1611,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ]),
       ),
       check(
+        'cap.flexureY',
         tr('FLEXURE Y'),
         d.momentY,
         d.muMaxY,
@@ -1610,6 +1621,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ]),
       ),
       check(
+        'cap.clearSpacing',
         tr('CLEAR SPACING'),
         math.max(
           25.0,
@@ -1622,6 +1634,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ),
       ),
       check(
+        'cap.crackWidth',
         tr('CRACK WIDTH'),
         d.wk,
         input.exposureWmaxMm,
@@ -1632,6 +1645,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ),
       ),
       check(
+        'cap.bearing',
         tr('BEARING'),
         input.puKn,
         d.bearingCapacityKn,
@@ -1643,6 +1657,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // and it is REVIEW - not PASS, because the straight length is genuinely
       // short, and not FAIL, because nothing about the concrete is wrong.
       CapCheck(
+        id: 'cap.anchorage',
         name: tr('ANCHORAGE'),
         verdict: d.ldAdopted <= d.availableAnchorage
             ? CapVerdict.withinLimit
@@ -1772,6 +1787,7 @@ PileCapResult? designPileCap(PileCapInput input) {
         ),
       ),
       check(
+        'cap.pileSpacing',
         tr('PILE SPACING'),
         input.pileDiameterMm * 3,
         d.minSpacing,
@@ -1796,6 +1812,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // `capacity` is what the cap actually carries. They were named the other
       // way round and a test read the row backwards because of it.
       check(
+        'cap.minimumTensileSteel',
         tr('MINIMUM TENSILE STEEL'),
         d.asMinPerMetre, // required by cl 6-7-1 item 2
         // What the cap carries, not what its flexure alone asked for: the mat
@@ -1834,6 +1851,7 @@ PileCapResult? designPileCap(PileCapInput input) {
       // never less than the smaller column dimension. The engine sized on this
       // floor and never said on the row whether the cap it designed met it.
       check(
+        'cap.minimumThickness',
         tr('MINIMUM THICKNESS'),
         input.minThicknessMm,
         input.thicknessMm,
@@ -1862,6 +1880,7 @@ List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
     final int lifting = d.pileQ.where((double q) => q < 0).length;
     return <CapCheck>[
       CapCheck(
+        id: 'cap.oneWayShearX',
         name: tr('ONE-WAY SHEAR X'),
         verdict: CapVerdict.notComputed,
         unit: 'N/mm²',
@@ -1875,6 +1894,7 @@ List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
         ),
       ),
       CapCheck(
+        id: 'cap.oneWayShearY',
         name: tr('ONE-WAY SHEAR Y'),
         verdict: CapVerdict.notComputed,
         unit: 'N/mm²',
@@ -1886,6 +1906,7 @@ List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
   }
   return <CapCheck>[
       _capCheck(
+        'cap.oneWayShearX',
         tr('ONE-WAY SHEAR X'),
         d.shearStressX,
         d.qCu,
@@ -1902,6 +1923,7 @@ List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
         ),
       ),
       _capCheck(
+        'cap.oneWayShearY',
         tr('ONE-WAY SHEAR Y'),
         d.shearStressY,
         d.qCu,
@@ -1920,12 +1942,14 @@ List<CapCheck> oneWayShear(PileCapDesign d, PileCapInput input) {
 }
 
 CapCheck _capCheck(
+  String id,
   String name,
   double demand,
   double capacity,
   String unit, {
   String? note,
 }) => CapCheck(
+  id: id,
   name: name,
   verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
   demand: demand,

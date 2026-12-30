@@ -25,6 +25,10 @@ import '../design/beam/beam_engine.dart';
 import '../design/foundation/footing_engine.dart';
 import '../design/loads/beam_loads.dart';
 import '../design/model/building_model.dart';
+import 'check_source.dart';
+import '../design/foundation/pile_cap_checks.dart';
+import '../design/foundation/pile_cap_engine.dart';
+import '../design/foundation/pile_cap_from_model.dart';
 import '../design/shrinkage/shrinkage_steel.dart';
 import '../design/slab/slab_clause_checks.dart';
 import '../design/slab/slab_panels_for_model.dart';
@@ -76,6 +80,42 @@ const String kChecksNotCollected =
 /// element that produced none.
 List<ElementCheck> checksForModel(ProjectReading reading) {
   final List<ElementCheck> out = <ElementCheck>[];
+
+  // The pile caps: every row the cap designed, cited or not.
+  //
+  // `checkOfCapRow` was written and never called, and the reading carried no
+  // caps, so these rows never reached this list - a number on the cap screen
+  // with a name and nothing behind it. A row that has no clause yet is printed
+  // with `NoCitationYet` and counted as work to do: skipping it would be a
+  // silent refusal, and a silent refusal is the one thing this list must never
+  // be.
+  final PileCapsFromModel? caps = reading.pileCaps;
+  if (caps != null) {
+    for (final PileCapAtColumn cap in caps.caps) {
+      final List<CapCheck> rows = cap.result?.checks ?? const <CapCheck>[];
+      for (final CapCheck row in rows) {
+        final CheckSource source = row.source ??
+            NoCitationYet('${row.name} - the clause is not read yet');
+        out.add(ElementCheck(
+          elementId: 'cap-${cap.column}',
+          elementName: 'Pile cap ${cap.column}',
+          elementCode: cap.column,
+          check: checkOfCapRow(
+            row,
+            id: row.id,
+            elementId: 'cap-${cap.column}',
+            nameKey: row.name,
+            source: switch (source) {
+              ClauseSource(:final String clause, :final String page) =>
+                SourceRef.code(clause, page: page),
+              AppDecision(:final String why) => SourceRef.method(why),
+              NoCitationYet(:final String what) => SourceRef.method(what),
+            },
+          ),
+        ));
+      }
+    }
+  }
 
   // The footings: three checks each, made by the footing engine itself.
   final FootingsDesign? footings = reading.footings;

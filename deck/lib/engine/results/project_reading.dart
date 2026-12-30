@@ -15,6 +15,7 @@ import '../design/column/column_engine.dart';
 import '../design/column/columns_config_of.dart';
 import '../design/column/effective_length.dart';
 import '../design/foundation/footing_engine.dart';
+import '../design/foundation/pile_cap_from_model.dart';
 import '../design/loads/beam_loads.dart';
 import '../input/project/crack_section.dart';
 import '../design/misc/frame3_for_model.dart';
@@ -50,6 +51,7 @@ import 'service_ratio_read.dart' show serviceRatioReadOf;
 class ProjectReading {
   const ProjectReading({
     required this.grades,
+    this.pileCaps,
     required this.columns,
     this.beams = const <({BeamLine line, BeamLineDesign design})>[],
     this.slabOnGround = false,
@@ -71,6 +73,14 @@ class ProjectReading {
   /// The grades the project states, and the ones it does not. Empty [unset]
   /// means the chain ran; a name in it means nothing below was designed.
   final MaterialsReadiness grades;
+
+  /// The pile caps under this building's columns, or null when the project has
+  /// no cap at all.
+  ///
+  /// The reading carried no caps, so `checkOfCapRow` - the one bridge from a
+  /// `CapCheck` to a row on the checks tab - had no caller and no data: the
+  /// strut and the two node rows never reached the tab, whatever they cited.
+  final PileCapsFromModel? pileCaps;
 
   final ColumnsDesign? columns;
 
@@ -149,6 +159,7 @@ class ProjectReading {
     ColumnsDesign? columns;
     FootingsDesign? footings;
     BarSchedule? schedule;
+    PileCapsFromModel? pileCaps;
     SlabPanels? slabs;
     List<({BeamLine line, BeamLineDesign design})> beams =
         const <({BeamLine line, BeamLineDesign design})>[];
@@ -261,6 +272,15 @@ class ProjectReading {
       // building with no cap - not a cap nobody measured.
       final bool pileCapInProject =
           project.has('pileCap', 'pileCount') || project.has('pileCap', 'thickness');
+      // The caps themselves, from the same builder the footings card and the
+      // plate read: a second design here would be a second number for one cap.
+      pileCaps = pileCapInProject
+          ? pileCapsFromColumns(
+              columns,
+              config: pileDesignConfigOf(project),
+              model: model,
+            )
+          : null;
       // The walls the plan holds, measured wall by wall: its own length, its
       // own height, its own openings. The brick is the project's own; a project
       // that states no brick gets no masonry section rather than a brick nobody
@@ -374,6 +394,7 @@ class ProjectReading {
     }
     return ProjectReading(
       grades: grades,
+      pileCaps: pileCaps,
       columns: columns,
         beams: beams,
         slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
