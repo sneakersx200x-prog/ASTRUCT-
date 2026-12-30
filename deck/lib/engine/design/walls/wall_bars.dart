@@ -170,7 +170,14 @@ class WallBarCall {
     // chip: this sentence is what reaches the report, the DXF and the check
     // screen, and a note that lives in one of them is missing from the other two.
     final atCeiling = (spacingMm - maxSpacingMm).abs() < 0.5;
-    return '${satisfiesDesign ? 'OK' : 'FAIL'} $call each face - '
+    // OK means the row passes, and the row passes on two numbers: the area the
+    // call carries and the spacing it is set out at. The prefix used to follow
+    // the area alone, so a bar at 200 mm under a 180 mm ceiling printed
+    // "OK ... spacing 200 <= 180 mm" over a verdict of FAIL - the row's own
+    // sentence disagreeing with the row's own state.
+    final withinCeiling = spacingMm <= maxSpacingMm + 1e-9;
+    final ok = satisfiesDesign && withinCeiling;
+    return '${ok ? 'OK' : 'FAIL'} $call each face - '
         '${providedPerFaceMm2PerM.toStringAsFixed(0)} mm2/m a face '
         '(${providedTotalMm2PerM.toStringAsFixed(0)} both faces) against '
         '${requiredPerFaceMm2PerM.toStringAsFixed(0)} required a face; '

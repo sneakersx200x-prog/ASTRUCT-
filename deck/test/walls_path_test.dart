@@ -237,6 +237,19 @@ void main() {
     );
     expect(hit.verdict, CheckVerdict.review);
     expect(hit.noteEn, contains('W1'));
-    expect(w2.verdict, CheckVerdict.review);
+    // The wall is not a pass, and the row that decides it is the spacing of the
+    // bars the engineer entered: phi 12 at 200 mm against the 180 mm ceiling
+    // (15 x 12), 6-5-2-2-2 p.6-62. This read `review` until the row's note was
+    // rebuilt from the bars the verdict measures: the note used to print the
+    // engine's own choice, T10@150, which sits on its ceiling and passes, so a
+    // row about other bars wore the word OK under a verdict of FAIL.
+    final Check horizontalSpacing = w2.checks.firstWhere(
+      (Check c) => c.id == 'horizontal_bar_spacing',
+    );
+    expect(horizontalSpacing.verdict, CheckVerdict.fail);
+    expect(horizontalSpacing.noteEn, startsWith('FAIL'));
+    expect(horizontalSpacing.noteEn, contains('T12@200'));
+    expect(horizontalSpacing.noteEn, contains('200 <= 180'));
+    expect(w2.verdict, CheckVerdict.fail);
   });
 }

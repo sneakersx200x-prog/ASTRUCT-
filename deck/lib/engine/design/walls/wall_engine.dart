@@ -1246,6 +1246,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   double? horizontalProvidedPerFace;
   String steelSpacingCheck;
   String horizontalSpacingCheck;
+  // The engine's own choice, kept so a row whose bars the engineer entered can
+  // still say what it would have chosen. Null until the choice is made.
+  WallBars? chosenBars;
   final tMm = w.t;
   final lengthMm = w.length;
   if (asPerFace == null || asPerFace <= 0) {
@@ -1288,6 +1291,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
     asProvidedPerFace = bars.vertical.placed
         ? bars.vertical.providedPerFaceMm2PerM * lengthMm / 1000
         : null;
+    chosenBars = bars;
     steelSpacingCheck = bars.vertical.note;
     horizontalBarDiaMm =
         bars.horizontal.placed ? bars.horizontal.diameterMm : null;
@@ -1322,13 +1326,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
           enteredVSpace *
           lengthMm /
           1000;
-      if (engineDia > 0 &&
-          (engineDia != enteredVDia || engineSpace != enteredVSpace)) {
-        steelSpacingCheck = '$steelSpacingCheck The bars entered are phi '
-            '${_n(enteredVDia)} at ${_n(enteredVSpace)} mm, and they are the '
-            'ones checked and drawn; the engine would have chosen phi '
-            '${_n(engineDia)} at ${_n(engineSpace)} mm.';
-      }
+      // The note is rebuilt below, from the entered pair, once the ceilings
+      // that pair sets are known.
     }
     final double? enteredHDia = w.hBarDiaMm;
     final double? enteredHSpace = w.hBarSpacingMm;
@@ -1348,13 +1347,8 @@ WallDesign designWall(WallInput w, WallConfig c) {
           enteredHSpace *
           lengthMm /
           1000;
-      if (engineDia > 0 &&
-          (engineDia != enteredHDia || engineSpace != enteredHSpace)) {
-        horizontalSpacingCheck = '$horizontalSpacingCheck The bars entered are '
-            'phi ${_n(enteredHDia)} at ${_n(enteredHSpace)} mm, and they are '
-            'the ones checked and drawn; the engine would have chosen phi '
-            '${_n(engineDia)} at ${_n(engineSpace)} mm.';
-      }
+      // The note is rebuilt below, from the entered pair, once the ceilings
+      // that pair sets are known.
     }
   }
 
@@ -1494,6 +1488,62 @@ WallDesign designWall(WallInput w, WallConfig c) {
         );
   final double? hCeiling = hCeilingCall?.mm;
   final double hFloor = wallHorizontalMinBar(w.seismicWall, effVBar ?? 0);
+
+  // The note has to describe the bars the row JUDGES.
+  //
+  // The verdict measures effVBar/effVSpace (the engineer's when he entered
+  // them, the engine's when he did not) against vCeiling and hCeiling, and the
+  // horizontal ceiling is 15 d_b of the vertical bar - so an entered vertical
+  // bar moves it. The note was built from the engine's own choice, which made a
+  // row read "OK T10@150 ... 150 <= 150" over a verdict of FAIL on the phi 12
+  // at 200 the wall is drawn with: one row, two pairs of bars. The note is
+  // built again here, from the pair the verdict measured, and the engine's
+  // choice follows as information rather than leading as the answer.
+  if (!barsFromEngine && chosenBars != null) {
+    String withEngineChoice(String note, WallBarCall chosen, double dia,
+        double space) {
+      if (chosen.diameterMm <= 0 ||
+          (chosen.diameterMm == dia && chosen.spacingMm == space)) {
+        return note;
+      }
+      return '$note The engine would have chosen phi ${_n(chosen.diameterMm)} '
+          'at ${_n(chosen.spacingMm)} mm.';
+    }
+
+    if (effVBar != null && effVSpace != null) {
+      final WallBarCall entered = WallBarCall(
+        face: WallSteelFace.vertical,
+        diameterMm: effVBar,
+        spacingMm: effVSpace,
+        requiredTotalMm2PerM: chosenBars!.vertical.requiredTotalMm2PerM,
+        maxSpacingMm: vCeiling,
+        maxSpacingClause: vCeilingClause,
+        minBarMm: chosenBars!.vertical.minBarMm,
+        areaBasis: chosenBars!.vertical.areaBasis,
+        placed: true,
+        maxProvidedPerFaceMm2PerM: chosenBars!.vertical.maxProvidedPerFaceMm2PerM,
+      );
+      steelSpacingCheck = withEngineChoice(
+          entered.note, chosenBars!.vertical, effVBar, effVSpace);
+    }
+    if (effHBar != null && effHSpace != null && hCeilingCall != null) {
+      final WallBarCall entered = WallBarCall(
+        face: WallSteelFace.horizontal,
+        diameterMm: effHBar,
+        spacingMm: effHSpace,
+        requiredTotalMm2PerM: chosenBars!.horizontal.requiredTotalMm2PerM,
+        maxSpacingMm: hCeilingCall.mm,
+        maxSpacingClause: hCeilingCall.clause,
+        minBarMm: hFloor,
+        areaBasis: chosenBars!.horizontal.areaBasis,
+        placed: true,
+        maxProvidedPerFaceMm2PerM:
+            chosenBars!.horizontal.maxProvidedPerFaceMm2PerM,
+      );
+      horizontalSpacingCheck = withEngineChoice(
+          entered.note, chosenBars!.horizontal, effHBar, effHSpace);
+    }
+  }
 
   // The M-N interaction of the section, as an EXTRA check.
   //
