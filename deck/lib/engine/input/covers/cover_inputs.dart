@@ -331,6 +331,11 @@ class CoverInputs {
   /// when the project has not stated one - a floor invented here would pass a
   /// cover the code does not allow, which is the defect the floor exists to
   /// catch.
+  // The sheet's own slab cover, 25 mm, sits inside the range table (2-21)
+  // prints for carbonation, 20 to 35 (40) mm, so it is a number the code
+  // allows and its source is the sheet. There is no table that prints a cover
+  // per member type - slab, beam, column, footing - which is why the four
+  // numbers that used to sit here had no printed line under them.
   double get _absoluteMinMm => _durabilityMm;
 
   List<CoverField> get fields => [
