@@ -28,6 +28,8 @@ class FrameMemberEnvelope {
     required this.minM,
     required this.maxMAtJ,
     required this.maxMCase,
+    required this.endMomentIKNm,
+    required this.endMomentJKNm,
     required this.minMCase,
     required this.maxV,
     required this.minV,
@@ -46,6 +48,17 @@ class FrameMemberEnvelope {
   final double maxM, minM;
   final bool maxMAtJ;
   final String maxMCase, minMCase;
+
+  /// The moment at each end, kN.m: the one with the larger magnitude over the
+  /// cases, signed as it acts.
+  ///
+  /// [maxM] and [minM] are the largest and smallest of the two ends over all
+  /// the cases - a pair for the member, not a pair for its ends. A reader that
+  /// needs the end a member is bolted at has to be given the end, and a joint
+  /// at the base carries a moment that the member's own governing end never
+  /// reports: the column's largest moment is at its top, so the base had no
+  /// number at all and the drawing printed none.
+  final double endMomentIKNm, endMomentJKNm;
 
   /// The shear and the axial, kN, as the largest magnitude either end sees,
   /// signed as it acts. A shear is reported by magnitude because a designer
@@ -115,6 +128,7 @@ FrameEnvelope? envelopeOfFrame(Frame frame, List<FrameCase> cases) {
     final shearIndex = vertical ? 0 : 1;
 
     double? maxM, minM, maxV, minV, maxN, minN;
+    double? endI, endJ;
     var maxMAtJ = false;
     var maxMCase = cases.first.name, minMCase = cases.first.name;
     var maxVCase = cases.first.name, minVCase = cases.first.name;
@@ -126,6 +140,13 @@ FrameEnvelope? envelopeOfFrame(Frame frame, List<FrameCase> cases) {
       if (f.length < 6) continue;
       for (final atJ in [false, true]) {
         final m = f[atJ ? 5 : 2];
+        // The end's own extreme, kept apart from the member's pair: the same
+        // magnitude test, one end at a time.
+        if (atJ) {
+          if (endJ == null || m.abs() > endJ.abs()) endJ = m;
+        } else {
+          if (endI == null || m.abs() > endI.abs()) endI = m;
+        }
         if (maxM == null || m > maxM) {
           maxM = m;
           maxMAtJ = atJ;
@@ -167,6 +188,8 @@ FrameEnvelope? envelopeOfFrame(Frame frame, List<FrameCase> cases) {
         maxMAtJ: maxMAtJ,
         maxMCase: maxMCase,
         minMCase: minMCase,
+        endMomentIKNm: endI ?? 0,
+        endMomentJKNm: endJ ?? 0,
         maxV: maxV!,
         minV: minV!,
         maxVCase: maxVCase,
