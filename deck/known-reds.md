@@ -66,3 +66,27 @@ Checked at `6e08dca79` and again at `cc9103fa8` on 30 December 2026.
   that was loaded`
 - `test/engine/soil_numbers_single_source_test.dart` - `a project saved before
   the move keeps its numbers, and says which old field they came from`
+
+## The list the gate reads
+
+One test name per line between the markers. The prose above says why each one is
+red; this block says which ones the gate is allowed to see without failing. A
+name here that is green fails the gate, so the list cannot grow older than the
+tree.
+
+<!-- gate:begin known reds -->
+every row cites the clause and the page the print gives it
+the rows print as Checks with their Arabic names and their state
+the pass cap is not reachable today, and this holds that as a fact rather than a hope
+the published size carries its own demand
+a cap is designed from the project block, with no typed capacity
+two spans give four cases: dead, dead+live, and one per span
+the inputs are built from the project that was loaded
+a project saved before the move keeps its numbers, and says which old field they came from
+a project with no aggregate size prints no size
+the cover card names every missing value, cut nowhere
+the soil entered: the pads the design made stand under the columns, and the layer can be turned on
+choosing a condition writes the key, and its cover follows
+the row is on the card, and it starts not set
+a project with no slab section makes no report, and says why
+<!-- gate:end known reds -->
