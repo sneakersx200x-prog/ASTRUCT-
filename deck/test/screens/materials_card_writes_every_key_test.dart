@@ -5,15 +5,16 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/input/materials/material_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 import 'package:astruct/screens/inputs/materials_section.dart';
 
 void main() {
   test('the card writes every materials key but the mix block', () {
-    final Set<String> written = <String>{
+    final Set<StorageKey> written = <StorageKey>{
       for (final f in MaterialsSection.numberFields) f.$1,
       for (final f in MaterialsSection.choiceFields) f.$1,
     };
-    final Set<String> read = <String>{
+    final Set<StorageKey> read = <StorageKey>{
       MaterialInputs.openingsKey,
       MaterialInputs.externalBrickKey,
       MaterialInputs.internalBrickKey,

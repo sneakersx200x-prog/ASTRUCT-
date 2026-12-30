@@ -22,6 +22,7 @@ import 'package:astruct/engine/design/model/footings_for_3d.dart' as three_d;
 import 'package:astruct/engine/input/project/geotech_project.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/soil_inputs.dart';
+import 'package:astruct/engine/input/project/storage_keys.dart';
 import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/screens/foundation/footings_screen.dart';
 import 'package:astruct/screens/inputs/soil_section.dart';
@@ -126,7 +127,7 @@ void main() {
   test('a write takes every older home of the number out', () {
     final Project p = _project(oldDepth: 2.0, blockDepth: 2.5, oldDensity: 20);
 
-    setSoilNumber(p, kSoilFoundingDepthKey, 1.8);
+    setSoilNumber(p, StorageKey.soilFoundingDepth, 1.8);
     expect(p.maybeNumber(kSoilModule, kSoilFoundingDepthKey), 1.8);
     expect(p.maybeNumber(kLegacyFootingsModule, kLegacyFoundingDepthKey), isNull,
         reason: 'the project cannot carry the founding level twice');
@@ -135,15 +136,15 @@ void main() {
             'an emptied card would bring the old level back');
     expect(foundingDepthOf(p).source, SoilSource.card);
 
-    setSoilNumber(p, kSoilUnitWeightKey, 19);
+    setSoilNumber(p, StorageKey.soilUnitWeight, 19);
     expect(p.maybeNumber(kSoilModule, kSoilUnitWeightKey), 19);
     expect(p.maybeNumber(kLegacyFootingsModule, kLegacySoilDensityKey), isNull);
   });
 
   test('an emptied card is a number withdrawn, not a zero', () {
     final Project p = _project(cardDepth: 1.5, cardUnitWeight: 18);
-    setSoilNumber(p, kSoilFoundingDepthKey, null);
-    setSoilNumber(p, kSoilUnitWeightKey, null);
+    setSoilNumber(p, StorageKey.soilFoundingDepth, null);
+    setSoilNumber(p, StorageKey.soilUnitWeight, null);
     expect(foundingDepthOf(p).known, isFalse);
     expect(soilDensityOf(p).known, isFalse);
     expect(three_d.footingsConfigOf(p).foundingDepth, isNull);
