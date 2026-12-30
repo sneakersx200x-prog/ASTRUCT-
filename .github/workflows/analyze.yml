@@ -206,6 +206,19 @@ jobs:
             exit 1
           fi
 
+      - name: the clause inventory is what the sources say
+        working-directory: deck
+        # The inventory is generated, so a branch that adds a clause-citing
+        # sentence and forgets to run the tool fails here with a message naming
+        # the tool, instead of failing a test that reads like a broken engine.
+        # It also carries the shrink guard: the generator exits 3 and names the
+        # hashes that left the set, which is the one case a person has to look
+        # at - a note that stopped being counted is a promise that left the debt
+        # without being paid.
+        run: |
+          set -euo pipefail
+          dart run tool/clause_promise_inventory.dart --check
+
       - name: the deck's own tests
         # The goldens are excluded: a golden carries the fonts of the machine
         # that drew it, and an unmodified tree fails the render comparison on a
