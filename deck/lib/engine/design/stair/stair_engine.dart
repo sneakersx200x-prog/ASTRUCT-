@@ -7,6 +7,7 @@
 // here invents a clause of its own.
 import 'dart:math' as math;
 
+import '../beam/beam_crack.dart';
 import '../loads/gravity_combination.dart';
 import '../../input/tools/crack_width.dart' show ExposureSection;
 
@@ -455,6 +456,7 @@ class StairResult {
     required this.deadKnm2,
     required this.factoredKnm2,
     required this.coefficientRouteAllowed,
+    this.crack,
     required this.momentKnmPerM,
     required this.momentDesignKnmPerM,
     required this.effectiveDepthMm,
@@ -515,6 +517,10 @@ class StairResult {
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
+
+  /// The waist's crack width on a one-metre strip, at the project's section.
+  /// Null when the stair holds no load to make a service moment from.
+  final BeamCrackResult? crack;
   final double asRequired, asMinPerMetreMm2, asProvided;
 
   /// True when the design moment is past what the section can carry: the steel
@@ -777,6 +783,27 @@ class StairEngine {
       coefficientRouteAllowed: coeffAllowed,
       momentKnmPerM: m,
       momentDesignKnmPerM: mDesign,
+      // The waist is a slab: the crack rule is the beam's on a one-metre
+      // strip, on the service moment. `m` is the factored one (wu), so the
+      // unfactored load over it turns it into the moment the stair carries in
+      // service - the same ratio the slab and the footing use.
+      crack: () {
+        final double serviceLoad = dead + i.liveKnm2;
+        if (wu <= 0 || serviceLoad <= 0 || i.coverMm == null) return null;
+        return beamCrack(
+          bMm: 1000,
+          hMm: t,
+          coverMm: i.coverMm!,
+          barDiaMm: i.barMm,
+          barCount: (asPlaced / (3.141592653589793 * i.barMm * i.barMm / 4))
+              .round()
+              .clamp(1, 100),
+          fcu: i.fcu,
+          fy: i.fy,
+          serviceMomentKnm: m * (serviceLoad / wu),
+          section: i.exposureSection,
+        );
+      }(),
       effectiveDepthMm: d,
       asRequired: asCalc,
       momentOverLimit: overLimit,
