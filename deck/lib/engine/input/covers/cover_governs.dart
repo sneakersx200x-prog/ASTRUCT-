@@ -120,7 +120,7 @@ class GoverningCover {
 
   String get line =>
       'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من \u2066$governing\u2069. '
-      'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
+      'الباقي: ${contributors.where((⁦c⁩) => c.what != governing).map((⁦c⁩) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
 }
 
 GoverningCover coverGoverns({

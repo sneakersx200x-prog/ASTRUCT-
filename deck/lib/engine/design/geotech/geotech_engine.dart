@@ -534,7 +534,7 @@ FoundationRecommendation? recommendFoundation(FoundationInputs i) {
   final bearingLayers = <SoilLayer>[];
   for (final b in i.boreholes) {
     final l = b.layerAt(i.foundingDepthM);
-    if (l != null) bearingLayers.add(l);
+    if (l != null) bearingLayers.add(⁦l⁩);
   }
   final bearing = bearingLayers.isEmpty ? null : bearingLayers.first;
   // No layer at the founding depth is no soil at the founding depth, and the
@@ -1234,7 +1234,7 @@ PileGroupDesign pileGroup({
   // length stays the engineer's.
   var length = maxLengthM;
   for (var l = stepM; l <= maxLengthM + 1e-9; l += stepM) {
-    if (at(l).allowableKN >= perPile - 1e-9) {
+    if (at(⁦l⁩).allowableKN >= perPile - 1e-9) {
       length = l;
       break;
     }
@@ -1278,7 +1278,7 @@ PileGroupDesign pileGroup({
     for (final l in base.layers) {
       if (l.toM > foundingDepthM + base.lengthM + 1e-9) break;
       if (l.fromM < foundingDepthM - 1e-9) continue;
-      if (score(l) > tipScore * 1.2) stronger = l;
+      if (score(⁦l⁩) > tipScore * 1.2) stronger = l;
     }
     if (stronger != null) {
       warnings.add(
@@ -1367,17 +1367,17 @@ PileCapacityResult pileCapacity(PileInputs i) {
   // A layer with no unit weight has no vertical stress, so its skin and the
   // toe pressure over it are short - the same shape as a sand layer with SPT
   // and no phi, and it is said out loud for the same reason.
-  final noGamma = i.layers.where((l) => l.gammaKnm3 <= 0).toList();
+  final noGamma = i.layers.where((⁦l⁩) => l.gammaKnm3 <= 0).toList();
   if (noGamma.isNotEmpty) {
     review = true;
     notes.add(
-      'طبقة ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}–'
+      'طبقة ${noGamma.map((⁦l⁩) => '${l.fromM.toStringAsFixed(1)}–'
           '${l.toM.toStringAsFixed(1)} م').join('، ')}: مفيش γ (وزن الحجم)، '
       'والإجهاد الرأسي فيها اتحسب صفر، فالاحتكاك والارتكاز ناقصين — إدخل γ '
       'من تقرير الجسات قبل ما تعتمد الرقم',
     );
     notesEn.add(
-      'Layer ${noGamma.map((l) => '${l.fromM.toStringAsFixed(1)}-'
+      'Layer ${noGamma.map((⁦l⁩) => '${l.fromM.toStringAsFixed(1)}-'
           '${l.toM.toStringAsFixed(1)} m').join(', ')}: no γ (unit weight), so '
       'the vertical stress in it is taken as zero and both the skin friction and '
       'the end bearing are underestimated - enter γ from the soil report before '

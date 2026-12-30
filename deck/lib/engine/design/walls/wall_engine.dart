@@ -2189,7 +2189,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
                   '${j.kind} with '
                       '${j.otherIds.isEmpty ? 'a wall not named' : j.otherIds.join(' and ')}'
                       '${j.alongM == null ? ' along its length' : ' at ${j.alongM!.toStringAsFixed(2)} m along its length'}'
-                      '${j.endingAcMm2 == null ? '' : ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ${_n(0.002 * j.endingAcMm2!)} mm2 inside the critical region (0.2 per cent of its section) and ${_n(0.001 * j.endingAcMm2!)} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (د)'}'
+                      '${j.endingAcMm2 == null ? '' : ', where the wall that ends carries the steel of 6-8-3-3-3 (ج) at that end: ${_n(0.002 * j.endingAcMm2!)} mm2 inside the critical region (⁦0.2 per cent of its section⁩) and ${_n(0.001 * j.endingAcMm2!)} mm2 outside it (⁦0.1 per cent⁩), tied by 6-8-3-3-3 (د)'}'
               ].join('; ')}. '
               '${_intersectionSteelSentence(w)}',
       noteAr: w.intersectionJoints.isEmpty && w.spanJoints.isEmpty
@@ -2204,7 +2204,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
                   for (final WallEndJoint j in w.spanJoints)
                     '${j.kind}${j.otherIds.isEmpty ? '' : ' (${j.otherIds.join(', ')})'}'
                         '${j.alongM == null ? '' : ' at ${j.alongM!.toStringAsFixed(2)} m'}'
-                    '${j.endingAcMm2 == null ? '' : '، ' + trf('and the wall that ends there carries the steel of 6-8-3-3-3 (c): {0} mm2 inside the critical region (0.2 per cent of its section) and {1} mm2 outside it (0.1 per cent), tied by 6-8-3-3-3 (d)', <String>[_n(0.002 * j.endingAcMm2!), _n(0.001 * j.endingAcMm2!)])}',
+                    '${j.endingAcMm2 == null ? '' : '، ' + trf('and the wall that ends there carries the steel of 6-8-3-3-3 (c): {0} mm2 inside the critical region (⁦0.2 per cent of its section⁩) and {1} mm2 outside it (⁦0.1 per cent⁩), tied by 6-8-3-3-3 (d)', <String>[_n(0.002 * j.endingAcMm2!), _n(0.001 * j.endingAcMm2!)])}',
                   ].join('; '),
                   _intersectionSteelSentenceAr(w),
                 ],

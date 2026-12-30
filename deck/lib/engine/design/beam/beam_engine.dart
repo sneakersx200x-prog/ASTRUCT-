@@ -287,14 +287,14 @@ class BeamResult {
             'bars governs (p.4-9 item 2), inside the $cap mm maximum';
       case 'minimum':
         return 'minimum shear reinforcement at the maximum spacing, $cap mm '
-            '(cl 4-2-2-1-6-و): the concrete alone carries the shear, so the shear '
+            '(⁦cl 4-2-2-1-6⁩-و): the concrete alone carries the shear, so the shear '
             'asks for no spacing at all';
       case 'shear':
         return 'the shear asks ${asked.toStringAsFixed(0)} mm and that governs, '
-            'inside the $cap mm maximum (cl 4-2-2-1-6-و)';
+            'inside the $cap mm maximum (⁦cl 4-2-2-1-6⁩-و)';
       default:
         return 'the shear asks ${asked.toStringAsFixed(0)} mm, and the $cap mm '
-            'maximum (cl 4-2-2-1-6-و) governs: '
+            'maximum (⁦cl 4-2-2-1-6⁩-و) governs: '
             '${(asked / sMax).toStringAsFixed(1)} times closer than the shear needs';
     }
   }
