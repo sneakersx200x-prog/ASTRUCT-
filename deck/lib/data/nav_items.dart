@@ -63,6 +63,10 @@ class Nav {
       NavItem('seismic', Icons.waves, 'Seismic', _ar('Seismic')),
       NavItem('portal_frame', Icons.account_tree_outlined, 'Portal frame',
           _ar('Portal frame')),
+      // The tools tab: the stiffness kernel's own page. It is not a design
+      // module - it designs nothing - so it carries its own row rather than
+      // hiding under one of the elements.
+      NavItem('tools', Icons.architecture_outlined, 'Tools', _ar('Tools')),
     ]),
     NavGroup('Output', _ar('Output'), <NavItem>[
       NavItem('boq', Icons.calculate_outlined, 'Quantities (BOQ)', _ar('Quantities (BOQ)')),

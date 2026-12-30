@@ -7206,6 +7206,7 @@ const Map<String, String> _ar = {
   'Simple beam': 'كمرة بسيطة',
   'Propped cantilever': 'ناتئ مسنود',
   'Two spans': 'بحران',
+  // The tools tab: the stiffness kernel's page, and its three cases.
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -26,6 +26,7 @@ import '../screens/walls/walls_screen.dart';
 import '../screens/foundation/tie_beams_screen.dart';
 import '../screens/slab/slab_screen.dart';
 import '../screens/tables/tables_screen.dart';
+import '../screens/tools/tools_screen.dart';
 import '../screens/tank_screen.dart';
 import '../screens/walls_clause_guide_screen.dart';
 import '../screens/wind/wind_screen.dart';
@@ -133,6 +134,10 @@ Widget? screenFor(String navId) => switch (navId) {
   // The cold-start gate is a screen like any other, and the counter lists it as
   // one: an id that opens it keeps the counter's answer true instead of
   // teaching the test an exception.
+  // The tools tab: the stiffness kernel on a page. Written and routed in the
+  // same change, because a screen with no id is a screen nobody opens and a
+  // counter that lists it would be counting a page the shell cannot reach.
+  'tools' => const ToolsScreen(),
   'splash' => SplashScreen(onDone: () {}),
   _ => null,
 };
