@@ -42,8 +42,9 @@ void main() {
     final SectionCheck s = _check(low);
     final ColumnGroupResult g =
         s.groups.firstWhere((ColumnGroupResult r) => r.active);
-    expect(g.keMark, isNotNull, reason: '0.60 is under the unbraced table');
-    expect(g.keMark!, contains('frame analysis'),
+    expect(g.keMarkTemplate, isNotNull, reason: '0.60 is under the unbraced table');
+    expect('${g.keMarkTemplate} ${g.keMarkArgs!.join(' ')}',
+        contains('frame analysis'),
         reason: 'the card names what would support the number');
   });
 
@@ -75,7 +76,7 @@ void main() {
     final SectionCheck s = _check(_base);
     final ColumnGroupResult g =
         s.groups.firstWhere((ColumnGroupResult r) => r.active);
-    expect(g.keMark, isNull);
+    expect(g.keMarkTemplate, isNull);
     final ColumnCheck row =
         columnChecks(g, lambdaLimit: _base.lambdaLimit!)
             .firstWhere((ColumnCheck r) => r.id == 'slenderness');

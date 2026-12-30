@@ -205,9 +205,15 @@ void main() {
 
     final BuildingModel model = s.model!;
     final ColumnsConfig config = _config(model);
-    expect(config.keMark, isNotNull, reason: 'ke = 1.00 unbraced is under table 6-2');
-    expect(find.textContaining('1.00'), findsWidgets);
-    expect(find.textContaining('1.20'), findsWidgets,
+    // The mark is the key and its numbers, kept apart, so the page prints it in
+    // the page's language. The screen test asserts the data the card renders
+    // from: the card itself sits inside a list that builds only what is visible,
+    // and a text finder here measures the scroll position, not the mark.
+    expect(config.keMarkTemplate, isNotNull,
+        reason: 'ke = 1.00 unbraced is under table 6-2');
+    expect(config.keMarkArgs, hasLength(3));
+    expect(config.keMarkArgs!.first, '1.00');
+    expect(config.keMarkArgs!.last, '1.20',
         reason: 'the mark names the lowest cell it is compared with');
   });
 

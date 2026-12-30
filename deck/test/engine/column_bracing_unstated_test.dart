@@ -79,7 +79,9 @@ void main() {
         reason: 'his factor answers H0/H');
     expect(design.slendernessCapUnstated, isTrue);
     expect(design.groups, isEmpty);
-    expect(design.slendernessCapRefusal, contains('X'));
+    // The refusal is the key; the unanswered direction is an argument.
+    expect(design.slendernessCapRefusal, contains('{0}'));
+    expect(design.slendernessCapArgs.join(' '), contains('X'));
   });
 
   test('an answered bracing designs, so the refusal is the missing answer and '
@@ -95,8 +97,9 @@ void main() {
     // it must not say which table, because the answer is not there.
     final ColumnsDesign design =
         _design(brace: BraceState.unknown, keManual: 0.5);
-    expect(design.config.keMark, isNotNull);
-    expect(design.config.keMark, contains('not stated'));
-    expect(design.config.keMarkArgs, isNull);
+    expect(design.config.keMarkTemplate, isNotNull);
+    expect(design.config.keMarkTemplate, contains('not stated'));
+    expect(design.config.keMarkArgs, isNotNull,
+        reason: 'the unanswered directions are the key\'s argument');
   });
 }

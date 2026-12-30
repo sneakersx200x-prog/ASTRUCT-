@@ -822,28 +822,20 @@ class ColumnsConfig {
   ///
   /// A mark, not a refusal: the design runs on the stated factor, and the row
   /// says what that factor is being compared with.
-  String? get keMark {
+  /// The dictionary key the row prints, or null when it prints no mark.
+  ///
+  /// This is a key with placeholders, never a sentence with the numbers already
+  /// in it: a filled sentence is a key the dictionary never held, so tr() handed
+  /// it back in English and the card carried an English paragraph on an Arabic
+  /// page. [keMarkArgs] holds the numbers, in this key's order.
+  String? get keMarkTemplate {
     final EffectiveLength e = effectiveLength;
     final double? ke = e.ratio;
     if (!e.belowTable || ke == null) return null;
-    final bool? bracedNow = isBraced;
-    // The user stated the factor by hand, so the design runs on it - but the
-    // mark cannot name the table it is compared with when the bracing is not
-    // stated. Refusing to name the table is not refusing his design.
-    if (bracedNow == null) {
-      return kEffectiveLengthBracingUnstated
-          .replaceFirst('{0}', braceNoteArgs.join(' و '));
-    }
-    return kEffectiveLengthBelowTable
-        .replaceFirst('{0}', ke.toStringAsFixed(2))
-        .replaceFirst(
-          '{1}',
-          bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
-        )
-        .replaceFirst(
-          '{2}',
-          effectiveLengthLowest(braced: bracedNow).toStringAsFixed(2),
-        );
+    // No table is named when the bracing is unstated: the card prints the
+    // refusal key with [braceNoteArgs] instead.
+    if (isBraced == null) return kEffectiveLengthBracingUnstated;
+    return kEffectiveLengthBelowTable;
   }
 
   /// The three arguments of [kEffectiveLengthBelowTable], in order: the stated
@@ -859,9 +851,9 @@ class ColumnsConfig {
     final double? ke = e.ratio;
     if (!e.belowTable || ke == null) return null;
     final bool? bracedNow = isBraced;
-    // No table is named when the bracing is unstated; the card prints the
-    // refusal key with [braceNoteArgs] instead.
-    if (bracedNow == null) return null;
+    // Unstated bracing prints the refusal key, whose one argument is the
+    // directions the project has not answered.
+    if (bracedNow == null) return braceNoteArgs;
     return <String>[
       ke.toStringAsFixed(2),
       bracedNow ? kEffectiveLengthTableBraced : kEffectiveLengthTableUnbraced,
@@ -1423,14 +1415,19 @@ class ColumnGroupResult {
     required this.barDiaMm,
     required this.stirrupDiaMm,
     required this.tie,
-    this.keMark,
+    this.keMarkTemplate,
+    this.keMarkArgs,
   });
 
   final String code;
 
   /// The mark a stated effective-length factor earns when it sits below the
-  /// table: the row is designed on the stated value and says so.
-  final String? keMark;
+  /// table: the row is designed on the stated value and says so. The key and
+  /// its arguments are kept apart so the screen prints the page's language.
+  final String? keMarkTemplate;
+
+  /// The numbers [keMarkTemplate] asks for, in its own order.
+  final List<String>? keMarkArgs;
 
   final ColumnType type;
   final int group;
@@ -1833,8 +1830,10 @@ class ColumnsDesign {
 
   /// The sentence that goes with [slendernessCapUnstated], with the directions
   /// the project has not answered.
-  String get slendernessCapRefusal => kEffectiveLengthBracingUnstated
-      .replaceFirst('{0}', config.braceNoteArgs.join(' و '));
+  String get slendernessCapRefusal => kEffectiveLengthBracingUnstated;
+
+  /// The directions [slendernessCapRefusal] asks about.
+  List<String> get slendernessCapArgs => config.braceNoteArgs;
 
   /// The refusal a screen prints when a group's section did not meet its own
   /// demand: the code the outcome type already carries, with the two numbers it
@@ -2657,7 +2656,8 @@ class ColumnsDesign {
       final strain = _strainCheck['${loc.id}|${i + 1}'];
       rows.add(
         ColumnGroupResult(
-          keMark: c.keMark,
+          keMarkTemplate: c.keMarkTemplate,
+          keMarkArgs: c.keMarkArgs,
           code: 'C${loc.id}-G${i + 1}',
           type: loc.type,
           group: i + 1,

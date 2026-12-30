@@ -42,9 +42,11 @@ void main() {
     expect(c.effectiveLength.ratio, 1.0);
     // No end cases stated at all: the stated factor is what makes it design.
     expect(c.topEndCase, isNull);
-    expect(c.keMark, isNotNull);
-    expect(c.keMark, contains('1.00'));
-    expect(c.keMark, contains('1.20'));
+    // The key and its numbers are kept apart: a sentence with the numbers
+    // already in it is a key the dictionary never held, so it printed English.
+    expect(c.keMarkTemplate, isNotNull);
+    expect(c.keMarkArgs!.join(' '), contains('1.00'));
+    expect(c.keMarkArgs!.join(' '), contains('1.20'));
   });
 
   test('without a stated factor the end cases still decide, and no mark', () {
@@ -56,7 +58,7 @@ void main() {
       bottomEndCase: ColumnEndCase.two,
     );
     expect(c.effectiveLength.ratio, 1.50);
-    expect(c.keMark, isNull);
+    expect(c.keMarkTemplate, isNull);
   });
 
   test('a column on a stated factor produces a row, and the row carries the mark', () {
@@ -83,6 +85,6 @@ void main() {
     ]);
     expect(d.effectiveLengthRefused, isFalse);
     expect(d.groups, isNotEmpty);
-    expect(d.groups.first.keMark, isNotNull);
+    expect(d.groups.first.keMarkTemplate, isNotNull);
   });
 }

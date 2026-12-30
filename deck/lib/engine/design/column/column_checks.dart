@@ -111,7 +111,7 @@ List<ColumnCheck> columnChecks(
     overIsReview: true,
   );
   final CheckVerdict slenderVerdict =
-      g.keMark != null && byRatio != CheckVerdict.notComputed
+      g.keMarkTemplate != null && byRatio != CheckVerdict.notComputed
           ? CheckVerdict.review
           : byRatio;
 

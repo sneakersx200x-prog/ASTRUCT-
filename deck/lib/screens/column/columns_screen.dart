@@ -368,7 +368,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
   List<Widget> _engineBody(BuildContext context, AppTokens t, ColumnsDesign d) {
     final ColumnsConfig c = d.config;
     return <Widget>[
-      if (c.keMark != null) ...<Widget>[
+      if (c.keMarkTemplate != null) ...<Widget>[
         _card(
           context,
           t,
@@ -377,9 +377,7 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
           // is a key with three placeholders, and the engine's own copy of it
           // has the numbers substituted in, which is a key the dictionary does
           // not hold - that was an English paragraph on an Arabic page.
-          c.keMarkArgs != null
-              ? trf(kEffectiveLengthBelowTable, c.keMarkArgs!)
-              : tr(c.keMark!),
+          trf(c.keMarkTemplate!, c.keMarkArgs ?? const <String>[]),
         ),
         const SizedBox(height: 14),
       ],
@@ -1267,11 +1265,11 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
                 ),
               ),
             ),
-          if (g.keMark != null)
+          if (g.keMarkTemplate != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                tr(g.keMark!),
+                trf(g.keMarkTemplate!, g.keMarkArgs ?? const <String>[]),
                 style: ts(context, size: 10.5, color: t.amber),
               ),
             ),
