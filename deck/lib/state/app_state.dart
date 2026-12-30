@@ -674,13 +674,38 @@ class AppState extends ChangeNotifier {
     return saveProject(p);
   }
 
+  /// The building, built once per (project revision, value revision).
+  ///
+  /// The same rule as [designChain] beside it, and for the same reason. This
+  /// getter is read from `build`, and a getter that makes a new [BuildingModel]
+  /// on every call makes every reader of it a different building: the drawing
+  /// page keeps its design against its model, so it never recognised the model
+  /// it had designed and re-ran the whole frame and every column on every
+  /// frame - half a second a touch, with the building unchanged.
+  ///
+  /// The key is the project's revision pair, which is what [designChain] uses:
+  /// a design cached under a key that misses one input would show a design for
+  /// a building that no longer exists. Two reads in one build, and two builds
+  /// of one unchanged project, are one building.
+  BuildingModel? _modelCache;
+  int _modelCacheKey = -1;
+
+  BuildingModel? get model {
+    final int key = Object.hash(revision.value, valueRevision.value);
+    if (_modelCacheKey == key) return _modelCache;
+    final BuildingModel? built = _buildModel();
+    _modelCacheKey = key;
+    _modelCache = built;
+    return built;
+  }
+
   /// The building the open project holds, read from its own saved geometry.
   ///
   /// Null when the project holds no geometry: a model made of the app's
   /// defaults is a building he never entered, and every number drawn from it
   /// would be a number about someone else's building. A screen with no model
   /// says which input it is waiting for.
-  BuildingModel? get model {
+  BuildingModel? _buildModel() {
     final Project? p = _project;
     if (p == null) return null;
     // Not one of these is filled in when the project does not hold it. Each of

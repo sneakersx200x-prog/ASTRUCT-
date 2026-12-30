@@ -844,7 +844,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     // column's reaction from it. Run here rather than on the first member tap
     // because the drawing is what shows the numbers, and a sheet that waits for
     // a tap to say what its columns carry is a sheet with no loads on it.
-    _designOf(context.app, context.app.model);
+    // One building for this build: the design, the drawing and the sections
+    // must be looking at the same object, or a page that says one thing and
+    // draws another is a page with two buildings in it.
+    final BuildingModel? model = context.app.model;
+    _designOf(context.app, model);
 
     return Scaffold(
       backgroundColor: t.bg,
@@ -872,11 +876,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   _selected = null;
                 }),
                 onItemMoved: _moveItem,
-                structure: context.app.model,
+                structure: model,
                 columnLoads: _columnLoads,
                 // Each column's section and bars, from the design the engine
                 // ran: the drawing states them, and computes none of them.
-                sections: memberSectionsOf(context.app.model, _memberDesign),
+                sections: memberSectionsOf(model, _memberDesign),
                 columnLoadsNote: _columnLoadsNote,
                 columnMode: _columnTool,
                 beamMode: _beamTool,
