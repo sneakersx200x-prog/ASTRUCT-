@@ -28,6 +28,7 @@ import 'dart:math' as math;
 import './stair_engine.dart';
 import './stair_detailing.dart';
 import './stair_space.dart';
+import '../../../report/sheet_steps.dart';
 
 class SheetPoint {
   const SheetPoint(this.x, this.y);
@@ -1824,7 +1825,10 @@ class StairDrawing {
     final cantilever = detail.restraint == StairRestraint.cantilever;
     final barY = cantilever ? waist - cover - phi / 2 : cover + phi / 2;
     final circles = <SheetCircle>[];
-    for (var x = spacing / 2; x < w; x += spacing) {
+    // No marks is no spacing, not a spacing of zero: `x += 0` would walk this
+    // loop for ever, and the section of a stair whose grades were never
+    // entered draws no bar circles at all.
+    for (final double x in stepsAcrossOrNone(from: spacing / 2, to: w, step: spacing)) {
       // A bar cut across its axis is a circle at its own diameter, not a dash:
       // the diameter is the number the cover is measured to, and a dash has
       // none.
@@ -2062,7 +2066,13 @@ class StairDrawing {
         ? th - (cover + phi / 2) * k
         : (cover + phi / 2) * k;
     final circles = <SheetCircle>[];
-    for (var x = 0.0; x < w; x += math.max(phi, spacing) * k) {
+    // `max(phi, spacing)` is zero when neither the bar nor its spacing was
+    // entered, and a zero step here is the same loop with no end.
+    for (final double x in stepsAcrossOrNone(
+      from: 0,
+      to: w,
+      step: math.max(phi, spacing) * k,
+    )) {
       circles.add(SheetCircle(SheetPoint(x, barY), phi * k));
     }
     final distY = cantilever
