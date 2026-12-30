@@ -300,7 +300,10 @@ void main() {
     final Check far = slabClauseChecks(d, tensionZoneEndMm: 5000)
         .firstWhere((Check c) => c.id == 'bar_extension');
     expect(far.verdict, CheckVerdict.fail);
-    expect(far.noteEn, contains('B2'),
+    // The top bar is cut to the zone end plus the lap, so at a zone end of 5 m
+    // the bottom bar is the one that no longer reaches: the row names whichever
+    // bar is short, and a passing row never hides a failing one.
+    expect(far.noteEn, contains('B1'),
         reason: 'the governing row is named: a bottom bar passing does not '
             'excuse a top bar that stops on the line');
   });

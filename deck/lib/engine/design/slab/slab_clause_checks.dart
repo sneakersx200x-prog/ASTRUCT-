@@ -597,7 +597,8 @@ List<Check> slabClauseChecks(
   String? drawnWhy;
   double? extensionBarMm;
   if (extension == null && tensionZoneEndMm != null) {
-    final List<SlabScheduleRow> rows = slabBarSchedule(design);
+    final List<SlabScheduleRow> rows =
+        slabBarSchedule(design, tensionZoneEndMm: tensionZoneEndMm);
     final List<(String, double)> runs = <(String, double)>[];
     final Map<String, double> barOfMark = <String, double>{};
     for (final SlabScheduleRow r in rows) {

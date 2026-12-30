@@ -22,6 +22,7 @@
 // counted mark by mark, and the total it prints is the sum of its own rows.
 import 'dart:math' as math;
 
+import '../../input/tools/development_length.dart';
 import './slab_two_way.dart';
 
 /// The steel's density, 7850 kg/m3, and his own 0.00785 on an area in mm2.
@@ -153,7 +154,15 @@ class SlabNotDesignedRow extends SlabScheduleRow {
 /// was - the owner's is 25. A number that reaches a printed length is not a
 /// helper's default; [fcu] is only for a caller that holds a grade the design
 /// does not.
-List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double? fcu}) {
+List<SlabScheduleRow> slabBarSchedule(
+  TwoWayDesign d, {
+  double? fcu,
+  /// Where the tension zone ends, from the support face, mm. Given, the top bar
+  /// is cut to run past it by the lap of 6-2-5-4, which is what item 2 of
+  /// 6-2-1-2-3 asks; not given, the sheet's own quarter-span rule stands and
+  /// the row says which rule it was cut to.
+  double? tensionZoneEndMm,
+}) {
   final double grade = fcu ?? d.fcu;
   // A panel no bar of the schedule can carry gets its place in the table and
   // nothing else: no bars, no cut lengths, no weight.
@@ -196,7 +205,27 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double? fcu}) {
 
   // His extra-top-bar rule: a quarter of the span inside the panel, plus 0.15 m
   // past the support axis, hooked at that end.
-  double topCut(double spanMm) => spanMm / 4 + 150;
+  //
+  // That rule stops the bar at the end of the tension zone by construction:
+  // span/4 in, and the zone ends at span/4, so the run past it is zero. Item 2
+  // of 6-2-1-2-3, printed 6-7, holds that run to the lap of 6-2-5-4:
+  // «...وتمتد بعد نهايتها لمسافة تساوي الطول اللازم للرباط طبقًا للبند (٦-٢-٥-٤)».
+  // With the zone end entered the bar is cut to it plus the lap; the
+  // quarter-span rule is only the answer when nobody entered where it ends.
+  final double lapTop = tensionLapMm(
+    ldMm: anchorageLengthMm(barMm: b[1].diameter, fcu: grade, top: true),
+    lessThanTwiceRequired: false,
+    moreThanHalfSpliced: false,
+  );
+  double topCut(double spanMm) => tensionZoneEndMm == null
+      ? spanMm / 4 + 150
+      : 150 + tensionZoneEndMm + lapTop;
+  final String topRule = tensionZoneEndMm == null
+      ? 'span/4 + 0.15 m past the support axis'
+      : 'end of tension zone + L_b';
+  final String topRuleSource = tensionZoneEndMm == null
+      ? 'Bars!I42, L40'
+      : '6-2-1-2-3 item 2, p.6-7, with the lap of 6-2-5-4';
 
   // The top strips are one at each of the two supports the bars serve.
   const topStrips = 2;
@@ -223,8 +252,8 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double? fcu}) {
       strips: topStrips,
       number: count(longMm, b[1].spacingMm) * topStrips,
       cutMm: topCut(shortMm),
-      rule: 'span/4 + 0.15 m past the support axis',
-      ruleSource: 'Bars!I42, L40',
+      rule: topRule,
+      ruleSource: topRuleSource,
     ),
     SlabBarRow(
       mark: 'B3',
@@ -247,8 +276,8 @@ List<SlabScheduleRow> slabBarSchedule(TwoWayDesign d, {double? fcu}) {
       strips: topStrips,
       number: count(shortMm, b[3].spacingMm) * topStrips,
       cutMm: topCut(longMm),
-      rule: 'span/4 + 0.15 m past the support axis',
-      ruleSource: 'Bars!I42, L40',
+      rule: topRule,
+      ruleSource: topRuleSource,
     ),
   ];
   return rows;
