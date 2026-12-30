@@ -92,6 +92,13 @@ Project _project({bool grid = true, bool grades = true}) {
     p.setValue('model', 'columnSideM', 0.5);
     p.setValue('model', 'beamWidthM', 0.25);
     p.setValue('model', 'slabThicknessM', 0.14);
+    // The bracing, which the model does not carry and the column design will
+    // not guess: a grid of columns and beams with no shear walls stated is an
+    // unbraced building, and a project that does not say is refused - which
+    // left the column dimensions row uncomputed and this test red on a clean
+    // head since the refusal landed.
+    p.setValue('model', 'columnBraceX', 2);
+    p.setValue('model', 'columnBraceY', 2);
     // The loads the sheet's reference building carries, entered as the project's
     // own: the model reads the project now, and a building with no loads has no
     // design load - every column and footing then refuses by name.
@@ -147,14 +154,20 @@ void main() {
       expect((c.missing ?? '').isNotEmpty, isTrue, reason: c.id);
     }
     expect(data.emptyReason, isNotEmpty);
-    // The eleven families are all there, and none of them carries a number.
+    // The twelve families are all there, and none of them carries a number.
     // They are printed as two tables - the quantities and the checks - and both
     // are populated with reasons, not with zeroes. The eleventh is the element
     // checks, which names the elements that have no check rather than leaving
     // them out of the count.
-    expect(data.families.length, 11);
+    //
+    // Eleven until 30 December, when d53ed091e put the stair's crack width on
+    // the board as its own family (stair_crack, results_data.dart:607). That is
+    // a twelfth check family, not a row that appeared twice: the pin moved
+    // because a family arrived, and the arrival is the thing to say out loud.
+    expect(data.families.length, 12);
     expect(data.quantityFamilies.length, 4);
-    expect(data.checkFamilies.length, 7);
+    // Eight with stair_crack among them; the quantity families are still four.
+    expect(data.checkFamilies.length, 8);
     for (final FamilyRow r in data.families) {
       expect(r.computed, isFalse, reason: r.id);
       expect((r.missing ?? '').isNotEmpty, isTrue, reason: r.id);
