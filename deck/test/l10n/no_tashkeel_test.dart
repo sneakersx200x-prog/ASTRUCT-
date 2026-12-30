@@ -1,6 +1,6 @@
 // No tashkeel in anything a reader sees.
 //
-// A damma over a م at 11 px is a dot, and «مُدخلين» reads as «فدخلين»: the
+// A damma over a م at 11 px is a dot, and «مدخلين» reads as «فدخلين»: the
 // reader sees a letter that is not there. Diacritics belong to a size the app
 // does not use for its hints, so they are not in it at all - and taking them
 // out one sentence at a time is how the sentence nobody looked at keeps the

@@ -2472,14 +2472,14 @@ const Map<String, String> _ar = {
   'durability': 'الدوام',
   'Stair crack width': 'عرض شرخ السلم',
   'no stair is detailed, or the stair holds no cover':
-      'مفيش سلم متفصّل، أو السلم مامسكش غطا',
+      'مفيش سلم متفصل، أو السلم مامسكش غطا',
   'the waist, on a one-metre strip: the limit {0} mm from the exposure section':
       'الصاري، على شريحة متر: الحد {0} مم من قسم التعرض',
   'Durability condition': 'شرط الدوامة',
   'the crack needs a depth of {0} mm: the same bars in a deeper section':
       'الشرخ محتاج عمق {0} مم: نفس الحديد في مقطع أعمق',
   'no depth inside the search brings this beam inside its crack limit':
-      'مفيش عمق داخل البحث بيوصّل الكمرة دي لحد الشرخ المسموح',
+      'مفيش عمق داخل البحث بيوصل الكمرة دي لحد الشرخ المسموح',
   'Cover (mm) · assumed 75': 'الغطا (مم) · افتراضي 75',
   'fire': 'الحريق',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',
@@ -7074,7 +7074,7 @@ const Map<String, String> _ar = {
   'Horizontal bar spacing': 'تباعد أسياخ التسليح الأفقي',
   'Moment capacity against the design moment': 'سعة العزم مقابل عزم التصميم',
   'Span moment  M': 'عزم البحر  M',
-  "the span's own moment, before any override the design was given": 'عزم البحر نفسه، قبل أي تجاوز اتدّى للتصميم',
+  "the span's own moment, before any override the design was given": 'عزم البحر نفسه، قبل أي تجاوز اتدى للتصميم',
   'Design moment used  Mu': 'عزم التصميم المستخدم  Mu',
   'the moment this section was designed for': 'العزم اللي اتصمم عليه المقطع ده',
   'Section limit  Mu lim': 'حد المقطع  Mu lim',
@@ -7122,7 +7122,7 @@ const Map<String, String> _ar = {
   'the same section as the main rib, {0} mm wide by {1} mm deep': 'نفس مقطع العصب الرئيسي، عرض {0} مم وعمق {1} مم',
   'Rib bars · development length': 'أسياخ النصب · طول التمديد',
   'Rib bars · may stop at': 'أسياخ النصب · ممكن تقف عند',
-  'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support': 'الطبعة مش بتطبع عزم على طول البحر، فالتطبيق مش بيدّعي نقطة قطع: كل سيخ بيمشي للركيزة',
+  'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support': 'الطبعة مش بتطبع عزم على طول البحر، فالتطبيق مش بيدعي نقطة قطع: كل سيخ بيمشي للركيزة',
   'from the face of the support, past the development length': 'من وجه الركيزة، بعد طول التمديد',
   'Transverse ribs': 'الأعصاب العرضية',
   'rib': 'عصب',
@@ -7196,7 +7196,7 @@ const Map<String, String> _ar = {
   'Highest utilisation': 'أقصى استغلال',
   'the requirement for {0} is the greater of {1}': 'المطلوب لـ{0} هو الأكبر من {1}',
   'and': 'و',
-  'the bracing is not stated, so table 6-8\'s slenderness cap is not read and no column is checked: the state is a claim about the walls and the four conditions of cl 6-4-2, and it is the engineer\'s to make': 'التقييد مش متسجل، فسقف النحافة بتاع جدول 6-8 مش مقروء ومفيش عمود بيتفحص: الحالة ادّعاء عن الحوائط وأربع شروط في البند 6-4-2، وهي قرار المهندس',
+  'the bracing is not stated, so table 6-8\'s slenderness cap is not read and no column is checked: the state is a claim about the walls and the four conditions of cl 6-4-2, and it is the engineer\'s to make': 'التقييد مش متسجل، فسقف النحافة بتاع جدول 6-8 مش مقروء ومفيش عمود بيتفحص: الحالة ادعاء عن الحوائط وأربع شروط في البند 6-4-2، وهي قرار المهندس',
   'the comparison needs the steel extended in this direction at the section, and this design names a bar per direction without where each one starts and ends, so the row stays a dash rather than a pass built on the panel\'s largest area': 'المقارنة محتاجة مساحة الحديد الممتد في الاتجاه ده عند المقطع، والتصميم بيسمي سيخ لكل اتجاه من غير ما يقول كل سيخ بيبدأ وينتهي فين، فالسطر بيفضل شرطة مش عدى مبني على أكبر مساحة في البلاطة',
   '{0} per cent of the gross section, {1} mm2 a metre': '{0} في المية من القطاع الكلي، {1} مم2 للمتر',
   '0.6/f_y of it, {0} mm2 a metre': '0.6/f_y منها، {0} مم2 للمتر',
@@ -7405,7 +7405,7 @@ const Map<String, String> _ar = {
   'the column starts at floor {0}: it is carried by the floor below it, so it has no footing':
       'العمود بيبدأ من الدور {0}: الدور اللي تحته هو اللي شايله، فمالوش قاعدة',
   'the column is not active in the column design':
-      'العمود مش فعّال في تصميم الأعمدة',
+      'العمود مش فعال في تصميم الأعمدة',
   'the column has no design rows: its design was refused or never ran':
       'العمود مالوش صفوف تصميم: تصميمه مرفوض أو ماجراش',
   "the column's sizing loop did not settle in {0} passes, so the load it carries is short":

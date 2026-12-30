@@ -2037,7 +2037,7 @@ const Map<String, String> docAr = {
   'Running to the support': 'ممتدة إلى الركيزة',
   'two bars run to the support, this app\'s own floor': 'اللي بيكمل للركيزة اتنين، قرار التطبيق',
   'May stop at': 'يجوز أن تنتهي عند',
-  'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support': 'الطبعة مش بتطبع عزم على طول البحر، فالتطبيق مش بيدّعي نقطة قطع: كل سيخ بيمشي للركيزة',
+  'the print sets no moment along the span, so this app claims no cut-off point: every bar runs to the support': 'الطبعة مش بتطبع عزم على طول البحر، فالتطبيق مش بيدعي نقطة قطع: كل سيخ بيمشي للركيزة',
   'copied from the main rib: the app\'s own decision': 'منسوخ من العصب الرئيسي: قرار التطبيق',
   'minimum': 'الحد الأدنى',
   'flexure': 'الانحناء',
