@@ -61,8 +61,8 @@ const List<({double zeta, String ageEn})> kCreepAges = <({double zeta, String ag
 ];
 
 class SlabField {
-  const SlabField(this.key, this.labelEn, this.unit,
-      {this.required = true, this.module = 'slab', this.storeKey});
+  const SlabField(this.key, this.storage, this.labelEn, this.unit,
+      {this.required = true});
   final String key;
   final String labelEn;
   final String unit;
@@ -85,34 +85,34 @@ const List<SlabField> kSlabFields = <SlabField>[
   // The five the screen has always carried, first, because the screen's own
   // rows read them by position: the grades, the cover, the bar and the
   // thickness.
-  SlabField('fcu', 'Concrete fcu', 'MPa'),
-  SlabField('fy', 'Steel fy', 'MPa'),
-  SlabField('cover', 'Clear cover', 'mm', module: 'cover', storeKey: 'slab'),
-  SlabField('barDia', 'Main bar db', 'mm'),
-  SlabField('thickness', 'Thickness t', 'mm'),
+  SlabField('fcu', StorageKey.slabFcu, 'Concrete fcu', 'MPa'),
+  SlabField('fy', StorageKey.slabFy, 'Steel fy', 'MPa'),
+  SlabField('cover', StorageKey.coverSlab, 'Clear cover', 'mm'),
+  SlabField('barDia', StorageKey.slabBarDia, 'Main bar db', 'mm'),
+  SlabField('thickness', StorageKey.slabThickness, 'Thickness t', 'mm'),
   // Then the panel: the two spans and the load are what the sheet needs to
   // print a slab at all, and the continuity is how many of its edges are
   // continuous - 0, 1 or 2 in each direction, and 0 is a number, not an empty
   // field. The two load parts are what the design splits wu into.
-  SlabField('spanM', 'Short span', 'm', required: false),
-  SlabField('otherSpanM', 'Long span', 'm', required: false),
-  SlabField('wu', 'Design load wu', 'kN/m2', required: false),
-  SlabField('shortContinuity', 'Continuous edges, short way', '0-2', required: false),
-  SlabField('longContinuity', 'Continuous edges, long way', '0-2', required: false),
-  SlabField('wDead', 'Dead part of the load', 'kN/m2', required: false),
-  SlabField('wLive', 'Live part of the load', 'kN/m2', required: false),
+  SlabField('spanM', StorageKey.slabSpanM, 'Short span', 'm', required: false),
+  SlabField('otherSpanM', StorageKey.slabOtherSpanM, 'Long span', 'm', required: false),
+  SlabField('wu', StorageKey.slabWu, 'Design load wu', 'kN/m2', required: false),
+  SlabField('shortContinuity', StorageKey.slabShortContinuity, 'Continuous edges, short way', '0-2', required: false),
+  SlabField('longContinuity', StorageKey.slabLongContinuity, 'Continuous edges, long way', '0-2', required: false),
+  SlabField('wDead', StorageKey.slabWDead, 'Dead part of the load', 'kN/m2', required: false),
+  SlabField('wLive', StorageKey.slabWLive, 'Live part of the load', 'kN/m2', required: false),
   // Item 2 of 6-2-1-2-3 measures a bar's run past the end of its tension zone,
   // and the schedule does not compute where that zone ends. This is the one
   // input the row waits on: the distance from the support face to the end of
   // the zone. Blank is not a zero - the row stays under review and says so.
-  SlabField('tensionZoneEnd', 'End of tension zone, from the support face',
+  SlabField('tensionZoneEnd', StorageKey.slabTensionZoneEnd, 'End of tension zone, from the support face',
       'mm', required: false),
   // The share of the live load that stays on the panel. The code names the
   // permanent part of the live loads and leaves the number to the designer, so
   // it is a field and not a default: blank is not zero, because zero says the
   // whole live load is transient - and no dwelling floor is that. The key is the
   // project key SlabKeys.sustainedLiveFraction, spelled the same way.
-  SlabField('sustainedLiveFraction', 'Sustained part of the live load', '0-1',
+  SlabField('sustainedLiveFraction', StorageKey.slabSustainedLiveFraction, 'Sustained part of the live load', '0-1',
       required: false),
   // The two duration factors of Eq 4-73 that Eq 4-80 compares (شكل ٣١-٤, p.4-62):
   // the long-term one and the one at the age the finishes go on. The print
@@ -121,19 +121,19 @@ const List<SlabField> kSlabFields = <SlabField>[
   // that pair the after-finishes part comes out equal to the whole
   // instantaneous deflection whatever the sustained share is, which makes the
   // field above look like it does nothing.
-  SlabField('zeta1', 'Creep factor, the long-term age (Eq 4-73)', '',
+  SlabField('zeta1', StorageKey.slabZeta1, 'Creep factor, the long-term age (Eq 4-73)', '',
       required: false),
-  SlabField('zeta2', 'Creep factor, the age the finishes go on (Eq 4-73)', '',
+  SlabField('zeta2', StorageKey.slabZeta2, 'Creep factor, the age the finishes go on (Eq 4-73)', '',
       required: false),
   // A concentrated load on a two-way panel: cl. 6-2-1-5-2, p.6-13. Blank is "no
   // concentrated load entered", and the panel is then designed on the
   // distributed load alone with no concentrated-load rows. The two contact
   // dimensions are the loaded area's own; S1 and S2 are derived from them and
   // the panel's cover and thickness, per figure (6-3), and are not entered.
-  SlabField('concP', 'Concentrated load P', 'kN', required: false),
-  SlabField('concT1', 'Contact length along the long span',
+  SlabField('concP', StorageKey.slabConcP, 'Concentrated load P', 'kN', required: false),
+  SlabField('concT1', StorageKey.slabConcT1, 'Contact length along the long span',
       'mm', required: false),
-  SlabField('concT2', 'Contact length along the short span',
+  SlabField('concT2', StorageKey.slabConcT2, 'Contact length along the short span',
       'mm', required: false),
 ];
 
@@ -163,7 +163,7 @@ class _SlabScreenState extends State<SlabScreen> {
     final int i = kSlabFields.indexWhere((SlabField f) => f.key == key);
     if (i < 0) return _project?.maybeNumber('slab', key);
     final SlabField f = kSlabFields[i];
-    return _project?.maybeNumber(f.module, f.store);
+    return _project?.numberAt(f.storage);
   }
 
   /// The project the controllers were filled from, so the page refills when a
@@ -1204,9 +1204,9 @@ class _SlabScreenState extends State<SlabScreen> {
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     final SlabField f = kSlabFields[i];
     if (v == null) {
-      p.clear(f.module, f.store);
+      p.take(f.storage);
     } else {
-      p.setValue(f.module, f.store, v);
+      p.put(f.storage, v);
     }
     context.app.noteValueWritten();
     _save(p);

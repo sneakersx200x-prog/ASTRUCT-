@@ -7,6 +7,7 @@ import '../engine/design/model/building_model.dart';
 import '../engine/input/loads/load_model.dart';
 import '../engine/input/loads/loads_inputs.dart';
 import '../engine/input/project/project.dart';
+import '../engine/input/project/storage_keys.dart';
 import '../engine/input/project/project_inputs.dart';
 import '../engine/results/checks_for_model.dart';
 import '../engine/results/project_reading.dart';
@@ -336,6 +337,23 @@ class AppState extends ChangeNotifier {
     // to wait for the save, so a page whose number comes from the project kept
     // printing the old value until the write landed - and in a test, or on a
     // slow phone, that is the rest of the session.
+    notifyListeners();
+    return saveProject(p);
+  }
+
+  /// Writes a value under a key the registry declares, and saves it.
+  Future<SaveResult> put(StorageKey key, Object? value) =>
+      writeValue(key.module, key.storedAs, value);
+
+  /// Takes a registry key out of the open project, and saves it.
+  ///
+  /// Removed, not set to null: an emptied field is an input withdrawn, and a
+  /// null left in the map is a value the file carries and no reader expects.
+  Future<SaveResult> take(StorageKey key) async {
+    final Project? p = _project;
+    if (p == null) return saveProject();
+    p.take(key);
+    valueRevision.value++;
     notifyListeners();
     return saveProject(p);
   }
