@@ -111,8 +111,15 @@ void main() {
       literals.add('${e.path} writes ${m.group(1)}/${m.group(2)}');
     }
     for (final RegExpMatch m in _literalRead.allMatches(source)) {
-      if (m.group(1)!.contains(r'$') || m.group(2)!.contains(r'$')) continue;
-      literals.add('${e.path} reads ${m.group(1)}/${m.group(2)}');
+      // A name built out of a variable is still a pair, and skipping it is a
+      // hole in the shape of the skip: the four cover/*PlasterType keys were
+      // never declared because the plaster row builds its key from the member
+      // and this line used to `continue`. A built pair fails here now.
+      if (m.group(1)!.contains(r'$') || m.group(2)!.contains(r'$')) {
+        literals.add('${e.path} builds ${m.group(0)}');
+      } else {
+        literals.add('${e.path} reads ${m.group(1)}/${m.group(2)}');
+      }
     }
   }
 
