@@ -18,6 +18,7 @@ import '../../engine/results/project_reading.dart';
 import '../../engine/input/text/language.dart';
 import '../../l10n/l10n.dart';
 import '../../report/element_summary.dart';
+import '../../report/report_inputs.dart';
 import '../../report/report_set.dart';
 import '../../report/slab_export_button.dart';
 import '../../state/app_state.dart';
@@ -67,8 +68,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // The families the set will carry, from the one list the set itself walks:
     // the page cannot promise a member the file does not have, because both ask
     // ElementFamily the same question.
-    bool has(ElementFamily f) => reading != null && f.presentIn(reading!);
-    final bool anyMember = ElementFamily.values.any(has) || platesReady;
+    //
+    // The slab is asked of its own reader, which answers in this frame; the
+    // other families are asked of the design chain, which lands a frame later
+    // when it runs off the main isolate. Reading only the chain left the page
+    // saying "not in the set" over a slab the project holds, and a button that
+    // was off for a project it would print.
+    final ReportInputs? read = p == null
+        ? null
+        : ReportInputs.of(p, model: context.app.model);
+    final bool slabReady = read?.slab != null && read?.panel != null;
+    bool has(ElementFamily f) => f == ElementFamily.slab
+        ? slabReady
+        : (reading != null && f.presentIn(reading!));
+    // A designed family makes the report. The shop drawings do not: a file that
+    // carries a cover, an index, a page of not-entered inputs and drawings of a
+    // building with no design in it is worse than an empty set, because an
+    // empty set is obviously empty and that one looks like work.
+    final bool anyMember = ElementFamily.values.any(has);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -122,7 +139,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     present: has(family),
                     reason: has(family)
                         ? tr(_familyReason(family))
-                        : tr(_familyStep(family)),
+                        : tr(_familyMissing(family)),
                     step: has(family) ? null : tr(_familyStep(family)),
                   ),
                 _member(
@@ -186,12 +203,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   style: ts(context, size: 12, color: t.muted),
                 ),
               const SizedBox(height: 8),
+              // The reason a button is off belongs on the screen, not in a
+              // tooltip a phone cannot hover and not in a toast that leaves. A
+              // grey button with no sentence beside it is the silent screen
+              // wearing a colour.
               Text(
-                tr(
-                  'The button is off while the set would be a cover over no '
-                  'sheets. A file written and not shared is still on the '
-                  'phone: the path is printed under the button.',
-                ),
+                anyMember
+                    ? tr(
+                        'A file written and not shared is still on the phone: '
+                        'the path is printed under the button.',
+                      )
+                    : tr(
+                        'The shop drawings are not a report on their own, and '
+                        'the button is off until something has been designed.',
+                      ),
                 style: ts(context, size: 11.5, color: t.faint),
               ),
             ],
@@ -222,6 +247,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
     ElementFamily.pileCaps => 'one row per column on a cap',
     ElementFamily.stairs => 'the stair the plan marks, detailed once',
     ElementFamily.tieBeams => 'one row per tie run between the pads',
+  };
+
+  /// What is missing, in the words of the input and not of the fix. A family
+  /// needs two sentences - what is missing, and what to do about it - and one
+  /// sentence doing both tells a reader the fix without telling him the problem.
+  static String _familyMissing(ElementFamily f) => switch (f) {
+    ElementFamily.slab => 'the project holds no slab section yet',
+    ElementFamily.columns => 'the project holds no column design yet',
+    ElementFamily.beams => 'the project holds no beam line yet',
+    ElementFamily.footings => 'the project holds no footing design yet',
+    ElementFamily.pileCaps => 'the project holds no pile cap yet',
+    ElementFamily.stairs => 'the plan marks no stair yet',
+    ElementFamily.tieBeams => 'the project holds no footing for a tie to join',
   };
 
   /// What makes the sheet appear.
