@@ -2,7 +2,7 @@
 # footer, never one constant for the whole book. A page whose footer was not seen
 # has no offset and must be reported as '؟', never judged.
 # code	chapter	printed_from	printed_to	offset	evidence
-203	3	3-1	3-999	77	PDF 79 = ص.٣-٢ · PDF 80 = ص.٣-٣ (footer seen)
+203	3	3-1	3-999	74	PDF 75 = ص.٣-١ · PDF 76 = ص.٣-٢ · PDF 77 = ص.٣-٣ · PDF 78 = ص.٣-٤ · PDF 79 = ص.٣-٥ (footer seen 30 Dec 2026; the footer prints page-then-chapter, so «١-٣» is page 1 of chapter 3 - PDF 75 is the chapter opening page and settles the direction)
 203	4	4-1	4-999	80	PDF 83 = ص.٤-٣ · PDF 124 = ص.٤-٤٤ · PDF 141 = ص.٤-٦١ (footer seen)
 203	6	6-01	6-85	191	PDF 236 = ص.٦-٤٥ · PDF 249 = ص.٦-٥٨ · PDF 251 = ص.٦-٦٠ · PDF 252 = ص.٦-٦١ · PDF 253 = ص.٦-٦٢ · PDF 265 = ص.٦-٧٤ (footer seen)
 203	6	6-86	6-999	193	PDF 279 = ص.٦-٨٦ · PDF 280 = ص.٦-٨٧ · PDF 283 = ص.٦-٩٠ · PDF 284 = ص.٦-٩١ (footer seen)
