@@ -53,10 +53,27 @@ class _Model3DScreenState extends State<Model3DScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            tr('the building needs its geometry before it can be drawn'),
-            textAlign: TextAlign.center,
-            style: ts(context, size: 13, color: t.muted),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                tr('3D model'),
+                textAlign: TextAlign.center,
+                style: ts(context, size: 14, weight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tr('the building needs its geometry before it can be drawn'),
+                textAlign: TextAlign.center,
+                style: ts(context, size: 13, color: t.muted),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                tr('enter the spans and the floors on Project data, and the building appears here'),
+                textAlign: TextAlign.center,
+                style: ts(context, size: 12, color: t.muted),
+              ),
+            ],
           ),
         ),
       );

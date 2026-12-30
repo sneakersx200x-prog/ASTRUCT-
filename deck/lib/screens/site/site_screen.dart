@@ -75,7 +75,15 @@ class _SiteScreenState extends State<SiteScreen> {
         );
     if (saved == null) return;
     final CodePlace? p = codePlaceById(saved.placeId);
-    if (p != null) _setPlace(p, approved: saved.windApproved ?? false);
+    // Restored, not chosen: the fields are set here without setState and
+    // without a save. Writing the project from didChangeDependencies marks the
+    // tree dirty while it is being built, which the framework refuses - the
+    // page threw on open until this line stopped calling the picker's path.
+    if (p != null) {
+      _place = p;
+      _reading = readingOfPlace(p, approved: saved.windApproved ?? false);
+      _approved = saved.windApproved ?? false;
+    }
     _v.text = saved.vManual?.toStringAsFixed(0) ?? '';
     _ag.text = saved.agManual?.toString() ?? '';
   }

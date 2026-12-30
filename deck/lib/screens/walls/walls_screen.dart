@@ -218,11 +218,28 @@ class _WallsScreenState extends State<WallsScreen> {
         children: <Widget>[
           SectionCard(
             title: tr('Walls'),
-            child: Text(
-              gaps.isEmpty
-                  ? tr('the project holds no grid yet')
-                  : '${tr('the project holds no grid yet')}: ${gaps.join(', ')}',
-              style: TextStyle(color: t.muted),
+            // The grid's gaps were printed as storage keys - xSpans, ySpans,
+            // columnSideM - which is the app's vocabulary, not the reader's.
+            // The page now says where the grid is set, and names the element
+            // that cannot exist without it.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  tr('the project holds no grid yet'),
+                  style: TextStyle(color: t.muted),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tr('set the spans, the floors and the storey heights on Project data'),
+                  style: TextStyle(color: t.muted),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  tr('no wall can be drawn until the grid exists: the walls come from the plan'),
+                  style: TextStyle(color: t.muted),
+                ),
+              ],
             ),
           ),
         ],
