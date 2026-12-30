@@ -379,7 +379,7 @@ RibbedPanels ribbedPanelsForModel(BuildingModel model) {
   }
   final missing = <String>[];
   final loads = model.loads;
-  final double? wu = loads.factoredKnm2;
+  final double? wu = model.designLoadKnm2;
   final double? live = loads.liveKnm2;
   if (wu == null) missing.add('the design load');
   if (live == null) missing.add('the live load');

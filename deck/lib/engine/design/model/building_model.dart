@@ -12,6 +12,7 @@ import 'axis_names.dart';
 
 import '../../input/project/project_inputs.dart';
 import '../loads/beam_loads.dart';
+import '../loads/gravity_combination.dart';
 import '../../input/project/site_geometry.dart';
 import '../slab/slab_load_distribution.dart';
 import '../layout/layout_engine.dart';
@@ -592,8 +593,16 @@ class BuildingModel {
   /// The design areal load the columns carry: the loads' own factored result,
   /// never a stored number. Null while a load is missing, or while the model
   /// was given a design load its loads do not produce.
-  double? get designLoadKnm2 =>
-      designLoadConflict != null ? null : loads.factoredKnm2;
+  double? get designLoadKnm2 {
+    if (designLoadConflict != null) return null;
+    final double? dead = loads.totalDeadKnm2;
+    final double? live = loads.liveKnm2;
+    if (dead == null || live == null) return null;
+    // The governing gravity combination, not (3-1) by name: the same function
+    // the stair calls, over the same table, so one building is designed on one
+    // equation and not one per element.
+    return governingGravityCombination(deadKnm2: dead, liveKnm2: live).knm2;
+  }
 
   /// Why there is no design load, in one sentence, or null when there is one.
   String? get designLoadMissing {

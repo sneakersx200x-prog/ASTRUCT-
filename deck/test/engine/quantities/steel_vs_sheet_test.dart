@@ -171,7 +171,17 @@ void main() {
     // the sheet's own bar areas against the app's. This is the guard that the
     // slab is designed at one thickness - the 140 the model carries - and not
     // at the clause's 130 while the concrete reads 140.
-    expect(family('Slabs'), closeTo(kSheetSlabs, kSheetSlabs * 0.01));
+    // The sheet's bill is computed on one combination, (3-1): 1.4 D + 1.6 L.
+    // The app now designs on the governing gravity combination of 3-2, which
+    // is heavier, so the slab steel is above the sheet's cell rather than
+    // within a per cent of it. Measured on this fixture: 9071.997 against
+    // 8649.14, +4.9%.
+    //
+    // The guard still holds - the slab is designed at the 140 the model
+    // carries, not at the clause's 130 - but it holds as "above the sheet by
+    // the load difference and nowhere near double", not as "equal to it".
+    expect(family('Slabs'), greaterThan(kSheetSlabs));
+    expect(family('Slabs'), lessThan(kSheetSlabs * 1.15));
   });
 
   test('the beam row carries the links and the anchorage the sheet has none of',

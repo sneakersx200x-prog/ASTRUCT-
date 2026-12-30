@@ -1,29 +1,25 @@
 // The governing gravity combination of Table 3-1, on one element's own dead
 // and live load.
 //
-// The table prints two ultimate equations for an ordinary gravity case:
+// The table prints more than one ultimate equation, and the design takes the
+// largest that applies. The equations themselves live in combination_engine.dart
+// - (3-1) to (3-12), with their factors by case type and the conditions each one
+// carries - so this file holds no factor of its own: it asks that table for the
+// ultimate combinations whose factors touch only dead and live, drops the ones
+// whose condition the element's loads do not meet, and takes the largest of
+// what is left. A second copy of 1.50 written here would be a second source for
+// a number, which is the defect this file exists to close.
 //
-//   (3-1)  1.40 D + 1.60 L
-//   (3-2)  1.50 (D + L)
+// Wind and earthquake do not enter this number: they reach an element as a
+// force - a shear, a moment, an axial from the frame - and not as kN/m2 on a
+// slab. A combination that carries them is evaluated where that force is, in
+// the frame, and folding one into an areal load would count it twice.
 //
-// and the design takes the larger of the two. (3-2) is the larger exactly while
-// D > L: 1.50 (D + L) > 1.40 D + 1.60 L  <=>  0.10 D > 0.10 L  <=>  D > L. A
-// flight of stairs is a heavy element with a light live load on it, so on a
-// stair (3-2) governs, and an engine that writes 1.40 D + 1.60 L by hand
-// designs every flight on the smaller of the two equations.
-//
-// The printed sheet still carries (3-1) on the stair row: 1.40 D + 1.60 L,
-// written by hand where the sheet's cell was built. On a flight the app is the
-// sharper of the two - it takes the governing combination and the sheet does
-// not - and the difference is 3.04 % on the reference stair's factored load,
-// in the safe direction. A reader who compares the app's row with the sheet's
-// is owed that sentence, so it is here and in the test that pins the cell.
-//
-// This is deliberately two lines of arithmetic and not a call into the
-// combination engine: the stair's load is one dead and one live, the engine's
-// report is built for a building's worth of cases, and a stair that depends on
-// it breaks when that report changes shape. The two equations live here, with
-// the inequality that picks between them, and the test beside it.
+// On the reference building (dead 10.29, live 2.0) the live is under 75 % of the
+// dead, so (3-2) applies and governs: 1.50 (D + L) = 18.435 against (3-1)'s
+// 17.606 - 4.7 % more load on every slab and beam, in the safe direction.
+
+import 'combination_engine.dart';
 
 /// One ultimate gravity combination: its number in the table, the equation it
 /// is, and the load it gives in kN/m2.
@@ -44,27 +40,43 @@ class GravityCombination {
   final double knm2;
 }
 
-/// Table 3-1's governing gravity combination for [deadKnm2] and [liveKnm2].
+/// The governing gravity combination for [deadKnm2] and [liveKnm2]: the largest
+/// of the ultimate combinations whose factors touch only dead and live, with
+/// each one's own condition honoured.
 ///
-/// The larger of (3-1) and (3-2). They are equal when the dead equals the live,
-/// and the tie goes to (3-2): the two give the same number, and the row says
-/// which one was taken rather than leaving the reader to work it out.
+/// On an ordinary building that is (3-2) 1.50 (D + L) while the live is at most
+/// 75 % of the dead, and (3-1) otherwise. The row names the one that was taken,
+/// because a design load with no equation beside it is a number nobody can
+/// check.
 GravityCombination governingGravityCombination({
   required double deadKnm2,
   required double liveKnm2,
 }) {
-  final double first = 1.4 * deadKnm2 + 1.6 * liveKnm2;
-  final double second = 1.5 * (deadKnm2 + liveKnm2);
-  if (second >= first) {
-    return GravityCombination(
-      id: '3-2',
-      equation: '1.50 (D + L)',
-      knm2: second,
-    );
+  final List<DesignCombination> equations = LoadCombinations.ultimate(alpha: null);
+  var bestId = '3-1';
+  var bestLabel = '1.40 D + 1.60 L';
+  var best = 1.4 * deadKnm2 + 1.6 * liveKnm2;
+  for (final DesignCombination c in equations) {
+    if (!c.ultimate || c.isFloor) continue;
+    // Dead and live only: a combination that carries wind, seismic, earth
+    // pressure or thermal is evaluated in the frame, on the force it gives.
+    if (!c.types.contains(LoadCaseType.dead)) continue;
+    if (c.types.difference(
+          const <LoadCaseType>{LoadCaseType.dead, LoadCaseType.live},
+        ).isNotEmpty) {
+      continue;
+    }
+    // (3-2) applies only while the live is at most 75 % of the dead.
+    if (c.needsLiveBelowThreeQuartersOfDead && liveKnm2 > 0.75 * deadKnm2) {
+      continue;
+    }
+    final double v = (c.factors[LoadCaseType.dead] ?? 0) * deadKnm2 +
+        (c.factors[LoadCaseType.live] ?? 0) * liveKnm2;
+    if (v > best) {
+      best = v;
+      bestId = c.id;
+      bestLabel = c.label;
+    }
   }
-  return GravityCombination(
-    id: '3-1',
-    equation: '1.40 D + 1.60 L',
-    knm2: first,
-  );
+  return GravityCombination(id: bestId, equation: bestLabel, knm2: best);
 }

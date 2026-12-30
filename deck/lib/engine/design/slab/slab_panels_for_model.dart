@@ -128,7 +128,7 @@ SlabPanels slabPanelsForModel(
   final loads = model.loads;
   final dead = loads.totalDeadKnm2;
   final live = loads.liveKnm2;
-  final wu = loads.factoredKnm2;
+  final wu = model.designLoadKnm2;
   if (dead == null) missing.add('the dead load (finishes, plaster, partitions, extra)');
   if (live == null) missing.add('the live load');
   if (wu == null) missing.add('the design load');
