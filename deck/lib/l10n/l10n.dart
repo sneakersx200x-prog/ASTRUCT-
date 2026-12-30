@@ -1646,7 +1646,7 @@ const Map<String, String> _ar = {
   'Pile length (m)': 'طول الخازوق (م)',
   'Piles': 'الخوازيق',
   'Pile count': 'عدد الخوازيق',
-  'Service load on the cap · kN': 'حمل الخدمة على الهامة · kN',
+  'Service load on the cap · kN': 'حمل الخدمة على الهامة · ⁦kN⁩',
   'Diameter': 'القطر',
   'Required area': 'المساحة المطلوبة',
   'Sample': 'عينة',

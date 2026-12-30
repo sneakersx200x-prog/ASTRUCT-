@@ -2286,5 +2286,5 @@ const Map<String, String> docAr = {
   'a bar on every leg': 'سيخ على كل رجل',
   'a detailing decision': 'قرار تفصيل',
   'Crossed beams': 'كمرات متقاطعة',
-  'ECP 203-2025 · a two-way panel on a grid of beams · 6-2-4 p.6-16': 'ECP 203-2025 · بلاطة تعمل في اتجاهين على شبكة كمرات · 6-2-4 ص.6-16',
+  'ECP 203-2025 · a two-way panel on a grid of beams · 6-2-4 p.6-16': '⁦ECP 203-2025⁩ · بلاطة تعمل في اتجاهين على شبكة كمرات · ⁨6-2-4⁩ ص.⁨6-16⁩',
 };
