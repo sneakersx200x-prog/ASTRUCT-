@@ -25,7 +25,8 @@ import '../design/quantities/concrete_rows.dart';
 import '../design/quantities/project_materials.dart';
 import '../design/quantities/quantity_board.dart';
 import '../design/quantities/wall_takeoff.dart';
-import '../../plan_editor/plan_source.dart' show PlanOpening, PlanSource, PlanWall, planSourceOf;
+import '../../plan_editor/plan_source.dart'
+    show PlanOpening, PlanSource, PlanWall, planSourceOf;
 import '../design/schedule/schedule_engine.dart';
 import '../design/slab/slab_ribbed_for_model.dart';
 import '../design/slab/slab_panels_for_model.dart';
@@ -69,6 +70,7 @@ class ProjectReading {
     this.assumedFootingInputs = const <String>[],
     this.slabs,
     this.tensionZoneEndMm,
+    this.tieBeams,
   });
 
   /// The grades the project states, and the ones it does not. Empty [unset]
@@ -112,6 +114,13 @@ class ProjectReading {
   /// building with every element checked.
   final StairDetail? stairDetail;
   final FootingsDesign? footings;
+
+  /// The ties between the pads, designed from the footings this reading made.
+  ///
+  /// The chain built them and handed them to the bill, and nothing else could
+  /// read them: a family the sheet prints a row for and the report had no way
+  /// to reach. They are data here like every other design.
+  final TieBeamDesign? tieBeams;
   final BarSchedule? schedule;
   final QuantityBoard? board;
   final ProjectMaterials? materials;
@@ -175,6 +184,7 @@ class ProjectReading {
     List<SlabPanel> slabPanelList = const <SlabPanel>[];
     BeamCrackResult? stairCrack;
     StairDetail? stairDetail;
+    TieBeamDesign? tieBeams;
     bool billEmpty = false;
     List<String> assumedFootingInputs = const <String>[];
     final LateralCases lateralCases = lateralCasesOf(project, model: model);
@@ -262,7 +272,8 @@ class ProjectReading {
       slabPanelList = slabPanels.panels;
       final List<({String id, TwoWayDesign design})> panelList =
           <({String id, TwoWayDesign design})>[
-            for (final SlabPanel p in slabPanels.panels) (id: p.id, design: p.design),
+            for (final SlabPanel p in slabPanels.panels)
+              (id: p.id, design: p.design),
           ];
       schedule = scheduleForModel(
         model,
@@ -279,11 +290,13 @@ class ProjectReading {
         footings,
         config: TieBeamConfig(fcu: grades.fcu, fy: grades.fy),
       );
+      tieBeams = ties;
       // Whether a pile cap belongs to this building at all: the cap page writes
       // its own inputs under this module, so a project that never had one is a
       // building with no cap - not a cap nobody measured.
       final bool pileCapInProject =
-          project.has('pileCap', 'pileCount') || project.has('pileCap', 'thickness');
+          project.has('pileCap', 'pileCount') ||
+          project.has('pileCap', 'thickness');
       // The caps themselves, from the same builder the footings card and the
       // plate read: a second design here would be a second number for one cap.
       pileCaps = pileCapInProject
@@ -304,7 +317,14 @@ class ProjectReading {
           ? null
           : wallTakeoffOf(
               walls: drawnWallsOf(
-                <({String id, double lengthM, double heightM, double thicknessM})>[
+                <
+                  ({
+                    String id,
+                    double lengthM,
+                    double heightM,
+                    double thicknessM,
+                  })
+                >[
                   for (final PlanWall w in plan.walls)
                     (
                       id: w.id,
@@ -314,14 +334,14 @@ class ProjectReading {
                     ),
                 ],
                 <
-                    ({
-                      String id,
-                      String wallId,
-                      double fromM,
-                      double widthM,
-                      double heightM,
-                      double sillM,
-                    })
+                  ({
+                    String id,
+                    String wallId,
+                    double fromM,
+                    double widthM,
+                    double heightM,
+                    double sillM,
+                  })
                 >[
                   for (final PlanOpening o in plan.openings)
                     (
@@ -408,8 +428,8 @@ class ProjectReading {
       grades: grades,
       pileCaps: pileCaps,
       columns: columns,
-        beams: beams,
-        slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
+      beams: beams,
+      slabOnGround: project.maybeNumber('model', 'slabOnGround') == 1,
       footings: footings,
       schedule: schedule,
       board: board,
@@ -428,6 +448,7 @@ class ProjectReading {
       footingSeismic: footingSeismic,
       billEmpty: billEmpty,
       assumedFootingInputs: assumedFootingInputs,
+      tieBeams: tieBeams,
     );
   }
 }
@@ -457,7 +478,10 @@ const double kAssumedConcreteDensityKNm3 = 25;
   final double? fy = project.maybeNumber(kFootingsModule, 'fy') ?? grades.fy;
   final double? serviceRatio = serviceRatioReadOf(project).ratio;
   final double? soilDensity = soilDensityOf(project).value;
-  final double? concreteDensity = project.maybeNumber(kFootingsModule, 'concreteDensity');
+  final double? concreteDensity = project.maybeNumber(
+    kFootingsModule,
+    'concreteDensity',
+  );
   if (qAllow == null ||
       foundingDepth == null ||
       cover == null ||

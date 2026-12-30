@@ -12,13 +12,12 @@
 // leaves out the columns reads as a set that has no columns.
 import 'package:flutter/material.dart';
 
-import '../../engine/design/column/column_engine.dart';
 import '../../engine/design/model/building_model.dart';
 import '../../engine/input/project/project.dart';
 import '../../engine/results/project_reading.dart';
 import '../../engine/input/text/language.dart';
 import '../../l10n/l10n.dart';
-import '../../report/report_inputs.dart';
+import '../../report/element_summary.dart';
 import '../../report/report_set.dart';
 import '../../report/slab_export_button.dart';
 import '../../state/app_state.dart';
@@ -39,7 +38,6 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   Project? get _project => widget.project ?? context.app.project;
 
-
   /// The project's designs, solved once per change of its values.
   ///
   /// `ProjectReading.read` solves every beam line and the whole footing chain,
@@ -58,9 +56,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // design load lives in the model was read as absent, and the whole set -
     // the cover, the index and the slab sheet - said the project held no
     // design while the slab page was showing one.
-    final ReportInputs? read =
-        p == null ? null : ReportInputs.of(p, model: context.app.model);
-    final bool slabReady = read?.slab != null && read?.panel != null;
     // The designs the project already computed. The set reads them from here
     // rather than claiming the project has none: the column design had every
     // number in it while this page said "the project holds no designs".
@@ -69,11 +64,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     // drawings whether or not a slab design was saved.
     final BuildingModel? model = context.app.model;
     final bool platesReady = model != null && model.beamLines.isNotEmpty;
-    final bool columnsReady =
-        reading?.columns?.groups.any((ColumnGroupResult g) => g.active) ??
-            false;
-    final bool footingsReady =
-        reading?.footings?.results.isNotEmpty ?? false;
+    // The families the set will carry, from the one list the set itself walks:
+    // the page cannot promise a member the file does not have, because both ask
+    // ElementFamily the same question.
+    bool has(ElementFamily f) => reading != null && f.presentIn(reading!);
+    final bool anyMember = ElementFamily.values.any(has) || platesReady;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -86,85 +81,68 @@ class _ReportsScreenState extends State<ReportsScreen> {
             children: <Widget>[
               if (p == null)
                 NoProjectDoor(
-                  reason: tr('no project is open, so there is nothing to report'),
-                  next: tr('Step: open a project, or make one, and the document '
-                      'is made from its own numbers'),
+                  reason: tr(
+                    'no project is open, so there is nothing to report',
+                  ),
+                  next: tr(
+                    'Step: open a project, or make one, and the document '
+                    'is made from its own numbers',
+                  ),
                 )
               else ...<Widget>[
+                // One row per member, from the list the set builds from. The
+                // page used to name five members by hand - and printed
+                // "Footing sheets: in the set" for a member ReportSet.build
+                // never added, while the beams, the caps, the stair and the
+                // ties had no row at all. A page that describes a file that was
+                // not built is worse than a missing sheet: it is trusted.
                 _member(
                   context,
                   t,
                   title: tr('Cover and index'),
-                  present: slabReady,
-                  reason: slabReady
-                      ? tr('the set opens with the project, the date and a '
-                          'line for every member')
-                      : tr('the project holds no saved design, so there is no '
-                          'sheet for the cover to index'),
-                  step: slabReady
+                  present: anyMember,
+                  reason: anyMember
+                      ? tr(
+                          'the set opens with the project, the date and a '
+                          'line for every member',
+                        )
+                      : tr(
+                          'the project holds no design yet, so there is no '
+                          'sheet for the cover to index',
+                        ),
+                  step: anyMember
                       ? null
-                      : tr('Step: open Slabs, enter the five numbers and the '
-                          'panel, and the report is built from them'),
+                      : tr('Step: open a design page and enter its inputs'),
                 ),
-                _member(
-                  context,
-                  t,
-                  title: tr('Slab sheet'),
-                  present: slabReady,
-                  reason: slabReady
-                      ? tr('the five numbers and the panel, from the project')
-                      : _slabReason(context, read),
-                  step: slabReady
-                      ? null
-                      : tr('Step: open Slabs, enter the five numbers and the '
-                          'panel, and the report is built from them'),
-                ),
+                for (final ElementFamily family in ElementFamily.values)
+                  _member(
+                    context,
+                    t,
+                    title: tr(_familyName(family)),
+                    present: has(family),
+                    reason: has(family)
+                        ? tr(_familyReason(family))
+                        : tr(_familyStep(family)),
+                    step: has(family) ? null : tr(_familyStep(family)),
+                  ),
                 _member(
                   context,
                   t,
                   title: tr('Shop drawings'),
                   present: platesReady,
                   reason: platesReady
-                      ? tr('the beams plate set, from the same model the plates '
+                      ? tr(
+                          'the beams plate set, from the same model the plates '
                           'page draws: the schedule and the elevation on one '
-                          'sheet, the sections on the next')
-                      : tr('the project holds no building model yet, so there '
-                          'is no plate set to draw'),
+                          'sheet, the sections on the next',
+                        )
+                      : tr(
+                          'the project holds no building model yet, so there '
+                          'is no plate set to draw',
+                        ),
                   step: platesReady
                       ? null
                       : tr('Step: open the building and add a beam line'),
-                ),
-                // One member per family. "Columns and footings" in one row
-                // answered for the columns and said nothing about the
-                // footings: a member that is half present is a claim the set
-                // cannot keep.
-                _member(
-                  context,
-                  t,
-                  title: tr('Column sheets'),
-                  present: columnsReady,
-                  reason: columnsReady
-                      ? tr('the column design the project computed, one sheet '
-                          'per group')
-                      : tr('the project holds no column design yet: open '
-                          'Columns, state the end case, and the sheets follow'),
-                  step: columnsReady
-                      ? null
-                      : tr('Step: open Columns and choose the end case'),
-                ),
-                _member(
-                  context,
-                  t,
-                  title: tr('Footing sheets'),
-                  present: footingsReady,
-                  reason: footingsReady
-                      ? tr('the footing design the project computed, one sheet '
-                          'per footing')
-                      : tr('the project holds no footing design yet: open '
-                          'Footings and enter the bearing pressure'),
-                  step: footingsReady
-                      ? null
-                      : tr('Step: open Footings and enter the bearing pressure'),
                 ),
               ],
             ],
@@ -173,8 +151,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
         const SizedBox(height: 12),
         SectionCard(
           title: tr('THE FILE'),
-          subtitle:
-              tr('a PDF, written on the phone and handed to its share sheet'),
+          subtitle: tr(
+            'a PDF, written on the phone and handed to its share sheet',
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -182,7 +161,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 SlabExportButton(
                   member: 'Report',
                   projectName: p.name,
-                  enabled: slabReady || platesReady,
+                  enabled: anyMember,
                   label: tr('Make the report'),
                   build: () => ReportSet.build(
                     project: p,
@@ -194,10 +173,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     model: context.app.model,
                     plates: platesReady
                         ? (fonts) => ReportSet.platePages(
-                              model: model!,
-                              project: p,
-                              fonts: fonts,
-                            )
+                            model: model!,
+                            project: p,
+                            fonts: fonts,
+                          )
                         : null,
                   ),
                 )
@@ -208,9 +187,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
               const SizedBox(height: 8),
               Text(
-                tr('The button is off while the set would be a cover over no '
-                    'sheets. A file written and not shared is still on the '
-                    'phone: the path is printed under the button.'),
+                tr(
+                  'The button is off while the set would be a cover over no '
+                  'sheets. A file written and not shared is still on the '
+                  'phone: the path is printed under the button.',
+                ),
                 style: ts(context, size: 11.5, color: t.faint),
               ),
             ],
@@ -220,19 +201,43 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  /// Why the slab sheet is not in the set: the reader's sentence, then the
-  /// engine's own answer.
-  ///
-  /// The engine names the keys the project does not hold - `fcu`, `spanM` - and
-  /// those are the names on the Slabs page, so they are printed as they came
-  /// rather than translated into a second vocabulary for the same field.
-  String _slabReason(BuildContext context, ReportInputs? read) {
-    final String why = read?.absent['slab'] ?? '';
-    if (why.isEmpty) {
-      return tr('the project holds no slab section yet');
-    }
-    return trf('the project does not hold these yet: {0}', <String>[why]);
-  }
+  /// The member's name on the page, in English for the translator to render.
+  static String _familyName(ElementFamily f) => switch (f) {
+    ElementFamily.slab => 'Slab sheet',
+    ElementFamily.columns => 'Columns',
+    ElementFamily.beams => 'Beams',
+    ElementFamily.footings => 'Footings',
+    ElementFamily.pileCaps => 'Pile caps',
+    ElementFamily.stairs => 'Stair',
+    ElementFamily.tieBeams => 'Tie beams',
+  };
+
+  /// What the sheet carries when it is in the set.
+  static String _familyReason(ElementFamily f) => switch (f) {
+    ElementFamily.slab => 'the five numbers and the panel, from the project',
+    ElementFamily.columns =>
+      'one row per column group the frame gave a moment to',
+    ElementFamily.beams => 'one row per beam line the model draws',
+    ElementFamily.footings => 'one row per pad, sized on the bearing pressure',
+    ElementFamily.pileCaps => 'one row per column on a cap',
+    ElementFamily.stairs => 'the stair the plan marks, detailed once',
+    ElementFamily.tieBeams => 'one row per tie run between the pads',
+  };
+
+  /// What makes the sheet appear.
+  static String _familyStep(ElementFamily f) => switch (f) {
+    ElementFamily.slab =>
+      'Step: open Slabs, enter the five numbers and the panel',
+    ElementFamily.columns => 'Step: open Columns and choose the end case',
+    ElementFamily.beams => 'Step: open the building and add a beam line',
+    ElementFamily.footings =>
+      'Step: open Footings and enter the bearing pressure',
+    ElementFamily.pileCaps => 'Step: open Pile caps and state the pile count',
+    ElementFamily.stairs => 'Step: open the plan and mark the stair bay',
+    ElementFamily.tieBeams =>
+      'Step: open Footings and enter the bearing pressure: the ties are '
+          'designed from the pads',
+  };
 
   Widget _member(
     BuildContext context,
@@ -251,32 +256,38 @@ class _ReportsScreenState extends State<ReportsScreen> {
           Row(
             children: <Widget>[
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: c.op(0.14),
                   borderRadius: BorderRadius.circular(5),
                 ),
                 child: Text(
                   present ? tr('in the set') : tr('not in the set'),
-                  style:
-                      ts(context, size: 9.5, weight: FontWeight.w700, color: c),
+                  style: ts(
+                    context,
+                    size: 9.5,
+                    weight: FontWeight.w700,
+                    color: c,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
-                  style: ts(context,
-                      size: 12.5, weight: FontWeight.w600, color: t.text),
+                  style: ts(
+                    context,
+                    size: 12.5,
+                    weight: FontWeight.w600,
+                    color: t.text,
+                  ),
                 ),
               ),
             ],
           ),
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child:
-                Text(reason, style: ts(context, size: 11.5, color: t.muted)),
+            child: Text(reason, style: ts(context, size: 11.5, color: t.muted)),
           ),
           // The line a reader can act on. A reason that says why the sheet is
           // missing and not what makes it appear is half an answer: the reader
@@ -292,5 +303,4 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ),
     );
   }
-
 }

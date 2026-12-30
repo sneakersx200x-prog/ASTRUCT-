@@ -2,14 +2,12 @@ import 'dart:typed_data';
 
 import 'package:pdf/widgets.dart' as pw;
 
-import '../engine/design/column/column_engine.dart';
-import '../engine/design/foundation/footing_engine.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/design/slab/slab_ribbed_for_model.dart';
 import '../engine/input/project/project.dart';
 import '../engine/results/project_reading.dart';
 import 'doc_l10n.dart';
-import 'column_report.dart';
+import 'element_summary.dart';
 import 'plate_pages.dart';
 import 'report_build.dart';
 import 'project_data_report.dart';
@@ -37,16 +35,19 @@ class ReportSet {
     required String lang,
     DateTime? date,
     ReportInputs? inputs,
+
     /// The plates, from the composer. A caller that has laid out a plate set
     /// hands its pages here and they join this document; the seam is a
     /// parameter rather than a second entry point, so there is one place that
     /// decides what the project's report contains.
     List<pw.Page> Function(ReportFonts fonts)? plates,
+
     /// The designs the project already computed, when the caller has them.
     /// A caller that hands the reading here gets the column sheets in the set;
     /// nothing is solved twice, and the pages are the same design the screens
     /// showed.
     ProjectReading? reading,
+
     /// The building the project describes, when the caller has it. The slab
     /// panel's design load comes from here: the stored key is a copy, and a
     /// copy nobody refreshes is a number from another day.
@@ -54,6 +55,18 @@ class ReportSet {
   }) async {
     final ReportInputs read =
         inputs ?? ReportInputs.of(project, model: model, lang: lang);
+    // The designs the set prints: the caller's when it has them, and computed
+    // from the project when it does not. A set built from a null reading was a
+    // set with no columns and no beams in it, and the button that makes the
+    // file does not wait for the screen's design to land - so the reading was
+    // null exactly when a man pressed it. One run here, from the same project
+    // and the same model, and the file cannot be short of a member the project
+    // holds.
+    final ProjectReading? designs =
+        reading ??
+        (model == null
+            ? null
+            : ProjectReading.read(project: project, model: model));
     final List<SetMember> members = <SetMember>[];
     // A ribbed building's slabs are ribbed: the one-way solid sheet would print
     // a member that is not in the building, and its title was the only place
@@ -132,33 +145,22 @@ class ReportSet {
       ),
     );
 
-    final ColumnsDesign? columns = reading?.columns;
-    if (columns != null) {
-      final List<ColumnGroupResult> active = <ColumnGroupResult>[
-        for (final ColumnGroupResult g in columns.groups)
-          if (g.active) g,
-      ];
-      if (active.isNotEmpty) {
-        members.add(
-          SetMember(
-            title: docTr(lang, 'Columns'),
-            subtitle: project.name,
-            pages: (fonts, firstPage, sheetCount) => <pw.Page>[
-              for (int i = 0; i < active.length; i++)
-                ColumnSheet.page(
-                  f: fonts,
-                  lang: lang,
-                  project: project,
-                  group: active[i],
-                  coverMm: columns.config.coverMm,
-                  date: date,
-                  sheetNumber: firstPage + i,
-                  sheetCount: sheetCount,
-                ),
-            ],
-          ),
-        );
-      }
+    // One sheet per element type, from the reading the set prints: the column
+    // groups, the beam lines, the pads, the caps, the stair and the ties were
+    // designed and had no member, so the file held the slab and the shop
+    // drawings and read as a report of half a building. The slab's own sheet
+    // above is the slab's page; the summary list leaves it out so one element
+    // is not two sheets.
+    if (designs != null) {
+      members.addAll(
+        elementSummaryMembers(
+          project: project,
+          lang: lang,
+          reading: designs,
+          date: date,
+          except: const <ElementFamily>{ElementFamily.slab},
+        ),
+      );
     }
 
     for (final MapEntry<String, String> e in read.absent.entries) {
@@ -207,12 +209,12 @@ class ReportSet {
 
   /// The member's name on the index, from the module key.
   static String _memberTitle(String module) => switch (module) {
-        'slab' => 'Slab',
-        'columns' => 'Column',
-        'beams' => 'Beam',
-        'footings' => 'Footing',
-        _ => module,
-      };
+    'slab' => 'Slab',
+    'columns' => 'Column',
+    'beams' => 'Beam',
+    'footings' => 'Footing',
+    _ => module,
+  };
 
   /// The plates the composer lays out, one page each.
   ///
@@ -225,23 +227,22 @@ class ReportSet {
     required Project project,
     required ReportFonts fonts,
     List<String>? refusals,
-  }) =>
-      <pw.Page>[
-        // The beams first, then the pads they sit on: the set a reader opens
-        // in the order he builds it, and every plate comes from the same model
-        // and the same project.
-        ...beamPlatePages(
-          model: model,
-          latin: fonts.latin,
-          arabic: fonts.arabic,
-          refusals: refusals,
-        ),
-        ...footingPlatePages(
-          model: model,
-          project: project,
-          latin: fonts.latin,
-          arabic: fonts.arabic,
-          refusals: refusals,
-        ),
-      ];
+  }) => <pw.Page>[
+    // The beams first, then the pads they sit on: the set a reader opens
+    // in the order he builds it, and every plate comes from the same model
+    // and the same project.
+    ...beamPlatePages(
+      model: model,
+      latin: fonts.latin,
+      arabic: fonts.arabic,
+      refusals: refusals,
+    ),
+    ...footingPlatePages(
+      model: model,
+      project: project,
+      latin: fonts.latin,
+      arabic: fonts.arabic,
+      refusals: refusals,
+    ),
+  ];
 }
