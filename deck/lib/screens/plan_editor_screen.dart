@@ -854,7 +854,11 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       backgroundColor: t.bg,
       body: SafeArea(
         bottom: false,
-        child: Column(
+        // A Stack, so the instruction costs the sheet no height. Laid out in
+        // the column it took 40 px off the canvas, and the canvas is the page.
+        child: Stack(
+          children: <Widget>[
+          Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _header(t, src),
@@ -913,6 +917,24 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             _sheet(t, src),
           ],
         ),
+          // The instruction on a sheet with no walls: on the sheet, under the
+          // bar, at the page's full width. In the bar it was 48 px tall and 360
+          // wide, so the sentence was cut at the top and ran off the right
+          // edge - a hint nobody can finish reading is a hint that tells him
+          // nothing. Here it has the width and as many lines as it needs, and
+          // it does not take a pixel from the drawing.
+          if (src.walls.isEmpty && !_penArmed)
+            Positioned(
+              // 140, not 54: at 54 the chip sat on the column schedule the
+              // sheet draws in its top corner, and a hint that covers a number
+              // is a hint that hides the thing the page is for.
+              top: 140,
+              left: 12,
+              right: 12,
+              child: IgnorePointer(child: _instruction(t)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -942,26 +964,31 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
         it.id,
   };
 
+  /// The line that tells a man how to draw the first wall: the door that
+  /// exists, in the words he reads. It sits under the bar, at the page's full
+  /// width, because the bar is 48 px and the sentence is longer than that.
+  Widget _instruction(AppTokens t) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+    decoration: BoxDecoration(
+      color: t.surfaceAlt,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: t.border),
+    ),
+    child: Text(
+      tr('to draw a wall: + then Wall, then drag on the sheet'),
+      textAlign: TextAlign.start,
+      softWrap: true,
+      style: ts(context, size: 11.5, color: t.text, height: 1.35),
+    ),
+  );
+
   Widget _header(AppTokens t, PlanSource src) {
     // The counts are two pairs and not one sentence: a number and its word in
     // one right-to-left string come out in whichever order the numerals happen
     // to land, and a count that reads as the other count is worse than no count.
     final Widget count = src.walls.isEmpty
-        ? (_penArmed
-              ? const SizedBox.shrink()
-              : Text(
-            // The whole instruction: clipped at one line it read "no walls yet:
-            // tap twice to dr", and the half a reader keeps is not the half
-            // that tells him what to do.
-            // The line names the door that exists: Wall in the Add menu, then
-            // a drag. It used to say "tap twice", which was the hidden gesture
-            // and not the menu - a man read it, tapped twice, and armed a pen
-            // he did not know he had armed.
-            tr('to draw a wall: + then Wall, then drag on the sheet'),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: ts(context, size: 11, color: t.muted),
-          ))
+        ? const SizedBox.shrink()
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
