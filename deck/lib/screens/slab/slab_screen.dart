@@ -629,8 +629,20 @@ class _SlabScreenState extends State<SlabScreen> {
       Computed(tr('Shear q_cu'), n(d.qcu), 'kN/m2', '',
           Verification.codeVerified, ''),
       for (final ReviewLine r in d.reviews)
-        Computed(trf(r.key, r.values), '', '', '', Verification.review, ''),
+        Computed(_reviewLabel(r), '', '', '', Verification.review, ''),
     ];
+  }
+
+  /// A review line's label.
+  ///
+  /// The engine names some reviews by the field they are about - `tensionZoneEnd`
+  /// - and a raw key printed on the page is a word the reader never typed and
+  /// the dictionary never held. The field's own label is the same thing said in
+  /// his language, so the review row asks the field list first.
+  String _reviewLabel(ReviewLine r) {
+    final int i = kSlabFields.indexWhere((SlabField f) => f.key == r.key);
+    final String key = i < 0 ? r.key : kSlabFields[i].labelEn;
+    return trf(key, r.values);
   }
 
   List<Computed> get _ribbedRows {
