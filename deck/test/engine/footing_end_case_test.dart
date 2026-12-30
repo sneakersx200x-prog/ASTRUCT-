@@ -104,7 +104,7 @@ void main() {
     // columns' ends and it is the same for every column.
     expect(none.skipped, hasLength(1));
     expect(none.skipped.single.column, 'all');
-    expect(none.skipped.single.reason, contains('ends'));
+    expect(none.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('ends'));
     expect(none.refusal, isNotNull,
         reason: 'the set was empty without saying so: a refusal is a sentence, '
             'and the bill read the silence as a building with no footings');

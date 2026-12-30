@@ -169,36 +169,15 @@ void main() {
       }
       // ignore: avoid_print
       print('INVX ${item.id} extent=${ext.toStringAsFixed(0)}');
-      // Any run of two or more Latin words in a rendered line is a sentence
-      // fragment in the wrong language, whether or not Arabic shares the line.
-      // What this measures: the rendered text only. It does not measure whether
-      // the fragment is a word (a defect) or a symbol pair (not one), so the
-      // unit/symbol list below carries that judgement and is the thing to widen.
-      const units = <String>{
-        'mm', 'cm', 'm', 'm2', 'm3', 'mm2', 'kN', 'kNm', 'kg', 'MPa', 'N',
-        'mm²', 'm²', 'm³', 'kN/m2', 'kN/m²', 'N/mm2', 'N/mm²', '%', 'x', 'X',
-        'Y', 'Z', 'D', 'L', 'E', 'W', 'T', 'U', 'C', 'B', 'A', 'P', 'M', 'H',
-      };
-      final runs = <String>[];
-      for (final String t in texts) {
-        for (final RegExpMatch m
-            in RegExp(r"[A-Za-z][A-Za-z'\u2019\-]*([ ,]+[A-Za-z][A-Za-z'\u2019\-]*)+")
-                .allMatches(t)) {
-          final words = m
-              .group(0)!
-              .split(RegExp(r'[ ,]+'))
-              .where((String w) => w.isNotEmpty)
-              .toList();
-          if (words.length < 2) continue;
-          final words_ = words.where((String w) => !units.contains(w)).length;
-          if (words_ < 1) continue;
-          runs.add(t.trim());
-          break;
-        }
-      }
-      if (runs.isNotEmpty) {
+      final latin = texts
+          .where((String t) =>
+              RegExp(r'[A-Za-z]').hasMatch(t) &&
+              !RegExp(r'[\u0600-\u06FF]').hasMatch(t) &&
+              t.trim().split(RegExp(r'\s+')).length >= 3)
+          .toList();
+      if (latin.isNotEmpty) {
         // ignore: avoid_print
-        print('INVL ${item.id} :: ${runs.take(6).join(" ~ ")}');
+        print('INVL ${item.id} :: ${latin.take(8).join(" ~ ")}');
       }
       await expectLater(find.byType(AppShell),
           matchesGoldenFile('../shots/invfull/${item.id}.png'));

@@ -557,7 +557,8 @@ class _FootingsScreenState extends State<FootingsScreen> {
                       '${<String>[
                         ...pads.missing.map((String k) => tr(k)),
                         ...pads.skipped.map(
-                          (FootingSkipped s) => '${s.column}: ${tr(s.reason)}',
+                          (FootingSkipped s) => '${s.column}: '
+                              '${s.reasons.map((FootingReason r) => trf(r.key, r.args)).join(' · ')}',
                         ),
                         if (pads.missing.isEmpty && pads.skipped.isEmpty)
                           tr('the columns carry no base load the footings can '

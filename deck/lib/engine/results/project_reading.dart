@@ -350,7 +350,15 @@ class ProjectReading {
             partId: 'footings',
             member: tr('Footings'),
             section: '',
-            missing: footings.refusal ?? 'no footing has been designed',
+            // Each reason is a key: the engine used to hand back one sentence
+            // with the reasons joined, which the dictionary never held.
+            missing: footings.skipped.isEmpty
+                ? tr('no footing has been designed')
+                : <String>[
+                    for (final FootingSkipped s in footings.skipped)
+                      for (final FootingReason r in s.reasons)
+                        trf(r.key, r.args),
+                  ].join(' · '),
             missingId: 'footings.not_computed',
           ),
         ...pileCapRows(null, inProject: pileCapInProject),

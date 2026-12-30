@@ -438,7 +438,7 @@ void main() {
       log('FOOTINGS inputs=${f?.inputs.length} designed=${f?.results.length} '
           'skipped=${f?.skipped.length}');
       for (final FootingSkipped k in (f?.skipped ?? const <FootingSkipped>[]).take(2)) {
-        log('FOOTINGS skipped | ${k.column} | ${k.reason}');
+        log('FOOTINGS skipped | ${k.column} | ${k.reasons.map((FootingReason r) => r.en).join("; ")}');
       }
       if (worst != null) {
         log('WORST | ${worst.elementName} | ${worst.check.name()} | '

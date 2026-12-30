@@ -106,7 +106,8 @@ BuiltPlate? foundationPlanPlate({
     // back as no pads, and a plan that prints its grid and its levels and says
     // nothing reads as a plan with twelve pads on it.
     noPadsReasons: [
-      for (final s in design.skipped) '${s.column}: ${s.reason}',
+      for (final s in design.skipped)
+        '${s.column}: ${s.reasons.map((FootingReason r) => r.en).join('; ')}',
     ],
   );
   final view = plan.build(sheet: false);

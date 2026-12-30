@@ -165,11 +165,15 @@ PadsFor3D footingsFor3D(BuildingModel model, Project? p) {
   return PadsFor3D(
     pads: on.pads,
     unplaced: on.unplaced,
-    skipped: <String>[for (final FootingSkipped s in design.skipped) s.reason],
+    skipped: <String>[
+      for (final FootingSkipped s in design.skipped)
+        s.reasons.map((FootingReason r) => r.en).join('; '),
+    ],
     notComputed: on.pads.isEmpty
         ? (design.skipped.isEmpty
             ? 'the design made no pad'
-            : 'no column design: ${design.skipped.first.reason}')
+            : 'no column design: '
+                '${design.skipped.first.reasons.map((FootingReason r) => r.en).join('; ')}')
         : null,
   );
 }

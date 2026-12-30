@@ -960,13 +960,36 @@ bool dowelAnchorsInTension({
 /// that could not be reinforced: a row that says it was not designed, not a
 /// missing row.
 class FootingSkipped {
-  const FootingSkipped({required this.column, required this.reason});
+  const FootingSkipped({required this.column, required this.reasons});
 
   /// The column's name, C1, C2 ... as the column design names it.
   final String column;
 
-  /// Why there is no footing under it.
-  final String reason;
+  /// Why there is no footing under it, one reason per entry.
+  ///
+  /// A key with the numbers it asks for, not a sentence with the numbers in it:
+  /// a filled sentence is a key the dictionary never held, so the row printed
+  /// English on an Arabic page. Two reasons are two entries, not one string
+  /// joined by '; ' - the join belongs to the page, after the translation.
+  final List<FootingReason> reasons;
+}
+
+/// One reason: the dictionary key, and the numbers it asks for.
+class FootingReason {
+  const FootingReason(this.key, [this.args = const <String>[]]);
+
+  final String key;
+  final List<String> args;
+
+  /// The key with its numbers filled in, in English: for a drawing, which has
+  /// one language. A page prints the key through the dictionary instead.
+  String get en {
+    var out = key;
+    for (var i = 0; i < args.length; i++) {
+      out = out.replaceFirst('{$i}', args[i]);
+    }
+    return out;
+  }
 }
 
 class FootingsDesign {
@@ -1001,7 +1024,11 @@ class FootingsDesign {
     if (skipped.isNotEmpty) return skipped;
     final String? why = refusalOf(config, null);
     if (why == null) return skipped;
-    return <FootingSkipped>[FootingSkipped(column: 'all', reason: why)];
+    return <FootingSkipped>[
+      FootingSkipped(column: 'all', reasons: <FootingReason>[
+        for (final String k in refusalKeysOf(config, null)) FootingReason(k),
+      ]),
+    ];
   }
 
   /// What the project has not given the design, named one at a time.
@@ -1041,7 +1068,14 @@ class FootingsDesign {
   String? get refusal => refusalOf(config, columnRefusal);
 
   /// [refusal] for a config and a column refusal that are not a design yet.
-  static String? refusalOf(FootingsConfig config, String? columnRefusal) {
+  static String? refusalOf(FootingsConfig config, String? columnRefusal) =>
+      refusalKeysOf(config, columnRefusal).isEmpty
+      ? null
+      : refusalKeysOf(config, columnRefusal).join('; ');
+
+  /// The same reasons, one key each.
+  static List<String> refusalKeysOf(
+      FootingsConfig config, String? columnRefusal) {
     final reasons = <String>[
       if (columnRefusal != null) columnRefusal,
       if (config.qAllow == null)
@@ -1064,8 +1098,7 @@ class FootingsDesign {
         'the concrete density is not entered: the pad weight the two '
             'equilibrium checks resist with comes from it',
     ];
-    if (reasons.isEmpty) return null;
-    return reasons.join('; ');
+    return reasons;
   }
 
   final FootingsConfig config;
@@ -2231,7 +2264,8 @@ FootingsDesign footingsForModel(
       config,
       const <FootingInput>[],
       skipped: <FootingSkipped>[
-        FootingSkipped(column: 'all', reason: storeyMismatch),
+        FootingSkipped(
+            column: 'all', reasons: <FootingReason>[FootingReason(storeyMismatch)]),
       ],
     );
   }
@@ -2277,8 +2311,26 @@ FootingsDesign footingsForModel(
     return FootingsDesign(
       config,
       const <FootingInput>[],
-      skipped: <FootingSkipped>[FootingSkipped(column: 'all', reason: why)],
-      columnRefusal: why,
+      skipped: <FootingSkipped>[
+        FootingSkipped(column: 'all', reasons: <FootingReason>[
+          if (endsMissing)
+            const FootingReason(
+                'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take'),
+          if (columnConfig.missing.isNotEmpty)
+            FootingReason('the column design is refused: {0}',
+                <String>[columnConfig.missing.join(', ')]),
+        ]),
+      ],
+      // One key, not the joined sentence: a caller that prints this string
+      // through the dictionary needs a key to look up. The second reason is
+      // already an entry of the row above.
+      columnRefusal: endsMissing
+          ? const FootingReason(
+                  'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take')
+              .key
+          : (columnConfig.missing.isEmpty
+              ? null
+              : 'the column design is refused: {0}'),
     );
   }
   final design = modelColumnDesign(
@@ -2302,7 +2354,12 @@ FootingsDesign footingsForModel(
     final why = design.config.missing.isNotEmpty
         ? 'the column design is refused: ${design.config.missing.join(', ')}'
         : 'the column design produced no columns for this model';
-    skipped.add(FootingSkipped(column: 'all', reason: why));
+    skipped.add(FootingSkipped(column: 'all', reasons: <FootingReason>[
+      design.config.missing.isNotEmpty
+          ? FootingReason('the column design is refused: {0}',
+              <String>[design.config.missing.join(', ')])
+          : const FootingReason('the column design produced no columns for this model'),
+    ]));
   }
   for (var k = 0; k < design.locations.length; k++) {
     final loc = design.locations[k];
@@ -2312,21 +2369,19 @@ FootingsDesign footingsForModel(
       // on the soil. It is recorded rather than sized: a footing under a column
       // that is not there is a pad the site does not have.
       skipped.add(
-        FootingSkipped(
-          column: name,
-          reason:
-              'the column starts at floor ${loc.fromFloor}: it is carried by '
-              'the floor below it, so it has no footing',
-        ),
+        FootingSkipped(column: name, reasons: <FootingReason>[
+          FootingReason(
+              'the column starts at floor {0}: it is carried by the floor below it, so it has no footing',
+              <String>['${loc.fromFloor}']),
+        ]),
       );
       continue;
     }
     if (!loc.active) {
       skipped.add(
-        FootingSkipped(
-          column: name,
-          reason: 'the column is not active in the column design',
-        ),
+        FootingSkipped(column: name, reasons: const <FootingReason>[
+          FootingReason('the column is not active in the column design'),
+        ]),
       );
       continue;
     }
@@ -2335,12 +2390,10 @@ FootingsDesign footingsForModel(
         : const <ColumnGroupResult>[];
     if (rows.isEmpty) {
       skipped.add(
-        FootingSkipped(
-          column: name,
-          reason:
-              'the column has no design rows: its design was refused or '
-              'never ran',
-        ),
+        FootingSkipped(column: name, reasons: const <FootingReason>[
+          FootingReason(
+              'the column has no design rows: its design was refused or never ran'),
+        ]),
       );
       continue;
     }
@@ -2350,12 +2403,11 @@ FootingsDesign footingsForModel(
     // footing to build, and it is not left out either: it is recorded.
     if (!ground.settled) {
       skipped.add(
-        FootingSkipped(
-          column: name,
-          reason:
-              'the column\'s sizing loop did not settle in '
-              '${ground.settlePasses} passes, so the load it carries is short',
-        ),
+        FootingSkipped(column: name, reasons: <FootingReason>[
+          FootingReason(
+              "the column's sizing loop did not settle in {0} passes, so the load it carries is short",
+              <String>['${ground.settlePasses}']),
+        ]),
       );
       continue;
     }

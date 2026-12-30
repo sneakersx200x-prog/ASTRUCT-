@@ -85,7 +85,8 @@ List<FootingPlateInput> footingInputsForModel(
     return const <FootingPlateInput>[];
   }
   for (final FootingSkipped s in design.skipped) {
-    refusals?.add('${s.column}: ${s.reason}');
+    refusals?.add(
+        '${s.column}: ${s.reasons.map((FootingReason r) => r.en).join('; ')}');
   }
   return <FootingPlateInput>[
     for (final FootingResult f in design.results)

@@ -7353,6 +7353,27 @@ const Map<String, String> _ar = {
   'the sheet\'s table governed here at {0}; the code route gave {1}, which is lower. The table the steel is designed on is the workbook\'s, and it has no origin in the code': 'جدول الشيت حكم هنا بـ{0}؛ وطريق الكود أعطى {1} وهو أقل. والجدول اللي الحديد بيتصمم عليه هو جدول الشيت، ومالوش أصل في الكود',
   'Minimum steel, top face': 'الحد الأدنى للحديد العلوي',
   'The clause floor governs the top steel here; the moment alone needs': 'الحد الأدنى للبند هو اللي بيحكم الحديد العلوي هنا؛ والعزم لوحده بيطلب',
+  // Why a footing set has no footing under a column. The engine hands back a key
+  // and its numbers, so these are the page's words with the numbers as slots.
+  'the column design is refused: {0}': 'تصميم الأعمدة مرفوض: {0}',
+  'the column design produced no columns for this model':
+      'تصميم الأعمدة مطلعش أعمدة للموديل ده',
+  'the column starts at floor {0}: it is carried by the floor below it, so it has no footing':
+      'العمود بيبدأ من الدور {0}: الدور اللي تحته هو اللي شايله، فمالوش قاعدة',
+  'the column is not active in the column design':
+      'العمود مش فعّال في تصميم الأعمدة',
+  'the column has no design rows: its design was refused or never ran':
+      'العمود مالوش صفوف تصميم: تصميمه مرفوض أو ماجراش',
+  "the column's sizing loop did not settle in {0} passes, so the load it carries is short":
+      'حلقة تحجيم العمود ماستقرتش في {0} لفة، فالحمل اللي شايله ناقص',
+
+  // The two refusals the bill's footing row carries, as keys: the engine hands
+  // them back with their numbers kept apart.
+  'the seismic page has no input for this project':
+      'صفحة الزلازل ملهاش مدخلات للمشروع ده',
+  'the columns have no stated ends: the end condition at each end, cl 6-4-5-1, is not entered, and a column with no stated ends has no base numbers for a footing to take':
+      'الأعمدة ملهاش نهايات مذكورة: حالة النهاية عند كل طرف، البند 6-4-5-1، مش مدخلة، والعمود اللي نهاياته مش مذكورة مالوش أرقام أساس القاعدة تاخدها',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

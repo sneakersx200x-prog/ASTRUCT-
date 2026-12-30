@@ -39,9 +39,9 @@ void main() {
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
     expect(d.skipped.single.column, 'all');
-    expect(d.skipped.single.reason, contains('the column design is refused'));
-    expect(d.skipped.single.reason, contains('f_cu'));
-    expect(d.skipped.single.reason, contains('f_y'));
+    expect(d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('the column design is refused'));
+    expect(d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('f_cu'));
+    expect(d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('f_y'));
   });
 
   test('a project with grades gets a footing under every column', () {
@@ -98,10 +98,10 @@ void main() {
     expect(d.results, isEmpty);
     expect(d.skipped, hasLength(1));
     expect(d.skipped.single.column, 'all');
-    expect(d.skipped.single.reason, contains('soil density'));
-    expect(d.skipped.single.reason, contains('concrete density'));
+    expect(d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('soil density'));
+    expect(d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "), contains('concrete density'));
     // One sentence, not two: the row a table prints and the refusal a page
     // prints are the same words.
-    expect(d.refusal, d.skipped.single.reason);
+    expect(d.refusal, d.skipped.single.reasons.map((FootingReason r) => r.en).join("; "));
   });
 }

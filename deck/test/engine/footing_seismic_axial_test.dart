@@ -273,7 +273,7 @@ void main() {
     expect(design.results, isEmpty);
     expect(design.skipped, isNotEmpty);
     expect(
-      design.skipped.first.reason,
+      design.skipped.first.reasons.map((FootingReason r) => r.en).join("; "),
       'the seismic input is for 5 storeys and the model has 6',
     );
     expect(design.skipped.first.column, 'all');
