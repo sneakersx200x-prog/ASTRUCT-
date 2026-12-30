@@ -106,6 +106,29 @@ class ColumnSectionGeometry {
           ink: SheetInk.bar, filled: true));
     }
 
+    // The cover, measured where it is: from the concrete face to the tie, at
+    // the left of the section with its own leader lines. A sheet that prints
+    // 450 and 25 without drawing the 25 leaves the bar-bender setting the
+    // steel in by eye, and the page is what he builds from.
+    final double coverX = math.max(1.5, ox - 5);
+    // Leader lines from the face and from the tie out to the measure, then the
+    // measure as two ticks on a line: the cover is a short distance, and a
+    // pair of arrowheads at 1.6 mm each fill it and print as a black bar.
+    marks.add(SheetLine(ox, oy, coverX, oy, ink: SheetInk.thin));
+    marks.add(SheetLine(ox, oy + c, coverX, oy + c, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX, oy, coverX, oy + c, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX - 0.8, oy, coverX + 0.8, oy, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX - 0.8, oy + c, coverX + 0.8, oy + c,
+        ink: SheetInk.thin));
+    labels.add(SheetLabel(
+      '${coverMm.round()}',
+      x: coverX - 1.4,
+      y: oy + c / 2,
+      sizeMm: 2.2,
+      align: SheetLabelAlign.centreRight,
+      maxWidthMm: 8,
+    ));
+
     if (shape == ColumnShape.circular) {
       // One diameter, under the circle: a line through the section crosses the
       // bars and reads as geometry that is not there.
