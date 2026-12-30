@@ -82,6 +82,9 @@ Check bearingCheck({
     a2Mm2: a2Mm2,
   );
   return Check(
+    // The id the row carries on the checks tab: a row with no id is a row the
+    // reader cannot name, and twelve footings printed three of them each.
+    id: 'bearing',
     nameKey: 'Bearing under the loaded area',
     value: demandN,
     limit: resistance,

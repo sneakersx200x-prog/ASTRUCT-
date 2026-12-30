@@ -132,7 +132,8 @@ FootingEquilibrium footingEquilibrium({
   // the torsional amplification d = 1.0 + 0.6 (x / L_e) with both signs. An
   // equal share drops the torsion and is on the unsafe side, so the row says
   // what is missing and why it is not there yet.
-  Check notComputed(String key, List<String> missing) => Check(
+  Check notComputed(String key, List<String> missing, String id) => Check(
+        id: id,
         nameKey: key,
         verdict: CheckVerdict.notComputed,
         source: kEquilibriumSource,
@@ -247,8 +248,9 @@ FootingEquilibrium footingEquilibrium({
       : '';
 
   final Check sliding = (slidingMissing.isNotEmpty || resisting == null)
-      ? notComputed('Sliding at the footing, 8-8-2-4', slidingMissing)
+      ? notComputed('Sliding at the footing, 8-8-2-4', slidingMissing, 'sliding')
       : _check(
+          id: 'sliding',
           key: 'Sliding at the footing, 8-8-2-4',
           capacity: frictionCoefficient! * resisting,
           demand: requiredSlidingFactor! * horizontalKN!,
@@ -257,8 +259,10 @@ FootingEquilibrium footingEquilibrium({
           noteAr: kernNoteAr,
         );
   final Check overturning = (overturningMissing.isNotEmpty || resisting == null)
-      ? notComputed('Overturning at the footing, 8-8-2-4', overturningMissing)
+      ? notComputed(
+          'Overturning at the footing, 8-8-2-4', overturningMissing, 'overturning')
       : _check(
+          id: 'overturning',
           key: 'Overturning at the footing, 8-8-2-4',
           capacity: resisting * footingBM! / 2,
           demand: requiredOverturningFactor! * overturningMomentKNm!,
@@ -270,6 +274,7 @@ FootingEquilibrium footingEquilibrium({
   if (uplift) {
     return FootingEquilibrium(
       sliding: Check(
+        id: 'sliding',
         nameKey: 'Sliding at the footing, 8-8-2-4',
         verdict: CheckVerdict.fail,
         source: kEquilibriumSource,
@@ -277,6 +282,7 @@ FootingEquilibrium footingEquilibrium({
         noteAr: upliftNote(true),
       ),
       overturning: Check(
+        id: 'overturning',
         nameKey: 'Overturning at the footing, 8-8-2-4',
         verdict: CheckVerdict.fail,
         source: kEquilibriumSource,
@@ -305,6 +311,7 @@ FootingEquilibrium footingEquilibrium({
 }
 
 Check _check({
+  required String id,
   required String key,
   required double capacity,
   required double demand,
@@ -319,6 +326,7 @@ Check _check({
       ? CheckVerdict.notApplicable
       : (capacity + 1e-9 >= demand ? CheckVerdict.pass : CheckVerdict.fail);
   return Check(
+    id: id,
     nameKey: key,
     verdict: verdict,
     source: kEquilibriumSource,
