@@ -84,10 +84,10 @@ class SoilSection extends StatelessWidget {
   /// number and say the same sentence - two cards on one project showing a
   /// number and a dash for the same value is the bug this whole change is
   /// about, one layer up. The old key is read here; nothing writes it.
-  double? _value(String key) {
+  double? _value(StorageKey key) {
     final Project? p = project;
     if (p == null) return null;
-    if (key == kSoilBearingKey) return typedBearingOf(p).value;
+    if (key == StorageKey.soilBearing) return typedBearingOf(p).value;
     return soilNumberOf(p, key).value;
   }
 
@@ -100,10 +100,10 @@ class SoilSection extends StatelessWidget {
   /// to read the same number the footings card reads and say the same sentence.
   /// Two cards on one project showing a number and a dash for one value is the
   /// bug this whole change is about.
-  String? _noteFor(String key) {
+  String? _noteFor(StorageKey key) {
     final Project? p = project;
     if (p == null) return null;
-    if (key == kSoilBearingKey) {
+    if (key == StorageKey.soilBearing) {
       return typedBearingOf(p).source == BearingSource.legacy
           ? 'from the footings field of an older project'
           : null;
@@ -121,7 +121,7 @@ class SoilSection extends StatelessWidget {
           title: tr(f.labelEn),
           unit: f.unit,
           cell: f.cell,
-          initial: _value(f.key),
+          initial: _value(f.storage),
         ),
       ),
     );
@@ -129,7 +129,7 @@ class SoilSection extends StatelessWidget {
     // The soil card is the one writer of every number on it: the write goes to
     // the card's key and takes an older copy out, so a project cannot carry two
     // of them.
-    setSoilNumber(p, f.key, next);
+    setSoilNumber(p, f.storage, next);
     final SaveResult r = await (save ?? context.app.saveProject)(p);
     if (r.ok) onChanged?.call();
   }
@@ -157,9 +157,9 @@ class SoilSection extends StatelessWidget {
                           Text(tr(f.labelEn), style: ts(context, size: 13)),
                           const SizedBox(height: 2),
                           Text(f.cell, style: ts(context, size: 10.5, color: t.faint)),
-                          if (_noteFor(f.key) != null)
+                          if (_noteFor(f.storage) != null)
                             Text(
-                              tr(_noteFor(f.key)!),
+                              tr(_noteFor(f.storage)!),
                               style: ts(context, size: 9.5, color: t.warn),
                             ),
                         ],
@@ -167,14 +167,14 @@ class SoilSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      _value(f.key) == null
+                      _value(f.storage) == null
                           ? (f.required ? tr('Not entered') : '—')
-                          : _num(_value(f.key)!, f.decimals),
+                          : _num(_value(f.storage)!, f.decimals),
                       style: ts(
                         context,
-                        size: _value(f.key) == null && f.required ? 12.5 : 15,
+                        size: _value(f.storage) == null && f.required ? 12.5 : 15,
                         weight: FontWeight.w600,
-                        color: _value(f.key) == null && f.required ? t.amber : null,
+                        color: _value(f.storage) == null && f.required ? t.amber : null,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -195,7 +195,7 @@ class SoilSection extends StatelessWidget {
               ),
             ),
           ],
-          if (project != null && kSoilFields.any((SoilField f) => f.required && _value(f.key) == null)) ...<Widget>[
+          if (project != null && kSoilFields.any((SoilField f) => f.required && _value(f.storage) == null)) ...<Widget>[
             const SizedBox(height: 6),
             Text(
               tr('The footing design does not run until all three are entered'),

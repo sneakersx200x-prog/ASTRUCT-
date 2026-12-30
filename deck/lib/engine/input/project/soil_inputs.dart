@@ -32,6 +32,7 @@
 // engineer entered - and the screen that prints one says which old field it
 // came from. Nothing writes them any more.
 import 'project.dart';
+import 'storage_keys.dart';
 
 /// The module the soil card writes: the workbook's Inputs sheet.
 const String kSoilModule = 'soil';
@@ -81,7 +82,7 @@ enum BearingSource {
 /// The soil card wins over the older key, always: the number the engineer sees
 /// on the card is the number this returns.
 ({double? value, BearingSource source}) typedBearingOf(Project project) {
-  final double? soil = project.maybeNumber(kSoilModule, kSoilBearingKey);
+  final double? soil = project.numberAt(StorageKey.soilBearing);
   if (soil != null) return (value: soil, source: BearingSource.soil);
   // The older home, read for a project saved before the move. It was declared
   // and never read: `BearingSource.legacy` was returned by nothing, so the
@@ -89,7 +90,7 @@ enum BearingSource {
   // not say where its number came from, and the 3D drew no pad. The soil card
   // still wins; this is only what is left when it holds nothing.
   final double? legacy =
-      project.maybeNumber(kLegacyFootingsModule, kLegacyBearingKey);
+      project.numberAt(StorageKey.footingsQAllow);
   if (legacy != null) return (value: legacy, source: BearingSource.legacy);
   return (value: null, source: BearingSource.none);
 }
@@ -99,7 +100,7 @@ enum BearingSource {
 /// Null is a value the engineer withdrew, not a zero: the key goes, and the
 /// design says the number was never entered.
 void setBearing(Project project, double? value) =>
-    setSoilNumber(project, kSoilBearingKey, value);
+    setSoilNumber(project, StorageKey.soilBearing, value);
 
 /// Writes one of the soil report's numbers where it lives, and takes every
 /// older home of that number out.
@@ -108,42 +109,36 @@ void setBearing(Project project, double? value) =>
 /// the design can disagree, so the write is the moment the old copy goes. The
 /// value is not lost: it is written under the key the soil card owns, which is
 /// the key every reader reads first.
-void setSoilNumber(Project project, String key, double? value) {
+void setSoilNumber(Project project, StorageKey key, double? value) {
   if (value == null) {
-    project.clear(kSoilModule, key);
+    project.take(key);
   } else {
-    project.setValue(kSoilModule, key, value);
+    project.put(key, value);
   }
-  for (final List<String> old in _olderHomesOf(key)) {
-    final String module = old[0];
-    final String oldKey = old[1];
-    if (project.modules[module]?.containsKey(oldKey) ?? false) {
-      project.clear(module, oldKey);
+  for (final StorageKey old in _olderHomesOf(key)) {
+    if (project.modules[old.module]?.containsKey(old.storedAs) ?? false) {
+      project.take(old);
     }
   }
 }
 
 /// The keys an older build wrote the same number under, by the key it lives in
 /// now. Empty for a key with no older home.
-List<List<String>> _olderHomesOf(String key) {
+List<StorageKey> _olderHomesOf(StorageKey key) {
   switch (key) {
-    case kSoilBearingKey:
-      return <List<String>>[
-        <String>[kLegacyFootingsModule, kLegacyBearingKey],
-      ];
-    case kSoilFoundingDepthKey:
+    case StorageKey.soilBearing:
+      return <StorageKey>[StorageKey.footingsQAllow];
+    case StorageKey.soilFoundingDepth:
       // Two older homes, not one: the footings card typed its own copy, and the
       // ground block carries the founding level the layers are read at.
-      return <List<String>>[
-        <String>[kLegacyFootingsModule, kLegacyFoundingDepthKey],
-        <String>[kGeotechModule, kGroundBlockFoundingDepthKey],
+      return <StorageKey>[
+        StorageKey.footingsFoundingDepth,
+        StorageKey.geotechFoundingDepth,
       ];
-    case kSoilUnitWeightKey:
-      return <List<String>>[
-        <String>[kLegacyFootingsModule, kLegacySoilDensityKey],
-      ];
+    case StorageKey.soilUnitWeight:
+      return <StorageKey>[StorageKey.footingsSoilDensity];
     default:
-      return <List<String>>[];
+      return <StorageKey>[];
   }
 }
 
@@ -257,14 +252,14 @@ String? oldFieldNote(SoilNumberRead read) {
 /// For a screen that holds a list of fields and a key rather than a named
 /// value: the soil card and the footings card print the same number from this
 /// one reader, so neither can show a dash where the other shows a number.
-SoilNumberRead soilNumberOf(Project? p, String key) {
+SoilNumberRead soilNumberOf(Project? p, StorageKey key) {
   switch (key) {
-    case kSoilFoundingDepthKey:
+    case StorageKey.soilFoundingDepth:
       return foundingDepthOf(p);
-    case kSoilUnitWeightKey:
+    case StorageKey.soilUnitWeight:
       return soilDensityOf(p);
     default:
-      final double? v = p?.maybeNumber(kSoilModule, key);
+      final double? v = p?.numberAt(key);
       return SoilNumberRead(
         value: v,
         source: v == null ? SoilSource.none : SoilSource.card,

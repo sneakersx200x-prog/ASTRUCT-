@@ -371,7 +371,7 @@ class AppState extends ChangeNotifier {
   /// copy goes - a project that keeps the number twice is a project where the
   /// screen and the design can disagree. The two writes and the save are one
   /// step so a page cannot show the new number with the old key still standing.
-  Future<SaveResult> writeSoilNumber(String key, double? value) async {
+  Future<SaveResult> writeSoilNumber(StorageKey key, double? value) async {
     final Project? p = _project;
     if (p == null) {
       return saveProject();

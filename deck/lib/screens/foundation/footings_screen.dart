@@ -236,7 +236,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// for the rest, and for the ratio only the engineer's own number - the field
   /// is an override, and an empty field means the loads decide.
   static double? _storedIn(Project p, FootingField f) {
-    if (f.inSoilCard) return soilNumberOf(p, f.soilKey!).value;
+    if (f.inSoilCard) return soilNumberOf(p, f.storage).value;
     if (f.key == kServiceRatioKey) {
       final ServiceRatioRead r = serviceRatioReadOf(p);
       return r.isOverride ? r.ratio : null;
@@ -247,7 +247,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
   /// The sentence this field prints when the number it shows came from a key an
   /// older build wrote, or null when the soil card's own key answered.
   static String? _oldFieldNote(Project? p, FootingField f) =>
-      f.inSoilCard ? oldFieldNote(soilNumberOf(p, f.soilKey!)) : null;
+      f.inSoilCard ? oldFieldNote(soilNumberOf(p, f.storage)) : null;
 
   /// The ratio row's second line: the number the loads give, and - when the
   /// engineer's own number is what the design divides by - the fact that it is
@@ -833,7 +833,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                 // write: one key, so this page and the soil card cannot show
                 // two numbers for one value.
                 if (f.inSoilCard) {
-                  context.app.writeSoilNumber(f.soilKey!, v);
+                  context.app.writeSoilNumber(f.storage, v);
                 } else if (f.key == kServiceRatioKey) {
                   // An override, stated: the number and the flag that makes it
                   // win over the loads are written together, and clearing the
