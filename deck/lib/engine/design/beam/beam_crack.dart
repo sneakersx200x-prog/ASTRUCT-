@@ -90,6 +90,61 @@ class BeamCrackResult {
 /// result says so. That is not a default in the sense the app forbids: the
 /// number is the code's, cited to printed 2-23, and it is the same function the
 /// rest of the app reads.
+/// The least depth at which this section's crack width comes inside its limit.
+///
+/// The depth search inside `designBeamLine` picks the section on flexure and
+/// shear and runs the crack check afterwards, so a beam that passes both can
+/// still print a crack wider than جدول (٤-١٢) allows and nothing offered a way
+/// out. This re-runs the same check on a deeper section, one step at a time,
+/// with the same bars and the same moment: the number it returns is computed,
+/// not read off a chart, and it is the depth at which the check itself passes.
+///
+/// Null when the check cannot run at all (a refusal) or when no depth inside
+/// the search passes - the card then says so instead of naming a number.
+double? crackRequiredDepthMm({
+  required double bMm,
+  required double startDepthMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required double? fcu,
+  required double? fy,
+  required double? serviceMomentKnm,
+  required ExposureSection? section,
+  double stepMm = 25,
+  int maxSteps = 40,
+}) {
+  final BeamCrackResult atStart = beamCrack(
+    bMm: bMm,
+    hMm: startDepthMm,
+    coverMm: coverMm,
+    barDiaMm: barDiaMm,
+    barCount: barCount,
+    fcu: fcu,
+    fy: fy,
+    serviceMomentKnm: serviceMomentKnm,
+    section: section,
+  );
+  if (!atStart.computed) return null;
+  for (int i = 1; i <= maxSteps; i++) {
+    final double h = startDepthMm + stepMm * i;
+    final BeamCrackResult r = beamCrack(
+      bMm: bMm,
+      hMm: h,
+      coverMm: coverMm,
+      barDiaMm: barDiaMm,
+      barCount: barCount,
+      fcu: fcu,
+      fy: fy,
+      serviceMomentKnm: serviceMomentKnm,
+      section: section,
+    );
+    if (!r.computed) return null;
+    if (r.width != null && r.width!.passes) return h;
+  }
+  return null;
+}
+
 BeamCrackResult beamCrack({
   required double bMm,
   required double hMm,

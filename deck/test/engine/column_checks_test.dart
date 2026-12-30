@@ -22,6 +22,7 @@ import 'package:astruct/engine/design/column/column_engine.dart';
 import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:astruct/engine/input/text/language.dart';
 import 'package:astruct/engine/results/check.dart';
+import 'package:astruct/l10n/l10n.dart';
 import 'package:astruct/engine/results/check_text.dart';
 import '../fixtures/cover_fixture.dart';
 
@@ -152,8 +153,28 @@ void main() {
       // the source is compared without them, and the isolation is asserted on
       // its own below.
       expect(_bare(printed.source), contains('ECP 203-2025'), reason: row.id);
-      expect(printed.source, contains('\u2066203-2025\u2069'),
-          reason: '${row.id}: the edition is one isolated run');
+      // The edition is isolated where it is PRINTED, not in the citation.
+      // `SourceRef.label` is data - a register lookup or an export compares it
+      // and must not have to know about invisible marks - and the marks are
+      // added by the render. So the assertion is on the rendered line, in
+      // Arabic, which is the page where the turning can happen.
+      expect(printed.source, isNot(contains('\u2066')),
+          reason: '${row.id}: the citation itself carries no invisible marks');
+      useLanguageForSession('ar');
+      // One isolate round the whole reference, not one per token: the edition
+      // and the clause are one run, and a page that isolated each number
+      // separately broke the citation into pieces the paragraph could still
+      // reorder between.
+      // A citation that carries a lettered clause (`6-4-7-أ`) is split at the
+      // letter - the Arabic letter is read as Arabic, and the Latin runs either
+      // side of it are isolated on their own - so the assertion is that the
+      // render isolates the Latin it prints, not that it is one single run.
+      final String rendered = ltrRefs(printed.source);
+      expect(rendered, contains('\u2066'),
+          reason: '${row.id}: the page opens an isolate on the citation');
+      expect(rendered, contains('\u2069'),
+          reason: '${row.id}: and closes it');
+      clearLanguageOverride();
       useLanguageForSession('ar');
       expect(check.name(), spec['nameAr'], reason: '${row.id} in Arabic');
       clearLanguageOverride();

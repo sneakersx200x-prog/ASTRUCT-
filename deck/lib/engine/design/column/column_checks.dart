@@ -260,8 +260,12 @@ List<ColumnCheck> columnChecks(
         g.barPerimeterMm.toStringAsFixed(0),
         '${g.barCount}',
         g.barDiaMm.toStringAsFixed(0),
-        if (g.clearBarSpacingMm < g.barDiaMm - 1e-9 && advice.isNotEmpty)
-          ' $advice',
+        // The fifth slot is always passed, empty when there is no advice: an
+        // `if` inside a list literal without an else leaves four arguments, and
+        // the note printed a bare «{4}» at the end of a sentence on the card.
+        g.clearBarSpacingMm < g.barDiaMm - 1e-9 && advice.isNotEmpty
+            ? ' $advice'
+            : '',
       ],
     ),
     ColumnCheck(

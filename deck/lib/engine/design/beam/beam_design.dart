@@ -241,6 +241,7 @@ class BeamDesignInputs {
 class BeamDesign {
   BeamDesign({
     this.result,
+    this.crackFixDepthMm,
     required this.depthMm,
     required this.asPosMm2,
     required this.asNegMm2,
@@ -295,6 +296,12 @@ class BeamDesign {
   /// engine makes carries one, because a beam with no crack row is a beam whose
   /// widest check nobody ran.
   final BeamCrackResult? crack;
+
+  /// The least depth at which this beam's crack width comes inside its limit,
+  /// when it does not today. Null when the check passes, is refused, or no
+  /// depth inside the search passes - the row then says there is no fix at this
+  /// element instead of naming a number nobody computed.
+  final double? crackFixDepthMm;
 
   /// The sagging limit at the bottom face and the hogging limit at the top
   /// face. Both are checked: a beam whose support moment governs is not
@@ -886,28 +893,47 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         : gov('flexure, with stirrups carrying the excess shear', const []);
   }
 
+  // The bars the section actually has: the area the flexure chose, over one
+  // bar's area. A count read off the drawing would be the same number, and this
+  // one cannot drift from the area the design printed.
+  final int crackBarCount = math.max(
+    1,
+    (chosen.asPos / (math.pi * inp.bottomBarMm * inp.bottomBarMm / 4)).round(),
+  );
+  final BeamCrackResult crackResult = beamCrack(
+    bMm: bestWidth,
+    hMm: bestDepth,
+    coverMm: inp.coverMm,
+    barDiaMm: inp.bottomBarMm,
+    barCount: crackBarCount,
+    fcu: inp.fcu,
+    fy: inp.fy,
+    serviceMomentKnm: inp.serviceMomentKnm,
+    section: inp.exposureSection,
+    ecMpa: inp.ecMpa,
+  );
+  // The depth search above picks the section on flexure and shear; the crack
+  // comes after it. So a beam can pass both and still print a width over جدول
+  // (٤-١٢), with nothing on the page saying what would suffice. This is that
+  // number, computed by re-running the same check on a deeper section.
+  final double? crackFixDepth = crackResult.width == null ||
+          crackResult.width!.passes
+      ? null
+      : crackRequiredDepthMm(
+          bMm: bestWidth,
+          startDepthMm: bestDepth,
+          coverMm: inp.coverMm,
+          barDiaMm: inp.bottomBarMm,
+          barCount: crackBarCount,
+          fcu: inp.fcu,
+          fy: inp.fy,
+          serviceMomentKnm: inp.serviceMomentKnm,
+          section: inp.exposureSection,
+        );
   return BeamDesign(
     result: chosen,
-    crack: beamCrack(
-      bMm: bestWidth,
-      hMm: bestDepth,
-      coverMm: inp.coverMm,
-      barDiaMm: inp.bottomBarMm,
-      // The bars the section actually has: the area the flexure chose, over one
-      // bar's area. A count read off the drawing would be the same number, and
-      // this one cannot drift from the area the design printed.
-      barCount: math.max(
-        1,
-        (chosen.asPos /
-                (math.pi * inp.bottomBarMm * inp.bottomBarMm / 4))
-            .round(),
-      ),
-      fcu: inp.fcu,
-      fy: inp.fy,
-      serviceMomentKnm: inp.serviceMomentKnm,
-      section: inp.exposureSection,
-      ecMpa: inp.ecMpa,
-    ),
+    crack: crackResult,
+    crackFixDepthMm: crackFixDepth,
     review: chosen.review ??
         (inp.cantileverApproximate
             ? trf('beams.cantilever_two_way', [

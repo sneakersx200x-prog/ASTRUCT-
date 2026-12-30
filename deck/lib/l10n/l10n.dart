@@ -2439,6 +2439,10 @@ const Map<String, String> _ar = {
   'What the tables also require': 'ما تشترطه الجداول أيضا',
   'durability': 'الدوام',
   'Durability condition': 'شرط الدوامة',
+  'the crack needs a depth of {0} mm: the same bars in a deeper section':
+      'الشرخ محتاج عمق {0} مم: نفس الحديد في مقطع أعمق',
+  'no depth inside the search brings this beam inside its crack limit':
+      'مفيش عمق داخل البحث بيوصّل الكمرة دي لحد الشرخ المسموح',
   'Cover (mm) · assumed 75': 'الغطا (مم) · افتراضي 75',
   'fire': 'الحريق',
   '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed': '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يطالب بحكم حريق',

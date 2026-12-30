@@ -219,6 +219,31 @@ class _BeamsScreenState extends State<BeamsScreen> {
                             : null,
                         note: c.note(),
                       ),
+                    // What suffices, when the crack width is over its limit.
+                    // The depth search above picks the section on flexure and
+                    // shear and the crack comes after it, so a beam could print
+                    // a red row with nothing on the page saying what would fix
+                    // it. The number is computed by re-running the check on a
+                    // deeper section; when no depth passes, the row says so
+                    // rather than naming a number nobody computed.
+                    if (design.design.crackFixDepthMm != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          trf('the crack needs a depth of {0} mm: the same bars in a deeper section', <String>[
+                            ltrIsolate(design.design.crackFixDepthMm!.toStringAsFixed(0)),
+                          ]),
+                          style: ts(context, size: 12.5, color: t.amber),
+                        ),
+                      )
+                    else if (design.design.crack?.width?.passes == false)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          tr('no depth inside the search brings this beam inside its crack limit'),
+                          style: ts(context, size: 12.5, color: t.rose),
+                        ),
+                      ),
                   ],
                 ),
         ),
