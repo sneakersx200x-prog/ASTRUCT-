@@ -154,7 +154,23 @@ enum StorageKey {
   wallsRows('walls', 'rows'),
   wallsVerticalBarMm('walls', 'verticalBarMm'),
   wallsVerticalSpacingMm('walls', 'verticalSpacingMm'),
-  windInput('wind', 'input'),
+  windInput('wind', 'input'),  pileCapBottomBar('pileCap', 'bottomBar'),
+  pileCapColumn('pileCap', 'column'),
+  pileCapCover('pileCap', 'cover'),
+  pileCapFcu('pileCap', 'fcu'),
+  pileCapFy('pileCap', 'fy'),
+  pileCapLength('pileCap', 'length'),
+  pileCapPileCapacity('pileCap', 'pileCapacity'),
+  pileCapPileDia('pileCap', 'pileDia'),
+  pileCapPu('pileCap', 'pu'),
+  pileCapWidth('pileCap', 'width'),
+  slabRibDepthMm('slab', 'ribDepthMm'),
+  slabRibSpacingMm('slab', 'ribSpacingMm'),
+  slabRibWidthMm('slab', 'ribWidthMm'),
+  slabToppingMm('slab', 'toppingMm'),
+
+  slabToppingBarMm('slab', 'toppingBarMm'),
+
   ;
 
   const StorageKey(this.module, this.storedAs);

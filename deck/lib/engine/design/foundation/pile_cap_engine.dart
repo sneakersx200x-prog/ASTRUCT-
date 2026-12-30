@@ -277,26 +277,26 @@ class PileCapInput {
   /// is saved and not read is worse than one that is not saved, because the
   /// engineer who typed it believes it is in the drawing.
   PileCapInput withProjectFields(Project? project) {
-    double? r(String key) => project?.maybeNumber(kPileCapModule, key);
-    final double? column = r('column');
+    double? r(StorageKey key) => project?.numberAt(key);
+    final double? column = r(StorageKey.pileCapColumn);
     return copyWith(
-      lengthMm: r('length'),
-      widthMm: r('width'),
-      thicknessMm: r('thickness'),
-      coverMm: r('cover'),
+      lengthMm: r(StorageKey.pileCapLength),
+      widthMm: r(StorageKey.pileCapWidth),
+      thicknessMm: r(StorageKey.pileCapThickness),
+      coverMm: r(StorageKey.pileCapCover),
       // One field on the page: the column is square, so both directions carry
       // the number the engineer typed.
       columnXMm: column,
       columnYMm: column,
-      puKn: r('pu'),
-      psKn: r('ps'),
-      pileDiameterMm: r('pileDia'),
-      pileCount: r('pileCount')?.round(),
-      pileCapacityKn: r('pileCapacity'),
-      bottomBarMm: r('bottomBar'),
-      fcu: r('fcu'),
-      fy: r('fy'),
-      maxAggregateMm: r('aggregate'),
+      puKn: r(StorageKey.pileCapPu),
+      psKn: r(StorageKey.pileCapPs),
+      pileDiameterMm: r(StorageKey.pileCapPileDia),
+      pileCount: r(StorageKey.pileCapPileCount)?.round(),
+      pileCapacityKn: r(StorageKey.pileCapPileCapacity),
+      bottomBarMm: r(StorageKey.pileCapBottomBar),
+      fcu: r(StorageKey.pileCapFcu),
+      fy: r(StorageKey.pileCapFy),
+      maxAggregateMm: r(StorageKey.pileCapAggregate),
     );
   }
   /// The least centre distance between two piles, mm. Null with one pile or

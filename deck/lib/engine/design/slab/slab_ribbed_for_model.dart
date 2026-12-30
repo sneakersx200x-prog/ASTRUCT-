@@ -148,11 +148,11 @@ class RibbedInputs {
     if (p == null) return null;
     final RibbedKind? kind = kindFor(p.numberAt(StorageKey.slabType));
     if (kind == null) return null;
-    double? at(String key) => p.maybeNumber('slab', key);
-    final double? spacing = at('ribSpacingMm');
-    final double? width = at('ribWidthMm');
-    final double? topping = at('toppingMm');
-    final double? depth = at('ribDepthMm');
+    double? at(StorageKey key) => p.numberAt(key);
+    final double? spacing = at(StorageKey.slabRibSpacingMm);
+    final double? width = at(StorageKey.slabRibWidthMm);
+    final double? topping = at(StorageKey.slabToppingMm);
+    final double? depth = at(StorageKey.slabRibDepthMm);
     // The ribs took the typed number alone: no جدول (٤-١٣) for the project's
     // section and no fire case, so a section-3 building drew its ribs at the
     // cover typed for the plain slab - 5 mm shallow - while the solid slab
@@ -160,9 +160,9 @@ class RibbedInputs {
     // disagree. A project with no typed cover still refuses below: the table
     // fills a section in, not a number nobody entered.
     final double? cover = slabCoverMm(ProjectInputs(project: p));
-    final double? bar = at('barDia');
-    final double? fcu = at('fcu');
-    final double? fy = at('fy');
+    final double? bar = at(StorageKey.slabBarDia);
+    final double? fcu = at(StorageKey.slabFcu);
+    final double? fy = at(StorageKey.slabFy);
     // `!(v > 0)` rejects NaN, which `v <= 0` let through; and a value that is
     // not finite is not a dimension either.
     if (<double?>[spacing, width, topping, depth, cover, bar, fcu, fy]
@@ -197,8 +197,8 @@ class RibbedInputs {
       barMm: bar!,
       fcu: fcu!,
       fy: fy!,
-      toppingBarMm: at('toppingBarMm'),
-      support: switch (_round(at('support'))) {
+      toppingBarMm: at(StorageKey.slabToppingBarMm),
+      support: switch (_round(at(StorageKey.slabSupport))) {
         0 => RibbedSupportState.simplySupported,
         2 => RibbedSupportState.endSpan,
         _ => RibbedSupportState.continuous,

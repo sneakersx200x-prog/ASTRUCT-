@@ -42,14 +42,17 @@ import '../../../engine/input/project/storage_keys.dart';
 /// here: the engine keeps both, so a row can say which direction it is waiting
 /// for and which of the two the one H0 came from.
 ({BraceState x, BraceState y}) columnBraceStatesOf(Project? p) {
-  BraceState read(String key) {
-    final int? n = p?.maybeNumber('model', key)?.round();
+  BraceState read(StorageKey key) {
+    final int? n = p?.numberAt(key)?.round();
     if (n == 1) return BraceState.braced;
     if (n == 2) return BraceState.unbraced;
     return BraceState.unknown;
   }
 
-  return (x: read('columnBraceX'), y: read('columnBraceY'));
+  return (
+    x: read(StorageKey.modelColumnBraceX),
+    y: read(StorageKey.modelColumnBraceY),
+  );
 }
 
 /// The stiffness set the frame is solved with, cl. 6-1(ي) on p.6-1 and 6-2.
