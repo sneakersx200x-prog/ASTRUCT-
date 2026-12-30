@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/shot_dir.dart';
+
 import 'package:astruct/engine/input/covers/durability_table.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -138,7 +140,7 @@ void main() {
       final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
       return data?.buffer.asUint8List();
     });
-    if (bytes != null) File('/downloads/stair-page-2-22.png').writeAsBytesSync(bytes);
+    if (bytes != null) shotFile('stair-page-2-22.png').writeAsBytesSync(bytes);
   });
 
   testWidgets('with nothing stating a cover the refusal offers the way in', (

@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/shot_dir.dart';
+
 import 'package:astruct/engine/input/covers/durability_table.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/text/language.dart';
@@ -125,7 +127,7 @@ void main() {
       return data?.buffer.asUint8List();
     });
     if (bytes != null) {
-      File('/downloads/stair-page-60.png').writeAsBytesSync(bytes);
+      shotFile('stair-page-60.png').writeAsBytesSync(bytes);
       print('SHOT /downloads/stair-page-60.png');
     }
   });
