@@ -48,7 +48,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
     final Project? p = app.project;
     if (p == null) return;
     for (final String key in _c.keys) {
-      final double? v = p.maybeNumber(_module, key);
+      final StorageKey? sk = StorageKey.of(_module, key);
+      if (sk == null) continue;
+      final double? v = p.numberAt(sk);
       if (v != null) {
         _c[key]!.text = v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
       }
@@ -239,7 +241,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                                 final double? v = double.tryParse(
                                   raw.trim().replaceAll(',', '.'),
                                 );
-                                context.app.writeValue(_module, k, v);
+                                context.app.put(StorageKey.of(_module, k)!, v);
                                 setState(() {});
                               },
                             ),

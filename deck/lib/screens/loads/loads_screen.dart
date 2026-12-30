@@ -89,7 +89,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
     for (final String key in _c.keys) {
-      final double? v = p.maybeNumber(_module, key);
+      final StorageKey? sk = StorageKey.of(_module, key);
+      if (sk == null) continue;
+      final double? v = p.numberAt(sk);
       if (v != null) _c[key]!.text = fieldText(v);
     }
     // A number on the screen that the project does not hold is a number nobody
@@ -158,11 +160,13 @@ class _LoadsScreenState extends State<LoadsScreen> {
   void _persist(String key, String raw) {
     final Project? p = widget.project ?? context.app.project;
     if (p == null) return;
+    final StorageKey? sk = StorageKey.of(_module, key);
+    if (sk == null) return;
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
     if (v == null) {
-      p.clear(_module, key);
+      p.take(sk);
     } else {
-      p.setValue(_module, key, v);
+      p.put(sk, v);
     }
     // A load typed here is a footing sized again: the pages that cache a design
     // are told, so the number on them is this project's and not the last read.

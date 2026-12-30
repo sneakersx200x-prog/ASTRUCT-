@@ -73,7 +73,9 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     final Project? p = context.app.project;
     if (p == null) return;
     for (final String k in _fields.keys) {
-      final double? v = p.maybeNumber(_module, k);
+      final StorageKey? sk = StorageKey.of(_module, k);
+      if (sk == null) continue;
+      final double? v = p.numberAt(sk);
       if (v != null) _fields[k]!.text = _num(v);
     }
   }
@@ -82,7 +84,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   /// emptied field is cleared, not read as zero.
   void _persist(String key, String raw) {
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-    context.app.writeValue(_module, key, v);
+    context.app.put(StorageKey.of(_module, key)!, v);
   }
 
   /// The stiffness set the analysis uses: 1 for the clause's cracked set, 2 for

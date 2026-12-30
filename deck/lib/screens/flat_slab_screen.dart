@@ -74,7 +74,9 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
     final Project? p = app.project;
     if (p == null) return;
     for (final String key in _c.keys) {
-      final double? v = p.maybeNumber(_module, key);
+      final StorageKey? sk = StorageKey.of(_module, key);
+      if (sk == null) continue;
+      final double? v = p.numberAt(sk);
       if (v != null) {
         _c[key]!.text = fieldText(v);
         _touched.add(key);
@@ -86,7 +88,7 @@ class _FlatSlabScreenState extends State<FlatSlabScreen> {
   /// cleared, not read as zero: a zero thickness is a number somebody typed.
   void _persist(String key, String raw) {
     final double? v = double.tryParse(raw.trim().replaceAll(',', '.'));
-    context.app.writeValue(_module, key, v);
+    context.app.put(StorageKey.of(_module, key)!, v);
   }
 
   /// The fields the engineer has actually written in. A field he has not touched
