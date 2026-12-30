@@ -39,7 +39,14 @@ import 'clause_promise_inventory.dart';
 // row's two, and the Q_u row's three: the analysis's share, the engineer's
 // override, and the not-computed case. Each cites its clause. The inventory is
 // generated, so the number follows the sources.
-const int kNoteTotal = 416;
+// 420: the deflection merge (0cebf7b44) added four sentences that cite a
+// clause and were not in the inventory: the ratio line and the two-way panel
+// line in slab_concentrated_load.dart (cl. 6-2-1-5-2 and cl. 6-2-1-5-1), the
+// E_c line in slab_deflection.dart (Eq 2-1, cl. 2-3-3-1) and the resistance
+// line in slab_yield_line.dart (Eq [6-10]). Four notes, four hashes, and the
+// debt count rose by the same four - they are counted, not hidden. The
+// inventory was regenerated with the tool the test names, not edited by hand.
+const int kNoteTotal = 420;
 
 void main() {
   test('every clause-citing note is tracked, and the set is generated', () {

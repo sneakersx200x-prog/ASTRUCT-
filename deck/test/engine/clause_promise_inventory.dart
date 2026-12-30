@@ -858,6 +858,14 @@ const Set<String> kClauseNoteHashes = {
   '24bc61dbec53',
   // wall_engine.dart: · وكانات كل مجموعة طبقا للبند 6-8-2-2-3 والأسياخ تمتد جوه الحائط ...
   '583ecaecf56d',
+  // slab_concentrated_load.dart: b1/a1 = ${ratio.toStringAsFixed(2)}, above 1.5: cl. 6-2-1-5-2 sen...
+  'c79a671c685d',
+  // slab_concentrated_load.dart: a line load on a two-way panel is cl. 6-2-1-5-1, p.6-11, which is...
+  '361a8c7b4a07',
+  // slab_deflection.dart: E_c = {0} N/mm2, the code value 4400 sqrt(fcu): Eq 2-1, cl. 2-3-3-1,
+  'f0297ac71105',
+  // slab_yield_line.dart: Eq [6-10], the section resistance in the same direction
+  '00793af4bd7b',
 };
 
 const Set<String> kTestedClauseNoteHashes = {
