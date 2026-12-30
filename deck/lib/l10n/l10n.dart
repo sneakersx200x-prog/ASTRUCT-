@@ -6598,6 +6598,32 @@ const Map<String, String> _ar = {
   'the biggest reason: {0} — it holds back {1} lines': 'أكبر سبب: {0} — بيفتح {1} سطور',
   'without it the footings are not designed, and {0} lines of the bill stay without a number': 'من غيرها القواعد مش بتتصمم، و{0} سطر في الحصر بيفضل من غير رقم',
   'the allowable bearing pressure is not entered': 'ضغط التربة المسموح مش مدخل',
+  // The reasons the footing design refuses to run, as the engine words them.
+  // They reach the screen through tr(), and without an entry here they printed
+  // in English on an Arabic page - the sentence that tells him which field to
+  // fill was the one sentence he could not read.
+  'the allowable bearing pressure is not entered: it is read from the soil '
+          'report, and no indicative table is filled in for it':
+      'ضغط التحميل المسموح للتربة مش مدخل: بيتقرا من تقرير التربة، ومفيش جدول '
+          'استرشادي متسجل بيه',
+  'the founding depth is not entered: it is the overburden the net pressure '
+          'is taken with, and the excavation the quantities are counted on':
+      'منسوب التأسيس مش مدخل: بيه بيتحسب الحمل الترابي اللي الضغط الصافي بيتاخد '
+          'بيه، والحفر اللي الكميات بتتحسب عليه',
+  'the concrete grade f_cu is not entered': 'درجة الخرسانة f_cu مش مدخلة',
+  'the steel grade f_y is not entered': 'درجة الحديد f_y مش مدخلة',
+  'the dead-to-live split is not entered: it comes from the loads, and this '
+          'project has not got them':
+      'نسبة الحمل الميت للحّي مش مدخلة: بتيجي من الأحمال، والمشروع ده مفيهوش أحمال',
+  'the soil density is not entered: it is the weight standing on the pad and '
+          'the overburden the net pressure is taken with, and no typical value '
+          'is filled in for it':
+      'كثافة التربة مش مدخلة: هي الوزن الواقع على القاعدة والحمل الترابي اللي '
+          'الضغط الصافي بيتاخد بيه، ومفيش قيمة استرشادية متسجلة',
+  'the concrete density is not entered: the pad weight the two equilibrium '
+          'checks resist with comes from it':
+      'كثافة الخرسانة مش مدخلة: منها بيتحسب وزن القاعدة اللي فحصي الاتزان '
+          'بيقاوموا بيه',
   'the columns are not designed': 'الأعمدة لسه مش متصممة',
   'the footings are not designed': 'القواعد لسه مش متصممة',
   'the tie-beam design has not run': 'تصميم كمرات الربط لسه ماشتغلش',
