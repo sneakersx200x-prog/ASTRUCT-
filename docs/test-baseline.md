@@ -55,3 +55,40 @@ landed between the two and none of them moved these. Measured clean and with
 A merge that changes any of these numbers updates this file in the same commit.
 A stale baseline is worse than none: it is the thing that sent a round of work
 to the wrong commit.
+
+## The full sweep, 33eebac88
+
+Measured by the plates agent on `33eebac88`: 620 ordinary test files plus 41
+image files, of which 474 ordinary files were started. **38 files hold reds,
+about 90 tests.** Classified, because "red" alone sent a round of work to the
+wrong commit today:
+
+**1. The fixture, not the code — about 15 files.** `footing_skipped`,
+`footing_end_case`, `footing_from_columns`, `footing_lateral_wired`,
+`footing_paths_agree`, `footing_seismic_axial`, `seismic_fixture`, `tie_beam`,
+`floor_bands`, `beam_supports`. One cause in all of them:
+`BuildingModel.forTests(...)` built from `ProjectInputs.empty()` - no project,
+so the bracing is not stated, the engine refuses every column, and the test
+reads zero footings as "zero". The fix is the one `0014` made: the fixture
+states `columnBraceX/Y`.
+
+**2. Real code — 2 files.** Arabic inside `lib/engine`, and a diacritic in
+`l10n.dart:2447` plus two drawing files.
+
+**3. A test asserting old wording — 7 files.** `element_fields`,
+`pile_cap_service_load`, `seismic_storey_rows`, `footing_equilibrium`,
+`slab_top_mesh_check`, `load_cases_closed_form`, `results_page_equals_engine`.
+Each needs one line read: if the new text is more correct the test is old; if
+the code lost information it is a defect.
+
+**4. Guards over the code inventory — 3 files.** `building_model_direct_uses`,
+`dead_storage_key`, `load_model_one_door`. Likely real drift, not old tests.
+
+**5. Golden and environment — 20 tests.** Pixel differences of 0.62% to 74%.
+Not a code defect, but the difference has to be looked at as an image, not as
+a number.
+
+**Before calling any red "known", ask what building the fixture builds.** Three
+of today's cases were the same shape: `foundation_plan` (an empty project),
+`footing_end_case` (12), `lateral_pair` (no loads). In all three the fixture
+was wrong, not the code.
