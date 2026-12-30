@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:astruct/l10n/l10n.dart';
+import '../../input/project/project.dart';
+import '../torsion/torsion_input.dart';
 
 import '../../input/project/crack_section.dart';
 import '../beam/beam_deflection_for_line.dart';
@@ -649,8 +651,13 @@ BeamLineDesign? designBeamLineWithLoads(
       firePeriodHours: firePeriodHours,
       seismicBeam: seismicBeam,
       ductility: ductility,
-      torsionKNm: torsionKnm,
-      torsionType: torsionType,
+      // The line's own torsion, from the project. The engine could always
+      // design torsion and nothing ever fed it: `torsionKnm` arrived null from
+      // every caller, the design ran on zero, and a beam carrying a slab's
+      // torque read exactly like a beam carrying none. A value the caller
+      // states still wins, and an absent entry stays absent - null, not zero.
+      torsionKNm: torsionKnm ?? _torsionOf(inputs.project, line),
+      torsionType: torsionType ?? _torsionTypeOf(inputs.project, line),
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
       // The design moment is the redistributed one: the envelope carries both
       // sets, and the reinforcement is sized on the redistributed set, with the
@@ -1043,3 +1050,13 @@ class BeamLineCombinations {
   /// printed beside it with their own equations.
   BeamLineDesign get governing => sagging;
 }
+
+/// The line's stored torque, or null when nobody entered one.
+///
+/// Null and zero are different answers: null is "no torque is entered", zero is
+/// "the torque is zero", and only the second is a design for no torsion.
+double? _torsionOf(Project? project, BeamLine line) =>
+    readBeamTorsion(project, line.name)?.tKNm;
+
+TorsionType? _torsionTypeOf(Project? project, BeamLine line) =>
+    readBeamTorsion(project, line.name)?.type;

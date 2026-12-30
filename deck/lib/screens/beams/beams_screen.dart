@@ -6,6 +6,7 @@
 // own reason: a line missing from the table is worse than a refused one, because
 // the reader cannot tell it was ever there.
 import 'package:flutter/material.dart';
+import '../../engine/design/beam/beam_engine.dart';
 
 import '../../engine/design/loads/beam_loads.dart';
 import '../../engine/design/model/building_model.dart';
@@ -398,6 +399,19 @@ class _BeamsScreenState extends State<BeamsScreen> {
                           'mm²'),
                     _row(context, t, tr('Minimum steel'), design.design.asMinMm2, 'mm²'),
                     _row(context, t, tr('Stirrup spacing'), design.design.stirrupSpacingMm, 'mm'),
+                    // The torque is a state, not a number: absent, stated zero,
+                    // or designed. Printed as a bare 0 it read as a design for
+                    // no torsion, and the beam's torsion steel was never
+                    // designed for anything.
+                    if (torsionStateLine(torsionKnm: design.inputs.torsionKNm)
+                        case final String state when state.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          tr(state),
+                          style: ts(context, size: 10.5, color: t.warn, height: 1.4),
+                        ),
+                      ),
                   ],
                 ),
         ),
