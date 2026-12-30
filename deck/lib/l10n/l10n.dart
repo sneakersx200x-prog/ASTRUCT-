@@ -6926,6 +6926,12 @@ const Map<String, String> _ar = {
   'clause': 'بند',
   // The slab's shrinkage and temperature check: the engine names it and the
   'Shrinkage and temperature steel': 'حديد الانكماش ودرجة الحرارة',
+  'the lateral cases are not wired: the column design has {0} locations and the model has {1} columns, so a footing cannot be matched to its own column':
+      'الحالات الجانبية مش موصولة: تصميم الأعمدة فيه {0} موضع والموديل فيه {1} عمود، فمفيش قاعدة تتعرف على عمودها',
+  'the lateral cases are not wired: column {0} does not point at one model column':
+      'الحالات الجانبية مش موصولة: العمود {0} مش بيشاور على عمود واحد في الموديل',
+  'the lateral case {0} does not close: {1}':
+      'الحالة الجانبية {0} مش مقفولة: {1}',
   'the net allowable is {0} kPa': 'المسموح الصافي {0} ك.باسكال',
   'above the net allowable of {0} kPa': 'أعلى من المسموح الصافي {0} ك.باسكال',
   'Punching depth': 'عمق البنش',

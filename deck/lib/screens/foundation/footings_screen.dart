@@ -544,6 +544,20 @@ class _FootingsScreenState extends State<FootingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _header(context, t),
+                // The engine refused to wire the lateral cases to the columns,
+                // and it used to say so to nobody: the row printed "not
+                // computed" over a horizontal load the engineer had already
+                // entered, and he went back and entered it again. The sentence
+                // is the engine's, printed where the table it belongs to is.
+                if (pads.lateralRefusalKey != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, bottom: 2),
+                    child: Text(
+                      trf(pads.lateralRefusalKey!, pads.lateralRefusalArgs),
+                      key: const ValueKey<String>('footings-lateral-refusal'),
+                      style: ts(context, size: 12, color: t.amber),
+                    ),
+                  ),
                 // A table with no row says why it has none. The count in the
                 // card's subtitle was "0" and the reason lived in the engine's
                 // own lists, which the page never printed: an empty table under

@@ -1064,6 +1064,18 @@ class FootingsDesign {
   /// anyone noticing. A set that is empty for this reason says so here.
   final String? columnRefusal;
 
+  /// Why the lateral cases could not be wired to the columns, as a key and its
+  /// slots, or null when they were.
+  ///
+  /// It was a local in [footingsForModel], computed in four places and dropped
+  /// with the stack frame: no screen and no sheet ever printed it. The page then
+  /// said the horizontal load was still not computed over a load the engineer
+  /// had already entered, and he went back to enter it again and waited for a
+  /// row that was never coming. A refusal the engine reached and nobody reads
+  /// is a refusal that did not happen.
+  String? lateralRefusalKey;
+  List<String> lateralRefusalArgs = const <String>[];
+
   /// Why there is no design, or null when there is one.
   String? get refusal => refusalOf(config, columnRefusal);
 
@@ -2436,23 +2448,33 @@ FootingsDesign footingsForModel(
   final Map<int, ColumnLateralAction> lateralByLoc =
       <int, ColumnLateralAction>{};
   final Map<int, String> lateralCaseByLoc = <int, String>{};
+  // The local the wiring block sets and tests; the result carries the key and
+  // its slots, because the sentence has to print in the reader's language.
   String? lateralRefusal;
+  String? lateralRefusalKey;
+  List<String> lateralRefusalArgs = const <String>[];
   final double? gradeForFrame = config.fcu;
   if (lateralCases.isNotEmpty && gradeForFrame != null) {
     if (design.locations.length != model.columns.length) {
-      lateralRefusal =
-          'the lateral cases are not wired: the column design has '
-          '${design.locations.length} locations and the model has '
-          '${model.columns.length} columns, so a footing cannot be matched to '
-          'its own column';
+      lateralRefusalKey =
+          'the lateral cases are not wired: the column design has {0} '
+          'locations and the model has {1} columns, so a footing cannot be '
+          'matched to its own column';
+      lateralRefusalArgs = <String>[
+        '${design.locations.length}',
+        '${model.columns.length}',
+      ];
+      lateralRefusal = 'set';
     } else {
       final Set<int> seen = <int>{};
       for (final ColumnLocation loc in design.locations) {
         final int k = loc.id - 1;
         if (k < 0 || k >= model.columns.length || !seen.add(k)) {
-          lateralRefusal =
-              'the lateral cases are not wired: column ${loc.id} does not '
-              'point at one model column';
+          lateralRefusalKey =
+              'the lateral cases are not wired: column {0} does not point at '
+              'one model column';
+          lateralRefusalArgs = <String>['${loc.id}'];
+          lateralRefusal = 'set';
           break;
         }
       }
@@ -2468,9 +2490,13 @@ FootingsDesign footingsForModel(
           fyForBeams: fyForBeams ?? config.fy ?? gradeForFrame,
         );
         if (!a.addsUp) {
-          lateralRefusal =
-              'the lateral case ${c.name} does not close: '
-              '${a.reason ?? 'its sums do not return the case'}';
+          lateralRefusalKey =
+              'the lateral case {0} does not close: {1}';
+          lateralRefusalArgs = <String>[
+            c.name,
+            a.reason ?? 'its sums do not return the case',
+          ];
+          lateralRefusal = 'set';
           break;
         }
         for (final ColumnLateralAction x in a.columns) {
@@ -2543,7 +2569,9 @@ FootingsDesign footingsForModel(
       ),
     );
   }
-  return FootingsDesign(config, inputs, skipped: skipped);
+  return FootingsDesign(config, inputs, skipped: skipped)
+    ..lateralRefusalKey = lateralRefusalKey
+    ..lateralRefusalArgs = lateralRefusalArgs;
 }
 
 /// One of the five conditions of cl 6-4-2, from the project's own answer, with
