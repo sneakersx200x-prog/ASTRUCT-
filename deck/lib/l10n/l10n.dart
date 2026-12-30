@@ -67,11 +67,11 @@ const Map<String, String> _ar = {
       'أساس المعامل المرن للبحر: {0} — معامل صلابة بيوزن نصيب البحر في حد '
           'الانحناء، من تحليل إنشائي ومش مطبوع في الكود',
   'simply supported at both ends, 5/384 (structural analysis)':
-      'بسيط الارتكاز من الطرفين، \u20685/384\u2069 (من تحليل إنشائي)',
+      'بسيط الارتكاز من الطرفين، \u20685/384\u2069، من تحليل إنشائي',
   'one end continuous, 1/185 (structural analysis)':
-      'طرف مستمر، \u20681/185\u2069 (من تحليل إنشائي)',
+      'طرف مستمر، \u20681/185\u2069، من تحليل إنشائي',
   'both ends continuous, 1/384 (structural analysis)':
-      'الطرفين مستمرين، \u20681/384\u2069 (من تحليل إنشائي)',
+      'الطرفين مستمرين، \u20681/384\u2069، من تحليل إنشائي',
   'the creep factor is read at zeta = {0}, the age {1} (Eq 4-73)':
       'معامل الزحف مقروء عند \u2068zeta\u00a0=\u00a0{0}\u2069، عند عمر {1} '
           '(معادلة \u20684-73\u2069)',
@@ -83,7 +83,7 @@ const Map<String, String> _ar = {
   'an age the figure does not print': 'عمر مش مطبوع في الشكل',
   'the dead load behind this number: {0} kN/m2, the project\'s own (the slab\'s weight plus what the project carries), not a stand-in':
       'الحمل الميت اللي الرقم ده مبني عليه: \u2068{0}\u00a0كن/م²\u2069، وهو حمل '
-          'المشروع نفسه (وزن البلاطة + اللي المشروع بيحمله)، مش رقم بديل',
+          'المشروع نفسه: وزن البلاطة واللي المشروع بيحمله، مش رقم بديل',
   'the instantaneous part is the dead-plus-live deflection less the dead alone, Eq 4-77; the creep factor of Eq 4-73 is not applied to it':
       'الجزء اللحظي هو ترخيم (الميت + الحي) ناقص الميت لوحده، معادلة '
           '\u20684-77\u2069؛ ومعامل الزحف بتاع معادلة \u20684-73\u2069 '
