@@ -84,6 +84,12 @@ Project hisProject() {
   p.setValue('model', 'beamWidthM', 0.25);
   p.setValue('model', 'slabThicknessM', 0.14);
   p.setValue('model', 'columnEndCase', 1);
+  // The bracing, per direction: 2 is unbraced, which needs no clause-6-4-2
+  // checklist. The project is a complete one - a page that equals the engine
+  // is a page about a building somebody could design - so both directions are
+  // answered here. The refusal on an unanswered direction has its own test.
+  p.setValue('model', 'columnBraceX', 2);
+  p.setValue('model', 'columnBraceY', 2);
   p.setValue('slab', 'fcu', 30);
   p.setValue('slab', 'fy', 400);
   p.setValue('slab', 'barDia', 16);
@@ -225,5 +231,28 @@ void main() {
     }
     expect(steel.notMeasured.map((l) => l.id), isNot(contains('steel_slabs')),
         reason: 'the building has 900 m2 of slab: the slabs are counted');
+  });
+
+  test('an unanswered bracing reaches the census in the design\'s own words',
+      () {
+    // The page used to invent the reason here: "no column has been designed:
+    // the project has no grades, or the frame did not reach a column". On a
+    // project whose grades are entered and whose model holds columns, that
+    // sentence sends the engineer to look at a field that is already filled.
+    // The design already names the cause, with its clause, its page and the
+    // move that clears it; the census has to print that and nothing of its own.
+    final Project p = hisProject();
+    p.setValue('model', 'columnBraceX', 0); // answered nowhere: unknown
+    final AppState app = stateWith(p);
+    final ResultsData data = ResultsData.read(app);
+    final String? refusal = data.columns?.refusal;
+    expect(refusal, isNotNull,
+        reason: 'this project is meant to have no column design');
+    final board = data.board!;
+    final line = board
+        .sectionById('concrete')!
+        .parts
+        .firstWhere((l) => l.id == 'columns');
+    expect(line.missing, refusal);
   });
 }
