@@ -606,7 +606,15 @@ class StairSpaceSolver {
         refusals: refusals,
       );
     }
-    final straightFlights = [totalRisers];
+    // A straight flight has no landing, so the fourteen-riser rule reaches the
+    // whole of it. It was laid out anyway - a 3.20 m storey came out as one
+    // flight of nineteen risers - and the check then failed the stair the
+    // solver had just built, which is the app generating a non-compliant stair
+    // and complaining about it. Above the limit the straight arrangement is not
+    // offered at all; the dog-leg carries a landing and is.
+    final bool straightAllowed =
+        totalRisers <= StairRules.risersPerFlightMax.value;
+    final straightFlights = straightAllowed ? <int>[totalRisers] : const <int>[];
     final dogLegFlights = _split(totalRisers, flightCount);
 
     // 4. The arrangement each flight count needs, and whether the opening has
@@ -627,6 +635,7 @@ class StairSpaceSolver {
     );
 
     final fitsStraight =
+        straightAllowed &&
         straight.$1 <= i.openingLengthMm + _tol &&
         straight.$2 <= i.openingWidthMm + _tol;
     final fitsDogLeg =

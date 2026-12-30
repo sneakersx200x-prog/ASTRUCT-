@@ -1299,18 +1299,31 @@ class StairDetailer {
       StairRule rule,
       double value,
       bool passes,
-      String comparison,
-    ) {
+      String comparison, {
+      /// What the row prints instead of "value unit". The riser count is the
+      /// one row whose number is not one number: a flight split of ten and
+      /// nine is not "19 risers", and printing the total is what made a
+      /// compliant dog-leg read as a nineteen-riser flight.
+      String? valueText,
+    }) {
+      // What the citation is, said on the row: the stair's limits are the
+      // Egyptian Building Code's, not ECP 203's, and no copy of that code is
+      // held in this project - so the number is recorded from a reading that
+      // has not been checked against the page. A row that printed the article
+      // and nothing else would read as a clause this app had verified.
       final secondary = rule.source == StairRuleSource.code
-          ? ' (secondary copy: the 119/2008 text held here came from two web '
-                'sources, not the official gazette)'
+          ? ' (a secondary copy: this is the Egyptian Building Code, not '
+                'ECP 203, and no copy of that code is held here, so the limit is '
+                'recorded from a reading that has not been checked against the '
+                'page)'
           : '';
       String iso(String v) => isArabic ? '\u2066$v\u2069' : v;
       // The unit in the screen's language: a count of risers reads «قائمة», and
       // «risers» inside an Arabic sentence is the same leak as a whole English
       // sentence, one word smaller.
       final unitAr = rule.unit == 'risers' ? 'قائمة' : rule.unit;
-      final v = '${value.toStringAsFixed(0)} ${isArabic ? unitAr : rule.unit}';
+      final v =
+          valueText ?? '${value.toStringAsFixed(0)} ${isArabic ? unitAr : rule.unit}';
       final lim =
           '${rule.value.round()} ${isArabic ? unitAr : rule.unit}';
       checks.add(
@@ -1408,17 +1421,25 @@ class StairDetailer {
         source: StairRules.comfortMin.citation,
       ),
     );
+    final List<int> split = space.risersPerFlight;
+    final String splitText = split.isEmpty
+        ? '${space.totalRisers} ${isArabic ? 'قائمة' : 'risers'}'
+        : (split.length == 1
+              ? '${split.first} ${isArabic ? 'قائمة' : 'risers'}'
+              : '${split.length} ${isArabic ? 'صعود' : 'flights'} x '
+                    '${split.join(isArabic ? ' و' : ' and ')}');
     limit(
-      tpl('Risers in one flight', 'عدد القوائم في الرحلة', const []),
+      tpl('Risers in one flight', 'عدد القوائم في الصف', const []),
       StairRules.risersPerFlightMax,
-      space.risersPerFlight.isEmpty
+      split.isEmpty
           ? space.totalRisers.toDouble()
-          : space.risersPerFlight.reduce(math.max).toDouble(),
-      space.risersPerFlight.isEmpty ||
-          space.risersPerFlight.every(
+          : split.reduce(math.max).toDouble(),
+      split.isEmpty ||
+          split.every(
             (r) => r <= StairRules.risersPerFlightMax.value + 0.5,
           ),
       'not more than',
+      valueText: splitText,
     );
     // The two practice bounds, printed as practice in their own rows: a riser
     // so shallow it is a trip edge, a going so wide it is a stride.
