@@ -2949,8 +2949,8 @@ const Map<String, String> _ar = {
   'Cracked stiffness': 'الجساءة المشققة',
   'Cracked': 'مشققة',
   'Uncracked': 'غير مشققة',
-  'cl 6-4-3-1: the analysis takes cracking into account, and a building being designed is cracked under service load':
-      'بند 6-4-3-1: التحليل بياخد التشقق في الحسبان، والمبنى اللي بيتصمم مشقق تحت حمل الخدمة',
+  'the analysis takes cracking into account, and a building being designed is cracked under service load':
+      'التحليل بياخد التشقق في الحسبان، والمبنى اللي بيتصمم مشقق تحت حمل الخدمة',
   'The line is the frame solved at every position of a unit load, on the grade and the sections entered so far. The loads do not enter it: that is what an influence line is for.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، على الرتبة والقطاعات اللي اتكتبت لحد دلوقتي. والأحمال مش داخلة فيه: ده معنى خط التأثير.',
   'The line is the frame solved at every position of a unit load, so the axes are drawn and the ordinates are em dashes until the concrete grade fcu is entered - the grade is what gives the frame its stiffness. The loads do not enter it.': 'الخط ده الإطار محلول عند كل موضع لحمل وحدة، فالمحاور مرسومة والرتب شرطات لحد ما رتبة الخرسانة fcu تتكتب — الرتبة هي اللي بتدي الإطار جساءته. والأحمال مش داخلة فيه.',
   'This number is what {0} compares, and what the schedule counts the column stirrups from: leave it empty and that row has no number.': 'الرقم ده هو اللي \u2068{0}\u2069 بيقارن بيه، وهو اللي الجدول بيعد بيه كانات العمود: لو سيبته فاضي، الصف هناك يبقى من غير عدد.',

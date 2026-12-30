@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// One check on a page: the name, the number, and the verdict, in three cells.
 ///
 /// The row is not one line of prose. A name that expands to the number's edge
@@ -81,7 +83,7 @@ class CheckRow extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     flex: stackVerdict ? 8 : 6,
-                    child: Text(_iso(name)),
+                    child: Text(ltrRefs(name)),
                   ),
                   if (!stackValue) ...<Widget>[
                     SizedBox(width: gap),
@@ -168,8 +170,14 @@ class CheckRow extends StatelessWidget {
                     right: noteIndent,
                     left: noteIndent,
                   ),
+                  // `ltrRefs`, not one isolate around the whole sentence: a
+                  // note like «(حد L/360، معادلة 4-76)» wrapped whole takes the
+                  // paragraph's right-to-left direction, and inside it `L/360`
+                  // printed `360/L` - a ratio the reader takes as its inverse.
+                  // `ltrRefs` isolates each Latin run on its own and leaves the
+                  // Arabic between them in the paragraph.
                   child: Text(
-                    _iso(note!),
+                    ltrRefs(note!),
                     textAlign: TextAlign.right,
                     style: theme.bodySmall,
                   ),

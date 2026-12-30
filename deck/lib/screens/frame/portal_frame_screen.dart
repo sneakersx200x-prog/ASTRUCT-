@@ -333,7 +333,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           const SizedBox(height: 12),
           SectionCard(
             title: tr('Cracked stiffness'),
-            subtitle: tr('cl 6-4-3-1: the analysis takes cracking into account, '
+            // No clause number here. The number this line used to carry,
+            // 6-4-3-1, is read on p.6-42 as the minimum load eccentricity -
+            // 0.05 of the column's dimension or 20 mm - and has nothing to do
+            // with cracking. A wrong address is worse than none: it closes the
+            // search, where a blank leaves it open.
+            subtitle: tr('the analysis takes cracking into account, '
                 'and a building being designed is cracked under service load'),
             child: Wrap(
               spacing: 6,
