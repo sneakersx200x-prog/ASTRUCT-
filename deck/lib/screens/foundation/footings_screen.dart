@@ -31,6 +31,7 @@ import '../../engine/design/model/building_model.dart';
 import '../../engine/design/model/footings_for_3d.dart';
 import '../../engine/results/footing_seismic.dart';
 import '../../engine/input/project/project.dart';
+import '../../engine/input/project/storage_keys.dart';
 import '../../engine/input/project/geotech_project.dart';
 import '../../engine/input/project/soil_inputs.dart'
     show
@@ -54,13 +55,21 @@ import '../../widgets/section_card.dart';
 class FootingField {
   const FootingField(
     this.key,
+    this.storage,
     this.labelEn,
     this.unit,
     this.start, {
     this.soilKey,
   });
 
+  /// The name the page shows and matches its rows on.
   final String key;
+
+  /// The key the number is stored under, from the registry. For a field that
+  /// shows a number the soil card owns, this is the soil key: one number, one
+  /// home, two pages that show it.
+  final StorageKey storage;
+
   final String labelEn;
   final String unit;
 
@@ -96,22 +105,22 @@ class FootingField {
 /// founding level), shown here with where it came from, and the soil card is
 /// its only writer.
 const FootingField kFootingBearing =
-    FootingField('bearing', 'Allowable bearing', 'kN/m2', null);
+    FootingField('bearing', StorageKey.soilBearing, 'Allowable bearing', 'kN/m2', null);
 
 const List<FootingField> kFootingFields = <FootingField>[
-  FootingField('foundingDepth', 'Founding depth', 'm', null,
+  FootingField('foundingDepth', StorageKey.soilFoundingDepth, 'Founding depth', 'm', null,
       soilKey: kSoilFoundingDepthKey),
-  FootingField('cover', 'Cover', 'mm', null),
-  FootingField('fcu', 'Concrete fcu', 'MPa', 30),
-  FootingField('fy', 'Steel fy', 'MPa', 400),
-  FootingField('serviceRatio', 'Service / factored', '', null),
+  FootingField('cover', StorageKey.footingsCover, 'Cover', 'mm', null),
+  FootingField('fcu', StorageKey.footingsFcu, 'Concrete fcu', 'MPa', 30),
+  FootingField('fy', StorageKey.footingsFy, 'Steel fy', 'MPa', 400),
+  FootingField('serviceRatio', StorageKey.footingsServiceRatio, 'Service / factored', '', null),
   // The two densities are the project's, and they open empty: the net
   // pressure and the two weights the equilibrium checks resist with both
   // come from them, and 18 / 25 were standing in for a soil report. The soil
   // density is the soil card's unit weight, in the same key.
-  FootingField('soilDensity', 'Soil density', 'kN/m3', null,
+  FootingField('soilDensity', StorageKey.soilUnitWeight, 'Soil density', 'kN/m3', null,
       soilKey: kSoilUnitWeightKey),
-  FootingField('concreteDensity', 'Concrete density', 'kN/m3', null),
+  FootingField('concreteDensity', StorageKey.footingsConcreteDensity, 'Concrete density', 'kN/m3', null),
 ];
 
 class FootingsScreen extends StatefulWidget {
@@ -202,7 +211,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
         // the project is told the grade was never entered. What the screen
         // shows is what the project holds.
         Future<void>.microtask(
-          () => app.writeValue(kFootingsModule, f.key, f.start),
+          () => app.put(f.storage, f.start),
         );
       }
     }
@@ -232,7 +241,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
       final ServiceRatioRead r = serviceRatioReadOf(p);
       return r.isOverride ? r.ratio : null;
     }
-    return p.maybeNumber(kFootingsModule, f.key);
+    return p.numberAt(f.storage);
   }
 
   /// The sentence this field prints when the number it shows came from a key an
@@ -831,7 +840,7 @@ class _FootingsScreenState extends State<FootingsScreen> {
                   // field takes the flag out so the loads decide again.
                   context.app.writeServiceRatioOverride(v);
                 } else {
-                  context.app.writeValue(kFootingsModule, f.key, v);
+                  context.app.put(f.storage, v);
                 }
                 setState(() {});
               },
