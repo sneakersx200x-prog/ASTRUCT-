@@ -183,7 +183,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
         return AssistantAnswer(
           question: question,
           text: arabic
-              ? '⁨$element⁩: جدول الحديد مافيهوش صف للعنصر ده.'
+              ? '\u2068$element\u2069: جدول الحديد مافيهوش صف للعنصر ده.'
               : '$element: the bar schedule holds no row for this element.',
           found: false,
         );
@@ -201,7 +201,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
         return AssistantAnswer(
           question: question,
           text: arabic
-              ? '⁨$element⁩: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكما.'
+              ? '\u2068$element\u2069: مفيش حاجة ناقصة يذكرها التطبيق؛ كل فحص حسبه المحرك أعطى حكما.'
               : '$element: nothing the app reports as missing; every check its engine ran '
                   'returned a verdict.',
           found: true,
@@ -219,7 +219,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? '⁨$element⁩: التطبيق لم يجر على العنصر ده أي فحص.'
+            ? '\u2068$element\u2069: التطبيق لم يجر على العنصر ده أي فحص.'
             : '$element: the app has run no check on this element.',
         found: false,
       );
@@ -241,7 +241,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
       return AssistantAnswer(
         question: question,
         text: arabic
-            ? 'مفيش صفوف ل⁨$kind⁩ لأن التطبيق مستني: ${ltrRefs(index.gaps.join("، "))}.'
+            ? 'مفيش صفوف ل\u2068$kind\u2069 لأن التطبيق مستني: ${ltrRefs(index.gaps.join("، "))}.'
             : 'There are no $kind rows because the app is waiting for: '
                 '${index.gaps.join(', ')}.',
         found: false,
@@ -289,7 +289,7 @@ AssistantAnswer ask(AssistantIndex index, String question, {required bool arabic
   return AssistantAnswer(
     question: question,
     text: arabic
-        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «⁨$question⁩». المساعد بيجاوب من '
+        ? 'مالقيتش إجابة في بيانات التطبيق. مفيش صف يطابق «\u2068$question\u2069». المساعد بيجاوب من '
             'فحوص التطبيق وجدول الحديد والبنود اللي التطبيق نفسه بيستشهد بها، ومش بيخمن. '
             'سمي عنصرا (${ltrRefs(index.elementIds.take(4).join("، "))}) أو بندا.' +
                 gapLine

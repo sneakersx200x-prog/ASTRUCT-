@@ -17,7 +17,15 @@ void main() {
     // file and it is awaited: the first frame is the frame that shows the
     // language, and a frame in English that flips to Arabic a moment later is
     // the flicker he complained about.
-    AppState.fromDisk().then((AppState state) {
+    // The launch cannot wait forever on a platform channel either: a read that
+    // never completes is the same hang as one that throws. Whatever happens,
+    // the app draws - with the defaults if that is the only thing available.
+    AppState.fromDisk()
+        .timeout(const Duration(seconds: 5), onTimeout: () => AppState())
+        .catchError((Object e, StackTrace st) {
+          CrashLog.record(e, st);
+          return AppState();
+        }).then((AppState state) {
       runApp(AstructApp(state: state));
     });
     // The launch half of the update check. It is fired and not awaited: the

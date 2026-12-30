@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../diagnostics/crash_log.dart';
+
 import '../data/models.dart';
 import '../engine/design/model/building_model.dart';
 import '../engine/input/loads/load_model.dart';
@@ -45,7 +47,19 @@ class AppState extends ChangeNotifier {
     ProjectStore? store,
   }) async {
     final SettingsStore s = settings ?? SettingsStore();
-    final AppSettings kept = await s.read();
+    // The read is wrapped, because the promise above was not kept: the store
+    // reaches the platform for a folder, and a device that will not give one -
+    // no permission, no plugin, a full disk - threw out of here instead of
+    // returning the defaults. `main` waits on this future to call `runApp`, so
+    // the throw did not mean "the app opens with its defaults", it meant "the
+    // app never opens": the native splash stays and nothing on screen says why.
+    AppSettings kept;
+    try {
+      kept = await s.read();
+    } catch (e, st) {
+      CrashLog.record(e, st);
+      kept = const AppSettings();
+    }
     return AppState(
       isAr: kept.isAr,
       themeMode: kept.dark ? ThemeMode.dark : ThemeMode.light,
