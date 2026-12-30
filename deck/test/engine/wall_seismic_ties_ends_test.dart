@@ -69,6 +69,19 @@ void main() {
     expect(w.seismic!.tieFromBar, isFalse);
   });
 
+  test('the tie names the bar the wall is detailed with, not the field', () {
+    // No vertical bar typed: the engine sizes the bar the row above already
+    // details, 10 mm here. The tie row used to read only the typed diameter and
+    // say «0.25 d_b needs the bar» about a wall whose bar the engine had
+    // chosen, so the row printed the 8 mm floor while claiming the quarter was
+    // unknown.
+    final w = designWall(_wall(rho: 1.2), _cfg);
+    expect(w.tieDiaMm, 8.0);
+    expect(w.seismicTieCheck,
+        contains('a quarter of the vertical bar is under it'));
+    expect(w.seismicTieCheck, isNot(contains('needs the bar')));
+  });
+
   test('under 1 % there is no tie, and the row says why', () {
     final w = designWall(_wall(rho: 0.25), _cfg);
     expect(w.seismicTieCheck, startsWith('not required'));

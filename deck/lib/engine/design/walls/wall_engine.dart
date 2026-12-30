@@ -951,38 +951,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final String seismicTieCheck;
   // The tie as a bar and a spacing, for the schedule: the row and the steel it
   // prints are the same answer, and a schedule that carried only the sentence
-  // is a wall whose ties never reach the bill.
+  // is a wall whose ties never reach the bill. Both are filled after the bars
+  // are chosen, so the 0.25 d_b term is measured against the bar the wall is
+  // detailed with: the typed one when it is typed, the engine's own when not.
   double? tieBarMm;
   double? tieSpacingMm2;
-  if (seismic == null) {
-    seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
-  } else if (!seismic.tieApplies) {
-    seismicTieCheck = 'not required: the vertical distributed steel is '
-        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, not over '
-        '1 % - 6-8-3-3-2 (ties item), p.6-91';
-  } else {
-    // 6-8-3-3-2 (ج), printed p.6-91: the tie is 8 mm or 0.25 d_b, whichever is
-    // larger, and it crosses the wall at not fewer than four points a square
-    // metre. Four points a square metre is one tie each 500 mm by 500 mm, so the
-    // spacing is the clause's own count and not a number chosen here - the row
-    // used to print the diameter and leave the spacing to the reader.
-    final tieBar = wallBarDiameters.firstWhere(
-      (d) => d + 1e-9 >= seismic.tieMinMm,
-      orElse: () => wallBarDiameters.last,
-    );
-    final tieSpacing =
-        (1000 / math.sqrt(seismic.tiePointsPerM2.toDouble())).floorToDouble();
-    tieBarMm = tieBar;
-    tieSpacingMm2 = tieSpacing;
-    seismicTieCheck =
-        'REQUIRED T${_n(tieBar)}@${_n(tieSpacing)} both ways: closed ties >= '
-        '${_n(seismic.tieMinMm)} mm '
-        '${seismic.tieFromBar ? '(0.25 d_b, above the 8 mm floor)' : '(the 8 mm floor; 0.25 d_b needs the bar)'}, '
-        'crossing the wall thickness at >= ${seismic.tiePointsPerM2} points per '
-        'm2 - the vertical distributed steel is '
-        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, over 1 % '
-        '(6-8-3-3-2 (ج), p.6-91)';
-  }
 
   // 6-5-2-2-1, printed p.6-61: «على ألا تقل نسبة التسليح الرأسي الكلي عن
   // 0.40٪» - a floor on the TOTAL vertical steel, the distributed bars plus the
@@ -1232,6 +1205,41 @@ WallDesign designWall(WallInput w, WallConfig c) {
         ? bars.horizontal.providedPerFaceMm2PerM * lengthMm / 1000
         : null;
     horizontalSpacingCheck = bars.horizontal.note;
+  }
+
+  // 6-8-3-3-2 (ج), printed p.6-91: the tie is 8 mm or 0.25 d_b, whichever is
+  // larger, and it crosses the wall at not fewer than four points a square
+  // metre. Four points a square metre is one tie each 500 mm by 500 mm, so the
+  // spacing is the clause's own count and not a number chosen here.
+  final double? tieVBar = w.barDiaMm ?? barDiaMm;
+  final bool tieFromBar = tieVBar != null &&
+      WallsEngine.seismicTieBarFraction * tieVBar > WallsEngine.seismicTieMinMm;
+  final double tieMin = tieFromBar
+      ? WallsEngine.seismicTieBarFraction * tieVBar!
+      : WallsEngine.seismicTieMinMm;
+  if (seismic == null) {
+    seismicTieCheck = 'REVIEW: enter t, L and rho | 6-8-3-3-2, p.6-91';
+  } else if (!seismic.tieApplies) {
+    seismicTieCheck = 'not required: the vertical distributed steel is '
+        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, not over '
+        '1 % - 6-8-3-3-2 (ties item), p.6-91';
+  } else {
+    final tieBar = wallBarDiameters.firstWhere(
+      (d) => d + 1e-9 >= tieMin,
+      orElse: () => wallBarDiameters.last,
+    );
+    final tieSpacing =
+        (1000 / math.sqrt(seismic.tiePointsPerM2.toDouble())).floorToDouble();
+    tieBarMm = tieBar;
+    tieSpacingMm2 = tieSpacing;
+    seismicTieCheck =
+        'REQUIRED T${_n(tieBar)}@${_n(tieSpacing)} both ways: closed ties >= '
+        '${_n(tieMin)} mm '
+        '${tieFromBar ? '(0.25 d_b of the ${_n(tieVBar!)} mm vertical bar, above the 8 mm floor)' : '(the 8 mm floor; a quarter of the vertical bar is under it)'}, '
+        'crossing the wall thickness at >= ${seismic.tiePointsPerM2} points per '
+        'm2 - the vertical distributed steel is '
+        '${(asProvided! / ac! * 100).toStringAsFixed(2)} % of Ac, over 1 % '
+        '(6-8-3-3-2 (ج), p.6-91)';
   }
 
   // AQ: the moment route's verdict, with the sheet's REVIEW wording.
