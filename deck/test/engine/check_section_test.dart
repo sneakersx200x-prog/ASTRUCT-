@@ -99,27 +99,65 @@ void main() {
     // printing the wrong demand, and a green row that should have been amber is
     // the defect this list exists to catch.
     final List<(String, String, double)> review = _reviewRows(s);
+    // The band is 0.95 and it stays 0.95: the count that grew is the
+    // information, not a number to bring back down.
+    //
+    // Six rows here until a9a6991 ("a group is designed on its own end moment,
+    // not half of it", 30 Dec 2026): `spaceColumnMoments` already distributes a
+    // joint's moment over the members that meet there, so halving it again for
+    // the lower groups sized them on half the moment they carry. The moment the
+    // design uses is now the location's own - measured on C1-G1: mx 62.508,
+    // my 100.329 kNm, and the design's mdX/mdY are the same two numbers - and
+    // the check compares the biaxial equivalent, mEqY = mdY + beta*(h/b)*mdX =
+    // 150.335 with beta 0.8 on a square section. One share, once: the check's
+    // larger moment is the equivalent one, not the share applied twice.
+    //
+    // So eight axial rows moved into the band because their demand grew, and
+    // the row count did not change (168). Each row's ratio is named, because a
+    // count hides which row drifted and how far.
     expect(
       review.map((r) => '${r.$1}/${r.$2}').toList(),
       <String>[
+        'C1-G1/axial',
         'C1-G2/bending_y',
+        'C3-G1/axial',
         'C3-G2/bending_y',
+        'C8-G1/axial',
         'C9-G1/axial',
+        'C10-G1/axial',
+        'C15-G1/axial',
         'C16-G1/axial',
+        'C17-G1/axial',
+        'C22-G1/axial',
         'C22-G2/bending_y',
+        'C24-G1/axial',
         'C24-G2/bending_y',
       ],
       reason: 'the rows in the review band, by name',
     );
+    const Map<String, double> at = <String, double>{
+      'C1-G1/axial': 0.9688,
+      'C1-G2/bending_y': 0.9524,
+      'C3-G1/axial': 0.9688,
+      'C3-G2/bending_y': 0.9524,
+      'C8-G1/axial': 0.9631,
+      'C9-G1/axial': 0.9664,
+      'C10-G1/axial': 0.9631,
+      'C15-G1/axial': 0.9631,
+      'C16-G1/axial': 0.9664,
+      'C17-G1/axial': 0.9631,
+      'C22-G1/axial': 0.9688,
+      'C22-G2/bending_y': 0.9524,
+      'C24-G1/axial': 0.9688,
+      'C24-G2/bending_y': 0.9524,
+    };
     for (final (String group, String id, double ratio) in review) {
-      // The bending rows sit at 95.2% of their limit; the two axial rows at
-      // 96.6%, because their demand is the magnified one.
-      final double at = id == 'axial' ? 0.966 : 0.952;
-      expect(ratio, closeTo(at, 0.001),
-          reason: '$group $id sits at ${(at * 100).toStringAsFixed(1)}% of its '
-              'limit, inside the band');
+      final double want = at['$group/$id']!;
+      expect(ratio, closeTo(want, 0.001),
+          reason: '$group $id sits at ${(want * 100).toStringAsFixed(1)}% of '
+              'its limit, inside the band');
     }
-    expect(pass, 162, reason: 'the 168 rows less the six in the review band');
+    expect(pass, 154, reason: 'the 168 rows less the fourteen in the review band');
   });
 
   test('the minimum steel row names the area each limb is a percentage of', () {
