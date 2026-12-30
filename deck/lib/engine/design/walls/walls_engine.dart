@@ -693,10 +693,33 @@ List<StepValue> seismicMinimumSteps(
   out.add(
     const StepValue.notComputed(
       'seismic_concentrated',
-      'REVIEW: 6-8-3-3-3 (أ) p.6-91 بيطلب تركيز تسليح رأسي عند كل نهاية من نهايات الحائط '
-          'وكذلك عند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43)، و(د) بيربط أسياخ التركيز '
-          'بكانات حسب 6-8-2-3-2. والبند مش بيحدد نسبة ولا قطر للتركيز، والمحرك مش بيوزع أسياخ، '
-          'ومدخلات الدليل مفيهاش مخطط يقرأ منه الأركان والتقاطعات — فالسطر بيسمي الشرط ومش بيحسب أسياخ.',
+      'REVIEW: 6-8-3-3-3 (أ) ص.٦-٩١ بيطلب تركيز تسليح رأسي عند كل نهاية وعند الأركان وأماكن تقاطعات الحوائط حسب شكل (6-43). '
+          'و(ب) القطر لا يقل عن ١٢ مم، و(ج) النسبة ٠٫٢٪ من مساحة القطاع الكلي جوه المنطقة الحرجة و٠٫١٪ برّاها — الرقمين مقروءين على نفس الصفحة والعدد بيتحسب منهما؛ ومحرك الحوائط بياخد التقاطعات من المخطط، والخطوات دي مفيهاش مخطط فبتسمّي الشرط ومش بتحسب أسياخ.',
+    ),
+  );
+
+  // Item d of the same clause, on its own row.
+  //
+  // The concentrated bars are tied, and the tie's spacing is not on the part of
+  // 6-8-2-3-2 that we hold. That is a finding about the print and not a silence
+  // in the code - a concentrated bar with no tie buckles - so the row names the
+  // page and the span that was read, and does not choose a spacing. A row that
+  // says "not stated" without saying where it looked is the row this replaces.
+  out.add(
+    StepValue.notComputed(
+      'seismic_concentrated_ties',
+      trf(
+        'cl 6-8-3-3-3 (d), p.6-91: the concentrated vertical bars are tied with '
+        'stirrups that meet cl 6-8-2-3-2. Of that clause this app holds p.6-87 '
+        '- read at 300 dpi, its own footer seen, printed page 6-87, PDF 280 - '
+        'and the part read prints (a) the least side 300 mm and 0.40, (b) 20 '
+        'd_b, (c) the sum of the columns\' moments at least 1.2 times the '
+        'beams\'. It prints no tie spacing. So the spacing is NOT STATED IN THE '
+        'PART OF THE PAGE WE HAVE, and a concentrated bar with no tie buckles: '
+        'the rest of p.6-87 is where it would be, and this row will not choose '
+        'a number the page does not carry.',
+        const <String>[],
+      ),
     ),
   );
 

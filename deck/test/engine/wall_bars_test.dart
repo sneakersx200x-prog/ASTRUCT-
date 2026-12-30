@@ -201,6 +201,31 @@ void main() {
       huMm: 2700,
     );
 
+    test('the concentrated row states the ratios the page prints', () {
+      final steps = guide.WallsEngine.run(wall());
+      final c = steps.firstWhere((s) => s.key == 'seismic_concentrated');
+      // 6-8-3-3-3 (b) and (c), p.6-91: a 12 mm bar, 0.2 % of the section inside
+      // the critical region and 0.1 % outside it. This row used to say the
+      // clause prints neither a ratio nor a diameter, while wall_engine.dart was
+      // reading both off the page - one clause answered two ways, and the file
+      // that said "the code is silent" is the one a reader believes.
+      expect(c.reason, contains('١٢'));
+      expect(c.reason, contains('٠٫٢٪'));
+      expect(c.reason, contains('٠٫١٪'));
+      expect(c.reason, isNot(contains('مش بيحدد نسبة')));
+    });
+
+    test('the ties of the concentrated bars say where the page stops', () {
+      final steps = guide.WallsEngine.run(wall());
+      final t = steps.firstWhere((s) => s.key == 'seismic_concentrated_ties');
+      // 6-8-3-3-3 (d) sends the concentrated bars to 6-8-2-3-2 for their ties.
+      // The part of p.6-87 we hold prints no tie spacing, so the row names the
+      // page, the footer and the span read - and does not choose a number.
+      expect(t.computed, isFalse);
+      expect(t.reason, contains('6-8-2-3-2'));
+      expect(t.reason, contains('6-87'));
+    });
+
     test('the vertical and the horizontal each get their own detail row', () {
       final steps = guide.WallsEngine.run(wall());
       final vertical = steps.firstWhere((s) => s.key == 'vertical_bars');

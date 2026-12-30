@@ -1033,6 +1033,10 @@ const Map<String, String> _ar = {
   'Thickness t': 'السماكة t',
   'One height per storey, and the cell each comes from': 'ارتفاع لكل دور، والخانة اللي جاي منها',
   'Not entered': 'غير مدخل',
+  'the cells of this table are not loaded: the register holds its address and its evidence, not its rows': 'خلايا الجدول ده مش محمّلة: السجل شايل عنوانه وأدلته، مش صفوفه',
+  'cl {0}': 'بند {0}',
+  'The stair is detailed': 'السلم متعمول تفصيله',
+  'read {0}': 'قراءة {0}',
   'The footing design does not run until all three are entered': 'تصميم القواعد لا يتم حتى تدخل القيم الثلاث',
   'Cell in the sheet: {0}': 'الخلية في الشيت: {0}',
   'Save': 'حفظ',
@@ -6167,6 +6171,8 @@ const Map<String, String> _ar = {
       'قطر الأفقي وتباعده حسب 6-8-3-3-2 (ب)',
   'the horizontal spacing against the 200 mm ceiling':
       'تباعد الأفقي مقابل سقف 200 مم',
+  "cl 6-8-3-3-3 (d), p.6-91: the concentrated vertical bars are tied with stirrups that meet cl 6-8-2-3-2. Of that clause this app holds p.6-87 - read at 300 dpi, its own footer seen, printed page 6-87, PDF 280 - and the part read prints (a) the least side 300 mm and 0.40, (b) 20 d_b, (c) the sum of the columns' moments at least 1.2 times the beams'. It prints no tie spacing. So the spacing is NOT STATED IN THE PART OF THE PAGE WE HAVE, and a concentrated bar with no tie buckles: the rest of p.6-87 is where it would be, and this row will not choose a number the page does not carry.":
+      "البند 6-8-3-3-3 (د) ص.٦-٩١: أسياخ التركيز الرأسية بتتربط بكانات بتحقق 6-8-2-3-2. واللي التطبيق معاه من البند ده ص.٦-٨٧ — مقروءة على ٣٠٠ dpi والفوتر اتشاف، الصفحة المطبوعة ٦-٨٧، PDF ٢٨٠ — والجزء المقروء بيطبع (أ) أصغر بعد ٣٠٠ مم و٠٫٤٠، (ب) ٢٠ d_b، (ج) مجموع عزوم الأعمدة ≥ ١٫٢ مرة الكمرات. ومفيش فيه تباعد كانات. يعني التباعد غير محدد في الجزء اللي معانا من الصفحة، وسيخ تركيز من غير كانة بيتعرج: باقي ص.٦-٨٧ هو مكانه، والسطر ده مش هيختار رقم مش مطبوع.",
   'the minimum against what the ratio carries':
       'التسليح الأدنى مقابل اللي النسبة بتديه',
   'the vertical bar against the 10 mm floor':
@@ -7872,9 +7878,10 @@ String isolateLtrRuns(String s) {
   var i = 0;
   while (i < clean.length) {
     final String c = clean[i];
-    // A right-to-left isolate is a sentence the engine wrapped itself: it is
-    // carried across as it stands and is not read into.
-    if (c == _rli) {
+    // A right-to-left isolate is a sentence the engine wrapped itself, and a
+    // left-to-right isolate that reached here is one the dictionary wrote: both
+    // are carried across as they stand and are not read into.
+    if (c == _rli || c == _lri) {
       final int end = _isolateEnd(clean, i);
       out.write(clean.substring(i, end));
       i = end;
@@ -7888,7 +7895,9 @@ String isolateLtrRuns(String s) {
     // The unit runs to the next Arabic character, spaces and all: a sentence
     // is one unit, and so is an equation with spaces in it.
     var j = i;
-    while (j < clean.length && !_arabic.hasMatch(clean[j]) && clean[j] != _rli) {
+    while (j < clean.length &&
+        !_arabic.hasMatch(clean[j]) &&
+        !_isIsolateOpen(clean[j])) {
       j++;
     }
     // A stretch with no letter and no digit in it - the spaces and the dashes
@@ -7935,7 +7944,23 @@ String _withoutLtrIsolates(String s) {
       out.write(c);
       continue;
     }
-    if (c == _lri || c == _fsi || c == _pdi) continue;
+    // A balanced left-to-right isolate round a run with no Arabic in it is
+    // already the answer, and it is carried across as it stands. A dictionary
+    // entry may therefore write its own isolation and keep it: stripping it and
+    // building it again gave the same picture but not the same string, and the
+    // difference was invisible - which of the two isolate marks survived was a
+    // thing a translator could not predict.
+    if (c == _lri) {
+      final int end = _isolateEnd(s, i);
+      final String inside = s.substring(i + 1, end > i + 1 ? end - 1 : end);
+      if (end > i + 1 && s[end - 1] == _pdi && !_arabic.hasMatch(inside)) {
+        out.write(s.substring(i, end));
+        i = end - 1;
+        continue;
+      }
+      continue;
+    }
+    if (c == _fsi || c == _pdi) continue;
     out.write(c);
   }
   return out.toString();
