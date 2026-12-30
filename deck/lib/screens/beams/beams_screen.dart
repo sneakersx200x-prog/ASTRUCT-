@@ -119,6 +119,10 @@ class _BeamsScreenState extends State<BeamsScreen> {
               stirrupDiaMm: design.design.stirrupBarMm,
               stirrupLegs: design.design.stirrupLegs.toInt(),
               stirrupSpacingMm: design.design.stirrupSpacingMm,
+              // The section is the engine's and the cover is the project's:
+              // the drawing says which is which.
+              sourceNote: 'the section chosen by the engine · the cover from '
+                  'the project, table 4-13',
             ),
       drawingCaption: design == null
           ? null

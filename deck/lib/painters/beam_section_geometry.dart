@@ -78,6 +78,26 @@ class BeamSectionGeometry {
     row(BeamSectionPainter.barCount(design.asNegMm2, inputs.topBarMm),
         inputs.topBarMm, topY);
 
+    // The cover, measured where it is: from the face to the stirrup, at the
+    // left of the section, with the two leader lines that say what the short
+    // distance is between. A sheet that prints the bar call and the two
+    // dimensions and not the cover leaves the steel set in by eye.
+    final double coverX = math.max(1.5, ox - 5);
+    marks.add(SheetLine(ox, oy, coverX, oy, ink: SheetInk.thin));
+    marks.add(SheetLine(ox, oy + c, coverX, oy + c, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX, oy, coverX, oy + c, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX - 0.8, oy, coverX + 0.8, oy, ink: SheetInk.thin));
+    marks.add(SheetLine(coverX - 0.8, oy + c, coverX + 0.8, oy + c,
+        ink: SheetInk.thin));
+    labels.add(SheetLabel(
+      '${inputs.coverMm.round()}',
+      x: coverX - 1.4,
+      y: oy + c / 2,
+      sizeMm: 2.2,
+      align: SheetLabelAlign.centreRight,
+      maxWidthMm: 8,
+    ));
+
     addDimH(marks, labels, ox, ox + w, oy + h, '${widthMm.round()}',
         paperW: paperW, paperH: paperH);
     addDimV(marks, labels, oy, oy + h, ox + w, '${depthMm.round()}',

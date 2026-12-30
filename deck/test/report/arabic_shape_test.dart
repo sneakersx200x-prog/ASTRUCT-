@@ -29,6 +29,16 @@ void main() {
     expect((sign - two).abs(), 2, reason: 'the sign left its number: $out');
   });
 
+  test('a bar call keeps its diameter and its spacing together', () {
+    // An Arabic sheet line carries the steel: `4 Ø16 سفلي · Ø8@200`. Read as
+    // Arabic letters, the diameter sign fell behind its number and the sheet
+    // printed `16Ø` and `200@8Ø` - a bar mark that names a different bar.
+    final String out = shapeArabic('4 Ø16 سفلي · 2 Ø16 علوي · Ø8@200');
+    expect(out.contains('Ø16'), isTrue, reason: out);
+    expect(out.contains('Ø8@200'), isTrue, reason: out);
+    expect(out.contains('16Ø'), isFalse, reason: out);
+  });
+
   test('an identifier keeps its underscore', () {
     final String out = shapeArabic('t_c للحد الأدنى');
     expect(out.contains('t_c'), isTrue, reason: out);

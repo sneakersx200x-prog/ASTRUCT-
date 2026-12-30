@@ -17,6 +17,7 @@ import 'doc_l10n.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 import 'sheet_drawing_page.dart';
+import 'arabic_shape.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
 /// steel, and the shear, every number read from the engine's own result.
@@ -79,6 +80,23 @@ class BeamSheet {
     return want < _sectionPaperHeight / ptPerMm
         ? _sectionPaperHeight / ptPerMm
         : want;
+  }
+
+  /// The bar call with each group named: bottom first, then top, then the
+  /// stirrup. The Arabic line is shaped here because a PDF text widget sets the
+  /// logical order and the sheet is read right to left.
+  static String _namedBarCall(
+    BeamDesign design,
+    BeamDesignInputs inputs,
+    String lang,
+  ) {
+    final String call = BeamSectionPainter.barCallFor(
+      design,
+      inputs,
+      bottomName: docTr(lang, 'bottom'),
+      topName: docTr(lang, 'top'),
+    );
+    return ReportShell.isArabic(lang) ? shapeArabic(call) : call;
   }
 
   /// The section, as the marks it is made of.
@@ -179,12 +197,38 @@ class BeamSheet {
             // The bar call under the section, in the sheet's own text: the same
             // line the drawing sets, from the same function, so the drawing and
             // the page cannot disagree about the steel.
+            // Each group named by the face it sits on: an unnamed `4 Ø16 ·
+            // 2 Ø16` under a section with two bars up and four down is read in
+            // whichever order the man expects, and one of the two orders is
+            // the wrong steel.
             pw.Text(
-              BeamSectionPainter.barCallFor(design, inputs),
+              _namedBarCall(design, inputs, lang),
               style: pw.TextStyle(
-                font: f.latin,
+                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                // The Arabic face carries no Ø: the diameter sign comes from
+                // the Latin face behind it, or the bar call prints a box.
+                fontFallback: <pw.Font>[
+                  ReportShell.isArabic(lang) ? f.latin : f.arabic,
+                ],
                 fontSize: 8,
                 color: PdfColors.black,
+              ),
+            ),
+            // Where the section and the cover came from: the reviewer reads a
+            // number the engine chose differently from one the engineer typed,
+            // and the sheet is what he is given.
+            pw.Text(
+              ReportShell.isArabic(lang)
+                  ? shapeArabic(docTr(lang,
+                      'the section chosen by the engine · the cover from the '
+                      'project, table 4-13'))
+                  : docTr(lang,
+                      'the section chosen by the engine · the cover from the '
+                      'project, table 4-13'),
+              style: pw.TextStyle(
+                font: ReportShell.isArabic(lang) ? f.arabic : f.latin,
+                fontSize: 6.5,
+                color: PdfColors.grey700,
               ),
             ),
           ],

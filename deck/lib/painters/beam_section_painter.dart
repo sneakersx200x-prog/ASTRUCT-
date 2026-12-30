@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import '../engine/design/beam/beam_design.dart';
 import '../theme/tokens.dart';
 import 'draw_leader.dart';
+import 'drawing_words.dart';
 
 /// The beam's own section: the concrete rectangle, the stirrup, and the bars the
 /// design asked for, in the places they are put.
@@ -29,6 +30,7 @@ class BeamSectionPainter extends CustomPainter {
     this.paperPxPerMm = 12,
     this.fontFamily = 'Inter',
     this.withBarCall = true,
+    this.sourceNote,
   })  : screen = false,
         widthMm = 0,
         depthMm = 0,
@@ -80,6 +82,7 @@ class BeamSectionPainter extends CustomPainter {
     required this.topLabel,
     required this.coverLabel,
     required this.stirrupLabel,
+    this.sourceNote,
   })  : screen = true,
         screenBottomBars = bottomBars,
         screenTopBars = topBars,
@@ -91,6 +94,12 @@ class BeamSectionPainter extends CustomPainter {
 
   /// True when this is the screen's paper: pixels, labels, no paper millimetres.
   final bool screen;
+
+  /// Where the numbers on this drawing came from, in the drawing's own words.
+  /// A section the engine chose and a cover the project set are two different
+  /// numbers to a reviewer, and a drawing that prints both without saying so
+  /// leaves him checking the one nobody chose. Null prints nothing.
+  final String? sourceNote;
 
   final BeamDesign? design;
   final BeamDesignInputs? inputs;
@@ -143,12 +152,27 @@ class BeamSectionPainter extends CustomPainter {
   /// The same line for a caller that has the design but no painter - the sheet
   /// prints it under the section in the page's own text, where it stays
   /// searchable and is set in the sheet's face rather than in the image.
-  static String barCallFor(BeamDesign design, BeamDesignInputs inputs) =>
-      '${barCount(design.asPosMm2, inputs.bottomBarMm)}'
-      ' Ø${inputs.bottomBarMm.round()}  ·  '
-      '${barCount(design.asNegMm2, inputs.topBarMm)}'
-      ' Ø${inputs.topBarMm.round()}  ·  '
-      'Ø${inputs.stirrupMm.round()}@${design.stirrupSpacingMm.round()}';
+  /// [bottomName] and [topName] name each group in the reader's language.
+  ///
+  /// Two groups of bars on one line with no name on either is a call a fixer
+  /// reads in whichever order he expects: `4 Ø16 · 2 Ø16` under a section that
+  /// carries two bars at the top and four at the bottom is the right call and
+  /// the wrong steel if he reads the first group as the top. The drawing knows
+  /// which face each group sits on, so the line says it.
+  static String barCallFor(
+    BeamDesign design,
+    BeamDesignInputs inputs, {
+    String? bottomName,
+    String? topName,
+  }) {
+    final String bottom = bottomName == null ? '' : ' $bottomName';
+    final String top = topName == null ? '' : ' $topName';
+    return '${barCount(design.asPosMm2, inputs.bottomBarMm)}'
+        ' Ø${inputs.bottomBarMm.round()}$bottom  ·  '
+        '${barCount(design.asNegMm2, inputs.topBarMm)}'
+        ' Ø${inputs.topBarMm.round()}$top  ·  '
+        'Ø${inputs.stirrupMm.round()}@${design.stirrupSpacingMm.round()}';
+  }
 
   /// The family the drawing's numbers are set in, loaded from the app's own
   /// assets on first use.
@@ -348,7 +372,8 @@ class BeamSectionPainter extends CustomPainter {
       old.t != t ||
       old.paperPxPerMm != paperPxPerMm ||
       old.fontFamily != fontFamily ||
-      old.withBarCall != withBarCall;
+      old.withBarCall != withBarCall ||
+      old.sourceNote != sourceNote;
 
 
   /// The screen's paper: pixels at [scale], the labels a reader on a phone
@@ -433,6 +458,11 @@ class BeamSectionPainter extends CustomPainter {
     _screenText(canvas, bottomLabel, Offset(r.left, r.bottom + 24), steel, 8.5);
     if (topBars > 0) {
       _screenText(canvas, topLabel, Offset(r.right + 14, r.top - 4), steel, 8.5);
+    }
+    final String? note = sourceNote;
+    if (note != null && note.trim().isNotEmpty) {
+      _screenText(canvas, drawingText(note),
+          Offset(size.width / 2, r.bottom + 42), faint, 8);
     }
   }
 

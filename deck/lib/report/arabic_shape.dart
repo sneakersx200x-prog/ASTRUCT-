@@ -198,6 +198,12 @@ bool _isLatin(int c) =>
     c == 0xB2 || // superscript two
     c == 0xB3 || // superscript three
     c == 0xB7 || // middle dot
+    // A bar mark is one object too: `Ø16` set as an Arabic line came out `16Ø`,
+    // and `Ø8@200` as `200@8Ø`. The diameter sign and the at-sign ride with
+    // the run they sit in.
+    c == 0xD8 || // Ø
+    c == 0xF8 || // ø
+    c == 0x40 || // @
     c == 0xB9 || // superscript one
     c == 0xD7 || // times
     c == 0xF7 || // divide

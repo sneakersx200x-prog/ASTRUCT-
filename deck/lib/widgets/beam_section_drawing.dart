@@ -31,7 +31,13 @@ class BeamSectionDrawing extends StatelessWidget {
     this.stirrupSpacingMm,
     this.maxHeightDp = 150,
     this.maxWidthDp = 250,
+    this.sourceNote,
   });
+
+  /// Where the numbers on the drawing came from. The card passes the sentence;
+  /// a drawing that does not say who chose the section leaves the reader
+  /// checking a number nobody chose.
+  final String? sourceNote;
 
   final double widthMm;
   final double depthMm;
@@ -91,6 +97,7 @@ class BeamSectionDrawing extends StatelessWidget {
         bottomLabel: '$barCount Ø${_n(barDiaMm)} ${tr('bottom')}',
         topLabel: '$topBarCount Ø${_n(topBarDiaMm ?? barDiaMm)} ${tr('top')}',
         coverLabel: tr('cover'),
+        sourceNote: sourceNote,
         stirrupLabel:
             'Ø${_n(stirrupDiaMm)} @ ${stirrupSpacingMm == null ? '—' : _n(stirrupSpacingMm!)} · $stirrupLegs ${tr('legs')}',
       ),

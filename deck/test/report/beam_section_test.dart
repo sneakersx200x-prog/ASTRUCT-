@@ -19,6 +19,38 @@ import '../support/out.dart';
 import '../fixtures/cover_fixture.dart';
 
 void main() {
+
+  // The two groups of bars sit on two faces, and an unnamed call is read in
+  // whichever order the fixer expects: `4 Ø16 · 2 Ø16` under a section with
+  // two bars up and four down names the right steel only by luck. The call
+  // carries the face it is on.
+  test('the bar call names the face each group sits on', () {
+    final BeamDesignInputs inputs =
+        BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
+    final ContinuousBeamResult result =
+        ContinuousBeam(<BeamSpan>[const BeamSpan(lengthM: 6, wKnm: 25)])
+            .solve();
+    final BeamDesign design = designBeamLine(result, inputs);
+
+    final String named = BeamSectionPainter.barCallFor(
+      design,
+      inputs,
+      bottomName: 'bottom',
+      topName: 'top',
+    );
+    expect(named, contains('Ø'), reason: named);
+    expect(named.contains('bottom'), isTrue, reason: named);
+    expect(named.contains('top'), isTrue, reason: named);
+    // Bottom first, then top: the order the drawing stacks them in.
+    expect(named.indexOf('bottom'), lessThan(named.indexOf('top')),
+        reason: named);
+
+    // A caller that names nothing still gets the same steel, unnamed: the
+    // drawing under a page that prints the call itself does not repeat it.
+    final String plain = BeamSectionPainter.barCallFor(design, inputs);
+    expect(plain.contains('bottom'), isFalse, reason: plain);
+    expect(plain.replaceAll('  ', ' '), isNot(named), reason: plain);
+  });
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final BeamDesignInputs inputs = BeamDesignInputs(coverMm: testCoverMm, fcu: 30, fy: 400);
