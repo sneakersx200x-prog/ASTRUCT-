@@ -1072,6 +1072,12 @@ WallDesign designWall(WallInput w, WallConfig c) {
           ? null
           : 2 * endBarCountOut * math.pi * endBarDiaOut * endBarDiaOut / 4.0);
 
+  /// The minimum the total vertical steel is held to, and the one the row
+  /// prints: 6-5's own figure when it is computed - it already carries the
+  /// Table 6-14 row, the 0.40 % total floor and the 0.50 % of A_creq floor -
+  /// and the local 0.50 % figure when it is not.
+  final double? steelMinLimit = sixFive?.asMinTotalMm2 ?? asMinTotalMm2;
+
   // AL, AM, AN: the interaction points, on the section as a column.
   final kaCbd = c.ka * c.cbd;
   double? pb;
@@ -1481,16 +1487,22 @@ WallDesign designWall(WallInput w, WallConfig c) {
       // own row (total_vertical_floor_6_5); measuring the distributed steel alone
       // against the 0.40 per cent of the whole section was a unit error, not
       // severity, and it failed walls that the other row passed.
-      verdict: asProvided == null || asMinTotalMm2 == null
+      // One number for the comparison and for the limit. The row used to test
+      // the total against the local 0.50 %-of-A_creq figure and print the
+      // Table 6-14 limit beside it, so a wall with 2000 mm2 against a 3200 mm2
+      // limit came out PASS while its own note read "2000 against 3200" - a
+      // shortfall of 1200 mm2 wearing a green tick. The limit printed is the
+      // limit tested.
+      verdict: asProvided == null || steelMinLimit == null
           ? CheckVerdict.notComputed
-          : (asProvided! + (endSteelOutMm2 ?? 0) + 1e-9 >= asMinTotalMm2!
+          : (asProvided! + (endSteelOutMm2 ?? 0) + 1e-9 >= steelMinLimit!
               ? CheckVerdict.pass
               : (endSteelOutMm2 == null
                   ? CheckVerdict.review
                   : CheckVerdict.fail)),
       source: const SourceRef.code('6-5-2-2-1 and Table 6-14', page: '6-61'),
       value: asProvided == null ? null : asProvided! + (endSteelOutMm2 ?? 0),
-      limit: sixFive?.asMinTotalMm2 ?? asMinTotalMm2,
+      limit: steelMinLimit,
       unit: 'mm2',
       noteEn: 'total vertical steel (distributed + concentrated) '
           '${asProvided == null ? 'not held' : '${_n(asProvided! + (endSteelOutMm2 ?? 0))} mm2'} '

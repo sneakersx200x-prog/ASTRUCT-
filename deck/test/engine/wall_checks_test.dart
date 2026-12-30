@@ -93,6 +93,21 @@ void main() {
       expect(_row(d, 'steel_min').verdict, CheckVerdict.pass);
       // 6-56 is still inside: 500 kN against a 3969 kN capacity.
       expect(_row(d, 'axial_6_56').verdict, CheckVerdict.pass);
+    });
+
+    test('the total row never passes a number it prints as short', () {
+      // rho 0.25 % of 200 x 3000 is 1500 mm2, and the Table 6-14 row asks
+      // 0.40 % of Ac = 2400 mm2. With no concentrated bars entered the row
+      // cannot say the ends make up the difference, so the answer is REVIEW.
+      // It used to be PASS: the verdict was compared against the local 0.50 %
+      // of A_creq figure - 343 mm2 here - while the limit printed beside it was
+      // the 2400 the row was supposed to be held to. A green tick over a
+      // 900 mm2 shortfall, with its own note reading "1500 against 2400".
+      final d = designWall(_wall(rho: 0.25, endCount: null, endBars: null), _config);
+      final row = _row(d, 'steel_min');
+      expect(row.limit, closeTo(2400, 1e-6));
+      expect(row.value, closeTo(1500, 1e-6));
+      expect(row.verdict, CheckVerdict.review);
       // The ties are not applicable rather than a pass: the clause's condition
       // is not present (1800 is not over 1 % of 600000).
       expect(_row(d, 'seismic_ties').verdict, CheckVerdict.notApplicable);
