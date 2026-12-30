@@ -224,9 +224,13 @@ class SheetLayout {
   String get scaleLabel {
     if (scaleText != null) return scaleText!;
     if (notToScale) return kNotToScale;
-    final set = <double>{for (final v in views) v.scaleDenominator};
+    final set = <double>{for (final v in views) v.scaleDenominator}.toList()
+      ..sort();
     if (set.length == 1) return SheetScale.label(set.first);
-    return 'AS SHOWN';
+    // More than one scale on the sheet, and each one printed: "AS SHOWN" told
+    // the reader nothing they could measure from, and a sheet whose sections
+    // are 1:5 and whose elevation is 1:20 is a normal shop drawing.
+    return set.map(SheetScale.label).join(', ');
   }
 }
 
@@ -350,6 +354,10 @@ class LayoutEngine {
         titleBlockWidthMm: paper.titleBlockWidthMm,
         titleBlockHeightMm: paper.titleBlockHeightMm,
       );
+      if (LayoutEngine.traceScale) {
+        // ignore: avoid_print
+        print('SET(composeSet) size=${size.code} for ${plates.length} plate(s)');
+      }
       final sheets = <SheetLayout>[];
       var allFit = true;
       for (final plate in plates) {
@@ -513,6 +521,7 @@ class LayoutEngine {
       // answers because nobody goes looking for it.
       final bool printedSize =
           built.isNotEmpty && built.every((PlateView v) => v.notToScale);
+      final List<String> failed = <String>[];
       final sheet = _tryPlace(
         built,
         p.drawingBox,
@@ -520,7 +529,20 @@ class LayoutEngine {
         p,
         plate.block,
         plate.notes,
+        checkFailure: failed,
       );
+      // Every attempt, including the ones that came back with nothing: a
+      // trace that only reports success is silent in exactly the case worth
+      // tracing.
+      if (LayoutEngine.traceScale) {
+        // ignore: avoid_print
+        print('ON_SIZE sheet=${plate.block.sheetNo} paper=${p.size.code} d=$d '
+            'views=${built.length} printedSize=$printedSize '
+            'sheet=${sheet == null ? 'none' : sheet.smallestPrintedTextMm.toStringAsFixed(2)} '
+            'readable=${readableTextMm.toStringAsFixed(2)} '
+            'gate=${sheet == null ? 'no sheet' : sheet.smallestPrintedTextMm >= readableTextMm - 1e-6 ? 'open' : 'text'}'
+            '${failed.isEmpty ? '' : ' check=${failed.join(' | ')}'}');
+      }
       if (sheet == null) continue;
       if (sheet.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
       if (best == null || _better(sheet, best)) best = sheet;
@@ -551,7 +573,12 @@ class LayoutEngine {
           // view on every sheet.
           final int already = built.length - pending.length;
           final group = built.skip(already < 0 ? 0 : already).take(take).toList();
+          if (LayoutEngine.traceScale) {
+            // ignore: avoid_print
+            print('SPLIT paper=${p.size.code} d=$d take=$take already=$already group=${group.map((PlateView v) => v.label).join(",")}');
+          }
           if (group.isEmpty) continue;
+          final List<String> splitFailed = <String>[];
           final attempt = _tryPlace(
             group,
             p.drawingBox,
@@ -561,7 +588,16 @@ class LayoutEngine {
             p,
             plate.block,
             plate.notes,
+            checkFailure: splitFailed,
           );
+          if (LayoutEngine.traceScale) {
+            // ignore: avoid_print
+            print('SPLIT_RESULT paper=${p.size.code} d=$d take=$take '
+                'attempt=${attempt == null ? 'none' : attempt.smallestPrintedTextMm.toStringAsFixed(2)} '
+                'readable=${readableTextMm.toStringAsFixed(2)} '
+                'verdict=${attempt == null ? 'no sheet' : attempt.smallestPrintedTextMm >= readableTextMm - 1e-6 ? 'placed' : 'text'}'
+                '${splitFailed.isEmpty ? '' : ' check=${splitFailed.join(' | ')}'}');
+          }
           if (attempt == null) continue;
           if (attempt.smallestPrintedTextMm < readableTextMm - 1e-6) continue;
           placedHere = attempt;
@@ -716,6 +752,12 @@ class LayoutEngine {
     final ceiling = measured.isEmpty
         ? 5.0
         : measured.map((v) => v.maxScaleDenominator).fold<double>(5, math.max);
+    if (LayoutEngine.traceScale) {
+      // ignore: avoid_print
+      print('COMPOSE(one plate) sheet=${block.sheetNo} views=${views.length} measured=${measured.length} '
+          'builder=${viewsAt != null} floor=$floor ceiling=$ceiling '
+          'paper=${paper.size.code} landscape=${paper.landscape}');
+    }
     for (final size in PaperSize.values.reversed) {
       if (size.index < paper.size.index) break;
       SheetLayout? sheetHere;
@@ -782,6 +824,10 @@ class LayoutEngine {
               notes,
               maxCols: cols,
             );
+            // The trace prints every attempt, including the ones that came
+            // back with nothing: a trace that only reports success is silent in
+            // exactly the case worth tracing, and the failure is what the
+            // caller needs to see.
             if (LayoutEngine.traceScale) {
               // ignore: avoid_print
               print('SCALE d=$d ${size.code}${landscape ? 'L' : 'P'} cols=$cols '
@@ -1115,6 +1161,18 @@ class LayoutEngine {
   /// The band under a view: its title, its scale, and every line the generator
   /// wrote about it. A view that carries notes needs a taller band, or the notes
   /// print over the drawing above.
+  /// The denominator a view is placed at: its own, kept inside the range the
+  /// plate declares for it. A view that states no range uses the sheet's.
+  static double _denominatorOf(PlateView v, double sheetD) {
+    // A sheet that is not to scale is placed as printed millimetres, whatever
+    // its views declare: the index and the schedules carry no scale.
+    if (v.notToScale) return sheetD;
+    final double own = v.view.scaleDenominator;
+    if (own < v.minScaleDenominator - 1e-9) return v.minScaleDenominator;
+    if (own > v.maxScaleDenominator + 1e-9) return v.maxScaleDenominator;
+    return own;
+  }
+
   double _bandMm(PlateView v, double widthMm) =>
       titleHeightMm + v.notesWrapped(widthMm).length * 3.6;
 
@@ -1215,13 +1273,32 @@ class LayoutEngine {
       var w = 0.0;
       var h = 0.0;
       for (final PlateView v in group) {
+        // The scale this view is drawn at, not the sheet's: a section drawn at
+        // 1:5 and placed at 1:10 printed its words at 1.25 mm. The views are
+        // built at the scale they declare, and the packer places each one at
+        // the scale it was built for.
+        final double vd = _denominatorOf(v, d);
         if (v.smallestTextMm.isFinite &&
-            v.smallestTextMm / d < minTextMm - 1e-6) {
+            v.smallestTextMm / vd < minTextMm - 1e-6) {
+          if (LayoutEngine.traceScale) {
+            // ignore: avoid_print
+            print('PLACE d=$d view=${v.label} refused by text: '
+                '${(v.smallestTextMm / d).toStringAsFixed(2)} mm against '
+                '${minTextMm.toStringAsFixed(2)} mm');
+          }
           return null;
         }
-        final _InkBox ink = _inkOf(v, d);
+        final _InkBox ink = _inkOf(v, vd);
         final vw = ink.w;
-        final vh = ink.h + titleGapMm + _bandMm(v, vw);
+        final double band = _bandMm(v, vw);
+        final vh = ink.h + titleGapMm + band;
+        if (LayoutEngine.traceScale) {
+          // ignore: avoid_print
+          print('PLACE d=$vd view=${v.label} ink=${vw.toStringAsFixed(1)}x${ink.h.toStringAsFixed(1)} '
+              'band=${band.toStringAsFixed(1)} vh=${vh.toStringAsFixed(1)} '
+              'area=${area.w.toStringAsFixed(1)}x${area.h.toStringAsFixed(1)} '
+              'fits=${vw <= area.w + 1e-9 && vh <= area.h + 1e-9}');
+        }
         if (vw > area.w + 1e-9 || vh > area.h + 1e-9) {
           return null;
         }
@@ -1273,15 +1350,16 @@ class LayoutEngine {
       for (final int i in rows[r]) {
         var innerX = x;
         for (final PlateView v in groups[i]) {
-          final _InkBox ink = _inkOf(v, d);
+          final double vd = _denominatorOf(v, d);
+          final _InkBox ink = _inkOf(v, vd);
           final w = ink.w;
           final h = ink.h;
           // The rows are spaced by the ink, and the view's own box is hung on
           // it: the box still carries the margin the view asks for, but the
           // margin of one drawing may sit beside the margin of the next - it
           // is empty paper, not drawing.
-          final double boxW = v.extentW / d;
-          final double boxH = v.extentH / d;
+          final double boxW = v.extentW / vd;
+          final double boxH = v.extentH / vd;
           final Pt corner = Pt(innerX - ink.left, rowTop - h - ink.bottom);
           final box = BBox(
             corner.x,
@@ -1294,12 +1372,12 @@ class LayoutEngine {
           placed.add(
             PlacedView(
               view: v,
-              scaleDenominator: d,
+              scaleDenominator: vd,
               box: box,
               map: PaperMap(
                 origin: corner,
                 modelMin: v.view.bounds.lowerLeft - Pt(v.padMm, v.padMm),
-                scale: d,
+                scale: vd,
               ),
               titleBox: titleBox,
             ),

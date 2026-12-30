@@ -9,8 +9,6 @@
 // The floor is 2.0 mm and not the composer's 2.5 mm: 2.5 is what a plate aims
 // at, and 2.0 is where a word stops being readable on a printed sheet. A plate
 // that fails this is not a plate.
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/engine/design/model/building_model.dart';
@@ -163,10 +161,10 @@ void main() {
   });
 
   // The root of the 0.25 mm beam detail: a view drawn at one scale and placed
-  // at another prints its words at the ratio between them. Nothing is placed
-  // at a denominator it was not built for - that is the invariant, and the
-  // smallest-word check above is what a breach of it looks like on paper.
-  test('no view is placed at a scale it was not drawn at', () {
+  // at another prints its words at the ratio between them. The composer now
+  // places every view at the scale it was built for, and the sheet prints each
+  // scale it used. This is the invariant, measured on the composed sheet.
+  test('every placed view keeps the scale it was drawn at', () {
     final List<BridgePlate> plates = <BridgePlate>[
       ...const PlateBridge().beamSheet(
         rows: beamRowsFromModel(model, section: (BeamLine l) => _section),
@@ -175,33 +173,26 @@ void main() {
       for (final SlabRow row in slabRowsFromModel(model))
         ...const PlateBridge().slabPlate(row: row, sheetNo: 'S-09b').plates,
     ];
-    // The list only shrinks. A view drawn at one scale and placed at another
-    // prints its words at a fraction of the size they were computed for, and
-    // that is a plate nobody can read. The two that do it today are named in
-    // the baseline beside this file; a third fails here, and one of the two
-    // leaving the list has to leave the baseline in the same commit.
-    final Set<String> offenders = <String>{};
-    for (final BridgePlate plate in plates) {
-      for (final double d in <double>[5, 10, 20, 50]) {
-        for (final PlateView v in plate.at(d).views) {
-          if (v.view.scaleDenominator == d) continue;
-          offenders.add('${plate.block.sheetNo}\t${v.label}');
-        }
+    final ExportResult out =
+        const PlateExporter().write(plates, size: PaperSize.a2);
+    expect(out.ok, isTrue, reason: out.refusals.join('; '));
+    for (final SheetLayout sheet in out.sheets) {
+      for (final PlacedView p in sheet.views) {
+        expect(
+          p.scaleDenominator,
+          p.view.view.scaleDenominator,
+          reason: 'sheet ${sheet.sheetLabel}: "${p.view.label}" is drawn at '
+              '1:${p.view.view.scaleDenominator} and was placed at '
+              '1:${p.scaleDenominator}, so its words print at '
+              '${(p.view.smallestTextMm / p.scaleDenominator).toStringAsFixed(2)} mm',
+        );
+      }
+      // And the block says which scales, not that there are some.
+      expect(sheet.scaleLabel, isNot(contains('AS SHOWN')));
+      if (sheet.views.length > 1) {
+        expect(sheet.scaleLabel, contains(':'));
       }
     }
-    final File baseline = File('test/plate_kernel/placed_scale_baseline.tsv');
-    final Set<String> known = <String>{
-      for (final String line in baseline.readAsLinesSync())
-        if (line.trim().isNotEmpty) line,
-    };
-    final List<String> added = offenders.difference(known).toList()..sort();
-    final List<String> gone = known.difference(offenders).toList()..sort();
-    expect(added, isEmpty,
-        reason: 'a view placed at a scale it was not drawn at:\n'
-            '${added.join('\n')}');
-    expect(gone, isEmpty,
-        reason: 'these no longer offend, so they leave the baseline in this '
-            'commit:\n${gone.join('\n')}');
   });
 }
 
