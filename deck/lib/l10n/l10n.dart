@@ -7179,6 +7179,14 @@ const Map<String, String> _ar = {
   'the wall\'s share of the shear at storey {0} - the forces at and above it - divided over the walls of that storey by their own stiffness (8-7-3-2-3 item 5, p.137) with the torsional factor of 8-7-3-2-4, Eq 8-20':
       'نصيب الحائط من قوة القص في الدور ⁦{0}⁩ — القوى عند الدور ده وفوقه — موزعة على حوائط الدور ده بجساءتها هي، 8-7-3-2-3 بند 5 ص.138، مع معامل اللي 8-7-3-2-4، معادلة 8-20',
 
+  'The bracing in {0} is not stated, so H0/H has no table to read: table 6-10-1-a (braced) and table 6-10-1-b (unbraced) on p.6-45 both answer it, and neither is read on a guess. Answer the direction, or state the factor by hand.':
+      'التقييد في {0} مش مذكور، فـH0/H مالوش جدول يتقرا: جدول 6-10-1-أ (مقيد) وجدول 6-10-1-ب (غير مقيد) ص.6-45 الاتنين بيجاوبوا عليه، ومفيش واحد فيهم بيتقرا على تخمين. جاوب على الاتجاه، أو اكتب المعامل بإيدك.',
+  'concrete walls continuous over the full height of the building, connected to the foundations, carrying every horizontal force':
+      'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل القوى الأفقية',
+  'a roughly symmetric layout in plan': 'توزيع متماثل تقريبا في المسقط',
+  'no large openings that disturb the shear deformation': 'لا فتحات كبيرة تؤثر على تشكلات القص',
+  'no sudden change of stiffness up the height': 'لا تغير فجائي في الجساءة على الارتفاع',
+  'loads even over the full height': 'انتظام الأحمال على كامل الارتفاع',
   'Section too small': 'المقطع صغير',
   'the section is too small: make the column bigger':
       'المقطع صغير — كبر العمود',

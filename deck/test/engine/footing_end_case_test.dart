@@ -134,6 +134,7 @@ void main() {
     final ColumnsDesign columns = modelColumnDesign(
       m,
       const [], ColumnsConfig(
+    brace: BraceState.unbraced,
         fcu: 30,
         fy: 400,
         nFloors: 5,

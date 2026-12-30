@@ -164,6 +164,7 @@ qAllow: 250,
     final columns = modelColumnDesign(
       model,
       const [], ColumnsConfig(
+    brace: BraceState.unbraced,
         fcu: 30,
         fy: 400,
         nFloors: model.floors,
@@ -285,7 +286,8 @@ qAllow: 250,
       final empty = QuantityBoard.of(
         model: smallModel(),
         columns: ColumnsDesign(
-          const ColumnsConfig(coverMm: testCoverMm, ),
+          const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, ),
           const <ColumnLocation>[],
         ),
         footings: FootingsDesign(const FootingsConfig(
@@ -361,7 +363,8 @@ qAllow: 250,
   test('every reason the bill gives has an Arabic entry', () {
     final QuantityBoard empty = QuantityBoard.of(
       model: smallModel(),
-      columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
+      columns: ColumnsDesign(const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, ), const <ColumnLocation>[]),
       footings: FootingsDesign(
         const FootingsConfig(soilDensity: 18, concreteDensity: 25),
         const <FootingInput>[],

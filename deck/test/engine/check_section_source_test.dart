@@ -16,7 +16,8 @@ import '../fixtures/cover_fixture.dart';
 void main() {
   test('no design to check against is a refusal that names itself', () {
     final SectionCheck s = checkSection(
-      config: const ColumnsConfig(fcu: 30, fy: 420, coverMm: testCoverMm),
+      config: const ColumnsConfig(
+    brace: BraceState.unbraced,fcu: 30, fy: 420, coverMm: testCoverMm),
       bMm: 450,
       hMm: 450,
     );
@@ -28,13 +29,15 @@ void main() {
   test('the design comes from the caller, not from the workbook', () {
     var asked = 0;
     final SectionCheck s = checkSection(
-      config: const ColumnsConfig(fcu: 30, fy: 420, coverMm: testCoverMm),
+      config: const ColumnsConfig(
+    brace: BraceState.unbraced,fcu: 30, fy: 420, coverMm: testCoverMm),
       bMm: 450,
       hMm: 450,
       designWith: (Map<String, double> ov) {
         asked++;
         return ColumnsDesign(
-          const ColumnsConfig(fcu: 30, fy: 420, coverMm: testCoverMm),
+          const ColumnsConfig(
+    brace: BraceState.unbraced,fcu: 30, fy: 420, coverMm: testCoverMm),
           const <ColumnLocation>[],
         );
       },

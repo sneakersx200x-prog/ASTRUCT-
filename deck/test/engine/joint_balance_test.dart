@@ -33,7 +33,8 @@ BuildingModel _model() {
   );
 }
 
-const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
+const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   nFloors: 3,

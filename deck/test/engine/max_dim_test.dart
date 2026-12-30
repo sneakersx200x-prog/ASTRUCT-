@@ -12,6 +12,7 @@ import 'package:astruct/engine/results/check.dart';
 import '../fixtures/cover_fixture.dart';
 
 ColumnsConfig _config({double maxDimMm = 1000}) => ColumnsConfig(
+    brace: BraceState.unbraced,
   coverMm: testCoverMm,
   fcu: 30,
   fy: 420,
@@ -65,6 +66,6 @@ void main() {
     expect(row.verdict, CheckVerdict.fail);
     expect(row.limit, 900);
     expect(row.value, greaterThan(0));
-    expect(row.noteArgs.single, '900');
+    expect(row.noteArgs, contains('900'));
   });
 }

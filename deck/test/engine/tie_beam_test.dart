@@ -326,7 +326,8 @@ qAllow: 250,
       final model = _model();
       final columns = modelColumnDesign(
         model,
-        const [], const ColumnsConfig(coverMm: testCoverMm, 
+        const [], const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
           fcu: 30,
           fy: 400,
           nFloors: 5,

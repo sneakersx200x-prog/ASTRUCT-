@@ -19,7 +19,8 @@ import '../fixtures/cover_fixture.dart';
 void main() {
   test('a designed column gives a footing on its own base load', () {
     // A config the design runs on: two grades and the column's two end cases.
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -90,7 +91,8 @@ void main() {
     // No grades and no end cases: the config carries the cover the engine now
     // requires and nothing else, so f_cu and the ends are what is missing.
     final out = footingsFromColumns(workbookReferenceDesign(
-      const ColumnsConfig(coverMm: testCoverMm),
+      const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm),
     ));
     expect(out.inputs, isEmpty);
     expect(out.notComputed, isNotNull);
@@ -98,7 +100,8 @@ void main() {
     expect(out.missing, contains('f_cu'));
     // One of the two missing, and it names that one.
     final noEnd = footingsFromColumns(
-      workbookReferenceDesign(const ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400)),
+      workbookReferenceDesign(const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, fcu: 30, fy: 400)),
     );
     expect(noEnd.missing, contains('end cases'));
     expect(noEnd.missing, isNot(contains('f_cu')));
@@ -107,7 +110,8 @@ void main() {
   test('a row whose moments were never entered is not a design', () {
     // Zero is a moment. A row that says its moments were not entered carries
     // the sentence, and it does not govern the family's utilisation.
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -138,7 +142,8 @@ void main() {
   });
 
   test('a column the frame never reached gets no footing, and is named', () {
-    const ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
+    const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -167,7 +172,8 @@ void main() {
     // multi-storey building came out one size larger: C1 was 2.25 m on the
     // envelope (61.3 / 95.3 kN m) where its base moment is 28.7 / 45.1 and its
     // pad is 2.00 m. One rule, and both paths now take the same number.
-    const ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
+    const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       nFloors: 5,

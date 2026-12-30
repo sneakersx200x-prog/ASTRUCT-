@@ -46,6 +46,10 @@ import '../model/building_model.dart';
 import '../model/model_footings.dart' show gridLines;
 import 'pile_cap_engine.dart';
 import '../../input/project/crack_section.dart';
+import '../../input/covers/cover_table.dart'
+    show CoverColumn, designCover;
+import '../../input/project/project_inputs.dart'
+    show ProjectInputs, designFireMm;
 import '../../input/tools/crack_width.dart';
 
 /// The spacing between pile centres this engine draws, as a multiple of the
@@ -869,16 +873,32 @@ bool _nearAny(double v, List<double> lines) {
 /// the project has not entered is null, and the design refuses by name.
 PileDesignConfig pileDesignConfigOf(Project? p) {
   final g = geotechOf(p);
+  final double? fcu =
+      p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu');
+  final ProjectInputs inputs = ProjectInputs(project: p);
+  // The cap's cover: the footing card's number, or 75 when nobody typed one,
+  // raised to جدول (٤-١٣) for the project's section and to the fire table.
+  // 75 used to be the whole answer - a number written in the code that became
+  // the cap's cover whatever the section said, so a section-3 building was
+  // detailed with the cover of a mild environment.
+  final double capCoverMm = designCover(
+    typedMm: p?.maybeNumber('footings', 'cover') ?? 75,
+    section: projectExposureSection(p),
+    column: CoverColumn.general,
+    fcu: fcu ?? 0,
+    largestBarMm: 20,
+    fireMm: designFireMm(inputs, 'footings'),
+  ).mm;
   return PileDesignConfig(
     soil: g.boreholes,
     foundingDepthM: g.foundingDepthM,
     groundLevelM: g.groundLevelM,
-    coverMm: p?.maybeNumber('footings', 'cover') ?? 75,
+    coverMm: capCoverMm,
     bottomBarMm: 20,
     aggregateMm:
         p?.maybeNumber(kPileCapModule, 'aggregate') ??
         p?.maybeNumber('footings', 'aggregate'),
-    fcu: p?.maybeNumber('slab', 'fcu') ?? p?.maybeNumber('footings', 'fcu'),
+    fcu: fcu,
     fy: p?.maybeNumber('slab', 'fy') ?? p?.maybeNumber('footings', 'fy'),
     serviceRatio: serviceRatioReadOf(p).ratio,
     exposureSection: projectExposureSection(p),

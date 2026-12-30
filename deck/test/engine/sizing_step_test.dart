@@ -15,6 +15,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,
   fcu: 30,
   fy: 420,
   coverMm: 40,

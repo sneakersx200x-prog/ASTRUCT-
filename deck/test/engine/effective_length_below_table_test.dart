@@ -12,6 +12,7 @@ import 'package:astruct/engine/results/check.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const ColumnsConfig _base = ColumnsConfig(
+    brace: BraceState.unbraced,
   fcu: 30,
   fy: 420,
   coverMm: 40,
@@ -30,6 +31,7 @@ void main() {
   test('a ke below the table marks the column and says what would support it',
       () {
     const ColumnsConfig low = ColumnsConfig(
+    brace: BraceState.unbraced,
       fcu: 30,
       fy: 420,
       coverMm: 40,
@@ -48,6 +50,7 @@ void main() {
   test('the slenderness row is a review, not a pass, with a ke below the table',
       () {
     const ColumnsConfig low = ColumnsConfig(
+    brace: BraceState.unbraced,
       fcu: 30,
       fy: 420,
       coverMm: 40,

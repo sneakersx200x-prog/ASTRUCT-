@@ -24,6 +24,7 @@ const double _loadKN = 3000;
 const double _limitMm = 900;
 
 ColumnsConfig _base() => const ColumnsConfig(
+    brace: BraceState.unbraced,
   coverMm: testCoverMm,
   fcu: 30,
   fy: 420,

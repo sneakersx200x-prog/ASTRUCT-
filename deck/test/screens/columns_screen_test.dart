@@ -63,6 +63,7 @@ ColumnsConfig _config(BuildingModel model) {
       : model.beamDepthPerLine.values
           .reduce((double a, double b) => a > b ? a : b);
   return ColumnsConfig(
+    brace: BraceState.unbraced,
     fcu: 30,
     fy: 400,
     keManual: 1.0,

@@ -19,7 +19,8 @@ ColumnsDesign _design(
   double myKNm = 150,
   ColumnType type = ColumnType.interior,
 }) => ColumnsDesign(
-  const ColumnsConfig(coverMm: testCoverMm, 
+  const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 420,
     nFloors: 5,

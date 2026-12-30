@@ -54,7 +54,8 @@ qAllow: 200, foundingDepth: 1.5, fcu: 30, fy: 400, serviceRatio: 1.45,
   );
 
   final ColumnsDesign columns = ColumnsDesign(
-    ColumnsConfig(coverMm: testCoverMm, 
+    ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

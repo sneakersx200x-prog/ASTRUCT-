@@ -29,7 +29,8 @@ BuildingModel _model() => BuildingModel.forTests(
 ConcreteQuantities _quantities({bool? pileCapInProject}) =>
     ConcreteQuantities.of(
       model: _model(),
-      columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
+      columns: ColumnsDesign(const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, ), const <ColumnLocation>[]),
       footings: FootingsDesign(
         const FootingsConfig(),
         const <FootingInput>[],

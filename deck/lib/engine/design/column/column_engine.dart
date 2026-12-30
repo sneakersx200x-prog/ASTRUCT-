@@ -149,10 +149,25 @@ class BraceCondition {
   const BraceCondition({
     required this.code,
     required this.clause,
+    required this.clauseEn,
+    required this.key,
     required this.confirmed,
   });
+
+  /// The clause's own number and item, as the page prints it.
   final String code;
+
+  /// The clause's wording in Arabic, taken from the page and not renamed.
   final String clause;
+
+  /// The same wording in English: the key the screen translates, so a row is
+  /// one language and never a line of Arabic inside an English card.
+  final String clauseEn;
+
+  /// The project key this condition is confirmed in. Five conditions, five
+  /// keys: one tick for five claims is a signature nobody can read back.
+  final String key;
+
   final bool confirmed;
 }
 
@@ -393,26 +408,38 @@ class ColumnsConfig {
       clause:
           'حوائط خرسانية مستمرة بكامل ارتفاع المبنى ومتصلة بالأساسات وتنقل كل '
           'القوى الأفقية',
+      clauseEn:
+          'concrete walls continuous over the full height of the building, '
+          'connected to the foundations, carrying every horizontal force',
+      key: 'braceConditionWalls',
       confirmed: braceWallsConcrete,
     ),
     BraceCondition(
       code: '6-4-2 · 1',
       clause: 'توزيع متماثل تقريبا في المسقط',
+      clauseEn: 'a roughly symmetric layout in plan',
+      key: 'braceConditionSymmetric',
       confirmed: braceSymmetric,
     ),
     BraceCondition(
       code: '6-4-2 · 2',
       clause: 'لا فتحات كبيرة تؤثر على تشكلات القص',
+      clauseEn: 'no large openings that disturb the shear deformation',
+      key: 'braceConditionNoLargeOpenings',
       confirmed: braceNoLargeOpenings,
     ),
     BraceCondition(
       code: '6-4-2 · 3',
       clause: 'لا تغير فجائي في الجساءة على الارتفاع',
+      clauseEn: 'no sudden change of stiffness up the height',
+      key: 'braceConditionNoSuddenStiffness',
       confirmed: braceNoSuddenStiffness,
     ),
     BraceCondition(
       code: '6-4-2 · 4',
       clause: 'انتظام الأحمال على كامل الارتفاع',
+      clauseEn: 'loads even over the full height',
+      key: 'braceConditionUniformLoads',
       confirmed: braceUniformLoads,
     ),
   ];
@@ -664,10 +691,10 @@ class ColumnsConfig {
   /// both axes shortened the column in the direction nothing was holding, so
   /// the ratio is kept per direction and each axis is sized and checked on its
   /// own.
-  EffectiveLength get effectiveLengthX => _effectiveLengthFor(isBracedX);
+  EffectiveLength get effectiveLengthX => _effectiveLengthFor(braceXResolved, 'X');
 
   /// H0/H in Y, the same way.
-  EffectiveLength get effectiveLengthY => _effectiveLengthFor(isBracedY);
+  EffectiveLength get effectiveLengthY => _effectiveLengthFor(braceYResolved, 'Y');
 
   /// The governing ratio: the longer of the two, for the callers that print one
   /// number - a report line, a footing that takes the column's length. The
@@ -706,8 +733,23 @@ class ColumnsConfig {
     return g.ok ? g : null;
   }
 
-  EffectiveLength _effectiveLengthFor(bool braced) {
+  EffectiveLength _effectiveLengthFor(BraceState state, String axis) {
     final double? ke = keManual;
+    // A factor stated by hand answers the question the table would have, so a
+    // building with no bracing answer still designs - on the engineer's number,
+    // marked as his.
+    final bool braced = state == BraceState.braced;
+    if (ke == null && state == BraceState.unknown) {
+      // The tables print a cell for braced and a cell for unbraced. A state
+      // nobody answered is neither, and reading the unbraced cell for it is a
+      // number the project never gave: every column in the building came out
+      // on 1.20 whatever the frame was. The end-case pair is refused the same
+      // way, one function above.
+      return EffectiveLength(
+        refusalKey: kEffectiveLengthBracingUnstated,
+        refusalArgs: <String>[axis],
+      );
+    }
     if (ke != null) {
       return effectiveLengthManual(
         ke: ke,
@@ -1786,7 +1828,17 @@ class ColumnsDesign {
       return 'the column design has no rows because the project has not '
           'entered ${config.missing.join(' and ')}';
     }
-    if (!config.effectiveLength.ok) return kNoEffectiveLength;
+    final EffectiveLength ho = config.effectiveLength;
+    if (!ho.ok) {
+      // The reason the ratio is missing, in its own words: "no H0" said
+      // nothing about whether the ends were unstated or the bracing was.
+      final String key = ho.refusalKey ?? kNoEffectiveLength;
+      String said = key;
+      for (var i = 0; i < ho.refusalArgs.length; i++) {
+        said = said.replaceFirst('{$i}', ho.refusalArgs[i]);
+      }
+      return said;
+    }
     if (unanalysed.isNotEmpty) {
       return 'the column design has no rows because the frame analysis did '
           'not reach ${unanalysed.length} column(s): ${unanalysed.join(', ')}';

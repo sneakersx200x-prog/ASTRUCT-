@@ -17,7 +17,8 @@ import 'package:astruct/engine/design/model/building_model.dart';
 import 'package:astruct/engine/input/project/project.dart';
 import '../fixtures/cover_fixture.dart';
 
-const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
+const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   topEndCase: ColumnEndCase.one,

@@ -198,7 +198,8 @@ void main() {
   });
 
   test('one cap per designed column, on the column\'s own load', () {
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -246,7 +247,8 @@ void main() {
   });
 
   test('a column the frame never reached gets no cap, and is named', () {
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -270,7 +272,8 @@ void main() {
     // hook on the detail, so the row is REVIEW with both numbers and the tail
     // it owes - never FAIL, which said the concrete was wrong, and never PASS,
     // which hid a bar that does not fit straight.
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,
@@ -296,7 +299,8 @@ void main() {
     // The three numbers a report owes: how many caps close, how many close
     // with a review row, and how many are over a limit. A cap in the first two
     // has no failing row; only the third does.
-    const config = ColumnsConfig(coverMm: testCoverMm, 
+    const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

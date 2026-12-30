@@ -18,6 +18,7 @@ import '../fixtures/cover_fixture.dart';
 
 ColumnsDesign _heavy() => ColumnsDesign(
   const ColumnsConfig(
+    brace: BraceState.unbraced,
     coverMm: testCoverMm,
     fcu: 30,
     fy: 420,

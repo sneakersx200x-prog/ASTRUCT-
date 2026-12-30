@@ -12,6 +12,7 @@ import 'package:astruct/engine/design/column/effective_length.dart';
 import '../fixtures/cover_fixture.dart';
 
 const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,
   coverMm: testCoverMm,
   fcu: 30,
   fy: 420,

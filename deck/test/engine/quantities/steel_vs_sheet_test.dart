@@ -63,7 +63,8 @@ void main() {
       columnLeastDimensionMm: 400,
     ),
   );
-  final columns = modelColumnDesign(model, const <LateralCase>[], const ColumnsConfig(coverMm: testCoverMm, 
+  final columns = modelColumnDesign(model, const <LateralCase>[], const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       nFloors: 5,

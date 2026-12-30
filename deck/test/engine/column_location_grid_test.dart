@@ -19,6 +19,7 @@ void main() {
       );
 
   const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,
     coverMm: testCoverMm,
     fcu: 30,
     fy: 400,

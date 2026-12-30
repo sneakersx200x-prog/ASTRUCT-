@@ -89,7 +89,8 @@ void main() {
   });
 
   test('the cap is the loop\'s own count, and the default is six', () {
-    const defaults = ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400);
+    const defaults = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, fcu: 30, fy: 400);
     expect(defaults.settlePassCap, 6);
     final d = _design(cap: 6);
     for (final g in d.groups) {

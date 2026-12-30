@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import '../../input/project/project.dart';
 import '../../input/tools/bar_spacing.dart';
 import '../../input/project/project_inputs.dart';
+import 'slab_panels_for_model.dart' show slabCoverMm;
 import '../model/building_model.dart';
 import 'ribbed_slab.dart';
 import 'slab_waiver_declarations.dart';
@@ -151,7 +152,13 @@ class RibbedInputs {
     final double? width = at('ribWidthMm');
     final double? topping = at('toppingMm');
     final double? depth = at('ribDepthMm');
-    final double? cover = p.maybeNumber('cover', 'slab');
+    // The ribs took the typed number alone: no جدول (٤-١٣) for the project's
+    // section and no fire case, so a section-3 building drew its ribs at the
+    // cover typed for the plain slab - 5 mm shallow - while the solid slab
+    // beside it was raised. Same reader as the solid slab, so the two cannot
+    // disagree. A project with no typed cover still refuses below: the table
+    // fills a section in, not a number nobody entered.
+    final double? cover = slabCoverMm(ProjectInputs(project: p));
     final double? bar = at('barDia');
     final double? fcu = at('fcu');
     final double? fy = at('fy');

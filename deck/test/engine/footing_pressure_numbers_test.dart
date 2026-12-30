@@ -25,6 +25,7 @@ void main() {
     final Project p = Project(name: 'ref');
     writeReferenceValues(p);
     const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,
       fcu: 30,
       fy: 400,
       coverMm: 75,

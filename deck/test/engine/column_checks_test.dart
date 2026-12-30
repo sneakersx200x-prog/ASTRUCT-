@@ -37,7 +37,8 @@ void main() {
   // table 6-1 or 6-2 by the end case at each end, and the engine refuses a
   // column whose ends nobody named rather than assume a ratio.
   final ColumnsDesign design = workbookReferenceDesign(
-    const ColumnsConfig(coverMm: testCoverMm, 
+    const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 420,
       topEndCase: ColumnEndCase.one,

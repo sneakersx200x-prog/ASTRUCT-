@@ -18,7 +18,8 @@ void main() {
   // effective length H0/H is read from the pair of ends off table 6-1 or 6-2,
   // and with neither stated the engine refuses the column and sizes no group.
   // A fixture that leaves them out is a fixture the engine is right to refuse.
-  final config = ColumnsConfig(coverMm: testCoverMm, 
+  final config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

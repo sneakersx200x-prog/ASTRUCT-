@@ -51,6 +51,7 @@ CapCheck _row(PileCapResult r, String name) =>
 
 void main() {
   const config = ColumnsConfig(
+    brace: BraceState.unbraced,
     fcu: 30,
     fy: 400,
     coverMm: 75,

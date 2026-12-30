@@ -65,7 +65,8 @@ Project _grounded() {
 }
 
 void main() {
-  const columns = ColumnsConfig(coverMm: testCoverMm, 
+  const columns = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

@@ -41,7 +41,8 @@ import 'package:astruct/engine/input/project/project.dart';
 import 'package:astruct/engine/input/project/project_inputs.dart';
 import '../fixtures/cover_fixture.dart';
 
-const _columns = ColumnsConfig(coverMm: testCoverMm, 
+const _columns = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   nFloors: 5,

@@ -27,7 +27,8 @@ BuildingModel _model() => BuildingModel.forTests(
 
 QuantityBoard _board({bool? pileCapInProject}) => QuantityBoard.of(
   model: _model(),
-  columns: ColumnsDesign(const ColumnsConfig(coverMm: testCoverMm, ), const <ColumnLocation>[]),
+  columns: ColumnsDesign(const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, ), const <ColumnLocation>[]),
   footings: FootingsDesign(const FootingsConfig(), const <FootingInput>[]),
   schedule: const BarSchedule(rows: <ScheduleRow>[], note: ''),
   pileCapInProject: pileCapInProject,

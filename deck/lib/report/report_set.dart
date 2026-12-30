@@ -127,7 +127,7 @@ class ReportSet {
                   lang: lang,
                   project: project,
                   group: active[i],
-                  coverMm: columns.config?.coverMm ?? 25,
+                  coverMm: columns.config.coverMm,
                   date: date,
                   sheetNumber: firstPage + i,
                   sheetCount: sheetCount,

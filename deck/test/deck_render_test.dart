@@ -154,7 +154,8 @@ void main() {
     addTearDown(state.dispose);
     final ColumnsDesign shown = design ??
         workbookReferenceDesign(
-          const ColumnsConfig(coverMm: testCoverMm, 
+          const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
             fcu: 30,
             fy: 400,
             topEndCase: ColumnEndCase.two,
@@ -211,7 +212,8 @@ void main() {
         // A design that ran, with two columns the frame never reached: the
         // rows are there, and those two are named instead of appearing on a
         // moment of zero.
-        const ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
+        const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
           fcu: 30,
           fy: 400,
           topEndCase: ColumnEndCase.two,

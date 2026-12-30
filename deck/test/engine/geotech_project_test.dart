@@ -103,7 +103,8 @@ void main() {
   });
 
   test('a cap is designed from the project block, with no typed capacity', () {
-    const columns = ColumnsConfig(coverMm: testCoverMm, 
+    const columns = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

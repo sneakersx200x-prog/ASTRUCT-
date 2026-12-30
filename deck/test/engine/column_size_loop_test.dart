@@ -14,7 +14,8 @@ import 'package:astruct/engine/results/check.dart';
 import '../fixtures/cover_fixture.dart';
 
 ColumnsDesign _design({double reactionKN = 2000}) => ColumnsDesign(
-  const ColumnsConfig(coverMm: testCoverMm, 
+  const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 420,
     nFloors: 5,

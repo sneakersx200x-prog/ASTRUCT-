@@ -157,7 +157,8 @@ void main() {
   });
 
   test('the column sheet: no Arabic on the English plate', () async {
-    const ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
+    const ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
       fcu: 30,
       fy: 400,
       topEndCase: ColumnEndCase.two,

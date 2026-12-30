@@ -106,8 +106,15 @@ ColumnsConfig columnsConfigOf({
   );
   final List<double>? heights = model?.storeyHeights;
   final ColumnEndCase? endCase = columnEndCaseOf(project);
+  // The five conditions of cl 6-4-2, one key each. The old single flag is read
+  // as the answer for any condition that has not been answered on its own, so a
+  // project saved before the split keeps the answer it gave and a project that
+  // answers them one at a time is read one at a time. One tick for five claims
+  // is a signature the engineer cannot read back.
   final bool braceConditionsConfirmed =
       project?.maybeBool('model', 'braceConditions') ?? false;
+  bool braceCondition(String key) =>
+      project?.maybeBool('model', key) ?? braceConditionsConfirmed;
   final ({BraceState x, BraceState y}) braceStates =
       columnBraceStatesOf(project);
   return ColumnsConfig(
@@ -165,11 +172,11 @@ ColumnsConfig columnsConfigOf({
     // engineer to confirm. 'Braced' is a claim about them, and the engine will
     // not take the claim without it: a direction stated braced with this line
     // unticked stays unknown.
-    braceWallsConcrete: braceConditionsConfirmed,
-    braceSymmetric: braceConditionsConfirmed,
-    braceNoLargeOpenings: braceConditionsConfirmed,
-    braceNoSuddenStiffness: braceConditionsConfirmed,
-    braceUniformLoads: braceConditionsConfirmed,
+    braceWallsConcrete: braceCondition('braceConditionWalls'),
+    braceSymmetric: braceCondition('braceConditionSymmetric'),
+    braceNoLargeOpenings: braceCondition('braceConditionNoLargeOpenings'),
+    braceNoSuddenStiffness: braceCondition('braceConditionNoSuddenStiffness'),
+    braceUniformLoads: braceCondition('braceConditionUniformLoads'),
     stiffness: stiffnessOf(project),
   );
 }

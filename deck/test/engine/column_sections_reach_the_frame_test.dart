@@ -108,7 +108,8 @@ void main() {
     final ColumnsDesign design = modelColumnDesign(
       model,
       const <LateralCase>[_case],
-      const ColumnsConfig(coverMm: testCoverMm, fcu: 30, fy: 400),
+      const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, fcu: 30, fy: 400),
     );
     final Map<String, (double, double)> sections = columnSectionsOf(design);
     if (sections.isEmpty) return; // the config refuses before a design exists

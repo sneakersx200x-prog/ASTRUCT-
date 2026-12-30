@@ -23,7 +23,8 @@ import '../fixtures/cover_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const config = ColumnsConfig(coverMm: testCoverMm, 
+  const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     nFloors: 5,

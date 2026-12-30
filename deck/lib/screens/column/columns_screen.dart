@@ -719,37 +719,48 @@ class _ColumnsScreenState extends State<ColumnsScreen> {
             // the warning, because that Material paints nothing either. The
             // tick needs no ink: a Checkbox and the sentence beside it, with the
             // sentence tappable so the whole line is the target.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Checkbox(
-                  key: const ValueKey<String>('brace-conditions'),
-                  value: conditions,
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  onChanged: (bool? v) async {
-                    await context.app
-                        .writeValue('model', 'braceConditions', v ?? false);
-                    if (mounted) setState(() {});
-                  },
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () async {
-                      await context.app.writeValue(
-                          'model', 'braceConditions', !conditions);
-                      if (mounted) setState(() {});
-                    },
-                    child: Text(
-                      tr(
-                          'the concrete walls carry every horizontal force, and the four conditions of cl 6-4-2 hold'),
-                      style: ts(context, size: 11.5),
+            // Five conditions, five ticks, each carrying the clause's own
+            // wording and its item number. One tick for five claims was a
+            // signature nobody could read back: the engineer confirmed a
+            // sentence that named the walls and "the four conditions" without
+            // ever saying which one he had looked at.
+            for (final BraceCondition condition in config.braceChecklist)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Checkbox(
+                      key: ValueKey<String>('brace-${condition.key}'),
+                      value: condition.confirmed,
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onChanged: (bool? v) async {
+                        await context.app
+                            .writeValue('model', condition.key, v ?? false);
+                        if (mounted) setState(() {});
+                      },
                     ),
-                  ),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () async {
+                          await context.app.writeValue(
+                              'model', condition.key, !condition.confirmed);
+                          if (mounted) setState(() {});
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            '${condition.code} · ${tr(condition.clauseEn)}',
+                            style: ts(context, size: 11.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
           ],
         ),
       ),

@@ -29,7 +29,8 @@ void main() {
         floors: 5,
       );
 
-  const config = ColumnsConfig(coverMm: testCoverMm, 
+  const config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     nFloors: 5,

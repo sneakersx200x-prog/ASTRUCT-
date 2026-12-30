@@ -31,7 +31,8 @@ import '../fixtures/cover_fixture.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final ColumnsConfig config = ColumnsConfig(coverMm: testCoverMm, 
+  final ColumnsConfig config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
     fcu: 30,
     fy: 400,
     topEndCase: ColumnEndCase.two,

@@ -352,6 +352,12 @@ const String kEffectiveLengthUnstated =
     '(braced) and table 6-10-1-b (unbraced) on p.6-45 both read it from that '
     'pair, and no column is designed until the project states both.';
 
+const String kEffectiveLengthBracingUnstated =
+    'The bracing in {0} is not stated, so H0/H has no table to read: table '
+    '6-10-1-a (braced) and table 6-10-1-b (unbraced) on p.6-45 both answer it, '
+    'and neither is read on a guess. Answer the direction, or state the factor '
+    'by hand.';
+
 const String kEffectiveLengthDash =
     '— no H0/H for this pair: table 6-10-1-b prints a dash for top end case '
     '{0} with bottom end case {1}, so the column is refused rather than '

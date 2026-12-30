@@ -40,7 +40,8 @@ Future<void> _fonts() async {
   }
 }
 
-const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
+const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
   fcu: 30,
   fy: 420,
   topEndCase: ColumnEndCase.one,

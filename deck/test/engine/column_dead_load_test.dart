@@ -25,7 +25,8 @@ BuildingModel _model() {
   );
 }
 
-const ColumnsConfig _config = ColumnsConfig(coverMm: testCoverMm, 
+const ColumnsConfig _config = ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, 
   fcu: 30,
   fy: 400,
   nFloors: 3,
@@ -75,7 +76,8 @@ void main() {
   });
 
   test('the workbook reference holds no split, and says so', () {
-    final ColumnsDesign w = workbookReferenceDesign(const ColumnsConfig(coverMm: testCoverMm, ));
+    final ColumnsDesign w = workbookReferenceDesign(const ColumnsConfig(
+    brace: BraceState.unbraced,coverMm: testCoverMm, ));
     expect(w.locations, isNotEmpty);
     for (final ColumnLocation l in w.locations) {
       expect(l.deadKN, isNull,

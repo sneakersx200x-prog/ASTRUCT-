@@ -25,6 +25,7 @@ import 'package:astruct/engine/input/text/language.dart';
 // heights and its bar diameter designs nothing, and the footings stand on the
 // columns this config designed.
 const ColumnsConfig _columnsConfig = ColumnsConfig(
+    brace: BraceState.unbraced,
   fcu: 30,
   fy: 400,
   nFloors: 5,
